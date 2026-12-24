@@ -158,7 +158,7 @@ function cartaoConversa(c){
     ${avatarZap(c)}
     <div class="zc-corpo">
       <div class="l1"><b>${esc(nomeDaConversa(c))}</b>
-        <span class="hora">${c.ultima_em?quandoFalou(c.ultima_em):""}</span></div>
+        <span class="hora">${c.ultima_em?quandoFalou(c.ultima_em):""}</span>${zapFiltro==="novas"&&dispensavelZap(c)?`<button type="button" class="zc-disp" data-zdisp="${c.id}" title="Tirar das Novas sem responder; volta quando o cliente escrever de novo">Dispensar</button>`:""}</div>
       <div class="l2"><span>${esc(previaZap(c.ultimo_texto).slice(0,80))}</span>${c.nao_lidas?`<span class="bolha" aria-label="${c.nao_lidas} não lidas">${c.nao_lidas}</span>`:""}</div>
       ${tr?`<div class="zc-transf" title="${esc(tr.motivo||"sem motivo informado")}">↪ Transferida para você${trDe?` por ${esc(trDe.nome.split(" ")[0])}`:""} · ${esc(quandoFalou(tr.em))}</div>`:""}
       ${cr?`<div class="zc-transf">↩ Respondida por ${esc(cr.nome.split(" ")[0])} · ${esc(quandoFalou(c.ultima_resposta_em))}</div>`:""}
@@ -411,7 +411,7 @@ ${dz.sub}             <button class="zt-curto zt-cli${cli?"":" zt-cli-sem"}" onc
            ${pode&&!fim?`<button class="zt-btn" onclick="iaZap('rascunho')" title="a IA escreve uma resposta no campo; confira antes de enviar" aria-label="Rascunho">✨<span class="lbl">Rascunho</span></button>`:""}`:""}
            ${fim||!pode?"":`<button class="zt-btn zt-trans" onclick="transferirConversa()" title="transferir para setor ou pessoa" aria-label="Transferir">${zic("seta")}<span class="lbl">Transferir</span></button>`}
            ${fim||pode||!deOutro?"":`<button class="zt-btn zt-trans" onclick="pedirTransferencia()" title="pedir a ${esc(at.nome)} e aos gestores que transfiram a conversa" aria-label="Pedir transferência">${zic("seta")}<span class="lbl">Pedir</span></button>`}
-           ${!c.nao_lidas&&aguardaEquipeZap(c)?`<button class="zt-btn" onclick="dispensarZap()" title="Tirar das Novas sem responder; volta quando o cliente escrever de novo" aria-label="Dispensar">${zic("ok")}<span class="lbl">Dispensar</span></button>`:""}
+           ${dispensavelZap(c)?`<button class="zt-btn zt-disp" onclick="dispensarZap()" title="Tirar das Novas sem responder; volta quando o cliente escrever de novo" aria-label="Dispensar">${zic("ok")}<span class="lbl">Dispensar</span></button>`:""}
            <button class="zt-btn zt-desler" onclick="marcarNaoLida()" title="${c.nao_lidas?"Marcar como lida, sem responder":"Marcar como não lida"}" aria-label="${c.nao_lidas?"Marcar como lida":"Marcar como não lida"}">${zic("carta")}<span class="lbl">${c.nao_lidas?"Lida":"Desler"}</span></button>
            ${pode?`<button class="zt-btn pri zt-fim" aria-label="${fim?"Reabrir":"Encerrar"}" onclick="${fim?"reabrirConversa()":"encerrarConversa()"}">${fim?"Reabrir":`${zic("ok")}<span class="lbl">Encerrar</span>`}</button>`:""}
            <details class="zt-mais">
@@ -426,6 +426,7 @@ ${dz.sub}             <button class="zt-curto zt-cli${cli?"":" zt-cli-sem"}" onc
                <button onclick="this.closest('details').open=false;contatoDaConversa()" title="Salvar este número como contato que não é cliente"><span aria-hidden="true">Contato</span><span class="sr-only">Salvar como contato que não é cliente</span></button>`}
                <button onclick="this.closest('details').open=false;verFavoritasZap()">Mensagens favoritas${zapMsgs.some(m=>m.favorita_em)?` (${zapMsgs.filter(m=>m.favorita_em).length})`:""}</button>
                <button onclick="this.closest('details').open=false;baixarConversaZap()" title="baixar a conversa em MD ou PDF, inteira ou desde uma data">Baixar<span class="sr-only"> a conversa</span></button>
+               ${dispensavelZap(c)?`<button class="zt-cel zt-disp" onclick="this.closest('details').open=false;dispensarZap()" title="Tirar das Novas sem responder; volta quando o cliente escrever de novo">Dispensar</button>`:""}
                <button class="zt-cel zt-desler" onclick="marcarNaoLida()" title="${c.nao_lidas?"Marcar como lida, sem responder":"Marcar como não lida"}"><span aria-hidden="true">${c.nao_lidas?"Lida":"Desler"}</span><span class="sr-only">${c.nao_lidas?"Marcar como lida":"Marcar como não lida"}</span></button>
                <button onclick="silenciarZap()" title="sem aviso desta conversa por um tempo">${silenciadaZap(c.id)?`🔕 Silenciada até ${new Date(zapSilencio.get(c.id)).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}`:"🔕 Silenciar"}</button>
                <button onclick="novoRetorno()" title="F1111 · dia, hora e quem responde; na hora chega o aviso">Responder depois</button>
@@ -602,13 +603,19 @@ ${dz.sub}             <button class="zt-curto zt-cli${cli?"":" zt-cli-sem"}" onc
 // F271 · no celular a conversa ocupa a tela, como no WhatsApp; a seta volta à lista
 // como no WhatsApp: a conversa fecha (abrir é ler) e volta à lista com a bolinha, para responder depois
 // F1326 · a conversa lida sem resposta sai das Novas sem responder (decisão do Paulo, 15.12.2026)
-async function dispensarZap(){
-  const c = zapConvs.find(x=>x.id===zapAberta); if(!c) return;
-  const em = new Date().toISOString();
+// F1390 · o botão aparece também com mensagem não lida, e Dispensar a marca como lida (o CSS escondia o botão)
+// F1444 · vale para toda conversa que conta em Novas (não lida, transferida, respondida por colega ou aguardando), também na linha da lista
+const dispensavelZap = c => !!c && c.status!=="resolvida" && (c.nao_lidas>0 || !!transfNovaZap(c) || colegaRespZap(c) || aguardaEquipeZap(c));
+async function dispensarZap(id=zapAberta){
+  const c = zapConvs.find(x=>x.id===id); if(!c) return;
+  const em = new Date().toISOString(), corpo = {dispensada_em:em, nao_lidas:0};
+  if(eu && c.atendente_id===eu.id) corpo.atendente_viu_em = em;   // tira também a marca de transferida e de respondida por colega
   try{ await api(`/rest/v1/zap_conversas?id=eq.${c.id}`,{method:"PATCH",
-    headers:{Prefer:"return=minimal"}, body:JSON.stringify({dispensada_em:em})}); }
+    headers:{Prefer:"return=minimal"}, body:JSON.stringify(corpo)}); }
   catch(e){ return aviso(msgErro(e)); }
-  c.dispensada_em = em; voltarListaZap(); aviso("Dispensada: sai das Novas até o cliente escrever de novo");
+  Object.assign(c, corpo);
+  if(id===zapAberta) voltarListaZap(); else pintarListaZap();
+  aviso("Dispensada: sai das Novas até o cliente escrever de novo");
 }
 async function marcarNaoLida(){
   const c = zapConvs.find(x=>x.id===zapAberta); if(!c) return;
@@ -1035,7 +1042,9 @@ function ditarZap(){
   r.onresult = e => { let fim = "", parcial = "";
     for(const x of e.results) (x.isFinal ? (fim += x[0].transcript + " ") : (parcial += x[0].transcript));
     dito = fim.trim(); const campo = document.getElementById("zap-txt");
-    if(campo && zapAberta===conv){ campo.value = [antes, (fim + parcial).trim()].filter(Boolean).join(" "); travaZap(); } };
+    if(campo && zapAberta===conv){ campo.value = [antes, (fim + parcial).trim()].filter(Boolean).join(" ");
+      if(!antes){ const i = inicioMaiusculo(campo.value); if(i>=0) campo.value = campo.value.slice(0,i) + campo.value[i].toLocaleUpperCase("pt-BR") + campo.value.slice(i+1); }
+      travaZap(); } };
   r.onerror = e => { if(e.error==="not-allowed") aviso("O navegador não liberou o microfone para o ditado"); };
   r.onend = () => { _ditado = null; const b = document.getElementById("zap-ditar"); if(b) b.classList.remove("gravando");
     if(dito && zapAberta===conv) corrigirZap(); };
@@ -1470,3 +1479,43 @@ document.addEventListener("click", ev=>{
   copiar(ex.senha, "Senha copiada");
   api(`/rest/v1/credencial_vis`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({credencial_id:ex.credId, colaborador_id:eu.id})}).catch(()=>{});
 });
+
+// F1443 · a mensagem ao cliente começa com maiúscula (pedido do Paulo, 24.12.2026). A troca aparece no campo quando a
+// primeira palavra termina (espaço ou quebra de linha), o Ctrl+Z logo em seguida a desfaz, e a letra posta minúscula à mão
+// fica minúscula. Não toca link, e-mail, número, atalho "/" nem grafia mista (eSocial). WhatsApp, painel lateral e ditado.
+const CAMPOS_MAIUSC = ["zap-txt", "pp-zap-txt"];
+function inicioMaiusculo(texto){
+  const m = /^(\s*)(\S+)/.exec(texto||""); if(!m) return -1;
+  const w = m[2].replace(/[.,;:!?…]+$/, "");
+  if(!/^\p{Ll}/u.test(w) || /\p{Lu}/u.test(w.slice(1)) || /[@\/\d_]|^www\.|\.\p{L}/u.test(w)) return -1;
+  return m[1].length;
+}
+function maiusculaInicial(t){
+  const i = inicioMaiusculo(t.value); if(i<0) return false;
+  t.setRangeText(t.value[i].toLocaleUpperCase("pt-BR"), i, i+1, "preserve");
+  t._maiusc = {i, val: t.value};
+  t.dispatchEvent(new Event("input"));   // rascunho e altura do campo acompanham
+  return true;
+}
+document.addEventListener("input", e=>{
+  const t = e.target; if(!t || !CAMPOS_MAIUSC.includes(t.id)) return;
+  if(t.value.trim().length<=1) t._maiusc = null;   // 1ª letra de mensagem nova (o teclado do celular nem sempre gera keydown)
+  if(t._maiusc) return;
+  if(!(e.inputType==="insertLineBreak" || (e.inputType==="insertText" && /^\s$/.test(e.data||"")))) return;
+  if(!/^\s*\S+$/.test(t.value.slice(0, t.selectionStart - 1))) return;   // só ao fechar a 1ª palavra
+  maiusculaInicial(t);
+}, true);
+document.addEventListener("keydown", e=>{
+  const t = e.target; if(!t || !CAMPOS_MAIUSC.includes(t.id)) return;
+  if(!t.value){ t._maiusc = null; return; }   // campo vazio: mensagem nova
+  const k = t._maiusc;
+  if(k && k.val===t.value && (e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z"){   // Ctrl+Z logo depois: volta a minúscula
+    e.preventDefault(); t.setRangeText(t.value[k.i].toLocaleLowerCase("pt-BR"), k.i, k.i+1, "preserve");
+    t._maiusc = {i:k.i, val:null}; t.dispatchEvent(new Event("input")); return; }
+  if(e.key==="Enter" && !e.shiftKey && !k && !/\s/.test(t.value.trim())) maiusculaInicial(t);   // "ok" + Enter
+}, true);
+document.addEventListener("click", e=>{
+  const b = e.target && e.target.closest && e.target.closest("#zap-enviar,#pp-zap-env"); if(!b) return;
+  const t = document.getElementById(b.id==="zap-enviar" ? "zap-txt" : "pp-zap-txt");
+  if(t && t.value && !t._maiusc && !/\s/.test(t.value.trim())) maiusculaInicial(t);   // uma palavra pelo botão
+}, true);

@@ -69,11 +69,11 @@ const MSGS = [
 
   // o botão ao lado do nome abre as mensagens, só para ler, com o áudio transcrito
   await p.evaluate(cli => abrirFicha(cli), CLI_CHEIO);
-  await p.waitForSelector('.det-topo button[onclick^="verZapCliente"]');
+  await p.waitForSelector('.det-topo button[onclick^="zapCliClique"]');
   // F301 · o botão é a marca do WhatsApp com o número das novas
-  conf("o topo da ficha tem o botão do WhatsApp com as novas", await p.$eval('.det-topo button[onclick^="verZapCliente"]', b =>
+  conf("o topo da ficha tem o botão do WhatsApp com as novas", await p.$eval('.det-topo button[onclick^="zapCliClique"]', b =>
     !!b.querySelector('.fonte-ic,.fonte-mono') && /2 novas/.test(b.textContent)));
-  await p.click('.det-topo button[onclick^="verZapCliente"]');
+  await p.click('.det-topo button[onclick^="zapCliClique"]');
   await p.waitForSelector("#painel-prazo .zap-msgs .zap-b");
   const jan = await p.textContent("#painel-prazo .zap-msgs");
   conf("a janela traz texto, áudio transcrito e áudio ainda transcrevendo", jan.includes("Chegou carta do INSS")
@@ -149,8 +149,8 @@ const MSGS = [
   await p.evaluate(cli => { const c = D.cliPorId.get(cli); c.telefone = "(16) 99999-0001";
     c.telefones = [{ numero: "16999990001", obs: "Fulana (namorada)", zap: true }]; }, CLI_VAZIO);
   await p.evaluate(cli => abrirFicha(cli), CLI_VAZIO);
-  await p.waitForSelector('.det-topo button[onclick^="verZapCliente"]');
-  await p.click('.det-topo button[onclick^="verZapCliente"]');
+  await p.waitForSelector('.det-topo button[onclick^="zapCliClique"]');
+  await p.click('.det-topo button[onclick^="zapCliClique"]');
   await p.waitForSelector("#painel-prazo .zap-msgs .zap-b");
   const cab = await p.textContent("#painel-prazo .pp-cli");
   conf("a ficha de quem tem o número na lista mostra a conversa, dizendo de quem é", cab.includes("conversa de") && cab.includes("Fulana (namorada)"));

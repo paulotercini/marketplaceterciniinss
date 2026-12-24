@@ -2531,6 +2531,15 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .app:not(.celular) .zt-menu .zt-cel.zt-lupa{display:none}
   .app:not(.celular) .zt-acoes>.zt-btn.zt-desler{display:inline-flex}
   .app:not(.celular) .zt-menu .zt-cel.zt-desler{display:none}
+  /* F1390 · o Dispensar (F1326) fica à vista no topo no computador e no ⋯ no celular */
+  .app:not(.celular) .zt-acoes>.zt-btn.zt-disp{display:inline-flex}
+  .app:not(.celular) .zt-menu .zt-cel.zt-disp{display:none}
+  /* F1444 · com a palavra escrita em qualquer largura do computador (abaixo de 1700 px o topo mostrava apenas o visto) */
+  .app:not(.celular) .zt-acoes>.zt-btn.zt-disp{width:auto;padding:0 12px}
+  .app:not(.celular) .zt-acoes>.zt-btn.zt-disp .lbl{display:inline}
+  .zap-conv .l1 .zc-disp{flex:none;font:inherit;font-size:12px;font-weight:600;line-height:20px;padding:0 10px;border-radius:10px;
+    border:1px solid var(--borda);background:var(--branco);color:var(--texto,inherit);cursor:pointer}
+  .zap-conv .l1 .zc-disp:hover{background:var(--fundo)}
   #faixa-zap-geral{position:sticky;top:0;z-index:calc(var(--z-painel) + 30);background:var(--p-vermelho-20);color:var(--p-branco);
     padding:10px 16px;font-size:15px;text-decoration:underline;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
   #faixa-zap-geral button{background:var(--p-branco);color:var(--p-vermelho-20);border:0;border-radius:6px;padding:4px 12px;font-weight:700;cursor:pointer}
@@ -8670,6 +8679,8 @@ html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .resumo-lado{display:
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .id-min{height:20px;align-items:center}
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .id-min b{min-width:64px;white-space:nowrap}
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 :is(.cli-adv,.meio-sub){margin:0}
+/* F1449 · o botão do WhatsApp da ficha responde já ao 1º clique, enquanto espera o 2º */
+.btn-mini.zap-espera{opacity:.55}
 </style>
 </head>
 <body>
@@ -8701,7 +8712,7 @@ html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 :is(.cli-adv,.meio-su
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.78</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.82</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -19980,7 +19991,7 @@ async function nclGravarRep(cli){
       corpo.telefones=[{numero:cli.telefone, obs:"principal", zap:true, de:mae?"mãe":"outro", de_nome:mae?null:rep.nome}];
     }
   }
-  try{ await api(`/rest/v1/clientes?id=eq.${cli.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)}); Object.assign(cli, corpo); }
+  try{ await api(`/rest/v1/clientes?id=eq.${cli.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)}); Object.assign(cli, corpo); await lembretesDaIdade(cli); }
   catch(e){ aviso("A ficha gravou, mas a data de nascimento e o representante não — preencha pela Identificação"); }
 }
 // etapa 1: grava a ficha com o que houver, para o dossiê se prender a ela pelo CPF
@@ -21766,6 +21777,7 @@ function pintarListaZap(){
   // a lista repinta a cada 6 s: quem está digitando a busca não pode perder o cursor
   if(comFoco){ b2.focus(); b2.setSelectionRange(b2.value.length, b2.value.length); }
   document.querySelectorAll("[data-zc]").forEach(el=>el.onclick=()=>abrirConversa(el.dataset.zc, true));
+  document.querySelectorAll("[data-zdisp]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); dispensarZap(b.dataset.zdisp); });
 }
 
 
@@ -21949,7 +21961,7 @@ function cartaoConversa(c){
     ${avatarZap(c)}
     <div class="zc-corpo">
       <div class="l1"><b>${esc(nomeDaConversa(c))}</b>
-        <span class="hora">${c.ultima_em?quandoFalou(c.ultima_em):""}</span></div>
+        <span class="hora">${c.ultima_em?quandoFalou(c.ultima_em):""}</span>${zapFiltro==="novas"&&dispensavelZap(c)?`<button type="button" class="zc-disp" data-zdisp="${c.id}" title="Tirar das Novas sem responder; volta quando o cliente escrever de novo">Dispensar</button>`:""}</div>
       <div class="l2"><span>${esc(previaZap(c.ultimo_texto).slice(0,80))}</span>${c.nao_lidas?`<span class="bolha" aria-label="${c.nao_lidas} não lidas">${c.nao_lidas}</span>`:""}</div>
       ${tr?`<div class="zc-transf" title="${esc(tr.motivo||"sem motivo informado")}">↪ Transferida para você${trDe?` por ${esc(trDe.nome.split(" ")[0])}`:""} · ${esc(quandoFalou(tr.em))}</div>`:""}
       ${cr?`<div class="zc-transf">↩ Respondida por ${esc(cr.nome.split(" ")[0])} · ${esc(quandoFalou(c.ultima_resposta_em))}</div>`:""}
@@ -22202,7 +22214,7 @@ ${dz.sub}             <button class="zt-curto zt-cli${cli?"":" zt-cli-sem"}" onc
            ${pode&&!fim?`<button class="zt-btn" onclick="iaZap('rascunho')" title="a IA escreve uma resposta no campo; confira antes de enviar" aria-label="Rascunho">✨<span class="lbl">Rascunho</span></button>`:""}`:""}
            ${fim||!pode?"":`<button class="zt-btn zt-trans" onclick="transferirConversa()" title="transferir para setor ou pessoa" aria-label="Transferir">${zic("seta")}<span class="lbl">Transferir</span></button>`}
            ${fim||pode||!deOutro?"":`<button class="zt-btn zt-trans" onclick="pedirTransferencia()" title="pedir a ${esc(at.nome)} e aos gestores que transfiram a conversa" aria-label="Pedir transferência">${zic("seta")}<span class="lbl">Pedir</span></button>`}
-           ${!c.nao_lidas&&aguardaEquipeZap(c)?`<button class="zt-btn" onclick="dispensarZap()" title="Tirar das Novas sem responder; volta quando o cliente escrever de novo" aria-label="Dispensar">${zic("ok")}<span class="lbl">Dispensar</span></button>`:""}
+           ${dispensavelZap(c)?`<button class="zt-btn zt-disp" onclick="dispensarZap()" title="Tirar das Novas sem responder; volta quando o cliente escrever de novo" aria-label="Dispensar">${zic("ok")}<span class="lbl">Dispensar</span></button>`:""}
            <button class="zt-btn zt-desler" onclick="marcarNaoLida()" title="${c.nao_lidas?"Marcar como lida, sem responder":"Marcar como não lida"}" aria-label="${c.nao_lidas?"Marcar como lida":"Marcar como não lida"}">${zic("carta")}<span class="lbl">${c.nao_lidas?"Lida":"Desler"}</span></button>
            ${pode?`<button class="zt-btn pri zt-fim" aria-label="${fim?"Reabrir":"Encerrar"}" onclick="${fim?"reabrirConversa()":"encerrarConversa()"}">${fim?"Reabrir":`${zic("ok")}<span class="lbl">Encerrar</span>`}</button>`:""}
            <details class="zt-mais">
@@ -22217,6 +22229,7 @@ ${dz.sub}             <button class="zt-curto zt-cli${cli?"":" zt-cli-sem"}" onc
                <button onclick="this.closest('details').open=false;contatoDaConversa()" title="Salvar este número como contato que não é cliente"><span aria-hidden="true">Contato</span><span class="sr-only">Salvar como contato que não é cliente</span></button>`}
                <button onclick="this.closest('details').open=false;verFavoritasZap()">Mensagens favoritas${zapMsgs.some(m=>m.favorita_em)?` (${zapMsgs.filter(m=>m.favorita_em).length})`:""}</button>
                <button onclick="this.closest('details').open=false;baixarConversaZap()" title="baixar a conversa em MD ou PDF, inteira ou desde uma data">Baixar<span class="sr-only"> a conversa</span></button>
+               ${dispensavelZap(c)?`<button class="zt-cel zt-disp" onclick="this.closest('details').open=false;dispensarZap()" title="Tirar das Novas sem responder; volta quando o cliente escrever de novo">Dispensar</button>`:""}
                <button class="zt-cel zt-desler" onclick="marcarNaoLida()" title="${c.nao_lidas?"Marcar como lida, sem responder":"Marcar como não lida"}"><span aria-hidden="true">${c.nao_lidas?"Lida":"Desler"}</span><span class="sr-only">${c.nao_lidas?"Marcar como lida":"Marcar como não lida"}</span></button>
                <button onclick="silenciarZap()" title="sem aviso desta conversa por um tempo">${silenciadaZap(c.id)?`🔕 Silenciada até ${new Date(zapSilencio.get(c.id)).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}`:"🔕 Silenciar"}</button>
                <button onclick="novoRetorno()" title="F1111 · dia, hora e quem responde; na hora chega o aviso">Responder depois</button>
@@ -22393,13 +22406,19 @@ ${dz.sub}             <button class="zt-curto zt-cli${cli?"":" zt-cli-sem"}" onc
 // F271 · no celular a conversa ocupa a tela, como no WhatsApp; a seta volta à lista
 // como no WhatsApp: a conversa fecha (abrir é ler) e volta à lista com a bolinha, para responder depois
 // F1326 · a conversa lida sem resposta sai das Novas sem responder (decisão do Paulo, 15.12.2026)
-async function dispensarZap(){
-  const c = zapConvs.find(x=>x.id===zapAberta); if(!c) return;
-  const em = new Date().toISOString();
+// F1390 · o botão aparece também com mensagem não lida, e Dispensar a marca como lida (o CSS escondia o botão)
+// F1444 · vale para toda conversa que conta em Novas (não lida, transferida, respondida por colega ou aguardando), também na linha da lista
+const dispensavelZap = c => !!c && c.status!=="resolvida" && (c.nao_lidas>0 || !!transfNovaZap(c) || colegaRespZap(c) || aguardaEquipeZap(c));
+async function dispensarZap(id=zapAberta){
+  const c = zapConvs.find(x=>x.id===id); if(!c) return;
+  const em = new Date().toISOString(), corpo = {dispensada_em:em, nao_lidas:0};
+  if(eu && c.atendente_id===eu.id) corpo.atendente_viu_em = em;   // tira também a marca de transferida e de respondida por colega
   try{ await api(`/rest/v1/zap_conversas?id=eq.${c.id}`,{method:"PATCH",
-    headers:{Prefer:"return=minimal"}, body:JSON.stringify({dispensada_em:em})}); }
+    headers:{Prefer:"return=minimal"}, body:JSON.stringify(corpo)}); }
   catch(e){ return aviso(msgErro(e)); }
-  c.dispensada_em = em; voltarListaZap(); aviso("Dispensada: sai das Novas até o cliente escrever de novo");
+  Object.assign(c, corpo);
+  if(id===zapAberta) voltarListaZap(); else pintarListaZap();
+  aviso("Dispensada: sai das Novas até o cliente escrever de novo");
 }
 async function marcarNaoLida(){
   const c = zapConvs.find(x=>x.id===zapAberta); if(!c) return;
@@ -22826,7 +22845,9 @@ function ditarZap(){
   r.onresult = e => { let fim = "", parcial = "";
     for(const x of e.results) (x.isFinal ? (fim += x[0].transcript + " ") : (parcial += x[0].transcript));
     dito = fim.trim(); const campo = document.getElementById("zap-txt");
-    if(campo && zapAberta===conv){ campo.value = [antes, (fim + parcial).trim()].filter(Boolean).join(" "); travaZap(); } };
+    if(campo && zapAberta===conv){ campo.value = [antes, (fim + parcial).trim()].filter(Boolean).join(" ");
+      if(!antes){ const i = inicioMaiusculo(campo.value); if(i>=0) campo.value = campo.value.slice(0,i) + campo.value[i].toLocaleUpperCase("pt-BR") + campo.value.slice(i+1); }
+      travaZap(); } };
   r.onerror = e => { if(e.error==="not-allowed") aviso("O navegador não liberou o microfone para o ditado"); };
   r.onend = () => { _ditado = null; const b = document.getElementById("zap-ditar"); if(b) b.classList.remove("gravando");
     if(dito && zapAberta===conv) corrigirZap(); };
@@ -23261,6 +23282,46 @@ document.addEventListener("click", ev=>{
   copiar(ex.senha, "Senha copiada");
   api(`/rest/v1/credencial_vis`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({credencial_id:ex.credId, colaborador_id:eu.id})}).catch(()=>{});
 });
+
+// F1443 · a mensagem ao cliente começa com maiúscula (pedido do Paulo, 24.12.2026). A troca aparece no campo quando a
+// primeira palavra termina (espaço ou quebra de linha), o Ctrl+Z logo em seguida a desfaz, e a letra posta minúscula à mão
+// fica minúscula. Não toca link, e-mail, número, atalho "/" nem grafia mista (eSocial). WhatsApp, painel lateral e ditado.
+const CAMPOS_MAIUSC = ["zap-txt", "pp-zap-txt"];
+function inicioMaiusculo(texto){
+  const m = /^(\s*)(\S+)/.exec(texto||""); if(!m) return -1;
+  const w = m[2].replace(/[.,;:!?…]+$/, "");
+  if(!/^\p{Ll}/u.test(w) || /\p{Lu}/u.test(w.slice(1)) || /[@\/\d_]|^www\.|\.\p{L}/u.test(w)) return -1;
+  return m[1].length;
+}
+function maiusculaInicial(t){
+  const i = inicioMaiusculo(t.value); if(i<0) return false;
+  t.setRangeText(t.value[i].toLocaleUpperCase("pt-BR"), i, i+1, "preserve");
+  t._maiusc = {i, val: t.value};
+  t.dispatchEvent(new Event("input"));   // rascunho e altura do campo acompanham
+  return true;
+}
+document.addEventListener("input", e=>{
+  const t = e.target; if(!t || !CAMPOS_MAIUSC.includes(t.id)) return;
+  if(t.value.trim().length<=1) t._maiusc = null;   // 1ª letra de mensagem nova (o teclado do celular nem sempre gera keydown)
+  if(t._maiusc) return;
+  if(!(e.inputType==="insertLineBreak" || (e.inputType==="insertText" && /^\s$/.test(e.data||"")))) return;
+  if(!/^\s*\S+$/.test(t.value.slice(0, t.selectionStart - 1))) return;   // só ao fechar a 1ª palavra
+  maiusculaInicial(t);
+}, true);
+document.addEventListener("keydown", e=>{
+  const t = e.target; if(!t || !CAMPOS_MAIUSC.includes(t.id)) return;
+  if(!t.value){ t._maiusc = null; return; }   // campo vazio: mensagem nova
+  const k = t._maiusc;
+  if(k && k.val===t.value && (e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z"){   // Ctrl+Z logo depois: volta a minúscula
+    e.preventDefault(); t.setRangeText(t.value[k.i].toLocaleLowerCase("pt-BR"), k.i, k.i+1, "preserve");
+    t._maiusc = {i:k.i, val:null}; t.dispatchEvent(new Event("input")); return; }
+  if(e.key==="Enter" && !e.shiftKey && !k && !/\s/.test(t.value.trim())) maiusculaInicial(t);   // "ok" + Enter
+}, true);
+document.addEventListener("click", e=>{
+  const b = e.target && e.target.closest && e.target.closest("#zap-enviar,#pp-zap-env"); if(!b) return;
+  const t = document.getElementById(b.id==="zap-enviar" ? "zap-txt" : "pp-zap-txt");
+  if(t && t.value && !t._maiusc && !/\s/.test(t.value.trim())) maiusculaInicial(t);   // uma palavra pelo botão
+}, true);
 // F588 · Colaborador Claude: a pré-gravação (anotação, tarefa, peça, análise, Prazo da IA, regra proposta) só entra no caso com o ok
 // do administrador ou do revisor indicado (rpc colab_aprovar). Caderno de regras e placar de 30 dias, só o administrador.
 const COLAB_TIPO = {anotacao:"Anotação", tarefa:"Tarefa", peca:"Peça", analise:"Análise", prazo_ia:"Prazo da IA", regra:"Regra proposta"};
@@ -24991,9 +25052,10 @@ function botaoZapCliente(cliId){
   const zs = D.zapFicha||[];
   if(!zs.length) return "";
   const n = zs.reduce((s,z)=>s+(z.nao_lidas||0),0);
-  return `<button class="btn-mini" onclick="verZapCliente('${cliId}')"
+  // F1442 · um clique abre a conversa ao lado; dois cliques abrem a tela do WhatsApp do cliente (pedido do Paulo, 24.12.2026)
+  return `<button class="btn-mini" onclick="zapCliClique(this,'${cliId}')"
     style="background:#EDF8F1;border-color:#BFE3CC;color:#128C4B;font-weight:500"
-    title="ler as mensagens de WhatsApp deste cliente">${iconeFonte("zap")}${n?` <b>${n}</b><span class="sr-only"> nova${n>1?"s":""}</span>`:""}</button>`;
+    title="um clique: conversa ao lado · dois cliques: tela do WhatsApp">${iconeFonte("zap")}${n?` <b>${n}</b><span class="sr-only"> nova${n>1?"s":""}</span>`:""}</button>`;
 }
 // F845 · Agendar: o advogado pede e a assistente virtual escreve ao cliente, oferece as vagas e agenda (plano aprovado em 28.11.2026)
 const PROF_AG = [["paulo","Dr. Paulo"],["marcos","Dr. Marcos"],["amanda","Dra. Amanda"]];
@@ -25153,6 +25215,17 @@ async function enviarAgendarIA(cliId){
 async function fichaComZap(cliId){ await abrirFicha(cliId); if(clienteAberto===cliId) await zapAoLado(cliId); }
 // no celular não há "ao lado": a conversa cobriria a ficha que a pessoa pediu para ver (teste da colaboradora, 02.11.2026)
 const zapAoLado = cliId => celular() ? null : verZapCliente(cliId);
+// F1449 · o painel ao lado recolhe a lista e desloca o botão: o 1º clique espera 400 ms pelo 2º antes de abrir o painel
+let _zapCliq = null;
+function zapCliClique(bt, cliId){
+  if(_zapCliq){ clearTimeout(_zapCliq); _zapCliq = null; bt.classList.remove("zap-espera"); return zapTelaCli(cliId); }
+  bt.classList.add("zap-espera");
+  _zapCliq = setTimeout(()=>{ _zapCliq = null; bt.classList.remove("zap-espera"); verZapCliente(cliId); }, 400);
+}
+function zapTelaCli(cliId){
+  const zs = D.zapFicha||[], z = zs.find(x=>x.cliente_id===cliId) || zs[0];
+  if(z) zapNaTela(z.id);
+}
 async function verZapCliente(cliId){
   const zs = D.zapFicha||[]; if(!zs.length) return;
   const ids = zs.map(z=>z.id).join(",");
@@ -28728,7 +28801,7 @@ function cabecalhoAtendimento(c, cd, vis){
       <span class="mono">${c.cpf ? `<span class="cop" data-cop="${esc(c.cpf)}" data-cop-msg="CPF copiado" title="clique para copiar">${fmtCpf(c.cpf)}</span>` : "CPF —"}</span>
       ${dn ? `<span class="meio-sub" title="${esc(fmt(dn))}">${idadeDe(c.dn)} anos</span>` : ""}</div>
       <div class="atend-dados">${c.telefone ? `${esc(c.telefone)} · ` : ""}${cr ? `Meu INSS com senha guardada <button class="olho" title="copiar senha (fica registrado)" onclick="copiarCred('${cr.id}')">📋</button><button class="olho" title="ver (fica registrado)" onclick="verCred('${cr.id}')">👁</button>` : `Meu INSS: senha não guardada <button type="button" class="adr-link" onclick="irSubCad('identificacao')">Guardar</button>`}</div></div>
-    <span class="atend-acoes">${zap ? `<button type="button" class="btn-mini" onclick="${zap}" title="${(D.zapFicha||[]).length ? "ler o histórico do WhatsApp" : "abrir o WhatsApp"}" aria-label="WhatsApp">${iconeFonte("zap")}</button>` : ""}
+    <span class="atend-acoes">${zap ? `<button type="button" class="btn-mini" onclick="${(D.zapFicha||[]).length ? `zapCliClique(this,'${c.id}')` : zap}" title="${(D.zapFicha||[]).length ? "um clique: conversa ao lado · dois cliques: tela do WhatsApp" : "abrir o WhatsApp"}" aria-label="WhatsApp">${iconeFonte("zap")}</button>` : ""}
       <button type="button" class="btn-mini atend-notas-bt" onclick="atendNotas()" aria-controls="atend-conversa" aria-expanded="${notasAbertas()}">Anotações ${nNotas}</button>
       ${concluir}
       <button type="button" class="btn-mini" onclick="sairModoAtendimento('${c.id}')" title="Sair do modo atendimento">Sair<span class="fp2-sr"> do modo atendimento</span></button></span>
@@ -45147,7 +45220,7 @@ async function usarDnCnis(cliId){
   const dn = v.slice(8,10)+v.slice(5,7)+v.slice(0,4);   // o cadastro guarda DDMMAAAA
   try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({dn})}); }
   catch(e){ return aviso("Não foi possível guardar; tente de novo"); }
-  c.dn = dn; repintarFicha(); aviso("Nascimento igual ao do CNIS", false);
+  c.dn = dn; await lembretesDaIdade(c); repintarFicha(); aviso("Nascimento igual ao do CNIS", false);
 }
 function editarCampo(campo, cliId){
   if(semCadastro()) return;   // F425 · o clique no campo também abria o editor nos níveis 0 e 1
@@ -45198,6 +45271,7 @@ async function salvarCampo(campo, cliId){
   }catch(e){ return aviso(/duplicate|unique/i.test(e.message) ? "Esse CPF já está em outro cadastro"
                                                              : "Não foi possível guardar — tente de novo"); }
   c[campo]=novo;
+  if(campo==="dn") await lembretesDaIdade(c);
   reindexarCliente(c);
   aviso(`${CAMPOS_CLI[campo].rot} atualizado ✔`);
   montarSidebar(); abrirFicha(cliId);
@@ -60660,18 +60734,57 @@ async function guardarEndereco(cliId){
 // "neste ato representado(a) por …". Sem representante, as peças não mudam.
 const QUALIDADES_REP = ["curadora","curador","mãe","pai","tutora","tutor","procuradora","procurador"];
 function representanteDe(c){ const r=((c||{}).campos||{}).representante; return r && r.nome ? r : null; }
-// o trecho que entra depois do CEP na qualificação: concorda com o sexo do
-// cliente, porque é ELE quem é representado
+// F1446 · aos 16, 18 e 21 anos do cliente menor representado, um lembrete na data; o representante sai apenas à mão
+const MARCOS_IDADE = {
+  16: "fez 16 anos: passa de representado a assistido; procuração, contrato e declarações com a assinatura do cliente e do representante",
+  18: "fez 18 anos: conferir se o representante ainda é necessário (curatela) antes de retirá-lo; novos documentos assinados pelo próprio cliente",
+  21: "fez 21 anos: cessa a cota de pensão por morte, salvo invalidez, deficiência intelectual ou mental ou deficiência grave (Lei 8.213/91, art. 77, § 2º, II); conferir benefícios em curso"
+};
+async function lembretesDaIdade(c){
+  const rep = c && c.campos && c.campos.representante, nasc = c && c.dn ? dnIso(c.dn) : null;
+  if(!rep || !nasc || idadeDe(c.dn)>=18 || /curador|procurador/i.test(rep.qualidade||"")) return;
+  const meus = (D.lembretes||[]).filter(l => l.cliente_id===c.id && l.ativo!==false && l.detalhes && l.detalhes.origem==="representante");
+  for(const [n, txt] of Object.entries(MARCOS_IDADE)){
+    const dia = (+nasc.slice(0,4) + +n) + (nasc.slice(4)==="-02-29" ? "-03-01" : nasc.slice(4));
+    const ja = meus.find(l => l.detalhes.marco===+n);
+    if(dia <= hoje() || (ja && ja.proximo_em===dia)) continue;
+    try{
+      if(ja){   // o nascimento foi corrigido: o lembrete acompanha
+        await api(`/rest/v1/lembretes?id=eq.${ja.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({proximo_em:dia})});
+        ja.proximo_em = dia; continue;
+      }
+      const [l] = await api(`/rest/v1/lembretes`,{method:"POST",headers:{Prefer:"return=representation"},
+        body:JSON.stringify({cliente_id:c.id, tipo:"geral", titulo:`${(c.nome||"Cliente").split(" ")[0]} ${txt}`,
+          detalhes:{origem:"representante", marco:+n}, intervalo_meses:null, proximo_em:dia, criado_por:eu.id})});
+      if(l) (D.lembretes=D.lembretes||[]).push(l);
+    }catch(e){ return aviso(`O lembrete dos ${n} anos não gravou; crie-o pela ficha`); }
+  }
+}
 // F1439 · dos 16 aos 18 anos o cliente é ASSISTIDO, e não representado (CC, art. 1.634, VII)
 function verboRepresentante(c){
   const i = c && c.dn ? idadeDe(c.dn) : null, raiz = i!=null && i>=16 && i<18 ? "assistid" : "representad";
   return raiz + (({F:"a",M:"o"})[civilDe(c).sexo] || "o(a)");
 }
+// o trecho que entra depois do CEP na qualificação: concorda com o sexo do
+// cliente, porque é ELE quem é representado
 function fraseRepresentante(c){
   const r = representanteDe(c); if(!r) return "";
   const rep = verboRepresentante(c);
   return `, neste ato ${rep} por ${r.nome}${r.cpf?`, inscrito(a) no CPF nº ${fmtCpf(r.cpf)}`:""}${
     r.qualidade?`, na qualidade de ${r.qualidade}`:""}`;
+}
+// F1447 · quem assina com representante: ele, pelo cliente representado; os dois, dos 16 aos 18 anos (assistido).
+// Só o bloco do cliente muda; o do declarante, o do escritório e o dos advogados ficam como estão
+const RX_ASSIN_CLIENTE = /(_{10,})\n(<NOMESEGURADO>(?:\nContratante)?|Assinatura do \(a\) Representado \(a\)|Assinatura e identificação do \(a\) requerente ou representante legal)(?=\n|$)/g;
+function assinaturaRepresentante(txt, c){
+  const r = representanteDe(c); if(!r) return txt;
+  const verbo = verboRepresentante(c), nome = r.nome.toLocaleUpperCase("pt-BR"), cpf = r.cpf ? `CPF nº ${fmtCpf(r.cpf)}` : "";
+  return txt.replace(RX_ASSIN_CLIENTE, (_, linha, quem) => {
+    const cliente = `${linha}\n${quem}${quem.startsWith("<") ? "" : "\n<NOMESEGURADO>"}`;
+    return /^assistid/.test(verbo)
+      ? `${cliente}\n\n${linha}\n${nome}\n${["Assistente", r.qualidade, cpf].filter(Boolean).join(", ")}`
+      : `${cliente}\n${verbo} por ${[nome, r.qualidade, cpf].filter(Boolean).join(", ")}`;
+  });
 }
 // F163 · o representante mora sob o nome: o ＋ ao lado do nome abre os campos
 // aqui, e preenchido ele aparece numa linha que se edita no clique
@@ -60721,6 +60834,7 @@ async function guardarRepresentante(cliId, tirar){
       body:JSON.stringify({campos})});
   }catch(e){ return aviso("Não foi possível guardar o representante — tente de novo"); }
   c.campos = campos;
+  if(nome) await lembretesDaIdade(c);
   aviso(nome ? "Representante legal guardado" : "Representante retirado", false);
   abrirFicha(cliId);
 }
@@ -61490,7 +61604,7 @@ ______________________________________
   beneficiario: {rot:"Declaração de Não Recebimento de Benefício", titulo:"DECLARAÇÃO DE RECEBIMENTO DE PENSÃO OU APOSENTADORIA EM OUTRO REGIME DE PREVIDÊNCIA", texto:
 `ANEXO XXIV — INSTRUÇÃO NORMATIVA PRES/INSS Nº 128, DE 28 DE MARÇO DE 2022
 
-Eu, <NOMESEGURADO>, portador(a) do CPF nº <CPF>, declaro, sob as penas do art. 299 do Código Penal, que:
+Eu, <NOMESEGURADO>, portador(a) do CPF nº <CPF><REPRESENTANTE>, declaro, sob as penas do art. 299 do Código Penal, que:
 
 ( X ) não recebo aposentadoria/pensão de outro regime e previdência.
 (   ) recebo aposentadoria/pensão de outro regime de previdência.
@@ -61688,7 +61802,7 @@ function preencherModeloDoc(txt, c, especie, marca, suprimir=true){
   };
   // F1359 · na prévia do gerador o dado do cliente vem entre marcas (\u0001 dado, \u0003 lacuna, \u0002 fim), que folhaDoc vira sublinhado
   if(marca) GD_MARCA.forEach(k=>{ const val=String(mapa[k]); mapa[k]=(val.includes(lac)?"\u0003":"\u0001")+val+"\u0002"; });
-  txt = txt.split("CEP <CEP>").join("CEP <CEP><REPRESENTANTE>");
+  txt = assinaturaRepresentante(txt, c).split("CEP <CEP>").join("CEP <CEP><REPRESENTANTE>");
   const t = Object.entries(mapa).reduce((t,[ph,val])=>t.split(ph).join(val), txt);
   return suprimir ? suprimirSemDado(t) : t;
 }
@@ -70873,9 +70987,10 @@ async function gdGravar(campo, el){
   const antes = ["nome","cpf","dn"].includes(campo) ? (c[campo]||"") : valCli(c, campo);
   if(String(antes)===v) return;
   if(!await salvarCliCampo(c.id, campo, v)) return;
+  if(campo==="dn") await lembretesDaIdade(c);
   if(campo==="nome" || campo==="cpf") reindexarCliente(c);
   gdDepois(`${({nome:"Nome",cpf:"CPF",dn:"Nascimento"})[campo] || (CAD_CAMPOS[campo]||{}).rot || campo} guardado`,
-    async()=>{ await salvarCliCampo(c.id, campo, antes); if(campo==="nome" || campo==="cpf") reindexarCliente(c); });
+    async()=>{ await salvarCliCampo(c.id, campo, antes); if(campo==="dn") await lembretesDaIdade(c); if(campo==="nome" || campo==="cpf") reindexarCliente(c); });
 }
 async function gdEndereco(){
   const c = D.cliPorId.get(_gd.cliId); if(!c) return;

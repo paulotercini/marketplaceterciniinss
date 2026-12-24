@@ -129,8 +129,8 @@ if (modo === "--saida") {
     const arqC = path.join(AQUI, "casos_ia", "_conferencia.json");
     const ant = fs.existsSync(arqC) ? JSON.parse(fs.readFileSync(arqC, "utf8")) : null;
     const total = casos.length, aprovados = casos.filter((c) => fs.existsSync(path.join(dir, c.nome, "avaliacao.json"))).length - ruins;
-    if (ant && ant.total === total && aprovados < ant.aprovados) {
-      console.error(`conferência: ${aprovados}/${total} acertos, menos que os ${ant.aprovados} da versão anterior; carimbo não gravado`); process.exit(1);
+    if (ant && total - aprovados > ant.total - ant.aprovados) {   // F1448 · conta as falhas: caso novo não abre folga
+      console.error(`conferência: ${aprovados}/${total} acertos, mais falhas que a versão anterior (${ant.aprovados}/${ant.total}); carimbo não gravado`); process.exit(1);
     }
     const hash = crypto.createHash("sha256").update(fs.readFileSync(path.join(AQUI, "..", "..", "zap_plantao", "index.ts"))).digest("hex");
     fs.writeFileSync(arqC, JSON.stringify({ zap_plantao_sha256: hash, aprovados, total, em: new Date().toISOString().slice(0, 10) }, null, 2) + "\n");

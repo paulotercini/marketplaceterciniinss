@@ -128,6 +128,21 @@ create temp table pg2 as select zap_plantao_pegar((select id from m8)) j;
 insert into r select 'p19 o advogado da ficha vale primeiro', (select j->>'advogado' from pg2) = 'Dra. Amanda Garcez';
 insert into r select 'p20 telefone principal: a etapa vai', (select j->'cliente'->>'mesmo_telefone' from pg2) = 'true'
   and (select j->'cliente'->'casos'->0->>'etapa' from pg2) = 'aguardando perícia';
+-- F1448 · o representante legal da ficha vai com nome e qualidade, sem CPF; procurador e ficha sem representante, nulo
+insert into r select 'p20a sem representante: nulo', (select j->'cliente'->'representante' from pg2) = 'null'::jsonb;
+create temp table f1448(q text, rep jsonb);
+do $$ declare q text; m uuid; begin
+  foreach q in array array['mãe','procuradora'] loop
+    update clientes set campos = campos || jsonb_build_object('representante', jsonb_build_object('nome','Benedita Ficta','cpf','00000000000','qualidade',q)) where id = 'cccccccc-0000-0000-0000-000000000001';
+    insert into zap_mensagens (conversa_id, direcao, texto, bot_ia) select id, 'entrada', 'oi', null from v returning id into m;
+    update zap_mensagens set bot_ia = 'plantao:pedida' where id = m;
+    insert into f1448 select q, zap_plantao_pegar(m)->'cliente'->'representante';
+    delete from zap_mensagens where id = m;
+  end loop;
+  update clientes set campos = campos - 'representante' where id = 'cccccccc-0000-0000-0000-000000000001';
+end $$;
+insert into r select 'p20b mãe: nome e qualidade, sem CPF', (select rep from f1448 where q = 'mãe') = '{"nome":"Benedita Ficta","qualidade":"mãe"}'::jsonb;
+insert into r select 'p20c procurador não entra', (select rep from f1448 where q = 'procuradora') = 'null'::jsonb;
 select zap_plantao_aplicar((select id from m8), 'equipe', 'A Dra. Amanda foi avisada com prioridade.', 'Dr. Paulo Tercini', true, 'perícia amanhã', '', '');
 insert into r select 'p21 urgente vai ao advogado que o cliente pediu, com o aviso',
   exists (select 1 from mencoes where para_id = 'aaaaaaaa-0000-0000-0000-000000000001' and texto like '⚠ URGENTE%perícia amanhã%');

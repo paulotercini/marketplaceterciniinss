@@ -704,18 +704,57 @@ async function guardarEndereco(cliId){
 // "neste ato representado(a) por …". Sem representante, as peças não mudam.
 const QUALIDADES_REP = ["curadora","curador","mãe","pai","tutora","tutor","procuradora","procurador"];
 function representanteDe(c){ const r=((c||{}).campos||{}).representante; return r && r.nome ? r : null; }
-// o trecho que entra depois do CEP na qualificação: concorda com o sexo do
-// cliente, porque é ELE quem é representado
+// F1446 · aos 16, 18 e 21 anos do cliente menor representado, um lembrete na data; o representante sai apenas à mão
+const MARCOS_IDADE = {
+  16: "fez 16 anos: passa de representado a assistido; procuração, contrato e declarações com a assinatura do cliente e do representante",
+  18: "fez 18 anos: conferir se o representante ainda é necessário (curatela) antes de retirá-lo; novos documentos assinados pelo próprio cliente",
+  21: "fez 21 anos: cessa a cota de pensão por morte, salvo invalidez, deficiência intelectual ou mental ou deficiência grave (Lei 8.213/91, art. 77, § 2º, II); conferir benefícios em curso"
+};
+async function lembretesDaIdade(c){
+  const rep = c && c.campos && c.campos.representante, nasc = c && c.dn ? dnIso(c.dn) : null;
+  if(!rep || !nasc || idadeDe(c.dn)>=18 || /curador|procurador/i.test(rep.qualidade||"")) return;
+  const meus = (D.lembretes||[]).filter(l => l.cliente_id===c.id && l.ativo!==false && l.detalhes && l.detalhes.origem==="representante");
+  for(const [n, txt] of Object.entries(MARCOS_IDADE)){
+    const dia = (+nasc.slice(0,4) + +n) + (nasc.slice(4)==="-02-29" ? "-03-01" : nasc.slice(4));
+    const ja = meus.find(l => l.detalhes.marco===+n);
+    if(dia <= hoje() || (ja && ja.proximo_em===dia)) continue;
+    try{
+      if(ja){   // o nascimento foi corrigido: o lembrete acompanha
+        await api(`/rest/v1/lembretes?id=eq.${ja.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({proximo_em:dia})});
+        ja.proximo_em = dia; continue;
+      }
+      const [l] = await api(`/rest/v1/lembretes`,{method:"POST",headers:{Prefer:"return=representation"},
+        body:JSON.stringify({cliente_id:c.id, tipo:"geral", titulo:`${(c.nome||"Cliente").split(" ")[0]} ${txt}`,
+          detalhes:{origem:"representante", marco:+n}, intervalo_meses:null, proximo_em:dia, criado_por:eu.id})});
+      if(l) (D.lembretes=D.lembretes||[]).push(l);
+    }catch(e){ return aviso(`O lembrete dos ${n} anos não gravou; crie-o pela ficha`); }
+  }
+}
 // F1439 · dos 16 aos 18 anos o cliente é ASSISTIDO, e não representado (CC, art. 1.634, VII)
 function verboRepresentante(c){
   const i = c && c.dn ? idadeDe(c.dn) : null, raiz = i!=null && i>=16 && i<18 ? "assistid" : "representad";
   return raiz + (({F:"a",M:"o"})[civilDe(c).sexo] || "o(a)");
 }
+// o trecho que entra depois do CEP na qualificação: concorda com o sexo do
+// cliente, porque é ELE quem é representado
 function fraseRepresentante(c){
   const r = representanteDe(c); if(!r) return "";
   const rep = verboRepresentante(c);
   return `, neste ato ${rep} por ${r.nome}${r.cpf?`, inscrito(a) no CPF nº ${fmtCpf(r.cpf)}`:""}${
     r.qualidade?`, na qualidade de ${r.qualidade}`:""}`;
+}
+// F1447 · quem assina com representante: ele, pelo cliente representado; os dois, dos 16 aos 18 anos (assistido).
+// Só o bloco do cliente muda; o do declarante, o do escritório e o dos advogados ficam como estão
+const RX_ASSIN_CLIENTE = /(_{10,})\n(<NOMESEGURADO>(?:\nContratante)?|Assinatura do \(a\) Representado \(a\)|Assinatura e identificação do \(a\) requerente ou representante legal)(?=\n|$)/g;
+function assinaturaRepresentante(txt, c){
+  const r = representanteDe(c); if(!r) return txt;
+  const verbo = verboRepresentante(c), nome = r.nome.toLocaleUpperCase("pt-BR"), cpf = r.cpf ? `CPF nº ${fmtCpf(r.cpf)}` : "";
+  return txt.replace(RX_ASSIN_CLIENTE, (_, linha, quem) => {
+    const cliente = `${linha}\n${quem}${quem.startsWith("<") ? "" : "\n<NOMESEGURADO>"}`;
+    return /^assistid/.test(verbo)
+      ? `${cliente}\n\n${linha}\n${nome}\n${["Assistente", r.qualidade, cpf].filter(Boolean).join(", ")}`
+      : `${cliente}\n${verbo} por ${[nome, r.qualidade, cpf].filter(Boolean).join(", ")}`;
+  });
 }
 // F163 · o representante mora sob o nome: o ＋ ao lado do nome abre os campos
 // aqui, e preenchido ele aparece numa linha que se edita no clique
@@ -765,6 +804,7 @@ async function guardarRepresentante(cliId, tirar){
       body:JSON.stringify({campos})});
   }catch(e){ return aviso("Não foi possível guardar o representante — tente de novo"); }
   c.campos = campos;
+  if(nome) await lembretesDaIdade(c);
   aviso(nome ? "Representante legal guardado" : "Representante retirado", false);
   abrirFicha(cliId);
 }
