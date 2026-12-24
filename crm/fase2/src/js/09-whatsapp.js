@@ -314,7 +314,8 @@ function pintarConversaGuardando(){
   }
   const cx2 = document.getElementById("zap-msgs"); if(cx2 && !noFim){ _zapColado = false; cx2.scrollTop = y; }
   const t2 = document.getElementById("zap-txt");
-  if(t2 && txt){ t2.value = txt; travaZap(); if(foco) t2.focus(); }
+  if(t2 && txt){ t2.value = txt; travaZap(); }
+  if(t2 && foco) t2.focus();   // F1419 · campo vazio também volta ao foco: as primeiras letras da mensagem seguinte iam para fora do campo
 }
 // F982 · fotos, vídeos e prévias de link carregam depois do desenho e empurravam a conversa para mensagens antigas.
 // Até a pessoa rolar, buscar ou ir a uma mensagem, a conversa acompanha a última mensagem.
@@ -555,7 +556,10 @@ ${dz.sub}             <button class="zt-curto zt-cli${cli?"":" zt-cli-sem"}" onc
      </div>`;
   pintarPainelZap(c, true);
   const t = document.getElementById("zap-txt");
-  t.oninput = ()=>{ sugerirFrases(); travaZap(); guardarRascZap(c.id, t.value); };
+  // F1419 · a altura (que obriga o navegador a refazer o desenho da tela) sai uma vez por quadro: a cada tecla, digitar travava
+  let quadro = 0;
+  t.oninput = ()=>{ sugerirFrases(); travaZap(true); guardarRascZap(c.id, t.value);
+    if(!quadro) quadro = requestAnimationFrame(()=>{ quadro = 0; travaZap(); }); };
   t.onfocus = travaZap;   // F1261: texto posto sem input (rascunho, sugestão) não fica preso em uma linha
   // F1274 · todo valor posto por código (envio que falhou, rascunho, modelo) também recalcula a altura e a linha única
   const nat = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
