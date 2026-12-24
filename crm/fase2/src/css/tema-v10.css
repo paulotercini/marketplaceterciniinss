@@ -5558,6 +5558,8 @@ html[data-tema] .app.celular .esc-v12 .an-esc textarea:is(textarea,#z){max-heigh
 /* F1405 · Identificação: o clique no valor copia; o lápis (ou o nome do campo) edita */
 .cad-cop{cursor:copy;text-decoration:underline dotted var(--cinza-claro);text-underline-offset:3px}
 .cad-rep{cursor:auto}
+.cad-rep>.cad-mini{min-height:28px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:760px){.cad-rep>.cad-mini{min-height:40px}}
 .cad-campo[onclick] > label{cursor:pointer}
 html[data-sem-cad] .cad-campo > label{cursor:default}
 .cad-campo .cad-lap{padding:4px}
