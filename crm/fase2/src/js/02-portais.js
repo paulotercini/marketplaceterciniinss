@@ -1123,7 +1123,8 @@ async function aplicarTodasColetas(auto){
   aplicandoTodas = true;
   try{
     for(const [i, c] of lista.entries()){
-      aviso(`Importando ${i+1} de ${lista.length}…`, false, true);
+      // F1458 · a rodada automática corre calada: o "Importando" fica para o clique em Aplicar todas
+      if(!auto) aviso(`Importando ${i+1} de ${lista.length}…`, false, true);
       const [conferir, aplicar] = LOTE_FONTES[c.fonte].map(f => f && window[f]);
       try{
         if(conferir) await conferir(c.id);

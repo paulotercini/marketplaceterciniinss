@@ -2422,3 +2422,6 @@ Pedido do Paulo (24.12): ele não encontrava o Dispensar. A correção de 22.12 
 ## F1457 · Geral: tela piscando com "Importando" a cada minuto (v16.84, 24.12.2026)
 - Causa: uma coleta do e-Recursos chegou vazia (sem recurso e sem lotes) e ficou na fila; a rodada automática a repetia a cada minuto, mostrava "Importando 1 de 1" e recarregava o menu.
 - Correção: a coleta vazia sai da fila como aplicada, com o aviso "A coleta veio vazia" apenas no clique.
+
+## F1458 · Geral: importação automática sem o aviso "Importando" (v16.85, 24.12.2026)
+- Pedido do Paulo: a tela não deve chamar atenção a cada importação. A rodada automática (a cada minuto, no CRM aberto do administrador) deixa de mostrar "Importando N de M"; o aviso fica apenas no clique em Aplicar todas. Continua sem repintar a tela durante a rodada (F482/F485).
