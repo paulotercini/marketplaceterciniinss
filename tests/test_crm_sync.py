@@ -210,7 +210,11 @@ def test_data_de_lembrete_manifestacao_ou_atendimento_nao_vira_pericia():
                 "Avisar quando a perícia for marcada. Verificar em 05/11",
                 "Para as tarefas de 18/12/2026 (estudo pré-perícia) e de 22/12/2026 (orientação)",
                 "Fazer o estudo pré-perícia em 20/10",
-                "Preparar a avaliação social e enviar para o cliente até 07/12"]:
+                "A perícia deve ser agendada para depois de 10/01",
+    "Pode marcar a perícia ou se preferir deixa agendado para eu ligar pra ela no dia 14/01",
+    "Sem a perícia, o benefício encerra e o novo pedido só poderá ser feito em 17/01/2027",
+    "Conforme a perícia do INSS de 2016 (seção 2.1 do laudo)",
+    "Preparar a avaliação social e enviar para o cliente até 07/12"]:
         assert sync_todo.eventos_de(txt, d) == [], txt
 
 
@@ -222,7 +226,8 @@ def test_pericia_agendada_de_verdade_continua_virando_evento():
                       ("Perícia remarcada para o dia 20.10.2026 as 09:00", "2026-10-20"),
                       ("Perícia em Matão agendada para o dia 22/10 às 07h40", "2026-10-22"),
                       ("perícia de prorrogação foi agendada para o dia 27/10 às 10:00", "2026-10-27"),
-                      ("avaliação social para o dia 29/10/2026 às 13:00", "2026-10-29")]:
+                      ("avaliação social para o dia 29/10/2026 às 13:00", "2026-10-29"),
+                      ("AVALIAÇÃO SOCIAL DA APOSENTADORIA DA PESSOA COM DEFICIÊNCIA DIA 30/10/2026 às 07:00", "2026-10-30")]:
         evs = sync_todo.eventos_de(txt, d)
         assert evs and evs[0]["data"] == data, txt
 
