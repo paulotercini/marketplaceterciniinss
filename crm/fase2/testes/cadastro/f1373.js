@@ -107,7 +107,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("o ⋯ abre Sugestões", await m.evaluate(() => getComputedStyle(document.getElementById("fab-sug")).display !== "none"));
   await m.screenshot({ path: OUT + "/cel-ficha-aberto.png" });
   await m.click("#fab-juntos"); await m.waitForTimeout(200);
-  const alvo = await m.evaluate(() => { const b = [...document.querySelectorAll(".ajuda-bt,.cli-casos-seta")].find(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.top > 0 && r.bottom < innerHeight; }); if (!b) return null;
+  const alvo = await m.evaluate(() => { const b = document.createElement("button"); b.className = "ajuda-bt"; b.textContent = "?"; document.querySelector(".det-topo .cli-nml").append(b);   // F1423 · a seta do nome saiu: o "?" entra na página para medir a regra
     const r = b.getBoundingClientRect(), y = r.top + r.height / 2, fora = document.elementFromPoint(r.right + 8, y);
     return { cls: b.className, w: Math.round(r.width), pega: !!fora && (fora === b || b.contains(fora)) }; });
   conf(`o botão pequeno aceita o toque 8 px fora do desenho (${JSON.stringify(alvo)})`, alvo && alvo.pega);

@@ -2243,3 +2243,12 @@ Pedido do Paulo: a anotação criada pelo resumo da transcrição não oferecia 
 
 ## F1422 · Ficha: a aposentadoria sai da Identificação (24.12.2026, v16.56)
 Pedido do Paulo (24.12): a aposentadoria não aparece na Identificação, porque está no outro menu. A Futura, em Casos, existe apenas para quem tem card ou pré-caso movido a Futuro e não trazia a data por idade nem as datas escritas à mão; por isso o quadro Aposentadoria (caixaAposCadastro) mudou para o alto da janela Aposentadorias futuras (conteudoAposFuturas), com o + e o apagar. A janela abre pela Futura (Abrir), pelo aviso de direito alcançado e pelo botão Aposentadorias da aba Lembretes, este para todo cliente. A dobra passa a "Mais: contribuições, notas e dossiê". Nenhum dado foi apagado. Teste: testes/cadastro/f1422.js; f1412.js, identificacao180.js e novocliente.js ajustados.
+
+## F1423 · Ficha: idade na coluna do nome e sem a seta ao lado dele (24.12.2026, v16.56)
+
+Pedido do Paulo (23.12.2026, 23h56): a idade logo abaixo do nome e sem a seta que escolhia o caso.
+- `13-ficha.js`: nome e idade em `.cli-nm`, à direita da foto do WhatsApp (antes a idade começava sob a foto). Vale para Identificação, caso e pré-caso; o painel lateral já era assim.
+- Saíram `.cli-casos-seta` e `menuCasosDoCliente`. A lista abre pela aba **Casos ▾** (`menuProcessos`), com as mesmas opções.
+- Celular: a seta era o único acesso a Todos os processos, encerrados, Organizar, Novo pré-caso e Novo processo. A aba Casos ▾ passou a existir também sem caso e abre essa lista (`celIr`, `00-inicio.js`), no lugar de `escolherProcesso`, que segue na abertura da ficha com mais de um caso.
+- Quem não é advogado também vê Casos ▾ no cliente sem caso, para alcançar Novo processo.
+- Teste `f1423.js` (VP=pc|cel); `f320.js` e `f1373.js` ajustados.

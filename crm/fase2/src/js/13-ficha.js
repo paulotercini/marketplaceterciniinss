@@ -597,13 +597,10 @@ function pintarFicha(){
   <div class="det-topo">
     <div class="linha1">
       <button class="cel-voltar so-cel" onclick="fecharFicha()" title="voltar para a lista">‹</button>
-      ${/* o nome e a bolinha abrem o mapa dos casos (pedido do Paulo): em
-           que lista está cada um, e um clique leva direto ao processo */""}
       <span class="cli-bloco"><span class="cli-casos" title="clique para copiar o nome">
         ${(u=>u?`<img class="avatar foto-zap" src="${esc(u)}" alt="foto de ${esc(c.nome)} no WhatsApp" title="foto do WhatsApp — clique para ampliar" onclick="verFotoGrande(this.src)">`
-          :`<span class="avatar" style="--av:${corDoNome(c.nome)}">${esc(c.nome[0])}</span>`)(fotoDoCliente(c.id))}<h2 onclick="copiar('${escJs(c.nome)}','Nome copiado')">${esc(c.nome)}</h2>
-        <span class="cli-casos-seta" role="button" title="ver os casos deste cliente e em que lista está cada um" onclick="menuCasosDoCliente(event,'${cliId}')">▾</span>${/* F1180 · a etapa fora do Casos ao lado do nome */ (unCli || formCli) && temaV10() && !celular() ? stCli : ""}
-      </span>${idadeHtml(c.dn)}${temaV10() && celular() ? linhaAdvogado(c, chipParceria(c, ks)) : ""}</span>
+          :`<span class="avatar" style="--av:${corDoNome(c.nome)}">${esc(c.nome[0])}</span>`)(fotoDoCliente(c.id))}<span class="cli-nm"><span class="cli-nml"><h2 onclick="copiar('${escJs(c.nome)}','Nome copiado')">${esc(c.nome)}</h2>${/* F1180 · a etapa fora do Casos ao lado do nome */ (unCli || formCli) && temaV10() && !celular() ? stCli : ""}</span>${/* F1423 · a idade na coluna do nome, à direita da foto; a lista dos casos abre só pela aba Casos ▾ (Paulo, 23.12.2026) */idadeHtml(c.dn)}</span>
+      </span>${temaV10() && celular() ? linhaAdvogado(c, chipParceria(c, ks)) : ""}</span>
       ${/* F278 · o copiar o nome volta ao lado do nome (pedido do Paulo, 25.10.2026) */""}
       ${/* F101 · a parceria ao lado do nome, só quando existe: quem abre a
            ficha vê de cara que o caso é dividido com outro advogado */""}
@@ -646,7 +643,7 @@ function pintarFicha(){
       ${/* F668 · a aba Pré-caso saiu (onda 1, 21.11.2026): o pré-caso é caso em formação, no Casos ▾;
            sem caso nem pré-caso, o advogado vê o ＋ Pré-caso */""}
       ${/* F1168 · o item Pré-caso saiu do menu (pedido do Paulo, 10.12): o pré-caso aparece em Casos como "Em formação", e o Novo pré-caso mora lá */""}
-      ${ksR.length || pcDaFicha(c).n || (!soIdentificacao() && podeAtender()) ? `<button class="mt mt-proc ${abaAtiva===2?"on":""}" id="btn-processos"
+      ${ksR.length || pcDaFicha(c).n || !soIdentificacao() ? `<button class="mt mt-proc ${abaAtiva===2?"on":""}" id="btn-processos"
         title="${(kk=>kk?"caso aberto: "+esc(tituloCaso(kk)):"escolher o caso do cliente")(casoSel&&D.casoPorId.get(casoSel))}">Casos${
           (n=>n>1?` (${n})`:"")(processosDe(ksR).length + pcDaFicha(c).lista.length)} ▾</button>` : ""}
       ${/* F1180 · a aba da etapa (Orientação, Futura): a unidade visual do cliente sem caso em andamento */""}

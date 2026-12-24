@@ -986,10 +986,6 @@ function painelMensagensFicha(c, ks, evs){
 
 // pop-up "⚖️ Processos": escolher o processo certo sem errar o destino
 function fecharMenuProcessos(){ const m=document.getElementById("menu-processos"); if(m) m.remove(); }
-// o mesmo menu, aberto pelo nome/avatar do cliente no topo da ficha
-function menuCasosDoCliente(ev, cliId){
-  menuProcessos(ev, D.casosDoCliente.get(cliId)||[]);
-}
 // Caso em fase de PAGAMENTO não é mais um processo em andamento: o trabalho
 // jurídico acabou e o que falta é dinheiro entrar. Ele sai do menu ⚖️ e passa
 // a viver na aba 💰 Honorários — foi para isso que ela existe.

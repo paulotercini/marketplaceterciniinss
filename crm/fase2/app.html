@@ -602,7 +602,6 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .cli-casos{display:inline-flex;align-items:center;gap:10px;cursor:pointer;
     border-radius:10px;padding:2px 8px;margin:-2px -8px}
   @media (hover:hover) and (pointer:fine){.cli-casos:hover{background:var(--fundo)}}
-  .cli-casos-seta{color:var(--cinza);font-size:12px}
   .cli-st.semcaso{background:var(--borda-suave);color:var(--cinza)}
   .cli-st.atend{background:var(--p-laranja-3);color:var(--p-laranja-44)}
   @media (max-width:700px){ .cli-st{font-size:12px;padding:2px 6px} }
@@ -7298,8 +7297,6 @@ html[data-tema="v10"] .ltc .jn-tudo{position:static;order:99;flex:none;align-sel
 .cli-adv-parc .chip{margin:0}
 /* F818 · nome do responsável na mesma linha do rótulo (pedido do Paulo, 25.11.2026) */
 .cli-adv-l{white-space:nowrap}
-/* F672 · a ▾ abre os casos sozinha: alvo de toque de 24 px */
-.cli-casos-seta[role=button]{display:inline-flex;align-items:center;justify-content:center;min-width:24px;min-height:24px;cursor:pointer}
 .ma-d.ma-tem{border:0;padding:0;cursor:pointer;font:inherit;font-size:12px}
 /* ── auditoria visual de 23.11.2026 ── */
 /* 1 · caso no celular: o nome ganha a linha inteira (até duas linhas); os botões vão à linha da espécie */
@@ -8443,8 +8440,8 @@ html[data-tema="v10"] .app.celular.detalhe-aberto.fabs-on:not(:has(.meio.zap-v))
 body:has(.app.celular.detalhe-aberto .escrever.esc-aberto) #fab-juntos{display:none!important}
 /* alvo de toque de 44 px nos botões pequenos do celular, sem mudar o desenho (WCAG 2.5.8) */
 @media (pointer:coarse){
-  :is(.ajuda-bt,.cli-casos-seta,.rs5-lk){position:relative}
-  :is(.ajuda-bt,.cli-casos-seta,.rs5-lk,.esc-grav)::after{content:"";position:absolute;inset:-10px}
+  :is(.ajuda-bt,.rs5-lk){position:relative}
+  :is(.ajuda-bt,.rs5-lk,.esc-grav)::after{content:"";position:absolute;inset:-10px}
 }
 /* Configurações: a escolha com a mesma altura, borda e canto dos campos ao lado */
 .cfg-cx select{min-height:36px;padding:6px 8px;border:1px solid var(--borda);border-radius:8px;font-size:13px;background:var(--branco);color:inherit}
@@ -8632,6 +8629,9 @@ html[data-sem-cad] .cad-campo > label{cursor:default}
 html[data-tema] :is(.acao-card.on:is([data-estrela],[data-estrela-cli],[data-estrela-t]),.det-imp.on:not(.det-notas,.det-grav,.det-pasta),.pcl-imp.on,.tq-imp.on,.tl-sinal.imp.on,.an-est[aria-pressed="true"],span.an-imp,.an-imp[aria-pressed="true"],.lista-item[data-v="importante"] .ic,.ic-imp,#z#z) svg path{fill:var(--p-ambar-8);stroke:var(--p-laranja-32)}
 .det-imp.on:not(.det-notas,.det-grav,.det-pasta){border-color:var(--p-ambar-8);background:var(--p-ambar-4)}
 /* F1412 · a idade em letra pequena logo abaixo do nome, na ficha e no painel lateral */
+/* F1423 · nome e idade na mesma coluna, à direita da foto */
+.cli-nm{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.cli-nml{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%}
 .cli-idade{white-space:nowrap;font-size:12px;font-weight:400;line-height:1.3;color:var(--cinza)}
 #pcli .pcl-quem{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 </style>
@@ -9053,18 +9053,21 @@ let celInicio = false;
 let celSo = "";
 // F677 · o menu do celular é Casos, Cadastro, Prazos, Perícias e Honorários (pedido do Paulo, 21.11.2026); Casos reúne
 // os andamentos (botões Escritório, INSS, CRPS, Judicial), o resumo e os dados do benefício; "and" e "caso" ficam como sinônimos
-function celIr(qual, escolher, so){
+function celIr(qual, escolher, so, ev){
+  const eraCasos = celAba==="casos";
   celInicio = qual==="inicio"; celSo = so || "";
   if(celInicio){ repintarFicha(); const r = document.querySelector(".det-rolagem"); if(r) r.scrollTop = 0; return; }
   if(qual==="and" || qual==="caso") qual = "casos";
   if(qual==="casos" && escolher) subAba = "escritorio";   // F680 · sem o botão Escritório, o toque em Casos volta a ele
-  // com mais de um caso, o toque em Casos abre a escolha do caso
-  const ks = escolher && qual==="casos" ? (D.casosDoCliente.get(clienteAberto)||[]).filter(k=>k.fase!=="encerrado") : [];
+  // F1423 · com mais de um caso, sem caso ou já em Casos, o toque abre a mesma lista do computador (todos, encerrados, pré-casos e novos): é o único acesso a ela
+  const ks = D.casosDoCliente.get(clienteAberto)||[], lista = escolher && qual==="casos" && (eraCasos || !ks.length || ks.filter(k=>k.fase!=="encerrado").length>1);
+  const abrirLista = ()=>menuProcessos({stopPropagation(){ if(ev) ev.stopPropagation(); }, currentTarget:document.querySelector('.cel-abas [data-ca="casos"]')}, ks);
+  if(lista && !ks.length) return abrirLista();
   celAba = qual;
   abaAtiva = qual==="cad" ? 0 : qual==="hon" ? 4 : qual==="per" ? 3 : qual==="pz" ? 5 : qual==="pc" ? 6 : qual==="un" ? ABA_UNIDADE : 2;   // F326 · Prazos é a aba do cliente
   repintarFicha();
   const r = document.querySelector(".det-rolagem"); if(r) r.scrollTop = 0;
-  if(ks.length>1) escolherProcesso(clienteAberto, ks);
+  if(lista) abrirLista();
 }
 const celAbaNorm = () => abaAtiva===0 ? "cad" : abaAtiva===4 ? "hon" : abaAtiva===3 ? "per" : abaAtiva===5 ? "pz" : abaAtiva===6 ? "pc" : abaAtiva===ABA_UNIDADE ? "un" : "casos";
 function celCadIr(qual){ celCad = qual; const d = document.querySelector(".det-principal"); if(d) d.dataset.celCad = qual;
@@ -9076,12 +9079,12 @@ function celAbasHtml(c, ks, k, nPer, temHon){
   // F326 · a aba Prazos do celular é a do cliente (todos os casos), com o número dos vencidos em vermelho
   const z = (()=>{ try{ return prazosDoCliente(c.id); }catch(e){ return {total:0, venc:0}; } })();
   const un = etapaUnidade(c.id);   // F1180
-  const it = [ks.length && ["casos", `Casos${nNov?` <span class="ca-n">${nNov}</span>`:""}`], un && ["un", UN_ABA[un.etapa]], ["cad", "Identificação"],
+  const it = [["casos", `Casos ▾${nNov?` <span class="ca-n">${nNov}</span>`:""}`], un && ["un", UN_ABA[un.etapa]], ["cad", "Identificação"],
     (z.total || abaAtiva===5) && ["pz", `Lembretes${z.venc?` <span class="ca-n ca-venc" aria-label="${z.venc} vencido${z.venc>1?"s":""}">${z.venc}</span>`:""}`],
     nPer && ["per", "Perícias"], temHon && ["hon", "Honorários"]].filter(Boolean);
   it.unshift(["inicio", "‹ Início"]);
   return `<nav class="cel-abas" role="tablist" aria-label="Partes da ficha">${it.map(([q, r])=>
-    `<button role="tab" aria-selected="${celAba===q}" class="${celAba===q?"on":""}" onclick="celIr('${q}',1)">${r}</button>`).join("")}</nav>`;
+    `<button role="tab" data-ca="${q}" aria-selected="${celAba===q}" class="${celAba===q?"on":""}" onclick="celIr('${q}',1,'',event)">${r}</button>`).join("")}</nav>`;
 }
 // F1381 · a grade: o próximo prazo no alto e um cartão por parte da ficha, com resumo e contagem; cartão sem dado não aparece
 function celGradeIr(q, sub){ if(sub) subAba = sub; celIr(q, 0, sub); }
@@ -28043,13 +28046,10 @@ function pintarFicha(){
   <div class="det-topo">
     <div class="linha1">
       <button class="cel-voltar so-cel" onclick="fecharFicha()" title="voltar para a lista">‹</button>
-      ${/* o nome e a bolinha abrem o mapa dos casos (pedido do Paulo): em
-           que lista está cada um, e um clique leva direto ao processo */""}
       <span class="cli-bloco"><span class="cli-casos" title="clique para copiar o nome">
         ${(u=>u?`<img class="avatar foto-zap" src="${esc(u)}" alt="foto de ${esc(c.nome)} no WhatsApp" title="foto do WhatsApp — clique para ampliar" onclick="verFotoGrande(this.src)">`
-          :`<span class="avatar" style="--av:${corDoNome(c.nome)}">${esc(c.nome[0])}</span>`)(fotoDoCliente(c.id))}<h2 onclick="copiar('${escJs(c.nome)}','Nome copiado')">${esc(c.nome)}</h2>
-        <span class="cli-casos-seta" role="button" title="ver os casos deste cliente e em que lista está cada um" onclick="menuCasosDoCliente(event,'${cliId}')">▾</span>${/* F1180 · a etapa fora do Casos ao lado do nome */ (unCli || formCli) && temaV10() && !celular() ? stCli : ""}
-      </span>${idadeHtml(c.dn)}${temaV10() && celular() ? linhaAdvogado(c, chipParceria(c, ks)) : ""}</span>
+          :`<span class="avatar" style="--av:${corDoNome(c.nome)}">${esc(c.nome[0])}</span>`)(fotoDoCliente(c.id))}<span class="cli-nm"><span class="cli-nml"><h2 onclick="copiar('${escJs(c.nome)}','Nome copiado')">${esc(c.nome)}</h2>${/* F1180 · a etapa fora do Casos ao lado do nome */ (unCli || formCli) && temaV10() && !celular() ? stCli : ""}</span>${/* F1423 · a idade na coluna do nome, à direita da foto; a lista dos casos abre só pela aba Casos ▾ (Paulo, 23.12.2026) */idadeHtml(c.dn)}</span>
+      </span>${temaV10() && celular() ? linhaAdvogado(c, chipParceria(c, ks)) : ""}</span>
       ${/* F278 · o copiar o nome volta ao lado do nome (pedido do Paulo, 25.10.2026) */""}
       ${/* F101 · a parceria ao lado do nome, só quando existe: quem abre a
            ficha vê de cara que o caso é dividido com outro advogado */""}
@@ -28092,7 +28092,7 @@ function pintarFicha(){
       ${/* F668 · a aba Pré-caso saiu (onda 1, 21.11.2026): o pré-caso é caso em formação, no Casos ▾;
            sem caso nem pré-caso, o advogado vê o ＋ Pré-caso */""}
       ${/* F1168 · o item Pré-caso saiu do menu (pedido do Paulo, 10.12): o pré-caso aparece em Casos como "Em formação", e o Novo pré-caso mora lá */""}
-      ${ksR.length || pcDaFicha(c).n || (!soIdentificacao() && podeAtender()) ? `<button class="mt mt-proc ${abaAtiva===2?"on":""}" id="btn-processos"
+      ${ksR.length || pcDaFicha(c).n || !soIdentificacao() ? `<button class="mt mt-proc ${abaAtiva===2?"on":""}" id="btn-processos"
         title="${(kk=>kk?"caso aberto: "+esc(tituloCaso(kk)):"escolher o caso do cliente")(casoSel&&D.casoPorId.get(casoSel))}">Casos${
           (n=>n>1?` (${n})`:"")(processosDe(ksR).length + pcDaFicha(c).lista.length)} ▾</button>` : ""}
       ${/* F1180 · a aba da etapa (Orientação, Futura): a unidade visual do cliente sem caso em andamento */""}
@@ -32224,10 +32224,6 @@ function painelMensagensFicha(c, ks, evs){
 
 // pop-up "⚖️ Processos": escolher o processo certo sem errar o destino
 function fecharMenuProcessos(){ const m=document.getElementById("menu-processos"); if(m) m.remove(); }
-// o mesmo menu, aberto pelo nome/avatar do cliente no topo da ficha
-function menuCasosDoCliente(ev, cliId){
-  menuProcessos(ev, D.casosDoCliente.get(cliId)||[]);
-}
 // Caso em fase de PAGAMENTO não é mais um processo em andamento: o trabalho
 // jurídico acabou e o que falta é dinheiro entrar. Ele sai do menu ⚖️ e passa
 // a viver na aba 💰 Honorários — foi para isso que ela existe.
