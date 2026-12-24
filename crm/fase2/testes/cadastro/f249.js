@@ -135,7 +135,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(id => abrirFicha(id), cX.id); await p.waitForTimeout(600);
   const abas = await p.evaluate(() => [...document.querySelectorAll(".menu-topo .mt")].filter(e => e.offsetParent !== null).map(e => [...e.childNodes].filter(n => !(n.classList && n.classList.contains("mt-ponto"))).map(n => n.textContent).join("").trim()));
   const subs = await p.evaluate(() => [...document.querySelectorAll(".sub-menu button")].filter(e => e.offsetParent !== null).map(e => e.textContent.trim()));
-  conf(`a ficha mostra só o Cadastro (${abas.join(", ")}) com a Identificação (${subs.join(", ")})`, abas.join() === "Identificação" && subs.join() === "Identificação");
+  conf(`a ficha mostra só o Cadastro (${abas.join(", ")}) com a Identificação (${subs.join(", ")})`, abas.join() === "Identificação" && !subs.length);
   conf("F396 · no nível 0 a Identificação só se lê (sem lápis, sem Atualizar e sem Dossiê)", !(await vis(".idf-card .cad-lap")) && !(await vis(".idf-dz-run")) && !(await vis('.cad-mini[onclick*="Atualizando…"]')));
   const escCad = banco.escritas.length;
   await p.evaluate(id => { editarCad("nome", id); novoTelefone(id); }, cX.id); await p.waitForTimeout(300);
@@ -165,7 +165,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(id => fichaComZap(id), cX.id); await p.waitForTimeout(800);
   const abas1 = await p.evaluate(() => [...document.querySelectorAll(".menu-topo .mt")].filter(e => e.offsetParent !== null).map(e => [...e.childNodes].filter(n => !(n.classList && n.classList.contains("mt-ponto"))).map(n => n.textContent).join("").trim()));
   const subs1 = await p.evaluate(() => [...document.querySelectorAll(".sub-menu button")].filter(e => e.offsetParent !== null).map(e => e.textContent.trim()));
-  conf(`a Ficha do WhatsApp abre só a Identificação (${abas1.join(", ")} · ${subs1.join(", ")})`, abas1.join() === "Identificação" && subs1.join() === "Identificação");
+  conf(`a Ficha do WhatsApp abre só a Identificação (${abas1.join(", ")} · ${subs1.join(", ")})`, abas1.join() === "Identificação" && !subs1.length);
   conf("a conversa fica ao lado da Identificação, sem 'anotar' no caso", await vis("#painel-prazo .zap-b") && !(await vis("#painel-prazo .zl-acoes")));
   await p.evaluate(() => { fecharFicha && fecharFicha(); fecharPainelPrazo && fecharPainelPrazo(); });
 

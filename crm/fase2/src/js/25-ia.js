@@ -465,7 +465,7 @@ function barraPergunteIA(k, tema="", cliId=""){
   return `<form class="ia-barra" onsubmit="event.preventDefault();perguntarIA('${chave}',this.q.value,'${tema}')">
     <span class="ia-ic" aria-hidden="true">${IC_SVG.claude}</span>
     <input name="q" autocomplete="off" placeholder="${celular() ? "Pergunte à IA" : ph}" aria-label="${ph}">
-    <button type="submit" class="tl-bt forte">Perguntar</button>
+    <button type="submit" class="tl-bt">Perguntar</button>
     <div class="ia-resp" aria-live="polite">${conversaIA(itens)}</div></form>`;
 }
 // nas abas do cliente a barra usa o caso aberto ou o primeiro ativo; sem caso, fala pelo cliente

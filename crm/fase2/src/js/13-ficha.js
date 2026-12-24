@@ -603,7 +603,7 @@ function pintarFicha(){
         ${(u=>u?`<img class="avatar foto-zap" src="${esc(u)}" alt="foto de ${esc(c.nome)} no WhatsApp" title="foto do WhatsApp — clique para ampliar" onclick="verFotoGrande(this.src)">`
           :`<span class="avatar" style="--av:${corDoNome(c.nome)}">${esc(c.nome[0])}</span>`)(fotoDoCliente(c.id))}<h2 onclick="copiar('${escJs(c.nome)}','Nome copiado')">${esc(c.nome)}</h2>
         <span class="cli-casos-seta" role="button" title="ver os casos deste cliente e em que lista está cada um" onclick="menuCasosDoCliente(event,'${cliId}')">▾</span>${/* F1180 · a etapa fora do Casos ao lado do nome */ (unCli || formCli) && temaV10() && !celular() ? stCli : ""}
-      </span>${temaV10() && celular() ? linhaAdvogado(c, chipParceria(c, ks)) : ""}</span>
+      </span>${idadeHtml(c.dn)}${temaV10() && celular() ? linhaAdvogado(c, chipParceria(c, ks)) : ""}</span>
       ${/* F278 · o copiar o nome volta ao lado do nome (pedido do Paulo, 25.10.2026) */""}
       ${/* F101 · a parceria ao lado do nome, só quando existe: quem abre a
            ficha vê de cara que o caso é dividido com outro advogado */""}
@@ -631,7 +631,7 @@ function pintarFicha(){
       ${/* abas em pivot claro (espec. 7.2): texto limpo, sem emoji de ícone */""}
       ${/* Documentos saiu do menu (08.98): ele é passo do atendimento, e o
            atendimento começa no Cadastro — o botão está lá dentro */""}
-      <button class="mt ${abaAtiva===0?"on":""}" data-vv="0">Identificação${pontoAba(casoSel && D.casoPorId.get(casoSel), "cad")}</button>
+      <button class="mt ${abaAtiva===0?"on":""}" data-vv="0">Identificação${/* F1413 · sem aviso de dado que falta: a tela abre com a porcentagem do cadastro (Paulo, 23.12.2026) */""}</button>
       ${/* ⚖️ F48 · sempre visível: cliente sem análise vê o convite a fazer
            a primeira — é assim que o histórico começa a existir */""}
       ${/* F171 · a Análise de Direito mudou-se para dentro do Cadastro */""}
@@ -1031,20 +1031,22 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
   if(tela && cd==="identificacao") cd = "pa";   // F1173 · a trilha única começa no Primeiro atendimento e segue para a Análise   // F1172 · a tela do Atender é uma etapa só: a Análise de Direito, com o Primeiro atendimento dentro
   if(tela) for(const v of Object.keys(vis)) if(v!=="identificacao" && !ATEND_SUBS.has(v)) vis[v] = false;
   if(soIdentificacao()) for(const v of Object.keys(vis)) vis[v] = v==="identificacao";   // F249 · primeiro acesso; F355 · e o nível 1
+  // F1169 · o Atender mora no caso em formação (Casos), não na Identificação
+  const btAtend = soIdentificacao() || !podeAtender() || pcsVivos.length ? "" : `<button class="trilho-mais atend-novo"
+        title="abrir um atendimento novo — pode virar caso novo ou só lembrete"
+        onclick="novoAtendimento('${c.id}')">+ atendimento</button>`;
   return `
     ${tela ? cabecalhoAtendimento(c, cd, vis) : ""}
-    <div class="sub-menu" style="width:100%">
+    ${/* F1413 · na Identificação a linha repetia o menu e saiu (Paulo, 23.12.2026); o + atendimento foi para o cartão da porcentagem */""}
+    ${cd==="identificacao" ? "" : `<div class="sub-menu" style="width:100%">
       ${/* F277 · fora da tela de atendimento, o Cadastro é só a Identificação (pedido do Paulo); o que se abriu por um atalho
            (Documentos pelo "Nas outras abas") aparece enquanto está aberto */""}
       ${SUB_CAD.filter(([v])=>vis[v] && !tela && (v==="identificacao" || v===cd))
         .map(([v,r])=>`<button class="${cd===v?"on":""}" onclick="irSubCad('${v}')">${r}${
         v==="direito"&&analisesDe(c.id).length?` (${analisesDe(c.id).length})`:""}${
         v==="anotacoes"&&semCaso?` <span class="meio-sub">•</span>`:""}</button>`).join("")}
-      ${soIdentificacao() || !podeAtender() ? "" : !pcsVivos.length ? `<button class="trilho-mais atend-novo" style="align-self:center;margin-left:auto"
-        title="abrir um atendimento novo — pode virar caso novo ou só lembrete"
-        onclick="novoAtendimento('${c.id}')">+ atendimento</button>`
-        : ""}${/* F1169 · o Atender mora no caso em formação (Casos), não na Identificação */""}
-    </div>
+      ${btAtend}
+    </div>`}
     ${/* F176 · cliente mantido em Escritório: as três saídas no topo */""}
     ${/* F220 · na tela de atendimento o Desfecho e a Documentos fazem o papel da barra */""}
     ${!tela && (cd==="anotacoes"||cd==="direito") && (!ks.some(k=>k.fase!=="encerrado") || ks.some(k=>k.fase==="escritorio") || pcsVivos.length>0)
@@ -1061,38 +1063,7 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
          data que chega, não dado de cadastro (pedido do Paulo) */""}
     ${civilDoDossieCaixa(c)}
     ${qualificacaoCaixa(c)}
-    ${fichaIdentificacao(c, creds)}
-    ${(()=>{
-      return `
-    ${/* segundo cartão: quem este cliente é para o INSS e a quem ele se liga.
-         Eram três blocos soltos, cada um com moldura própria, empilhados
-         abaixo do cartão. Agora falam a mesma língua visual do de cima. */""}
-    ${/* F164 · o cartão inteiro só abre no ＋ (pedido do Paulo: tela limpa) */""}
-    ${/* F1167 · Parentes e amigos subiu para o lado do Contato (36-ficha) */""}
-    <details id="mais-opcoes" style="margin-top:14px"><summary style="cursor:pointer;color:var(--cinza)"><span class="cad-ic">${CAD_IC.engren}</span> Observações, pasta do Drive e agendamento</summary>
-      ${/* F23 · a credencial saiu daqui (a senha do Meu INSS já se cadastra no
-           próprio campo da grade). No lugar, o registro avulso: a observação
-           que não é andamento de caso nenhum — "prefere ligação de tarde",
-           "surdo do ouvido esquerdo", "quem ajuda é o sobrinho José". */""}
-      ${anEscrever("Escrever sobre o cliente", `id="ra-texto" title="Observação do cliente, que não é de caso nenhum"`, `onclick="novoRegistroAvulso('${c.id}')"`)}
-      ${((c.campos||{}).registros||[]).length ? anHtml("reg-"+c.id, ()=>anDeLista(((c.campos||{}).registros||[]).map((r, i)=>({...r, autor_id:r.quem,
-        est:anEstJs(c.id, "registros", r, i), itens:r.quem===eu.id ? [anIt("Apagar", `apagarRegistroAvulso('${c.id}',${i})`, " perigo")] : []}))), {casos:[], dias:AN_DIAS}) : ""}
-      <div class="form-linha">
-        <input id="pd-url" placeholder="colar o link da pasta deste cliente no Drive (opcional — sem link, a busca é pelo nome)"
-          value="${esc((c.campos||{}).pasta_drive||"")}" style="flex:1;min-width:260px">
-        <button onclick="salvarPasta('${c.id}')" title="Vincular pasta">Vincular<span class="sr-only"> pasta</span></button>
-      </div>
-      <div class="form-linha" style="align-items:center">
-        <span style="font-size:13px;color:var(--cinza)">${CAD_IC.agenda} Agendar atendimento:</span>
-        <select id="ag-tipo"><option value="002">002: cliente antigo</option><option value="001">001: cliente novo</option></select>
-        <input type="date" id="ag-data"><input type="time" id="ag-hora" value="09:00">
-        <button onclick="agendarAtendimento('${c.id}')" aria-label="Abrir no Google Agenda">${iconeFonte("gcal")} Abrir</button>
-        <button class="btn-mini" onclick="irSubCad('documentos')"
-          title="a lista do benefício, sugerida pelo sistema — marcar, imprimir e cada item vira checklist do caso">${CAD_IC.doc} documentos para trazer</button>
-      </div>
-      <p style="margin-top:8px;font-size:12px;color:var(--cinza)">Toda visualização de senha é registrada (quem e quando).</p>
-    </details>`;
-    })()}`}
+    ${fichaIdentificacao(c, creds, btAtend)}`}
     ${/* F1169 · os cartões da formação (documentos, assinaturas, Criar e Encerrar) moram na tela de formação, aberta pelo Atender */""}
     ${tela && cd==="direito" ? (q=>{ const k = q && q.caso_id && D.casoPorId.get(q.caso_id); return k ? `<div class="pcf-na-tela">${gerarPcHtml(k)}</div>` : ""; })(preCasoAberto(c)) : ""}
     ${tela ? conversaAtendimento(c) : ""}`;
