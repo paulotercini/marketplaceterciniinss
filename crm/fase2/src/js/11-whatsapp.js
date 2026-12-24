@@ -47,9 +47,10 @@ function botaoZapCliente(cliId){
   const zs = D.zapFicha||[];
   if(!zs.length) return "";
   const n = zs.reduce((s,z)=>s+(z.nao_lidas||0),0);
-  return `<button class="btn-mini" onclick="verZapCliente('${cliId}')"
+  // F1442 · um clique abre a conversa ao lado; dois cliques abrem a tela do WhatsApp do cliente (pedido do Paulo, 24.12.2026)
+  return `<button class="btn-mini" onclick="verZapCliente('${cliId}')" ondblclick="zapTelaCli('${cliId}')"
     style="background:#EDF8F1;border-color:#BFE3CC;color:#128C4B;font-weight:500"
-    title="ler as mensagens de WhatsApp deste cliente">${iconeFonte("zap")}${n?` <b>${n}</b><span class="sr-only"> nova${n>1?"s":""}</span>`:""}</button>`;
+    title="um clique: conversa ao lado · dois cliques: tela do WhatsApp">${iconeFonte("zap")}${n?` <b>${n}</b><span class="sr-only"> nova${n>1?"s":""}</span>`:""}</button>`;
 }
 // F845 · Agendar: o advogado pede e a assistente virtual escreve ao cliente, oferece as vagas e agenda (plano aprovado em 28.11.2026)
 const PROF_AG = [["paulo","Dr. Paulo"],["marcos","Dr. Marcos"],["amanda","Dra. Amanda"]];
@@ -209,13 +210,20 @@ async function enviarAgendarIA(cliId){
 async function fichaComZap(cliId){ await abrirFicha(cliId); if(clienteAberto===cliId) await zapAoLado(cliId); }
 // no celular não há "ao lado": a conversa cobriria a ficha que a pessoa pediu para ver (teste da colaboradora, 02.11.2026)
 const zapAoLado = cliId => celular() ? null : verZapCliente(cliId);
+let _zapTelaGen = 0;   // F1442 · conta os duplos cliques: a leitura iniciada antes de um deles não reabre o painel
+function zapTelaCli(cliId){
+  _zapTelaGen++;
+  const zs = D.zapFicha||[], z = zs.find(x=>x.cliente_id===cliId) || zs[0];
+  if(z) zapNaTela(z.id);
+}
 async function verZapCliente(cliId){
-  const zs = D.zapFicha||[]; if(!zs.length) return;
+  const zs = D.zapFicha||[], gen = _zapTelaGen; if(!zs.length) return;
   const ids = zs.map(z=>z.id).join(",");
   const ms = await todas("zap_mensagens",
     `select=id,direcao,autor_id,por_bot,tipo,texto,midia_url,midia_nome,status,quando_wa,criado_em&conversa_id=in.(${ids})&direcao=neq.interna&status=neq.rascunho&order=momento.desc,seq.desc&limit=300`)
     .catch(()=>null);
   if(ms===null) return aviso("Não foi possível carregar as mensagens");
+  if(gen!==_zapTelaGen) return;   // F1442 · o duplo clique já levou à tela do WhatsApp: a leitura do 1º clique não reabre o painel
   ms.reverse();
   let dia = "";
   const linhas = ms.map(m=>{
