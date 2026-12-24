@@ -8606,10 +8606,10 @@ html[data-sem-cad] .cad-campo > label{cursor:default}
 .cad-campo .cad-lap{padding:4px}
 .app.celular .cad-cop{padding:8px 0}
 .app.celular .cad-campo[onclick] > label{min-height:44px}
-/* F1407 · a estrela Importante acesa é amarela em todas as telas (Paulo, 23.12.2026); o contorno âmbar a destaca do fundo claro */
+/* F1410 · a estrela Importante acesa é amarela em todas as telas (Paulo, 23.12.2026); o contorno âmbar a destaca do fundo claro */
 html[data-tema] :is(.acao-card.on:is([data-estrela],[data-estrela-cli],[data-estrela-t]),.det-imp.on:not(.det-notas,.det-grav,.det-pasta),.pcl-imp.on,.tq-imp.on,.tl-sinal.imp.on,.an-est[aria-pressed="true"],span.an-imp,.an-imp[aria-pressed="true"],.lista-item[data-v="importante"] .ic,.ic-imp,#z#z) svg path{fill:var(--p-ambar-8);stroke:var(--p-laranja-32)}
 .det-imp.on:not(.det-notas,.det-grav,.det-pasta){border-color:var(--p-ambar-8);background:var(--p-ambar-4)}
-/* F1408 · a idade em letra pequena logo abaixo do nome, na ficha e no painel lateral */
+/* F1411 · a idade em letra pequena logo abaixo do nome, na ficha e no painel lateral */
 .cli-idade{white-space:nowrap;font-size:12px;font-weight:400;line-height:1.3;color:var(--cinza)}
 #pcli .pcl-quem{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 </style>
@@ -8643,7 +8643,7 @@ html[data-tema] :is(.acao-card.on:is([data-estrela],[data-estrela-cli],[data-est
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.45</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.47</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -32824,7 +32824,7 @@ function idadeEm(dn, dataIso){
   if(h[1]<m || (h[1]===m && h[2]<d)) anos--;
   return anos>=0 && anos<130 ? anos : null;
 }
-// F1408 · a idade completa sob o nome do cliente: "Idade: 54 anos, 03 meses e 22 dias" (pedido do Paulo, 23.12.2026).
+// F1411 · a idade completa sob o nome do cliente: "Idade: 54 anos, 03 meses e 22 dias" (pedido do Paulo, 23.12.2026).
 // Mês sem o dia do nascimento (29/02, dia 31) completa-se no dia 1º seguinte, como em idadeEm e mesesDeVida
 function idadeHtml(dn){
   const anos=idadeDe(dn), m=mesesDeVida(dn); if(anos==null || m==null) return "";

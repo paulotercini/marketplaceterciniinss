@@ -80,7 +80,7 @@ function idadeEm(dn, dataIso){
   if(h[1]<m || (h[1]===m && h[2]<d)) anos--;
   return anos>=0 && anos<130 ? anos : null;
 }
-// F1408 · a idade completa sob o nome do cliente: "Idade: 54 anos, 03 meses e 22 dias" (pedido do Paulo, 23.12.2026).
+// F1411 · a idade completa sob o nome do cliente: "Idade: 54 anos, 03 meses e 22 dias" (pedido do Paulo, 23.12.2026).
 // Mês sem o dia do nascimento (29/02, dia 31) completa-se no dia 1º seguinte, como em idadeEm e mesesDeVida
 function idadeHtml(dn){
   const anos=idadeDe(dn), m=mesesDeVida(dn); if(anos==null || m==null) return "";
