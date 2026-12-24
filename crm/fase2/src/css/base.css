@@ -2525,7 +2525,7 @@
   /* F1390 · o Dispensar (F1326) fica à vista no topo no computador e no ⋯ no celular */
   .app:not(.celular) .zt-acoes>.zt-btn.zt-disp{display:inline-flex}
   .app:not(.celular) .zt-menu .zt-cel.zt-disp{display:none}
-  /* F1442 · com a palavra escrita em qualquer largura do computador (abaixo de 1700 px o topo mostrava apenas o visto) */
+  /* F1444 · com a palavra escrita em qualquer largura do computador (abaixo de 1700 px o topo mostrava apenas o visto) */
   .app:not(.celular) .zt-acoes>.zt-btn.zt-disp{width:auto;padding:0 12px}
   .app:not(.celular) .zt-acoes>.zt-btn.zt-disp .lbl{display:inline}
   .zap-conv .l1 .zc-disp{flex:none;font:inherit;font-size:12px;font-weight:600;line-height:20px;padding:0 10px;border-radius:10px;

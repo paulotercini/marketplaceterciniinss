@@ -2534,7 +2534,7 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   /* F1390 · o Dispensar (F1326) fica à vista no topo no computador e no ⋯ no celular */
   .app:not(.celular) .zt-acoes>.zt-btn.zt-disp{display:inline-flex}
   .app:not(.celular) .zt-menu .zt-cel.zt-disp{display:none}
-  /* F1442 · com a palavra escrita em qualquer largura do computador (abaixo de 1700 px o topo mostrava apenas o visto) */
+  /* F1444 · com a palavra escrita em qualquer largura do computador (abaixo de 1700 px o topo mostrava apenas o visto) */
   .app:not(.celular) .zt-acoes>.zt-btn.zt-disp{width:auto;padding:0 12px}
   .app:not(.celular) .zt-acoes>.zt-btn.zt-disp .lbl{display:inline}
   .zap-conv .l1 .zc-disp{flex:none;font:inherit;font-size:12px;font-weight:600;line-height:20px;padding:0 10px;border-radius:10px;
@@ -22389,7 +22389,7 @@ ${dz.sub}             <button class="zt-curto zt-cli${cli?"":" zt-cli-sem"}" onc
 // como no WhatsApp: a conversa fecha (abrir é ler) e volta à lista com a bolinha, para responder depois
 // F1326 · a conversa lida sem resposta sai das Novas sem responder (decisão do Paulo, 15.12.2026)
 // F1390 · o botão aparece também com mensagem não lida, e Dispensar a marca como lida (o CSS escondia o botão)
-// F1442 · vale para toda conversa que conta em Novas (não lida, transferida, respondida por colega ou aguardando), também na linha da lista
+// F1444 · vale para toda conversa que conta em Novas (não lida, transferida, respondida por colega ou aguardando), também na linha da lista
 const dispensavelZap = c => !!c && c.status!=="resolvida" && (c.nao_lidas>0 || !!transfNovaZap(c) || colegaRespZap(c) || aguardaEquipeZap(c));
 async function dispensarZap(id=zapAberta){
   const c = zapConvs.find(x=>x.id===id); if(!c) return;
