@@ -66,7 +66,7 @@ FIX.colaboradores.push({ id: EU2, auth_id: null, nome: "Marcos Fictício", inici
   //    a mesa só existe com atendimento em curso, e no lugar dela fica o
   //    + atendimento em destaque (era a linha-guia âmbar "abrir o atendimento")
   conf("F165 · sem atendimento, o trilho oferece o + atendimento e a mesa não aparece",
-    await p.evaluate(() => !!document.querySelector(".sub-menu .atend-novo")
+    await p.evaluate(() => !!document.querySelector(".atend-novo")
       && !document.querySelector(".caixa-atend")
       && ![...document.querySelectorAll(".sub-menu button")].some(b => /Anotações/.test(b.textContent))));
 

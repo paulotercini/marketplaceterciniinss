@@ -141,7 +141,7 @@ FIX.andamentos.push({ id: AND1, caso_id: CASO1, autor_id: EU2, origem: "app",
   await p.waitForTimeout(800);
   // F165 · cliente novo abre na Identificação; a mesa das anotações nasce
   // do + atendimento
-  await p.click(".sub-menu .atend-novo");
+  await p.click(".atend-novo");
   await p.waitForTimeout(500);
   // F220 · o + atendimento abre a tela cheia no Primeiro atendimento; a mesa
   // das anotações fica na ficha, ao sair do modo atendimento
