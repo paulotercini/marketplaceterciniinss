@@ -168,12 +168,12 @@ const FOTOS = process.env.FOTOS;
       await p.evaluate(i => abrirFicha(i), c4b.id); await p.waitForSelector(".un-notas"); await p.waitForTimeout(500);
       await campo(".un-notas").focus(); await p.keyboard.press("Enter"); await p.waitForTimeout(200);
       conf("unidade: Anotar sem texto avisa e não grava", /Escreva a anotação/.test(await p.locator("body").innerText()) && !(C(c4b.id).atendimento || []).length);
-      await grava("unidade", ".un-notas", "texto da unidade", () => C(c4b.id));
+      await grava("unidade", ".un-notas", "Texto da unidade", () => C(c4b.id));
       await p.evaluate(async i => { await abrirFicha(i); D.cliPorId.get(i).campos.precasos = [{ id: "pc_z", especie: "B41", so_lembrete: true }]; caixa(conteudoAposFuturas(D.cliPorId.get(i))); }, c3.id); await p.waitForTimeout(300);
-      await grava("aposentadorias futuras", "#modal", "texto da futura", () => C(c3.id)); await p.evaluate(() => fecharCaixa());
+      await grava("aposentadorias futuras", "#modal", "Texto da futura", () => C(c3.id)); await p.evaluate(() => fecharCaixa());
       await p.evaluate(async i => { await abrirFicha(i); casoSel = null; abaAtiva = 5; repintarFicha(); }, c1b.id); await p.waitForTimeout(400);
       await p.locator(".pzc-lin[data-data] .pzc-abrir").first().click(); await p.waitForSelector("#painel-prazo.aberto"); await p.waitForTimeout(600);
-      await grava("janela do prazo", "#painel-prazo", "texto do prazo", () => T.andamentos);
+      await grava("janela do prazo", "#painel-prazo", "Texto do prazo", () => T.andamentos);
     }
     await p.context().close();
   }

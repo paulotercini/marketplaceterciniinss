@@ -117,6 +117,11 @@ insert into r select 't12 sem etapa, o robô chama a equipe',
   and (select not bot_ativo from _conv('5516988881111'));
 
 -- ── espera com prazo ──────────────────────────────────────────────────────
+-- (24.12.2026) o lembrete espera o expediente (zap_no_horario, recesso incluído): a prova fixa o relógio
+-- no horário de atendimento, para não falhar à noite, no fim de semana e no recesso
+select pg_get_functiondef('zap_no_horario(timestamptz)'::regprocedure) as _horario_orig \gset
+create or replace function zap_no_horario(p_quando timestamptz default now()) returns boolean
+language sql stable as $$ select true $$;
 select _diz('5516977772222','oi');
 create or replace function _atrasar(p_fone text, p_tempo interval) returns void
 language sql as $$
@@ -147,6 +152,7 @@ update config_app set valor='0' where chave='zap_pausa_bot';
 update zap_conversas set bot_desde = now() - interval '3 hours' where telefone = '5516977772222';
 insert into r select 't17 quem respondeu depois do passo não recebe lembrete',
   zap_bot_esperas() = 0 and (select bot_passo = 'inicio' from _conv('5516977772222'));
+select :'_horario_orig' \gexec
 
 -- ── a equipe conduz o robô ────────────────────────────────────────────────
 do $$ begin perform zap_bot_ir((_conv('5516999990000')).id, 'inicio'); end $$;

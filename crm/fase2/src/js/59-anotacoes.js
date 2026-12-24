@@ -322,6 +322,34 @@ document.addEventListener("keydown", e=>{
 });
 // navegador sem field-sizing (iPhone antigo): a altura acompanha o texto por aqui
 if(!CSS.supports("field-sizing", "content")) document.addEventListener("input", e=>{ if(e.target.matches && e.target.matches(".an-esc textarea")) autoAltura(e.target); });
+// F1426: a frase começa com letra maiúscula ao digitar ("procurar o CNIS" → "Procurar o CNIS"); apenas a 1ª letra da palavra recém-digitada, nunca colar nem texto antigo; na dúvida (abreviatura, data, número, link), não altera
+const _anAbrev = new Set("dr dra drs dras sr sra srs sras srta art arts n nº no nos fl fls inc incs par al ex obs etc pag pág p pp prof profa min máx max tel cel av r aprox adv proc ref doc docs cf vs id ib ibid ltda cia sec séc vol cap esq dir".split(" "));
+function anMaiuscula(v, p){
+  let i = p; while(i>0 && /\p{L}/u.test(v[i-1])) i--;
+  if(i===p || !/\p{Ll}/u.test(v[i])) return -1;
+  const a = v.slice(0, i), s = a.replace(/[ \t]+$/, "");
+  if(!s.trim() || /\n$/.test(s)) return i;
+  if(s===a) return -1;                                   // sem espaço depois do sinal (link, e-mail, sigla)
+  if(/\(\p{Lu}\):$/u.test(s)) return i;                  // convenção da equipe: "(A): ok" → "(A): Ok"
+  if(/[!?]$/.test(s)) return i;
+  if(!/[^.]\.$/.test(s)) return -1;                     // reticências ou sem ponto final
+  const t = s.slice(0, -1).split(/\s/).pop().toLowerCase();
+  if(!t || /[\d@/.:]/.test(t) || t.length===1 || _anAbrev.has(t)) return -1;
+  return i;
+}
+const _anMaiSel = ".an-esc textarea, .an-campo input, input[data-pcm='oque'], input[data-pcm='resultado'], input[data-pcm^='prov']";
+function anMaiAplica(e){
+  const t = e.target; if(!t.matches || !t.matches(_anMaiSel) || t.selectionStart!==t.selectionEnd) return;
+  const p = t.selectionStart, u = _anMaiUlt;
+  // a palavra seguiu com maiúscula (eSocial, iPhone): a primeira letra volta a ser a digitada
+  if(u && u.t===t && p===u.i+2 && /\p{Lu}/u.test(t.value[u.i+1] || "")){ _anMaiUlt = null; t.setRangeText(u.c, u.i, u.i+1); return t.setSelectionRange(p, p); }
+  const i = anMaiuscula(t.value, p); if(i<0 || i < p - ((e.data || "").length || 1)) return;   // apenas a letra que acabou de entrar
+  _anMaiUlt = {t, i, c:t.value[i]}; t.setRangeText(t.value[i].toLocaleUpperCase("pt-BR"), i, i+1); t.setSelectionRange(p, p);
+}
+let _anMaiUlt = null;
+// insertText de um caractere é a tecla; mais de um é preenchimento automático ou programático, que fica como veio
+document.addEventListener("input", e=>{ if(!e.isComposing && (e.inputType==="insertText" ? (e.data || "").length===1 : /^insert(ReplacementText|CompositionText)$/.test(e.inputType||""))) anMaiAplica(e); });
+document.addEventListener("compositionend", anMaiAplica);
 // o Anotar das telas sem gravação própria: no caso, quando há; senão, na ficha do cliente (extra marca a anotação da unidade)
 async function anGravar(b, cliId, casoId, extra){
   const ta = b.closest(".an-esc").querySelector("textarea"), txt = ta.value.trim(), imp = anImp(b), k = casoId && D.casoPorId.get(casoId); if(!txt){ aviso("Escreva a anotação"); return ta.focus(); }
