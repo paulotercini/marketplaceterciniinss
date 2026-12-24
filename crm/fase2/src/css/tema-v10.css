@@ -1383,6 +1383,14 @@ html .idf-atend h4{margin:10px 0 2px;font-size:13px}
 .aq-troca{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
 .aq-ajustes{display:flex;flex-direction:column;gap:6px;font-size:14px}
 .aq-modelo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.aq-mesgrade{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}
+.aq-mescab{font-size:12px;color:var(--cinza);text-align:center}
+.aq-mesdia{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:52px;padding:6px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);font:inherit;text-align:left;cursor:pointer}
+.aq-mesdia span{font-size:12px;color:var(--cinza);line-height:1.2}
+.aq-mesdia.abre{border-color:var(--p-verde-30)}
+.aq-mesdia.fec,.aq-mesdia.rec{background:var(--placa)}
+.aq-mesdia.on{border-color:var(--azul);box-shadow:inset 0 0 0 1px var(--azul)}
+.aq-mesdia:disabled{opacity:.45;cursor:default}
 .aq-afet{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .aq-afet li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .aq-afet li span{flex:1;min-width:0;font-size:14px}
