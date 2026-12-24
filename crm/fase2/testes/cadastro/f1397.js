@@ -114,8 +114,8 @@ const FOTOS = process.env.FOTOS;
     await p.evaluate(() => fecharPainelCli());
     // lista Importante
     await p.evaluate(() => { visao = "importante"; render(); }); await esp(500);
-    const li = await p.evaluate(() => { const d = document.querySelector(".im-ant"); return { aberta: d?.open, dentro: d?.textContent || "", fora: [...document.querySelectorAll(".nov")].filter(e => !e.closest(".im-ant")).map(e => e.textContent).join("|") }; });
-    conf(`${nome}: a lista Importante separa a marcada pela equipe das antigas, recolhidas`, li.aberta === false && /Marca antiga/.test(li.dentro) && /Protocolar o recurso/.test(li.fora) && !/Marca antiga/.test(li.fora)); await foto("importante"); await amarela("lista Importante", 1);
+    const li = await p.evaluate(() => ({ ant: !!document.querySelector(".im-ant"), tx: document.getElementById("conteudo-meio").textContent }));
+    conf(`${nome}: a lista Importante mostra a marcada pela equipe e não a antiga (F1424)`, !li.ant && /Protocolar o recurso/.test(li.tx) && !/Marca antiga/.test(li.tx)); await foto("importante"); await amarela("lista Importante", 1);
     // excluir a anotação marcada
     await p.evaluate(async ([c, k]) => { await abrirFicha(c); casoSel = k; abaAtiva = 2; repintarFicha(); fecharCaixa(); }, [c1.id, a3.caso_id]); await esp(900); await p.evaluate(i => apagarAndamento(i), a3.id); await esp(900);
     conf(`${nome}: apagada a anotação, a de cima se apaga`, !T.casos.some(k => k.importante));
