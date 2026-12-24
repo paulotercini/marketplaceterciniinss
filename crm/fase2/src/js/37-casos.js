@@ -173,7 +173,7 @@ ______________________________________
   beneficiario: {rot:"Declaração de Não Recebimento de Benefício", titulo:"DECLARAÇÃO DE RECEBIMENTO DE PENSÃO OU APOSENTADORIA EM OUTRO REGIME DE PREVIDÊNCIA", texto:
 `ANEXO XXIV — INSTRUÇÃO NORMATIVA PRES/INSS Nº 128, DE 28 DE MARÇO DE 2022
 
-Eu, <NOMESEGURADO>, portador(a) do CPF nº <CPF>, declaro, sob as penas do art. 299 do Código Penal, que:
+Eu, <NOMESEGURADO>, portador(a) do CPF nº <CPF><REPRESENTANTE>, declaro, sob as penas do art. 299 do Código Penal, que:
 
 ( X ) não recebo aposentadoria/pensão de outro regime e previdência.
 (   ) recebo aposentadoria/pensão de outro regime de previdência.
@@ -371,7 +371,7 @@ function preencherModeloDoc(txt, c, especie, marca, suprimir=true){
   };
   // F1359 · na prévia do gerador o dado do cliente vem entre marcas (\u0001 dado, \u0003 lacuna, \u0002 fim), que folhaDoc vira sublinhado
   if(marca) GD_MARCA.forEach(k=>{ const val=String(mapa[k]); mapa[k]=(val.includes(lac)?"\u0003":"\u0001")+val+"\u0002"; });
-  txt = txt.split("CEP <CEP>").join("CEP <CEP><REPRESENTANTE>");
+  txt = assinaturaRepresentante(txt, c).split("CEP <CEP>").join("CEP <CEP><REPRESENTANTE>");
   const t = Object.entries(mapa).reduce((t,[ph,val])=>t.split(ph).join(val), txt);
   return suprimir ? suprimirSemDado(t) : t;
 }

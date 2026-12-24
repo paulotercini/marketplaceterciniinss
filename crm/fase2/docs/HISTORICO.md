@@ -2366,3 +2366,9 @@ Pedido do Paulo (24.12): ele não encontrava o Dispensar. A correção de 22.12 
 - 16: passa de representado a assistido, documentos com as duas assinaturas. 18: conferir curatela antes de retirar o representante, que nunca sai sozinho. 21: cessa a cota de pensão, salvo invalidez, deficiência intelectual ou mental ou deficiência grave (Lei 8.213/91, art. 77, § 2º, II).
 - Nascimento preenchido ou corrigido depois (Identificação, CNIS, gerador) cria ou muda a data dos lembretes. Maior de 18, curador e procurador não geram lembrete. Nascido em 29/02 recebe o lembrete em 01/03.
 - Teste: `testes/cadastro/f1439.js` (prova F1446).
+
+## F1447 · Gerador: assinatura do representante legal nos documentos (v16.81, 24.12.2026)
+- Pedido do Paulo (24.12): a qualificação já trazia o representante, e a assinatura não. `assinaturaRepresentante` (36-ficha.js), chamada em `preencherModeloDoc`, muda apenas o bloco do cliente nas procurações, declarações de pobreza e de não recebimento, termo e contratos (inclusive B31).
+- Menor de 16, curatelado e cliente sem data de nascimento: uma assinatura, com o nome do cliente e "representado(a) por", nome, qualidade e CPF do representante. Dos 16 aos 18: duas assinaturas lado a lado, a do cliente e a do assistente.
+- A declaração de não recebimento passa a trazer o representante no texto. Declaração de endereço (assinada pelo declarante), ata e assinatura dos advogados não mudam; cliente sem representante também não.
+- Teste: `testes/cadastro/f1439.js` (provas F1447).
