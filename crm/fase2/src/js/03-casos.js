@@ -1387,11 +1387,11 @@ function pclPaRes(pa){
 const pclEscrever = (rot, bt, foco, dono) => anEscrever(rot, `class="ae-nota" data-est="${dono}"${foco||""}`, `data-pc="anotar"`, bt);
 // F1391 · Quem faz, Quando e + Tarefa: as mesmas opções abaixo do campo no painel lateral e no caso (mais = o botão Mais, só do caso)
 // F1427 · o card abaixo do campo (aparece com a primeira letra): Atribuir a, Prazo (Hoje, Amanhã, Outra) e Prazo fatal; nada vem marcado
-function pclPaOp(pa, mais){
+function pclPaOp(pa, mais, semFatal){
   const tf = pclPaTf(pa), outra = !!pa.data && !pclTfDias().some(([,d])=>d===pa.data);
   return `<div class="pa-tf-op"><div class="pa-lin"><span class="pcl-rot">Atribuir a:</span><div class="pcl-seg" role="group" aria-label="Atribuir a">${pessoasQueFazem().map(c=>`<button type="button" data-pc="pa-quem" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" aria-pressed="${pa.quem.includes(c.id)}" style="--av:${c.cor}"${pa.quem.includes(c.id) ? ` class="on"` : ""}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></div>
       <div class="pa-lin pcl-dias" role="group" aria-label="Prazo"><span class="pcl-rot">Prazo:</span>${pclTfDias().map(([r, d])=>`<button type="button" class="esp-it${d===pa.data ? " on" : ""}" data-pc="pa-dia" data-data="${d}" aria-pressed="${d===pa.data}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it${outra ? " on" : ""}" data-pc="pa-outra" aria-pressed="${outra}">Outra</button><input type="date" class="pa-data" min="${hoje()}" value="${pa.data||""}" aria-label="Data do prazo"${outra ? "" : " hidden"}></div>
-      ${typeof soAnotacao==="function" && soAnotacao() ? "" : `<div class="pa-lin pcl-dias"><button type="button" class="esp-it pa-fatal${pa.fatal ? " on" : ""}" data-pc="pa-fatal" aria-pressed="${!!pa.fatal}" title="Marca o prazo escolhido como prazo fatal (apenas no CRM)">Prazo fatal</button></div>`}</div>
+      ${semFatal || (typeof soAnotacao==="function" && soAnotacao()) ? "" : `<div class="pa-lin pcl-dias"><button type="button" class="esp-it pa-fatal${pa.fatal ? " on" : ""}" data-pc="pa-fatal" aria-pressed="${!!pa.fatal}" title="Marca o prazo escolhido como prazo fatal (apenas no CRM)">Prazo fatal</button></div>`}</div>
     <div class="pcl-fim pa-fim"><span class="pa-res"${mais ? ` id="esc-frase"` : ""} aria-live="polite">${tf ? esc(pclPaRes(pa)) : ""}</span><span class="pcl-dias pa-modo">${mais||""}</span></div>`;
 }
 function pclAnotHtml(k, cli){

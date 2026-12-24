@@ -5387,19 +5387,19 @@ html[data-tema="v10"] .cg-n{position:absolute;top:10px;right:10px;min-width:20px
 html[data-tema="v10"] .cg-esc{--cg:var(--cg-esc)}html[data-tema="v10"] .cg-inss{--cg:var(--cg-inss)}html[data-tema="v10"] .cg-crps{--cg:var(--cg-crps)}html[data-tema="v10"] .cg-cnj{--cg:var(--cg-jud)}
 html[data-tema="v10"] .cg-per,html[data-tema="v10"] .cg-hon{--cg:var(--cg-verde)}html[data-tema="v10"] .cg-pz,html[data-tema="v10"] .cg-un{--cg:var(--cg-amb)}html[data-tema="v10"] .cg-zap{--cg:var(--cg-zap)}
 /* F1382 · Anotações do painel lateral (proposta aprovada pelo Paulo, 20.12.2026): Anotação | + Tarefa, tarefas abertas em âmbar, Responder e + Tarefa */
-:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pa-modo{display:inline-flex}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas):not(.escrevendo):not(.modo-tf) .pa-modo{display:none}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pcl-dias .esp-it.on{background:var(--p-petroleo-14);color:var(--p-branco);border-color:transparent}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas).modo-tf .pa-modo .esp-it.on,:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pa-tf-op .pcl-dias .esp-it.on{background:var(--p-ambar-12)}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pa-tf-op{display:none;flex-direction:column;gap:10px;margin-top:8px;padding:10px;border-radius:8px;background:var(--p-ambar-2);border:1px solid var(--p-ambar-6)}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas).modo-tf .pa-tf-op{display:flex}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pa-modo{display:inline-flex}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa):not(.escrevendo):not(.modo-tf) .pa-modo{display:none}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pcl-dias .esp-it.on{background:var(--p-petroleo-14);color:var(--p-branco);border-color:transparent}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa).modo-tf .pa-modo .esp-it.on,:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pa-tf-op .pcl-dias .esp-it.on{background:var(--p-ambar-12)}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pa-tf-op{display:none;flex-direction:column;gap:10px;margin-top:8px;padding:10px;border-radius:8px;background:var(--p-ambar-2);border:1px solid var(--p-ambar-6)}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa).modo-tf .pa-tf-op{display:flex}
 /* F1427 · o card aparece com a primeira letra no campo e some com o campo vazio; Prazo fatal ligado em vermelho */
-:is(#pcli .pa-sec,.esc-v12,.zp-notas):has(.an-esc textarea:not(:placeholder-shown)) .pa-tf-op{display:flex}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pa-tf-op .pcl-dias .esp-it.pa-fatal.on{background:var(--p-vermelho-10);color:var(--p-branco)}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pa-lin{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pa-data{font:inherit;padding:4px 8px;border:1px solid var(--borda,var(--p-cinza-2));border-radius:6px}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pcl-fim{align-items:center;gap:10px}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pa-res{flex:1;font-size:12px;font-weight:600;color:var(--p-ambar-12)}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa):has(.an-esc textarea:not(:placeholder-shown)) .pa-tf-op{display:flex}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pa-tf-op .pcl-dias .esp-it.pa-fatal.on{background:var(--p-vermelho-10);color:var(--p-branco)}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pa-lin{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pa-data{font:inherit;padding:4px 8px;border:1px solid var(--borda,var(--p-cinza-2));border-radius:6px}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pcl-fim{align-items:center;gap:10px}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pa-res{flex:1;font-size:12px;font-weight:600;color:var(--p-ambar-12)}
 #pcli .pa-lk{background:none;border:0;padding:0;font:inherit;font-size:12px;font-weight:600;color:var(--p-cinza-26);cursor:pointer}
 #pcli .pa-lk:hover{color:var(--azul)}
 html[data-so-leitura] .pa-sec .pa-modo,html[data-so-leitura] .an-esc{display:none!important}
@@ -5445,7 +5445,7 @@ html[data-tema] .an-esc .an-est[aria-pressed="true"]:is(button,#z){color:var(--p
 html[data-tema] .an-esc .an-mic.gravando:is(button,#z){color:var(--p-branco);background:var(--p-vermelho-19);animation:piscaRec 1s infinite}
 .im-l .im-tira{margin-left:auto}.im-pe{display:flex;justify-content:flex-end;margin-top:12px}.im-ant>summary{padding:12px 0;font-size:13px;color:var(--cinza);cursor:pointer}
 html[data-tema] .an-esc .btn-mini:is(button,#z){flex:none;height:32px;min-height:32px;margin:0;padding:0 12px;border:0;border-radius:6px;font-size:12px;font-weight:500}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas):not(.escrevendo):not(.modo-tf) .pa-fim{display:none}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa):not(.escrevendo):not(.modo-tf) .pa-fim{display:none}
 html[data-tema] :is(.anots .an-campo input,.an-esc textarea):focus-visible{outline:none}   /* o contorno é o da caixa */
 /* botões: 32 px; no celular, 44 px */
 .an-gb,.an-bt{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 12px;border-radius:8px;font-size:12px;font-weight:500;white-space:nowrap}
@@ -5516,7 +5516,7 @@ html[data-tema] body:has(.app.celular) .anots button.an-imp:is(button,#z){width:
 /* F1391 · o Escrever do caso é o campo único com as opções do painel lateral; a moldura é a do campo, e o que só o caso tem abre no Mais */
 html[data-tema="v10"] .escrever.esc-v12{padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 html[data-tema="v10"] .esc-v12:not(.esc-mais-on) .esc-barra{display:none}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas):not(.modo-tf) .pa-res{font-weight:400;color:var(--cinza)}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa):not(.modo-tf) .pa-res{font-weight:400;color:var(--cinza)}
 html[data-tema="v10"] .app.celular .escrever.esc-v12{padding:8px 12px;background:var(--p-branco);box-shadow:0 -4px 14px rgba(0,0,0,.14)}
 html[data-tema] .app.celular .esc-v12 .an-esc textarea:is(textarea,#z){max-height:110px}
 .app.celular .esc-v12 .an-esc .esc-grav{height:44px}

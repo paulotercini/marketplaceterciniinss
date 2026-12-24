@@ -8474,19 +8474,19 @@ html[data-tema="v10"] .cg-n{position:absolute;top:10px;right:10px;min-width:20px
 html[data-tema="v10"] .cg-esc{--cg:var(--cg-esc)}html[data-tema="v10"] .cg-inss{--cg:var(--cg-inss)}html[data-tema="v10"] .cg-crps{--cg:var(--cg-crps)}html[data-tema="v10"] .cg-cnj{--cg:var(--cg-jud)}
 html[data-tema="v10"] .cg-per,html[data-tema="v10"] .cg-hon{--cg:var(--cg-verde)}html[data-tema="v10"] .cg-pz,html[data-tema="v10"] .cg-un{--cg:var(--cg-amb)}html[data-tema="v10"] .cg-zap{--cg:var(--cg-zap)}
 /* F1382 · Anotações do painel lateral (proposta aprovada pelo Paulo, 20.12.2026): Anotação | + Tarefa, tarefas abertas em âmbar, Responder e + Tarefa */
-:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pa-modo{display:inline-flex}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas):not(.escrevendo):not(.modo-tf) .pa-modo{display:none}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pcl-dias .esp-it.on{background:var(--p-petroleo-14);color:var(--p-branco);border-color:transparent}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas).modo-tf .pa-modo .esp-it.on,:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pa-tf-op .pcl-dias .esp-it.on{background:var(--p-ambar-12)}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pa-tf-op{display:none;flex-direction:column;gap:10px;margin-top:8px;padding:10px;border-radius:8px;background:var(--p-ambar-2);border:1px solid var(--p-ambar-6)}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas).modo-tf .pa-tf-op{display:flex}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pa-modo{display:inline-flex}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa):not(.escrevendo):not(.modo-tf) .pa-modo{display:none}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pcl-dias .esp-it.on{background:var(--p-petroleo-14);color:var(--p-branco);border-color:transparent}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa).modo-tf .pa-modo .esp-it.on,:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pa-tf-op .pcl-dias .esp-it.on{background:var(--p-ambar-12)}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pa-tf-op{display:none;flex-direction:column;gap:10px;margin-top:8px;padding:10px;border-radius:8px;background:var(--p-ambar-2);border:1px solid var(--p-ambar-6)}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa).modo-tf .pa-tf-op{display:flex}
 /* F1427 · o card aparece com a primeira letra no campo e some com o campo vazio; Prazo fatal ligado em vermelho */
-:is(#pcli .pa-sec,.esc-v12,.zp-notas):has(.an-esc textarea:not(:placeholder-shown)) .pa-tf-op{display:flex}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pa-tf-op .pcl-dias .esp-it.pa-fatal.on{background:var(--p-vermelho-10);color:var(--p-branco)}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pa-lin{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pa-data{font:inherit;padding:4px 8px;border:1px solid var(--borda,var(--p-cinza-2));border-radius:6px}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pcl-fim{align-items:center;gap:10px}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pa-res{flex:1;font-size:12px;font-weight:600;color:var(--p-ambar-12)}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa):has(.an-esc textarea:not(:placeholder-shown)) .pa-tf-op{display:flex}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pa-tf-op .pcl-dias .esp-it.pa-fatal.on{background:var(--p-vermelho-10);color:var(--p-branco)}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pa-lin{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pa-data{font:inherit;padding:4px 8px;border:1px solid var(--borda,var(--p-cinza-2));border-radius:6px}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pcl-fim{align-items:center;gap:10px}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pa-res{flex:1;font-size:12px;font-weight:600;color:var(--p-ambar-12)}
 #pcli .pa-lk{background:none;border:0;padding:0;font:inherit;font-size:12px;font-weight:600;color:var(--p-cinza-26);cursor:pointer}
 #pcli .pa-lk:hover{color:var(--azul)}
 html[data-so-leitura] .pa-sec .pa-modo,html[data-so-leitura] .an-esc{display:none!important}
@@ -8532,7 +8532,7 @@ html[data-tema] .an-esc .an-est[aria-pressed="true"]:is(button,#z){color:var(--p
 html[data-tema] .an-esc .an-mic.gravando:is(button,#z){color:var(--p-branco);background:var(--p-vermelho-19);animation:piscaRec 1s infinite}
 .im-l .im-tira{margin-left:auto}.im-pe{display:flex;justify-content:flex-end;margin-top:12px}.im-ant>summary{padding:12px 0;font-size:13px;color:var(--cinza);cursor:pointer}
 html[data-tema] .an-esc .btn-mini:is(button,#z){flex:none;height:32px;min-height:32px;margin:0;padding:0 12px;border:0;border-radius:6px;font-size:12px;font-weight:500}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas):not(.escrevendo):not(.modo-tf) .pa-fim{display:none}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa):not(.escrevendo):not(.modo-tf) .pa-fim{display:none}
 html[data-tema] :is(.anots .an-campo input,.an-esc textarea):focus-visible{outline:none}   /* o contorno é o da caixa */
 /* botões: 32 px; no celular, 44 px */
 .an-gb,.an-bt{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 12px;border-radius:8px;font-size:12px;font-weight:500;white-space:nowrap}
@@ -8603,7 +8603,7 @@ html[data-tema] body:has(.app.celular) .anots button.an-imp:is(button,#z){width:
 /* F1391 · o Escrever do caso é o campo único com as opções do painel lateral; a moldura é a do campo, e o que só o caso tem abre no Mais */
 html[data-tema="v10"] .escrever.esc-v12{padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 html[data-tema="v10"] .esc-v12:not(.esc-mais-on) .esc-barra{display:none}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas):not(.modo-tf) .pa-res{font-weight:400;color:var(--cinza)}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa):not(.modo-tf) .pa-res{font-weight:400;color:var(--cinza)}
 html[data-tema="v10"] .app.celular .escrever.esc-v12{padding:8px 12px;background:var(--p-branco);box-shadow:0 -4px 14px rgba(0,0,0,.14)}
 html[data-tema] .app.celular .esc-v12 .an-esc textarea:is(textarea,#z){max-height:110px}
 .app.celular .esc-v12 .an-esc .esc-grav{height:44px}
@@ -8679,7 +8679,7 @@ html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 :is(.cli-adv,.meio-su
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.67</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.68</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -14505,11 +14505,11 @@ function pclPaRes(pa){
 const pclEscrever = (rot, bt, foco, dono) => anEscrever(rot, `class="ae-nota" data-est="${dono}"${foco||""}`, `data-pc="anotar"`, bt);
 // F1391 · Quem faz, Quando e + Tarefa: as mesmas opções abaixo do campo no painel lateral e no caso (mais = o botão Mais, só do caso)
 // F1427 · o card abaixo do campo (aparece com a primeira letra): Atribuir a, Prazo (Hoje, Amanhã, Outra) e Prazo fatal; nada vem marcado
-function pclPaOp(pa, mais){
+function pclPaOp(pa, mais, semFatal){
   const tf = pclPaTf(pa), outra = !!pa.data && !pclTfDias().some(([,d])=>d===pa.data);
   return `<div class="pa-tf-op"><div class="pa-lin"><span class="pcl-rot">Atribuir a:</span><div class="pcl-seg" role="group" aria-label="Atribuir a">${pessoasQueFazem().map(c=>`<button type="button" data-pc="pa-quem" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" aria-pressed="${pa.quem.includes(c.id)}" style="--av:${c.cor}"${pa.quem.includes(c.id) ? ` class="on"` : ""}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></div>
       <div class="pa-lin pcl-dias" role="group" aria-label="Prazo"><span class="pcl-rot">Prazo:</span>${pclTfDias().map(([r, d])=>`<button type="button" class="esp-it${d===pa.data ? " on" : ""}" data-pc="pa-dia" data-data="${d}" aria-pressed="${d===pa.data}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it${outra ? " on" : ""}" data-pc="pa-outra" aria-pressed="${outra}">Outra</button><input type="date" class="pa-data" min="${hoje()}" value="${pa.data||""}" aria-label="Data do prazo"${outra ? "" : " hidden"}></div>
-      ${typeof soAnotacao==="function" && soAnotacao() ? "" : `<div class="pa-lin pcl-dias"><button type="button" class="esp-it pa-fatal${pa.fatal ? " on" : ""}" data-pc="pa-fatal" aria-pressed="${!!pa.fatal}" title="Marca o prazo escolhido como prazo fatal (apenas no CRM)">Prazo fatal</button></div>`}</div>
+      ${semFatal || (typeof soAnotacao==="function" && soAnotacao()) ? "" : `<div class="pa-lin pcl-dias"><button type="button" class="esp-it pa-fatal${pa.fatal ? " on" : ""}" data-pc="pa-fatal" aria-pressed="${!!pa.fatal}" title="Marca o prazo escolhido como prazo fatal (apenas no CRM)">Prazo fatal</button></div>`}</div>
     <div class="pcl-fim pa-fim"><span class="pa-res"${mais ? ` id="esc-frase"` : ""} aria-live="polite">${tf ? esc(pclPaRes(pa)) : ""}</span><span class="pcl-dias pa-modo">${mais||""}</span></div>`;
 }
 function pclAnotHtml(k, cli){
@@ -69194,8 +69194,7 @@ async function unConcluirTq(casoId, id){
 const UN_MAX = 6;
 function unDatas(c, u){
   const it = unItens(c, u);
-  return `<section class="tq un-tq" aria-label="Prazos e tarefas"><div class="tq-cab">Prazos e tarefas <span class="tq-n">${it.length}</span>
-      <button type="button" class="btn-mini un-mais" onclick="novaTarefaUnidade('${c.id}')" title="Nova tarefa do cliente, com data">+ Tarefa<span class="sr-only">: nova tarefa do cliente</span></button></div>
+  return `<section class="tq un-tq" aria-label="Prazos e tarefas"><div class="tq-cab">Prazos e tarefas <span class="tq-n">${it.length}</span></div>
     ${it.slice(0, UN_MAX).map(unLinha).join("") || `<p class="meio-sub un-vazio">Nenhum prazo ou tarefa em aberto.</p>`}
     ${it.length > UN_MAX ? `<div class="tq-rod"><button type="button" class="tq-link" onclick="verDatasUnidade('${c.id}')">ver todos (${it.length})</button></div>` : ""}</section>`;
 }
@@ -69205,18 +69204,34 @@ function verDatasUnidade(cliId){
     <div class="tq un-tq">${unItens(c, u).map(unLinha).join("")}</div>
     <div class="adr-modal-bts"><button type="button" class="adr-bt" onclick="fecharCaixa()">Fechar</button></div></div>`);
 }
-async function novaTarefaUnidade(cliId){
-  const c = D.cliPorId.get(cliId); if(!c) return;
-  const v = await pedirPc("Nova tarefa", `<label>Tarefa <input type="text" data-pcm="titulo" maxlength="160" required placeholder="ex.: ligar para conferir o CNIS"></label>
-    <label>Data <input type="date" data-pcm="prazo" min="${hoje()}" value="${hoje()}" required></label>`, "Criar");
-  if(!v) return;
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(v.prazo)) return aviso("Informe a data da tarefa");
+// F1430 · cliente sem caso: o Anotar com o card cria a tarefa da unidade (tarefas.particular_de, uma por pessoa), com a regra do
+// Anotar único (F1427): só a pessoa, prazo hoje (amanhã depois das 20h); só o prazo, atribuída a quem escreve. Sem prazo fatal (não há caso)
+const _unPa = {};
+const unPa = id => _unPa[id] || (_unPa[id] = {quem:[], data:"", fatal:false, modo:"nota"});
+document.addEventListener("click", e=>{
+  const b = e.target.closest && e.target.closest(".un-pa [data-pc]"); if(!b || b.dataset.pc==="anotar") return;
+  const el = b.closest(".un-pa"); el.pa = unPa(el.dataset.unPa); pclPaAcao(el, b, b.dataset.pc);
+});
+async function unAnotar(b, cliId){
+  const pa = unPa(cliId), c = D.cliPorId.get(cliId);
+  if(!pclPaTf(pa) || !c) return anGravar(b, cliId, null, {distribuida:{em:new Date().toISOString(), por:eu.id, unidade:true}});
+  const ta = b.closest(".an-esc").querySelector("textarea"), txt = ta.value.trim(), imp = anImp(b);
+  if(!txt){ aviso("Escreva a anotação"); return ta.focus(); }
+  const gente = pessoasQueFazem(), quem = (pa.quem.length ? pa.quem : [eu.id]).filter(id=>gente.some(x=>x.id===id)), data = pa.data || pclPaDataPadrao();
+  if(!quem.length) return aviso("Escolha a quem atribuir a tarefa");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(data) || data < hoje()) return aviso("Escolha uma data de hoje em diante");
+  b.disabled = true; let tfs;
   try{
-    const [tf] = await api(`/rest/v1/tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({cliente_id:cliId, caso_id:null, titulo:`📌 ${c.nome}: ${v.titulo}`.slice(0, 200), prazo:v.prazo})}) || [];
-    if(tf) (D.tarefas = D.tarefas||[]).push(tf);
-  }catch(e){ return aviso("Não gravei a tarefa — tente de novo"); }
-  aviso("Tarefa criada ✔", false); repintarFicha();
+    tfs = await api(`/rest/v1/tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify(quem.map(id=>({cliente_id:cliId, caso_id:null, titulo:`📌 ${c.nome}: ${txt}`.slice(0, 200), prazo:data, particular_de:id, ...(imp ? {importante:true} : {})})))}) || [];
+  }catch(e){ b.disabled = false; return aviso("Não gravei a tarefa: tente de novo"); }
+  b.disabled = false; (D.tarefas = D.tarefas||[]).push(...tfs);
+  ta.value = ""; anImpPoe(b, false); Object.assign(pa, {modo:"nota", quem:[], data:"", fatal:false}); repintarFicha();
+  const nomes = quem.map(id=>((D.colPorId.get(id)||{}).nome||"").split(" ")[0]).join(" e "), ids = tfs.map(t=>t.id);
+  avisoDesfazer(`Tarefa para ${nomes}, ${fmtBarra(data).slice(0,5)}`, async ()=>{
+    try{ await api(`/rest/v1/tarefas?id=in.(${ids.join(",")})`,{method:"DELETE"}); }catch(e){ return aviso("Não foi possível desfazer"); }
+    D.tarefas = D.tarefas.filter(t=>!ids.includes(t.id)); repintarFicha();
+  }, 30000);
 }
 // coluna 2 · as anotações do escritório sobre o cliente: as do atendimento (andamentos dos pré-casos e as da gaveta
 // Anotações, campos.atendimento, com os filtros do cartão do caso em formação), as rápidas do CRM e as do Microsoft
@@ -69235,8 +69250,7 @@ function notasUnidade(c, u){
 function unEscrever(cliId){ anotacaoRapida(null, cliId); arUnidade = cliId; }
 function unNotas(c, u){
   return unCartao("un-notas", "Anotações do escritório",
-    anEscrever("Escrever sobre o cliente", "", `onclick="anGravar(this,'${c.id}',null,{distribuida:{em:new Date().toISOString(),por:eu.id,unidade:true}})"`) + anHtml("un-"+c.id, ()=>notasUnidade(c, u), {casos:(D.casosDoCliente.get(c.id)||[]).filter(k=>k.pre_caso).map(k=>k.id), dias:AN_DIAS, vazio:"Nenhuma anotação ainda."}),
-    `<button type="button" class="btn-mini un-mais" onclick="unEscrever('${c.id}')" title="Escrever uma anotação com anexo, ditado ou estrela">+ Anotação<span class="sr-only">: escrever uma anotação com anexo, ditado ou estrela</span></button>`);
+    `<div class="pa-sec un-pa${pclPaTf(unPa(c.id)) ? " modo-tf" : ""}" data-un-pa="${c.id}">` + anEscrever("Escrever sobre o cliente", "", `onclick="unAnotar(this,'${c.id}')"`) + (pclGrava() ? pclPaOp(unPa(c.id), "", true) : "") + `</div>` + anHtml("un-"+c.id, ()=>notasUnidade(c, u), {casos:(D.casosDoCliente.get(c.id)||[]).filter(k=>k.pre_caso).map(k=>k.id), dias:AN_DIAS, vazio:"Nenhuma anotação ainda."}));
 }
 // coluna 3 · o cartão da etapa
 function unOrientacao(c, k){
