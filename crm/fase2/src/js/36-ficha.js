@@ -706,7 +706,7 @@ const QUALIDADES_REP = ["curadora","curador","mãe","pai","tutora","tutor","proc
 function representanteDe(c){ const r=((c||{}).campos||{}).representante; return r && r.nome ? r : null; }
 // o trecho que entra depois do CEP na qualificação: concorda com o sexo do
 // cliente, porque é ELE quem é representado
-// F1435 · dos 16 aos 18 anos o cliente é ASSISTIDO, e não representado (CC, art. 1.634, VII)
+// F1439 · dos 16 aos 18 anos o cliente é ASSISTIDO, e não representado (CC, art. 1.634, VII)
 function verboRepresentante(c){
   const i = c && c.dn ? idadeDe(c.dn) : null, raiz = i!=null && i>=16 && i<18 ? "assistid" : "representad";
   return raiz + (({F:"a",M:"o"})[civilDe(c).sexo] || "o(a)");

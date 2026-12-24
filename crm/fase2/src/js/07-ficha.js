@@ -681,7 +681,7 @@ function renderNovoCliente(){
       </div>
       <p id="ncl-cpf-recado" class="meio-sub" style="margin:0 0 6px"></p>
       <p id="ncl-tel-recado" class="meio-sub" style="margin:0 0 6px;color:var(--vermelho,#c0392b)"></p>
-      ${/* F1435 · a criança (ou o curatelado) é a cliente; quem assina por ela entra já na etapa 1 */""}
+      ${/* F1439 · a criança (ou o curatelado) é a cliente; quem assina por ela entra já na etapa 1 */""}
       <div class="form-linha" style="align-items:center">
         <input id="ncl-dn1" type="date" title="data de nascimento (opcional): menor de 18 anos abre o representante legal" aria-label="Data de nascimento" oninput="nclRepPelaIdade()">
         <span id="ncl-idade1" class="meio-sub"></span>
@@ -1015,7 +1015,7 @@ function mostrarIdadeNovo(){
   const i=v ? idadeDe(v.slice(8,10)+v.slice(5,7)+v.slice(0,4)) : null;
   el.textContent = i==null ? "" : `${i} anos`;
 }
-// F1435 · idade digitada na etapa 1; menor de 18 anos abre o representante sozinho
+// F1439 · idade digitada na etapa 1; menor de 18 anos abre o representante sozinho
 function nclIdade1(){ const v=(document.getElementById("ncl-dn1")||{}).value; return v ? idadeDe(v.slice(8,10)+v.slice(5,7)+v.slice(0,4)) : null; }
 function nclRepPelaIdade(){
   const i=nclIdade1(), el=document.getElementById("ncl-idade1");

@@ -1,4 +1,4 @@
-// F1435 · a criança é a cliente; o representante legal entra na etapa 1 do Novo Cliente (pedido do Paulo, 24.12.2026)
+// F1439 · a criança é a cliente; o representante legal entra na etapa 1 do Novo Cliente (pedido do Paulo, 24.12.2026)
 const { chromium } = require("playwright");
 const http = require("http");
 const fs = require("fs");
@@ -76,46 +76,46 @@ FIX.colaboradores = [...FIX.colaboradores,
     campos:{representante:{nome:"Mãe Ficticia", cpf:rc, qualidade:"mãe"}}}; D.clientes.push(c); D.cliPorId.set(c.id, c); }, repCpf);
 
   await abrirTela();
-  conf("F1435 · a etapa 1 tem a data de nascimento e o botão do representante, com o bloco fechado",
+  conf("F1439 · a etapa 1 tem a data de nascimento e o botão do representante, com o bloco fechado",
     await p.evaluate(() => !!document.getElementById("ncl-dn1") && document.getElementById("ncl-rep").hidden
       && !document.getElementById("ncl-rep-bt").hidden));
   await p.fill("#ncl-dn1", "2020-05-13");
-  conf("F1435 · menor de 16 anos abre o representante sozinho e diz que é representado",
+  conf("F1439 · menor de 16 anos abre o representante sozinho e diz que é representado",
     await p.evaluate(() => !document.getElementById("ncl-rep").hidden && /representado/.test(document.getElementById("ncl-idade1").textContent)
       && /menor de 16/.test(document.getElementById("ncl-rep-tipo").textContent)));
   await p.fill("#ncl-rep-cpf", repCpf);
-  conf("F1435 · o CPF da mãe que já representa a irmã traz nome e qualidade",
+  conf("F1439 · o CPF da mãe que já representa a irmã traz nome e qualidade",
     await p.evaluate(() => document.getElementById("ncl-rep-nome").value === "Mãe Ficticia" && document.getElementById("ncl-rep-qual").value === "mãe"
       && /Irmã Ficticia/.test(document.getElementById("ncl-rep-recado").textContent)));
   await p.fill("#ncl-rep-nome", "");
   escritos.length = 0;
   await p.fill("#ncl-cpf", cpfNovo());
   await p.evaluate(() => nclEtapa1()); await p.waitForTimeout(300);
-  conf("F1435 · representante sem nome não deixa gravar a ficha", !escritos.some(x => x.m === "POST"));
+  conf("F1439 · representante sem nome não deixa gravar a ficha", !escritos.some(x => x.m === "POST"));
   await p.fill("#ncl-rep-nome", "Mãe Ficticia");
   await p.fill("#ncl-tel", "(16) 99999-0000");
   await p.evaluate(() => nclEtapa1()); await p.waitForSelector("#ncl-caso");
   const pat = escritos.find(x => x.m === "PATCH" && x.t === "clientes" && x.corpo.campos && x.corpo.campos.representante);
-  conf("F1435 · a ficha grava o representante, a data de nascimento e o telefone como da mãe",
+  conf("F1439 · a ficha grava o representante, a data de nascimento e o telefone como da mãe",
     pat && pat.corpo.campos.representante.nome === "Mãe Ficticia" && pat.corpo.campos.representante.cpf === repCpf
       && pat.corpo.dn === "13052020" && pat.corpo.telefones[0].de === "mãe");
-  conf("F1435 · a etapa 2 já traz a data de nascimento da etapa 1",
+  conf("F1439 · a etapa 2 já traz a data de nascimento da etapa 1",
     await p.evaluate(() => { const c = D.cliPorId.get(_ncl.id); return c && c.dn === "13052020"; }));
   // 16 a 18 anos: assistido, na qualificação e na ficha
   const fr = await p.evaluate(() => { const y = new Date().getFullYear() - 17;
     const c = {id:"x", dn:"0101"+y, sexo:"F", campos:{representante:{nome:"Mãe Ficticia", cpf:"", qualidade:"mãe"}}};
     const d = {id:"y", dn:"0101"+(y+10), sexo:"M", campos:c.campos};
     return [fraseRepresentante(c), fraseRepresentante(d)].join("|"); });
-  conf(`F1435 · dos 16 aos 18 a peça diz assistida, antes dos 16 representado (${fr})`,
+  conf(`F1439 · dos 16 aos 18 a peça diz assistida, antes dos 16 representado (${fr})`,
     /neste ato assistida por Mãe Ficticia/.test(fr) && /neste ato representado por Mãe Ficticia/.test(fr));
   await abrirTela();
   await p.fill("#ncl-dn1", "1980-01-01");
-  conf("F1435 · adulto não abre o bloco sozinho; o botão abre para o curador",
+  conf("F1439 · adulto não abre o bloco sozinho; o botão abre para o curador",
     await p.evaluate(() => { const fechado = document.getElementById("ncl-rep").hidden; nclRepAbrir(false);
       return fechado && !document.getElementById("ncl-rep").hidden && !document.getElementById("ncl-rep-bt") && /curador/.test(document.getElementById("ncl-rep-tipo").textContent); }));
-  const tela = await p.$(".caso"); if (tela) await tela.screenshot({ path: path.join(__dirname, "f1435.png") });
+  const tela = await p.$(".caso"); if (tela) await tela.screenshot({ path: path.join(__dirname, "f1439.png") });
 
-  console.log("=== F1435 · representante legal na etapa 1 do Novo Cliente ===");
+  console.log("=== F1439 · representante legal na etapa 1 do Novo Cliente ===");
   ok.forEach(([n, v]) => console.log((v ? "PASSOU  " : "FALHOU  ") + n));
   console.log("erros de console:", erros.length ? erros : "nenhum");
   const ruins = ok.filter(x => !x[1]).length + erros.length;
