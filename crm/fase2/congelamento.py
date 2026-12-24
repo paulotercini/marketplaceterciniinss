@@ -146,6 +146,8 @@ if __name__ == "__main__":
             else dt.datetime.now(ZoneInfo("America/Sao_Paulo")).date())
     modo = sys.argv[1] if len(sys.argv) > 1 else ""
     if CANCELADO and not os.environ.get("CONGELAMENTO_HOJE"):
+        if modo not in ("--git", "--fixar"):
+            sys.stdin.read()   # lê a lista do PR: sair antes fecha o cano e o gh api morre com SIGPIPE (141)
         print("congelamento: cancelado, liberado")
         sys.exit(0)
     if modo in ("--git", "--fixar") and len(sys.argv) > 2:
