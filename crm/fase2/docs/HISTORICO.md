@@ -2301,7 +2301,11 @@ Testes: f1243.js (30/30), agenda151.js (31/31, a Amanda vê os botões da própr
 ## F1435 · Agenda: Não é perícia (v16.73, 24.12.2026)
 - Pedido do Paulo (24.12): "Deve ter a opção de que não é perícia". Botão "Não é perícia" (ou avaliação, audiência) na lista "sem desfecho" e "sem hora ou sem endereço" de Avisos de perícia, na prévia (ligada ou não), na escolha do Resultado (`botoesDoPassado`) e no ⋯ do cartão e da linha da perícia. `naoEhEvento` grava `status=cancelada` e acrescenta "✕ não é perícia" à obs: sai das listas, das contagens, dos lembretes (o cron exige `agendada`) e das tarefas do pacote F1310, sem gravar comparecimento nem falta; o Desfazer devolve status e obs. O leitor (`migrar.py`, ignore-duplicates pelo id) não recria o evento.
 - Causa dos falsos positivos com 00:00: `sync_todo.eventos_de` lia "tarefas de 18/12 (estudo pré-perícia) e de 22/12" e "avaliação social e enviar para o cliente até 07/12" como eventos. Agora recusa "pré-perícia", parêntese fechado entre a palavra e a data, "até" e "tarefa" (tests/test_crm_sync.py).
-- Teste: `testes/cadastro/f1435.js` (9/9).
+- Editar no ⋯ da perícia (ficha e linha de Avisos de perícia): tipo, data, hora e local, com Desfazer. Data ou hora nova faz o aviso pedir nova aprovação (data_aprovada deixa de bater); local novo com aviso ligado desliga o aviso para nova prévia. Nada é enviado.
+- Linha de Avisos de perícia com ⋯: Editar, Remarcar, Não é perícia e, no dia da perícia depois da hora, Compareceu e Faltou. O bloco de cima ("sem desfecho" e "sem hora ou sem endereço") saiu: as que já passaram sem resultado ficam num grupo recolhido no fim da lista, com a contagem.
+- Clique no nome do cliente abre a ficha no caso da perícia (`abrirCasoSusp`). A falha ao carregar a agenda do advogado repintava a tela sem parar e a travava; agora repinta só com a agenda carregada.
+- Dr. Marcos no seletor de advogado (Paulo, 24.12): `PER_ADV.marcos`, vagas da agenda dele, e no banco `pericia_avisos_profissional_check`, `pericia_ligar` e `pericia_texto` ("o Dr. Marcos"), migração `f999zzzzz_f1435_pericia_marcos.sql`.
+- Teste: `testes/cadastro/f1435.js` (17/17).
 
 ## F1433 · Agenda: semana padrão gera as vagas (v16.71, 24.12.2026)
 - Dias de atendimento > Semana padrão: o advogado escreve os horários de cada dia ("09:00 001, 09:45 002"); o Code.gs (`salvarModelo_`) grava `AJUSTES[prof].modelo` e cria as vagas das próximas 8 semanas, nos dias abertos, sem sobrepor evento do profissional; Desfazer devolve o modelo anterior.

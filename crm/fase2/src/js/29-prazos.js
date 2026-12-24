@@ -995,6 +995,7 @@ function cartaoPericia(e){
     ag && futura ? `<a class="tl-mais-it" role="menuitem" target="_blank" rel="noopener" href="${gcal((e.tipo||"Perícia")+" — "+esc(c.nome||""), d, horaSP(e.data_hora), 90, "", e.local||"")}">Google Agenda</a>` : "",
     ag && futura ? `<button class="tl-mais-it" role="menuitem" onclick="copiarLembrete('${e.id}')" title="Copiar o lembrete">Copiar<span class="sr-only"> o lembrete</span></button>` : "",
     ag && futura ? btEnviarZap(c.id, `(lembreteDoEvento('${e.id}')||{}).texto`, "tl-mais-it").replace("<button ", `<button role="menuitem" `) : "",
+    ag ? `<button class="tl-mais-it" role="menuitem" onclick="editarEvento('${e.id}')" title="tipo, data, hora e local">Editar</button>` : "",
     ag ? `<button class="tl-mais-it" role="menuitem" onclick="naoEhEvento('${e.id}')" title="o registro não é um evento: sai das listas e dos avisos">Não é ${esc((e.tipo||"perícia").toLowerCase())}</button>` : "",
     ag ? `<button class="tl-mais-it perigo" role="menuitem" onclick="cancelarEvento('${e.id}')">Cancelar ${evFem(e.tipo)?"a":"o"} ${esc((e.tipo||"perícia").toLowerCase())}</button>` : ""]);
   const barra = (acoes||menu) ? `<span class="tl-barra tl-barra-of">${acoes}<span class="tl-barra-fim">${menu}</span></span>` : "";
@@ -1049,6 +1050,7 @@ function linhaPericia(e){
     ag && futura ? `<a class="tl-mais-it" role="menuitem" target="_blank" rel="noopener" href="${gcal((e.tipo||"Perícia")+" — "+esc(c.nome||""), d, h, 90, "", e.local||"")}">Google Agenda</a>` : "",
     ag && futura ? it("Copiar<span class=\"sr-only\"> o lembrete</span>", `copiarLembrete('${e.id}')`, "Copiar o lembrete") : "",
     ag && futura ? btEnviarZap(c.id, `(lembreteDoEvento('${e.id}')||{}).texto`, "tl-mais-it").replace("<button ", `<button role="menuitem" `) : "",
+    ag ? it("Editar", `editarEvento('${e.id}')`, "tipo, data, hora e local") : "",
     ag ? it(`Não é ${esc((e.tipo||"perícia").toLowerCase())}`, `naoEhEvento('${e.id}')`, "o registro não é um evento: sai das listas e dos avisos, sem gravar comparecimento nem falta") : "",
     ag ? it(`Cancelar ${o} ${esc((e.tipo||"perícia").toLowerCase())}`, `cancelarEvento('${e.id}')`, "", " perigo") : ""]);
   const tit = `${e.tipo||"Perícia"} · ${[h==="00:00" ? "hora não informada" : h, e.local].filter(Boolean).join(", ")}`;   // a hora antes do local, que pode ser longo

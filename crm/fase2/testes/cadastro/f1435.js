@@ -5,10 +5,11 @@ const http = require("http"), fs = require("fs"), path = require("path");
 const { FIX, SESSAO, CASO1 } = require("./fixturas");
 const SUPA = "https://ficticio.supabase.co";
 const dia = n => new Date(Date.now() + n * 864e5).toLocaleDateString("sv", { timeZone: "America/Sao_Paulo" });
-const EV = "e0000000-0000-0000-0000-000000001435", EV2 = "e0000000-0000-0000-0000-000000001436";
+const EV = "e0000000-0000-0000-0000-000000001435", EV2 = "e0000000-0000-0000-0000-000000001436", EV3 = "e0000000-0000-0000-0000-000000001437";
 const TUDO = { ...FIX, casos: [{ ...FIX.casos[0] }], pericia_avisos: [],
   eventos: [{ id: EV, caso_id: CASO1, tipo: "Perícia", status: "agendada", local: "", obs: "perícia) e de 22/12", data_hora: dia(-2) + "T03:00:00.000Z" },
-    { id: EV2, caso_id: CASO1, tipo: "Avaliação social", status: "agendada", local: "", obs: "", data_hora: dia(-3) + "T13:00:00.000Z" }] };
+    { id: EV2, caso_id: CASO1, tipo: "Avaliação social", status: "agendada", local: "", obs: "", data_hora: dia(-3) + "T13:00:00.000Z" },
+    { id: EV3, caso_id: CASO1, tipo: "Avaliação social", status: "agendada", local: "", obs: "", data_hora: dia(9) + "T03:00:00.000Z" }] };
 const patches = [], ok = [], conf = (n, v) => ok.push([n, !!v]);
 (async () => {
   const s = http.createServer((q, r) => { const a = path.join(__dirname, q.url.split("?")[0]);
@@ -33,21 +34,40 @@ const patches = [], ok = [], conf = (n, v) => ok.push([n, !!v]);
   await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
   await p.evaluate(() => { visao = "periciasaviso"; render(); }); await p.waitForTimeout(500);
   const txt = () => p.evaluate(() => document.body.innerText);
-  conf("a lista sem desfecho tem as duas e o botão Não é perícia", /2\s*sem desfecho/.test(await txt())
+  const abrirGrupo = () => p.evaluate(() => { const d = document.querySelector(".per5 details.per-passadas"); if (d) d.open = true; });
+  conf("o bloco de cima saiu: o resultado mora no grupo recolhido no fim da lista", await p.evaluate(() => { const d = document.querySelector(".per5 #lista details.per-passadas");
+    return !!d && !d.open && !document.querySelector(".per5 > details") && d === d.parentNode.lastElementChild; }));
+  await abrirGrupo();
+  conf("a lista sem desfecho tem as duas e o botão Não é perícia", /2\s*já passaram sem resultado/.test(await txt())
     && await p.evaluate(ev => !!document.querySelector(`button[onclick="naoEhEvento('${ev}')"]`), EV) && /Não é perícia/.test(await txt()) && /Não é avaliação/.test(await txt()));
   await p.click(`button[onclick="naoEhEvento('${EV}')"]`); await p.waitForTimeout(400);
   const b = (patches[0] || {}).b || {};
   conf("grava cancelada com a marca, sem comparecimento nem falta", patches.length === 1 && b.status === "cancelada" && /✕ não é perícia$/.test(b.obs) && !/compareceu/.test(b.obs));
-  conf("a perícia sai da lista e da contagem", /1\s*sem desfecho/.test(await txt()));
+  await abrirGrupo(); conf("a perícia sai da lista e da contagem", /1\s*já passou sem resultado/.test(await txt()));
   conf("o aviso oferece Desfazer", await p.evaluate(() => /Desfazer/.test((document.getElementById("aviso")||{}).innerText || "")));
   await p.evaluate(() => desfazerAgora()); await p.waitForTimeout(400);
   const v = (patches[1] || {}).b || {};
   conf("Desfazer devolve status e observação anteriores", patches.length === 2 && v.status === "agendada" && v.obs === "perícia) e de 22/12");
-  conf("a perícia volta à lista", /2\s*sem desfecho/.test(await txt()));
+  await abrirGrupo(); conf("a perícia volta à lista", /2\s*já passaram sem resultado/.test(await txt()));
   await p.evaluate(ev => escolhaDoPassado(ev), EV2); await p.waitForTimeout(300);
   conf("a escolha do Resultado oferece Não é avaliação social", await p.evaluate(() => /Não é avaliação social/.test(document.body.innerText)));
   await p.evaluate(ev => { const e = D.eventos.find(x => x.id === ev); e.status = "cancelada"; e.obs = "✕ não é perícia"; }, EV);
   conf("o estado do cartão diz não é perícia", await p.evaluate(ev => periciaInfo(D.eventos.find(x => x.id === ev)).estado[0] === "não é perícia", EV));
+  // a linha da perícia futura corrige sem abrir a ficha
+  await p.evaluate(() => { visao = "periciasaviso"; render(); }); await p.waitForTimeout(400);
+  conf("a linha de Avisos tem o ⋯ com Editar, Remarcar e Não é avaliação social", await p.evaluate(ev => { const l = document.querySelector(`.per5 article.linha[data-id="${ev}"]`);
+    const t = l && l.querySelector("details.tl-mais") && l.querySelector("details.tl-mais").textContent; return /Editar/.test(t) && /Remarcar/.test(t) && /Não é avaliação social/.test(t); }, EV3));
+  conf("o seletor de advogado tem o Dr. Marcos", await p.evaluate(ev => !!document.querySelector(`.per5 article.linha[data-id="${ev}"] .ctrl button[data-adv="marcos"]`), EV3));
+  conf("o nome do cliente leva ao caso da perícia", await p.evaluate(caso => !!document.querySelector(`.per5 .cli[data-caso="${caso}"]`), CASO1));
+  await p.evaluate(ev => editarEvento(ev), EV3); await p.waitForTimeout(200);
+  conf("Editar abre com a hora vazia quando o registro não tem hora", await p.evaluate(() => document.getElementById("ed-hora").value === "" && !!document.getElementById("ed-local")));
+  await p.evaluate(() => { document.getElementById("ed-hora").value = "10:20"; document.getElementById("ed-local").value = "Rua Teste, 10, Monte Alto"; });
+  const n0 = patches.length; await p.evaluate(ev => salvarEdicaoEvento(ev), EV3); await p.waitForTimeout(400);
+  const ed = (patches[n0] || {}).b || {};
+  conf("Gravar manda a hora e o local novos ao evento", patches.length === n0 + 1 && /T10:20:00-03:00$/.test(ed.data_hora) && ed.local === "Rua Teste, 10, Monte Alto" && ed.tipo === "Avaliação social");
+  conf("a linha mostra a hora nova sem recarregar", /10:20/.test(await p.evaluate(ev => (document.querySelector(`.per5 article.linha[data-id="${ev}"]`)||{}).innerText || "", EV3)));
+  await p.evaluate(() => desfazerAgora()); await p.waitForTimeout(400);
+  conf("Desfazer devolve a hora e o local anteriores", (patches[n0 + 1] || {}).b && patches[n0 + 1].b.local === null && patches[n0 + 1].b.data_hora === TUDO.eventos[2].data_hora);
   conf("nenhum erro de página", erros.length === 0);
   console.log("=== F1435 · Não é perícia ===");
   ok.forEach(([n, v]) => console.log((v ? "PASSOU  " : "FALHOU  ") + n));
