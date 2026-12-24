@@ -22,7 +22,7 @@ const CONFIG = {
   // F250f · o Marcos e a Amanda deixam o horário livre como "LIVRE 10:30-11:00" ou "LIVRE 09h30-10h00", sem o código:
   // é vaga sem tipo; o tipo vem do cliente na hora de agendar (001 primeiro atendimento, 002 cliente do escritório)
   REGEX_VAGA_LIVRE: /^\s*livre\b(?:(?!\d{4}[\s.-]?\d{4}).)*$/i,
-  VERSAO: 'F1432 · semana padrão gera as vagas',
+  VERSAO: 'F1433 · semana padrão gera as vagas',
   // Os três atendem na MESMA agenda (a do Paulo); a cor do evento diz de
   // quem ele é (colorId do Google: 9 = mirtilo/azul, 2 = sálvia/verde, o das vagas do Marcos,
   // 5 = banana/amarelo). Evento sem essas cores bloqueia todos.
@@ -713,7 +713,7 @@ function fecharVagas_(user, r) {
     Calendar.Events.remove(CONFIG.CALENDAR_ID, ev.id);
     saiu.push({ data: d, inicio: hm_(new Date(ev.start.dateTime)), tipo: tipoDaVaga_(ev) || tipoPelaDuracao_(ev) });
   }));
-  // F1432 · o horário fechado à mão não volta pela semana padrão
+  // F1433 · o horário fechado à mão não volta pela semana padrão
   if (saiu.length) { const aj = ajustes_(), a = Object.assign({}, aj[prof.id]), hf = Object.assign({}, a.horasFechadas);
     saiu.forEach(v => { hf[v.data] = Array.from(new Set((hf[v.data] || []).concat(v.inicio))).sort(); });
     const hoje = ymd_(new Date()); Object.keys(hf).forEach(d => { if (d < hoje) delete hf[d]; });
@@ -756,7 +756,7 @@ function reabrir_(user, r) {
   return { ok: true, reabre: data, antes };
 }
 
-/* F1432 · semana padrão: os horários de cada dia da semana viram vagas nas próximas semanas, sem tocar em atendimento */
+/* F1433 · semana padrão: os horários de cada dia da semana viram vagas nas próximas semanas, sem tocar em atendimento */
 const GERADOR_ = { nome: 'Semana padrão', papel: 'admin' };
 const JANELA_MODELO_DIAS = 56, MAX_VAGAS_POR_RODADA = 80;
 function normalizarModelo_(m) {

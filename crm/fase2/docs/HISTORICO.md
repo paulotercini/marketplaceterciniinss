@@ -2298,9 +2298,9 @@ Code.gs: `podeMexer_`/`soDono_` (nome do token igual ao do profissional, ou admi
 CRM (41-agenda.js): botões Dias de atendimento e Vagas para o administrador e para o advogado (agDono), cada um apenas com a própria agenda; janela "Vagas e fechamentos" com Fechar período (motivo: Férias, Audiência, Curso, Compromisso pessoal, Recesso), Reabrir e "Abrir a partir de"; depois do fechamento, a janela Atendimentos no período fechado lista cada um com Remarcar (fluxo de remarcar existente) e Manter. Motivo aparece nas trocas marcadas de Dias de atendimento.
 Testes: f1243.js (30/30), agenda151.js (31/31, a Amanda vê os botões da própria agenda), recesso.js (permissões e reabre).
 
-## F1432 · Agenda: semana padrão gera as vagas (v16.70, 24.12.2026)
+## F1433 · Agenda: semana padrão gera as vagas (v16.71, 24.12.2026)
 - Dias de atendimento > Semana padrão: o advogado escreve os horários de cada dia ("09:00 001, 09:45 002"); o Code.gs (`salvarModelo_`) grava `AJUSTES[prof].modelo` e cria as vagas das próximas 8 semanas, nos dias abertos, sem sobrepor evento do profissional; Desfazer devolve o modelo anterior.
 - Geração diária preguiçosa (`gerarDoDia_`, propriedade `MODELO_GERADO_EM`) na primeira chamada do dia, até 80 vagas por profissional.
 - Vaga fechada à mão vai a `AJUSTES[prof].horasFechadas` e não volta; reabrir pelo Desfazer tira de lá. Ao mudar o modelo, saem apenas as vagas livres criadas pela semana padrão (`extendedProperties.private.modelo = '1'`).
-- Teste: `testes/cadastro/f1432.js` (Code.gs real com os dublês de `agendagas.js`).
+- Teste: `testes/cadastro/f1433.js` (Code.gs real com os dublês de `agendagas.js`).
 - **F1432** (24/12/2026) · v16.70 · Vincular novidade a cliente sem caso ativo (Paulo: o clique no nome do cliente não funcionava): o nome não tinha ação; apenas o botão "+ caso Judicial novo" abaixo funcionava, com o mesmo rótulo do primeiro nome para homônimos. Agora o nome do cliente sem caso ativo é clicável e a linha "sem caso ativo" traz o botão Vincular; ambos pedem confirmação e criam o caso Judicial (ou do Conselho, no CRPS) com o número. O botão de caso novo mostra os dois primeiros nomes. Prova: f1400.js.

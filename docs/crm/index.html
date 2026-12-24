@@ -67457,7 +67457,7 @@ async function abrirDiasAgenda(prof){
   document.querySelectorAll("[data-djdesf]").forEach(b=>b.onclick=async()=>{
     try{ await agendaApi("desfazerAjuste", {profissional:prof, data:b.dataset.djdesf}); await depois("Troca desfeita"); }catch(e){ aviso(e.message); } });
 }
-// F1432 · "09:00 001, 9h45 002" vira [["09:00","001"],["09:45","002"]]; sem tipo, 001
+// F1433 · "09:00 001, 9h45 002" vira [["09:00","001"],["09:45","002"]]; sem tipo, 001
 function lerModelo(t){ return [...String(t||"").matchAll(/(\d{1,2})[:h](\d{2})(?:\s*(001|002))?/g)].map(m=>[m[1].padStart(2,"0")+":"+m[2], m[3]||"001"]); }
 // F1243 · vagas por período (plano de autonomia, lote 3): abrir e fechar vagas livres, e bloquear dias (só o Paulo), com Desfazer
 function abrirVagasAgenda(prof){
