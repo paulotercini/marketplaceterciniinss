@@ -8710,7 +8710,7 @@ html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 :is(.cli-adv,.meio-su
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.80</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.81</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -60751,6 +60751,19 @@ function fraseRepresentante(c){
   return `, neste ato ${rep} por ${r.nome}${r.cpf?`, inscrito(a) no CPF nº ${fmtCpf(r.cpf)}`:""}${
     r.qualidade?`, na qualidade de ${r.qualidade}`:""}`;
 }
+// F1447 · quem assina com representante: ele, pelo cliente representado; os dois, dos 16 aos 18 anos (assistido).
+// Só o bloco do cliente muda; o do declarante, o do escritório e o dos advogados ficam como estão
+const RX_ASSIN_CLIENTE = /(_{10,})\n(<NOMESEGURADO>(?:\nContratante)?|Assinatura do \(a\) Representado \(a\)|Assinatura e identificação do \(a\) requerente ou representante legal)(?=\n|$)/g;
+function assinaturaRepresentante(txt, c){
+  const r = representanteDe(c); if(!r) return txt;
+  const verbo = verboRepresentante(c), nome = r.nome.toLocaleUpperCase("pt-BR"), cpf = r.cpf ? `CPF nº ${fmtCpf(r.cpf)}` : "";
+  return txt.replace(RX_ASSIN_CLIENTE, (_, linha, quem) => {
+    const cliente = `${linha}\n${quem}${quem.startsWith("<") ? "" : "\n<NOMESEGURADO>"}`;
+    return /^assistid/.test(verbo)
+      ? `${cliente}\n\n${linha}\n${nome}\n${["Assistente", r.qualidade, cpf].filter(Boolean).join(", ")}`
+      : `${cliente}\n${verbo} por ${[nome, r.qualidade, cpf].filter(Boolean).join(", ")}`;
+  });
+}
 // F163 · o representante mora sob o nome: o ＋ ao lado do nome abre os campos
 // aqui, e preenchido ele aparece numa linha que se edita no clique
 function cadLinhaRepresentante(c){
@@ -61569,7 +61582,7 @@ ______________________________________
   beneficiario: {rot:"Declaração de Não Recebimento de Benefício", titulo:"DECLARAÇÃO DE RECEBIMENTO DE PENSÃO OU APOSENTADORIA EM OUTRO REGIME DE PREVIDÊNCIA", texto:
 `ANEXO XXIV — INSTRUÇÃO NORMATIVA PRES/INSS Nº 128, DE 28 DE MARÇO DE 2022
 
-Eu, <NOMESEGURADO>, portador(a) do CPF nº <CPF>, declaro, sob as penas do art. 299 do Código Penal, que:
+Eu, <NOMESEGURADO>, portador(a) do CPF nº <CPF><REPRESENTANTE>, declaro, sob as penas do art. 299 do Código Penal, que:
 
 ( X ) não recebo aposentadoria/pensão de outro regime e previdência.
 (   ) recebo aposentadoria/pensão de outro regime de previdência.
@@ -61767,7 +61780,7 @@ function preencherModeloDoc(txt, c, especie, marca, suprimir=true){
   };
   // F1359 · na prévia do gerador o dado do cliente vem entre marcas (\u0001 dado, \u0003 lacuna, \u0002 fim), que folhaDoc vira sublinhado
   if(marca) GD_MARCA.forEach(k=>{ const val=String(mapa[k]); mapa[k]=(val.includes(lac)?"\u0003":"\u0001")+val+"\u0002"; });
-  txt = txt.split("CEP <CEP>").join("CEP <CEP><REPRESENTANTE>");
+  txt = assinaturaRepresentante(txt, c).split("CEP <CEP>").join("CEP <CEP><REPRESENTANTE>");
   const t = Object.entries(mapa).reduce((t,[ph,val])=>t.split(ph).join(val), txt);
   return suprimir ? suprimirSemDado(t) : t;
 }

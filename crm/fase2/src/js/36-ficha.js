@@ -743,6 +743,19 @@ function fraseRepresentante(c){
   return `, neste ato ${rep} por ${r.nome}${r.cpf?`, inscrito(a) no CPF nº ${fmtCpf(r.cpf)}`:""}${
     r.qualidade?`, na qualidade de ${r.qualidade}`:""}`;
 }
+// F1447 · quem assina com representante: ele, pelo cliente representado; os dois, dos 16 aos 18 anos (assistido).
+// Só o bloco do cliente muda; o do declarante, o do escritório e o dos advogados ficam como estão
+const RX_ASSIN_CLIENTE = /(_{10,})\n(<NOMESEGURADO>(?:\nContratante)?|Assinatura do \(a\) Representado \(a\)|Assinatura e identificação do \(a\) requerente ou representante legal)(?=\n|$)/g;
+function assinaturaRepresentante(txt, c){
+  const r = representanteDe(c); if(!r) return txt;
+  const verbo = verboRepresentante(c), nome = r.nome.toLocaleUpperCase("pt-BR"), cpf = r.cpf ? `CPF nº ${fmtCpf(r.cpf)}` : "";
+  return txt.replace(RX_ASSIN_CLIENTE, (_, linha, quem) => {
+    const cliente = `${linha}\n${quem}${quem.startsWith("<") ? "" : "\n<NOMESEGURADO>"}`;
+    return /^assistid/.test(verbo)
+      ? `${cliente}\n\n${linha}\n${nome}\n${["Assistente", r.qualidade, cpf].filter(Boolean).join(", ")}`
+      : `${cliente}\n${verbo} por ${[nome, r.qualidade, cpf].filter(Boolean).join(", ")}`;
+  });
+}
 // F163 · o representante mora sob o nome: o ＋ ao lado do nome abre os campos
 // aqui, e preenchido ele aparece numa linha que se edita no clique
 function cadLinhaRepresentante(c){

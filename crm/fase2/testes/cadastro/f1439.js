@@ -122,6 +122,29 @@ FIX.colaboradores = [...FIX.colaboradores,
     return [fraseRepresentante(c), fraseRepresentante(d)].join("|"); });
   conf(`F1439 · dos 16 aos 18 a peça diz assistida, antes dos 16 representado (${fr})`,
     /neste ato assistida por Mãe Ficticia/.test(fr) && /neste ato representado por Mãe Ficticia/.test(fr));
+  // F1447 · quem assina: o representante pelo menor de 16 e pelo curatelado; os dois, dos 16 aos 18; sem representante, nada muda
+  const as = await p.evaluate(() => {
+    const y = new Date().getFullYear(), rep = (nome, qualidade) => ({representante:{nome, cpf:"", qualidade}});
+    const quem = { crianca:{id:"a", nome:"Cliente Teste", dn:"0101"+(y-7), sexo:"M", campos:rep("Mãe Ficticia","mãe")},
+      assistido:{id:"b", nome:"Cliente Teste", dn:"0101"+(y-17), sexo:"M", campos:rep("Mãe Ficticia","mãe")},
+      curatelado:{id:"c", nome:"Cliente Teste", dn:"01011980", sexo:"F", campos:rep("Curador Ficticio","curador")},
+      semDn:{id:"d", nome:"Cliente Teste", sexo:"M", campos:rep("Mãe Ficticia","mãe")},
+      adulto:{id:"e", nome:"Cliente Teste", dn:"01011980", sexo:"M", campos:{}} };
+    const docs = Object.keys(DOCS_ESCRITORIO), r = {}, folhas = c => docs.map(d => folhaDoc(corpoDoDoc(d, c, ""), c)).join("");
+    for(const [k, c] of Object.entries(quem)) r[k] = Object.fromEntries(docs.map(d => [d, corpoDoDoc(d, c, "").corpo]));
+    r.imp = htmlImpressao("Prova", folhas(quem.assistido) + folhas(quem.crianca) + folhas(quem.adulto));
+    return r; });
+  if (process.env.FOLHAS) require("fs").writeFileSync(process.env.FOLHAS, as.imp);
+  const doCliente = ["proc_judicial","proc_adm","pobreza","beneficiario","termo","contrato","b31_proc","b31_contrato"], linhas = t => (t.match(/^_{10,}$/gm) || []).length;
+  const todos = (k, f) => doCliente.filter(d => !f(as[k][d], as.adulto[d]));
+  const falta = { crianca: todos("crianca", (t, a) => /CLIENTE TESTE(\nContratante)?\nrepresentado por MÃE FICTICIA, mãe/.test(t) && linhas(t) === linhas(a)),
+    assistido: todos("assistido", (t, a) => /CLIENTE TESTE(\nContratante)?\n\n_{10,}\nMÃE FICTICIA\nAssistente, mãe/.test(t) && linhas(t) === linhas(a) + 1),
+    curatelado: todos("curatelado", t => /representada por CURADOR FICTICIO, curador/.test(t)), semDn: todos("semDn", t => /representado por MÃE FICTICIA/.test(t)),
+    adulto: todos("adulto", t => !/representado por MÃE|Assistente|FICTICI/.test(t)) };
+  conf(`F1447 · os oito documentos do cliente saem com a assinatura certa (${JSON.stringify(falta)})`, Object.values(falta).every(x => !x.length));
+  conf("F1447 · a declaração de não recebimento traz o representante no texto; endereço e ata seguem com as assinaturas de antes",
+    /neste ato representado por Mãe Ficticia, na qualidade de mãe, declaro/.test(as.crianca.beneficiario) && /CPF nº [^,]*, declaro, sob/.test(as.adulto.beneficiario)
+    && ["endereco","ata"].every(d => linhas(as.assistido[d]) === linhas(as.adulto[d]) && !/Assistente/.test(as.assistido[d])));
   await abrirTela();
   await p.fill("#ncl-dn1", "1980-01-01");
   conf("F1439 · adulto não abre o bloco sozinho; o botão abre para o curador",
