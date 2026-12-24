@@ -2338,3 +2338,8 @@ Testes: f1243.js (30/30), agenda151.js (31/31, a Amanda vê os botões da própr
 - `trazer_main.py --publicar <PR>`: com a verificação verde, traz a main e faz o merge na hora quando a main não mexeu em nenhum arquivo do PR (fora app.html, a cópia, a versão e o HISTORICO); se mexeu, faz o push e pede nova rodada. Atualiza também o vX.YY no cabeçalho da entrada do PR. `--forcar` para falha alheia.
 - `rodar.js`: prova que falha na rodada paralela roda de novo sozinha; se passar, conta como instável (aviso no GitHub) e não derruba a verificação.
 - `crm-aviso-falha.yml`: a suíte de tela vermelha na main avisa o administrador (uma vez por dia), já que o merge pode entrar sem nova rodada.
+
+## F1440 · Agenda: o leitor das anotações capta o local da perícia (24.12.2026)
+- Pedido (24.12, a partir da checagem de Avisos de perícia): perícia futura entrava sem local. `sync_todo.local_de` lê o que a anotação escreve logo após a data, no mesmo bloco e antes do evento seguinte: endereço com número ("LOCAL: Rua X, 955", "sito na Rua X, n.º 455", até o CEP) ou a cidade de uma lista fixa ("no INSS de Matão", "em Araraquara/SP"). Sem isso, `local` fica vazio; nada é presumido. `migrar.py` grava o campo só em evento novo (os existentes não são reescritos).
+- "CEP 14.096-580" deixou de virar a data 14.09 de uma perícia.
+- Preenchidos em 24.12, a partir da anotação do caso, os 5 eventos futuros sem local cuja anotação o trazia. A tela já converte cidade em endereço oficial (PER_LOCAIS) para o Ligar.

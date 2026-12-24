@@ -565,6 +565,7 @@ def mapear(dados, cpf_por_nome=None):
                 "data_hora": e["data"] + "T" + hora + ":00" + TZ,
                 "status": "agendada" if e["data"] >= dados["gerado_em"][:10] else "realizada",
                 "obs": e["trecho"],
+                "local": e.get("local"),
             }
 
     # F624 · o evento sem hora some quando o caso tem, no mesmo dia, o mesmo

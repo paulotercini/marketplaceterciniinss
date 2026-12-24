@@ -238,3 +238,21 @@ def test_nb_limpo_tira_especie_e_sobra():
                          ("725.392.486-0 -", "725.392.486-0"), ("87/722.659.055-8", "722.659.055-8"),
                          ("123.456.789-0", "123.456.789-0"), ("1234567", "1234567")]:
         assert sync_todo.nb_limpo(bruto) == limpo
+
+
+def test_local_da_pericia_vem_da_anotacao():
+    """F1435 · o local é o que a anotação escreve; sem local, fica vazio (nada presumido)."""
+    ref = datetime.date(2026, 12, 15)
+    def loc(t):
+        return [(e["data"], e["local"]) for e in sync_todo.eventos_de(t, ref)]
+    assert loc("Perícia remarcada para 28.12.2026 as 13:20 em Araraquara/SP - Comprovante. (P): Cliente avisado. "
+               "A avaliação social também foi agendada para o dia 04/02/2027, AS 11:10, NO INSS DE JABOTICABAL.") == [
+        ("2026-12-28", "Araraquara"), ("2027-02-04", "INSS de Jaboticabal")]
+    assert loc("A perícia foi agendada para o dia 15/01/2027 às 07:00 horas no INSS de Matão - SP. Avisar.") == [
+        ("2027-01-15", "INSS de Matão")]
+    assert loc("Perícia agendada para o dia 08/03/2027, às 10:15. LOCAL: Rua Teste, 955, Setor de Perícias do Foro, "
+               "Cidade Teste/SP, CEP 14.096-580. Verificar.") == [
+        ("2027-03-08", "Rua Teste, 955, Setor de Perícias do Foro, Cidade Teste/SP, CEP 14.096-580")]
+    assert loc("perícia para 12/04/2027 às 10h45 no Juizado, sito na Rua: Teste, n.º 455, Bairro Teste. Depois troca") == [
+        ("2027-04-12", "Rua Teste, n.º 455, Bairro Teste")]
+    assert loc("Perícia agendada para 07/06/2027 às 11h20. Em breve aviso a cliente.") == [("2027-06-07", None)]
