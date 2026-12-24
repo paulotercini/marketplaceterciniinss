@@ -77,7 +77,7 @@ function anTarefas(k){
       feita:r.concluida_em||"", para:fat && (D.atrDoCaso.get(k.id)||[]).length ? D.atrDoCaso.get(k.id) : [...new Set(r.quem||[])].filter(Boolean), texto:todo ? "" : r.titulo||"", todo, sem:todo && !r.lembrar_em, resps:[]}; });
 }
 const anSeta = a => /^↳ /.test(a.texto||"");
-const anRobo = (autor, texto) => (D.colPorId.get(autor)||{}).papel==="assistente_ia" || /^(✔ \[PRAZO CUMPRIDO\]|📅 |🗓 Véspera|INSS · |CNIS (do dossiê lido|inserido no CRM)|Declaração de Benefícios (do dossiê )?lida )/.test(texto);   // F1459 · a leitura do CNIS e da Declaração é registro automático
+const anRobo = (autor, texto) => (D.colPorId.get(autor)||{}).papel==="assistente_ia" || /^(✔ \[PRAZO CUMPRIDO\]|📅 |🗓 Véspera|INSS · |CNIS (do dossiê lido|inserido no CRM)|Declaração de Benefícios (do dossiê )?lida )/.test(texto);   // F1460 · a leitura do CNIS e da Declaração é registro automático
 const anSemPz = t => String(t||"").replace(/^↳\s*/, "").replace(RX_PZ_CARIMBO, "").trim();
 function anNotas(linhas, ks){
   const limpas = (linhas||[]).filter(a=>a && !a.excluir && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem));

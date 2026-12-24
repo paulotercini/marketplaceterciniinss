@@ -1,7 +1,7 @@
-// F1459 · A TAREFA QUE FOI PARA 🙏 APOSENTADORIAS FUTURAS (pedido do Paulo, 24.12.2026): ela vive no card (lembretes) e o caso antigo, da
+// F1460 · A TAREFA QUE FOI PARA 🙏 APOSENTADORIAS FUTURAS (pedido do Paulo, 24.12.2026): ela vive no card (lembretes) e o caso antigo, da
 // mesma tarefa, encerrou com o prazo e as anotações de então. O painel lateral e a grade do celular leem o card, como o To Do: data, quem faz,
 // etapas e anotações. O prazo do caso encerrado não aparece; o caso aberto vale antes do encerrado; a leitura do CNIS é registro automático.
-// Dados fictícios. Uso: node f1459.js   (FOTOS=pasta grava as imagens; VP=pc ou VP=cel roda só um dos tamanhos)
+// Dados fictícios. Uso: node f1460.js   (FOTOS=pasta grava as imagens; VP=pc ou VP=cel roda só um dos tamanhos)
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const { FIX, SESSAO } = require("./fixturas");

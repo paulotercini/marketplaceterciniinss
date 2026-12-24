@@ -8683,7 +8683,7 @@ html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .id-min b{min-width:6
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 :is(.cli-adv,.meio-sub){margin:0}
 /* F1449 · o botão do WhatsApp da ficha responde já ao 1º clique, enquanto espera o 2º */
 .btn-mini.zap-espera{opacity:.55}
-/* F1459 · o card da aposentadoria futura no painel lateral */
+/* F1460 · o card da aposentadoria futura no painel lateral */
 #pcli .un-tq{margin-bottom:10px}#pcli .card-check{columns:1;margin:0;overflow-wrap:anywhere}
 </style>
 </head>
@@ -9143,7 +9143,7 @@ function celGradeHtml(c, k, o){
   if(soIdentificacao()) return "";
   const corta = t => esc(cortaFrase(String(t||"").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(), 70));
   let pz = []; try{ pz = linhasDeDatas(c.id).soltas.filter(y=>y.data && (!y.casoId || !k || y.casoId===k.id) && !y.aConfirmar); }catch(e){}
-  if(k && k.fase!=="encerrado" && k.prazo && !pz.some(y=>y.data===k.prazo)) pz.push({data:k.prazo, resumo:"Prazo do caso"});   // o Concluir em do caso (To Do); F1459 · o do caso encerrado parou no dia do encerramento
+  if(k && k.fase!=="encerrado" && k.prazo && !pz.some(y=>y.data===k.prazo)) pz.push({data:k.prazo, resumo:"Prazo do caso"});   // o Concluir em do caso (To Do); F1460 · o do caso encerrado parou no dia do encerramento
   pz.sort((a,b)=>a.data<b.data?-1:1);
   const hj = hoje(), prox = pz.slice(0, 2);
   const heroi = prox.length ? `<button type="button" class="cg-heroi" onclick="celGradeIr('pz')"><span class="cg-heroi-rot">Próximo prazo</span>${prox.map(x=>
@@ -9154,7 +9154,7 @@ function celGradeHtml(c, k, o){
   const venc = pz.filter(x=>x.data<hj).length, perF = (o.evs||[]).filter(e=>dataSP(e.data_hora)>=hj && e.status!=="cancelada").sort((a,b)=>a.data_hora<b.data_hora?-1:1);
   const pgA = (o.pgs||[]).filter(p=>p.status==="aberto").length, zs = D.zapFicha||[], zn = zs.reduce((s,z)=>s+(z.nao_lidas||0),0);
   const un = etapaUnidade(c.id);
-  // F1459 · com o card ativo, a última anotação é a do cliente (o card do To Do), e não a do caso encerrado que ele substituiu
+  // F1460 · com o card ativo, a última anotação é a do cliente (o card do To Do), e não a do caso encerrado que ele substituiu
   const unUlt = un && un.l && notasUnidade(c, un).filter(a=>!anRobo(a.autor_id, a.texto||"")).sort((a,b)=>String(b.criado_em).localeCompare(String(a.criado_em)))[0];
   const cards = [
     k && !(unUlt && k.fase==="encerrado") && ["esc", "Anotações do escritório", ult ? `${quem ? esc(quem.split(" ")[0])+": " : ""}${corta(ult.texto)}` : "Sem anotação", "celGradeIr('casos','escritorio')"],
@@ -10243,7 +10243,7 @@ const CARGA_1 = {
     qualid: ()=>todas("qualidade_planos","select=*&ativo=is.true&order=criado_em").catch(()=>null),   // F282
     listaPref: ()=>todas("lista_pref","select=*").catch(()=>[]),
     cfgs: ()=>todas("config_app","select=*").catch(()=>[]),
-    atrTodo: ()=>todas("todo_atribuicoes","select=todo_task_id,colaborador_id").catch(()=>null),   // F1070 · Atribuído a mim do To Do; F1459 · de todos: quem faz o card da aposentadoria futura
+    atrTodo: ()=>todas("todo_atribuicoes","select=todo_task_id,colaborador_id").catch(()=>null),   // F1070 · Atribuído a mim do To Do; F1460 · de todos: quem faz o card da aposentadoria futura
     seguidores: ()=>todas("caso_seguidores",`select=caso_id,colaborador_id&colaborador_id=eq.${eu.id}`).catch(()=>[]),   // F441
     tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null&titulo=is.null&todo_task_id=is.null").catch(()=>[]),
       // 🔔 lembretes do cliente, com o histórico de avisos embutido — a
@@ -13999,7 +13999,7 @@ function itemDaLinha(el){
   const ks = (el.dataset.casos||"").split(",").map(id=>D.casoPorId.get(id)).filter(Boolean);
   return itemDoCaso(casoQueVale(ks));
 }
-// F1459 · o caso aberto vale antes do encerrado, cujo prazo parou no dia do encerramento
+// F1460 · o caso aberto vale antes do encerrado, cujo prazo parou no dia do encerramento
 const casoQueVale = ks => (v=>v.find(k=>k.prazo) || v[0])((ab=>ab.length ? ab : ks)(ks.filter(k=>k.fase!=="encerrado")));
 function fecharExt(){
   document.querySelectorAll(".ag-ext").forEach(x=>x.remove());
@@ -14414,7 +14414,7 @@ async function pcliMontar(){
   // F1379 · a linha sem caso (busca, WhatsApp) abre o caso do cliente, para arquivos, anotações e + Tarefa
   const ksP = _pcli.casos.split(",").map(id=>D.casoPorId.get(id)).filter(Boolean);
   const tq = _pcli.tq, it0 = tq ? tq.it : (document.body.contains(el) && itemDaLinha(el)) || itemDoCaso(casoQueVale(ksP));
-  // F1459 · a tarefa que foi para 🙏 Aposentadorias Futuras vive no card (lembretes); o caso que ela tinha encerrou e não recebe mais nada do
+  // F1460 · a tarefa que foi para 🙏 Aposentadorias Futuras vive no card (lembretes); o caso que ela tinha encerrou e não recebe mais nada do
   // To Do. Com o card ativo, prazo, quem faz, etapas e anotações vêm dele (Paulo, 24.12.2026)
   const card = _pcli.card = tq ? null : cardFuturoDe(cli.id), it = card && it0 && it0.k && it0.k.fase==="encerrado" ? null : it0;
   const k = it && it.k, ks = _pcli.casos.split(",").map(id=>D.casoPorId.get(id)).filter(Boolean);
@@ -14694,7 +14694,7 @@ async function pcliAcao(p, b, cli){
   if(a==="anotar"){
     const ta = p.querySelector(".ae-nota:not(.pcl-rsp-tx)"), txt = ta.value.trim(), k = p._it && p._it.k; if(!txt) return aviso("Escreva a anotação");
     if(k && _pcli && pclPaTf(_pcli.pa) && p.querySelector(".pa-sec")) return pclCriarTarefa(p, k, ta, txt);
-    if(!k && _pcli && _pcli.card) return unAnotar(b, cli.id);   // F1459 · como na ficha: a anotação fica no cliente e a tarefa, na unidade
+    if(!k && _pcli && _pcli.card) return unAnotar(b, cli.id);   // F1460 · como na ficha: a anotação fica no cliente e a tarefa, na unidade
     if(!k){ const imp = anImp(ta); ta.value = ""; anImpPoe(ta, false); try{ return await pclNoAtendimento(cli, txt, null, impDe(imp)); }catch(e){ ta.value = txt; anImpPoe(ta, imp); return aviso("Não gravou: tente de novo"); } }
     return pclAnotar(k, ta, txt);
   }
@@ -33968,7 +33968,7 @@ const DIAS_DOCUMENTACAO = 60;
 const avisoDocs = data => diaUtilAntes(maisDiasISO(data, -DIAS_DOCUMENTACAO));
 const cardCrm = l => (l && l.crm && typeof l.crm==="object") ? l.crm : {};
 const ehCardApos = l => !!l && l.tipo==="aposentadoria_futura";
-// F1459 · quem faz o card: o responsável escolhido no CRM ou o atribuído no Microsoft To Do (o card não é caso e não tem atribuicoes)
+// F1460 · quem faz o card: o responsável escolhido no CRM ou o atribuído no Microsoft To Do (o card não é caso e não tem atribuicoes)
 const quemDoCard = l => l.responsavel_id ? [l.responsavel_id] : (D.atrTodoDe && D.atrTodoDe.get((l.detalhes||{}).todo_task_id)) || [];
 const cardPassos = l => (cl=>cl.length ? `<ul class="card-check">${cl.map(i=>`<li class="${i.feito?"feito":""}">${i.feito?"☑":"☐"} ${esc(i.texto)}</li>`).join("")}</ul>` : "")((l.detalhes||{}).checklist||[]);
 const cardsApos = () => (D.lembretes||[]).filter(l=>ehCardApos(l) && l.ativo!==false);
@@ -69710,7 +69710,7 @@ async function unAnotar(b, cliId){
 // coluna 2 · as anotações do escritório sobre o cliente: as do atendimento (andamentos dos pré-casos e as da gaveta
 // Anotações, campos.atendimento, com os filtros do cartão do caso em formação), as rápidas do CRM e as do Microsoft
 // To Do do card, sem repetir o mesmo texto (a orientação fica só no cartão da etapa)
-// F1459 · e as escritas no CRM no caso encerrado da mesma tarefa, de antes de ela ir para 🙏 Aposentadorias Futuras; as do To Do desse
+// F1460 · e as escritas no CRM no caso encerrado da mesma tarefa, de antes de ela ir para 🙏 Aposentadorias Futuras; as do To Do desse
 // caso já estão no card, que segue a tarefa. linhas: os andamentos já lidos pelo painel lateral
 function notasUnidade(c, u, linhas){
   const tk = ((u.l||{}).detalhes||{}).todo_task_id, meus = D.casosDoCliente.get(c.id)||[], irmao = new Set(meus.filter(k=>tk && k.todo_task_id===tk).map(k=>k.id));
@@ -71454,7 +71454,7 @@ function anTarefas(k){
       feita:r.concluida_em||"", para:fat && (D.atrDoCaso.get(k.id)||[]).length ? D.atrDoCaso.get(k.id) : [...new Set(r.quem||[])].filter(Boolean), texto:todo ? "" : r.titulo||"", todo, sem:todo && !r.lembrar_em, resps:[]}; });
 }
 const anSeta = a => /^↳ /.test(a.texto||"");
-const anRobo = (autor, texto) => (D.colPorId.get(autor)||{}).papel==="assistente_ia" || /^(✔ \[PRAZO CUMPRIDO\]|📅 |🗓 Véspera|INSS · |CNIS (do dossiê lido|inserido no CRM)|Declaração de Benefícios (do dossiê )?lida )/.test(texto);   // F1459 · a leitura do CNIS e da Declaração é registro automático
+const anRobo = (autor, texto) => (D.colPorId.get(autor)||{}).papel==="assistente_ia" || /^(✔ \[PRAZO CUMPRIDO\]|📅 |🗓 Véspera|INSS · |CNIS (do dossiê lido|inserido no CRM)|Declaração de Benefícios (do dossiê )?lida )/.test(texto);   // F1460 · a leitura do CNIS e da Declaração é registro automático
 const anSemPz = t => String(t||"").replace(/^↳\s*/, "").replace(RX_PZ_CARIMBO, "").trim();
 function anNotas(linhas, ks){
   const limpas = (linhas||[]).filter(a=>a && !a.excluir && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem));

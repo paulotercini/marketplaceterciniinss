@@ -839,7 +839,7 @@ function itemDaLinha(el){
   const ks = (el.dataset.casos||"").split(",").map(id=>D.casoPorId.get(id)).filter(Boolean);
   return itemDoCaso(casoQueVale(ks));
 }
-// F1459 · o caso aberto vale antes do encerrado, cujo prazo parou no dia do encerramento
+// F1460 · o caso aberto vale antes do encerrado, cujo prazo parou no dia do encerramento
 const casoQueVale = ks => (v=>v.find(k=>k.prazo) || v[0])((ab=>ab.length ? ab : ks)(ks.filter(k=>k.fase!=="encerrado")));
 function fecharExt(){
   document.querySelectorAll(".ag-ext").forEach(x=>x.remove());
@@ -1254,7 +1254,7 @@ async function pcliMontar(){
   // F1379 · a linha sem caso (busca, WhatsApp) abre o caso do cliente, para arquivos, anotações e + Tarefa
   const ksP = _pcli.casos.split(",").map(id=>D.casoPorId.get(id)).filter(Boolean);
   const tq = _pcli.tq, it0 = tq ? tq.it : (document.body.contains(el) && itemDaLinha(el)) || itemDoCaso(casoQueVale(ksP));
-  // F1459 · a tarefa que foi para 🙏 Aposentadorias Futuras vive no card (lembretes); o caso que ela tinha encerrou e não recebe mais nada do
+  // F1460 · a tarefa que foi para 🙏 Aposentadorias Futuras vive no card (lembretes); o caso que ela tinha encerrou e não recebe mais nada do
   // To Do. Com o card ativo, prazo, quem faz, etapas e anotações vêm dele (Paulo, 24.12.2026)
   const card = _pcli.card = tq ? null : cardFuturoDe(cli.id), it = card && it0 && it0.k && it0.k.fase==="encerrado" ? null : it0;
   const k = it && it.k, ks = _pcli.casos.split(",").map(id=>D.casoPorId.get(id)).filter(Boolean);
@@ -1534,7 +1534,7 @@ async function pcliAcao(p, b, cli){
   if(a==="anotar"){
     const ta = p.querySelector(".ae-nota:not(.pcl-rsp-tx)"), txt = ta.value.trim(), k = p._it && p._it.k; if(!txt) return aviso("Escreva a anotação");
     if(k && _pcli && pclPaTf(_pcli.pa) && p.querySelector(".pa-sec")) return pclCriarTarefa(p, k, ta, txt);
-    if(!k && _pcli && _pcli.card) return unAnotar(b, cli.id);   // F1459 · como na ficha: a anotação fica no cliente e a tarefa, na unidade
+    if(!k && _pcli && _pcli.card) return unAnotar(b, cli.id);   // F1460 · como na ficha: a anotação fica no cliente e a tarefa, na unidade
     if(!k){ const imp = anImp(ta); ta.value = ""; anImpPoe(ta, false); try{ return await pclNoAtendimento(cli, txt, null, impDe(imp)); }catch(e){ ta.value = txt; anImpPoe(ta, imp); return aviso("Não gravou: tente de novo"); } }
     return pclAnotar(k, ta, txt);
   }

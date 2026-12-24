@@ -156,7 +156,7 @@ async function unAnotar(b, cliId){
 // coluna 2 · as anotações do escritório sobre o cliente: as do atendimento (andamentos dos pré-casos e as da gaveta
 // Anotações, campos.atendimento, com os filtros do cartão do caso em formação), as rápidas do CRM e as do Microsoft
 // To Do do card, sem repetir o mesmo texto (a orientação fica só no cartão da etapa)
-// F1459 · e as escritas no CRM no caso encerrado da mesma tarefa, de antes de ela ir para 🙏 Aposentadorias Futuras; as do To Do desse
+// F1460 · e as escritas no CRM no caso encerrado da mesma tarefa, de antes de ela ir para 🙏 Aposentadorias Futuras; as do To Do desse
 // caso já estão no card, que segue a tarefa. linhas: os andamentos já lidos pelo painel lateral
 function notasUnidade(c, u, linhas){
   const tk = ((u.l||{}).detalhes||{}).todo_task_id, meus = D.casosDoCliente.get(c.id)||[], irmao = new Set(meus.filter(k=>tk && k.todo_task_id===tk).map(k=>k.id));
