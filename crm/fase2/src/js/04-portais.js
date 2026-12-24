@@ -561,9 +561,7 @@ function renderBase(){
     // em ordem alfabética, com "#CPF #espécie" no título e embaixo Meu Dia · lista · data; à direita a inicial e a ⭐.
     // Sem os filtros de pessoa e espécie; as anotações marcadas ficam abaixo
     if(visao==="importante"){
-      const itens = [...ativos().filter(k=>k.importante || tarefaImportante(k)).map(k=>[D.cliPorId.get(k.cliente_id), k]).filter(x=>x[0]),
-        ...clientesImportantesSemCaso().map(c=>[c, null])];
-      itens.sort((a,b)=>a[0].nome.localeCompare(b[0].nome,"pt"));
+      const itens = itensImportante();
       const sin = blocoSinalizados();
       meio.innerHTML = `<div class="filtros"><span class="fchip on imp-ord">↑ Classificado por ordem alfabética</span></div>`
         + ((temaV10() ? listaUnica(itens.map(([c,k])=>[c, k?[k]:[]])) : itens.map(([c,k])=>linhaImportanteTodo(c,k)).join("")) || (sin?"":vazioAcao("Nada marcado com ⭐.","","")))
@@ -1374,6 +1372,14 @@ function ultimasDatasPje(momentos){
 
 
 // F1007 · a linha do Importante no formato do Microsoft To Do (imagem enviada pelo Paulo, 02.12.2026)
+// F1424 · as linhas da tela Importante: caso com ⭐ (a do To Do espelhada ou a do CRM), caso com tarefa marcada e cliente
+// sem caso marcado. A mesma conta vai ao contador do menu, somada às anotações marcadas (importanteContagem)
+function itensImportante(){
+  const itens = [...ativos().filter(k=>k.importante || tarefaImportante(k)).map(k=>[D.cliPorId.get(k.cliente_id), k]).filter(x=>x[0]),
+    ...clientesImportantesSemCaso().map(c=>[c, null])];
+  return itens.sort((a,b)=>a[0].nome.localeCompare(b[0].nome,"pt"));
+}
+const importanteContagem = () => itensImportante().length + sinalizadosImportantes().length;
 function linhaImportanteTodo(c, k){
   const hj = hoje(), dig = String(c.cpf||"").replace(/\D/g,"");
   const tags = [dig ? "#"+dig : "", k && k.especie ? "#"+k.especie : ""].filter(Boolean).map(t=>`<span class="imp-tag">${esc(t)}</span>`).join(" ");

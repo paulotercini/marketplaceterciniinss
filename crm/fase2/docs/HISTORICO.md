@@ -2253,11 +2253,13 @@ Captura do Paulo (23/12, 23h28): na lista estreita do Meu Dia, a hora (08:30, 14
 Pedido do Paulo: depois da fusão do Acerto de CNIS na aposentadoria, o caso fundido continuava na aba Casos como "Encerrado". O montarD separa a casca encerrada com a marca arquivados.fundido (destino existente) de D.casos e D.casosDoCliente, como faz com o excluído: sai da aba Casos e da contagem, da escolha do caso, da pesquisa, da Tabela, das listas de encerrados e do casamento das coletas (PAT, CRPS), que agora caem no destino. A casca segue no casoPorId e em D.fundidos (linha do tempo, Desfazer). A fusão passa a levar também analises_ia, caso_claude_msgs, djen_comunicacoes, andamentos_editados, andamentos_apagados e caso_seguidores (migração f1425 dá a política de alteração que faltava). O registro da fusão fica em fundido.reg e no Histórico do destino (Reverter); a linha Fundidos do caso de destino tem Desfazer, e a fusão antiga sem registro apenas reabre a casca. Banco (24.12): 61 cascas; 16 andamentos de coleta gravados nas cascas depois da fusão e 6 análises da IA levados ao destino, cópia em _bkp_fusao_f1423. Teste: testes/cadastro/f1425.js (15/15).
 ## F1419 · WhatsApp: digitar sem atraso e sem perder as primeiras letras (24.12.2026, v16.60)
 Pedido do Paulo: digitação lenta no campo de mensagem, demora na mensagem seguinte ao envio e as primeiras letras não entravam. Causas: a repintura da conversa com o campo vazio tirava o foco (pintarConversaGuardando só o devolvia com texto), e o envio recarregava a conversa inteira antes de devolver o cursor; a cada tecla, a altura do campo obrigava dois redesenhos da tela. Correção: o foco volta também com o campo vazio; depois do envio o cursor volta na hora e só as mensagens alteradas são lidas (recarregarMsgs); a altura é calculada uma vez por quadro (travaZap(true) na tecla). Prova: testes/cadastro/f1419.js.
+## F1424 · To Do: tela Importante apenas com o que alguém marcou (24.12.2026, v16.62)
+Pedido do Paulo: a tela Importante mostra somente o selecionado como importante. Entram o caso com ⭐ (a do To Do espelhada ou a do CRM), o caso com tarefa marcada, o cliente sem caso marcado e as anotações marcadas por alguém (importante_por). Saíram o grupo recolhido "Marcas antigas e automáticas" (anotações sem importante_por, 152 do Claude e 48 anteriores a 22.12 no banco) e o ⚡ sem estrela; nada foi desmarcado no banco. O contador do menu é importanteContagem() (itensImportante + sinalizadosImportantes), a mesma conta das linhas, também na transição (o número do To Do vai ao título). Teste f1424.js; f1397.js ajustado.
 
-## F1422 · Ficha: a aposentadoria sai da Identificação (24.12.2026, v16.61)
+## F1422 · Ficha: a aposentadoria sai da Identificação (24.12.2026, v16.65)
 Pedido do Paulo (24.12): a aposentadoria não aparece na Identificação, porque está no outro menu. A Futura, em Casos, existe apenas para quem tem card ou pré-caso movido a Futuro e não trazia a data por idade nem as datas escritas à mão; por isso o quadro Aposentadoria (caixaAposCadastro) mudou para o alto da janela Aposentadorias futuras (conteudoAposFuturas), com o + e o apagar. A janela abre pela Futura (Abrir), pelo aviso de direito alcançado e pelo botão Aposentadorias da aba Lembretes, este para todo cliente. A dobra passa a "Mais: contribuições, notas e dossiê". Nenhum dado foi apagado. Teste: testes/cadastro/f1422.js; f1412.js, identificacao180.js e novocliente.js ajustados.
 
-## F1423 · Ficha: idade na coluna do nome e sem a seta ao lado dele (24.12.2026, v16.61)
+## F1423 · Ficha: idade na coluna do nome e sem a seta ao lado dele (24.12.2026, v16.65)
 
 Pedido do Paulo (23.12.2026, 23h56): a idade logo abaixo do nome e sem a seta que escolhia o caso.
 - `13-ficha.js`: nome e idade em `.cli-nm`, à direita da foto do WhatsApp (antes a idade começava sob a foto). Vale para Identificação, caso e pré-caso; o painel lateral já era assim.
@@ -2268,12 +2270,12 @@ Pedido do Paulo (23.12.2026, 23h56): a idade logo abaixo do nome e sem a seta qu
 
 Junto: "Para Amanhã" (painel lateral) e "amanhã" (cartão da anotação) apareciam na data do próximo dia útil (em 24/12, a tarefa de 28/12 vinha como "Para Amanhã"; o mesmo na sexta com a de segunda). Agora o texto Amanhã exige o dia seguinte do calendário; o atalho Amanhã segue no próximo dia útil. f1230.js acusou; f1386.js e f1338.js deixaram de supor que amanhã é dia útil.
 
-## F1427 · Ficha: a inicial ocupa o lugar da foto que falta; idade sem a palavra "Idade" (24.12.2026, v16.61)
+## F1427 · Ficha: a inicial ocupa o lugar da foto que falta; idade sem a palavra "Idade" (24.12.2026, v16.65)
 Pedidos do Paulo (24.12.2026, 00h20 a 00h23): "a foto do cliente sumiu" e "58 anos, XX meses e XX dias" sem a palavra Idade.
 - As fotos seguem gravadas (1.032 cadastros, todos com o arquivo no armazenamento) e aparecem no computador. O alto da ficha ficava vazio quando o cliente não tem foto (240 dos 617 com caso aberto) ou quando outra pessoa escreve pelo telefone dele (F340), porque a tela nova escondia a inicial. A inicial volta ao lugar da foto, com a razão na dica.
 - No celular o alto da ficha segue sem foto nem inicial, como na F320.
 - Teste `f1423.js`: foto do cadastro, foto só da conversa, sem foto e telefone de outra pessoa, com a imagem carregada pelo link assinado.
 
-## F1428 · Ficha: CPF em cima e a senha do Meu INSS embaixo (24.12.2026, v16.61)
+## F1428 · Ficha: CPF em cima e a senha do Meu INSS embaixo (24.12.2026, v16.65)
 
 Pedido do Paulo (24.12.2026, 0h24). No alto da ficha, no computador, o CPF e a senha do Meu INSS formam uma coluna, com os valores alinhados, e o Responsável e a situação do cliente formam a segunda. O alto da ficha não aumenta em nenhuma das larguras medidas (1100, 1280, 1440 e 1920 px), com foto, nome longo e idade completa. O clique que copia e o registro em `credencial_vis` não mudaram. O cliente sem senha exibe "sem senha" no mesmo lugar. No celular, os dois dados já ficavam um abaixo do outro na tela inicial da ficha. Prova: `f1423.js`.
