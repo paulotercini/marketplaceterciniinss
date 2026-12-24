@@ -110,8 +110,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // 3 · adiar para amanhã
   await p.locator("#pcli button.pcl-para").click(); await p.locator("#pcli [data-pc=dia]", { hasText: "Amanhã" }).click(); await p.waitForTimeout(600);
   const amanha = await p.evaluate(() => proxDiaUtil(somaDias(hoje(), 1)));
+  const rotulo = await p.evaluate(d => d === somaDias(hoje(), 1) ? "Para Amanhã" : `Para ${fmtBarra(d)}`, amanha);   // véspera de fim de semana ou feriado: a data por extenso
   conf("3 · Amanhã grava a nova data na tarefa", tCR.lembrar_em === amanha);
-  conf("3 · o painel e o cartão mostram a nova data", await espera(async () => /Para Amanhã/.test(await p.locator("#pcli .pcl-tf-bl .pcl-para").first().innerText())
+  conf("3 · o painel e o cartão mostram a nova data", await espera(async () => (await p.locator("#pcli .pcl-tf-bl .pcl-para").first().innerText()).includes(rotulo)
     && (await linha(tCR.id).locator(".tq-dia").innerText()).replace(/\s+/g, "").startsWith(amanha.slice(8, 10)) && await p.locator("#pcli .pcl-tf-bl .pcl-para.venc").count() === 0));
 
   // 4 · outra data pelo calendário à vista no cartão da tarefa (F1384)

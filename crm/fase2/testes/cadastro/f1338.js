@@ -109,7 +109,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // 37 · a janela segue o desenho do protótipo: rótulo, pílulas de modelo, quem faz e quando, Mais fechado, botão Criar
   conf("37 · janela do protótipo: O que fazer, pílulas, Quem faz e Quando em pílulas, Mais recolhido e Criar",
     await p.locator(".td-jan .tj-rot", { hasText: "O que fazer" }).count() === 1 && await p.locator(".td-jan .td-mods .tj-pl").count() >= 3
-    && await p.locator(".td-jan label.tj-pl:has([data-pcm=quem]:checked)").count() === 1 && (await p.locator(".td-jan .td-dia").allInnerTexts()).map(t => t.split(" ·")[0]).join("|") === "Hoje|Amanhã|+3|+7"
+    && await p.locator(".td-jan label.tj-pl:has([data-pcm=quem]:checked)").count() === 1 && (await p.locator(".td-jan .td-dia").allInnerTexts()).map(t => t.split(" ·")[0]).join("|").replace("|+3", "") === "Hoje|Amanhã|+7"
     && await p.locator(".td-jan details.tj-mais:not([open])").count() === 1 && (await p.locator("#pcm-ok").innerText()).trim() === "Criar"
     && await p.locator("#modal [data-pcm=fatal]").count() === 0);   // o prazo fatal nasce só na tarefa sem anotação
   await p.screenshot({ path: path.join(OUT, "1-janela.png") });
@@ -227,7 +227,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const temRsp = await p.locator(`#pcli .an-tq[data-t="${tH1.id}"] [data-a=responder]`).count() === 1;
   await p.click(`#pcli .an-tq[data-t="${tH1.id}"] [data-a=reagendar]`);
   await p.locator(`#pcli .an-tq[data-t="${tH1.id}"] [data-a=data]`, { hasText: "Amanhã" }).click(); await p.waitForTimeout(900);
-  conf("36 · pela linha do Meu Dia o painel traz o Responder e a troca de data vale para as duas linhas", temRsp && tH1.lembrar_em === iso(1) && tH2.lembrar_em === iso(1));
+  const amanhaUtil = await p.evaluate(() => maisDias(1));   // Amanhã = próximo dia útil; +3 some quando cai no mesmo dia
+  conf("36 · pela linha do Meu Dia o painel traz o Responder e a troca de data vale para as duas linhas", temRsp && tH1.lembrar_em === amanhaUtil && tH2.lembrar_em === amanhaUtil);
   // 67 · Responder e Concluir: a resposta escrita é a anotação da conclusão, sem o ✔ padrão a mais
   const nA67 = T.andamentos.length;
   await p.evaluate(([kid, id]) => { fecharPainelCli(); tqAbrir(kid, id); }, [k.id, tH1.id]); await p.waitForSelector("#pcli .pcl-rsp-tx", { timeout: 5000 }).catch(() => {});   // o cartão Prazos e tarefas abre o painel da tarefa
@@ -329,7 +330,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     const x = s => { const e = l.querySelector(s); return e ? Math.round(e.getBoundingClientRect().left - l.getBoundingClientRect().left) : -1; };
     return { ok: l.querySelectorAll(".tq-ok").length, vago: l.querySelectorAll(".tq-ok-vago").length, dia: x(".tq-dia"), dsc: x(".tq-dsc") }; }, tF2.id);
   await p.locator(`.tq-it[data-tq="${tF2.id}"]`).click(); await p.waitForSelector("#pcli .pcl-tf"); await p.waitForTimeout(300);
-  conf("44 · a recepção escolhe a data ao criar (Paulo, 21.12.2026, revoga o F1224); o prazo fatal não troca de data e ela conclui apenas o que recebeu", diasRec === "Hoje|Amanhã|+3|+7" && escolher === 1 && await p.locator("#pcli [data-pc=dia], #pcli [data-pc=outra]").count() === 0
+  conf("44 · a recepção escolhe a data ao criar (Paulo, 21.12.2026, revoga o F1224); o prazo fatal não troca de data e ela conclui apenas o que recebeu", diasRec.replace("|+3", "") === "Hoje|Amanhã|+7" && escolher === 1 && await p.locator("#pcli [data-pc=dia], #pcli [data-pc=outra]").count() === 0
     && await p.locator("#pcli .pcl-tf [data-pc=concluir]").count() === 0);   // a recepção conclui só o que recebeu
   conf("46 · sem círculo em linha aberta (F1355), o dia abre a linha e o que fazer vem ao lado", lay && lay.ok === 0 && lay.vago === 0 && lay.dia >= 0 && lay.dsc >= 40); if (!lay || lay.dia < 0) console.log("lay", JSON.stringify(lay));
   // 51 · no Meu Dia a recepção não conclui a tarefa de outra pessoa

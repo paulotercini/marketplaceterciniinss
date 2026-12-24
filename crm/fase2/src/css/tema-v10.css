@@ -2860,8 +2860,7 @@ html[data-tema="v10"] .tr-recolhida .tr-alca{position:relative;left:auto;bottom:
 html[data-tema="v10"] .tr-recolhida .tr-alca:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){html[data-tema="v10"] .tr-alca{transition:none}}
 /* com três colunas o meio é mais estreito: o campo de escrever ocupa a linha e os botões descem */
-html .idf-apos .ac-abrir{margin-left:auto}
-html .idf-apos .ac-abrir + .ac-mais{margin-left:0}
+.apos-modal>.idf-apos{margin:0 0 16px}
 .af-notas,.af-todo{margin:0 0 14px}
 .af-notas h4,.af-todo h4{margin:0 0 6px;font-size:14px;font-weight:500}
 html .desf .desf-saidas{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0 0}
@@ -3663,7 +3662,6 @@ html[data-tema="v10"] .tr-ha.tr-longo{color:var(--p-vermelho-21);font-weight:500
 html[data-tema="v10"] .ag-tipo.ag-etapa:not(.ag-velha){background:var(--ff);color:var(--ft);border-color:color-mix(in srgb,var(--fc) 35%,var(--p-branco))}
 /* o cabeçalho da ficha em duas linhas: o nome e os botões; embaixo CPF, Meu INSS, telefone, advogado e a situação */
 html[data-tema="v10"] :is(.cli-adv,.atend-acoes) .fp2-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-html[data-tema="v10"] .app:not(.celular) .det-topo .cli-casos span.avatar{display:none}
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:0 0 0 12px;min-width:0;font-size:13px;color:var(--cinza)}
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .resumo-lado{margin:0;gap:6px 18px}
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .id-min b{font-weight:400;font-size:13px;letter-spacing:0;text-transform:none;color:var(--cinza-claro)}
@@ -4211,8 +4209,6 @@ html[data-tema="v10"] .ltc .jn-tudo{position:static;order:99;flex:none;align-sel
 .cli-adv-parc .chip{margin:0}
 /* F818 · nome do responsável na mesma linha do rótulo (pedido do Paulo, 25.11.2026) */
 .cli-adv-l{white-space:nowrap}
-/* F672 · a ▾ abre os casos sozinha: alvo de toque de 24 px */
-.cli-casos-seta[role=button]{display:inline-flex;align-items:center;justify-content:center;min-width:24px;min-height:24px;cursor:pointer}
 .ma-d.ma-tem{border:0;padding:0;cursor:pointer;font:inherit;font-size:12px}
 /* ── auditoria visual de 23.11.2026 ── */
 /* 1 · caso no celular: o nome ganha a linha inteira (até duas linhas); os botões vão à linha da espécie */
@@ -4588,7 +4584,8 @@ html[data-tema="v10"] .db.db-fase-vazia{padding:0}
 html[data-tema="v10"] .db.db-fase-vazia>.db-cab{margin:0;padding:8px 16px;border:0;border-radius:11px;background:none}
 html[data-tema="v10"] .db.db-fase-vazia>.db-cab h3{color:var(--texto)}
 .pz-rodape{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 16px;margin-top:16px}
-.pz-rodape .em-ordem{margin-top:0}
+.pz-rodape .em-ordem,.pz-rodape .lb-novo{margin-top:0}
+html body .pz-rodape .pz-apos{min-height:46px;border-radius:10px;padding:0 12px;font-size:13px}
 .pz-feitos{margin:4px 0 0;padding:0;list-style:none;font-size:12px;color:var(--cinza)}
 .pz-feitos li{padding:4px 0}
 .hon-abertos{margin:0 0 16px}
@@ -5355,8 +5352,8 @@ html[data-tema="v10"] .app.celular.detalhe-aberto.fabs-on:not(:has(.meio.zap-v))
 body:has(.app.celular.detalhe-aberto .escrever.esc-aberto) #fab-juntos{display:none!important}
 /* alvo de toque de 44 px nos botões pequenos do celular, sem mudar o desenho (WCAG 2.5.8) */
 @media (pointer:coarse){
-  :is(.ajuda-bt,.cli-casos-seta,.rs5-lk){position:relative}
-  :is(.ajuda-bt,.cli-casos-seta,.rs5-lk,.esc-grav)::after{content:"";position:absolute;inset:-10px}
+  :is(.ajuda-bt,.rs5-lk){position:relative}
+  :is(.ajuda-bt,.rs5-lk,.esc-grav)::after{content:"";position:absolute;inset:-10px}
 }
 /* Configurações: a escolha com a mesma altura, borda e canto dos campos ao lado */
 .cfg-cx select{min-height:36px;padding:6px 8px;border:1px solid var(--borda);border-radius:8px;font-size:13px;background:var(--branco);color:inherit}
@@ -5544,11 +5541,20 @@ html[data-sem-cad] .cad-campo > label{cursor:default}
 html[data-tema] :is(.acao-card.on:is([data-estrela],[data-estrela-cli],[data-estrela-t]),.det-imp.on:not(.det-notas,.det-grav,.det-pasta),.pcl-imp.on,.tq-imp.on,.tl-sinal.imp.on,.an-est[aria-pressed="true"],span.an-imp,.an-imp[aria-pressed="true"],.lista-item[data-v="importante"] .ic,.ic-imp,#z#z) svg path{fill:var(--p-ambar-8);stroke:var(--p-laranja-32)}
 .det-imp.on:not(.det-notas,.det-grav,.det-pasta){border-color:var(--p-ambar-8);background:var(--p-ambar-4)}
 /* F1412 · a idade em letra pequena logo abaixo do nome, na ficha e no painel lateral */
+/* F1423 · nome e idade na mesma coluna, à direita da foto */
+.cli-nm{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.cli-nml{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%}
 .cli-idade{white-space:nowrap;font-size:12px;font-weight:400;line-height:1.3;color:var(--cinza)}
 #pcli .pcl-quem{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 /* F1420 · a hora (08:30) no lugar da data cabe na caixa de 48 px em qualquer largura */
 .pzc-dia b.pzc-hm{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .md-est .md-mais{width:24px;height:24px;font-size:14px}
 .app:not(.celular) main.meio:not(.zap-v) #conteudo-meio{padding-bottom:96px}   /* F1420 · a última linha não fica sob os botões flutuantes (Agenda, Sugestões, raio) */
+/* F1428 · CPF em cima e a senha do Meu INSS embaixo, com os valores alinhados (pedido do Paulo, 24.12.2026) */
+html[data-tema="v10"] .app:not(.celular) .det-topo .linha2{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;gap:0 18px;justify-content:start;justify-items:start;align-items:center;margin-block:-3px}
+html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .resumo-lado{display:grid;gap:0;justify-items:start;grid-row:1/3}
+html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .id-min{height:20px;align-items:center}
+html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .id-min b{min-width:64px;white-space:nowrap}
+html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 :is(.cli-adv,.meio-sub){margin:0}
 </style>
 </head>

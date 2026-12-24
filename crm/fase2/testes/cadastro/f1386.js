@@ -142,7 +142,7 @@ const FOTOS = process.env.FOTOS;
   // reagendar
   await cor(p, tV).locator("[data-a=reagendar]").click(); await foto(cor(p, tV), "reagendar"); await cor(p, tV).locator("[data-a=data]", { hasText: "Amanhã" }).click(); await p.waitForTimeout(1200);
   const am = await p.evaluate(() => maisDias(1));
-  conf("caso · Reagendar grava a data e a cor passa ao âmbar", T.andamento_tarefas.find(t => t.id === tV.id).lembrar_em === am && await cor(p, tV).evaluate(e => e.classList.contains("perto")));
+  conf("caso · Reagendar grava a data e a cor segue a distância", T.andamento_tarefas.find(t => t.id === tV.id).lembrar_em === am && await cor(p, tV).evaluate((e, c) => e.classList.contains(c), am <= iso(2) ? "perto" : "ok"));   // Amanhã = próximo dia útil: na véspera de feriado passa de 2 dias e fica verde
   // ⋯: editar e apagar apenas para o autor
   const itens = async n => (await n.locator(".an-mais").first().locator(".tl-mais-it").evaluateAll(l => l.map(e => e.textContent.trim())));
   const minhaN = db.locator(".an-fl", { hasText: "pode comparecer em Matão" }), dela = db.locator(".an-fl", { hasText: "Benefício solicitado" });

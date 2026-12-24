@@ -1107,13 +1107,12 @@ function fichaIdentificacao(c, creds, btAtend=""){
       </section>
       ${/* F1167 · uso real (10.12): notas do To Do em 706 clientes e atendimentos em 233 ficam na primeira linha recolhida;
            qualidade, dossiê e marcações do cadastro, de uso raro, vão para Mais */""}
-      ${/* F1413 · Paulo, 23.12.2026: aqui apenas os atendimentos presenciais e as transcrições; aposentadoria e notas vão para o Mais */""}
+      ${/* F1413 · Paulo, 23.12.2026: aqui apenas os atendimentos presenciais e as transcrições; notas no Mais. F1422 · a aposentadoria saiu desta tela: está na Futura (Casos) e em Lembretes */""}
       <details class="idf-mais idf-outros"><summary>Atendimentos presenciais e transcrições</summary>
       ${caixaAtendimentos(c)}
       ${caixaTranscricoes(c)}
       </details>
-      <details class="idf-mais idf-outros"><summary>Mais: aposentadoria, contribuições, notas e dossiê</summary>
-      ${caixaAposCadastro(c)}
+      <details class="idf-mais idf-outros"><summary>Mais: contribuições, notas e dossiê</summary>
       ${caixaQualidade(c)}
       ${caixaNotasTodo(c)}
       <div class="idf-dossie">${caixaDossie(c)}
