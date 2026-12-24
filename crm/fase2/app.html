@@ -22827,7 +22827,9 @@ function ditarZap(){
   r.onresult = e => { let fim = "", parcial = "";
     for(const x of e.results) (x.isFinal ? (fim += x[0].transcript + " ") : (parcial += x[0].transcript));
     dito = fim.trim(); const campo = document.getElementById("zap-txt");
-    if(campo && zapAberta===conv){ campo.value = [antes, (fim + parcial).trim()].filter(Boolean).join(" "); travaZap(); } };
+    if(campo && zapAberta===conv){ campo.value = [antes, (fim + parcial).trim()].filter(Boolean).join(" ");
+      if(!antes){ const i = inicioMaiusculo(campo.value); if(i>=0) campo.value = campo.value.slice(0,i) + campo.value[i].toLocaleUpperCase("pt-BR") + campo.value.slice(i+1); }
+      travaZap(); } };
   r.onerror = e => { if(e.error==="not-allowed") aviso("O navegador não liberou o microfone para o ditado"); };
   r.onend = () => { _ditado = null; const b = document.getElementById("zap-ditar"); if(b) b.classList.remove("gravando");
     if(dito && zapAberta===conv) corrigirZap(); };
@@ -23262,6 +23264,46 @@ document.addEventListener("click", ev=>{
   copiar(ex.senha, "Senha copiada");
   api(`/rest/v1/credencial_vis`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({credencial_id:ex.credId, colaborador_id:eu.id})}).catch(()=>{});
 });
+
+// F1443 · a mensagem ao cliente começa com maiúscula (pedido do Paulo, 24.12.2026). A troca aparece no campo quando a
+// primeira palavra termina (espaço ou quebra de linha), o Ctrl+Z logo em seguida a desfaz, e a letra posta minúscula à mão
+// fica minúscula. Não toca link, e-mail, número, atalho "/" nem grafia mista (eSocial). WhatsApp, painel lateral e ditado.
+const CAMPOS_MAIUSC = ["zap-txt", "pp-zap-txt"];
+function inicioMaiusculo(texto){
+  const m = /^(\s*)(\S+)/.exec(texto||""); if(!m) return -1;
+  const w = m[2].replace(/[.,;:!?…]+$/, "");
+  if(!/^\p{Ll}/u.test(w) || /\p{Lu}/u.test(w.slice(1)) || /[@\/\d_]|^www\.|\.\p{L}/u.test(w)) return -1;
+  return m[1].length;
+}
+function maiusculaInicial(t){
+  const i = inicioMaiusculo(t.value); if(i<0) return false;
+  t.setRangeText(t.value[i].toLocaleUpperCase("pt-BR"), i, i+1, "preserve");
+  t._maiusc = {i, val: t.value};
+  t.dispatchEvent(new Event("input"));   // rascunho e altura do campo acompanham
+  return true;
+}
+document.addEventListener("input", e=>{
+  const t = e.target; if(!t || !CAMPOS_MAIUSC.includes(t.id)) return;
+  if(t.value.trim().length<=1) t._maiusc = null;   // 1ª letra de mensagem nova (o teclado do celular nem sempre gera keydown)
+  if(t._maiusc) return;
+  if(!(e.inputType==="insertLineBreak" || (e.inputType==="insertText" && /^\s$/.test(e.data||"")))) return;
+  if(!/^\s*\S+$/.test(t.value.slice(0, t.selectionStart - 1))) return;   // só ao fechar a 1ª palavra
+  maiusculaInicial(t);
+}, true);
+document.addEventListener("keydown", e=>{
+  const t = e.target; if(!t || !CAMPOS_MAIUSC.includes(t.id)) return;
+  if(!t.value){ t._maiusc = null; return; }   // campo vazio: mensagem nova
+  const k = t._maiusc;
+  if(k && k.val===t.value && (e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z"){   // Ctrl+Z logo depois: volta a minúscula
+    e.preventDefault(); t.setRangeText(t.value[k.i].toLocaleLowerCase("pt-BR"), k.i, k.i+1, "preserve");
+    t._maiusc = {i:k.i, val:null}; t.dispatchEvent(new Event("input")); return; }
+  if(e.key==="Enter" && !e.shiftKey && !k && !/\s/.test(t.value.trim())) maiusculaInicial(t);   // "ok" + Enter
+}, true);
+document.addEventListener("click", e=>{
+  const b = e.target && e.target.closest && e.target.closest("#zap-enviar,#pp-zap-env"); if(!b) return;
+  const t = document.getElementById(b.id==="zap-enviar" ? "zap-txt" : "pp-zap-txt");
+  if(t && t.value && !t._maiusc && !/\s/.test(t.value.trim())) maiusculaInicial(t);   // uma palavra pelo botão
+}, true);
 // F588 · Colaborador Claude: a pré-gravação (anotação, tarefa, peça, análise, Prazo da IA, regra proposta) só entra no caso com o ok
 // do administrador ou do revisor indicado (rpc colab_aprovar). Caderno de regras e placar de 30 dias, só o administrador.
 const COLAB_TIPO = {anotacao:"Anotação", tarefa:"Tarefa", peca:"Peça", analise:"Análise", prazo_ia:"Prazo da IA", regra:"Regra proposta"};
@@ -24992,9 +25034,10 @@ function botaoZapCliente(cliId){
   const zs = D.zapFicha||[];
   if(!zs.length) return "";
   const n = zs.reduce((s,z)=>s+(z.nao_lidas||0),0);
-  return `<button class="btn-mini" onclick="verZapCliente('${cliId}')"
+  // F1442 · um clique abre a conversa ao lado; dois cliques abrem a tela do WhatsApp do cliente (pedido do Paulo, 24.12.2026)
+  return `<button class="btn-mini" onclick="verZapCliente('${cliId}')" ondblclick="zapTelaCli('${cliId}')"
     style="background:#EDF8F1;border-color:#BFE3CC;color:#128C4B;font-weight:500"
-    title="ler as mensagens de WhatsApp deste cliente">${iconeFonte("zap")}${n?` <b>${n}</b><span class="sr-only"> nova${n>1?"s":""}</span>`:""}</button>`;
+    title="um clique: conversa ao lado · dois cliques: tela do WhatsApp">${iconeFonte("zap")}${n?` <b>${n}</b><span class="sr-only"> nova${n>1?"s":""}</span>`:""}</button>`;
 }
 // F845 · Agendar: o advogado pede e a assistente virtual escreve ao cliente, oferece as vagas e agenda (plano aprovado em 28.11.2026)
 const PROF_AG = [["paulo","Dr. Paulo"],["marcos","Dr. Marcos"],["amanda","Dra. Amanda"]];
@@ -25154,13 +25197,20 @@ async function enviarAgendarIA(cliId){
 async function fichaComZap(cliId){ await abrirFicha(cliId); if(clienteAberto===cliId) await zapAoLado(cliId); }
 // no celular não há "ao lado": a conversa cobriria a ficha que a pessoa pediu para ver (teste da colaboradora, 02.11.2026)
 const zapAoLado = cliId => celular() ? null : verZapCliente(cliId);
+let _zapTelaGen = 0;   // F1442 · conta os duplos cliques: a leitura iniciada antes de um deles não reabre o painel
+function zapTelaCli(cliId){
+  _zapTelaGen++;
+  const zs = D.zapFicha||[], z = zs.find(x=>x.cliente_id===cliId) || zs[0];
+  if(z) zapNaTela(z.id);
+}
 async function verZapCliente(cliId){
-  const zs = D.zapFicha||[]; if(!zs.length) return;
+  const zs = D.zapFicha||[], gen = _zapTelaGen; if(!zs.length) return;
   const ids = zs.map(z=>z.id).join(",");
   const ms = await todas("zap_mensagens",
     `select=id,direcao,autor_id,por_bot,tipo,texto,midia_url,midia_nome,status,quando_wa,criado_em&conversa_id=in.(${ids})&direcao=neq.interna&status=neq.rascunho&order=momento.desc,seq.desc&limit=300`)
     .catch(()=>null);
   if(ms===null) return aviso("Não foi possível carregar as mensagens");
+  if(gen!==_zapTelaGen) return;   // F1442 · o duplo clique já levou à tela do WhatsApp: a leitura do 1º clique não reabre o painel
   ms.reverse();
   let dia = "";
   const linhas = ms.map(m=>{
@@ -28729,7 +28779,7 @@ function cabecalhoAtendimento(c, cd, vis){
       <span class="mono">${c.cpf ? `<span class="cop" data-cop="${esc(c.cpf)}" data-cop-msg="CPF copiado" title="clique para copiar">${fmtCpf(c.cpf)}</span>` : "CPF —"}</span>
       ${dn ? `<span class="meio-sub" title="${esc(fmt(dn))}">${idadeDe(c.dn)} anos</span>` : ""}</div>
       <div class="atend-dados">${c.telefone ? `${esc(c.telefone)} · ` : ""}${cr ? `Meu INSS com senha guardada <button class="olho" title="copiar senha (fica registrado)" onclick="copiarCred('${cr.id}')">📋</button><button class="olho" title="ver (fica registrado)" onclick="verCred('${cr.id}')">👁</button>` : `Meu INSS: senha não guardada <button type="button" class="adr-link" onclick="irSubCad('identificacao')">Guardar</button>`}</div></div>
-    <span class="atend-acoes">${zap ? `<button type="button" class="btn-mini" onclick="${zap}" title="${(D.zapFicha||[]).length ? "ler o histórico do WhatsApp" : "abrir o WhatsApp"}" aria-label="WhatsApp">${iconeFonte("zap")}</button>` : ""}
+    <span class="atend-acoes">${zap ? `<button type="button" class="btn-mini" onclick="${zap}"${(D.zapFicha||[]).length ? ` ondblclick="zapTelaCli('${c.id}')"` : ""} title="${(D.zapFicha||[]).length ? "um clique: conversa ao lado · dois cliques: tela do WhatsApp" : "abrir o WhatsApp"}" aria-label="WhatsApp">${iconeFonte("zap")}</button>` : ""}
       <button type="button" class="btn-mini atend-notas-bt" onclick="atendNotas()" aria-controls="atend-conversa" aria-expanded="${notasAbertas()}">Anotações ${nNotas}</button>
       ${concluir}
       <button type="button" class="btn-mini" onclick="sairModoAtendimento('${c.id}')" title="Sair do modo atendimento">Sair<span class="fp2-sr"> do modo atendimento</span></button></span>

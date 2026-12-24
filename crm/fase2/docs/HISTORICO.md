@@ -2353,3 +2353,10 @@ Testes: f1243.js (30/30), agenda151.js (31/31, a Amanda vê os botões da própr
 
 ## F1444 · v16.79 · WhatsApp: Dispensar em toda conversa de Novas, também na linha da lista (24.12.2026)
 Pedido do Paulo (24.12): ele não encontrava o Dispensar. A correção de 22.12 (F1390, PR 1127) não tinha sido publicada, e abaixo de 1700 px o topo mostrava apenas o visto. Agora o botão do topo traz a palavra Dispensar em qualquer largura do computador, aparece em toda conversa que conta em Novas (não lida, transferida, respondida por colega ou aguardando a equipe) e a linha da lista em Novas tem o botão Dispensar, que tira a conversa sem abri-la. Dispensar grava dispensada_em, zera a não lida e, na conversa do próprio atendente, atendente_viu_em. Prova: zapatende.js (4 casos F1444).
+## F1442 · Ficha: dois cliques no WhatsApp abrem a tela do WhatsApp (24.12.2026)
+- Pedido do Paulo (24.12, 9h22): na ficha do cliente, dois cliques no botão do WhatsApp abrem a tela do WhatsApp do cliente, e não apenas a conversa ao lado (que segue no clique simples).
+- `botaoZapCliente` (alto da ficha) e o botão do cabeçalho do atendimento ganham `ondblclick="zapTelaCli(id)"`, que leva à conversa do próprio cliente (ou à primeira do telefone) por `zapNaTela`. `verZapCliente` descarta a leitura iniciada antes de um duplo clique (contador `_zapTelaGen`), para o painel não reaparecer ao lado. Teste f1442.js.
+## F1443 · WhatsApp: a mensagem começa com letra maiúscula (24.12.2026)
+- Pedido do Paulo (24.12): a primeira letra da mensagem saía minúscula. No campo da tela do WhatsApp (`zap-txt`) e no do painel lateral da ficha (`pp-zap-txt`), a primeira letra vira maiúscula quando a primeira palavra termina (espaço ou quebra de linha), à vista antes do envio; mensagem de uma palavra ganha a maiúscula no Enter ou no Enviar. No ditado, o texto ditado no campo vazio já chega com a maiúscula.
+- Ctrl+Z logo depois volta a minúscula, e a letra trocada à mão não é trocada de novo na mesma mensagem. Não toca link (www., http), e-mail, número, atalho "/" nem palavra de grafia mista (eSocial). Código no fim de `src/js/09-whatsapp.js`.
+- Prova: testes/cadastro/f1443.js (15 provas).

@@ -1042,7 +1042,9 @@ function ditarZap(){
   r.onresult = e => { let fim = "", parcial = "";
     for(const x of e.results) (x.isFinal ? (fim += x[0].transcript + " ") : (parcial += x[0].transcript));
     dito = fim.trim(); const campo = document.getElementById("zap-txt");
-    if(campo && zapAberta===conv){ campo.value = [antes, (fim + parcial).trim()].filter(Boolean).join(" "); travaZap(); } };
+    if(campo && zapAberta===conv){ campo.value = [antes, (fim + parcial).trim()].filter(Boolean).join(" ");
+      if(!antes){ const i = inicioMaiusculo(campo.value); if(i>=0) campo.value = campo.value.slice(0,i) + campo.value[i].toLocaleUpperCase("pt-BR") + campo.value.slice(i+1); }
+      travaZap(); } };
   r.onerror = e => { if(e.error==="not-allowed") aviso("O navegador não liberou o microfone para o ditado"); };
   r.onend = () => { _ditado = null; const b = document.getElementById("zap-ditar"); if(b) b.classList.remove("gravando");
     if(dito && zapAberta===conv) corrigirZap(); };
@@ -1477,3 +1479,43 @@ document.addEventListener("click", ev=>{
   copiar(ex.senha, "Senha copiada");
   api(`/rest/v1/credencial_vis`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({credencial_id:ex.credId, colaborador_id:eu.id})}).catch(()=>{});
 });
+
+// F1443 · a mensagem ao cliente começa com maiúscula (pedido do Paulo, 24.12.2026). A troca aparece no campo quando a
+// primeira palavra termina (espaço ou quebra de linha), o Ctrl+Z logo em seguida a desfaz, e a letra posta minúscula à mão
+// fica minúscula. Não toca link, e-mail, número, atalho "/" nem grafia mista (eSocial). WhatsApp, painel lateral e ditado.
+const CAMPOS_MAIUSC = ["zap-txt", "pp-zap-txt"];
+function inicioMaiusculo(texto){
+  const m = /^(\s*)(\S+)/.exec(texto||""); if(!m) return -1;
+  const w = m[2].replace(/[.,;:!?…]+$/, "");
+  if(!/^\p{Ll}/u.test(w) || /\p{Lu}/u.test(w.slice(1)) || /[@\/\d_]|^www\.|\.\p{L}/u.test(w)) return -1;
+  return m[1].length;
+}
+function maiusculaInicial(t){
+  const i = inicioMaiusculo(t.value); if(i<0) return false;
+  t.setRangeText(t.value[i].toLocaleUpperCase("pt-BR"), i, i+1, "preserve");
+  t._maiusc = {i, val: t.value};
+  t.dispatchEvent(new Event("input"));   // rascunho e altura do campo acompanham
+  return true;
+}
+document.addEventListener("input", e=>{
+  const t = e.target; if(!t || !CAMPOS_MAIUSC.includes(t.id)) return;
+  if(t.value.trim().length<=1) t._maiusc = null;   // 1ª letra de mensagem nova (o teclado do celular nem sempre gera keydown)
+  if(t._maiusc) return;
+  if(!(e.inputType==="insertLineBreak" || (e.inputType==="insertText" && /^\s$/.test(e.data||"")))) return;
+  if(!/^\s*\S+$/.test(t.value.slice(0, t.selectionStart - 1))) return;   // só ao fechar a 1ª palavra
+  maiusculaInicial(t);
+}, true);
+document.addEventListener("keydown", e=>{
+  const t = e.target; if(!t || !CAMPOS_MAIUSC.includes(t.id)) return;
+  if(!t.value){ t._maiusc = null; return; }   // campo vazio: mensagem nova
+  const k = t._maiusc;
+  if(k && k.val===t.value && (e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z"){   // Ctrl+Z logo depois: volta a minúscula
+    e.preventDefault(); t.setRangeText(t.value[k.i].toLocaleLowerCase("pt-BR"), k.i, k.i+1, "preserve");
+    t._maiusc = {i:k.i, val:null}; t.dispatchEvent(new Event("input")); return; }
+  if(e.key==="Enter" && !e.shiftKey && !k && !/\s/.test(t.value.trim())) maiusculaInicial(t);   // "ok" + Enter
+}, true);
+document.addEventListener("click", e=>{
+  const b = e.target && e.target.closest && e.target.closest("#zap-enviar,#pp-zap-env"); if(!b) return;
+  const t = document.getElementById(b.id==="zap-enviar" ? "zap-txt" : "pp-zap-txt");
+  if(t && t.value && !t._maiusc && !/\s/.test(t.value.trim())) maiusculaInicial(t);   // uma palavra pelo botão
+}, true);
