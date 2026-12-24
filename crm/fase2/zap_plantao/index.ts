@@ -1505,17 +1505,25 @@ export function respostaFesta(tipo: "natal" | "ano" | "festas", nome: string, se
   const i = [...semente].reduce((a, c) => (a + c.charCodeAt(0)) % 997, 0) % v.length;
   return v[i].replace("{N}", nome ? `${nome}, ` : "").replace("{n}", nome ? `, ${nome}` : "").replace(/^./, (c) => c.toUpperCase());
 }
-// F1455 · envio sem clique (config_app.zap_felicitacao_auto = 'sim', nasce desligado): quem fala se identifica na própria frase
-export function festaAssistente(tipo: "natal" | "ano" | "festas", nome: string): string {
-  const [oi, voto] = { natal: ["Feliz Natal", "um Natal abençoado"], ano: ["Feliz Ano Novo", "um Ano Novo abençoado"],
-    festas: ["Boas festas", "um Natal abençoado e um ótimo Ano Novo"] }[tipo];
-  return `${oi}${nome ? `, ${nome}` : ""}! Aqui é a assistente virtual do Dr. Paulo. Ele pediu que eu lhe desejasse ${voto}, com saúde e paz.`;
+// F1455 e F1456 · envio sem clique (config_app.zap_felicitacao_auto = 'sim'): fala pelo escritório, no plural, sem assinar por advogado
+// nem dizer que uma pessoa escreveu (Paulo, 24.12: sem rótulo, como as demais respostas da IA)
+const FESTA_AUTO: Record<string, string[]> = {
+  natal: ["Feliz Natal{n}! Agradecemos muito o seu carinho. Que seja um Natal abençoado para você e toda a sua família.",
+    "Feliz Natal{n}! Agradecemos a lembrança. Muita paz, saúde e alegria para você e sua família."],
+  ano: ["Feliz Ano Novo{n}! Agradecemos a lembrança. Que o novo ano traga muita saúde e paz para você e sua família.",
+    "Feliz Ano Novo{n}! Agradecemos muito o seu carinho. Que seja um ano abençoado para você e toda a sua família."],
+  festas: ["Boas festas{n}! Agradecemos muito o seu carinho. Que o Natal e o Ano Novo sejam abençoados para você e toda a sua família.",
+    "Feliz Natal e Feliz Ano Novo{n}! Agradecemos a lembrança. Muita paz e saúde para você e sua família."],
+};
+export function festaEscritorio(tipo: "natal" | "ano" | "festas", nome: string, semente = ""): string {
+  const v = FESTA_AUTO[tipo], i = [...semente].reduce((a, c) => (a + c.charCodeAt(0)) % 997, 0) % v.length;
+  return v[i].replace("{n}", nome ? `, ${nome}` : "");
 }
 export function festaJaRespondida(msgs: Msg[] = [], agora = new Date()): boolean {
   const dia = (d: string | Date) => new Date(d).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
   return msgs.some((m) => m.direcao === "saida" && dia(m.momento) === dia(agora) && RX_FESTA.test(m.texto || ""));
 }
-// o texto fica pronto na conversa (enviar, editar, descartar): sem identificação de automática, só sai com o clique da pessoa
+// o texto fica pronto na conversa (enviar, editar, descartar): o tom é o da pessoa, por isso só sai com o clique dela
 async function rascunhoFesta(conversa: string, texto: string) {
   const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}`, "Content-Type": "application/json" };
   const ja = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&status=eq.rascunho&select=id&limit=1`, { headers: h })).json();
@@ -2609,7 +2617,7 @@ if (typeof Deno !== "undefined") {
         const auto = !ja && await cfg("zap_felicitacao_auto").catch(() => "") === "sim";
         if (!ja && !auto) await rascunhoFesta(x.conversa_id!, respostaFesta(festa, nome, x.conversa_id!))
           .catch((e) => console.error("zap_plantao felicitação:", String(e)));
-        r = { acao: auto ? "responder" : "nada", resposta: auto ? festaAssistente(festa, nome) : "", advogado: "", urgente: false, assunto: "felicitação", relato: "", nome: "" };
+        r = { acao: auto ? "responder" : "nada", resposta: auto ? festaEscritorio(festa, nome, x.conversa_id!) : "", advogado: "", urgente: false, assunto: "felicitação", relato: "", nome: "" };
       } else if (cort) {
         const h = Number(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hourCycle: "h23" }));
         const ola = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";

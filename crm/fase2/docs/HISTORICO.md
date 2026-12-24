@@ -2402,6 +2402,10 @@ Pedido do Paulo (24.12): ele não encontrava o Dispensar. A correção de 22.12 
 - F1453 (pedido do Paulo, 24.12): botões de um clique. Na Agenda, com um advogado escolhido, o dia escolhido traz **Fechar agenda** (motivo "Não atende") ou **Abrir agenda** (reabre o dia fechado; no dia sem vagas, copia os horários das outras semanas e abre), com Desfazer; apenas o dono e o administrador veem. Em Minha agenda os botões passam a Fechar agenda e Abrir agenda, e os horários ficam em "Ajustar horários".
 - Testes: f1452.js (Code.gs real), recesso.js atualizado, f1243.js (Abrir o dia, barra do dia e Desfazer).
 
+## F1456 · WhatsApp: felicitação enviada pela IA, sem rótulo (24.12.2026)
+- Paulo (24.12): envio automático em 3 minutos, em todas as conversas, sem "Mensagem automática". O texto (`festaEscritorio`) fala pelo escritório, no plural, sem assinatura de advogado e sem afirmar que uma pessoa escreveu. Uma por conversa em cada dia.
+- Chave `zap_felicitacao_auto`: 'sim' envia; qualquer outro valor volta ao rascunho para um clique.
+
 ## F1455 · WhatsApp: felicitação em 3 minutos, em todas as conversas (24.12.2026)
 - Paulo (24.12): vale para todas as conversas, 3 minutos após a última mensagem do cliente, sem a janela do advogado. `zap_so_felicitacao` (banco) repete a regra do `soFelicitacao`; com pergunta ou pedido, segue o prazo geral.
 - Chave `zap_felicitacao_auto` (nasce desligada): com 'sim', a IA envia sozinha o texto de `festaAssistente`, que identifica a assistente virtual na própria frase; sem ela, fica o rascunho para um clique.
