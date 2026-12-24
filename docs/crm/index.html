@@ -267,6 +267,7 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .esc-nb{font-family:var(--f-mono,ui-monospace,Consolas,monospace);font-size:12px;color:var(--cinza)}
   .vinc-linha{display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap;padding:4px 6px;border:1px solid transparent;border-radius:8px}
   .vinc-linha.vinc-sug{border-color:var(--p-verde-9);background:var(--p-verde-2)}
+  .vinc-cli{all:unset;cursor:pointer;color:inherit} .vinc-cli:hover b,.vinc-cli:focus-visible b{text-decoration:underline}
   .vinc-id{flex:1 1 220px;min-width:0} .vinc-det{display:block;font-size:12px}
   .vinc-fase{font-size:12px;font-weight:700} .vinc-prov{font-size:12px;font-weight:700;color:var(--p-verde-28)}
   .esc-fase{display:block;margin-top:8px;font-size:12px;font-weight:700;color:var(--p-azul-30)}
@@ -8683,7 +8684,7 @@ html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 :is(.cli-adv,.meio-su
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.70</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.71</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -16039,16 +16040,16 @@ function filtrarEscolhaPje(numero){
       const casos=(D.casosDoCliente.get(c.id)||[]).filter(x=>x.fase!=="encerrado");
       const prov=casoProvavelVinc(casos.filter(x=>!soDig(x.processo)), tipoVincPje((planoPjeAtual||{}).semCaso?.find(y=>y.numero===numero)?.partes));
       return `<div style="padding:7px 0;border-bottom:1px solid var(--borda)">
-        <b>${esc(c.nome)}</b>
+        ${casos.length ? `<b>${esc(c.nome)}</b>` : `<button type="button" class="vinc-cli" onclick="criarCasoEscolhidoPje('${numero}','${c.id}')" title="vincular: cria o caso Judicial deste cliente com este número"><b>${esc(c.nome)}</b></button>`}
         ${casos.map(x=>{ const tem=soDig(x.processo);
           return `<div class="meio-sub vinc-linha${prov===x.id?" vinc-sug":""}">
             ${identCasoVinc(x, prov===x.id)}${tem?` <small>· já tem o ${esc(x.processo)}</small>
               <button class="btn-mini" onclick="vincularIncidentePje('${numero}','${x.id}')"
                 title="cumprimento de sentença, RPV, precatório: entra como número anexo deste caso, não como caso novo"><span aria-hidden="true">Incidente</span><span class="sr-only">incidente deste caso</span></button>`
               :` <button class="btn-mini" onclick="vincularEscolhidoPje('${numero}','${x.id}')" title="vincular aqui"><span aria-hidden="true">Vincular</span><span class="sr-only">vincular aqui</span></button>`}
-          </div>`;}).join("") || `<div class="meio-sub" style="margin-top:3px">sem caso ativo</div>`}
+          </div>`;}).join("") || `<div class="meio-sub vinc-linha"><span class="vinc-id">sem caso ativo: o Vincular cria o caso Judicial com este número</span><button class="btn-mini forte" onclick="criarCasoEscolhidoPje('${numero}','${c.id}')" title="vincular: cria o caso Judicial deste cliente"><span aria-hidden="true">Vincular</span><span class="sr-only">vincular a este cliente</span></button></div>`}
         <button class="btn-mini" style="margin-top:5px"
-          onclick="criarCasoEscolhidoPje('${numero}','${c.id}')">➕ caso Judicial novo p/ ${esc(c.nome.split(" ")[0])}</button>
+          onclick="criarCasoEscolhidoPje('${numero}','${c.id}')">➕ caso Judicial novo p/ ${esc(c.nome.split(" ").slice(0,2).join(" "))}</button>
       </div>`;}).join("")
   // cliente que ainda não existe: o Novo Cliente abre com o nome; volta-se depois ao Vincular
   if(q.length>=2) el.innerHTML += `<button class="btn-mini" style="margin-top:8px"
@@ -16722,14 +16723,14 @@ function filtrarEscolhaCrps(nup){
       const casos=(D.casosDoCliente.get(c.id)||[]).filter(x=>x.fase!=="encerrado");
       const prov=casoProvavelVinc(casos.filter(x=>!nupsDoCaso(x).length), "crps");
       return `<div style="padding:7px 0;border-bottom:1px solid var(--borda)">
-        <b>${esc(c.nome)}</b>
+        ${casos.length ? `<b>${esc(c.nome)}</b>` : `<button type="button" class="vinc-cli" onclick="criarCasoCrpsPara('${nup}','${c.id}')" title="vincular: cria o caso no Conselho deste cliente com este número"><b>${esc(c.nome)}</b></button>`}
         ${casos.map(x=>{ const tem=nupsDoCaso(x);
           return `<div class="meio-sub vinc-linha${prov===x.id?" vinc-sug":""}">
             ${identCasoVinc(x, prov===x.id)}${tem.length?` <small>\u00b7 j\u00e1 tem o ${esc(formatarNup(tem[0]))}</small>`
               :` <button class="btn-mini" onclick="vincularEscolhidoCrps('${nup}','${x.id}')" title="vincular aqui"><span aria-hidden="true">Vincular</span><span class="sr-only">vincular aqui</span></button>`}
-          </div>`;}).join("") || `<div class="meio-sub" style="margin-top:3px">sem caso ativo</div>`}
+          </div>`;}).join("") || `<div class="meio-sub vinc-linha"><span class="vinc-id">sem caso ativo: o Vincular cria o caso no Conselho com este número</span><button class="btn-mini forte" onclick="criarCasoCrpsPara('${nup}','${c.id}')" title="vincular: cria o caso no Conselho deste cliente"><span aria-hidden="true">Vincular</span><span class="sr-only">vincular a este cliente</span></button></div>`}
         <button class="btn-mini" style="margin-top:5px"
-          onclick="criarCasoCrpsPara('${nup}','${c.id}')">\u2795 caso no Conselho novo p/ ${esc(c.nome.split(" ")[0])}</button>
+          onclick="criarCasoCrpsPara('${nup}','${c.id}')">\u2795 caso no Conselho novo p/ ${esc(c.nome.split(" ").slice(0,2).join(" "))}</button>
       </div>`;}).join("");
 }
 async function vincularEscolhidoCrps(nup, casoId){

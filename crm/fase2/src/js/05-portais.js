@@ -480,14 +480,14 @@ function filtrarEscolhaCrps(nup){
       const casos=(D.casosDoCliente.get(c.id)||[]).filter(x=>x.fase!=="encerrado");
       const prov=casoProvavelVinc(casos.filter(x=>!nupsDoCaso(x).length), "crps");
       return `<div style="padding:7px 0;border-bottom:1px solid var(--borda)">
-        <b>${esc(c.nome)}</b>
+        ${casos.length ? `<b>${esc(c.nome)}</b>` : `<button type="button" class="vinc-cli" onclick="criarCasoCrpsPara('${nup}','${c.id}')" title="vincular: cria o caso no Conselho deste cliente com este número"><b>${esc(c.nome)}</b></button>`}
         ${casos.map(x=>{ const tem=nupsDoCaso(x);
           return `<div class="meio-sub vinc-linha${prov===x.id?" vinc-sug":""}">
             ${identCasoVinc(x, prov===x.id)}${tem.length?` <small>\u00b7 j\u00e1 tem o ${esc(formatarNup(tem[0]))}</small>`
               :` <button class="btn-mini" onclick="vincularEscolhidoCrps('${nup}','${x.id}')" title="vincular aqui"><span aria-hidden="true">Vincular</span><span class="sr-only">vincular aqui</span></button>`}
-          </div>`;}).join("") || `<div class="meio-sub" style="margin-top:3px">sem caso ativo</div>`}
+          </div>`;}).join("") || `<div class="meio-sub vinc-linha"><span class="vinc-id">sem caso ativo: o Vincular cria o caso no Conselho com este número</span><button class="btn-mini forte" onclick="criarCasoCrpsPara('${nup}','${c.id}')" title="vincular: cria o caso no Conselho deste cliente"><span aria-hidden="true">Vincular</span><span class="sr-only">vincular a este cliente</span></button></div>`}
         <button class="btn-mini" style="margin-top:5px"
-          onclick="criarCasoCrpsPara('${nup}','${c.id}')">\u2795 caso no Conselho novo p/ ${esc(c.nome.split(" ")[0])}</button>
+          onclick="criarCasoCrpsPara('${nup}','${c.id}')">\u2795 caso no Conselho novo p/ ${esc(c.nome.split(" ").slice(0,2).join(" "))}</button>
       </div>`;}).join("");
 }
 async function vincularEscolhidoCrps(nup, casoId){
