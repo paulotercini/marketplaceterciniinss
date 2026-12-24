@@ -276,18 +276,21 @@ let celInicio = false;
 let celSo = "";
 // F677 · o menu do celular é Casos, Cadastro, Prazos, Perícias e Honorários (pedido do Paulo, 21.11.2026); Casos reúne
 // os andamentos (botões Escritório, INSS, CRPS, Judicial), o resumo e os dados do benefício; "and" e "caso" ficam como sinônimos
-function celIr(qual, escolher, so){
+function celIr(qual, escolher, so, ev){
+  const eraCasos = celAba==="casos";
   celInicio = qual==="inicio"; celSo = so || "";
   if(celInicio){ repintarFicha(); const r = document.querySelector(".det-rolagem"); if(r) r.scrollTop = 0; return; }
   if(qual==="and" || qual==="caso") qual = "casos";
   if(qual==="casos" && escolher) subAba = "escritorio";   // F680 · sem o botão Escritório, o toque em Casos volta a ele
-  // com mais de um caso, o toque em Casos abre a escolha do caso
-  const ks = escolher && qual==="casos" ? (D.casosDoCliente.get(clienteAberto)||[]).filter(k=>k.fase!=="encerrado") : [];
+  // F1423 · com mais de um caso, sem caso ou já em Casos, o toque abre a mesma lista do computador (todos, encerrados, pré-casos e novos): é o único acesso a ela
+  const ks = D.casosDoCliente.get(clienteAberto)||[], lista = escolher && qual==="casos" && (eraCasos || !ks.length || ks.filter(k=>k.fase!=="encerrado").length>1);
+  const abrirLista = ()=>menuProcessos({stopPropagation(){ if(ev) ev.stopPropagation(); }, currentTarget:document.querySelector('.cel-abas [data-ca="casos"]')}, ks);
+  if(lista && !ks.length) return abrirLista();
   celAba = qual;
   abaAtiva = qual==="cad" ? 0 : qual==="hon" ? 4 : qual==="per" ? 3 : qual==="pz" ? 5 : qual==="pc" ? 6 : qual==="un" ? ABA_UNIDADE : 2;   // F326 · Prazos é a aba do cliente
   repintarFicha();
   const r = document.querySelector(".det-rolagem"); if(r) r.scrollTop = 0;
-  if(ks.length>1) escolherProcesso(clienteAberto, ks);
+  if(lista) abrirLista();
 }
 const celAbaNorm = () => abaAtiva===0 ? "cad" : abaAtiva===4 ? "hon" : abaAtiva===3 ? "per" : abaAtiva===5 ? "pz" : abaAtiva===6 ? "pc" : abaAtiva===ABA_UNIDADE ? "un" : "casos";
 function celCadIr(qual){ celCad = qual; const d = document.querySelector(".det-principal"); if(d) d.dataset.celCad = qual;
@@ -299,12 +302,12 @@ function celAbasHtml(c, ks, k, nPer, temHon){
   // F326 · a aba Prazos do celular é a do cliente (todos os casos), com o número dos vencidos em vermelho
   const z = (()=>{ try{ return prazosDoCliente(c.id); }catch(e){ return {total:0, venc:0}; } })();
   const un = etapaUnidade(c.id);   // F1180
-  const it = [ks.length && ["casos", `Casos${nNov?` <span class="ca-n">${nNov}</span>`:""}`], un && ["un", UN_ABA[un.etapa]], ["cad", "Identificação"],
+  const it = [["casos", `Casos ▾${nNov?` <span class="ca-n">${nNov}</span>`:""}`], un && ["un", UN_ABA[un.etapa]], ["cad", "Identificação"],
     (z.total || abaAtiva===5) && ["pz", `Lembretes${z.venc?` <span class="ca-n ca-venc" aria-label="${z.venc} vencido${z.venc>1?"s":""}">${z.venc}</span>`:""}`],
     nPer && ["per", "Perícias"], temHon && ["hon", "Honorários"]].filter(Boolean);
   it.unshift(["inicio", "‹ Início"]);
   return `<nav class="cel-abas" role="tablist" aria-label="Partes da ficha">${it.map(([q, r])=>
-    `<button role="tab" aria-selected="${celAba===q}" class="${celAba===q?"on":""}" onclick="celIr('${q}',1)">${r}</button>`).join("")}</nav>`;
+    `<button role="tab" data-ca="${q}" aria-selected="${celAba===q}" class="${celAba===q?"on":""}" onclick="celIr('${q}',1,'',event)">${r}</button>`).join("")}</nav>`;
 }
 // F1381 · a grade: o próximo prazo no alto e um cartão por parte da ficha, com resumo e contagem; cartão sem dado não aparece
 function celGradeIr(q, sub){ if(sub) subAba = sub; celIr(q, 0, sub); }

@@ -425,7 +425,7 @@ FIX.colaboradores = [...FIX.colaboradores,
   await p.evaluate(() => repintarFicha());
   await p.waitForTimeout(500);
   // F277 · as Aposentadorias futuras viraram o quadro Aposentadoria da Identificação, sem aba no menu
-  conf("encerrada a triagem, o Cadastro traz o quadro Aposentadoria, sem aba no menu",
+  conf("encerrada a triagem, o quadro Aposentadoria existe, sem aba no menu",
     await p.evaluate(() => /Aposentadoria/.test(caixaAposCadastro(D.cliPorId.get(clienteAberto))) && ![...document.querySelectorAll(".menu-topo .mt:not(.mt-novopc)")]
       .some(b => /Aposentadorias futuras/.test(b.textContent))));
   conf("e o botão Anotações também",
@@ -433,9 +433,9 @@ FIX.colaboradores = [...FIX.colaboradores,
       .some(b => /Anota/.test(b.textContent))));
   conf("o relato do balcão sai da Triagem (agora mora nas Anotações)",
     await p.evaluate(() => !document.querySelector(".tri-balcao")));
-  conf("cliente COM caso também tem o quadro Aposentadoria no Cadastro",
-    await p.evaluate(async cli => { await abrirFicha(cli); abaAtiva = 0; irSubCad("identificacao");
-      return !!document.querySelector(".idf-apos"); },
+  conf("cliente COM caso: a Identificação não traz a aposentadoria (F1422); o quadro abre na janela Aposentadorias futuras",
+    await p.evaluate(async cli => { await abrirFicha(cli); abaAtiva = 0; irSubCad("identificacao"); if(document.querySelector(".idf-apos")) return false;
+      verAposFuturas(cli); const ok = !!document.querySelector(".apos-modal .idf-apos"); fecharCaixa(); return ok; },
       CLI_CHEIO));
 
   // ── 5. cliente só com pré-caso também aparece em atendimento ────────────

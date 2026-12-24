@@ -1139,12 +1139,15 @@ function avisoNovaVersao(d0){
 }
 
 // NUC-04 · aba aberta por dias recebe a versão nova e respeita a versão mínima (config_app.versao_minima).
-// A cada 15 min e ao voltar à aba, confere a página publicada e o mínimo; abaixo do mínimo, a gravação é recusada.
+// A cada 2 min (F1421) e ao voltar à aba, confere a página publicada e o mínimo; abaixo do mínimo, a gravação é recusada.
 let versaoBloqueada = false;
 async function conferirVersao(){
   const mv = minhaVersao(); if(!mv) return;
   try{
-    const r = await fetch(location.pathname, { cache:"no-store" });
+    // F1421 · a publicação grava versao.txt (poucos bytes): conferir a cada 2 min não baixa a página inteira (~870 KB)
+    // só no site publicado (https): fora dele não há versao.txt e o 404 sujaria o console
+    let r = location.protocol==="https:" ? await fetch(new URL("versao.txt", location.href), { cache:"no-store" }) : null;
+    if(!r || !r.ok) r = await fetch(location.pathname, { cache:"no-store" });
     const m = r.ok && /versão (\d+)\.(\d+)/.exec(await r.text());
     if(m && versaoMaisNova(m[1]+"."+m[2], mv)) avisoNovaVersao();
   }catch(e){}
@@ -1157,7 +1160,7 @@ async function conferirVersao(){
       const t = document.querySelector("#nova-versao span"); if(t) t.textContent = "Esta versão do CRM não grava mais. Recarregue para continuar."; }
   }catch(e){}
 }
-setInterval(conferirVersao, 15*60*1000);
+setInterval(conferirVersao, 2*60*1000);   // F1421 · era 15 min: a versão nova aparecia até 15 min depois de publicada
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") conferirVersao(); });
 
 // ══ F151 · AGENDA DE QUARTA (instrução do Paulo, 27.09.2026) ══════════════
