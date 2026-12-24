@@ -4506,7 +4506,14 @@ html[data-tema="v10"] .pcf-docs-l{list-style:none;margin:0;padding:0;display:fle
 html[data-tema="v10"] .pcf-docs-l li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 html[data-tema="v10"] .pcf-doc{flex:1 1 160px;min-width:0;text-align:left;background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--p-azul-2);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 html[data-tema="v10"] .pcf-acoes{display:flex;justify-content:flex-end;margin-top:10px}
-html[data-tema="v10"] .esq-encerrar{display:flex;justify-content:flex-start;margin-top:10px}
+html[data-tema="v10"] .esq-encerrar{display:flex;justify-content:flex-start;margin-top:10px;gap:8px}
+/* F1441 · janela Cartões do caso: uma chave por cartão e, com mais de um pedido no órgão, uma por pedido */
+.jc-tit{margin:0 0 6px}.jc-lista,.jc-peds{list-style:none;margin:0;padding:0}
+.jc-lin{padding:10px 0;border-top:1px solid var(--p-cinza-2)}
+.jc-cab,.jc-peds li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.jc-cab .adx-chave,.jc-peds .adx-chave{margin-left:0}
+.jc-nome{min-width:80px}.jc-modo{font-size:12px;color:var(--p-cinza-43)}
+.jc-peds{margin:8px 0 0 18px}.jc-peds li{padding:4px 0}
 /* F1007 · Importante no formato do Microsoft To Do */
 html[data-tema="v10"] #conteudo-meio .ag-linha.imp-todo{min-height:54px;padding-top:6px;padding-bottom:6px}
 html[data-tema="v10"] #conteudo-meio .ag-linha.imp-todo .ag-txt{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal;overflow-wrap:anywhere}

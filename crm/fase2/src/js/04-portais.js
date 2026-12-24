@@ -226,7 +226,7 @@ function registrarSubs(k, gs){
   patchCaso(k.id, {processos}).then(()=>{ k.processos = processos; }).catch(()=>novos.forEach(g=>_subRegistrado.delete(`${k.id}|${soDig(g.num)}`)));
 }
 function dbAndGrupos(k, ands, fase, par){ const gs = gruposDoCaso(k, ands, fase); if(fase==="judicial") registrarSubs(k, gs);
-  return gs.map(g=>dbAndamento(k, ands, fase, par, g)).join(""); }
+  return gs.filter(g=>pedidoLigado(k, fase, g)).map(g=>dbAndamento(k, ands, fase, par, g)).join(""); }
 async function dbSubDesfazer(id, chave){
   const k = (D.casos||[]).find(x=>x.id===id); if(!k) return;
   const ronda = {...(k.ronda||{}), subs_desfeitos:[...new Set([...(((k.ronda||{}).subs_desfeitos)||[]), chave])]};
@@ -275,6 +275,42 @@ async function alternarCartao(id, f){
   if(!(f in mao)) mao[f] = true; else if(mao[f]) mao[f] = false; else delete mao[f];
   const trilha = {...trilhaDe(k), cartoes:mao};
   await patchCaso(id, {trilha}); k.trilha = trilha; repintarFicha();
+}
+// F1441 · botão Cartões ao lado do Encerrar (pedido do Paulo, 24.12.2026): liga e desliga os cartões INSS, CRPS e Judicial
+// do caso e, quando há mais de um pedido no mesmo órgão, cada pedido. Desligar só esconde: andamentos, documentos e coleta
+// seguem iguais. O cartão sem escolha à mão segue a fase do caso (automático); o Automático devolve a escolha ao CRM.
+const pedidosDe = k => trilhaDe(k).cartoes_ped || {};
+const chavePedido = (fase, g) => `${fase}:${g && g.chave || "principal"}`;
+const pedidoLigado = (k, fase, g) => !g || pedidosDe(k)[chavePedido(fase, g)] !== false;
+const botaoCartoes = k => `<button type="button" class="btn-mini" onclick="janelaCartoes('${k.id}')" title="Ligar ou desligar os cartões INSS, CRPS e Judicial deste caso">Cartões<span class="sr-only"> do caso</span></button>`;
+function swCartao(on, onclick, rot){
+  return `<button type="button" class="adx-chave${on ? " on" : ""}" role="switch" aria-checked="${on}" aria-label="${esc(rot)}" title="${on ? "Desligar: o cartão sai da tela, os dados ficam" : "Ligar: o cartão volta à tela"}" onclick="${onclick}"><i></i>${on ? "Ligado" : "Desligado"}</button>`;
+}
+function janelaCartoes(id){
+  const k = D.casoPorId.get(id); if(!k) return;
+  const ands = andsDoCaso(k), {liga} = cartoesDoCaso(k, ands), mao = trilhaDe(k).cartoes || {}, ped = pedidosDe(k);
+  const linhas = CARTOES_CASO.map(([f, r])=>{
+    const on = !!liga(f), gs = gruposDoCaso(k, ands, f).filter(Boolean);
+    const modo = f in mao ? `<button type="button" class="btn-mini" onclick="definirCartao('${id}','${f}',null)" title="Devolver ao CRM a escolha deste cartão, pela fase do caso">Automático</button>`
+      : `<span class="jc-modo">automático, pela fase do caso</span>`;
+    const subs = on && gs.length>1 ? `<ul class="jc-peds">${gs.map(g=>{ const c = chavePedido(f, g), pon = ped[c] !== false, rot = g.rot || "Principal";
+      return `<li><span class="jc-nome" title="${esc(g.dica||rot)}">${esc(rot)}</span>${swCartao(pon, `definirPedido('${id}','${c}',${!pon})`, `${r}: ${rot}`)}</li>`; }).join("")}</ul>` : "";
+    return `<li class="jc-lin"><div class="jc-cab"><b class="jc-nome">${r}</b>${swCartao(on, `definirCartao('${id}','${f}',${!on})`, `Cartão ${r}`)}${modo}</div>${subs}</li>`;
+  }).join("");
+  caixa(`<div role="dialog" aria-labelledby="jc-t"><h3 id="jc-t" class="jc-tit">Cartões do caso</h3>
+    <p class="meio-sub">Desligar tira o cartão da tela; andamentos, documentos e coleta continuam guardados. Com mais de um pedido no mesmo órgão, cada pedido tem a própria chave.</p>
+    <ul class="jc-lista">${linhas}</ul></div>`);
+}
+async function gravarTrilhaCartoes(id, mudar){
+  const k = D.casoPorId.get(id); if(!k) return;
+  const corpo = {trilha:{...trilhaDe(k), ...mudar(trilhaDe(k))}};
+  await patchCaso(id, corpo); histCaso(k, corpo); Object.assign(k, corpo); repintarFicha(); janelaCartoes(id);
+}
+function definirCartao(id, f, v){
+  return gravarTrilhaCartoes(id, t=>{ const mao = {...(t.cartoes||{})}; if(v===null) delete mao[f]; else mao[f] = v; return {cartoes:mao}; });
+}
+function definirPedido(id, c, v){
+  return gravarTrilhaCartoes(id, t=>{ const ped = {...(t.cartoes_ped||{})}; if(v) delete ped[c]; else ped[c] = false; return {cartoes_ped:ped}; });
 }
 // F1093 · o Escrever mora dentro do cartão Andamentos do Escritório, logo abaixo do título (pedido do Paulo, 05.12.2026):
 // a anotação vai para esse cartão; Prazos e tarefas fica acima dele.
@@ -1420,7 +1456,7 @@ function cartaoDocsImprimir(k){
 function botaoEncerrarEsq(k){
   if(!k || k.fase==="encerrado" || k.fase==="pagamento") return "";
   if(ehPreCaso(k)) return podeAtender() ? `<div class="esq-encerrar"><button type="button" class="btn-mini" onclick="moverPreCaso('${k.cliente_id}','${k.id}','arquivo')" title="encerrar o pré-caso sem gerar caso, com o motivo">Encerrar<span class="sr-only"> o pré-caso</span></button></div>` : "";
-  return `<div class="esq-encerrar"><button type="button" class="btn-mini" onclick="janelaEncerrar('${k.id}')" title="encerrar: resultado, motivo e honorários">Encerrar<span class="sr-only"> o caso</span></button></div>`;
+  return `<div class="esq-encerrar"><button type="button" class="btn-mini" onclick="janelaEncerrar('${k.id}')" title="encerrar: resultado, motivo e honorários">Encerrar<span class="sr-only"> o caso</span></button>${botaoCartoes(k)}</div>`;
 }
 function incluirModeloFormacao(){
   caixa(`<div class="adr-modal" role="dialog" aria-labelledby="mf-t">

@@ -2344,6 +2344,11 @@ Testes: f1243.js (30/30), agenda151.js (31/31, a Amanda vê os botões da própr
 - "CEP 14.096-580" deixou de virar a data 14.09 de uma perícia.
 - Preenchidos em 24.12, a partir da anotação do caso, os 5 eventos futuros sem local cuja anotação o trazia. A tela já converte cidade em endereço oficial (PER_LOCAIS) para o Ligar.
 
-## F1441 · Ficha: dois cliques no WhatsApp abrem a tela do WhatsApp (24.12.2026)
+## F1441 · Ficha: cartão do INSS no caso com ação de outro advogado e botão Cartões (24.12.2026)
+- Relato do Paulo (24.12): um caso não mostrava os andamentos do INSS. Causa: caso na fase "outro" (lista Tarefas com Prazo) com a ação antiga de outro caso, marcada como de outro advogado (`nosso: false`); `faseEfetiva` contava esse processo e dava a fase Judicial, e o cartão do INSS saía da tela. Agora apenas o processo do escritório faz a fase Judicial. No banco, era o único caso nessa situação.
+- Botão Cartões ao lado do Encerrar (rodapé da coluna esquerda e topo do caso): janela com uma chave Ligado/Desligado por cartão (INSS, CRPS, Judicial) e, com mais de um pedido no mesmo órgão (protocolos, NUPs, subprocessos), uma chave por pedido. Sem escolha à mão, o cartão segue a fase do caso (automático); o botão Automático devolve a escolha. Desligar apenas esconde: andamentos, documentos e coleta continuam. Grava em `casos.trilha.cartoes` (o mesmo da Gestão do caso, F987) e `trilha.cartoes_ped`, com Histórico e Reverter.
+- Prova: testes/cadastro/f1441.js (10 provas); f1411 ajustado ao segundo botão do rodapé.
+
+## F1442 · Ficha: dois cliques no WhatsApp abrem a tela do WhatsApp (24.12.2026)
 - Pedido do Paulo (24.12, 9h22): na ficha do cliente, dois cliques no botão do WhatsApp abrem a tela do WhatsApp do cliente, e não apenas a conversa ao lado (que segue no clique simples).
-- `botaoZapCliente` (alto da ficha) e o botão do cabeçalho do atendimento ganham `ondblclick="zapTelaCli(id)"`, que leva à conversa do próprio cliente (ou à primeira do telefone) por `zapNaTela`. `verZapCliente` descarta a leitura iniciada antes de um duplo clique (contador `_zapTelaGen`), para o painel não reaparecer ao lado. Teste f1441.js.
+- `botaoZapCliente` (alto da ficha) e o botão do cabeçalho do atendimento ganham `ondblclick="zapTelaCli(id)"`, que leva à conversa do próprio cliente (ou à primeira do telefone) por `zapNaTela`. `verZapCliente` descarta a leitura iniciada antes de um duplo clique (contador `_zapTelaGen`), para o painel não reaparecer ao lado. Teste f1442.js.

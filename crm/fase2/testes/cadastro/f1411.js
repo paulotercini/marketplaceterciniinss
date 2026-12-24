@@ -64,7 +64,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   ({ p, ctx } = await pagina({ viewport: { width: 1440, height: 900 } }));
   const k = T.casos.find(x => !x.pre_caso && x.fase !== "encerrado" && x.fase !== "pagamento");
   await p.evaluate(([c, id]) => abrirFicha(c).then(() => { casoSel = id; repintarFicha(); }), [k.cliente_id, k.id]); await p.waitForTimeout(900);
-  const b2 = p.locator(".caso-esq > .esq-encerrar button");
+  const b2 = p.locator('.caso-esq > .esq-encerrar button:has-text("Encerrar")');
   conf("3 · caso: o Encerrar fica no fim da coluna da esquerda", await b2.count() === 1);
   if(await b2.count()){ await b2.click(); await p.waitForTimeout(300); }
   conf("4 · o clique abre a janela do resultado do caso", await p.locator("#janela").count() === 1);
