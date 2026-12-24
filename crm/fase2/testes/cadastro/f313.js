@@ -63,14 +63,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const k = await p.evaluate(() => D.casos.find(k => k.fase === "inss" || k.fase === "judicial") || D.casos[0]);
   await p.evaluate(k => { casoSel = k.id; abaAtiva = 2; abrirFicha(k.cliente_id); }, k);
   await p.waitForTimeout(400);
-  conf("a barra da ficha ganha o ?", await p.locator(".menu-topo .ajuda-bt").count() > 0);
+  conf("F1415 · a barra da ficha fica sem o ?", await p.locator(".menu-topo .ajuda-bt").count() === 0);
   conf("as abas do caso ficam sem o ?", await p.locator(".menu-andamentos .ajuda-bt").count() === 0);
-  conf("o ? aparece uma vez por barra", await p.evaluate(() => [...document.querySelectorAll(".menu-topo")].every(m => m.querySelectorAll(":scope > .ajuda-bt").length === 1)));
-  await p.locator(".menu-topo .ajuda-bt").first().click();
-  conf("o ? da barra abre a ajuda da ficha", /Ajuda: Ficha do cliente/.test(await p.locator("#modal").innerText()));
-  await p.evaluate(() => fecharCaixa());
-  await p.evaluate(() => { document.documentElement.setAttribute("data-nivel", "1"); });
-  conf("no nível 1 o ? da ficha continua", await p.locator(".menu-topo .ajuda-bt").first().isVisible());
   conf("sem erro de página", !p._erros.length);
   if (p._erros.length) console.log(p._erros);
 

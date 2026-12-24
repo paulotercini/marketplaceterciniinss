@@ -959,7 +959,8 @@ function ajuda(chave, ev){
 // assuntos abrem pelo "? Ajuda" fixo e pela lista de assuntos
 // onde o "?" pequeno entra: o seletor e o assunto (null = o assunto da tela)
 const AJUDA_ALVOS = [
-  [".menu-topo", "ficha"], [".atend-cab", null],
+  // F1415 · o "?" saiu do menu da ficha (Identificação, Casos, Lembretes, Honorários): pedido do Paulo, 24.12.2026
+  [".atend-cab", null],
   [".tp-trilha", null], [".fp-cab", "caso:prazos"],
 ];
 function pintarAjudas(){
