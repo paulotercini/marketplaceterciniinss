@@ -5584,5 +5584,7 @@ html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .resumo-lado{display:
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .id-min{height:20px;align-items:center}
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .id-min b{min-width:64px;white-space:nowrap}
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 :is(.cli-adv,.meio-sub){margin:0}
+/* F1449 · o botão do WhatsApp da ficha responde já ao 1º clique, enquanto espera o 2º */
+.btn-mini.zap-espera{opacity:.55}
 </style>
 </head>

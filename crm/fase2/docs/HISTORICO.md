@@ -2383,3 +2383,6 @@ Pedido do Paulo (24.12): ele não encontrava o Dispensar. A correção de 22.12 
 - Itens que faltavam da proposta do representante legal. `campos.representante.prova` guarda o documento (certidão de nascimento, termo de guarda, de tutela ou de curatela, procuração, ou texto livre), informado no editor do representante ou pelo botão ＋ prova da linha. Sem aviso de dado faltante, conforme a decisão de 23.12.
 - `mesmoRepresentante` (36-ficha.js): abaixo do representante, os clientes com o mesmo representante, pelo CPF, com a idade; o clique abre a ficha. Nome igual sem CPF não entra, e procurador também não.
 - Teste: `testes/cadastro/f1439.js` (provas F1450).
+## F1449 · Ficha: o 1º clique no WhatsApp espera o 2º (24.12.2026)
+- Pedido do Paulo (24.12, 10h38): os dois cliques não funcionavam, porque o 1º já abria a conversa ao lado; o painel recolhe a lista da esquerda e o botão sai de baixo do cursor antes do 2º clique.
+- `zapCliClique` (botão do alto da ficha e do cabeçalho do atendimento) espera 400 ms: sem 2º clique, abre a conversa ao lado; com ele, a tela do WhatsApp. O botão esmaece no 1º clique (`.zap-espera`). O botão Tela do painel ao lado segue como caminho alternativo. f1442.js clica duas vezes no mesmo ponto com 300 ms de intervalo.
