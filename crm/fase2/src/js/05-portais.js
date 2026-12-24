@@ -573,7 +573,8 @@ async function aplicarCrps(coletaId){
   const p = await planoCrpsComMemoria(c.dados).catch(e=>{ aviso("Não foi possível ler a memória dos recursos: "+e.message); throw e; });
   if(!p.resumo.lidos){
     // F598 · a entrega final da rodada em lotes pode vir sem item: os recursos já foram nos lotes
-    if(!(c.dados||{}).lotes) return aviso("A coleta veio vazia");
+    // F1457 · a vazia também sai da fila: ficava nela e a rodada automática a repetia a cada minuto, com "Importando 1 de 1"
+    if(!(c.dados||{}).lotes) aviso("A coleta veio vazia");
     await api(`/rest/v1/coletas?id=eq.${coletaId}`,{method:"PATCH", headers:{Prefer:"return=minimal"},
       body:JSON.stringify({aplicada_em:new Date().toISOString()})}).catch(()=>{});
     planoCrpsAtual = null; await buscarColetas(); return;

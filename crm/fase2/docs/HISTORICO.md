@@ -2418,3 +2418,7 @@ Pedido do Paulo (24.12): ele não encontrava o Dispensar. A correção de 22.12 
 - A migração f999zzzzz_f1454_felicitacao.sql (envio automático na conversa assumida) ficou sem uso: a felicitação grava a ação "nada".
 - Felicitação apenas em imagem ou figurinha não é detectada.
 - Testes: zap_plantao.test.mjs (bloco F1454); conferência 17/17 pela assinatura.
+
+## F1457 · Geral: tela piscando com "Importando" a cada minuto (v16.84, 24.12.2026)
+- Causa: uma coleta do e-Recursos chegou vazia (sem recurso e sem lotes) e ficou na fila; a rodada automática a repetia a cada minuto, mostrava "Importando 1 de 1" e recarregava o menu.
+- Correção: a coleta vazia sai da fila como aplicada, com o aviso "A coleta veio vazia" apenas no clique.
