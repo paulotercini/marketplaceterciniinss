@@ -18,6 +18,8 @@ Antes de melhorar a redação, identifica-se a função de cada parágrafo e mar
 
 A extensão acompanha a complexidade do caso, e o teste não autoriza retirar fato ligado a prova, requisito legal enfrentado, cálculo ou transição entre frases.
 
+**Restrição ao fato controvertido (Onda 205, 24/12/2026).** Na peça, o teste parte do mapa da controvérsia da skill `peca-fato-controvertido`. O parágrafo que não resolve ponto controvertido não tem função argumentativa e sai, e o requisito incontroverso entra em uma frase com o documento.
+
 **Como se aplica.** Na redação, o teste corre antes da medição mecânica (Fase 2 da `peticao-previdenciaria`). Na revisão, a `base-revisao-peticao-aprofundada` devolve o mapa de função argumentativa, parágrafo a parágrafo, com a decisão de manter, fundir ou excluir. A passada de enxugamento continua a reger o que nunca sai.
 
 ## Os oito padrões de correção, com a evidência
