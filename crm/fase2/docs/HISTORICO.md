@@ -2304,3 +2304,11 @@ Testes: f1243.js (30/30), agenda151.js (31/31, a Amanda vê os botões da própr
 - Vaga fechada à mão vai a `AJUSTES[prof].horasFechadas` e não volta; reabrir pelo Desfazer tira de lá. Ao mudar o modelo, saem apenas as vagas livres criadas pela semana padrão (`extendedProperties.private.modelo = '1'`).
 - Teste: `testes/cadastro/f1433.js` (Code.gs real com os dublês de `agendagas.js`).
 - **F1432** (24/12/2026) · v16.70 · Vincular novidade a cliente sem caso ativo (Paulo: o clique no nome do cliente não funcionava): o nome não tinha ação; apenas o botão "+ caso Judicial novo" abaixo funcionava, com o mesmo rótulo do primeiro nome para homônimos. Agora o nome do cliente sem caso ativo é clicável e a linha "sem caso ativo" traz o botão Vincular; ambos pedem confirmação e criam o caso Judicial (ou do Conselho, no CRPS) com o número. O botão de caso novo mostra os dois primeiros nomes. Prova: f1400.js.
+
+## F1435 · Ficha: criança ou curatelado com representante legal na etapa 1 do Novo Cliente (v16.73, 24.12.2026)
+- Pedido do Paulo (24.12): CPF, senha e representante legal já na primeira tela. A etapa 1 ganhou a data de nascimento (opcional) e o botão "+ representante legal"; abaixo de 18 anos o bloco abre sozinho, e a idade mostra "representado" (<16) ou "assistido" (16 a 18, CC art. 1.634, VII).
+- Bloco: tipo, CPF, nome e qualidade (QUALIDADES_REP). CPF de quem já representa outro cliente traz nome e qualidade (irmãos); CPF igual ao do cliente é recusado; sem nome, a ficha não grava.
+- `nclGravarRep` grava `dn`, `campos.representante` e, sem lista de telefones, o telefone informado como de "mãe"/"outro" (de_nome). A senha da etapa 1 segue sendo a do cliente (gov.br da criança).
+- Gerador: `verboRepresentante` escreve "assistido(a) por" dos 16 aos 18 anos e "representado(a) por" nos demais casos.
+- Fora deste passo: IA do WhatsApp ler o representante; tarefa aos 16, 18 e 21 anos (aos 18, aviso sem retirar o representante); assinatura dupla do assistido no gerador.
+- Teste: `testes/cadastro/f1435.js` (8 provas).

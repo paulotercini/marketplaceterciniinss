@@ -1,0 +1,125 @@
+// F1435 · a criança é a cliente; o representante legal entra na etapa 1 do Novo Cliente (pedido do Paulo, 24.12.2026)
+const { chromium } = require("playwright");
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const { FIX, SESSAO } = require("./fixturas");
+const SUPA = "https://ficticio.supabase.co";
+
+// os três advogados do escritório: quem cadastra (Paulo) não se avisa,
+// Amanda e Marcos recebem a menção da triagem
+const AMANDA = "22222222-2222-2222-2222-222222222222";
+const MARCOS = "33333333-3333-3333-3333-333333333333";
+FIX.colaboradores = [...FIX.colaboradores,
+  { id: AMANDA, auth_id: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", nome: "Amanda Fictícia",
+    inicial: "A", cor: "#b10e1e", papel: "colaborador", ativo: true, atende_zap: true,
+    cargo: "advogado", setor: null },
+  { id: MARCOS, auth_id: "cccccccc-cccc-cccc-cccc-cccccccccccc", nome: "Marcos Fictício",
+    inicial: "M", cor: "#00666b", papel: "colaborador", ativo: true, atende_zap: false,
+    cargo: "advogado", setor: null }];
+
+(async () => {
+  const s = http.createServer((q, r) => {
+    const a = path.join(__dirname, q.url === "/" ? "app.html" : q.url.split("?")[0]);
+    if (!fs.existsSync(a)) { r.writeHead(404); return r.end("no"); }
+    r.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); r.end(fs.readFileSync(a));
+  }).listen(0, "127.0.0.1");
+  await new Promise(r => s.on("listening", r));
+  const nav = await chromium.launch();
+  const ctx = await nav.newContext({ viewport: { width: 1440, height: 1000 } });
+  await ctx.addInitScript(([u, ss]) => {
+    localStorage.setItem("crm_cfg", JSON.stringify({ url: u, key: "a".repeat(60) }));
+    localStorage.setItem("crm_sessao", JSON.stringify(ss));
+  }, [SUPA, SESSAO]);
+  const escritos = [];
+  await ctx.route(SUPA + "/**", rota => {
+    const u = rota.request().url(), m = rota.request().method();
+    if (/\/auth\/v1\//.test(u))
+      return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(SESSAO) });
+    const t = (u.match(/\/rest\/v1\/([a-z_]+)/) || [])[1];
+    if (m !== "GET") {
+      const corpo = JSON.parse(rota.request().postData() || "{}");
+      escritos.push({ m, t, corpo });
+      // criarCliente consome o cliente criado — o eco 201 é obrigatório
+      if (m === "POST" && t === "clientes")
+        return rota.fulfill({ status: 201, contentType: "application/json",
+          body: JSON.stringify([{ id: "c0000000-0000-0000-0000-00000000novo", ...corpo }]) });
+      return rota.fulfill({ status: 204, body: "" });
+    }
+    let corpo = FIX[t] || [];
+    const f = u.match(/cpf=eq\.(\d+)/);
+    if (f) corpo = corpo.filter(x => x.cpf === f[1]);
+    const fi = u.match(/[?&]id=eq\.([0-9a-z-]+)/);
+    if (fi) corpo = corpo.filter(x => x.id === fi[1]);
+    return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(corpo) });
+  });
+  const p = await ctx.newPage();
+  const erros = [];
+  p.on("pageerror", e => erros.push("pageerror: " + e.message));
+  p.on("console", m => { if (m.type() === "error") erros.push("console: " + m.text()); });
+  await p.goto(`http://127.0.0.1:${s.address().port}/app.html`);
+  await p.waitForSelector("#app.logado");
+  await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
+  const ok = []; const conf = (n, v) => ok.push([n, !!v]);
+
+  const abrirTela = async () => {
+    await p.evaluate(() => { _ncl = {etapa:1, id:null}; visao = "novocliente"; render(); });
+    await p.waitForSelector("#ncl-cpf");
+    await p.evaluate(() => { window.open = () => null; });
+  };
+  let nCpf = 200000000;
+  const cpfNovo = () => { const b = String(++nCpf).padStart(9, "0").split("").map(Number);
+    for (const n of [9, 10]) { let s = 0; for (let i = 0; i < n; i++) s += b[i] * (n + 1 - i); b.push((s * 10) % 11 % 10); } return b.join(""); };
+  // a irmã já cadastrada, com a mãe como representante
+  const repCpf = cpfNovo();
+  await p.evaluate(rc => { const c = {id:"c0000000-0000-0000-0000-0000000irma1", nome:"Irmã Ficticia", cpf:"00000000191",
+    campos:{representante:{nome:"Mãe Ficticia", cpf:rc, qualidade:"mãe"}}}; D.clientes.push(c); D.cliPorId.set(c.id, c); }, repCpf);
+
+  await abrirTela();
+  conf("F1435 · a etapa 1 tem a data de nascimento e o botão do representante, com o bloco fechado",
+    await p.evaluate(() => !!document.getElementById("ncl-dn1") && document.getElementById("ncl-rep").hidden
+      && !document.getElementById("ncl-rep-bt").hidden));
+  await p.fill("#ncl-dn1", "2020-05-13");
+  conf("F1435 · menor de 16 anos abre o representante sozinho e diz que é representado",
+    await p.evaluate(() => !document.getElementById("ncl-rep").hidden && /representado/.test(document.getElementById("ncl-idade1").textContent)
+      && /menor de 16/.test(document.getElementById("ncl-rep-tipo").textContent)));
+  await p.fill("#ncl-rep-cpf", repCpf);
+  conf("F1435 · o CPF da mãe que já representa a irmã traz nome e qualidade",
+    await p.evaluate(() => document.getElementById("ncl-rep-nome").value === "Mãe Ficticia" && document.getElementById("ncl-rep-qual").value === "mãe"
+      && /Irmã Ficticia/.test(document.getElementById("ncl-rep-recado").textContent)));
+  await p.fill("#ncl-rep-nome", "");
+  escritos.length = 0;
+  await p.fill("#ncl-cpf", cpfNovo());
+  await p.evaluate(() => nclEtapa1()); await p.waitForTimeout(300);
+  conf("F1435 · representante sem nome não deixa gravar a ficha", !escritos.some(x => x.m === "POST"));
+  await p.fill("#ncl-rep-nome", "Mãe Ficticia");
+  await p.fill("#ncl-tel", "(16) 99999-0000");
+  await p.evaluate(() => nclEtapa1()); await p.waitForSelector("#ncl-caso");
+  const pat = escritos.find(x => x.m === "PATCH" && x.t === "clientes" && x.corpo.campos && x.corpo.campos.representante);
+  conf("F1435 · a ficha grava o representante, a data de nascimento e o telefone como da mãe",
+    pat && pat.corpo.campos.representante.nome === "Mãe Ficticia" && pat.corpo.campos.representante.cpf === repCpf
+      && pat.corpo.dn === "13052020" && pat.corpo.telefones[0].de === "mãe");
+  conf("F1435 · a etapa 2 já traz a data de nascimento da etapa 1",
+    await p.evaluate(() => { const c = D.cliPorId.get(_ncl.id); return c && c.dn === "13052020"; }));
+  // 16 a 18 anos: assistido, na qualificação e na ficha
+  const fr = await p.evaluate(() => { const y = new Date().getFullYear() - 17;
+    const c = {id:"x", dn:"0101"+y, sexo:"F", campos:{representante:{nome:"Mãe Ficticia", cpf:"", qualidade:"mãe"}}};
+    const d = {id:"y", dn:"0101"+(y+10), sexo:"M", campos:c.campos};
+    return [fraseRepresentante(c), fraseRepresentante(d)].join("|"); });
+  conf(`F1435 · dos 16 aos 18 a peça diz assistida, antes dos 16 representado (${fr})`,
+    /neste ato assistida por Mãe Ficticia/.test(fr) && /neste ato representado por Mãe Ficticia/.test(fr));
+  await abrirTela();
+  await p.fill("#ncl-dn1", "1980-01-01");
+  conf("F1435 · adulto não abre o bloco sozinho; o botão abre para o curador",
+    await p.evaluate(() => { const fechado = document.getElementById("ncl-rep").hidden; nclRepAbrir(false);
+      return fechado && !document.getElementById("ncl-rep").hidden && !document.getElementById("ncl-rep-bt") && /curador/.test(document.getElementById("ncl-rep-tipo").textContent); }));
+  const tela = await p.$(".caso"); if (tela) await tela.screenshot({ path: path.join(__dirname, "f1435.png") });
+
+  console.log("=== F1435 · representante legal na etapa 1 do Novo Cliente ===");
+  ok.forEach(([n, v]) => console.log((v ? "PASSOU  " : "FALHOU  ") + n));
+  console.log("erros de console:", erros.length ? erros : "nenhum");
+  const ruins = ok.filter(x => !x[1]).length + erros.length;
+  console.log(`${ok.length - ok.filter(x => !x[1]).length}/${ok.length} passaram`);
+  await nav.close(); s.close();
+  process.exit(ruins ? 1 : 0);
+})().catch(e => { console.error("FALHOU:", e.message); process.exit(1); });
