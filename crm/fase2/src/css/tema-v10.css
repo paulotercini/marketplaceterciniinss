@@ -2336,6 +2336,22 @@ path.adp-car{stroke:var(--azul)}path.adp-ida{stroke:var(--prox,var(--p-laranja-4
 /* Identificação */
 .idf-comp .adr-barra{flex:3 1 260px}
 html .idf-grade>.idf-obs{grid-column:1/-1}
+/* F1414 · estrutura da Identificação (Paulo, 23.12.2026): o botão neutro dentro de .form-linha não herda o fundo cheio, e a linha que não cabe desce inteira */
+html .form-linha button.cad-mini{background:var(--p-branco);color:var(--texto);border:1px solid var(--p-cinza-4);font-weight:500}
+html body :is(.idf-acoes .cad-mini,.idf-card .btn-mini,.idf-dossie .cad-mini){color:var(--texto);border-color:var(--p-cinza-4);min-height:40px;border-radius:8px}
+.idf-card .cad-campo:has(>.cad-v>.cad-mini){display:flex;flex-flow:row wrap;justify-content:flex-start}
+.idf-card .cad-campo:has(>.cad-v>.cad-mini)>label{flex:none;min-width:118px;white-space:nowrap}
+.idf-card .cad-campo:has(>.cad-v>.cad-mini)>.cad-v{flex:1 1 auto}
+.idf-card .cad-v>.cad-apoio{width:0;min-width:100%}
+.idf-card .cad-tel::before{content:"";order:3;flex-basis:100%}
+.idf-card .cad-tel>[onclick^="zapDoTelefone("]{order:1}.idf-card .cad-tel>[onclick^="removerTelefone("]{order:2}
+.idf-card .cad-tel>:is(.cad-tag,.cad-tel-obs,[onclick^="marcarZap("]){order:4}
+html .parentes-lista{flex-direction:column;align-items:stretch}
+.par-it{display:flex;align-items:center;gap:8px;min-width:0}
+html .par-it>.chip{flex:0 1 auto;min-width:0;margin:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.par-it>.cad-lap{flex:none;margin-left:auto}
+html body .idf-card :is(#cad-tel-novo,#cad-tel-obs,[id$="-par-rel"],[id$="-par-tel"]){padding-left:6px;padding-right:6px}
+.idf-mais>.idf-card+.idf-card,.idf-mais>.idf-dossie{margin-top:16px}
 .idf-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
 html body .idf-acoes .cad-mini{min-height:40px;padding:0 14px;margin:0;font-size:13px}
 html body .idf-acoes .trilho-mais.atend-novo{min-height:40px;margin:0}

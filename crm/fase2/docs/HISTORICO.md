@@ -2215,6 +2215,18 @@ Pedido do Paulo (23.12): "Mude a cor da estrela (importante para amarelo)". A es
 
 Pedidos do Paulo (23.12): "Logo abaixo do nome do cliente quero que apareça a idade em letra pequena. Por exemplo: Idade: 54 anos, 03 meses e 22 dias" e "O card de perguntar para a IA não precisa constar o botão de Perguntar na cor vermelha". `idadeHtml(dn)` (17-ficha.js) escreve a linha no cabeçalho da ficha, que serve ao caso e ao pré-caso, e no painel lateral; sem data de nascimento, a linha não aparece. O mês sem o dia do nascimento (29/02 e dia 31) completa-se no dia 1º seguinte, como em `idadeEm`. O Perguntar da barra da IA passa ao botão neutro (`tl-bt`) em todas as abas. Teste: `f1412.js`.
 
+## F1414 · Estrutura da Identificação (23.12.2026, v16.51)
+
+Pedidos do Paulo (23h13 e 23h14): conferir botões e quebras de linha da tela, e o "+ acrescentar" de Parentes e amigos, preto sobre vermelho, difícil de ler.
+
+1. O botão neutro dentro de `.form-linha` não herda o fundo cheio (regra única em `tema-v10.css`), o que corrige também "+ telefone".
+2. Documentos e acesso: nome do campo, valor e botões na mesma linha; quando não cabem, os botões descem juntos, alinhados à esquerda.
+3. Telefone: número, lápis, Conversa e × na mesma linha; marca WhatsApp e observação na linha de baixo.
+4. Parentes: uma linha por pessoa, com Abrir e × ao lado; nome comprido quebra dentro do cartão.
+5. Dicas curtas nos campos (a explicação está no `title`), "Não é cliente" com altura de toque e espaço entre os cartões das dobras.
+
+Prova: `testes/cadastro/f1414.js` mede, em 1280, 1366, 1920 e 390 px, com dados compridos, contraste, corte, quebra, sobreposição e saída da tela.
+
 ## F1413 · Identificação sem repetição (23.12.2026, v16.49)
 
 Pedidos do Paulo (23.12, por voz): (1) o menu não leva mais o aviso "1 dado falta" ao lado de Identificação, porque a tela já abre com a porcentagem do cadastro (saiu o `pontoAba` "cad"; Perícias e Honorários seguem com o deles); (2) saiu a linha "CADASTRO · Identificação", que repetia o menu, e abaixo da pergunta à IA vem direto o cartão da porcentagem; a linha volta apenas quando outra seção (Análise de Direito, Documentos) está aberta, sem o rótulo; (3) Dossiê e Atualizar saíram do "Mais" e ficam no cartão da porcentagem (`.idf-acoes`), com o + atendimento; (4) Separar saiu da Identificação e foi para o ⋯ do caso. Prova: `f1412.js`.

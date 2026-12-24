@@ -5424,6 +5424,22 @@ path.adp-car{stroke:var(--azul)}path.adp-ida{stroke:var(--prox,var(--p-laranja-4
 /* Identificação */
 .idf-comp .adr-barra{flex:3 1 260px}
 html .idf-grade>.idf-obs{grid-column:1/-1}
+/* F1414 · estrutura da Identificação (Paulo, 23.12.2026): o botão neutro dentro de .form-linha não herda o fundo cheio, e a linha que não cabe desce inteira */
+html .form-linha button.cad-mini{background:var(--p-branco);color:var(--texto);border:1px solid var(--p-cinza-4);font-weight:500}
+html body :is(.idf-acoes .cad-mini,.idf-card .btn-mini,.idf-dossie .cad-mini){color:var(--texto);border-color:var(--p-cinza-4);min-height:40px;border-radius:8px}
+.idf-card .cad-campo:has(>.cad-v>.cad-mini){display:flex;flex-flow:row wrap;justify-content:flex-start}
+.idf-card .cad-campo:has(>.cad-v>.cad-mini)>label{flex:none;min-width:118px;white-space:nowrap}
+.idf-card .cad-campo:has(>.cad-v>.cad-mini)>.cad-v{flex:1 1 auto}
+.idf-card .cad-v>.cad-apoio{width:0;min-width:100%}
+.idf-card .cad-tel::before{content:"";order:3;flex-basis:100%}
+.idf-card .cad-tel>[onclick^="zapDoTelefone("]{order:1}.idf-card .cad-tel>[onclick^="removerTelefone("]{order:2}
+.idf-card .cad-tel>:is(.cad-tag,.cad-tel-obs,[onclick^="marcarZap("]){order:4}
+html .parentes-lista{flex-direction:column;align-items:stretch}
+.par-it{display:flex;align-items:center;gap:8px;min-width:0}
+html .par-it>.chip{flex:0 1 auto;min-width:0;margin:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.par-it>.cad-lap{flex:none;margin-left:auto}
+html body .idf-card :is(#cad-tel-novo,#cad-tel-obs,[id$="-par-rel"],[id$="-par-tel"]){padding-left:6px;padding-right:6px}
+.idf-mais>.idf-card+.idf-card,.idf-mais>.idf-dossie{margin-top:16px}
 .idf-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
 html body .idf-acoes .cad-mini{min-height:40px;padding:0 14px;margin:0;font-size:13px}
 html body .idf-acoes .trilho-mais.atend-novo{min-height:40px;margin:0}
@@ -8648,7 +8664,7 @@ html[data-tema] :is(.acao-card.on:is([data-estrela],[data-estrela-cli],[data-est
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.49</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.51</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -60553,9 +60569,8 @@ function cadCampoPasta(c){
   return `<div class="cad-campo cad-c6">
     <label><span class="cad-ic">${CAD_IC.pasta}</span>Pasta do cliente <button type="button" class="cad-lap" title="vincular o link da pasta" onclick="editarPasta('${c.id}')">${CAD_IC.lapis}</button></label>
     <div class="cad-v">
-      <button class="cad-mini" onclick="abrirDrive('${c.id}')" title="abre no Google Drive (navegador)">${CAD_IC.pasta}Drive</button>
-      <button class="cad-mini" onclick="abrirExplorer('${c.id}')" title="abre no Windows Explorer (requer o atalho instalado)">${CAD_IC.tela}Explorer</button>
-      ${(c.campos||{}).pasta_drive?"":`<span class="cad-apoio">sem link fixo; a busca vai pelo nome</span>`}</div>
+      <button class="cad-mini" onclick="abrirDrive('${c.id}')" title="abre no Google Drive (navegador)${(c.campos||{}).pasta_drive?"":"; sem link fixo, a busca é pelo nome"}">${CAD_IC.pasta}Drive</button>
+      <button class="cad-mini" onclick="abrirExplorer('${c.id}')" title="abre no Windows Explorer (requer o atalho instalado)">${CAD_IC.tela}Explorer</button></div>
   </div>`;
 }
 // F23 · registro avulso: anotação de cliente que não pertence a caso nenhum.
@@ -60667,7 +60682,7 @@ const parentesAbertos = new Set();   // F164 · clientes com o cartão Parentes 
 function cartaoObservacoes(c){
   const rs = (c.campos||{}).registros||[];
   return `<section class="idf-card idf-obs" aria-labelledby="idf-obs"><h3 class="adr-h" id="idf-obs">Observações</h3>
-    ${anEscrever("Escrever uma observação sobre o cliente", `id="ra-texto" title="Observação do cliente, que não é de caso nenhum"`, `onclick="novoRegistroAvulso('${c.id}')"`)}
+    ${anEscrever("Escrever observação", `id="ra-texto" title="Observação do cliente, que não é de caso nenhum"`, `onclick="novoRegistroAvulso('${c.id}')"`)}
     ${rs.length ? anHtml("reg-"+c.id, ()=>anDeLista(rs.map((r, i)=>({...r, autor_id:r.quem,
       est:anEstJs(c.id, "registros", r, i), itens:r.quem===eu.id ? [anIt("Apagar", `apagarRegistroAvulso('${c.id}',${i})`, " perigo")] : []}))), {casos:[], dias:AN_DIAS}) : ""}</section>`;
 }
@@ -60766,9 +60781,9 @@ function fichaIdentificacao(c, creds, btAtend=""){
             <button class="cad-lap" title="remover" aria-label="remover ${esc(t.numero||"")}" onclick="removerTelefone('${c.id}',${i})">${CAD_IC.fechar}</button>
           </div>`).join("") || `<div class="cad-v">nenhum telefone anotado</div>`}
           <div class="cad-linha">
-            <input id="cad-tel-novo" placeholder="(16) 99999-0000" aria-label="telefone novo" style="width:130px"
+            <input id="cad-tel-novo" placeholder="telefone" title="(16) 99999-0000" aria-label="telefone novo" style="flex:1 1 90px;min-width:0"
               onkeydown="if(event.key==='Enter'){event.preventDefault();novoTelefone('${c.id}');}">
-            <input id="cad-tel-obs" placeholder="de quem é (recado, filha…)" aria-label="de quem é o telefone" style="flex:1;min-width:110px"
+            <input id="cad-tel-obs" placeholder="de quem é" title="de quem é o telefone: recado, filha…" aria-label="de quem é o telefone" style="flex:1 1 90px;min-width:0"
               onkeydown="if(event.key==='Enter'){event.preventDefault();novoTelefone('${c.id}');}">
             <button class="cad-mini" onclick="novoTelefone('${c.id}')">${CAD_IC.mais}telefone</button>
           </div>
@@ -60815,20 +60830,20 @@ function blocoParentes(c, vincs, pref){
   const lig = vincs.map(v=>{
     const outroId = v.cliente_id===c.id ? v.ligado_a : v.cliente_id;
     const o = D.cliPorId.get(outroId); if(!o) return "";
-    return `<span class="chip neutro" title="cliente do escritório">${CAD_IC.pessoa} ${cadCop(o.nome, o.nome, "Nome copiado")}${v.relacao?" · "+esc(v.relacao):""}</span>
+    return `<div class="par-it"><span class="chip neutro" title="cliente do escritório">${CAD_IC.pessoa} ${cadCop(o.nome, o.nome, "Nome copiado")}${v.relacao?" · "+esc(v.relacao):""}</span>
       <button type="button" class="btn-mini" onclick="abrirFicha('${o.id}')" aria-label="Abrir a ficha de ${esc(o.nome)}">Abrir</button>
-      <button class="cad-lap" title="desvincular" onclick="removerVinculo('${v.id}')">${CAD_IC.fechar}</button>`;
-  }).join(" ");
-  const livres = parentesDe(c).map((p,i)=>`<span class="chip neutro" title="anotado à mão${p.quem?` por ${esc(p.quem)}`:""}">${cadCop(p.nome, p.nome, "Nome copiado")}${p.relacao?" · "+esc(p.relacao):""}${p.telefone?" · "+cadCop(p.telefone, p.telefone, "Telefone copiado"):""}</span>
-      <button class="cad-lap" title="tirar" onclick="tirarParente('${c.id}',${i})">${CAD_IC.fechar}</button>`).join(" ");
+      <button class="cad-lap" title="desvincular" onclick="removerVinculo('${v.id}')">${CAD_IC.fechar}</button></div>`;
+  }).join("");
+  const livres = parentesDe(c).map((p,i)=>`<div class="par-it"><span class="chip neutro" title="anotado à mão${p.quem?` por ${esc(p.quem)}`:""}">${cadCop(p.nome, p.nome, "Nome copiado")}${p.relacao?" · "+esc(p.relacao):""}${p.telefone?" · "+cadCop(p.telefone, p.telefone, "Telefone copiado"):""}</span>
+      <button class="cad-lap" title="tirar" onclick="tirarParente('${c.id}',${i})">${CAD_IC.fechar}</button></div>`).join("");
   return `<div class="parentes-cx">
-    <div class="parentes-lista">${[lig, livres].filter(Boolean).join(" ") || `<span class="meio-sub">nenhum parente ou amigo anotado</span>`}</div>
+    <div class="parentes-lista">${[lig, livres].join("") || `<span class="meio-sub">nenhum parente ou amigo anotado</span>`}</div>
     <div class="form-linha" style="margin-top:6px">
-      <input id="${pref}-par-nome" list="lista-clientes-${pref}" placeholder="nome (cliente da lista ou outra pessoa)" style="flex:1;min-width:180px"
+      <input id="${pref}-par-nome" list="lista-clientes-${pref}" placeholder="nome" title="cliente da lista ou outra pessoa" aria-label="nome do parente ou amigo" style="flex:1 1 100%;min-width:0"
         onkeydown="if(event.key==='Enter'){event.preventDefault();novoParente('${c.id}','${pref}');}">
-      <input id="${pref}-par-rel" placeholder="relação (esposa, filho, indicou…)" style="width:170px"
+      <input id="${pref}-par-rel" placeholder="relação" title="esposa, filho, indicou…" aria-label="relação com o cliente" style="flex:1 1 84px;min-width:0"
         onkeydown="if(event.key==='Enter'){event.preventDefault();novoParente('${c.id}','${pref}');}">
-      <input id="${pref}-par-tel" placeholder="telefone (opcional)" style="width:150px"
+      <input id="${pref}-par-tel" placeholder="telefone" title="telefone (opcional)" aria-label="telefone (opcional)" style="flex:1.4 1 96px;min-width:0"
         onkeydown="if(event.key==='Enter'){event.preventDefault();novoParente('${c.id}','${pref}');}">
       <button class="cad-mini" onclick="novoParente('${c.id}','${pref}')">${CAD_IC.mais}acrescentar</button>
     </div>
