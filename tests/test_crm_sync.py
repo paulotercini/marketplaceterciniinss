@@ -207,7 +207,10 @@ def test_data_de_lembrete_manifestacao_ou_atendimento_nao_vira_pericia():
                 "Honorários periciais no valor de R$ 300,00. Verificar em 08/10",
                 "Pediu que a perícia seja agendada após o dia 25/10",
                 "Perícia médica foi realizada. Em 30/10",
-                "Avisar quando a perícia for marcada. Verificar em 05/11"]:
+                "Avisar quando a perícia for marcada. Verificar em 05/11",
+                "Para as tarefas de 18/12/2026 (estudo pré-perícia) e de 22/12/2026 (orientação)",
+                "Fazer o estudo pré-perícia em 20/10",
+                "Preparar a avaliação social e enviar para o cliente até 07/12"]:
         assert sync_todo.eventos_de(txt, d) == [], txt
 
 

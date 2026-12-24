@@ -2298,6 +2298,11 @@ Code.gs: `podeMexer_`/`soDono_` (nome do token igual ao do profissional, ou admi
 CRM (41-agenda.js): botões Dias de atendimento e Vagas para o administrador e para o advogado (agDono), cada um apenas com a própria agenda; janela "Vagas e fechamentos" com Fechar período (motivo: Férias, Audiência, Curso, Compromisso pessoal, Recesso), Reabrir e "Abrir a partir de"; depois do fechamento, a janela Atendimentos no período fechado lista cada um com Remarcar (fluxo de remarcar existente) e Manter. Motivo aparece nas trocas marcadas de Dias de atendimento.
 Testes: f1243.js (30/30), agenda151.js (31/31, a Amanda vê os botões da própria agenda), recesso.js (permissões e reabre).
 
+## F1435 · Agenda: Não é perícia (v16.73, 24.12.2026)
+- Pedido do Paulo (24.12): "Deve ter a opção de que não é perícia". Botão "Não é perícia" (ou avaliação, audiência) na lista "sem desfecho" e "sem hora ou sem endereço" de Avisos de perícia, na prévia (ligada ou não), na escolha do Resultado (`botoesDoPassado`) e no ⋯ do cartão e da linha da perícia. `naoEhEvento` grava `status=cancelada` e acrescenta "✕ não é perícia" à obs: sai das listas, das contagens, dos lembretes (o cron exige `agendada`) e das tarefas do pacote F1310, sem gravar comparecimento nem falta; o Desfazer devolve status e obs. O leitor (`migrar.py`, ignore-duplicates pelo id) não recria o evento.
+- Causa dos falsos positivos com 00:00: `sync_todo.eventos_de` lia "tarefas de 18/12 (estudo pré-perícia) e de 22/12" e "avaliação social e enviar para o cliente até 07/12" como eventos. Agora recusa "pré-perícia", parêntese fechado entre a palavra e a data, "até" e "tarefa" (tests/test_crm_sync.py).
+- Teste: `testes/cadastro/f1435.js` (9/9).
+
 ## F1433 · Agenda: semana padrão gera as vagas (v16.71, 24.12.2026)
 - Dias de atendimento > Semana padrão: o advogado escreve os horários de cada dia ("09:00 001, 09:45 002"); o Code.gs (`salvarModelo_`) grava `AJUSTES[prof].modelo` e cria as vagas das próximas 8 semanas, nos dias abertos, sem sobrepor evento do profissional; Desfazer devolve o modelo anterior.
 - Geração diária preguiçosa (`gerarDoDia_`, propriedade `MODELO_GERADO_EM`) na primeira chamada do dia, até 80 vagas por profissional.

@@ -937,6 +937,19 @@ async function naoCompareceuEvento(id){
   aviso(`✕ ${t} de ${fmt(d)}: não compareceu — a tarefa de pedir nova data está no caso`, false);
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
 }
+// F1435 · o leitor tomou por perícia o que não era ("estudo pré-perícia ... de 22/12"): o evento sai das listas,
+// das contagens e dos lembretes sem gravar comparecimento nem falta; a próxima leitura não o recria (o id é o mesmo)
+const ehNaoEvento = e => /não é (perícia|avaliação|audiência|evento)/.test((e && e.obs)||"");
+async function naoEhEvento(id){
+  const e=D.eventos.find(x=>x.id===id); if(!e) return;
+  const t=e.tipo||"Perícia", antes={status:e.status, obs:e.obs||null};
+  const obs=(e.obs?e.obs+" · ":"")+`✕ não é ${t.toLowerCase()}`;
+  const gravar = async v => { await api(`/rest/v1/eventos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify(v)});
+    Object.assign(e, v); if(typeof fecharCaixa==="function") fecharCaixa(); montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render(); };
+  try{ await gravar({status:"cancelada", obs}); }
+  catch(err){ return aviso("Não foi possível marcar: "+String(err.message||err).slice(0,120)); }
+  avisoDesfazer(`${t} de ${fmt(dataSP(e.data_hora))} marcad${evFem(t)?"a":"o"} como não sendo ${t.toLowerCase()} · saiu das listas e dos avisos`, ()=>gravar(antes));
+}
 // ganhou outra data: a de agora fica no histórico como remarcada e a nova entra na agenda (a pedir aviso)
 function remarcarEvento(id){
   const e=D.eventos.find(x=>x.id===id); if(!e) return;

@@ -365,9 +365,10 @@ function perPendencias(){
   return (passadas.length ? `<details class="card" open><summary><b>${passadas.length}</b> sem desfecho: registre o resultado</summary>`
       + passadas.map(e=>linha(e, `<button class="btn-mini forte" onclick="compareceuEvento('${e.id}')">${e.tipo==="Audiência"?"Aconteceu":"Compareceu"}</button>`
           + (e.tipo==="Audiência" ? "" : `<button class="btn-mini" onclick="naoCompareceuEvento('${e.id}')">Faltou</button>`)
+          + `<button class="btn-mini" onclick="naoEhEvento('${e.id}')" title="o registro não é ${esc(e.tipo.toLowerCase())}: sai da lista sem gravar comparecimento nem falta">Não é ${esc(e.tipo.split(" ")[0].toLowerCase())}</button>`
           + `<button class="btn-mini" onclick="escolhaDoPassado('${e.id}')">Outro</button>`, "")).join("") + `</details>` : "")
     + (incompletas.length ? `<details class="card"><summary><b>${incompletas.length}</b> sem hora ou sem endereço: o aviso não sai até corrigir</summary>`
-      + incompletas.map(e=>linha(e, `<button class="btn-mini" onclick="_perSel='${e.id}';renderPericiasAviso()">Abrir</button>`,
+      + incompletas.map(e=>linha(e, `<button class="btn-mini" onclick="_perSel='${e.id}';renderPericiasAviso()">Abrir</button><button class="btn-mini" onclick="naoEhEvento('${e.id}')" title="o registro não é ${esc(e.tipo.toLowerCase())}: sai da lista e dos avisos">Não é ${esc(e.tipo.split(" ")[0].toLowerCase())}</button>`,
           horaSP(e.data_hora)==="00:00" ? " · sem hora" : " · sem endereço")).join("") + `</details>` : "");
 }
 function uteisAntesPer(d, n){ let x = d, k = 0; while(k < n){ x = somaDias(x, -1); if(ehDiaUtil(x)) k++; } return x; }
@@ -501,7 +502,7 @@ function perPrevia(p){
         <dt>Lembretes</dt><dd>${L.d7?"7 dias úteis: "+perDm(d7)+" ("+perSem(d7)+")":"7 dias úteis desligado"}<br>${L.d1?"1 dia útil: "+perDm(d1)+" ("+perSem(d1)+")":"1 dia útil desligado"}${L.out?"<br>"+L.n+" dias úteis: "+perDm(outra)+" ("+perSem(outra)+")":""}</dd>
         ${p.so ? "" : `<dt>Se não puder vir</dt><dd>${telOk?"telefone em "+perDm(d1)+" ("+perSem(d1)+") às 16h":"telefone indisponível: véspera útil é quarta-feira"}; persistindo, vai à equipe</dd>`}</dl>
       ${aprov}${perConfira(p)}
-      ${p.ligado ? "" : `<div class="acoes"><button type="button" class="btn" id="per-cancelar" title="Fechar a prévia sem ligar">Cancelar</button><button type="button" class="btn pri" id="per-ligar" title="Ligar e aprovar a data desta perícia"${souAdmin()?"":" disabled"}>Ligar</button></div>`}
+      ${p.ligado ? `<div class="acoes"><button type="button" class="btn" onclick="naoEhEvento('${p.e.id}')" title="o registro não é ${p.social?"avaliação social":"perícia"}: os avisos param e ele sai da lista">Não é ${p.social?"avaliação":"perícia"}</button></div>` : `<div class="acoes"><button type="button" class="btn" onclick="naoEhEvento('${p.e.id}')" title="o registro não é ${p.social?"avaliação social":"perícia"}: sai da lista sem aviso">Não é ${p.social?"avaliação":"perícia"}</button><button type="button" class="btn" id="per-cancelar" title="Fechar a prévia sem ligar">Cancelar</button><button type="button" class="btn pri" id="per-ligar" title="Ligar e aprovar a data desta perícia"${souAdmin()?"":" disabled"}>Ligar</button></div>`}
       <h3 class="tit-sec">Caminho desta perícia</h3><ol class="fluxo">${passos.map(s=>`<li class="${s[2]}"><span class="t">${esc(s[0])}</span><span class="d">${esc(s[1])}</span></li>`).join("")}</ol>
     </div>`;
 }
