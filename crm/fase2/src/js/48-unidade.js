@@ -146,8 +146,9 @@ function notasUnidade(c, u){
   const pcIds = new Set([...ks.flatMap(k=>[k.id, (k.precaso||{}).id]), ...(((c.campos||{}).pc_arquivados)||[]).map(p=>p.id)].filter(Boolean));
   // F1386 · as linhas vão ao componente único; o que vem da gaveta, das rápidas e do card do To Do é lista (sem ações de andamento)
   const ands = (D._andsFicha||[]).filter(a=>pcs.has(a.caso_id));
-  const gaveta = (((c.campos||{}).atendimento)||[]).filter(n=>!n.and_id && n.origem!=="rapida" && (!n.precaso_id || pcIds.has(n.precaso_id)));
-  return anJuntar(ands, [...gaveta, ...rapidasDoCliente(c),
+  // F1407 · a gaveta e as rápidas da ficha passam por anDaFicha: o autor edita e apaga (o resumo da gravação inclusive)
+  const daFicha = anDaFicha(c, n=>n.origem==="rapida" || (!n.and_id && (!n.precaso_id || pcIds.has(n.precaso_id))));
+  return anJuntar(ands, [...daFicha, ...(((c.campos||{}).rapidas)||[]),
     ...(((u.l||{}).detalhes||{}).anotacoes||[]).map(a=>({em:a.data, texto:a.texto, quem:a.inicial ? "ini:"+a.inicial : "To Do"}))]);
 }
 // o Escrever da unidade: a anotação fica no cliente, já distribuída (ele não tem caso a que levá-la)
