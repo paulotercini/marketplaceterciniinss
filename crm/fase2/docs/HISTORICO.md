@@ -2199,10 +2199,14 @@ Pedido do Paulo (23.12): "Na parte de identificação ao clicar em cima do telef
 
 Falha real de 23/12 (18h18 e 18h26): a função `atendimento_transcricao` respondeu 200 em 25 s e 41 s ao áudio de 36,5 MB, mas a tela não recebeu a resposta e ficou em Transcrevendo, sem liberar o Gravar do atendimento seguinte; a terceira tentativa, depois de recarregar, gravou. `postAtend` passa a cortar o envio em 4 min (`ATEND_PRAZO_MS`), repete uma vez sozinho e, sem resposta, solta o botão em Repetir com o áudio guardado no aparelho. Teste f1406.js.
 
-## F1410 · Estrela Importante acesa em amarelo (23.12.2026, v16.47)
+## F1408 · Agenda: aviso do atendimento sai depois do horário (24.12.2026, v16.46)
+
+Pedido do Paulo (23/12, 22h41): passado o horário do atendimento, o aviso do cliente sai do Meu Dia, da etiqueta "Atendimento Presencial" no alto da ficha e da barra do WhatsApp. `atendPassou` (41-agenda.js) considera o fim do evento do Google; sem ele, o início mais 1 hora. Só ocultação: a marca `agenda_quarta`, o evento e as anotações ficam. Na caixa Atendimentos presenciais da ficha, o de hoje já terminado passa a Anteriores. Um relógio de 60 s redesenha a tela quando um atendimento termina, sem redesenhar enquanto alguém escreve. Teste: f1408.js.
+
+## F1410 · Estrela Importante acesa em amarelo (23.12.2026, v16.49)
 
 Pedido do Paulo (23.12): "Mude a cor da estrela (importante para amarelo)". A estrela acesa é amarela (`--p-ambar-8`), com contorno âmbar (`--p-laranja-32`) para se destacar do fundo claro, em todas as telas: caso, ficha, painel lateral, anotações, tarefas, listas, menu e título da lista Importante. A apagada segue em cinza. Regra única no fim de `tema-v10.css`. A favorita ★ das mensagens do WhatsApp é outra marca e não mudou. Teste: `f1397.js` confere a cor nas telas.
 
-## F1411 · Idade abaixo do nome e Perguntar sem o vermelho (23.12.2026, v16.47)
+## F1411 · Idade abaixo do nome e Perguntar sem o vermelho (23.12.2026, v16.49)
 
 Pedidos do Paulo (23.12): "Logo abaixo do nome do cliente quero que apareça a idade em letra pequena. Por exemplo: Idade: 54 anos, 03 meses e 22 dias" e "O card de perguntar para a IA não precisa constar o botão de Perguntar na cor vermelha". `idadeHtml(dn)` (17-ficha.js) escreve a linha no cabeçalho da ficha, que serve ao caso e ao pré-caso, e no painel lateral; sem data de nascimento, a linha não aparece. O mês sem o dia do nascimento (29/02 e dia 31) completa-se no dia 1º seguinte, como em `idadeEm`. O Perguntar da barra da IA passa ao botão neutro (`tl-bt`) em todas as abas. Teste: `f1411.js`.
