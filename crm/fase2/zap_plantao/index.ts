@@ -1508,11 +1508,11 @@ export function respostaFesta(tipo: "natal" | "ano" | "festas", nome: string, se
 // F1455 e F1456 · envio sem clique (config_app.zap_felicitacao_auto = 'sim'): fala pelo escritório, no plural, sem assinar por advogado
 // nem dizer que uma pessoa escreveu (Paulo, 24.12: sem rótulo, como as demais respostas da IA)
 const FESTA_AUTO: Record<string, string[]> = {
-  natal: ["Feliz Natal{n}! Agradecemos muito o seu carinho. Que seja um Natal abençoado para você e toda a sua família.",
+  natal: ["Feliz Natal{n}! Agradecemos a mensagem. Que seja um Natal abençoado para você e toda a sua família.",
     "Feliz Natal{n}! Agradecemos a lembrança. Muita paz, saúde e alegria para você e sua família."],
   ano: ["Feliz Ano Novo{n}! Agradecemos a lembrança. Que o novo ano traga muita saúde e paz para você e sua família.",
-    "Feliz Ano Novo{n}! Agradecemos muito o seu carinho. Que seja um ano abençoado para você e toda a sua família."],
-  festas: ["Boas festas{n}! Agradecemos muito o seu carinho. Que o Natal e o Ano Novo sejam abençoados para você e toda a sua família.",
+    "Feliz Ano Novo{n}! Agradecemos a mensagem. Que seja um ano abençoado para você e toda a sua família."],
+  festas: ["Boas festas{n}! Agradecemos a mensagem. Que o Natal e o Ano Novo sejam abençoados para você e toda a sua família.",
     "Feliz Natal e Feliz Ano Novo{n}! Agradecemos a lembrança. Muita paz e saúde para você e sua família."],
 };
 export function festaEscritorio(tipo: "natal" | "ano" | "festas", nome: string, semente = ""): string {

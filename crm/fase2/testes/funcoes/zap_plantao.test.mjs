@@ -1421,7 +1421,7 @@ console.log("F1202 ok");
   // F1456 · o envio sem clique fala pelo escritório, sem assinatura nem primeira pessoa, e passa pelas guardas
   for (const k of ["natal", "ano", "festas"]) for (const n of ["Dona Maria", ""]) for (const sem of ["a", "b"]) {
     const a = festaEscritorio(k, n, sem);
-    assert.ok(/Agradecemos/.test(a) && !/autom[aá]tica|golpe|Paulo|\bDra?\b|obrigad|\beu\b/i.test(a) && !/,\s*!/.test(a), a);
+    assert.ok(/Agradecemos/.test(a) && !/carinho|autom[aá]tica|golpe|Paulo|\bDra?\b|obrigad|\beu\b/i.test(a) && !/,\s*!/.test(a), a);
     assert.ok(!guardaSaida(a, false) && !temVariavel(a) && !caiNoF893("responder", { acao: "responder", resposta: a, assunto: "felicitação" }, { mensagens: [e("Feliz Natal")] }), a);
   }
   assert.equal(festaJaRespondida([s("Feliz Natal!")], new Date("2026-12-20T20:00:00Z")), true);
