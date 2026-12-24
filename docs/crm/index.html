@@ -8669,7 +8669,7 @@ html[data-tema] :is(.acao-card.on:is([data-estrela],[data-estrela-cli],[data-est
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.59</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.60</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -21950,7 +21950,8 @@ function pintarConversaGuardando(){
   }
   const cx2 = document.getElementById("zap-msgs"); if(cx2 && !noFim){ _zapColado = false; cx2.scrollTop = y; }
   const t2 = document.getElementById("zap-txt");
-  if(t2 && txt){ t2.value = txt; travaZap(); if(foco) t2.focus(); }
+  if(t2 && txt){ t2.value = txt; travaZap(); }
+  if(t2 && foco) t2.focus();   // F1419 · campo vazio também volta ao foco: as primeiras letras da mensagem seguinte iam para fora do campo
 }
 // F982 · fotos, vídeos e prévias de link carregam depois do desenho e empurravam a conversa para mensagens antigas.
 // Até a pessoa rolar, buscar ou ir a uma mensagem, a conversa acompanha a última mensagem.
@@ -22191,7 +22192,10 @@ ${dz.sub}             <button class="zt-curto zt-cli${cli?"":" zt-cli-sem"}" onc
      </div>`;
   pintarPainelZap(c, true);
   const t = document.getElementById("zap-txt");
-  t.oninput = ()=>{ sugerirFrases(); travaZap(); guardarRascZap(c.id, t.value); };
+  // F1419 · a altura (que obriga o navegador a refazer o desenho da tela) sai uma vez por quadro: a cada tecla, digitar travava
+  let quadro = 0;
+  t.oninput = ()=>{ sugerirFrases(); travaZap(true); guardarRascZap(c.id, t.value);
+    if(!quadro) quadro = requestAnimationFrame(()=>{ quadro = 0; travaZap(); }); };
   t.onfocus = travaZap;   // F1261: texto posto sem input (rascunho, sugestão) não fica preso em uma linha
   // F1274 · todo valor posto por código (envio que falhou, rascunho, modelo) também recalcula a altura e a linha única
   const nat = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
@@ -23464,7 +23468,14 @@ async function enviarZap(){
     const c = zapConvs.find(x=>x.id===conv);
     if(c){ c.bot_ativo=false; }
   }
-  if(zapAberta===conv){ zapResponder = null; await abrirConversa(conv); focarCampoZap(); }
+  // F1419 · depois de enviar, lê só o que mudou (recarregar a conversa inteira segurava a mensagem seguinte)
+  if(zapAberta===conv){
+    const res = zapResponder; zapResponder = null; focarCampoZap();
+    const c = zapConvs.find(x=>x.id===conv);
+    if(!zapNota && c && c.nao_lidas){ c.nao_lidas = 0; pintarListaZap(); }   // F480
+    await recarregarMsgs();
+    if(res && zapAberta===conv) pintarConversaGuardando();   // tira a citação que ficou
+  }
   if(zapNota) aviso("Anotado — só a equipe vê 🕵", false);
   else if(estadoPonte().txt!=="WhatsApp conectado")
     aviso("Guardado na fila — a ponte está fora do ar e envia quando voltar", false);
@@ -23586,11 +23597,12 @@ function usarModeloZap(m){
   document.querySelectorAll("[data-zk]").forEach(b=>b.onclick=()=>poe(ks[+b.dataset.zk]));
 }
 // o trecho entre chaves que ficou é o dado que o CRM não tem: trava o Enviar e diz qual falta
-function travaZap(){
+function travaZap(semAltura){
   const t = document.getElementById("zap-txt"), b = document.getElementById("zap-enviar"), av = document.getElementById("zap-falta");
   if(!t || !b) return;
   t.closest(".ze-linha")?.classList.toggle("ze-vazio", !t.value);   // F573: no lugar do :has(:placeholder-shown)
-  t.style.height="auto"; t.style.height = Math.min(t.scrollHeight, 176)+"px";   // F883: cresce com o texto, também quando o texto entra sem digitação (sugestão, modelo, rascunho); teto de 8 linhas e rola
+  if(!semAltura){ t.style.height="auto"; t.style.height = Math.min(t.scrollHeight, 176)+"px";   // F883: cresce com o texto, também quando o texto entra sem digitação (sugestão, modelo, rascunho); teto de 8 linhas e rola
+  }
   const faltam = zapNota ? [] : [...new Set((t.value||"").match(RX_CAMPO_ZAP)||[])];
   b.disabled = !!faltam.length;
   if(av){ av.hidden = !faltam.length; av.textContent = faltam.length ? `Preencha ou apague antes de enviar: ${faltam.join(", ")}` : ""; }
