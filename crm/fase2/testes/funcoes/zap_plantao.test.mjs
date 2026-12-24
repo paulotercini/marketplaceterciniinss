@@ -1399,7 +1399,7 @@ console.log("F1202 ok");
 }
 {
   // F1454 · felicitação de fim de ano deixa resposta pronta para um clique
-  const { soFelicitacao, nomeDaConversa, respostaFesta, festaEscritorio, festaJaRespondida, caiNoF893, guardaSaida, temVariavel } = await import("../../zap_plantao/index.ts");
+  const { soFelicitacao, nomeDaConversa, respostaFesta, festaJaRespondida, caiNoF893, guardaSaida, temVariavel } = await import("../../zap_plantao/index.ts");
   const e = (texto, extra = {}) => ({ direcao: "entrada", por_bot: false, tipo: "texto", texto, momento: "2026-12-24T12:00:00Z", ...extra });
   const s = (texto, por_bot = false) => ({ direcao: "saida", por_bot, tipo: "texto", texto, momento: "2026-12-20T12:00:00Z" });
   assert.equal(soFelicitacao([e("Feliz Natal Dr. Paulo! 🎄 Que Deus abençoe sua família")]), "natal");
@@ -1418,10 +1418,10 @@ console.log("F1202 ok");
   assert.ok(!/,\s*[!.]|^,/.test(respostaFesta("ano", "", "x")), "sem nome não sobra vírgula");
   for (const k of ["natal", "ano", "festas"]) for (const sem of ["a", "b", "c", "d"]) assert.match(respostaFesta(k, "", sem), /^[A-Z]/);
   assert.ok(!/autom[aá]tica/i.test(t), "sem a linha (Paulo, 24.12)");
-  // F1456 · o envio sem clique fala pelo escritório, sem assinatura nem primeira pessoa, e passa pelas guardas
+  // F1456 · o envio sem clique traz só os textos do Paulo, sem assinatura, e passa pelas guardas
   for (const k of ["natal", "ano", "festas"]) for (const n of ["Dona Maria", ""]) for (const sem of ["a", "b"]) {
-    const a = festaEscritorio(k, n, sem);
-    assert.ok(/Agradecemos/.test(a) && !/carinho|autom[aá]tica|golpe|Paulo|\bDra?\b|obrigad|\beu\b/i.test(a) && !/,\s*!/.test(a), a);
+    const a = respostaFesta(k, n, sem);
+    assert.ok(/^(Feliz|Boas festas)/.test(a) && !/agradec|carinho|autom[aá]tica|golpe|Paulo|\bDra?\b|obrigad|\beu\b/i.test(a) && !/,\s*!/.test(a), a);
     assert.ok(!guardaSaida(a, false) && !temVariavel(a) && !caiNoF893("responder", { acao: "responder", resposta: a, assunto: "felicitação" }, { mensagens: [e("Feliz Natal")] }), a);
   }
   assert.equal(festaJaRespondida([s("Feliz Natal!")], new Date("2026-12-20T20:00:00Z")), true);

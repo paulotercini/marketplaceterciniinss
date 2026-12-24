@@ -2403,7 +2403,7 @@ Pedido do Paulo (24.12): ele não encontrava o Dispensar. A correção de 22.12 
 - Testes: f1452.js (Code.gs real), recesso.js atualizado, f1243.js (Abrir o dia, barra do dia e Desfazer).
 
 ## F1456 · WhatsApp: felicitação enviada pela IA, sem rótulo (24.12.2026)
-- Paulo (24.12): envio automático em 3 minutos, em todas as conversas, sem "Mensagem automática". O texto (`festaEscritorio`) fala pelo escritório, no plural, sem assinatura de advogado e sem afirmar que uma pessoa escreveu. Uma por conversa em cada dia.
+- Paulo (24.12): envio automático em 3 minutos, em todas as conversas, sem "Mensagem automática". Textos escritos por ele (`respostaFesta`): "Feliz Natal, X! Muita paz, saúde e alegria...", "Feliz Natal e Feliz Ano Novo, X! Muita paz e saúde..." e "Boas festas, X! Que o Natal e o Ano Novo sejam abençoados...". Só Ano Novo: o mesmo texto sem a parte do Natal. Uma por conversa em cada dia.
 - Chave `zap_felicitacao_auto`: 'sim' envia; qualquer outro valor volta ao rascunho para um clique.
 
 ## F1455 · WhatsApp: felicitação em 3 minutos, em todas as conversas (24.12.2026)
