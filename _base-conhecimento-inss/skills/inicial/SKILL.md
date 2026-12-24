@@ -122,8 +122,9 @@ final. NAO protocole, NAO envie nada, NAO sobrescreva arquivos. So prepare.
 - **Fatie PDFs combinados**: baixe o original (`download_file_content` base64) para
   um arquivo local; separe por faixas de pagina com pypdf; suba cada parte com `create_file` na subpasta de destino. Os
   originais permanecem intactos na pasta principal.
-- Se um sistema impuser limite de tamanho por arquivo, quebre o PDF grande em
-  partes que caibam (e nomeie `... (parte 1 de N)`).
+- Limite por sistema, divisao em partes (`09a`, `09b`) e renomeacao no Drive:
+  `organizacao-arquivos-protocolo`, secoes 5 e 6; confira com
+  `organizacao-arquivos-protocolo/scripts/conferir_protocolo.py`.
 - Primeiro arquivo da subpasta: **`00 - Indice de Provas - DDMMAAAA`** (Google Doc),
   com a tabela *documento -> fato que prova -> item/paragrafo da inicial* e o
   checklist de admissibilidade por sistema/rito (PJe-JEF / ESAJ-TJSP / Eproc-Federal),
