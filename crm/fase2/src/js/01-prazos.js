@@ -141,8 +141,13 @@ function montarD(r){
   let {colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref, cfgs, tarefasAnd, lembs} = r;
   D = {excluidos:{clientes:[],casos:[]}};
   [clientes, casos] = separarExcluidos(clientes||[], casos||[]);   // F1022
-  D = {excluidos:D.excluidos, colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref};
-  D._bruto1 = {colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref, cfgs, tarefasAnd, lembs, atrTodo:r.atrTodo, qualid:r.qualid, seguidores:r.seguidores};
+  // F1425 · o caso fundido em outro (casca encerrada com a marca "fundido") sai das listas, contagens e pesquisa;
+  // fica no casoPorId para o Desfazer, a linha do tempo e os vínculos antigos. Sem destino visível, continua à vista.
+  const todosCasos = casos, vivos = new Set(casos.map(k=>k.id));
+  const fundido = k => k.fase==="encerrado" && !!((k.arquivados||{}).fundido||{}).para && vivos.has(k.arquivados.fundido.para) && k.arquivados.fundido.para!==k.id;
+  const fundidos = casos.filter(fundido); casos = casos.filter(k=>!fundido(k));
+  D = {excluidos:D.excluidos, fundidos, colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref};
+  D._bruto1 = {colaboradores, clientes, casos:todosCasos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref, cfgs, tarefasAnd, lembs, atrTodo:r.atrTodo, qualid:r.qualid, seguidores:r.seguidores};
   D.seguidores = r.seguidores||[];   // F441
   D.lembretes = lembs||[];
   D.qualidade = r.qualid===undefined ? [] : r.qualid;   // F282 · null: rodar o schema_qualidade.sql
@@ -167,7 +172,7 @@ function montarD(r){
     c.campos.atendimento = notasSemRepeticao(c.campos.atendimento); });   // F173
   D.cliPorId = new Map(clientes.map(c=>[c.id,c]));
   camposBase.clear(); clientes.forEach(c=>camposBase.set(c.id, JSON.stringify(c.campos||{})));   // F852
-  D.casoPorId = new Map(casos.map(c=>[c.id,c]));
+  D.casoPorId = new Map(todosCasos.map(c=>[c.id,c]));
   D.colPorId = new Map(colaboradores.map(c=>[c.id,c]));
   D.casosDoCliente = new Map();
   casos.forEach(k=>{ if(!D.casosDoCliente.has(k.cliente_id)) D.casosDoCliente.set(k.cliente_id,[]);
