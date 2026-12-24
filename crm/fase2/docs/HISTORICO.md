@@ -2307,6 +2307,7 @@ Testes: f1243.js (30/30), agenda151.js (31/31, a Amanda vê os botões da própr
 - Dr. Marcos no seletor de advogado (Paulo, 24.12): `PER_ADV.marcos`, vagas da agenda dele, e no banco `pericia_avisos_profissional_check`, `pericia_ligar` e `pericia_texto` ("o Dr. Marcos"), migração `f999zzzzz_f1435_pericia_marcos.sql`.
 - Varredura (24.12): 9 registros falsos comprovados marcados no banco (cancelada com "✕ não é …" ou "↻ remarcada"), cópia anterior em /mnt/project-files/pericias-varredura-2412/. Leitor: recusa "depois", "antes", "ligar", "novo pedido", "poderá", "seção" e o "2.1" com ponto sem ano; "após" só como palavra (aceita "APOSENTADORIA").
 - Gatilhos `evento_tz_substitui_antes/depois` (migração `f999zzzzz_f1435_evento_remarcado.sql`): a perícia remarcada cancela a imediatamente anterior do mesmo caso e tipo (até 120 dias); a data antiga lida depois nasce cancelada; o registro sem hora não duplica o do mesmo dia com hora. Nada se apaga.
+- Celular: `.app.celular .meio` (coluna principal) pegava o `.meio` da linha de Avisos de perícia, que ficava em meia largura com 192 px de folga; regra própria na linha.
 - Teste: `testes/cadastro/f1435.js` (17/17).
 
 ## F1433 · Agenda: semana padrão gera as vagas (v16.71, 24.12.2026)
