@@ -2406,6 +2406,6 @@ Pedido do Paulo (24.12): ele não encontrava o Dispensar. A correção de 22.12 
 - Pedido do Paulo (24.12): a IA responde sozinha, com acolhimento e o nome já usado na conversa, às mensagens de Feliz Natal e Ano Novo, sem aviso do golpe nem oferta de serviço.
 - zap_plantao: `soFelicitacao` reconhece o último bloco do cliente que é apenas felicitação (sem pergunta, pedido, encaminhamento ou texto longo). `nomeDaConversa` toma o tratamento mais usado pela equipe, senão o da ficha. `respostaFesta` escolhe uma de três frases (Natal, Ano Novo ou ambos), em tom pessoal, sem afirmar autoria do advogado, com a linha final "Mensagem automática"; `festaJaRespondida` limita a uma por conversa em cada data.
 - Espera: a do plantão (20 min no expediente, 5 min fora). Se a pessoa escrever uma dúvida nesse intervalo ou alguém da equipe responder, a felicitação automática não sai.
-- Banco (f999zzzzz_f1454_felicitacao.sql): a resposta sai também na conversa assumida, onde a IA apenas sugeria. Permanece o silêncio quando o advogado já escreveu ao cliente no mesmo dia ou desligou a IA, conforme a configuração dele.
+- Banco (f999zzzzz_f1454_felicitacao.sql): a resposta sai também na conversa assumida em que a IA ficaria apenas na sugestão. Permanece o silêncio quando o advogado já escreveu ao cliente no mesmo dia ou desligou a IA, conforme a configuração dele.
 - Felicitação apenas em imagem ou figurinha não é detectada.
 - Testes: zap_plantao.test.mjs (bloco F1454); conferência 17/17 pela assinatura.
