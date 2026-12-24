@@ -151,6 +151,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
         : acao === "fecharVagas" ? { ok: true, fechadas: 2, vagas: [{ data: "2027-01-12", inicio: "09:00", tipo: "001" }, { data: "2027-01-12", inicio: "09:45", tipo: "001" }] }
         : acao === "bloquearPeriodo" ? { ok: true, bloqueados: ["2027-01-13"], atendimentos: 1, afetados: [{ id: "ev9", nome: "Cliente Teste", data: "2027-01-13", inicio: "09:00", tipo: "002", profissional: "paulo" }] }
         : acao === "reabrir" ? { ok: true, reabre: d.data, antes: "" }
+        : acao === "modeloDoDia" ? { ok: true, horarios: [["09:00", "001"], ["09:45", "002"]], fonte: "2098-12-27" }
         : acao === "compromisso" && !d.remover ? { ok: true, id: "c1", vagas: [{ data: "2099-01-06", inicio: "09:00", tipo: "001" }] } : { ok: true }; };
     carregarAgenda = async () => null; agq.cache.paulo = { papel: "admin", profissionais: [{ id: "paulo", nome: "Paulo" }, { id: "marcos", nome: "Marcos" }], dias: [], ajustes: { fechadoDesde: "2026-12-24", reabre: "" } }; agq.disp = agq.cache.paulo; });
   const ag = () => p.evaluate(() => __ag);
@@ -209,9 +210,15 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const ultimos = (await ag()).slice(-2);
   conf("Reabrir o dia e Desfazer devolvem o fechamento com o motivo", ultimos[0][0] === "desbloquearPeriodo" && ultimos[1][0] === "bloquearPeriodo" && ultimos[1][1].motivo === "Férias");
   await p.evaluate(() => { fecharCaixa(); abrirMinhaAgenda("marcos", "2099-01", "2099-01-03"); }); await p.waitForTimeout(200);
+  conf("Abrir o dia traz os horários e códigos da semana anterior", await p.inputValue("#ma-hs") === "09:00 001, 09:45 002" && (await p.locator("#ma-fonte").innerText()).includes("27/12/2098"));
+  await p.click(".aq-ajuste summary"); await p.fill("#ma-hs", "09:00 001, 09:45 002, 10:15 002");
   await p.click("#ma-atender"); await p.waitForTimeout(400);
-  c = (await ag()).at(-1);
-  conf("Atender neste dia abre o sábado", c[0] === "trocarDia" && c[1].para === "2099-01-03");
+  const abre = (await ag()).slice(-2);
+  conf("Abrir agenda abre o sábado e as vagas ajustadas", abre[0][0] === "trocarDia" && abre[0][1].para === "2099-01-03" && abre[1][0] === "abrirVagas"
+    && abre[1][1].vagas.map(v => v.inicio + v.tipo).join() === "09:00001,09:45002,10:15002" && abre[1][1].vagas.every(v => v.data === "2099-01-03"));
+  await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(500);
+  const desf = (await ag()).slice(-2);
+  conf("Desfazer o Abrir o dia retira as vagas e o dia", desf[0][0] === "fecharVagas" && desf[0][1].ids.join() === "v1,v2,v3" && desf[1][0] === "desfazerAjuste" && desf[1][1].data === "2099-01-03");
   await p.evaluate(() => { fecharCaixa(); abrirMinhaAgenda("marcos", "2099-01", "2099-01-06"); }); await p.waitForTimeout(200);
   await p.fill("#ma-ini", "14:00"); await p.fill("#ma-fim", "15:30"); await p.fill("#ma-txt", "Audiência"); await p.click("#ma-comp"); await p.waitForTimeout(400);
   c = (await ag()).at(-1);
@@ -219,6 +226,20 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(500);
   const volta = (await ag()).slice(-2);
   conf("Desfazer o compromisso apaga o evento e reabre a vaga fechada", volta[0][0] === "compromisso" && volta[0][1].remover === "c1" && volta[1][0] === "abrirVagas" && volta[1][1].vagas.length === 1);
+  // F1453 · um clique no dia escolhido da agenda: Fechar agenda e Abrir agenda, com Desfazer
+  const barra = await p.evaluate(() => { fecharCaixa(); agq.prof = "marcos"; agq.disp = agq.cache.marcos; const r = agq.cache.marcos;
+    return [barraDiaAgenda({ data: "2099-01-06", eventos: [], livres: {}, atendimentos: 2 }, r), barraDiaAgenda({ data: "2099-01-07", eventos: [], livres: {} }, r),
+      barraDiaAgenda({ data: "2099-01-03", eventos: [], livres: {} }, r)]; });
+  conf("a barra do dia oferece Fechar agenda no dia com atendimento e Abrir agenda no fechado e no vazio",
+    barra[0].includes("Fechar agenda") && barra[1].includes("Abrir agenda") && barra[1].includes("Férias") && barra[2].includes("Abrir agenda"));
+  await p.evaluate(() => abrirFecharDia("marcos", "2099-01-06", false)); await p.waitForTimeout(400);
+  c = (await ag()).filter(x => x[0] !== "disponibilidade").at(-1);
+  conf("Fechar agenda fecha o dia com um clique e o motivo Não atende", c[0] === "bloquearPeriodo" && c[1].de === "2099-01-06" && c[1].motivo === "Não atende");
+  await p.evaluate(() => document.querySelectorAll(".aq-menu,.caixa-fundo").forEach(x => x.remove())); await p.evaluate(() => fecharCaixa());
+  await p.evaluate(() => abrirFecharDia("marcos", "2099-01-03", true)); await p.waitForTimeout(500);
+  const um = (await ag()).filter(x => x[0] !== "disponibilidade").slice(-3);
+  conf("Abrir agenda no dia vazio copia os horários das outras semanas e abre o dia", um[0][0] === "modeloDoDia" && um[1][0] === "trocarDia" && um[2][0] === "abrirVagas"
+    && um[2][1].vagas.map(v => v.inicio + v.tipo).join() === "09:00001,09:45002");
   await p.evaluate(() => { fecharCaixa(); agq.cache.paulo = { papel: "equipe", meu: null, dias: [] }; agq.disp = agq.cache.paulo; abrirVagasAgenda("marcos"); }); await p.waitForTimeout(200);
   conf("recepção não abre nem fecha agenda", await p.locator("#vg-abrir").count() === 0 && !(await p.evaluate(() => agDono().pode)));
   // ── permissão: colaborador restaura apenas o que escreveu ou apagou ──
