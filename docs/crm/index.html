@@ -66757,6 +66757,10 @@ function pintarAgenda(){
 // F1407 · dois cliques (computador) ou dois toques (celular) no mesmo atendimento em até 400 ms abrem a ficha do cliente
 // (pedido do Paulo, 24.12.2026); o clique simples segue com o menu. Sem cliente no CRM, acaoEventoAgenda avisa.
 let ultToqueAgenda = {id:"", t:0};
+// clique fora ou Esc entre os dois zera a contagem: fechar o menu e voltar ao atendimento abre o menu, não a ficha
+document.addEventListener("pointerdown", e=>{ const el = e.target.closest && e.target.closest("[data-aqev],[data-aqdup]");
+  if(!el || (el.dataset.aqev||el.dataset.aqdup)!==ultToqueAgenda.id) ultToqueAgenda = {id:"", t:0}; }, true);
+document.addEventListener("keydown", ()=>{ ultToqueAgenda = {id:"", t:0}; }, true);
 function duploToqueAgenda(id){
   const agora = Date.now(), duplo = ultToqueAgenda.id===id && agora-ultToqueAgenda.t < 400;
   ultToqueAgenda = duplo ? {id:"", t:0} : {id, t:agora};
