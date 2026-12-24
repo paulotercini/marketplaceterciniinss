@@ -646,11 +646,11 @@ function pintarFicha(){
       ${/* F668 · a aba Pré-caso saiu (onda 1, 21.11.2026): o pré-caso é caso em formação, no Casos ▾;
            sem caso nem pré-caso, o advogado vê o ＋ Pré-caso */""}
       ${/* F1168 · o item Pré-caso saiu do menu (pedido do Paulo, 10.12): o pré-caso aparece em Casos como "Em formação", e o Novo pré-caso mora lá */""}
-      ${ksR.length || pcDaFicha(c).n || (!soIdentificacao() && podeAtender()) ? `<button class="mt mt-proc ${abaAtiva===2?"on":""}" id="btn-processos"
+      ${ksR.length || pcDaFicha(c).n || etapaUnidade(cliId) || (!soIdentificacao() && podeAtender()) ? `<button class="mt mt-proc ${abaAtiva===2 || abaAtiva===ABA_UNIDADE?"on":""}" id="btn-processos"
         title="${(kk=>kk?"caso aberto: "+esc(tituloCaso(kk)):"escolher o caso do cliente")(casoSel&&D.casoPorId.get(casoSel))}">Casos${
-          (n=>n>1?` (${n})`:"")(processosDe(ksR).filter(k=>k.fase!=="encerrado").length + pcDaFicha(c).lista.length)}${/* F1415 · o número conta só o que está em andamento: o encerrado segue no menu, sem inflar o Casos (n) */""} ▾</button>` : ""}
+          (n=>n>1?` (${n})`:"")(processosDe(ksR).filter(k=>k.fase!=="encerrado").length + pcDaFicha(c).lista.length + (etapaUnidade(cliId) ? 1 : 0))}${/* F1415 · o número conta só o que está em andamento: o encerrado segue no menu, sem inflar o Casos (n) */""} ▾</button>` : ""}
       ${/* F1180 · a aba da etapa (Orientação, Futura): a unidade visual do cliente sem caso em andamento */""}
-      ${(u=>u ? `<button class="mt mt-un ${abaAtiva===ABA_UNIDADE?"on":""}" data-vv="${ABA_UNIDADE}" title="${esc(UN_ROT[u.etapa])}">${UN_ABA[u.etapa]}</button>` : "")(etapaUnidade(cliId))}
+      ${/* F1416 · a aba da etapa saiu do menu: a Futura (e a Orientação) é item da lista de Casos ▾ (pedido do Paulo, 24.12.2026) */""}
       ${/* P3 · a aba Prazos junta as datas de todos os casos e as do cliente (decisão do Paulo, 31.10.2026) */""}
       ${(z=>`<button class="mt ${abaAtiva===5?"on":""}" data-vv="5">Lembretes${z.total?` <span class="mt-pzn">${z.total}</span>`:""}${z.venc?` <span class="mt-pzv">${z.venc} vencido${z.venc>1?"s":""}</span>`:""}</button>`)((()=>{ try{ return prazosDoCliente(cliId); }catch(e){ return {total:0, venc:0}; } })())}
       ${/* F170 · Perícias só com perícia AGENDADA (de hoje em diante, não

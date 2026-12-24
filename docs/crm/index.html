@@ -18135,7 +18135,7 @@ function itensAgendaTodos(){
   for(const k of ativos()){
     const cli = D.cliPorId.get(k.cliente_id); if(!cli || vistos.has(cli.id) || foraDoFluxo(k)) continue;
     vistos.add(cli.id);
-    const gq = gracaDoCliente(cli); if(!gq) continue;
+    const gq = gracaLembrete(cli); if(!gq) continue;
     por({data:somaDias(gq.perda, -30), cli, prazo:true, selo:"Qualidade",
       resumo:`a qualidade de segurado se perde em ${fmt(gq.perda)}: avaliar o recolhimento`}, advogadoDoCliente(cli.id));
   }
@@ -28065,11 +28065,11 @@ function pintarFicha(){
       ${/* F668 · a aba Pré-caso saiu (onda 1, 21.11.2026): o pré-caso é caso em formação, no Casos ▾;
            sem caso nem pré-caso, o advogado vê o ＋ Pré-caso */""}
       ${/* F1168 · o item Pré-caso saiu do menu (pedido do Paulo, 10.12): o pré-caso aparece em Casos como "Em formação", e o Novo pré-caso mora lá */""}
-      ${ksR.length || pcDaFicha(c).n || (!soIdentificacao() && podeAtender()) ? `<button class="mt mt-proc ${abaAtiva===2?"on":""}" id="btn-processos"
+      ${ksR.length || pcDaFicha(c).n || etapaUnidade(cliId) || (!soIdentificacao() && podeAtender()) ? `<button class="mt mt-proc ${abaAtiva===2 || abaAtiva===ABA_UNIDADE?"on":""}" id="btn-processos"
         title="${(kk=>kk?"caso aberto: "+esc(tituloCaso(kk)):"escolher o caso do cliente")(casoSel&&D.casoPorId.get(casoSel))}">Casos${
-          (n=>n>1?` (${n})`:"")(processosDe(ksR).filter(k=>k.fase!=="encerrado").length + pcDaFicha(c).lista.length)}${/* F1415 · o número conta só o que está em andamento: o encerrado segue no menu, sem inflar o Casos (n) */""} ▾</button>` : ""}
+          (n=>n>1?` (${n})`:"")(processosDe(ksR).filter(k=>k.fase!=="encerrado").length + pcDaFicha(c).lista.length + (etapaUnidade(cliId) ? 1 : 0))}${/* F1415 · o número conta só o que está em andamento: o encerrado segue no menu, sem inflar o Casos (n) */""} ▾</button>` : ""}
       ${/* F1180 · a aba da etapa (Orientação, Futura): a unidade visual do cliente sem caso em andamento */""}
-      ${(u=>u ? `<button class="mt mt-un ${abaAtiva===ABA_UNIDADE?"on":""}" data-vv="${ABA_UNIDADE}" title="${esc(UN_ROT[u.etapa])}">${UN_ABA[u.etapa]}</button>` : "")(etapaUnidade(cliId))}
+      ${/* F1416 · a aba da etapa saiu do menu: a Futura (e a Orientação) é item da lista de Casos ▾ (pedido do Paulo, 24.12.2026) */""}
       ${/* P3 · a aba Prazos junta as datas de todos os casos e as do cliente (decisão do Paulo, 31.10.2026) */""}
       ${(z=>`<button class="mt ${abaAtiva===5?"on":""}" data-vv="5">Lembretes${z.total?` <span class="mt-pzn">${z.total}</span>`:""}${z.venc?` <span class="mt-pzv">${z.venc} vencido${z.venc>1?"s":""}</span>`:""}</button>`)((()=>{ try{ return prazosDoCliente(cliId); }catch(e){ return {total:0, venc:0}; } })())}
       ${/* F170 · Perícias só com perícia AGENDADA (de hoje em diante, não
@@ -32252,8 +32252,11 @@ function menuProcessos(ev, ks){
     <b>${k.urgente?"🔥 ":""}${esc(tituloCaso(k))}</b>
     <small>${k.fase==="encerrado"?"✔ Encerrado":ehPreCaso(k)?`🟡 Pré-caso no escritório · ${esc(passoDoPreCaso(k))}`:esc(listaDe(k)!=="—"?listaDe(k):(NOME_FASE[k.fase]||""))}${(n=>esc([n.nb[0]&&`NB ${fmtNum("nb",n.nb[0])}`, k.der&&`DER ${fmtBarra(k.der)}`, n.nup[0]&&`e-Sisrec ${fmtNum("nup",n.nup[0])}`, n.proc[0]&&`proc. ${fmtNum("proc",n.proc[0])}`].filter(Boolean).map(x=>" · "+x).join("")))(numerosDoCaso(k))}${k.prazo?" · 🗓 "+fmt(k.prazo).slice(0,5):""}${k.exigencia_prazo?" · ⚠ exigência":""}</small>
   </div>`;
+  // F1416 · a etapa fora do processo (Aposentadoria futura, Futura com contribuição, Orientação) é um item da lista, no lugar da aba do menu
+  const un = cli && etapaUnidade(cli.id);
   m.innerHTML =
-    z.lista.map(p=>itPc(p, false)).join("")
+    (un ? `<div class="mp-it mp-un${abaAtiva===ABA_UNIDADE ? " sel" : ""}" data-mp-un="1"><b>${esc(UN_ROT[un.etapa])}</b> <span class="selo-form">${un.etapa==="orientacao" ? "Orientação" : "Futuro"}</span><small>${esc(UN_TIT[un.etapa])}</small></div>` : "")
+    + z.lista.map(p=>itPc(p, false)).join("")
     + ks.filter(k=>k.fase!=="encerrado").map(item).join("")
     + (ks.length>1?`<div class="mp-it ${!casoSel?"sel":""}" data-mp=""><b>Todos os processos</b><small>andamentos juntos</small></div>`:"")
     + ks.filter(k=>k.fase==="encerrado").map(item).join("")
@@ -32261,7 +32264,7 @@ function menuProcessos(ev, ks){
     + (ks.filter(k=>k.fase!=="encerrado").length>1 ? `<div class="mp-it mp-novo" data-mp="__org__">⇄ Organizar os casos</div>` : "")
     + (cli && podeAtender() ? `<div class="mp-it mp-novo" data-mp-novopc="1">＋ Novo pré-caso</div>` : "")
     // F1415 · cliente novo (sem caso nem pré-caso): o menu oferece apenas o Novo pré-caso (pedido do Paulo, 24.12.2026)
-    + (ks.length || z.lista.length || z.arq.length || !(cli && podeAtender()) ? `<div class="mp-it mp-novo" data-mp="__novo__">＋ Novo processo</div>` : "");
+    + (ks.length || z.lista.length || z.arq.length || un || !(cli && podeAtender()) ? `<div class="mp-it mp-novo" data-mp="__novo__">＋ Novo processo</div>` : "");
   document.body.appendChild(m);
   const r=ev.currentTarget.getBoundingClientRect(), W=m.offsetWidth||300, H=m.offsetHeight||200;
   m.style.left=Math.min(r.left, innerWidth-W-8)+"px";
@@ -32270,6 +32273,7 @@ function menuProcessos(ev, ks){
   if(tog) tog.onclick = e=>{ e.stopPropagation(); const ab = tog.getAttribute("aria-expanded")!=="true";
     tog.setAttribute("aria-expanded", String(ab)); tog.querySelector("small").textContent = ab ? "ocultar" : "ver";
     m.querySelectorAll(".mp-pc-arq").forEach(x=>x.hidden = !ab); };
+  m.querySelectorAll("[data-mp-un]").forEach(it=>it.onclick=()=>{ fecharMenuProcessos(); abaAtiva = ABA_UNIDADE; repintarFicha(); });
   m.querySelectorAll("[data-mp-pc]").forEach(it=>it.onclick=()=>{ fecharMenuProcessos(); abrirPreCasoDe(cli.id, it.dataset.mpPc); });
   m.querySelectorAll("[data-mp-novopc]").forEach(it=>it.onclick=async ()=>{ fecharMenuProcessos(); await novoPreCaso(cli.id); const n = preCasoAberto(D.cliPorId.get(cli.id)||cli); if(n) abrirPreCasoDe(cli.id, n.id); });
   m.querySelectorAll("[data-mp]").forEach(it=>it.onclick=()=>{
@@ -47339,6 +47343,10 @@ function gracaDoCliente(c){
   _gracaMemo.set(c.id, {g, hj, r});
   return r;
 }
+// F1416 · quem tem vínculo em aberto no CNIS está trabalhando: a perda da qualidade não vira lembrete nem item do Meu Dia (pedido do Paulo, 24.12.2026)
+function gracaLembrete(c){
+  return ((cnisDe(c)||{}).vinculos||[]).some(v=>v.aberto && !v.fim && v.tipo!=="Benefício") ? null : gracaDoCliente(c);
+}
 // a decadência da revisão de cada carta de concessão do dossiê (art. 103 da Lei 8.213/91), nos dois anos que antecedem o fim
 function decadenciasDoCliente(cliId){
   const f = fontesDoDossie(cliId), hj = hoje(), out = [];
@@ -47354,7 +47362,7 @@ function linhasDeDatas(cliId){
   const linhas=[];
   const lembs=lembretesDo(cliId);
   // P1 · a perda da qualidade e a decadência da revisão são do cliente: sem caso, valem em todos
-  const gq = gracaDoCliente(c);
+  const gq = gracaLembrete(c);
   if(gq) linhas.push({data:gq.mantidaAte, ico:"🛡", natureza:"lembrete", cru:true, rotulo:"Qualidade de segurado até", curto:"Qualidade de segurado até",
     resumo:`perde em ${fmtBarra(gq.perda).slice(0,5)}`,
     rot:`<b>A qualidade de segurado se mantém até ${fmt(gq.mantidaAte)} e se perde em ${fmt(gq.perda)}</b>
