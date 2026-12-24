@@ -112,9 +112,7 @@ FIX.casos[0] = { ...FIX.casos[0], beneficio: "Apos. Tempo de Contribuição" };
   // ── 3. o registro avulso ────────────────────────────────────────────────
   conf("a credencial saiu do 'mais opções'", !(await p.$("#nc-tipo")));
   conf("e o registro avulso entrou", await p.$("#ra-texto"));
-  // o campo mora dentro do <details> "mais opções", que nasce fechado
-  await p.evaluate(() => { const d = document.getElementById("mais-opcoes"); if (d) d.open = true; });
-  await p.waitForTimeout(200);
+  // F1413 · o campo mora no cartão Observações, logo abaixo do nome
   escritos.length = 0;
   await p.fill("#ra-texto", "Prefere ligação à tarde; quem ajuda é o sobrinho.");
   await p.evaluate(cli => novoRegistroAvulso(cli), CLI_CHEIO);

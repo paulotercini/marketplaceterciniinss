@@ -83,15 +83,15 @@ FIX.colaboradores.push({ id: COL2, nome: "Amanda Ficticia", inicial: "A", cor: "
   // ── 2. o trilho do fluxo (F30): triagem encerrada some, Documentos só
   //       nasce com o caso, Consulta e Mensagens têm casa própria ──────────
   const lerTrilho = () => p.evaluate(() =>
-    [...document.querySelectorAll('.painel[data-p="0"].ativo .sub-menu')[0].querySelectorAll("button")]
+    [...document.querySelectorAll('.painel[data-p="0"].ativo :is(.sub-menu button,.atend-novo)')]
       .map(b => b.innerText.trim()));
   // F165 · sem atendimento em curso, mesmo triado, o trilho é só a
   // Identificação e o + atendimento; o resto nasce do clique nele
   const antes = await lerTrilho();
   conf(`F165 · triado sem atendimento: só Identificação e + atendimento (${antes.join(" · ")})`,
-    antes.length === 2 && /^Identificação/.test(antes[0]) && /\+ atendimento/.test(antes[1]));
+    antes.length === 1 && /\+ atendimento/.test(antes[0]));
   escritos.length = 0;
-  await p.click(".sub-menu .atend-novo");
+  await p.click(".atend-novo");
   await p.waitForTimeout(500);
   const escritosMais = [...escritos];   // o pré-caso nasce aqui (seção 3)
   // F220 · o + atendimento abre a tela cheia no Primeiro atendimento; fora

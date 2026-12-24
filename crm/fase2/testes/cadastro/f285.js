@@ -62,7 +62,7 @@ const DOSSIE = { meuinss: { em: "2026-10-26T10:37:00Z", baixados: ["CNIS complet
   conf("a Identificação mostra o Meu INSS na caixa do dossiê", /Meu INSS/.test(await p.textContent(".idf-dossie")));
   conf("o nascimento digitado não é trocado na abertura", await p.evaluate(c => D.cliPorId.get(c).dn === "14031962", CLI_CHEIO));
   await p.evaluate(() => document.querySelectorAll("details.idf-mais").forEach(d => d.open = true));   // F1167 · dossiê e marcações moram no Mais
-  const bt = await p.$('.idf-dossie button[onclick*="Atualizando…"]');
+  const bt = await p.$('.idf-acoes button[onclick*="Atualizando…"]');
   conf("botão Atualizar dossiê na Identificação", bt && /Atualizar dossiê/.test(await bt.textContent()));
   await bt.click();
   await p.waitForFunction(() => /Dossiê atualizado/.test(document.getElementById("aviso").textContent), null, { timeout: 8000 }).catch(() => {});
