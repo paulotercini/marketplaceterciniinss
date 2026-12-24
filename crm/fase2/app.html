@@ -8655,6 +8655,8 @@ html[data-tema] .app.celular .esc-v12 .an-esc textarea:is(textarea,#z){max-heigh
 /* F1405 · Identificação: o clique no valor copia; o lápis (ou o nome do campo) edita */
 .cad-cop{cursor:copy;text-decoration:underline dotted var(--cinza-claro);text-underline-offset:3px}
 .cad-rep{cursor:auto}
+.cad-rep>.cad-mini{min-height:28px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:760px){.cad-rep>.cad-mini{min-height:40px}}
 .cad-campo[onclick] > label{cursor:pointer}
 html[data-sem-cad] .cad-campo > label{cursor:default}
 .cad-campo .cad-lap{padding:4px}
@@ -8712,7 +8714,7 @@ html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 :is(.cli-adv,.meio-su
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.82</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.83</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -60733,6 +60735,15 @@ async function guardarEndereco(cliId){
 // representante {nome, cpf, qualidade} e sai na qualificação das peças como
 // "neste ato representado(a) por …". Sem representante, as peças não mudam.
 const QUALIDADES_REP = ["curadora","curador","mãe","pai","tutora","tutor","procuradora","procurador"];
+// F1450 · o documento que prova a representação, em campos.representante.prova; é de cada cliente, e o irmão não o herda
+const PROVAS_REP = ["certidão de nascimento","termo de guarda","termo de tutela","termo de curatela","procuração"];
+// F1450 · clientes com o mesmo representante, pelo CPF dele (o nome igual não basta); procurador não entra
+function mesmoRepresentante(c){
+  const cpfRep = x => { const r = representanteDe(x); return r && !/procurador/i.test(r.qualidade||"") ? soDig(r.cpf) : ""; };
+  const cpf = cpfRep(c);
+  return cpf ? (D.clientes||[]).filter(x => x.id!==c.id && cpfRep(x)===cpf)
+    .sort((a,b)=>String(a.nome).localeCompare(String(b.nome),"pt-BR")) : [];
+}
 function representanteDe(c){ const r=((c||{}).campos||{}).representante; return r && r.nome ? r : null; }
 // F1446 · aos 16, 18 e 21 anos do cliente menor representado, um lembrete na data; o representante sai apenas à mão
 const MARCOS_IDADE = {
@@ -60790,10 +60801,17 @@ function assinaturaRepresentante(txt, c){
 // aqui, e preenchido ele aparece numa linha que se edita no clique
 function cadLinhaRepresentante(c){
   const r = representanteDe(c);
-  return `<div class="cad-rep" id="campo-representante" onclick="if(cadEdita(event,this,'#rep-nome'))editarRepresentante('${c.id}')"${r?"":" hidden"}>${r?`<span class="cad-apoio">${verboRepresentante(c)} por</span> ${[cadCop(r.nome, r.nome, "Nome copiado"), r.cpf?`CPF ${cadCop(fmtCpf(r.cpf), r.cpf, "CPF copiado")}`:"", esc(r.qualidade||"")].filter(Boolean).join(" · ")}
-      <button class="cad-lap" title="alterar o representante legal" aria-label="alterar o representante legal">${CAD_IC.lapis}</button>`:""}</div>`;
+  return `<div class="cad-rep" id="campo-representante" onclick="if(cadEdita(event,this,'#rep-nome'))editarRepresentante('${c.id}')"${r?"":" hidden"}>${r?`<span class="cad-apoio">${verboRepresentante(c)} por</span> ${[cadCop(r.nome, r.nome, "Nome copiado"), r.cpf?`CPF ${cadCop(fmtCpf(r.cpf), r.cpf, "CPF copiado")}`:"", esc(r.qualidade||""), r.prova?`<span class="cad-apoio">prova: ${esc(r.prova)}</span>`:""].filter(Boolean).join(" · ")}
+      ${r.prova?"":`<button class="cad-mini" title="informar o documento que prova a representação"
+        onclick="event.stopPropagation();editarRepresentante('${c.id}','rep-prova')">${CAD_IC.mais}prova</button>`}
+      <button class="cad-lap" title="alterar o representante legal" aria-label="alterar o representante legal">${CAD_IC.lapis}</button>`:""}</div>${cadLinhaIrmaos(c)}`;
 }
-function editarRepresentante(cliId){
+function cadLinhaIrmaos(c){
+  const xs = mesmoRepresentante(c); if(!xs.length) return "";
+  return `<div class="cad-rep" id="campo-irmaos"><span class="cad-apoio">Mesmo representante:</span> ${xs.map(x => { const i = x.dn ? idadeDe(x.dn) : null;
+    return `<button class="cad-mini" onclick="event.stopPropagation();abrirFicha('${x.id}')" title="abrir a ficha de ${esc(x.nome)}">${esc(x.nome)}</button>${i==null?"":`<span class="cad-apoio">${i} ${i===1?"ano":"anos"}</span>`}`; }).join(" ")}</div>`;
+}
+function editarRepresentante(cliId, foco){
   if(semCadastro()) return;   // F396
   const c = D.cliPorId.get(cliId), cx = document.getElementById("campo-representante");
   if(!c || !cx) return;
@@ -60807,6 +60825,8 @@ function editarRepresentante(cliId){
       <input id="rep-cpf" value="${esc(r.cpf?fmtCpf(r.cpf):"")}" placeholder="CPF" inputmode="numeric" style="width:140px">
       <input id="rep-qual" list="lista-qualidades" value="${esc(r.qualidade||"")}" placeholder="curadora, mãe, tutor…" style="width:170px">
       <datalist id="lista-qualidades">${QUALIDADES_REP.map(q=>`<option value="${q}">`).join("")}</datalist>
+      <input id="rep-prova" list="lista-provas" value="${esc(r.prova||"")}" placeholder="prova: certidão, termo…" aria-label="documento que prova a representação" style="width:210px">
+      <datalist id="lista-provas">${PROVAS_REP.map(q=>`<option value="${q}">`).join("")}</datalist>
     </div>
     <div class="cad-linha">
       <button class="cad-mini" onclick="guardarRepresentante('${cliId}')">Guardar</button>
@@ -60814,8 +60834,8 @@ function editarRepresentante(cliId){
       <button class="cad-mini" onclick="abrirFicha('${cliId}')">cancelar</button>
     </div>
   </div>`;
-  const nome = document.getElementById("rep-nome"); nome.focus();
-  ["rep-nome","rep-cpf","rep-qual"].forEach(id=>{
+  document.getElementById(foco||"rep-nome").focus();
+  ["rep-nome","rep-cpf","rep-qual","rep-prova"].forEach(id=>{
     document.getElementById(id).onkeydown = e => {
       if(e.key==="Enter"){ e.preventDefault(); guardarRepresentante(cliId); }
       if(e.key==="Escape") escCampo(e, ()=>abrirFicha(cliId)); };
@@ -60824,11 +60844,11 @@ function editarRepresentante(cliId){
 async function guardarRepresentante(cliId, tirar){
   const c = D.cliPorId.get(cliId); if(!c) return;
   const val = id => ((document.getElementById(id)||{}).value||"").trim();
-  const nome = tirar ? "" : val("rep-nome"), cpf = soDig(val("rep-cpf")), qualidade = val("rep-qual");
+  const nome = tirar ? "" : val("rep-nome"), cpf = soDig(val("rep-cpf")), qualidade = val("rep-qual"), prova = val("rep-prova");
   if(!tirar && !nome) return aviso("Escreva o nome de quem assina pelo cliente");
   if(!tirar && cpf && cpf.length!==11) return aviso("O CPF tem 11 dígitos");
   const campos = {...(c.campos||{})};
-  if(nome) campos.representante = {nome, cpf, qualidade}; else delete campos.representante;
+  if(nome) campos.representante = {nome, cpf, qualidade, ...(prova && {prova})}; else delete campos.representante;
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({campos})});
