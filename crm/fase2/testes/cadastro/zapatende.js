@@ -210,6 +210,24 @@ const T = {
   await p.mouse.click(10, 10);
   conf("um clique fora fecha a foto", !(await p.$(".foto-grande")));
 
+  // F1444 · Dispensar com a palavra escrita no topo (1440 px) e na linha da lista em Novas, sem abrir a conversa
+  await p.evaluate(async id => { const c = zapConvs.find(x => x.id === id); c.atendente_id = eu.id;
+    c.ultima_entrada_em = new Date(Date.now() - 36e5).toISOString(); c.ultima_resposta_em = null; c.dispensada_em = null; await abrirConversa(id); }, Z1);
+  conf("F1444 · o Dispensar do topo aparece com a palavra escrita no computador de 1440 px", await p.evaluate(() => {
+    const b = document.querySelector(".zt-acoes>.zt-btn.zt-disp"), l = b && b.querySelector(".lbl");
+    return !!b && getComputedStyle(b).display !== "none" && !!l && getComputedStyle(l).display !== "none" && l.textContent.trim() === "Dispensar"; }));
+  await p.evaluate(id => { const c = zapConvs.find(x => x.id === id); c.nao_lidas = 1; zapAberta = null; zapFiltro = "novas"; pintarListaZap(); }, Z1);
+  conf("F1444 · a linha da conversa em Novas tem o botão Dispensar", !!(await p.$(`.zap-conv[data-zc="${Z1}"] .zc-disp`)));
+  if (process.env.FOTO) await p.screenshot({ path: process.env.FOTO });
+  escritas.length = 0;
+  await p.click(`.zap-conv[data-zc="${Z1}"] .zc-disp`);
+  await p.waitForTimeout(300);
+  const dsp = escritas.find(e => /zap_conversas\?id=eq/.test(e.u) && e.b && e.b.dispensada_em);
+  conf("F1444 · Dispensar na lista grava dispensada_em, zera a não lida e não abre a conversa",
+    !!dsp && dsp.b.nao_lidas === 0 && await p.evaluate(() => zapAberta === null));
+  conf("F1444 · a conversa dispensada sai de Novas", !(await p.$(`.zap-conv[data-zc="${Z1}"]`)) || await p.evaluate(() => zapFiltro !== "novas"));
+  await p.evaluate(async id => { const c = zapConvs.find(x => x.id === id); c.atendente_id = null; c.ultima_entrada_em = null; await abrirConversa(id); }, Z1);
+
   // encerrar com observação
   await p.evaluate(() => encerrarConversa());
   await p.fill("#ze-obs", "Perícia confirmada para dia 10");

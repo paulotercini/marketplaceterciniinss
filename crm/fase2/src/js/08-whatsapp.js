@@ -1370,6 +1370,7 @@ function pintarListaZap(){
   // a lista repinta a cada 6 s: quem está digitando a busca não pode perder o cursor
   if(comFoco){ b2.focus(); b2.setSelectionRange(b2.value.length, b2.value.length); }
   document.querySelectorAll("[data-zc]").forEach(el=>el.onclick=()=>abrirConversa(el.dataset.zc, true));
+  document.querySelectorAll("[data-zdisp]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); dispensarZap(b.dataset.zdisp); });
 }
 
 
