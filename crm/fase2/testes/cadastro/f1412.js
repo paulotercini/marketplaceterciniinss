@@ -34,9 +34,9 @@ const montar = () => { const d = {};
     await p.goto(`http://127.0.0.1:${s.address().port}/app.html?tema=v10`); await p.waitForSelector("#app.logado", { timeout: 20000 }); await p.waitForFunction(id => typeof D !== "undefined" && D.cliPorId && D.cliPorId.get(id), CLI);
     const foto = async n => { if(FOTOS) await p.screenshot({ path: path.join(FOTOS, `${nome}-${n}.png`) }); };
     // a conta: singular, 29/02, dia 31, aniversário, recém-nascido, sem data e data futura
-    for(const [hj, dn, quer] of [["2026-12-23", "01091972", "Idade: 54 anos, 03 meses e 22 dias"], ["2026-12-23", "22111972", "Idade: 54 anos, 01 mês e 01 dia"], ["2026-12-23", "23121972", "Idade: 54 anos, 00 meses e 00 dias"],
-      ["2026-02-28", "29021960", "Idade: 65 anos, 11 meses e 30 dias"], ["2026-03-01", "29021960", "Idade: 66 anos, 00 meses e 00 dias"], ["2026-03-01", "31011990", "Idade: 36 anos, 01 mês e 00 dias"],
-      ["2026-12-23", "1972-09-01", "Idade: 54 anos, 03 meses e 22 dias"], ["2026-12-23", "20122025", "Idade: 1 ano, 00 meses e 03 dias"], ["2026-12-23", "20122026", "Idade: 0 anos, 00 meses e 03 dias"],
+    for(const [hj, dn, quer] of [["2026-12-23", "01091972", "54 anos, 03 meses e 22 dias"], ["2026-12-23", "22111972", "54 anos, 01 mês e 01 dia"], ["2026-12-23", "23121972", "54 anos, 00 meses e 00 dias"],
+      ["2026-02-28", "29021960", "65 anos, 11 meses e 30 dias"], ["2026-03-01", "29021960", "66 anos, 00 meses e 00 dias"], ["2026-03-01", "31011990", "36 anos, 01 mês e 00 dias"],
+      ["2026-12-23", "1972-09-01", "54 anos, 03 meses e 22 dias"], ["2026-12-23", "20122025", "1 ano, 00 meses e 03 dias"], ["2026-12-23", "20122026", "0 anos, 00 meses e 03 dias"],
       ["2026-12-23", "", ""], ["2026-12-23", null, ""], ["2026-12-23", "01012030", ""]]){
       await p.clock.setFixedTime(new Date(hj + "T22:43:00-03:00"));
       const tx = await p.evaluate(d => { _hojeMem.em = 0; const e = document.createElement("div"); e.innerHTML = idadeHtml(d); return e.textContent; }, dn); C(`${dn || "sem data"} em ${hj}: ${tx || "nada"}`, tx === quer);
@@ -45,7 +45,7 @@ const montar = () => { const d = {};
     // abaixo do nome, em letra menor que a dele, uma vez no cabeçalho
     const sob = (cab, nm) => p.evaluate(([c, n]) => { const x = document.querySelector(c), l = x.querySelectorAll(".cli-idade"), a = x.querySelector(n), i = l[0]; if(!i || !a) return null; const r = i.getBoundingClientRect(), q = a.getBoundingClientRect();
       return { n: l.length, tx: i.textContent, ok: r.height > 0 && r.top >= q.bottom - 2 && r.top - q.bottom < 12 && Math.abs(r.left - q.left) < 3 && parseFloat(getComputedStyle(i).fontSize) < parseFloat(getComputedStyle(a).fontSize), dx: r.left - q.left, dy: r.top - q.bottom, alt: r.height, sobra: document.documentElement.scrollWidth - innerWidth }; }, [cab, nm]);
-    const certo = r => r && r.n === 1 && r.tx === "Idade: 54 anos, 03 meses e 22 dias" && r.ok && r.alt < 20 && r.sobra <= 0;
+    const certo = r => r && r.n === 1 && r.tx === "54 anos, 03 meses e 22 dias" && r.ok && r.alt < 20 && r.sobra <= 0;
     const ficha = async (id, aba, k) => { await p.evaluate(async ([i, a, c]) => { await abrirFicha(i); abaAtiva = a; if(c) casoSel = c; repintarFicha(); }, [id, aba, k]); await p.waitForTimeout(600); };
     for(const [n, aba, k] of [["ficha", 0, null], ["caso", 2, CASO], ["pré-caso", 2, PRE]]){ await ficha(CLI, aba, k); await foto(n); const r = await sob(".det-topo", "h2"); C(`${n}: a idade fica logo abaixo do nome ${JSON.stringify(r)}`, certo(r)); }
     await ficha(CLI, 2, CASO); if(cel) await p.evaluate(() => { const b = document.querySelector(".det-principal"); b && b.removeAttribute("data-cel-so"); });

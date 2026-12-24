@@ -2265,3 +2265,9 @@ Pedido do Paulo (23.12.2026, 23h56): a idade logo abaixo do nome e sem a seta qu
 - Teste `f1423.js` (VP=pc|cel); `f320.js` e `f1373.js` ajustados.
 
 Junto: "Para Amanhã" (painel lateral) e "amanhã" (cartão da anotação) apareciam na data do próximo dia útil (em 24/12, a tarefa de 28/12 vinha como "Para Amanhã"; o mesmo na sexta com a de segunda). Agora o texto Amanhã exige o dia seguinte do calendário; o atalho Amanhã segue no próximo dia útil. f1230.js acusou; f1386.js e f1338.js deixaram de supor que amanhã é dia útil.
+
+## F1427 · Ficha: a inicial ocupa o lugar da foto que falta; idade sem a palavra "Idade" (24.12.2026, v16.61)
+Pedidos do Paulo (24.12.2026, 00h20 a 00h23): "a foto do cliente sumiu" e "58 anos, XX meses e XX dias" sem a palavra Idade.
+- As fotos seguem gravadas (1.032 cadastros, todos com o arquivo no armazenamento) e aparecem no computador. O alto da ficha ficava vazio quando o cliente não tem foto (240 dos 617 com caso aberto) ou quando outra pessoa escreve pelo telefone dele (F340), porque a tela nova escondia a inicial. A inicial volta ao lugar da foto, com a razão na dica.
+- No celular o alto da ficha segue sem foto nem inicial, como na F320.
+- Teste `f1423.js`: foto do cadastro, foto só da conversa, sem foto e telefone de outra pessoa, com a imagem carregada pelo link assinado.

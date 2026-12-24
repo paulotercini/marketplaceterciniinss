@@ -6749,7 +6749,6 @@ html[data-tema="v10"] .tr-ha.tr-longo{color:var(--p-vermelho-21);font-weight:500
 html[data-tema="v10"] .ag-tipo.ag-etapa:not(.ag-velha){background:var(--ff);color:var(--ft);border-color:color-mix(in srgb,var(--fc) 35%,var(--p-branco))}
 /* o cabeçalho da ficha em duas linhas: o nome e os botões; embaixo CPF, Meu INSS, telefone, advogado e a situação */
 html[data-tema="v10"] :is(.cli-adv,.atend-acoes) .fp2-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-html[data-tema="v10"] .app:not(.celular) .det-topo .cli-casos span.avatar{display:none}
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:0 0 0 12px;min-width:0;font-size:13px;color:var(--cinza)}
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .resumo-lado{margin:0;gap:6px 18px}
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .id-min b{font-weight:400;font-size:13px;letter-spacing:0;text-transform:none;color:var(--cinza-claro)}
@@ -28059,7 +28058,8 @@ function pintarFicha(){
       <button class="cel-voltar so-cel" onclick="fecharFicha()" title="voltar para a lista">‹</button>
       <span class="cli-bloco"><span class="cli-casos" title="clique para copiar o nome">
         ${(u=>u?`<img class="avatar foto-zap" src="${esc(u)}" alt="foto de ${esc(c.nome)} no WhatsApp" title="foto do WhatsApp — clique para ampliar" onclick="verFotoGrande(this.src)">`
-          :`<span class="avatar" style="--av:${corDoNome(c.nome)}">${esc(c.nome[0])}</span>`)(fotoDoCliente(c.id))}<span class="cli-nm"><span class="cli-nml"><h2 onclick="copiar('${escJs(c.nome)}','Nome copiado')">${esc(c.nome)}</h2>${/* F1180 · a etapa fora do Casos ao lado do nome */ (unCli || formCli) && temaV10() && !celular() ? stCli : ""}</span>${/* F1423 · a idade na coluna do nome, à direita da foto; a lista dos casos abre só pela aba Casos ▾ (Paulo, 23.12.2026) */idadeHtml(c.dn)}</span>
+          :`<span class="avatar" style="--av:${corDoNome(c.nome)}" title="${/* F1427 · sem foto, a inicial ocupa o lugar dela; quando o telefone é de quem fala pelo cliente, a foto não é a dele (F340) */
+            (D.zapFicha||[]).some(z=>z.cliente_id===c.id && z.contato_nome) ? "sem foto: outra pessoa escreve pelo telefone deste cliente" : "sem foto do cliente no WhatsApp"}">${esc(c.nome[0])}</span>`)(fotoDoCliente(c.id))}<span class="cli-nm"><span class="cli-nml"><h2 onclick="copiar('${escJs(c.nome)}','Nome copiado')">${esc(c.nome)}</h2>${/* F1180 · a etapa fora do Casos ao lado do nome */ (unCli || formCli) && temaV10() && !celular() ? stCli : ""}</span>${/* F1423 · a idade na coluna do nome, à direita da foto; a lista dos casos abre só pela aba Casos ▾ (Paulo, 23.12.2026) */idadeHtml(c.dn)}</span>
       </span>${temaV10() && celular() ? linhaAdvogado(c, chipParceria(c, ks)) : ""}</span>
       ${/* F278 · o copiar o nome volta ao lado do nome (pedido do Paulo, 25.10.2026) */""}
       ${/* F101 · a parceria ao lado do nome, só quando existe: quem abre a
@@ -32836,13 +32836,13 @@ function idadeEm(dn, dataIso){
   if(h[1]<m || (h[1]===m && h[2]<d)) anos--;
   return anos>=0 && anos<130 ? anos : null;
 }
-// F1412 · a idade completa sob o nome do cliente: "Idade: 54 anos, 03 meses e 22 dias" (pedido do Paulo, 23.12.2026).
+// F1412 · a idade completa sob o nome do cliente: "54 anos, 03 meses e 22 dias", sem a palavra Idade (pedidos do Paulo, 23 e 24.12.2026).
 // Mês sem o dia do nascimento (29/02, dia 31) completa-se no dia 1º seguinte, como em idadeEm e mesesDeVida
 function idadeHtml(dn){
   const anos=idadeDe(dn), m=mesesDeVida(dn); if(anos==null || m==null) return "";
   const [a,me,d]=dnIso(dn).split("-").map(Number), ult=new Date(a, me-1+m, d, 12); if(ult.getDate()!==d) ult.setDate(1);
   const dias=Math.round((new Date(hoje()+"T12:00:00")-ult)/864e5), n2=(n,um,mais)=>`${String(n).padStart(2,"0")} ${n===1?um:mais}`;
-  return `<span class="cli-idade">Idade: ${anos} ${anos===1?"ano":"anos"}, ${n2(m%12,"mês","meses")} e ${n2(dias,"dia","dias")}</span>`;
+  return `<span class="cli-idade">${anos} ${anos===1?"ano":"anos"}, ${n2(m%12,"mês","meses")} e ${n2(dias,"dia","dias")}</span>`;
 }
 // ── Homem ou mulher pelo primeiro nome ───────────────────────────────────
 // O sistema decide sozinho, e a decisão vale para calcular a aposentadoria
