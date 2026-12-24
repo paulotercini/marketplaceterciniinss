@@ -2352,3 +2352,7 @@ Testes: f1243.js (30/30), agenda151.js (31/31, a Amanda vê os botões da própr
 ## F1442 · Ficha: dois cliques no WhatsApp abrem a tela do WhatsApp (24.12.2026)
 - Pedido do Paulo (24.12, 9h22): na ficha do cliente, dois cliques no botão do WhatsApp abrem a tela do WhatsApp do cliente, e não apenas a conversa ao lado (que segue no clique simples).
 - `botaoZapCliente` (alto da ficha) e o botão do cabeçalho do atendimento ganham `ondblclick="zapTelaCli(id)"`, que leva à conversa do próprio cliente (ou à primeira do telefone) por `zapNaTela`. `verZapCliente` descarta a leitura iniciada antes de um duplo clique (contador `_zapTelaGen`), para o painel não reaparecer ao lado. Teste f1442.js.
+## F1443 · WhatsApp: a mensagem começa com letra maiúscula (24.12.2026)
+- Pedido do Paulo (24.12): a primeira letra da mensagem saía minúscula. No campo da tela do WhatsApp (`zap-txt`) e no do painel lateral da ficha (`pp-zap-txt`), a primeira letra vira maiúscula quando a primeira palavra termina (espaço ou quebra de linha), à vista antes do envio; mensagem de uma palavra ganha a maiúscula no Enter ou no Enviar. No ditado, o texto ditado no campo vazio já chega com a maiúscula.
+- Ctrl+Z logo depois volta a minúscula, e a letra trocada à mão não é trocada de novo na mesma mensagem. Não toca link (www., http), e-mail, número, atalho "/" nem palavra de grafia mista (eSocial). Código no fim de `src/js/09-whatsapp.js`.
+- Prova: testes/cadastro/f1443.js (15 provas).
