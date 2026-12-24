@@ -302,7 +302,7 @@ function atendimentosDe(o){
 const cliDoEvento = e => clienteDoEvento(e);
 const linhaAtendTxt = e => `${diaExt(e.data)}, ${dataBR(e.data)} às ${hmTxt(e.inicio)} · ${nomeProf(e.profissional||"paulo")}${e.tipo?` · ${e.tipo}`:""}`;
 function htmlAtend(m, modo){
-  const k = esc(m.k), fut = m.fut, ant = m.ant;
+  const k = esc(m.k), fut = m.fut.filter(e=>!atendPassou(e)), ant = m.fut.filter(atendPassou).concat(m.ant);
   if(modo==="zapbarra"){   // F899 · destaque do atendimento agendado à direita da barra Responder/Nota/Indicar
     const e = fut[0];
     return `<span class="ze-agend-dest${e?"":" vazio"}" role="status" data-atend="${k}" data-modo="zapbarra"${e?` title="${esc(linhaAtendTxt(e))}${e.confirmado?" · confirmado":""}${fut.length>1?` · e mais ${fut.length-1}`:""}"`:""}>${e
@@ -1044,6 +1044,28 @@ async function alternarNaoAntecipar(cliId){
 // F1162 · a marca campos.agenda_quarta só mudava pelo Agendar e pelo Cancelar do CRM: o atendimento remarcado ou
 // desmarcado direto no Google (ou por outra via) deixava na ficha a data antiga. A marca é conferida com a agenda
 // carregada: devolve a marca certa, null se o atendimento sumiu do dia, ou a própria marca quando não há como saber.
+// F1407 · passado o horário do atendimento de hoje (fim do evento; sem ele, início + 1 h), o aviso sai do Meu Dia, da
+// etiqueta da ficha e do WhatsApp. Só na tela: a marca, o evento e as anotações ficam como estão.
+function fimAtend(e){
+  if(e.fim) return e.fim;
+  const r = agq.cache[e.profissional||"paulo"], ev = ((r && r.dias) || []).flatMap(d=>d.eventos||[]).find(x=>x.id===(e.eventId||e.id));
+  if(ev && ev.fim) return ev.fim;
+  const [h, m] = String(e.inicio).split(":").map(Number), t = Math.min(h*60 + m + 60, 1439);
+  return String(Math.floor(t/60)).padStart(2,"0") + ":" + String(t%60).padStart(2,"0");
+}
+const agoraHM = () => _FMT_HORA.format(new Date());
+const atendPassou = e => !!(e && e.data) && (e.data < hoje() || (e.data===hoje() && /^\d\d:\d\d/.test(e.inicio||"") && agoraHM() >= fimAtend(e)));
+// a tela aberta acompanha: quando um atendimento termina, redesenha (sem atrapalhar quem está escrevendo)
+let _atendFim = null;
+setInterval(()=>{
+  if(document.hidden || !D.clientes) return;
+  const s = D.clientes.filter(c=>{ const a = (c.campos||{}).agenda_quarta; return a && a.data===hoje() && atendPassou(a); }).map(c=>c.id).join()
+    + "|" + [..._atendCli.values()].map(m=>m.fut.filter(atendPassou).length).join();
+  if(s===_atendFim) return;
+  const prim = _atendFim===null; _atendFim = s; if(prim) return;
+  document.querySelectorAll("[data-atend]").forEach(el=>{ const m = _atendCli.get(el.dataset.atend); if(m) el.outerHTML = htmlAtend(m, el.dataset.modo); });
+  if(!document.querySelector("input:focus, textarea:focus, [contenteditable]:focus")) render();
+}, 60000);
 function marcaAtual(c){
   const a = (c.campos||{}).agenda_quarta;
   if(!a || !a.data) return a;
@@ -1071,7 +1093,7 @@ async function conciliarMarcasAgenda(prof){
 }
 function chipAgendaCliente(c){
   const a = marcaAtual(c);
-  if(!a || !a.data || a.data<hoje()) return "";
+  if(!a || !a.data || atendPassou(a)) return "";
   return botaoNaoAntecipar(c) + `<button class="chip aq-chip" onclick="agq.prof='${a.profissional||"paulo"}';agq.disp=agq.cache[agq.prof]||null;agq.sel='${a.data}';irPara('agendaq')" title="abrir a agenda nesse dia">Atendimento ${a.modalidade==="online"?"Online":"Presencial"} ${siglaData(a.data)} às ${hmTxt(a.inicio)}${a.profissional?` · ${esc(nomeProf(a.profissional))}`:""}</button>`;
 }
 
