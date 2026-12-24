@@ -38,13 +38,29 @@ const montar = () => { const d = {};
     // F1427 · a foto pelo caminho real: endereço gravado no banco, link assinado em lote e imagem carregada
     const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#4a90d9"/></svg>', AC = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
     await ctx.route(/storage\/v1\/object\/sign\/anexos$/, r => r.fulfill({ status: 200, headers: AC, contentType: "application/json", body: JSON.stringify((JSON.parse(r.request().postData() || "{}").paths || []).map(x => ({ path: x, signedURL: `/object/sign/anexos/${x}?token=x` }))) }));
-    await ctx.route(/zap\/perfil\/.*token=x/, r => r.fulfill({ status: 200, contentType: "image/svg+xml", body: SVG }));
+    await ctx.route(/sign\/anexos\/.*token=x/, r => r.fulfill({ status: 200, contentType: "image/svg+xml", body: SVG }));
     const zap = o => { banco.tabela("zap_conversas").splice(0); banco.tabela("zap_conversas").push({ id: "b0000000-0000-4000-8000-000000000001", cliente_id: OUTRO, telefone: "00000000011", contato_nome: null, foto_url: null, ultima_em: "2026-12-01T10:00:00Z", ...o }); };
     for(const [n, cad, conv, img] of [["foto do cadastro", "zap/perfil/a.jpg", {}, true], ["foto só da conversa", null, { foto_url: "zap/perfil/b.jpg" }, true], ["sem foto", null, {}, false], ["telefone de outra pessoa", "zap/perfil/c.jpg", { foto_url: "zap/perfil/d.jpg", contato_nome: "Pai Teste" }, false]]){
       zap(conv); await p.evaluate(async ([i, u]) => { D.cliPorId.get(i).foto_url = u; await abrirFicha(i); if(typeof celInicio !== "undefined") celInicio = false; repintarFicha(); }, [OUTRO, cad]); await p.waitForTimeout(700);
       const r = await p.evaluate(() => { const f = document.querySelector(".det-topo .cli-casos .avatar"), b = f.getBoundingClientRect(); return { tag: f.tagName, w: b.width, carregou: f.naturalWidth || 0, tx: f.textContent, dica: f.title }; });
       C(`${n}: ${cel ? "no celular o alto segue sem foto (F320)" : img ? "a foto aparece" : "a inicial ocupa o lugar da foto"} ${JSON.stringify(r)}`, (cel ? r.w === 0 : r.w === 40) && (img ? r.tag === "IMG" && r.carregou > 0 : r.tag === "SPAN" && r.tx === "C") && (n !== "telefone de outra pessoa" || /outra pessoa/.test(r.dica))); await foto("foto-" + n.replace(/ /g, "-")); }
     const ficha = async (id, aba, k) => { await p.evaluate(async ([i, a, c]) => { await abrirFicha(i); fecharCaixa(); if(typeof celInicio !== "undefined") celInicio = false; abaAtiva = a; casoSel = c; repintarFicha(); }, [id, aba, k]); await p.waitForTimeout(600); };
+    // F1428 · o CPF em cima e a senha do Meu INSS embaixo, sem aumentar o alto da ficha
+    const nomeAntes = await p.evaluate(i => D.cliPorId.get(i).nome, CLI);
+    for(const [n, id, nm] of [["nome curto e senha", CLI, nomeAntes], ["nome longo e senha", CLI, "Cliente Teste de Nome Muito Comprido da Silva Sobrinho"], ["sem senha", OUTRO, null]]){
+      if(nm) await p.evaluate(([i, x]) => { D.cliPorId.get(i).nome = x; }, [id, nm]);
+      await ficha(id, 0, null);
+      if(cel){ await p.evaluate(() => { celInicio = true; repintarFicha(); }); await p.waitForTimeout(300); }
+      for(const w of cel ? [390] : [1100, 1280, 1440, 1920]){ await p.setViewportSize({ width: w, height: vp.height }); await p.waitForTimeout(150);
+        const r = await p.evaluate(cel => { const [a, b] = cel ? [...document.querySelectorAll(".cel-dado")].filter(x => /CPF|Meu INSS/.test(x.firstElementChild.textContent)) : document.querySelectorAll(".det-topo .resumo-lado .id-min"), q = x => x.getBoundingClientRect(),
+            v = x => q(x.querySelector(".cop, .meio-sub, .cel-val")).left, alto = () => Math.round(q(document.querySelector(".det-topo")).height), novo = alto(), abaixo = q(b).top >= q(a).bottom - 1, dx = v(a) - v(b), st = document.head.appendChild(document.createElement("style"));
+          st.textContent = '.det-topo .linha2{display:flex!important;gap:6px 18px!important}.det-topo .linha2 .resumo-lado{display:inline-flex!important;gap:6px 18px!important}.det-topo .linha2 .id-min{min-height:0!important}.det-topo .linha2 .id-min b{min-width:0!important}'; const o = { abaixo, dx, novo };
+          o.antes = alto(); st.remove(); return o; }, cel);
+        C(`${n}, ${w} px: CPF em cima, Meu INSS embaixo, valores alinhados e o alto não cresce ${JSON.stringify(r)}`, r.abaixo && Math.abs(r.dx) < 1 && (cel || r.novo <= r.antes)); if(w === 1440 || cel) await foto("cpf-" + n.replace(/ /g, "-")); }
+      await p.setViewportSize(vp); }
+    await p.evaluate(([i, x]) => { D.cliPorId.get(i).nome = x; celInicio = false; }, [CLI, nomeAntes]); await ficha(CLI, 0, CASO);
+    if(!cel){ await p.locator(".det-topo .id-min .cop").nth(1).click(); await p.waitForTimeout(300); C("a senha copia com um clique e o acesso fica registrado", await p.evaluate(() => _copias.at(-1)) === "Senha@Ficticia1" && banco.tabela("credencial_vis").some(v => v.credencial_id === CRED));
+      await p.locator(".det-topo .id-min .cop").first().click(); await p.waitForTimeout(300); C("o CPF copia com um clique", await p.evaluate(() => _copias.at(-1)) === "00000000000"); }
     for(const [n, aba, k] of [["identificação", 0, CASO], ["caso", 2, CASO], ["pré-caso", 2, PRE]]){ await ficha(CLI, aba, k); await foto(n === "caso" ? "caso" : aba ? "precaso" : "identificacao");
       const r = await p.evaluate(() => { const q = x => document.querySelector(".det-topo " + x), h = q("h2").getBoundingClientRect(), i = q(".cli-idade").getBoundingClientRect(), f = q("img.foto-zap").getBoundingClientRect();
         return { dx: i.left - h.left, dy: i.top - h.bottom, foto: f.width ? i.left - f.right : null, sobra: document.documentElement.scrollWidth - innerWidth, seta: /[▾▼]/.test(q(".cli-casos").textContent) }; });

@@ -2271,3 +2271,7 @@ Pedidos do Paulo (24.12.2026, 00h20 a 00h23): "a foto do cliente sumiu" e "58 an
 - As fotos seguem gravadas (1.032 cadastros, todos com o arquivo no armazenamento) e aparecem no computador. O alto da ficha ficava vazio quando o cliente não tem foto (240 dos 617 com caso aberto) ou quando outra pessoa escreve pelo telefone dele (F340), porque a tela nova escondia a inicial. A inicial volta ao lugar da foto, com a razão na dica.
 - No celular o alto da ficha segue sem foto nem inicial, como na F320.
 - Teste `f1423.js`: foto do cadastro, foto só da conversa, sem foto e telefone de outra pessoa, com a imagem carregada pelo link assinado.
+
+## F1428 · Ficha: CPF em cima e a senha do Meu INSS embaixo (24.12.2026, v16.61)
+
+Pedido do Paulo (24.12.2026, 0h24). No alto da ficha, no computador, o CPF e a senha do Meu INSS formam uma coluna, com os valores alinhados, e o Responsável e a situação do cliente formam a segunda. O alto da ficha não aumenta em nenhuma das larguras medidas (1100, 1280, 1440 e 1920 px), com foto, nome longo e idade completa. O clique que copia e o registro em `credencial_vis` não mudaram. O cliente sem senha exibe "sem senha" no mesmo lugar. No celular, os dois dados já ficavam um abaixo do outro na tela inicial da ficha. Prova: `f1423.js`.

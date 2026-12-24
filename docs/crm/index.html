@@ -8637,6 +8637,12 @@ html[data-tema] :is(.acao-card.on:is([data-estrela],[data-estrela-cli],[data-est
 .pzc-dia b.pzc-hm{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .md-est .md-mais{width:24px;height:24px;font-size:14px}
 .app:not(.celular) main.meio:not(.zap-v) #conteudo-meio{padding-bottom:96px}   /* F1420 · a última linha não fica sob os botões flutuantes (Agenda, Sugestões, raio) */
+/* F1428 · CPF em cima e a senha do Meu INSS embaixo, com os valores alinhados (pedido do Paulo, 24.12.2026) */
+html[data-tema="v10"] .app:not(.celular) .det-topo .linha2{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;gap:0 18px;justify-content:start;justify-items:start;align-items:center;margin-block:-3px}
+html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .resumo-lado{display:grid;gap:0;justify-items:start;grid-row:1/3}
+html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .id-min{height:20px;align-items:center}
+html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .id-min b{min-width:64px;white-space:nowrap}
+html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 :is(.cli-adv,.meio-sub){margin:0}
 </style>
 </head>
 <body>
