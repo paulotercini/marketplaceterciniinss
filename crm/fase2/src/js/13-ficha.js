@@ -603,7 +603,7 @@ function pintarFicha(){
         ${(u=>u?`<img class="avatar foto-zap" src="${esc(u)}" alt="foto de ${esc(c.nome)} no WhatsApp" title="foto do WhatsApp — clique para ampliar" onclick="verFotoGrande(this.src)">`
           :`<span class="avatar" style="--av:${corDoNome(c.nome)}">${esc(c.nome[0])}</span>`)(fotoDoCliente(c.id))}<h2 onclick="copiar('${escJs(c.nome)}','Nome copiado')">${esc(c.nome)}</h2>
         <span class="cli-casos-seta" role="button" title="ver os casos deste cliente e em que lista está cada um" onclick="menuCasosDoCliente(event,'${cliId}')">▾</span>${/* F1180 · a etapa fora do Casos ao lado do nome */ (unCli || formCli) && temaV10() && !celular() ? stCli : ""}
-      </span>${temaV10() && celular() ? linhaAdvogado(c, chipParceria(c, ks)) : ""}</span>
+      </span>${idadeHtml(c.dn)}${temaV10() && celular() ? linhaAdvogado(c, chipParceria(c, ks)) : ""}</span>
       ${/* F278 · o copiar o nome volta ao lado do nome (pedido do Paulo, 25.10.2026) */""}
       ${/* F101 · a parceria ao lado do nome, só quando existe: quem abre a
            ficha vê de cara que o caso é dividido com outro advogado */""}

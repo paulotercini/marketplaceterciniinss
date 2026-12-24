@@ -80,6 +80,14 @@ function idadeEm(dn, dataIso){
   if(h[1]<m || (h[1]===m && h[2]<d)) anos--;
   return anos>=0 && anos<130 ? anos : null;
 }
+// F1408 · a idade completa sob o nome do cliente: "Idade: 54 anos, 03 meses e 22 dias" (pedido do Paulo, 23.12.2026).
+// Mês sem o dia do nascimento (29/02, dia 31) completa-se no dia 1º seguinte, como em idadeEm e mesesDeVida
+function idadeHtml(dn){
+  const anos=idadeDe(dn), m=mesesDeVida(dn); if(anos==null || m==null) return "";
+  const [a,me,d]=dnIso(dn).split("-").map(Number), ult=new Date(a, me-1+m, d, 12); if(ult.getDate()!==d) ult.setDate(1);
+  const dias=Math.round((new Date(hoje()+"T12:00:00")-ult)/864e5), n2=(n,um,mais)=>`${String(n).padStart(2,"0")} ${n===1?um:mais}`;
+  return `<span class="cli-idade">Idade: ${anos} ${anos===1?"ano":"anos"}, ${n2(m%12,"mês","meses")} e ${n2(dias,"dia","dias")}</span>`;
+}
 // ── Homem ou mulher pelo primeiro nome ───────────────────────────────────
 // O sistema decide sozinho, e a decisão vale para calcular a aposentadoria
 // por idade. Em nome brasileiro a terminação resolve a maioria; o resto sai

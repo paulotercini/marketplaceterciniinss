@@ -8606,6 +8606,12 @@ html[data-sem-cad] .cad-campo > label{cursor:default}
 .cad-campo .cad-lap{padding:4px}
 .app.celular .cad-cop{padding:8px 0}
 .app.celular .cad-campo[onclick] > label{min-height:44px}
+/* F1407 · a estrela Importante acesa é amarela em todas as telas (Paulo, 23.12.2026); o contorno âmbar a destaca do fundo claro */
+html[data-tema] :is(.acao-card.on:is([data-estrela],[data-estrela-cli],[data-estrela-t]),.det-imp.on:not(.det-notas,.det-grav,.det-pasta),.pcl-imp.on,.tq-imp.on,.tl-sinal.imp.on,.an-est[aria-pressed="true"],span.an-imp,.an-imp[aria-pressed="true"],.lista-item[data-v="importante"] .ic,.ic-imp,#z#z) svg path{fill:var(--p-ambar-8);stroke:var(--p-laranja-32)}
+.det-imp.on:not(.det-notas,.det-grav,.det-pasta){border-color:var(--p-ambar-8);background:var(--p-ambar-4)}
+/* F1408 · a idade em letra pequena logo abaixo do nome, na ficha e no painel lateral */
+.cli-idade{white-space:nowrap;font-size:12px;font-weight:400;line-height:1.3;color:var(--cinza)}
+#pcli .pcl-quem{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 </style>
 </head>
 <body>
@@ -8637,7 +8643,7 @@ html[data-sem-cad] .cad-campo > label{cursor:default}
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.44</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.45</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -11518,7 +11524,7 @@ function tituloLista(rot){
   document.getElementById("app")?.classList.remove("zap-conv-aberta");
   const i = rot.indexOf(" ");
   const ic = i>0 ? svgIc(rot.slice(0,i), 19) : null;
-  if(ic) h.innerHTML = `<span class="ic" aria-hidden="true">${ic}</span><span class="h1-txt">${esc(rot.slice(i+1))}</span>`;
+  if(ic) h.innerHTML = `<span class="ic${rot.startsWith("⭐") ? " ic-imp" : ""}" aria-hidden="true">${ic}</span><span class="h1-txt">${esc(rot.slice(i+1))}</span>`;
   else h.textContent = rot;
 }
 
@@ -14353,7 +14359,7 @@ async function pcliMontar(){
     ${pclOrigem(tq)}
     ${k ? `<section class="pcl-cx"><h3>Atribuição</h3><div class="pcl-seg" role="group" aria-label="Atribuir a">${equipeAtiva().filter(c=>c.nome!=="Todos").map(c=>`<button type="button" data-pc="para" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" style="--av:${c.cor}"${atr.includes(c.id) ? ` class="on" aria-pressed="true"` : ` aria-pressed="false"`}${podeGravarCaso() ? "" : " disabled"}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></section>` : ""}`;
   else p.innerHTML = `${tf ? pclTarefa(tq, it, mov) : `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>`}
-    <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>
+    <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><span class="pcl-quem"><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>${idadeHtml(cli.dn)}</span>
       ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${/* F1007 · a ⭐ entre o nome e o WhatsApp (pedido do Paulo, 03.12.2026) */""}${podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${estrelaCliAcesa(cli.id)?" on":""}" data-pc="estrela" title="${esc(dicaEstrela("Importante", marcadasDoCliente(cli.id)))}" aria-label="Importante" aria-pressed="${estrelaCliAcesa(cli.id)}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}${/* F875/F880 · a Pasta ao lado do WhatsApp, também no celular (pedido do Paulo, 29.11.2026) */""}<button type="button" class="pcl-ic pcl-pasta" data-pc="pasta" title="${celular() ? "Abrir a pasta do cliente no Google Drive" : "Abrir a pasta do cliente no Windows Explorer"}">${CAD_IC.pasta}<span class="sr-only">Pasta</span></button><button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
       <div class="pcl-tags">${k && k.especie ? `<span class="pcl-tag">${esc(k.especie)}</span>` : ""}${lista ? `<span class="pcl-tag pcl-lis">${esc(lista)}</span>` : ""}</div>
       <div class="pcl-dados">
@@ -28014,7 +28020,7 @@ function pintarFicha(){
         ${(u=>u?`<img class="avatar foto-zap" src="${esc(u)}" alt="foto de ${esc(c.nome)} no WhatsApp" title="foto do WhatsApp — clique para ampliar" onclick="verFotoGrande(this.src)">`
           :`<span class="avatar" style="--av:${corDoNome(c.nome)}">${esc(c.nome[0])}</span>`)(fotoDoCliente(c.id))}<h2 onclick="copiar('${escJs(c.nome)}','Nome copiado')">${esc(c.nome)}</h2>
         <span class="cli-casos-seta" role="button" title="ver os casos deste cliente e em que lista está cada um" onclick="menuCasosDoCliente(event,'${cliId}')">▾</span>${/* F1180 · a etapa fora do Casos ao lado do nome */ (unCli || formCli) && temaV10() && !celular() ? stCli : ""}
-      </span>${temaV10() && celular() ? linhaAdvogado(c, chipParceria(c, ks)) : ""}</span>
+      </span>${idadeHtml(c.dn)}${temaV10() && celular() ? linhaAdvogado(c, chipParceria(c, ks)) : ""}</span>
       ${/* F278 · o copiar o nome volta ao lado do nome (pedido do Paulo, 25.10.2026) */""}
       ${/* F101 · a parceria ao lado do nome, só quando existe: quem abre a
            ficha vê de cara que o caso é dividido com outro advogado */""}
@@ -32817,6 +32823,14 @@ function idadeEm(dn, dataIso){
   let anos=h[0]-a;
   if(h[1]<m || (h[1]===m && h[2]<d)) anos--;
   return anos>=0 && anos<130 ? anos : null;
+}
+// F1408 · a idade completa sob o nome do cliente: "Idade: 54 anos, 03 meses e 22 dias" (pedido do Paulo, 23.12.2026).
+// Mês sem o dia do nascimento (29/02, dia 31) completa-se no dia 1º seguinte, como em idadeEm e mesesDeVida
+function idadeHtml(dn){
+  const anos=idadeDe(dn), m=mesesDeVida(dn); if(anos==null || m==null) return "";
+  const [a,me,d]=dnIso(dn).split("-").map(Number), ult=new Date(a, me-1+m, d, 12); if(ult.getDate()!==d) ult.setDate(1);
+  const dias=Math.round((new Date(hoje()+"T12:00:00")-ult)/864e5), n2=(n,um,mais)=>`${String(n).padStart(2,"0")} ${n===1?um:mais}`;
+  return `<span class="cli-idade">Idade: ${anos} ${anos===1?"ano":"anos"}, ${n2(m%12,"mês","meses")} e ${n2(dias,"dia","dias")}</span>`;
 }
 // ── Homem ou mulher pelo primeiro nome ───────────────────────────────────
 // O sistema decide sozinho, e a decisão vale para calcular a aposentadoria
@@ -45339,7 +45353,7 @@ function barraPergunteIA(k, tema="", cliId=""){
   return `<form class="ia-barra" onsubmit="event.preventDefault();perguntarIA('${chave}',this.q.value,'${tema}')">
     <span class="ia-ic" aria-hidden="true">${IC_SVG.claude}</span>
     <input name="q" autocomplete="off" placeholder="${celular() ? "Pergunte à IA" : ph}" aria-label="${ph}">
-    <button type="submit" class="tl-bt forte">Perguntar</button>
+    <button type="submit" class="tl-bt">Perguntar</button>
     <div class="ia-resp" aria-live="polite">${conversaIA(itens)}</div></form>`;
 }
 // nas abas do cliente a barra usa o caso aberto ou o primeiro ativo; sem caso, fala pelo cliente
