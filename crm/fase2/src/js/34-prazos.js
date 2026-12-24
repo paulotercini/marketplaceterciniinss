@@ -887,7 +887,7 @@ async function cancelarEvento(id){
     body:JSON.stringify({status:"cancelada"})});
   e.status="cancelada";
   aviso(`${e.tipo} cancelada — saiu das listas`);
-  montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
+  repintarEventos();
 }
 // perícia que passou e ACONTECEU: um clique fecha o assunto — vira
 // "✔ compareceu" na ficha e para de acenar como pendência
@@ -919,7 +919,7 @@ async function compareceuEvento(id){
       await andarEtapa(k.id, null, `${t} de ${fmt(d)} realizada`, alvo);
   }
   aviso(`✔ ${t} de ${fmt(d)} marcada como comparecida${conf?` · conferir o resultado em ${fmt(conf)}`:""}`, false);
-  montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
+  repintarEventos();
 }
 // o cliente faltou: o evento sai da agenda como "não compareceu" e nasce, para hoje, a tarefa de pedir nova data
 async function naoCompareceuEvento(id){
@@ -935,7 +935,54 @@ async function naoCompareceuEvento(id){
     : "Pedir nova data pelo Meu INSS ou pela Central 135, com a justificativa da falta (atestado, se houver).";
   await registrarDoEvento(e, `✕ ${t} de ${fmt(d)} às ${horaSP(e.data_hora)}: o cliente não compareceu. ${passo}`, hoje());
   aviso(`✕ ${t} de ${fmt(d)}: não compareceu — a tarefa de pedir nova data está no caso`, false);
-  montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
+  repintarEventos();
+}
+// F1435 · o leitor tomou por perícia o que não era ("estudo pré-perícia ... de 22/12"): o evento sai das listas,
+// das contagens e dos lembretes sem gravar comparecimento nem falta; a próxima leitura não o recria (o id é o mesmo)
+// F1435 · a lista de Avisos de perícia e a ficha aberta ao lado mostram a mudança juntas
+function repintarEventos(){ montarSidebar(); if(visao==="periciasaviso") renderPericiasAviso(); if(clienteAberto) abrirFicha(clienteAberto); else if(visao!=="periciasaviso") render(); }
+const ehNaoEvento = e => /não é (perícia|avaliação|audiência|evento)/.test((e && e.obs)||"");
+async function naoEhEvento(id){
+  const e=D.eventos.find(x=>x.id===id); if(!e) return;
+  const t=e.tipo||"Perícia", antes={status:e.status, obs:e.obs||null};
+  const obs=(e.obs?e.obs+" · ":"")+`✕ não é ${t.toLowerCase()}`;
+  const gravar = async v => { await api(`/rest/v1/eventos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify(v)});
+    Object.assign(e, v); if(typeof fecharCaixa==="function") fecharCaixa(); repintarEventos(); };
+  try{ await gravar({status:"cancelada", obs}); }
+  catch(err){ return aviso("Não foi possível marcar: "+String(err.message||err).slice(0,120)); }
+  avisoDesfazer(`${t} de ${fmt(dataSP(e.data_hora))} marcad${evFem(t)?"a":"o"} como não sendo ${t.toLowerCase()} · saiu das listas e dos avisos`, ()=>gravar(antes));
+}
+// F1435 · Editar no ⋯ da perícia: tipo, data, hora e local. Data ou hora nova derruba a aprovação do aviso no banco
+// (pericia_avisos.data_aprovada deixa de bater e o envio para); local novo com aviso ligado desliga o aviso, para nova prévia
+function editarEvento(id){
+  const e=D.eventos.find(x=>x.id===id); if(!e) return;
+  const h=horaSP(e.data_hora), tipos=["Perícia","Avaliação social","Audiência"];
+  caixa(`<h3 class="per-res-h">Editar ${esc((e.tipo||"perícia").toLowerCase())}</h3>
+    <div class="form-linha"><select id="ed-tipo" aria-label="Tipo">${tipos.map(t=>`<option${t===e.tipo?" selected":""}>${t}</option>`).join("")}</select>
+      <input type="date" id="ed-data" value="${dataSP(e.data_hora)}" aria-label="Data"><input type="time" id="ed-hora" value="${h==="00:00"?"":h}" aria-label="Hora"></div>
+    <div class="form-linha"><input id="ed-local" list="per-locais-ed" placeholder="local: rua, número e cidade" value="${esc(e.local||"")}" aria-label="Local"></div>
+    <datalist id="per-locais-ed">${(typeof PER_LOCAIS!=="undefined"?Object.values(PER_LOCAIS):[]).map(v=>`<option value="${esc(v)}">`).join("")}</datalist>
+    <p class="meio-sub">Data ou hora nova faz o aviso ao cliente pedir nova aprovação. Nada é enviado agora.</p>
+    <div class="form-linha"><button class="btn-rap" onclick="fecharCaixa()">Voltar</button>
+      <button class="btn-mini forte" onclick="salvarEdicaoEvento('${e.id}')" title="Gravar a alteração">Gravar</button></div>`);
+}
+async function salvarEdicaoEvento(id){
+  const e=D.eventos.find(x=>x.id===id); if(!e) return;
+  const v=k=>((document.getElementById(k)||{}).value||"").trim();
+  const data=v("ed-data"), hora=v("ed-hora")||"00:00", tipo=v("ed-tipo")||e.tipo, local=v("ed-local")||null;
+  if(!data) return aviso("Escolha a data");
+  const antes={tipo:e.tipo, data_hora:e.data_hora, local:e.local||null};
+  const novo={tipo, data_hora:`${data}T${hora}:00-03:00`, local};
+  const gravar = async x => { await api(`/rest/v1/eventos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify(x)});
+    Object.assign(e, x); fecharCaixa(); if(typeof _perAvisos!=="undefined") _perAvisos=null; repintarEventos(); };
+  try{
+    if((local||"")!==(antes.local||"")){
+      const [a] = await api(`/rest/v1/pericia_avisos?evento_id=eq.${id}&select=ligado,profissional`).catch(()=>[])||[];
+      if(a && a.ligado) await perLigar(id, false, a.profissional||"paulo");
+    }
+    await gravar(novo);
+  }catch(err){ return aviso("Não foi possível gravar: "+String(err.message||err).slice(0,120)); }
+  avisoDesfazer(`${tipo} de ${fmt(data)}${hora!=="00:00"?" às "+hora:""} gravad${evFem(tipo)?"a":"o"}`, ()=>gravar(antes));
 }
 // ganhou outra data: a de agora fica no histórico como remarcada e a nova entra na agenda (a pedir aviso)
 function remarcarEvento(id){
@@ -969,7 +1016,7 @@ async function salvarRemarcacao(id){
     e.status="cancelada"; e.obs=obs;
     await registrarDoEvento(e, `↻ ${t} de ${fmt(de)} remarcad${o} para ${fmt(data)} às ${hora}${local?` — ${local}`:""}.`, "");
     fecharCaixa(); plim(); aviso(`↻ ${t} remarcad${o} para ${fmt(data)} às ${hora} — avise o cliente da nova data`, false);
-    montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
+    repintarEventos();
   }catch(err){ aviso("Não foi possível remarcar: "+String(err.message||err).slice(0,120)); }
 }
 // como o status aparece nas listas — 'realizada' vira a palavra do Paulo
