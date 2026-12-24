@@ -7563,6 +7563,7 @@ html[data-tema="v10"] .pcf-docs-l{list-style:none;margin:0;padding:0;display:fle
 html[data-tema="v10"] .pcf-docs-l li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 html[data-tema="v10"] .pcf-doc{flex:1 1 160px;min-width:0;text-align:left;background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--p-azul-2);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 html[data-tema="v10"] .pcf-acoes{display:flex;justify-content:flex-end;margin-top:10px}
+html[data-tema="v10"] .esq-encerrar{display:flex;justify-content:flex-start;margin-top:10px}
 /* F1007 · Importante no formato do Microsoft To Do */
 html[data-tema="v10"] #conteudo-meio .ag-linha.imp-todo{min-height:54px;padding-top:6px;padding-bottom:6px}
 html[data-tema="v10"] #conteudo-meio .ag-linha.imp-todo .ag-txt{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal;overflow-wrap:anywhere}
@@ -8637,7 +8638,7 @@ html[data-sem-cad] .cad-campo > label{cursor:default}
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.48</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.51</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -16145,7 +16146,14 @@ function baixarTodosFormacao(ci){ gerarTodosDocs(ci, DOCS_FORMACAO); modelosForm
 function cartaoDocsImprimir(k){
   const c = D.cliPorId.get(k.cliente_id), falta = c ? faltaParaDocs(c) : [];
   return `<section class="db pcf pcf-docs-imp" aria-label="Documentos"><div class="db-cab"><h3>Documentos</h3><button type="button" class="btn-mini" onclick="abrirGeradorDoc('${k.cliente_id}')" title="Gerar procurações, contrato e declarações">Gerar</button></div>
-    <p class="meio-sub gd-sit ${falta.length ? "ruim" : "bom"}">${falta.length ? `Faltam ${falta.length} campo${falta.length>1?"s":""}: ${esc(falta.join(", "))}` : "Cadastro completo para os documentos"}</p></section>`;
+    <p class="meio-sub gd-sit ${falta.length ? "ruim" : "bom"}">${falta.length ? `Faltam ${falta.length} campo${falta.length>1?"s":""}: ${esc(falta.join(", "))}` : "Cadastro completo para os documentos"}</p>${botaoEncerrarEsq(k)}</section>`;
+}
+// F1411 · Encerrar à vista no canto inferior esquerdo, sob o cartão Documentos (pedido do Paulo, 23.12.2026): reaproveita o
+// encerramento do pré-caso (moverPreCaso "arquivo": motivo, Desfazer) e o do caso (janelaEncerrar: resultado e honorários)
+function botaoEncerrarEsq(k){
+  if(!k || k.fase==="encerrado" || k.fase==="pagamento") return "";
+  if(ehPreCaso(k)) return podeAtender() ? `<div class="esq-encerrar"><button type="button" class="btn-mini" onclick="moverPreCaso('${k.cliente_id}','${k.id}','arquivo')" title="encerrar o pré-caso sem gerar caso, com o motivo">Encerrar<span class="sr-only"> o pré-caso</span></button></div>` : "";
+  return `<div class="esq-encerrar"><button type="button" class="btn-mini" onclick="janelaEncerrar('${k.id}')" title="encerrar: resultado, motivo e honorários">Encerrar<span class="sr-only"> o caso</span></button></div>`;
 }
 function incluirModeloFormacao(){
   caixa(`<div class="adr-modal" role="dialog" aria-labelledby="mf-t">
@@ -28150,7 +28158,7 @@ function pintarFicha(){
         // de escrever em cima e os andamentos embaixo
         // F155 · o comentário fixo atravessa as duas colunas, em itálico, logo
         // acima delas: é a primeira coisa que se lê ao abrir o caso
-        ? `${faixaFixo(k) /* F1249 · o comentário fixo no alto do caso, em destaque (pedido do Paulo, 13.12.2026) */}${ehPreCaso(k) ? "" /* F1171 · o caso em formação dispensa o cartão da espécie */ : cartaoDoCaso(k)}${barraPergunteIA(k) /* F1248 · abaixo do cartão da espécie (pedido do Paulo, 13.12) */}<div class="caso-2col caso-3col${!celular() && dirOculta() ? " dir-oculta" : !celular() && esqOculta() ? " esq-oculta" : ""}">${semMenu && !esqOculta() ? `<button type="button" class="caso-dir-alca" aria-expanded="${!dirOculta()}" title="${dirOculta() ? "mostrar os andamentos" : "recolher os andamentos"}" onclick="dirAlternar()"><span aria-hidden="true">${dirOculta() ? "‹" : "›"}</span><span class="sr-only">${dirOculta() ? "Mostrar os andamentos" : "Recolher os andamentos"}</span></button>` : ""}<aside class="caso-esq" aria-label="O caso">${/* F278 · três colunas (pedido do Paulo, 25.10.2026): o caso à esquerda, os andamentos no meio e os prazos à direita; com o WhatsApp aberto, os prazos descem para baixo do caso */""}${/* F1099 · Prazos e tarefas no lugar da espécie; o Próximo passo saiu (pedido do Paulo, 05.12.2026) */""}${quadroTarefas(k)}${caixaArquivos(k) /* F1249 · cartão Arquivos abaixo de Prazos e tarefas */}${quadroAnalises(k)}${ehPreCaso(k) ? cartaoDocsImprimir(k) : ""}${(h=>h && !lcNivel(k.id) ? h.replace('<section class="outras-abas"', '<section class="outras-abas" hidden') : h)(painelOutrasAbas(k))}${quadroDoAtendimento(k)}</aside>
+        ? `${faixaFixo(k) /* F1249 · o comentário fixo no alto do caso, em destaque (pedido do Paulo, 13.12.2026) */}${ehPreCaso(k) ? "" /* F1171 · o caso em formação dispensa o cartão da espécie */ : cartaoDoCaso(k)}${barraPergunteIA(k) /* F1248 · abaixo do cartão da espécie (pedido do Paulo, 13.12) */}<div class="caso-2col caso-3col${!celular() && dirOculta() ? " dir-oculta" : !celular() && esqOculta() ? " esq-oculta" : ""}">${semMenu && !esqOculta() ? `<button type="button" class="caso-dir-alca" aria-expanded="${!dirOculta()}" title="${dirOculta() ? "mostrar os andamentos" : "recolher os andamentos"}" onclick="dirAlternar()"><span aria-hidden="true">${dirOculta() ? "‹" : "›"}</span><span class="sr-only">${dirOculta() ? "Mostrar os andamentos" : "Recolher os andamentos"}</span></button>` : ""}<aside class="caso-esq" aria-label="O caso">${/* F278 · três colunas (pedido do Paulo, 25.10.2026): o caso à esquerda, os andamentos no meio e os prazos à direita; com o WhatsApp aberto, os prazos descem para baixo do caso */""}${/* F1099 · Prazos e tarefas no lugar da espécie; o Próximo passo saiu (pedido do Paulo, 05.12.2026) */""}${quadroTarefas(k)}${caixaArquivos(k) /* F1249 · cartão Arquivos abaixo de Prazos e tarefas */}${quadroAnalises(k)}${ehPreCaso(k) ? cartaoDocsImprimir(k) : botaoEncerrarEsq(k) /* F1411 · no caso, o Encerrar fecha a coluna */}${(h=>h && !lcNivel(k.id) ? h.replace('<section class="outras-abas"', '<section class="outras-abas" hidden') : h)(painelOutrasAbas(k))}${quadroDoAtendimento(k)}</aside>
            <div class="caso-dir${v10 && aba==="escritorio" && dashLigado() ? " db-recolhido" : ""}">${semMenu && !dirOculta() ? `<button type="button" class="caso-esq-alca" aria-expanded="${!esqOculta()}" title="${esqOculta() ? "mostrar os prazos e o cartão do caso" : "recolher os prazos e o cartão do caso"}" onclick="esqAlternar()"><span aria-hidden="true">${esqOculta() ? "›" : "‹"}</span><span class="sr-only">${esqOculta() ? "Mostrar os prazos e o cartão do caso" : "Recolher os prazos e o cartão do caso"}</span></button>` : ""}${bannerAClassificar(k)}${semMenu ? "" : menu}${v10Cel ? alertaVencidoCel(k) : ""}${/* F242 · as abas vêm antes do campo de escrever, e nas abas dos portais (INSS, Recurso, Judicial) o campo some: lá não se escreve andamento (pedido do Paulo, 18.10.2026) */""}${/^(inss|crps|cnj)$/.test(aba) || (v10 && aba==="escritorio" && dashLigado()) ? "" : composerCaso(k)}${/* F486 · o cartão do Escritório fica abaixo do campo de escrever (pedido do Paulo, 09.11.2026) */""}${v10 && aba==="escritorio" && dashLigado() ? dashboardLado(k, andsVis, painelDaAba()) : painelDaAba()}</div>${(faixaPrazos(k), "")/* F666 · o quadro saiu do Caso (fica no menu Prazos); a lista segue montada para a janela lateral do prazo */}</div>`
         : `${menu}${blocoFatos(k)}${/* F236 · o que o atendimento decidiu vale também no clássico, o visual padrão da equipe */""}${quadroDoAtendimento(k, true)}${painelDaAba()}`);
           function painelDaAba(){ return aba==="cnj" ? abaComProcessos(k, "cnj", ()=>painelCNJ(k, andsVis)) : aba==="crps" ? abaComProcessos(k, "crps", ()=>painelCRPS(k))
@@ -66743,7 +66751,8 @@ function pintarAgenda(){
       <a href="#" onclick="event.preventDefault();document.getElementById('conteudo-meio').innerHTML=cardLigarAgenda()">trocar token</a></p>
   </div>`;
   alvo.querySelectorAll("[data-aqdia]").forEach(b=>b.onclick=()=>{ agq.sel=b.dataset.aqdia; pintarAgenda(); });
-  alvo.querySelectorAll("[data-aqev]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); menuEventoAgenda(b, dia.eventos.find(x=>x.id===b.dataset.aqev)); });
+  alvo.querySelectorAll("[data-aqev]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const ev = dia.eventos.find(x=>x.id===b.dataset.aqev);
+    if(!duploToqueAgenda(b.dataset.aqev)) menuEventoAgenda(b, ev); else { document.querySelectorAll(".aq-menu").forEach(m=>m.remove()); acaoEventoAgenda("abrir", ev); } });
   // E3.3 · a vaga da lista da semana leva o próprio dia (data-aqsem); a da grade, o dia escolhido
   const diaDe = b => r.dias.find(d=>d.data===b.dataset.aqsem) || dia;
   alvo.querySelectorAll("[data-aqvaga]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); agendarNaVaga(diaDe(b), b.dataset.aqvaga); });
@@ -66751,6 +66760,19 @@ function pintarAgenda(){
   alvo.querySelectorAll("[data-aqoutro]").forEach(b=>b.onclick=()=>abrirFluxoAgenda({data:dia.data, prof:b.dataset.aqprof||undefined, livre:true}));
   alvo.querySelectorAll("[data-aqaba]").forEach(b=>b.onclick=()=>{ agq.aba=b.dataset.aqaba; pintarAgenda(); });
   alvo.querySelectorAll("[data-aqabrir]").forEach(b=>b.onclick=()=>acaoEventoAgenda("abrir", diaDe(b).eventos.find(x=>x.id===b.dataset.aqabrir)));
+  alvo.querySelectorAll("[data-aqdup]").forEach(li=>li.onclick=e=>{ if(!e.target.closest("button") && duploToqueAgenda(li.dataset.aqdup)) acaoEventoAgenda("abrir", diaDe(li).eventos.find(x=>x.id===li.dataset.aqdup)); });
+}
+// F1407 · dois cliques (computador) ou dois toques (celular) no mesmo atendimento em até 400 ms abrem a ficha do cliente
+// (pedido do Paulo, 24.12.2026); o clique simples segue com o menu. Sem cliente no CRM, acaoEventoAgenda avisa.
+let ultToqueAgenda = {id:"", t:0};
+// clique fora ou Esc entre os dois zera a contagem: fechar o menu e voltar ao atendimento abre o menu, não a ficha
+document.addEventListener("pointerdown", e=>{ const el = e.target.closest && e.target.closest("[data-aqev],[data-aqdup]");
+  if(!el || (el.dataset.aqev||el.dataset.aqdup)!==ultToqueAgenda.id) ultToqueAgenda = {id:"", t:0}; }, true);
+document.addEventListener("keydown", ()=>{ ultToqueAgenda = {id:"", t:0}; }, true);
+function duploToqueAgenda(id){
+  const agora = Date.now(), duplo = ultToqueAgenda.id===id && agora-ultToqueAgenda.t < 400;
+  ultToqueAgenda = duplo ? {id:"", t:0} : {id, t:agora};
+  return duplo;
 }
 // F250 · A VAGA DO GOOGLE AGENDA. O escritório deixa no Google Agenda os horários disponíveis com o título do tipo
 // ("001", 45 minutos, ou "002", 30 minutos) e quem agenda troca esse título pelo nome do cliente. O Apps Script
@@ -66783,7 +66805,7 @@ function listaSemanaAgenda(r){
       ? `<li class="pzc-lin pzc-c-lemb aq-sem-vaga"><span class="pzc-dia"><b>${x.inicio}</b></span>
           <span class="pzc-o"><span class="pzc-sub">Vaga livre · ${rotVaga(x).replace(/^Livre · /,"")} · ${esc(nomeProf(prof(x)))}</span></span><span class="pzc-nat"></span>${av(x)}
           <button type="button" class="aq-vaga p-${prof(x)} t${x.tipo}" data-aqvaga="${esc(x.eventoId)}" data-aqsem="${d.data}" title="agendar o cliente neste horário">Agendar<span class="sr-only"> ${x.inicio} · ${rotVaga(x)} · ${esc(nomeProf(prof(x)))}</span></button></li>`
-      : `<li class="pzc-lin pzc-c-comp"><span class="pzc-dia"><b>${x.inicio}</b></span>
+      : `<li class="pzc-lin pzc-c-comp" data-aqdup="${esc(x.id)}" data-aqsem="${d.data}" title="dois cliques no nome abrem a ficha"><span class="pzc-dia"><b>${x.inicio}</b></span>
           <span class="pzc-o"><b class="pzc-t">${esc(nomeDoEvento(x))} · ${x.confirmado ? "confirmado" : "a confirmar"}</b><span class="pzc-sub">${x.modalidade==="remoto" ? "Por vídeo" : "Presencial"} · ${esc(nomeProf(prof(x)))}</span></span>
           <span class="pzc-nat"><span class="pz-pill pz-pill-compromisso">${esc(x.tipo||"")}</span></span>${av(x)}
           <button type="button" class="btn-mini" data-aqabrir="${esc(x.id)}" data-aqsem="${d.data}" title="Abrir o cliente">Abrir</button></li>`).join("")}</ul>`;

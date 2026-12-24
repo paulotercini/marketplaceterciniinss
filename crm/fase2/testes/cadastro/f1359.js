@@ -54,7 +54,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const folha = p => p.evaluate(() => document.getElementById("gd-if").contentDocument.querySelector("section").innerHTML);
   let { p, ctx } = await pagina({ viewport: { width: 1440, height: 900 } });
   conf("1 · o cartão Documentos diz o que falta e tem só o Gerar", /^Faltam \d+ campos: .*profissão/.test(await p.locator(".pcf-docs-imp .gd-sit").innerText())
-    && (await p.locator(".pcf-docs-imp button").allInnerTexts()).join("|") === "Gerar");
+    && (await p.locator(".pcf-docs-imp .db-cab button").allInnerTexts()).join("|") === "Gerar");
   await p.screenshot({ path: path.join(OUT, "1-cartao.png") });
   await p.locator(".pcf-docs-imp button", { hasText: "Gerar" }).click(); await p.waitForSelector("#gd-if"); await p.waitForTimeout(700);
   const bts = (await p.locator(".gd-bts button").allInnerTexts()).map(t => t.trim());
