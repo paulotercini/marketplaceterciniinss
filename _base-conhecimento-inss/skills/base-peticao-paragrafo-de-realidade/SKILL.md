@@ -1,6 +1,6 @@
 ---
 name: base-peticao-paragrafo-de-realidade
-description: "Parágrafo de Realidade, humanização ancorada em prova, componente obrigatório de toda petição do escritório em favor de pessoa física. Use SEMPRE ao redigir petição inicial, recurso inominado, apelação, embargos de declaração, mandado de segurança, réplica, memorial ou recurso ao CRPS, e SEMPRE que mencionar parágrafo de realidade, humanização da peça, mostrar a pessoa, mostrar e não rotular, dados pessoais verificáveis, prejuízo concreto para liminar, avaliação social BPC, Súmula 80 TNU, Tema 378 TNU, Tema 385 TNU, perspectiva de gênero. Regra dura, um único parágrafo antes dos pedidos, três a seis dados com ID, sem adjetivo inflado, última frase costurada ao requisito legal. Cruza com base-peticao-previdenciaria-padrao-visual, peticao-previdenciaria, revisao-peticao, perspectiva-genero-previdenciario, analise-bpc-loas, base-precedentes-catalogo-vinculantes e printscreen-impacto. NÃO use em peças puramente processuais sem juízo de valor sobre o direito, como juntada de documentos ou ciência."
+description: "Parágrafo de Realidade, humanização ancorada em prova, componente obrigatório de toda petição do escritório em favor de pessoa física. Use SEMPRE ao redigir petição inicial, recurso inominado, apelação, embargos de declaração, mandado de segurança, réplica, memorial ou recurso ao CRPS, e SEMPRE que mencionar parágrafo de realidade, humanização da peça, mostrar a pessoa, mostrar e não rotular, dados pessoais verificáveis, prejuízo concreto para liminar, avaliação social BPC, Súmula 80 TNU, Tema 378 TNU, Tema 385 TNU, perspectiva de gênero. Regra dura, um único parágrafo antes dos pedidos, dois a quatro dados provados, sem adjetivo inflado, última frase costurada ao requisito legal. Cruza com base-peticao-previdenciaria-padrao-visual, peticao-previdenciaria, revisao-peticao, perspectiva-genero-previdenciario, analise-bpc-loas, base-precedentes-catalogo-vinculantes e printscreen-impacto. NÃO use em peças puramente processuais sem juízo de valor sobre o direito, como juntada de documentos ou ciência."
 ---
 
 # Parágrafo de Realidade. Humanização Ancorada em Prova
@@ -9,7 +9,7 @@ description: "Parágrafo de Realidade, humanização ancorada em prova, componen
 
 O julgador federal decide dezenas de causas previdenciárias por dia. Ele conhece a lei, os temas e os formulários. O que ele não conhece é a pessoa. A peça que apresenta apenas teses disputa a atenção com outras cem peças idênticas. A peça que mostra a pessoa por trás do número do benefício transforma o processo em um caso, e caso é o que o julgador carrega ao redigir a decisão. A realidade da vida do segurado, quando documentada e bem contada, converte a subsunção fria em juízo de justiça. É o elemento que mais convence, porque não se rebate em contrarrazões. O INSS impugna teses. Não impugna a vida provada nos autos.
 
-A pesquisa confirma a regra (Onda 160). O julgador organiza a prova em uma história causal e escolhe a versão mais coerente (Pennington e Hastie, 1992), e a linguagem menos emocional obteve mais votos na Suprema Corte americana, com controle da qualidade do caso (Black e outros, 2016). Por isso o parágrafo liga cada elo da história ao ID do documento e deixa a força no fato, sem adjetivo. Detalhe na seção "Persuasão com base empírica" de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+A pesquisa confirma a regra (Onda 160). O julgador organiza a prova em uma história causal e escolhe a versão mais coerente (Pennington e Hastie, 1992), e a linguagem menos emocional obteve mais votos na Suprema Corte americana, com controle da qualidade do caso (Black e outros, 2016). Por isso a força fica no fato provado, sem adjetivo. Detalhe na seção "Persuasão com base empírica" de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
 
 ## Regra de acionamento
 
@@ -23,15 +23,15 @@ Um único parágrafo, ao final da última seção argumentativa, imediatamente a
 
 Passo 1, colher. Varrer os autos atrás de dados pessoais verificáveis. Fontes típicas. O laudo pericial, com idade, escolaridade, profissão habitual, comorbidades e medicamentos. O CNIS, com a trajetória laboral, a natureza braçal dos vínculos e o tempo fora do mercado. O CadÚnico e a análise de renda do INSS, com miserabilidade, composição familiar e data de inscrição. A procuração, onde a assinatura a rogo prova analfabetismo. O processo administrativo, com o histórico de indeferimentos, filas e exigências. O endereço, que revela zona rural e distância dos serviços. Certidões e documentos civis.
 
-Passo 2, selecionar. Escolher entre três e seis dados, os mais reveladores da barreira ou da necessidade que sustenta o requisito legal em disputa. Menos que três não constrói imagem. Mais que seis dilui.
+Passo 2, selecionar. Escolher de dois a quatro dados, os que mais revelam a barreira ou a necessidade ligada ao requisito em disputa. Dado que já apareceu na peça não se repete.
 
-Passo 3, converter em imagem concreta. Cada dado entra como fato nu, com o documento identificado por ID entre parênteses. O leitor deve enxergar a pessoa. Regra de ouro, mostrar e não rotular. Em vez de dizer que a autora é vulnerável, dizer que ela assinou a própria procuração a rogo porque não sabe ler.
+Passo 3, converter em imagem concreta. Cada dado entra como fato nu, com o ID apenas do dado que ainda não foi provado no texto. O leitor deve enxergar a pessoa. Regra de ouro, mostrar e não rotular. Em vez de dizer que a autora é vulnerável, dizer que ela assinou a própria procuração a rogo porque não sabe ler.
 
 Passo 4, costurar com a tese. A última frase liga a vida provada ao requisito jurídico da peça. A realidade nunca fica solta. Ela é a demonstração viva do impedimento, da barreira, da urgência ou da omissão que a peça denuncia.
 
 ## Regras invioláveis
 
-1. Cada fato tem suporte em documento dos autos, referenciado por ID. Fato sem prova não entra, por mais comovente que seja.
+1. Cada fato tem suporte em documento dos autos, conferido antes de redigir. Fato sem prova não entra, por mais comovente que seja.
 2. Nenhum adjetivo inflado. Proibido extrema necessidade, situação desesperadora, gravíssimo quadro. O fato certo dispensa o adjetivo.
 3. Nenhum melodrama e nenhum apelo à piedade. O tom é de constatação. A força vem da secura.
 4. Máximo de um parágrafo. A humanização espalhada pela peça vira ruído.
@@ -39,7 +39,7 @@ Passo 4, costurar com a tese. A última frase liga a vida provada ao requisito j
 6. Jamais inventar, arredondar ou presumir dado pessoal. Idade, datas, valores e diagnósticos saem do documento, nunca da memória.
 7. O parágrafo coroa a fundamentação técnica. Nunca a substitui. Peça sem tese não se salva com biografia.
 8. Verificar se algum dado fragiliza a tese, como vínculo recente no CNIS, renda não declarada ou contradição com o laudo. Dado que enfraquece a tese não entra no parágrafo, entra na análise estratégica do caso, e se o julgador o encontrará nos autos é enfrentado na fundamentação pela refutação antecipada, porque omitir prova contrária relevante viola o dever de veracidade (arts. 77, I, e 80, II, do CPC).
-9. Registro jurídico formal, como no restante da peça. A secura não autoriza linguagem coloquial. Escreve-se "iniciou o trabalho rural", e não "começou na roça"; "hipótese em que a regra dos pontos afasta o fator", e não "o caso que a regra dos pontos livra do fator". A régua completa está em `peticao-previdenciaria/references/ESTILO-MODELO.md`, seção Registro formal.
+9. Registro jurídico formal, como no restante da peça. A secura não autoriza linguagem coloquial. Escreve-se "iniciou o trabalho rural", e não "começou na roça"; "hipótese em que a regra dos pontos afasta o fator", e não "o caso que a regra dos pontos livra do fator". A régua completa está em `peticao-previdenciaria/references/ESTILO-MODELO.md`, seção 10.
 
 ## Exemplo aprovado
 

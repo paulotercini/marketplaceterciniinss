@@ -2,25 +2,20 @@
 
 Onda 133 (09/09/2026). Extraído da varredura de 343 mensagens do titular (173 diretas e 170 preservadas em resumos de sessões anteriores) e de 677 commits do repositório, com foco nas correções que ele fez a texto gerado. É a regra 10 do protocolo operacional, detalhada.
 
-## Regra primordial, o teste da função argumentativa (Onda 192, 10/12/2026)
+**Peça processual ou administrativa.** A redação segue um único arquivo, `peticao-previdenciaria/references/ESTILO-MODELO.md` (Manual único de redação da peça). Este padrão rege o chat, o parecer, o relatório, a anotação e a mensagem.
 
-Fixada pelo titular em 10/12/2026 como regra primordial, a partir de vídeo de ex-assessora de juízes sobre os vícios da peça redigida com inteligência artificial. Prevalece sobre as demais seções deste padrão quanto ao que entra no texto.
+## Regra primordial, o teste da função argumentativa
 
-O texto do escritório, peça, parecer ou resposta, passa pelo **teste da função argumentativa** antes da entrega. Para cada parágrafo, pergunta-se o que a argumentação perderia se ele fosse excluído. Se a resposta for nada, o parágrafo sai.
+Fixada pelo titular em 10/12/2026 e reforçada em 24/12/2026. Vale para peça, parecer e resposta.
 
-Antes de melhorar a redação, identifica-se a função de cada parágrafo e marcam-se os que podem sair sem prejuízo à tese. Depois, confere-se se a exclusão preserva os fatos, as provas, os fundamentos e os requisitos jurídicos. Cinco vícios saem sempre:
+Para cada parágrafo e, dentro dele, para cada data, documento, artigo e transcrição, pergunta-se o que o texto perderia sem o elemento. Se a resposta for nada, ele sai. **Na dúvida, sai**, e volta em uma frase se a conclusão ficar sem sustentação. Seis vícios saem sempre:
 
-1. **Adjetivo no lugar da prova** ("cristalinamente demonstrado", "flagrante ilegalidade"). Apresenta-se o elemento que demonstra, e o adjetivo sai.
-2. **Parágrafo genérico** que explica instituto jurídico e serviria a qualquer petição. Explica-se qual conduta do INSS violou a norma no caso concreto.
-3. **Repetição disfarçada de aprofundamento**, que reescreve a mesma conclusão com outras palavras.
-4. **Conclusão sem demonstração**, que afirma o direito comprovado sem indicar a prova, o dado e o fato do caso.
-5. **Antecipação de defesa não levantada** ("nem se diga que", "não se alegue que", "poder-se-ia objetar", "eventual alegação do INSS"), que refuta argumento ausente da contestação, do recurso e da decisão e entrega à parte contrária a matéria de defesa. A fragilidade se resolve pela prova e pelo fundamento positivo, sem nomear a objeção (Onda 195, 11/12/2026).
-
-A extensão acompanha a complexidade do caso, e o teste não autoriza retirar fato ligado a prova, requisito legal enfrentado, cálculo ou transição entre frases.
-
-**Restrição ao fato controvertido (Onda 205, 24/12/2026).** Na peça, o teste parte do mapa da controvérsia da skill `peca-fato-controvertido`. O parágrafo que não resolve ponto controvertido não tem função argumentativa e sai, e o requisito incontroverso entra em uma frase com o documento.
-
-**Como se aplica.** Na redação, o teste corre antes da medição mecânica (Fase 2 da `peticao-previdenciaria`). Na revisão, a `base-revisao-peticao-aprofundada` devolve o mapa de função argumentativa, parágrafo a parágrafo, com a decisão de manter, fundir ou excluir. A passada de enxugamento continua a reger o que nunca sai.
+1. **Adjetivo no lugar da prova** ("cristalinamente demonstrado"). O fato demonstra, e o adjetivo sai.
+2. **Parágrafo genérico**, que serviria a qualquer caso.
+3. **Repetição disfarçada de aprofundamento**, com a mesma conclusão em outras palavras.
+4. **Conclusão sem demonstração**, sem o fato que a sustenta.
+5. **Antecipação de defesa não apresentada** ("nem se diga que", "o INSS sustentará"). A fragilidade se resolve com prova, sem nomear a objeção.
+6. **Densidade**, o acúmulo de IDs, datas, artigos e citações que obriga a ler duas vezes.
 
 ## Os oito padrões de correção, com a evidência
 
@@ -56,19 +51,12 @@ A coluna Origem distingue o que o titular FIXOU do que foi PROPOSTO nesta Onda p
 | Anotação `(C)` no To Do | 2 a 3 linhas | Fixado, protocolo regra 1 |
 | Síntese do caso em petição | 2 a 3 linhas | Fixado, Onda 118 |
 | Componentes Visual Law por peça | 3 | Fixado, Onda 118 |
-| Petição inicial | 7 páginas, de preferência | Referência preferencial, Onda 181 |
-| Recurso inominado | 4 páginas, de preferência | Referência preferencial, Onda 181 |
-| Manifestação sobre laudo | 3 páginas, de preferência | Referência preferencial, Onda 181 |
-| Recurso ao CRPS | 3 páginas, de preferência | Referência preferencial, Onda 181 |
-| Embargos de declaração | 2 páginas, de preferência | Referência preferencial, Onda 181 |
-| Petição comum | 2 páginas, de preferência | Referência preferencial, Onda 181 |
-| Memorial | 2 páginas, de preferência | Referência preferencial, Onda 181 |
+| Peça processual ou administrativa | Quadro do `ESTILO-MODELO.md`, "A mesma peça em todos os ritos" | Titular, 24/12/2026 |
 | Jurisprudência transcrita em toda a peça | 1 página, 15 linhas por precedente, de preferência | Referência preferencial, Onda 181 |
 | Relatório médico ao médico assistente | 1 folha | Fixado, modelo Delgina |
 | Orientação ao cliente para perícia | 1 página | Fixado, Onda 96 |
 | Requerimento administrativo | 1 folha, de preferência | Referência preferencial, Onda 181 |
 | Transcrição de atendimento | Teste dos quatro elementos, sem contagem | Fixado, Onda 132 |
-| Mandado de segurança | 5 páginas e 4 seções, de preferência | Referência preferencial, Onda 181 |
 | Carta de retificação de PPP à empresa | 2 páginas, de preferência | Referência preferencial, Onda 181 |
 | Estudo pré-perícia e pré-audiência | 2 páginas | Proposto, a partir de "sem enrolação" |
 | Relatório de auditoria (PPP, laudo, CNIS, contestação, decisão) | 2 páginas, achados em ordem de gravidade | Proposto |
@@ -87,7 +75,7 @@ Segundo, aferir sobre o arquivo gerado. Em .docx, converter em PDF e contar pág
 
 Terceiro, estourou, não sai. Volta para o corte, com lista do que saiu. Excesso justificado por múltiplas matérias é admitido se declarado no relatório, matéria por matéria. Esta terceira regra vale para parecer, relatório, anotação e mensagem, e não para peça processual ou administrativa.
 
-Quarto, na peça processual ou administrativa a extensão é referência preferencial, e não limite obrigatório (Onda 181, determinação do titular de 17/10/2026). A peça tem a extensão que a compreensão de cada pedido exige. Dela sai apenas a repetição, e nunca fato, prova, cálculo, explicação de norma ou transição necessária à compreensão. Na dúvida, o trecho fica.
+Quarto, na peça processual ou administrativa vale o quadro de páginas do manual. O `medir_peca.py` admite até 25% acima e reprova além disso, salvo autorização do titular. O corte retira reforço, repetição e histórico não usado, e nunca o fato, a prova ou a conta do ponto controvertido, porque a peça de outubro de 2026, cortada para caber, deixou de ser compreendida.
 
 ## Os anti-padrões que geram folha
 
@@ -165,141 +153,30 @@ A regra vale para o chat, para o Cowork e para o relatório dos agentes ao titul
 `transcricao-atendimento` para o teste dos quatro elementos.
 `humanizador-tedson` para a passada final em todo texto em português.
 
-## Redação argumentativa das peças (Onda 135, 11/09/2026)
+## Redação da peça
 
-O titular avaliou as peças geradas e apontou dois defeitos que se somam. O primeiro é a prolixidade, já tratada na Onda 133. O segundo é a escrita truncada, feita de frases soltas que dificultam a compreensão, e ele foi claro ao dizer que quer linguagem formal e jurídica, mas simples, com argumentação desenvolvida e sem fórmulas vazias.
+O manual único reúne o que antes estava nas Ondas 135 a 205. Quatro decisões do titular explicam as regras e evitam que se volte atrás.
 
-### De onde veio o truncamento
+- **Truncado e prolixo são o mesmo defeito.** A frase picada nasce do corte de um texto que tinha ideias demais. A solução é escolher menos ideias, e não encurtar frases (setembro de 2026).
+- **O excesso de lei vinha do método.** Transcreve-se apenas o dispositivo cujo texto se discute (17/10/2026).
+- **Regra diluída não funciona.** Uma peça chegou a carregar 55 mil palavras de instrução, com medidas contraditórias. Por isso há um manual, e regra nova de redação altera o manual, sem criar seção em outra skill (24/12/2026).
+- **O cansaço vem da densidade.** Nas peças que o titular rejeitou em 24/12/2026, as frases tinham tamanho normal, e havia de 6 a 7 IDs, datas, artigos e citações por 100 palavras.
 
-A causa estava nas próprias regras do plugin. A seção de estilo das skills de petição mandava "parágrafos curtos" sem medida e "opiniões contundentes sem hesitação", e a regra dos dois-pontos trazia como exemplo correto uma frase picada em três períodos. Somadas, essas instruções produziam o texto telegráfico e adjetivado que o titular rejeitou. A correção retirou a contundência, fixou a medida do parágrafo e trocou o exemplo, de modo que o complemento que viria após os dois-pontos passe a integrar o período por conectivo ou subordinação.
+## Persuasão com base empírica
 
-### O estilo fixado
+A pesquisa de 26/09/2026 descartou a programação neurolinguística, sem base empírica (Witkowski, 2010), e adotou as técnicas abaixo, sempre sobre fato verdadeiro e provado.
 
-A peça é escrita em estilo formal, técnico e argumentativo, e o titular dispensa padrão jurídico único e obrigatório. O que ele exige é clareza, com frases diretas e parágrafos bem organizados, argumentação ligada aos fatos, persuasão sóbria, fundamentação seletiva e pedidos específicos.
+1. **Fluência.** O texto lido sem esforço é julgado mais crível, e a palavra rebuscada reduz a credibilidade (Oppenheimer, 2006; Flammer, 2010).
+2. **Narrativa.** O julgador organiza a prova em uma história de causa e consequência e escolhe a mais coerente (Pennington e Hastie, 1992; Chestek, 2010).
+3. **Concretude.** O gesto de trabalho e o número que decide convencem mais do que a categoria genérica (Hansen e Wänke, 2010). Um número, e não uma lista deles.
+4. **Ancoragem.** O primeiro número lido é o do segurado, sempre provado (Englich, Mussweiler e Strack, 2006).
+5. **Primazia.** O argumento mais forte abre, e o fraco não entra, porque dilui o forte (Scalia e Garner, 2008).
+6. **Refutação do que consta dos autos.** O argumento já apresentado e respondido obriga o enfrentamento (art. 489, § 1º, IV, do CPC; Allen, 1991). A defesa ainda não apresentada não é nomeada.
+7. **Coerência.** O que o INSS já reconheceu serve de premissa.
+8. **Sobriedade.** Intensificador e linguagem emocional se associam a pior resultado (Long e Christensen, 2008; Black e outros, 2016).
+9. **Enquadramento.** A pretensão é aplicação ordinária da norma, e não exceção. É inferência do escritório a partir de Guthrie, Rachlinski e Wistrich (2001).
 
-**Clareza.** Frases completas, de 12 a 25 palavras, encadeadas por conectivo ou subordinação, sem rebuscamento e sem telegrama (medida fixada na Onda 157). O parágrafo tem de quatro a cinco linhas, no máximo seis, desde a Onda 163, e desenvolve uma única ideia do começo ao fim em frases ligadas por transições.
-
-**Argumentação ligada aos fatos.** O parágrafo típico diz o que aconteceu, aponta a prova que sustenta a afirmação, com o ID do documento, e explica como a norma se aplica ao caso. Os três elementos aparecem juntos, na ordem em que o julgador precisa deles.
-
-**Persuasão sóbria.** Demonstram-se os erros e as consequências jurídicas com precisão, e não com adjetivos. O exemplo do titular resume a diferença. Em vez de "a decisão combatida revela-se manifestamente absurda e afronta os mais basilares princípios de justiça", escreve-se "a decisão não examinou o documento apresentado pela parte autora, embora seu conteúdo seja relevante para a análise do requisito controvertido".
-
-**Fundamentação seletiva.** Usa-se o dispositivo ou precedente relevante e explica-se a relação dele com o pedido. A citação exaustiva de artigos foi apontada pelo titular como um dos defeitos, e o texto mais curto vale mais do que o texto cheio de referências.
-
-**Pedidos específicos.** Cada pedido formula uma providência coerente com os fatos e com a fundamentação, nomeando o objeto e o fundamento.
-
-### Anti-padrões do truncamento
-
-Sequência de três ou mais frases com menos de doze palavras e sem conectivo entre elas. Parágrafo de uma frase que apenas anuncia o que o próximo vai dizer. Frase-decreto que reafirma a anterior com um adjetivo a mais. Período partido ao meio para evitar dois-pontos. Enumeração de dispositivos legais em sequência, sem uma frase que explique a aplicação de cada um.
-
-### Aferição na revisão
-
-A Camada 6 da `base-revisao-peticao-aprofundada` passa a medir, além da extensão, o tamanho dos parágrafos e a fluidez das frases. Parágrafo com mais de seis linhas (65 palavras, Onda 163) é achado IMPORTANTE. Sequência de frases soltas é achado IMPORTANTE. Dispositivo citado sem explicação de aplicação é achado MENOR, e cinco ou mais na mesma seção elevam a IMPORTANTE.
-
-### Nota de honestidade
-
-As regras das Ondas 126 a 133 foram escritas no ritmo de quem as escreveu, com veredito na frente e frase curta, e esse ritmo contaminou o plugin. O titular percebeu no resultado. Esta seção e as regras reescritas na Onda 135 foram redigidas no estilo que ele pediu, para que a própria skill sirva de exemplo do que manda fazer.
-
-## Por que as regras não pegavam, e a arquitetura nova (Onda 138, 16/09/2026)
-
-O titular relatou que tentou skills, personalização e prompts para obter parágrafos de três a quatro linhas e texto menos truncado, sem resultado. A causa não era falta de regra. Era a forma como a regra chegava ao modelo.
-
-**Diluição.** Ao redigir uma petição, o modelo recebia cerca de quarenta mil palavras de instrução somando as skills que disparam, e a regra de extensão era uma frase entre elas. Dentro da própria skill de petição, o estilo ocupava setecentas palavras contra quatro mil e quinhentas de mecânica de docx-js e tabelas.
-
-**Redação dentro de código.** A peça era escrita dentro de chamadas `new Paragraph({children:[new TextRun(...)]})`, com a atenção do modelo na sintaxe e não na prosa.
-
-**Medida errada.** "Três linhas" na cabeça do modelo é linha de tela, de sessenta a oitenta palavras. No papel do escritório, medido em 16/09/2026 com soffice e pdftotext em Bookman Old Style 12, A4, margens da skill, recuo de 2 cm e espaçamento 1,5, uma linha tem cerca de DEZ palavras. Trinta palavras são três linhas, quarenta são quatro. O modelo escrevia o dobro do que cabia, a revisão mandava cortar, e o corte produzia o texto picado. Prolixidade e truncamento eram o mesmo defeito, antes e depois do corte.
-
-**Nenhuma verificação mecânica.** Toda regra era prosa instruindo prosa, sem script que medisse e devolvesse.
-
-### O que mudou
-
-Três fases separadas na `peticao-previdenciaria`. Redigir em Markdown puro. Medir com `scripts/medir_peca.py`, que devolve PASSA ou FALHA com a lista exata dos parágrafos fora do padrão calibrado, das sequências de frases curtas, dos adjetivos de intensidade, das fórmulas vazias, dos documentos sem ID, dos dispositivos sem explicação e do orçamento de páginas. Converter com `scripts/md2docx.js`, que aplica todo o padrão visual de forma determinística. A skill caiu de 8.600 para 4.000 palavras, o espelho visual de 10.600 para 400, e a mecânica foi para `references/MECANICA-DOCX.md` e `references/VISUAL-LAW.md`.
-
-O teto do medidor passou de 45 para 65 palavras na Onda 163, a pedido do titular, porque o teto antigo obrigava o modelo a comprimir fato, prova, norma e consequência em duas frases e produzia o texto picado. Ajustável em uma constante do script.
-
-A Camada 6 da revisão roda o mesmo medidor antes de qualquer outra camada.
-
-## Calibragem de 29/09/2026 (Onda 163)
-
-O titular relatou que as peças continuavam truncadas e de difícil compreensão, e aprovou a calibragem em que o parágrafo passa a ter de quatro a cinco linhas, com teto de seis, a frase de 15 a 35 palavras e as transições se tornam obrigatórias. Também aprovou a retirada de proibições sem utilidade no texto jurídico formal, como a vedação absoluta de dois-pontos e a lista que tratava termos técnicos como adjetivos. As medidas, a lista de transições, o que continua vedado e os parágrafos-modelo estão em `peticao-previdenciaria/references/ESTILO-MODELO.md`.
-
-## Linguagem do juízo de Catanduva (Onda 176, 10/10/2026)
-
-O titular aprovou o Manual de Redação Jurídica do Escritório Tercini, extraído de nove decisões da Vara Federal e do JEF de Catanduva. As peças passam a usar a linguagem do juízo, isto é, o vocabulário, os conectores e a sequência de raciocínio que ele usa ao sentenciar, para que o juiz leia na petição o modo como o próprio juízo escreve. A formatação do escritório não muda. O manual está em `peticao-previdenciaria/references/ESTILO-MODELO.md`, e as medidas passam a ser frase de 15 a 30 palavras, até 40 quando preciso, e parágrafo de 30 a 55 palavras, com teto de 65.
-
-## Perfil decisório do juízo de Catanduva (Onda 179, 16/10/2026)
-
-O titular determinou a leitura de todas as sentenças e decisões do juízo de Catanduva guardadas no CRM, para que a peça traga o que o juízo escreveria. Foram lidas 78, que corrigiram a premissa do juiz único da Onda 176, porque o juízo tem três modelos de texto, do titular, das substitutas e da assessoria do JEF. O perfil, os blocos-modelo literais por matéria e os critérios de decisão estão na skill `base-juizo-catanduva`, e o agente `juiz-catanduva` simula a sentença antes do protocolo. As medidas do escritório não mudam, porque a frase do juízo, de cerca de 40 palavras, é mais longa do que a fluência de leitura recomenda.
-
-## Registro formal (12/10/2026)
-
-O titular determinou que toda escrita jurídica do escritório, peça, parecer e Parágrafo de Realidade, evite coloquialismo e palavra informal, e corrigiu ele próprio onze expressões de uma peça ("só" por "apenas", "chega a" por "alcança", "mostra" por "indica", "começou na roça" por "iniciou o trabalho rural", entre outras). A tabela completa está em `peticao-previdenciaria/references/ESTILO-MODELO.md`, seção Registro formal, e o `medir_peca.py` aponta as formas já corrigidas. A orientação ao cliente segue o padrão 7, linguagem simples, que não se confunde com linguagem informal.
-
-Em 17/10/2026 o titular acrescentou três correções, com o exemplo em `ESTILO-MODELO.md`, seção A frase. O recurso "foi interposto" e o requerimento "foi protocolado", e nunca "havia chegado". A norma "determina", "dispõe" ou "estabelece", e nunca "manda". O órgão se nomeia por extenso em todas as ocorrências, Junta de Recursos e Câmara de Julgamento, e nunca "a Junta" ou "a Câmara". O `medir_peca.py` aponta as três formas.
-
-## A mesma escrita em todos os ritos (Onda 184, 18/10/2026)
-
-O titular determinou que todas as peças mantenham a mesma integridade de escrita, e não apenas a petição inicial, e que o recurso administrativo use linguagem mais simples, com artigo apenas quando extremamente necessário. O `ESTILO-MODELO.md` ganhou o quadro "A mesma peça em todos os ritos", que diz o que cada peça transcreve. Embargos e manifestação sobre laudo não transcrevem lei, e o recurso ao CRPS cita a norma por remissão curta. O medidor acusa a lei em bloco nessas peças. O prazo dos embargos no CRPS é de 30 dias (art. 92, § 2º, do Regimento Interno).
-
-## Modelos Ouro 3.0 (Onda 183, 18/10/2026)
-
-O titular aprovou os três pilotos e determinou a correção dos demais modelos pelas regras da Onda 182. A pasta `Acervo de Modelos\Modelos Ouro 3.0` do Drive reúne os 72 modelos nas mesmas 14 subpastas da versão 2.0, que permanece intacta como histórico e saiu do MCP acervo. Cada modelo transcreve no máximo um dispositivo por seção, narra os fatos com data, documento e número e segue a sequência do juízo de Catanduva. Os pontos que dependem de conferência ficam marcados "conferir antes de usar" no próprio modelo.
-
-## Fatos primeiro e lei na medida (Onda 182, 17/10/2026)
-
-O titular pediu texto direto, jurídico e formal, sem enrolação e sem excesso de lei, com preferência pelos fatos e pelo seu detalhamento, e aprovou a revisão do `ESTILO-MODELO.md`. A análise mostrou que o excesso de lei vinha do método, que mandava transcrever o artigo em toda seção de direito, e que o fato resumido vinha da falta de regra de conteúdo para os fatos. O manual passou a ter a seção "Os fatos primeiro, e detalhados" (ordem cronológica, atividade pelos gestos e pela jornada, limitação pelo que a pessoa deixou de conseguir fazer, quadro de períodos) e a seção "A lei na medida" (transcrição apenas do dispositivo contestado pelo INSS, no máximo um por seção, e remissão na frase para o restante). A regra "uma informação nova por frase" deu lugar a "cada frase acrescenta um fato ou a consequência do anterior". Saíram do método as fórmulas "senão vejamos", "decisão precipitada da Autarquia Federal", "Sentindo-se lesada [...] socorrer ao amparo do Poder Judiciário", "lhe sendo cabível", "devidamente comprovado" e "como medida de direito e de justiça", e o `medir_peca.py` passou a apontá-las, assim como dois ou mais artigos transcritos em recuo na mesma seção. O manual trocou o histórico das calibragens por dois trechos-modelo completos, e o exemplar da petição inicial de incapacidade deixou de transcrever cinco artigos.
-
-## Método Tercini de petição (Onda 174, 04/10/2026)
-
-O titular entregou o seu próprio modelo de petição inicial de benefício por incapacidade e determinou que todas as peças, em todos os temas, sigam a forma e a escrita dele. O método extraído está em `peticao-previdenciaria/references/METODO-PETICAO-TERCINI.md` e prevalece sobre o `ESTILO-MODELO.md` na estrutura, nas fórmulas e na voz, mantidas as medidas da Onda 163. A petição inicial tem ordem fixa (inexistência de ação com o mesmo objeto, fatos com a subseção do fato decisivo, direito do benefício, requerimentos, valor da causa, fecho e quesitos), a parte é "a Parte Autora", o INSS é "a Autarquia Federal" depois da primeira menção, o documento vem com emitente, data e trecho literal em negrito e itálico, a lei é transcrita antes de aplicada e o fecho é "Termos em que," e "Pede deferimento.". Os 72 Modelos Ouro 2.0 foram reescritos no método na mesma data.
-
-## Persuasão com base empírica (Onda 157, 26/09/2026)
-
-O titular pediu escrita de fácil interpretação, formal e jurídica, mas extremamente convincente, e sugeriu a programação neurolinguística. A pesquisa descartou a PNL e adotou nove técnicas, oito com eficácia medida em juízes, advogados ou leitores em geral e uma por inferência declarada, todas aplicadas sobre fato verdadeiro e prova que está nos autos. A Onda 160 incorporou o estudo de consolidação do titular, com o fundamento clássico, os limites do CPC e as cautelas sobre a evidência.
-
-### Por que a PNL ficou de fora
-
-A revisão de Witkowski (2010), que examinou trinta e cinco anos de pesquisa sobre o método, concluiu que a base empírica não sustenta as afirmações da PNL. As técnicas típicas, como o comando embutido, a pressuposição oculta e o espelhamento, são percebidas pelo julgador experiente como manobra e corroem a credibilidade do advogado. O que a PNL divulga como ancoragem e enquadramento vem da psicologia cognitiva, e é dessa fonte que as regras abaixo foram tiradas.
-
-### Fundamento clássico (Onda 160)
-
-Aristóteles, na Retórica, separou o caráter de quem fala, a demonstração racional e a disposição do ouvinte. Na petição, o caráter se constrói por precisão, porque cada dado correto com ID aumenta a confiança do julgador no dado seguinte, e a disposição do ouvinte nasce do fato documentado, sem adjetivo que a anuncie. Perelman e Olbrechts-Tyteca, no Tratado da Argumentação, mostraram que a argumentação eficaz parte dos acordos que o auditório já aceita, e no processo previdenciário esses acordos estão no CNIS, no resumo de tempo e no reconhecimento administrativo do próprio INSS.
-
-O juiz federal e o conselheiro do CRPS formam um auditório técnico, com volume alto de processos e pouco tempo por peça. Por isso o raciocínio precisa ficar visível na primeira leitura, e a pesquisa empírica abaixo converge com essa lição da retórica clássica.
-
-### As nove técnicas
-
-**1. Fluência de leitura.** O texto lido sem esforço é julgado mais crível, e a palavra rebuscada usada sem necessidade faz o autor parecer menos inteligente (Oppenheimer, 2006). Em pesquisa com cerca de oitocentos juízes, a linguagem simples venceu o estilo forense tradicional com folga (Flammer, 2010), e a legibilidade da peça se correlacionou com o êxito em pedidos de julgamento antecipado na justiça federal americana (Spencer e Feldman, 2018). Por isso a palavra comum vem antes da rara, e o termo técnico entra quando é o nome exato da coisa.
-
-**2. Narrativa.** Em estudo com noventa e cinco juízes, assessores e advogados de tribunais recursais, 64% consideraram mais persuasiva a peça que conta a história do caso, e entre juízes com mais de quinze anos de carreira a preferência chegou a 73% (Chestek, 2010). Pennington e Hastie (1992) mostraram que o julgador organiza a prova em uma história causal e escolhe a versão mais coerente, e que a mesma prova apresentada em ordem narrativa teve mais força do que em ordem de testemunha. Os fatos são narrados como sequência de causa e consequência, com o segurado como agente concreto, e o Parágrafo de Realidade cumpre essa função sem apelo sentimental.
-
-**3. Concretude.** A mesma afirmação redigida em termos concretos é julgada mais verdadeira do que a sua versão abstrata (Hansen e Wänke, 2010). A frase "exposição a ruído de 89 dB(A) na prensa hidráulica, de 2005 a 2023, conforme o PPP de ID 4521" convence mais do que "exposição habitual a agentes nocivos", e por isso número, data, ID, nome do agente e gesto de trabalho substituem a categoria genérica.
-
-**4. Ancoragem.** Juízes e promotores com mais de dez anos de carreira deslocaram a pena na direção de um número sabidamente aleatório, e a experiência não reduziu o efeito (Englich, Mussweiler e Strack, 2006). Em estudo posterior, a primeira cifra apresentada ganhou peso desproporcional e contaminou até a proposta da parte contrária (Englich, 2006), e no processo previdenciário essa primeira cifra costuma ser a do INSS, no indeferimento ou no resumo de tempo. O primeiro número que o julgador lê na peça é o do segurado, como o tempo total apurado, a DIB pretendida ou o grau de deficiência, e o número do INSS aparece depois, já em confronto. A âncora é sempre dado provado, porque a âncora inflada destrói a credibilidade quando descoberta.
-
-**5. Primazia.** O leitor forma juízo cedo e lê o restante para confirmá-lo, de modo que o argumento mais forte abre a peça e cada seção, como recomendam Scalia e Garner em Making Your Case (2008). O argumento fraco não entra para fazer volume, porque dilui o forte, e o pedido final retoma com as mesmas palavras a tese anunciada na síntese.
-
-**6. Refutação do argumento apresentado nos autos.** A mensagem que apresenta o argumento contrário e o refuta persuade mais do que a que o ignora (Allen, 1991), mas a peça refuta apenas o argumento que a parte contrária ou o julgador já apresentaram, na contestação, no recurso, no parecer, no laudo pericial ou na decisão atacada, indicado pelo ID e nomeado como foi formulado. A objeção nos autos refutada em parágrafo próprio cria o dever de enfrentamento do art. 489, § 1º, IV, do CPC e base concreta para embargos por omissão. **É vedado o parágrafo que antecipa argumento ainda não levantado** ("nem se diga que", "não se alegue que", "poder-se-ia objetar", "eventual alegação do INSS"), porque entrega ao INSS a matéria de defesa que ele não apresentou (Onda 195, decisão do titular de 11/12/2026). A fragilidade previsível se resolve no próprio fundamento positivo, com a prova que a afasta, como o PPP que registra a técnica de medição e a ineficácia do EPI, sem nomear a objeção. A simulação da defesa continua nos conferentes internos (`red-team-peticao`, `julgador-opositor`), e o resultado orienta o reforço da prova, nunca um parágrafo da peça.
-
-**7. Coerência com o que o INSS já reconheceu.** O julgador aceita com mais facilidade a conclusão que decorre de premissa admitida pela própria parte contrária, que é a lição dos acordos prévios de Perelman. O tempo averbado, a carência, a qualidade de segurado, o vínculo no CNIS, o enquadramento feito em processo anterior e o laudo do perito do INSS servem de ponto de partida, e a controvérsia fica reduzida ao único ponto que resta, deslocando para a autarquia o ônus de explicar a incoerência. Esta técnica não tem medição específica em juízes e se apoia na teoria da argumentação e na delimitação do controvertido que o escritório já usa na réplica.
-
-**8. Credibilidade pela precisão.** O uso de intensificadores como "claramente" e "manifestamente" se associou a menor chance de reforma em recursos (Long e Christensen, 2008, citados por Spencer e Feldman, 2018). Em 1.677 casos da Suprema Corte americana, a parte que usou linguagem menos emocional obteve mais votos, mesmo com controle da qualidade do caso, e os autores atribuem o efeito à credibilidade que a sobriedade transmite (Black, Hall, Owens e Ringsmuth, 2016). A força do texto vem do dado exato e da consequência jurídica demonstrada, e o `medir_peca.py` já marca os intensificadores.
-
-**9. Enquadramento como aplicação de regra.** Guthrie, Rachlinski e Wistrich (2001) testaram 167 juízes federais americanos e constataram que ancoragem, enquadramento e outros três vieses afetaram as decisões, e que a mesma proposta recebeu respostas diferentes conforme foi apresentada como ganho ou como perda. A transposição para a petição é inferência do escritório, sem medição própria, e recomenda descrever a pretensão como aplicação ordinária de norma e de precedente vinculante, com a regra geral antes da particularidade do caso, e nunca como pedido de exceção.
-
-### Limite ético e processual
-
-Toda técnica opera sobre a ordem e a clareza da prova existente, nunca sobre o seu conteúdo. O art. 77, I, do CPC impõe o dever de expor os fatos conforme a verdade, o art. 80, II, qualifica como litigância de má-fé a alteração da verdade dos fatos, e os arts. 5º e 6º acrescentam a boa-fé e a cooperação, ao lado do dever de veracidade e lealdade do Código de Ética e Disciplina da OAB (Resolução CFOAB 02/2015).
-
-Por isso nenhuma técnica autoriza omitir documento desfavorável que o julgador encontrará nos autos, arredondar número a favor do segurado ou atribuir ao INSS reconhecimento que ele não fez. A ancoragem pelo número do segurado é lícita porque o número consta dos autos, e seria ilícita se o dado fosse inflado ou retirado de contexto. Os arts. 371 e 489, § 1º, do CPC obrigam o juiz a expor as razões do convencimento, o que favorece a persuasão racional e documentada e afasta o apelo que não se verifica nos autos.
-
-### Cautelas sobre a evidência
-
-Quase todos os estudos citados foram feitos nos Estados Unidos e na Alemanha, e não há pesquisa equivalente com juízes federais brasileiros ou conselheiros do CRPS, de modo que a transposição depende de inferência. Os estudos sobre petições reais medem correlação, e Long e Christensen não encontraram relação entre legibilidade e êxito em apelação, resultado que diverge do obtido por Spencer e Feldman em primeira instância. As técnicas são método convergente com a retórica clássica, sem garantia de resultado, porque o mérito probatório continua a decidir a causa e a técnica apenas aumenta a chance de que o julgador o perceba.
-
-### Fontes
-
-Witkowski, T., Thirty-Five Years of Research on Neuro-Linguistic Programming, Polish Psychological Bulletin, 2010. Oppenheimer, D., Consequences of erudite vernacular utilized irrespective of necessity, Applied Cognitive Psychology, 2006. Flammer, S., Persuading Judges, Legal Writing, v. 16, 2010. Spencer, S. e Feldman, A., Words Count, Legal Writing, 2018. Chestek, K., Judging by the Numbers, Legal Communication & Rhetoric: JALWD, 2010. Hansen, J. e Wänke, M., Truth From Language and Truth From Fit, Personality and Social Psychology Bulletin, 2010. Englich, B., Mussweiler, T. e Strack, F., Playing Dice With Criminal Sentences, Personality and Social Psychology Bulletin, 2006. Allen, M., Meta-analysis comparing the persuasiveness of one-sided and two-sided messages, Western Journal of Speech Communication, 1991. Scalia, A. e Garner, B., Making Your Case, 2008. Aristóteles, Retórica. Perelman, C. e Olbrechts-Tyteca, L., Tratado da Argumentação. Pennington, N. e Hastie, R., Explaining the Evidence, Journal of Personality and Social Psychology, v. 62, 1992. Englich, B., Blind or Biased?, Law & Policy, v. 28, 2006. Guthrie, C., Rachlinski, J. e Wistrich, A., Inside the Judicial Mind, Cornell Law Review, v. 86, 2001. Long, L. e Christensen, W., Clearly, Using Intensifiers Is Very Bad, or Is It?, Idaho Law Review, v. 45, 2008. Black, R., Hall, M., Owens, R. e Ringsmuth, E., The Role of Emotional Language in Briefs Before the U.S. Supreme Court, Journal of Law and Courts, v. 4, 2016. Estudo de consolidação do titular, "Formas de convencimento na advocacia previdenciária", 26/09/2026.
+**Limites.** Nenhuma técnica autoriza alterar fato, arredondar número ou omitir do titular documento desfavorável (arts. 5º, 77, I, e 80, II, do CPC). Os estudos são estrangeiros e medem correlação, sem garantia de resultado.
 
 ## Médicos Conferentes e a linguagem do parecer clínico (Onda 141, 17/09/2026)
 

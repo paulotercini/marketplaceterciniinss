@@ -12,9 +12,9 @@
 "O segurado tem direito ao benefício em razão do princípio da dignidade da pessoa humana, fundamento da República Federativa do Brasil (art. 1º, III, CF)."
 
 **Exemplo PRÓ.**
-"O segurado, idoso de 67 anos, autista (CID F84.0, laudo ID 13476890), reside sozinho em casa cedida sem renda própria há 8 meses (declaração ID 13476891), o que configura situação de risco social que demanda proteção pelo BPC (art. 20 LOAS), à luz da dignidade da pessoa humana (art. 1º III CF) como parâmetro de aplicação concreta."
+"A Parte Autora tem 67 anos, é autista e vive sozinha em casa cedida. Está sem renda há oito meses (ID 13476891)."
 
-**Correção.** Sempre conectar o princípio ao fato verificado por documento.
+**Correção.** Substituir o princípio pelo fato provado, que dispensa a citação.
 
 ## 2. Pedidos Sem Correspondência com Fatos
 
@@ -56,9 +56,9 @@ Argumento exposto uma vez de forma estruturada com referência ao documento, sem
 "O autor é incapaz para o trabalho."
 
 **Exemplo PRÓ.**
-"O autor é incapaz para o trabalho, conforme atesta o laudo do reumatologista Dr. João da Silva CRM/SP 123456 (ID 13476890) de 15/03/2026 que diagnosticou fibromialgia (CID M79.7) com FIQ 84 indicando severidade alta."
+"A reumatologista afastou a Parte Autora por seis meses porque a dor a impede de manter o trabalho de diarista (ID 13476890)."
 
-**Correção.** Vincular cada tese a documento por ID.
+**Correção.** Indicar o documento que decide a tese e o que ele demonstra, sem emitente, registro, CID ou data que não alterem a decisão.
 
 ## 5. Argumentação Genérica (Regra Tipografia Jurídica)
 
@@ -180,7 +180,7 @@ Negrito apenas em fatos-chave, elementos de prova e argumentos centrais.
 
 **Não se aplica.** Seções "DO DIREITO" ou "DOS EFEITOS FINANCEIROS", naturalmente técnicas.
 
-**Correção.** Reescrever fatos em linguagem direta, frases curtas, cronologia clara e referência a documentos por ID.
+**Correção.** Reescrever fatos em linguagem direta, frases curtas e cronologia clara, com ID apenas no documento que decide.
 
 ## 14. Cotejo Analítico Ausente em PUIL (NOVO - Onda 30)
 
