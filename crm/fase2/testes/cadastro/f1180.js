@@ -125,7 +125,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     api = async (u, op) => { if (/caso_claude/.test(u)) { corpo = JSON.parse(op.body); return { texto: "ok" }; } return o(u, op); };
     try { await perguntarIA("cli:" + c, "o que foi combinado?", t); } finally { api = o; } return corpo ? corpo.pedido : ""; }, [cliId, tema]);
   const txt = s => p.evaluate(q => [...document.querySelectorAll(q)].map(e => e.textContent.replace(/\s+/g, " ").trim()).join(" | "), s);
-  const abas = () => p.evaluate(() => [...document.querySelectorAll(".mt")].filter(b => b.offsetParent).map(b => b.textContent.trim()));
+  // F1416 · a etapa saiu do menu e é item do Casos ▾: a "aba" da etapa conta como presente quando o item está na lista
+  const abas = () => p.evaluate(() => { const t = [...document.querySelectorAll(".mt")].filter(b => b.offsetParent).map(b => b.textContent.trim());
+    const bt = document.getElementById("btn-processos"); if (!bt) return t;
+    bt.click(); const it = document.querySelector("#menu-processos .mp-un b"); const u = etapaUnidade(clienteAberto); fecharMenuProcessos();
+    return it && u ? [...t, UN_ABA[u.etapa]] : t; });
   const selo = () => txt("#detalhe .cli-st");
   const avisoTxt = () => p.evaluate(() => ["aviso", "aviso-extra"].map(id => (document.getElementById(id) || {}).textContent || "").join(" "));   // VIS-03 · com Desfazer na tela, o aviso novo vai ao #aviso-extra
 
@@ -134,6 +138,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("a ficha da futura abre na aba da etapa", await p.evaluate(() => abaAtiva === ABA_UNIDADE && !!document.querySelector(".painel.ativo .un")));
   const aE = await abas();
   conf(`o menu tem a aba Futura (${aE.join(", ")})`, aE.includes("Futura"));
+  conf("F1416 · sem aba da etapa no menu; a Futura é item do Casos ▾", await p.locator(".mt-un").count() === 0);
+  await p.click("#btn-processos"); await p.click("#menu-processos .mp-un"); await p.waitForTimeout(300);
+  conf("F1416 · o item Aposentadoria futura do Casos ▾ abre a unidade", await p.evaluate(() => abaAtiva === ABA_UNIDADE && !!document.querySelector(".painel.ativo .un")));
   conf("o selo ao lado do nome diz Aposentadoria futura", /^Aposentadoria futura$/.test(await selo()) && !(await p.evaluate(() => document.querySelector(".un-cab"))));
   conf("Pergunte à IA no alto, sobre a aposentadoria futura", await p.evaluate(() => { const u = document.querySelector(".un"), b = u.querySelector(".ia-barra"), g = u.querySelector(".un-grade");
     return !!b && !!g && (b.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING) && /aposentadoria futura/.test(b.querySelector("input").placeholder); }));
