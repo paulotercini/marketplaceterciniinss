@@ -8638,7 +8638,7 @@ html[data-sem-cad] .cad-campo > label{cursor:default}
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.50</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.53</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -28067,7 +28067,7 @@ function pintarFicha(){
       ${/* F1168 · o item Pré-caso saiu do menu (pedido do Paulo, 10.12): o pré-caso aparece em Casos como "Em formação", e o Novo pré-caso mora lá */""}
       ${ksR.length || pcDaFicha(c).n || (!soIdentificacao() && podeAtender()) ? `<button class="mt mt-proc ${abaAtiva===2?"on":""}" id="btn-processos"
         title="${(kk=>kk?"caso aberto: "+esc(tituloCaso(kk)):"escolher o caso do cliente")(casoSel&&D.casoPorId.get(casoSel))}">Casos${
-          (n=>n>1?` (${n})`:"")(processosDe(ksR).length + pcDaFicha(c).lista.length)} ▾</button>` : ""}
+          (n=>n>1?` (${n})`:"")(processosDe(ksR).filter(k=>k.fase!=="encerrado").length + pcDaFicha(c).lista.length)}${/* F1415 · o número conta só o que está em andamento: o encerrado segue no menu, sem inflar o Casos (n) */""} ▾</button>` : ""}
       ${/* F1180 · a aba da etapa (Orientação, Futura): a unidade visual do cliente sem caso em andamento */""}
       ${(u=>u ? `<button class="mt mt-un ${abaAtiva===ABA_UNIDADE?"on":""}" data-vv="${ABA_UNIDADE}" title="${esc(UN_ROT[u.etapa])}">${UN_ABA[u.etapa]}</button>` : "")(etapaUnidade(cliId))}
       ${/* P3 · a aba Prazos junta as datas de todos os casos e as do cliente (decisão do Paulo, 31.10.2026) */""}
@@ -28086,7 +28086,7 @@ function pintarFicha(){
     ${temaV10() && celular() ? (k=>`${celAbasHtml(c, ks, k,
       evs.some(e=>dataSP(e.data_hora)>=hoje() && e.status!=="cancelada"), !!(pagK.length || pgs.length))}${celInicio ? celGradeHtml(c, k, {andsVis, evs, pgs, temHon: !!(ks.length || pagK.length || pgs.length)}) : ""}`)(casoSel && D.casoPorId.get(casoSel)) : ""}
     ${/* F1079 · o Próximo passo no alto de toda a ficha; no Caso e em Lembretes ele já está na tela */""}
-    ${abaAtiva!==2 && abaAtiva!==5 && abaAtiva!==ABA_UNIDADE && !soIdentificacao() ? `<div class="fx-px">${(()=>{ try{ return maProximo(cliId); }catch(e){ return ""; } })()}</div>` : ""}
+    ${/* F1415 · a linha Próximo passo saiu do alto da ficha (pedido do Paulo, 24.12.2026): as mesmas datas seguem em Lembretes (prazosDoCliente) */""}
   </div>
 
   <div class="painel ${abaAtiva===0?"ativo":""}" data-p="0">
@@ -32260,7 +32260,8 @@ function menuProcessos(ev, ks){
     + (z.arq.length ? `<div class="mp-it mp-pc-tog" role="button" aria-expanded="false"><b>Pré-casos encerrados (${z.arq.length})</b><small>ver</small></div>${z.arq.map(p=>itPc(p, true)).join("")}` : "")
     + (ks.filter(k=>k.fase!=="encerrado").length>1 ? `<div class="mp-it mp-novo" data-mp="__org__">⇄ Organizar os casos</div>` : "")
     + (cli && podeAtender() ? `<div class="mp-it mp-novo" data-mp-novopc="1">＋ Novo pré-caso</div>` : "")
-    + `<div class="mp-it mp-novo" data-mp="__novo__">＋ Novo processo</div>`;
+    // F1415 · cliente novo (sem caso nem pré-caso): o menu oferece apenas o Novo pré-caso (pedido do Paulo, 24.12.2026)
+    + (ks.length || z.lista.length || z.arq.length || !(cli && podeAtender()) ? `<div class="mp-it mp-novo" data-mp="__novo__">＋ Novo processo</div>` : "");
   document.body.appendChild(m);
   const r=ev.currentTarget.getBoundingClientRect(), W=m.offsetWidth||300, H=m.offsetHeight||200;
   m.style.left=Math.min(r.left, innerWidth-W-8)+"px";
@@ -64879,7 +64880,8 @@ function ajuda(chave, ev){
 // assuntos abrem pelo "? Ajuda" fixo e pela lista de assuntos
 // onde o "?" pequeno entra: o seletor e o assunto (null = o assunto da tela)
 const AJUDA_ALVOS = [
-  [".menu-topo", "ficha"], [".atend-cab", null],
+  // F1415 · o "?" saiu do menu da ficha (Identificação, Casos, Lembretes, Honorários): pedido do Paulo, 24.12.2026
+  [".atend-cab", null],
   [".tp-trilha", null], [".fp-cab", "caso:prazos"],
 ];
 function pintarAjudas(){

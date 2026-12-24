@@ -648,7 +648,7 @@ function pintarFicha(){
       ${/* F1168 · o item Pré-caso saiu do menu (pedido do Paulo, 10.12): o pré-caso aparece em Casos como "Em formação", e o Novo pré-caso mora lá */""}
       ${ksR.length || pcDaFicha(c).n || (!soIdentificacao() && podeAtender()) ? `<button class="mt mt-proc ${abaAtiva===2?"on":""}" id="btn-processos"
         title="${(kk=>kk?"caso aberto: "+esc(tituloCaso(kk)):"escolher o caso do cliente")(casoSel&&D.casoPorId.get(casoSel))}">Casos${
-          (n=>n>1?` (${n})`:"")(processosDe(ksR).length + pcDaFicha(c).lista.length)} ▾</button>` : ""}
+          (n=>n>1?` (${n})`:"")(processosDe(ksR).filter(k=>k.fase!=="encerrado").length + pcDaFicha(c).lista.length)}${/* F1415 · o número conta só o que está em andamento: o encerrado segue no menu, sem inflar o Casos (n) */""} ▾</button>` : ""}
       ${/* F1180 · a aba da etapa (Orientação, Futura): a unidade visual do cliente sem caso em andamento */""}
       ${(u=>u ? `<button class="mt mt-un ${abaAtiva===ABA_UNIDADE?"on":""}" data-vv="${ABA_UNIDADE}" title="${esc(UN_ROT[u.etapa])}">${UN_ABA[u.etapa]}</button>` : "")(etapaUnidade(cliId))}
       ${/* P3 · a aba Prazos junta as datas de todos os casos e as do cliente (decisão do Paulo, 31.10.2026) */""}
@@ -667,7 +667,7 @@ function pintarFicha(){
     ${temaV10() && celular() ? (k=>`${celAbasHtml(c, ks, k,
       evs.some(e=>dataSP(e.data_hora)>=hoje() && e.status!=="cancelada"), !!(pagK.length || pgs.length))}${celInicio ? celGradeHtml(c, k, {andsVis, evs, pgs, temHon: !!(ks.length || pagK.length || pgs.length)}) : ""}`)(casoSel && D.casoPorId.get(casoSel)) : ""}
     ${/* F1079 · o Próximo passo no alto de toda a ficha; no Caso e em Lembretes ele já está na tela */""}
-    ${abaAtiva!==2 && abaAtiva!==5 && abaAtiva!==ABA_UNIDADE && !soIdentificacao() ? `<div class="fx-px">${(()=>{ try{ return maProximo(cliId); }catch(e){ return ""; } })()}</div>` : ""}
+    ${/* F1415 · a linha Próximo passo saiu do alto da ficha (pedido do Paulo, 24.12.2026): as mesmas datas seguem em Lembretes (prazosDoCliente) */""}
   </div>
 
   <div class="painel ${abaAtiva===0?"ativo":""}" data-p="0">

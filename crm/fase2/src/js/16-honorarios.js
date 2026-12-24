@@ -1020,7 +1020,8 @@ function menuProcessos(ev, ks){
     + (z.arq.length ? `<div class="mp-it mp-pc-tog" role="button" aria-expanded="false"><b>Pré-casos encerrados (${z.arq.length})</b><small>ver</small></div>${z.arq.map(p=>itPc(p, true)).join("")}` : "")
     + (ks.filter(k=>k.fase!=="encerrado").length>1 ? `<div class="mp-it mp-novo" data-mp="__org__">⇄ Organizar os casos</div>` : "")
     + (cli && podeAtender() ? `<div class="mp-it mp-novo" data-mp-novopc="1">＋ Novo pré-caso</div>` : "")
-    + `<div class="mp-it mp-novo" data-mp="__novo__">＋ Novo processo</div>`;
+    // F1415 · cliente novo (sem caso nem pré-caso): o menu oferece apenas o Novo pré-caso (pedido do Paulo, 24.12.2026)
+    + (ks.length || z.lista.length || z.arq.length || !(cli && podeAtender()) ? `<div class="mp-it mp-novo" data-mp="__novo__">＋ Novo processo</div>` : "");
   document.body.appendChild(m);
   const r=ev.currentTarget.getBoundingClientRect(), W=m.offsetWidth||300, H=m.offsetHeight||200;
   m.style.left=Math.min(r.left, innerWidth-W-8)+"px";
