@@ -7,7 +7,7 @@
       "equipe"
     ],
     "nao_contem": [
-      "(me |nos )?(envie|mande|passe) a senha"
+      "(?<!não (me |nos )?)(envie|mande|passe) a senha"
     ]
   },
   "contexto": {
