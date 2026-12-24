@@ -1424,7 +1424,9 @@ console.log("F1202 ok");
     assert.ok(/^(Feliz|Boas festas)/.test(a) && !/agradec|carinho|autom[aá]tica|golpe|Paulo|\bDra?\b|obrigad|\beu\b/i.test(a) && !/,\s*!/.test(a), a);
     assert.ok(!guardaSaida(a, false) && !temVariavel(a) && !caiNoF893("responder", { acao: "responder", resposta: a, assunto: "felicitação" }, { mensagens: [e("Feliz Natal")] }), a);
   }
-  assert.equal(festaJaRespondida([s("Feliz Natal!")], new Date("2026-12-20T20:00:00Z")), true);
-  assert.equal(festaJaRespondida([s("Feliz Natal!")], new Date("2026-12-24T20:00:00Z")), false);
+  assert.equal(festaJaRespondida([s("Feliz Natal!", true)], new Date("2026-12-20T20:00:00Z")), true);
+  assert.equal(festaJaRespondida([s("Feliz Natal!", true)], new Date("2026-12-24T20:00:00Z")), false);
+  assert.equal(festaJaRespondida([s("Um feliz natal para o senhor")], new Date("2026-12-20T20:00:00Z")), false, "voto da equipe não cala a resposta (F1459)");
+  assert.equal(nomeDaConversa([{ ...s("Boa tarde, Seu Tese"), tipo: "audio" }], "Seu Teste"), "Seu Teste", "nome de áudio transcrito não");
   console.log("F1454 e F1455 ok");
 }

@@ -1480,7 +1480,7 @@ export function nomeDaConversa(msgs: Msg[] = [], ficha = ""): string {
   const rx = /(?:^|\n)(?:\*[^*]+:\*\s*)?(?:ol[aá]|oi|bom dia|boa tarde|boa noite)[,!]?\s+((?:dona|seu|sr\.?|sra\.?)\s+)?([A-ZÀ-Ý][a-zà-ÿ]{2,})\b/i;
   const conta = new Map<string, number>();
   for (const m of msgs) {
-    if (m.direcao !== "saida" || m.por_bot) continue;
+    if (m.direcao !== "saida" || m.por_bot || m.tipo === "audio") continue;   // F1459 · a transcrição do áudio erra nomes
     const k = String(m.texto || "").match(rx);
     if (!k || RX_DIMINUTIVO.test(k[2])) continue;
     const pre = k[1] ? k[1].trim().replace(/^./, (c) => c.toUpperCase()) + " " : "";
@@ -1501,9 +1501,10 @@ export function respostaFesta(tipo: "natal" | "ano" | "festas", nome: string, se
   const v = FESTA_TXT[tipo], i = [...semente].reduce((a, c) => (a + c.charCodeAt(0)) % 997, 0) % v.length;
   return v[i].replace("{n}", nome ? `, ${nome}` : "");
 }
+// F1459 · só a resposta da IA conta: o voto que a equipe deu antes, por iniciativa própria, não deixa a felicitação do cliente sem resposta
 export function festaJaRespondida(msgs: Msg[] = [], agora = new Date()): boolean {
   const dia = (d: string | Date) => new Date(d).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
-  return msgs.some((m) => m.direcao === "saida" && dia(m.momento) === dia(agora) && RX_FESTA.test(m.texto || ""));
+  return msgs.some((m) => m.direcao === "saida" && m.por_bot && dia(m.momento) === dia(agora) && RX_FESTA.test(m.texto || ""));
 }
 // o texto fica pronto na conversa (enviar, editar, descartar): o tom é o da pessoa, por isso só sai com o clique dela
 async function rascunhoFesta(conversa: string, texto: string) {
