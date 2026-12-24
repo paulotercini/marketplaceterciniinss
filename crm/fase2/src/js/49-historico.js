@@ -42,6 +42,11 @@ HIST_REVERTER["fato:criar"] = async h => {
   if(!(h.depois||{}).id) throw new Error("sem anotação");
   await api(`/rest/v1/andamentos?id=eq.${h.depois.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({vale_ate:new Date().toISOString()})});
 };
+// F1423 · a fusão de casos se reverte pelo Histórico do caso de destino
+HIST_REVERTER["caso:fundir"] = async h => {
+  const reg = (h.depois||{}).reg; if(!reg) throw new Error("sem registro");
+  await desfazerFusao(reg); await carregar(); montarSidebar(); if(typeof repintarFicha==="function") repintarFicha();
+};
 // exclusões (F1022) entram no histórico e se revertem por ele
 HIST_REVERTER["caso:excluir"] = async h => { await gravarExcluidoCaso(h.registro_id, null); await recarregarExclusao(); };
 HIST_REVERTER["cliente:excluir"] = async h => { const c = D.cliPorId.get(h.registro_id) || ((D.excluidos||{}).clientes||[]).find(x=>x.id===h.registro_id); if(c) await gravarExcluidoCli(c, null); await recarregarExclusao(); };

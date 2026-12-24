@@ -52,7 +52,8 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
   const falhas=[];
   const t=async(rotulo,f)=>{ try{ await f(); }catch(e){ falhas.push(rotulo); } };
   const registro = {de:a.id, para:d.id, fase:a.fase, ids:{}};
-  for(const tab of ["tarefas","pagamentos","andamento_tarefas","meu_dia","eventos","anexos"])
+  // F1423 · análises da IA, conversa do Claude no caso, publicações do DJEN e o rastro das anotações editadas e apagadas
+  for(const tab of ["tarefas","pagamentos","andamento_tarefas","meu_dia","eventos","anexos", ...FUSAO_EXTRAS])
     registro.ids[tab] = ((await api(`/rest/v1/${tab}?caso_id=eq.${absorvidoId}&select=id`).catch(()=>[]))||[]).map(r=>r.id);
   // F843 · o andamento que o destino já tem (mesma origem e origem_id, ou a mesma mensagem: o banco não deixa repetir)
   // fica no incorporado. Um só repetido derrubava o lote inteiro e o histórico não saía da casca.
@@ -65,7 +66,7 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
       headers:{Prefer:"return=minimal"}, body:JSON.stringify({caso_id:destinoId})}));
 
   // filhos em lote (id preservado — a sincronização não duplica depois); F843 · os documentos vão junto
-  for(const tab of ["tarefas","pagamentos","andamento_tarefas","meu_dia","anexos"])
+  for(const tab of ["tarefas","pagamentos","andamento_tarefas","meu_dia","anexos", ...FUSAO_EXTRAS])
     await t(tab, ()=>api(`/rest/v1/${tab}?caso_id=eq.${absorvidoId}`,{method:"PATCH",
       headers:{Prefer:"return=minimal"}, body:JSON.stringify({caso_id:destinoId})}));
   // eventos um a um: a trinca caso+tipo+data é única — o repetido no destino
@@ -84,6 +85,12 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
     if(!atrD.has(r.colaborador_id))   // F844 · quem já está no destino fica também na casca: nada se apaga
       await t("atribuição", ()=>api(`/rest/v1/atribuicoes?caso_id=eq.${absorvidoId}&colaborador_id=eq.${r.colaborador_id}`,
         {method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:destinoId})}));
+
+  // F1423 · quem segue o caso incorporado passa a seguir o destino (o caso criado no CRM é apagado e levaria a lista junto)
+  const segD = new Set((D.seguidores||[]).filter(x=>x.caso_id===destinoId).map(x=>x.colaborador_id));
+  for(const r of (D.seguidores||[]).filter(x=>x.caso_id===absorvidoId && !segD.has(x.colaborador_id)))
+    await t("seguidor", ()=>api(`/rest/v1/caso_seguidores?caso_id=eq.${absorvidoId}&colaborador_id=eq.${r.colaborador_id}`,
+      {method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:destinoId})}));
 
   // campos: o destino manda; só o vazio herda. Listas se somam.
   const corpo={};
@@ -142,10 +149,11 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
     const agora=new Date().toISOString();
     const cs={fase:"encerrado", encerrado_em:agora, encerrado_por:eu.id,
       ...(corpo.exigencia_prazo ? {exigencia_prazo:null, exigencia_descricao:null} : {}),   // F982
-      arquivados:{...(a.arquivados||{}), fundido:{para:d.id, por:eu.id, em:agora}}};
+      arquivados:{...(a.arquivados||{}), fundido:{para:d.id, por:eu.id, em:agora, reg:registro}}};   // F1423 · o registro guarda o Desfazer
     try{ await patchCaso(a.id, cs); }
     catch(e){ delete cs.encerrado_por;
       await t("casca", ()=>patchCaso(a.id, cs)); }
+    histRegistrar("caso", d.id, "fundir", {de:a.id, titulo:tituloCaso(a)}, {reg:registro}, tituloCaso(a));   // F1423 · Reverter no Histórico do destino
     await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({caso_id:a.id, autor_id:eu.id,
         texto:`⇄ Caso fundido com "${tituloCaso(d)}" — o histórico foi movido para lá. A sincronização mantém esta casca encerrada; a tarefa do To Do pode ser concluída quando convier.`})}).catch(()=>{});
@@ -167,6 +175,22 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
   await abrirFicha(d.cliente_id);
   if(_orgReabrir===d.cliente_id) organizarCasos(d.cliente_id);
   return a.todo_task_id ? registro : null;
+}
+// F1423 · tabelas que a fusão também leva ao destino (com o id guardado para o Desfazer)
+const FUSAO_EXTRAS = ["analises_ia","caso_claude_msgs","djen_comunicacoes","andamentos_editados","andamentos_apagados"];
+const casosFundidosEm = id => (D.fundidos||[]).filter(x=>((x.arquivados||{}).fundido||{}).para===id);
+// Desfazer pela linha Fundidos do caso de destino; a fusão antiga, sem registro, apenas reabre a casca (o histórico fica no destino)
+async function desfazerFusaoDe(cascaId){
+  const a = D.casoPorId.get(cascaId), f = ((a||{}).arquivados||{}).fundido;
+  if(!a || !f || !podeEstrutural()) return;
+  const reg = f.reg || {de:a.id, para:f.para, ids:{}, fase:null};
+  if(!await confirmar(`Desfazer a fusão de "${tituloCaso(a)}"?\n\n`+(f.reg
+    ? "O caso volta a aparecer, com o histórico que a fusão levou ao destino."
+    : "O caso volta a aparecer. Esta fusão é anterior ao registro do Desfazer: o histórico continua no caso de destino."))) return;
+  await desfazerFusao(reg);
+  histRegistrar("caso", f.para, "reverter", {reg}, null, "fusão de "+tituloCaso(a));
+  aviso("Fusão desfeita ✔", false);
+  await carregar(); montarSidebar(); await abrirFicha(a.cliente_id);
 }
 // F221 · desfaz uma fusão da organização automática: as linhas voltam ao caso
 // de origem e a casca reabre na fase em que estava
