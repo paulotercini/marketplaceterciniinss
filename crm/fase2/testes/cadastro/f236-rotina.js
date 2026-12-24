@@ -171,11 +171,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
       deleg: (d => d ? { aberta: d.open, txt: d.textContent } : null)(document.querySelector("details.pl-dobra:not(.md-ontem):not([data-tom=venc])")),
       sub: document.getElementById("sub-lista").innerHTML, txt: document.getElementById("conteudo-meio").innerText }; });
   // a menção que já está no dia como tarefa minha (a do k10, hoje) não se repete na seção das menções
-  // F1434 · o Meu Dia mostra unicamente o que vence hoje: sem menções, delegadas nem vencidas
-  conf(`F1434 · o Meu Dia tem só o Hoje (${md.secoes.map(x => x.split(" ")[0]).join(", ")})`,
+  // F1437 · o Meu Dia mostra unicamente o que vence hoje: sem menções, delegadas nem vencidas
+  conf(`F1437 · o Meu Dia tem só o Hoje (${md.secoes.map(x => x.split(" ")[0]).join(", ")})`,
     /^Hoje/.test(md.secoes[0]) && !md.secoes.some(x => /^(Menções a você|Delegadas por mim|Vencidas)/.test(x)));
   conf("F870 · o Meu Dia não tem a seção do próximo dia útil (só vencido e hoje)", !md.secoes.some(x => /^(Amanhã|Até \S+, \d{2}\/\d{2})/.test(x)));
-  conf("F1434 · Delegadas por mim saiu do Meu Dia", !md.deleg);
+  conf("F1437 · Delegadas por mim saiu do Meu Dia", !md.deleg);
   conf("o atalho leva ao Planejado já filtrado na pessoa", /filtroPlanColab=filtroDia;irPara\('planejado'\)/.test(md.sub));
   const cal = await paulo.evaluate(() => { const it = itensDoCalendario(); return { prazo: it.filter(i => i.tipo === "prazo").map(i => i.cliId), atend: it.some(i => i.tipo === "atend" && i.cliId === "c10"),
     leg: TIPOS_CAL.prazo && TIPOS_CAL.prazo.nome }; });

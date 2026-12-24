@@ -984,7 +984,7 @@ function renderAgendaV10(qual){
   const em = n=>{ const x=new Date(hoje()+"T12:00:00"); x.setDate(x.getDate()+n); return x.toLocaleDateString("sv"); };
   const hj = hoje();
   let itens = planej || mdMostraVence() ? itensAgenda(col) : [];
-  // F1434 · o Meu Dia mostra unicamente o que vence hoje (Paulo, 24.12.2026; revê a F1225): as vencidas ficam no Planejado
+  // F1437 · o Meu Dia mostra unicamente o que vence hoje (Paulo, 24.12.2026; revê a F1225): as vencidas ficam no Planejado
   if(!planej) itens = itens.filter(i=>i.data===hj && contaNoDia(i, hj) && !cienteHoje(i));   // F1225 · hoje no topo, como no To Do; vencidas recolhidas ao final (Paulo, 12.12.2026; revê a F1190)
   else if(PZ_SO_TODO) itens = itens.filter(vencidaDoTodo);   // F872 · na transição o Planejado é o do To Do: sem mora, exigência, honorário e outros alertas do CRM (Paulo, 29.11.2026)
   let chipsNat = "";
@@ -1061,7 +1061,7 @@ function renderAgendaV10(qual){
 
 ;
   document.querySelector(".meio").classList.add("lista-opc");
-  document.getElementById("conteudo-meio").innerHTML = chipsNat + cabMob + contaMob + (planej ? avisoCRPS() + blocoDecadenciaDia(col) : "")   // F1434 · a decadência em 12 meses e o aviso do CRPS passam do Meu Dia ao Planejado
+  document.getElementById("conteudo-meio").innerHTML = chipsNat + cabMob + contaMob + (planej ? avisoCRPS() + blocoDecadenciaDia(col) : "")   // F1437 · a decadência em 12 meses e o aviso do CRPS passam do Meu Dia ao Planejado
     + (corpo
     || (planej?`<p class="meio-sub">Nada com data, agenda limpa.</p>`:vazioAcao(`Nada vence hoje. Para pôr um cliente no dia, ${
       celular()?"toque e segure":"clique com o botão direito"} no cartão dele e escolha Adicionar ao Meu Dia.`,"Planejado","irPara('planejado')")));
@@ -1322,7 +1322,7 @@ function porClienteDia(g){
     return `<div class="ag-grupo-cli"><div class="ag-cli-cab cartao" data-cli="${its[0].cli.id}"><b>${esc(its[0].cli.nome)}</b> <span class="pl-n">${its.length}</span></div>`
       + linhaAgenda(p) + `<details class="ag-mais-cli"><summary title="outros itens deste cliente">+${resto.length}</summary>${resto.map(linhaAgenda).join("")}</details></div>`; }).join("");
 }
-// F1434 · avisoSeMeuDia saiu: a decadência e o aviso do CRPS ficam no Planejado
+// F1437 · avisoSeMeuDia saiu: a decadência e o aviso do CRPS ficam no Planejado
 // F295 · o resumo de ontem (Onda D do fluxo do To Do): no último dia útil, quantas anotações eu fiz, em quantos
 // clientes, e quem eu despachei, com a data de volta. Recolhido; abre no clique
 const ultimoDiaUtil = () => diaUtilAntes(somaDias(hoje(), -1));

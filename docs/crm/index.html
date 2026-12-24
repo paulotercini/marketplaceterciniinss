@@ -11471,7 +11471,7 @@ function quantosVencidos(){
 function quantosNoMeuDia(){
   if(temaV10()){ const hj=hoje();
     // F236 · o que a tela da pessoa mostra: os itens dela de hoje e o que ELA pôs no dia
-    // F1434 · as linhas da lista: o que vence hoje e os atendimentos de hoje (o caso posto no dia já ganha Concluir em hoje)
+    // F1437 · as linhas da lista: o que vence hoje e os atendimentos de hoje (o caso posto no dia já ganha Concluir em hoje)
     return (mdMostraVence() ? itensAgenda(eu.id).filter(i=>i.data===hj && contaNoDia(i, hj) && !cienteHoje(i)).length : 0)
       + atendimentosHoje(eu.id).length; }
   const casosDia = (D.meudia||[]).filter(m=>m.caso_id)
@@ -11598,7 +11598,7 @@ function contTodo(id){
 function contadorTodo(id, nCrm){
   const t = contTodo(id);
   if(t==null) return nCrm ? `<span class="cont">${nCrm}</span>` : "";
-  // F1424 · o Importante e o Meu Dia (F1434) contam as linhas da própria tela; o número do To Do fica no título
+  // F1424 · o Importante e o Meu Dia (F1437) contam as linhas da própria tela; o número do To Do fica no título
   if(id==="importante" || id==="meudia") return nCrm ? `<span class="cont" title="${esc(`${nCrm} na lista · ${t} no Microsoft To Do`)}">${nCrm}</span>` : "";
   // Importante e Atribuídas a mim contam outra coisa no CRM (estrela do CRM, casos): o número dele vai ao título, sem ≠
   const proprio = {importante:"com estrela do CRM", minhas:"casos atribuídos no CRM"}[id];
@@ -11731,7 +11731,7 @@ function montarSidebar(){
     const nMd = quantosNoMeuDia();
     const dd = Object.fromEntries(din.map(x=>[x[0],x]));
     document.getElementById("grupo-dinamicas").innerHTML =
-      item("meudia","☀️ Meu Dia",nMd, false   // F1434 · o número é o da lista; o do To Do saiu
+      item("meudia","☀️ Meu Dia",nMd, false   // F1437 · o número é o da lista; o do To Do saiu
           ? `<span class="cont" title="${esc(`${contTodo("meudia")} no Meu Dia do To Do · ${nMd} de hoje no CRM`)}">${contTodo("meudia")}</span>${nVenc?`<span class="div-todo" title="${nVenc} vencida${nVenc>1?"s":""} pelo prazo">${nVenc}</span>`:""}`
           : nVenc?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${nMd} hoje">${nVenc}${nMd?` · ${nMd}`:""}</span>`:"")
       + item("importante",dd.importante[1],dd.importante[2])
@@ -18477,7 +18477,7 @@ function renderAgendaV10(qual){
   const em = n=>{ const x=new Date(hoje()+"T12:00:00"); x.setDate(x.getDate()+n); return x.toLocaleDateString("sv"); };
   const hj = hoje();
   let itens = planej || mdMostraVence() ? itensAgenda(col) : [];
-  // F1434 · o Meu Dia mostra unicamente o que vence hoje (Paulo, 24.12.2026; revê a F1225): as vencidas ficam no Planejado
+  // F1437 · o Meu Dia mostra unicamente o que vence hoje (Paulo, 24.12.2026; revê a F1225): as vencidas ficam no Planejado
   if(!planej) itens = itens.filter(i=>i.data===hj && contaNoDia(i, hj) && !cienteHoje(i));   // F1225 · hoje no topo, como no To Do; vencidas recolhidas ao final (Paulo, 12.12.2026; revê a F1190)
   else if(PZ_SO_TODO) itens = itens.filter(vencidaDoTodo);   // F872 · na transição o Planejado é o do To Do: sem mora, exigência, honorário e outros alertas do CRM (Paulo, 29.11.2026)
   let chipsNat = "";
@@ -18554,7 +18554,7 @@ function renderAgendaV10(qual){
 
 ;
   document.querySelector(".meio").classList.add("lista-opc");
-  document.getElementById("conteudo-meio").innerHTML = chipsNat + cabMob + contaMob + (planej ? avisoCRPS() + blocoDecadenciaDia(col) : "")   // F1434 · a decadência em 12 meses e o aviso do CRPS passam do Meu Dia ao Planejado
+  document.getElementById("conteudo-meio").innerHTML = chipsNat + cabMob + contaMob + (planej ? avisoCRPS() + blocoDecadenciaDia(col) : "")   // F1437 · a decadência em 12 meses e o aviso do CRPS passam do Meu Dia ao Planejado
     + (corpo
     || (planej?`<p class="meio-sub">Nada com data, agenda limpa.</p>`:vazioAcao(`Nada vence hoje. Para pôr um cliente no dia, ${
       celular()?"toque e segure":"clique com o botão direito"} no cartão dele e escolha Adicionar ao Meu Dia.`,"Planejado","irPara('planejado')")));
@@ -18815,7 +18815,7 @@ function porClienteDia(g){
     return `<div class="ag-grupo-cli"><div class="ag-cli-cab cartao" data-cli="${its[0].cli.id}"><b>${esc(its[0].cli.nome)}</b> <span class="pl-n">${its.length}</span></div>`
       + linhaAgenda(p) + `<details class="ag-mais-cli"><summary title="outros itens deste cliente">+${resto.length}</summary>${resto.map(linhaAgenda).join("")}</details></div>`; }).join("");
 }
-// F1434 · avisoSeMeuDia saiu: a decadência e o aviso do CRPS ficam no Planejado
+// F1437 · avisoSeMeuDia saiu: a decadência e o aviso do CRPS ficam no Planejado
 // F295 · o resumo de ontem (Onda D do fluxo do To Do): no último dia útil, quantas anotações eu fiz, em quantos
 // clientes, e quem eu despachei, com a data de volta. Recolhido; abre no clique
 const ultimoDiaUtil = () => diaUtilAntes(somaDias(hoje(), -1));

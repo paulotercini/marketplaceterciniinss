@@ -36,8 +36,8 @@ FIX.eventos = [{ id: "e9990000-0000-0000-0000-000000000001", caso_id: FIX.casos[
       avisar: [...document.querySelectorAll(".md-lin .md-sec button.btn-mini")].map(b => b.textContent), visivel: [...document.querySelectorAll(".md-lin > button.btn-mini")].length,
       ordem: [...document.querySelectorAll("#conteudo-meio .md-fatal, #conteudo-meio .md-corr, #conteudo-meio .md-msg")].map(e => e.className.split(" ").find(c => /^md-/.test(c))) }));
     conf(`${nome} · o alto diz o dia por extenso e o total de itens`, /^\p{L}+(-feira)?, \d+ de \p{L}+\. \d+ ite(m|ns)\./u.test(md.sub), md.sub);
-    // F1434 · o Meu Dia mostra unicamente o que vence hoje: saem a faixa do próximo fatal e as Mensagens prontas
-    conf(`${nome} · F1434 · sem a faixa do prazo fatal e sem Mensagens prontas`, !md.fatal && !md.msg.length && !md.ordem.some(c => c !== "md-corr"), md.ordem);
+    // F1437 · o Meu Dia mostra unicamente o que vence hoje: saem a faixa do próximo fatal e as Mensagens prontas
+    conf(`${nome} · F1437 · sem a faixa do prazo fatal e sem Mensagens prontas`, !md.fatal && !md.msg.length && !md.ordem.some(c => c !== "md-corr"), md.ordem);
     conf(`${nome} · o grupo Corrigir hoje conta os itens`, /^Corrigir hoje \d+$/.test((md.corr || "").trim()), md.corr);
     if (!cel) conf("a perícia sem aviso guarda o Avisar no menu, fora da linha (F1089)", md.avisar.includes("Avisar") && md.visivel === 0, md);
     if (!cel) {

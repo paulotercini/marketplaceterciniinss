@@ -106,8 +106,8 @@ FIX.leads = [{ id: "l1", nome: "Prospecto Fictício Alves", telefone: "(16) 9999
   // ── 3. delegadas por mim, no Meu Dia ─────────────────────────────────────
   await p.evaluate(() => irPara("meudia"));
   await p.waitForTimeout(300);
-  // F1434 · o Meu Dia mostra unicamente o que vence hoje: a delegada vencida fica no Planejado
-  conf("F1434 · o Meu Dia não tem a seção Delegadas por mim", await p.evaluate(() => ![...document.querySelectorAll("h3.secao")].some(h => /Delegadas por mim/.test(h.textContent))));
+  // F1437 · o Meu Dia mostra unicamente o que vence hoje: a delegada vencida fica no Planejado
+  conf("F1437 · o Meu Dia não tem a seção Delegadas por mim", await p.evaluate(() => ![...document.querySelectorAll("h3.secao")].some(h => /Delegadas por mim/.test(h.textContent))));
 
   // ── 4. o revisor no 📌 dar seguimento ────────────────────────────────────
   await p.evaluate(() => { segItens.length = 0; const i = segRegistrar(D.casos[0].id, "Juntada de contestação", "a1"); abrirSeguimento(i); });

@@ -82,8 +82,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // 1 · o resumo de ontem no Meu Dia
   await p.evaluate(() => { filtroDia = null; irPara("meudia"); });
   await p.waitForTimeout(400);
-  // F1434 · o Meu Dia mostra unicamente o que vence hoje: o resumo do último dia útil saiu
-  conf("F1434 · o Meu Dia não traz o resumo do último dia útil", !(await p.$(".md-ontem")));
+  // F1437 · o Meu Dia mostra unicamente o que vence hoje: o resumo do último dia útil saiu
+  conf("F1437 · o Meu Dia não traz o resumo do último dia útil", !(await p.$(".md-ontem")));
 
   // 2 · o aviso das 8h, uma vez por dia útil
   const av = await p.evaluate(() => { guardar("crm_aviso8", ""); const d = new Date(hoje() + "T08:05:00");
