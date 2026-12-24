@@ -8714,7 +8714,7 @@ html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 :is(.cli-adv,.meio-su
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.84</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.85</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -13008,7 +13008,8 @@ async function aplicarTodasColetas(auto){
   aplicandoTodas = true;
   try{
     for(const [i, c] of lista.entries()){
-      aviso(`Importando ${i+1} de ${lista.length}…`, false, true);
+      // F1458 · a rodada automática corre calada: o "Importando" fica para o clique em Aplicar todas
+      if(!auto) aviso(`Importando ${i+1} de ${lista.length}…`, false, true);
       const [conferir, aplicar] = LOTE_FONTES[c.fonte].map(f => f && window[f]);
       try{
         if(conferir) await conferir(c.id);
