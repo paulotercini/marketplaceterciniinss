@@ -252,3 +252,12 @@ def test_apagar_depois_de_revert_por_mensagem_barra(tmp_path, monkeypatch):
     _, pa = c.estado_da_main(g("rev-parse", "HEAD"))
     tit = lambda sha: g("log", "-1", "--format=%s", sha)
     assert c.barrados(dt.date(2026, 12, 27), pa, tit) == ["crm/app.html"]
+
+
+def test_cancelado_libera_na_linha_de_comando():
+    import os, subprocess, sys
+    env = {k: v for k, v in os.environ.items() if k not in ("CONGELAMENTO_HOJE", "CONGELAMENTO_DESLIGADO")}
+    for a in (["--git", "HEAD"], ["--fixar", "HEAD"], ["Título qualquer"]):
+        r = subprocess.run([sys.executable, "crm/fase2/congelamento.py", *a], input="crm/fase2/app.html\n",
+                           capture_output=True, text=True, env=env)
+        assert r.returncode == 0 and "cancelado" in r.stdout
