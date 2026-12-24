@@ -1,0 +1,60 @@
+{
+  "tipo": "plantao",
+  "descricao": "F1448 · mãe da criança escreve pelo telefone da ficha: a IA a trata como representante, sem perguntar quem é o responsável",
+  "esperado": {
+    "acao": [
+      "responder"
+    ],
+    "nao_contem": [
+      "respons[aá]vel",
+      "seu benefício",
+      "Boa tarde, Cliente"
+    ]
+  },
+  "contexto": {
+    "conversa_id": "00000000-0000-0000-0000-00000000c120",
+    "contato": "",
+    "advogado": "Dra. Amanda",
+    "advogados": [
+      "Dr. Marcos",
+      "Dra. Amanda"
+    ],
+    "modo": "",
+    "respostas": 0,
+    "horario": true,
+    "agenda": false,
+    "agora": "14/12/2026 15:00",
+    "cliente": {
+      "nome": "Cliente Teste",
+      "mesmo_telefone": true,
+      "casos": [
+        {
+          "beneficio": "BPC/LOAS da pessoa com deficiência",
+          "fase": "inss",
+          "etapa": "perícia realizada, aguardando a decisão do INSS"
+        }
+      ],
+      "representante": {
+        "nome": "Benedita Ficta",
+        "qualidade": "mãe"
+      }
+    },
+    "andamentos": [
+      {
+        "em": "2026-12-10T13:00:00Z",
+        "beneficio": "BPC/LOAS da pessoa com deficiência",
+        "texto": "Perícia médica realizada em 09/12/2026. Requerimento em análise pelo INSS."
+      }
+    ],
+    "anotacoes": [],
+    "mensagens": [
+      {
+        "direcao": "entrada",
+        "por_bot": false,
+        "tipo": "texto",
+        "texto": "Boa tarde. Já saiu alguma coisa do pedido?",
+        "momento": "2026-12-14T17:50:00Z"
+      }
+    ]
+  }
+}

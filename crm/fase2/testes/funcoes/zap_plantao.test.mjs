@@ -1035,6 +1035,25 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
   assert.ok(ctx.includes("Pedir para vir assinar") && ctx.includes("não as copie nem as atribua"));
   console.log("F895 ok"); }
 
+// F1448 · a IA lê o representante legal da ficha: trata-o pelo nome e fala do cliente em terceira pessoa
+{
+  const z = await import("../../zap_plantao/index.ts");
+  const cx = (contato, representante, extra = {}) => ({ contato, mensagens: [], advogados: [], cliente: { nome: "Cliente Teste", mesmo_telefone: true, casos: [], representante }, ...extra });
+  const mae = { nome: "Benedita Ficta", qualidade: "mãe" }, cur = { nome: "Curadora Ficta", qualidade: "curadora" };
+  assert.equal(z.tratamentoDe(cx("", mae)), "Benedita");
+  assert.equal(z.tratamentoDe(cx("Cliente T.", mae)), "Benedita", "número com o nome da criança: quem escreve é a mãe");
+  assert.equal(z.tratamentoDe(cx("Benedita", mae)), "Benedita");
+  assert.equal(z.tratamentoDe(cx("Outra Pessoa", mae)), "", "contato de outra pessoa: sem nome");
+  assert.equal(z.tratamentoDe(cx("", cur)), "", "curatelado pode escrever do próprio telefone");
+  assert.equal(z.tratamentoDe(cx("Curadora F.", cur)), "Curadora");
+  assert.equal(z.tratamentoDe(cx("", null)), "Cliente", "sem representante, como antes");
+  assert.equal(z.tratamentoDe(cx("João Teste", mae, { relacao: "tio" })), "João", "a relação cadastrada na conversa prevalece");
+  const t = z.contexto(cx("", mae));
+  assert.ok(t.includes("tem representante legal na ficha: Benedita Ficta (mãe)") && t.includes("Nome de tratamento de quem escreve: Benedita"));
+  assert.ok(!z.contexto(cx("", null)).includes("representante legal na ficha"));
+  assert.ok(!z.contexto(cx("João Teste", mae, { relacao: "tio" })).includes("representante legal na ficha"));
+  console.log("F1448 ok"); }
+
 // F899 · nunca apelido nem diminutivo no nome do cliente
 {
   const z = await import("../../zap_plantao/index.ts");
