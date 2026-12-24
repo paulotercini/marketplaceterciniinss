@@ -314,7 +314,7 @@ function portalDoAndamento(a, k){
     return {href:linkERecursos(n), rot:"e-SISREC"};
   }
   if(a.origem==="pat"){
-    const prot = (String(a.origem_id||"").match(/:(\d{6,})/)||[])[1] || soDig((k.protocolos||[])[0]||"");
+    const prot = protDoAnd(k, a) || soDig((k.protocolos||[])[0]||"");
     const href = k.processo_link || (prot ? PAT_TAREFA+prot : null);
     return href ? {href, rot:"PAT"} : null;
   }

@@ -328,7 +328,7 @@ function textosDoCliente(ks){
     const oid = String(a.origem_id||"");
     if(a.origem==="pje"){ const n = soDig(movPjeLimpo(a).numero) || (oid.match(/\d{20}/)||[])[0]; return n ? {tipo:"proc", d:n} : null; }
     if(a.origem==="crps"){ const n = (oid.match(/^(\d{17})\|/)||[])[1]; return n ? {tipo:"nup", d:n} : null; }
-    if(a.origem==="pat"){ const n = (oid.match(/:(\d{6,})/)||[])[1]; return n ? {tipo:"prot", d:n} : null; }
+    if(a.origem==="pat"){ const n = protDoAnd(D.casoPorId.get(a.caso_id), a); return n ? {tipo:"prot", d:n} : null; }
     return null;
   };
   const ands = (D._andsFicha||[]).filter(a=>ids.has(a.caso_id)), porId = new Map(ands.map(a=>[a.id,a]));
