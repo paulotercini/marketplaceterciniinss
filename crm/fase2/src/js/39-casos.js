@@ -884,7 +884,7 @@ const AJUDA = {
     <li><b>Perícias</b>: as perícias e audiências do cliente.</li>
     <li><b>Honorários</b>: as parcelas do contrato.</li></ul>
     <p>O menu do cabeçalho tem <b>Trouxe documentos</b> e <b>Imprimir e separar para o cliente</b>.</p>`],
-  "ficha:cadastro": ["Cadastro", `<p>Mostra a identificação do cliente. <b>Atualizar dossiê</b> busca de novo o que a extensão baixou e preenche os campos vazios, sem apagar o que foi digitado. O quadro Aposentadoria mostra a data provável da aposentadoria por idade.</p>
+  "ficha:cadastro": ["Cadastro", `<p>Mostra a identificação do cliente. <b>Atualizar dossiê</b> busca de novo o que a extensão baixou e preenche os campos vazios, sem apagar o que foi digitado.</p>
     <p>Para atender o cliente, use <b>+ atendimento</b> (somente o advogado).</p>`],
   "ficha:caso": ["Caso", `<p>À esquerda fica o cartão do caso (espécie, números e tramitação); no meio, os andamentos; à direita, os prazos.</p>
     <p>Nas abas, <b>Escritório</b> traz as anotações da equipe; <b>INSS</b>, <b>Recurso</b> e <b>Judicial</b>, o que veio dos portais; <b>Caso Completo</b>, tudo junto.</p>

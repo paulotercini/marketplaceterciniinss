@@ -5948,8 +5948,7 @@ html[data-tema="v10"] .tr-recolhida .tr-alca{position:relative;left:auto;bottom:
 html[data-tema="v10"] .tr-recolhida .tr-alca:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){html[data-tema="v10"] .tr-alca{transition:none}}
 /* com três colunas o meio é mais estreito: o campo de escrever ocupa a linha e os botões descem */
-html .idf-apos .ac-abrir{margin-left:auto}
-html .idf-apos .ac-abrir + .ac-mais{margin-left:0}
+.apos-modal>.idf-apos{margin:0 0 16px}
 .af-notas,.af-todo{margin:0 0 14px}
 .af-notas h4,.af-todo h4{margin:0 0 6px;font-size:14px;font-weight:500}
 html .desf .desf-saidas{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0 0}
@@ -7676,7 +7675,8 @@ html[data-tema="v10"] .db.db-fase-vazia{padding:0}
 html[data-tema="v10"] .db.db-fase-vazia>.db-cab{margin:0;padding:8px 16px;border:0;border-radius:11px;background:none}
 html[data-tema="v10"] .db.db-fase-vazia>.db-cab h3{color:var(--texto)}
 .pz-rodape{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 16px;margin-top:16px}
-.pz-rodape .em-ordem{margin-top:0}
+.pz-rodape .em-ordem,.pz-rodape .lb-novo{margin-top:0}
+html body .pz-rodape .pz-apos{min-height:46px;border-radius:10px;padding:0 12px;font-size:13px}
 .pz-feitos{margin:4px 0 0;padding:0;list-style:none;font-size:12px;color:var(--cinza)}
 .pz-feitos li{padding:4px 0}
 .hon-abertos{margin:0 0 16px}
@@ -8665,7 +8665,7 @@ html[data-tema] :is(.acao-card.on:is([data-estrela],[data-estrela-cli],[data-est
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.52</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.56</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -27959,9 +27959,9 @@ function pintarFicha(){
   // F29 · Lembretes só aparece depois da triagem (ou para quem já tem caso
   // ou lembrete ativo): cliente novo vê SÓ o Cadastro
   const temLemb = ks.length || triagemFechada(c) || lembretesDo(cliId).length;
-  // F277 · as Aposentadorias futuras saíram do menu (pedido do Paulo, 25.10.2026): quem pedia a aba abre o Cadastro, com o
-  // quadro Aposentadoria à vista e, havendo card, os cards abertos por cima
-  if(abaAtiva===9){ abaAtiva = 0; subCad = "identificacao"; _atendAberto.delete(cliId); if(lembretesDo(cliId).length) queueMicrotask(()=>verAposFuturas(cliId)); }
+  // F277 · as Aposentadorias futuras saíram do menu (pedido do Paulo, 25.10.2026): quem pedia a aba abre a janela
+  // Aposentadorias futuras, com o quadro Aposentadoria no alto (F1422)
+  if(abaAtiva===9){ abaAtiva = 0; subCad = "identificacao"; _atendAberto.delete(cliId); queueMicrotask(()=>verAposFuturas(cliId)); }
   else queueMicrotask(()=>{ const am = document.querySelector("#modal .apos-modal");   // a janela aberta acompanha o que mudou
     if(am && am.dataset.cli===cliId) am.innerHTML = conteudoAposFuturas(c); });
   // o dinheiro é do CLIENTE: a lista 💵 Pagamentos do To Do é ESTA aba, não um
@@ -28008,7 +28008,7 @@ function pintarFicha(){
     : unCli   // F1180 · a etapa fora do Casos (Orientação, Aposentadoria futura, Futura com contribuição) ao lado do nome
       ? `<span class="cli-st lemb" title="${esc(UN_TIT[unCli.etapa])}${lembCli.length ? ` · ${lembCli.length} lembrete${lembCli.length>1?"s":""} ativo${lembCli.length>1?"s":""}` : ""}">${esc(UN_ROT[unCli.etapa])}</span>`
     : lembCli.length && !unEt
-      ? `<span class="cli-st lemb" title="nenhum processo em andamento, mas o escritório avisa de tempos em tempos — veja o quadro Aposentadoria no Cadastro">Sem processo — ${lembCli.length} lembrete${lembCli.length>1?"s":""} ativo${lembCli.length>1?"s":""}</span>`
+      ? `<span class="cli-st lemb" title="nenhum processo em andamento, mas o escritório avisa de tempos em tempos — veja a aba Lembretes">Sem processo — ${lembCli.length} lembrete${lembCli.length>1?"s":""} ativo${lembCli.length>1?"s":""}</span>`
       : ksR.length && !precasosDe(c).some(p=>!p.so_lembrete)
         ? `<span class="cli-st inativo" title="nenhum trabalho em andamento para este cliente">Cliente inativo — ${ksR.length>1?`os ${ksR.length} casos`:"o único caso"} encerrado${ksR.length>1?"s":""}${encDesde?` (último em ${fmt(dataSP(encDesde))})`:""}</span>`
         : (n=>n?`<span class="cli-st atend" title="pré-caso em formação: gerar o caso é gerar a procuração e assinar o contrato — até lá, o cliente fica amarelo, na lista Escritório">${(v=>v.length===1 ? `Em formação · ${nomePc(v[0].especie)}` : `Em formação — ${n} pré-casos`)(precasosDe(c).filter(p=>!p.so_lembrete))}</span>`
@@ -28198,7 +28198,7 @@ function pintarFicha(){
   </div>
 
   <div class="painel ${abaAtiva===5?"ativo":""}" data-p="5">
-    ${abaAtiva===5 ? barraCliIA(cliId, casoSel, "lembretes") + painelPrazosCliente(cliId) + `<div class="pz-rodape">${pzConcluidos()}${formNovoLembrete(c)}</div>` : ""}
+    ${abaAtiva===5 ? barraCliIA(cliId, casoSel, "lembretes") + painelPrazosCliente(cliId) + `<div class="pz-rodape">${pzConcluidos()}${formNovoLembrete(c)}<button type="button" class="btn-mini pz-apos" onclick="verAposFuturas('${cliId}')" title="a data provável de cada aposentadoria, os avisos e os cards do To Do">Aposentadorias</button></div>` : ""}
   </div>
 
   <div class="painel ${abaAtiva===ABA_UNIDADE?"ativo":""}" data-p="${ABA_UNIDADE}">
@@ -34064,7 +34064,7 @@ function renderCardsApos(){
   const todos = cardsApos(), hs = [["vencido","Vencidos"],["90","Até 90 dias"],["ano","Até um ano"],["depois","Depois"],["sem","Sem data"],["todos","Todos"]];
   const n = Object.fromEntries(hs.map(([h])=>[h, h==="todos" ? todos.length : todos.filter(l=>horizonteDoCard(l)===h).length]));
   const sel = _cardsFiltro || (n.vencido ? "vencido" : "90"), lista = (sel==="todos" ? todos : todos.filter(l=>horizonteDoCard(l)===sel)).slice().sort((a, b)=>String(a.proximo_em||"9999").localeCompare(String(b.proximo_em||"9999")));
-  document.getElementById("sub-lista").textContent = `${todos.length} cards ativos, mantidos pela sincronização com o To Do; o card abre a ficha no Cadastro, com o quadro Aposentadoria`;
+  document.getElementById("sub-lista").textContent = `${todos.length} cards ativos, mantidos pela sincronização com o To Do; o card abre a ficha com a aposentadoria futura`;
   const porEtapa = APOS_ETAPAS.map(([e, rot])=>[e, rot, lista.filter(l=>etapaDoCard(l)===e)]).filter(x=>x[2].length);
   document.getElementById("conteudo-meio").innerHTML = `<div class="filtros">${hs.map(([h, rot])=>`<button class="fchip${sel===h?" on":""}" data-horiz="${h}" onclick="_cardsFiltro='${h}';render()">${rot} (${n[h]})</button>`).join("")}</div>`
     + (porEtapa.map(([e, rot, ls])=>`<h3 class="secao">${esc(rot)} (${ls.length})</h3>${ls.map(cartaoApos).join("")}`).join("") || "<p class='meio-sub'>Nenhum card neste horizonte.</p>");
@@ -44812,7 +44812,7 @@ function imprimirQualidade(cliId, id){
 // F277 · O QUADRO APOSENTADORIA DO CADASTRO (pedido do Paulo, 25.10.2026): ao lado de Contato, simples, com a data de cada
 // aposentadoria e o dia em que o escritório é avisado. A por idade sai do nascimento e do sexo (homem aos 65, mulher aos 62),
 // com o aviso 3 meses antes; o + acrescenta outra, com o nome, a data e o dia do aviso. Os cards de Aposentadorias futuras
-// do To Do aparecem aqui também, e o clique abre o card inteiro (anotações, avisos), que era a aba
+// do To Do aparecem aqui também. F1422 · saiu da Identificação (Paulo, 24.12.2026) e abre a janela Aposentadorias futuras
 function caixaAposCadastro(c){
   const lista = c.aposentado===true ? [] : aposDoCliente(c), auto = lista.find(a=>a.automatica);
   const cards = lembretesDo(c.id).filter(l=>l.tipo==="aposentadoria_futura");
@@ -44821,15 +44821,14 @@ function caixaAposCadastro(c){
   const linhas = lista.filter(a=>a.automatica || !cards.some(l=>(l.crm||{}).data_direito===a.data)).map(a=>`<li class="ac-it"><b>${a.automatica ? "Aposentadoria por idade" : esc(a.especie)}</b><span class="ac-data">${fmt(a.data)}</span>
       <small>${kA ? `em caso: ${esc(tituloCaso(kA))} · ${esc(NOME_FASE[kA.fase]||kA.fase||"")}` : a.data<=hoje() ? "já tem direito" : `aviso em ${fmt(avisoDe(a))}`}</small>${a.automatica ? ""
         : `<button class="cad-lap" title="apagar" aria-label="apagar ${esc(a.especie)}" onclick="apagarApos('${a.id}')">${CAD_IC.fechar}</button>`}</li>`)
-    .concat(cards.map(l=>`<li class="ac-it"><button type="button" class="ac-card" onclick="verAposFuturas('${c.id}')" title="abrir o card: anotações e avisos"><b>${esc(l.titulo||"Aposentadoria futura")}</b></button>
+    .concat(cards.map(l=>`<li class="ac-it"><b>${esc(l.titulo||"Aposentadoria futura")}</b>
       <span class="ac-data">${(l.crm||{}).data_direito ? fmt(l.crm.data_direito) : ""}</span><small>${l.proximo_em ? `aviso em ${fmt(l.proximo_em)}` : "sem aviso"}</small></li>`));
   const nota = c.aposentado===true ? "Já aposentado."
     : !dnIso(c.dn) ? "Sem a data de nascimento, a aposentadoria por idade não tem data."
     : auto ? `Por idade: ${auto.sexoUsado==="F" ? "mulher aos 62" : "homem aos 65"} anos${auto.suposto ? " (sexo deduzido pelo nome; confira ao lado)" : ""}.`
     : !sexoDe(c) ? "Informe o sexo para calcular a aposentadoria por idade." : "";
   return `<section class="idf-card idf-apos" aria-labelledby="idf-apos">
-    <h3 class="adr-h" id="idf-apos">Aposentadoria <button type="button" class="cad-mini ac-abrir" onclick="verAposFuturas('${c.id}')"
-      title="as anotações do pré-caso ou do caso que foi para Aposentadorias futuras e a lista do Microsoft To Do">Abrir</button><button type="button" class="cad-mini ac-mais" onclick="novaAposCad('${c.id}')"
+    <h3 class="adr-h" id="idf-apos">Aposentadoria <button type="button" class="cad-mini ac-mais" onclick="novaAposCad('${c.id}')"
       title="acrescentar uma aposentadoria: o nome, a data e quando avisar" aria-label="acrescentar aposentadoria">${CAD_IC.mais}</button></h3>
     ${linhas.length ? `<ul class="ac-lista">${linhas.join("")}</ul>` : ""}
     ${nota ? `<p class="meio-sub ac-nota">${esc(nota)}</p>` : ""}
@@ -44884,7 +44883,7 @@ function conteudoAposFuturas(c){
       ${k.fase==="encerrado" ? "" : anEscrever("Escrever no caso", "", `onclick="anGravar(this,'${c.id}','${k.id}')"`)}${anHtml("afk-"+k.id, ()=>(D._andsFicha||[]).filter(a=>a.caso_id===k.id), {casos:[k.id], dias:AN_DIAS, vazio:"Sem anotação da equipe neste caso."})}`).join("")}
   </section>` : "";
   return `<h3 style="margin:0 0 8px">Aposentadorias futuras de ${esc(String(c.nome||"").split(" ")[0])}</h3>
-    ${blocoNotas}<section class="af-todo"><h4>Do Microsoft To Do</h4>${painelLembretes(c, true)}</section>`;
+    ${caixaAposCadastro(c)}${blocoNotas}<section class="af-todo"><h4>Do Microsoft To Do</h4>${painelLembretes(c, true)}</section>`;
 }
 function verAposFuturas(cliId){
   const c = D.cliPorId.get(cliId); if(!c) return;
@@ -60806,13 +60805,12 @@ function fichaIdentificacao(c, creds, btAtend=""){
       </section>
       ${/* F1167 · uso real (10.12): notas do To Do em 706 clientes e atendimentos em 233 ficam na primeira linha recolhida;
            qualidade, dossiê e marcações do cadastro, de uso raro, vão para Mais */""}
-      ${/* F1413 · Paulo, 23.12.2026: aqui apenas os atendimentos presenciais e as transcrições; aposentadoria e notas vão para o Mais */""}
+      ${/* F1413 · Paulo, 23.12.2026: aqui apenas os atendimentos presenciais e as transcrições; notas no Mais. F1422 · a aposentadoria saiu desta tela: está na Futura (Casos) e em Lembretes */""}
       <details class="idf-mais idf-outros"><summary>Atendimentos presenciais e transcrições</summary>
       ${caixaAtendimentos(c)}
       ${caixaTranscricoes(c)}
       </details>
-      <details class="idf-mais idf-outros"><summary>Mais: aposentadoria, contribuições, notas e dossiê</summary>
-      ${caixaAposCadastro(c)}
+      <details class="idf-mais idf-outros"><summary>Mais: contribuições, notas e dossiê</summary>
       ${caixaQualidade(c)}
       ${caixaNotasTodo(c)}
       <div class="idf-dossie">${caixaDossie(c)}
@@ -64816,7 +64814,7 @@ const AJUDA = {
     <li><b>Perícias</b>: as perícias e audiências do cliente.</li>
     <li><b>Honorários</b>: as parcelas do contrato.</li></ul>
     <p>O menu do cabeçalho tem <b>Trouxe documentos</b> e <b>Imprimir e separar para o cliente</b>.</p>`],
-  "ficha:cadastro": ["Cadastro", `<p>Mostra a identificação do cliente. <b>Atualizar dossiê</b> busca de novo o que a extensão baixou e preenche os campos vazios, sem apagar o que foi digitado. O quadro Aposentadoria mostra a data provável da aposentadoria por idade.</p>
+  "ficha:cadastro": ["Cadastro", `<p>Mostra a identificação do cliente. <b>Atualizar dossiê</b> busca de novo o que a extensão baixou e preenche os campos vazios, sem apagar o que foi digitado.</p>
     <p>Para atender o cliente, use <b>+ atendimento</b> (somente o advogado).</p>`],
   "ficha:caso": ["Caso", `<p>À esquerda fica o cartão do caso (espécie, números e tramitação); no meio, os andamentos; à direita, os prazos.</p>
     <p>Nas abas, <b>Escritório</b> traz as anotações da equipe; <b>INSS</b>, <b>Recurso</b> e <b>Judicial</b>, o que veio dos portais; <b>Caso Completo</b>, tudo junto.</p>

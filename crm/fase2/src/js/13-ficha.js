@@ -513,9 +513,9 @@ function pintarFicha(){
   // F29 · Lembretes só aparece depois da triagem (ou para quem já tem caso
   // ou lembrete ativo): cliente novo vê SÓ o Cadastro
   const temLemb = ks.length || triagemFechada(c) || lembretesDo(cliId).length;
-  // F277 · as Aposentadorias futuras saíram do menu (pedido do Paulo, 25.10.2026): quem pedia a aba abre o Cadastro, com o
-  // quadro Aposentadoria à vista e, havendo card, os cards abertos por cima
-  if(abaAtiva===9){ abaAtiva = 0; subCad = "identificacao"; _atendAberto.delete(cliId); if(lembretesDo(cliId).length) queueMicrotask(()=>verAposFuturas(cliId)); }
+  // F277 · as Aposentadorias futuras saíram do menu (pedido do Paulo, 25.10.2026): quem pedia a aba abre a janela
+  // Aposentadorias futuras, com o quadro Aposentadoria no alto (F1422)
+  if(abaAtiva===9){ abaAtiva = 0; subCad = "identificacao"; _atendAberto.delete(cliId); queueMicrotask(()=>verAposFuturas(cliId)); }
   else queueMicrotask(()=>{ const am = document.querySelector("#modal .apos-modal");   // a janela aberta acompanha o que mudou
     if(am && am.dataset.cli===cliId) am.innerHTML = conteudoAposFuturas(c); });
   // o dinheiro é do CLIENTE: a lista 💵 Pagamentos do To Do é ESTA aba, não um
@@ -562,7 +562,7 @@ function pintarFicha(){
     : unCli   // F1180 · a etapa fora do Casos (Orientação, Aposentadoria futura, Futura com contribuição) ao lado do nome
       ? `<span class="cli-st lemb" title="${esc(UN_TIT[unCli.etapa])}${lembCli.length ? ` · ${lembCli.length} lembrete${lembCli.length>1?"s":""} ativo${lembCli.length>1?"s":""}` : ""}">${esc(UN_ROT[unCli.etapa])}</span>`
     : lembCli.length && !unEt
-      ? `<span class="cli-st lemb" title="nenhum processo em andamento, mas o escritório avisa de tempos em tempos — veja o quadro Aposentadoria no Cadastro">Sem processo — ${lembCli.length} lembrete${lembCli.length>1?"s":""} ativo${lembCli.length>1?"s":""}</span>`
+      ? `<span class="cli-st lemb" title="nenhum processo em andamento, mas o escritório avisa de tempos em tempos — veja a aba Lembretes">Sem processo — ${lembCli.length} lembrete${lembCli.length>1?"s":""} ativo${lembCli.length>1?"s":""}</span>`
       : ksR.length && !precasosDe(c).some(p=>!p.so_lembrete)
         ? `<span class="cli-st inativo" title="nenhum trabalho em andamento para este cliente">Cliente inativo — ${ksR.length>1?`os ${ksR.length} casos`:"o único caso"} encerrado${ksR.length>1?"s":""}${encDesde?` (último em ${fmt(dataSP(encDesde))})`:""}</span>`
         : (n=>n?`<span class="cli-st atend" title="pré-caso em formação: gerar o caso é gerar a procuração e assinar o contrato — até lá, o cliente fica amarelo, na lista Escritório">${(v=>v.length===1 ? `Em formação · ${nomePc(v[0].especie)}` : `Em formação — ${n} pré-casos`)(precasosDe(c).filter(p=>!p.so_lembrete))}</span>`
@@ -752,7 +752,7 @@ function pintarFicha(){
   </div>
 
   <div class="painel ${abaAtiva===5?"ativo":""}" data-p="5">
-    ${abaAtiva===5 ? barraCliIA(cliId, casoSel, "lembretes") + painelPrazosCliente(cliId) + `<div class="pz-rodape">${pzConcluidos()}${formNovoLembrete(c)}</div>` : ""}
+    ${abaAtiva===5 ? barraCliIA(cliId, casoSel, "lembretes") + painelPrazosCliente(cliId) + `<div class="pz-rodape">${pzConcluidos()}${formNovoLembrete(c)}<button type="button" class="btn-mini pz-apos" onclick="verAposFuturas('${cliId}')" title="a data provável de cada aposentadoria, os avisos e os cards do To Do">Aposentadorias</button></div>` : ""}
   </div>
 
   <div class="painel ${abaAtiva===ABA_UNIDADE?"ativo":""}" data-p="${ABA_UNIDADE}">

@@ -2860,8 +2860,7 @@ html[data-tema="v10"] .tr-recolhida .tr-alca{position:relative;left:auto;bottom:
 html[data-tema="v10"] .tr-recolhida .tr-alca:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){html[data-tema="v10"] .tr-alca{transition:none}}
 /* com três colunas o meio é mais estreito: o campo de escrever ocupa a linha e os botões descem */
-html .idf-apos .ac-abrir{margin-left:auto}
-html .idf-apos .ac-abrir + .ac-mais{margin-left:0}
+.apos-modal>.idf-apos{margin:0 0 16px}
 .af-notas,.af-todo{margin:0 0 14px}
 .af-notas h4,.af-todo h4{margin:0 0 6px;font-size:14px;font-weight:500}
 html .desf .desf-saidas{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0 0}
@@ -4588,7 +4587,8 @@ html[data-tema="v10"] .db.db-fase-vazia{padding:0}
 html[data-tema="v10"] .db.db-fase-vazia>.db-cab{margin:0;padding:8px 16px;border:0;border-radius:11px;background:none}
 html[data-tema="v10"] .db.db-fase-vazia>.db-cab h3{color:var(--texto)}
 .pz-rodape{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 16px;margin-top:16px}
-.pz-rodape .em-ordem{margin-top:0}
+.pz-rodape .em-ordem,.pz-rodape .lb-novo{margin-top:0}
+html body .pz-rodape .pz-apos{min-height:46px;border-radius:10px;padding:0 12px;font-size:13px}
 .pz-feitos{margin:4px 0 0;padding:0;list-style:none;font-size:12px;color:var(--cinza)}
 .pz-feitos li{padding:4px 0}
 .hon-abertos{margin:0 0 16px}

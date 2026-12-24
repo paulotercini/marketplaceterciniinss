@@ -67,7 +67,7 @@ const montar = () => { const d = {};
       const m = { k: "c:" + cli, em: Date.now(), erro: null, fut: [ev("a", "2099-01-05", "presencial"), ev("b", "2099-01-06", "remoto")], ant: [ev("c", "2020-01-05", "presencial"), ev("d", "2020-01-06", "remoto")] };
       _atendCli.set(m.k, m); repintarFicha(); const ds = [...document.querySelectorAll('.painel[data-p="0"].ativo details.idf-outros')]; ds.forEach(d => { d.open = true; });
       return ds.map(d => d.querySelector("summary").textContent + ": " + [...d.querySelectorAll("section h3")].map(h => h.firstChild.textContent.trim()).join("|")); }, CLI); await foto("atendimentos");
-    C(`Atendimentos traz apenas os presenciais e as transcrições; a aposentadoria está no Mais ${JSON.stringify(dobras)}`, dobras.length === 2 && /: Atendimentos presenciais \(2\)\|Transcrições de Atendimentos[^|]*$/.test(dobras[0]) && /: Aposentadoria\|Contribuições a pagar/.test(dobras[1]));
+    C(`Atendimentos traz apenas os presenciais e as transcrições; a aposentadoria saiu da tela (F1422) ${JSON.stringify(dobras)}`, dobras.length === 2 && /: Atendimentos presenciais \(2\)\|Transcrições de Atendimentos[^|]*$/.test(dobras[0]) && /: Contribuições a pagar/.test(dobras[1]));
     await p.evaluate(() => { subCad = "documentos"; repintarFicha(); }); await p.waitForTimeout(300); await foto("documentos");
     C("com Documentos aberto, a linha volta para trocar de seção", await p.evaluate(() => [...document.querySelectorAll('.painel[data-p="0"].ativo .sub-menu button:not(.atend-novo)')].map(b => b.textContent.trim()).join("|").startsWith("Identificação|Documentos")));
     await p.evaluate(() => { subCad = "identificacao"; }); await ficha(CLI, 2, CASO);
