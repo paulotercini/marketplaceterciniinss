@@ -2314,3 +2314,8 @@ Testes: f1243.js (30/30), agenda151.js (31/31, a Amanda vê os botões da própr
 ## F1436 · Agenda: histórico das mudanças em Minha agenda (v16.74, 24.12.2026)
 - Code.gs grava as 60 últimas mudanças (propriedade `HISTORICO_AJUSTES`: quando, quem, profissional, ação, datas, motivo) após cada ação de ajuste bem-sucedida no `doPost`; a geração automática da semana padrão não entra. `disponibilidade` devolve as 20 do profissional apenas ao dono da agenda e ao administrador.
 - Minha agenda mostra "Últimas mudanças" e os atalhos "Dias e semana padrão" e "Vagas e período", reunindo as três janelas num ponto de entrada.
+## F1438 · Geral: merge do PR sem nova rodada e prova instável repetida (v16.75, 24.12.2026)
+- Pedido do Paulo (24.12, 11h40): publicação e merge ainda demoram. Medido em 24.12: PR 1167 pronto às 10h52 e no ar às 11h35 (43 min); PR 1165, 22 min. Causa: cada PR que entra obriga os outros a trazer a main e repetir a verificação (~7 min), e f1162/f1348/f403 oscilam e pedem rodada nova.
+- `trazer_main.py --publicar <PR>`: com a verificação verde, traz a main e faz o merge na hora quando a main não mexeu em nenhum arquivo do PR (fora app.html, a cópia, a versão e o HISTORICO); se mexeu, faz o push e pede nova rodada. Atualiza também o vX.YY no cabeçalho da entrada do PR. `--forcar` para falha alheia.
+- `rodar.js`: prova que falha na rodada paralela roda de novo sozinha; se passar, conta como instável (aviso no GitHub) e não derruba a verificação.
+- `crm-aviso-falha.yml`: a suíte de tela vermelha na main avisa o administrador (uma vez por dia), já que o merge pode entrar sem nova rodada.
