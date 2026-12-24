@@ -1341,7 +1341,7 @@ function blocoFatos(k){
     <div class="fatos-topo">
       <h3>${esc(tituloCaso(k))}</h3>
       ${/* F1229 · o Encerrar no alto do caso, ao lado do título (pedido do Paulo, 13.12) */""}${k.fase!=="encerrado" && !ehPreCaso(k) && k.fase!=="pagamento"
-        ? `<button class="btn-mini" onclick="janelaEncerrar('${k.id}')" title="encerrar: resultado, motivo e honorários">Encerrar<span class="sr-only"> o caso</span></button>` : ""}
+        ? `<button class="btn-mini" onclick="janelaEncerrar('${k.id}')" title="encerrar: resultado, motivo e honorários">Encerrar<span class="sr-only"> o caso</span></button>${botaoCartoes(k)}` : ""}
       ${/* F69 · a espécie mora NA FRENTE do nome (só o B+número), com o ✎
            abrindo a lista das espécies cabíveis — o quadro ESPÉCIE saiu */""}
       <span class="esp-cod" id="fx-especie-${k.id}">${k.especie
