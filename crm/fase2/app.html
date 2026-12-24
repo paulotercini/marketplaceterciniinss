@@ -66318,8 +66318,9 @@ async function conferirVersao(){
   const mv = minhaVersao(); if(!mv) return;
   try{
     // F1421 · a publicação grava versao.txt (poucos bytes): conferir a cada 2 min não baixa a página inteira (~870 KB)
-    let r = await fetch(new URL("versao.txt", location.href), { cache:"no-store" });
-    if(!r.ok) r = await fetch(location.pathname, { cache:"no-store" });
+    // só no site publicado (https): fora dele não há versao.txt e o 404 sujaria o console
+    let r = location.protocol==="https:" ? await fetch(new URL("versao.txt", location.href), { cache:"no-store" }) : null;
+    if(!r || !r.ok) r = await fetch(location.pathname, { cache:"no-store" });
     const m = r.ok && /versão (\d+)\.(\d+)/.exec(await r.text());
     if(m && versaoMaisNova(m[1]+"."+m[2], mv)) avisoNovaVersao();
   }catch(e){}
