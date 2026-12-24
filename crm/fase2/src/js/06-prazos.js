@@ -1021,7 +1021,9 @@ function renderAgendaV10(qual){
   const podePlan = !planej && (!visaoColab() || listasDoColab().includes("planejado"));
   // E3.1a · o Meu Dia diz o total; o detalhe (vencidas, hoje, amanhã) fica no title do número
   const fraseTxt = frase.replace(/<[^>]+>/g, "");
-  const nItens = `<b class="${nV?"ag-venc":"ag-n"}" title="${esc(fraseTxt[0].toUpperCase()+fraseTxt.slice(1))}">${nV+nH} ${nV+nH===1?"item":"itens"}</b>`;
+  // F1420 · o total conta também os atendimentos de hoje da Agenda, como a lista (era 35 no alto e 49 na lista)
+  const nAt = !planej && (!col || col===eu.id) ? atendimentosHoje(eu.id).length : 0, nTot = nV+nH+nAt;
+  const nItens = `<b class="${nV?"ag-venc":"ag-n"}" title="${esc(fraseTxt[0].toUpperCase()+fraseTxt.slice(1) + (nAt ? ` e ${nAt} ${nAt===1?"atendimento":"atendimentos"} da Agenda` : ""))}">${nTot} ${nTot===1?"item":"itens"}</b>`;
   // E3.1f · no celular o #sub-lista fica oculto: o dia e o total vão numa linha curta acima da faixa do prazo fatal
   const cabMob = !planej && celular() ? `<p class="md-cab">${dia[0].toUpperCase()+dia.slice(1)}. ${nItens}.</p>` : "";
   document.getElementById("sub-lista").innerHTML = `${dia[0].toUpperCase()+dia.slice(1)}. ${planej
