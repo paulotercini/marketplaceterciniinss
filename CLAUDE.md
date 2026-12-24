@@ -27,6 +27,7 @@ Detalhe e aplicação na revisão: `_base-conhecimento-inss/skills/base-protocol
 - **Edite em `crm/fase2/src/` e rode `python3 crm/fase2/build_app.py`** (monta `app.html` e `docs/crm/index.html`; CI roda `--conferir`). Quem editou o `app.html` direto roda `--absorver` antes. Ordem dos módulos: `src/modulos.txt`; `html/` (cabeça, corpo, fim), `css/` (base, tema-v10), `js/NN-área.js` nomeados pelo conteúdo predominante (ficha, casos, prazos, portais, whatsapp, agenda, honorarios, ia, atendimento), cortados entre blocos de topo. Para achar código: `grep -rn` em `src/`.
 
 - Antes do merge, `git fetch origin main` e confira na main o próximo número F/versão livre (várias threads publicam em paralelo).
+- **PR em conflito com a main: `python3 crm/fase2/trazer_main.py`** (faz o merge, remonta app.html e a cópia, junta o HISTORICO, põe a versão em main + 1 e avisa F repetido); conflito em código para e lista os arquivos.
 - `crm/fase2/migracoes/`: SQL aplicado pelo `supabase-migracoes.yml` ao entrar na main. Edge Functions em `crm/fase2/<função>/index.ts`; ponte do WhatsApp em `crm/fase2/ponte/`; extensões em `crm/fase2/extensao/` e `crm/fase2/dossie/`.
 - Pílula (botão/selo): regra das pontas no HISTORICO.md (revisão 19.12.2026); `f839.js` confere.
 - Testes: `crm/fase2/testes/` (tela, banco, funções) e `python3 -m pytest tests/ -q` (portal).
