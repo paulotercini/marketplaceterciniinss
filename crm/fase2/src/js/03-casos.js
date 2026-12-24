@@ -1222,7 +1222,7 @@ function fecharPainelCli(){ if(_pcli) setTimeout(armarVoltar, 0);
   const alvo = foi && (vo.isConnected ? vo : vq ? document.querySelector(`.tq-it[data-tq="${CSS.escape(vq)}"] .tq-dsc`) : null); if(alvo) alvo.focus({preventScroll:true}); }
 // F1383 · o prazo como no To Do: "Para Amanhã" ou "Para 22/12/2026"; o clique abre os atalhos e o calendário (pedido do Paulo, 20.12.2026)
 function pclPara(d, mov, op){
-  const r = !d ? "Definir data" : `Para ${d===hoje() ? "Hoje" : d===maisDias(1) ? "Amanhã" : fmtBarra(d)}`, v = d && d<hoje() ? " venc" : "";
+  const r = !d ? "Definir data" : `Para ${d===hoje() ? "Hoje" : d===somaDias(hoje(),1) ? "Amanhã" : fmtBarra(d)}`, v = d && d<hoje() ? " venc" : "";
   if(!mov) return `<p class="pcl-para${v}">${d ? esc(r) : "Sem data"}</p>`;
   return `<button type="button" class="pcl-para${v}" data-pc="outra" aria-expanded="false" title="Reagendar">📅 ${esc(r)}</button>
     <div class="pcl-cal-box"><div class="pcl-dias">${op.map(([rot, x])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${x}" title="${fmtBarra(x)}">${rot}</button>`).join("")}</div>${miniCal(hoje(), d)}</div>`;

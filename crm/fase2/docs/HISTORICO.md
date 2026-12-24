@@ -2257,3 +2257,5 @@ Pedido do Paulo (23.12.2026, 23h56): a idade logo abaixo do nome e sem a seta qu
 - Celular: a seta era o único acesso a Todos os processos, encerrados, Organizar, Novo pré-caso e Novo processo. A aba Casos ▾ passou a existir também sem caso e abre essa lista (`celIr`, `00-inicio.js`), no lugar de `escolherProcesso`, que segue na abertura da ficha com mais de um caso.
 - Quem não é advogado também vê Casos ▾ no cliente sem caso, para alcançar Novo processo.
 - Teste `f1423.js` (VP=pc|cel); `f320.js` e `f1373.js` ajustados.
+
+Junto: "Para Amanhã" (painel lateral) e "amanhã" (cartão da anotação) apareciam na data do próximo dia útil (em 24/12, a tarefa de 28/12 vinha como "Para Amanhã"; o mesmo na sexta com a de segunda). Agora o texto Amanhã exige o dia seguinte do calendário; o atalho Amanhã segue no próximo dia útil. f1230.js acusou; f1386.js e f1338.js deixaram de supor que amanhã é dia útil.
