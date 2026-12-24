@@ -22,7 +22,7 @@ const CONFIG = {
   // F250f · o Marcos e a Amanda deixam o horário livre como "LIVRE 10:30-11:00" ou "LIVRE 09h30-10h00", sem o código:
   // é vaga sem tipo; o tipo vem do cliente na hora de agendar (001 primeiro atendimento, 002 cliente do escritório)
   REGEX_VAGA_LIVRE: /^\s*livre\b(?:(?!\d{4}[\s.-]?\d{4}).)*$/i,
-  VERSAO: 'F1433 · semana padrão gera as vagas',
+  VERSAO: 'F1435 · histórico das mudanças da agenda',
   // Os três atendem na MESMA agenda (a do Paulo); a cor do evento diz de
   // quem ele é (colorId do Google: 9 = mirtilo/azul, 2 = sálvia/verde, o das vagas do Marcos,
   // 5 = banana/amarelo). Evento sem essas cores bloqueia todos.
@@ -97,6 +97,7 @@ function doPost(e) {
       case 'compromisso':         out = compromisso_(user, req); break;
       default: throw erro_('ACAO_INVALIDA', 'Ação desconhecida.');
     }
+    if (out && out.ok && ROTULO_AJUSTE_[req.acao]) registrarAjuste_(user, req);
   } catch (err) {
     out = { ok: false, codigo: err.codigo || 'ERRO', erro: String(err.message || err) };
   }
@@ -430,7 +431,8 @@ function disponibilidade_(user, r) {
     tratamento: CONFIG.PROFISSIONAIS[k].tratamento, cor: CONFIG.PROFISSIONAIS[k].cor, dias: CONFIG.PROFISSIONAIS[k].dias }));
   return { ok: true, usuario: user.nome, papel: user.papel, profissional: prof.id, profissionais, duracao: CONFIG.DURACAO, dias, alerta,
            ajustes: { dias: prof.dias, extras: prof.extras.filter(d => d >= ymd_(agora)), folgas: prof.folgas.filter(d => d >= ymd_(agora)),
-             motivos: prof.motivos, reabre: prof.reabre, fechadoDesde: CONFIG.FECHADO_DESDE || '', modelo: prof.modelo },
+             motivos: prof.motivos, reabre: prof.reabre, fechadoDesde: CONFIG.FECHADO_DESDE || '', modelo: prof.modelo,
+             historico: podeMexer_(user, prof) ? historicoAjustes_(prof) : [] },
            podeMexer: podeMexer_(user, prof), meu: meuProfissional_(user) };
 }
 
@@ -755,6 +757,23 @@ function reabrir_(user, r) {
   aj[prof.id] = Object.assign({}, aj[prof.id], { reabre: data });
   gravarAjustes_(aj);
   return { ok: true, reabre: data, antes };
+}
+
+/* F1435 · histórico das mudanças da agenda (quem abriu, fechou ou marcou compromisso), as 60 últimas */
+const ROTULO_AJUSTE_ = { definirDias: 'mudou os dias fixos', trocarDia: 'trocou um dia', desfazerAjuste: 'desfez uma troca',
+  abrirVagas: 'abriu vagas', fecharVagas: 'fechou vagas', bloquearPeriodo: 'fechou', desbloquearPeriodo: 'reabriu',
+  reabrir: 'mudou a reabertura do recesso', salvarModelo: 'salvou a semana padrão', compromisso: 'marcou compromisso' };
+function registrarAjuste_(user, r) {
+  try {
+    const props = PropertiesService.getScriptProperties(), h = JSON.parse(props.getProperty('HISTORICO_AJUSTES') || '[]');
+    const datas = Array.isArray(r.datas) ? r.datas.join(', ') : [r.de, r.ate, r.data, r.para].filter(Boolean).filter((d, i, l) => l.indexOf(d) === i).join(' a ');
+    const acao = r.acao === 'compromisso' && r.remover ? 'apagou compromisso' : ROTULO_AJUSTE_[r.acao];
+    h.unshift({ em: agora_(), quem: user.nome, prof: String(r.profissional || ''), acao, datas, motivo: String(r.motivo || r.texto || '').slice(0, 60) });
+    props.setProperty('HISTORICO_AJUSTES', JSON.stringify(h.slice(0, 60)));
+  } catch (e) {}   // o histórico nunca impede a mudança
+}
+function historicoAjustes_(prof) {
+  return JSON.parse(PropertiesService.getScriptProperties().getProperty('HISTORICO_AJUSTES') || '[]').filter(x => x.prof === prof.id).slice(0, 20);
 }
 
 /** F1434 · compromisso do advogado (audiência, consulta médica): ocupa o horário na cor dele e fecha as vagas livres que cobre.

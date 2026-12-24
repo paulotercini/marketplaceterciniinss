@@ -1391,6 +1391,8 @@ html .idf-atend h4{margin:10px 0 2px;font-size:13px}
 .aq-mesdia.fec,.aq-mesdia.rec{background:var(--placa)}
 .aq-mesdia.on{border-color:var(--azul);box-shadow:inset 0 0 0 1px var(--azul)}
 .aq-mesdia:disabled{opacity:.45;cursor:default}
+.aq-hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.aq-hist span{color:var(--cinza);font-variant-numeric:tabular-nums}
 .aq-afet{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .aq-afet li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .aq-afet li span{flex:1;min-width:0;font-size:14px}

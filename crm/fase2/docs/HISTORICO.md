@@ -2309,3 +2309,7 @@ Testes: f1243.js (30/30), agenda151.js (31/31, a Amanda vê os botões da própr
 - Botão "Minha agenda" (advogado na própria, administrador nas três): mês em grade com o estado de cada dia (Atende, Fechado com motivo, Recesso) e as vagas; o clique no dia oferece Fechar o dia (motivo), Reabrir o dia, Atender neste dia e Compromisso, cada um com Desfazer. A janela fecha após a ação para o Desfazer ficar à vista (VIS-03).
 - Code.gs `compromisso_`: cria o evento "Compromisso: texto" na cor do advogado e fecha as vagas livres que ele cobre (pelo `fecharVagas_`, que grava `horasFechadas`); `remover` apaga apenas o compromisso criado pelo CRM.
 - Testes: `f1243.js` (tela) e `f1433.js` (Code.gs).
+
+## F1435 · Agenda: histórico das mudanças em Minha agenda (v16.73, 24.12.2026)
+- Code.gs grava as 60 últimas mudanças (propriedade `HISTORICO_AJUSTES`: quando, quem, profissional, ação, datas, motivo) após cada ação de ajuste bem-sucedida no `doPost`; a geração automática da semana padrão não entra. `disponibilidade` devolve as 20 do profissional apenas ao dono da agenda e ao administrador.
+- Minha agenda mostra "Últimas mudanças" e os atalhos "Dias e semana padrão" e "Vagas e período", reunindo as três janelas num ponto de entrada.
