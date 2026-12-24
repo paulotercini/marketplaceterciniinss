@@ -67802,7 +67802,10 @@ async function abrirMinhaAgenda(prof, mes, sel){
       ${st.cls==="rec" ? `<p class="meio-sub">Dia dentro do recesso. Para reabrir, use Vagas > Abrir a partir de.</p>` : `<div class="aq-bts">
         ${st.cls==="abre" ? `<label class="aq-campo">Motivo<select id="ma-mot" class="aq-inp">${["Férias","Audiência","Curso","Compromisso pessoal","Recesso do escritório"].map(m=>`<option>${m}</option>`).join("")}</select></label><button class="btn-rap forte" id="ma-fechar">Fechar o dia</button>` : ""}
         ${st.cls==="fec" ? `<button class="btn-rap forte" id="ma-reabrir">Reabrir o dia</button>` : ""}
-        ${st.cls==="" ? `<button class="btn-rap forte" id="ma-atender">Atender neste dia</button>` : ""}</div>
+</div>
+      ${st.cls==="" || (st.cls==="abre" && !vagasDe(sel)) ? `<h4>Abrir o dia</h4><p class="meio-sub" id="ma-fonte">Buscando os horários das outras semanas…</p>
+        <label class="aq-campo">Horários e tipo<textarea id="ma-hs" class="aq-inp" rows="3" placeholder="09:00 001, 09:45 002"></textarea></label>
+        <div class="aq-bts"><button class="btn-rap forte" id="ma-atender">${st.cls==="" ? "Atender neste dia" : "Abrir as vagas"}</button></div>` : ""}
       <h4>Compromisso</h4><p class="meio-sub">Ocupa o horário e fecha as vagas livres que ele cobre. Os atendimentos marcados continuam.</p>
       <div class="aq-troca"><label class="aq-campo">Início<input id="ma-ini" type="time" class="aq-inp" value="09:00"></label><label class="aq-campo">Fim<input id="ma-fim" type="time" class="aq-inp" value="10:00"></label>
         <label class="aq-campo">Descrição<input id="ma-txt" class="aq-inp" maxlength="80" placeholder="Audiência, consulta"></label><button class="btn-rap forte" id="ma-comp">Marcar</button></div>`}
@@ -67813,7 +67816,7 @@ async function abrirMinhaAgenda(prof, mes, sel){
   const reabrirTela = async () => { delete agq.cache[prof]; await carregarAgenda(prof).catch(()=>{}); if(!agq.cache[prof]) agq.cache[prof] = r; if(prof===agq.prof) agq.disp = agq.cache[prof];
     montarSidebar(); if(visao==="agendaq") pintarAgenda(); };
   // como na janela Vagas, a janela fecha para o Desfazer ficar à vista (ele some com a caixa aberta, VIS-03)
-  const rodar = async (acao, dados, msg, volta) => { try{ const x = await agendaApi(acao, dados); fecharCaixa(); await reabrirTela();
+  const rodar = async (acao, dados, msg, volta, depois) => { try{ let x = await agendaApi(acao, dados); if(depois){ const y = await depois(); x = {...x, ...y, criadas:y.criadas}; } fecharCaixa(); await reabrirTela();
       avisoDesfazer(msg(x), async ()=>{ try{ for(const [a, f] of volta(x)) await agendaApi(a, f); await reabrirTela(); aviso("Desfeito", false); }catch(e){ aviso(e.message); } }); }
     catch(e){ aviso(e.message); } };
   const $ = id => document.getElementById(id);
@@ -67825,8 +67828,17 @@ async function abrirMinhaAgenda(prof, mes, sel){
     () => [["desbloquearPeriodo", {profissional:prof, datas:[sel]}]]);
   if($("ma-reabrir")) $("ma-reabrir").onclick = () => { const mot = (aj.motivos||{})[sel] || "";
     rodar("desbloquearPeriodo", {profissional:prof, datas:[sel]}, () => `${dataBR(sel)} reaberto`, () => [["bloquearPeriodo", {profissional:prof, de:sel, ate:sel, motivo:mot}]]); };
-  if($("ma-atender")) $("ma-atender").onclick = () => rodar("trocarDia", {profissional:prof, para:sel}, () => `${nomeProf(prof)} atende em ${dataBR(sel)}`,
-    () => [["desfazerAjuste", {profissional:prof, data:sel}]]);
+  // F1452 · o dia abre de uma vez: horários e códigos da semana padrão ou da mesma semana anterior, e o advogado ajusta apenas as exceções
+  if($("ma-hs")) agendaApi("modeloDoDia", {profissional:prof, data:sel}).then(x => { if(!$("ma-hs")) return; const hs = x.horarios || [];
+      $("ma-hs").value = hs.map(h=>h.join(" ")).join(", ");
+      $("ma-fonte").textContent = !hs.length ? "Sem semana anterior com vagas: escreva os horários, como 09:00 001, 09:45 002." : `${hs.length} horário(s) copiado(s) ${x.fonte==="semana padrão" ? "da semana padrão" : `de ${dataBR(x.fonte)}`}. Altere o que for diferente.`; })
+    .catch(() => { if($("ma-fonte")) $("ma-fonte").textContent = "Escreva os horários, como 09:00 001, 09:45 002."; });
+  if($("ma-atender")) $("ma-atender").onclick = () => { const vagas = lerModelo($("ma-hs").value).map(([inicio, tipo])=>({data:sel, inicio, tipo})), troca = st.cls==="";
+    rodar(troca ? "trocarDia" : "abrirVagas", troca ? {profissional:prof, para:sel} : {profissional:prof, vagas},
+      x => [troca ? `${nomeProf(prof)} atende em ${dataBR(sel)}` : "", x.criadas!=null ? `${x.criadas} vaga(s) aberta(s)${troca?"":` em ${dataBR(sel)}`}` : "",
+        x.ocupadas ? `${x.ocupadas} horário(s) já ocupado(s)` : "", x.bloqueadas ? `${x.bloqueadas} em dia fechado` : ""].filter(Boolean).join("; "),
+      x => [...(x.ids||[]).length ? [["fecharVagas", {profissional:prof, de:sel, ate:sel, ids:x.ids}]] : [], ...troca ? [["desfazerAjuste", {profissional:prof, data:sel}]] : []],
+      troca && vagas.length ? async () => agendaApi("abrirVagas", {profissional:prof, vagas}) : null); };
   if($("ma-comp")) $("ma-comp").onclick = () => rodar("compromisso", {profissional:prof, data:sel, inicio:$("ma-ini").value, fim:$("ma-fim").value, texto:$("ma-txt").value},
     x => `Compromisso marcado em ${dataBR(sel)}${(x.vagas||[]).length?`; ${x.vagas.length} vaga(s) fechada(s)`:""}`,
     x => [["compromisso", {profissional:prof, remover:x.id}], ...((x.vagas||[]).length ? [["abrirVagas", {profissional:prof, vagas:x.vagas}]] : [])]);
