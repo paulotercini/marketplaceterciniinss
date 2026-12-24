@@ -710,7 +710,7 @@ function itensAgendaTodos(){
   for(const k of ativos()){
     const cli = D.cliPorId.get(k.cliente_id); if(!cli || vistos.has(cli.id) || foraDoFluxo(k)) continue;
     vistos.add(cli.id);
-    const gq = gracaDoCliente(cli); if(!gq) continue;
+    const gq = gracaLembrete(cli); if(!gq) continue;
     por({data:somaDias(gq.perda, -30), cli, prazo:true, selo:"Qualidade",
       resumo:`a qualidade de segurado se perde em ${fmt(gq.perda)}: avaliar o recolhimento`}, advogadoDoCliente(cli.id));
   }
