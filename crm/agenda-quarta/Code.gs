@@ -94,6 +94,7 @@ function doPost(e) {
       case 'desbloquearPeriodo':  out = desbloquearPeriodo_(user, req); break;
       case 'reabrir':             out = reabrir_(user, req); break;
       case 'salvarModelo':        out = salvarModelo_(user, req); break;
+      case 'compromisso':         out = compromisso_(user, req); break;
       default: throw erro_('ACAO_INVALIDA', 'Ação desconhecida.');
     }
   } catch (err) {
@@ -754,6 +755,29 @@ function reabrir_(user, r) {
   aj[prof.id] = Object.assign({}, aj[prof.id], { reabre: data });
   gravarAjustes_(aj);
   return { ok: true, reabre: data, antes };
+}
+
+/** F1434 · compromisso do advogado (audiência, consulta médica): ocupa o horário na cor dele e fecha as vagas livres que cobre.
+    Com remover, apaga apenas o compromisso criado por esta ação. */
+function compromisso_(user, r) {
+  const prof = prof_(r.profissional);
+  soDono_(user, prof);
+  if (r.remover) {
+    const ev = Calendar.Events.get(CONFIG.CALENDAR_ID, String(r.remover)), p = (ev.extendedProperties && ev.extendedProperties.private) || {};
+    if (p.compromisso !== '1' || p.profissional !== prof.id) throw erro_('NAO_PERMITIDO', 'Este evento não é um compromisso criado pelo CRM.');
+    Calendar.Events.remove(CONFIG.CALENDAR_ID, ev.id);
+    return { ok: true, removido: ev.id };
+  }
+  const data = dataValida_(r.data), ini = String(r.inicio || ''), fim = String(r.fim || '');
+  if (!/^\d{2}:\d{2}$/.test(ini) || !/^\d{2}:\d{2}$/.test(fim) || fim <= ini) throw erro_('PARAMETRO', 'Informe o início e o fim do compromisso.');
+  const a = dt_(data, ini), b = dt_(data, fim), texto = String(r.texto || '').trim().slice(0, 80);
+  const ev = Calendar.Events.insert({ summary: 'Compromisso' + (texto ? ': ' + texto : ''), colorId: prof.cor,
+    start: { dateTime: a.toISOString(), timeZone: CONFIG.TZ }, end: { dateTime: b.toISOString(), timeZone: CONFIG.TZ },
+    extendedProperties: { private: { profissional: prof.id, compromisso: '1', abertaPor: user.nome, abertaEm: agora_() } } }, CONFIG.CALENDAR_ID);
+  const cobre = (eventosDoPeriodo_([data])[data] || []).filter(v => ehVaga_(v) && contaPara_(v, prof) &&
+    new Date(v.start.dateTime) < b && new Date(v.end.dateTime) > a).map(v => v.id);
+  const f = cobre.length ? fecharVagas_(user, { profissional: prof.id, de: data, ate: data, ids: cobre }) : { vagas: [] };
+  return { ok: true, id: ev.id, vagas: f.vagas };
 }
 
 /* F1433 · semana padrão: os horários de cada dia da semana viram vagas nas próximas semanas, sem tocar em atendimento */

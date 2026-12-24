@@ -4471,6 +4471,14 @@ html .idf-atend h4{margin:10px 0 2px;font-size:13px}
 .aq-troca{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
 .aq-ajustes{display:flex;flex-direction:column;gap:6px;font-size:14px}
 .aq-modelo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.aq-mesgrade{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}
+.aq-mescab{font-size:12px;color:var(--cinza);text-align:center}
+.aq-mesdia{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:52px;padding:6px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);font:inherit;text-align:left;cursor:pointer}
+.aq-mesdia span{font-size:12px;color:var(--cinza);line-height:1.2}
+.aq-mesdia.abre{border-color:var(--p-verde-30)}
+.aq-mesdia.fec,.aq-mesdia.rec{background:var(--placa)}
+.aq-mesdia.on{border-color:var(--azul);box-shadow:inset 0 0 0 1px var(--azul)}
+.aq-mesdia:disabled{opacity:.45;cursor:default}
 .aq-afet{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .aq-afet li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .aq-afet li span{flex:1;min-width:0;font-size:14px}
@@ -66704,7 +66712,8 @@ function pintarTopoAgenda(){
   const lista = ((agq.disp||agq.cache.paulo||{}).profissionais) || [{id:"paulo",nome:"Paulo"},{id:"marcos",nome:"Marcos"},{id:"amanda",nome:"Amanda"}];
   document.getElementById("topo-extra").innerHTML = `<div class="aq-topo">
     <div class="seg-colab aq-profs" role="group" aria-label="Profissional">${[...lista, {id:"todos", nome:"Completa"}].map(x=>`<button data-aqprof="${x.id}" aria-pressed="${agq.prof===x.id}" class="${agq.prof===x.id?"on":""}"><i class="aq-bola p-${x.id}"></i>${esc(x.nome)}</button>`).join("")}</div>
-    ${agDono().pode?`<button class="btn-rap" onclick="abrirDiasAgenda()">Dias de atendimento</button>
+    ${agDono().pode?`<button class="btn-rap" onclick="abrirMinhaAgenda()" title="O mês do advogado: clique no dia para abrir, fechar ou marcar compromisso">Minha agenda</button>
+    <button class="btn-rap" onclick="abrirDiasAgenda()">Dias de atendimento</button>
     <button class="btn-rap" onclick="abrirVagasAgenda()" title="Abrir e fechar vagas, fechar e reabrir período">Vagas</button>`:""}
     <button class="btn-rap aq-pesq" onclick="pesquisarAgenda()" title="Pesquisar atendimento pelo nome ou telefone" aria-label="Pesquisar atendimento"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     <button class="aq-agendar" onclick="abrirFluxoAgenda()">+ Agendar</button></div>`;
@@ -67514,6 +67523,63 @@ async function abrirDiasAgenda(prof){
     catch(e){ aviso(e.message); } };
   document.querySelectorAll("[data-djdesf]").forEach(b=>b.onclick=async()=>{
     try{ await agendaApi("desfazerAjuste", {profissional:prof, data:b.dataset.djdesf}); await depois("Troca desfeita"); }catch(e){ aviso(e.message); } });
+}
+// F1434 · Minha agenda: o mês do advogado; o clique no dia abre, fecha, reabre ou marca compromisso, com Desfazer
+function estadoDiaAgenda(aj, d){
+  if(aj.fechadoDesde && d >= aj.fechadoDesde && !(aj.reabre && d >= aj.reabre)) return {cls:"rec", txt:"Recesso"};
+  if((aj.folgas||[]).includes(d)) return {cls:"fec", txt:(aj.motivos||{})[d] || "Fechado"};
+  if((aj.extras||[]).includes(d) || (aj.dias||[]).includes(new Date(d+"T12:00:00").getDay())) return {cls:"abre", txt:"Atende"};
+  return {cls:"", txt:""};
+}
+async function abrirMinhaAgenda(prof, mes, sel){
+  const dono = agDono(); prof = dono.admin ? (prof || (agq.prof!=="todos" && agq.prof) || "paulo") : dono.meu;
+  if(!prof) return aviso("Apenas o advogado muda a própria agenda.");
+  const r = agq.cache[prof] || await carregarAgenda(prof);
+  if(!r) return aviso("A agenda não respondeu.");
+  const aj = r.ajustes || {}, hj = hoje(); mes = mes || hj.slice(0,7);
+  const lista = dono.filtra(r.profissionais || []), vagasDe = d => { const x = (r.dias||[]).find(y=>y.data===d); return x ? vagasDoDia(x).length : null; };
+  const pri = new Date(mes+"-01T12:00:00"), n = new Date(pri.getFullYear(), pri.getMonth()+1, 0).getDate();
+  const cel = [...Array(pri.getDay()).fill(null), ...Array.from({length:n}, (_, i)=>`${mes}-${String(i+1).padStart(2,"0")}`)];
+  const st = sel ? estadoDiaAgenda(aj, sel) : null;
+  caixa(`<div class="aq-fluxo aq-mes">
+    <h3>Minha agenda</h3>
+    <div class="aq-profsel">${lista.map(x=>`<button class="${prof===x.id?"on":""}" data-maprof="${x.id}"><i class="aq-bola p-${x.id}"></i>${esc(x.nome)}</button>`).join("")}</div>
+    <div class="aq-nav"><span class="bgrupo"><button type="button" data-mames="-1" ${mes<=hj.slice(0,7)?"disabled":""} aria-label="mês anterior">‹</button><button type="button" data-mames="1" aria-label="próximo mês">›</button></span>
+      <b>${MESES_AQ[pri.getMonth()]} de ${pri.getFullYear()}</b></div>
+    <div class="aq-mesgrade" role="grid" aria-label="Dias de ${esc(nomeProf(prof))}">${["D","S","T","Q","Q","S","S"].map(x=>`<span class="aq-mescab" aria-hidden="true">${x}</span>`).join("")}
+      ${cel.map(d=>{ if(!d) return `<span></span>`; const e = estadoDiaAgenda(aj, d), v = e.cls==="abre" ? vagasDe(d) : null;
+        return `<button class="aq-mesdia ${e.cls}${d===sel?" on":""}" data-madia="${d}" ${d<hj?"disabled":""} aria-label="${dataBR(d)} ${esc(e.txt||"sem atendimento")}"><b>${+d.slice(8)}</b><span>${esc(e.txt)}${v!=null?` · ${v} vaga${v===1?"":"s"}`:""}</span></button>`; }).join("")}</div>
+    ${sel ? `<h4>${DIA_EXTENSO[new Date(sel+"T12:00:00").getDay()]}, ${dataBR(sel)}</h4>
+      ${st.cls==="rec" ? `<p class="meio-sub">Dia dentro do recesso. Para reabrir, use Vagas > Abrir a partir de.</p>` : `<div class="aq-bts">
+        ${st.cls==="abre" ? `<label class="aq-campo">Motivo<select id="ma-mot" class="aq-inp">${["Férias","Audiência","Curso","Compromisso pessoal","Recesso do escritório"].map(m=>`<option>${m}</option>`).join("")}</select></label><button class="btn-rap forte" id="ma-fechar">Fechar o dia</button>` : ""}
+        ${st.cls==="fec" ? `<button class="btn-rap forte" id="ma-reabrir">Reabrir o dia</button>` : ""}
+        ${st.cls==="" ? `<button class="btn-rap forte" id="ma-atender">Atender neste dia</button>` : ""}</div>
+      <h4>Compromisso</h4><p class="meio-sub">Ocupa o horário e fecha as vagas livres que ele cobre. Os atendimentos marcados continuam.</p>
+      <div class="aq-troca"><label class="aq-campo">Início<input id="ma-ini" type="time" class="aq-inp" value="09:00"></label><label class="aq-campo">Fim<input id="ma-fim" type="time" class="aq-inp" value="10:00"></label>
+        <label class="aq-campo">Descrição<input id="ma-txt" class="aq-inp" maxlength="80" placeholder="Audiência, consulta"></label><button class="btn-rap forte" id="ma-comp">Marcar</button></div>`}
+      ${(r.dias||[]).some(d=>d.data===sel) && prof===agq.prof ? `<div class="aq-bts"><button class="btn-rap" id="ma-ver">Ver o dia na agenda</button></div>` : ""}` : `<p class="meio-sub">Clique em um dia para abrir, fechar, reabrir ou marcar compromisso.</p>`}
+    <div class="aq-bts"><button class="btn-rap" onclick="fecharCaixa()">Fechar</button></div></div>`);
+  const reabrirTela = async () => { delete agq.cache[prof]; await carregarAgenda(prof).catch(()=>{}); if(!agq.cache[prof]) agq.cache[prof] = r; if(prof===agq.prof) agq.disp = agq.cache[prof];
+    montarSidebar(); if(visao==="agendaq") pintarAgenda(); };
+  // como na janela Vagas, a janela fecha para o Desfazer ficar à vista (ele some com a caixa aberta, VIS-03)
+  const rodar = async (acao, dados, msg, volta) => { try{ const x = await agendaApi(acao, dados); fecharCaixa(); await reabrirTela();
+      avisoDesfazer(msg(x), async ()=>{ try{ for(const [a, f] of volta(x)) await agendaApi(a, f); await reabrirTela(); aviso("Desfeito", false); }catch(e){ aviso(e.message); } }); }
+    catch(e){ aviso(e.message); } };
+  const $ = id => document.getElementById(id);
+  document.querySelectorAll("[data-maprof]").forEach(b=>b.onclick=()=>abrirMinhaAgenda(b.dataset.maprof, mes));
+  document.querySelectorAll("[data-mames]").forEach(b=>b.onclick=()=>abrirMinhaAgenda(prof, mesSomar(mes, +b.dataset.mames)));
+  document.querySelectorAll("[data-madia]").forEach(b=>b.onclick=()=>abrirMinhaAgenda(prof, mes, b.dataset.madia));
+  if($("ma-fechar")) $("ma-fechar").onclick = () => rodar("bloquearPeriodo", {profissional:prof, de:sel, ate:sel, motivo:$("ma-mot").value},
+    x => { if((x.afetados||[]).length) setTimeout(()=>afetadosAgenda(x.afetados, prof), 0); return `${dataBR(sel)} fechado${x.atendimentos?`. Há ${x.atendimentos} atendimento(s) marcado(s)`:""}`; },
+    () => [["desbloquearPeriodo", {profissional:prof, datas:[sel]}]]);
+  if($("ma-reabrir")) $("ma-reabrir").onclick = () => { const mot = (aj.motivos||{})[sel] || "";
+    rodar("desbloquearPeriodo", {profissional:prof, datas:[sel]}, () => `${dataBR(sel)} reaberto`, () => [["bloquearPeriodo", {profissional:prof, de:sel, ate:sel, motivo:mot}]]); };
+  if($("ma-atender")) $("ma-atender").onclick = () => rodar("trocarDia", {profissional:prof, para:sel}, () => `${nomeProf(prof)} atende em ${dataBR(sel)}`,
+    () => [["desfazerAjuste", {profissional:prof, data:sel}]]);
+  if($("ma-comp")) $("ma-comp").onclick = () => rodar("compromisso", {profissional:prof, data:sel, inicio:$("ma-ini").value, fim:$("ma-fim").value, texto:$("ma-txt").value},
+    x => `Compromisso marcado em ${dataBR(sel)}${(x.vagas||[]).length?`; ${x.vagas.length} vaga(s) fechada(s)`:""}`,
+    x => [["compromisso", {profissional:prof, remover:x.id}], ...((x.vagas||[]).length ? [["abrirVagas", {profissional:prof, vagas:x.vagas}]] : [])]);
+  if($("ma-ver")) $("ma-ver").onclick = () => { fecharCaixa(); agq.sel = sel; pintarAgenda(); };
 }
 // F1433 · "09:00 001, 9h45 002" vira [["09:00","001"],["09:45","002"]]; sem tipo, 001
 function lerModelo(t){ return [...String(t||"").matchAll(/(\d{1,2})[:h](\d{2})(?:\s*(001|002))?/g)].map(m=>[m[1].padStart(2,"0")+":"+m[2], m[3]||"001"]); }
