@@ -91,7 +91,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await abrir(kA); await det(".db-and");
   conf("Detalhes do INSS abre o painel sob o cartão", await p.locator(".db-and .db-pn h4:has-text('Detalhes do requerimento')").count() === 1);
   const b1 = await bts();
-  conf(`a seção Corrigir traz os botões (${b1})`, b1 === "Arquivar,Mover,Cliente,Retirar,Advogado,Ignorar,Corrigir");
+  conf(`a seção Corrigir traz os botões (${b1})`, b1 === "Arquivar,Mover,Cliente,Retirar,Advogado,Ignorar,Corrigir,Serviço");
   // Arquivar
   await p.locator('.cor-pn button:has-text("Arquivar")').click(); await p.waitForTimeout(400);
   conf("Arquivar grava a marca arq:prot", !!(caso(kA.id).arquivados || {})["arq:prot:1700000801"]);

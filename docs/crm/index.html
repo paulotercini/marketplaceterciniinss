@@ -14285,11 +14285,11 @@ function dbAndamento(k, ands, fase, par, grp){
     const coms = pats.filter(x=>!/^(?:situacao|importado|evento|atualizacao):/.test(String(x.origem_id||"")));
     const vs = coms.length ? coms : pats, c = vs[0];
     const m = /^(INSS|Escrit[óo]rio)\s*·\s*([\s\S]*)$/.exec(String(c.texto||""));
-    it = {cls:"", nome:"Meu INSS", onde:"INSS", dg:(String(a.origem_id||"").match(/:(\d{6,})/)||[])[1]||soDig(prot||""), logo:iconeFonte("inss"), iso:dataDoDb(c),
+    it = {cls:"", nome:"Meu INSS", onde:"INSS", dg:(grp && grp.chave) || protDoAnd(k, a) || soDig(prot||""), logo:iconeFonte("inss"), iso:dataDoDb(c),
       txt: dbDataHora(dataDoDb(c)) + (m ? `<b>${m[1]==="INSS" ? "Comentário do INSS" : "Comentário do escritório"}:</b> ${esc(m[2].slice(0,1000))}` : dbLead(c.texto)),
       sub:sit ? sit.split(":").slice(2).join(":") : especieDoCaso(k),
       abrir: prot ? `abrirMeuInss('${escJs(prot)}')` : "", n:vs.length-1, aba:"inss", rot:coms.length ? "comentários" : "andamentos",
-      ant:()=>dbListaDias(vs.slice(1).map(x=>({d:dataSP(dataDoDb(x)), partes:[x.texto]}))).html, bts:f=>dbBotoes(k, "inss", (String(a.origem_id||"").match(/:(\d{6,})/)||[])[1]||soDig(prot||""), "", f)};
+      ant:()=>dbListaDias(vs.slice(1).map(x=>({d:dataSP(dataDoDb(x)), partes:[x.texto]}))).html, bts:f=>dbBotoes(k, "inss", (grp && grp.chave) || protDoAnd(k, a) || soDig(prot||""), "", f)};
   } else if(fase==="conselho"){
     // F547 · os três últimos andamentos como estão na tela do e-SISREC (o status cru), do mais novo
     // ao mais antigo, agrupados por dia como no cartão do PJe (pedido do Paulo de 12.11.2026)
@@ -15003,6 +15003,22 @@ const RX_SUBPROC = /agravo|embargos|cumprimento|^cumsen|^ai$|incidente|impugna|e
 // o número que FECHA o texto (o do processo da classe); numDoAndPje pega o primeiro, que pode ser o do incidente citado no corpo
 function numFimDoAndPje(a){ return soDig((String((a&&a.texto)||"").match(/(\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4})\s*$/)||[])[1]||"") || soDig(numDoAndPje(a)||""); }
 function classeDoAndPje(a){ const m = String((a&&a.texto)||"").match(/— ([^—]+?) \d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}\s*$/); return m ? m[1].trim() : ""; }
+// F1451 · de que protocolo é o andamento do PAT. O comentário do PAT chega com o id do comentário, sem o protocolo no
+// origem_id, e caía no primeiro cartão: o indeferimento da aposentadoria aparecia no cartão Atualizar cadastro (caso
+// relatado pelo Paulo, 24.12.2026). Ordem: a correção feita no CRM (trilha.ands_prot), o protocolo no origem_id, o
+// comentário ou anexo do protocolo em casos.pat, o protocolo citado no texto.
+function protDoAnd(k, a){
+  if(!a) return "";
+  const mao = ((trilhaDe(k||{}).ands_prot)||{})[a.id]; if(mao) return mao;
+  const o = String(a.origem_id||""), m = (o.match(/:(\d{6,})/)||[])[1]; if(m) return m;
+  const ps = Object.values((k && k.pat)||{}).filter(b=>b && soDig(b.protocolo));
+  if(/^\d+$/.test(o)){ const b = ps.find(b=>[...(b.comentarios||[]), ...(b.anexos||[])].some(c=>c && String(c.id)===o)); if(b) return soDig(b.protocolo); }
+  const t = String(a.texto||""), b = ps.find(b=>new RegExp(`(^|\\D)${soDig(b.protocolo)}(\\D|$)`).test(t));
+  return b ? soDig(b.protocolo) : "";
+}
+// F1451 · o serviço do protocolo: o corrigido no CRM (trilha.serv_prot) ou o do PAT
+function servicoPat(k, p){ p = soDig(p);
+  return ((trilhaDe(k||{}).serv_prot)||{})[p] || (Object.values((k && k.pat)||{}).find(b=>b && soDig(b.protocolo)===p)||{}).nomeServico || ""; }
 function gruposDoCaso(k, ands, fase){
   const desf = new Set(((k.ronda||{}).subs_desfeitos)||[]);
   if(fase==="judicial"){
@@ -15025,10 +15041,10 @@ function gruposDoCaso(k, ands, fase){
     return nups.length>1 ? nups.map(n=>({chave:soDig(n), rot:`NUP ${n}`, f:y=>soDig(y.nup||"")===soDig(n)})) : [null];
   }
   if(fase==="inss"){
-    const prot = a=>(String(a.origem_id||"").match(/:(\d{6,})/)||[])[1]||"";
+    const prot = a=>protDoAnd(k, a);
     const ps = [...new Set((ands||[]).filter(a=>!a.excluir && a.origem==="pat").map(prot).filter(Boolean))];
     // pedido do Paulo (13.12.2026): o cabeçalho mostra o serviço (Recurso Ordinário, Embargos...); o protocolo fica na dica
-    const serv = p=>{ const b = (typeof telasPat==="function" ? telasPat(k) : []).find(b=>soDig(b.protocolo)===p); return b && b.nomeServico || ""; };
+    const serv = p=>servicoPat(k, p);
     return ps.length>1 ? ps.map((p,i)=>({chave:p, rot: serv(p) || `Protocolo ${p}`, dica:`Protocolo ${p}`, f:a=>prot(a)===p || (!i && !prot(a))})) : [null];
   }
   return [null];
@@ -51038,7 +51054,7 @@ function portalDoAndamento(a, k){
     return {href:linkERecursos(n), rot:"e-SISREC"};
   }
   if(a.origem==="pat"){
-    const prot = (String(a.origem_id||"").match(/:(\d{6,})/)||[])[1] || soDig((k.protocolos||[])[0]||"");
+    const prot = protDoAnd(k, a) || soDig((k.protocolos||[])[0]||"");
     const href = k.processo_link || (prot ? PAT_TAREFA+prot : null);
     return href ? {href, rot:"PAT"} : null;
   }
@@ -53065,7 +53081,7 @@ function telaPat(k, b){
   const guardados = new Map(docsDaOrigem(k, ["pat"]).map(d=>[d.caminho, d]));
   const abrir = (caminho, rot) => `<button class="btn-mini" onclick="abrirDecisao('${escJs(caminho)}')" title="abrir o arquivo guardado no CRM">${esc(rot)}</button>`;
   const integral = integralDoPat(guardados.keys(), p);
-  const cab = [["Protocolo", b.protocolo], ["Serviço", b.nomeServico], ["Situação", situacaoDe(b.status) || rotuloPat(b.status)],
+  const cab = [["Protocolo", b.protocolo], ["Serviço", servicoPat(k, b.protocolo)], ["Situação", situacaoDe(b.status) || rotuloPat(b.status)],
     ["Exigência", b.tipoExigencia && rotuloPat(b.tipoExigencia)], ["Data de entrada", dataPat(b.dataEntradaRequerimento)],
     ["Última atualização", dataPat(b.dataUltimaAtualizacao)], ["Unidade", b.nomeUnidade], ["Unidade de criação", b.nomeUnidadeCriacao],
     ["Etapa da perícia", b.descricaoEtapaPericia], ["Etapa da avaliação social", b.descricaoEtapaAvaliacao]].filter(x=>x[1]);
@@ -53103,7 +53119,7 @@ const RX_PECA_ESC = /peti[cç]|inicial|manifesta|r[eé]plica|recurso|raz[oõ]es|
 const origemPeca = d => { const n = rotPeca(d); return RX_PECA_DEC.test(n) ? "Juízo" : RX_PECA_INSS.test(n) ? "INSS" : RX_PECA_ESC.test(n) ? "Escritório" : "Juízo"; };
 function processosDaFase(k, aba){
   if(aba==="inss") return telasPat(k).map(b=>{ const p = soDig(b.protocolo);
-    return { aba, tipo:"prot", d:p, id:`Protocolo ${b.protocolo}`, tit:b.nomeServico||"Requerimento", sit:situacaoDe(b.status)||rotuloPat(b.status),
+    return { aba, tipo:"prot", d:p, id:`Protocolo ${b.protocolo}`, tit:servicoPat(k, p)||"Requerimento", sit:situacaoDe(b.status)||rotuloPat(b.status),
       dec:/indefer|deferid|conclu/i.test(String(b.status||"")), ult:String(b.dataUltimaAtualizacao||b.dataEntradaRequerimento||""), b,
       n:(b.anexos||[]).length, portal:PAT_TAREFA+p }; });
   if(aba==="crps") return crpsBlocos(k).filter(t=>(t.eventos||[]).length).map(t=>{ const e = [...t.eventos].sort(porDataDesc)[0]||{};
@@ -58940,7 +58956,7 @@ function textosDoCliente(ks){
     const oid = String(a.origem_id||"");
     if(a.origem==="pje"){ const n = soDig(movPjeLimpo(a).numero) || (oid.match(/\d{20}/)||[])[0]; return n ? {tipo:"proc", d:n} : null; }
     if(a.origem==="crps"){ const n = (oid.match(/^(\d{17})\|/)||[])[1]; return n ? {tipo:"nup", d:n} : null; }
-    if(a.origem==="pat"){ const n = (oid.match(/:(\d{6,})/)||[])[1]; return n ? {tipo:"prot", d:n} : null; }
+    if(a.origem==="pat"){ const n = protDoAnd(D.casoPorId.get(a.caso_id), a); return n ? {tipo:"prot", d:n} : null; }
     return null;
   };
   const ands = (D._andsFicha||[]).filter(a=>ids.has(a.caso_id)), porId = new Map(ands.map(a=>[a.id,a]));
@@ -69784,7 +69800,7 @@ HIST_REVERTER["cliente:editar"] = async h => {
   const c = D.cliPorId.get(h.registro_id); if(c){ Object.assign(c, h.antes); reindexarCliente(c); }
 };
 // correções do cartão do processo (F1231): o Reverter do histórico é o mesmo do painel Detalhes
-for(const a of ["arquivar","mover","cliente","retirar","juntar","separar","principal","duplicado","advogado","ignorar","corrigir"])
+for(const a of ["arquivar","mover","cliente","retirar","juntar","separar","principal","duplicado","advogado","ignorar","corrigir","servico","andamento"])
   HIST_REVERTER["processo:"+a] = async h => { if(!(h.antes||{}).em) throw new Error("sem marca"); await corReverter(h.registro_id, h.antes.em); };
 // F1231 · CORRIGIR O CARTÃO DO PROCESSO (plano aprovado pelo Paulo em 13.12.2026). O painel Detalhes dos cartões INSS,
 // CRPS e Judicial reúne as correções: Arquivar, Mover, Cliente, Retirar, Juntar, Separar, Principal, Duplicado,
@@ -69794,12 +69810,13 @@ for(const a of ["arquivar","mover","cliente","retirar","juntar","separar","princ
 const COR_TIPO = {inss:"prot", crps:"nup", cnj:"proc"};
 const COR_ROT = {arquivar:"Arquivado", mover:"Movido a outro caso", cliente:"Levado a outro cliente", retirar:"Retirado do caso",
   juntar:"Juntado ao principal", separar:"Separado em cartão próprio", principal:"Tornado principal", duplicado:"Duplicado retirado",
-  advogado:"Marcado como de outro advogado", ignorar:"Ignorado", corrigir:"Número corrigido"};
+  advogado:"Marcado como de outro advogado", ignorar:"Ignorado", corrigir:"Número corrigido",
+  servico:"Serviço corrigido", andamento:"Andamento levado a outro protocolo"};
 const corMarca = (k, pref, tipo, d) => ((k && k.arquivados)||{})[`${pref}:${tipo}:${d}`] || null;
 // o andamento do protocolo ou do recurso marcado como de outro advogado não move etapa nem gera aviso (01-prazos)
 function corAlheio(k, a){
   const o = String((a && a.origem_id)||"");
-  if(a.origem==="pat"){ const d = (o.match(/:(\d{6,})/)||[])[1]; return !!(d && corMarca(k, "adv", "prot", d)); }
+  if(a.origem==="pat"){ const d = protDoAnd(k, a); return !!(d && corMarca(k, "adv", "prot", d)); }
   if(a.origem==="crps") return !!corMarca(k, "adv", "nup", o.split("|")[0]);
   return false;
 }
@@ -69992,6 +70009,8 @@ async function corReverter(id, em){
   else if(acao==="separar") await corGravar(k, {ronda:{...(k.ronda||{}), subs_desfeitos:[...new Set([...(((k.ronda||{}).subs_desfeitos)||[]), it.chave])]}});
   else if(acao==="principal" && it.antes){ const p = processosDoCaso(k).find(x=>soDig(x.numero)===it.antes); if(p) await salvarProcessos(id, processosDoCaso(k), p.numero); }
   else if(acao==="corrigir"){ await corTirar(k, tipo, it.novo, false); await corDevolver(k, it); }
+  else if(acao==="servico") await corTrilhaMapa(k, "serv_prot", d, it.mao0);
+  else if(acao==="andamento") await corTrilhaMapa(k, "ands_prot", it.aid, it.mao0);
   // o número devolvido volta a ser o principal, se era antes da correção
   if(acao!=="principal" && it.antes && soDig(k.processo)!==it.antes){ const p = processosDoCaso(k).find(x=>soDig(x.numero)===it.antes); if(p) await salvarProcessos(id, processosDoCaso(k), p.numero); }
   await corGravar(k, {ronda:{...(k.ronda||{}), correcoes:corHist(k).filter(x=>x.em!==em)}});
@@ -70025,11 +70044,58 @@ function corPainel(k, aba, x, sub){
     mesmos ? b(`corRetirar('${id}','${aba}','${d}','duplicado')`, "Duplicado", "Cartão repetido: retirar este número e manter os andamentos no caso") : "",
     adv ? "" : b(`corAdvogado('${id}','${aba}','${d}')`, "Advogado", "Processo de outro advogado: apenas acompanhar"),
     b(`corRetirar('${id}','${aba}','${d}','ignorar')`, "Ignorar", "Não previdenciário ou sem interesse: parar de acompanhar"),
-    adm ? b(`corCorrigir('${id}','${aba}','${d}')`, "Corrigir", "Corrigir o número cadastrado") : ""].filter(Boolean).join("");
-  const hist = corHist(k).filter(h=>h.d===d || h.novo===d).slice(0, 5);
+    adm ? b(`corCorrigir('${id}','${aba}','${d}')`, "Corrigir", "Corrigir o número cadastrado") : "",
+    t==="prot" ? b(`corServico('${id}','${d}')`, "Serviço", "Corrigir o serviço (espécie) que o cartão mostra") : "",
+    t==="prot" && telasPat(k).length>1 ? b(`corAndamentos('${id}','${d}')`, "Andamentos", "Levar um andamento ao cartão do protocolo certo") : ""].filter(Boolean).join("");
+  const hist = corHist(k).filter(h=>h.d===d || h.novo===d || h.de===d).slice(0, 5);
   return `<div class="db-pn cor-pn" role="region" aria-label="Corrigir ${esc(x.id)}"><h4>Corrigir</h4><div class="db-bts">${bts}</div>
     ${hist.length ? `<ul class="cor-hist">${hist.map(h=>{ const co = D.colPorId && D.colPorId.get(h.por);
       return `<li>${esc(COR_ROT[h.acao]||h.acao)} · ${co ? esc(co.nome)+" · " : ""}${fmtTS(h.em)} <button type="button" class="btn-mini" onclick="corReverter('${id}','${escJs(h.em)}')" title="Reverter esta correção">Reverter</button></li>`; }).join("")}</ul>` : ""}</div>`;
+}
+
+// F1451 · o Paulo corrige no CRM o serviço do cartão e o protocolo de cada andamento do PAT (pedido de 24.12.2026).
+// As correções ficam em casos.trilha (serv_prot e ands_prot), que a coleta da extensão não grava; nada é apagado.
+async function corTrilhaMapa(k, campo, chave, valor){
+  const t = trilhaDe(k), m = {...(t[campo]||{})};
+  if(valor) m[chave] = valor; else delete m[chave];
+  await corGravar(k, {trilha:{...t, [campo]:m}});
+}
+function corServico(id, d){
+  const k = corCaso(id); if(!k) return;
+  const mao = ((trilhaDe(k).serv_prot)||{})[d], pat = (Object.values(k.pat||{}).find(b=>b && soDig(b.protocolo)===d)||{}).nomeServico || "";
+  caixa(`<h3 style="margin:0 0 6px">Serviço do protocolo ${esc(d)}</h3>
+    <p class="meio-sub">O PAT informa: ${esc(pat || "sem serviço")}. O texto abaixo passa a ser o título do cartão.</p>
+    <input id="cor-serv" value="${esc(mao || pat)}" style="width:100%" aria-label="Serviço do protocolo" autofocus>
+    <div class="adr-modal-bts">${mao ? `<button type="button" class="btn-rap" onclick="corServicoOk('${id}','${d}',true)" title="Voltar ao serviço informado pelo PAT">Automático</button>` : ""}<button type="button" class="btn-rap forte" onclick="corServicoOk('${id}','${d}')">Gravar</button></div>`);
+}
+async function corServicoOk(id, d, auto){
+  const k = corCaso(id); if(!k) return;
+  const mao0 = ((trilhaDe(k).serv_prot)||{})[d] || null, novo = auto ? null : (document.getElementById("cor-serv").value||"").trim() || null;
+  fecharCaixa(); if(novo===mao0) return;
+  await corTrilhaMapa(k, "serv_prot", d, novo);
+  await corFeito(k, {acao:"servico", tipo:"prot", d, mao0, novo}, novo ? `Serviço do cartão: ${novo}` : "Serviço do cartão: o do PAT");
+}
+// os andamentos do PAT do caso, cada um com o protocolo a que pertence; trocar leva o andamento ao outro cartão
+function corAndamentos(id, d){
+  const k = corCaso(id); if(!k) return;
+  const ps = telasPat(k).map(b=>soDig(b.protocolo)), mao = (trilhaDe(k).ands_prot)||{};
+  const ands = andsDoCaso(k).filter(a=>a.origem==="pat" && !a.excluir)
+    .sort((a,b)=>dataDoDb(a)<dataDoDb(b)?1:-1);
+  const lin = a=>{ const p = protDoAnd(k, a);
+    return `<li class="jc-lin"><span class="jc-nome"><b>${esc(dataSP(dataDoDb(a)))}</b> ${esc(String(a.texto||"").slice(0,160))}</span>
+      <select aria-label="Protocolo do andamento" onchange="corAndamentoOk('${id}','${escJs(a.id)}',this.value)">
+      ${ps.map(x=>`<option value="${x}"${x===p ? " selected" : ""}>${esc(servicoPat(k, x) || "Protocolo")} · ${x}</option>`).join("")}
+      ${mao[a.id] ? `<option value="">Automático</option>` : ""}</select></li>`; };
+  caixa(`<h3 style="margin:0 0 6px">Andamentos do INSS</h3><p class="meio-sub">Escolha o protocolo de cada andamento. O andamento passa ao cartão do protocolo escolhido; a coleta seguinte respeita a escolha.</p>
+    <ul class="jc-lista">${ands.map(lin).join("") || `<li class="meio-sub">Sem andamentos do PAT.</li>`}</ul>
+    <div class="adr-modal-bts"><button type="button" class="btn-rap" onclick="fecharCaixa()">Fechar</button></div>`);
+}
+async function corAndamentoOk(id, aid, p){
+  const k = corCaso(id); if(!k) return;
+  const a = andsDoCaso(k).find(x=>x.id===aid), mao0 = ((trilhaDe(k).ands_prot)||{})[aid] || null, de = protDoAnd(k, a);
+  await corTrilhaMapa(k, "ands_prot", aid, p || null);
+  fecharCaixa();
+  await corFeito(k, {acao:"andamento", tipo:"prot", d:p || protDoAnd(k, a), de, aid, mao0}, p ? `Andamento levado ao protocolo ${p}` : "Andamento: protocolo automático");
 }
 
 // as listas Processos soltos e Ignorados: os números retirados de algum caso, de todo o escritório, com Reverter

@@ -931,7 +931,7 @@ function telaPat(k, b){
   const guardados = new Map(docsDaOrigem(k, ["pat"]).map(d=>[d.caminho, d]));
   const abrir = (caminho, rot) => `<button class="btn-mini" onclick="abrirDecisao('${escJs(caminho)}')" title="abrir o arquivo guardado no CRM">${esc(rot)}</button>`;
   const integral = integralDoPat(guardados.keys(), p);
-  const cab = [["Protocolo", b.protocolo], ["Serviço", b.nomeServico], ["Situação", situacaoDe(b.status) || rotuloPat(b.status)],
+  const cab = [["Protocolo", b.protocolo], ["Serviço", servicoPat(k, b.protocolo)], ["Situação", situacaoDe(b.status) || rotuloPat(b.status)],
     ["Exigência", b.tipoExigencia && rotuloPat(b.tipoExigencia)], ["Data de entrada", dataPat(b.dataEntradaRequerimento)],
     ["Última atualização", dataPat(b.dataUltimaAtualizacao)], ["Unidade", b.nomeUnidade], ["Unidade de criação", b.nomeUnidadeCriacao],
     ["Etapa da perícia", b.descricaoEtapaPericia], ["Etapa da avaliação social", b.descricaoEtapaAvaliacao]].filter(x=>x[1]);
@@ -969,7 +969,7 @@ const RX_PECA_ESC = /peti[cç]|inicial|manifesta|r[eé]plica|recurso|raz[oõ]es|
 const origemPeca = d => { const n = rotPeca(d); return RX_PECA_DEC.test(n) ? "Juízo" : RX_PECA_INSS.test(n) ? "INSS" : RX_PECA_ESC.test(n) ? "Escritório" : "Juízo"; };
 function processosDaFase(k, aba){
   if(aba==="inss") return telasPat(k).map(b=>{ const p = soDig(b.protocolo);
-    return { aba, tipo:"prot", d:p, id:`Protocolo ${b.protocolo}`, tit:b.nomeServico||"Requerimento", sit:situacaoDe(b.status)||rotuloPat(b.status),
+    return { aba, tipo:"prot", d:p, id:`Protocolo ${b.protocolo}`, tit:servicoPat(k, p)||"Requerimento", sit:situacaoDe(b.status)||rotuloPat(b.status),
       dec:/indefer|deferid|conclu/i.test(String(b.status||"")), ult:String(b.dataUltimaAtualizacao||b.dataEntradaRequerimento||""), b,
       n:(b.anexos||[]).length, portal:PAT_TAREFA+p }; });
   if(aba==="crps") return crpsBlocos(k).filter(t=>(t.eventos||[]).length).map(t=>{ const e = [...t.eventos].sort(porDataDesc)[0]||{};

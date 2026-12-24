@@ -184,6 +184,22 @@ const RX_SUBPROC = /agravo|embargos|cumprimento|^cumsen|^ai$|incidente|impugna|e
 // o número que FECHA o texto (o do processo da classe); numDoAndPje pega o primeiro, que pode ser o do incidente citado no corpo
 function numFimDoAndPje(a){ return soDig((String((a&&a.texto)||"").match(/(\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4})\s*$/)||[])[1]||"") || soDig(numDoAndPje(a)||""); }
 function classeDoAndPje(a){ const m = String((a&&a.texto)||"").match(/— ([^—]+?) \d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}\s*$/); return m ? m[1].trim() : ""; }
+// F1451 · de que protocolo é o andamento do PAT. O comentário do PAT chega com o id do comentário, sem o protocolo no
+// origem_id, e caía no primeiro cartão: o indeferimento da aposentadoria aparecia no cartão Atualizar cadastro (caso
+// relatado pelo Paulo, 24.12.2026). Ordem: a correção feita no CRM (trilha.ands_prot), o protocolo no origem_id, o
+// comentário ou anexo do protocolo em casos.pat, o protocolo citado no texto.
+function protDoAnd(k, a){
+  if(!a) return "";
+  const mao = ((trilhaDe(k||{}).ands_prot)||{})[a.id]; if(mao) return mao;
+  const o = String(a.origem_id||""), m = (o.match(/:(\d{6,})/)||[])[1]; if(m) return m;
+  const ps = Object.values((k && k.pat)||{}).filter(b=>b && soDig(b.protocolo));
+  if(/^\d+$/.test(o)){ const b = ps.find(b=>[...(b.comentarios||[]), ...(b.anexos||[])].some(c=>c && String(c.id)===o)); if(b) return soDig(b.protocolo); }
+  const t = String(a.texto||""), b = ps.find(b=>new RegExp(`(^|\\D)${soDig(b.protocolo)}(\\D|$)`).test(t));
+  return b ? soDig(b.protocolo) : "";
+}
+// F1451 · o serviço do protocolo: o corrigido no CRM (trilha.serv_prot) ou o do PAT
+function servicoPat(k, p){ p = soDig(p);
+  return ((trilhaDe(k||{}).serv_prot)||{})[p] || (Object.values((k && k.pat)||{}).find(b=>b && soDig(b.protocolo)===p)||{}).nomeServico || ""; }
 function gruposDoCaso(k, ands, fase){
   const desf = new Set(((k.ronda||{}).subs_desfeitos)||[]);
   if(fase==="judicial"){
@@ -206,10 +222,10 @@ function gruposDoCaso(k, ands, fase){
     return nups.length>1 ? nups.map(n=>({chave:soDig(n), rot:`NUP ${n}`, f:y=>soDig(y.nup||"")===soDig(n)})) : [null];
   }
   if(fase==="inss"){
-    const prot = a=>(String(a.origem_id||"").match(/:(\d{6,})/)||[])[1]||"";
+    const prot = a=>protDoAnd(k, a);
     const ps = [...new Set((ands||[]).filter(a=>!a.excluir && a.origem==="pat").map(prot).filter(Boolean))];
     // pedido do Paulo (13.12.2026): o cabeçalho mostra o serviço (Recurso Ordinário, Embargos...); o protocolo fica na dica
-    const serv = p=>{ const b = (typeof telasPat==="function" ? telasPat(k) : []).find(b=>soDig(b.protocolo)===p); return b && b.nomeServico || ""; };
+    const serv = p=>servicoPat(k, p);
     return ps.length>1 ? ps.map((p,i)=>({chave:p, rot: serv(p) || `Protocolo ${p}`, dica:`Protocolo ${p}`, f:a=>prot(a)===p || (!i && !prot(a))})) : [null];
   }
   return [null];

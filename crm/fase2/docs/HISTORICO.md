@@ -2348,3 +2348,12 @@ Testes: f1243.js (30/30), agenda151.js (31/31, a Amanda vê os botões da própr
 - Relato do Paulo (24.12): um caso não mostrava os andamentos do INSS. Causa: caso na fase "outro" (lista Tarefas com Prazo) com a ação antiga de outro caso, marcada como de outro advogado (`nosso: false`); `faseEfetiva` contava esse processo e dava a fase Judicial, e o cartão do INSS saía da tela. Agora apenas o processo do escritório faz a fase Judicial. No banco, era o único caso nessa situação.
 - Botão Cartões ao lado do Encerrar (rodapé da coluna esquerda e topo do caso): janela com uma chave Ligado/Desligado por cartão (INSS, CRPS, Judicial) e, com mais de um pedido no mesmo órgão (protocolos, NUPs, subprocessos), uma chave por pedido. Sem escolha à mão, o cartão segue a fase do caso (automático); o botão Automático devolve a escolha. Desligar apenas esconde: andamentos, documentos e coleta continuam. Grava em `casos.trilha.cartoes` (o mesmo da Gestão do caso, F987) e `trilha.cartoes_ped`, com Histórico e Reverter.
 - Prova: testes/cadastro/f1441.js (10 provas); f1411 ajustado ao segundo botão do rodapé.
+
+## F1451 · Ficha: andamento do PAT no cartão do protocolo certo; corrigir serviço e protocolo no Detalhes (24.12.2026)
+
+Caso relatado pelo Paulo: o cartão do INSS "Atualizar cadastro" mostrava o indeferimento da aposentadoria. O banco estava certo; a tela errava. O comentário do PAT chega com o id do comentário no `origem_id` (sem o protocolo), e `gruposDoCaso` mandava todo andamento sem protocolo ao primeiro cartão. Cerca de 50 casos com dois ou mais protocolos tinham o mesmo risco.
+
+- `protDoAnd(k, a)` (04-portais.js): o protocolo do andamento, pela ordem: correção feita no CRM (`trilha.ands_prot`), protocolo no `origem_id`, comentário ou anexo do protocolo em `casos.pat`, protocolo citado no texto. Usado nos cartões, no botão do portal, na marca de outro advogado e na leitura dos textos do cliente.
+- `servicoPat(k, p)`: o serviço corrigido no CRM (`trilha.serv_prot`) ou o do PAT; vale no título do cartão, nos Detalhes e na tela do requerimento.
+- Detalhes do cartão do INSS, seção Corrigir: botões **Serviço** (corrige o título; Automático volta ao do PAT) e **Andamentos** (cada andamento do PAT com o protocolo, numa lista de escolha). Desfazer, histórico do caso (`ronda.correcoes`) e Reverter. A coleta não grava `trilha`, e nada é apagado do banco.
+- Prova: `testes/cadastro/f1451.js` (12 itens); `f1231.js` passa a esperar o botão Serviço.
