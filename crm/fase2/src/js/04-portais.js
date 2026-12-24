@@ -1407,7 +1407,14 @@ function baixarTodosFormacao(ci){ gerarTodosDocs(ci, DOCS_FORMACAO); modelosForm
 function cartaoDocsImprimir(k){
   const c = D.cliPorId.get(k.cliente_id), falta = c ? faltaParaDocs(c) : [];
   return `<section class="db pcf pcf-docs-imp" aria-label="Documentos"><div class="db-cab"><h3>Documentos</h3><button type="button" class="btn-mini" onclick="abrirGeradorDoc('${k.cliente_id}')" title="Gerar procurações, contrato e declarações">Gerar</button></div>
-    <p class="meio-sub gd-sit ${falta.length ? "ruim" : "bom"}">${falta.length ? `Faltam ${falta.length} campo${falta.length>1?"s":""}: ${esc(falta.join(", "))}` : "Cadastro completo para os documentos"}</p></section>`;
+    <p class="meio-sub gd-sit ${falta.length ? "ruim" : "bom"}">${falta.length ? `Faltam ${falta.length} campo${falta.length>1?"s":""}: ${esc(falta.join(", "))}` : "Cadastro completo para os documentos"}</p>${botaoEncerrarEsq(k)}</section>`;
+}
+// F1411 · Encerrar à vista no canto inferior esquerdo, sob o cartão Documentos (pedido do Paulo, 23.12.2026): reaproveita o
+// encerramento do pré-caso (moverPreCaso "arquivo": motivo, Desfazer) e o do caso (janelaEncerrar: resultado e honorários)
+function botaoEncerrarEsq(k){
+  if(!k || k.fase==="encerrado" || k.fase==="pagamento") return "";
+  if(ehPreCaso(k)) return podeAtender() ? `<div class="esq-encerrar"><button type="button" class="btn-mini" onclick="moverPreCaso('${k.cliente_id}','${k.id}','arquivo')" title="encerrar o pré-caso sem gerar caso, com o motivo">Encerrar<span class="sr-only"> o pré-caso</span></button></div>` : "";
+  return `<div class="esq-encerrar"><button type="button" class="btn-mini" onclick="janelaEncerrar('${k.id}')" title="encerrar: resultado, motivo e honorários">Encerrar<span class="sr-only"> o caso</span></button></div>`;
 }
 function incluirModeloFormacao(){
   caixa(`<div class="adr-modal" role="dialog" aria-labelledby="mf-t">

@@ -2207,11 +2207,11 @@ Pedido do Paulo (23/12, 22h41): passado o horário do atendimento, o aviso do cl
 
 Pedido do Paulo (24.12): na Agenda, dois cliques no computador ou dois toques no celular sobre o atendimento (o nome do cliente) abrem a ficha. Vale na linha do tempo, nas colunas por profissional, nas abas do celular e na lista da semana; o clique simples continua abrindo o menu. `duploToqueAgenda` (400 ms, mesmo atendimento) chama `acaoEventoAgenda("abrir")` e fecha o menu; clique fora ou Esc entre os dois zera a contagem (f251 fecha o menu e volta ao mesmo atendimento); atendimento sem cliente no CRM dá o aviso de sempre ("Não achei este cliente no CRM pelo nome do evento."). `agendagas.js` ganha `{ aberta: true }` para a prova de tela não depender do recesso. Teste f1407.js.
 
-## F1410 · Estrela Importante acesa em amarelo (23.12.2026, v16.49)
+## F1410 · Estrela Importante acesa em amarelo (23.12.2026, v16.51)
 
 Pedido do Paulo (23.12): "Mude a cor da estrela (importante para amarelo)". A estrela acesa é amarela (`--p-ambar-8`), com contorno âmbar (`--p-laranja-32`) para se destacar do fundo claro, em todas as telas: caso, ficha, painel lateral, anotações, tarefas, listas, menu e título da lista Importante. A apagada segue em cinza. Regra única no fim de `tema-v10.css`. A favorita ★ das mensagens do WhatsApp é outra marca e não mudou. Teste: `f1397.js` confere a cor nas telas.
 
-## F1412 · Idade abaixo do nome e Perguntar sem o vermelho (23.12.2026, v16.49)
+## F1412 · Idade abaixo do nome e Perguntar sem o vermelho (23.12.2026, v16.51)
 
 Pedidos do Paulo (23.12): "Logo abaixo do nome do cliente quero que apareça a idade em letra pequena. Por exemplo: Idade: 54 anos, 03 meses e 22 dias" e "O card de perguntar para a IA não precisa constar o botão de Perguntar na cor vermelha". `idadeHtml(dn)` (17-ficha.js) escreve a linha no cabeçalho da ficha, que serve ao caso e ao pré-caso, e no painel lateral; sem data de nascimento, a linha não aparece. O mês sem o dia do nascimento (29/02 e dia 31) completa-se no dia 1º seguinte, como em `idadeEm`. O Perguntar da barra da IA passa ao botão neutro (`tl-bt`) em todas as abas. Teste: `f1412.js`.
 
@@ -2227,10 +2227,13 @@ Pedidos do Paulo (23h13 e 23h14): conferir botões e quebras de linha da tela, e
 
 Prova: `testes/cadastro/f1414.js` mede, em 1280, 1366, 1920 e 390 px, com dados compridos, contraste, corte, quebra, sobreposição e saída da tela.
 
-## F1413 · Identificação sem repetição (23.12.2026, v16.49)
+## F1413 · Identificação sem repetição (23.12.2026, v16.51)
 
 Pedidos do Paulo (23.12, por voz): (1) o menu não leva mais o aviso "1 dado falta" ao lado de Identificação, porque a tela já abre com a porcentagem do cadastro (saiu o `pontoAba` "cad"; Perícias e Honorários seguem com o deles); (2) saiu a linha "CADASTRO · Identificação", que repetia o menu, e abaixo da pergunta à IA vem direto o cartão da porcentagem; a linha volta apenas quando outra seção (Análise de Direito, Documentos) está aberta, sem o rótulo; (3) Dossiê e Atualizar saíram do "Mais" e ficam no cartão da porcentagem (`.idf-acoes`), com o + atendimento; (4) Separar saiu da Identificação e foi para o ⋯ do caso. Prova: `f1412.js`.
 
 (5) A dobra "Atendimentos, notas e aposentadoria" passou a "Atendimentos presenciais e transcrições" e traz apenas os atendimentos presenciais, anteriores e próximos (`modalidade` diferente de `remoto`), e as transcrições. O atendimento por vídeo segue na Agenda. A Aposentadoria e as anotações vindas do To Do foram para a dobra seguinte, "Mais: aposentadoria, contribuições, notas e dossiê"; nenhum dado foi apagado.
 
 (6) A dobra "Observações, pasta do Drive e agendamento" (`#mais-opcoes`) saiu. As observações (`campos.registros`) ganharam cartão próprio logo abaixo do nome completo (`cartaoObservacoes`); o link da pasta do Drive se vincula pelo lápis de Pasta do cliente (`editarPasta`); o agendamento é o da Agenda do CRM (saiu `agendarAtendimento`, que abria o Google Agenda).
+
+## F1411 · Ficha: Encerrar à vista no caso e no pré-caso (24.12.2026, v16.50)
+Pedido do Paulo (23.12): encerrar caso ou pré-caso sem procurar onde clicar. Botão Encerrar no canto inferior esquerdo do cartão Documentos do pré-caso (abre o encerramento com motivo, moverPreCaso "arquivo", com Desfazer) e no fim da coluna da esquerda do caso (janelaEncerrar: resultado e honorários). O Encerrar do pré-caso estava só na tela de formação (F1169), aberta pelo Atender. Prova: testes/cadastro/f1411.js.
