@@ -2211,3 +2211,7 @@ Pedido do Paulo (23.12): encerrar caso ou pré-caso sem procurar onde clicar. Bo
 
 ## F1409 · Ficha: o autor edita a anotação do resumo da gravação em toda lista (24.12.2026, v16.51)
 Pedido do Paulo: a anotação criada pelo resumo da transcrição não oferecia edição. O resumo sem caso fica na ficha (campos.atendimento, origem "rapida", gravacao:true, autor_id) e duas listas o mostravam sem os comandos do autor: as Anotações do escritório das etapas fora do Casos (notasUnidade, 48-unidade.js) e as Distribuídas da janela Anotações rápidas (verRapidas, 39-casos.js). As duas passam por anDaFicha, como as demais telas: Editar e Apagar do autor, selos e anexo iguais. A cópia curta do caso (campos.rapidas) segue sem Editar, porque se edita no caso. Anotação de caso com ao_todo já editava; a edição chega ao To Do pela troca do bloco (F544, todo_texto_antes), sem tarefa nova. Teste: testes/cadastro/f1409.js (7/7; 3/7 com o app da main).
+
+## F1420 · Meu Dia: hora do atendimento cabe na caixa e o atendimento terminado sai da lista da Agenda (24.12.2026, v16.55)
+
+Captura do Paulo (23/12, 23h28): na lista estreita do Meu Dia, a hora (08:30, 14:15) em 17 px ultrapassava a caixa de 48 px, e os atendimentos já terminados continuavam em "Corrigir hoje" com origem Agenda. Causa do segundo ponto: a F1408 filtrava a marca da ficha, e esta lista vem dos eventos do Google (`atendimentosHoje`, 07-ficha.js), agora filtrados por `atendPassou`. A hora usa a classe `pzc-hm` (13 px, algarismos de largura fixa), também na linha de evento da Agenda. Teste: f1408.js (10 provas).

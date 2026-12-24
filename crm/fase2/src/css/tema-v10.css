@@ -5519,5 +5519,7 @@ html[data-sem-cad] .cad-campo > label{cursor:default}
 .cad-campo .cad-lap{padding:4px}
 .app.celular .cad-cop{padding:8px 0}
 .app.celular .cad-campo[onclick] > label{min-height:44px}
+/* F1420 · a hora (08:30) no lugar da data cabe na caixa de 48 px em qualquer largura */
+.pzc-dia b.pzc-hm{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 </head>

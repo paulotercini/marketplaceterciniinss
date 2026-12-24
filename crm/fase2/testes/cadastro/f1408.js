@@ -70,6 +70,16 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("WhatsApp: a barra mostra o das 16h e não o das 10h", /16h00/.test(r.zap) && !/10h00/.test(r.zap));
   conf("WhatsApp: só com o atendimento passado, a barra fica vazia", /vazio/.test(r.zapVazio) && !/10h00/.test(r.zapVazio));
   conf("dia anterior conta como passado; sem horário, não", r.ontem && !r.semHora);
+  // F1420 · a lista de atendimentos da Agenda no Meu Dia também tira o já terminado, e a hora cabe na caixa
+  const r2 = await p.evaluate(() => {
+    const quem = (D.colaboradores||[]).find(c => /^paulo/i.test(c.nome||"")); const ats = quem ? atendimentosHoje(quem.id) : null;
+    const box = document.createElement("div"); box.style.width = "280px"; box.innerHTML = `<ul>${linhaAtendimento({hora:"14:15", tipo:"002", nome:"X"})}</ul>`;
+    document.body.appendChild(box); const b = box.querySelector(".pzc-hm"), d = b.parentElement;
+    const cabe = b.getBoundingClientRect().width <= d.getBoundingClientRect().width - 3; box.remove();
+    return { horas: ats && ats.map(a => a.hora), cabe };
+  });
+  conf("Meu Dia (Agenda): sai o das 10h e ficam 14h30 e 16h", r2.horas && !r2.horas.includes("10:00") && r2.horas.includes("14:30") && r2.horas.includes("16:00"));
+  conf("a hora cabe na caixa da linha em 280 px", r2.cabe);
   conf(`sem erro na página${erros.length ? " (" + erros[0] + ")" : ""}`, !erros.length);
   await nav.close(); s.close();
   const f = ok.filter(x => !x[1]).length; console.log(`${ok.length - f}/${ok.length} passaram`); process.exit(f ? 1 : 0);

@@ -466,7 +466,7 @@ function periciasDaAgenda(data){
   if(!es.length) return "";
   return `<section class="aq-per" aria-label="Perícias do dia"><h4>Perícias do dia · ${es.length}</h4><ul class="pzc-lista">${es.map(e=>{
     const k = D.casoPorId.get(e.caso_id) || {}, c = D.cliPorId.get(k.cliente_id);
-    return `<li class="pzc-lin pzc-c-comp"><span class="pzc-dia"><b>${horaSP(e.data_hora)}</b></span>
+    return `<li class="pzc-lin pzc-c-comp"><span class="pzc-dia"><b class="pzc-hm">${horaSP(e.data_hora)}</b></span>
       <span class="pzc-o"><b class="pzc-t">${esc(c ? c.nome : "Cliente")} · ${esc(e.tipo||"Perícia")}</b>${e.local ? `<span class="pzc-sub">${esc(e.local)}</span>` : ""}</span>
       ${c ? `<button type="button" class="btn-mini" onclick="abrirFicha('${c.id}')">Abrir</button>` : ""}</li>`; }).join("")}</ul></section>`;
 }
