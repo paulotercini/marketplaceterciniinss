@@ -114,13 +114,13 @@ final. NAO protocole, NAO envie nada, NAO sobrescreva arquivos. So prepare.
 ## 9. Montar a subpasta "Documentos da Peticao Inicial"
 - Crie, dentro da pasta do cliente, a subpasta **`Documentos da Peticao Inicial`**
   (mime folder).
+- **Ordem, nome, regra do documento de terceiro e limites do PJe e do e-SAJ:**
+  skill `organizacao-arquivos-protocolo`, que prevalece sobre este passo.
 - Para cada documento a juntar, garanta um PDF proprio nomeado
   **`NN - <Tipo do Documento> - DDMMAAAA.pdf`** (NN = ordem de distribuicao, 2
   digitos). Ex.: `01 - Procuracao Judicial - 17062026.pdf`.
 - **Fatie PDFs combinados**: baixe o original (`download_file_content` base64) para
-  um arquivo local; separe por faixas de pagina com
-  `python3 pdf_split.py <entrada.pdf> "1-2:Procuracao Judicial" "3:Declaracao de Hipossuficiencia" ...`
-  (usa pypdf); suba cada parte com `create_file` na subpasta de destino. Os
+  um arquivo local; separe por faixas de pagina com pypdf; suba cada parte com `create_file` na subpasta de destino. Os
   originais permanecem intactos na pasta principal.
 - Se um sistema impuser limite de tamanho por arquivo, quebre o PDF grande em
   partes que caibam (e nomeie `... (parte 1 de N)`).
@@ -150,7 +150,7 @@ final. NAO protocole, NAO envie nada, NAO sobrescreva arquivos. So prepare.
 ## Dependencias (necessarias no ambiente, inclusive no cowork)
 Esta skill executa ferramentas. Para rodar, o ambiente precisa de:
 - **Scripts Python (raiz do repo):** `graph_bootstrap.py`, `graph_client.py`,
-  `todo_anexo.py`, `todo_conclusao.py`, `pdf_split.py`, `docx_escritorio.py` (geracao
+  `todo_anexo.py`, `todo_conclusao.py`, `docx_escritorio.py` (geracao
   da peca em .docx no padrao do escritorio) e `graph_tokens.json` valido.
 - **MCP:** Google Drive (search_files, read_file_content, download_file_content,
   create_file, copy_file) e Microsoft To Do via Microsoft Graph.
