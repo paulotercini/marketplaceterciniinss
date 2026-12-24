@@ -166,6 +166,7 @@ function lcGestao(k){
     ${(b=>b ? `<div class="lc-linha"><span class="lc-k">Cadastro</span>${b}</div>` : "")(botaoExcluirFicha(k.cliente_id))}
     ${podeEstrutural()?`<div class="lc-linha"><span class="lc-k">Cliente</span><button class="btn-mini" onclick="levarCaso('${k.id}')" title="Levar este caso a outro cliente, com andamentos, documentos e tarefas">Levar</button></div>`:""}
     ${podeEstrutural()?`<div class="lc-linha"><span class="lc-k">Dividir</span><button class="btn-mini" onclick="dividirCaso('${k.id}')" title="Cria um caso do mesmo cliente com as anotações escolhidas">Dividir</button></div>`:""}
+    ${(fs=>fs.length ? `<div class="lc-linha"><span class="lc-k">Fundidos</span>${fs.map(x=>`<span class="lc-papel">${esc(tituloCaso(x))}</span>${podeEstrutural()?`<button class="btn-mini" onclick="desfazerFusaoDe('${x.id}')" title="Reabre o caso fundido neste e devolve o que a fusão trouxe">Desfazer</button>`:""}`).join("")}</div>` : "")(casosFundidosEm(k.id))}
     <div class="lc-linha"><span class="lc-k">Histórico</span><button class="btn-mini" onclick="verHistorico('caso','${k.id}',tituloCaso(D.casoPorId.get('${k.id}')))" title="Alterações feitas neste caso e nos cartões do processo, com Reverter">Histórico</button></div>
     <details class="lc-ficha" ${lcFichaAberta.has(k.id)?"open":""} ontoggle="this.open?lcFichaAberta.add('${k.id}'):lcFichaAberta.delete('${k.id}')">
       <summary>Ficha completa do caso: natureza, datas, incapacidade, documentos solicitados</summary>
@@ -1422,7 +1423,7 @@ function linhaTempoCaso(k){
   // dividem com ele um número (NB, protocolo, NUP, processo); a DER também é contato
   const prim = x => andsDoCaso(x).filter(a=>!a.excluir).map(a=>a.criado_em).filter(Boolean).sort()[0];
   const meus = new Set(Object.values(numerosDoCaso(k)).flat().map(soDig).filter(Boolean));
-  const ligados = (D.casosDoCliente.get(k.cliente_id)||[]).filter(x=>x.id!==k.id && ((((x.arquivados||{}).fundido||{}).para===k.id)
+  const ligados = (D.casosDoCliente.get(k.cliente_id)||[]).concat((D.fundidos||[]).filter(x=>x.cliente_id===k.cliente_id)).filter(x=>x.id!==k.id && ((((x.arquivados||{}).fundido||{}).para===k.id)
     || Object.values(numerosDoCaso(x)).flat().some(n=>meus.has(soDig(n)))));
   const cli = D.cliPorId.get(k.cliente_id) || {}, ini = [prim(k), k.der, ...ligados.flatMap(x=>[prim(x), x.criado_em, x.der])].filter(Boolean).sort()[0]   // F670b · o início é a primeira anotação
     || [cli.criado_em, k.criado_em].filter(Boolean).sort()[0];

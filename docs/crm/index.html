@@ -8634,6 +8634,10 @@ html[data-tema] :is(.acao-card.on:is([data-estrela],[data-estrela-cli],[data-est
 /* F1412 · a idade em letra pequena logo abaixo do nome, na ficha e no painel lateral */
 .cli-idade{white-space:nowrap;font-size:12px;font-weight:400;line-height:1.3;color:var(--cinza)}
 #pcli .pcl-quem{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+/* F1420 · a hora (08:30) no lugar da data cabe na caixa de 48 px em qualquer largura */
+.pzc-dia b.pzc-hm{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.md-est .md-mais{width:24px;height:24px;font-size:14px}
+.app:not(.celular) main.meio:not(.zap-v) #conteudo-meio{padding-bottom:96px}   /* F1420 · a última linha não fica sob os botões flutuantes (Agenda, Sugestões, raio) */
 </style>
 </head>
 <body>
@@ -10478,8 +10482,13 @@ function montarD(r){
   let {colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref, cfgs, tarefasAnd, lembs} = r;
   D = {excluidos:{clientes:[],casos:[]}};
   [clientes, casos] = separarExcluidos(clientes||[], casos||[]);   // F1022
-  D = {excluidos:D.excluidos, colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref};
-  D._bruto1 = {colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref, cfgs, tarefasAnd, lembs, atrTodo:r.atrTodo, qualid:r.qualid, seguidores:r.seguidores};
+  // F1425 · o caso fundido em outro (casca encerrada com a marca "fundido") sai das listas, contagens e pesquisa;
+  // fica no casoPorId para o Desfazer, a linha do tempo e os vínculos antigos. Sem destino visível, continua à vista.
+  const todosCasos = casos, vivos = new Set(casos.map(k=>k.id));
+  const fundido = k => k.fase==="encerrado" && !!((k.arquivados||{}).fundido||{}).para && vivos.has(k.arquivados.fundido.para) && k.arquivados.fundido.para!==k.id;
+  const fundidos = casos.filter(fundido); casos = casos.filter(k=>!fundido(k));
+  D = {excluidos:D.excluidos, fundidos, colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref};
+  D._bruto1 = {colaboradores, clientes, casos:todosCasos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref, cfgs, tarefasAnd, lembs, atrTodo:r.atrTodo, qualid:r.qualid, seguidores:r.seguidores};
   D.seguidores = r.seguidores||[];   // F441
   D.lembretes = lembs||[];
   D.qualidade = r.qualid===undefined ? [] : r.qualid;   // F282 · null: rodar o schema_qualidade.sql
@@ -10504,7 +10513,7 @@ function montarD(r){
     c.campos.atendimento = notasSemRepeticao(c.campos.atendimento); });   // F173
   D.cliPorId = new Map(clientes.map(c=>[c.id,c]));
   camposBase.clear(); clientes.forEach(c=>camposBase.set(c.id, JSON.stringify(c.campos||{})));   // F852
-  D.casoPorId = new Map(casos.map(c=>[c.id,c]));
+  D.casoPorId = new Map(todosCasos.map(c=>[c.id,c]));
   D.colPorId = new Map(colaboradores.map(c=>[c.id,c]));
   D.casosDoCliente = new Map();
   casos.forEach(k=>{ if(!D.casosDoCliente.has(k.cliente_id)) D.casosDoCliente.set(k.cliente_id,[]);
@@ -18473,7 +18482,9 @@ function renderAgendaV10(qual){
   const podePlan = !planej && (!visaoColab() || listasDoColab().includes("planejado"));
   // E3.1a · o Meu Dia diz o total; o detalhe (vencidas, hoje, amanhã) fica no title do número
   const fraseTxt = frase.replace(/<[^>]+>/g, "");
-  const nItens = `<b class="${nV?"ag-venc":"ag-n"}" title="${esc(fraseTxt[0].toUpperCase()+fraseTxt.slice(1))}">${nV+nH} ${nV+nH===1?"item":"itens"}</b>`;
+  // F1420 · o total conta também os atendimentos de hoje da Agenda, como a lista (era 35 no alto e 49 na lista)
+  const nAt = !planej && (!col || col===eu.id) ? atendimentosHoje(eu.id).length : 0, nTot = nV+nH+nAt;
+  const nItens = `<b class="${nV?"ag-venc":"ag-n"}" title="${esc(fraseTxt[0].toUpperCase()+fraseTxt.slice(1) + (nAt ? ` e ${nAt} ${nAt===1?"atendimento":"atendimentos"} da Agenda` : ""))}">${nTot} ${nTot===1?"item":"itens"}</b>`;
   // E3.1f · no celular o #sub-lista fica oculto: o dia e o total vão numa linha curta acima da faixa do prazo fatal
   const cabMob = !planej && celular() ? `<p class="md-cab">${dia[0].toUpperCase()+dia.slice(1)}. ${nItens}.</p>` : "";
   document.getElementById("sub-lista").innerHTML = `${dia[0].toUpperCase()+dia.slice(1)}. ${planej
@@ -18838,15 +18849,15 @@ function atendimentosHoje(quem){
   if(!r){ if(!_mdAgPedida && !agq.carregando[p]){ _mdAgPedida = true;
     carregarAgenda(p).then(x=>{ if(x && visao==="meudia" && !clienteAberto) render(); }).catch(()=>{}); } return []; }
   const d = (r.dias||[]).find(x=>x.data===hoje());
-  return ((d && d.eventos)||[]).filter(e=>e.atendimento && !e.vaga).map(e=>({atend:true, hora:e.inicio||"", tipo:e.tipo, cli:clienteDoEvento(e),
+  // F1420 · o atendimento cujo horário terminou sai do Meu Dia (a F1408 cobria só a marca da ficha)
+  return ((d && d.eventos)||[]).filter(e=>e.atendimento && !e.vaga && !atendPassou({...e, data:d.data, profissional:p})).map(e=>({atend:true, hora:e.inicio||"", tipo:e.tipo, cli:clienteDoEvento(e),
     nome:String(e.nome||e.titulo||"").replace(/^\s*00[12]\s*-\s*/,"")}));
 }
 function linhaAtendimento(a){   // E3.1f · na linha única do Corrigir hoje, com a hora no lugar da data
-  return `<li class="cartao pzc-lin md-lin md-atend pzc-c-comp"${a.cli?` data-cli="${a.cli.id}"`:""}><span class="pzc-dia"><b>${esc(a.hora)}</b></span>
+  return `<li class="cartao pzc-lin md-lin md-atend pzc-c-comp"${a.cli?` data-cli="${a.cli.id}"`:""}><span class="pzc-dia"><b class="pzc-hm">${esc(a.hora)}</b></span>
     <span class="pzc-o"><b class="pzc-t">${esc(a.cli ? a.cli.nome : a.nome || "Atendimento")}<span class="md-oque"> · atendimento ${esc(a.tipo||"")}</span></b><span class="pzc-sub">Agenda</span></span>
-    <span class="pzc-nat">${pillNat("compromisso")}</span><span class="pzc-quem" title="${esc(eu.nome||"")}">${avPz(eu.id)}</span><span></span>
-    <button type="button" class="md-mais" aria-label="Mais ações" title="Mais ações" onclick="event.stopPropagation();const l=this.closest('li');menuMover(event,l.dataset.cli||'',l)">⋯</button>
-    <span class="md-sec" hidden>${estrelaDaLinha(null, null, a.cli)}</span></li>`;
+    <span class="pzc-nat">${pillNat("compromisso")}</span><span class="pzc-quem" title="${esc(eu.nome||"")}">${avPz(eu.id)}</span>
+    <span class="md-est">${estrelaDaLinha(null, null, a.cli)}<button type="button" class="md-mais" aria-label="Mais ações" title="Mais ações" onclick="event.stopPropagation();const l=this.closest('li');menuMover(event,l.dataset.cli||'',l)">⋯</button></span></li>`;   // F1420 · cinco colunas como a linha do caso: o ⋯ ao lado da estrela, sem quebrar a linha
 }
 const horaDoItem = it => it.atend ? it.hora : it.ev && it.ev.data_hora ? horaSP(it.ev.data_hora) : horaEscolhida(it);
 // MEU DIA POR HORÁRIO (Paulo, 10.12.2026): a hora em que a pessoa planeja cumprir o item hoje. Só no CRM (tabela
@@ -49272,6 +49283,7 @@ function lcGestao(k){
     ${(b=>b ? `<div class="lc-linha"><span class="lc-k">Cadastro</span>${b}</div>` : "")(botaoExcluirFicha(k.cliente_id))}
     ${podeEstrutural()?`<div class="lc-linha"><span class="lc-k">Cliente</span><button class="btn-mini" onclick="levarCaso('${k.id}')" title="Levar este caso a outro cliente, com andamentos, documentos e tarefas">Levar</button></div>`:""}
     ${podeEstrutural()?`<div class="lc-linha"><span class="lc-k">Dividir</span><button class="btn-mini" onclick="dividirCaso('${k.id}')" title="Cria um caso do mesmo cliente com as anotações escolhidas">Dividir</button></div>`:""}
+    ${(fs=>fs.length ? `<div class="lc-linha"><span class="lc-k">Fundidos</span>${fs.map(x=>`<span class="lc-papel">${esc(tituloCaso(x))}</span>${podeEstrutural()?`<button class="btn-mini" onclick="desfazerFusaoDe('${x.id}')" title="Reabre o caso fundido neste e devolve o que a fusão trouxe">Desfazer</button>`:""}`).join("")}</div>` : "")(casosFundidosEm(k.id))}
     <div class="lc-linha"><span class="lc-k">Histórico</span><button class="btn-mini" onclick="verHistorico('caso','${k.id}',tituloCaso(D.casoPorId.get('${k.id}')))" title="Alterações feitas neste caso e nos cartões do processo, com Reverter">Histórico</button></div>
     <details class="lc-ficha" ${lcFichaAberta.has(k.id)?"open":""} ontoggle="this.open?lcFichaAberta.add('${k.id}'):lcFichaAberta.delete('${k.id}')">
       <summary>Ficha completa do caso: natureza, datas, incapacidade, documentos solicitados</summary>
@@ -50528,7 +50540,7 @@ function linhaTempoCaso(k){
   // dividem com ele um número (NB, protocolo, NUP, processo); a DER também é contato
   const prim = x => andsDoCaso(x).filter(a=>!a.excluir).map(a=>a.criado_em).filter(Boolean).sort()[0];
   const meus = new Set(Object.values(numerosDoCaso(k)).flat().map(soDig).filter(Boolean));
-  const ligados = (D.casosDoCliente.get(k.cliente_id)||[]).filter(x=>x.id!==k.id && ((((x.arquivados||{}).fundido||{}).para===k.id)
+  const ligados = (D.casosDoCliente.get(k.cliente_id)||[]).concat((D.fundidos||[]).filter(x=>x.cliente_id===k.cliente_id)).filter(x=>x.id!==k.id && ((((x.arquivados||{}).fundido||{}).para===k.id)
     || Object.values(numerosDoCaso(x)).flat().some(n=>meus.has(soDig(n)))));
   const cli = D.cliPorId.get(k.cliente_id) || {}, ini = [prim(k), k.der, ...ligados.flatMap(x=>[prim(x), x.criado_em, x.der])].filter(Boolean).sort()[0]   // F670b · o início é a primeira anotação
     || [cli.criado_em, k.criado_em].filter(Boolean).sort()[0];
@@ -58456,7 +58468,8 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
   const falhas=[];
   const t=async(rotulo,f)=>{ try{ await f(); }catch(e){ falhas.push(rotulo); } };
   const registro = {de:a.id, para:d.id, fase:a.fase, ids:{}};
-  for(const tab of ["tarefas","pagamentos","andamento_tarefas","meu_dia","eventos","anexos"])
+  // F1425 · análises da IA, conversa do Claude no caso, publicações do DJEN e o rastro das anotações editadas e apagadas
+  for(const tab of ["tarefas","pagamentos","andamento_tarefas","meu_dia","eventos","anexos", ...FUSAO_EXTRAS])
     registro.ids[tab] = ((await api(`/rest/v1/${tab}?caso_id=eq.${absorvidoId}&select=id`).catch(()=>[]))||[]).map(r=>r.id);
   // F843 · o andamento que o destino já tem (mesma origem e origem_id, ou a mesma mensagem: o banco não deixa repetir)
   // fica no incorporado. Um só repetido derrubava o lote inteiro e o histórico não saía da casca.
@@ -58469,7 +58482,7 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
       headers:{Prefer:"return=minimal"}, body:JSON.stringify({caso_id:destinoId})}));
 
   // filhos em lote (id preservado — a sincronização não duplica depois); F843 · os documentos vão junto
-  for(const tab of ["tarefas","pagamentos","andamento_tarefas","meu_dia","anexos"])
+  for(const tab of ["tarefas","pagamentos","andamento_tarefas","meu_dia","anexos", ...FUSAO_EXTRAS])
     await t(tab, ()=>api(`/rest/v1/${tab}?caso_id=eq.${absorvidoId}`,{method:"PATCH",
       headers:{Prefer:"return=minimal"}, body:JSON.stringify({caso_id:destinoId})}));
   // eventos um a um: a trinca caso+tipo+data é única — o repetido no destino
@@ -58488,6 +58501,12 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
     if(!atrD.has(r.colaborador_id))   // F844 · quem já está no destino fica também na casca: nada se apaga
       await t("atribuição", ()=>api(`/rest/v1/atribuicoes?caso_id=eq.${absorvidoId}&colaborador_id=eq.${r.colaborador_id}`,
         {method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:destinoId})}));
+
+  // F1425 · quem segue o caso incorporado passa a seguir o destino (o caso criado no CRM é apagado e levaria a lista junto)
+  const segD = new Set((D.seguidores||[]).filter(x=>x.caso_id===destinoId).map(x=>x.colaborador_id));
+  for(const r of (D.seguidores||[]).filter(x=>x.caso_id===absorvidoId && !segD.has(x.colaborador_id)))
+    await t("seguidor", ()=>api(`/rest/v1/caso_seguidores?caso_id=eq.${absorvidoId}&colaborador_id=eq.${r.colaborador_id}`,
+      {method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:destinoId})}));
 
   // campos: o destino manda; só o vazio herda. Listas se somam.
   const corpo={};
@@ -58546,10 +58565,11 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
     const agora=new Date().toISOString();
     const cs={fase:"encerrado", encerrado_em:agora, encerrado_por:eu.id,
       ...(corpo.exigencia_prazo ? {exigencia_prazo:null, exigencia_descricao:null} : {}),   // F982
-      arquivados:{...(a.arquivados||{}), fundido:{para:d.id, por:eu.id, em:agora}}};
+      arquivados:{...(a.arquivados||{}), fundido:{para:d.id, por:eu.id, em:agora, reg:registro}}};   // F1425 · o registro guarda o Desfazer
     try{ await patchCaso(a.id, cs); }
     catch(e){ delete cs.encerrado_por;
       await t("casca", ()=>patchCaso(a.id, cs)); }
+    histRegistrar("caso", d.id, "fundir", {de:a.id, titulo:tituloCaso(a)}, {reg:registro}, tituloCaso(a));   // F1425 · Reverter no Histórico do destino
     await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({caso_id:a.id, autor_id:eu.id,
         texto:`⇄ Caso fundido com "${tituloCaso(d)}" — o histórico foi movido para lá. A sincronização mantém esta casca encerrada; a tarefa do To Do pode ser concluída quando convier.`})}).catch(()=>{});
@@ -58571,6 +58591,22 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
   await abrirFicha(d.cliente_id);
   if(_orgReabrir===d.cliente_id) organizarCasos(d.cliente_id);
   return a.todo_task_id ? registro : null;
+}
+// F1425 · tabelas que a fusão também leva ao destino (com o id guardado para o Desfazer)
+const FUSAO_EXTRAS = ["analises_ia","caso_claude_msgs","djen_comunicacoes","andamentos_editados","andamentos_apagados"];
+const casosFundidosEm = id => (D.fundidos||[]).filter(x=>((x.arquivados||{}).fundido||{}).para===id);
+// Desfazer pela linha Fundidos do caso de destino; a fusão antiga, sem registro, apenas reabre a casca (o histórico fica no destino)
+async function desfazerFusaoDe(cascaId){
+  const a = D.casoPorId.get(cascaId), f = ((a||{}).arquivados||{}).fundido;
+  if(!a || !f || !podeEstrutural()) return;
+  const reg = f.reg || {de:a.id, para:f.para, ids:{}, fase:null};
+  if(!await confirmar(`Desfazer a fusão de "${tituloCaso(a)}"?\n\n`+(f.reg
+    ? "O caso volta a aparecer, com o histórico que a fusão levou ao destino."
+    : "O caso volta a aparecer. Esta fusão é anterior ao registro do Desfazer: o histórico continua no caso de destino."))) return;
+  await desfazerFusao(reg);
+  histRegistrar("caso", f.para, "reverter", {reg}, null, "fusão de "+tituloCaso(a));
+  aviso("Fusão desfeita ✔", false);
+  await carregar(); montarSidebar(); await abrirFicha(a.cliente_id);
 }
 // F221 · desfaz uma fusão da organização automática: as linhas voltam ao caso
 // de origem e a casca reabre na fase em que estava
@@ -66854,7 +66890,7 @@ function periciasDaAgenda(data){
   if(!es.length) return "";
   return `<section class="aq-per" aria-label="Perícias do dia"><h4>Perícias do dia · ${es.length}</h4><ul class="pzc-lista">${es.map(e=>{
     const k = D.casoPorId.get(e.caso_id) || {}, c = D.cliPorId.get(k.cliente_id);
-    return `<li class="pzc-lin pzc-c-comp"><span class="pzc-dia"><b>${horaSP(e.data_hora)}</b></span>
+    return `<li class="pzc-lin pzc-c-comp"><span class="pzc-dia"><b class="pzc-hm">${horaSP(e.data_hora)}</b></span>
       <span class="pzc-o"><b class="pzc-t">${esc(c ? c.nome : "Cliente")} · ${esc(e.tipo||"Perícia")}</b>${e.local ? `<span class="pzc-sub">${esc(e.local)}</span>` : ""}</span>
       ${c ? `<button type="button" class="btn-mini" onclick="abrirFicha('${c.id}')">Abrir</button>` : ""}</li>`; }).join("")}</ul></section>`;
 }
@@ -69411,6 +69447,11 @@ async function histReverter(hid){
 HIST_REVERTER["fato:criar"] = async h => {
   if(!(h.depois||{}).id) throw new Error("sem anotação");
   await api(`/rest/v1/andamentos?id=eq.${h.depois.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({vale_ate:new Date().toISOString()})});
+};
+// F1425 · a fusão de casos se reverte pelo Histórico do caso de destino
+HIST_REVERTER["caso:fundir"] = async h => {
+  const reg = (h.depois||{}).reg; if(!reg) throw new Error("sem registro");
+  await desfazerFusao(reg); await carregar(); montarSidebar(); if(typeof repintarFicha==="function") repintarFicha();
 };
 // exclusões (F1022) entram no histórico e se revertem por ele
 HIST_REVERTER["caso:excluir"] = async h => { await gravarExcluidoCaso(h.registro_id, null); await recarregarExclusao(); };
