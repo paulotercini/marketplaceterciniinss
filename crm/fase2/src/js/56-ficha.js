@@ -120,9 +120,10 @@ async function gdGravar(campo, el){
   const antes = ["nome","cpf","dn"].includes(campo) ? (c[campo]||"") : valCli(c, campo);
   if(String(antes)===v) return;
   if(!await salvarCliCampo(c.id, campo, v)) return;
+  if(campo==="dn") await lembretesDaIdade(c);
   if(campo==="nome" || campo==="cpf") reindexarCliente(c);
   gdDepois(`${({nome:"Nome",cpf:"CPF",dn:"Nascimento"})[campo] || (CAD_CAMPOS[campo]||{}).rot || campo} guardado`,
-    async()=>{ await salvarCliCampo(c.id, campo, antes); if(campo==="nome" || campo==="cpf") reindexarCliente(c); });
+    async()=>{ await salvarCliCampo(c.id, campo, antes); if(campo==="dn") await lembretesDaIdade(c); if(campo==="nome" || campo==="cpf") reindexarCliente(c); });
 }
 async function gdEndereco(){
   const c = D.cliPorId.get(_gd.cliId); if(!c) return;

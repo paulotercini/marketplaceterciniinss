@@ -2363,6 +2363,6 @@ Pedido do Paulo (24.12): ele não encontrava o Dispensar. A correção de 22.12 
 
 ## F1446 · Ficha: lembretes aos 16, 18 e 21 anos do cliente representado (v16.80, 24.12.2026)
 - Ao guardar o representante (etapa 1 do Novo Cliente ou Identificação) de cliente com data de nascimento, o CRM cria um lembrete `tipo: geral` em cada aniversário futuro de 16, 18 e 21 anos (`lembretesDaIdade`, `detalhes.origem = "representante"`, sem repetir).
-- 16: passa de representado a assistido, documentos com as duas assinaturas. 18: conferir curatela antes de retirar o representante, que nunca sai sozinho. 21: cessa a cota de pensão do filho não inválido (Lei 8.213/91, art. 77, § 2º, II).
-- Curador e procurador não geram lembrete. Nascido em 29/02 recebe o lembrete em 01/03.
+- 16: passa de representado a assistido, documentos com as duas assinaturas. 18: conferir curatela antes de retirar o representante, que nunca sai sozinho. 21: cessa a cota de pensão, salvo invalidez, deficiência intelectual ou mental ou deficiência grave (Lei 8.213/91, art. 77, § 2º, II).
+- Nascimento preenchido ou corrigido depois (Identificação, CNIS, gerador) cria ou muda a data dos lembretes. Maior de 18, curador e procurador não geram lembrete. Nascido em 29/02 recebe o lembrete em 01/03.
 - Teste: `testes/cadastro/f1439.js` (prova F1446).

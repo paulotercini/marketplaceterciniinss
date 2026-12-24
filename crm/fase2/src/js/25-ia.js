@@ -84,7 +84,7 @@ async function usarDnCnis(cliId){
   const dn = v.slice(8,10)+v.slice(5,7)+v.slice(0,4);   // o cadastro guarda DDMMAAAA
   try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({dn})}); }
   catch(e){ return aviso("Não foi possível guardar; tente de novo"); }
-  c.dn = dn; repintarFicha(); aviso("Nascimento igual ao do CNIS", false);
+  c.dn = dn; await lembretesDaIdade(c); repintarFicha(); aviso("Nascimento igual ao do CNIS", false);
 }
 function editarCampo(campo, cliId){
   if(semCadastro()) return;   // F425 · o clique no campo também abria o editor nos níveis 0 e 1
@@ -135,6 +135,7 @@ async function salvarCampo(campo, cliId){
   }catch(e){ return aviso(/duplicate|unique/i.test(e.message) ? "Esse CPF já está em outro cadastro"
                                                              : "Não foi possível guardar — tente de novo"); }
   c[campo]=novo;
+  if(campo==="dn") await lembretesDaIdade(c);
   reindexarCliente(c);
   aviso(`${CAMPOS_CLI[campo].rot} atualizado ✔`);
   montarSidebar(); abrirFicha(cliId);

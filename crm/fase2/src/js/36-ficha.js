@@ -704,22 +704,25 @@ async function guardarEndereco(cliId){
 // "neste ato representado(a) por …". Sem representante, as peças não mudam.
 const QUALIDADES_REP = ["curadora","curador","mãe","pai","tutora","tutor","procuradora","procurador"];
 function representanteDe(c){ const r=((c||{}).campos||{}).representante; return r && r.nome ? r : null; }
-// o trecho que entra depois do CEP na qualificação: concorda com o sexo do
-// cliente, porque é ELE quem é representado
 // F1446 · aos 16, 18 e 21 anos do cliente menor representado, um lembrete na data; o representante sai apenas à mão
 const MARCOS_IDADE = {
   16: "fez 16 anos: passa de representado a assistido; procuração, contrato e declarações com a assinatura do cliente e do representante",
   18: "fez 18 anos: conferir se o representante ainda é necessário (curatela) antes de retirá-lo; novos documentos assinados pelo próprio cliente",
-  21: "fez 21 anos: cessa a cota de pensão por morte do filho não inválido (Lei 8.213/91, art. 77, § 2º, II); conferir benefícios em curso"
+  21: "fez 21 anos: cessa a cota de pensão por morte, salvo invalidez, deficiência intelectual ou mental ou deficiência grave (Lei 8.213/91, art. 77, § 2º, II); conferir benefícios em curso"
 };
 async function lembretesDaIdade(c){
   const rep = c && c.campos && c.campos.representante, nasc = c && c.dn ? dnIso(c.dn) : null;
-  if(!rep || !nasc || /curador|procurador/i.test(rep.qualidade||"")) return;
-  const ja = new Set((D.lembretes||[]).filter(l => l.cliente_id===c.id && l.ativo!==false && l.detalhes && l.detalhes.origem==="representante").map(l => l.detalhes.marco));
+  if(!rep || !nasc || idadeDe(c.dn)>=18 || /curador|procurador/i.test(rep.qualidade||"")) return;
+  const meus = (D.lembretes||[]).filter(l => l.cliente_id===c.id && l.ativo!==false && l.detalhes && l.detalhes.origem==="representante");
   for(const [n, txt] of Object.entries(MARCOS_IDADE)){
     const dia = (+nasc.slice(0,4) + +n) + (nasc.slice(4)==="-02-29" ? "-03-01" : nasc.slice(4));
-    if(dia <= hoje() || ja.has(+n)) continue;
+    const ja = meus.find(l => l.detalhes.marco===+n);
+    if(dia <= hoje() || (ja && ja.proximo_em===dia)) continue;
     try{
+      if(ja){   // o nascimento foi corrigido: o lembrete acompanha
+        await api(`/rest/v1/lembretes?id=eq.${ja.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({proximo_em:dia})});
+        ja.proximo_em = dia; continue;
+      }
       const [l] = await api(`/rest/v1/lembretes`,{method:"POST",headers:{Prefer:"return=representation"},
         body:JSON.stringify({cliente_id:c.id, tipo:"geral", titulo:`${(c.nome||"Cliente").split(" ")[0]} ${txt}`,
           detalhes:{origem:"representante", marco:+n}, intervalo_meses:null, proximo_em:dia, criado_por:eu.id})});
@@ -732,6 +735,8 @@ function verboRepresentante(c){
   const i = c && c.dn ? idadeDe(c.dn) : null, raiz = i!=null && i>=16 && i<18 ? "assistid" : "representad";
   return raiz + (({F:"a",M:"o"})[civilDe(c).sexo] || "o(a)");
 }
+// o trecho que entra depois do CEP na qualificação: concorda com o sexo do
+// cliente, porque é ELE quem é representado
 function fraseRepresentante(c){
   const r = representanteDe(c); if(!r) return "";
   const rep = verboRepresentante(c);
