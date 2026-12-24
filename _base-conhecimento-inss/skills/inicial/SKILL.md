@@ -45,9 +45,12 @@ final. NAO protocole, NAO envie nada, NAO sobrescreva arquivos. So prepare.
 
 ## 4. Leitura adversaria (red-team)
 - Despache a leitura adversaria ao agente do plugin
-  `base-conhecimento-inss:red-team-peticao` (Onda 79), entregando a peca, o
-  inventario de provas com IDs, o CNIS e o historico administrativo. O agente
-  simula a contestacao do INSS e o voto contrario, devolve relatorio de
+  `base-conhecimento-inss:red-team-peticao` (Onda 79), entregando a peca e o
+  dossie do caso montado pela `base-revisao-peticao-aprofundada` (Onda 203),
+  com processo, pasta do Drive, anotacoes, analises, tarefas e conversas de
+  WhatsApp do CRM, separados em prova e informacao interna, e a lista das
+  fontes nao lidas. O agente
+  confronta a peca com o dossie e simula a contestacao do INSS, devolve relatorio de
   fragilidades por severidade (FATAL, GRAVE, MEDIA, MENOR) com blindagem
   recomendada e veredito de protocolo. Ele so critica, nunca edita - o reforco
   da peca e feito aqui, na sessao principal, pela prova e pelo fundamento
