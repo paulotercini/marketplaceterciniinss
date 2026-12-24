@@ -163,12 +163,12 @@ const FOTOS = process.env.FOTOS;
   await pc.locator("textarea.ae-nota").click(); await pc.locator("textarea.ae-nota").pressSequentially("a"); conf("painel · a primeira letra abre o card de Atribuir a e Prazo (F1427)", await pc.locator(".pa-tf-op").isVisible()); await pc.locator("textarea.ae-nota").fill("");
   await pc.locator("textarea.ae-nota").fill("Cliente trouxe os holerites"); await pc.locator("[data-pc=anotar]").click(); await p.waitForTimeout(1000);
   conf("painel · a anotação nova entra em Hoje", T.andamentos.some(a => a.texto === "Cliente trouxe os holerites") && /Cliente trouxe os holerites/.test(await tx(pc.locator(".an-dia").first())));
-  // resposta que gera tarefa para outra pessoa
-  await cor(p, tA).locator("[data-a=responder]").click(); await cor(p, tA).locator(".an-campo input").fill("Imprimir a guia"); await cor(p, tA).locator("[data-a=mais-tarefa]").click(); await p.waitForSelector("#modal [data-pcm=oque]");
-  conf("painel · + Tarefa do Responder leva o texto digitado à janela", await p.locator("#modal [data-pcm=oque]").inputValue() === "Imprimir a guia"); if(FOTOS) await p.screenshot({ path: path.join(FOTOS, "nova-tarefa.png") });
-  await p.locator(`#modal [data-pcm=quem][value="${PAULO}"]`).evaluate(e => { if(e.checked) e.parentElement.click(); }); await p.locator(`#modal [data-pcm=quem][value="${AMANDA}"]`).evaluate(e => { if(e.checked) e.parentElement.click(); });
-  await p.locator(`#modal [data-pcm=quem][value="${RECEP}"]`).evaluate(e => { if(!e.checked) e.parentElement.click(); }); await p.locator("#modal button", { hasText: /^Criar/ }).last().click(); await p.waitForTimeout(1400);
-  conf("painel · a tarefa nova vira o segundo cartão na mesma anotação", await pc.locator(".an-fixa").first().locator(".an-tq").count() === 2 && (await tx(pc)).split("Imprimir a guia").length === 2); await foto(p.locator("#pcli"), "painel-2tarefas");
+  // F1427 · o Responder tem apenas Enviar: a tarefa nasce no Anotar
+  await cor(p, tA).locator("[data-a=responder]").click();
+  conf("painel · o Responder da tarefa tem Enviar e não tem + Tarefa (F1427)", await cor(p, tA).locator("[data-a=enviar]").count() === 1 && await cor(p, tA).locator("[data-a=mais-tarefa]").count() === 0);
+  // a tarefa para a recepção nasce no Anotar, pelo card
+  await pc.locator("textarea.ae-nota").fill("Imprimir a guia"); await pc.locator(`[data-pc=pa-quem][data-id="${RECEP}"]`).click(); await pc.locator("[data-pc=anotar]").click(); await p.waitForTimeout(1200);
+  conf("painel · Anotar com Atribuir a cria a tarefa da recepção", T.andamento_tarefas.some(t => t.colaborador_id === RECEP && !t.concluida_em && (T.andamentos.find(a => a.id === t.andamento_id) || {}).texto === "Imprimir a guia"));
 
   await p.context().close();
 
