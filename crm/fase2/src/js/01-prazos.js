@@ -141,7 +141,7 @@ function montarD(r){
   let {colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref, cfgs, tarefasAnd, lembs} = r;
   D = {excluidos:{clientes:[],casos:[]}};
   [clientes, casos] = separarExcluidos(clientes||[], casos||[]);   // F1022
-  // F1423 · o caso fundido em outro (casca encerrada com a marca "fundido") sai das listas, contagens e pesquisa;
+  // F1425 · o caso fundido em outro (casca encerrada com a marca "fundido") sai das listas, contagens e pesquisa;
   // fica no casoPorId para o Desfazer, a linha do tempo e os vínculos antigos. Sem destino visível, continua à vista.
   const todosCasos = casos, vivos = new Set(casos.map(k=>k.id));
   const fundido = k => k.fase==="encerrado" && !!((k.arquivados||{}).fundido||{}).para && vivos.has(k.arquivados.fundido.para) && k.arquivados.fundido.para!==k.id;

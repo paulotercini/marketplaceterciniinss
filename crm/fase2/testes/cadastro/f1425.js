@@ -1,6 +1,6 @@
-// F1423 · o caso fundido em outro sai da ficha (lista e contagem de Casos), da Tabela e da pesquisa;
+// F1425 · o caso fundido em outro sai da ficha (lista e contagem de Casos), da Tabela e da pesquisa;
 // a fusão leva também as análises da IA e o Desfazer fica na linha Fundidos do destino.
-// Dados fictícios. Uso: node f1423.js
+// Dados fictícios. Uso: node f1425.js
 const { chromium } = require("playwright");
 const http = require("http");
 const fs = require("fs");
@@ -73,7 +73,7 @@ const conf = (peso, nome, ok) => { total += peso; if (ok) pontos += peso; else f
   conf(2, "o Desfazer devolve o caso e a análise", e.ids.includes(K3) && T.analises_ia[0].caso_id === K3 && !(T.casos.find(k => k.id === K3).arquivados || {}).fundido);
   conf(1, "sem erro de tela", !erros.length);
   if (erros.length) console.log(erros.join(" | "));
-  console.log(`\nNOTA F1423: ${pontos}/${total}${falhas.length ? "\nfaltou: " + falhas.join("; ") : ""}`);
+  console.log(`\nNOTA F1425: ${pontos}/${total}${falhas.length ? "\nfaltou: " + falhas.join("; ") : ""}`);
   await nav.close(); s.close();
   process.exit(pontos === total ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });

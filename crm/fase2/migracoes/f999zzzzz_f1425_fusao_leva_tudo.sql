@@ -1,4 +1,4 @@
--- F1423 · a fusão de casos leva ao destino as análises da IA, o rastro das anotações
+-- F1425 · a fusão de casos leva ao destino as análises da IA, o rastro das anotações
 -- editadas e apagadas e os seguidores do caso. Essas tabelas não tinham política de
 -- alteração, e o PATCH do caso_id passava sem gravar nada. Só colaborador ativo.
 drop policy if exists analises_ia_mover on public.analises_ia;

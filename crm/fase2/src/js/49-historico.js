@@ -42,7 +42,7 @@ HIST_REVERTER["fato:criar"] = async h => {
   if(!(h.depois||{}).id) throw new Error("sem anotação");
   await api(`/rest/v1/andamentos?id=eq.${h.depois.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({vale_ate:new Date().toISOString()})});
 };
-// F1423 · a fusão de casos se reverte pelo Histórico do caso de destino
+// F1425 · a fusão de casos se reverte pelo Histórico do caso de destino
 HIST_REVERTER["caso:fundir"] = async h => {
   const reg = (h.depois||{}).reg; if(!reg) throw new Error("sem registro");
   await desfazerFusao(reg); await carregar(); montarSidebar(); if(typeof repintarFicha==="function") repintarFicha();
