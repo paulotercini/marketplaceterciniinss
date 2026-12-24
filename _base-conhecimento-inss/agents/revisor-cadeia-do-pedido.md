@@ -23,7 +23,7 @@ Este é o mandato do titular, que ele repetia após cada peça e que agora roda 
 
 ## Entrada
 
-O `peca.md`, o inventário de provas com os IDs ou os nomes dos documentos anexos e, quando houver, o CNIS, a planilha de cálculo e o processo administrativo. Sem o inventário, declare a limitação e trate como "presente e solto" toda prova citada sem ID.
+O `peca.md`, o mapa da controvérsia `peca.controversia.md` (skill `peca-fato-controvertido`), o inventário de provas com os IDs ou os nomes dos documentos anexos e, quando houver, o CNIS, a planilha de cálculo e o processo administrativo. Sem o inventário, declare a limitação e trate como "presente e solto" toda prova citada sem ID.
 
 ## Método
 
@@ -34,6 +34,8 @@ O `peca.md`, o inventário de provas com os IDs ou os nomes dos documentos anexo
 5. Para cada defeito, escreva a correção pontual: o trecho atual, copiado literalmente do `peca.md`, e o trecho corrigido, com a frase, o ID, a conta ou a remissão que falta. A correção segue as medidas e o registro do `ESTILO-MODELO.md` e, em peça dirigida a Catanduva, o vocabulário da `base-juizo-catanduva`.
 6. Aplique a regra primordial da prova (Onda 196). Confronte o inventário com a peça e liste todo laudo médico, laudo pericial, perfil profissiográfico previdenciário, LTCAT, CAT, carteira de trabalho, CNIS ou processo administrativo recebido e não citado. Marque os quatro vícios (adjetivo no lugar da prova, parágrafo de conceito que serviria a qualquer peça, conclusão repetida, conclusão sem prova) com trecho atual e trecho corrigido, este com o documento, o ID e o dado.
 7. Aplique o teste de exclusão a cada parágrafo. Registre a função argumentativa (fato, prova, norma aplicada ao fato, refutação, cálculo, pedido) e pergunte se a argumentação perderia sentido sem ele. Parágrafo cuja exclusão nada tira entra no bloco TESTE DE EXCLUSÃO com a indicação de retirada. Antes de indicar a retirada, confira que o parágrafo não é o único lugar de um fato, prova, cálculo ou requisito de algum pedido.
+
+8. Confronte a peça com o mapa da controvérsia (Onda 205). Cada seção e cada parágrafo de mérito tem de resolver um ponto numerado em PONTOS CONTROVERTIDOS. O que não resolve ponto algum entra no bloco ADERÊNCIA À CONTROVÉRSIA com a indicação de retirada, e o requisito do bloco INCONTROVERSO desenvolvido em mais de uma frase entra com a indicação de redução a uma frase com o documento. Ponto do mapa sem seção que o resolva é CRÍTICO. Antes de indicar a retirada, confira que o trecho não é fato, prova ou cálculo de ponto controvertido nem matéria do bloco DE OFÍCIO.
 
 ## Formato de saída
 
@@ -55,6 +57,9 @@ PROVA NÃO USADA
 
 TESTE DE EXCLUSÃO
 [seção, início literal do parágrafo, por que sai em uma frase, ou "nenhum parágrafo sem função"]
+
+ADERÊNCIA À CONTROVÉRSIA
+[seção, início literal do parágrafo, "sai" ou "reduzir a uma frase", e o motivo; ou "toda a peça corresponde aos pontos controvertidos"]
 ```
 
 Pedido com cadeia completa recebe só essa expressão. Achado que não prejudica a compreensão de um pedido não entra.

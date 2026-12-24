@@ -19,6 +19,7 @@
    Uso: node md2docx.js peca.md saida.docx [--logo /caminho/logo.PNG] [--crps] [--sem-cadeia]
    Sem --logo, usa assets/logo-tercini.PNG da base-peticao-previdenciaria-padrao-visual (PNG). Sem logo, sai com código 4.
    Onda 180: exige peca.cadeia.md ao lado de peca.md (Fase 2-A); sem ele, sai com código 3.
+   Onda 205: exige também peca.controversia.md (PONTOS CONTROVERTIDOS) e o bloco ADERÊNCIA À CONTROVÉRSIA no peca.cadeia.md.
 */
 const fs=require('fs');
 const {Document,Packer,Paragraph,TextRun,ImageRun,Table,TableRow,TableCell,AlignmentType,WidthType,BorderStyle,ShadingType,Header,Footer,VerticalAlign,PageBreak}=require('docx');
@@ -73,6 +74,11 @@ if(!rest.includes('--sem-cadeia')){
   const c=fs.existsSync(cadeiaFile)?fs.readFileSync(cadeiaFile,'utf8'):'';
   const falta=[];
   if(!/CADEIA DOS PEDIDOS/.test(c)||!/O QUE ESCLARECER, CONECTAR OU REORGANIZAR/.test(c)) falta.push('os blocos CADEIA DOS PEDIDOS e O QUE ESCLARECER, CONECTAR OU REORGANIZAR, do agente revisor-cadeia-do-pedido');
+  // Onda 205: a peça se restringe ao fato controvertido; sem o mapa e sem a conferência de aderência, não converte.
+  const contFile=inFile.replace(/\.md$/i,'')+'.controversia.md';
+  const ct=fs.existsSync(contFile)?fs.readFileSync(contFile,'utf8'):'';
+  if(!/PONTOS CONTROVERTIDOS/.test(ct)) falta.push('o mapa da controvérsia em '+contFile+', com o bloco PONTOS CONTROVERTIDOS (skill peca-fato-controvertido)');
+  if(!/ADERÊNCIA À CONTROVÉRSIA/.test(c)) falta.push('o bloco ADERÊNCIA À CONTROVÉRSIA, do agente revisor-cadeia-do-pedido');
   if(/^@endereco:.*Catanduva/im.test(md)&&!/LINGUAGEM DO JUÍZO/.test(c)) falta.push('o bloco LINGUAGEM DO JUÍZO, do agente juiz-catanduva');
   if(falta.length){console.error('Conversão bloqueada. Falta em '+cadeiaFile+': '+falta.join('; ')+'. Rode a Fase 2-A da peticao-previdenciaria, aplique as correções no .md e grave o relatório. Use --sem-cadeia apenas em documento que não seja peça.');process.exit(3);}
 }
