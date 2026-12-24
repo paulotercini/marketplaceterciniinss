@@ -1,4 +1,4 @@
-// F1442/F1448 · BOTÃO DO WHATSAPP NA FICHA (pedido do Paulo, 24.12.2026): um clique abre a conversa ao lado (após 400 ms); dois cliques abrem a tela
+// F1442/F1449 · BOTÃO DO WHATSAPP NA FICHA (pedido do Paulo, 24.12.2026): um clique abre a conversa ao lado (após 400 ms); dois cliques abrem a tela
 // do WhatsApp do CRM na conversa do cliente, sem o painel lateral reaparecer. Dados fictícios. Uso: node f1442.js
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
@@ -36,7 +36,7 @@ const montar = () => {
   await bt.click(); await p.waitForTimeout(800);
   conf("um clique abre a conversa ao lado da ficha", await p.evaluate(id => painelZapCli === id && visao !== "whatsapp" && !!document.getElementById("painel-prazo"), c.id));
   await p.evaluate(() => fecharPainelPrazo()); await p.waitForTimeout(200);
-  // F1448 · dois cliques no mesmo ponto com 300 ms entre eles, como os de uma pessoa: o 2º acha o botão no lugar
+  // F1449 · dois cliques no mesmo ponto com 300 ms entre eles, como os de uma pessoa: o 2º acha o botão no lugar
   await p.mouse.click(x, y); await p.waitForTimeout(150);
   conf("o 1º clique dá sinal imediato e não abre o painel antes do 2º", await bt.evaluate(b => b.classList.contains("zap-espera")) && await p.evaluate(() => !painelZapCli));
   await p.waitForTimeout(150); await p.mouse.click(x, y); await p.waitForTimeout(1500);

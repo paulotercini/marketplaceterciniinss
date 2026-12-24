@@ -210,7 +210,7 @@ async function enviarAgendarIA(cliId){
 async function fichaComZap(cliId){ await abrirFicha(cliId); if(clienteAberto===cliId) await zapAoLado(cliId); }
 // no celular não há "ao lado": a conversa cobriria a ficha que a pessoa pediu para ver (teste da colaboradora, 02.11.2026)
 const zapAoLado = cliId => celular() ? null : verZapCliente(cliId);
-// F1448 · o painel ao lado recolhe a lista e desloca o botão: o 1º clique espera 400 ms pelo 2º antes de abrir o painel
+// F1449 · o painel ao lado recolhe a lista e desloca o botão: o 1º clique espera 400 ms pelo 2º antes de abrir o painel
 let _zapCliq = null;
 function zapCliClique(bt, cliId){
   if(_zapCliq){ clearTimeout(_zapCliq); _zapCliq = null; bt.classList.remove("zap-espera"); return zapTelaCli(cliId); }
