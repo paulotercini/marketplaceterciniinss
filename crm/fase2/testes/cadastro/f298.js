@@ -152,9 +152,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("no Meu Dia, agenda, ✎ e ⚡ no mesmo eixo, 8 px entre eles, e o \"?\" na altura do ✎ (F307)", cm.ok) || console.log(JSON.stringify(cm));
   const cobre = await p.evaluate(async () => { window.scrollTo(0, 1e6); document.querySelectorAll("*").forEach(e => { if (e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)) e.scrollTop = 1e6; });
     await new Promise(r => setTimeout(r, 300));
-    const ls = [...document.querySelectorAll("#conteudo-meio .ag-linha")].filter(e => e.offsetParent), u = ls[ls.length - 1]; if (!u) return "sem linha";
+    const ls = [...document.querySelectorAll("#conteudo-meio :is(.ag-linha,.md-lin)")].filter(e => e.offsetParent), u = ls[ls.length - 1]; if (!u) return "sem linha";   // F1434 · o Meu Dia tem só as linhas de hoje (.md-lin)
     const fabs = ["#zap-ag .zag-pilula", "#fab-sug", "#fab-rapida", "#fab-ajuda"].map(s => document.querySelector(s)).filter(e => e && e.getBoundingClientRect().width);
-    const alvos = [...u.querySelectorAll(".acoes .acao-card, .avatares .avatar, .ag-txt b")];
+    const alvos = [...u.querySelectorAll(".acoes .acao-card, .avatares .avatar, .ag-txt b, .pzc-o, .pzc-dia, .md-est button")];
     const x = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
     return alvos.filter(a => fabs.some(f => x(a.getBoundingClientRect(), f.getBoundingClientRect()))).map(a => a.className || a.tagName); });
   conf("rolado até o fim, nenhum flutuante cobre a última linha do Meu Dia (F307)", Array.isArray(cobre) && !cobre.length) || console.log(JSON.stringify(cobre));

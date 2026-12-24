@@ -108,8 +108,11 @@ const conf = (nome, v, x) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  "
   conf("alçada: 18 vencidas + 12 vincendas de 4.000 passam de 60 mínimos", jef.causa === 120000 && jef.limite === 66000 && jef.acima, jef);
 
   // ── 5 · na tela: o alerta no caso e no Meu Dia, a calculadora grava ───────
+  // F1434 · o Meu Dia mostra unicamente o que vence hoje: a decadência em 12 meses passou ao Planejado
   await p.evaluate(() => irPara("meudia")); await p.waitForTimeout(500);
-  conf("Meu Dia mostra a revisão com decadência em 12 meses", await p.evaluate(() => /Decadência em até 12 meses/.test(document.getElementById("conteudo-meio").textContent)
+  conf("F1434 · o Meu Dia não traz o bloco da decadência", await p.evaluate(() => !/Decadência em até 12 meses/.test(document.getElementById("conteudo-meio").textContent)));
+  await p.evaluate(() => irPara("planejado")); await p.waitForTimeout(500);
+  conf("Planejado mostra a revisão com decadência em 12 meses", await p.evaluate(() => /Decadência em até 12 meses/.test(document.getElementById("conteudo-meio").textContent)
     && document.getElementById("conteudo-meio").textContent.includes("Cliente Teste")));
   await p.evaluate(id => abrirFicha(id), cA.id); await p.waitForTimeout(900);
   // F1104 · Atrasados desde e o botão Atrasados ficam na Gestão do caso; a decadência continua no alto

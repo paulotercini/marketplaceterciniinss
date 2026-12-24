@@ -1061,7 +1061,8 @@ function renderAgendaV10(qual){
 
 ;
   document.querySelector(".meio").classList.add("lista-opc");
-  document.getElementById("conteudo-meio").innerHTML = chipsNat + cabMob + contaMob + (corpo
+  document.getElementById("conteudo-meio").innerHTML = chipsNat + cabMob + contaMob + (planej ? avisoCRPS() + blocoDecadenciaDia(col) : "")   // F1434 · a decadência em 12 meses e o aviso do CRPS passam do Meu Dia ao Planejado
+    + (corpo
     || (planej?`<p class="meio-sub">Nada com data, agenda limpa.</p>`:vazioAcao(`Nada vence hoje. Para pôr um cliente no dia, ${
       celular()?"toque e segure":"clique com o botão direito"} no cartão dele e escolha Adicionar ao Meu Dia.`,"Planejado","irPara('planejado')")));
   if(!planej) ligarArrastoHora();   // F1260
@@ -1321,7 +1322,7 @@ function porClienteDia(g){
     return `<div class="ag-grupo-cli"><div class="ag-cli-cab cartao" data-cli="${its[0].cli.id}"><b>${esc(its[0].cli.nome)}</b> <span class="pl-n">${its.length}</span></div>`
       + linhaAgenda(p) + `<details class="ag-mais-cli"><summary title="outros itens deste cliente">+${resto.length}</summary>${resto.map(linhaAgenda).join("")}</details></div>`; }).join("");
 }
-function avisoSeMeuDia(planej){ return planej ? "" : avisoCRPS() + blocoDecadenciaDia(filtroDia); }   // F831
+// F1434 · avisoSeMeuDia saiu: a decadência e o aviso do CRPS ficam no Planejado
 // F295 · o resumo de ontem (Onda D do fluxo do To Do): no último dia útil, quantas anotações eu fiz, em quantos
 // clientes, e quem eu despachei, com a data de volta. Recolhido; abre no clique
 const ultimoDiaUtil = () => diaUtilAntes(somaDias(hoje(), -1));

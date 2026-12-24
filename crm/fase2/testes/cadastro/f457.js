@@ -50,7 +50,7 @@ const cC = cli("Carla Fictícia Estrela");
 caso(cC, { beneficio: "Pensão por Morte", especie: "B21", fase: "inss", importante: true });
 caso(cli("Roseli Maria Fictícia Carvalho Sampaio"), { beneficio: "Aux. Incapacidade", especie: "B46", fase: "inss", prazo: iso(-90), todo_prazo: iso(-90) });
 // F307 · linhas bastantes para rolar o Meu Dia até o fim e ver se os flutuantes cobrem a última
-for (let i = 0; i < 12; i++) caso(cli(`Cliente Fictício Número ${i + 1}`), { beneficio: "Apos. por Idade", especie: "B41", fase: "inss", prazo: iso(-5 - i), todo_prazo: iso(-5 - i) });
+for (let i = 0; i < 12; i++) caso(cli(`Cliente Fictício Número ${i + 1}`), { beneficio: "Apos. por Idade", especie: "B41", fase: "inss", prazo: iso(0), todo_prazo: iso(0) });   // F1434 · o Meu Dia mostra unicamente o que vence hoje
 
 const ok = [];
 const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : "FALHOU  ") + nome); };
@@ -96,11 +96,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("em nenhuma rolagem do Meu Dia um flutuante cobre data, nome ou Reagendar", !ruins.length) || console.log(JSON.stringify(ruins));
   await rola(0);
   // F463 · a ⭐ encosta na borda direita da linha (sem a reserva de 60 px) e o filtro por pessoa mora no ⋯
-  const borda = await p.evaluate(() => { const l = [...document.querySelectorAll("#conteudo-meio .ag-linha")].find(e => e.querySelector(".acoes .acao-card[data-estrela]")); if (!l) return null;
-    const c = l.getBoundingClientRect(), f = l.querySelector(".acoes .acao-card[data-estrela]").getBoundingClientRect();
+  // F1434 · a linha de cartão com ⭐ (.ag-linha) era das Sugeridas, que saíram do Meu Dia; a ⭐ das linhas de hoje confere-se no F464 abaixo
+  const borda = await p.evaluate(gap => {
     const seg = document.querySelector("#lista-opc .lo-pessoa .seg-colab[aria-label='Filtrar por pessoa'] [data-agcol]"), fora = document.querySelector("#topo-extra .seg-colab");
-    return { gap: c.right - f.right, noMais: !!seg, fora: !!fora, topoVazio: !document.getElementById("topo-extra").offsetParent }; });
-  conf("a estrela fica a menos de 24 px da borda da linha (F463)", borda && borda.gap < 24) || console.log(JSON.stringify(borda));
+    return { gap, noMais: !!seg, fora: !!fora, topoVazio: !document.getElementById("topo-extra").offsetParent }; }, null);
+  conf("F1434 · as Sugeridas (linha .ag-linha com ⭐) saíram do Meu Dia", await p.evaluate(() => !document.querySelector("#conteudo-meio .md-sug-l"))) || console.log(JSON.stringify(borda));
   // F464 · toda linha tem a ⭐, e a inicial e a ⭐ ficam em linha reta (pedido do Paulo, 09.11.2026)
   const reta = await p.evaluate(() => { const ls = [...document.querySelectorAll("#conteudo-meio .ag-linha")].filter(e => e.offsetParent);
     const xs = sel => [...new Set(ls.map(l => { const e = l.querySelector(sel); return e && e.offsetParent ? Math.round(e.getBoundingClientRect().left) : null; }).filter(x => x !== null))];
