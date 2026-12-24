@@ -2372,3 +2372,7 @@ Pedido do Paulo (24.12): ele não encontrava o Dispensar. A correção de 22.12 
 - Menor de 16, curatelado e cliente sem data de nascimento: uma assinatura, com o nome do cliente e "representado(a) por", nome, qualidade e CPF do representante. Dos 16 aos 18: duas assinaturas lado a lado, a do cliente e a do assistente.
 - A declaração de não recebimento passa a trazer o representante no texto. Declaração de endereço (assinada pelo declarante), ata e assinatura dos advogados não mudam; cliente sem representante também não.
 - Teste: `testes/cadastro/f1439.js` (provas F1447).
+
+## F1443 · Ficha: o 1º clique no WhatsApp espera o 2º (24.12.2026)
+- Pedido do Paulo (24.12, 10h38): os dois cliques não funcionavam, porque o 1º já abria a conversa ao lado; o painel recolhe a lista da esquerda e o botão sai de baixo do cursor antes do 2º clique.
+- `zapCliClique` (botão do alto da ficha e do cabeçalho do atendimento) espera 400 ms: sem 2º clique, abre a conversa ao lado; com ele, a tela do WhatsApp. O botão esmaece no 1º clique (`.zap-espera`). O botão Tela do painel ao lado segue como caminho alternativo. f1442.js clica duas vezes no mesmo ponto com 300 ms de intervalo.

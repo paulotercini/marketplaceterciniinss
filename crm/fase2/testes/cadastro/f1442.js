@@ -1,4 +1,4 @@
-// F1442 · BOTÃO DO WHATSAPP NA FICHA (pedido do Paulo, 24.12.2026): um clique abre a conversa ao lado; dois cliques abrem a tela
+// F1442/F1443 · BOTÃO DO WHATSAPP NA FICHA (pedido do Paulo, 24.12.2026): um clique abre a conversa ao lado (após 400 ms); dois cliques abrem a tela
 // do WhatsApp do CRM na conversa do cliente, sem o painel lateral reaparecer. Dados fictícios. Uso: node f1442.js
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
@@ -31,11 +31,15 @@ const montar = () => {
   await p.goto(`http://127.0.0.1:${s.address().port}/app.html?tema=v10`); await p.waitForSelector("#app.logado", { timeout: 20000 });
   await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
   await p.evaluate(id => abrirFicha(id), c.id); await p.waitForFunction(() => (D.zapFicha || []).length > 0, null, { timeout: 8000 });
-  const bt = p.locator(`button[ondblclick="zapTelaCli('${c.id}')"]`).first(); await bt.waitFor();
+  const bt = p.locator(`button[onclick="zapCliClique(this,'${c.id}')"]`).first(); await bt.waitFor();
+  const box = await bt.boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2;
   await bt.click(); await p.waitForTimeout(800);
   conf("um clique abre a conversa ao lado da ficha", await p.evaluate(id => painelZapCli === id && visao !== "whatsapp" && !!document.getElementById("painel-prazo"), c.id));
   await p.evaluate(() => fecharPainelPrazo()); await p.waitForTimeout(200);
-  await bt.dblclick(); await p.waitForTimeout(1500);
+  // F1443 · dois cliques no mesmo ponto com 300 ms entre eles, como os de uma pessoa: o 2º acha o botão no lugar
+  await p.mouse.click(x, y); await p.waitForTimeout(150);
+  conf("o 1º clique dá sinal imediato e não abre o painel antes do 2º", await bt.evaluate(b => b.classList.contains("zap-espera")) && await p.evaluate(() => !painelZapCli));
+  await p.waitForTimeout(150); await p.mouse.click(x, y); await p.waitForTimeout(1500);
   conf("dois cliques abrem a tela do WhatsApp na conversa do cliente", await p.evaluate(id => visao === "whatsapp" && zapAberta === id, v.id));
   conf("o painel lateral não reaparece depois do duplo clique", await p.evaluate(() => !painelZapCli && !document.body.classList.contains("zap-aberto")));
   conf("sem erro na página", !erros.length || (console.log(erros), false));
