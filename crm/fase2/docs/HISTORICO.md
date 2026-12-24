@@ -2246,7 +2246,6 @@ Pedido do Paulo (24.12): cliente sem caso nem pré-caso, ao clicar em Casos ▾,
 ## F1416 · Ficha: Futura dentro de Casos; sem lembrete de qualidade para quem trabalha (24.12.2026, v16.53)
 Pedido do Paulo (24.12): a aba da etapa (Futura, Contribuição, Orientação) saiu do menu da ficha e virou o primeiro item do Casos ▾ ("Aposentadoria futura · Futuro"), que abre a mesma unidade (ABA_UNIDADE); a aba Casos aparece e conta a etapa. Lembretes fica no menu. Quem tem vínculo em aberto no CNIS (aberto, sem fim, não benefício) não recebe a linha "Qualidade de segurado até" nem o item Qualidade do Meu Dia (gracaLembrete, 26-prazos.js); nada é gravado, a linha é calculada; 49 clientes têm vínculo em aberto no CNIS. Testes: f1180.js e prazos-p1.js ajustados.
 
-
 ## F1420 · Meu Dia: hora do atendimento cabe na caixa e o atendimento terminado sai da lista da Agenda (24.12.2026, v16.55)
 
 Captura do Paulo (23/12, 23h28): na lista estreita do Meu Dia, a hora (08:30, 14:15) em 17 px ultrapassava a caixa de 48 px, e os atendimentos já terminados continuavam em "Corrigir hoje" com origem Agenda. Causa do segundo ponto: a F1408 filtrava a marca da ficha, e esta lista vem dos eventos do Google (`atendimentosHoje`, 07-ficha.js), agora filtrados por `atendPassou`. A hora usa a classe `pzc-hm` (13 px, algarismos de largura fixa), também na linha de evento da Agenda. Segunda captura (23/12, 23h33, tela de 1630 px): o "⋯" da linha de atendimento descia para a linha de baixo, porque a linha tinha seis filhos numa grade de cinco colunas; agora a estrela e o "⋯" ficam juntos na quinta coluna (`md-est`), alinhados com a linha de caso. O total do topo ("35 itens") passa a somar os atendimentos da Agenda, igual à lista. O computador ganha 96 px abaixo da lista (fora da tela do WhatsApp, que não rola a página), para os botões flutuantes não cobrirem a última linha. Teste: f1408.js (14 provas, com nome longo em 1630, 1280 e 390 px).
@@ -2258,3 +2257,27 @@ Pedido do Paulo: digitação lenta no campo de mensagem, demora na mensagem segu
 Pedido do Paulo: a tela Importante mostra somente o selecionado como importante. Entram o caso com ⭐ (a do To Do espelhada ou a do CRM), o caso com tarefa marcada, o cliente sem caso marcado e as anotações marcadas por alguém (importante_por). Saíram o grupo recolhido "Marcas antigas e automáticas" (anotações sem importante_por, 152 do Claude e 48 anteriores a 22.12 no banco) e o ⚡ sem estrela; nada foi desmarcado no banco. O contador do menu é importanteContagem() (itensImportante + sinalizadosImportantes), a mesma conta das linhas, também na transição (o número do To Do vai ao título). Teste f1424.js; f1397.js ajustado.
 ## F1426 · Ficha: anotação começa com letra maiúscula (24.12.2026, v16.63)
 Pedido do Paulo (24.12, 00h07): "procurar o CNIS" vira "Procurar o CNIS" ao digitar. Vale no campo único de anotação (.an-esc), no Responder (.an-campo) e nos campos O que fazer, Resultado e Providências da tarefa. Muda apenas a 1ª letra da palavra recém-digitada no início do texto, após quebra de linha, após "!", "?", "(A): " ou ponto final seguido de espaço. Não muda após abreviatura (Dr., art., fls. etc.), data, número, link, e-mail, letra isolada ou reticências; texto colado, preenchido de uma vez ou já gravado fica como está; palavra que segue com maiúscula (eSocial, iPhone) volta à letra digitada. Cursor no lugar. Código: anMaiuscula/anMaiAplica em 59-anotacoes.js; teste f1426.js. f1390.js passou a digitar os textos já com maiúscula.
+
+## F1422 · Ficha: a aposentadoria sai da Identificação (24.12.2026, v16.65)
+Pedido do Paulo (24.12): a aposentadoria não aparece na Identificação, porque está no outro menu. A Futura, em Casos, existe apenas para quem tem card ou pré-caso movido a Futuro e não trazia a data por idade nem as datas escritas à mão; por isso o quadro Aposentadoria (caixaAposCadastro) mudou para o alto da janela Aposentadorias futuras (conteudoAposFuturas), com o + e o apagar. A janela abre pela Futura (Abrir), pelo aviso de direito alcançado e pelo botão Aposentadorias da aba Lembretes, este para todo cliente. A dobra passa a "Mais: contribuições, notas e dossiê". Nenhum dado foi apagado. Teste: testes/cadastro/f1422.js; f1412.js, identificacao180.js e novocliente.js ajustados.
+
+## F1423 · Ficha: idade na coluna do nome e sem a seta ao lado dele (24.12.2026, v16.65)
+
+Pedido do Paulo (23.12.2026, 23h56): a idade logo abaixo do nome e sem a seta que escolhia o caso.
+- `13-ficha.js`: nome e idade em `.cli-nm`, à direita da foto do WhatsApp (antes a idade começava sob a foto). Vale para Identificação, caso e pré-caso; o painel lateral já era assim.
+- Saíram `.cli-casos-seta` e `menuCasosDoCliente`. A lista abre pela aba **Casos ▾** (`menuProcessos`), com as mesmas opções.
+- Celular: a seta era o único acesso a Todos os processos, encerrados, Organizar, Novo pré-caso e Novo processo. A aba Casos ▾ passou a existir também sem caso e abre essa lista (`celIr`, `00-inicio.js`), no lugar de `escolherProcesso`, que segue na abertura da ficha com mais de um caso.
+- Quem não é advogado também vê Casos ▾ no cliente sem caso, para alcançar Novo processo.
+- Teste `f1423.js` (VP=pc|cel); `f320.js` e `f1373.js` ajustados.
+
+Junto: "Para Amanhã" (painel lateral) e "amanhã" (cartão da anotação) apareciam na data do próximo dia útil (em 24/12, a tarefa de 28/12 vinha como "Para Amanhã"; o mesmo na sexta com a de segunda). Agora o texto Amanhã exige o dia seguinte do calendário; o atalho Amanhã segue no próximo dia útil. f1230.js acusou; f1386.js e f1338.js deixaram de supor que amanhã é dia útil.
+
+## F1427 · Ficha: a inicial ocupa o lugar da foto que falta; idade sem a palavra "Idade" (24.12.2026, v16.65)
+Pedidos do Paulo (24.12.2026, 00h20 a 00h23): "a foto do cliente sumiu" e "58 anos, XX meses e XX dias" sem a palavra Idade.
+- As fotos seguem gravadas (1.032 cadastros, todos com o arquivo no armazenamento) e aparecem no computador. O alto da ficha ficava vazio quando o cliente não tem foto (240 dos 617 com caso aberto) ou quando outra pessoa escreve pelo telefone dele (F340), porque a tela nova escondia a inicial. A inicial volta ao lugar da foto, com a razão na dica.
+- No celular o alto da ficha segue sem foto nem inicial, como na F320.
+- Teste `f1423.js`: foto do cadastro, foto só da conversa, sem foto e telefone de outra pessoa, com a imagem carregada pelo link assinado.
+
+## F1428 · Ficha: CPF em cima e a senha do Meu INSS embaixo (24.12.2026, v16.65)
+
+Pedido do Paulo (24.12.2026, 0h24). No alto da ficha, no computador, o CPF e a senha do Meu INSS formam uma coluna, com os valores alinhados, e o Responsável e a situação do cliente formam a segunda. O alto da ficha não aumenta em nenhuma das larguras medidas (1100, 1280, 1440 e 1920 px), com foto, nome longo e idade completa. O clique que copia e o registro em `credencial_vis` não mudaram. O cliente sem senha exibe "sem senha" no mesmo lugar. No celular, os dois dados já ficavam um abaixo do outro na tela inicial da ficha. Prova: `f1423.js`.

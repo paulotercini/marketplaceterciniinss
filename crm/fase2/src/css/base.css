@@ -593,7 +593,6 @@
   .cli-casos{display:inline-flex;align-items:center;gap:10px;cursor:pointer;
     border-radius:10px;padding:2px 8px;margin:-2px -8px}
   @media (hover:hover) and (pointer:fine){.cli-casos:hover{background:var(--fundo)}}
-  .cli-casos-seta{color:var(--cinza);font-size:12px}
   .cli-st.semcaso{background:var(--borda-suave);color:var(--cinza)}
   .cli-st.atend{background:var(--p-laranja-3);color:var(--p-laranja-44)}
   @media (max-width:700px){ .cli-st{font-size:12px;padding:2px 6px} }

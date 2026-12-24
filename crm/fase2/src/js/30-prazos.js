@@ -244,7 +244,7 @@ const horaDoAnd = a => (h => a.origem==="todo" && h==="12:00" ? "" : h)(horaSP(a
 let respInline = null, riPrazo = null, riFocoPrazo = false;
 function diaTarefa(iso){
   const hj = hoje();
-  return !iso ? "sem data" : iso===hj ? "hoje" : iso===maisDias(1) && iso>hj ? "amanhã"
+  return !iso ? "sem data" : iso===hj ? "hoje" : iso===somaDias(hj,1) ? "amanhã"
     : iso<hj ? `atrasada desde ${fmtBarra(iso).slice(0,5)}` : fmtBarra(iso).slice(0,5);
 }
 function tarefasCartao(a){
