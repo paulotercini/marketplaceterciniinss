@@ -2312,3 +2312,7 @@ Testes: f1243.js (30/30), agenda151.js (31/31, a Amanda vê os botões da própr
 - Gerador: `verboRepresentante` escreve "assistido(a) por" dos 16 aos 18 anos e "representado(a) por" nos demais casos.
 - Fora deste passo: IA do WhatsApp ler o representante; tarefa aos 16, 18 e 21 anos (aos 18, aviso sem retirar o representante); assinatura dupla do assistido no gerador.
 - Teste: `testes/cadastro/f1435.js` (8 provas).
+## F1434 · Agenda: Minha agenda, o mês do advogado, e Compromisso (v16.72, 24.12.2026)
+- Botão "Minha agenda" (advogado na própria, administrador nas três): mês em grade com o estado de cada dia (Atende, Fechado com motivo, Recesso) e as vagas; o clique no dia oferece Fechar o dia (motivo), Reabrir o dia, Atender neste dia e Compromisso, cada um com Desfazer. A janela fecha após a ação para o Desfazer ficar à vista (VIS-03).
+- Code.gs `compromisso_`: cria o evento "Compromisso: texto" na cor do advogado e fecha as vagas livres que ele cobre (pelo `fecharVagas_`, que grava `horasFechadas`); `remover` apaga apenas o compromisso criado pelo CRM.
+- Testes: `f1243.js` (tela) e `f1433.js` (Code.gs).

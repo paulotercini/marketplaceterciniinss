@@ -26,8 +26,21 @@ assert(JSON.stringify(sem.antes[2]) === JSON.stringify(modelo[2]), "devolve o mo
 // a disponibilidade devolve o modelo ao CRM
 const disp = ch("t-mar", "disponibilidade", { profissional: "marcos", dias: 3 });
 assert(disp.ok && disp.meu === "marcos" && disp.podeMexer && disp.ajustes.modelo[1].length === 2, "o CRM recebe o modelo e a permissão");
+// F1434 · compromisso: ocupa o horário, fecha as vagas livres que cobre e sai apenas pelo próprio CRM
+const sp = e => new Date(new Date(e.start.dateTime).getTime() - 3 * 3600e3).toISOString();   // hora de Brasília
+const v14 = vagasMarcos().find(e => sp(e).slice(11, 16) === "14:00");
+const dc = sp(v14).slice(0, 10), hc = "14:00";
+assert(!ch("t-rec", "compromisso", { profissional: "marcos", data: dc, inicio: hc, fim: "23:00" }).ok, "a recepção não marca compromisso do advogado");
+assert(!ch("t-mar", "compromisso", { profissional: "marcos", data: dc, inicio: "15:00", fim: "14:00" }).ok, "fim antes do início é recusado");
+const cp = ch("t-mar", "compromisso", { profissional: "marcos", data: dc, inicio: hc, fim: "23:00", texto: "Audiência" });
+assert(cp.ok && cp.vagas.length >= 1 && !g.eventos.some(e => e.id === v14.id), "o compromisso fecha a vaga livre que cobre: " + JSON.stringify(cp));
+const evc = g.eventos.find(e => e.id === cp.id);
+assert(evc && evc.summary === "Compromisso: Audiência" && evc.extendedProperties.private.profissional === "marcos", "o compromisso fica na cor do advogado");
+const atend = g.eventos.find(e => !/Livre|Compromisso/.test(e.summary)) || null;
+if (atend) assert(!ch("t-mar", "compromisso", { profissional: "marcos", remover: atend.id }).ok, "remover não apaga evento que não é compromisso do CRM");
+assert(ch("t-mar", "compromisso", { profissional: "marcos", remover: cp.id }).ok && !g.eventos.some(e => e.id === cp.id), "Desfazer apaga o compromisso");
 // a leitura do campo da tela: "09:00 001, 9h45 002, 14:00" vira a lista do modelo
 const src = require("fs").readFileSync(require("path").join(__dirname, "..", "..", "src", "js", "41-agenda.js"), "utf8");
 const lerModelo = new Function(src.match(/function lerModelo\(t\)\{[^\n]+/)[0] + "; return lerModelo;")();
 assert.deepStrictEqual(lerModelo("09:00 001, 9h45 002, 14:00"), [["09:00", "001"], ["09:45", "002"], ["14:00", "001"]], "lê o campo da semana padrão");
-console.log("PASSOU  semana padrão (F1433)\n1/1 passaram");
+console.log("PASSOU  semana padrão (F1433) e compromisso (F1434)\n1/1 passaram");
