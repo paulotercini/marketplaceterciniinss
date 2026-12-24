@@ -115,7 +115,7 @@ const conf = (nome, v, peso, info) => { pts.push([nome, !!v, peso]); console.log
       esps: [...document.querySelectorAll(".md-lin .pzc-sub")].map(e => e.textContent) }), [cB.id, cA.id]);
     conf(P + "a data do To Do de hoje é Retorno no Meu Dia, sem a frase do To Do e sem Prazo fatal (F429)",
       md.bruno.length && md.bruno.some(x => /Prazo do Microsoft To Do/.test(x.txt)) && !md.bruno.some(x => /Prazo fatal/.test(x.txt)), 4, md.bruno);   // F461: no celular a anotação do To Do pode ser a atribuição
-    conf(P + "F1225 · o prazo fatal vencido fica fora do Hoje, nas Vencidas fechadas ao final", !md.anaHoje.some(t => /manifestação sobre o laudo social/i.test(t)) && md.ana.some(t => /manifestação sobre o laudo social/i.test(t)) && md.vencFechada, 3, md);
+    conf(P + "F1434 · o prazo fatal vencido sai do Meu Dia (fica no Planejado)", !md.ana.some(t => /manifestação sobre o laudo social/i.test(t)) && !md.vencFechada, 3, md);
     conf(P + "a linha do caso da lista Tarefas com Prazo diz a fase verdadeira (Judicial), e nenhuma diz Outros", md.bruno.some(x => x.esp.includes("Judicial · B41")) && !md.esps.some(t => /Outros/.test(t)), 3, md.esps);
     if (nome === "cel") conf("celular · a linha do Meu Dia não passa da borda do cartão", md.bruno.length && md.bruno.every(x => x.cabe), 2, md.bruno);
     await foto("01-meudia");

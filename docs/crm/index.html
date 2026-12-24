@@ -8683,7 +8683,7 @@ html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 :is(.cli-adv,.meio-su
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.70</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.72</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -11471,8 +11471,9 @@ function quantosVencidos(){
 function quantosNoMeuDia(){
   if(temaV10()){ const hj=hoje();
     // F236 · o que a tela da pessoa mostra: os itens dela de hoje e o que ELA pôs no dia
-    return (mdMostraVence() ? itensAgenda(eu.id).filter(i=>i.data===hj && contaNoDia(i, hj) && !cienteHoje(i)).length : 0)   // F1402 · conta o que a lista mostra
-      + new Set((D.meudia||[]).filter(m=>m.colaborador_id===eu.id).map(m=>m.caso_id).filter(id=>D.casoPorId.get(id))).size; }
+    // F1434 · as linhas da lista: o que vence hoje e os atendimentos de hoje (o caso posto no dia já ganha Concluir em hoje)
+    return (mdMostraVence() ? itensAgenda(eu.id).filter(i=>i.data===hj && contaNoDia(i, hj) && !cienteHoje(i)).length : 0)
+      + atendimentosHoje(eu.id).length; }
   const casosDia = (D.meudia||[]).filter(m=>m.caso_id)
     .map(m=>D.casoPorId.get(m.caso_id)).filter(Boolean);
   const tfHoje = k => (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.lembrar_em===hoje());
@@ -11597,8 +11598,8 @@ function contTodo(id){
 function contadorTodo(id, nCrm){
   const t = contTodo(id);
   if(t==null) return nCrm ? `<span class="cont">${nCrm}</span>` : "";
-  // F1424 · o Importante conta as linhas da própria tela; o número do To Do fica no título
-  if(id==="importante") return nCrm ? `<span class="cont" title="${esc(`${nCrm} na lista · ${t} no Microsoft To Do`)}">${nCrm}</span>` : "";
+  // F1424 · o Importante e o Meu Dia (F1434) contam as linhas da própria tela; o número do To Do fica no título
+  if(id==="importante" || id==="meudia") return nCrm ? `<span class="cont" title="${esc(`${nCrm} na lista · ${t} no Microsoft To Do`)}">${nCrm}</span>` : "";
   // Importante e Atribuídas a mim contam outra coisa no CRM (estrela do CRM, casos): o número dele vai ao título, sem ≠
   const proprio = {importante:"com estrela do CRM", minhas:"casos atribuídos no CRM"}[id];
   const dif = !proprio && (nCrm||0)!==t ? `<span class="div-todo" title="${esc(`Divergência. To Do: ${t} · CRM: ${nCrm||0}`)}">≠</span>` : "";
@@ -11730,7 +11731,7 @@ function montarSidebar(){
     const nMd = quantosNoMeuDia();
     const dd = Object.fromEntries(din.map(x=>[x[0],x]));
     document.getElementById("grupo-dinamicas").innerHTML =
-      item("meudia","☀️ Meu Dia",nMd, contTodo("meudia")!=null   // F1070 · o número é o Meu Dia do To Do; vencidas em vermelho ao lado
+      item("meudia","☀️ Meu Dia",nMd, false   // F1434 · o número é o da lista; o do To Do saiu
           ? `<span class="cont" title="${esc(`${contTodo("meudia")} no Meu Dia do To Do · ${nMd} de hoje no CRM`)}">${contTodo("meudia")}</span>${nVenc?`<span class="div-todo" title="${nVenc} vencida${nVenc>1?"s":""} pelo prazo">${nVenc}</span>`:""}`
           : nVenc?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${nMd} hoje">${nVenc}${nMd?` · ${nMd}`:""}</span>`:"")
       + item("importante",dd.importante[1],dd.importante[2])
@@ -18476,7 +18477,8 @@ function renderAgendaV10(qual){
   const em = n=>{ const x=new Date(hoje()+"T12:00:00"); x.setDate(x.getDate()+n); return x.toLocaleDateString("sv"); };
   const hj = hoje();
   let itens = planej || mdMostraVence() ? itensAgenda(col) : [];
-  if(!planej) itens = itens.filter(i=>i.data<=hj && contaNoDia(i, hj) && !cienteHoje(i));   // F1225 · hoje no topo, como no To Do; vencidas recolhidas ao final (Paulo, 12.12.2026; revê a F1190)
+  // F1434 · o Meu Dia mostra unicamente o que vence hoje (Paulo, 24.12.2026; revê a F1225): as vencidas ficam no Planejado
+  if(!planej) itens = itens.filter(i=>i.data===hj && contaNoDia(i, hj) && !cienteHoje(i));   // F1225 · hoje no topo, como no To Do; vencidas recolhidas ao final (Paulo, 12.12.2026; revê a F1190)
   else if(PZ_SO_TODO) itens = itens.filter(vencidaDoTodo);   // F872 · na transição o Planejado é o do To Do: sem mora, exigência, honorário e outros alertas do CRM (Paulo, 29.11.2026)
   let chipsNat = "";
   if(planej) chipsNat = blocoCarga(PZ_SO_TODO ? itensAgenda(null).filter(vencidaDoTodo) : itensAgenda(null));
@@ -18499,9 +18501,6 @@ function renderAgendaV10(qual){
     ["Vencidas", d=>d<hj, "venc"], ["Hoje", d=>d===hj, "hoje"], ["Amanhã", d=>d===em(1), ""],
     ["Próximos sete dias", d=>d>em(1) && d<=em(7), ""], ["Mais tarde", d=>d>em(7), ""],
   ] : [["Hoje", d=>d===hj, "hoje"]];   // F1225 · as vencidas vão fechadas ao final (seção fechada ao final)
-  // Meu Dia: o que vence hoje e, à parte, o que alguém pôs no dia à mão
-  const adic = planej ? [] : grupoClientes(D.meudia.filter(m=>!col || m.colaborador_id===col)
-    .map(m=>m.caso_id && D.casoPorId.get(m.caso_id)).filter(Boolean));
   const dia = new Date(hj+"T12:00:00").toLocaleDateString(IDIOMA,{weekday:"long", day:"numeric", month:"long"});
   const partes = planej
     ? [nV?`<b class="ag-venc" title="${esc(porSelo)}">${nV} ${nV===1?"vencida":"vencidas"}</b>`:"", nH?`${nH} para hoje`:"",
@@ -18524,19 +18523,6 @@ function renderAgendaV10(qual){
     podePlan ? ` <a href="#" class="ag-link" onclick="event.preventDefault();filtroPlanColab=filtroDia;irPara('planejado')">ver no Planejado</a>` : ""}`;
   const nomes = equipeAtiva();
   document.getElementById("topo-extra").innerHTML = segColab("agcol", col);
-  // F160 · DELEGADAS POR MIM (lição do Tramitação Inteligente, 03.10.2026): o
-  // que eu pus na mão de outra pessoa e ainda está aberto, em qualquer data.
-  // Responde "o que eu passei e não voltou?" sem abrir caso por caso. Não
-  // obedece ao filtro por pessoa, porque a pergunta é sobre quem delegou.
-  // F236 · e diz se a menção que acompanhou a tarefa já foi lida
-  const envi = new Map((D.mencoesEnv||[]).map(m=>[`${m.andamento_id}|${m.para_id}`, m]));
-  const deleg = planej ? [] : itensAgenda(null).filter(i=>i.tc && i.tc.atribuido_por===eu.id && i.tc.colaborador_id!==eu.id)
-    .map(i=>{ const m = envi.get(`${i.tc.andamento_id}|${i.tc.colaborador_id}`);
-      return m ? {...i, extra:`não lida há ${Math.max(0, diasEntreIso(dataSP(m.criado_em), hj))} d`} : i; });
-  // F236 · as menções a mim ficam à parte das outras novidades, logo depois do que vence hoje (a que já
-  // aparece no dia como tarefa minha não se repete)
-  const naLista = new Set(itens.filter(i=>i.tc && i.data<=util).map(i=>i.andId));
-  const mencs = planej || (col && col!==eu.id) ? [] : (D.mencoes||[]).filter(m=>!naLista.has(m.andamento_id) && !mencaoAutomatica(m));
   // F437 · a ordem escolhida no ⋯ (Data é a ordem da agenda); a ⭐ do caso ou o nome do cliente
   const ordL = opcLista("ordem");
   if(ordL==="alfa") itens = [...itens].sort((a,b)=>((a.cli||{}).nome||"").localeCompare((b.cli||{}).nome||"","pt") || (a.data<b.data?-1:a.data>b.data?1:0));
@@ -18557,32 +18543,18 @@ function renderAgendaV10(qual){
       + (g.length>lim?`<button class="btn-rap mais-plan" data-mais="${esc(tit)}">Mostrar mais ${Math.min(200,g.length-lim)} de ${g.length-lim}</button>`:"")
       + (fech ? `</details>` : `</section>`);
   };
-  const nDegNL = deleg.filter(i=>i.extra).length;
   if(meuDia && agrL==="data" && !celular()) document.getElementById("sub-lista").insertAdjacentHTML("beforeend", contaDoDia(itens.filter(i=>i.data===hj), ats, eu.id));
   // no celular a conta vai fora do corpo, como no #sub-lista do computador: dentro, ela escondia o "Nada vence hoje"
   const contaMob = meuDia && agrL==="data" && celular() ? contaDoDia(itens.filter(i=>i.data===hj), ats, eu.id) : "";
-  const corpo = agrL!=="data" ? emGrupos(itens, i=>chaveGrupo(agrL, i.k, i.quem), i=>ulDia(linhaDia(i))) : (meuDia ? blocoOntem() : "")
+  const corpo = agrL!=="data" ? emGrupos(itens, i=>chaveGrupo(agrL, i.k, i.quem), i=>ulDia(linhaDia(i))) : ""
   + (planej ? secoes.slice(0,2).map(secao).join("")
     : (h => h ? `<section class="md-corr" data-tom="corr" aria-label="Corrigir hoje"><h3 class="secao md-corr-tit">Corrigir hoje <span class="pl-n">${itens.filter(i=>i.data===hj).length+ats.length}</span></h3>${h}</section>` : "")(secoes.slice(0,2).map(secao).join("")))   // E3.1c; E3.1f · na linha única, sem o cabeçalho da tabela
-  + (mencs.length ? `<section class="pl-grupo" data-tom="menc"><h3 class="secao">Menções a você <span class="pl-n">${mencs.length}</span></h3>`
-      + mencs.slice(0,8).map(linhaMencaoDia).join("")
-      + (mencs.length>8?`<button class="btn-rap mais-plan" onclick="irPara('mencoes')">ver as ${mencs.length} em Menções</button>`:"") + `</section>` : "")
-  + (meuDia ? secaoCumprido() + secaoMensagens() + secaoSugeridas() : "")
+
   + secoes.slice(2).map(secao).join("")
-  + (adic.length ? `<section class="pl-grupo"><h3 class="secao">Adicionados ao dia <span class="pl-n">${adic.length}</span></h3>`
-      + adic.map(([c,ks])=>cartaoCliente(c,ks)).join("") + `</section>` : "")
-  + (planej ? "" : secao(["Vencidas", d=>d<hj, "venc", true]))   // F1225 · fechadas, ao final: o To Do não as mostra no Meu Dia
-  + (planej ? "" : secaoDiasAnteriores(col))
-  // F236 · a recepção completa os cadastros quando sobra tempo (a procuração sai com a linha da rua em branco)
-  + (!planej && eu.cargo==="recepcao" && (!col || col===eu.id) ? blocoSemEndereco() : "")
-  // F236 · o que eu passei a outra pessoa fica recolhido embaixo: a primeira tela é o MEU trabalho
-  + (deleg.length ? `<details class="pl-grupo pl-dobra" data-tom="deleg"><summary><h3 class="secao">Delegadas por mim <span class="pl-n">${deleg.length}${nDegNL?` · ${nDegNL} sem leitura`:""}</span></h3></summary>`
-      + ulDia(deleg.slice(0,limAg["Delegadas por mim"]||50).map(linhaDia).join(""))
-      + (deleg.length>(limAg["Delegadas por mim"]||50)?`<button class="btn-rap mais-plan" data-mais="Delegadas por mim">Mostrar mais ${Math.min(200,deleg.length-(limAg["Delegadas por mim"]||50))} de ${deleg.length-(limAg["Delegadas por mim"]||50)}</button>`:"")
-      + `</details>` : "")
-  + (meuDia && agrL==="data" ? emOrdemDoDia(eu.id) : "");
+
+;
   document.querySelector(".meio").classList.add("lista-opc");
-  document.getElementById("conteudo-meio").innerHTML = chipsNat + cabMob + avisoSeMeuDia(planej) + (planej ? "" : faixaFatalDia(col, hj)) + contaMob + (corpo
+  document.getElementById("conteudo-meio").innerHTML = chipsNat + cabMob + contaMob + (corpo
     || (planej?`<p class="meio-sub">Nada com data, agenda limpa.</p>`:vazioAcao(`Nada vence hoje. Para pôr um cliente no dia, ${
       celular()?"toque e segure":"clique com o botão direito"} no cartão dele e escolha Adicionar ao Meu Dia.`,"Planejado","irPara('planejado')")));
   if(!planej) ligarArrastoHora();   // F1260
@@ -18607,9 +18579,9 @@ function renderAgendaV10(qual){
   document.querySelectorAll("[data-sug-regra]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); criarTarefaDaRegra(b.dataset.sugCaso, b.dataset.sugRegra); });   // F441
   document.querySelectorAll("[data-sug-fora]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); guardar("crm_sug_fora", JSON.stringify([...sugFora(), b.dataset.sugFora].slice(-500))); render(); });
   ligarCartoes(); ligarTarefas();
-  buscarTextosAgenda([...itens, ...deleg].filter(i=>i.andId && !i.resumo).map(i=>i.andId));
-  buscarMotivosPz([...itens, ...deleg].filter(i=>i.k && (i.fatal || i.antes) && !i.tc && !i.motivo && i.k.prazo===(i.antes||i.data)).map(i=>i.k));   // F427
-  buscarUltPz([...itens, ...deleg].filter(i=>i.todoSemMotivo).map(i=>i.k));
+  buscarTextosAgenda(itens.filter(i=>i.andId && !i.resumo).map(i=>i.andId));
+  buscarMotivosPz(itens.filter(i=>i.k && (i.fatal || i.antes) && !i.tc && !i.motivo && i.k.prazo===(i.antes||i.data)).map(i=>i.k));   // F427
+  buscarUltPz(itens.filter(i=>i.todoSemMotivo).map(i=>i.k));
 }
 // ══════════════════════════════════════════════════════════════════════════
 // F442 · REAGENDAR OS VENCIDOS DE UMA VEZ (proposta 1 do Todoist, aprovada pelo Paulo em 08.11.2026)

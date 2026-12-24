@@ -1113,8 +1113,9 @@ function quantosVencidos(){
 function quantosNoMeuDia(){
   if(temaV10()){ const hj=hoje();
     // F236 · o que a tela da pessoa mostra: os itens dela de hoje e o que ELA pôs no dia
-    return (mdMostraVence() ? itensAgenda(eu.id).filter(i=>i.data===hj && contaNoDia(i, hj) && !cienteHoje(i)).length : 0)   // F1402 · conta o que a lista mostra
-      + new Set((D.meudia||[]).filter(m=>m.colaborador_id===eu.id).map(m=>m.caso_id).filter(id=>D.casoPorId.get(id))).size; }
+    // F1434 · as linhas da lista: o que vence hoje e os atendimentos de hoje (o caso posto no dia já ganha Concluir em hoje)
+    return (mdMostraVence() ? itensAgenda(eu.id).filter(i=>i.data===hj && contaNoDia(i, hj) && !cienteHoje(i)).length : 0)
+      + atendimentosHoje(eu.id).length; }
   const casosDia = (D.meudia||[]).filter(m=>m.caso_id)
     .map(m=>D.casoPorId.get(m.caso_id)).filter(Boolean);
   const tfHoje = k => (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.lembrar_em===hoje());
@@ -1239,8 +1240,8 @@ function contTodo(id){
 function contadorTodo(id, nCrm){
   const t = contTodo(id);
   if(t==null) return nCrm ? `<span class="cont">${nCrm}</span>` : "";
-  // F1424 · o Importante conta as linhas da própria tela; o número do To Do fica no título
-  if(id==="importante") return nCrm ? `<span class="cont" title="${esc(`${nCrm} na lista · ${t} no Microsoft To Do`)}">${nCrm}</span>` : "";
+  // F1424 · o Importante e o Meu Dia (F1434) contam as linhas da própria tela; o número do To Do fica no título
+  if(id==="importante" || id==="meudia") return nCrm ? `<span class="cont" title="${esc(`${nCrm} na lista · ${t} no Microsoft To Do`)}">${nCrm}</span>` : "";
   // Importante e Atribuídas a mim contam outra coisa no CRM (estrela do CRM, casos): o número dele vai ao título, sem ≠
   const proprio = {importante:"com estrela do CRM", minhas:"casos atribuídos no CRM"}[id];
   const dif = !proprio && (nCrm||0)!==t ? `<span class="div-todo" title="${esc(`Divergência. To Do: ${t} · CRM: ${nCrm||0}`)}">≠</span>` : "";
@@ -1372,7 +1373,7 @@ function montarSidebar(){
     const nMd = quantosNoMeuDia();
     const dd = Object.fromEntries(din.map(x=>[x[0],x]));
     document.getElementById("grupo-dinamicas").innerHTML =
-      item("meudia","☀️ Meu Dia",nMd, contTodo("meudia")!=null   // F1070 · o número é o Meu Dia do To Do; vencidas em vermelho ao lado
+      item("meudia","☀️ Meu Dia",nMd, false   // F1434 · o número é o da lista; o do To Do saiu
           ? `<span class="cont" title="${esc(`${contTodo("meudia")} no Meu Dia do To Do · ${nMd} de hoje no CRM`)}">${contTodo("meudia")}</span>${nVenc?`<span class="div-todo" title="${nVenc} vencida${nVenc>1?"s":""} pelo prazo">${nVenc}</span>`:""}`
           : nVenc?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${nMd} hoje">${nVenc}${nMd?` · ${nMd}`:""}</span>`:"")
       + item("importante",dd.importante[1],dd.importante[2])
