@@ -1489,33 +1489,23 @@ export function nomeDaConversa(msgs: Msg[] = [], ficha = ""): string {
   }
   return [...conta].sort((a, b) => b[1] - a[1])[0]?.[0] || ficha;
 }
+// F1456 · os textos são do Paulo (24.12), iguais no envio sem clique (config_app.zap_felicitacao_auto = 'sim') e no rascunho; sem assinatura.
+// O de "ano" é o primeiro dele sem a parte do Natal
 const FESTA_TXT: Record<string, string[]> = {
-  natal: ["{N}muito obrigado pela mensagem! Feliz Natal para você e toda a sua família, com muita paz e saúde.",
-    "Feliz Natal{n}! Obrigado pelo carinho. Que seja um Natal abençoado para você e sua família.",
-    "Obrigado{n}! Um Feliz Natal para você e sua família, com muita paz e alegria."],
-  ano: ["{N}muito obrigado! Feliz Ano Novo para você e sua família, com muita saúde e paz.",
-    "Feliz Ano Novo{n}! Obrigado pela lembrança. Que o novo ano seja abençoado para você e sua família.",
-    "Obrigado{n}! Que o Ano Novo seja de muita saúde, paz e alegria para você e sua família."],
-  festas: ["{N}muito obrigado pela mensagem! Feliz Natal e um Ano Novo abençoado para você e toda a sua família.",
-    "Obrigado{n}! Boas festas para você e sua família, com muita paz e saúde.",
-    "Feliz Natal e Feliz Ano Novo{n}! Obrigado pelo carinho, um abraço a você e à sua família."],
+  natal: ["Feliz Natal{n}! Muita paz, saúde e alegria para você e sua família."],
+  ano: ["Feliz Ano Novo{n}! Muita paz e saúde para você e sua família."],
+  festas: ["Feliz Natal e Feliz Ano Novo{n}! Muita paz e saúde para você e sua família.",
+    "Boas festas{n}! Que o Natal e o Ano Novo sejam abençoados para você e toda a sua família."],
 };
 export function respostaFesta(tipo: "natal" | "ano" | "festas", nome: string, semente = ""): string {
-  const v = FESTA_TXT[tipo];
-  const i = [...semente].reduce((a, c) => (a + c.charCodeAt(0)) % 997, 0) % v.length;
-  return v[i].replace("{N}", nome ? `${nome}, ` : "").replace("{n}", nome ? `, ${nome}` : "").replace(/^./, (c) => c.toUpperCase());
-}
-// F1455 · envio sem clique (config_app.zap_felicitacao_auto = 'sim', nasce desligado): quem fala se identifica na própria frase
-export function festaAssistente(tipo: "natal" | "ano" | "festas", nome: string): string {
-  const [oi, voto] = { natal: ["Feliz Natal", "um Natal abençoado"], ano: ["Feliz Ano Novo", "um Ano Novo abençoado"],
-    festas: ["Boas festas", "um Natal abençoado e um ótimo Ano Novo"] }[tipo];
-  return `${oi}${nome ? `, ${nome}` : ""}! Aqui é a assistente virtual do Dr. Paulo. Ele pediu que eu lhe desejasse ${voto}, com saúde e paz.`;
+  const v = FESTA_TXT[tipo], i = [...semente].reduce((a, c) => (a + c.charCodeAt(0)) % 997, 0) % v.length;
+  return v[i].replace("{n}", nome ? `, ${nome}` : "");
 }
 export function festaJaRespondida(msgs: Msg[] = [], agora = new Date()): boolean {
   const dia = (d: string | Date) => new Date(d).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
   return msgs.some((m) => m.direcao === "saida" && dia(m.momento) === dia(agora) && RX_FESTA.test(m.texto || ""));
 }
-// o texto fica pronto na conversa (enviar, editar, descartar): sem identificação de automática, só sai com o clique da pessoa
+// o texto fica pronto na conversa (enviar, editar, descartar): o tom é o da pessoa, por isso só sai com o clique dela
 async function rascunhoFesta(conversa: string, texto: string) {
   const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}`, "Content-Type": "application/json" };
   const ja = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&status=eq.rascunho&select=id&limit=1`, { headers: h })).json();
@@ -2609,7 +2599,7 @@ if (typeof Deno !== "undefined") {
         const auto = !ja && await cfg("zap_felicitacao_auto").catch(() => "") === "sim";
         if (!ja && !auto) await rascunhoFesta(x.conversa_id!, respostaFesta(festa, nome, x.conversa_id!))
           .catch((e) => console.error("zap_plantao felicitação:", String(e)));
-        r = { acao: auto ? "responder" : "nada", resposta: auto ? festaAssistente(festa, nome) : "", advogado: "", urgente: false, assunto: "felicitação", relato: "", nome: "" };
+        r = { acao: auto ? "responder" : "nada", resposta: auto ? respostaFesta(festa, nome, x.conversa_id!) : "", advogado: "", urgente: false, assunto: "felicitação", relato: "", nome: "" };
       } else if (cort) {
         const h = Number(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hourCycle: "h23" }));
         const ola = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
