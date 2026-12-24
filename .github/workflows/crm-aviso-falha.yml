@@ -12,6 +12,8 @@ on:
       - "Monitor DOU Previdenciário"
       - "CRM — fila do INSS (dados abertos)"
       - "Migrações do Supabase"
+      # F1438: o merge pode entrar sem nova rodada no PR (trazer_main.py --publicar); a suíte da main avisa
+      - "Testes de tela do CRM"
     types: [completed]
 
 jobs:
