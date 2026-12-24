@@ -2203,10 +2203,22 @@ Falha real de 23/12 (18h18 e 18h26): a função `atendimento_transcricao` respon
 
 Pedido do Paulo (23/12, 22h41): passado o horário do atendimento, o aviso do cliente sai do Meu Dia, da etiqueta "Atendimento Presencial" no alto da ficha e da barra do WhatsApp. `atendPassou` (41-agenda.js) considera o fim do evento do Google; sem ele, o início mais 1 hora. Só ocultação: a marca `agenda_quarta`, o evento e as anotações ficam. Na caixa Atendimentos presenciais da ficha, o de hoje já terminado passa a Anteriores. Um relógio de 60 s redesenha a tela quando um atendimento termina, sem redesenhar enquanto alguém escreve. Teste: f1408.js.
 
+## F1407 · Agenda: dois cliques no atendimento abrem a ficha (24.12.2026, v16.47)
+
+Pedido do Paulo (24.12): na Agenda, dois cliques no computador ou dois toques no celular sobre o atendimento (o nome do cliente) abrem a ficha. Vale na linha do tempo, nas colunas por profissional, nas abas do celular e na lista da semana; o clique simples continua abrindo o menu. `duploToqueAgenda` (400 ms, mesmo atendimento) chama `acaoEventoAgenda("abrir")` e fecha o menu; clique fora ou Esc entre os dois zera a contagem (f251 fecha o menu e volta ao mesmo atendimento); atendimento sem cliente no CRM dá o aviso de sempre ("Não achei este cliente no CRM pelo nome do evento."). `agendagas.js` ganha `{ aberta: true }` para a prova de tela não depender do recesso. Teste f1407.js.
+
 ## F1410 · Estrela Importante acesa em amarelo (23.12.2026, v16.49)
 
 Pedido do Paulo (23.12): "Mude a cor da estrela (importante para amarelo)". A estrela acesa é amarela (`--p-ambar-8`), com contorno âmbar (`--p-laranja-32`) para se destacar do fundo claro, em todas as telas: caso, ficha, painel lateral, anotações, tarefas, listas, menu e título da lista Importante. A apagada segue em cinza. Regra única no fim de `tema-v10.css`. A favorita ★ das mensagens do WhatsApp é outra marca e não mudou. Teste: `f1397.js` confere a cor nas telas.
 
-## F1411 · Idade abaixo do nome e Perguntar sem o vermelho (23.12.2026, v16.49)
+## F1412 · Idade abaixo do nome e Perguntar sem o vermelho (23.12.2026, v16.49)
 
-Pedidos do Paulo (23.12): "Logo abaixo do nome do cliente quero que apareça a idade em letra pequena. Por exemplo: Idade: 54 anos, 03 meses e 22 dias" e "O card de perguntar para a IA não precisa constar o botão de Perguntar na cor vermelha". `idadeHtml(dn)` (17-ficha.js) escreve a linha no cabeçalho da ficha, que serve ao caso e ao pré-caso, e no painel lateral; sem data de nascimento, a linha não aparece. O mês sem o dia do nascimento (29/02 e dia 31) completa-se no dia 1º seguinte, como em `idadeEm`. O Perguntar da barra da IA passa ao botão neutro (`tl-bt`) em todas as abas. Teste: `f1411.js`.
+Pedidos do Paulo (23.12): "Logo abaixo do nome do cliente quero que apareça a idade em letra pequena. Por exemplo: Idade: 54 anos, 03 meses e 22 dias" e "O card de perguntar para a IA não precisa constar o botão de Perguntar na cor vermelha". `idadeHtml(dn)` (17-ficha.js) escreve a linha no cabeçalho da ficha, que serve ao caso e ao pré-caso, e no painel lateral; sem data de nascimento, a linha não aparece. O mês sem o dia do nascimento (29/02 e dia 31) completa-se no dia 1º seguinte, como em `idadeEm`. O Perguntar da barra da IA passa ao botão neutro (`tl-bt`) em todas as abas. Teste: `f1412.js`.
+
+## F1413 · Identificação sem repetição (23.12.2026, v16.49)
+
+Pedidos do Paulo (23.12, por voz): (1) o menu não leva mais o aviso "1 dado falta" ao lado de Identificação, porque a tela já abre com a porcentagem do cadastro (saiu o `pontoAba` "cad"; Perícias e Honorários seguem com o deles); (2) saiu a linha "CADASTRO · Identificação", que repetia o menu, e abaixo da pergunta à IA vem direto o cartão da porcentagem; a linha volta apenas quando outra seção (Análise de Direito, Documentos) está aberta, sem o rótulo; (3) Dossiê e Atualizar saíram do "Mais" e ficam no cartão da porcentagem (`.idf-acoes`), com o + atendimento; (4) Separar saiu da Identificação e foi para o ⋯ do caso. Prova: `f1412.js`.
+
+(5) A dobra "Atendimentos, notas e aposentadoria" passou a "Atendimentos presenciais e transcrições" e traz apenas os atendimentos presenciais, anteriores e próximos (`modalidade` diferente de `remoto`), e as transcrições. O atendimento por vídeo segue na Agenda. A Aposentadoria e as anotações vindas do To Do foram para a dobra seguinte, "Mais: aposentadoria, contribuições, notas e dossiê"; nenhum dado foi apagado.
+
+(6) A dobra "Observações, pasta do Drive e agendamento" (`#mais-opcoes`) saiu. As observações (`campos.registros`) ganharam cartão próprio logo abaixo do nome completo (`cartaoObservacoes`); o link da pasta do Drive se vincula pelo lápis de Pasta do cliente (`editarPasta`); o agendamento é o da Agenda do CRM (saiu `agendarAtendimento`, que abria o Google Agenda).

@@ -1,5 +1,5 @@
-// F1411 · IDADE ABAIXO DO NOME e BOTÃO PERGUNTAR SEM O VERMELHO (pedidos do Paulo, 23.12.2026)
-// Dados fictícios. Uso: node f1411.js   (FOTOS=pasta grava as imagens; VP=pc ou VP=cel roda só um dos tamanhos)
+// F1412 · IDADE ABAIXO DO NOME e BOTÃO PERGUNTAR SEM O VERMELHO (pedidos do Paulo, 23.12.2026)
+// Dados fictícios. Uso: node f1412.js   (FOTOS=pasta grava as imagens; VP=pc ou VP=cel roda só um dos tamanhos)
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const { FIX, SESSAO } = require("./fixturas");
@@ -51,6 +51,27 @@ const montar = () => { const d = {};
     await ficha(CLI, 2, CASO); if(cel) await p.evaluate(() => { const b = document.querySelector(".det-principal"); b && b.removeAttribute("data-cel-so"); });
     const bt = await p.evaluate(() => { const b = [...document.querySelectorAll(".ia-barra button[type=submit]")].find(x => x.offsetWidth) || document.querySelector(".ia-barra button[type=submit]"), g = getComputedStyle(b); return { tx: b.textContent, fundo: g.backgroundColor, cor: g.color }; });
     C(`Perguntar continua no cartão, sem o vermelho ${JSON.stringify(bt)}`, bt.tx === "Perguntar" && bt.fundo === "rgb(255, 255, 255)" && bt.cor !== "rgb(255, 255, 255)");
+    // F1413 · Identificação sem repetição: menu sem aviso, sem a linha Cadastro/Identificação; Dossiê e Atualizar no cartão da porcentagem (o + atendimento, só sem pré-caso); Separar no ⋯ do caso
+    await p.evaluate(id => { const c = D.cliPorId.get(id); c.profissao = null; c.nome_mae = null; if(typeof celCad !== "undefined") celCad = "mais"; }, CLI); await ficha(CLI, 0, CASO); await foto("identificacao");
+    const id = await p.evaluate(() => { const q = '.painel[data-p="0"].ativo ', v = e => !!e && e.offsetHeight > 0, comp = document.querySelector(q + ".idf-comp"), r = [...comp.querySelectorAll("button")].map(b => b.getBoundingClientRect());
+      return { menu: document.querySelector('.mt[data-vv="0"]').textContent.trim(), linha: !!document.querySelector(q + ".sub-menu"), ia: v(document.querySelector(q + ".ia-barra")), pct: /Cadastro \d+% completo/.test(comp.textContent),
+        bts: [...comp.querySelectorAll(".idf-acoes button")].filter(v).map(b => (b.querySelector("[aria-hidden]") || b.firstChild).textContent.trim()).join("|"), sep: !!document.querySelector(q + ".sep-abrir"),
+        fora: r.some(x => x.right > innerWidth), atual: document.querySelectorAll(q + 'button[onclick*="atualizarDossie("]').length }; });
+    C(`Identificação enxuta ${JSON.stringify(id)}`, id.menu === "Identificação" && !id.linha && id.ia && id.pct && id.bts === "Dossiê|Atualizar" && !id.sep && !id.fora && id.atual === 1);
+    const obs = await p.evaluate(async id => { const c = D.cliPorId.get(id); c.campos = { ...(c.campos || {}), registros: [{ texto: "Prefere ligação à tarde", quem: eu.id, em: "2026-12-01" }] }; repintarFicha();
+      const q = '.painel[data-p="0"].ativo ', n = document.querySelector(q + ".idf-nome"), o = document.querySelector(q + ".idf-obs"), x = { segue: n.nextElementSibling === o, larg: Math.abs(o.offsetWidth - n.offsetWidth) < 2, visivel: o.offsetHeight > 0,
+        campo: !!o.querySelector("#ra-texto"), gravada: /Prefere ligação/.test(o.textContent), antiga: /pasta do Drive e agendamento|Agendar atendimento/.test(document.querySelector(q).textContent) };
+      document.querySelector(q + '[onclick^="editarPasta("]').click(); x.pasta = !!document.querySelector("#modal #pd-url"); fecharCaixa(); return x; }, CLI);
+    C(`Observações logo abaixo do nome; a seção antiga saiu; o lápis da Pasta vincula o link ${JSON.stringify(obs)}`, obs.segue && obs.larg && obs.visivel && obs.campo && obs.gravada && !obs.antiga && obs.pasta);
+    const dobras = await p.evaluate(cli => { const ev = (id, data, modalidade) => ({ id, data, inicio: "10:00", profissional: "paulo", modalidade });
+      const m = { k: "c:" + cli, em: Date.now(), erro: null, fut: [ev("a", "2099-01-05", "presencial"), ev("b", "2099-01-06", "remoto")], ant: [ev("c", "2020-01-05", "presencial"), ev("d", "2020-01-06", "remoto")] };
+      _atendCli.set(m.k, m); repintarFicha(); const ds = [...document.querySelectorAll('.painel[data-p="0"].ativo details.idf-outros')]; ds.forEach(d => { d.open = true; });
+      return ds.map(d => d.querySelector("summary").textContent + ": " + [...d.querySelectorAll("section h3")].map(h => h.firstChild.textContent.trim()).join("|")); }, CLI); await foto("atendimentos");
+    C(`Atendimentos traz apenas os presenciais e as transcrições; a aposentadoria está no Mais ${JSON.stringify(dobras)}`, dobras.length === 2 && /: Atendimentos presenciais \(2\)\|Transcrições de Atendimentos[^|]*$/.test(dobras[0]) && /: Aposentadoria\|Contribuições a pagar/.test(dobras[1]));
+    await p.evaluate(() => { subCad = "documentos"; repintarFicha(); }); await p.waitForTimeout(300); await foto("documentos");
+    C("com Documentos aberto, a linha volta para trocar de seção", await p.evaluate(() => [...document.querySelectorAll('.painel[data-p="0"].ativo .sub-menu button:not(.atend-novo)')].map(b => b.textContent.trim()).join("|").startsWith("Identificação|Documentos")));
+    await p.evaluate(() => { subCad = "identificacao"; }); await ficha(CLI, 2, CASO);
+    C("Separar está no ⋯ do caso", await p.evaluate(() => !!document.querySelector(".lc-menu .sep-abrir")));
     await ficha(OUTRO, 0, null); C("sem data de nascimento, a linha não aparece", await p.evaluate(() => !document.querySelector(".det-topo .cli-idade")));
     await p.evaluate(id => { fecharFicha(false); const el = document.createElement("div"); el.className = "cartao"; el.dataset.cli = id; document.body.appendChild(el); abrirPainelCli(el); }, CLI); await p.waitForTimeout(500); await foto("painel");
     const r = await sob("#pcli .pcl-cab", ".pcl-nome"); C(`painel lateral: a idade fica logo abaixo do nome ${JSON.stringify(r)}`, certo(r));

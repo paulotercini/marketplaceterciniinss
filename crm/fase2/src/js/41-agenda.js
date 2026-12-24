@@ -302,7 +302,8 @@ function atendimentosDe(o){
 const cliDoEvento = e => clienteDoEvento(e);
 const linhaAtendTxt = e => `${diaExt(e.data)}, ${dataBR(e.data)} às ${hmTxt(e.inicio)} · ${nomeProf(e.profissional||"paulo")}${e.tipo?` · ${e.tipo}`:""}`;
 function htmlAtend(m, modo){
-  const k = esc(m.k), fut = m.fut.filter(e=>!atendPassou(e)), ant = m.fut.filter(atendPassou).concat(m.ant);
+  const cabe = e => modo!=="idf" || e.modalidade!=="remoto";   // F1413 · a Identificação lista apenas os presenciais; o vídeo segue na Agenda
+  const k = esc(m.k), fut = m.fut.filter(e=>cabe(e) && !atendPassou(e)), ant = m.fut.filter(atendPassou).concat(m.ant).filter(cabe);
   if(modo==="zapbarra"){   // F899 · destaque do atendimento agendado à direita da barra Responder/Nota/Indicar
     const e = fut[0];
     return `<span class="ze-agend-dest${e?"":" vazio"}" role="status" data-atend="${k}" data-modo="zapbarra"${e?` title="${esc(linhaAtendTxt(e))}${e.confirmado?" · confirmado":""}${fut.length>1?` · e mais ${fut.length-1}`:""}"`:""}>${e
@@ -337,9 +338,9 @@ function htmlAtend(m, modo){
       <small>${diaExt(e.data)}${e.tipo?` · ${e.tipo==="001"?"primeiro atendimento":"cliente"} (${e.tipo})`:""}${fut ? ` · ${e.confirmado?"confirmado":"não confirmado"}` : ""}</small></li>`;
   return `<section class="idf-card idf-atend" aria-labelledby="idf-atend" data-atend="${k}" data-modo="idf"><h3 class="adr-h" id="idf-atend">Atendimentos presenciais${!m.carregando?` (${fut.length+ant.length})`:""}</h3>
     ${m.carregando ? `<p class="meio-sub">Consultando a agenda…</p>` : `
-    <h4>Próximos</h4>${fut.length ? `<ul class="ac-lista">${fut.map(e=>li(e, true)).join("")}</ul>` : `<p class="meio-sub">Nenhum atendimento agendado.</p>`}
+    <h4>Próximos</h4>${fut.length ? `<ul class="ac-lista">${fut.map(e=>li(e, true)).join("")}</ul>` : `<p class="meio-sub">Nenhum atendimento presencial agendado.</p>`}
     <h4>Anteriores</h4>${ant.length ? `<ul class="ac-lista">${ant.slice(0,12).map(e=>li(e, false)).join("")}</ul>${ant.length>12?`<p class="meio-sub">e mais ${ant.length-12}.</p>`:""}`
-      : `<p class="meio-sub">${m.erro==="antiga" ? "A agenda do Google ainda está na versão antiga: falta publicar a versão nova do Apps Script." : m.erro ? "Não foi possível ler os atendimentos anteriores." : "Nenhum atendimento anterior nos últimos 5 anos."}</p>`}`}
+      : `<p class="meio-sub">${m.erro==="antiga" ? "A agenda do Google ainda está na versão antiga: falta publicar a versão nova do Apps Script." : m.erro ? "Não foi possível ler os atendimentos anteriores." : "Nenhum atendimento presencial anterior nos últimos 5 anos."}</p>`}`}
   </section>`;
 }
 const caixaAtendimentos = c => htmlAtend(atendimentosDe({id:c.id, nome:c.nome}), "idf");
@@ -386,7 +387,8 @@ function pintarAgenda(){
       <a href="#" onclick="event.preventDefault();document.getElementById('conteudo-meio').innerHTML=cardLigarAgenda()">trocar token</a></p>
   </div>`;
   alvo.querySelectorAll("[data-aqdia]").forEach(b=>b.onclick=()=>{ agq.sel=b.dataset.aqdia; pintarAgenda(); });
-  alvo.querySelectorAll("[data-aqev]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); menuEventoAgenda(b, dia.eventos.find(x=>x.id===b.dataset.aqev)); });
+  alvo.querySelectorAll("[data-aqev]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const ev = dia.eventos.find(x=>x.id===b.dataset.aqev);
+    if(!duploToqueAgenda(b.dataset.aqev)) menuEventoAgenda(b, ev); else { document.querySelectorAll(".aq-menu").forEach(m=>m.remove()); acaoEventoAgenda("abrir", ev); } });
   // E3.3 · a vaga da lista da semana leva o próprio dia (data-aqsem); a da grade, o dia escolhido
   const diaDe = b => r.dias.find(d=>d.data===b.dataset.aqsem) || dia;
   alvo.querySelectorAll("[data-aqvaga]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); agendarNaVaga(diaDe(b), b.dataset.aqvaga); });
@@ -394,6 +396,19 @@ function pintarAgenda(){
   alvo.querySelectorAll("[data-aqoutro]").forEach(b=>b.onclick=()=>abrirFluxoAgenda({data:dia.data, prof:b.dataset.aqprof||undefined, livre:true}));
   alvo.querySelectorAll("[data-aqaba]").forEach(b=>b.onclick=()=>{ agq.aba=b.dataset.aqaba; pintarAgenda(); });
   alvo.querySelectorAll("[data-aqabrir]").forEach(b=>b.onclick=()=>acaoEventoAgenda("abrir", diaDe(b).eventos.find(x=>x.id===b.dataset.aqabrir)));
+  alvo.querySelectorAll("[data-aqdup]").forEach(li=>li.onclick=e=>{ if(!e.target.closest("button") && duploToqueAgenda(li.dataset.aqdup)) acaoEventoAgenda("abrir", diaDe(li).eventos.find(x=>x.id===li.dataset.aqdup)); });
+}
+// F1407 · dois cliques (computador) ou dois toques (celular) no mesmo atendimento em até 400 ms abrem a ficha do cliente
+// (pedido do Paulo, 24.12.2026); o clique simples segue com o menu. Sem cliente no CRM, acaoEventoAgenda avisa.
+let ultToqueAgenda = {id:"", t:0};
+// clique fora ou Esc entre os dois zera a contagem: fechar o menu e voltar ao atendimento abre o menu, não a ficha
+document.addEventListener("pointerdown", e=>{ const el = e.target.closest && e.target.closest("[data-aqev],[data-aqdup]");
+  if(!el || (el.dataset.aqev||el.dataset.aqdup)!==ultToqueAgenda.id) ultToqueAgenda = {id:"", t:0}; }, true);
+document.addEventListener("keydown", ()=>{ ultToqueAgenda = {id:"", t:0}; }, true);
+function duploToqueAgenda(id){
+  const agora = Date.now(), duplo = ultToqueAgenda.id===id && agora-ultToqueAgenda.t < 400;
+  ultToqueAgenda = duplo ? {id:"", t:0} : {id, t:agora};
+  return duplo;
 }
 // F250 · A VAGA DO GOOGLE AGENDA. O escritório deixa no Google Agenda os horários disponíveis com o título do tipo
 // ("001", 45 minutos, ou "002", 30 minutos) e quem agenda troca esse título pelo nome do cliente. O Apps Script
@@ -426,7 +441,7 @@ function listaSemanaAgenda(r){
       ? `<li class="pzc-lin pzc-c-lemb aq-sem-vaga"><span class="pzc-dia"><b>${x.inicio}</b></span>
           <span class="pzc-o"><span class="pzc-sub">Vaga livre · ${rotVaga(x).replace(/^Livre · /,"")} · ${esc(nomeProf(prof(x)))}</span></span><span class="pzc-nat"></span>${av(x)}
           <button type="button" class="aq-vaga p-${prof(x)} t${x.tipo}" data-aqvaga="${esc(x.eventoId)}" data-aqsem="${d.data}" title="agendar o cliente neste horário">Agendar<span class="sr-only"> ${x.inicio} · ${rotVaga(x)} · ${esc(nomeProf(prof(x)))}</span></button></li>`
-      : `<li class="pzc-lin pzc-c-comp"><span class="pzc-dia"><b>${x.inicio}</b></span>
+      : `<li class="pzc-lin pzc-c-comp" data-aqdup="${esc(x.id)}" data-aqsem="${d.data}" title="dois cliques no nome abrem a ficha"><span class="pzc-dia"><b>${x.inicio}</b></span>
           <span class="pzc-o"><b class="pzc-t">${esc(nomeDoEvento(x))} · ${x.confirmado ? "confirmado" : "a confirmar"}</b><span class="pzc-sub">${x.modalidade==="remoto" ? "Por vídeo" : "Presencial"} · ${esc(nomeProf(prof(x)))}</span></span>
           <span class="pzc-nat"><span class="pz-pill pz-pill-compromisso">${esc(x.tipo||"")}</span></span>${av(x)}
           <button type="button" class="btn-mini" data-aqabrir="${esc(x.id)}" data-aqsem="${d.data}" title="Abrir o cliente">Abrir</button></li>`).join("")}</ul>`;

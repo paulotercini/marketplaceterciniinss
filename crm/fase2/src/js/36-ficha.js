@@ -123,19 +123,6 @@ async function copiarMsgExigencia(casoId){
   await copiar(preencher(m.texto, c, null, k.exigencia_prazo)+String(k.exigencia_descricao||"").replace(/\s*·\s*prazo estimado:[\s\S]*$/i,""),
     "Mensagem de exigência copiada 💬");
 }
-function agendarAtendimento(cliId){
-  const c=D.cliPorId.get(cliId);
-  const data=document.getElementById("ag-data").value;
-  if(!data) return aviso("Escolha a data");
-  const cod=document.getElementById("ag-tipo").value;
-  window.open(gcal(`${cod} - ${c.nome}`, data, document.getElementById("ag-hora").value||"09:00",
-    60, `Atendimento${c.telefone?" · "+c.telefone:""}`, "Escritório"), "_blank");
-  // agendou -> a lista do que o cliente deve TRAZER vem junto (pedido do
-  // Paulo): a aba 🖨 abre no benefício do caso, com a sugestão do sistema
-  // pronta para marcar, imprimir e virar checklist
-  abaAtiva=0; subCad="documentos"; repintarFicha();
-  aviso("📋 Marque os documentos que o cliente deve trazer — imprima a lista; cada item vira checklist do caso", false);
-}
 async function novoModelo(){
   const t=document.getElementById("nm-titulo").value.trim(),
         x=document.getElementById("nm-texto").value.trim();
@@ -159,12 +146,18 @@ function abrirExplorer(cliId){
     aviso("Se a pasta não abrir, execute o instalar-atalho.bat que acabou de ser baixado (uma vez por computador)."); }
   else aviso("Abrindo no Explorer…");
 }
+function editarPasta(cliId){
+  const c=D.cliPorId.get(cliId); if(!c) return;
+  caixa(`<h3>Pasta no Drive</h3><p class="meio-sub">Sem o link, a busca é pelo nome.</p>
+    <div class="form-linha"><input id="pd-url" aria-label="Link da pasta no Drive" placeholder="colar o link da pasta deste cliente" value="${esc((c.campos||{}).pasta_drive||"")}" style="flex:1;min-width:0">
+      <button type="button" class="btn-mini forte" onclick="salvarPasta('${c.id}')">Vincular</button></div>`);
+}
 async function salvarPasta(cliId){
   const c=D.cliPorId.get(cliId), v=document.getElementById("pd-url").value.trim();
   c.campos={...(c.campos||{}), pasta_drive:v||undefined};
   await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({campos:c.campos})});
-  aviso(v?"Pasta vinculada 📁":"Vínculo removido — o 📁 volta a pesquisar pelo nome");
+  fecharCaixa(); aviso(v?"Pasta vinculada":"Vínculo removido: a busca volta a ser pelo nome", false); repintarFicha();
 }
 
 // checklist-modelo por benefício -> caso novo já nasce com o passo a passo
@@ -883,7 +876,7 @@ function cadCampoSenha(c, tipo, rot, cr, colunas, extra){
 // a pasta do cliente fecha a grade: é onde o documento assinado vai parar
 function cadCampoPasta(c){
   return `<div class="cad-campo cad-c6">
-    <label><span class="cad-ic">${CAD_IC.pasta}</span>Pasta do cliente</label>
+    <label><span class="cad-ic">${CAD_IC.pasta}</span>Pasta do cliente <button type="button" class="cad-lap" title="vincular o link da pasta" onclick="editarPasta('${c.id}')">${CAD_IC.lapis}</button></label>
     <div class="cad-v">
       <button class="cad-mini" onclick="abrirDrive('${c.id}')" title="abre no Google Drive (navegador)">${CAD_IC.pasta}Drive</button>
       <button class="cad-mini" onclick="abrirExplorer('${c.id}')" title="abre no Windows Explorer (requer o atalho instalado)">${CAD_IC.tela}Explorer</button>
@@ -994,7 +987,16 @@ function cadCampoCnis(c){
   </div>`;
 }
 const parentesAbertos = new Set();   // F164 · clientes com o cartão Parentes ou amigos aberto
-function fichaIdentificacao(c, creds){
+// F1413 · o cartão Observações, logo abaixo do nome (Paulo, 23.12.2026): o que é do cliente e não é de caso nenhum
+// ("prefere ligação de tarde", "quem ajuda é o sobrinho"); mora em campos.registros
+function cartaoObservacoes(c){
+  const rs = (c.campos||{}).registros||[];
+  return `<section class="idf-card idf-obs" aria-labelledby="idf-obs"><h3 class="adr-h" id="idf-obs">Observações</h3>
+    ${anEscrever("Escrever uma observação sobre o cliente", `id="ra-texto" title="Observação do cliente, que não é de caso nenhum"`, `onclick="novoRegistroAvulso('${c.id}')"`)}
+    ${rs.length ? anHtml("reg-"+c.id, ()=>anDeLista(rs.map((r, i)=>({...r, autor_id:r.quem,
+      est:anEstJs(c.id, "registros", r, i), itens:r.quem===eu.id ? [anIt("Apagar", `apagarRegistroAvulso('${c.id}',${i})`, " perigo")] : []}))), {casos:[], dias:AN_DIAS}) : ""}</section>`;
+}
+function fichaIdentificacao(c, creds, btAtend=""){
   const falta = cadFaltandoChaves(c);
   const rotFalta = cadFaltando(c);
   const pct = Math.round((CAD_PRECISA.length - falta.length) * 100 / CAD_PRECISA.length);
@@ -1017,6 +1019,11 @@ function fichaIdentificacao(c, creds){
       <span class="adr-barra" role="progressbar" aria-label="cadastro preenchido" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></span>
       ${falta.length?`<span class="idf-chips">${chipsFalta.map(([k, rot, tit])=>`<button type="button" class="idf-chip" data-falta="${k}"${tit ? ` title="${esc(tit)}"` : ""}
         onclick="abrirCampoFaltando('${k}','${c.id}')">${esc(rot)}</button>`).join("")}</span>`:""}
+      ${/* F1413 · Dossiê e Atualizar ao alcance de um clique, fora do Mais (Paulo, 23.12.2026) */""}
+      <span class="idf-acoes"><button class="cad-mini idf-dz-run" title="Rodar o dossiê antes do atendimento: copia o CPF e abre o Meu INSS e o Emprega Brasil"
+          onclick="dossieDoAtendimento('${c.id}')"><span aria-hidden="true">Dossiê</span><span class="sr-only">Rodar o dossiê antes do atendimento</span></button>
+        <button class="cad-mini" title="busca de novo o que a extensão do gov.br baixou para este CPF"
+          onclick="comProgresso(this,'Atualizando…',()=>atualizarDossie('${c.id}'))">Atualizar<span class="sr-only"> dossiê</span></button>${btAtend}</span>
     </section>
     <div class="cad-grade idf-grade">
       ${/* F127 · a parceria em VERDE ao lado do nome, com a lista para trocar */""}
@@ -1029,6 +1036,7 @@ function fichaIdentificacao(c, creds){
           <span class="cad-parc">${chipParceria(c, ks)}${seletorParceria(c, ks, "parc-sel-id")}</span></div>
         ${cadLinhaRepresentante(c)}
       </div>
+      ${cartaoObservacoes(c)}
 
       <section class="idf-card" aria-labelledby="idf-doc">
         <h3 class="adr-h" id="idf-doc">Documentos e acesso</h3>
@@ -1100,20 +1108,16 @@ function fichaIdentificacao(c, creds){
       </section>
       ${/* F1167 · uso real (10.12): notas do To Do em 706 clientes e atendimentos em 233 ficam na primeira linha recolhida;
            qualidade, dossiê e marcações do cadastro, de uso raro, vão para Mais */""}
-      <details class="idf-mais idf-outros"><summary>Atendimentos, notas e aposentadoria</summary>
-      ${caixaAposCadastro(c)}
+      ${/* F1413 · Paulo, 23.12.2026: aqui apenas os atendimentos presenciais e as transcrições; aposentadoria e notas vão para o Mais */""}
+      <details class="idf-mais idf-outros"><summary>Atendimentos presenciais e transcrições</summary>
       ${caixaAtendimentos(c)}
-      ${caixaNotasTodo(c)}
       ${caixaTranscricoes(c)}
       </details>
-      <details class="idf-mais idf-outros"><summary>Mais: dossiê, qualidade e cadastro</summary>
+      <details class="idf-mais idf-outros"><summary>Mais: aposentadoria, contribuições, notas e dossiê</summary>
+      ${caixaAposCadastro(c)}
       ${caixaQualidade(c)}
+      ${caixaNotasTodo(c)}
       <div class="idf-dossie">${caixaDossie(c)}
-        <button class="cad-mini idf-dz-run" style="margin-top:6px" title="Rodar o dossiê antes do atendimento: copia o CPF e abre o Meu INSS e o Emprega Brasil"
-          onclick="dossieDoAtendimento('${c.id}')"><span aria-hidden="true">Dossiê</span><span class="sr-only">Rodar o dossiê antes do atendimento</span></button>
-        <button class="cad-mini" style="margin-top:6px" title="busca de novo o que a extensão do gov.br baixou para este CPF"
-          onclick="comProgresso(this,'Atualizando…',()=>atualizarDossie('${c.id}'))">Atualizar<span class="sr-only"> dossiê</span></button>
-        ${casoDoDoc(c.id) ? `<button class="cad-mini sep-abrir" style="margin-top:6px" onclick="separarParaCliente('${c.id}')" title="Imprimir e separar para o cliente"><span aria-hidden="true">Separar</span><span class="sr-only">Imprimir e separar para o cliente</span></button>` : ""}
         ${ehContato(c) ? "" : itemNaoCliente(c).replace('class="tl-mais-it', 'style="margin-top:6px" class="cad-mini').replace(' role="menuitem"', "")}${itemContato(c)}</div>
       </details>
     </div>

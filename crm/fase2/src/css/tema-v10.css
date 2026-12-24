@@ -122,13 +122,14 @@ html[data-tema="v10"] .sub-menu{width:100%;gap:0;margin:-14px -22px 14px;padding
   border-bottom:1px solid var(--borda);background:var(--p-branco);align-items:stretch}
 html[data-tema="v10"] .sub-menu::before{content:"SEÇÕES";align-self:center;margin-right:8px;border:1px solid var(--borda);border-radius:4px;padding:1px 6px;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--cinza-claro)}
 html[data-tema="v10"] .sub-menu:has(button[onclick*="irSubAba"])::before{content:"CASO"}
-html[data-tema="v10"] .sub-menu:has(button[onclick*="irSubCad"])::before{content:"CADASTRO"}
+html[data-tema="v10"] .sub-menu:has(button[onclick*="irSubCad"])::before{display:none}
+html[data-tema="v10"] .ia-barra+.sub-menu:has(button[onclick*="irSubCad"]){margin-top:8px}
 html[data-tema="v10"] .sub-menu:has(button[onclick*="irSubDireito"])::before{content:"ANÁLISE"}
 html[data-tema="v10"] .sub-menu.fontes::before{content:"FONTE"}
 html[data-tema="v10"] .sub-menu .trilho-mais{align-self:center;margin-left:auto}
 /* F165 · o + atendimento em destaque: é por ele que o colaborador começa */
-html body .sub-menu .trilho-mais.atend-novo{background:var(--azul);border-color:var(--azul);color:var(--p-branco);font-weight:700;padding:6px 14px;font-size:13px}
-@media (hover:hover) and (pointer:fine){html body .sub-menu .trilho-mais.atend-novo:hover{filter:brightness(1.1)}}
+html body :is(.sub-menu,.idf-acoes) .trilho-mais.atend-novo{background:var(--azul);border-color:var(--azul);color:var(--p-branco);font-weight:700;padding:6px 14px;font-size:13px}
+@media (hover:hover) and (pointer:fine){html body :is(.sub-menu,.idf-acoes) .trilho-mais.atend-novo:hover{filter:brightness(1.1)}}
 html[data-tema="v10"] .sub-menu button{border:none;background:none;border-radius:0;border-bottom:2px solid transparent;margin-bottom:-1px;
   padding:8px 10px 8px;font-size:13px;font-weight:500;color:var(--cinza)}
 @media (hover:hover) and (pointer:fine){html[data-tema="v10"] .sub-menu button:hover{color:var(--texto)}}
@@ -2334,7 +2335,11 @@ path.adp-car{stroke:var(--azul)}path.adp-ida{stroke:var(--prox,var(--p-laranja-4
 .rc-grupo>summary{cursor:pointer;min-height:24px}
 /* Identificação */
 .idf-comp .adr-barra{flex:3 1 260px}
-.idf-chips{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}
+html .idf-grade>.idf-obs{grid-column:1/-1}
+.idf-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+html body .idf-acoes .cad-mini{min-height:40px;padding:0 14px;margin:0;font-size:13px}
+html body .idf-acoes .trilho-mais.atend-novo{min-height:40px;margin:0}
+.idf-chips{flex:1 1 50%;display:flex;flex-wrap:wrap;gap:8px}
 .idf-chip{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--p-vermelho-2);color:var(--p-vermelho-18);font:600 13px var(--f-ui,inherit);cursor:pointer}
 .idf-chip:focus-visible{outline:2px solid var(--p-vermelho-18);outline-offset:2px}
 .cad-grade.idf-grade{grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
@@ -2576,7 +2581,7 @@ html[data-tema="v10"] .adr-bt{min-height:40px;padding:0 14px;border-color:var(--
 html[data-tema="v10"] .adr-bt.adr-primario,html[data-tema="v10"] .adr-primario{color:var(--p-branco);border-color:var(--azul)}
 html[data-tema="v10"] .adr-bt:active,html[data-tema="v10"] .fc-caso:active{transform:scale(.97)}
 @media (hover:hover) and (pointer:fine){html[data-tema="v10"] .adr-bt:not(.adr-primario):hover{border-color:var(--azul)}}
-html[data-tema="v10"] body .sub-menu .trilho-mais.atend-novo{min-height:36px;padding:0 14px;border-radius:8px;font:500 13px var(--f-ui);margin-bottom:4px;white-space:nowrap}
+html[data-tema="v10"] body :is(.sub-menu,.idf-acoes) .trilho-mais.atend-novo{min-height:36px;padding:0 14px;border-radius:8px;font:500 13px var(--f-ui);margin-bottom:4px;white-space:nowrap}
 html[data-tema="v10"] .idf-card .cad-mini{min-height:40px;border-radius:8px;border-color:var(--p-cinza-4);font-weight:500;color:var(--texto)}
 html[data-tema="v10"] .caso-esq .fp-tit,html[data-tema="v10"] .outras-abas h3{font-size:15px;font-weight:500;font-family:var(--f-ui);color:var(--texto)}
 html[data-tema="v10"] .per-topo .adr-sub{font-size:12px;color:var(--cinza)}
@@ -5521,7 +5526,7 @@ html[data-sem-cad] .cad-campo > label{cursor:default}
 /* F1410 · a estrela Importante acesa é amarela em todas as telas (Paulo, 23.12.2026); o contorno âmbar a destaca do fundo claro */
 html[data-tema] :is(.acao-card.on:is([data-estrela],[data-estrela-cli],[data-estrela-t]),.det-imp.on:not(.det-notas,.det-grav,.det-pasta),.pcl-imp.on,.tq-imp.on,.tl-sinal.imp.on,.an-est[aria-pressed="true"],span.an-imp,.an-imp[aria-pressed="true"],.lista-item[data-v="importante"] .ic,.ic-imp,#z#z) svg path{fill:var(--p-ambar-8);stroke:var(--p-laranja-32)}
 .det-imp.on:not(.det-notas,.det-grav,.det-pasta){border-color:var(--p-ambar-8);background:var(--p-ambar-4)}
-/* F1411 · a idade em letra pequena logo abaixo do nome, na ficha e no painel lateral */
+/* F1412 · a idade em letra pequena logo abaixo do nome, na ficha e no painel lateral */
 .cli-idade{white-space:nowrap;font-size:12px;font-weight:400;line-height:1.3;color:var(--cinza)}
 #pcli .pcl-quem{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 </style>

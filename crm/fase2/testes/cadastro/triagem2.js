@@ -61,8 +61,8 @@ FIX.casos[0] = { ...FIX.casos[0], beneficio: "" };
     await p.click('button.mt[data-vv="0"]');
     // F165 · a Triagem só aparece com atendimento em curso: abre-se um pelo
     // + atendimento, como o colaborador faria
-    if (await p.$(".sub-menu .atend-novo")) {
-      await p.click(".sub-menu .atend-novo");
+    if (await p.$(".atend-novo")) {
+      await p.click(".atend-novo");
       await p.waitForTimeout(400);
     }
     await p.evaluate(() => irSubCad("triagem"));
