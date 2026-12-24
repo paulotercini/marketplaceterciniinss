@@ -133,7 +133,7 @@ const PAINEL = { totais: {}, setores: [], atendentes: [] };
     document.getElementById("zap-txt").value = ""; });
   await p.click(".ze-mais > summary"); await p.click('.ze-mais .zt-menu button:has-text("Ditar")');
   await p.waitForTimeout(150);
-  conf("F479 · o ditado escreve no campo", (await p.inputValue("#zap-txt")) === "agendado pro dia 12/11");
+  conf("F479 · o ditado escreve no campo, com maiúscula (F1443)", (await p.inputValue("#zap-txt")) === "Agendado pro dia 12/11");
   await p.click("#zap-ditar");
   await p.waitForTimeout(400);
   conf("F479 · parar o ditado leva o texto à correção", escritas.filter(e => /zap_assistente/.test(e.u) && e.b.acao === "corrigir").length === 2

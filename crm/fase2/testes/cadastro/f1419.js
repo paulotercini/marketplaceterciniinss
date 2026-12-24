@@ -70,7 +70,7 @@ const T = {
   p.on("request", q => { const u = decodeURIComponent(q.url()); if (q.method() === "GET" && /zap_mensagens/.test(u)) leituras.push(u); });
   await p.fill("#zap-txt", "primeira");
   await p.keyboard.press("Enter"); await p.waitForTimeout(400);
-  conf("o envio grava a mensagem", escritas.some(e => /zap_mensagens/.test(e.u) && e.m === "POST" && e.b.texto === "primeira"));
+  conf("o envio grava a mensagem", escritas.some(e => /zap_mensagens/.test(e.u) && e.m === "POST" && e.b.texto === "Primeira"));
   conf("depois do envio o campo fica vazio e com o foco", await p.evaluate(() => { const t = document.getElementById("zap-txt"); return t.value === "" && document.activeElement === t; }));
   conf("o envio lê só as mensagens alteradas, não a conversa inteira", (l => l.length > 0 && l.every(u => /alterado_em=gt/.test(u)))(leituras.filter(u => /select=\*/.test(u))));
   // repintura com o campo vazio (mensagem que chega, selo da ponte) não tira o foco
