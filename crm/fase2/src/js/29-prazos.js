@@ -919,7 +919,8 @@ function botoesDoPassado(e, pre=""){
   const b = (rot, fn, tit) => `<button class="btn-mini" onclick="${pre}fecharCaixa();${fn}('${e.id}')" title="${tit}">${rot}</button>`;
   return b(ehJulgamentoEv(e) ? "✔ aconteceu" : "✔ compareceu", "compareceuEvento", "registra no caso, marca a etapa e agenda a conferência do resultado")
     + (ehJulgamentoEv(e) ? "" : b("✕ não compareceu", "naoCompareceuEvento", "registra no caso e cria a tarefa de pedir nova data"))
-    + b(`↻ remarcad${evFem(e.tipo)?"a":"o"}`, "remarcarEvento", "ganhou outra data: a de agora fica no histórico e nasce a nova");
+    + b(`↻ remarcad${evFem(e.tipo)?"a":"o"}`, "remarcarEvento", "ganhou outra data: a de agora fica no histórico e nasce a nova")
+    + b(`Não é ${(e.tipo||"perícia").toLowerCase()}`, "naoEhEvento", "o registro não é um evento: sai das listas e dos avisos, sem gravar comparecimento nem falta");
 }
 // a ação Resultado da que passou e não foi confirmada (Meu Dia e aba Perícias): a escolha entre as três respostas
 function escolhaDoPassado(id){
@@ -953,7 +954,7 @@ function periciaInfo(e){
   const la = laudoDaPericia(e), lx = la ? null : laudoAnexoDaPericia(e);
   // E2.4 · a realizada há até 60 dias sem laudo vira o chip âmbar "Sem laudo", o mesmo corte da faixa Corrigir
   const semLaudo = periciaSemLaudo(e, la, lx);
-  const estado = e.status==="cancelada" ? (/não compareceu/.test(e.obs||"") ? ["não compareceu","venc"] : /remarcad/.test(e.obs||"") ? [`remarcad${o}`,"cinza"] : ["cancelada","cinza"])
+  const estado = e.status==="cancelada" ? (ehNaoEvento(e) ? [`não é ${(e.tipo||"perícia").toLowerCase()}`,"cinza"] : /não compareceu/.test(e.obs||"") ? ["não compareceu","venc"] : /remarcad/.test(e.obs||"") ? [`remarcad${o}`,"cinza"] : ["cancelada","cinza"])
     : semLaudo ? ["Sem laudo","prox"] : e.status==="realizada" ? [julg ? "aconteceu" : "compareceu","ok"]
     : !futura ? ["aconteceu? confirme","venc"] : julg ? ["sessão marcada","prox"] : !pedeAviso(e) ? ["marcado","prox"]
     : av ? [`cliente avisado${av.quem?` · ${av.quem}${av.em?`, ${fmtBarra(av.em).slice(0,5)}`:""}`:""}`,"ok"] : ["Sem aviso","prox"];
@@ -994,6 +995,8 @@ function cartaoPericia(e){
     ag && futura ? `<a class="tl-mais-it" role="menuitem" target="_blank" rel="noopener" href="${gcal((e.tipo||"Perícia")+" — "+esc(c.nome||""), d, horaSP(e.data_hora), 90, "", e.local||"")}">Google Agenda</a>` : "",
     ag && futura ? `<button class="tl-mais-it" role="menuitem" onclick="copiarLembrete('${e.id}')" title="Copiar o lembrete">Copiar<span class="sr-only"> o lembrete</span></button>` : "",
     ag && futura ? btEnviarZap(c.id, `(lembreteDoEvento('${e.id}')||{}).texto`, "tl-mais-it").replace("<button ", `<button role="menuitem" `) : "",
+    ag ? `<button class="tl-mais-it" role="menuitem" onclick="editarEvento('${e.id}')" title="tipo, data, hora e local">Editar</button>` : "",
+    ag ? `<button class="tl-mais-it" role="menuitem" onclick="naoEhEvento('${e.id}')" title="o registro não é um evento: sai das listas e dos avisos">Não é ${esc((e.tipo||"perícia").toLowerCase())}</button>` : "",
     ag ? `<button class="tl-mais-it perigo" role="menuitem" onclick="cancelarEvento('${e.id}')">Cancelar ${evFem(e.tipo)?"a":"o"} ${esc((e.tipo||"perícia").toLowerCase())}</button>` : ""]);
   const barra = (acoes||menu) ? `<span class="tl-barra tl-barra-of">${acoes}<span class="tl-barra-fim">${menu}</span></span>` : "";
   return `<li class="tl-card tl-of tl-oficial tl-pericia${e.status==="cancelada"?" per-cancelada":""}" data-ev="${e.id}"><span class="texto">${cab}${corpo}${laudo}${pj ? pj.html : ""}${barra}</span></li>`;
@@ -1014,7 +1017,7 @@ function linhaPericia(e){
   const h = horaSP(e.data_hora), dd = new Date(d+"T12:00:00"), conf = ag && !futura, semAviso = ag && futura && pedeAviso(e) && !av;
   const res = resultadoDaPericia(e);
   const laudoTx = la ? `laudo juntado em ${fmtBarra(dataSP(la.criado_em)).slice(0,5)}` : lx ? `laudo de ${fmtBarra(dataSP(lx.criado_em)).slice(0,5)}` : "";
-  const chip = e.status==="cancelada" ? [/não compareceu/.test(e.obs||"") ? "Não compareceu" : /remarcad/.test(e.obs||"") ? `Remarcad${o}` : "Cancelad"+o, "lembrete"]
+  const chip = e.status==="cancelada" ? [ehNaoEvento(e) ? `Não é ${(e.tipo||"perícia").toLowerCase()}` : /não compareceu/.test(e.obs||"") ? "Não compareceu" : /remarcad/.test(e.obs||"") ? `Remarcad${o}` : "Cancelad"+o, "lembrete"]
     : semLaudo ? ["Sem laudo","retorno"] : e.status==="realizada" ? [`Concluíd${o}`,"lembrete"] : conf ? ["A confirmar","retorno"]
     : semAviso ? ["Sem aviso","retorno"] : [`Agendad${o}`,"compromisso"];
   const sit = ag && futura && pedeAviso(e) ? [av ? `Aviso feito${av.quem ? ` · ${av.quem}${av.em ? `, ${fmtBarra(av.em).slice(0,5)}` : ""}` : ""}` : "Aviso pendente",
@@ -1022,7 +1025,7 @@ function linhaPericia(e){
     : conf ? ["Aconteceu? Confirme", prova ? capital(prova) : "", laudoTx]
     : e.status==="realizada" ? [julg ? "Aconteceu" : "Compareceu", res ? `resultado ${res.toLowerCase()}` : "", laudoTx || (semLaudo && !pj ? "sem laudo" : ""),
         pj ? pj.chip.replace(/<[^>]+>/g, "").toLowerCase() : ""]
-    : [String(e.obs||"").split(" · ").filter(x=>/remarcad|não compareceu/.test(x)).pop() || ""];
+    : [String(e.obs||"").split(" · ").filter(x=>/remarcad|não compareceu|não é /.test(x)).pop() || ""];
   const sub = [...sit, tituloCaso(k)].filter(Boolean).join(" · ");
   const quem = semLaudo ? advogadoDoCaso(k) : quemDoCaso(k), q = D.colPorId.get(quem);
   const prep = `prepararPericia('${e.id}')`, prepTit = "roteiro da perícia: quesitos (na judicial), atendimento de preparação, lembrete da véspera e estudo do processo";
@@ -1047,6 +1050,8 @@ function linhaPericia(e){
     ag && futura ? `<a class="tl-mais-it" role="menuitem" target="_blank" rel="noopener" href="${gcal((e.tipo||"Perícia")+" — "+esc(c.nome||""), d, h, 90, "", e.local||"")}">Google Agenda</a>` : "",
     ag && futura ? it("Copiar<span class=\"sr-only\"> o lembrete</span>", `copiarLembrete('${e.id}')`, "Copiar o lembrete") : "",
     ag && futura ? btEnviarZap(c.id, `(lembreteDoEvento('${e.id}')||{}).texto`, "tl-mais-it").replace("<button ", `<button role="menuitem" `) : "",
+    ag ? it("Editar", `editarEvento('${e.id}')`, "tipo, data, hora e local") : "",
+    ag ? it(`Não é ${esc((e.tipo||"perícia").toLowerCase())}`, `naoEhEvento('${e.id}')`, "o registro não é um evento: sai das listas e dos avisos, sem gravar comparecimento nem falta") : "",
     ag ? it(`Cancelar ${o} ${esc((e.tipo||"perícia").toLowerCase())}`, `cancelarEvento('${e.id}')`, "", " perigo") : ""]);
   const tit = `${e.tipo||"Perícia"} · ${[h==="00:00" ? "hora não informada" : h, e.local].filter(Boolean).join(", ")}`;   // a hora antes do local, que pode ser longo
   return `<li class="pzc-lin per-lin tl-pericia pzc-c-${chip[1]==="retorno" ? "ret" : chip[1]==="compromisso" ? "comp" : "lemb"}${conf ? " per-venc" : ""}${vivo ? "" : " per-cancelada"}" data-ev="${e.id}">

@@ -87,9 +87,17 @@ RE_DATA_COLADA = re.compile(r"^[./]\d{1,2}[./]\d{4}")
 # periciais no valor de R$ 300,00. Verificar em 08/10" viravam perícia
 # agendada na data do lembrete, da manifestação ou do atendimento.
 RE_EVENTO_NAO = re.compile(
-    r"verific|resultado|manifest|prazo|desfavor|favor[aá]vel|r\$|valor|ap[oó]s|for marcad"
-    r"|aguard|atendimento|precisa ser|seja agendad|laudo|proposta|decis[aã]o",
+    r"verific|resultado|manifest|prazo|desfavor|favor[aá]vel|r\$|valor|ap[oó]s\b|for marcad"
+    r"|aguard|atendimento|precisa ser|seja agendad|laudo|proposta|decis[aã]o"
+    # [24.12.2026] "avaliação social e enviar para o cliente até 07/12" e "tarefas de 18/12 (estudo
+    # pré-perícia) e de 22/12": o "até" é prazo, e o parêntese fechado separa a palavra da data
+    r"|\bat[eé]\b|tarefa|^\s*\)"
+    # [24.12.2026] varredura: "agendada para depois de 10/01", "ligar pra ela no dia 14/01",
+    # "o novo pedido só poderá ser feito em 17/01" e "perícia de 2016 (seção 2.1" não são a data do evento
+    r"|depois|antes\b|ligar|novo pedido|poder[aá]|se[çc][ãa]o",
     re.I)
+# [24.12.2026] "estudo pré-perícia" é a tarefa de estudar, não a perícia
+RE_PRE_EVENTO = re.compile(r"pr[ée]-\s*$", re.I)
 
 
 RE_MARCA_TAREFA = re.compile(r"CRM · caso [0-9a-f]{8} · tarefa [0-9a-f]{8}")
@@ -164,7 +172,10 @@ def eventos_de(texto, data_ref):
         tipo = {"pericia": "Perícia", "audiencia": "Audiência"}.get(tipo, "Avaliação social")
         if not m.group(4) and RE_DATA_COLADA.match(texto[m.end(3):m.end(3) + 12]):
             continue
-        if not _data_e_do_evento(texto[m.end(1):m.start(2)]):
+        # "2.1" com ponto e sem ano é numeração (item, seção), não data: o ponto exige o mês com dois dígitos
+        if not m.group(4) and texto[m.end(2)] == "." and len(m.group(3)) < 2:
+            continue
+        if not _data_e_do_evento(texto[m.end(1):m.start(2)]) or RE_PRE_EVENTO.search(texto[max(0, m.start(1) - 5):m.start(1)]):
             continue
         try:
             if m.group(4):
