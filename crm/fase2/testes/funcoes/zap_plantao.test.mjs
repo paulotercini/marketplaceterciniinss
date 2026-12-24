@@ -1397,3 +1397,37 @@ console.log("F1202 ok");
   assert.equal(tm("Quais são as regras para aposentar por idade?"), false);
   console.log("F1327 ok");
 }
+{
+  // F1454 · felicitação de fim de ano recebe resposta automática, pessoal e identificada
+  const { soFelicitacao, nomeDaConversa, respostaFesta, FESTA_AUTO, festaJaRespondida, caiNoF893, guardaSaida, temVariavel, emLinhas, comAvisoGolpe } = await import("../../zap_plantao/index.ts");
+  const e = (texto, extra = {}) => ({ direcao: "entrada", por_bot: false, tipo: "texto", texto, momento: "2026-12-24T12:00:00Z", ...extra });
+  const s = (texto, por_bot = false) => ({ direcao: "saida", por_bot, tipo: "texto", texto, momento: "2026-12-20T12:00:00Z" });
+  assert.equal(soFelicitacao([e("Feliz Natal Dr. Paulo! 🎄 Que Deus abençoe sua família")]), "natal");
+  assert.equal(soFelicitacao([e("Boa noite"), e("Feliz Ano Novo! Um próspero 2027")]), "ano");
+  assert.equal(soFelicitacao([e("Feliz Natal e próspero Ano Novo")]), "festas");
+  assert.equal(soFelicitacao([e("Feliz natal! Doutor, e a minha perícia?")]), null, "felicitação com pergunta segue o atendimento");
+  assert.equal(soFelicitacao([e("Feliz Natal, preciso marcar um atendimento")]), null);
+  assert.equal(soFelicitacao([e("Bom dia")]), null);
+  assert.equal(soFelicitacao([e("Feliz Natal"), s("Feliz Natal!")]), null, "só o último bloco do cliente conta");
+  assert.equal(soFelicitacao([e("Feliz Natal a todos", { encaminhada: 5 })]), null, "corrente encaminhada não");
+  assert.equal(nomeDaConversa([s("*Dr. Paulo:*\n\nBom dia, Dona Maria! Tudo certo"), s("Olá, Maria"), s("Bom dia, Dona Maria")], "Maria"), "Dona Maria");
+  assert.equal(nomeDaConversa([s("Bom dia, Zezinho")], "José"), "José", "diminutivo não");
+  assert.equal(nomeDaConversa([s("Olá, João", true)], ""), "", "mensagem do robô não ensina o tratamento");
+  const t = respostaFesta("natal", "Dona Maria", "abc");
+  assert.ok(/Dona Maria/.test(t) && /Natal/.test(t) && !/golpe|servi[cç]o|\bIA\b/.test(t), t);
+  assert.ok(!/,\s*[!.]|^,/.test(respostaFesta("ano", "", "x")), "sem nome não sobra vírgula");
+  for (const k of ["natal", "ano", "festas"]) for (const sem of ["a", "b", "c", "d"]) assert.match(respostaFesta(k, "", sem), /^[A-Z]/);
+  for (const k of ["natal", "ano", "festas"]) for (const sem of ["a", "b", "c"]) {
+    const m = respostaFesta(k, "Dona Maria", sem);
+    assert.ok(m.endsWith(FESTA_AUTO), "sempre identificada como automática");
+    assert.ok(!/\bdesejo\b/i.test(m), "sem primeira pessoa do singular");
+    assert.ok(emLinhas(m, []).includes(FESTA_AUTO) && !guardaSaida(m, "") && !temVariavel(m), m);
+    assert.equal(comAvisoGolpe(m, [], false), m);
+  }
+  const r0 = { acao: "responder", resposta: t, advogado: "", urgente: false, assunto: "felicitação", relato: "", nome: "" };
+  assert.ok(!caiNoF893("responder", r0, { atendente: "Paulo", mensagens: [e("Feliz Natal")] }), "sai também na conversa assumida");
+  const agora = new Date("2026-12-24T20:00:00Z");
+  assert.ok(festaJaRespondida([{ ...s(t, true), momento: "2026-12-24T19:00:00Z" }, e("Feliz Natal")], agora), "uma por data");
+  assert.ok(!festaJaRespondida([{ ...s(t, true), momento: "2026-12-24T19:00:00Z" }], new Date("2026-12-31T20:00:00Z")), "Ano Novo recebe a sua");
+  console.log("F1454 ok");
+}
