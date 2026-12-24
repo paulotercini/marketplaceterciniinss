@@ -114,8 +114,7 @@ async function unConcluirTq(casoId, id){
 const UN_MAX = 6;
 function unDatas(c, u){
   const it = unItens(c, u);
-  return `<section class="tq un-tq" aria-label="Prazos e tarefas"><div class="tq-cab">Prazos e tarefas <span class="tq-n">${it.length}</span>
-      <button type="button" class="btn-mini un-mais" onclick="novaTarefaUnidade('${c.id}')" title="Nova tarefa do cliente, com data">+ Tarefa<span class="sr-only">: nova tarefa do cliente</span></button></div>
+  return `<section class="tq un-tq" aria-label="Prazos e tarefas"><div class="tq-cab">Prazos e tarefas <span class="tq-n">${it.length}</span></div>
     ${it.slice(0, UN_MAX).map(unLinha).join("") || `<p class="meio-sub un-vazio">Nenhum prazo ou tarefa em aberto.</p>`}
     ${it.length > UN_MAX ? `<div class="tq-rod"><button type="button" class="tq-link" onclick="verDatasUnidade('${c.id}')">ver todos (${it.length})</button></div>` : ""}</section>`;
 }
@@ -125,18 +124,34 @@ function verDatasUnidade(cliId){
     <div class="tq un-tq">${unItens(c, u).map(unLinha).join("")}</div>
     <div class="adr-modal-bts"><button type="button" class="adr-bt" onclick="fecharCaixa()">Fechar</button></div></div>`);
 }
-async function novaTarefaUnidade(cliId){
-  const c = D.cliPorId.get(cliId); if(!c) return;
-  const v = await pedirPc("Nova tarefa", `<label>Tarefa <input type="text" data-pcm="titulo" maxlength="160" required placeholder="ex.: ligar para conferir o CNIS"></label>
-    <label>Data <input type="date" data-pcm="prazo" min="${hoje()}" value="${hoje()}" required></label>`, "Criar");
-  if(!v) return;
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(v.prazo)) return aviso("Informe a data da tarefa");
+// F1430 · cliente sem caso: o Anotar com o card cria a tarefa da unidade (tarefas.particular_de, uma por pessoa), com a regra do
+// Anotar único (F1427): só a pessoa, prazo hoje (amanhã depois das 20h); só o prazo, atribuída a quem escreve. Sem prazo fatal (não há caso)
+const _unPa = {};
+const unPa = id => _unPa[id] || (_unPa[id] = {quem:[], data:"", fatal:false, modo:"nota"});
+document.addEventListener("click", e=>{
+  const b = e.target.closest && e.target.closest(".un-pa [data-pc]"); if(!b || b.dataset.pc==="anotar") return;
+  const el = b.closest(".un-pa"); el.pa = unPa(el.dataset.unPa); pclPaAcao(el, b, b.dataset.pc);
+});
+async function unAnotar(b, cliId){
+  const pa = unPa(cliId), c = D.cliPorId.get(cliId);
+  if(!pclPaTf(pa) || !c) return anGravar(b, cliId, null, {distribuida:{em:new Date().toISOString(), por:eu.id, unidade:true}});
+  const ta = b.closest(".an-esc").querySelector("textarea"), txt = ta.value.trim(), imp = anImp(b);
+  if(!txt){ aviso("Escreva a anotação"); return ta.focus(); }
+  const gente = pessoasQueFazem(), quem = (pa.quem.length ? pa.quem : [eu.id]).filter(id=>gente.some(x=>x.id===id)), data = pa.data || pclPaDataPadrao();
+  if(!quem.length) return aviso("Escolha a quem atribuir a tarefa");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(data) || data < hoje()) return aviso("Escolha uma data de hoje em diante");
+  b.disabled = true; let tfs;
   try{
-    const [tf] = await api(`/rest/v1/tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({cliente_id:cliId, caso_id:null, titulo:`📌 ${c.nome}: ${v.titulo}`.slice(0, 200), prazo:v.prazo})}) || [];
-    if(tf) (D.tarefas = D.tarefas||[]).push(tf);
-  }catch(e){ return aviso("Não gravei a tarefa — tente de novo"); }
-  aviso("Tarefa criada ✔", false); repintarFicha();
+    tfs = await api(`/rest/v1/tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify(quem.map(id=>({cliente_id:cliId, caso_id:null, titulo:`📌 ${c.nome}: ${txt}`.slice(0, 200), prazo:data, particular_de:id, ...(imp ? {importante:true} : {})})))}) || [];
+  }catch(e){ b.disabled = false; return aviso("Não gravei a tarefa: tente de novo"); }
+  b.disabled = false; (D.tarefas = D.tarefas||[]).push(...tfs);
+  ta.value = ""; anImpPoe(b, false); Object.assign(pa, {modo:"nota", quem:[], data:"", fatal:false}); repintarFicha();
+  const nomes = quem.map(id=>((D.colPorId.get(id)||{}).nome||"").split(" ")[0]).join(" e "), ids = tfs.map(t=>t.id);
+  avisoDesfazer(`Tarefa para ${nomes}, ${fmtBarra(data).slice(0,5)}`, async ()=>{
+    try{ await api(`/rest/v1/tarefas?id=in.(${ids.join(",")})`,{method:"DELETE"}); }catch(e){ return aviso("Não foi possível desfazer"); }
+    D.tarefas = D.tarefas.filter(t=>!ids.includes(t.id)); repintarFicha();
+  }, 30000);
 }
 // coluna 2 · as anotações do escritório sobre o cliente: as do atendimento (andamentos dos pré-casos e as da gaveta
 // Anotações, campos.atendimento, com os filtros do cartão do caso em formação), as rápidas do CRM e as do Microsoft
@@ -155,8 +170,7 @@ function notasUnidade(c, u){
 function unEscrever(cliId){ anotacaoRapida(null, cliId); arUnidade = cliId; }
 function unNotas(c, u){
   return unCartao("un-notas", "Anotações do escritório",
-    anEscrever("Escrever sobre o cliente", "", `onclick="anGravar(this,'${c.id}',null,{distribuida:{em:new Date().toISOString(),por:eu.id,unidade:true}})"`) + anHtml("un-"+c.id, ()=>notasUnidade(c, u), {casos:(D.casosDoCliente.get(c.id)||[]).filter(k=>k.pre_caso).map(k=>k.id), dias:AN_DIAS, vazio:"Nenhuma anotação ainda."}),
-    `<button type="button" class="btn-mini un-mais" onclick="unEscrever('${c.id}')" title="Escrever uma anotação com anexo, ditado ou estrela">+ Anotação<span class="sr-only">: escrever uma anotação com anexo, ditado ou estrela</span></button>`);
+    `<div class="pa-sec un-pa${pclPaTf(unPa(c.id)) ? " modo-tf" : ""}" data-un-pa="${c.id}">` + anEscrever("Escrever sobre o cliente", "", `onclick="unAnotar(this,'${c.id}')"`) + (pclGrava() ? pclPaOp(unPa(c.id), "", true) : "") + `</div>` + anHtml("un-"+c.id, ()=>notasUnidade(c, u), {casos:(D.casosDoCliente.get(c.id)||[]).filter(k=>k.pre_caso).map(k=>k.id), dias:AN_DIAS, vazio:"Nenhuma anotação ainda."}));
 }
 // coluna 3 · o cartão da etapa
 function unOrientacao(c, k){

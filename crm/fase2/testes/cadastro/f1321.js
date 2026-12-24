@@ -109,10 +109,7 @@ async function rodar(nav, porta, cargo) {
     await p.pg.click("#pcm-ok"); await fim; await p.pg.waitForTimeout(500);
     const at = t.andamentos.find(a => a.texto === "Tarefa do advogado");
     conf("advogado: + Tarefa cria anotação e tarefa", at && t.andamento_tarefas.some(x => x.andamento_id === at.id && x.colaborador_id === COL));
-    const fim2 = p.pg.evaluate(c => novaTarefaUnidade(c), p.CLI2);
-    await p.pg.waitForSelector('[data-pcm="titulo"]'); await p.pg.fill('[data-pcm="titulo"]', "Tarefa sem caso");
-    await p.pg.click("#pcm-ok"); await fim2; await p.pg.waitForTimeout(500);
-    conf("advogado: + Tarefa na unidade (cliente sem caso)", t.tarefas.some(x => x.cliente_id === p.CLI2 && /Tarefa sem caso/.test(x.titulo)));
+    conf("advogado: a unidade sem + Tarefa (F1430)", await p.pg.evaluate(() => typeof novaTarefaUnidade === "undefined"));
   }
   // F1322 · o nível 3 mantém o que o nível 2 tinha no menu
   conf(`${R}: menu com Clientes, Importante e as listas dos processos`, await p.pg.evaluate(() => ["clientes","importante","mencoes","agendaq","whatsapp",...LISTAS_FIXAS.filter(x => x !== "fase:marcos")].every(x => listasDoColab().includes(x))

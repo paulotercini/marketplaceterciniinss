@@ -150,7 +150,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("Prazos e tarefas no cartão do caso em formação: o prazo do To Do, o pedido de documentos e o direito provável", await p.evaluate(() => !!document.querySelector(".un .tq .tq-cab"))
     && pz.includes(br(iso(30)).slice(0, 5)) && /Prazo no To Do/.test(pz) && /Juntar os documentos/.test(pz) && pz.includes(br(DIR).slice(0, 5)) && /Direito provável/.test(pz) && !/Concluir em/.test(pz));
   conf("a data de outro ano traz o ano (o direito provável de daqui a 400 dias)", pz.includes(br(DIR)));
-  conf("Anotações do escritório: a do To Do, com Escrever", /segue trabalhando registrado/.test(await txt(".un-notas")) && /Anotação/.test(await txt(".un-notas .db-cab")));
+  conf("Anotações do escritório: a do To Do, com Escrever", /segue trabalhando registrado/.test(await txt(".un-notas")) && await p.locator(".un-notas .an-esc textarea").count() === 1 && await p.locator(".un-notas .db-cab .un-mais, .un-tq .un-mais").count() === 0);
   const bf = await txt(".un-futuro");
   conf("Benefício futuro: espécie, regra, data provável e etapa, com Atender, Abrir e Arquivar", /Aposentadoria por idade/.test(bf) && /Transição EC 103, art\. 18/.test(bf) && bf.includes(br(DIR)) && /Analisado/.test(bf) && /Atender/.test(bf) && /Abrir/.test(bf) && /Arquivar/.test(bf));
   conf("a futura sem plano não tem o cartão Contribuições: o Planejar fica no Benefício futuro", await p.evaluate(() => !document.querySelector(".un-contrib")) && /Planejar/.test(bf));
@@ -163,26 +163,26 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForTimeout(200);
   await p.screenshot({ path: path.join(OUT, "01-futura.png"), fullPage: true });
 
-  // nova tarefa do cliente pela unidade
+  // F1430 · a tarefa do cliente sem caso nasce no Anotar, pelo card (Atribuir a e Prazo), sem Prazo fatal
   banco.escritas.length = 0;
-  await p.click(".un-tq .un-mais");
-  await p.fill('[data-pcm="titulo"]', "ligar para conferir o CNIS");
-  await p.fill('[data-pcm="prazo"]', iso(5));
-  await p.click("#pcm-ok");
-  await p.waitForTimeout(500);
-  const wT = banco.escritas.find(x => x.m === "POST" && x.t === "tarefas");
-  conf("Tarefa grava a tarefa do cliente sem caso, com a data", wT && wT.corpo.cliente_id === E && wT.corpo.caso_id === null && wT.corpo.prazo === iso(5));
-  conf("e a tarefa aparece na coluna, com Feita", /ligar para conferir o CNIS/.test(await txt(".un-tq")) && /Feita/.test(await txt(".un-tq")));
-  // o Escrever da unidade: a anotação fica no cliente já distribuída (sem caso a que levá-la, não acende o "para distribuir")
+  const unTa = p.locator(".un-notas .an-esc textarea");
+  await unTa.fill("Ligar para conferir o CNIS");
+  conf("o card da unidade tem Atribuir a e Prazo, sem Prazo fatal", await p.locator(".un-notas .pa-tf-op").isVisible() && await p.locator(".un-notas [data-pc=pa-fatal]").count() === 0);
+  const amanha = await p.locator(".un-notas [data-pc=pa-dia]").last().getAttribute("data-data");
+  await p.locator(".un-notas [data-pc=pa-dia]").last().click();
+  await p.locator(".un-notas .an-esc .btn-mini.forte").click();
+  await p.waitForTimeout(600);
+  const wT = banco.escritas.find(x => x.m === "POST" && x.t === "tarefas"), cT = wT && [].concat(wT.corpo)[0];
+  conf("Anotar com prazo grava a tarefa do cliente sem caso, de quem escreve", cT && cT.cliente_id === E && cT.caso_id === null && cT.prazo === amanha && !!cT.particular_de);
+  conf("e a tarefa aparece na coluna, com Feita", /Ligar para conferir o CNIS/.test(await txt(".un-tq")) && /Feita/.test(await txt(".un-tq")));
+  // sem pessoa e sem prazo, o Anotar grava a anotação no cliente já distribuída (não acende o "para distribuir")
   banco.escritas.length = 0;
-  await p.click(".un-notas .un-mais");
-  await p.waitForSelector("#ar-texto");
-  await p.fill("#ar-texto", "Cliente pediu retorno por telefone em janeiro.");
-  await p.click('button[onclick="salvarAnotacaoRapida()"]');
+  await p.locator(".un-notas .an-esc textarea").fill("Cliente pediu retorno por telefone em janeiro.");
+  await p.locator(".un-notas .an-esc .btn-mini.forte").click();
   await p.waitForTimeout(900);
   const wEs = banco.escritas.filter(x => x.m === "PATCH" && x.t === "clientes").pop(), nEs = wEs && ((wEs.corpo.campos || {}).atendimento || []).slice(-1)[0];
-  conf("Escrever na unidade grava a anotação já distribuída: o botão Anotações rápidas não acende e a coluna a mostra", nEs && nEs.origem === "rapida"
-    && nEs.distribuida && nEs.distribuida.unidade === true && await p.evaluate(() => !document.querySelector(".det-notas.on"))
+  conf("Anotar sem card grava a anotação já distribuída: o botão Anotações rápidas não acende e a coluna a mostra", nEs
+    && nEs.distribuida && nEs.distribuida.unidade === true && await p.evaluate(() => !document.querySelector(".det-notas.on")) && !banco.escritas.some(x => x.t === "tarefas")
     && /retorno por telefone em janeiro/.test(await txt(".un-notas")));
   // mais de seis datas: o ver todos abre a lista inteira
   await p.evaluate(c => { for (let n = 1; n <= 5; n++) D.tarefas.push({ id: "tx" + n, cliente_id: c, caso_id: null, titulo: `📌 x: tarefa ${n}`, prazo: new Date(Date.now() + (50 + n) * 864e5).toISOString().slice(0, 10) }); repintarFicha(); }, E);
