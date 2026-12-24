@@ -303,7 +303,9 @@ function faseEfetiva(k){
   if(f && f!=="outro") return f;
   // F981 · o MS impetrado para destravar o recurso não tira o caso do Conselho: com recurso no CRPS e apenas mandado de
   // segurança, a fase é o Conselho e o MS corre como trilha paralela (quadro do CRPS e cartão Judicial do MS)
-  const rec = crpsNups(k).length || k.ro_protocolado_em || k.re_protocolado_em, ps = processosDoCaso(k);
+  // F1441 · o processo marcado como de outro advogado (nosso: false) é apenas acompanhado e não faz do caso um caso judicial:
+  // a ação antiga de outro advogado escondia o cartão do INSS do pedido novo (caso relatado pelo Paulo, 24.12.2026)
+  const rec = crpsNups(k).length || k.ro_protocolado_em || k.re_protocolado_em, ps = processosDoCaso(k).filter(p=>p.nosso);
   if(ps.length && !(rec && ps.every(p=>p.papel==="ms"))) return "judicial";
   if(rec) return "conselho";
   if((k.protocolos||[]).length || k.der) return "inss";

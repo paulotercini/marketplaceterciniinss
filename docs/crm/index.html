@@ -7594,7 +7594,14 @@ html[data-tema="v10"] .pcf-docs-l{list-style:none;margin:0;padding:0;display:fle
 html[data-tema="v10"] .pcf-docs-l li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 html[data-tema="v10"] .pcf-doc{flex:1 1 160px;min-width:0;text-align:left;background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--p-azul-2);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 html[data-tema="v10"] .pcf-acoes{display:flex;justify-content:flex-end;margin-top:10px}
-html[data-tema="v10"] .esq-encerrar{display:flex;justify-content:flex-start;margin-top:10px}
+html[data-tema="v10"] .esq-encerrar{display:flex;justify-content:flex-start;margin-top:10px;gap:8px}
+/* F1441 · janela Cartões do caso: uma chave por cartão e, com mais de um pedido no órgão, uma por pedido */
+.jc-tit{margin:0 0 6px}.jc-lista,.jc-peds{list-style:none;margin:0;padding:0}
+.jc-lin{padding:10px 0;border-top:1px solid var(--p-cinza-2)}
+.jc-cab,.jc-peds li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.jc-cab .adx-chave,.jc-peds .adx-chave{margin-left:0}
+.jc-nome{min-width:80px}.jc-modo{font-size:12px;color:var(--p-cinza-43)}
+.jc-peds{margin:8px 0 0 18px}.jc-peds li{padding:4px 0}
 /* F1007 · Importante no formato do Microsoft To Do */
 html[data-tema="v10"] #conteudo-meio .ag-linha.imp-todo{min-height:54px;padding-top:6px;padding-bottom:6px}
 html[data-tema="v10"] #conteudo-meio .ag-linha.imp-todo .ag-txt{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal;overflow-wrap:anywhere}
@@ -15038,7 +15045,7 @@ function registrarSubs(k, gs){
   patchCaso(k.id, {processos}).then(()=>{ k.processos = processos; }).catch(()=>novos.forEach(g=>_subRegistrado.delete(`${k.id}|${soDig(g.num)}`)));
 }
 function dbAndGrupos(k, ands, fase, par){ const gs = gruposDoCaso(k, ands, fase); if(fase==="judicial") registrarSubs(k, gs);
-  return gs.map(g=>dbAndamento(k, ands, fase, par, g)).join(""); }
+  return gs.filter(g=>pedidoLigado(k, fase, g)).map(g=>dbAndamento(k, ands, fase, par, g)).join(""); }
 async function dbSubDesfazer(id, chave){
   const k = (D.casos||[]).find(x=>x.id===id); if(!k) return;
   const ronda = {...(k.ronda||{}), subs_desfeitos:[...new Set([...(((k.ronda||{}).subs_desfeitos)||[]), chave])]};
@@ -15087,6 +15094,42 @@ async function alternarCartao(id, f){
   if(!(f in mao)) mao[f] = true; else if(mao[f]) mao[f] = false; else delete mao[f];
   const trilha = {...trilhaDe(k), cartoes:mao};
   await patchCaso(id, {trilha}); k.trilha = trilha; repintarFicha();
+}
+// F1441 · botão Cartões ao lado do Encerrar (pedido do Paulo, 24.12.2026): liga e desliga os cartões INSS, CRPS e Judicial
+// do caso e, quando há mais de um pedido no mesmo órgão, cada pedido. Desligar só esconde: andamentos, documentos e coleta
+// seguem iguais. O cartão sem escolha à mão segue a fase do caso (automático); o Automático devolve a escolha ao CRM.
+const pedidosDe = k => trilhaDe(k).cartoes_ped || {};
+const chavePedido = (fase, g) => `${fase}:${g && g.chave || "principal"}`;
+const pedidoLigado = (k, fase, g) => !g || pedidosDe(k)[chavePedido(fase, g)] !== false;
+const botaoCartoes = k => `<button type="button" class="btn-mini" onclick="janelaCartoes('${k.id}')" title="Ligar ou desligar os cartões INSS, CRPS e Judicial deste caso">Cartões<span class="sr-only"> do caso</span></button>`;
+function swCartao(on, onclick, rot){
+  return `<button type="button" class="adx-chave${on ? " on" : ""}" role="switch" aria-checked="${on}" aria-label="${esc(rot)}" title="${on ? "Desligar: o cartão sai da tela, os dados ficam" : "Ligar: o cartão volta à tela"}" onclick="${onclick}"><i></i>${on ? "Ligado" : "Desligado"}</button>`;
+}
+function janelaCartoes(id){
+  const k = D.casoPorId.get(id); if(!k) return;
+  const ands = andsDoCaso(k), {liga} = cartoesDoCaso(k, ands), mao = trilhaDe(k).cartoes || {}, ped = pedidosDe(k);
+  const linhas = CARTOES_CASO.map(([f, r])=>{
+    const on = !!liga(f), gs = gruposDoCaso(k, ands, f).filter(Boolean);
+    const modo = f in mao ? `<button type="button" class="btn-mini" onclick="definirCartao('${id}','${f}',null)" title="Devolver ao CRM a escolha deste cartão, pela fase do caso">Automático</button>`
+      : `<span class="jc-modo">automático, pela fase do caso</span>`;
+    const subs = on && gs.length>1 ? `<ul class="jc-peds">${gs.map(g=>{ const c = chavePedido(f, g), pon = ped[c] !== false, rot = g.rot || "Principal";
+      return `<li><span class="jc-nome" title="${esc(g.dica||rot)}">${esc(rot)}</span>${swCartao(pon, `definirPedido('${id}','${c}',${!pon})`, `${r}: ${rot}`)}</li>`; }).join("")}</ul>` : "";
+    return `<li class="jc-lin"><div class="jc-cab"><b class="jc-nome">${r}</b>${swCartao(on, `definirCartao('${id}','${f}',${!on})`, `Cartão ${r}`)}${modo}</div>${subs}</li>`;
+  }).join("");
+  caixa(`<div role="dialog" aria-labelledby="jc-t"><h3 id="jc-t" class="jc-tit">Cartões do caso</h3>
+    <p class="meio-sub">Desligar tira o cartão da tela; andamentos, documentos e coleta continuam guardados. Com mais de um pedido no mesmo órgão, cada pedido tem a própria chave.</p>
+    <ul class="jc-lista">${linhas}</ul></div>`);
+}
+async function gravarTrilhaCartoes(id, mudar){
+  const k = D.casoPorId.get(id); if(!k) return;
+  const corpo = {trilha:{...trilhaDe(k), ...mudar(trilhaDe(k))}};
+  await patchCaso(id, corpo); histCaso(k, corpo); Object.assign(k, corpo); repintarFicha(); janelaCartoes(id);
+}
+function definirCartao(id, f, v){
+  return gravarTrilhaCartoes(id, t=>{ const mao = {...(t.cartoes||{})}; if(v===null) delete mao[f]; else mao[f] = v; return {cartoes:mao}; });
+}
+function definirPedido(id, c, v){
+  return gravarTrilhaCartoes(id, t=>{ const ped = {...(t.cartoes_ped||{})}; if(v) delete ped[c]; else ped[c] = false; return {cartoes_ped:ped}; });
 }
 // F1093 · o Escrever mora dentro do cartão Andamentos do Escritório, logo abaixo do título (pedido do Paulo, 05.12.2026):
 // a anotação vai para esse cartão; Prazos e tarefas fica acima dele.
@@ -16232,7 +16275,7 @@ function cartaoDocsImprimir(k){
 function botaoEncerrarEsq(k){
   if(!k || k.fase==="encerrado" || k.fase==="pagamento") return "";
   if(ehPreCaso(k)) return podeAtender() ? `<div class="esq-encerrar"><button type="button" class="btn-mini" onclick="moverPreCaso('${k.cliente_id}','${k.id}','arquivo')" title="encerrar o pré-caso sem gerar caso, com o motivo">Encerrar<span class="sr-only"> o pré-caso</span></button></div>` : "";
-  return `<div class="esq-encerrar"><button type="button" class="btn-mini" onclick="janelaEncerrar('${k.id}')" title="encerrar: resultado, motivo e honorários">Encerrar<span class="sr-only"> o caso</span></button></div>`;
+  return `<div class="esq-encerrar"><button type="button" class="btn-mini" onclick="janelaEncerrar('${k.id}')" title="encerrar: resultado, motivo e honorários">Encerrar<span class="sr-only"> o caso</span></button>${botaoCartoes(k)}</div>`;
 }
 function incluirModeloFormacao(){
   caixa(`<div class="adr-modal" role="dialog" aria-labelledby="mf-t">
@@ -46637,7 +46680,9 @@ function faseEfetiva(k){
   if(f && f!=="outro") return f;
   // F981 · o MS impetrado para destravar o recurso não tira o caso do Conselho: com recurso no CRPS e apenas mandado de
   // segurança, a fase é o Conselho e o MS corre como trilha paralela (quadro do CRPS e cartão Judicial do MS)
-  const rec = crpsNups(k).length || k.ro_protocolado_em || k.re_protocolado_em, ps = processosDoCaso(k);
+  // F1441 · o processo marcado como de outro advogado (nosso: false) é apenas acompanhado e não faz do caso um caso judicial:
+  // a ação antiga de outro advogado escondia o cartão do INSS do pedido novo (caso relatado pelo Paulo, 24.12.2026)
+  const rec = crpsNups(k).length || k.ro_protocolado_em || k.re_protocolado_em, ps = processosDoCaso(k).filter(p=>p.nosso);
   if(ps.length && !(rec && ps.every(p=>p.papel==="ms"))) return "judicial";
   if(rec) return "conselho";
   if((k.protocolos||[]).length || k.der) return "inss";
@@ -50558,7 +50603,7 @@ function blocoFatos(k){
     <div class="fatos-topo">
       <h3>${esc(tituloCaso(k))}</h3>
       ${/* F1229 · o Encerrar no alto do caso, ao lado do título (pedido do Paulo, 13.12) */""}${k.fase!=="encerrado" && !ehPreCaso(k) && k.fase!=="pagamento"
-        ? `<button class="btn-mini" onclick="janelaEncerrar('${k.id}')" title="encerrar: resultado, motivo e honorários">Encerrar<span class="sr-only"> o caso</span></button>` : ""}
+        ? `<button class="btn-mini" onclick="janelaEncerrar('${k.id}')" title="encerrar: resultado, motivo e honorários">Encerrar<span class="sr-only"> o caso</span></button>${botaoCartoes(k)}` : ""}
       ${/* F69 · a espécie mora NA FRENTE do nome (só o B+número), com o ✎
            abrindo a lista das espécies cabíveis — o quadro ESPÉCIE saiu */""}
       <span class="esp-cod" id="fx-especie-${k.id}">${k.especie
