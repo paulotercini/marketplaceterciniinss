@@ -360,7 +360,14 @@ async function enviarZap(){
     const c = zapConvs.find(x=>x.id===conv);
     if(c){ c.bot_ativo=false; }
   }
-  if(zapAberta===conv){ zapResponder = null; await abrirConversa(conv); focarCampoZap(); }
+  // F1419 · depois de enviar, lê só o que mudou (recarregar a conversa inteira segurava a mensagem seguinte)
+  if(zapAberta===conv){
+    const res = zapResponder; zapResponder = null; focarCampoZap();
+    const c = zapConvs.find(x=>x.id===conv);
+    if(!zapNota && c && c.nao_lidas){ c.nao_lidas = 0; pintarListaZap(); }   // F480
+    await recarregarMsgs();
+    if(res && zapAberta===conv) pintarConversaGuardando();   // tira a citação que ficou
+  }
   if(zapNota) aviso("Anotado — só a equipe vê 🕵", false);
   else if(estadoPonte().txt!=="WhatsApp conectado")
     aviso("Guardado na fila — a ponte está fora do ar e envia quando voltar", false);
@@ -482,11 +489,12 @@ function usarModeloZap(m){
   document.querySelectorAll("[data-zk]").forEach(b=>b.onclick=()=>poe(ks[+b.dataset.zk]));
 }
 // o trecho entre chaves que ficou é o dado que o CRM não tem: trava o Enviar e diz qual falta
-function travaZap(){
+function travaZap(semAltura){
   const t = document.getElementById("zap-txt"), b = document.getElementById("zap-enviar"), av = document.getElementById("zap-falta");
   if(!t || !b) return;
   t.closest(".ze-linha")?.classList.toggle("ze-vazio", !t.value);   // F573: no lugar do :has(:placeholder-shown)
-  t.style.height="auto"; t.style.height = Math.min(t.scrollHeight, 176)+"px";   // F883: cresce com o texto, também quando o texto entra sem digitação (sugestão, modelo, rascunho); teto de 8 linhas e rola
+  if(!semAltura){ t.style.height="auto"; t.style.height = Math.min(t.scrollHeight, 176)+"px";   // F883: cresce com o texto, também quando o texto entra sem digitação (sugestão, modelo, rascunho); teto de 8 linhas e rola
+  }
   const faltam = zapNota ? [] : [...new Set((t.value||"").match(RX_CAMPO_ZAP)||[])];
   b.disabled = !!faltam.length;
   if(av){ av.hidden = !faltam.length; av.textContent = faltam.length ? `Preencha ou apague antes de enviar: ${faltam.join(", ")}` : ""; }
