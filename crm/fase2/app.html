@@ -3210,13 +3210,14 @@ html[data-tema="v10"] .sub-menu{width:100%;gap:0;margin:-14px -22px 14px;padding
   border-bottom:1px solid var(--borda);background:var(--p-branco);align-items:stretch}
 html[data-tema="v10"] .sub-menu::before{content:"SEÇÕES";align-self:center;margin-right:8px;border:1px solid var(--borda);border-radius:4px;padding:1px 6px;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--cinza-claro)}
 html[data-tema="v10"] .sub-menu:has(button[onclick*="irSubAba"])::before{content:"CASO"}
-html[data-tema="v10"] .sub-menu:has(button[onclick*="irSubCad"])::before{content:"CADASTRO"}
+html[data-tema="v10"] .sub-menu:has(button[onclick*="irSubCad"])::before{display:none}
+html[data-tema="v10"] .ia-barra+.sub-menu:has(button[onclick*="irSubCad"]){margin-top:8px}
 html[data-tema="v10"] .sub-menu:has(button[onclick*="irSubDireito"])::before{content:"ANÁLISE"}
 html[data-tema="v10"] .sub-menu.fontes::before{content:"FONTE"}
 html[data-tema="v10"] .sub-menu .trilho-mais{align-self:center;margin-left:auto}
 /* F165 · o + atendimento em destaque: é por ele que o colaborador começa */
-html body .sub-menu .trilho-mais.atend-novo{background:var(--azul);border-color:var(--azul);color:var(--p-branco);font-weight:700;padding:6px 14px;font-size:13px}
-@media (hover:hover) and (pointer:fine){html body .sub-menu .trilho-mais.atend-novo:hover{filter:brightness(1.1)}}
+html body :is(.sub-menu,.idf-acoes) .trilho-mais.atend-novo{background:var(--azul);border-color:var(--azul);color:var(--p-branco);font-weight:700;padding:6px 14px;font-size:13px}
+@media (hover:hover) and (pointer:fine){html body :is(.sub-menu,.idf-acoes) .trilho-mais.atend-novo:hover{filter:brightness(1.1)}}
 html[data-tema="v10"] .sub-menu button{border:none;background:none;border-radius:0;border-bottom:2px solid transparent;margin-bottom:-1px;
   padding:8px 10px 8px;font-size:13px;font-weight:500;color:var(--cinza)}
 @media (hover:hover) and (pointer:fine){html[data-tema="v10"] .sub-menu button:hover{color:var(--texto)}}
@@ -5422,7 +5423,27 @@ path.adp-car{stroke:var(--azul)}path.adp-ida{stroke:var(--prox,var(--p-laranja-4
 .rc-grupo>summary{cursor:pointer;min-height:24px}
 /* Identificação */
 .idf-comp .adr-barra{flex:3 1 260px}
-.idf-chips{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}
+html .idf-grade>.idf-obs{grid-column:1/-1}
+/* F1414 · estrutura da Identificação (Paulo, 23.12.2026): o botão neutro dentro de .form-linha não herda o fundo cheio, e a linha que não cabe desce inteira */
+html .form-linha button.cad-mini{background:var(--p-branco);color:var(--texto);border:1px solid var(--p-cinza-4);font-weight:500}
+html body :is(.idf-acoes .cad-mini,.idf-card .btn-mini,.idf-dossie .cad-mini){color:var(--texto);border-color:var(--p-cinza-4);min-height:40px;border-radius:8px}
+.idf-card .cad-campo:has(>.cad-v>.cad-mini){display:flex;flex-flow:row wrap;justify-content:flex-start}
+.idf-card .cad-campo:has(>.cad-v>.cad-mini)>label{flex:none;min-width:118px;white-space:nowrap}
+.idf-card .cad-campo:has(>.cad-v>.cad-mini)>.cad-v{flex:1 1 auto}
+.idf-card .cad-v>.cad-apoio{width:0;min-width:100%}
+.idf-card .cad-tel::before{content:"";order:3;flex-basis:100%}
+.idf-card .cad-tel>[onclick^="zapDoTelefone("]{order:1}.idf-card .cad-tel>[onclick^="removerTelefone("]{order:2}
+.idf-card .cad-tel>:is(.cad-tag,.cad-tel-obs,[onclick^="marcarZap("]){order:4}
+html .parentes-lista{flex-direction:column;align-items:stretch}
+.par-it{display:flex;align-items:center;gap:8px;min-width:0}
+html .par-it>.chip{flex:0 1 auto;min-width:0;margin:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.par-it>.cad-lap{flex:none;margin-left:auto}
+html body .idf-card :is(#cad-tel-novo,#cad-tel-obs,[id$="-par-rel"],[id$="-par-tel"]){padding-left:6px;padding-right:6px}
+.idf-mais>.idf-card+.idf-card,.idf-mais>.idf-dossie{margin-top:16px}
+.idf-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+html body .idf-acoes .cad-mini{min-height:40px;padding:0 14px;margin:0;font-size:13px}
+html body .idf-acoes .trilho-mais.atend-novo{min-height:40px;margin:0}
+.idf-chips{flex:1 1 50%;display:flex;flex-wrap:wrap;gap:8px}
 .idf-chip{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--p-vermelho-2);color:var(--p-vermelho-18);font:600 13px var(--f-ui,inherit);cursor:pointer}
 .idf-chip:focus-visible{outline:2px solid var(--p-vermelho-18);outline-offset:2px}
 .cad-grade.idf-grade{grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
@@ -5664,7 +5685,7 @@ html[data-tema="v10"] .adr-bt{min-height:40px;padding:0 14px;border-color:var(--
 html[data-tema="v10"] .adr-bt.adr-primario,html[data-tema="v10"] .adr-primario{color:var(--p-branco);border-color:var(--azul)}
 html[data-tema="v10"] .adr-bt:active,html[data-tema="v10"] .fc-caso:active{transform:scale(.97)}
 @media (hover:hover) and (pointer:fine){html[data-tema="v10"] .adr-bt:not(.adr-primario):hover{border-color:var(--azul)}}
-html[data-tema="v10"] body .sub-menu .trilho-mais.atend-novo{min-height:36px;padding:0 14px;border-radius:8px;font:500 13px var(--f-ui);margin-bottom:4px;white-space:nowrap}
+html[data-tema="v10"] body :is(.sub-menu,.idf-acoes) .trilho-mais.atend-novo{min-height:36px;padding:0 14px;border-radius:8px;font:500 13px var(--f-ui);margin-bottom:4px;white-space:nowrap}
 html[data-tema="v10"] .idf-card .cad-mini{min-height:40px;border-radius:8px;border-color:var(--p-cinza-4);font-weight:500;color:var(--texto)}
 html[data-tema="v10"] .caso-esq .fp-tit,html[data-tema="v10"] .outras-abas h3{font-size:15px;font-weight:500;font-family:var(--f-ui);color:var(--texto)}
 html[data-tema="v10"] .per-topo .adr-sub{font-size:12px;color:var(--cinza)}
@@ -8607,6 +8628,12 @@ html[data-sem-cad] .cad-campo > label{cursor:default}
 .cad-campo .cad-lap{padding:4px}
 .app.celular .cad-cop{padding:8px 0}
 .app.celular .cad-campo[onclick] > label{min-height:44px}
+/* F1410 · a estrela Importante acesa é amarela em todas as telas (Paulo, 23.12.2026); o contorno âmbar a destaca do fundo claro */
+html[data-tema] :is(.acao-card.on:is([data-estrela],[data-estrela-cli],[data-estrela-t]),.det-imp.on:not(.det-notas,.det-grav,.det-pasta),.pcl-imp.on,.tq-imp.on,.tl-sinal.imp.on,.an-est[aria-pressed="true"],span.an-imp,.an-imp[aria-pressed="true"],.lista-item[data-v="importante"] .ic,.ic-imp,#z#z) svg path{fill:var(--p-ambar-8);stroke:var(--p-laranja-32)}
+.det-imp.on:not(.det-notas,.det-grav,.det-pasta){border-color:var(--p-ambar-8);background:var(--p-ambar-4)}
+/* F1412 · a idade em letra pequena logo abaixo do nome, na ficha e no painel lateral */
+.cli-idade{white-space:nowrap;font-size:12px;font-weight:400;line-height:1.3;color:var(--cinza)}
+#pcli .pcl-quem{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 </style>
 </head>
 <body>
@@ -11519,7 +11546,7 @@ function tituloLista(rot){
   document.getElementById("app")?.classList.remove("zap-conv-aberta");
   const i = rot.indexOf(" ");
   const ic = i>0 ? svgIc(rot.slice(0,i), 19) : null;
-  if(ic) h.innerHTML = `<span class="ic" aria-hidden="true">${ic}</span><span class="h1-txt">${esc(rot.slice(i+1))}</span>`;
+  if(ic) h.innerHTML = `<span class="ic${rot.startsWith("⭐") ? " ic-imp" : ""}" aria-hidden="true">${ic}</span><span class="h1-txt">${esc(rot.slice(i+1))}</span>`;
   else h.textContent = rot;
 }
 
@@ -14354,7 +14381,7 @@ async function pcliMontar(){
     ${pclOrigem(tq)}
     ${k ? `<section class="pcl-cx"><h3>Atribuição</h3><div class="pcl-seg" role="group" aria-label="Atribuir a">${equipeAtiva().filter(c=>c.nome!=="Todos").map(c=>`<button type="button" data-pc="para" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" style="--av:${c.cor}"${atr.includes(c.id) ? ` class="on" aria-pressed="true"` : ` aria-pressed="false"`}${podeGravarCaso() ? "" : " disabled"}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></section>` : ""}`;
   else p.innerHTML = `${tf ? pclTarefa(tq, it, mov) : `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>`}
-    <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>
+    <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><span class="pcl-quem"><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>${idadeHtml(cli.dn)}</span>
       ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${/* F1007 · a ⭐ entre o nome e o WhatsApp (pedido do Paulo, 03.12.2026) */""}${podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${estrelaCliAcesa(cli.id)?" on":""}" data-pc="estrela" title="${esc(dicaEstrela("Importante", marcadasDoCliente(cli.id)))}" aria-label="Importante" aria-pressed="${estrelaCliAcesa(cli.id)}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}${/* F875/F880 · a Pasta ao lado do WhatsApp, também no celular (pedido do Paulo, 29.11.2026) */""}<button type="button" class="pcl-ic pcl-pasta" data-pc="pasta" title="${celular() ? "Abrir a pasta do cliente no Google Drive" : "Abrir a pasta do cliente no Windows Explorer"}">${CAD_IC.pasta}<span class="sr-only">Pasta</span></button><button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
       <div class="pcl-tags">${k && k.especie ? `<span class="pcl-tag">${esc(k.especie)}</span>` : ""}${lista ? `<span class="pcl-tag pcl-lis">${esc(lista)}</span>` : ""}</div>
       <div class="pcl-dados">
@@ -28034,7 +28061,7 @@ function pintarFicha(){
         ${(u=>u?`<img class="avatar foto-zap" src="${esc(u)}" alt="foto de ${esc(c.nome)} no WhatsApp" title="foto do WhatsApp — clique para ampliar" onclick="verFotoGrande(this.src)">`
           :`<span class="avatar" style="--av:${corDoNome(c.nome)}">${esc(c.nome[0])}</span>`)(fotoDoCliente(c.id))}<h2 onclick="copiar('${escJs(c.nome)}','Nome copiado')">${esc(c.nome)}</h2>
         <span class="cli-casos-seta" role="button" title="ver os casos deste cliente e em que lista está cada um" onclick="menuCasosDoCliente(event,'${cliId}')">▾</span>${/* F1180 · a etapa fora do Casos ao lado do nome */ (unCli || formCli) && temaV10() && !celular() ? stCli : ""}
-      </span>${temaV10() && celular() ? linhaAdvogado(c, chipParceria(c, ks)) : ""}</span>
+      </span>${idadeHtml(c.dn)}${temaV10() && celular() ? linhaAdvogado(c, chipParceria(c, ks)) : ""}</span>
       ${/* F278 · o copiar o nome volta ao lado do nome (pedido do Paulo, 25.10.2026) */""}
       ${/* F101 · a parceria ao lado do nome, só quando existe: quem abre a
            ficha vê de cara que o caso é dividido com outro advogado */""}
@@ -28062,7 +28089,7 @@ function pintarFicha(){
       ${/* abas em pivot claro (espec. 7.2): texto limpo, sem emoji de ícone */""}
       ${/* Documentos saiu do menu (08.98): ele é passo do atendimento, e o
            atendimento começa no Cadastro — o botão está lá dentro */""}
-      <button class="mt ${abaAtiva===0?"on":""}" data-vv="0">Identificação${pontoAba(casoSel && D.casoPorId.get(casoSel), "cad")}</button>
+      <button class="mt ${abaAtiva===0?"on":""}" data-vv="0">Identificação${/* F1413 · sem aviso de dado que falta: a tela abre com a porcentagem do cadastro (Paulo, 23.12.2026) */""}</button>
       ${/* ⚖️ F48 · sempre visível: cliente sem análise vê o convite a fazer
            a primeira — é assim que o histórico começa a existir */""}
       ${/* F171 · a Análise de Direito mudou-se para dentro do Cadastro */""}
@@ -28462,20 +28489,22 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
   if(tela && cd==="identificacao") cd = "pa";   // F1173 · a trilha única começa no Primeiro atendimento e segue para a Análise   // F1172 · a tela do Atender é uma etapa só: a Análise de Direito, com o Primeiro atendimento dentro
   if(tela) for(const v of Object.keys(vis)) if(v!=="identificacao" && !ATEND_SUBS.has(v)) vis[v] = false;
   if(soIdentificacao()) for(const v of Object.keys(vis)) vis[v] = v==="identificacao";   // F249 · primeiro acesso; F355 · e o nível 1
+  // F1169 · o Atender mora no caso em formação (Casos), não na Identificação
+  const btAtend = soIdentificacao() || !podeAtender() || pcsVivos.length ? "" : `<button class="trilho-mais atend-novo"
+        title="abrir um atendimento novo — pode virar caso novo ou só lembrete"
+        onclick="novoAtendimento('${c.id}')">+ atendimento</button>`;
   return `
     ${tela ? cabecalhoAtendimento(c, cd, vis) : ""}
-    <div class="sub-menu" style="width:100%">
+    ${/* F1413 · na Identificação a linha repetia o menu e saiu (Paulo, 23.12.2026); o + atendimento foi para o cartão da porcentagem */""}
+    ${cd==="identificacao" ? "" : `<div class="sub-menu" style="width:100%">
       ${/* F277 · fora da tela de atendimento, o Cadastro é só a Identificação (pedido do Paulo); o que se abriu por um atalho
            (Documentos pelo "Nas outras abas") aparece enquanto está aberto */""}
       ${SUB_CAD.filter(([v])=>vis[v] && !tela && (v==="identificacao" || v===cd))
         .map(([v,r])=>`<button class="${cd===v?"on":""}" onclick="irSubCad('${v}')">${r}${
         v==="direito"&&analisesDe(c.id).length?` (${analisesDe(c.id).length})`:""}${
         v==="anotacoes"&&semCaso?` <span class="meio-sub">•</span>`:""}</button>`).join("")}
-      ${soIdentificacao() || !podeAtender() ? "" : !pcsVivos.length ? `<button class="trilho-mais atend-novo" style="align-self:center;margin-left:auto"
-        title="abrir um atendimento novo — pode virar caso novo ou só lembrete"
-        onclick="novoAtendimento('${c.id}')">+ atendimento</button>`
-        : ""}${/* F1169 · o Atender mora no caso em formação (Casos), não na Identificação */""}
-    </div>
+      ${btAtend}
+    </div>`}
     ${/* F176 · cliente mantido em Escritório: as três saídas no topo */""}
     ${/* F220 · na tela de atendimento o Desfecho e a Documentos fazem o papel da barra */""}
     ${!tela && (cd==="anotacoes"||cd==="direito") && (!ks.some(k=>k.fase!=="encerrado") || ks.some(k=>k.fase==="escritorio") || pcsVivos.length>0)
@@ -28492,38 +28521,7 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
          data que chega, não dado de cadastro (pedido do Paulo) */""}
     ${civilDoDossieCaixa(c)}
     ${qualificacaoCaixa(c)}
-    ${fichaIdentificacao(c, creds)}
-    ${(()=>{
-      return `
-    ${/* segundo cartão: quem este cliente é para o INSS e a quem ele se liga.
-         Eram três blocos soltos, cada um com moldura própria, empilhados
-         abaixo do cartão. Agora falam a mesma língua visual do de cima. */""}
-    ${/* F164 · o cartão inteiro só abre no ＋ (pedido do Paulo: tela limpa) */""}
-    ${/* F1167 · Parentes e amigos subiu para o lado do Contato (36-ficha) */""}
-    <details id="mais-opcoes" style="margin-top:14px"><summary style="cursor:pointer;color:var(--cinza)"><span class="cad-ic">${CAD_IC.engren}</span> Observações, pasta do Drive e agendamento</summary>
-      ${/* F23 · a credencial saiu daqui (a senha do Meu INSS já se cadastra no
-           próprio campo da grade). No lugar, o registro avulso: a observação
-           que não é andamento de caso nenhum — "prefere ligação de tarde",
-           "surdo do ouvido esquerdo", "quem ajuda é o sobrinho José". */""}
-      ${anEscrever("Escrever sobre o cliente", `id="ra-texto" title="Observação do cliente, que não é de caso nenhum"`, `onclick="novoRegistroAvulso('${c.id}')"`)}
-      ${((c.campos||{}).registros||[]).length ? anHtml("reg-"+c.id, ()=>anDeLista(((c.campos||{}).registros||[]).map((r, i)=>({...r, autor_id:r.quem,
-        est:anEstJs(c.id, "registros", r, i), itens:r.quem===eu.id ? [anIt("Apagar", `apagarRegistroAvulso('${c.id}',${i})`, " perigo")] : []}))), {casos:[], dias:AN_DIAS}) : ""}
-      <div class="form-linha">
-        <input id="pd-url" placeholder="colar o link da pasta deste cliente no Drive (opcional — sem link, a busca é pelo nome)"
-          value="${esc((c.campos||{}).pasta_drive||"")}" style="flex:1;min-width:260px">
-        <button onclick="salvarPasta('${c.id}')" title="Vincular pasta">Vincular<span class="sr-only"> pasta</span></button>
-      </div>
-      <div class="form-linha" style="align-items:center">
-        <span style="font-size:13px;color:var(--cinza)">${CAD_IC.agenda} Agendar atendimento:</span>
-        <select id="ag-tipo"><option value="002">002: cliente antigo</option><option value="001">001: cliente novo</option></select>
-        <input type="date" id="ag-data"><input type="time" id="ag-hora" value="09:00">
-        <button onclick="agendarAtendimento('${c.id}')" aria-label="Abrir no Google Agenda">${iconeFonte("gcal")} Abrir</button>
-        <button class="btn-mini" onclick="irSubCad('documentos')"
-          title="a lista do benefício, sugerida pelo sistema — marcar, imprimir e cada item vira checklist do caso">${CAD_IC.doc} documentos para trazer</button>
-      </div>
-      <p style="margin-top:8px;font-size:12px;color:var(--cinza)">Toda visualização de senha é registrada (quem e quando).</p>
-    </details>`;
-    })()}`}
+    ${fichaIdentificacao(c, creds, btAtend)}`}
     ${/* F1169 · os cartões da formação (documentos, assinaturas, Criar e Encerrar) moram na tela de formação, aberta pelo Atender */""}
     ${tela && cd==="direito" ? (q=>{ const k = q && q.caso_id && D.casoPorId.get(q.caso_id); return k ? `<div class="pcf-na-tela">${gerarPcHtml(k)}</div>` : ""; })(preCasoAberto(c)) : ""}
     ${tela ? conversaAtendimento(c) : ""}`;
@@ -32837,6 +32835,14 @@ function idadeEm(dn, dataIso){
   let anos=h[0]-a;
   if(h[1]<m || (h[1]===m && h[2]<d)) anos--;
   return anos>=0 && anos<130 ? anos : null;
+}
+// F1412 · a idade completa sob o nome do cliente: "Idade: 54 anos, 03 meses e 22 dias" (pedido do Paulo, 23.12.2026).
+// Mês sem o dia do nascimento (29/02, dia 31) completa-se no dia 1º seguinte, como em idadeEm e mesesDeVida
+function idadeHtml(dn){
+  const anos=idadeDe(dn), m=mesesDeVida(dn); if(anos==null || m==null) return "";
+  const [a,me,d]=dnIso(dn).split("-").map(Number), ult=new Date(a, me-1+m, d, 12); if(ult.getDate()!==d) ult.setDate(1);
+  const dias=Math.round((new Date(hoje()+"T12:00:00")-ult)/864e5), n2=(n,um,mais)=>`${String(n).padStart(2,"0")} ${n===1?um:mais}`;
+  return `<span class="cli-idade">Idade: ${anos} ${anos===1?"ano":"anos"}, ${n2(m%12,"mês","meses")} e ${n2(dias,"dia","dias")}</span>`;
 }
 // ── Homem ou mulher pelo primeiro nome ───────────────────────────────────
 // O sistema decide sozinho, e a decisão vale para calcular a aposentadoria
@@ -45359,7 +45365,7 @@ function barraPergunteIA(k, tema="", cliId=""){
   return `<form class="ia-barra" onsubmit="event.preventDefault();perguntarIA('${chave}',this.q.value,'${tema}')">
     <span class="ia-ic" aria-hidden="true">${IC_SVG.claude}</span>
     <input name="q" autocomplete="off" placeholder="${celular() ? "Pergunte à IA" : ph}" aria-label="${ph}">
-    <button type="submit" class="tl-bt forte">Perguntar</button>
+    <button type="submit" class="tl-bt">Perguntar</button>
     <div class="ia-resp" aria-live="polite">${conversaIA(itens)}</div></form>`;
 }
 // nas abas do cliente a barra usa o caso aberto ou o primeiro ativo; sem caso, fala pelo cliente
@@ -49597,6 +49603,8 @@ function linhaCaso(k){
           `<button class="tl-mais-it lc-area" role="menuitem" onclick="escolherArea('${k.id}')" title="trocar a matéria do caso (previdenciária, cível, trabalhista, família, criminal, tributária)">Matéria<span class="sr-only"> do caso</span></button>`,
           `<button class="tl-mais-it lc-seguir" role="menuitem" onclick="seguirCaso('${k.id}')" title="${sigoCaso(k.id) ? "deixar de receber as anotações e os movimentos deste caso nas Menções" : "receber nas Menções cada anotação e cada movimento oficial deste caso, sem ser responsável"}">${sigoCaso(k.id) ? `Seguindo<span class="sr-only">: deixar de seguir</span>` : `Seguir<span class="sr-only"> o caso</span>`}</button>`,
           `<button class="tl-mais-it lc-apagadas" role="menuitem" onclick="verApagadas('${k.id}')" title="ver as anotações e os prazos apagados deste caso, com quem apagou e quando">Apagadas<span class="sr-only"> anotações</span></button>`,
+          /* F1413 · saiu da Identificação (Paulo, 23.12.2026) */
+          k.fase!=="encerrado" ? `<button class="tl-mais-it sep-abrir" role="menuitem" onclick="separarParaCliente('${k.cliente_id}')" title="Imprimir e separar para o cliente">Separar<span class="sr-only">: imprimir e separar para o cliente</span></button>` : "",
           k.fixo && k.fixo.texto ? "" : `<button class="tl-mais-it fixar-caso" role="menuitem" onclick="lcEditarFixo('${k.id}')" title="fixar um comentário que aparece em destaque ao abrir o caso">${ICO_PIN} Fixar<span class="sr-only"> comentário</span></button>`,
         ]).replace('class="tl-mais"', 'class="tl-mais mais-baixo lc-menu"')}
       </div>
@@ -50192,8 +50200,9 @@ function painelOutrasAbas(k){
   </section>`;
 }
 // F320 · o aviso de cada aba vira um ponto ao lado do nome dela no menu da ficha (plano de interface limpa, 31.10.2026):
-// "Cadastro ● 8 dados faltam"; o vermelho vence o âmbar, e o azul (a data do direito) só entra no title
-const ABA_DA_LINHA = {identificacao:"cad", direito:"cad", documentos:"cad", pericias:"per", honorarios:"hon"};
+// o vermelho vence o âmbar, e o azul (a data do direito) só entra no title
+// F1413 · a Identificação não leva aviso no menu (Paulo, 23.12.2026)
+const ABA_DA_LINHA = {pericias:"per", honorarios:"hon"};
 function pontoAba(k, qual){
   if(!k || !temaV10()) return "";
   let ls; try{ ls = linhasOutrasAbas(k).filter(l=>ABA_DA_LINHA[l[0]]===qual); }catch(e){ return ""; }
@@ -59825,19 +59834,6 @@ async function copiarMsgExigencia(casoId){
   await copiar(preencher(m.texto, c, null, k.exigencia_prazo)+String(k.exigencia_descricao||"").replace(/\s*·\s*prazo estimado:[\s\S]*$/i,""),
     "Mensagem de exigência copiada 💬");
 }
-function agendarAtendimento(cliId){
-  const c=D.cliPorId.get(cliId);
-  const data=document.getElementById("ag-data").value;
-  if(!data) return aviso("Escolha a data");
-  const cod=document.getElementById("ag-tipo").value;
-  window.open(gcal(`${cod} - ${c.nome}`, data, document.getElementById("ag-hora").value||"09:00",
-    60, `Atendimento${c.telefone?" · "+c.telefone:""}`, "Escritório"), "_blank");
-  // agendou -> a lista do que o cliente deve TRAZER vem junto (pedido do
-  // Paulo): a aba 🖨 abre no benefício do caso, com a sugestão do sistema
-  // pronta para marcar, imprimir e virar checklist
-  abaAtiva=0; subCad="documentos"; repintarFicha();
-  aviso("📋 Marque os documentos que o cliente deve trazer — imprima a lista; cada item vira checklist do caso", false);
-}
 async function novoModelo(){
   const t=document.getElementById("nm-titulo").value.trim(),
         x=document.getElementById("nm-texto").value.trim();
@@ -59861,12 +59857,18 @@ function abrirExplorer(cliId){
     aviso("Se a pasta não abrir, execute o instalar-atalho.bat que acabou de ser baixado (uma vez por computador)."); }
   else aviso("Abrindo no Explorer…");
 }
+function editarPasta(cliId){
+  const c=D.cliPorId.get(cliId); if(!c) return;
+  caixa(`<h3>Pasta no Drive</h3><p class="meio-sub">Sem o link, a busca é pelo nome.</p>
+    <div class="form-linha"><input id="pd-url" aria-label="Link da pasta no Drive" placeholder="colar o link da pasta deste cliente" value="${esc((c.campos||{}).pasta_drive||"")}" style="flex:1;min-width:0">
+      <button type="button" class="btn-mini forte" onclick="salvarPasta('${c.id}')">Vincular</button></div>`);
+}
 async function salvarPasta(cliId){
   const c=D.cliPorId.get(cliId), v=document.getElementById("pd-url").value.trim();
   c.campos={...(c.campos||{}), pasta_drive:v||undefined};
   await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({campos:c.campos})});
-  aviso(v?"Pasta vinculada 📁":"Vínculo removido — o 📁 volta a pesquisar pelo nome");
+  fecharCaixa(); aviso(v?"Pasta vinculada":"Vínculo removido: a busca volta a ser pelo nome", false); repintarFicha();
 }
 
 // checklist-modelo por benefício -> caso novo já nasce com o passo a passo
@@ -60585,11 +60587,10 @@ function cadCampoSenha(c, tipo, rot, cr, colunas, extra){
 // a pasta do cliente fecha a grade: é onde o documento assinado vai parar
 function cadCampoPasta(c){
   return `<div class="cad-campo cad-c6">
-    <label><span class="cad-ic">${CAD_IC.pasta}</span>Pasta do cliente</label>
+    <label><span class="cad-ic">${CAD_IC.pasta}</span>Pasta do cliente <button type="button" class="cad-lap" title="vincular o link da pasta" onclick="editarPasta('${c.id}')">${CAD_IC.lapis}</button></label>
     <div class="cad-v">
-      <button class="cad-mini" onclick="abrirDrive('${c.id}')" title="abre no Google Drive (navegador)">${CAD_IC.pasta}Drive</button>
-      <button class="cad-mini" onclick="abrirExplorer('${c.id}')" title="abre no Windows Explorer (requer o atalho instalado)">${CAD_IC.tela}Explorer</button>
-      ${(c.campos||{}).pasta_drive?"":`<span class="cad-apoio">sem link fixo; a busca vai pelo nome</span>`}</div>
+      <button class="cad-mini" onclick="abrirDrive('${c.id}')" title="abre no Google Drive (navegador)${(c.campos||{}).pasta_drive?"":"; sem link fixo, a busca é pelo nome"}">${CAD_IC.pasta}Drive</button>
+      <button class="cad-mini" onclick="abrirExplorer('${c.id}')" title="abre no Windows Explorer (requer o atalho instalado)">${CAD_IC.tela}Explorer</button></div>
   </div>`;
 }
 // F23 · registro avulso: anotação de cliente que não pertence a caso nenhum.
@@ -60696,7 +60697,16 @@ function cadCampoCnis(c){
   </div>`;
 }
 const parentesAbertos = new Set();   // F164 · clientes com o cartão Parentes ou amigos aberto
-function fichaIdentificacao(c, creds){
+// F1413 · o cartão Observações, logo abaixo do nome (Paulo, 23.12.2026): o que é do cliente e não é de caso nenhum
+// ("prefere ligação de tarde", "quem ajuda é o sobrinho"); mora em campos.registros
+function cartaoObservacoes(c){
+  const rs = (c.campos||{}).registros||[];
+  return `<section class="idf-card idf-obs" aria-labelledby="idf-obs"><h3 class="adr-h" id="idf-obs">Observações</h3>
+    ${anEscrever("Escrever observação", `id="ra-texto" title="Observação do cliente, que não é de caso nenhum"`, `onclick="novoRegistroAvulso('${c.id}')"`)}
+    ${rs.length ? anHtml("reg-"+c.id, ()=>anDeLista(rs.map((r, i)=>({...r, autor_id:r.quem,
+      est:anEstJs(c.id, "registros", r, i), itens:r.quem===eu.id ? [anIt("Apagar", `apagarRegistroAvulso('${c.id}',${i})`, " perigo")] : []}))), {casos:[], dias:AN_DIAS}) : ""}</section>`;
+}
+function fichaIdentificacao(c, creds, btAtend=""){
   const falta = cadFaltandoChaves(c);
   const rotFalta = cadFaltando(c);
   const pct = Math.round((CAD_PRECISA.length - falta.length) * 100 / CAD_PRECISA.length);
@@ -60719,6 +60729,11 @@ function fichaIdentificacao(c, creds){
       <span class="adr-barra" role="progressbar" aria-label="cadastro preenchido" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></span>
       ${falta.length?`<span class="idf-chips">${chipsFalta.map(([k, rot, tit])=>`<button type="button" class="idf-chip" data-falta="${k}"${tit ? ` title="${esc(tit)}"` : ""}
         onclick="abrirCampoFaltando('${k}','${c.id}')">${esc(rot)}</button>`).join("")}</span>`:""}
+      ${/* F1413 · Dossiê e Atualizar ao alcance de um clique, fora do Mais (Paulo, 23.12.2026) */""}
+      <span class="idf-acoes"><button class="cad-mini idf-dz-run" title="Rodar o dossiê antes do atendimento: copia o CPF e abre o Meu INSS e o Emprega Brasil"
+          onclick="dossieDoAtendimento('${c.id}')"><span aria-hidden="true">Dossiê</span><span class="sr-only">Rodar o dossiê antes do atendimento</span></button>
+        <button class="cad-mini" title="busca de novo o que a extensão do gov.br baixou para este CPF"
+          onclick="comProgresso(this,'Atualizando…',()=>atualizarDossie('${c.id}'))">Atualizar<span class="sr-only"> dossiê</span></button>${btAtend}</span>
     </section>
     <div class="cad-grade idf-grade">
       ${/* F127 · a parceria em VERDE ao lado do nome, com a lista para trocar */""}
@@ -60731,6 +60746,7 @@ function fichaIdentificacao(c, creds){
           <span class="cad-parc">${chipParceria(c, ks)}${seletorParceria(c, ks, "parc-sel-id")}</span></div>
         ${cadLinhaRepresentante(c)}
       </div>
+      ${cartaoObservacoes(c)}
 
       <section class="idf-card" aria-labelledby="idf-doc">
         <h3 class="adr-h" id="idf-doc">Documentos e acesso</h3>
@@ -60759,7 +60775,7 @@ function fichaIdentificacao(c, creds){
         ${cadCampo(c, "estado_civil", 4)}
         ${/* F1074 · plano da ficha (05.12.2026): o dado raro sai da vista, em Mais dados */""}
         <details class="idf-mais"${[c.pis_nit, c.profissao, c.nome_mae, c.origem].every(Boolean) ? "" : " open"}><summary>${/* E2.1 · "Em ordem" só quando os quatro estão preenchidos (aí nasce recolhido) */""}${[c.pis_nit, c.profissao, c.nome_mae, c.origem].every(Boolean) ? "Em ordem: 4 dados · " : ""}Mais dados</summary>
-        ${cadCampo(c, "pis_nit", 4, undefined, {rot:"PIS / NIT (todos)"})}
+        ${cadCampo(c, "pis_nit", 4)}
         ${cadCampo(c, "profissao", 4)}
         ${cadCampo(c, "nome_mae", 4)}
         ${cadCampo(c, "origem", 4)}
@@ -60785,9 +60801,9 @@ function fichaIdentificacao(c, creds){
             <button class="cad-lap" title="remover" aria-label="remover ${esc(t.numero||"")}" onclick="removerTelefone('${c.id}',${i})">${CAD_IC.fechar}</button>
           </div>`).join("") || `<div class="cad-v">nenhum telefone anotado</div>`}
           <div class="cad-linha">
-            <input id="cad-tel-novo" placeholder="(16) 99999-0000" aria-label="telefone novo" style="width:130px"
+            <input id="cad-tel-novo" placeholder="telefone" title="(16) 99999-0000" aria-label="telefone novo" style="flex:1 1 90px;min-width:0"
               onkeydown="if(event.key==='Enter'){event.preventDefault();novoTelefone('${c.id}');}">
-            <input id="cad-tel-obs" placeholder="de quem é (recado, filha…)" aria-label="de quem é o telefone" style="flex:1;min-width:110px"
+            <input id="cad-tel-obs" placeholder="de quem é" title="de quem é o telefone: recado, filha…" aria-label="de quem é o telefone" style="flex:1 1 90px;min-width:0"
               onkeydown="if(event.key==='Enter'){event.preventDefault();novoTelefone('${c.id}');}">
             <button class="cad-mini" onclick="novoTelefone('${c.id}')">${CAD_IC.mais}telefone</button>
           </div>
@@ -60802,20 +60818,16 @@ function fichaIdentificacao(c, creds){
       </section>
       ${/* F1167 · uso real (10.12): notas do To Do em 706 clientes e atendimentos em 233 ficam na primeira linha recolhida;
            qualidade, dossiê e marcações do cadastro, de uso raro, vão para Mais */""}
-      <details class="idf-mais idf-outros"><summary>Atendimentos, notas e aposentadoria</summary>
-      ${caixaAposCadastro(c)}
+      ${/* F1413 · Paulo, 23.12.2026: aqui apenas os atendimentos presenciais e as transcrições; aposentadoria e notas vão para o Mais */""}
+      <details class="idf-mais idf-outros"><summary>Atendimentos presenciais e transcrições</summary>
       ${caixaAtendimentos(c)}
-      ${caixaNotasTodo(c)}
       ${caixaTranscricoes(c)}
       </details>
-      <details class="idf-mais idf-outros"><summary>Mais: dossiê, qualidade e cadastro</summary>
+      <details class="idf-mais idf-outros"><summary>Mais: aposentadoria, contribuições, notas e dossiê</summary>
+      ${caixaAposCadastro(c)}
       ${caixaQualidade(c)}
+      ${caixaNotasTodo(c)}
       <div class="idf-dossie">${caixaDossie(c)}
-        <button class="cad-mini idf-dz-run" style="margin-top:6px" title="Rodar o dossiê antes do atendimento: copia o CPF e abre o Meu INSS e o Emprega Brasil"
-          onclick="dossieDoAtendimento('${c.id}')"><span aria-hidden="true">Dossiê</span><span class="sr-only">Rodar o dossiê antes do atendimento</span></button>
-        <button class="cad-mini" style="margin-top:6px" title="busca de novo o que a extensão do gov.br baixou para este CPF"
-          onclick="comProgresso(this,'Atualizando…',()=>atualizarDossie('${c.id}'))">Atualizar<span class="sr-only"> dossiê</span></button>
-        ${casoDoDoc(c.id) ? `<button class="cad-mini sep-abrir" style="margin-top:6px" onclick="separarParaCliente('${c.id}')" title="Imprimir e separar para o cliente"><span aria-hidden="true">Separar</span><span class="sr-only">Imprimir e separar para o cliente</span></button>` : ""}
         ${ehContato(c) ? "" : itemNaoCliente(c).replace('class="tl-mais-it', 'style="margin-top:6px" class="cad-mini').replace(' role="menuitem"', "")}${itemContato(c)}</div>
       </details>
     </div>
@@ -60838,20 +60850,20 @@ function blocoParentes(c, vincs, pref){
   const lig = vincs.map(v=>{
     const outroId = v.cliente_id===c.id ? v.ligado_a : v.cliente_id;
     const o = D.cliPorId.get(outroId); if(!o) return "";
-    return `<span class="chip neutro" title="cliente do escritório">${CAD_IC.pessoa} ${cadCop(o.nome, o.nome, "Nome copiado")}${v.relacao?" · "+esc(v.relacao):""}</span>
+    return `<div class="par-it"><span class="chip neutro" title="cliente do escritório">${CAD_IC.pessoa} ${cadCop(o.nome, o.nome, "Nome copiado")}${v.relacao?" · "+esc(v.relacao):""}</span>
       <button type="button" class="btn-mini" onclick="abrirFicha('${o.id}')" aria-label="Abrir a ficha de ${esc(o.nome)}">Abrir</button>
-      <button class="cad-lap" title="desvincular" onclick="removerVinculo('${v.id}')">${CAD_IC.fechar}</button>`;
-  }).join(" ");
-  const livres = parentesDe(c).map((p,i)=>`<span class="chip neutro" title="anotado à mão${p.quem?` por ${esc(p.quem)}`:""}">${cadCop(p.nome, p.nome, "Nome copiado")}${p.relacao?" · "+esc(p.relacao):""}${p.telefone?" · "+cadCop(p.telefone, p.telefone, "Telefone copiado"):""}</span>
-      <button class="cad-lap" title="tirar" onclick="tirarParente('${c.id}',${i})">${CAD_IC.fechar}</button>`).join(" ");
+      <button class="cad-lap" title="desvincular" onclick="removerVinculo('${v.id}')">${CAD_IC.fechar}</button></div>`;
+  }).join("");
+  const livres = parentesDe(c).map((p,i)=>`<div class="par-it"><span class="chip neutro" title="anotado à mão${p.quem?` por ${esc(p.quem)}`:""}">${cadCop(p.nome, p.nome, "Nome copiado")}${p.relacao?" · "+esc(p.relacao):""}${p.telefone?" · "+cadCop(p.telefone, p.telefone, "Telefone copiado"):""}</span>
+      <button class="cad-lap" title="tirar" onclick="tirarParente('${c.id}',${i})">${CAD_IC.fechar}</button></div>`).join("");
   return `<div class="parentes-cx">
-    <div class="parentes-lista">${[lig, livres].filter(Boolean).join(" ") || `<span class="meio-sub">nenhum parente ou amigo anotado</span>`}</div>
+    <div class="parentes-lista">${[lig, livres].join("") || `<span class="meio-sub">nenhum parente ou amigo anotado</span>`}</div>
     <div class="form-linha" style="margin-top:6px">
-      <input id="${pref}-par-nome" list="lista-clientes-${pref}" placeholder="nome (cliente da lista ou outra pessoa)" style="flex:1;min-width:180px"
+      <input id="${pref}-par-nome" list="lista-clientes-${pref}" placeholder="nome" title="cliente da lista ou outra pessoa" aria-label="nome do parente ou amigo" style="flex:1 1 100%;min-width:0"
         onkeydown="if(event.key==='Enter'){event.preventDefault();novoParente('${c.id}','${pref}');}">
-      <input id="${pref}-par-rel" placeholder="relação (esposa, filho, indicou…)" style="width:170px"
+      <input id="${pref}-par-rel" placeholder="relação" title="esposa, filho, indicou…" aria-label="relação com o cliente" style="flex:1 1 84px;min-width:0"
         onkeydown="if(event.key==='Enter'){event.preventDefault();novoParente('${c.id}','${pref}');}">
-      <input id="${pref}-par-tel" placeholder="telefone (opcional)" style="width:150px"
+      <input id="${pref}-par-tel" placeholder="telefone" title="telefone (opcional)" aria-label="telefone (opcional)" style="flex:1.4 1 96px;min-width:0"
         onkeydown="if(event.key==='Enter'){event.preventDefault();novoParente('${c.id}','${pref}');}">
       <button class="cad-mini" onclick="novoParente('${c.id}','${pref}')">${CAD_IC.mais}acrescentar</button>
     </div>
@@ -66679,7 +66691,8 @@ function atendimentosDe(o){
 const cliDoEvento = e => clienteDoEvento(e);
 const linhaAtendTxt = e => `${diaExt(e.data)}, ${dataBR(e.data)} às ${hmTxt(e.inicio)} · ${nomeProf(e.profissional||"paulo")}${e.tipo?` · ${e.tipo}`:""}`;
 function htmlAtend(m, modo){
-  const k = esc(m.k), fut = m.fut.filter(e=>!atendPassou(e)), ant = m.fut.filter(atendPassou).concat(m.ant);
+  const cabe = e => modo!=="idf" || e.modalidade!=="remoto";   // F1413 · a Identificação lista apenas os presenciais; o vídeo segue na Agenda
+  const k = esc(m.k), fut = m.fut.filter(e=>cabe(e) && !atendPassou(e)), ant = m.fut.filter(atendPassou).concat(m.ant).filter(cabe);
   if(modo==="zapbarra"){   // F899 · destaque do atendimento agendado à direita da barra Responder/Nota/Indicar
     const e = fut[0];
     return `<span class="ze-agend-dest${e?"":" vazio"}" role="status" data-atend="${k}" data-modo="zapbarra"${e?` title="${esc(linhaAtendTxt(e))}${e.confirmado?" · confirmado":""}${fut.length>1?` · e mais ${fut.length-1}`:""}"`:""}>${e
@@ -66714,9 +66727,9 @@ function htmlAtend(m, modo){
       <small>${diaExt(e.data)}${e.tipo?` · ${e.tipo==="001"?"primeiro atendimento":"cliente"} (${e.tipo})`:""}${fut ? ` · ${e.confirmado?"confirmado":"não confirmado"}` : ""}</small></li>`;
   return `<section class="idf-card idf-atend" aria-labelledby="idf-atend" data-atend="${k}" data-modo="idf"><h3 class="adr-h" id="idf-atend">Atendimentos presenciais${!m.carregando?` (${fut.length+ant.length})`:""}</h3>
     ${m.carregando ? `<p class="meio-sub">Consultando a agenda…</p>` : `
-    <h4>Próximos</h4>${fut.length ? `<ul class="ac-lista">${fut.map(e=>li(e, true)).join("")}</ul>` : `<p class="meio-sub">Nenhum atendimento agendado.</p>`}
+    <h4>Próximos</h4>${fut.length ? `<ul class="ac-lista">${fut.map(e=>li(e, true)).join("")}</ul>` : `<p class="meio-sub">Nenhum atendimento presencial agendado.</p>`}
     <h4>Anteriores</h4>${ant.length ? `<ul class="ac-lista">${ant.slice(0,12).map(e=>li(e, false)).join("")}</ul>${ant.length>12?`<p class="meio-sub">e mais ${ant.length-12}.</p>`:""}`
-      : `<p class="meio-sub">${m.erro==="antiga" ? "A agenda do Google ainda está na versão antiga: falta publicar a versão nova do Apps Script." : m.erro ? "Não foi possível ler os atendimentos anteriores." : "Nenhum atendimento anterior nos últimos 5 anos."}</p>`}`}
+      : `<p class="meio-sub">${m.erro==="antiga" ? "A agenda do Google ainda está na versão antiga: falta publicar a versão nova do Apps Script." : m.erro ? "Não foi possível ler os atendimentos anteriores." : "Nenhum atendimento presencial anterior nos últimos 5 anos."}</p>`}`}
   </section>`;
 }
 const caixaAtendimentos = c => htmlAtend(atendimentosDe({id:c.id, nome:c.nome}), "idf");

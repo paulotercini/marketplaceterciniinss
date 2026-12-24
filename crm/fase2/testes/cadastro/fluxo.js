@@ -68,16 +68,16 @@ FIX.documentos_beneficio.push(
   const ok = []; const conf = (n, v) => ok.push([n, !!v]);
 
   const trilho = () => p.evaluate(() =>
-    [...document.querySelectorAll('.painel[data-p="0"].ativo .sub-menu button')].map(b => b.innerText.trim()));
+    [...document.querySelectorAll('.painel[data-p="0"].ativo :is(.sub-menu button,.atend-novo)')].map(b => b.innerText.trim()));
   await p.evaluate(cli => abrirFicha(cli), CLI_VAZIO);
-  await p.waitForSelector(".sub-menu .atend-novo");
+  await p.waitForSelector(".atend-novo");
   await p.waitForTimeout(300);
   // F165 · sem atendimento em curso, mesmo triado, o trilho é só a
   // Identificação e o + atendimento; a mesa nasce do clique
   const t0 = await trilho();
-  conf(`F165 · triado sem atendimento: só Identificação e + atendimento (${t0.join(" · ")})`,
-    t0.length === 2 && /^Identificação/.test(t0[0]) && /\+ atendimento/.test(t0[1]));
-  await p.click(".sub-menu .atend-novo");
+  conf(`F165 · triado sem atendimento: só o + atendimento, sem a linha repetida (F1413) (${t0.join(" · ")})`,
+    t0.length === 1 && /\+ atendimento/.test(t0[0]));
+  await p.click(".atend-novo");
   // F220 · o + atendimento abre a tela cheia no Primeiro atendimento; a mesa
   // fica na ficha, ao sair do modo atendimento
   await p.click('button:has-text("Sair do modo atendimento")');
@@ -272,9 +272,9 @@ FIX.documentos_beneficio.push(
   // (F171: com caso, a Análise de Direito também fica no trilho)
   // (F220: e Documentos, onde estão a procuração e o que falta ao caso)
   // F277 · o Cadastro é só a Identificação, com o + atendimento no canto (pedido do Paulo, 25.10.2026)
-  conf(`F277 · com caso e sem atendimento: só Identificação e + atendimento (${tCheio.join(" · ")})`,
-    tCheio.length === 2 && /^Identificação/.test(tCheio[0]) && /\+ atendimento/.test(tCheio[1]));
-  await p.evaluate(() => { const b = [...document.querySelectorAll('.painel[data-p="0"].ativo .sub-menu button')]
+  conf(`F277 · com caso e sem atendimento: só o + atendimento, sem a linha repetida (F1413) (${tCheio.join(" · ")})`,
+    tCheio.length === 1 && /\+ atendimento/.test(tCheio[0]));
+  await p.evaluate(() => { const b = [...document.querySelectorAll('.painel[data-p="0"].ativo .atend-novo')]
     .find(x => /\+ atendimento/.test(x.innerText)); if (b) b.click(); });
   await p.waitForTimeout(600);
   const tAt = await trilho();
@@ -288,8 +288,8 @@ FIX.documentos_beneficio.push(
   await p.click('button:has-text("Sair do modo atendimento")');
   await p.waitForTimeout(300);
   const tSai = await trilho();
-  conf(`F277 · F1169 · e, fora da tela, o Cadastro segue só com a Identificação (o Atender mora no caso em formação) (${tSai.join(" · ")})`,
-    tSai.length === 1 && /^Identificação/.test(tSai[0]));
+  conf(`F277 · F1169 · F1413 · e, fora da tela, o Cadastro é só a Identificação, sem a linha repetida (o Atender mora no caso em formação) (${tSai.join(" · ")})`,
+    tSai.length === 0 && await p.evaluate(() => subCad === "identificacao" && !!document.querySelector('.painel[data-p="0"].ativo .idf-comp')));
 
   // ── 7. F31: o menu Documentos incorporou a Consulta ─────────────────────
   conf("o botão Consulta saiu do trilho",

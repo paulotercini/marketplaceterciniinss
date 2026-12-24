@@ -54,8 +54,8 @@ FIX.clientes[1] = { ...FIX.clientes[1], triagem: { atendimento:
     await p.click('button.mt[data-vv="0"]');
     // F165 · Documentos (onde mora a Consulta) só aparece com atendimento em
     // curso: abre-se um pelo + atendimento
-    if (await p.$(".sub-menu .atend-novo")) {
-      await p.click(".sub-menu .atend-novo");
+    if (await p.$(".atend-novo")) {
+      await p.click(".atend-novo");
       await p.waitForTimeout(400);
     }
     await p.evaluate(() => irSubCad("consulta"));

@@ -494,6 +494,8 @@ function linhaCaso(k){
           `<button class="tl-mais-it lc-area" role="menuitem" onclick="escolherArea('${k.id}')" title="trocar a matéria do caso (previdenciária, cível, trabalhista, família, criminal, tributária)">Matéria<span class="sr-only"> do caso</span></button>`,
           `<button class="tl-mais-it lc-seguir" role="menuitem" onclick="seguirCaso('${k.id}')" title="${sigoCaso(k.id) ? "deixar de receber as anotações e os movimentos deste caso nas Menções" : "receber nas Menções cada anotação e cada movimento oficial deste caso, sem ser responsável"}">${sigoCaso(k.id) ? `Seguindo<span class="sr-only">: deixar de seguir</span>` : `Seguir<span class="sr-only"> o caso</span>`}</button>`,
           `<button class="tl-mais-it lc-apagadas" role="menuitem" onclick="verApagadas('${k.id}')" title="ver as anotações e os prazos apagados deste caso, com quem apagou e quando">Apagadas<span class="sr-only"> anotações</span></button>`,
+          /* F1413 · saiu da Identificação (Paulo, 23.12.2026) */
+          k.fase!=="encerrado" ? `<button class="tl-mais-it sep-abrir" role="menuitem" onclick="separarParaCliente('${k.cliente_id}')" title="Imprimir e separar para o cliente">Separar<span class="sr-only">: imprimir e separar para o cliente</span></button>` : "",
           k.fixo && k.fixo.texto ? "" : `<button class="tl-mais-it fixar-caso" role="menuitem" onclick="lcEditarFixo('${k.id}')" title="fixar um comentário que aparece em destaque ao abrir o caso">${ICO_PIN} Fixar<span class="sr-only"> comentário</span></button>`,
         ]).replace('class="tl-mais"', 'class="tl-mais mais-baixo lc-menu"')}
       </div>
@@ -1089,8 +1091,9 @@ function painelOutrasAbas(k){
   </section>`;
 }
 // F320 · o aviso de cada aba vira um ponto ao lado do nome dela no menu da ficha (plano de interface limpa, 31.10.2026):
-// "Cadastro ● 8 dados faltam"; o vermelho vence o âmbar, e o azul (a data do direito) só entra no title
-const ABA_DA_LINHA = {identificacao:"cad", direito:"cad", documentos:"cad", pericias:"per", honorarios:"hon"};
+// o vermelho vence o âmbar, e o azul (a data do direito) só entra no title
+// F1413 · a Identificação não leva aviso no menu (Paulo, 23.12.2026)
+const ABA_DA_LINHA = {pericias:"per", honorarios:"hon"};
 function pontoAba(k, qual){
   if(!k || !temaV10()) return "";
   let ls; try{ ls = linhasOutrasAbas(k).filter(l=>ABA_DA_LINHA[l[0]]===qual); }catch(e){ return ""; }
