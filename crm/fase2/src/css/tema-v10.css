@@ -5522,6 +5522,6 @@ html[data-sem-cad] .cad-campo > label{cursor:default}
 /* F1420 · a hora (08:30) no lugar da data cabe na caixa de 48 px em qualquer largura */
 .pzc-dia b.pzc-hm{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .md-est .md-mais{width:24px;height:24px;font-size:14px}
-.app:not(.celular) #conteudo-meio{padding-bottom:96px}   /* F1420 · a última linha não fica sob os botões flutuantes (Agenda, Sugestões, raio) */
+.app:not(.celular) main.meio:not(.zap-v) #conteudo-meio{padding-bottom:96px}   /* F1420 · a última linha não fica sob os botões flutuantes (Agenda, Sugestões, raio) */
 </style>
 </head>
