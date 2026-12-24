@@ -18,7 +18,7 @@ for (const t of ["tarefas", "eventos", "pagamentos", "meu_dia", "andamentos", "s
   "vinculos", "anexos", "conversas", "coletas", "modelos_mensagem", "andamentos_lidos", "credencial_vis", "analises_direito", "apagados", "credenciais"]) dados[t] = [];
 Object.assign(dados, { colaboradores: FIX.colaboradores,
   clientes: [{ id: A, nome: "Ana Fictícia Passada", telefone: "(16) 99999-0001", campos: marca("EA", W, "10:00"), telefones: [], criado_em: "2026-01-01T12:00:00Z" },
-    { id: B, nome: "Bruno Fictício Tarde", telefone: "(16) 99999-0002", campos: marca("EB", W, "16:00"), telefones: [], criado_em: "2026-01-01T12:00:00Z" },
+    { id: B, nome: "Bruno Fictício Tarde de Albuquerque Cavalcanti Nogueira", telefone: "(16) 99999-0002", campos: marca("EB", W, "16:00"), telefones: [], criado_em: "2026-01-01T12:00:00Z" },
     { id: C, nome: "Clara Fictícia Longa", telefone: null, campos: marca("EC", W, "14:30"), telefones: [], criado_em: "2026-01-01T12:00:00Z" }],
   casos: [], atribuicoes: [], documentos_beneficio: FIX.documentos_beneficio || [], modelos_documento: FIX.modelos_documento, config_app: FIX.config_app || [] });
 const banco = new Banco(dados);
@@ -26,7 +26,7 @@ const ev = (id, s, ini, fim, priv) => ({ id, summary: s, start: quando(W, ini), 
 // a Clara tem atendimento de 14h30 às 15h30 no Google: às 15h ainda não terminou (vale o fim do evento, não 1 h)
 const google = criarGoogle({ tokens: { "tok-adm": { nome: "Paulo", papel: "admin" } }, eventos: [
   ev("EA", "002 - Ana Fictícia Passada - Confirmado", "10:00", "10:30", { origem: "crm-agenda", clienteId: A, nome: "Ana Fictícia Passada" }),
-  ev("EB", "002 - Bruno Fictício Tarde - Confirmado", "16:00", "16:30", { origem: "crm-agenda", clienteId: B, nome: "Bruno Fictício Tarde" }),
+  ev("EB", "002 - Bruno Fictício Tarde de Albuquerque Cavalcanti Nogueira - Confirmado", "16:00", "16:30", { origem: "crm-agenda", clienteId: B, nome: "Bruno Fictício Tarde de Albuquerque Cavalcanti Nogueira" }),
   ev("EC", "002 - Clara Fictícia Longa - Confirmado", "14:30", "15:30", { origem: "crm-agenda", clienteId: C, nome: "Clara Fictícia Longa" })] });
 
 const ok = [];
@@ -80,6 +80,20 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   });
   conf("Meu Dia (Agenda): sai o das 10h e ficam 14h30 e 16h", r2.horas && !r2.horas.includes("10:00") && r2.horas.includes("14:30") && r2.horas.includes("16:00"));
   conf("a hora cabe na caixa da linha em 280 px", r2.cabe);
+  // F1420 · a linha do atendimento no Meu Dia fica em uma linha só (o ⋯ ao lado da estrela), em monitor, notebook e celular
+  await p.evaluate(() => irPara("meudia")); await p.waitForTimeout(600);
+  for (const [w, h, cel] of [[1630, 900, false], [1280, 760, false], [390, 844, true]]) {
+    await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(400);
+    const m = await p.evaluate(() => [...document.querySelectorAll("#conteudo-meio .md-atend")].map(li => {
+      const r = li.getBoundingClientRect(), d = li.querySelector(".pzc-dia").getBoundingClientRect(), b = li.querySelector(".pzc-hm").getBoundingClientRect();
+      const mais = li.querySelector(".md-mais"), mr = mais && mais.offsetParent ? mais.getBoundingClientRect() : null;
+      return { alt: r.height, cabe: b.left >= d.left && b.right <= d.right, mesma: !mr || (mr.top < d.bottom && mr.left > d.right) };
+    }));
+    conf(`${w}px: ${m.length} linhas de atendimento em uma linha só, hora na caixa`, m.length >= 2 && m.every(x => x.alt < 80 && x.cabe && x.mesma));
+    await p.screenshot({ path: `${process.env.TMPDIR || "/tmp"}/f1420-${w}.png` });
+  }
+  const tot = await p.evaluate(() => (document.querySelector(".ag-n, .ag-venc") || {}).textContent || "");
+  conf(`o total do alto conta os atendimentos (${tot})`, /^\d+ ite/.test(tot) && +tot.split(" ")[0] >= 2);
   conf(`sem erro na página${erros.length ? " (" + erros[0] + ")" : ""}`, !erros.length);
   await nav.close(); s.close();
   const f = ok.filter(x => !x[1]).length; console.log(`${ok.length - f}/${ok.length} passaram`); process.exit(f ? 1 : 0);

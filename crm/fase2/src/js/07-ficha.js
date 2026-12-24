@@ -17,9 +17,8 @@ function atendimentosHoje(quem){
 function linhaAtendimento(a){   // E3.1f · na linha única do Corrigir hoje, com a hora no lugar da data
   return `<li class="cartao pzc-lin md-lin md-atend pzc-c-comp"${a.cli?` data-cli="${a.cli.id}"`:""}><span class="pzc-dia"><b class="pzc-hm">${esc(a.hora)}</b></span>
     <span class="pzc-o"><b class="pzc-t">${esc(a.cli ? a.cli.nome : a.nome || "Atendimento")}<span class="md-oque"> · atendimento ${esc(a.tipo||"")}</span></b><span class="pzc-sub">Agenda</span></span>
-    <span class="pzc-nat">${pillNat("compromisso")}</span><span class="pzc-quem" title="${esc(eu.nome||"")}">${avPz(eu.id)}</span><span></span>
-    <button type="button" class="md-mais" aria-label="Mais ações" title="Mais ações" onclick="event.stopPropagation();const l=this.closest('li');menuMover(event,l.dataset.cli||'',l)">⋯</button>
-    <span class="md-sec" hidden>${estrelaDaLinha(null, null, a.cli)}</span></li>`;
+    <span class="pzc-nat">${pillNat("compromisso")}</span><span class="pzc-quem" title="${esc(eu.nome||"")}">${avPz(eu.id)}</span>
+    <span class="md-est">${estrelaDaLinha(null, null, a.cli)}<button type="button" class="md-mais" aria-label="Mais ações" title="Mais ações" onclick="event.stopPropagation();const l=this.closest('li');menuMover(event,l.dataset.cli||'',l)">⋯</button></span></li>`;   // F1420 · cinco colunas como a linha do caso: o ⋯ ao lado da estrela, sem quebrar a linha
 }
 const horaDoItem = it => it.atend ? it.hora : it.ev && it.ev.data_hora ? horaSP(it.ev.data_hora) : horaEscolhida(it);
 // MEU DIA POR HORÁRIO (Paulo, 10.12.2026): a hora em que a pessoa planeja cumprir o item hoje. Só no CRM (tabela
