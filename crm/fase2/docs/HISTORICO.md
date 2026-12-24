@@ -2198,3 +2198,7 @@ Pedido do Paulo (23.12): "Na parte de identificação ao clicar em cima do telef
 ## F1406 · Ficha: transcrição que não termina ganha prazo e uma repetição (23.12.2026, v16.44)
 
 Falha real de 23/12 (18h18 e 18h26): a função `atendimento_transcricao` respondeu 200 em 25 s e 41 s ao áudio de 36,5 MB, mas a tela não recebeu a resposta e ficou em Transcrevendo, sem liberar o Gravar do atendimento seguinte; a terceira tentativa, depois de recarregar, gravou. `postAtend` passa a cortar o envio em 4 min (`ATEND_PRAZO_MS`), repete uma vez sozinho e, sem resposta, solta o botão em Repetir com o áudio guardado no aparelho. Teste f1406.js.
+
+## F1407 · Agenda: dois cliques no atendimento abrem a ficha (24.12.2026, v16.45)
+
+Pedido do Paulo (24.12): na Agenda, dois cliques no computador ou dois toques no celular sobre o atendimento (o nome do cliente) abrem a ficha. Vale na linha do tempo, nas colunas por profissional, nas abas do celular e na lista da semana; o clique simples continua abrindo o menu. `duploToqueAgenda` (400 ms, mesmo atendimento) chama `acaoEventoAgenda("abrir")` e fecha o menu; atendimento sem cliente no CRM dá o aviso de sempre ("Não achei este cliente no CRM pelo nome do evento."). `agendagas.js` ganha `{ aberta: true }` para a prova de tela não depender do recesso. Teste f1407.js.

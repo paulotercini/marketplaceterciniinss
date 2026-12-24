@@ -2,7 +2,7 @@
 // Google (Calendar, LockService, PropertiesService, Utilities). Serve às
 // provas da agenda de quarta: o CRM conversa com a MESMA lógica que irá ao ar.
 const vm = require("vm"), fs = require("fs"), path = require("path");
-function criarAgenda(tokens){
+function criarAgenda(tokens, op={}){
   const eventos = [];            // {id, calendario, summary, start:{dateTime|date}, end, transparency, extendedProperties, status}
   let seq = 0;
   const SP = d => new Date(d.getTime() - 3*3600e3);   // America/Sao_Paulo, sem horário de verão
@@ -41,6 +41,7 @@ function criarAgenda(tokens){
     Date, JSON, Math, Number, String, Set, Error, Object,
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname,"..","..","..","agenda-quarta","Code.gs"),"utf8"), ctx);
+  if (op.aberta) vm.runInContext("CONFIG.FECHADO_DESDE = ''", ctx);   // F1407 · prova de tela sem o recesso no caminho
   const chamar = corpo => JSON.parse(ctx.doPost({ postData:{ contents: corpo } }).t);
   const evento = (data, hi, hf, titulo, extra={}) => eventos.push({ id:"m"+(++seq), calendario:"primary", status:"confirmed", summary:titulo,
     start:{dateTime:`${data}T${hi}:00-03:00`}, end:{dateTime:`${data}T${hf}:00-03:00`}, ...extra });
