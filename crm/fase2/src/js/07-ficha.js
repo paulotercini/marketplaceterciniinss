@@ -681,6 +681,22 @@ function renderNovoCliente(){
       </div>
       <p id="ncl-cpf-recado" class="meio-sub" style="margin:0 0 6px"></p>
       <p id="ncl-tel-recado" class="meio-sub" style="margin:0 0 6px;color:var(--vermelho,#c0392b)"></p>
+      ${/* F1439 · a criança (ou o curatelado) é a cliente; quem assina por ela entra já na etapa 1 */""}
+      <div class="form-linha" style="align-items:center">
+        <input id="ncl-dn1" type="date" title="data de nascimento (opcional): menor de 18 anos abre o representante legal" aria-label="Data de nascimento" oninput="nclRepPelaIdade()">
+        <span id="ncl-idade1" class="meio-sub"></span>
+        <button type="button" class="cad-mini" id="ncl-rep-bt" onclick="nclRepAbrir(true)" title="inserir o representante legal (mãe, pai, tutor, curador)">${CAD_IC.mais}representante legal</button>
+      </div>
+      <div id="ncl-rep" class="ncl-dossie" hidden>
+        <b>Representante legal</b> <span id="ncl-rep-tipo" class="meio-sub"></span>
+        <div class="form-linha" style="margin-top:8px">
+          <input id="ncl-rep-cpf" placeholder="CPF do representante" inputmode="numeric" maxlength="14" oninput="nclRepCpf()" style="width:170px">
+          <input id="ncl-rep-nome" placeholder="nome completo de quem assina" style="flex:1;min-width:220px">
+          <input id="ncl-rep-qual" list="lista-qualidades-ncl" placeholder="mãe, pai, tutor, curador…" style="width:180px">
+          <datalist id="lista-qualidades-ncl">${QUALIDADES_REP.map(q=>`<option value="${q}">`).join("")}</datalist>
+        </div>
+        <p id="ncl-rep-recado" class="meio-sub" style="margin:0"></p>
+      </div>
       <div class="ncl-dossie">
         <b>Baixe o dossiê:</b> com o gov.br do segurado logado, clique para abrir cada portal numa guia nova e rode a extensão
         do dossiê (🔁 Rodar todos os portais). O dossiê traz CNIS, RAIS, CAGED, seguro-desemprego, pedidos, laudos, exames e CNPJs, e a etapa 2 vira só conferência.
@@ -999,6 +1015,61 @@ function mostrarIdadeNovo(){
   const i=v ? idadeDe(v.slice(8,10)+v.slice(5,7)+v.slice(0,4)) : null;
   el.textContent = i==null ? "" : `${i} anos`;
 }
+// F1439 · idade digitada na etapa 1; menor de 18 anos abre o representante sozinho
+function nclIdade1(){ const v=(document.getElementById("ncl-dn1")||{}).value; return v ? idadeDe(v.slice(8,10)+v.slice(5,7)+v.slice(0,4)) : null; }
+function nclRepPelaIdade(){
+  const i=nclIdade1(), el=document.getElementById("ncl-idade1");
+  if(el) el.textContent = i==null ? "" : `${i} anos${i<16?" · representado":i<18?" · assistido":""}`;
+  if(i!=null && i<18) nclRepAbrir(false); else nclRepTipo();
+}
+function nclRepAbrir(foco){
+  const b=document.getElementById("ncl-rep"), bt=document.getElementById("ncl-rep-bt"); if(!b) return;
+  b.hidden=false; if(bt) bt.remove(); nclRepTipo();
+  if(foco) document.getElementById("ncl-rep-cpf").focus();
+}
+function nclRepTipo(){
+  const t=document.getElementById("ncl-rep-tipo"); if(!t) return; const i=nclIdade1();
+  t.textContent = i==null ? "" : i<16 ? "assina pelo cliente, menor de 16 anos" : i<18 ? "assiste o cliente, que também assina (16 a 18 anos)" : "curador ou procurador do cliente maior";
+}
+// o CPF do representante traz o que já se sabe dele: os irmãos herdam a mãe
+function nclRepCpf(){
+  const cpf=soDig(document.getElementById("ncl-rep-cpf").value), r=document.getElementById("ncl-rep-recado");
+  r.textContent=""; if(cpf.length!==11) return;
+  const repDe=(D.clientes||[]).filter(c=>soDig(((c.campos||{}).representante||{}).cpf)===cpf);
+  const ele=(D.clientes||[]).find(c=>digitosCpf(c.cpf)===cpf), r0=repDe.length ? representanteDe(repDe[0]) : null;
+  const pre=(id,v)=>{ const e=document.getElementById(id); if(e && v && !e.value.trim()) e.value=v; };
+  pre("ncl-rep-nome", (r0&&r0.nome)||(ele&&ele.nome)||""); pre("ncl-rep-qual", (r0&&r0.qualidade)||"");
+  if(repDe.length) r.textContent=`Este CPF já representa ${repDe.map(c=>c.nome).join(", ")}: nome e qualidade vieram da ficha.`;
+  else if(ele) r.textContent=`Este CPF é do cliente ${ele.nome}: o nome veio da ficha dele.`;
+}
+// o bloco lido: null sem representante, texto quando há erro a corrigir
+function nclRepDados(cpfCli){
+  const b=document.getElementById("ncl-rep"); if(!b || b.hidden) return null;
+  const v=id=>(document.getElementById(id).value||"").trim();
+  const nome=v("ncl-rep-nome"), cpf=soDig(v("ncl-rep-cpf")), qualidade=v("ncl-rep-qual");
+  if(!nome && !cpf && !qualidade) return null;
+  if(!nome) return "Escreva o nome de quem assina pelo cliente";
+  if(cpf && !cpfValido(cpf)) return "CPF do representante inválido — confira os números";
+  if(cpf && cpf===cpfCli) return "O CPF do representante é o mesmo do cliente";
+  return {nome, cpf, qualidade};
+}
+// grava na ficha a data de nascimento e o representante da etapa 1; o telefone passa a ser dele
+async function nclGravarRep(cli){
+  if(!cli) return;
+  const rep=nclRepDados(digitosCpf(cli.cpf)), dn=(document.getElementById("ncl-dn1")||{}).value;
+  if(!dn && (!rep || typeof rep==="string")) return;
+  const corpo={};
+  if(dn) corpo.dn=fmt(dn).replace(/\./g,"");
+  if(rep && typeof rep==="object"){
+    corpo.campos={...(cli.campos||{}), representante:rep};
+    if(cli.telefone && !(Array.isArray(cli.telefones) && cli.telefones.length)){
+      const mae=/^m[ãa]e$/i.test(rep.qualidade);
+      corpo.telefones=[{numero:cli.telefone, obs:"principal", zap:true, de:mae?"mãe":"outro", de_nome:mae?null:rep.nome}];
+    }
+  }
+  try{ await api(`/rest/v1/clientes?id=eq.${cli.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)}); Object.assign(cli, corpo); }
+  catch(e){ aviso("A ficha gravou, mas a data de nascimento e o representante não — preencha pela Identificação"); }
+}
 // etapa 1: grava a ficha com o que houver, para o dossiê se prender a ela pelo CPF
 // abrir um portal cria a ficha antes, para a extensão prender o dossiê a ela pelo CPF
 function nclPortal(){
@@ -1031,7 +1102,9 @@ function nclTodosPortais(){
   if(r && abertas < NCL_PORTAIS.length) r.innerHTML = `O navegador bloqueou ${NCL_PORTAIS.length - abertas} das ${NCL_PORTAIS.length} guias. Clique no ícone de pop-up bloqueado, no fim da barra de endereço, escolha <b>Sempre permitir</b> para o CRM e clique de novo em Abrir as seis guias.`;
 }
 async function nclEtapa1(seguir=true){
-  if(_ncl.id){ if(seguir){ _ncl.etapa=2; renderNovoCliente(); } return; }
+  const repErro=nclRepDados(soDig((document.getElementById("ncl-cpf")||{}).value||""));
+  if(typeof repErro==="string") return aviso(repErro);
+  if(_ncl.id){ if(seguir){ await nclGravarRep(D.cliPorId.get(_ncl.id)); _ncl.etapa=2; renderNovoCliente(); } return; }
   const nome=_ncl.nomePat||_ncl.nomeBusca||"";
   const cpf=document.getElementById("ncl-cpf").value.replace(/\D/g,"");
   if(!cpf) return aviso("Preencha o CPF: é ele que prende o dossiê à ficha");
@@ -1053,6 +1126,7 @@ async function nclEtapa1(seguir=true){
     try{ await api(`/rest/v1/clientes?id=eq.${pre.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)}); }
     catch(e){ return aviso("Não foi possível completar o pré-cadastro — tente de novo"); }
     Object.assign(pre, corpo); reindexarCliente(pre);
+    await nclGravarRep(pre);
     const senhaP=document.getElementById("ncl-senha").value.trim();
     if(senhaP) await api(`/rest/v1/credenciais`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({cliente_id:pre.id, tipo:"meu_inss", valor:senhaP})}).catch(()=>aviso("A ficha gravou, mas a senha não — cadastre de novo pela ficha"));
@@ -1065,6 +1139,7 @@ async function nclEtapa1(seguir=true){
   const [cli]=await api(`/rest/v1/clientes`,{method:"POST",headers:{Prefer:"return=representation"},
     body:JSON.stringify({nome: nome || `Cliente ${fmtCpf(cpf)}`, cpf, telefone:(t => t.replace(/\D/g,"").length > 2 ? t : null)(document.getElementById("ncl-tel").value.trim()), campos})});
   D.clientes.push(cli); D.cliPorId.set(cli.id, cli);
+  await nclGravarRep(cli);
   // a senha do Meu INSS entra pelo MESMO caminho da ficha (credenciais,
   // com registro de quem copia ou vê)
   const senha=document.getElementById("ncl-senha").value.trim();

@@ -706,10 +706,14 @@ const QUALIDADES_REP = ["curadora","curador","mãe","pai","tutora","tutor","proc
 function representanteDe(c){ const r=((c||{}).campos||{}).representante; return r && r.nome ? r : null; }
 // o trecho que entra depois do CEP na qualificação: concorda com o sexo do
 // cliente, porque é ELE quem é representado
+// F1439 · dos 16 aos 18 anos o cliente é ASSISTIDO, e não representado (CC, art. 1.634, VII)
+function verboRepresentante(c){
+  const i = c && c.dn ? idadeDe(c.dn) : null, raiz = i!=null && i>=16 && i<18 ? "assistid" : "representad";
+  return raiz + (({F:"a",M:"o"})[civilDe(c).sexo] || "o(a)");
+}
 function fraseRepresentante(c){
   const r = representanteDe(c); if(!r) return "";
-  const sexo = civilDe(c).sexo;
-  const rep = sexo==="F" ? "representada" : sexo==="M" ? "representado" : "representado(a)";
+  const rep = verboRepresentante(c);
   return `, neste ato ${rep} por ${r.nome}${r.cpf?`, inscrito(a) no CPF nº ${fmtCpf(r.cpf)}`:""}${
     r.qualidade?`, na qualidade de ${r.qualidade}`:""}`;
 }
@@ -717,7 +721,7 @@ function fraseRepresentante(c){
 // aqui, e preenchido ele aparece numa linha que se edita no clique
 function cadLinhaRepresentante(c){
   const r = representanteDe(c);
-  return `<div class="cad-rep" id="campo-representante" onclick="if(cadEdita(event,this,'#rep-nome'))editarRepresentante('${c.id}')"${r?"":" hidden"}>${r?`<span class="cad-apoio">${({F:"representada",M:"representado"})[civilDe(c).sexo]||"representado(a)"} por</span> ${[cadCop(r.nome, r.nome, "Nome copiado"), r.cpf?`CPF ${cadCop(fmtCpf(r.cpf), r.cpf, "CPF copiado")}`:"", esc(r.qualidade||"")].filter(Boolean).join(" · ")}
+  return `<div class="cad-rep" id="campo-representante" onclick="if(cadEdita(event,this,'#rep-nome'))editarRepresentante('${c.id}')"${r?"":" hidden"}>${r?`<span class="cad-apoio">${verboRepresentante(c)} por</span> ${[cadCop(r.nome, r.nome, "Nome copiado"), r.cpf?`CPF ${cadCop(fmtCpf(r.cpf), r.cpf, "CPF copiado")}`:"", esc(r.qualidade||"")].filter(Boolean).join(" · ")}
       <button class="cad-lap" title="alterar o representante legal" aria-label="alterar o representante legal">${CAD_IC.lapis}</button>`:""}</div>`;
 }
 function editarRepresentante(cliId){
