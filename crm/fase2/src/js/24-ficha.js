@@ -1133,7 +1133,7 @@ function imprimirQualidade(cliId, id){
 // F277 · O QUADRO APOSENTADORIA DO CADASTRO (pedido do Paulo, 25.10.2026): ao lado de Contato, simples, com a data de cada
 // aposentadoria e o dia em que o escritório é avisado. A por idade sai do nascimento e do sexo (homem aos 65, mulher aos 62),
 // com o aviso 3 meses antes; o + acrescenta outra, com o nome, a data e o dia do aviso. Os cards de Aposentadorias futuras
-// do To Do aparecem aqui também, e o clique abre o card inteiro (anotações, avisos), que era a aba
+// do To Do aparecem aqui também. F1422 · saiu da Identificação (Paulo, 24.12.2026) e abre a janela Aposentadorias futuras
 function caixaAposCadastro(c){
   const lista = c.aposentado===true ? [] : aposDoCliente(c), auto = lista.find(a=>a.automatica);
   const cards = lembretesDo(c.id).filter(l=>l.tipo==="aposentadoria_futura");
@@ -1142,15 +1142,14 @@ function caixaAposCadastro(c){
   const linhas = lista.filter(a=>a.automatica || !cards.some(l=>(l.crm||{}).data_direito===a.data)).map(a=>`<li class="ac-it"><b>${a.automatica ? "Aposentadoria por idade" : esc(a.especie)}</b><span class="ac-data">${fmt(a.data)}</span>
       <small>${kA ? `em caso: ${esc(tituloCaso(kA))} · ${esc(NOME_FASE[kA.fase]||kA.fase||"")}` : a.data<=hoje() ? "já tem direito" : `aviso em ${fmt(avisoDe(a))}`}</small>${a.automatica ? ""
         : `<button class="cad-lap" title="apagar" aria-label="apagar ${esc(a.especie)}" onclick="apagarApos('${a.id}')">${CAD_IC.fechar}</button>`}</li>`)
-    .concat(cards.map(l=>`<li class="ac-it"><button type="button" class="ac-card" onclick="verAposFuturas('${c.id}')" title="abrir o card: anotações e avisos"><b>${esc(l.titulo||"Aposentadoria futura")}</b></button>
+    .concat(cards.map(l=>`<li class="ac-it"><b>${esc(l.titulo||"Aposentadoria futura")}</b>
       <span class="ac-data">${(l.crm||{}).data_direito ? fmt(l.crm.data_direito) : ""}</span><small>${l.proximo_em ? `aviso em ${fmt(l.proximo_em)}` : "sem aviso"}</small></li>`));
   const nota = c.aposentado===true ? "Já aposentado."
     : !dnIso(c.dn) ? "Sem a data de nascimento, a aposentadoria por idade não tem data."
     : auto ? `Por idade: ${auto.sexoUsado==="F" ? "mulher aos 62" : "homem aos 65"} anos${auto.suposto ? " (sexo deduzido pelo nome; confira ao lado)" : ""}.`
     : !sexoDe(c) ? "Informe o sexo para calcular a aposentadoria por idade." : "";
   return `<section class="idf-card idf-apos" aria-labelledby="idf-apos">
-    <h3 class="adr-h" id="idf-apos">Aposentadoria <button type="button" class="cad-mini ac-abrir" onclick="verAposFuturas('${c.id}')"
-      title="as anotações do pré-caso ou do caso que foi para Aposentadorias futuras e a lista do Microsoft To Do">Abrir</button><button type="button" class="cad-mini ac-mais" onclick="novaAposCad('${c.id}')"
+    <h3 class="adr-h" id="idf-apos">Aposentadoria <button type="button" class="cad-mini ac-mais" onclick="novaAposCad('${c.id}')"
       title="acrescentar uma aposentadoria: o nome, a data e quando avisar" aria-label="acrescentar aposentadoria">${CAD_IC.mais}</button></h3>
     ${linhas.length ? `<ul class="ac-lista">${linhas.join("")}</ul>` : ""}
     ${nota ? `<p class="meio-sub ac-nota">${esc(nota)}</p>` : ""}
@@ -1200,10 +1199,10 @@ function conteudoAposFuturas(c){
   const casosAF = (D.casosDoCliente.get(c.id)||[]).filter(k=>(D.lembretes||[]).some(l=>l.origem_caso===k.id && l.ativo!==false) || k.fase==="aposentadoria_futura");
   const blocoNotas = notasPc.length || casosAF.length ? `<section class="af-notas"><h4>Anotações</h4>
     ${notasPc.length ? `<div class="rotulo-caso">Do pré-caso que virou aposentadoria futura${pcs[0].especie ? ` · ${esc(pcs[0].especie)}` : ""}</div>
-      ${anHtmlFicha("afp-"+c.id, c, ()=>anDeLista(anDaFicha(c)))}` : ""}
+      ${anEscrever("Escrever no pré-caso", "", `onclick="anGravar(this,'${c.id}')"`)}${anHtmlFicha("afp-"+c.id, c, ()=>anDeLista(anDaFicha(c)))}` : ""}
     ${casosAF.map(k=>`<div class="rotulo-caso">Do caso ${esc(tituloCaso(k))}${k.fase==="encerrado" ? " (encerrado)" : ""}</div>
-      ${anHtml("afk-"+k.id, ()=>(D._andsFicha||[]).filter(a=>a.caso_id===k.id), {casos:[k.id], dias:AN_DIAS, vazio:"Sem anotação da equipe neste caso."})}`).join("")}
+      ${k.fase==="encerrado" ? "" : anEscrever("Escrever no caso", "", `onclick="anGravar(this,'${c.id}','${k.id}')"`)}${anHtml("afk-"+k.id, ()=>(D._andsFicha||[]).filter(a=>a.caso_id===k.id), {casos:[k.id], dias:AN_DIAS, vazio:"Sem anotação da equipe neste caso."})}`).join("")}
   </section>` : "";
   return `<h3 style="margin:0 0 8px">Aposentadorias futuras de ${esc(String(c.nome||"").split(" ")[0])}</h3>
-    ${blocoNotas}<section class="af-todo"><h4>Do Microsoft To Do</h4>${painelLembretes(c, true)}</section>`;
+    ${caixaAposCadastro(c)}${blocoNotas}<section class="af-todo"><h4>Do Microsoft To Do</h4>${painelLembretes(c, true)}</section>`;
 }

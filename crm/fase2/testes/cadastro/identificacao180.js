@@ -55,11 +55,11 @@ const RETRATO = process.env.RETRATO_DIR;
   conf(`cliente sem endereço: 50% completo, 5 lacunas e um chip (${JSON.stringify(falta)})`,
     /Cadastro 50% completo · Corrigir: 5 dados para as peças/.test(comp) && falta.length === 5 && chips.length === 1 && chips[0].t === "endereço" && chips[0].tag === "BUTTON");
   conf("a barra diz 50", (await p.getAttribute('.idf-comp [role="progressbar"]', "aria-valuenow")) === "50");
-  const cartoes = await p.$$eval(".idf-card:not(.idf-transc):not(.idf-atend)", cs => cs.map(c => ({ h: c.querySelector("h3").textContent,
+  const cartoes = await p.$$eval(".idf-card:not(.idf-transc):not(.idf-atend):not(.idf-obs)", cs => cs.map(c => ({ h: c.querySelector("h3").textContent,
     rots: [...c.querySelectorAll(".cad-campo > label")].map(l => l.textContent.replace(/\s+/g, " ").trim()) })));
-  // F277 · o quarto cartão é a Aposentadoria, ao lado de Contato
-  conf("seis cartões na ordem: Documentos e acesso, Dados pessoais, Contato, Parentes e amigos, Aposentadoria e Contribuições a pagar",
-    cartoes.length === 6 && cartoes[0].h === "Documentos e acesso" && cartoes[1].h === "Dados pessoais" && cartoes[2].h === "Contato" && cartoes[3].h === "Parentes e amigos" && /^Aposentadoria/.test(cartoes[4].h) && /^Contribuições a pagar/.test(cartoes[5].h));   // F282 · F1167
+  // F1422 · o cartão Aposentadoria saiu da Identificação (Paulo, 24.12.2026)
+  conf("cinco cartões na ordem: Documentos e acesso, Dados pessoais, Contato, Parentes e amigos e Contribuições a pagar",
+    cartoes.length === 5 && cartoes[0].h === "Documentos e acesso" && cartoes[1].h === "Dados pessoais" && cartoes[2].h === "Contato" && cartoes[3].h === "Parentes e amigos" && /^Contribuições a pagar/.test(cartoes[4].h));   // F282 · F1167
   // F543 · o quadro Transcrições de Atendimentos fica fora da contagem e aparece à parte
   conf("quadro Transcrições de Atendimentos presente", !!(await p.$(".idf-transc")));
   // F554 · o quadro Atendimentos presenciais também fica fora da contagem

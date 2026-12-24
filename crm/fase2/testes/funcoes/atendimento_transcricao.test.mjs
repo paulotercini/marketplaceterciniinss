@@ -1,6 +1,6 @@
 // node --experimental-strip-types crm/fase2/testes/funcoes/atendimento_transcricao.test.mjs
 import assert from "node:assert/strict";
-const { falas, limparResumo, promptResumo, PADRAO, mascarar, contextoTexto, promptConferir, limparConferencia, PROMPT_CONFERIR, PROMPT_PERGUNTA, promptPergunta, limparResposta } = await import("../../atendimento_transcricao/index.ts");
+const { falas, limparResumo, promptResumo, PADRAO, mascarar, contextoTexto, promptConferir, limparConferencia, PROMPT_CONFERIR, PROMPT_PERGUNTA, promptPergunta, limparResposta, falhaIA, motivoAtual } = await import("../../atendimento_transcricao/index.ts");
 
 const w = (text, speaker_id, start, type = "word") => ({ text, speaker_id, start, end: start + 0.4, type });
 const r = falas([
@@ -62,3 +62,15 @@ assert.equal(limparResposta("**Sim.** — Última contribuição em 2023.\n\nCon
 assert.match(PROMPT_PERGUNTA, /Não localizado na conversa nem no CRM/);
 assert.doesNotMatch(PROMPT_PERGUNTA, /—/);
 console.log("atendimento_transcricao: 6 grupos ok");
+
+// F1403 · o corpo do erro da API vira motivo legível
+const resp = (st, msg) => new Response(JSON.stringify({ type: "error", error: { type: "invalid_request_error", message: msg } }), { status: st });
+await falhaIA("conferir", resp(400, "Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits."));
+assert.equal(motivoAtual(), "saldo da API da Anthropic esgotado; avise o Paulo");
+await falhaIA("conferir", resp(400, "prompt is too long"));
+assert.equal(motivoAtual(), "a IA recusou o pedido (400: prompt is too long)");
+await falhaIA("conferir", resp(529, "Overloaded"));
+assert.match(motivoAtual(), /sobrecarregada/);
+await falhaIA("conferir", new Response("sem json", { status: 401 }));
+assert.match(motivoAtual(), /chave da API/);
+console.log("F1403 ok");

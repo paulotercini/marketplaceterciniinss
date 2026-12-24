@@ -421,7 +421,7 @@ function criarPrazoDaEtapa(casoId){
   setTimeout(()=>{
     const ck = document.getElementById("and-prazo-ck"), cat = document.getElementById("and-cat"), de = document.getElementById("and-de"), tx = document.getElementById("and-texto");
     if(!ck || !cat || !de) return aviso("Abra o caso no Escritório para criar o prazo");
-    tx?.closest(".escrever")?.classList.add("esc-aberto");
+    escMais(true);
     ck.checked = true; pzToggle(ck);
     cat.value = s.item.id; de.value = s.de; aplicarCatalogoPrazo("and"); pzxPintar();
     if(tx){ if(!tx.value.trim()) tx.value = `${s.item.rot}.`; tx.focus(); tx.scrollIntoView({block:"center"}); }
@@ -470,7 +470,8 @@ async function comentarNoPrazo(casoId, andId){
   if(!casoId) return aviso("Este prazo é do cliente, sem caso: anote no caso a que ele se refere");
   try{
     const [a] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id: casoId, autor_id: eu.id, texto, ao_todo:true, ...(andId ? {responde_a: andId} : {})})});   // F1032 · vai ao To Do
+      body:JSON.stringify({caso_id: casoId, autor_id: eu.id, texto, ao_todo:true, ...(andId ? {responde_a: andId} : {}), ...impDe(anImp(el))})});   // F1032 · vai ao To Do
+    anImpPoe(el, false); if(a && a.importante_por) await impGravou((D.casoPorId.get(casoId)||{}).cliente_id, a);
     if(a){ (D._andsFicha = D._andsFicha || []).unshift(a); await criarMencoes(texto, casoId, a.id, []).catch(()=>{}); }
     aviso("Comentário registrado no caso", false);
   }catch(e){ return aviso("Não foi possível registrar o comentário"); }
@@ -624,10 +625,10 @@ function abrirPainelPrazo(i, fonte){
   // F408 · ACOMPANHAMENTO (pedido do Paulo, 05.11.2026): as etapas da tarefa como checklist e as anotações feitas
   // neste prazo, com a data, o mais recente primeiro; a etapa por fazer fica no alto. Na data do To Do sem anotação
   // própria, as anotações do escritório no caso
-  const itens = [];
+  const etapas = [], itens = [];
   for(const t of ts){
     const pode = t.colaborador_id===eu.id || t.atribuido_por===eu.id;
-    (Array.isArray(t.etapas) ? t.etapas : []).forEach((et, j)=>itens.push({q: et.feito ? (et.em || t.criado_em || "") : "9", id: et.feito ? et.por : null,
+    (Array.isArray(t.etapas) ? t.etapas : []).forEach((et, j)=>etapas.push({q: et.feito ? (et.em || t.criado_em || "") : "9", id: et.feito ? et.por : null,
       html: `<label class="pp-et${et.feito ? " ok" : ""}"><input type="checkbox"${et.feito ? " checked" : ""}${pode ? "" : " disabled"} onchange="marcarEtapaTarefa('${t.id}',${j},this.checked)"><span>${esc(et.t)}</span></label>`,
       meta: et.feito ? `Etapa feita` : `Etapa por fazer`}));
     if(t.criado_em) itens.push({q: t.criado_em, id: t.atribuido_por || t.colaborador_id, p: t.atribuido_por && t.atribuido_por!==t.colaborador_id
@@ -636,20 +637,20 @@ function abrirPainelPrazo(i, fonte){
   }
   if(a) itens.push({q: a.criado_em, id: a.autor_id, p: `Anotou o prazo${x.data ? ` de ${fmtBarra(x.data).slice(0,5)}` : ""}.`});
   const resps = x.andId ? (D._andsFicha||[]).filter(y=>y.responde_a===x.andId && !y.excluir) : [];
-  for(const r of resps) itens.push({q: r.criado_em, id: r.autor_id, p: String(r.texto||"").trim()});
-  if(x.todo && !resps.length && x.casoId) (D._andsFicha||[]).filter(y=>y.caso_id===x.casoId && !y.excluir && !ehOficial(y) && y.id!==x.andId && !y.responde_a)
-    .sort((p, q)=>String(q.criado_em).localeCompare(String(p.criado_em))).slice(0, 15)
-    .forEach(y=>itens.push({q: y.criado_em, id: y.autor_id, p: semCarimboPz(y.texto)}));
-  itens.sort((p, q)=>String(q.q).localeCompare(String(p.q)));
+  // F1390 · as anotações deste prazo no componente único: as respostas à anotação que o criou; na data do To Do, as do caso
+  const doPrazo = () => { const as = (D._andsFicha||[]).filter(y=>y.caso_id===x.casoId && !y.excluir);
+    if(x.todo && !as.some(y=>x.andId && y.responde_a===x.andId)) return as.filter(y=>y.id!==x.andId);
+    const ids = new Set([x.andId]); for(let n = 0; x.andId && n<ids.size; ){ n = ids.size; as.forEach(y=>ids.has(y.responde_a) && ids.add(y.id)); }
+    return as.filter(y=>y.id!==x.andId && ids.has(y.id)).map(y=>y.responde_a===x.andId ? {...y, responde_a:null} : y); };
+  for(const l of [etapas, itens]) l.sort((p, q)=>String(q.q).localeCompare(String(p.q)));
   const tEt = fazerTs.find(t=>t.colaborador_id===eu.id || t.atribuido_por===eu.id);
-  const acompanha2 = gq ? "" : `<section class="ppz-sec ppz-acomp" aria-labelledby="ppz-hist">${rot('<span id="ppz-hist">Acompanhamento</span>')}
-      ${x.casoId ? `<div class="ppz-com"><label for="pp-com" class="sr-only">Anotar neste prazo</label>
-        <textarea id="pp-com" rows="2" placeholder="Anote o que foi feito ou o que falta"
-          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();comentarNoPrazo('${x.casoId}','${x.andId||""}')}"></textarea>
-        <span class="ppz-com-bts">${tEt ? `<button type="button" class="pp-add" onclick="novaEtapaTarefa('${tEt.id}')">+ Etapa</button><button type="button" class="pp-add" onclick="modeloEtapas('${tEt.id}')" title="acrescentar as etapas de um modelo do escritório">Modelo</button>` : ""}<button type="button" class="ppz-bt pp-com-bt" onclick="comentarNoPrazo('${x.casoId}','${x.andId||""}')">Anotar</button></span></div>` : ""}
-      ${itens.length ? `<ol class="ppz-hist ppz-ets">${itens.slice(0, 30).map(o=>`<li>${avPz(o.id) || `<span class="pz-av pz-av-sis" aria-hidden="true">·</span>`}<div>${o.html
+  const linhasPz = (l, cls) => l.length ? `<ol class="ppz-hist ${cls}">${l.slice(0, 30).map(o=>`<li>${avPz(o.id) || `<span class="pz-av pz-av-sis" aria-hidden="true">·</span>`}<div>${o.html
         ? `${o.html}<small>${esc(o.meta)}${o.q!=="9" && o.q ? ` · ${o.id ? `${esc(nome(o.id))} · ` : ""}${esc(quandoPz(o.q))}` : ""}</small>`
-        : `<small><b>${esc(o.id ? nome(o.id) : "Sistema")}</b> · ${esc(quandoPz(o.q))}</small><p>${esc(o.p)}</p>`}</div></li>`).join("")}</ol>` : `<p class="ppz-vazio"><span>Nada anotado neste prazo ainda.</span></p>`}
+        : `<small><b>${esc(o.id ? nome(o.id) : "Sistema")}</b> · ${esc(quandoPz(o.q))}</small><p>${esc(o.p)}</p>`}</div></li>`).join("")}</ol>` : "";
+  const acompanha2 = gq ? "" : `<section class="ppz-sec ppz-acomp" aria-labelledby="ppz-hist">${rot('<span id="ppz-hist">Anotações</span>')}
+      ${x.casoId ? `<div class="ppz-com">${anEscrever("Escrever neste prazo", `id="pp-com"`, `onclick="comentarNoPrazo('${x.casoId}','${x.andId||""}')"`)}
+        ${tEt ? `<span class="ppz-com-bts"><button type="button" class="pp-add" onclick="novaEtapaTarefa('${tEt.id}')">+ Etapa</button><button type="button" class="pp-add" onclick="modeloEtapas('${tEt.id}')" title="acrescentar as etapas de um modelo do escritório">Modelo</button></span>` : ""}</div>` : ""}
+      ${linhasPz(etapas, "ppz-ets")}${x.casoId ? anHtml("pz-"+(x.andId||x.casoId), doPrazo, {casos:[], dias:AN_DIAS, vazio:"Nada anotado neste prazo ainda."}) : ""}${linhasPz(itens, "ppz-evs")}
     </section>`;
   // F408 · NOVOS PRAZOS desta mesma tarefa: os prazos adicionais dados nas respostas à anotação
   const novos = [];

@@ -125,7 +125,7 @@ function conf(peso, nome, ok) {
   await foto(amanda, "amanda-primeiro-atendimento", true);
   await amanda.evaluate(() => atendNotas(true)); // F320: as anotações são gaveta
   await amanda.fill("#atend-nota", "Conferir a CTPS antiga da costura com a cliente, @Marcos");
-  await amanda.click(".atend-conv-nova button:has-text('Anotar')");
+  await amanda.click("#atend-nota ~ .btn-mini");
   await amanda.waitForTimeout(800);
   const cliA = banco.t.clientes.find(c => c.id === cli.id);
   const notaOk = ((cliA.campos || {}).atendimento || []).some(x => /CTPS antiga/.test(x.texto));
@@ -182,7 +182,7 @@ function conf(peso, nome, ok) {
   const anotar = async (p, kid, tipo, campos) => {
     await p.evaluate(id => { casoSel = id; abaAtiva = 2; subAba = "escritorio"; repintarFicha(); }, kid);
     await p.waitForTimeout(250);
-    await p.click("#and-texto"); await p.waitForTimeout(150);
+    await p.click("#and-texto"); await p.evaluate(() => escMais(true)); await p.waitForTimeout(150);
     await p.evaluate(() => { const d = document.querySelector(".tipo-mais"); if (d) d.open = true; }); await p.click(`.tipo-ch[data-tipoand="${tipo}"]`);
     await p.waitForSelector(".pop-campos");
     for (const [id, v] of Object.entries(campos)) {
@@ -381,7 +381,7 @@ function conf(peso, nome, ok) {
   await paulo.evaluate(id => { abaAtiva = 0; _atendAberto.delete(id); irSubCad("direito"); }, cli.id);
   await paulo.waitForTimeout(400);
   const padCons = await paulo.evaluate(() => { const t = document.getElementById("adx-cons"); return t ? parseFloat(getComputedStyle(t).paddingLeft) : 0; });
-  conf(2, "8.1 o campo Minhas considerações tem respiro interno", padCons >= 8);
+  conf(2, "8.1 o campo das Anotações da análise tem respiro interno", padCons >= 8);
   const cnisSem = await paulo.evaluate(() => { const b = document.createElement("button"); b.className = "cnis-abrir sem"; document.body.appendChild(b); const c = getComputedStyle(b).backgroundColor; b.remove(); return c; });
   const chipBen = await paulo.evaluate(() => { const b = document.createElement("span"); b.className = "chip ben"; b.textContent = "B41"; document.body.appendChild(b); const pt = parseFloat(getComputedStyle(b).paddingTop); b.remove(); return pt; });
   conf(2, "8.2 o botão de CNIS ausente é neutro e o chip de benefício volta a ser etiqueta", /255, 255, 255/.test(cnisSem) && chipBen <= 4);

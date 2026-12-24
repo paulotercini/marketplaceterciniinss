@@ -61,7 +61,7 @@ const FOTOS = process.env.FOTOS;
   const campos = c => T.clientes.find(x => x.id === c.id).campos.atendimento;
   // o que toda tela tem de ter: o componente, o avatar, o recuo do Ok, a ordem decrescente e nenhum desenho antigo ao lado
   const vale = async (tela, l) => { const t = await tx(l), d = await l.locator(".an-dia").evaluateAll(x => x.map(e => e.dataset.dia));
-    conf(tela + " · componente único: avatar, dias em ordem decrescente e o Ok recuado sob a anotação", await l.locator(".an-avf").count() >= 3 && d.join() === [...d].sort().reverse().join() && /antiga ?P ?Ok/.test(t)
+    conf(tela + " · componente único: avatar, dias em ordem decrescente e o Ok recuado sob a anotação", await l.locator(".an-avf").count() >= 3 && d.join() === [...d].sort().reverse().join() && /antiga ?P ?(\d\d:\d\d ?)?Ok/.test(t)
       && await l.locator(".an-fl", { hasText: "carteira de trabalho antiga" }).count() === 1 && await l.locator(".an-rp").count() >= 1);
     conf(tela + " · a anotação que já é andamento aparece uma vez", t.split("Repetida no andamento").length === 2); return t; };
   const responder = async (l, texto) => { await l.locator("[data-a=responder]").first().click(); await l.locator(".an-campo input").first().fill(texto); await l.locator(".an-campo input").first().press("Enter"); await l.page().waitForTimeout(900); };

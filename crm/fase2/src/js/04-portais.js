@@ -226,7 +226,7 @@ function registrarSubs(k, gs){
   patchCaso(k.id, {processos}).then(()=>{ k.processos = processos; }).catch(()=>novos.forEach(g=>_subRegistrado.delete(`${k.id}|${soDig(g.num)}`)));
 }
 function dbAndGrupos(k, ands, fase, par){ const gs = gruposDoCaso(k, ands, fase); if(fase==="judicial") registrarSubs(k, gs);
-  return gs.map(g=>dbAndamento(k, ands, fase, par, g)).join(""); }
+  return gs.filter(g=>pedidoLigado(k, fase, g)).map(g=>dbAndamento(k, ands, fase, par, g)).join(""); }
 async function dbSubDesfazer(id, chave){
   const k = (D.casos||[]).find(x=>x.id===id); if(!k) return;
   const ronda = {...(k.ronda||{}), subs_desfeitos:[...new Set([...(((k.ronda||{}).subs_desfeitos)||[]), chave])]};
@@ -276,16 +276,52 @@ async function alternarCartao(id, f){
   const trilha = {...trilhaDe(k), cartoes:mao};
   await patchCaso(id, {trilha}); k.trilha = trilha; repintarFicha();
 }
+// F1441 · botão Cartões ao lado do Encerrar (pedido do Paulo, 24.12.2026): liga e desliga os cartões INSS, CRPS e Judicial
+// do caso e, quando há mais de um pedido no mesmo órgão, cada pedido. Desligar só esconde: andamentos, documentos e coleta
+// seguem iguais. O cartão sem escolha à mão segue a fase do caso (automático); o Automático devolve a escolha ao CRM.
+const pedidosDe = k => trilhaDe(k).cartoes_ped || {};
+const chavePedido = (fase, g) => `${fase}:${g && g.chave || "principal"}`;
+const pedidoLigado = (k, fase, g) => !g || pedidosDe(k)[chavePedido(fase, g)] !== false;
+const botaoCartoes = k => `<button type="button" class="btn-mini" onclick="janelaCartoes('${k.id}')" title="Ligar ou desligar os cartões INSS, CRPS e Judicial deste caso">Cartões<span class="sr-only"> do caso</span></button>`;
+function swCartao(on, onclick, rot){
+  return `<button type="button" class="adx-chave${on ? " on" : ""}" role="switch" aria-checked="${on}" aria-label="${esc(rot)}" title="${on ? "Desligar: o cartão sai da tela, os dados ficam" : "Ligar: o cartão volta à tela"}" onclick="${onclick}"><i></i>${on ? "Ligado" : "Desligado"}</button>`;
+}
+function janelaCartoes(id){
+  const k = D.casoPorId.get(id); if(!k) return;
+  const ands = andsDoCaso(k), {liga} = cartoesDoCaso(k, ands), mao = trilhaDe(k).cartoes || {}, ped = pedidosDe(k);
+  const linhas = CARTOES_CASO.map(([f, r])=>{
+    const on = !!liga(f), gs = gruposDoCaso(k, ands, f).filter(Boolean);
+    const modo = f in mao ? `<button type="button" class="btn-mini" onclick="definirCartao('${id}','${f}',null)" title="Devolver ao CRM a escolha deste cartão, pela fase do caso">Automático</button>`
+      : `<span class="jc-modo">automático, pela fase do caso</span>`;
+    const subs = on && gs.length>1 ? `<ul class="jc-peds">${gs.map(g=>{ const c = chavePedido(f, g), pon = ped[c] !== false, rot = g.rot || "Principal";
+      return `<li><span class="jc-nome" title="${esc(g.dica||rot)}">${esc(rot)}</span>${swCartao(pon, `definirPedido('${id}','${c}',${!pon})`, `${r}: ${rot}`)}</li>`; }).join("")}</ul>` : "";
+    return `<li class="jc-lin"><div class="jc-cab"><b class="jc-nome">${r}</b>${swCartao(on, `definirCartao('${id}','${f}',${!on})`, `Cartão ${r}`)}${modo}</div>${subs}</li>`;
+  }).join("");
+  caixa(`<div role="dialog" aria-labelledby="jc-t"><h3 id="jc-t" class="jc-tit">Cartões do caso</h3>
+    <p class="meio-sub">Desligar tira o cartão da tela; andamentos, documentos e coleta continuam guardados. Com mais de um pedido no mesmo órgão, cada pedido tem a própria chave.</p>
+    <ul class="jc-lista">${linhas}</ul></div>`);
+}
+async function gravarTrilhaCartoes(id, mudar){
+  const k = D.casoPorId.get(id); if(!k) return;
+  const corpo = {trilha:{...trilhaDe(k), ...mudar(trilhaDe(k))}};
+  await patchCaso(id, corpo); histCaso(k, corpo); Object.assign(k, corpo); repintarFicha(); janelaCartoes(id);
+}
+function definirCartao(id, f, v){
+  return gravarTrilhaCartoes(id, t=>{ const mao = {...(t.cartoes||{})}; if(v===null) delete mao[f]; else mao[f] = v; return {cartoes:mao}; });
+}
+function definirPedido(id, c, v){
+  return gravarTrilhaCartoes(id, t=>{ const ped = {...(t.cartoes_ped||{})}; if(v) delete ped[c]; else ped[c] = false; return {cartoes_ped:ped}; });
+}
 // F1093 · o Escrever mora dentro do cartão Andamentos do Escritório, logo abaixo do título (pedido do Paulo, 05.12.2026):
 // a anotação vai para esse cartão; Prazos e tarefas fica acima dele.
 // F499 · o Escritório à esquerda, com o campo de escrever acima e as anotações anteriores abrindo para baixo,
 // e os cartões dos processos ativos (INSS, CRPS, Judicial) à direita (opção A ajustada, aprovada pelo Paulo em 10.11.2026)
 function dashboardLado(k, ands, painel){
   const pe = dashboardPe(k, ands);
-  return `<div class="db-grade"><div class="db-grade-in${pe ? " com-lado" : ""}"><div class="db-col-esq">${dashboardDoCaso(k, ands, composerCaso(k))}${quadroAnalises(k, ands)}${painel}</div>${pe ? `<div class="db-col-dir">${pe}</div>` : ""}</div></div>`;
+  return `<div class="db-grade"><div class="db-grade-in${pe ? " com-lado" : ""}"><div class="db-col-esq">${dashboardDoCaso(k, ands, composerCaso(k))}${painel}</div>${pe ? `<div class="db-col-dir">${pe}</div>` : ""}</div></div>`;
 }
-// F571 · Análises da IA: as análises feitas nos Projetos do claude.ai chegam pelo conector (registrar_analise)
-// e ficam abaixo dos andamentos do escritório; a do caso e as da ficha sem caso, a mais recente aberta.
+// F571 · Análises da IA: as análises feitas nos Projetos do claude.ai chegam pelo conector (registrar_analise).
+// F1396 · o cartão fica abaixo de Arquivos, só com a data e o Abrir; a análise abre em janela (pedido do Paulo, 22.12.2026)
 const _anIa = new Map();
 function analisesDoCliente(cliId){
   const m = _anIa.get(cliId); if(m && (m.carregando || Date.now()-m.em < 300000)) return m;
@@ -295,18 +331,19 @@ function analisesDoCliente(cliId){
     .finally(()=>{ novo.carregando = false; novo.em = Date.now(); if(novo.itens.length) repintarFicha(); });
   return novo;
 }
-function quadroAnalises(k, ands){
-  const m = analisesDoCliente(k.cliente_id);
-  const its = m.itens.filter(a=>!a.caso_id || a.caso_id===k.id); if(!its.length) return "";
-  const notaNova = (ands||[]).filter(a=>!ehOficial(a) && !ORIGENS_ROBO.includes(a.origem) && !a.excluir).map(a=>String(a.criado_em||"").slice(0,10)).sort().pop()||"";
-  const um = (a, i) => {
-    const au = (D.colPorId.get(a.autor_id)||{}).nome||"";
-    const sub = [dataBR(a.feita_em), a.projeto, au ? `gravada por ${au.split(" ")[0]}` : ""].filter(Boolean).map(esc).join(" · ");
-    const corpo = `<p class="an5-txt">${esc(a.texto)}</p>`;
-    return i ? `<details class="an5-it"><summary><b>${esc(a.titulo)}</b> <span class="an5-sub">${sub}</span></summary>${corpo}</details>`
-             : `<div class="an5-it"><b>${esc(a.titulo)}</b> <span class="an5-sub">${sub}</span>${notaNova > a.feita_em ? `<p class="an5-aviso">Há anotação do escritório posterior a esta análise.</p>` : ""}${corpo}</div>`;
-  };
-  return `<section class="an5" aria-label="Análises da IA"><div class="an5-cab"><b>Análises da IA</b><span class="an5-sub">${its.length}</span></div>${its.map(um).join("")}</section>`;
+function quadroAnalises(k){
+  const its = analisesDoCliente(k.cliente_id).itens.filter(a=>!a.caso_id || a.caso_id===k.id); if(!its.length) return "";
+  return `<section class="caso an5" aria-label="Análises da IA"><div class="rotulo-caso">Análises da IA (${its.length})</div>${its.map(a=>
+    `<div class="an5-it" title="${esc(a.titulo)}"><span>${dataBR(a.feita_em)}</span><button type="button" class="btn-mini" onclick="verAnaliseIa('${a.id}','${k.id}')">Abrir<span class="sr-only"> ${esc(a.titulo)}</span></button></div>`).join("")}</section>`;
+}
+function verAnaliseIa(id, casoId){
+  const k = D.casoPorId.get(casoId), a = k && analisesDoCliente(k.cliente_id).itens.find(x=>x.id===id); if(!a) return;
+  const au = (D.colPorId.get(a.autor_id)||{}).nome||"";
+  const nova = (D._andsFicha||[]).some(x=>x.caso_id===casoId && !ehOficial(x) && !ORIGENS_ROBO.includes(x.origem) && !x.excluir && String(x.criado_em||"").slice(0,10) > a.feita_em);
+  caixa(`<h3 class="adr-h">${esc(a.titulo)}</h3>
+    <p class="meio-sub">${[dataBR(a.feita_em), a.projeto, au ? `gravada por ${au.split(" ")[0]}` : ""].filter(Boolean).map(esc).join(" · ")}</p>
+    ${nova ? `<p class="an5-aviso">Há anotação do escritório posterior a esta análise.</p>` : ""}
+    <div class="transc-txt an5-txt">${mdLeve(a.texto)}</div>`);
 }
 function ligarCartoes(){
   pintarCursor();                     // o cursor do teclado sobrevive ao render
@@ -352,6 +389,7 @@ function ligarCartoes(){
   document.querySelectorAll("[data-estrela]").forEach(b=>b.onclick=async e=>{
     e.stopPropagation();
     const k = D.casoPorId.get(b.dataset.estrela); if(!k) return;
+    if(k.importante && marcadasDoCaso(k).length) return janelaMarcadas(k.cliente_id);   // F1397 · acesa por anotação: a lista diz qual
     k.importante = !k.importante;
     await patchCaso(k.id, {importante:k.importante});
     b.classList.toggle("on", k.importante);
@@ -559,9 +597,7 @@ function renderBase(){
     // em ordem alfabética, com "#CPF #espécie" no título e embaixo Meu Dia · lista · data; à direita a inicial e a ⭐.
     // Sem os filtros de pessoa e espécie; as anotações marcadas ficam abaixo
     if(visao==="importante"){
-      const itens = [...ativos().filter(k=>k.importante || tarefaImportante(k)).map(k=>[D.cliPorId.get(k.cliente_id), k]).filter(x=>x[0]),
-        ...clientesImportantesSemCaso().map(c=>[c, null])];
-      itens.sort((a,b)=>a[0].nome.localeCompare(b[0].nome,"pt"));
+      const itens = itensImportante();
       const sin = blocoSinalizados();
       meio.innerHTML = `<div class="filtros"><span class="fchip on imp-ord">↑ Classificado por ordem alfabética</span></div>`
         + ((temaV10() ? listaUnica(itens.map(([c,k])=>[c, k?[k]:[]])) : itens.map(([c,k])=>linhaImportanteTodo(c,k)).join("")) || (sin?"":vazioAcao("Nada marcado com ⭐.","","")))
@@ -1186,6 +1222,28 @@ async function criarCasoPje(numero){
   const c=D.cliPorId.get(p.sugestao_novo.cliente_id); if(!c) return;
   await criarCasoPjeParaCliente(p, c);
 }
+// F1400 · ao vincular uma novidade, cada caso vago mostra o que o identifica (fase, número, datas,
+// etapa, próximo passo, criação) e o mais provável recebe o selo: dois "Aposentadoria por idade"
+// iguais deixavam o Paulo sem saber em qual vincular
+const PESO_VINC = {pje:{judicial:4, conselho:3, inss:2, escritorio:1}, ms:{inss:4, escritorio:3, conselho:2, judicial:1},
+                   crps:{conselho:4, inss:3, escritorio:2, judicial:1}};
+function casoProvavelVinc(casos, tipo){
+  const peso = PESO_VINC[tipo] || PESO_VINC.pje, nota = k => (peso[faseEfetiva(k)] || 0)*1e13 + (Date.parse(k.criado_em||"") || 0);
+  const ord = [...casos].sort((a,b)=>nota(b)-nota(a));
+  // selo só quando a fase decide; empate de fase fica sem selo, para não induzir o vínculo errado
+  return ord.length>1 && (peso[faseEfetiva(ord[0])]||0) > (peso[faseEfetiva(ord[1])]||0) ? ord[0].id : ord.length===1 ? ord[0].id : null;
+}
+function tipoVincPje(partes){ return /gerente|ag[eê]ncia|ceab|chefe|superintend/i.test(partes||"") ? "ms" : "pje"; }
+function identCasoVinc(x, provavel){
+  const fe = faseEfetiva(x), n = numerosDoCaso(x);
+  const num = n.nb[0] ? `NB ${fmtNb(n.nb[0])}` : n.prot[0] ? `protocolo ${n.prot[0]}` : "";
+  const det = [num, x.der && `DER ${fmtBarra(x.der)}`, x.dib && `DIB ${fmtBarra(x.dib)}`, x.etapa,
+    x.criado_em && `criado em ${fmtBarra(String(x.criado_em).slice(0,10))}`].filter(Boolean);
+  const prox = (()=>{ try{ return (proximosDoCaso(x)[0]||{}).txt; }catch(e){ return ""; } })();
+  return `<span class="vinc-id"><b>${esc(x.apelido || tituloCaso(x))}</b> <span class="vinc-fase">${esc(NOME_FASE[fe]||fe||"")}</span>${provavel?` <span class="vinc-prov">mais provável</span>`:""}
+    <span class="vinc-det">${esc(det.join(" · ") || "sem número nem datas")}${prox?`<br>${esc(prox)}`:""}</span></span>
+    <button class="btn-mini" onclick="fecharCaixa();escolhido('${x.cliente_id}','${x.id}')" title="abrir este caso para conferir antes de vincular"><span aria-hidden="true">Ver</span><span class="sr-only">ver este caso</span></button>`;
+}
 // ── a ESCOLHA À MÃO ──────────────────────────────────────────────────────
 // O casamento automático por nome só age quando bate com UM cliente — e o
 // print do Paulo mostrou 50 processos de casos nossos parados por grafia
@@ -1215,17 +1273,18 @@ function filtrarEscolhaPje(numero){
     ? `<p class="meio-sub">${q.length<2?"digite ao menos 2 letras do nome":"nenhum cliente do CRM com esse nome — confira a grafia no cadastro"}</p>`
     : cands.map(c=>{
       const casos=(D.casosDoCliente.get(c.id)||[]).filter(x=>x.fase!=="encerrado");
+      const prov=casoProvavelVinc(casos.filter(x=>!soDig(x.processo)), tipoVincPje((planoPjeAtual||{}).semCaso?.find(y=>y.numero===numero)?.partes));
       return `<div style="padding:7px 0;border-bottom:1px solid var(--borda)">
-        <b>${esc(c.nome)}</b>
+        ${casos.length ? `<b>${esc(c.nome)}</b>` : `<button type="button" class="vinc-cli" onclick="criarCasoEscolhidoPje('${numero}','${c.id}')" title="vincular: cria o caso Judicial deste cliente com este número"><b>${esc(c.nome)}</b></button>`}
         ${casos.map(x=>{ const tem=soDig(x.processo);
-          return `<div class="meio-sub" style="display:flex;gap:6px;align-items:center;margin-top:3px;flex-wrap:wrap">
-            ${esc(tituloCaso(x))}${tem?` <small>· já tem o ${esc(x.processo)}</small>
+          return `<div class="meio-sub vinc-linha${prov===x.id?" vinc-sug":""}">
+            ${identCasoVinc(x, prov===x.id)}${tem?` <small>· já tem o ${esc(x.processo)}</small>
               <button class="btn-mini" onclick="vincularIncidentePje('${numero}','${x.id}')"
                 title="cumprimento de sentença, RPV, precatório: entra como número anexo deste caso, não como caso novo"><span aria-hidden="true">Incidente</span><span class="sr-only">incidente deste caso</span></button>`
               :` <button class="btn-mini" onclick="vincularEscolhidoPje('${numero}','${x.id}')" title="vincular aqui"><span aria-hidden="true">Vincular</span><span class="sr-only">vincular aqui</span></button>`}
-          </div>`;}).join("") || `<div class="meio-sub" style="margin-top:3px">sem caso ativo</div>`}
+          </div>`;}).join("") || `<div class="meio-sub vinc-linha"><span class="vinc-id">sem caso ativo: o Vincular cria o caso Judicial com este número</span><button class="btn-mini forte" onclick="criarCasoEscolhidoPje('${numero}','${c.id}')" title="vincular: cria o caso Judicial deste cliente"><span aria-hidden="true">Vincular</span><span class="sr-only">vincular a este cliente</span></button></div>`}
         <button class="btn-mini" style="margin-top:5px"
-          onclick="criarCasoEscolhidoPje('${numero}','${c.id}')">➕ caso Judicial novo p/ ${esc(c.nome.split(" ")[0])}</button>
+          onclick="criarCasoEscolhidoPje('${numero}','${c.id}')">➕ caso Judicial novo p/ ${esc(c.nome.split(" ").slice(0,2).join(" "))}</button>
       </div>`;}).join("")
   // cliente que ainda não existe: o Novo Cliente abre com o nome; volta-se depois ao Vincular
   if(q.length>=2) el.innerHTML += `<button class="btn-mini" style="margin-top:8px"
@@ -1349,6 +1408,14 @@ function ultimasDatasPje(momentos){
 
 
 // F1007 · a linha do Importante no formato do Microsoft To Do (imagem enviada pelo Paulo, 02.12.2026)
+// F1424 · as linhas da tela Importante: caso com ⭐ (a do To Do espelhada ou a do CRM), caso com tarefa marcada e cliente
+// sem caso marcado. A mesma conta vai ao contador do menu, somada às anotações marcadas (importanteContagem)
+function itensImportante(){
+  const itens = [...ativos().filter(k=>k.importante || tarefaImportante(k)).map(k=>[D.cliPorId.get(k.cliente_id), k]).filter(x=>x[0]),
+    ...clientesImportantesSemCaso().map(c=>[c, null])];
+  return itens.sort((a,b)=>a[0].nome.localeCompare(b[0].nome,"pt"));
+}
+const importanteContagem = () => itensImportante().length + sinalizadosImportantes().length;
 function linhaImportanteTodo(c, k){
   const hj = hoje(), dig = String(c.cpf||"").replace(/\D/g,"");
   const tags = [dig ? "#"+dig : "", k && k.especie ? "#"+k.especie : ""].filter(Boolean).map(t=>`<span class="imp-tag">${esc(t)}</span>`).join(" ");
@@ -1382,7 +1449,14 @@ function baixarTodosFormacao(ci){ gerarTodosDocs(ci, DOCS_FORMACAO); modelosForm
 function cartaoDocsImprimir(k){
   const c = D.cliPorId.get(k.cliente_id), falta = c ? faltaParaDocs(c) : [];
   return `<section class="db pcf pcf-docs-imp" aria-label="Documentos"><div class="db-cab"><h3>Documentos</h3><button type="button" class="btn-mini" onclick="abrirGeradorDoc('${k.cliente_id}')" title="Gerar procurações, contrato e declarações">Gerar</button></div>
-    <p class="meio-sub gd-sit ${falta.length ? "ruim" : "bom"}">${falta.length ? `Faltam ${falta.length} campo${falta.length>1?"s":""}: ${esc(falta.join(", "))}` : "Cadastro completo para os documentos"}</p></section>`;
+    <p class="meio-sub gd-sit ${falta.length ? "ruim" : "bom"}">${falta.length ? `Faltam ${falta.length} campo${falta.length>1?"s":""}: ${esc(falta.join(", "))}` : "Cadastro completo para os documentos"}</p>${botaoEncerrarEsq(k)}</section>`;
+}
+// F1411 · Encerrar à vista no canto inferior esquerdo, sob o cartão Documentos (pedido do Paulo, 23.12.2026): reaproveita o
+// encerramento do pré-caso (moverPreCaso "arquivo": motivo, Desfazer) e o do caso (janelaEncerrar: resultado e honorários)
+function botaoEncerrarEsq(k){
+  if(!k || k.fase==="encerrado" || k.fase==="pagamento") return "";
+  if(ehPreCaso(k)) return podeAtender() ? `<div class="esq-encerrar"><button type="button" class="btn-mini" onclick="moverPreCaso('${k.cliente_id}','${k.id}','arquivo')" title="encerrar o pré-caso sem gerar caso, com o motivo">Encerrar<span class="sr-only"> o pré-caso</span></button></div>` : "";
+  return `<div class="esq-encerrar"><button type="button" class="btn-mini" onclick="janelaEncerrar('${k.id}')" title="encerrar: resultado, motivo e honorários">Encerrar<span class="sr-only"> o caso</span></button>${botaoCartoes(k)}</div>`;
 }
 function incluirModeloFormacao(){
   caixa(`<div class="adr-modal" role="dialog" aria-labelledby="mf-t">

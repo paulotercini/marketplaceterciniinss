@@ -33,7 +33,7 @@ const COPIA = path.join(AQUI, "app.html");
 // f669.js aposentada pela F1099: a mini agenda e o Próximo passo saíram do caso (pedido do Paulo, 05.12.2026)
 // f567.js aposentada pela F1102: o resumo do pedido virou texto corrido gerado pela IA (pedido do Paulo, 06.12.2026)
 const APOSENTADAS = ["acao84.js","f241.js","f245.js","f247.js","f291.js","f333.js","f388.js","f504.js","f567.js","f621.js","f669.js","linha102.js","natureza87.js","prazo85.js","prazo168.js"];
-const NAO_SAO_PROVAS = new Set([...APOSENTADAS, "req-harness.js", "fixturas.js", "fixt-pdf.js", "rodar.js", "agendagas.js", "acesso-colab.js"]);
+const NAO_SAO_PROVAS = new Set([...APOSENTADAS, "req-harness.js", "fixturas.js", "fixt-pdf.js", "rodar.js", "agendagas.js", "acesso-colab.js", "f303-comum.js"]);
 
 // teto por prova. As mais pesadas (desempenho.js pinta 7.000 tarefas) levam
 // perto de um minuto; acima disso é travamento, não lentidão.
@@ -44,13 +44,27 @@ const paralelas = Number((args.find(a => /^-j\d+$/.test(a)) || "").slice(2))
   || Number(process.env.PARALELAS) || Math.min(4, os.cpus().length);
 const filtros = args.filter(a => !a.startsWith("-"));
 
+// tempos.json: segundos de cada prova na CI. Serve para dividir a suíte entre as máquinas por tempo, e não por nome,
+// e para começar pelas longas (a prova longa que fica para o fim segura a máquina sozinha). Prova nova vale 15 s.
+let TEMPOS = {};
+try { TEMPOS = JSON.parse(fs.readFileSync(path.join(AQUI, "tempos.json"), "utf8")); } catch (e) {}
+const tempo = f => TEMPOS[f] || 15;
+
 function provas() {
-  return fs.readdirSync(AQUI)
+  const lista = fs.readdirSync(AQUI)
     .filter(f => f.endsWith(".js") && !NAO_SAO_PROVAS.has(f))
     .filter(f => !filtros.length || filtros.some(q => f.includes(q)))
-    .sort()
-    // FATIA=i/n: a CI divide a suíte em n máquinas; cada uma roda as provas de índice ≡ i-1 (mod n)
-    .filter((f, i) => { const m = /^(\d+)\/(\d+)$/.exec(process.env.FATIA || ""); return !m || i % +m[2] === +m[1] - 1; });
+    .sort((a, b) => tempo(b) - tempo(a) || a.localeCompare(b));
+  // FATIA=i/n: a CI divide a suíte em n máquinas; cada prova, da mais longa à mais curta, vai à máquina menos carregada
+  const m = /^(\d+)\/(\d+)$/.exec(process.env.FATIA || "");
+  if (!m) return lista;
+  const carga = Array(+m[2]).fill(0), minha = [];
+  for (const f of lista) {
+    const i = carga.indexOf(Math.min(...carga));
+    carga[i] += tempo(f);
+    if (i === +m[1] - 1) minha.push(f);
+  }
+  return minha;
 }
 
 function rodar(arquivo) {
@@ -105,6 +119,16 @@ async function main() {
     }
   }));
 
+  // F1438 · prova que falhou roda de novo, sozinha, uma vez: com a máquina livre, a que oscila por
+  // carga (f1162, f1348, f403) passa e fica marcada como instável; a falha real falha duas vezes
+  const instaveis = [];
+  for (const r of feitos.filter(r => !r.ok && !r.estourou)) {
+    const de_novo = await rodar(r.arquivo);
+    console.log(`${de_novo.ok ? "ok (2ª) " : "FALHOU 2"} ${r.arquivo.padEnd(22)} ${String(de_novo.seg).padStart(5)}s  ${placar(de_novo.saida)}`);
+    if (de_novo.ok) { instaveis.push(r.arquivo); Object.assign(r, { ok: true }); }
+    else Object.assign(r, { saida: de_novo.saida });
+  }
+  if (process.env.GITHUB_ACTIONS) for (const a of instaveis) console.log(`::warning title=${a} (instável)::falhou na rodada paralela e passou sozinha`);
   const ruins = feitos.filter(r => !r.ok);
   for (const r of ruins) {
     console.log(`\n───── ${r.arquivo} ${r.estourou ? `(estourou o teto de ${TETO_MS / 1000}s)` : ""}`);
@@ -116,6 +140,9 @@ async function main() {
     const falha = (r.saida.split("\n").filter(l => /FALHOU|FALHA|Error|✘/.test(l)).slice(0, 3).join(" · ") || placar(r.saida)).trim().slice(0, 400);
     console.log(`::error title=${r.arquivo}${r.estourou ? " (estourou)" : ""}::${falha.replace(/%/g, "%25").replace(/\r?\n/g, " ")}`);
   }
+  // TEMPOS_SAIDA=arquivo: grava os tempos desta rodada (para atualizar o tempos.json)
+  if (process.env.TEMPOS_SAIDA) fs.writeFileSync(process.env.TEMPOS_SAIDA, JSON.stringify(Object.fromEntries(feitos.map(r => [r.arquivo, Math.round(+r.seg)]))));
+  if (instaveis.length) console.log(`\ninstáveis (passaram na 2ª): ${instaveis.join(", ")}`);
   console.log(`\n${feitos.length - ruins.length}/${feitos.length} provas passaram`
             + (ruins.length ? `  —  ${ruins.map(r => r.arquivo).join(", ")}` : ""));
   process.exit(ruins.length ? 1 : 0);

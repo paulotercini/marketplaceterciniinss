@@ -25,9 +25,9 @@ const CONV = { id: "d5990000-0000-0000-0000-000000001295", telefone: "5500000000
   await p.goto(`http://127.0.0.1:${s.address().port}/`);
   await p.waitForSelector("#app.logado");
   // VIS-01
-  await p.evaluate(() => aviso("Não foi possível gravar. 500: {\"code\":\"PGRST\"}"));
-  const t1 = await p.locator("#aviso").innerText(), c1 = await p.locator("#aviso").getAttribute("class");
-  const r1 = /código 500/.test(t1) && !/PGRST/.test(t1) && /erro/.test(c1) && (await p.locator("#aviso").getAttribute("role")) === "alert";
+  // tudo em uma leitura só: um aviso da abertura da tela pode vir entre uma leitura e outra
+  const [t1, c1, l1] = await p.evaluate(() => { aviso("Não foi possível gravar. 500: {\"code\":\"PGRST\"}"); const e = document.getElementById("aviso"); return [e.innerText, e.className, e.getAttribute("role")]; });
+  const r1 = /código 500/.test(t1) && !/PGRST/.test(t1) && /erro/.test(c1) && l1 === "alert";
   // VIS-03
   await p.evaluate(() => { window._volta = 0; avisoDesfazer("Concluída", () => { window._volta++; }); aviso("Outro aviso"); });
   const r2 = await p.evaluate(() => !!_desfazer) && /Outro aviso/.test(await p.locator("#aviso-extra").innerText())

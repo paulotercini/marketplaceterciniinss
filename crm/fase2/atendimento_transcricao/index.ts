@@ -23,7 +23,7 @@ const ANON = env("SUPABASE_ANON_KEY");
 const CHAVE = env("ELEVENLABS_API_KEY");
 const MODELO = env("TRANSCRICAO_MODELO") || "scribe_v2";
 const CHAVE_IA = env("ANTHROPIC_API_KEY");
-const MODELO_IA = env("RESUMO_MODELO") || "claude-sonnet-5-5"; // 17.12, Paulo: resumos com Sonnet 5.5
+const MODELO_IA = env("RESUMO_MODELO") || "claude-sonnet-5-6"; // 17.12, Paulo: resumos com Sonnet
 const MAX_BYTES = 150 * 1024 * 1024;
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json", ...cors } });
@@ -269,6 +269,20 @@ export function limparConferencia(t: string) {
   return out;
 }
 
+// F1403 · o motivo da recusa da API (corpo do erro), para o log e para a tela; sem ele o 400 não diz nada
+let motivoIA = "";
+export const motivoAtual = () => motivoIA;
+export async function falhaIA(onde: string, r: Response): Promise<void> {
+  const corpo = await r.text().catch(() => "");
+  let msg = "";
+  try { msg = String(JSON.parse(corpo)?.error?.message || ""); } catch { msg = corpo; }
+  console.log(`${onde}: Claude ${r.status}`, msg.slice(0, 300));
+  motivoIA = /credit balance|billing|plans? & billing/i.test(msg) ? "saldo da API da Anthropic esgotado; avise o Paulo"
+    : r.status === 401 ? "chave da API da Anthropic recusada; avise o Paulo"
+    : r.status === 429 || r.status === 529 ? "IA sobrecarregada no momento; tente em instantes"
+    : `a IA recusou o pedido (${r.status}${msg ? ": " + msg.slice(0, 120) : ""})`;
+}
+
 async function conferir(texto: string, ctx: ContextoConferir, dia: string): Promise<string[] | null> {
   if (!CHAVE_IA) { console.log("conferir: sem ANTHROPIC_API_KEY"); return null; }
   try {
@@ -280,7 +294,7 @@ async function conferir(texto: string, ctx: ContextoConferir, dia: string): Prom
         messages: [{ role: "user", content: [{ type: "text", text: promptConferir(texto, ctx, dia) }] }],
       }),
     });
-    if (!r.ok) { console.log("conferir: Claude", r.status); return null; }
+    if (!r.ok) { await falhaIA("conferir", r); return null; }
     const d = await r.json();
     if (d.stop_reason === "refusal") return null;
     return limparConferencia((d.content || []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join(""));
@@ -324,7 +338,7 @@ async function perguntar(texto: string, pergunta: string, ctx: ContextoConferir,
         messages: [{ role: "user", content: [{ type: "text", text: promptPergunta(texto, pergunta, ctx, dia, historico) }] }],
       }),
     });
-    if (!r.ok) { console.log("perguntar: Claude", r.status); return null; }
+    if (!r.ok) { await falhaIA("perguntar", r); return null; }
     const d = await r.json();
     if (d.stop_reason === "refusal") return null;
     return limparResposta((d.content || []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join("")) || null;
@@ -346,7 +360,7 @@ async function resumir(texto: string, dia: string) {
         messages: [{ role: "user", content: [{ type: "text", text: promptResumo(texto, dia) }] }],
       }),
     });
-    if (!r.ok) { console.log("resumo: Claude", r.status); return ""; }
+    if (!r.ok) { await falhaIA("resumo", r); return ""; }
     const d = await r.json();
     const out = limparResumo((d.content || []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join(""));
     if (d.stop_reason !== "end_turn" || !out) console.log("resumo: parada", d.stop_reason, "tamanho", out.length);
@@ -360,6 +374,7 @@ async function resumir(texto: string, dia: string) {
 
 if (typeof Deno !== "undefined") {
   Deno.serve(async (req) => {
+    motivoIA = "";   // shortcut: global por isolado; pedidos simultâneos podem trocar o motivo entre si, raro com um atendimento por vez
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     if (!CHAVE) return json({ erro: "falta o segredo ELEVENLABS_API_KEY na função" }, 500);
     const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -378,13 +393,14 @@ if (typeof Deno !== "undefined") {
       if (!texto.trim()) return json({ erro: "sem texto para resumir" }, 400);
       if (b.pergunta) {   // F1163: a pergunta do quadro, como bate-papo
         const resp = await perguntar(texto, String(b.pergunta), (b.contexto && typeof b.contexto === "object") ? b.contexto : {}, dia, Array.isArray(b.historico) ? b.historico : []);
-        return resp ? json({ resposta: resp }) : json({ erro: "a resposta falhou, tente de novo" }, 502);
+        return resp ? json({ resposta: resp }) : json({ erro: motivoIA || "a resposta falhou, tente de novo" }, 502);
       }
       if (b.conferir) {   // F1162: as pendências do atendimento em curso
         const pend = await conferir(texto, (b.contexto && typeof b.contexto === "object") ? b.contexto : {}, dia);
-        return pend ? json({ pendencias: pend }) : json({ erro: "a conferência falhou, tente de novo" }, 502);
+        return pend ? json({ pendencias: pend }) : json({ erro: motivoIA || "a conferência falhou, tente de novo" }, 502);
       }
-      return json({ resumo: await resumir(texto, dia) });
+      const resumo = await resumir(texto, dia);
+      return json(resumo ? { resumo } : { resumo, falha_resumo: motivoIA || "o resumo não saiu" });
     }
     if (!/^(audio|video)\//.test(tipo)) return json({ erro: "envie o áudio da gravação" }, 400);
     const audio = await req.arrayBuffer();
@@ -404,7 +420,7 @@ if (typeof Deno !== "undefined") {
       if (!out.texto) return json({ erro: "nenhuma fala reconhecida na gravação" }, 422);
       if (q.get("resumo") === "nao") return json(out);
       const resumo = await resumir(out.texto, dia);
-      return json(resumo ? { ...out, resumo } : out);
+      return json(resumo ? { ...out, resumo } : { ...out, falha_resumo: motivoIA || "o resumo não saiu" });
     } catch (e) {
       return json({ erro: String(e).slice(0, 300) }, 500);
     }

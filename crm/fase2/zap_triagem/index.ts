@@ -17,7 +17,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 const URL_SB = (Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, "");
 const SERVICO = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const CHAVE_IA = Deno.env.get("ANTHROPIC_API_KEY") || "";
-const MODELO = Deno.env.get("ZAP_TRIAGEM_MODELO") || "claude-sonnet-5-5";
+const MODELO = Deno.env.get("ZAP_TRIAGEM_MODELO") || "claude-sonnet-5-6";
 const json = (o: unknown, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
 
@@ -97,7 +97,7 @@ Deno.serve(async (req) => {
       method: "POST",
       headers: { "x-api-key": CHAVE_IA, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({
-        model: MODELO, max_tokens: 200, thinking: { type: "between_tools" }, output_config: { effort: "low" }, // Sonnet 5.5: sem raciocínio, resposta curta
+        model: MODELO, max_tokens: 1300, output_config: { effort: "low" }, // o Sonnet 5.6 sempre raciocina, e o raciocínio conta no limite
         messages: [{ role: "user", content: promptDaTriagem(mascarar(x.texto).slice(0, 1000), ops) }],
       }),
     });

@@ -141,8 +141,13 @@ function montarD(r){
   let {colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref, cfgs, tarefasAnd, lembs} = r;
   D = {excluidos:{clientes:[],casos:[]}};
   [clientes, casos] = separarExcluidos(clientes||[], casos||[]);   // F1022
-  D = {excluidos:D.excluidos, colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref};
-  D._bruto1 = {colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref, cfgs, tarefasAnd, lembs, atrTodo:r.atrTodo, qualid:r.qualid, seguidores:r.seguidores};
+  // F1425 · o caso fundido em outro (casca encerrada com a marca "fundido") sai das listas, contagens e pesquisa;
+  // fica no casoPorId para o Desfazer, a linha do tempo e os vínculos antigos. Sem destino visível, continua à vista.
+  const todosCasos = casos, vivos = new Set(casos.map(k=>k.id));
+  const fundido = k => k.fase==="encerrado" && !!((k.arquivados||{}).fundido||{}).para && vivos.has(k.arquivados.fundido.para) && k.arquivados.fundido.para!==k.id;
+  const fundidos = casos.filter(fundido); casos = casos.filter(k=>!fundido(k));
+  D = {excluidos:D.excluidos, fundidos, colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref};
+  D._bruto1 = {colaboradores, clientes, casos:todosCasos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref, cfgs, tarefasAnd, lembs, atrTodo:r.atrTodo, qualid:r.qualid, seguidores:r.seguidores};
   D.seguidores = r.seguidores||[];   // F441
   D.lembretes = lembs||[];
   D.qualidade = r.qualid===undefined ? [] : r.qualid;   // F282 · null: rodar o schema_qualidade.sql
@@ -167,7 +172,7 @@ function montarD(r){
     c.campos.atendimento = notasSemRepeticao(c.campos.atendimento); });   // F173
   D.cliPorId = new Map(clientes.map(c=>[c.id,c]));
   camposBase.clear(); clientes.forEach(c=>camposBase.set(c.id, JSON.stringify(c.campos||{})));   // F852
-  D.casoPorId = new Map(casos.map(c=>[c.id,c]));
+  D.casoPorId = new Map(todosCasos.map(c=>[c.id,c]));
   D.colPorId = new Map(colaboradores.map(c=>[c.id,c]));
   D.casosDoCliente = new Map();
   casos.forEach(k=>{ if(!D.casosDoCliente.has(k.cliente_id)) D.casosDoCliente.set(k.cliente_id,[]);
@@ -1108,8 +1113,9 @@ function quantosVencidos(){
 function quantosNoMeuDia(){
   if(temaV10()){ const hj=hoje();
     // F236 · o que a tela da pessoa mostra: os itens dela de hoje e o que ELA pôs no dia
-    return (mdMostraVence() ? itensAgenda(eu.id).filter(i=>i.data===hj).length : 0)
-      + new Set((D.meudia||[]).filter(m=>m.colaborador_id===eu.id).map(m=>m.caso_id).filter(id=>D.casoPorId.get(id))).size; }
+    // F1437 · as linhas da lista: o que vence hoje e os atendimentos de hoje (o caso posto no dia já ganha Concluir em hoje)
+    return (mdMostraVence() ? itensAgenda(eu.id).filter(i=>i.data===hj && contaNoDia(i, hj) && !cienteHoje(i)).length : 0)
+      + atendimentosHoje(eu.id).length; }
   const casosDia = (D.meudia||[]).filter(m=>m.caso_id)
     .map(m=>D.casoPorId.get(m.caso_id)).filter(Boolean);
   const tfHoje = k => (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.lembrar_em===hoje());
@@ -1209,7 +1215,7 @@ function tituloLista(rot){
   document.getElementById("app")?.classList.remove("zap-conv-aberta");
   const i = rot.indexOf(" ");
   const ic = i>0 ? svgIc(rot.slice(0,i), 19) : null;
-  if(ic) h.innerHTML = `<span class="ic" aria-hidden="true">${ic}</span><span class="h1-txt">${esc(rot.slice(i+1))}</span>`;
+  if(ic) h.innerHTML = `<span class="ic${rot.startsWith("⭐") ? " ic-imp" : ""}" aria-hidden="true">${ic}</span><span class="h1-txt">${esc(rot.slice(i+1))}</span>`;
   else h.textContent = rot;
 }
 
@@ -1234,6 +1240,8 @@ function contTodo(id){
 function contadorTodo(id, nCrm){
   const t = contTodo(id);
   if(t==null) return nCrm ? `<span class="cont">${nCrm}</span>` : "";
+  // F1424 · o Importante e o Meu Dia (F1437) contam as linhas da própria tela; o número do To Do fica no título
+  if(id==="importante" || id==="meudia") return nCrm ? `<span class="cont" title="${esc(`${nCrm} na lista · ${t} no Microsoft To Do`)}">${nCrm}</span>` : "";
   // Importante e Atribuídas a mim contam outra coisa no CRM (estrela do CRM, casos): o número dele vai ao título, sem ≠
   const proprio = {importante:"com estrela do CRM", minhas:"casos atribuídos no CRM"}[id];
   const dif = !proprio && (nCrm||0)!==t ? `<span class="div-todo" title="${esc(`Divergência. To Do: ${t} · CRM: ${nCrm||0}`)}">≠</span>` : "";
@@ -1245,8 +1253,7 @@ function montarSidebar(){
   const din = [
     ["meudia","☀️ Meu Dia", quantosNoMeuDia()],
     // F999 · logo abaixo do Meu Dia (pedido do Paulo, 02.12.2026)
-    ["importante","⭐ Importante", ativos().filter(k=>k.importante || tarefaImportante(k)).length + clientesImportantesSemCaso().length
-        + tudoSinalizado().length],
+    ["importante","⭐ Importante", importanteContagem()],   // F1424 · a mesma conta das linhas da tela
     ["novidades","📣 Novidades", novidades().length],
     ["mencoes","📥 Menções", mencoesRecentes().length],   // F1070 · últimos 30 dias
     // F124 · o mesmo que a tela mostra: caso, tarefa e lembrete com data
@@ -1366,7 +1373,7 @@ function montarSidebar(){
     const nMd = quantosNoMeuDia();
     const dd = Object.fromEntries(din.map(x=>[x[0],x]));
     document.getElementById("grupo-dinamicas").innerHTML =
-      item("meudia","☀️ Meu Dia",nMd, contTodo("meudia")!=null   // F1070 · o número é o Meu Dia do To Do; vencidas em vermelho ao lado
+      item("meudia","☀️ Meu Dia",nMd, false   // F1437 · o número é o da lista; o do To Do saiu
           ? `<span class="cont" title="${esc(`${contTodo("meudia")} no Meu Dia do To Do · ${nMd} de hoje no CRM`)}">${contTodo("meudia")}</span>${nVenc?`<span class="div-todo" title="${nVenc} vencida${nVenc>1?"s":""} pelo prazo">${nVenc}</span>`:""}`
           : nVenc?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${nMd} hoje">${nVenc}${nMd?` · ${nMd}`:""}</span>`:"")
       + item("importante",dd.importante[1],dd.importante[2])

@@ -322,14 +322,17 @@ async function novoAndamento(casoUnico){
   const sel=document.getElementById("and-caso");
   const casoId = casoUnico || (sel && sel.value);
   const inp=document.getElementById("and-texto");
-  if(!casoId || !inp.value.trim()) return;
+  if(!casoId) return;
+  if(!inp.value.trim()){ aviso("Escreva a anotação"); return inp.focus(); }
   const kAlvo=D.casoPorId.get(casoId);
   if(kAlvo && kAlvo.fase==="encerrado" && !honAbertoNoCaso(kAlvo)) return aviso("✔ Processo encerrado — reabra pelo ↺ reabrir, no alto do caso, para comentar");   // F236 · com honorário aberto, a cobrança se anota
+  const cx = inp.closest(".escrever.modo-tf"); if(cx && kAlvo) return pclCriarTarefa(cx, kAlvo, inp, inp.value.trim());   // F1391 · + Tarefa, como no painel lateral
   // F1224 · anotação simples: sem data lida do texto; a atribuição da recepção entra para hoje na lista de quem faz
   if(soAnotacao()){ tfQuem = tfAtrMudou && Array.isArray(tfQuem) ? tfQuem : [];   /* a pré-seleção de quem escreve não conta */ tfNatureza = tfQuem.length ? "compromisso" : null; tfData = tfQuem.length ? hoje() : null; prazoDetectado = null; }
   const capE = soAnotacao() ? {estrela:capturaDoTexto(inp.value).estrela} : capturaDoTexto(inp.value);   // F446 · o @ de quem faz e o * da estrela
   const texto=semEstrela(inp.value);
   if(!texto) return;
+  const imp = anImp(inp) || !!capE.estrela;   // F1397 · a estrela do campo e o * marcam a anotação, que acende a do cliente
   // a escolha é OBRIGATÓRIA — mas só onde a caixa de escolha existe
   // F990 · a atribuição escolhida e as outras providências, lidas antes de a trava zerar a escolha
   const painel = !!document.querySelector("#esc-pnl-tf .tf-eq");
@@ -375,7 +378,7 @@ async function novoAndamento(casoUnico){
   try{
     [and]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:textoFinal, ao_todo:true,   // F862 · vai ao To Do
-        ...(respondeA?{responde_a:respondeA}:{})})});
+        ...(respondeA?{responde_a:respondeA}:{}), ...impDe(imp)})});
   }catch(e){ soltarBt(); return aviso("Não foi possível registrar o andamento: "+String(e.message||e).slice(0,120)); }
   delete catPrazo.and;   // F92 · o cálculo desta anotação não vaza para a próxima
   desarmarResposta();
@@ -447,7 +450,7 @@ async function novoAndamento(casoUnico){
       }catch(e){}
     }
   }
-  if(capE.estrela && k && !k.importante && and){ k.importante = true; patchCaso(casoId, {importante:true}).catch(()=>{}); }
+  anImpPoe(inp, false); if(imp && k) await impGravou(k.cliente_id, and);
   prazoDetectado=null; prazoCancelado=false; prazoDespachar=false; capFora={};
   limparRascunho(casoId);      // gravou: o rascunho guardado já cumpriu o papel
   // "DCB 16/09" escrita no comentário vira a data do caso — é assim que a
@@ -500,7 +503,7 @@ async function novoAndamento(casoUnico){
       aviso(`🩺 Agendado: ${nomes} — 💡 criei no checklist: agendar atendimento presencial antes${sufixoDocs}`);
     } else aviso(`🩺 Agendado automaticamente: ${nomes}!${sufixoDocs}`);
   }
-  else aviso((prot?"Andamento registrado — protocolo 📄 guardado na ficha":"Andamento registrado no caso")+sufixoDocs+lembrou
+  else aviso((prot?"Anotado no caso · protocolo guardado na ficha":"Anotado no caso")+sufixoDocs+lembrou
     +(passoFeito?` · retorno anterior concluído (Desfazer em Prazos e tarefas, ver concluídas)`:""));
   abrirFicha(clienteAberto);
 }
@@ -521,7 +524,7 @@ function abrirExigencia(){
 // F433 · quem escreveu apaga a anotação ou o prazo: sai das anotações e fica no histórico do caso (andamentos_apagados,
 // gravado pelo gatilho do banco com o texto, as tarefas, quem apagou e quando); o prazo apagado leva junto a data do caso
 // F1386 · a anotação se edita e se apaga também fora da ficha (painel lateral): a linha à vista está em _anRows, e as telas acompanham
-const anRepintarTelas = () => { if(clienteAberto) abrirFicha(clienteAberto); pcliMontar(); };
+const anRepintarTelas = () => { if(clienteAberto) abrirFicha(clienteAberto); pcliMontar(); zpAtualizar(); };
 async function apagarAndamento(id, jaNoTodo){
   const a = (D._andsFicha||[]).find(x=>x.id===id) || _anRows.get(id) || (D.and30||[]).find(x=>x.id===id);
   // F1338 · a anotação cuja tarefa "↳" está aberta para outra pessoa não se apaga: a "↳" ficaria solta, sem a anotação de origem
@@ -542,15 +545,18 @@ async function apagarAndamento(id, jaNoTodo){
     pzAntes = dPz;
   }
   // F828 · o apagar tem Desfazer, como o Concluir: volta o prazo do caso e regrava a anotação (com as tarefas, no DELETE)
+  const marca = (D.sinalizados||[]).find(x=>x.id===id), cliId = k && k.cliente_id;   // F1397 · a estrela sai e volta com a anotação
   const voltarPz = async ()=>{ if(pzAntes){ await patchCaso(k.id, {prazo:pzAntes}).catch(()=>{}); k.prazo = pzAntes; } };
   if(jaNoTodo){
     try{ await api(`/rest/v1/andamentos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({excluir:true})}); }catch(e){ return aviso("Não apagou: tente de novo"); }
     for(const l of [D._andsFicha, D.and30, [_anRows.get(id)].filter(Boolean)]) for(const b of (l||[])) if(b.id===id) b.excluir = true;
+    if(cliId) await impSaiu(cliId, id);
     if(a) histRegistrar("anotacao", a.caso_id, "excluir", {marcada:true, and:{id}}, null, trechoAnot(a.texto));
     avisoDesfazer("Apagado: o texto sai do To Do na próxima sincronização e fica no histórico do caso", async ()=>{
       await api(`/rest/v1/andamentos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluir:false})}).catch(()=>{});
       for(const l of [D._andsFicha, D.and30, [_anRows.get(id)].filter(Boolean)]) for(const b of (l||[])) if(b.id===id) b.excluir = false;
+      if(marca){ impNaLista({...marca, excluir:false}); if(cliId) await estrelaSincronizar(cliId); }
       await voltarPz(); montarSidebar(); anRepintarTelas(); });
   }else{
     try{ await api(`/rest/v1/andamentos?id=eq.${id}`,{method:"DELETE"}); }catch(e){ return aviso("Não apagou: tente de novo"); }
@@ -558,6 +564,7 @@ async function apagarAndamento(id, jaNoTodo){
     const ts = a && D.tarefasPorCaso.get(a.caso_id), suas = (ts||[]).filter(t=>t.andamento_id===id);
     if(ts) D.tarefasPorCaso.set(a.caso_id, ts.filter(t=>t.andamento_id!==id));
     if(D.and30) D.and30 = D.and30.filter(b=>b.id!==id);
+    if(cliId) await impSaiu(cliId, id);
     if(a && a.texto) histRegistrar("anotacao", a.caso_id, "excluir", {and:a, tarefas:suas}, null, trechoAnot(a.texto));
     if(_anRows.has(id)){ _anRows.get(id).excluir = true; _anRows.delete(id); }
     const msg = m ? "Prazo apagado: fica no histórico do caso" : "Anotação apagada: fica no histórico do caso";
@@ -566,10 +573,11 @@ async function apagarAndamento(id, jaNoTodo){
     else avisoDesfazer(msg, async ()=>{
       const {id:_i, caso_id, autor_id, criado_em, texto, publico, origem, responde_a, origem_id, zap_mensagem_id} = a;
       try{ await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
-        body:JSON.stringify({id, caso_id, autor_id, criado_em, texto, publico, origem, responde_a, origem_id, zap_mensagem_id})}); }
+        body:JSON.stringify({id, caso_id, autor_id, criado_em, texto, publico, origem, responde_a, origem_id, zap_mensagem_id, ...(marca ? {importante:!!marca.importante, importante_por:marca.importante_por||null, urgente:!!marca.urgente} : {})})}); }
       catch(e){ return aviso("Não desfez: tente de novo"); }
       for(const t of suas) await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(t)}).catch(()=>{});
       if(suas.length) D.tarefasPorCaso.set(caso_id, [...(D.tarefasPorCaso.get(caso_id)||[]), ...suas]);
+      if(marca){ impNaLista(marca); if(cliId) await estrelaSincronizar(cliId); }
       await voltarPz(); montarSidebar(); anRepintarTelas(); aviso("Anotação de volta", false); });
   }
   anRepintarTelas();
@@ -879,7 +887,7 @@ async function cancelarEvento(id){
     body:JSON.stringify({status:"cancelada"})});
   e.status="cancelada";
   aviso(`${e.tipo} cancelada — saiu das listas`);
-  montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
+  repintarEventos();
 }
 // perícia que passou e ACONTECEU: um clique fecha o assunto — vira
 // "✔ compareceu" na ficha e para de acenar como pendência
@@ -911,7 +919,7 @@ async function compareceuEvento(id){
       await andarEtapa(k.id, null, `${t} de ${fmt(d)} realizada`, alvo);
   }
   aviso(`✔ ${t} de ${fmt(d)} marcada como comparecida${conf?` · conferir o resultado em ${fmt(conf)}`:""}`, false);
-  montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
+  repintarEventos();
 }
 // o cliente faltou: o evento sai da agenda como "não compareceu" e nasce, para hoje, a tarefa de pedir nova data
 async function naoCompareceuEvento(id){
@@ -927,7 +935,54 @@ async function naoCompareceuEvento(id){
     : "Pedir nova data pelo Meu INSS ou pela Central 135, com a justificativa da falta (atestado, se houver).";
   await registrarDoEvento(e, `✕ ${t} de ${fmt(d)} às ${horaSP(e.data_hora)}: o cliente não compareceu. ${passo}`, hoje());
   aviso(`✕ ${t} de ${fmt(d)}: não compareceu — a tarefa de pedir nova data está no caso`, false);
-  montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
+  repintarEventos();
+}
+// F1435 · o leitor tomou por perícia o que não era ("estudo pré-perícia ... de 22/12"): o evento sai das listas,
+// das contagens e dos lembretes sem gravar comparecimento nem falta; a próxima leitura não o recria (o id é o mesmo)
+// F1435 · a lista de Avisos de perícia e a ficha aberta ao lado mostram a mudança juntas
+function repintarEventos(){ montarSidebar(); if(visao==="periciasaviso") renderPericiasAviso(); if(clienteAberto) abrirFicha(clienteAberto); else if(visao!=="periciasaviso") render(); }
+const ehNaoEvento = e => /não é (perícia|avaliação|audiência|evento)/.test((e && e.obs)||"");
+async function naoEhEvento(id){
+  const e=D.eventos.find(x=>x.id===id); if(!e) return;
+  const t=e.tipo||"Perícia", antes={status:e.status, obs:e.obs||null};
+  const obs=(e.obs?e.obs+" · ":"")+`✕ não é ${t.toLowerCase()}`;
+  const gravar = async v => { await api(`/rest/v1/eventos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify(v)});
+    Object.assign(e, v); if(typeof fecharCaixa==="function") fecharCaixa(); repintarEventos(); };
+  try{ await gravar({status:"cancelada", obs}); }
+  catch(err){ return aviso("Não foi possível marcar: "+String(err.message||err).slice(0,120)); }
+  avisoDesfazer(`${t} de ${fmt(dataSP(e.data_hora))} marcad${evFem(t)?"a":"o"} como não sendo ${t.toLowerCase()} · saiu das listas e dos avisos`, ()=>gravar(antes));
+}
+// F1435 · Editar no ⋯ da perícia: tipo, data, hora e local. Data ou hora nova derruba a aprovação do aviso no banco
+// (pericia_avisos.data_aprovada deixa de bater e o envio para); local novo com aviso ligado desliga o aviso, para nova prévia
+function editarEvento(id){
+  const e=D.eventos.find(x=>x.id===id); if(!e) return;
+  const h=horaSP(e.data_hora), tipos=["Perícia","Avaliação social","Audiência"];
+  caixa(`<h3 class="per-res-h">Editar ${esc((e.tipo||"perícia").toLowerCase())}</h3>
+    <div class="form-linha"><select id="ed-tipo" aria-label="Tipo">${tipos.map(t=>`<option${t===e.tipo?" selected":""}>${t}</option>`).join("")}</select>
+      <input type="date" id="ed-data" value="${dataSP(e.data_hora)}" aria-label="Data"><input type="time" id="ed-hora" value="${h==="00:00"?"":h}" aria-label="Hora"></div>
+    <div class="form-linha"><input id="ed-local" list="per-locais-ed" placeholder="local: rua, número e cidade" value="${esc(e.local||"")}" aria-label="Local"></div>
+    <datalist id="per-locais-ed">${(typeof PER_LOCAIS!=="undefined"?Object.values(PER_LOCAIS):[]).map(v=>`<option value="${esc(v)}">`).join("")}</datalist>
+    <p class="meio-sub">Data ou hora nova faz o aviso ao cliente pedir nova aprovação. Nada é enviado agora.</p>
+    <div class="form-linha"><button class="btn-rap" onclick="fecharCaixa()">Voltar</button>
+      <button class="btn-mini forte" onclick="salvarEdicaoEvento('${e.id}')" title="Gravar a alteração">Gravar</button></div>`);
+}
+async function salvarEdicaoEvento(id){
+  const e=D.eventos.find(x=>x.id===id); if(!e) return;
+  const v=k=>((document.getElementById(k)||{}).value||"").trim();
+  const data=v("ed-data"), hora=v("ed-hora")||"00:00", tipo=v("ed-tipo")||e.tipo, local=v("ed-local")||null;
+  if(!data) return aviso("Escolha a data");
+  const antes={tipo:e.tipo, data_hora:e.data_hora, local:e.local||null};
+  const novo={tipo, data_hora:`${data}T${hora}:00-03:00`, local};
+  const gravar = async x => { await api(`/rest/v1/eventos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify(x)});
+    Object.assign(e, x); fecharCaixa(); if(typeof _perAvisos!=="undefined") _perAvisos=null; repintarEventos(); };
+  try{
+    if((local||"")!==(antes.local||"")){
+      const [a] = await api(`/rest/v1/pericia_avisos?evento_id=eq.${id}&select=ligado,profissional`).catch(()=>[])||[];
+      if(a && a.ligado) await perLigar(id, false, a.profissional||"paulo");
+    }
+    await gravar(novo);
+  }catch(err){ return aviso("Não foi possível gravar: "+String(err.message||err).slice(0,120)); }
+  avisoDesfazer(`${tipo} de ${fmt(data)}${hora!=="00:00"?" às "+hora:""} gravad${evFem(tipo)?"a":"o"}`, ()=>gravar(antes));
 }
 // ganhou outra data: a de agora fica no histórico como remarcada e a nova entra na agenda (a pedir aviso)
 function remarcarEvento(id){
@@ -961,7 +1016,7 @@ async function salvarRemarcacao(id){
     e.status="cancelada"; e.obs=obs;
     await registrarDoEvento(e, `↻ ${t} de ${fmt(de)} remarcad${o} para ${fmt(data)} às ${hora}${local?` — ${local}`:""}.`, "");
     fecharCaixa(); plim(); aviso(`↻ ${t} remarcad${o} para ${fmt(data)} às ${hora} — avise o cliente da nova data`, false);
-    montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
+    repintarEventos();
   }catch(err){ aviso("Não foi possível remarcar: "+String(err.message||err).slice(0,120)); }
 }
 // como o status aparece nas listas — 'realizada' vira a palavra do Paulo

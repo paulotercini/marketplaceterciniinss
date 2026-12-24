@@ -41,6 +41,7 @@ const PAINEL = { totais: {}, setores: [], atendentes: [] };
     localStorage.setItem("crm_cfg", JSON.stringify({ url: u, key: "a".repeat(60) }));
     localStorage.setItem("crm_sessao", JSON.stringify(ss));
     localStorage.setItem("crm_tema", "v10");
+    const w = async t => { window._copiado = t; }; Object.defineProperty(navigator, "clipboard", { value: { writeText: w, write: async i => w(await (await i[0].getType("text/plain")).text()) } });
   }, [SUPA, SESSAO]);
   const escritas = [];
   await ctx.route(SUPA + "/**", rota => {
@@ -79,21 +80,21 @@ const PAINEL = { totais: {}, setores: [], atendentes: [] };
   const cards = await p.$$eval("#zap-painel .zp-card:not(.zp-conv-cel)", es => es.map(e => e.textContent));
   conf("o clique no nome abre a ficha na tela de 1100 px", await p.$eval("#zap-painel", e => getComputedStyle(e).display !== "none"));
   conf("a primeira ficha é a de quem fala", /Ficha do cliente/.test(cards[0]) && cards[0].includes("Rosa Fictícia Lima"));
-  // F354 · CPF inteiro; ZAP-07 · senha mascarada até o Mostrar, que registra o ver
+  // F354 · CPF inteiro; ZAP-07 · senha mascarada; F1395 · um clique copia e registra a consulta
   conf("a senha começa mascarada", !(await p.$eval("#zap-painel", e => e.textContent)).includes("Senha@Ficticia1") && !escritas.some(e => /credencial_vis/.test(e.u)));
   await p.click("[data-zp-senha]").catch(() => {});
-  await p.waitForFunction(() => /Senha@Ficticia1/.test(document.getElementById("zap-painel").textContent), null, { timeout: 5000 }).catch(() => {});
+  await p.waitForFunction(() => window._copiado, null, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300);
   const painel = await p.$eval("#zap-painel", e => e.textContent);
   conf("o CPF aparece inteiro", painel.includes("111.222.333-96"));
-  conf("a senha do Meu INSS aparece e o ver fica registrado", painel.includes("Senha@Ficticia1") && escritas.some(e => /credencial_vis/.test(e.u)));
+  conf("um clique copia a senha do Meu INSS, sem exibi-la, e a consulta fica registrada", !painel.includes("Senha@Ficticia1") && await p.evaluate(() => window._copiado === "Senha@Ficticia1") && escritas.some(e => /credencial_vis/.test(e.u)));
   // F358 · leitura rápida: casos numerados com Abrir, prazos só com a data, sem o andamento nem o aguardando
   conf("os casos vêm numerados, com o título e o Abrir", /Caso 1/.test(painel) && /Caso 2/.test(painel)
     && await p.$$eval("#zap-painel .zp-caso button", es => es.filter(b => /Abrir/.test(b.textContent)).length >= 2));
   conf("o pré-caso se identifica pelo título", /\(pré-caso\)/.test(painel));
   conf("o painel não traz o último andamento nem o aguardando do cliente", !/Último andamento|Aguardando do cliente/.test(painel));
   conf("o nome do cliente é clicável", await p.$eval("#zap-painel .zp-nome", e => e.tagName === "BUTTON"));
-  const datas = await p.$$eval("#zap-painel .zp-pz", es => es.map(e => e.textContent.trim()));
-  conf("os prazos mostram somente a data", datas.length > 0 && datas.every(d => /^\d{2}\/\d{2}\/\d{4}$/.test(d)));
+  const datas = await p.$$eval("#zp-pz .tq-it", es => es.map(e => e.textContent.trim()));
+  conf(`F1395 · Prazos e tarefas traz a exigência, com o caso (${datas.length})`, datas.length > 0 && datas.some(d => /Exigência/i.test(d) && /Caso 1/.test(d)));
   const rep = await p.$$eval("#zap-painel .zp-rep", es => es.map(e => e.textContent));
   conf("abaixo, os dois clientes que ela representa", rep.length === 2 && rep[0].includes("Antônio") && rep[1].includes("Pedro"));
   conf("o representante gravado na ficha conta pelo CPF, com a qualidade", rep[1].includes("representante (mãe)"));
@@ -120,7 +121,7 @@ const PAINEL = { totais: {}, setores: [], atendentes: [] };
     t.classList.remove("ficha-on"); const zt = document.getElementById("zap-txt"); zt.value = "x"; zt.dispatchEvent(new Event("input")); const r = document.getElementById("zap-enviar").getBoundingClientRect();
     const ok = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest("#zap-enviar") != null; if (on) t.classList.add("ficha-on"); zt.value = ""; zt.dispatchEvent(new Event("input")); return ok; }));
   conf("o telefone do topo ocupa uma linha", await p.evaluate(() => { const m = document.querySelector(".zt-sub .mono"); return m.getBoundingClientRect().height < 24; }));
-  await p.click("#zap-painel .zp-rep button");
+  await p.click("#zap-painel .zp-rep .zl-link:not(.zp-nome)");
   await p.waitForTimeout(400);
   conf("Abrir ficha leva à ficha do representado", await p.evaluate(id => clienteAberto === id, AVO));
   // F282 · e a conversa fica ao lado da ficha, como no botão WhatsApp da ficha

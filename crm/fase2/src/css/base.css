@@ -256,6 +256,11 @@
     font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--cinza)}
   .esc-meu .esc-tecla{background:var(--texto);border-color:var(--texto);color:var(--p-branco)}
   .esc-nb{font-family:var(--f-mono,ui-monospace,Consolas,monospace);font-size:12px;color:var(--cinza)}
+  .vinc-linha{display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap;padding:4px 6px;border:1px solid transparent;border-radius:8px}
+  .vinc-linha.vinc-sug{border-color:var(--p-verde-9);background:var(--p-verde-2)}
+  .vinc-cli{all:unset;cursor:pointer;color:inherit} .vinc-cli:hover b,.vinc-cli:focus-visible b{text-decoration:underline}
+  .vinc-id{flex:1 1 220px;min-width:0} .vinc-det{display:block;font-size:12px}
+  .vinc-fase{font-size:12px;font-weight:700} .vinc-prov{font-size:12px;font-weight:700;color:var(--p-verde-28)}
   .esc-fase{display:block;margin-top:8px;font-size:12px;font-weight:700;color:var(--p-azul-30)}
   .esc-fase.jud{color:var(--p-roxo-11)} .esc-fase.cons{color:var(--p-laranja-45)}
   .esc-onde{display:block;font-size:12px;color:var(--cinza)}
@@ -589,7 +594,6 @@
   .cli-casos{display:inline-flex;align-items:center;gap:10px;cursor:pointer;
     border-radius:10px;padding:2px 8px;margin:-2px -8px}
   @media (hover:hover) and (pointer:fine){.cli-casos:hover{background:var(--fundo)}}
-  .cli-casos-seta{color:var(--cinza);font-size:12px}
   .cli-st.semcaso{background:var(--borda-suave);color:var(--cinza)}
   .cli-st.atend{background:var(--p-laranja-3);color:var(--p-laranja-44)}
   @media (max-width:700px){ .cli-st{font-size:12px;padding:2px 6px} }
@@ -909,7 +913,7 @@
     margin-bottom:10px;box-shadow:var(--sombra-painel);
     transition:border-color .15s,box-shadow .15s}
   .escrever:focus-within{border-color:var(--azul);box-shadow:0 0 0 3px color-mix(in srgb, var(--azul) 16%, transparent)}
-  .escrever #and-texto{width:100%;border:none;background:none;resize:none;overflow:hidden;
+  .escrever:not(.esc-v12) #and-texto{width:100%;border:none;background:none;resize:none;overflow:hidden;
     font:inherit;font-size:14px;line-height:1.5;padding:12px 14px 6px;outline:none;color:var(--texto)}
   .esc-barra{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 12px 10px}
   .esc-barra .btn-rap{padding:4px 10px;font-size:13px;font-weight:600;border-width:1px}
@@ -972,7 +976,7 @@
   /* o azul cheio é só dos botões SEM classe própria (ex.: "Registrar
      exigência"). Sem o :not, ele pintava também os chips claros da barra —
      texto branco em fundo branco, botão invisível. */
-  .escrever button:not(.btn-rap):not(.eq-ini):not(.esc-ic):not(.esc-reg):not(.fx-av):not(.sug-abrir):not(.tipo-ch):not(.esc-tg):not(.esc-pill):not(.pzx-q){
+  .escrever button:not([data-pc]):not(.esc-mais-bt):not(.btn-rap):not(.eq-ini):not(.esc-ic):not(.esc-reg):not(.fx-av):not(.sug-abrir):not(.tipo-ch):not(.esc-tg):not(.esc-pill):not(.pzx-q){
     padding:8px 18px;border:none;border-radius:8px;background:var(--azul);color:var(--p-branco);font-weight:600;cursor:pointer}
   /* Os chips claros da barra (Hoje, Amanhã, Escolher a data, sem lembrete).
      A regra nasceu para ⭐/🔥 em emoji — que não obedecem cor do CSS — e
@@ -1006,6 +1010,8 @@
   #proc-inteiro .pi-arv-pe .db-bt{justify-content:center}
   .arv-doc .arv-ia{float:right;min-height:24px;padding:1px 8px;font-size:12px;margin-left:6px}
   @media (pointer:coarse), (max-width:760px){#proc-inteiro .pi-arv-pe .db-bt,.arv-doc .arv-ia{min-height:44px}}
+  /* F1391 · a janela aberta pelo painel lateral (Concluir, + Tarefa) fica acima dele; no celular o painel a encobria por inteiro */
+  body:has(#pcli) .modal-fundo{z-index:calc(var(--z-flutuante) + 50)}
   body:has(#proc-inteiro) .modal-fundo{z-index:calc(var(--z-janela) + 100)}
   /* F613 · com uma janela aberta, o campo de escrever do celular e os flutuantes não ficam por cima dela */
   body:has(#modal .modal-fundo) .fab-rapida,body:has(#modal .modal-fundo) .fab-sug,body:has(#modal .modal-fundo) #zap-ag,body:has(#modal .modal-fundo) #fab-juntos,body:has(#modal .modal-fundo) .app.celular .escrever{visibility:hidden}
@@ -1509,7 +1515,6 @@
   .mesa-bloco > .rotulo-caso,.mesa-bloco > summary.rotulo-caso{margin-top:0}
   .mesa-b1{background:var(--p-azul-2);border-color:var(--p-azul-13)}
   .mesa-b2{background:var(--p-azul-3);border-color:var(--p-azul-6)}
-  .mesa-b3{background:var(--p-laranja-3);border-color:var(--p-laranja-16)}
   .mesa-b4{background:var(--verde-f);border-color:var(--p-verde-9)}
   .mesa-b5{background:var(--p-rosa-1);border-color:var(--p-roxo-5)}
   .mesa-bloco .pc-cartao{background:var(--branco)}
@@ -2216,9 +2221,6 @@
   .zp-tarefa b{font-weight:600}
   .zp-tarefa .prox{color:var(--prox,var(--p-laranja-43))}.zp-tarefa .venc{color:var(--venc,var(--p-vermelho-19))}
   .zp-nome{all:unset;cursor:pointer;font:600 16px var(--f-tit,inherit);color:var(--texto)}.zp-nome:hover{text-decoration:underline}
-  .zp-pzs{display:flex;flex-wrap:wrap;gap:6px}
-  .zp-pz{border:1px solid var(--borda);background:var(--branco);border-radius:6px;padding:4px 8px;font-size:13px;cursor:pointer;font-variant-numeric:tabular-nums}
-  .zp-pz.prox{color:var(--prox,var(--p-laranja-43))}.zp-pz.venc{color:var(--venc,var(--p-vermelho-19));border-color:currentColor}
   .zp-nova{margin-top:6px;height:28px;font-size:12px}
   /* F259 · o acabamento do WhatsApp (ideia do Kapso): fundo bege, balão branco
      de quem escreve e verde do escritório, sem borda. Nota interna, agendada,
@@ -2523,6 +2525,12 @@
   /* F1390 · o Dispensar (F1326) fica à vista no topo no computador e no ⋯ no celular */
   .app:not(.celular) .zt-acoes>.zt-btn.zt-disp{display:inline-flex}
   .app:not(.celular) .zt-menu .zt-cel.zt-disp{display:none}
+  /* F1442 · com a palavra escrita em qualquer largura do computador (abaixo de 1700 px o topo mostrava apenas o visto) */
+  .app:not(.celular) .zt-acoes>.zt-btn.zt-disp{width:auto;padding:0 12px}
+  .app:not(.celular) .zt-acoes>.zt-btn.zt-disp .lbl{display:inline}
+  .zap-conv .l1 .zc-disp{flex:none;font:inherit;font-size:12px;font-weight:600;line-height:20px;padding:0 10px;border-radius:10px;
+    border:1px solid var(--borda);background:var(--branco);color:var(--texto,inherit);cursor:pointer}
+  .zap-conv .l1 .zc-disp:hover{background:var(--fundo)}
   #faixa-zap-geral{position:sticky;top:0;z-index:calc(var(--z-painel) + 30);background:var(--p-vermelho-20);color:var(--p-branco);
     padding:10px 16px;font-size:15px;text-decoration:underline;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
   #faixa-zap-geral button{background:var(--p-branco);color:var(--p-vermelho-20);border:0;border-radius:6px;padding:4px 12px;font-weight:700;cursor:pointer}
@@ -2560,7 +2568,7 @@
   .aviso.erro{background:var(--p-vermelho-20);font-weight:600;max-width:min(560px,calc(100vw - 24px))}   /* VIS-01 */
   .aviso-extra{bottom:74px}   /* VIS-03 · acima do Desfazer */
   /* o aviso (e o Desfazer, que aceita clique por 30 s) não tapa o botão do modal nem o campo de escrever do WhatsApp */
-  body:has(#modal .modal-fundo) .aviso{top:16px;bottom:auto}
+  body:has(#modal .modal-fundo) .aviso{top:16px;bottom:auto!important}   /* vence o bottom que folgaComposer grava no elemento (o aviso esticava no celular) */
   body:has(.app.zap-conv-aberta:not(.celular)) .aviso{bottom:136px}   /* sem "~ .aviso": esse molde é o do celular (f376) */
   .aviso.com-bt{display:flex;align-items:center;gap:12px}
   .aviso.com-bt{overflow:hidden}
@@ -2690,7 +2698,7 @@
     .app.celular .escrever{position:fixed;left:0;right:0;bottom:0;z-index:calc(var(--z-painel) + 5);margin:0!important;
       padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 14px rgba(0,0,0,.14)}
     .app.celular .escrever .form-linha{flex-wrap:wrap!important;gap:6px;margin-top:0}
-    .app.celular .escrever textarea#and-texto{flex:1 0 100%!important;order:-1;font-size:16px;
+    .app.celular .escrever:not(.esc-v12) textarea#and-texto{flex:1 0 100%!important;order:-1;font-size:16px;
       max-height:110px;min-width:0!important}
     .app.celular .escrever button[onclick^="novoAndamento"]{margin-left:auto}
     /* sugestões numa faixa que corre para o lado, como os atalhos do teclado */
@@ -2793,7 +2801,7 @@
   .escrever .esc-barra,.escrever .sug-abrir{display:none}
   .escrever.esc-aberto .esc-barra{display:flex}
   .escrever.esc-aberto .sug-abrir{display:inline-block}
-  .escrever #and-texto{padding:10px 14px}
+  .escrever:not(.esc-v12) #and-texto{padding:10px 14px}
 
   /* ── F55 · a mesa que se arruma sozinha ─────────────────────────────────
      Bloco RESOLVIDO vira uma linha verde que INFORMA a decisão tomada (sem

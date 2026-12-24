@@ -53,9 +53,9 @@ export const nadaARetomar = (t: string) => /^\W*nada a retomar\W*$/i.test(String
 export function segredoConfere(recebido: string, segredo: string) {
   return !!segredo && recebido.length === segredo.length && [...recebido].reduce((d, ch, i) => d | (ch.charCodeAt(0) ^ segredo.charCodeAt(i)), 0) === 0;
 }
-const MODELO = env("ZAP_ASSISTENTE_MODELO") || "claude-sonnet-5-5";
-// 17.12, Paulo: resumos (Resumo e Anotar) com Sonnet 5.5; sugestões e rascunhos seguem no MODELO
-const MODELO_RESUMO = env("ZAP_RESUMO_MODELO") || "claude-sonnet-5-5";
+const MODELO = env("ZAP_ASSISTENTE_MODELO") || "claude-sonnet-5-6";
+// 17.12, Paulo: resumos (Resumo e Anotar) com Sonnet; sugestões e rascunhos seguem no MODELO
+const MODELO_RESUMO = env("ZAP_RESUMO_MODELO") || "claude-sonnet-5-6";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json", ...cors } });
 
@@ -524,6 +524,7 @@ async function claude(conteudo: unknown[], formato?: unknown, effort = "low", mo
   if (!r!.ok) throw new Error(`Claude: ${r!.status} ${(await r!.text()).slice(0, 300)}`);
   const d = await r!.json();
   if (d.stop_reason === "refusal") throw new Error("o modelo recusou este pedido");
+  if (d.stop_reason === "schema_enforcement_failed") throw new Error("a resposta da IA veio fora do formato; tente de novo");
   return (d.content || []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join("").trim();
 }
 

@@ -986,10 +986,6 @@ function painelMensagensFicha(c, ks, evs){
 
 // pop-up "⚖️ Processos": escolher o processo certo sem errar o destino
 function fecharMenuProcessos(){ const m=document.getElementById("menu-processos"); if(m) m.remove(); }
-// o mesmo menu, aberto pelo nome/avatar do cliente no topo da ficha
-function menuCasosDoCliente(ev, cliId){
-  menuProcessos(ev, D.casosDoCliente.get(cliId)||[]);
-}
 // Caso em fase de PAGAMENTO não é mais um processo em andamento: o trabalho
 // jurídico acabou e o que falta é dinheiro entrar. Ele sai do menu ⚖️ e passa
 // a viver na aba 💰 Honorários — foi para isso que ela existe.
@@ -1012,15 +1008,19 @@ function menuProcessos(ev, ks){
     <b>${k.urgente?"🔥 ":""}${esc(tituloCaso(k))}</b>
     <small>${k.fase==="encerrado"?"✔ Encerrado":ehPreCaso(k)?`🟡 Pré-caso no escritório · ${esc(passoDoPreCaso(k))}`:esc(listaDe(k)!=="—"?listaDe(k):(NOME_FASE[k.fase]||""))}${(n=>esc([n.nb[0]&&`NB ${fmtNum("nb",n.nb[0])}`, k.der&&`DER ${fmtBarra(k.der)}`, n.nup[0]&&`e-Sisrec ${fmtNum("nup",n.nup[0])}`, n.proc[0]&&`proc. ${fmtNum("proc",n.proc[0])}`].filter(Boolean).map(x=>" · "+x).join("")))(numerosDoCaso(k))}${k.prazo?" · 🗓 "+fmt(k.prazo).slice(0,5):""}${k.exigencia_prazo?" · ⚠ exigência":""}</small>
   </div>`;
+  // F1416 · a etapa fora do processo (Aposentadoria futura, Futura com contribuição, Orientação) é um item da lista, no lugar da aba do menu
+  const un = cli && etapaUnidade(cli.id);
   m.innerHTML =
-    z.lista.map(p=>itPc(p, false)).join("")
+    (un ? `<div class="mp-it mp-un${abaAtiva===ABA_UNIDADE ? " sel" : ""}" data-mp-un="1"><b>${esc(UN_ROT[un.etapa])}</b> <span class="selo-form">${un.etapa==="orientacao" ? "Orientação" : "Futuro"}</span><small>${esc(UN_TIT[un.etapa])}</small></div>` : "")
+    + z.lista.map(p=>itPc(p, false)).join("")
     + ks.filter(k=>k.fase!=="encerrado").map(item).join("")
     + (ks.length>1?`<div class="mp-it ${!casoSel?"sel":""}" data-mp=""><b>Todos os processos</b><small>andamentos juntos</small></div>`:"")
     + ks.filter(k=>k.fase==="encerrado").map(item).join("")
     + (z.arq.length ? `<div class="mp-it mp-pc-tog" role="button" aria-expanded="false"><b>Pré-casos encerrados (${z.arq.length})</b><small>ver</small></div>${z.arq.map(p=>itPc(p, true)).join("")}` : "")
     + (ks.filter(k=>k.fase!=="encerrado").length>1 ? `<div class="mp-it mp-novo" data-mp="__org__">⇄ Organizar os casos</div>` : "")
     + (cli && podeAtender() ? `<div class="mp-it mp-novo" data-mp-novopc="1">＋ Novo pré-caso</div>` : "")
-    + `<div class="mp-it mp-novo" data-mp="__novo__">＋ Novo processo</div>`;
+    // F1415 · cliente novo (sem caso nem pré-caso): o menu oferece apenas o Novo pré-caso (pedido do Paulo, 24.12.2026)
+    + (ks.length || z.lista.length || z.arq.length || un || !(cli && podeAtender()) ? `<div class="mp-it mp-novo" data-mp="__novo__">＋ Novo processo</div>` : "");
   document.body.appendChild(m);
   const r=ev.currentTarget.getBoundingClientRect(), W=m.offsetWidth||300, H=m.offsetHeight||200;
   m.style.left=Math.min(r.left, innerWidth-W-8)+"px";
@@ -1029,6 +1029,7 @@ function menuProcessos(ev, ks){
   if(tog) tog.onclick = e=>{ e.stopPropagation(); const ab = tog.getAttribute("aria-expanded")!=="true";
     tog.setAttribute("aria-expanded", String(ab)); tog.querySelector("small").textContent = ab ? "ocultar" : "ver";
     m.querySelectorAll(".mp-pc-arq").forEach(x=>x.hidden = !ab); };
+  m.querySelectorAll("[data-mp-un]").forEach(it=>it.onclick=()=>{ fecharMenuProcessos(); abaAtiva = ABA_UNIDADE; repintarFicha(); });
   m.querySelectorAll("[data-mp-pc]").forEach(it=>it.onclick=()=>{ fecharMenuProcessos(); abrirPreCasoDe(cli.id, it.dataset.mpPc); });
   m.querySelectorAll("[data-mp-novopc]").forEach(it=>it.onclick=async ()=>{ fecharMenuProcessos(); await novoPreCaso(cli.id); const n = preCasoAberto(D.cliPorId.get(cli.id)||cli); if(n) abrirPreCasoDe(cli.id, n.id); });
   m.querySelectorAll("[data-mp]").forEach(it=>it.onclick=()=>{

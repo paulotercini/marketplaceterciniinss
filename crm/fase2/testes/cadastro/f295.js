@@ -82,17 +82,14 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // 1 · o resumo de ontem no Meu Dia
   await p.evaluate(() => { filtroDia = null; irPara("meudia"); });
   await p.waitForTimeout(400);
-  const ont = await p.$eval(".md-ontem summary", e => e.textContent).catch(() => "");
-  conf("o Meu Dia traz o resumo do último dia útil", /2 anotações em 2 clientes/.test(ont) && /1 concluído por hoje/.test(ont));
-  await p.click(".md-ontem summary");
-  conf("aberto, lista quem foi concluído e quando volta", /Rodrigo Fictício Ontem/.test(await p.textContent(".md-ontem")) && /volta à fila em/.test(await p.textContent(".md-ontem")));
-  await p.screenshot({ path: path.join(OUT, "01-ontem.png") });
+  // F1437 · o Meu Dia mostra unicamente o que vence hoje: o resumo do último dia útil saiu
+  conf("F1437 · o Meu Dia não traz o resumo do último dia útil", !(await p.$(".md-ontem")));
 
   // 2 · o aviso das 8h, uma vez por dia útil
   const av = await p.evaluate(() => { guardar("crm_aviso8", ""); const d = new Date(hoje() + "T08:05:00");
     const a = avisoDas8(d), b = avisoDas8(d), c0 = (guardar("crm_aviso8", ""), avisoDas8(new Date(hoje() + "T07:50:00")));
     return { a, b, c0, util: ehDiaUtil(hoje()) }; });
-  conf("às 8h avisa o Meu Dia uma vez, e antes das 8h não", av.util ? (/para hoje/.test(av.a) && av.b === null && av.c0 === null) : av.a === null);
+  conf("às 8h avisa o Meu Dia uma vez, e antes das 8h não", av.util ? (/para hoje|^nada vence hoje/.test(av.a) && av.b === null && av.c0 === null) : av.a === null);
 
   // 2b · F297 · a sincronização parada avisa o administrador uma vez por carimbo velho
   const sp = await p.evaluate(() => { const ago = m => new Date(Date.now() - m * 60000).toISOString();

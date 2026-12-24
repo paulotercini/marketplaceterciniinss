@@ -98,6 +98,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("o quadro Prazos ganha a data até quando a qualidade se mantém", gl.length === 1 && gl[0] === mantida);
   const gm = await p.evaluate(c => itensAgenda(null).filter(i => i.cli && i.cli.id === c && i.selo === "Qualidade").map(i => i.data), cD.id);
   conf("o Meu Dia avisa 30 dias antes da perda", gm.length === 1 && gm[0] === iso(-10));
+  await p.evaluate(c => { D.cliPorId.get(c).campos.triagem.pdf.cnis.vinculos = [{ tipo: "Empregado", inicio: "01/01/2020", aberto: true }]; _gracaMemo.clear(); }, cD.id);
+  conf("F1416 · com vínculo em aberto (trabalhando), a perda da qualidade não vira lembrete nem item do Meu Dia", await p.evaluate(c =>
+    !linhasDeDatas(c).linhas.some(x => x.rotulo === "Qualidade de segurado até") && !itensAgenda(null).some(i => i.cli && i.cli.id === c && i.selo === "Qualidade"), cD.id));
+  await p.evaluate(c => { D.cliPorId.get(c).campos.triagem.pdf.cnis.vinculos = [{ tipo: "Empregado" }]; }, cD.id);
   await p.evaluate(() => { window.calcularGraca = () => ({ semLimite: true, premissas: [] }); _gracaMemo.clear(); });
   conf("com benefício em manutenção, nada aparece", await p.evaluate(c => !linhasDeDatas(c).linhas.some(x => x.rotulo === "Qualidade de segurado até"), cD.id));
 

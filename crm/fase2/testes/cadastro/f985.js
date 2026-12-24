@@ -100,7 +100,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("o cartão fica na coluna da esquerda e os Andamentos do Escritório trazem o Escrever logo abaixo do título", await p.evaluate(() => { const e = document.querySelector(".db-col-esq textarea"), t = document.querySelector(".tq"), d = document.querySelector(".db-col-esq .db-desp");
     return !!e && d.contains(e) && !!t.closest(".caso-esq") && t.getBoundingClientRect().right <= d.getBoundingClientRect().left + 1 && d.querySelector(".db-cab").getBoundingClientRect().bottom <= e.getBoundingClientRect().top + 1; }));
   conf("os Andamentos do Escritório trazem os 3 últimos dias em ordem decrescente, com a tarefa no dia em que foi escrita (F1387)", (await p.locator(".db-desp .an-fixa").evaluateAll(es => es.map(e => [/Manifestar sobre o laudo/.test(e.innerText) ? "laudo" : "documentos", e.querySelectorAll(".an-tq").length, e.innerText.split("Manifestar sobre").length - 1]))).join("|") === "laudo,2,1|documentos,1,0"
-    && (await p.locator(".db-desp .an-dia").evaluateAll(es => es.map(e => e.dataset.dia))).join() === [iso(-1), iso(-3), iso(-6)].join() && /Anteriores \(2\)/.test(await p.locator(".db-desp").innerText()));
+    && (await p.locator(".db-desp .an-dia").evaluateAll(es => es.map(e => e.dataset.dia))).join() === [iso(-1), iso(-3), iso(-6)].join() && /Ver mais \(2\)/.test(await p.locator(".db-desp").innerText()));
   await p.screenshot({ path: path.join(OUT, "cartao.png") });
   // F1105 · um botão só, Abrir, que mostra a ficha à direita com a anotação do prazo em destaque e o Responder
   // F1230 · Abrir e Reagendar em cada linha; o prazo fatal pede registro, e não data nova
@@ -145,7 +145,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("F990 · a providência grava como resposta da anotação, com tarefa e data próprias", !!mae && /• Pedir prontuário/.test(mae.texto) && !!filha && filha.responde_a === mae.id && !!tarP && tarP.lembrar_em === iso(5) && tarP.colaborador_id === PAULO);
   // F1259 · linha Próximo passo do Escrever: com retorno aberto, Manter (padrão) não mexe; Concluir dá baixa; data nova conclui e cria
   await p.evaluate(() => abrirFicha(clienteAberto)); await p.waitForTimeout(500);
-  await p.click("#and-texto"); await p.waitForTimeout(200);
+  await p.click("#and-texto"); await p.click(".esc-mais-bt"); await p.waitForTimeout(200);   // F1391
   const abertasAntes = await p.evaluate(k => retornoDaLinha(k).map(t => t.id), k1.id);
   conf("F1259 · o Escrever mostra o retorno aberto com Manter (aceso) e Concluir", abertasAntes.length > 0
     && await p.locator(".esc-passo").isVisible() && await p.locator('.esc-passo-bt[data-passo="manter"].on').count() === 1
@@ -210,10 +210,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await ctx.close();
   ({ p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } }, c2, k2));
   await p.waitForTimeout(500);
-  await p.click('.db-desp .db-mais');
-  await p.waitForTimeout(300);
-  conf("F1255 · + Andamento do cartão Andamentos do Escritório abre o Escrever", await p.evaluate(() => document.activeElement && document.activeElement.id === "and-texto" && !!document.activeElement.closest(".esc-aberto")));
-  conf("sem pendência e sem carimbo, o cartão fica vazio com o + Tarefa (F1254; retorno não é prazo fatal)", await p.locator(".tq").evaluate(e => !e.hidden && !e.querySelector(".tq-it") && /\+ Tarefa/.test(e.textContent)));
+  conf("F1427 · o cabeçalho das Anotações do escritório e o de Prazos e tarefas sem + Anotação e + Tarefa; o campo com Anotar à vista", await p.locator(".db-desp .db-mais").count() === 0 && await p.locator(".tq-cab .un-mais").count() === 0 && await p.locator(".db-desp .an-esc textarea").isVisible());
+  conf("sem pendência e sem carimbo, o cartão Prazos e tarefas fica à vista e vazio (F1254; retorno não é prazo fatal)", await p.locator(".tq").evaluate(e => !e.hidden && !e.querySelector(".tq-it")));
   await ctx.close();
   ({ p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } }, c3, k3));
   await p.waitForSelector(".tq:not([hidden]) .tq-it");

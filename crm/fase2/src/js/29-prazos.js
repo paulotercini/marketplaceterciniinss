@@ -122,7 +122,7 @@ function composerCaso(k){
     : TIPOS_ANOTACAO.map(([ch,rot])=>
           `<button class="tipo-ch" data-tipoand="${ch}" onclick="escolherTipoAnotacao('${ch}')">${esc(rot)}</button>`).join(""));
   // F247 · os dois gestos que mais se escreviam à mão, em um clique
-  const area = `<textarea id="and-texto" rows="2" placeholder="Escrever no caso…" ${v10?"data-v12":"data-dica"}="Escreva o andamento…  a data pode vir no texto: “verificar em 24/08” — ou clique num tipo acima e preencha as lacunas"></textarea>`;
+  const area = `<textarea id="and-texto" rows="2" placeholder="Escrever no caso…" aria-label="Escrever no caso" data-dica="Escreva o andamento…  a data pode vir no texto: “verificar em 24/08” — ou clique num tipo acima e preencha as lacunas"></textarea>`;
   // o id tf-box é a chave da TRAVA: é por ele que novoAndamento sabe que
   // precisa exigir responsável e data. Renomear sem manter o id já derrubou
   // a obrigatoriedade uma vez.
@@ -157,7 +157,6 @@ function composerCaso(k){
             title="@ mencionar um colega: ele recebe esta anotação na caixa 📥 Menções">@</button>
           <button class="esc-ic" onclick="janelaDocsAnotacao()"
             title="solicitar documentos no meio do atendimento: marca na lista do benefício, entra na anotação e vira checklist — sem apagar o que você já digitou"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.8 1.8 0 0 0 5.2 5.3v13.4A1.8 1.8 0 0 0 7 20.5h10a1.8 1.8 0 0 0 1.8-1.8V8.8l-5.3-5.3Z"/><path d="M13.5 3.5V9h5.3M9 13.5h6M9 17h4"/></svg></button>
-          <button class="esc-ic imp ${k.importante?"on":""}" onclick="toggleImp('${k.id}')" title="marcar o processo como importante"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.3 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.5l5.9-.8L12 3.3Z"/></svg></button>
           <button class="esc-ic urg ${k.urgente?"on":""}" onclick="toggleUrg('${k.id}')" title="marcar o processo como urgente"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c.4 2.6-1 4.1-2.3 5.6C8.4 10.6 7.5 12.1 7.5 14a4.5 4.5 0 0 0 9 0c0-1.6-.7-3-1.7-4.2-.2 1.1-.8 2-1.8 2.5.6-2.6-.1-5.6-1-8.8Z"/></svg></button>
           <button type="button" class="btn-rap esc-desc" id="and-descartar" hidden onclick="descartarEscrita('${k.id}')" title="Apagar o texto escrito e o rascunho guardado">Descartar</button>
           ${v10?"":`<button class="esc-reg" onclick="novoAndamento('${k.id}')">Registrar</button>`}
@@ -214,11 +213,14 @@ function composerCaso(k){
         + `<button class="esc-pill btn-rap tf-dt" id="tf-escolher" onclick="tfEscolherData(this)" title="escolher a data no calendário">Escolher</button>
         <input type="date" class="tf-data" id="tf-data" style="display:none" onchange="tfDia(this.value,this)">
         <button class="esc-pill btn-rap tf-dt" data-tfd="sem" onclick="tfDia('sem',this)" title="anotar sem data de retorno">sem data</button>`;
+  // F1391 · o campo é o do painel lateral (Paulo, 21.12.2026): Anotar ao lado, + Tarefa com Quem faz e Quando; o que só o caso tem fica no Mais
+  const pa = v10 && pclPa(k, _escPa), tf = v10 && pclGrava() && pa.modo==="tf";
   const escrever = v10
-    ? `${encerrado ? "" : sugAnotBox(k)}<div class="escrever esc-v12">
-      ${area}${encerrado ? "" : botaoGravarCaso(k)}
+    ? `${encerrado ? "" : sugAnotBox(k)}<div class="escrever esc-v12 pa-sec${tf ? " modo-tf esc-aberto escrevendo" : ""}">
+      ${anEscrever("Escrever no caso", `id="and-texto"`, `onclick="novoAndamento('${k.id}')"`, "", encerrado ? "" : botaoGravarCaso(k))}
+      ${!pclGrava() ? "" : pclPaOp(pa, `<button type="button" class="esp-it esc-mais-bt" aria-expanded="false" aria-controls="tf-box" onclick="escMais()" title="Tipo, prazo fatal, outra providência, retorno em aberto, anexo, Sem resposta e Pedir ao cliente">Mais</button>`)}
       <div class="esc-barra" id="tf-box">
-        <div class="esc-linha esc-tgs">${chips}<span class="esc-sep" aria-hidden="true"></span><button type="button" class="esc-tg" onclick="provNova()" title="outra providência da mesma anotação, com data própria">+ Providência</button>${prazoTg}${ferr}<button class="esc-ic esc-mais-ic" aria-expanded="false" onclick="const l=this.parentNode;l.classList.toggle('ics');this.setAttribute('aria-expanded',l.classList.contains('ics'))" title="Mais: anexar, mencionar, documentos, importante">⋯<span class="sr-only"> mais</span></button></div>
+        <div class="esc-linha esc-tgs">${chips}<span class="esc-sep" aria-hidden="true"></span><button type="button" class="esc-tg" onclick="provNova()" title="outra providência da mesma anotação, com data própria">+ Providência</button>${prazoTg}${ferr}<button class="esc-ic esc-mais-ic" aria-expanded="false" onclick="const l=this.parentNode;l.classList.toggle('ics');this.setAttribute('aria-expanded',l.classList.contains('ics'))" title="Mais: anexar, mencionar, documentos">⋯<span class="sr-only"> mais</span></button></div>
         <div class="esc-pnl esc-pnl-tf" id="esc-pnl-tf">
           ${encerrado ? "" : linhaPassoHtml(k)}<span class="rotulo-rap">Atribuir a</span><span class="esc-pes">${pessoas}</span>
           <span class="rotulo-rap esc-quando">Próximo passo</span><span class="esc-pes">${quando}</span>
@@ -226,9 +228,7 @@ function composerCaso(k){
           <label class="tf-rep-apos" title="conta da conclusão, e não da data da tarefa"><input type="checkbox" id="tf-rep-apos"> depois de concluir</label><span class="rotulo-rap">Revisa</span>${seletorRevisor("tf-rev")}</span></details></div>
         <div id="esc-provs" class="esc-provs"></div>
         ${listaDe(k)!=="🗓 Tarefas com Prazo" ? painelPrazoEscrever(k) : ""}
-        <div class="esc-linha esc-fim"><span class="esc-frase" id="esc-frase"></span>
-          <div class="tipo-fila" id="tipo-fila">${umClique}${sugBt}<span class="esc-dica" aria-hidden="true">Atribuição · Próximo passo · Prazo</span></div>
-          <button class="esc-reg" onclick="novoAndamento('${k.id}')">Anotar</button></div>
+        <div class="tipo-fila" id="tipo-fila">${umClique}${sugBt}</div>
       </div>
       <div id="and-prazo-chip"></div>
       ${caixas}
@@ -919,7 +919,8 @@ function botoesDoPassado(e, pre=""){
   const b = (rot, fn, tit) => `<button class="btn-mini" onclick="${pre}fecharCaixa();${fn}('${e.id}')" title="${tit}">${rot}</button>`;
   return b(ehJulgamentoEv(e) ? "✔ aconteceu" : "✔ compareceu", "compareceuEvento", "registra no caso, marca a etapa e agenda a conferência do resultado")
     + (ehJulgamentoEv(e) ? "" : b("✕ não compareceu", "naoCompareceuEvento", "registra no caso e cria a tarefa de pedir nova data"))
-    + b(`↻ remarcad${evFem(e.tipo)?"a":"o"}`, "remarcarEvento", "ganhou outra data: a de agora fica no histórico e nasce a nova");
+    + b(`↻ remarcad${evFem(e.tipo)?"a":"o"}`, "remarcarEvento", "ganhou outra data: a de agora fica no histórico e nasce a nova")
+    + b(`Não é ${(e.tipo||"perícia").toLowerCase()}`, "naoEhEvento", "o registro não é um evento: sai das listas e dos avisos, sem gravar comparecimento nem falta");
 }
 // a ação Resultado da que passou e não foi confirmada (Meu Dia e aba Perícias): a escolha entre as três respostas
 function escolhaDoPassado(id){
@@ -953,7 +954,7 @@ function periciaInfo(e){
   const la = laudoDaPericia(e), lx = la ? null : laudoAnexoDaPericia(e);
   // E2.4 · a realizada há até 60 dias sem laudo vira o chip âmbar "Sem laudo", o mesmo corte da faixa Corrigir
   const semLaudo = periciaSemLaudo(e, la, lx);
-  const estado = e.status==="cancelada" ? (/não compareceu/.test(e.obs||"") ? ["não compareceu","venc"] : /remarcad/.test(e.obs||"") ? [`remarcad${o}`,"cinza"] : ["cancelada","cinza"])
+  const estado = e.status==="cancelada" ? (ehNaoEvento(e) ? [`não é ${(e.tipo||"perícia").toLowerCase()}`,"cinza"] : /não compareceu/.test(e.obs||"") ? ["não compareceu","venc"] : /remarcad/.test(e.obs||"") ? [`remarcad${o}`,"cinza"] : ["cancelada","cinza"])
     : semLaudo ? ["Sem laudo","prox"] : e.status==="realizada" ? [julg ? "aconteceu" : "compareceu","ok"]
     : !futura ? ["aconteceu? confirme","venc"] : julg ? ["sessão marcada","prox"] : !pedeAviso(e) ? ["marcado","prox"]
     : av ? [`cliente avisado${av.quem?` · ${av.quem}${av.em?`, ${fmtBarra(av.em).slice(0,5)}`:""}`:""}`,"ok"] : ["Sem aviso","prox"];
@@ -994,6 +995,8 @@ function cartaoPericia(e){
     ag && futura ? `<a class="tl-mais-it" role="menuitem" target="_blank" rel="noopener" href="${gcal((e.tipo||"Perícia")+" — "+esc(c.nome||""), d, horaSP(e.data_hora), 90, "", e.local||"")}">Google Agenda</a>` : "",
     ag && futura ? `<button class="tl-mais-it" role="menuitem" onclick="copiarLembrete('${e.id}')" title="Copiar o lembrete">Copiar<span class="sr-only"> o lembrete</span></button>` : "",
     ag && futura ? btEnviarZap(c.id, `(lembreteDoEvento('${e.id}')||{}).texto`, "tl-mais-it").replace("<button ", `<button role="menuitem" `) : "",
+    ag ? `<button class="tl-mais-it" role="menuitem" onclick="editarEvento('${e.id}')" title="tipo, data, hora e local">Editar</button>` : "",
+    ag ? `<button class="tl-mais-it" role="menuitem" onclick="naoEhEvento('${e.id}')" title="o registro não é um evento: sai das listas e dos avisos">Não é ${esc((e.tipo||"perícia").toLowerCase())}</button>` : "",
     ag ? `<button class="tl-mais-it perigo" role="menuitem" onclick="cancelarEvento('${e.id}')">Cancelar ${evFem(e.tipo)?"a":"o"} ${esc((e.tipo||"perícia").toLowerCase())}</button>` : ""]);
   const barra = (acoes||menu) ? `<span class="tl-barra tl-barra-of">${acoes}<span class="tl-barra-fim">${menu}</span></span>` : "";
   return `<li class="tl-card tl-of tl-oficial tl-pericia${e.status==="cancelada"?" per-cancelada":""}" data-ev="${e.id}"><span class="texto">${cab}${corpo}${laudo}${pj ? pj.html : ""}${barra}</span></li>`;
@@ -1014,7 +1017,7 @@ function linhaPericia(e){
   const h = horaSP(e.data_hora), dd = new Date(d+"T12:00:00"), conf = ag && !futura, semAviso = ag && futura && pedeAviso(e) && !av;
   const res = resultadoDaPericia(e);
   const laudoTx = la ? `laudo juntado em ${fmtBarra(dataSP(la.criado_em)).slice(0,5)}` : lx ? `laudo de ${fmtBarra(dataSP(lx.criado_em)).slice(0,5)}` : "";
-  const chip = e.status==="cancelada" ? [/não compareceu/.test(e.obs||"") ? "Não compareceu" : /remarcad/.test(e.obs||"") ? `Remarcad${o}` : "Cancelad"+o, "lembrete"]
+  const chip = e.status==="cancelada" ? [ehNaoEvento(e) ? `Não é ${(e.tipo||"perícia").toLowerCase()}` : /não compareceu/.test(e.obs||"") ? "Não compareceu" : /remarcad/.test(e.obs||"") ? `Remarcad${o}` : "Cancelad"+o, "lembrete"]
     : semLaudo ? ["Sem laudo","retorno"] : e.status==="realizada" ? [`Concluíd${o}`,"lembrete"] : conf ? ["A confirmar","retorno"]
     : semAviso ? ["Sem aviso","retorno"] : [`Agendad${o}`,"compromisso"];
   const sit = ag && futura && pedeAviso(e) ? [av ? `Aviso feito${av.quem ? ` · ${av.quem}${av.em ? `, ${fmtBarra(av.em).slice(0,5)}` : ""}` : ""}` : "Aviso pendente",
@@ -1022,7 +1025,7 @@ function linhaPericia(e){
     : conf ? ["Aconteceu? Confirme", prova ? capital(prova) : "", laudoTx]
     : e.status==="realizada" ? [julg ? "Aconteceu" : "Compareceu", res ? `resultado ${res.toLowerCase()}` : "", laudoTx || (semLaudo && !pj ? "sem laudo" : ""),
         pj ? pj.chip.replace(/<[^>]+>/g, "").toLowerCase() : ""]
-    : [String(e.obs||"").split(" · ").filter(x=>/remarcad|não compareceu/.test(x)).pop() || ""];
+    : [String(e.obs||"").split(" · ").filter(x=>/remarcad|não compareceu|não é /.test(x)).pop() || ""];
   const sub = [...sit, tituloCaso(k)].filter(Boolean).join(" · ");
   const quem = semLaudo ? advogadoDoCaso(k) : quemDoCaso(k), q = D.colPorId.get(quem);
   const prep = `prepararPericia('${e.id}')`, prepTit = "roteiro da perícia: quesitos (na judicial), atendimento de preparação, lembrete da véspera e estudo do processo";
@@ -1047,6 +1050,8 @@ function linhaPericia(e){
     ag && futura ? `<a class="tl-mais-it" role="menuitem" target="_blank" rel="noopener" href="${gcal((e.tipo||"Perícia")+" — "+esc(c.nome||""), d, h, 90, "", e.local||"")}">Google Agenda</a>` : "",
     ag && futura ? it("Copiar<span class=\"sr-only\"> o lembrete</span>", `copiarLembrete('${e.id}')`, "Copiar o lembrete") : "",
     ag && futura ? btEnviarZap(c.id, `(lembreteDoEvento('${e.id}')||{}).texto`, "tl-mais-it").replace("<button ", `<button role="menuitem" `) : "",
+    ag ? it("Editar", `editarEvento('${e.id}')`, "tipo, data, hora e local") : "",
+    ag ? it(`Não é ${esc((e.tipo||"perícia").toLowerCase())}`, `naoEhEvento('${e.id}')`, "o registro não é um evento: sai das listas e dos avisos, sem gravar comparecimento nem falta") : "",
     ag ? it(`Cancelar ${o} ${esc((e.tipo||"perícia").toLowerCase())}`, `cancelarEvento('${e.id}')`, "", " perigo") : ""]);
   const tit = `${e.tipo||"Perícia"} · ${[h==="00:00" ? "hora não informada" : h, e.local].filter(Boolean).join(", ")}`;   // a hora antes do local, que pode ser longo
   return `<li class="pzc-lin per-lin tl-pericia pzc-c-${chip[1]==="retorno" ? "ret" : chip[1]==="compromisso" ? "comp" : "lemb"}${conf ? " per-venc" : ""}${vivo ? "" : " per-cancelada"}" data-ev="${e.id}">

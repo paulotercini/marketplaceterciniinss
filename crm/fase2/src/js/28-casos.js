@@ -166,6 +166,7 @@ function lcGestao(k){
     ${(b=>b ? `<div class="lc-linha"><span class="lc-k">Cadastro</span>${b}</div>` : "")(botaoExcluirFicha(k.cliente_id))}
     ${podeEstrutural()?`<div class="lc-linha"><span class="lc-k">Cliente</span><button class="btn-mini" onclick="levarCaso('${k.id}')" title="Levar este caso a outro cliente, com andamentos, documentos e tarefas">Levar</button></div>`:""}
     ${podeEstrutural()?`<div class="lc-linha"><span class="lc-k">Dividir</span><button class="btn-mini" onclick="dividirCaso('${k.id}')" title="Cria um caso do mesmo cliente com as anotações escolhidas">Dividir</button></div>`:""}
+    ${(fs=>fs.length ? `<div class="lc-linha"><span class="lc-k">Fundidos</span>${fs.map(x=>`<span class="lc-papel">${esc(tituloCaso(x))}</span>${podeEstrutural()?`<button class="btn-mini" onclick="desfazerFusaoDe('${x.id}')" title="Reabre o caso fundido neste e devolve o que a fusão trouxe">Desfazer</button>`:""}`).join("")}</div>` : "")(casosFundidosEm(k.id))}
     <div class="lc-linha"><span class="lc-k">Histórico</span><button class="btn-mini" onclick="verHistorico('caso','${k.id}',tituloCaso(D.casoPorId.get('${k.id}')))" title="Alterações feitas neste caso e nos cartões do processo, com Reverter">Histórico</button></div>
     <details class="lc-ficha" ${lcFichaAberta.has(k.id)?"open":""} ontoggle="this.open?lcFichaAberta.add('${k.id}'):lcFichaAberta.delete('${k.id}')">
       <summary>Ficha completa do caso: natureza, datas, incapacidade, documentos solicitados</summary>
@@ -494,6 +495,8 @@ function linhaCaso(k){
           `<button class="tl-mais-it lc-area" role="menuitem" onclick="escolherArea('${k.id}')" title="trocar a matéria do caso (previdenciária, cível, trabalhista, família, criminal, tributária)">Matéria<span class="sr-only"> do caso</span></button>`,
           `<button class="tl-mais-it lc-seguir" role="menuitem" onclick="seguirCaso('${k.id}')" title="${sigoCaso(k.id) ? "deixar de receber as anotações e os movimentos deste caso nas Menções" : "receber nas Menções cada anotação e cada movimento oficial deste caso, sem ser responsável"}">${sigoCaso(k.id) ? `Seguindo<span class="sr-only">: deixar de seguir</span>` : `Seguir<span class="sr-only"> o caso</span>`}</button>`,
           `<button class="tl-mais-it lc-apagadas" role="menuitem" onclick="verApagadas('${k.id}')" title="ver as anotações e os prazos apagados deste caso, com quem apagou e quando">Apagadas<span class="sr-only"> anotações</span></button>`,
+          /* F1413 · saiu da Identificação (Paulo, 23.12.2026) */
+          k.fase!=="encerrado" ? `<button class="tl-mais-it sep-abrir" role="menuitem" onclick="separarParaCliente('${k.cliente_id}')" title="Imprimir e separar para o cliente">Separar<span class="sr-only">: imprimir e separar para o cliente</span></button>` : "",
           k.fixo && k.fixo.texto ? "" : `<button class="tl-mais-it fixar-caso" role="menuitem" onclick="lcEditarFixo('${k.id}')" title="fixar um comentário que aparece em destaque ao abrir o caso">${ICO_PIN} Fixar<span class="sr-only"> comentário</span></button>`,
         ]).replace('class="tl-mais"', 'class="tl-mais mais-baixo lc-menu"')}
       </div>
@@ -1089,8 +1092,9 @@ function painelOutrasAbas(k){
   </section>`;
 }
 // F320 · o aviso de cada aba vira um ponto ao lado do nome dela no menu da ficha (plano de interface limpa, 31.10.2026):
-// "Cadastro ● 8 dados faltam"; o vermelho vence o âmbar, e o azul (a data do direito) só entra no title
-const ABA_DA_LINHA = {identificacao:"cad", direito:"cad", documentos:"cad", pericias:"per", honorarios:"hon"};
+// o vermelho vence o âmbar, e o azul (a data do direito) só entra no title
+// F1413 · a Identificação não leva aviso no menu (Paulo, 23.12.2026)
+const ABA_DA_LINHA = {pericias:"per", honorarios:"hon"};
 function pontoAba(k, qual){
   if(!k || !temaV10()) return "";
   let ls; try{ ls = linhasOutrasAbas(k).filter(l=>ABA_DA_LINHA[l[0]]===qual); }catch(e){ return ""; }
@@ -1337,7 +1341,7 @@ function blocoFatos(k){
     <div class="fatos-topo">
       <h3>${esc(tituloCaso(k))}</h3>
       ${/* F1229 · o Encerrar no alto do caso, ao lado do título (pedido do Paulo, 13.12) */""}${k.fase!=="encerrado" && !ehPreCaso(k) && k.fase!=="pagamento"
-        ? `<button class="btn-mini" onclick="janelaEncerrar('${k.id}')" title="encerrar: resultado, motivo e honorários">Encerrar<span class="sr-only"> o caso</span></button>` : ""}
+        ? `<button class="btn-mini" onclick="janelaEncerrar('${k.id}')" title="encerrar: resultado, motivo e honorários">Encerrar<span class="sr-only"> o caso</span></button>${botaoCartoes(k)}` : ""}
       ${/* F69 · a espécie mora NA FRENTE do nome (só o B+número), com o ✎
            abrindo a lista das espécies cabíveis — o quadro ESPÉCIE saiu */""}
       <span class="esp-cod" id="fx-especie-${k.id}">${k.especie
@@ -1419,7 +1423,7 @@ function linhaTempoCaso(k){
   // dividem com ele um número (NB, protocolo, NUP, processo); a DER também é contato
   const prim = x => andsDoCaso(x).filter(a=>!a.excluir).map(a=>a.criado_em).filter(Boolean).sort()[0];
   const meus = new Set(Object.values(numerosDoCaso(k)).flat().map(soDig).filter(Boolean));
-  const ligados = (D.casosDoCliente.get(k.cliente_id)||[]).filter(x=>x.id!==k.id && ((((x.arquivados||{}).fundido||{}).para===k.id)
+  const ligados = (D.casosDoCliente.get(k.cliente_id)||[]).concat((D.fundidos||[]).filter(x=>x.cliente_id===k.cliente_id)).filter(x=>x.id!==k.id && ((((x.arquivados||{}).fundido||{}).para===k.id)
     || Object.values(numerosDoCaso(x)).flat().some(n=>meus.has(soDig(n)))));
   const cli = D.cliPorId.get(k.cliente_id) || {}, ini = [prim(k), k.der, ...ligados.flatMap(x=>[prim(x), x.criado_em, x.der])].filter(Boolean).sort()[0]   // F670b · o início é a primeira anotação
     || [cli.criado_em, k.criado_em].filter(Boolean).sort()[0];

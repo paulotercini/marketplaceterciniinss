@@ -138,12 +138,12 @@ const DADOS = {
 
   // ── o compositor ─────────────────────────────────────────────────────────
   await p.waitForSelector("#and-texto");
-  await p.click("#and-texto"); await p.waitForTimeout(200);
+  await p.click("#and-texto"); await p.evaluate(() => escMais(true)); await p.waitForTimeout(200);
   const comp = await p.evaluate(() => ({
     tgs: [...document.querySelectorAll("#tf-box .esc-tgs .esc-tg")].map(b => b.textContent.trim()),
     pnl: !document.getElementById("esc-pnl-tf").hidden, frase: document.getElementById("esc-frase").textContent }));
   // teste 11.88, REC-06: a Tarefa nasce desligada; ligada, a frase diz o que falta
-  conf("as três chaves: Tarefa, Prazo fatal e Lembrete, com a Tarefa desligada", comp.tgs.join("|") === "+ Providência|+ Prazo fatal" && comp.pnl && /^Ao anotar: anota no Escritório$/.test(comp.frase));
+  conf("as três chaves: Tarefa, Prazo fatal e Lembrete, com a Tarefa desligada", comp.tgs.join("|") === "+ Providência|+ Prazo fatal" && comp.pnl && comp.frase.trim() === ""   /* F1391 · a anotação simples dispensa a frase */);
   await p.evaluate(() => provNova());
   conf("a providência sem texto e sem data aparece na frase como incompleta (F990)", await p.evaluate(() => { const l = document.querySelector("#esc-provs .esc-prov");
     l.querySelector(".esc-prov-t").value = "Pedir prontuário"; l.querySelector(".esc-prov-t").dispatchEvent(new Event("input", { bubbles: true }));

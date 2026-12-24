@@ -158,7 +158,7 @@ function cartaoConversa(c){
     ${avatarZap(c)}
     <div class="zc-corpo">
       <div class="l1"><b>${esc(nomeDaConversa(c))}</b>
-        <span class="hora">${c.ultima_em?quandoFalou(c.ultima_em):""}</span></div>
+        <span class="hora">${c.ultima_em?quandoFalou(c.ultima_em):""}</span>${zapFiltro==="novas"&&dispensavelZap(c)?`<button type="button" class="zc-disp" data-zdisp="${c.id}" title="Tirar das Novas sem responder; volta quando o cliente escrever de novo">Dispensar</button>`:""}</div>
       <div class="l2"><span>${esc(previaZap(c.ultimo_texto).slice(0,80))}</span>${c.nao_lidas?`<span class="bolha" aria-label="${c.nao_lidas} não lidas">${c.nao_lidas}</span>`:""}</div>
       ${tr?`<div class="zc-transf" title="${esc(tr.motivo||"sem motivo informado")}">↪ Transferida para você${trDe?` por ${esc(trDe.nome.split(" ")[0])}`:""} · ${esc(quandoFalou(tr.em))}</div>`:""}
       ${cr?`<div class="zc-transf">↩ Respondida por ${esc(cr.nome.split(" ")[0])} · ${esc(quandoFalou(c.ultima_resposta_em))}</div>`:""}
@@ -314,7 +314,8 @@ function pintarConversaGuardando(){
   }
   const cx2 = document.getElementById("zap-msgs"); if(cx2 && !noFim){ _zapColado = false; cx2.scrollTop = y; }
   const t2 = document.getElementById("zap-txt");
-  if(t2 && txt){ t2.value = txt; travaZap(); if(foco) t2.focus(); }
+  if(t2 && txt){ t2.value = txt; travaZap(); }
+  if(t2 && foco) t2.focus();   // F1419 · campo vazio também volta ao foco: as primeiras letras da mensagem seguinte iam para fora do campo
 }
 // F982 · fotos, vídeos e prévias de link carregam depois do desenho e empurravam a conversa para mensagens antigas.
 // Até a pessoa rolar, buscar ou ir a uma mensagem, a conversa acompanha a última mensagem.
@@ -554,9 +555,12 @@ ${dz.sub}             <button class="zt-curto zt-cli${cli?"":" zt-cli-sem"}" onc
          ${zapNota?"":`<button class="zap-icone ze-mic" id="zap-rec" onclick="gravarAudioZap()" title="gravar áudio" aria-label="Gravar áudio">${zic("mic")}</button>`}
        </div>
      </div>`;
-  pintarPainelZap(c);
+  pintarPainelZap(c, true);
   const t = document.getElementById("zap-txt");
-  t.oninput = ()=>{ sugerirFrases(); travaZap(); guardarRascZap(c.id, t.value); };
+  // F1419 · a altura (que obriga o navegador a refazer o desenho da tela) sai uma vez por quadro: a cada tecla, digitar travava
+  let quadro = 0;
+  t.oninput = ()=>{ sugerirFrases(); travaZap(true); guardarRascZap(c.id, t.value);
+    if(!quadro) quadro = requestAnimationFrame(()=>{ quadro = 0; travaZap(); }); };
   t.onfocus = travaZap;   // F1261: texto posto sem input (rascunho, sugestão) não fica preso em uma linha
   // F1274 · todo valor posto por código (envio que falhou, rascunho, modelo) também recalcula a altura e a linha única
   const nat = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
@@ -600,14 +604,18 @@ ${dz.sub}             <button class="zt-curto zt-cli${cli?"":" zt-cli-sem"}" onc
 // como no WhatsApp: a conversa fecha (abrir é ler) e volta à lista com a bolinha, para responder depois
 // F1326 · a conversa lida sem resposta sai das Novas sem responder (decisão do Paulo, 15.12.2026)
 // F1390 · o botão aparece também com mensagem não lida, e Dispensar a marca como lida (o CSS escondia o botão)
-const dispensavelZap = c => !!c && c.status!=="resolvida" && (c.nao_lidas>0 || aguardaEquipeZap(c));
-async function dispensarZap(){
-  const c = zapConvs.find(x=>x.id===zapAberta); if(!c) return;
-  const em = new Date().toISOString();
+// F1442 · vale para toda conversa que conta em Novas (não lida, transferida, respondida por colega ou aguardando), também na linha da lista
+const dispensavelZap = c => !!c && c.status!=="resolvida" && (c.nao_lidas>0 || !!transfNovaZap(c) || colegaRespZap(c) || aguardaEquipeZap(c));
+async function dispensarZap(id=zapAberta){
+  const c = zapConvs.find(x=>x.id===id); if(!c) return;
+  const em = new Date().toISOString(), corpo = {dispensada_em:em, nao_lidas:0};
+  if(eu && c.atendente_id===eu.id) corpo.atendente_viu_em = em;   // tira também a marca de transferida e de respondida por colega
   try{ await api(`/rest/v1/zap_conversas?id=eq.${c.id}`,{method:"PATCH",
-    headers:{Prefer:"return=minimal"}, body:JSON.stringify({dispensada_em:em, nao_lidas:0})}); }
+    headers:{Prefer:"return=minimal"}, body:JSON.stringify(corpo)}); }
   catch(e){ return aviso(msgErro(e)); }
-  c.dispensada_em = em; c.nao_lidas = 0; voltarListaZap(); aviso("Dispensada: sai das Novas até o cliente escrever de novo");
+  Object.assign(c, corpo);
+  if(id===zapAberta) voltarListaZap(); else pintarListaZap();
+  aviso("Dispensada: sai das Novas até o cliente escrever de novo");
 }
 async function marcarNaoLida(){
   const c = zapConvs.find(x=>x.id===zapAberta); if(!c) return;
@@ -634,23 +642,110 @@ function alternarFichaZap(){ const t = document.querySelector(".zap-tela"); if(t
 // F183 · o cliente ao lado da conversa: o que se pergunta enquanto se
 // responde ("qual é o caso, em que pé está, quando é a próxima data"). Só
 // leitura — mexer no caso continua sendo na ficha, a um clique
-// F354 · o que o painel mostra além do que já está na memória: a senha do Meu INSS e o último
-// andamento de cada caso aberto, buscados uma vez por cliente na sessão (pedido do Paulo, 01.11.2026)
+// F354 · a senha do Meu INSS, buscada uma vez por cliente na sessão (pedido do Paulo, 01.11.2026)
 const _zpExtra = new Map();
-async function carregarExtraZap(cli, ks){
+async function carregarExtraZap(cli){
   _zpExtra.set(cli.id, {carregando:true});
-  const ids = ks.map(k=>k.id).join(",");
-  const [creds, ands] = await Promise.all([
-    api(`/rest/v1/credenciais?select=id,valor&cliente_id=eq.${cli.id}&tipo=eq.meu_inss&limit=1`).catch(()=>[]),
-    ids ? api(`/rest/v1/andamentos?select=caso_id,texto,criado_em,autor_id&caso_id=in.(${ids})&order=criado_em.desc&limit=60`).catch(()=>[]) : []]);
-  const cr = (creds||[])[0], ult = new Map();
-  for(const a of ands||[]) if(!ult.has(a.caso_id)) ult.set(a.caso_id, a);
-  _zpExtra.set(cli.id, {senha: cr ? cr.valor : null, credId: cr ? cr.id : null, ult});
+  const [cr] = await api(`/rest/v1/credenciais?select=id,valor&cliente_id=eq.${cli.id}&tipo=eq.meu_inss&limit=1`).catch(()=>[]) || [];
+  _zpExtra.set(cli.id, {senha: cr ? cr.valor : null, credId: cr ? cr.id : null});
   const aberta = zapConvs.find(x=>x.id===zapAberta);
   if(aberta && aberta.cliente_id===cli.id) pintarPainelZap(aberta);
 }
-function pintarPainelZap(c){
+// F1395 · ANOTAÇÕES E PRAZOS NO PAINEL DO WHATSAPP (pedido do Paulo, 22.12.2026). Cada caso abre as anotações da equipe no componente
+// único (59-anotacoes.js), com o campo de escrever do painel lateral. O bloco de cada caso é um nó guardado: o painel se redesenha
+// a cada mensagem que chega, e o texto digitado não se perde
+const _zpNotas = new Map();   // caso -> nó .zp-notas (nó.pa = + Tarefa, Quem faz e Quando)
+const _zpLin = new Map();     // caso -> {r: andamentos, mais, qtd, v: vez da leitura}
+let _zpConv = null, _zpPz = null, _zpPzTudo = false;   // conversa do painel, linha aberta e lista inteira em Prazos e tarefas
+const zpConvAberta = () => (zapConvs||[]).find(x=>x.id===zapAberta);
+const zpCasos = cliId => (D.casosDoCliente.get(cliId)||[]).filter(k=>k.fase!=="encerrado");
+function zpNotasNo(k){
+  let el = _zpNotas.get(k.id); if(el) return el;
+  el = document.createElement("div"); el.className = "zp-notas pa-sec"; el.id = "zp-notas-"+k.id; el.hidden = true; el.dataset.caso = k.id;
+  el.innerHTML = `${pclGrava() ? pclEscrever("Escrever no caso", "Anotar", ` onfocus="this.closest('.pa-sec').classList.add('escrevendo')"`, "zp-"+k.id) + pclPaOp(pclPa(k, el)) : ""}<div class="pa-lista"></div>`;
+  _zpNotas.set(k.id, el); return el;
+}
+function zpNotasVer(id, escrever){
+  const el = _zpNotas.get(id); if(!el) return;
+  el.hidden = !escrever && !el.hidden;
+  const b = el.parentElement && el.parentElement.querySelector(".zp-ver"); if(b) b.setAttribute("aria-expanded", String(!el.hidden));
+  if(!el.hidden){ zpNotasPintar(id); zpCarregar(id); }
+  if(escrever) el.querySelector(".ae-nota")?.focus();
+}
+function zpNotasPintar(id){
+  const el = _zpNotas.get(id), L = _zpLin.get(id) || {}; if(!el || el.hidden) return;
+  el.querySelector(".pa-lista").innerHTML = L.r ? anHtml("zp-"+id, ()=>(_zpLin.get(id)||{}).r || [], {casos:[id], dias:AN_DIAS, vazio:"Sem anotação da equipe neste caso.", temMais:L.mais, buscar:()=>zpCarregar(id, true)})
+    : L.erro ? `<p class="pcl-tf-vazio">Não carregou. <button type="button" class="btn-mini" data-pc="ult">Tentar de novo</button></p>`
+    : `<div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div>`;
+}
+async function zpCarregar(id, mais){
+  const L = _zpLin.get(id) || {qtd:15}, v = L.v = {}, k = D.casoPorId.get(id); _zpLin.set(id, L); if(mais) L.qtd += 50;
+  const [r] = await Promise.all([anBuscar(id, L.qtd), _TQ.has(id) || !k ? null : tqCarregar(k).catch(()=>{})]);
+  if(L.v!==v || _zpLin.get(id)!==L) return;
+  L.erro = !r; if(r){ L.r = r; L.mais = r.length>=L.qtd; } else if(L.r) aviso("Não carregou as anotações: tente de novo");
+  zpNotasPintar(id); zpPrazosPintar();
+}
+// o que mudou no caso (sem k, em qualquer um) aparece no painel aberto; o que está fechado se lê de novo ao abrir
+function zpAtualizar(k){
+  const aberta = zpConvAberta(); if(!aberta || !document.getElementById("zap-painel")) return;
+  for(const id of [..._zpLin.keys()]) if(!k || k.id===id){
+    const el = _zpNotas.get(id);
+    if((el && el.isConnected && !el.hidden) || (_zpPz && ((_TQ.get(id)||{}).abertas||[]).some(r=>r.id===_zpPz))) zpCarregar(id); else _zpLin.delete(id);
+  }
+  pintarPainelZap(aberta);
+}
+document.addEventListener("click", async e=>{
+  const b = e.target.closest && e.target.closest(".zp-notas [data-pc]"), p = b && b.closest(".zp-notas"), a = b && b.dataset.pc, k = p && D.casoPorId.get(p.dataset.caso); if(!k) return;
+  if(a==="ult"){ (_zpLin.get(k.id)||{}).erro = false; zpNotasPintar(k.id); return zpCarregar(k.id); }
+  if(a.startsWith("pa-")) return pclPaAcao(p, b, a);
+  if(a!=="anotar") return;
+  const ta = p.querySelector(".ae-nota"), txt = ta.value.trim(), tf = pclPaTf(p.pa); if(!txt){ aviso("Escreva a anotação"); return ta.focus(); }
+  b.disabled = true;   // o clique repetido não grava duas vezes
+  try{ if(tf){ await pclCriarTarefa(p, k, ta, txt); pclPaPintar(p); } else await pclAnotar(k, ta, txt); } finally{ b.disabled = false; }
+});
+// Prazos e tarefas de todos os casos do cliente: as tarefas abertas de cada caso (_TQ, as mesmas do cartão do caso) e as demais datas
+// do cliente; a data que já está na tarefa não se repete. O clique abre, logo abaixo, do que se trata e a atribuição
+function zpItens(cliId){
+  const ks = zpCasos(cliId), n = id => ks.length>1 && id ? `Caso ${ks.findIndex(k=>k.id===id)+1}` : "";
+  _zpPrazos = (()=>{ try{ return prazosDoCliente(cliId).lista; }catch{ return []; } })();
+  const tfs = ks.flatMap(k=>((_TQ.get(k.id)||{}).abertas||[]).map(r=>({r, casoId:k.id, caso:n(k.id)})));
+  const pzs = _zpPrazos.map((x, i)=>({x, i})).filter(({x})=>{
+    const q = x.casoId && _TQ.get(x.casoId); if(!q) return true;
+    if(x.ico==="🗓") return false;
+    if(x.rotulo==="Prazo do Microsoft To Do" || x.rotulo==="Volta à fila") return !(D.casoPorId.get(x.casoId)||{}).todo_task_id && !q.abertas.some(r=>r.lembrar_em===x.data);
+    return x.rotulo!=="Prazo fatal" || !q.abertas.some(r=>r.lembrar_em===x.data);
+  });
+  return tfs.filter(({r, casoId})=>r.natureza!=="todo" || !pzs.some(({x})=>x.casoId===casoId && x.data===r.lembrar_em && natDaLinha(x)==="fatal"))
+    .concat(pzs.map(({x, i})=>{ const q = quemDaLinha(x, cliId), t = tituloDaLinha(x).titulo, nat = natDaLinha(x);
+      return {x, i, casoId:x.casoId, caso:n(x.casoId), r:{id:"pz-"+i, natureza:nat==="fatal" ? "fatal" : "lembrete", lembrar_em:x.data, desc:t, tipo:x.rotulo || NAT_ROT[nat] || "Lembrete", conta:x.aConfirmar ? "a confirmar" : "", quem:q ? [q] : [], ids:[]}}; }))
+    .sort((a, b)=>a.r.lembrar_em.localeCompare(b.r.lembrar_em) || (b.r.natureza==="fatal") - (a.r.natureza==="fatal"));
+}
+function zpDetalhe({r, x, i, casoId}, cliId){
+  if(!x) return `<div class="zp-pzd">${anHtml("zpz-"+r.id, ()=>(_zpLin.get(casoId)||{}).r || [], {casos:[casoId], tarefa:String(r.id)})}</div>`;
+  const d = deOndeDaLinha(x);
+  return `<div class="zp-pzd"><div class="anots"><div class="an-txt">${esc(d.tit || r.desc)}</div>${d.txt ? `<div class="an-m">${esc(d.txt)}</div>` : ""}
+    <div class="an-m">Atribuída a: ${r.quem.map(id=>anAv(id, "an-avm")).join("") || "ninguém"}</div></div>
+    <button type="button" class="btn-mini" onclick="prazoComZap('${cliId}',${i})" title="Abrir o prazo na ficha, com o WhatsApp ao lado">Abrir</button></div>`;
+}
+function zpPrazosPintar(cliId){
+  const el = document.getElementById("zp-pz"); if(!el || (cliId && el.dataset.cli!==cliId)) return;
+  cliId = el.dataset.cli; const ks = zpCasos(cliId), its = zpItens(cliId), vis = _zpPzTudo ? its : its.slice(0, 8);
+  const lendo = !soIdentificacao() && ks.some(k=>!_TQ.has(k.id));
+  el.innerHTML = its.length ? `<section class="tq zp-prazos" aria-label="Prazos e tarefas"><div class="tq-cab">Prazos e tarefas <span class="tq-n">${its.length}</span></div>
+      ${vis.map(it=>{ const ab = it.r.id===_zpPz; return tqLinha(it.casoId, it.r, false, {abre:`zpPrazoVer('${it.r.id}')`, caso:it.caso, aberto:ab}) + (ab ? zpDetalhe(it, cliId) : ""); }).join("")}
+      ${its.length>vis.length ? `<div class="tq-rod"><button type="button" class="tq-link" onclick="_zpPzTudo=true;zpPrazosPintar()">Ver mais (${its.length-vis.length})</button></div>` : ""}</section>`
+    : lendo ? "" : `<p class="zp-sub zp-vazio">${ks.length ? "Sem prazo em aberto." : "Sem caso nem prazo em aberto."}</p>`;
+  if(its.length && !ks.length) el.insertAdjacentHTML("beforeend", `<p class="zp-sub zp-vazio">Sem caso aberto.</p>`);
+}
+function zpPrazoVer(id){
+  _zpPz = _zpPz===id ? null : id; zpPrazosPintar();
+  document.querySelector(`#zp-pz [data-tq="${CSS.escape(id)}"] .tq-dsc`)?.focus({preventScroll:true});
+  const k = _zpPz && [..._TQ].find(([, q])=>q.abertas.some(r=>r.id===id)); if(k) zpCarregar(k[0]);   // a anotação da tarefa e as respostas
+}
+function pintarPainelZap(c, deFundo){
   const el = document.getElementById("zap-painel"); if(!el) return;
+  const foco = el.contains(document.activeElement) ? document.activeElement : null, nova = !!c && _zpConv!==c.id;
+  if(deFundo && !nova && foco && foco.matches("textarea,select,input:not([type=checkbox])")) return;   // F1395 · mensagem que chega não interrompe quem escreve no painel
   const cli = c && c.cliente_id && D.cliPorId.get(c.cliente_id);
   const hist = zapHist.length ? `<section class="zp-card"><h4>Atendimentos anteriores</h4>
       ${zapHist.map(a=>`<div class="zp-kv"><span class="mono">${a.numero}</span>
@@ -681,20 +776,27 @@ function pintarPainelZap(c){
   const chave = String(c.telefone||"").replace(/\D/g,"").slice(-8);
   const outros = telefonesDe(cli).filter(t=>String(t.numero||"").replace(/\D/g,"").slice(-8)!==chave);
   const nasc = cli.dn ? dnIso(cli.dn) : null, idade = nasc ? idadeDe(cli.dn) : null;
-  const ex = _zpExtra.get(cli.id); if(!ex) carregarExtraZap(cli, ks);
+  const ex = _zpExtra.get(cli.id); if(!ex) carregarExtraZap(cli);
+  if(nova){   // outra conversa: as anotações voltam fechadas, salvo a que tem texto por gravar, e as tarefas se leem de novo
+    _zpConv = c.id; _zpPz = null; _zpPzTudo = false; _zpLin.clear();
+    for(const [id, nd] of _zpNotas) if(!(nd.querySelector(".ae-nota")||{}).value) _zpNotas.delete(id);
+    if(!soIdentificacao()) ks.forEach(k=>tqCarregar(k).catch(()=>{}));
+  }
   const adv = D.colPorId.get((advogadoDoCliente(cli.id)||[])[0]);
   // F358 · leitura rápida (pedido do Paulo, 01.11.2026): a ficha, os casos numerados com Abrir e as datas dos prazos
-  const caso = (k, n) => `<section class="zp-card zp-caso"><h4>Caso ${n}</h4>
+  const caso = (k, n) => `<section class="zp-card zp-caso" data-caso="${k.id}"><h4>Caso ${n}</h4>
       <div class="zp-tit">${esc(k.beneficio||k.titulo||"Caso")}${ehPreCaso(k)?` <span class="zp-sub">(pré-caso)</span>`:""}</div>
       <div class="zp-acoes"><button class="btn-mini" onclick="casoComZap('${cli.id}','${k.id}')" title="Abrir o caso com o WhatsApp ao lado"><span aria-hidden="true">Abrir</span><span class="sr-only">Abrir o caso com o WhatsApp ao lado</span></button>
-      ${botaoAnotZap(c, k)}</div>
-    </section>${cardAnotZap(c, ks, k)}`;
-  _zpPrazos = (()=>{ try{ return prazosDoCliente(cli.id).lista; }catch{ return []; } })();
+      ${botaoAnotZap(c, k)}
+      ${meuNivel()>=2 ? `<button type="button" class="btn-mini zp-ver" aria-expanded="${!(_zpNotas.get(k.id)||{hidden:true}).hidden}" aria-controls="zp-notas-${k.id}" onclick="zpNotasVer('${k.id}')" title="Últimas anotações do escritório neste caso">Ver anotações</button>` : ""}
+      ${pclGrava() ? `<button type="button" class="btn-mini" onclick="zpNotasVer('${k.id}',true)" title="Escrever uma anotação neste caso">Fazer anotação</button>` : ""}</div>
+      ${cardAnotZap(c, ks, k)}<i data-zpn="${k.id}"></i>
+    </section>`;
   const reps = representadosDe(cli, chave);
   const repCard = ({x, por}) => {
     const kx = (D.casosDoCliente.get(x.id)||[]).filter(k=>k.fase!=="encerrado");
     return `<section class="zp-card zp-rep">
-      <div class="zp-cab"><h3>${esc(x.nome)}</h3><button class="zl-link" onclick="fichaComZap('${x.id}')" title="Abrir ficha"><span aria-hidden="true">Ficha</span><span class="sr-only">Abrir ficha</span></button></div>
+      <div class="zp-cab"><h3><button type="button" class="zp-nome" onclick="copiar(this.textContent,'Nome copiado')" title="Copiar o nome">${esc(x.nome)}</button></h3><button class="zl-link" onclick="fichaComZap('${x.id}')" title="Abrir ficha"><span aria-hidden="true">Ficha</span><span class="sr-only">Abrir ficha</span></button></div>
       ${x.cpf?`<div class="zp-kv"><span>CPF</span><span class="mono">${esc(cpfMascarado(x.cpf))}</span></div>`:""}
       ${por?`<div class="zp-kv"><span>Vínculo</span><span>${esc(por)}</span></div>`:""}
       ${kx.length ? kx.slice(0,3).map(k=>`<div class="zp-kv"><span>${esc(k.beneficio||k.titulo||"Caso")}</span><span>${esc(k.etapa||listaDe(k).replace(/^\S+\s/, ""))}</span></div>`).join("")
@@ -703,11 +805,10 @@ function pintarPainelZap(c){
   };
   el.innerHTML = `${conv}<section class="zp-card">
       <div class="zp-cab"><h3>Ficha do cliente</h3><button class="zl-link" onclick="fichaComZap('${cli.id}')" title="Abrir a Identificação com o WhatsApp ao lado"><span aria-hidden="true">Ficha</span><span class="sr-only">Abrir a Identificação com o WhatsApp ao lado</span></button></div>
-      <div class="zp-kv"><span>Nome</span><button class="zl-link zp-nome" onclick="fichaComZap('${cli.id}')" title="Abrir a Identificação com o WhatsApp ao lado">${esc(cli.nome)}</button></div>
+      <div class="zp-kv"><span>Nome</span><button type="button" class="zl-link zp-nome" onclick="copiar(this.textContent,'Nome copiado')" title="Copiar o nome">${esc(cli.nome)}</button></div>
       <div class="zp-kv"><span>CPF</span>${cli.cpf?`<span class="mono cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="clique para copiar">${fmtCpf(cli.cpf)}</span>`:"<span>sem CPF</span>"}</div>
       <div class="zp-kv"><span>Meu INSS</span>${!ex || ex.carregando ? `<span class="zp-sub">…</span>`
-        : ex.senha ? (ex.vista ? `<span class="mono cop" data-cop="${esc(ex.senha)}" data-cop-msg="Senha copiada" title="clique para copiar">${esc(ex.senha)}</span>`
-          : `<span class="mono">••••••</span> <button type="button" class="btn-mini" data-zp-senha="${cli.id}">Mostrar</button>`)
+        : ex.senha ? `<span class="zp-senha" data-zp-senha="${cli.id}" title="Copiar a senha"><span class="mono" aria-hidden="true">••••••</span> <button type="button" class="btn-mini" aria-label="Copiar a senha do Meu INSS">Copiar</button></span>`
         : `<span class="zp-sub">sem senha</span>`}</div>
       ${adv?`<div class="zp-kv"><span>Advogado</span><span>${esc(adv.nome||"")}</span></div>`:""}
       ${nasc?`<div class="zp-kv"><span>Nascimento</span><span>${dmaZap(nasc)}${idade!=null?` · ${idade} anos`:""}</span></div>`:""}
@@ -715,10 +816,10 @@ function pintarPainelZap(c){
     </section>
     ${ks.map((k, n)=>caso(k, n+1)).join("")}
     ${reps.length ? `<h4 class="zp-rep-tit">Clientes que ${esc(String(cli.nome||"").split(" ")[0])} representa (${reps.length})</h4>${reps.map(repCard).join("")}` : ""}
-    ${_zpPrazos.length?`<section class="zp-card zp-prazos"><h4>Prazos</h4>
-      ${_zpPrazos.slice(0,8).map((x, i)=>`<button class="zp-pz ${x.data<hoje()?"venc":"prox"}" onclick="prazoComZap('${cli.id}',${i})" title="${esc(x.curto||x.rotulo||"Prazo")}">${dmaZap(x.data)}</button>`).join("")}
-    </section>`:""}
-    ${ks.length&&_zpPrazos.length?"":`<p class="zp-sub zp-vazio">${!ks.length&&!_zpPrazos.length?"Sem caso nem prazo em aberto.":!ks.length?"Sem caso aberto.":"Sem prazo em aberto."}</p>`}`;
+    <div id="zp-pz" data-cli="${cli.id}"></div>`;
+  for(const k of ks){ const nd = zpNotasNo(k); el.querySelector(`[data-zpn="${k.id}"]`).replaceWith(nd); if(!nd.hidden && !_zpLin.has(k.id)){ zpNotasPintar(k.id); zpCarregar(k.id); } }
+  zpPrazosPintar();
+  if(foco && foco.isConnected && document.activeElement!==foco) foco.focus({preventScroll:true});   // o campo aberto voltou ao painel: o cursor também
 }
 // F358 · os atalhos do painel levam à ficha, ao caso ou ao prazo e deixam a conversa ao lado
 let _zpPrazos = [];
@@ -1369,11 +1470,10 @@ document.addEventListener("keydown", ev => {
   document.querySelectorAll("details.ze-mais[open],details.ze-emo[open],details.zl-mais[open]").forEach(d => d.open = false);
 });
 
-// ZAP-07 · a senha do Meu INSS abre mascarada; só o Mostrar a exibe e registra a consulta em credencial_vis
+// ZAP-07 · a senha do Meu INSS fica mascarada; F1395 · um clique a copia (pedido do Paulo, 22.12.2026) e registra a consulta em credencial_vis
 document.addEventListener("click", ev=>{
   const b = ev.target.closest && ev.target.closest("[data-zp-senha]"); if(!b) return;
   const ex = _zpExtra.get(b.dataset.zpSenha); if(!ex || !ex.credId) return;
-  ex.vista = true;
+  copiar(ex.senha, "Senha copiada");
   api(`/rest/v1/credencial_vis`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({credencial_id:ex.credId, colaborador_id:eu.id})}).catch(()=>{});
-  pintarPainelZap(zapConvs.find(x=>x.id===zapAberta));
 });

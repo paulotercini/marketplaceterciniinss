@@ -65,8 +65,8 @@ const SUPA = "https://ficticio.supabase.co";
     return abrirFicha(cli); }, CLI_VAZIO);
   await p.waitForSelector(".adr-barra-esc");
   const bts = await p.$$eval(".adr-barra-esc button", b => b.map(x => x.textContent.trim()));
-  conf("barra do Escritório com Novo andamento, Gerar procurações e Criar caso",
-    bts.length === 3 && /Novo andamento/.test(bts[0]) && /Gerar procurações/.test(bts[1]) && /Criar caso/.test(bts[2]));
+  conf("barra do Escritório com + Anotação, Gerar procurações e Criar caso (F1390)",
+    bts.length === 3 && /\+ Anotação/.test(bts[0]) && /Gerar procurações/.test(bts[1]) && /Criar caso/.test(bts[2]));
   conf("os botões da barra têm ao menos 40px de altura",
     (await p.$$eval(".adr-barra-esc button", b => b.map(x => x.getBoundingClientRect().height))).every(h => h >= 40));
 

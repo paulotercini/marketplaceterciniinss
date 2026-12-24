@@ -207,7 +207,14 @@ def test_data_de_lembrete_manifestacao_ou_atendimento_nao_vira_pericia():
                 "Honorários periciais no valor de R$ 300,00. Verificar em 08/10",
                 "Pediu que a perícia seja agendada após o dia 25/10",
                 "Perícia médica foi realizada. Em 30/10",
-                "Avisar quando a perícia for marcada. Verificar em 05/11"]:
+                "Avisar quando a perícia for marcada. Verificar em 05/11",
+                "Para as tarefas de 18/12/2026 (estudo pré-perícia) e de 22/12/2026 (orientação)",
+                "Fazer o estudo pré-perícia em 20/10",
+                "A perícia deve ser agendada para depois de 10/01",
+    "Pode marcar a perícia ou se preferir deixa agendado para eu ligar pra ela no dia 14/01",
+    "Sem a perícia, o benefício encerra e o novo pedido só poderá ser feito em 17/01/2027",
+    "Conforme a perícia do INSS de 2016 (seção 2.1 do laudo)",
+    "Preparar a avaliação social e enviar para o cliente até 07/12"]:
         assert sync_todo.eventos_de(txt, d) == [], txt
 
 
@@ -219,7 +226,8 @@ def test_pericia_agendada_de_verdade_continua_virando_evento():
                       ("Perícia remarcada para o dia 20.10.2026 as 09:00", "2026-10-20"),
                       ("Perícia em Matão agendada para o dia 22/10 às 07h40", "2026-10-22"),
                       ("perícia de prorrogação foi agendada para o dia 27/10 às 10:00", "2026-10-27"),
-                      ("avaliação social para o dia 29/10/2026 às 13:00", "2026-10-29")]:
+                      ("avaliação social para o dia 29/10/2026 às 13:00", "2026-10-29"),
+                      ("AVALIAÇÃO SOCIAL DA APOSENTADORIA DA PESSOA COM DEFICIÊNCIA DIA 30/10/2026 às 07:00", "2026-10-30")]:
         evs = sync_todo.eventos_de(txt, d)
         assert evs and evs[0]["data"] == data, txt
 
@@ -230,3 +238,21 @@ def test_nb_limpo_tira_especie_e_sobra():
                          ("725.392.486-0 -", "725.392.486-0"), ("87/722.659.055-8", "722.659.055-8"),
                          ("123.456.789-0", "123.456.789-0"), ("1234567", "1234567")]:
         assert sync_todo.nb_limpo(bruto) == limpo
+
+
+def test_local_da_pericia_vem_da_anotacao():
+    """F1435 · o local é o que a anotação escreve; sem local, fica vazio (nada presumido)."""
+    ref = datetime.date(2026, 12, 15)
+    def loc(t):
+        return [(e["data"], e["local"]) for e in sync_todo.eventos_de(t, ref)]
+    assert loc("Perícia remarcada para 28.12.2026 as 13:20 em Araraquara/SP - Comprovante. (P): Cliente avisado. "
+               "A avaliação social também foi agendada para o dia 04/02/2027, AS 11:10, NO INSS DE JABOTICABAL.") == [
+        ("2026-12-28", "Araraquara"), ("2027-02-04", "INSS de Jaboticabal")]
+    assert loc("A perícia foi agendada para o dia 15/01/2027 às 07:00 horas no INSS de Matão - SP. Avisar.") == [
+        ("2027-01-15", "INSS de Matão")]
+    assert loc("Perícia agendada para o dia 08/03/2027, às 10:15. LOCAL: Rua Teste, 955, Setor de Perícias do Foro, "
+               "Cidade Teste/SP, CEP 14.096-580. Verificar.") == [
+        ("2027-03-08", "Rua Teste, 955, Setor de Perícias do Foro, Cidade Teste/SP, CEP 14.096-580")]
+    assert loc("perícia para 12/04/2027 às 10h45 no Juizado, sito na Rua: Teste, n.º 455, Bairro Teste. Depois troca") == [
+        ("2027-04-12", "Rua Teste, n.º 455, Bairro Teste")]
+    assert loc("Perícia agendada para 07/06/2027 às 11h20. Em breve aviso a cliente.") == [("2027-06-07", None)]

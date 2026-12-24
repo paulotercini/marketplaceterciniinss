@@ -53,6 +53,7 @@ async function perfil(navegador, porta, cargo) {
   const r = await perfil(nav, porta, "recepcao");
   conf("recepção: marca de anotação simples no html", await r.pg.evaluate(() => document.documentElement.hasAttribute("data-so-anotacao")));
   conf("recepção: Anotar à vista", await r.vis(".esc-reg"));
+  await r.pg.evaluate(() => escMais(true));   // F1391 · as opções do caso abrem no Mais
   conf("recepção: Atribuir a à vista", await r.vis("#esc-pnl-tf .tf-eq"));
   conf("recepção: sem escolha de data", !(await r.vis("#esc-pnl-tf .tf-dt")));
   conf("recepção: sem + Providência e sem Prazo fatal", !(await r.vis(".esc-tgs .esc-tg")));
@@ -62,6 +63,7 @@ async function perfil(navegador, porta, cargo) {
   conf("recepção: sem atribuição não nasce tarefa nem data lida do texto", r.banco.t.andamento_tarefas.length === 0);
   await r.pg.waitForSelector("#and-texto");
   await r.pg.fill("#and-texto", "Ligar para o cliente.");
+  await r.pg.evaluate(() => escMais(true));
   await r.pg.click(`#esc-pnl-tf .tf-eq[data-tfp="${PAULO}"]`);
   await r.pg.click(".esc-reg"); await r.pg.waitForTimeout(1500);
   const tf = r.banco.t.andamento_tarefas.find(x => x.colaborador_id === PAULO);
@@ -71,6 +73,7 @@ async function perfil(navegador, porta, cargo) {
 
   const a = await perfil(nav, porta, "advogado");
   conf("advogado: sem a marca de anotação simples", !(await a.pg.evaluate(() => document.documentElement.hasAttribute("data-so-anotacao"))));
+  await a.pg.evaluate(() => escMais(true));
   conf("advogado: + Providência à vista", await a.vis(".esc-tgs .esc-tg"));
   // F1282 · Liberar leva o nível 2 ao 3 e desliga o so_leitura do banco; Desfazer volta os dois
   const colB = () => a.banco.t.colaboradores.find(c => c.id === COL);

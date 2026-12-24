@@ -359,8 +359,8 @@ async function gerarCasoDoPre(cliId, pcId){
     try{
       const [an] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
         body:JSON.stringify({caso_id:k.id, autor_id:(co&&co.id)||eu.id, texto:n.texto + (ck ? "\n"+ck : ""), criado_em:n.em,
-          ...(n.importante?{importante:true}:{}), ...(n.urgente?{urgente:true}:{}), ...(aoTodo(n)?{ao_todo:true}:{})})}) || [];
-      foram.push(n);
+          ...(n.importante?{importante:true, ...(n.importante_por ? {importante_por:n.importante_por} : {})}:{}), ...(n.urgente?{urgente:true}:{}), ...(aoTodo(n)?{ao_todo:true}:{})})}) || [];
+      foram.push(n); if(an && an.importante_por) impNaLista(an);
       if(an && ehNotaPendente(n)) for(const q of ((n.atribuidos||[]).length ? n.atribuidos : [(co&&co.id)||eu.id])){
         try{ const [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
           body:JSON.stringify({andamento_id:an.id, caso_id:k.id, colaborador_id:q, atribuido_por:(co&&co.id)||eu.id, lembrar_em:n.lembrar_em||hoje()})});
@@ -494,7 +494,7 @@ const semEmoji = l => String(l).replace(/^[^\p{L}\p{N}]+/u, "");
 function barraEscritorio(c){
   return `<section class="adr-barra-esc" aria-label="Ações do cliente em Escritório">
     <p>Cliente mantido em <b>Escritório</b>. O acompanhamento corre pela Análise de Direito e por Aposentadorias futuras.</p>
-    <button type="button" class="adr-bt" onclick="novoAndamentoDireito('${c.id}')" title="+ Novo andamento"><span aria-hidden="true">+ Andamento</span><span class="sr-only">+ Novo andamento</span></button>
+    <button type="button" class="adr-bt" onclick="novoAndamentoDireito('${c.id}')" title="Escrever uma anotação na análise">+ Anotação<span class="sr-only">: escrever uma anotação na análise</span></button>
     <button type="button" class="adr-bt" onclick="modalProcuracoes('${c.id}')" title="Gerar procurações"><span aria-hidden="true">Procurações</span><span class="sr-only">Gerar procurações</span></button>
     <button type="button" class="adr-bt adr-primario" onclick="modalCriarCaso('${c.id}')" title="Criar caso">Criar<span class="sr-only"> caso</span></button>
   </section>`;
@@ -624,7 +624,7 @@ function fraseAcao({quem=[], lembrar="", prazo="", urg=false, pend=false}){
   if(nomes.length) p.push(`avisa <b>${nomes.join(", ")}</b>`);
   if(lembrar) p.push(`cria lembrete para <b>${fmt(lembrar)}</b>${nomes.length?"":" (para quem escreveu)"}`);
   if(prazo) p.push(`marca <b>PRAZO FATAL ${fmt(prazo)}</b> e move o caso para 🗓 Tarefas com Prazo`);
-  return "Ao guardar: " + p.join("; ") + ".";
+  return "Ao anotar: " + p.join("; ") + ".";
 }
 function atualizarFraseNota(){
   const el=document.getElementById("at-frase"); if(!el) return;
@@ -661,7 +661,7 @@ async function salvarNotaAtendimento2(cliId){
               autor_id:eu.id, texto:(prazoFatal?`⏰ [PRAZO ${fmt(prazoFatal)}] ${carimboCatalogo("at", prazoFatal)}`:"")+t};
   delete catPrazo.at;
   const pcSel=v("at-pc"); if(pcSel) nota.precaso_id=pcSel;
-  if(marcado("at-imp")) nota.importante=true;
+  const imp=anImp(ta); Object.assign(nota, impDe(imp));
   if(marcado("at-urg")) nota.urgente=true;
   if(marcado("at-pend")) nota.pendente=true;   // F54 · presa nas Pendências até resolver
   const atribs=[...atQuem], lembrar=v("at-lembrar");
@@ -697,7 +697,7 @@ async function salvarNotaAtendimento2(cliId){
       Object.assign(k, corpoK);
     }catch(e){ aviso("A anotação valeu, mas o prazo não gravou no caso — tente pelo 📌"); }
   }
-  ta.value=""; atQuem=[];
+  ta.value=""; atQuem=[]; anImpPoe(ta, false); if(imp) await estrelaSincronizar(cliId);
   const quantos=atribs.length;
   aviso(`Anotação guardada 📝${quantos?` — atribuída a ${quantos} colaborador(es)`:""}${lembrar?` · 🗓 ${fmt(lembrar)}`:""}${prazoFatal?` · ⏰ PRAZO ${fmt(prazoFatal)}`:""}`, false);
   repintarFicha();
@@ -759,6 +759,7 @@ async function apagarNotaAtendimento(cliId, idx){
   c.campos={...(c.campos||{}), atendimento:notas};
   await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({campos:c.campos})}).catch(()=>{});
+  if(n.importante_por){ await estrelaSincronizar(cliId); montarSidebar(); }
   repintarFicha(); pcliMontar();
   // F828 · Desfazer devolve a nota ao mesmo lugar
   avisoDesfazer("Anotação apagada", async ()=>{
@@ -766,6 +767,7 @@ async function apagarNotaAtendimento(cliId, idx){
     c.campos={...(c.campos||{}), atendimento:at};
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({campos:c.campos})}).catch(()=>{});
+    if(n.importante_por){ await estrelaSincronizar(cliId); montarSidebar(); }
     repintarFicha(); pcliMontar(); });
 }
 // F1008 · quem escreveu também edita a anotação do atendimento (pedido do Paulo, 03.12.2026)
@@ -843,7 +845,7 @@ const AJUDA = {
   agendaq: ["Agenda", `<p>É a agenda do Google do escritório. Os horários tracejados são <b>vagas</b>: clique na vaga para agendar o cliente nela. O 001 é o primeiro atendimento (45 minutos) e o 002 é o retorno de quem já é cliente (30 minutos).</p>
     <p>No atendimento marcado, use <b>Editar</b> para corrigir nome e telefone, ou remarque e cancele: a vaga volta a ficar livre. A opção <b>Completa</b> junta as agendas do Paulo, do Marcos e da Amanda.</p>`],
   minhas: ["Atribuídas a mim", `<p>Lista os casos em que você é responsável ou tem tarefa. Abra o caso, faça o que a tarefa pede e conclua a tarefa no próprio andamento.</p>`],
-  importante: ["Importante", `<p>Lista os casos e as anotações marcados com a estrela. Quem acende e apaga a estrela é a pessoa: o <b>Concluir por hoje</b> não a apaga. A estrela do canto da ficha marca todos os casos abertos do cliente, e a estrela vai junto à tarefa do Microsoft To Do.</p>`],
+  importante: ["Importante", `<p>Lista os casos e as anotações marcados com a estrela. Quem acende e apaga a estrela é a pessoa: o <b>Concluir por hoje</b> não a apaga. A estrela do canto da ficha marca todos os casos abertos do cliente, e vai junto à tarefa do Microsoft To Do.</p><p>A estrela ao lado do Anotar marca a anotação e acende a do cliente. Com o mouse sobre a estrela do cliente, aparece a anotação a que se refere; o clique abre a lista das marcadas, para retirar.</p>`],
   particulares: ["Minhas Tarefas", `<p>São as suas tarefas pessoais, que somente você vê. A tarefa com data entra também no seu Meu Dia.</p>`],
   rotinas: ["Organizacional", `<p>São as rotinas do escritório que se repetem (semanal, mensal). Marque como feita quando cumprir; ela volta na próxima data.</p>`],
   acervo: ["Cuidar do acervo", `<p>Reúne as filas de arrumação: clientes com mais de um caso aberto, cadastros sem CPF, casos sem etapa. Cada fila diz o que conferir e oferece o botão que resolve.</p>`],
@@ -882,7 +884,7 @@ const AJUDA = {
     <li><b>Perícias</b>: as perícias e audiências do cliente.</li>
     <li><b>Honorários</b>: as parcelas do contrato.</li></ul>
     <p>O menu do cabeçalho tem <b>Trouxe documentos</b> e <b>Imprimir e separar para o cliente</b>.</p>`],
-  "ficha:cadastro": ["Cadastro", `<p>Mostra a identificação do cliente. <b>Atualizar dossiê</b> busca de novo o que a extensão baixou e preenche os campos vazios, sem apagar o que foi digitado. O quadro Aposentadoria mostra a data provável da aposentadoria por idade.</p>
+  "ficha:cadastro": ["Cadastro", `<p>Mostra a identificação do cliente. <b>Atualizar dossiê</b> busca de novo o que a extensão baixou e preenche os campos vazios, sem apagar o que foi digitado.</p>
     <p>Para atender o cliente, use <b>+ atendimento</b> (somente o advogado).</p>`],
   "ficha:caso": ["Caso", `<p>À esquerda fica o cartão do caso (espécie, números e tramitação); no meio, os andamentos; à direita, os prazos.</p>
     <p>Nas abas, <b>Escritório</b> traz as anotações da equipe; <b>INSS</b>, <b>Recurso</b> e <b>Judicial</b>, o que veio dos portais; <b>Caso Completo</b>, tudo junto.</p>
@@ -957,7 +959,8 @@ function ajuda(chave, ev){
 // assuntos abrem pelo "? Ajuda" fixo e pela lista de assuntos
 // onde o "?" pequeno entra: o seletor e o assunto (null = o assunto da tela)
 const AJUDA_ALVOS = [
-  [".menu-topo", "ficha"], [".atend-cab", null],
+  // F1415 · o "?" saiu do menu da ficha (Identificação, Casos, Lembretes, Honorários): pedido do Paulo, 24.12.2026
+  [".atend-cab", null],
   [".tp-trilha", null], [".fp-cab", "caso:prazos"],
 ];
 function pintarAjudas(){
@@ -1073,12 +1076,12 @@ function verRapidas(cliId){
         <button class="btn-mini" onclick="distribuirRapida('${cliId}',${i},true)" title="Deixar na ficha, sem caso">Concluir<span class="sr-only"> sem levar a caso</span></button>
       </div>`;
   caixa(`<h3 style="margin:0 0 8px">Anotações rápidas <small class="meio-sub">· ${esc(c.nome)}</small></h3>
-    <div class="form-linha"><button style="margin-left:auto" onclick="anotacaoRapida(null,'${cliId}')" title="Nova anotação rápida">Nova<span class="sr-only"> anotação rápida</span></button></div>
+    <div class="form-linha"><button style="margin-left:auto" onclick="anotacaoRapida(null,'${cliId}')" title="Escrever uma anotação rápida">+ Anotação<span class="sr-only"> rápida</span></button></div>
     ${pend.length ? `<h4 style="margin:8px 0 4px;color:#d64570">Para distribuir · ${pend.length}</h4><div class="rp-pend">${anHtml("rpp-"+cliId, ()=>anDeLista(anDaFicha(c, rapidaPendente, distribuir)), {casos:[]})}</div>` : ""}
-    ${feitas.length ? `<h4 style="margin:10px 0 4px">Distribuídas</h4>${anHtml("rpd-"+cliId, ()=>anDeLista(feitas.map(n=>({...n, mais:(m=>m ? `<div class="an-m">${m}</div>` : "")(anSelosFicha(c, n)) + casoDe(n)}))), {casos:[], dias:AN_DIAS})}` : ""}
+    ${feitas.length ? `<h4 style="margin:10px 0 4px">Distribuídas</h4>${anHtml("rpd-"+cliId, ()=>anDeLista([...anDaFicha(c, n=>n.origem==="rapida" && !rapidaPendente(n), casoDe), ...((c.campos||{}).rapidas||[]).map(n=>({...n, mais:casoDe(n)}))]), {casos:[], dias:AN_DIAS})}` : ""}
     ${!pend.length && !feitas.length ? `<p class="meio-sub">Nenhuma anotação rápida.</p>` : ""}`);
 }
-// F404 · leva a anotação da ficha ao caso (andamento com o autor e a data de origem, anexos junto, ⭐ no caso) ou a conclui sem caso
+// F404 · leva a anotação da ficha ao caso (andamento com o autor e a data de origem, anexos e estrela junto) ou a conclui sem caso
 async function distribuirRapida(cliId, i, semCaso){
   const c = D.cliPorId.get(cliId); if(!c) return;
   const at = [...((c.campos||{}).atendimento || [])], n = at[i]; if(!rapidaPendente(n)) return;
@@ -1089,7 +1092,9 @@ async function distribuirRapida(cliId, i, semCaso){
     if(k){
       const data = new Date(n.em).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"});
       const [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-        body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"app", texto:`Anotação rápida de ${n.quem||"—"} (${data}): ${n.texto||""}`})}) || [];
+        body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"app", texto:`Anotação rápida de ${n.quem||"—"} (${data}): ${n.texto||""}`,
+          ...(n.importante ? {importante:true, ...(n.importante_por ? {importante_por:n.importante_por} : {})} : {})})}) || [];   // F1397 · a estrela segue com a anotação
+      if(and && and.importante) impNaLista(and);
       d.caso_id = casoId; if(and) d.and_id = and.id;
       const ids = (n.anexos||[]).map(a=>a.id);
       if(ids.length){
@@ -1097,15 +1102,12 @@ async function distribuirRapida(cliId, i, semCaso){
         await api(`/rest/v1/anexos?id=in.(${ids.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(mud)});
         (D.anexos||[]).forEach(a=>{ if(ids.includes(a.id)) Object.assign(a, mud); });
       }
-      if(n.importante && !k.importante){
-        await api(`/rest/v1/casos?id=eq.${casoId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({importante:true})});
-        k.importante = true;
-      }
     }
     at[i] = {...n, distribuida:d};
     c.campos = {...(c.campos||{}), atendimento:at};
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos:c.campos})});
   }catch(e){ return aviso("Não gravou — tente de novo"); }
+  if(k && n.importante_por) await estrelaSincronizar(cliId);
   aviso(k ? `Anotação levada a ${tituloCaso(k)}` : "Anotação concluída", false);
   document.querySelectorAll(".det-notas").forEach(b=>{ const x=document.createElement("span"); x.innerHTML=botaoRapidas(c); b.replaceWith(x.firstChild); });
   rapidasPendentes(c).length ? verRapidas(cliId) : fecharCaixa();
@@ -1124,9 +1126,7 @@ function anotacaoRapida(pre, cliId){
       oninput="arProcurar(this.value)">
     <div id="ar-achados" style="margin-top:4px;max-height:180px;overflow:auto"></div>
     <div id="ar-alvo" class="meio-sub" style="margin-top:6px"></div>
-    <textarea id="ar-texto" rows="3" placeholder="anotação"
-      style="width:100%;margin-top:6px;resize:vertical" oninput="sugerirRetorno('ar-texto','ar-sug',arCliSel);pintarCapturaAr()"
-      onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();salvarAnotacaoRapida();}"></textarea>
+    ${anEscrever("Escrever a anotação", `id="ar-texto" oninput="sugerirRetorno('ar-texto','ar-sug',arCliSel);pintarCapturaAr()"`, `onclick="salvarAnotacaoRapida()"`)}
     <div id="ar-cap" style="margin-top:4px"></div>
     <div id="ar-sug" class="meio-sub" style="margin-top:4px"></div>
     <div class="form-linha" style="margin-top:4px;align-items:center;gap:6px">${window.SpeechRecognition || window.webkitSpeechRecognition ? `
@@ -1135,11 +1135,10 @@ function anotacaoRapida(pre, cliId){
     </div>
     <div id="ar-ia"></div>
     <div class="form-linha" style="margin-top:6px;align-items:center">
-      <label class="conta-ck"><input type="checkbox" id="ar-imp" checked>⭐ importante</label>
       <label class="btn-mini" title="carregar anexo">📎 Anexo<input type="file" id="ar-arq" multiple hidden onchange="arArquivos(this)"></label>
       <span id="ar-arq-n" class="meio-sub"></span>
-      <button style="margin-left:auto" onclick="salvarAnotacaoRapida()" title="Guardar agora">Guardar<span class="sr-only"> agora</span></button>
     </div>`);
+  anImpPoe(document.getElementById("ar-texto"), true);   // F403 · a anotação rápida nasce com a estrela acesa
   const b=document.getElementById("ar-busca");
   document.getElementById("ar-texto").value = lerRascunho("ar");   // F828
   if(cliId && D.cliPorId.get(cliId)){ arEscolher(cliId); return; }

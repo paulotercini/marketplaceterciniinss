@@ -160,6 +160,11 @@ end $$;
 insert into eventos (id, caso_id, tipo, data_hora, local, status)
 select '00000000-0000-0000-0000-0000000000b5', '00000000-0000-0000-0000-0000000000d1', 'Perícia',
        ((current_date + 60)::timestamp + time '13:20') at time zone 'America/Sao_Paulo', 'Rua Teste, 1, Cidade Teste', 'agendada';
+-- F1435: o registro do dia com hora cancela o mesmo dia sem hora (gatilho evento_tz_substitui_depois)
+select pg_temp.ok('F1435: a de hora conhecida cancela a do mesmo dia sem hora',
+  (select status = 'cancelada' and obs like '%duplicada sem hora%' from eventos where id = '00000000-0000-0000-0000-0000000000b4'));
+-- o Ligar segue recusando o duplicado que volte a ficar agendado à mão
+update eventos set status = 'agendada' where id = '00000000-0000-0000-0000-0000000000b4';
 do $$ begin
   begin
     perform pericia_ligar('00000000-0000-0000-0000-0000000000b5', true, 'paulo', (select data_hora from eventos where id = '00000000-0000-0000-0000-0000000000b5'));

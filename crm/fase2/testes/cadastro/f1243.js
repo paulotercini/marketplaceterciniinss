@@ -149,8 +149,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(() => { window.__ag = []; agendaApi = async (acao, d) => { __ag.push([acao, d]);
       return acao === "abrirVagas" ? { ok: true, criadas: 3, ids: ["v1", "v2", "v3"], ocupadas: 1, bloqueadas: 0 }
         : acao === "fecharVagas" ? { ok: true, fechadas: 2, vagas: [{ data: "2027-01-12", inicio: "09:00", tipo: "001" }, { data: "2027-01-12", inicio: "09:45", tipo: "001" }] }
-        : acao === "bloquearPeriodo" ? { ok: true, bloqueados: ["2027-01-13"], atendimentos: 1 } : { ok: true }; };
-    carregarAgenda = async () => null; agq.cache.paulo = { papel: "admin", profissionais: [{ id: "paulo", nome: "Paulo" }, { id: "marcos", nome: "Marcos" }], dias: [] }; agq.disp = agq.cache.paulo; });
+        : acao === "bloquearPeriodo" ? { ok: true, bloqueados: ["2027-01-13"], atendimentos: 1, afetados: [{ id: "ev9", nome: "Cliente Teste", data: "2027-01-13", inicio: "09:00", tipo: "002", profissional: "paulo" }] }
+        : acao === "reabrir" ? { ok: true, reabre: d.data, antes: "" }
+        : acao === "compromisso" && !d.remover ? { ok: true, id: "c1", vagas: [{ data: "2099-01-06", inicio: "09:00", tipo: "001" }] } : { ok: true }; };
+    carregarAgenda = async () => null; agq.cache.paulo = { papel: "admin", profissionais: [{ id: "paulo", nome: "Paulo" }, { id: "marcos", nome: "Marcos" }], dias: [], ajustes: { fechadoDesde: "2026-12-24", reabre: "" } }; agq.disp = agq.cache.paulo; });
   const ag = () => p.evaluate(() => __ag);
   await p.evaluate(() => abrirVagasAgenda("marcos")); await p.waitForTimeout(200);
   await p.fill("#vg-de", "2027-01-11"); await p.fill("#vg-ate", "2027-01-15"); await p.fill("#vg-hs", "9h00, 09:45 e 10:30");
@@ -168,13 +170,57 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("Desfazer o Fechar recria as vagas retiradas", c[0] === "abrirVagas" && c[1].vagas.length === 2);
   await p.evaluate(() => abrirVagasAgenda("paulo")); await p.waitForTimeout(200);
   await p.fill("#vg-de", "2027-01-13"); await p.fill("#vg-ate", "2027-01-13");
+  await p.selectOption("#vg-mot", "Audiência");
   await p.click("#vg-bloq"); await p.waitForTimeout(400);
-  conf("Bloquear avisa dos atendimentos marcados", (await p.textContent("#aviso")).includes("remarque"));
+  c = (await ag()).at(-1);
+  conf("Fechar período manda o motivo", c[0] === "bloquearPeriodo" && c[1].motivo === "Audiência");
+  conf("Fechar período lista o atendimento marcado com Remarcar e Manter", await p.locator(".aq-afet li", { hasText: "Cliente Teste" }).count() === 1
+    && await p.locator("[data-afrem]").count() === 1 && await p.locator("[data-afman]").count() === 1);
+  await p.click("[data-afman]"); await p.waitForTimeout(200);
+  conf("Manter tira a linha e mantém o atendimento", await p.locator(".aq-afet").count() === 0 && !(await ag()).some(x => x[0] === "cancelar" || x[0] === "remarcar"));
   await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(400);
   c = (await ag()).pop();
   conf("Desfazer o Bloquear desbloqueia os mesmos dias", c[0] === "desbloquearPeriodo" && c[1].datas.join() === "2027-01-13");
-  await p.evaluate(() => { agq.cache.paulo = { papel: "colaborador", dias: [] }; agq.disp = agq.cache.paulo; abrirVagasAgenda("marcos"); }); await p.waitForTimeout(200);
-  conf("colaborador abre e fecha vagas, sem Bloquear", await p.locator("#vg-abrir").count() === 1 && await p.locator("#vg-bloq").count() === 0);
+  await p.evaluate(() => { fecharCaixa(); agq.cache.paulo = { papel: "admin", profissional: "paulo", profissionais: [{ id: "paulo", nome: "Paulo" }], dias: [], ajustes: { fechadoDesde: "2026-12-24", reabre: "" } }; agq.disp = agq.cache.paulo; abrirVagasAgenda("paulo"); }); await p.waitForTimeout(200);
+  await p.fill("#vg-reabre", "2027-01-11"); await p.click("#vg-reabrir"); await p.waitForTimeout(400);
+  c = (await ag()).pop();
+  conf("Abrir a partir de grava a data sem publicar o script", c[0] === "reabrir" && c[1].profissional === "paulo" && c[1].data === "2027-01-11");
+  // F1431 · cada advogado a própria agenda (decisão do Paulo, 24.12.2026)
+  await p.evaluate(() => { fecharCaixa(); agq.cache.paulo = { papel: "equipe", meu: "marcos", profissionais: [{ id: "paulo", nome: "Paulo" }, { id: "marcos", nome: "Marcos" }], dias: [] }; agq.disp = agq.cache.paulo; abrirVagasAgenda("paulo"); }); await p.waitForTimeout(200);
+  conf("advogado abre a própria agenda, sem a dos outros", await p.locator("[data-vgprof]").count() === 1 && await p.locator("[data-vgprof='marcos']").count() === 1 && await p.locator("#vg-bloq").count() === 1);
+  // F1434 · Minha agenda: o mês do advogado, com o clique no dia
+  await p.evaluate(() => { fecharCaixa(); agq.cache.marcos = { papel: "equipe", meu: "marcos", profissional: "marcos", profissionais: [{ id: "marcos", nome: "Marcos" }], dias: [],
+    ajustes: { dias: [1, 2, 3, 4, 5], extras: [], folgas: ["2099-01-07"], motivos: { "2099-01-07": "Férias" },
+      historico: [{ em: "24/12/2026 09:00", quem: "Marcos", prof: "marcos", acao: "fechou", datas: "2099-01-07", motivo: "Férias" }] } }; abrirMinhaAgenda(null, "2099-01"); }); await p.waitForTimeout(200);
+  conf("Minha agenda mostra as últimas mudanças com quem, o quê e o motivo", (await p.locator(".aq-hist li").innerText()).includes("Marcos fechou 07/01/2099 (Férias)")
+    && await p.locator("#ma-dias").count() === 1 && await p.locator("#ma-vagas").count() === 1);
+  conf("Minha agenda mostra o mês do advogado com o dia fechado e o motivo", await p.locator("[data-madia]").count() === 31
+    && (await p.locator("[data-madia='2099-01-07']").innerText()).includes("Férias") && (await p.locator("[data-madia='2099-01-06']").innerText()).includes("Atende")
+    && !(await p.locator("[data-madia='2099-01-03']").innerText()).includes("Atende"));
+  await p.click("[data-madia='2099-01-06']"); await p.waitForTimeout(200); await p.selectOption("#ma-mot", "Audiência"); await p.click("#ma-fechar"); await p.waitForTimeout(400);
+  c = (await ag()).filter(x => x[0] !== "disponibilidade").at(-1);
+  conf("Fechar o dia manda o dia e o motivo", c[0] === "bloquearPeriodo" && c[1].profissional === "marcos" && c[1].de === "2099-01-06" && c[1].ate === "2099-01-06" && c[1].motivo === "Audiência");
+  await p.click("[data-afman]"); await p.waitForTimeout(200);
+  await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(400);
+  c = (await ag()).at(-1);
+  conf("Desfazer o Fechar o dia reabre o mesmo dia", c[0] === "desbloquearPeriodo" && c[1].datas.join() === "2099-01-06");
+  await p.evaluate(() => { fecharCaixa(); abrirMinhaAgenda("marcos", "2099-01", "2099-01-07"); }); await p.waitForTimeout(200);
+  await p.click("#ma-reabrir"); await p.waitForTimeout(400); await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(400);
+  const ultimos = (await ag()).slice(-2);
+  conf("Reabrir o dia e Desfazer devolvem o fechamento com o motivo", ultimos[0][0] === "desbloquearPeriodo" && ultimos[1][0] === "bloquearPeriodo" && ultimos[1][1].motivo === "Férias");
+  await p.evaluate(() => { fecharCaixa(); abrirMinhaAgenda("marcos", "2099-01", "2099-01-03"); }); await p.waitForTimeout(200);
+  await p.click("#ma-atender"); await p.waitForTimeout(400);
+  c = (await ag()).at(-1);
+  conf("Atender neste dia abre o sábado", c[0] === "trocarDia" && c[1].para === "2099-01-03");
+  await p.evaluate(() => { fecharCaixa(); abrirMinhaAgenda("marcos", "2099-01", "2099-01-06"); }); await p.waitForTimeout(200);
+  await p.fill("#ma-ini", "14:00"); await p.fill("#ma-fim", "15:30"); await p.fill("#ma-txt", "Audiência"); await p.click("#ma-comp"); await p.waitForTimeout(400);
+  c = (await ag()).at(-1);
+  conf("Compromisso manda o dia, o horário e a descrição", c[0] === "compromisso" && c[1].data === "2099-01-06" && c[1].inicio === "14:00" && c[1].fim === "15:30" && c[1].texto === "Audiência");
+  await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(500);
+  const volta = (await ag()).slice(-2);
+  conf("Desfazer o compromisso apaga o evento e reabre a vaga fechada", volta[0][0] === "compromisso" && volta[0][1].remover === "c1" && volta[1][0] === "abrirVagas" && volta[1][1].vagas.length === 1);
+  await p.evaluate(() => { fecharCaixa(); agq.cache.paulo = { papel: "equipe", meu: null, dias: [] }; agq.disp = agq.cache.paulo; abrirVagasAgenda("marcos"); }); await p.waitForTimeout(200);
+  conf("recepção não abre nem fecha agenda", await p.locator("#vg-abrir").count() === 0 && !(await p.evaluate(() => agDono().pode)));
   // ── permissão: colaborador restaura apenas o que escreveu ou apagou ──
   conf("colaborador: Restaurar apenas na própria anotação", await p.evaluate(m => { const e = eu; eu = {...e, id:m, papel:"colaborador", gestor_zap:false};
     const r = !podeRestaurar({autor_id:"x", apagado_por:"y"}) && podeRestaurar({autor_id:m}); eu = e; return r; }, MARCOS));

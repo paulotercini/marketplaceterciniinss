@@ -32,19 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - run: pip install pytest cryptography
-      - name: Extração do portal (pytest)
-        run: python -m pytest tests/ -q
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Regras e robôs (node --test)
-        run: node --test "crm/fase2/*/testes/*.test.js"
-
+      # F1421 · pytest e node --test saíram daqui (24.12.2026): já decidiram o PR (tests.yml, testes-crm.yml) e rodam de
+      # novo na main a cada push; repeti-los atrasava cada publicação em ~70 s. Fica a prova de que o publicado é o testado.
       # O que vai ao ar é docs/crm/index.html; o que a suíte de tela exercita
       # é crm/fase2/app.html. Se os dois divergirem, o verde não vale nada —
       # estaríamos aprovando um arquivo e publicando outro. O publicar.py
@@ -90,6 +79,10 @@ jobs:
         run: |
           npx --yes esbuild@0.24.0 docs/crm/app.*.js --minify --charset=utf8 --legal-comments=none --allow-overwrite --outdir=docs/crm
           node --check docs/crm/app.*.js
+
+      # F1421 · o número da versão num arquivo pequeno: a aba aberta confere a cada 2 min sem baixar a página inteira
+      - name: Versão publicada (versao.txt)
+        run: grep -o -m1 "versão [0-9]*\.[0-9]*" docs/crm/index.html | head -1 > docs/crm/versao.txt && cat docs/crm/versao.txt
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

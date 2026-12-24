@@ -3,3 +3,6 @@
 
 # Script do Windows: preserva CRLF no checkout e o BOM, que o Windows PowerShell 5.1 exige para ler acentos
 *.ps1 text eol=crlf
+
+# F1421 · os PRs do CRM anotam no fim do HISTORICO ao mesmo tempo: no merge local (trazer_main.py) ficam as duas entradas
+crm/fase2/docs/HISTORICO.md merge=union

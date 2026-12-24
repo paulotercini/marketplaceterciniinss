@@ -89,13 +89,13 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   let { p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } });
   await abrirCaso(p);
   // 1-3 · o botão em toda anotação, de qualquer autor
-  conf("1 · a anotação do Paulo tem + Tarefa e o ⋯ no canto com Editar e Apagar (F1383)", await nota(p, aP).locator(".an-lks [data-a=tarefa]").innerText() === "+ Tarefa"
+  conf("1 · a anotação do Paulo não tem + Tarefa (F1427) e o ⋯ no canto tem Editar e Apagar (F1383)", await nota(p, aP).locator(".an-lks [data-a=tarefa]").count() === 0
     && /Editar\|Apagar$/.test(await menuDe(p, aP)) && await nota(p, aP).locator(".an-nc .tl-mais-menu").isHidden());
-  conf("2 · a anotação da Amanda tem + Tarefa, e o ⋯ sem Editar nem Apagar", await nota(p, aA).locator(".an-lks [data-a=tarefa]").innerText() === "+ Tarefa" && !/Editar|Apagar/.test(await menuDe(p, aA)));
+  conf("2 · a anotação da Amanda não tem + Tarefa, e o ⋯ sem Editar nem Apagar", await nota(p, aA).locator(".an-lks [data-a=tarefa]").count() === 0 && !/Editar|Apagar/.test(await menuDe(p, aA)));
   conf("3 · quem faz exclui o Claude e quem saiu da equipe", await p.evaluate(([cl, sa]) => { const ids = pessoasQueFazem().map(c => c.id); return !ids.includes(cl) && !ids.includes(sa) && ids.length === 3; }, [CLAUDE, SAIU]));
 
   // 4-9 · a janela: texto da 1ª frase selecionado, quem faz pelo caso, data por atalho
-  await nota(p, aP).locator(".an-lks [data-a=tarefa]").click(); await p.waitForSelector("#pcm-ok");
+  await p.evaluate(([kid, aid]) => { tarefaDaAnotacao(kid, aid); }, [k.id, aP.id]); await p.waitForSelector("#pcm-ok");   // F1427 · a janela não tem mais botão na anotação
   const foco = await p.evaluate(() => { const i = document.activeElement; return { pcm: i && i.dataset.pcm, v: i && i.value, sel: i && i.selectionEnd - i.selectionStart }; });
   conf("4 · O que fazer vem com a 1ª frase da anotação, com o cursor e o texto selecionado", foco.pcm === "oque" && foco.v === "Perícia marcada para janeiro" && foco.sel === foco.v.length);
   conf("5 · Quem faz começa pela atribuição do caso (Paulo)", (await p.locator("[data-pcm=quem]:checked").evaluateAll(x => x.map(i => i.value))).join() === PAULO);
@@ -109,7 +109,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // 37 · a janela segue o desenho do protótipo: rótulo, pílulas de modelo, quem faz e quando, Mais fechado, botão Criar
   conf("37 · janela do protótipo: O que fazer, pílulas, Quem faz e Quando em pílulas, Mais recolhido e Criar",
     await p.locator(".td-jan .tj-rot", { hasText: "O que fazer" }).count() === 1 && await p.locator(".td-jan .td-mods .tj-pl").count() >= 3
-    && await p.locator(".td-jan label.tj-pl:has([data-pcm=quem]:checked)").count() === 1 && (await p.locator(".td-jan .td-dia").allInnerTexts()).map(t => t.split(" ·")[0]).join("|") === "Hoje|Amanhã|+3|+7"
+    && await p.locator(".td-jan label.tj-pl:has([data-pcm=quem]:checked)").count() === 1 && (await p.locator(".td-jan .td-dia").allInnerTexts()).map(t => t.split(" ·")[0]).join("|").replace("|+3", "") === "Hoje|Amanhã|+7"
     && await p.locator(".td-jan details.tj-mais:not([open])").count() === 1 && (await p.locator("#pcm-ok").innerText()).trim() === "Criar"
     && await p.locator("#modal [data-pcm=fatal]").count() === 0);   // o prazo fatal nasce só na tarefa sem anotação
   await p.screenshot({ path: path.join(OUT, "1-janela.png") });
@@ -123,7 +123,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   // 10-12 · a tarefa à vista: selo sob a anotação e linha do cartão com o círculo
   const selo = nota(p, aP).locator(".an-tq");
-  conf("10 · a tarefa aparece uma única vez, sob a anotação, com o que fazer, quem faz e o prazo", await selo.count() === 1 && /^Tarefa aberta[\s\S]*Pedir o relatório do ortopedista[\s\S]*Atribuída a:\s*A\s*·\s*Prazo até \d\d\/\d\d/.test((await selo.innerText()).trim())
+  conf("10 · a tarefa aparece uma única vez, sob a anotação, com o que fazer, quem faz e o prazo", await selo.count() === 1 && /^Tarefa aberta[\s\S]*Pedir o relatório do ortopedista[\s\S]*Atribuída a:\s*A\s*Alterar\s*·\s*Prazo até \d\d\/\d\d/.test((await selo.innerText()).trim())
     && (await nota(p, aP).innerText()).split("Pedir o relatório do ortopedista").length === 3);   // uma na anotação ("... antes da data"), uma na tarefa
   conf("11 · o cartão Prazos e tarefas mostra a tarefa sem o círculo de concluir (F1355)", await p.locator(`.tq-it[data-tq="${novas[0].id}"]`).count() === 1 && await p.locator(`.tq-it[data-tq="${novas[0].id}"] .tq-ok`).count() === 0);
   // F1355 · sem o círculo na linha, a conclusão vai pelo mesmo tqConcluir que o Concluir do painel chama
@@ -227,7 +227,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const temRsp = await p.locator(`#pcli .an-tq[data-t="${tH1.id}"] [data-a=responder]`).count() === 1;
   await p.click(`#pcli .an-tq[data-t="${tH1.id}"] [data-a=reagendar]`);
   await p.locator(`#pcli .an-tq[data-t="${tH1.id}"] [data-a=data]`, { hasText: "Amanhã" }).click(); await p.waitForTimeout(900);
-  conf("36 · pela linha do Meu Dia o painel traz o Responder e a troca de data vale para as duas linhas", temRsp && tH1.lembrar_em === iso(1) && tH2.lembrar_em === iso(1));
+  const amanhaUtil = await p.evaluate(() => maisDias(1));   // Amanhã = próximo dia útil; +3 some quando cai no mesmo dia
+  conf("36 · pela linha do Meu Dia o painel traz o Responder e a troca de data vale para as duas linhas", temRsp && tH1.lembrar_em === amanhaUtil && tH2.lembrar_em === amanhaUtil);
   // 67 · Responder e Concluir: a resposta escrita é a anotação da conclusão, sem o ✔ padrão a mais
   const nA67 = T.andamentos.length;
   await p.evaluate(([kid, id]) => { fecharPainelCli(); tqAbrir(kid, id); }, [k.id, tH1.id]); await p.waitForSelector("#pcli .pcl-rsp-tx", { timeout: 5000 }).catch(() => {});   // o cartão Prazos e tarefas abre o painel da tarefa
@@ -287,7 +288,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   // 40-42 · o prazo fatal do + Tarefa do cartão (sem anotação): o selo no painel, a linha do Meu Dia e o Desfazer que tira o caso da fila
   const fatalPeloCartao = async oque => {
-    await p.locator(".tq-cab .un-mais").click(); await p.waitForSelector("#pcm-ok");
+    await p.evaluate(kid => { tarefaDaAnotacao(kid, null); }, k.id); await p.waitForSelector("#pcm-ok");   // F1427 · sem botão no cabeçalho
     await p.fill("[data-pcm=oque]", oque);
     await p.locator(".td-dia", { hasText: /^Hoje ·/ }).click();
     await p.locator(".td-jan details.tj-mais summary").click(); await p.locator("[data-pcm=fatal]").check();
@@ -329,7 +330,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     const x = s => { const e = l.querySelector(s); return e ? Math.round(e.getBoundingClientRect().left - l.getBoundingClientRect().left) : -1; };
     return { ok: l.querySelectorAll(".tq-ok").length, vago: l.querySelectorAll(".tq-ok-vago").length, dia: x(".tq-dia"), dsc: x(".tq-dsc") }; }, tF2.id);
   await p.locator(`.tq-it[data-tq="${tF2.id}"]`).click(); await p.waitForSelector("#pcli .pcl-tf"); await p.waitForTimeout(300);
-  conf("44 · a recepção escolhe a data ao criar (Paulo, 21.12.2026, revoga o F1224); o prazo fatal não troca de data e ela conclui apenas o que recebeu", diasRec === "Hoje|Amanhã|+3|+7" && escolher === 1 && await p.locator("#pcli [data-pc=dia], #pcli [data-pc=outra]").count() === 0
+  conf("44 · a recepção escolhe a data ao criar (Paulo, 21.12.2026, revoga o F1224); o prazo fatal não troca de data e ela conclui apenas o que recebeu", diasRec.replace("|+3", "") === "Hoje|Amanhã|+7" && escolher === 1 && await p.locator("#pcli [data-pc=dia], #pcli [data-pc=outra]").count() === 0
     && await p.locator("#pcli .pcl-tf [data-pc=concluir]").count() === 0);   // a recepção conclui só o que recebeu
   conf("46 · sem círculo em linha aberta (F1355), o dia abre a linha e o que fazer vem ao lado", lay && lay.ok === 0 && lay.vago === 0 && lay.dia >= 0 && lay.dsc >= 40); if (!lay || lay.dia < 0) console.log("lay", JSON.stringify(lay));
   // 51 · no Meu Dia a recepção não conclui a tarefa de outra pessoa

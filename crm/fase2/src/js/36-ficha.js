@@ -123,19 +123,6 @@ async function copiarMsgExigencia(casoId){
   await copiar(preencher(m.texto, c, null, k.exigencia_prazo)+String(k.exigencia_descricao||"").replace(/\s*·\s*prazo estimado:[\s\S]*$/i,""),
     "Mensagem de exigência copiada 💬");
 }
-function agendarAtendimento(cliId){
-  const c=D.cliPorId.get(cliId);
-  const data=document.getElementById("ag-data").value;
-  if(!data) return aviso("Escolha a data");
-  const cod=document.getElementById("ag-tipo").value;
-  window.open(gcal(`${cod} - ${c.nome}`, data, document.getElementById("ag-hora").value||"09:00",
-    60, `Atendimento${c.telefone?" · "+c.telefone:""}`, "Escritório"), "_blank");
-  // agendou -> a lista do que o cliente deve TRAZER vem junto (pedido do
-  // Paulo): a aba 🖨 abre no benefício do caso, com a sugestão do sistema
-  // pronta para marcar, imprimir e virar checklist
-  abaAtiva=0; subCad="documentos"; repintarFicha();
-  aviso("📋 Marque os documentos que o cliente deve trazer — imprima a lista; cada item vira checklist do caso", false);
-}
 async function novoModelo(){
   const t=document.getElementById("nm-titulo").value.trim(),
         x=document.getElementById("nm-texto").value.trim();
@@ -159,12 +146,18 @@ function abrirExplorer(cliId){
     aviso("Se a pasta não abrir, execute o instalar-atalho.bat que acabou de ser baixado (uma vez por computador)."); }
   else aviso("Abrindo no Explorer…");
 }
+function editarPasta(cliId){
+  const c=D.cliPorId.get(cliId); if(!c) return;
+  caixa(`<h3>Pasta no Drive</h3><p class="meio-sub">Sem o link, a busca é pelo nome.</p>
+    <div class="form-linha"><input id="pd-url" aria-label="Link da pasta no Drive" placeholder="colar o link da pasta deste cliente" value="${esc((c.campos||{}).pasta_drive||"")}" style="flex:1;min-width:0">
+      <button type="button" class="btn-mini forte" onclick="salvarPasta('${c.id}')">Vincular</button></div>`);
+}
 async function salvarPasta(cliId){
   const c=D.cliPorId.get(cliId), v=document.getElementById("pd-url").value.trim();
   c.campos={...(c.campos||{}), pasta_drive:v||undefined};
   await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({campos:c.campos})});
-  aviso(v?"Pasta vinculada 📁":"Vínculo removido — o 📁 volta a pesquisar pelo nome");
+  fecharCaixa(); aviso(v?"Pasta vinculada":"Vínculo removido: a busca volta a ser pelo nome", false); repintarFicha();
 }
 
 // checklist-modelo por benefício -> caso novo já nasce com o passo a passo
@@ -456,15 +449,18 @@ const CAD_IC = {
   mais:   `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
   zap:    `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.9 7L4 20l1.1-4A8 8 0 1 1 20 12Z"/></svg>`,
 };
+// F1405 · na Identificação o clique no valor copia (pedido do Paulo, 23.12.2026); editar é pelo lápis ou pelo nome do campo
+const cadCop = (texto, valor, msg) => `<span class="cad-cop" data-cop="${esc(valor)}" data-cop-msg="${esc(msg)}" title="clique para copiar">${esc(texto)}</span>`;
+const cadEdita = (ev, cartao, aberto) => !!ev.target.closest("label,.cad-lap,.cad-preencher") && ev.target.closest(".cad-rep,.cad-campo")===cartao && !cartao.querySelector(aberto);
 // um campo da grade: cheio mostra o valor; vazio mostra borda tracejada e o
 // convite "clique para preencher" — travessão não diz o que fazer
 function cadCampo(c, campo, colunas, conteudo, opcoes){
   const o = opcoes || {};
-  const v = conteudo !== undefined ? conteudo : esc(rotuloValor(campo, valCli(c, campo)));
+  const rot = o.rot || (CAD_CAMPOS[campo]||{}).rot || campo, txt = rotuloValor(campo, valCli(c, campo));
+  const v = conteudo !== undefined ? conteudo : txt && cadCop(txt, txt, `Copiado: ${(CAD_CAMPOS[campo]||{}).rot||campo}`);
   const vazio = !v;
-  const rot = o.rot || (CAD_CAMPOS[campo]||{}).rot || campo;
   return `<div class="cad-campo cad-c${colunas}${vazio?" vazio":""}"
-      ${o.editavel===false?"":`onclick="if(!this.querySelector('#cad-ed'))editarCad('${campo}','${c.id}')" style="cursor:pointer"`}>
+      ${o.editavel===false?"":`onclick="if(cadEdita(event,this,'#cad-ed'))editarCad('${campo}','${c.id}')"`}>
     <label>${esc(rot)}${o.editavel===false?"":`<button class="cad-lap" title="alterar">${CAD_IC.lapis}</button>`}</label>
     <div class="cad-v${o.grande?" grande":""}" id="cad-${campo}">${vazio?'<button type="button" class="cad-preencher">preencher</button>':v}</div>
   </div>`;
@@ -525,10 +521,10 @@ function enderecoLinha(c){
 function cadCampoEndereco(c){
   const linha = enderecoLinha(c);
   return `<div class="cad-campo cad-c6${linha?"":" vazio"}"
-      onclick="if(!this.querySelector('#end-cep'))editarEndereco('${c.id}')" style="cursor:pointer">
+      onclick="if(cadEdita(event,this,'#end-cep'))editarEndereco('${c.id}')">
     <label>Endereço <button class="cad-lap" title="alterar">${CAD_IC.lapis}</button></label>
     <div class="cad-v" id="campo-endereco" style="font-weight:500;font-size:14px">${
-      linha?esc(linha):'<button type="button" class="cad-preencher">preencher</button>'}</div>
+      linha?cadCop(linha, linha.replace(/ · /g, ", "), "Endereço copiado"):'<button type="button" class="cad-preencher">preencher</button>'}</div>
   </div>`;
 }
 // sete campos no lugar, sem sair da grade — o mesmo caminho que o RG já usa
@@ -708,15 +704,16 @@ async function guardarEndereco(cliId){
 // "neste ato representado(a) por …". Sem representante, as peças não mudam.
 const QUALIDADES_REP = ["curadora","curador","mãe","pai","tutora","tutor","procuradora","procurador"];
 function representanteDe(c){ const r=((c||{}).campos||{}).representante; return r && r.nome ? r : null; }
-function linhaRepresentante(r){
-  return [r.nome, r.cpf?`CPF ${fmtCpf(r.cpf)}`:"", r.qualidade].filter(Boolean).join(" · ");
-}
 // o trecho que entra depois do CEP na qualificação: concorda com o sexo do
 // cliente, porque é ELE quem é representado
+// F1439 · dos 16 aos 18 anos o cliente é ASSISTIDO, e não representado (CC, art. 1.634, VII)
+function verboRepresentante(c){
+  const i = c && c.dn ? idadeDe(c.dn) : null, raiz = i!=null && i>=16 && i<18 ? "assistid" : "representad";
+  return raiz + (({F:"a",M:"o"})[civilDe(c).sexo] || "o(a)");
+}
 function fraseRepresentante(c){
   const r = representanteDe(c); if(!r) return "";
-  const sexo = civilDe(c).sexo;
-  const rep = sexo==="F" ? "representada" : sexo==="M" ? "representado" : "representado(a)";
+  const rep = verboRepresentante(c);
   return `, neste ato ${rep} por ${r.nome}${r.cpf?`, inscrito(a) no CPF nº ${fmtCpf(r.cpf)}`:""}${
     r.qualidade?`, na qualidade de ${r.qualidade}`:""}`;
 }
@@ -724,9 +721,8 @@ function fraseRepresentante(c){
 // aqui, e preenchido ele aparece numa linha que se edita no clique
 function cadLinhaRepresentante(c){
   const r = representanteDe(c);
-  return `<div class="cad-rep" id="campo-representante" onclick="event.stopPropagation();if(!this.querySelector('#rep-nome'))editarRepresentante('${c.id}')"
-      ${r?`title="alterar o representante legal"`:`hidden`}>${r?`<span class="cad-apoio">${({F:"representada",M:"representado"})[civilDe(c).sexo]||"representado(a)"} por</span> ${esc(linhaRepresentante(r))}
-      <button class="cad-lap" title="alterar">${CAD_IC.lapis}</button>`:""}</div>`;
+  return `<div class="cad-rep" id="campo-representante" onclick="if(cadEdita(event,this,'#rep-nome'))editarRepresentante('${c.id}')"${r?"":" hidden"}>${r?`<span class="cad-apoio">${verboRepresentante(c)} por</span> ${[cadCop(r.nome, r.nome, "Nome copiado"), r.cpf?`CPF ${cadCop(fmtCpf(r.cpf), r.cpf, "CPF copiado")}`:"", esc(r.qualidade||"")].filter(Boolean).join(" · ")}
+      <button class="cad-lap" title="alterar o representante legal" aria-label="alterar o representante legal">${CAD_IC.lapis}</button>`:""}</div>`;
 }
 function editarRepresentante(cliId){
   if(semCadastro()) return;   // F396
@@ -874,7 +870,7 @@ function cadCampoSenha(c, tipo, rot, cr, colunas, extra){
   return `<div class="cad-campo cad-c${colunas||6}${extra?" "+extra:""}${cr?"":" vazio"}"
       ${cr?"":`onclick="trocarSenha('${c.id}','${tipo}','')" style="cursor:pointer"`}>
     <label><span class="cad-ic">${CAD_IC.cadeado}</span>${esc(rot)}</label>
-    <div class="cad-v">${cr?`<span class="cad-segredo" id="cred-cad-${cr.id}">••••••••</span>
+    <div class="cad-v">${cr?`<span class="cad-cop cad-segredo" id="cred-cad-${cr.id}" onclick="copiarCred('${cr.id}')" title="clique para copiar a senha (fica registrado)">••••••••</span>
       <button class="cad-mini" title="copiar — fica registrado quem copiou" onclick="copiarCred('${cr.id}')">${CAD_IC.copiar}copiar</button>
       <button class="cad-mini" title="ver — fica registrado" onclick="verCred('${cr.id}')">${CAD_IC.olho}ver</button>
       <button class="cad-mini" title="guardar uma senha nova no lugar desta" onclick="trocarSenha('${c.id}','${tipo}','${cr.id}')">${CAD_IC.lapis}trocar</button>`
@@ -884,11 +880,10 @@ function cadCampoSenha(c, tipo, rot, cr, colunas, extra){
 // a pasta do cliente fecha a grade: é onde o documento assinado vai parar
 function cadCampoPasta(c){
   return `<div class="cad-campo cad-c6">
-    <label><span class="cad-ic">${CAD_IC.pasta}</span>Pasta do cliente</label>
+    <label><span class="cad-ic">${CAD_IC.pasta}</span>Pasta do cliente <button type="button" class="cad-lap" title="vincular o link da pasta" onclick="editarPasta('${c.id}')">${CAD_IC.lapis}</button></label>
     <div class="cad-v">
-      <button class="cad-mini" onclick="abrirDrive('${c.id}')" title="abre no Google Drive (navegador)">${CAD_IC.pasta}Drive</button>
-      <button class="cad-mini" onclick="abrirExplorer('${c.id}')" title="abre no Windows Explorer (requer o atalho instalado)">${CAD_IC.tela}Explorer</button>
-      ${(c.campos||{}).pasta_drive?"":`<span class="cad-apoio">sem link fixo; a busca vai pelo nome</span>`}</div>
+      <button class="cad-mini" onclick="abrirDrive('${c.id}')" title="abre no Google Drive (navegador)${(c.campos||{}).pasta_drive?"":"; sem link fixo, a busca é pelo nome"}">${CAD_IC.pasta}Drive</button>
+      <button class="cad-mini" onclick="abrirExplorer('${c.id}')" title="abre no Windows Explorer (requer o atalho instalado)">${CAD_IC.tela}Explorer</button></div>
   </div>`;
 }
 // F23 · registro avulso: anotação de cliente que não pertence a caso nenhum.
@@ -906,6 +901,7 @@ async function apagarRegistroAvulso(cliId, idx){
   c.campos={...(c.campos||{}), registros:rs};
   await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({campos:c.campos})}).catch(()=>{});
+  if(r.importante_por) await estrelaSincronizar(cliId);
   aviso("Registro apagado", false); repintarFicha();
 }
 async function novoRegistroAvulso(cliId){
@@ -913,12 +909,13 @@ async function novoRegistroAvulso(cliId){
   const texto = (el && el.value || "").trim();
   if(!texto) return aviso("Escreva o que quer registrar");
   const c = D.cliPorId.get(cliId); if(!c) return;
-  const registros = [...(((c.campos||{}).registros)||[]), {texto, quem:eu.id, em:hoje()}];
+  const registros = [...(((c.campos||{}).registros)||[]), {texto, quem:eu.id, em:hoje(), ...impDe(anImp(el))}];
   c.campos = {...(c.campos||{}), registros};
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({campos:c.campos})});
   }catch(e){ return aviso("Não foi possível guardar o registro — tente de novo"); }
+  if(anImp(el)){ anImpPoe(el, false); await estrelaSincronizar(cliId); }
   aviso("Registro guardado ✔"); repintarFicha();
 }
 // ══════════════════════════════════════════════════════════════════════════
@@ -993,7 +990,16 @@ function cadCampoCnis(c){
   </div>`;
 }
 const parentesAbertos = new Set();   // F164 · clientes com o cartão Parentes ou amigos aberto
-function fichaIdentificacao(c, creds){
+// F1413 · o cartão Observações, logo abaixo do nome (Paulo, 23.12.2026): o que é do cliente e não é de caso nenhum
+// ("prefere ligação de tarde", "quem ajuda é o sobrinho"); mora em campos.registros
+function cartaoObservacoes(c){
+  const rs = (c.campos||{}).registros||[];
+  return `<section class="idf-card idf-obs" aria-labelledby="idf-obs"><h3 class="adr-h" id="idf-obs">Observações</h3>
+    ${anEscrever("Escrever observação", `id="ra-texto" title="Observação do cliente, que não é de caso nenhum"`, `onclick="novoRegistroAvulso('${c.id}')"`)}
+    ${rs.length ? anHtml("reg-"+c.id, ()=>anDeLista(rs.map((r, i)=>({...r, autor_id:r.quem,
+      est:anEstJs(c.id, "registros", r, i), itens:r.quem===eu.id ? [anIt("Apagar", `apagarRegistroAvulso('${c.id}',${i})`, " perigo")] : []}))), {casos:[], dias:AN_DIAS}) : ""}</section>`;
+}
+function fichaIdentificacao(c, creds, btAtend=""){
   const falta = cadFaltandoChaves(c);
   const rotFalta = cadFaltando(c);
   const pct = Math.round((CAD_PRECISA.length - falta.length) * 100 / CAD_PRECISA.length);
@@ -1016,25 +1022,31 @@ function fichaIdentificacao(c, creds){
       <span class="adr-barra" role="progressbar" aria-label="cadastro preenchido" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></span>
       ${falta.length?`<span class="idf-chips">${chipsFalta.map(([k, rot, tit])=>`<button type="button" class="idf-chip" data-falta="${k}"${tit ? ` title="${esc(tit)}"` : ""}
         onclick="abrirCampoFaltando('${k}','${c.id}')">${esc(rot)}</button>`).join("")}</span>`:""}
+      ${/* F1413 · Dossiê e Atualizar ao alcance de um clique, fora do Mais (Paulo, 23.12.2026) */""}
+      <span class="idf-acoes"><button class="cad-mini idf-dz-run" title="Rodar o dossiê antes do atendimento: copia o CPF e abre o Meu INSS e o Emprega Brasil"
+          onclick="dossieDoAtendimento('${c.id}')"><span aria-hidden="true">Dossiê</span><span class="sr-only">Rodar o dossiê antes do atendimento</span></button>
+        <button class="cad-mini" title="busca de novo o que a extensão do gov.br baixou para este CPF"
+          onclick="comProgresso(this,'Atualizando…',()=>atualizarDossie('${c.id}'))">Atualizar<span class="sr-only"> dossiê</span></button>${btAtend}</span>
     </section>
     <div class="cad-grade idf-grade">
       ${/* F127 · a parceria em VERDE ao lado do nome, com a lista para trocar */""}
-      <div class="cad-campo cad-c12 idf-nome" onclick="if(!this.querySelector('#ed-campo'))editarCampo('nome','${c.id}')" style="cursor:pointer">
+      <div class="cad-campo cad-c12 idf-nome" onclick="if(cadEdita(event,this,'#ed-campo'))editarCampo('nome','${c.id}')">
         <label>Nome completo <button class="cad-lap" title="alterar">${CAD_IC.lapis}</button></label>
-        <div class="cad-v grande" id="campo-nome">${esc(c.nome)}
+        <div class="cad-v grande" id="campo-nome">${cadCop(c.nome, c.nome, "Nome copiado")}
           ${representanteDe(c)?"":`<button class="cad-mini" title="inserir o representante legal (curador, mãe, tutor)"
             onclick="event.stopPropagation();editarRepresentante('${c.id}')">${CAD_IC.mais}representante legal</button>`}
           ${/* F163 · a parceria no canto direito do cartão do nome */""}
           <span class="cad-parc">${chipParceria(c, ks)}${seletorParceria(c, ks, "parc-sel-id")}</span></div>
         ${cadLinhaRepresentante(c)}
       </div>
+      ${cartaoObservacoes(c)}
 
       <section class="idf-card" aria-labelledby="idf-doc">
         <h3 class="adr-h" id="idf-doc">Documentos e acesso</h3>
         <div class="cad-campo cad-c4${c.cpf?"":" vazio"}"
-          onclick="if(!this.querySelector('#ed-campo'))editarCampo('cpf','${c.id}')" style="cursor:pointer">
+          onclick="if(cadEdita(event,this,'#ed-campo'))editarCampo('cpf','${c.id}')">
           <label>CPF <button class="cad-lap" title="alterar">${CAD_IC.lapis}</button></label>
-          <div class="cad-v" id="campo-cpf">${c.cpf?fmtCpf(c.cpf):'<button type="button" class="cad-preencher">preencher</button>'}
+          <div class="cad-v" id="campo-cpf">${c.cpf?cadCop(fmtCpf(c.cpf), c.cpf, "CPF copiado"):'<button type="button" class="cad-preencher">preencher</button>'}
             ${c.cpf?`<button class="cad-mini" onclick="event.stopPropagation();copiar('${c.cpf}','CPF copiado')">${CAD_IC.copiar}copiar</button>`:""}</div>
         </div>
         ${cadCampoSenha(c, "meu_inss", "Senha Meu INSS", credInss, 4)}
@@ -1046,9 +1058,9 @@ function fichaIdentificacao(c, creds){
       <section class="idf-card" aria-labelledby="idf-pes">
         <h3 class="adr-h" id="idf-pes">Dados pessoais</h3>
         <div class="cad-campo cad-c4${c.dn?"":" vazio"}"
-          onclick="if(!this.querySelector('#ed-campo'))editarCampo('dn','${c.id}')" style="cursor:pointer">
+          onclick="if(cadEdita(event,this,'#ed-campo'))editarCampo('dn','${c.id}')">
           <label>Nascimento <button class="cad-lap" title="alterar">${CAD_IC.lapis}</button></label>
-          <div class="cad-v" id="campo-dn">${c.dn?`${(dnIso(c.dn)||"").slice(8,10)}.${(dnIso(c.dn)||"").slice(5,7)}.${(dnIso(c.dn)||"").slice(0,4)}
+          <div class="cad-v" id="campo-dn">${c.dn?`${(d=>cadCop(`${d.slice(8,10)}.${d.slice(5,7)}.${d.slice(0,4)}`, fmtBarra(d), "Nascimento copiado"))(dnIso(c.dn)||"")}
             ${idade==null?"":`<span class="cad-apoio">${idade} anos</span>`}`:'<button type="button" class="cad-preencher">preencher</button>'}</div>
           ${avisoDnCnis(c)}
         </div>
@@ -1056,7 +1068,7 @@ function fichaIdentificacao(c, creds){
         ${cadCampo(c, "estado_civil", 4)}
         ${/* F1074 · plano da ficha (05.12.2026): o dado raro sai da vista, em Mais dados */""}
         <details class="idf-mais"${[c.pis_nit, c.profissao, c.nome_mae, c.origem].every(Boolean) ? "" : " open"}><summary>${/* E2.1 · "Em ordem" só quando os quatro estão preenchidos (aí nasce recolhido) */""}${[c.pis_nit, c.profissao, c.nome_mae, c.origem].every(Boolean) ? "Em ordem: 4 dados · " : ""}Mais dados</summary>
-        ${cadCampo(c, "pis_nit", 4, undefined, {rot:"PIS / NIT (todos)"})}
+        ${cadCampo(c, "pis_nit", 4)}
         ${cadCampo(c, "profissao", 4)}
         ${cadCampo(c, "nome_mae", 4)}
         ${cadCampo(c, "origem", 4)}
@@ -1068,7 +1080,7 @@ function fichaIdentificacao(c, creds){
         <div class="cad-campo cad-c6 idf-bloco${tels.length?"":" vazio"}">
           <label>Telefones</label>
           ${tels.map((t,i)=>`<div class="cad-tel">
-            <span class="cad-tel-n">${esc(foneZap(t.numero))}</span>
+            <span class="cad-tel-n">${cadCop(foneZap(t.numero), foneZap(t.numero), "Telefone copiado")}</span>
             <button class="cad-lap" title="editar o telefone" aria-label="editar ${esc(foneZap(t.numero))}" onclick="editarTelefone('${c.id}',${i})">${CAD_IC.lapis}</button>
             ${/* F1015 · o cliente pode conversar por mais de um número (o marido agendou pela conversa dele): o marcado é o principal,
                  os outros com conversa também aparecem como WhatsApp */""}
@@ -1082,9 +1094,9 @@ function fichaIdentificacao(c, creds){
             <button class="cad-lap" title="remover" aria-label="remover ${esc(t.numero||"")}" onclick="removerTelefone('${c.id}',${i})">${CAD_IC.fechar}</button>
           </div>`).join("") || `<div class="cad-v">nenhum telefone anotado</div>`}
           <div class="cad-linha">
-            <input id="cad-tel-novo" placeholder="(16) 99999-0000" aria-label="telefone novo" style="width:130px"
+            <input id="cad-tel-novo" placeholder="telefone" title="(16) 99999-0000" aria-label="telefone novo" style="flex:1 1 90px;min-width:0"
               onkeydown="if(event.key==='Enter'){event.preventDefault();novoTelefone('${c.id}');}">
-            <input id="cad-tel-obs" placeholder="de quem é (recado, filha…)" aria-label="de quem é o telefone" style="flex:1;min-width:110px"
+            <input id="cad-tel-obs" placeholder="de quem é" title="de quem é o telefone: recado, filha…" aria-label="de quem é o telefone" style="flex:1 1 90px;min-width:0"
               onkeydown="if(event.key==='Enter'){event.preventDefault();novoTelefone('${c.id}');}">
             <button class="cad-mini" onclick="novoTelefone('${c.id}')">${CAD_IC.mais}telefone</button>
           </div>
@@ -1099,20 +1111,15 @@ function fichaIdentificacao(c, creds){
       </section>
       ${/* F1167 · uso real (10.12): notas do To Do em 706 clientes e atendimentos em 233 ficam na primeira linha recolhida;
            qualidade, dossiê e marcações do cadastro, de uso raro, vão para Mais */""}
-      <details class="idf-mais idf-outros"><summary>Atendimentos, notas e aposentadoria</summary>
-      ${caixaAposCadastro(c)}
+      ${/* F1413 · Paulo, 23.12.2026: aqui apenas os atendimentos presenciais e as transcrições; notas no Mais. F1422 · a aposentadoria saiu desta tela: está na Futura (Casos) e em Lembretes */""}
+      <details class="idf-mais idf-outros"><summary>Atendimentos presenciais e transcrições</summary>
       ${caixaAtendimentos(c)}
-      ${caixaNotasTodo(c)}
       ${caixaTranscricoes(c)}
       </details>
-      <details class="idf-mais idf-outros"><summary>Mais: dossiê, qualidade e cadastro</summary>
+      <details class="idf-mais idf-outros"><summary>Mais: contribuições, notas e dossiê</summary>
       ${caixaQualidade(c)}
+      ${caixaNotasTodo(c)}
       <div class="idf-dossie">${caixaDossie(c)}
-        <button class="cad-mini idf-dz-run" style="margin-top:6px" title="Rodar o dossiê antes do atendimento: copia o CPF e abre o Meu INSS e o Emprega Brasil"
-          onclick="dossieDoAtendimento('${c.id}')"><span aria-hidden="true">Dossiê</span><span class="sr-only">Rodar o dossiê antes do atendimento</span></button>
-        <button class="cad-mini" style="margin-top:6px" title="busca de novo o que a extensão do gov.br baixou para este CPF"
-          onclick="comProgresso(this,'Atualizando…',()=>atualizarDossie('${c.id}'))">Atualizar<span class="sr-only"> dossiê</span></button>
-        ${casoDoDoc(c.id) ? `<button class="cad-mini sep-abrir" style="margin-top:6px" onclick="separarParaCliente('${c.id}')" title="Imprimir e separar para o cliente"><span aria-hidden="true">Separar</span><span class="sr-only">Imprimir e separar para o cliente</span></button>` : ""}
         ${ehContato(c) ? "" : itemNaoCliente(c).replace('class="tl-mais-it', 'style="margin-top:6px" class="cad-mini').replace(' role="menuitem"', "")}${itemContato(c)}</div>
       </details>
     </div>
@@ -1135,20 +1142,20 @@ function blocoParentes(c, vincs, pref){
   const lig = vincs.map(v=>{
     const outroId = v.cliente_id===c.id ? v.ligado_a : v.cliente_id;
     const o = D.cliPorId.get(outroId); if(!o) return "";
-    return `<span class="chip neutro" title="cliente do escritório">${CAD_IC.pessoa} ${esc(o.nome)}${v.relacao?" · "+esc(v.relacao):""}</span>
+    return `<div class="par-it"><span class="chip neutro" title="cliente do escritório">${CAD_IC.pessoa} ${cadCop(o.nome, o.nome, "Nome copiado")}${v.relacao?" · "+esc(v.relacao):""}</span>
       <button type="button" class="btn-mini" onclick="abrirFicha('${o.id}')" aria-label="Abrir a ficha de ${esc(o.nome)}">Abrir</button>
-      <button class="cad-lap" title="desvincular" onclick="removerVinculo('${v.id}')">${CAD_IC.fechar}</button>`;
-  }).join(" ");
-  const livres = parentesDe(c).map((p,i)=>`<span class="chip neutro" title="anotado à mão${p.quem?` por ${esc(p.quem)}`:""}">${esc(p.nome)}${p.relacao?" · "+esc(p.relacao):""}${p.telefone?" · "+esc(p.telefone):""}</span>
-      <button class="cad-lap" title="tirar" onclick="tirarParente('${c.id}',${i})">${CAD_IC.fechar}</button>`).join(" ");
+      <button class="cad-lap" title="desvincular" onclick="removerVinculo('${v.id}')">${CAD_IC.fechar}</button></div>`;
+  }).join("");
+  const livres = parentesDe(c).map((p,i)=>`<div class="par-it"><span class="chip neutro" title="anotado à mão${p.quem?` por ${esc(p.quem)}`:""}">${cadCop(p.nome, p.nome, "Nome copiado")}${p.relacao?" · "+esc(p.relacao):""}${p.telefone?" · "+cadCop(p.telefone, p.telefone, "Telefone copiado"):""}</span>
+      <button class="cad-lap" title="tirar" onclick="tirarParente('${c.id}',${i})">${CAD_IC.fechar}</button></div>`).join("");
   return `<div class="parentes-cx">
-    <div class="parentes-lista">${[lig, livres].filter(Boolean).join(" ") || `<span class="meio-sub">nenhum parente ou amigo anotado</span>`}</div>
+    <div class="parentes-lista">${[lig, livres].join("") || `<span class="meio-sub">nenhum parente ou amigo anotado</span>`}</div>
     <div class="form-linha" style="margin-top:6px">
-      <input id="${pref}-par-nome" list="lista-clientes-${pref}" placeholder="nome (cliente da lista ou outra pessoa)" style="flex:1;min-width:180px"
+      <input id="${pref}-par-nome" list="lista-clientes-${pref}" placeholder="nome" title="cliente da lista ou outra pessoa" aria-label="nome do parente ou amigo" style="flex:1 1 100%;min-width:0"
         onkeydown="if(event.key==='Enter'){event.preventDefault();novoParente('${c.id}','${pref}');}">
-      <input id="${pref}-par-rel" placeholder="relação (esposa, filho, indicou…)" style="width:170px"
+      <input id="${pref}-par-rel" placeholder="relação" title="esposa, filho, indicou…" aria-label="relação com o cliente" style="flex:1 1 84px;min-width:0"
         onkeydown="if(event.key==='Enter'){event.preventDefault();novoParente('${c.id}','${pref}');}">
-      <input id="${pref}-par-tel" placeholder="telefone (opcional)" style="width:150px"
+      <input id="${pref}-par-tel" placeholder="telefone" title="telefone (opcional)" aria-label="telefone (opcional)" style="flex:1.4 1 96px;min-width:0"
         onkeydown="if(event.key==='Enter'){event.preventDefault();novoParente('${c.id}','${pref}');}">
       <button class="cad-mini" onclick="novoParente('${c.id}','${pref}')">${CAD_IC.mais}acrescentar</button>
     </div>

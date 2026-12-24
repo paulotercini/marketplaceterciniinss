@@ -128,12 +128,13 @@ async function alternarSinal(andId, campo){
   if(!a) return;
   const antes = !!a[campo];
   const pintar = ()=>{ montarSidebar(); if(clienteAberto) repintarFicha(); render(); };
-  for(const x of [naFicha, naLista]) if(x) x[campo] = !antes;
+  const imp = campo==="importante", porA = a.importante_por||null, por = !antes ? eu.id : null;
+  for(const x of [naFicha, naLista]) if(x){ x[campo] = !antes; if(imp) x.importante_por = por; }
   try{
     await api(`/rest/v1/andamentos?id=eq.${andId}`,{method:"PATCH",
-      headers:{Prefer:"return=minimal"}, body:JSON.stringify({[campo]:!antes})});
+      headers:{Prefer:"return=minimal"}, body:JSON.stringify({[campo]:!antes, ...(imp ? {importante_por:por} : {})})});
   }catch(e){
-    for(const x of [naFicha, naLista]) if(x) x[campo] = antes;   // não fica marcado o que não gravou
+    for(const x of [naFicha, naLista]) if(x){ x[campo] = antes; if(imp) x.importante_por = porA; }   // não fica marcado o que não gravou
     pintar();
     // 42703 é o "column does not exist" do PostgreSQL — a correção não está
     // no app, está no banco, e dizer isso poupa a caçada
@@ -144,6 +145,7 @@ async function alternarSinal(andId, campo){
   // a lista ⭐ Importante lê D.sinalizados: mantém em dia sem recarregar tudo
   D.sinalizados = (D.sinalizados||[]).filter(x=>x.id!==andId);
   if(a.importante || a.urgente) D.sinalizados.unshift({...a});
+  if(imp && D.casoPorId.get(a.caso_id)) await estrelaSincronizar(D.casoPorId.get(a.caso_id).cliente_id);
   pintar();
 }
 
@@ -242,7 +244,7 @@ const horaDoAnd = a => (h => a.origem==="todo" && h==="12:00" ? "" : h)(horaSP(a
 let respInline = null, riPrazo = null, riFocoPrazo = false;
 function diaTarefa(iso){
   const hj = hoje();
-  return !iso ? "sem data" : iso===hj ? "hoje" : iso===maisDias(1) && iso>hj ? "amanhã"
+  return !iso ? "sem data" : iso===hj ? "hoje" : iso===somaDias(hj,1) ? "amanhã"
     : iso<hj ? `atrasada desde ${fmtBarra(iso).slice(0,5)}` : fmtBarra(iso).slice(0,5);
 }
 function tarefasCartao(a){
@@ -539,7 +541,6 @@ function comentarioV12(a, resposta, reacoes, raiz, co, cor){
         ${sinaisHtml(a)}
         ${/* F190 · o raro sai da vista: mais uma tarefa e apagar vão para o ⋯ */""}
         ${menuMais([
-          `<button class="tl-mais-it" role="menuitem" onclick="tarefaDaAnotacao('${a.caso_id}','${a.id}')" title="Mais uma tarefa neste comentário"><span aria-hidden="true">＋ Tarefa</span><span class="sr-only">Mais uma tarefa neste comentário</span></button>`,
           `<button class="tl-mais-it" role="menuitem" onclick="copiar(${esc(JSON.stringify(corpo))},'Texto copiado')" title="Copiar o texto">Copiar<span class="sr-only"> o texto</span></button>`,
           itemLevarAndamento(a), itemReenviarTodo(a),
           pzE && pzE.resp ? `<button class="tl-mais-it" role="menuitem" onclick="desfazerCumprimento('${pzE.resp.id}')" title="Desfazer o registro do prazo">Desfazer<span class="sr-only"> o registro do prazo</span></button>` : "",
@@ -560,7 +561,7 @@ function armarResposta(andId){
   const inp=document.getElementById("and-texto");
   document.getElementById("resp-chip")?.remove();
   if(inp){
-    inp.insertAdjacentHTML("beforebegin",
+    (inp.closest(".an-esc")||inp).insertAdjacentHTML("beforebegin",
       `<div id="resp-chip" class="meio-sub" style="border-left:3px solid var(--azul);padding:2px 8px;margin-bottom:4px">
         ↩ respondendo a “${esc(String((a&&a.texto)||"comentário").slice(0,80))}${a&&a.texto&&a.texto.length>80?"…":""}”
         <button class="btn-mini" onclick="desarmarResposta()" title="cancelar a resposta">✕</button></div>`);

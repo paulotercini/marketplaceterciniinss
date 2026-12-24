@@ -1000,7 +1000,7 @@ function folgaComposer(){
   // campo aberto e cobria os botões que o próprio aviso manda usar
   const av=document.getElementById("aviso");
   if(av) av.style.bottom = (noCel && esc && document.getElementById("app").classList.contains("detalhe-aberto"))
-    ? (esc.offsetHeight + 16) + "px" : "";
+    ? (innerHeight - esc.getBoundingClientRect().top + 8) + "px" : "";   // do topo do campo: abaixo dele ainda há a barra do celular
 }
 // girar o aparelho, abrir o teclado ou cruzar os 760px muda tudo isto: sem
 // recalcular, a folga do celular ficava presa na ficha do computador (até
@@ -1205,7 +1205,7 @@ function pzxPintar(){
 }
 // F182 · o Prazo fatal do compositor novo é uma chave que abre o quadro da data
 function pzToggle(ck){
-  const pnl = document.getElementById("esc-pnl-pz"); if(pnl) pnl.hidden = !ck.checked;
+  const pnl = document.getElementById("esc-pnl-pz"); if(pnl){ pnl.hidden = !ck.checked; if(ck.checked) pnl.scrollIntoView({block:"nearest"}); }
   ck.closest(".esc-tg")?.classList.toggle("on", ck.checked);
   const d = document.getElementById("and-prazo-data");
   if(ck.checked && d && prazoDetectado && !d.value) d.value = prazoDetectado;
@@ -1237,8 +1237,18 @@ function fraseRegistro(){
   return p.join(", ");
 }
 function pintarFrase(){
-  const el = document.getElementById("esc-frase");
-  if(el) el.innerHTML = `${document.querySelector("#esc-pnl-tf .tf-eq") ? "Ao anotar" : "Ao registrar"}: <b>${esc(fraseRegistro())}</b>`;
+  const el = document.getElementById("esc-frase"); if(!el || el.closest(".modo-tf")) return;
+  const f = fraseRegistro();   // F1391 · a anotação simples não diz nada, como no painel lateral
+  el.innerHTML = f==="anota no Escritório" ? "" : `Ao anotar: <b>${esc(f)}</b>`;
+}
+// F1391 · "Mais" do campo do caso: Tipo, Prazo fatal, Providência, retorno, anexo e os gestos de um clique; + Tarefa e Mais não abrem juntos
+function escMais(on){
+  const cx = document.querySelector(".escrever"), b = cx && cx.querySelector(".esc-mais-bt"); if(!cx) return;
+  if(on===undefined) on = !cx.classList.contains("esc-mais-on");
+  cx.classList.toggle("esc-mais-on", on); if(on) cx.classList.add("esc-aberto","escrevendo");
+  if(b){ b.classList.toggle("on", on); b.setAttribute("aria-expanded", String(on)); }
+  if(on && cx.classList.contains("modo-tf")){ Object.assign(_escPa.pa, {quem:[], data:"", fatal:false}); pclPaPintar(cx); }   // F1427 · o Mais tem Atribuir a e Prazo fatal próprios
+  folgaComposer();
 }
 // pula também o feriado nacional e o do escritório (teste 11.88, JUR-02/04/05: 20/11 e 02/11 passavam)
 function proxDiaUtil(iso){

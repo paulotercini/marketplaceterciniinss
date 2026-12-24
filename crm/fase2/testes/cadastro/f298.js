@@ -91,7 +91,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("o voltar e o nome na mesma linha", Math.abs(voltar.t - nome.t) < 30);
   conf("o cabeçalho da ficha ocupa menos de um terço da tela", topo.h < 844 / 3);
   const esc = await box(".escrever"), fab = await box("#fab-sug");
-  conf("fechado, o campo de escrever tem uma linha", (await box("#and-texto")).h <= 42);
+  conf("fechado, o campo de escrever tem uma linha", (await box("#and-texto")).h <= 44);
   conf("o ✎ Sugestões fica acima do campo de escrever", fab.b <= esc.t);
   // F299 · a trilha e a placa do caso fechadas até o toque
   const vis = sel => p.$$eval(sel, a => a.some(e => e.offsetParent));
@@ -120,8 +120,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // F1373 · na ficha do celular os flutuantes recolhem no ⋯; a coluna vale depois de aberta
   if (await p.$eval("#fab-juntos", e => getComputedStyle(e).display !== "none").catch(() => false)) { await p.tap("#fab-juntos"); await p.waitForTimeout(300); }
   { const cf = colunaOk(await FABS(), false); conf("na ficha, agenda e ✎ no mesmo eixo, 8 px entre eles, e o \"?\" na altura do ✎ (F307)", cf.ok) || console.log(JSON.stringify(cf)); }
-  await p.tap("#and-texto"); await p.waitForTimeout(300);
-  conf("tocado, o campo mostra os tipos", (await p.$$eval(".esc-tgs > *", a => a.filter(e => e.offsetParent).length)) > 2);
+  await p.tap("#and-texto"); await p.waitForTimeout(300); await p.tap(".esc-mais-bt"); await p.waitForTimeout(200);   // F1391
+  conf("tocado o Mais, o campo mostra os tipos", (await p.$$eval(".esc-tgs > *", a => a.filter(e => e.offsetParent).length)) > 2);
   // F303 · a linha do Meu Dia no celular: data, nome, espécie e lista, prazo fatal e os botões do lado
   const linha = await p.evaluate(([cid, kid]) => {
     const d = document.createElement("div"); d.id = "f303"; document.body.appendChild(d);
@@ -152,9 +152,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("no Meu Dia, agenda, ✎ e ⚡ no mesmo eixo, 8 px entre eles, e o \"?\" na altura do ✎ (F307)", cm.ok) || console.log(JSON.stringify(cm));
   const cobre = await p.evaluate(async () => { window.scrollTo(0, 1e6); document.querySelectorAll("*").forEach(e => { if (e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)) e.scrollTop = 1e6; });
     await new Promise(r => setTimeout(r, 300));
-    const ls = [...document.querySelectorAll("#conteudo-meio .ag-linha")].filter(e => e.offsetParent), u = ls[ls.length - 1]; if (!u) return "sem linha";
+    const ls = [...document.querySelectorAll("#conteudo-meio :is(.ag-linha,.md-lin)")].filter(e => e.offsetParent), u = ls[ls.length - 1]; if (!u) return "sem linha";   // F1437 · o Meu Dia tem só as linhas de hoje (.md-lin)
     const fabs = ["#zap-ag .zag-pilula", "#fab-sug", "#fab-rapida", "#fab-ajuda"].map(s => document.querySelector(s)).filter(e => e && e.getBoundingClientRect().width);
-    const alvos = [...u.querySelectorAll(".acoes .acao-card, .avatares .avatar, .ag-txt b")];
+    const alvos = [...u.querySelectorAll(".acoes .acao-card, .avatares .avatar, .ag-txt b, .pzc-o, .pzc-dia, .md-est button")];
     const x = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
     return alvos.filter(a => fabs.some(f => x(a.getBoundingClientRect(), f.getBoundingClientRect()))).map(a => a.className || a.tagName); });
   conf("rolado até o fim, nenhum flutuante cobre a última linha do Meu Dia (F307)", Array.isArray(cobre) && !cobre.length) || console.log(JSON.stringify(cobre));

@@ -62,7 +62,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     await linhas.nth(0).click(); await p.waitForTimeout(700);
   // F1384 (20.12.2026, pedido do Paulo): o painel lateral do caso deixou de ter o Concluir; a data se troca pelo Reagendar
   conf("1 · o painel do caso abre sem o botão Concluir", await p.locator("#pcli").isVisible() && await p.locator("#pcli .pcl-concluir").count() === 0);
-  conf("2 · o Reagendar continua no painel", await p.locator("#pcli [data-pc=dia]").count() >= 1);
+  // F1392 · o Reagendar fica na tarefa, dentro da anotação, e não mais no alto do painel
+  conf("2 · o Reagendar continua no painel", await p.locator('#pcli .an-tq [data-a="reagendar"]').count() >= 1);
   await p.screenshot({ path: path.join(OUT, "painel.png") });
   console.log("erros de console:", erros.length ? erros : "nenhum");
   const ruins = ok.filter(x => !x[1]).length + erros.length;

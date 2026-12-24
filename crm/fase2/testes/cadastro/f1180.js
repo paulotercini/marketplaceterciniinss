@@ -125,7 +125,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     api = async (u, op) => { if (/caso_claude/.test(u)) { corpo = JSON.parse(op.body); return { texto: "ok" }; } return o(u, op); };
     try { await perguntarIA("cli:" + c, "o que foi combinado?", t); } finally { api = o; } return corpo ? corpo.pedido : ""; }, [cliId, tema]);
   const txt = s => p.evaluate(q => [...document.querySelectorAll(q)].map(e => e.textContent.replace(/\s+/g, " ").trim()).join(" | "), s);
-  const abas = () => p.evaluate(() => [...document.querySelectorAll(".mt")].filter(b => b.offsetParent).map(b => b.textContent.trim()));
+  // F1416 · a etapa saiu do menu e é item do Casos ▾: a "aba" da etapa conta como presente quando o item está na lista
+  const abas = () => p.evaluate(() => { const t = [...document.querySelectorAll(".mt")].filter(b => b.offsetParent).map(b => b.textContent.trim());
+    const bt = document.getElementById("btn-processos"); if (!bt) return t;
+    bt.click(); const it = document.querySelector("#menu-processos .mp-un b"); const u = etapaUnidade(clienteAberto); fecharMenuProcessos();
+    return it && u ? [...t, UN_ABA[u.etapa]] : t; });
   const selo = () => txt("#detalhe .cli-st");
   const avisoTxt = () => p.evaluate(() => ["aviso", "aviso-extra"].map(id => (document.getElementById(id) || {}).textContent || "").join(" "));   // VIS-03 · com Desfazer na tela, o aviso novo vai ao #aviso-extra
 
@@ -134,6 +138,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("a ficha da futura abre na aba da etapa", await p.evaluate(() => abaAtiva === ABA_UNIDADE && !!document.querySelector(".painel.ativo .un")));
   const aE = await abas();
   conf(`o menu tem a aba Futura (${aE.join(", ")})`, aE.includes("Futura"));
+  conf("F1416 · sem aba da etapa no menu; a Futura é item do Casos ▾", await p.locator(".mt-un").count() === 0);
+  await p.click("#btn-processos"); await p.click("#menu-processos .mp-un"); await p.waitForTimeout(300);
+  conf("F1416 · o item Aposentadoria futura do Casos ▾ abre a unidade", await p.evaluate(() => abaAtiva === ABA_UNIDADE && !!document.querySelector(".painel.ativo .un")));
   conf("o selo ao lado do nome diz Aposentadoria futura", /^Aposentadoria futura$/.test(await selo()) && !(await p.evaluate(() => document.querySelector(".un-cab"))));
   conf("Pergunte à IA no alto, sobre a aposentadoria futura", await p.evaluate(() => { const u = document.querySelector(".un"), b = u.querySelector(".ia-barra"), g = u.querySelector(".un-grade");
     return !!b && !!g && (b.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING) && /aposentadoria futura/.test(b.querySelector("input").placeholder); }));
@@ -143,7 +150,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("Prazos e tarefas no cartão do caso em formação: o prazo do To Do, o pedido de documentos e o direito provável", await p.evaluate(() => !!document.querySelector(".un .tq .tq-cab"))
     && pz.includes(br(iso(30)).slice(0, 5)) && /Prazo no To Do/.test(pz) && /Juntar os documentos/.test(pz) && pz.includes(br(DIR).slice(0, 5)) && /Direito provável/.test(pz) && !/Concluir em/.test(pz));
   conf("a data de outro ano traz o ano (o direito provável de daqui a 400 dias)", pz.includes(br(DIR)));
-  conf("Anotações do escritório: a do To Do, com Escrever", /segue trabalhando registrado/.test(await txt(".un-notas")) && /Anotação/.test(await txt(".un-notas .db-cab")));
+  conf("Anotações do escritório: a do To Do, com Escrever", /segue trabalhando registrado/.test(await txt(".un-notas")) && await p.locator(".un-notas .an-esc textarea").count() === 1 && await p.locator(".un-notas .db-cab .un-mais, .un-tq .un-mais").count() === 0);
   const bf = await txt(".un-futuro");
   conf("Benefício futuro: espécie, regra, data provável e etapa, com Atender, Abrir e Arquivar", /Aposentadoria por idade/.test(bf) && /Transição EC 103, art\. 18/.test(bf) && bf.includes(br(DIR)) && /Analisado/.test(bf) && /Atender/.test(bf) && /Abrir/.test(bf) && /Arquivar/.test(bf));
   conf("a futura sem plano não tem o cartão Contribuições: o Planejar fica no Benefício futuro", await p.evaluate(() => !document.querySelector(".un-contrib")) && /Planejar/.test(bf));
@@ -156,26 +163,26 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForTimeout(200);
   await p.screenshot({ path: path.join(OUT, "01-futura.png"), fullPage: true });
 
-  // nova tarefa do cliente pela unidade
+  // F1430 · a tarefa do cliente sem caso nasce no Anotar, pelo card (Atribuir a e Prazo), sem Prazo fatal
   banco.escritas.length = 0;
-  await p.click(".un-tq .un-mais");
-  await p.fill('[data-pcm="titulo"]', "ligar para conferir o CNIS");
-  await p.fill('[data-pcm="prazo"]', iso(5));
-  await p.click("#pcm-ok");
-  await p.waitForTimeout(500);
-  const wT = banco.escritas.find(x => x.m === "POST" && x.t === "tarefas");
-  conf("Tarefa grava a tarefa do cliente sem caso, com a data", wT && wT.corpo.cliente_id === E && wT.corpo.caso_id === null && wT.corpo.prazo === iso(5));
-  conf("e a tarefa aparece na coluna, com Feita", /ligar para conferir o CNIS/.test(await txt(".un-tq")) && /Feita/.test(await txt(".un-tq")));
-  // o Escrever da unidade: a anotação fica no cliente já distribuída (sem caso a que levá-la, não acende o "para distribuir")
+  const unTa = p.locator(".un-notas .an-esc textarea");
+  await unTa.fill("Ligar para conferir o CNIS");
+  conf("o card da unidade tem Atribuir a e Prazo, sem Prazo fatal", await p.locator(".un-notas .pa-tf-op").isVisible() && await p.locator(".un-notas [data-pc=pa-fatal]").count() === 0);
+  const amanha = await p.locator(".un-notas [data-pc=pa-dia]").last().getAttribute("data-data");
+  await p.locator(".un-notas [data-pc=pa-dia]").last().click();
+  await p.locator(".un-notas .an-esc .btn-mini.forte").click();
+  await p.waitForTimeout(600);
+  const wT = banco.escritas.find(x => x.m === "POST" && x.t === "tarefas"), cT = wT && [].concat(wT.corpo)[0];
+  conf("Anotar com prazo grava a tarefa do cliente sem caso, de quem escreve", cT && cT.cliente_id === E && cT.caso_id === null && cT.prazo === amanha && !!cT.particular_de);
+  conf("e a tarefa aparece na coluna, com Feita", /Ligar para conferir o CNIS/.test(await txt(".un-tq")) && /Feita/.test(await txt(".un-tq")));
+  // sem pessoa e sem prazo, o Anotar grava a anotação no cliente já distribuída (não acende o "para distribuir")
   banco.escritas.length = 0;
-  await p.click(".un-notas .un-mais");
-  await p.waitForSelector("#ar-texto");
-  await p.fill("#ar-texto", "Cliente pediu retorno por telefone em janeiro.");
-  await p.click('button[onclick="salvarAnotacaoRapida()"]');
+  await p.locator(".un-notas .an-esc textarea").fill("Cliente pediu retorno por telefone em janeiro.");
+  await p.locator(".un-notas .an-esc .btn-mini.forte").click();
   await p.waitForTimeout(900);
   const wEs = banco.escritas.filter(x => x.m === "PATCH" && x.t === "clientes").pop(), nEs = wEs && ((wEs.corpo.campos || {}).atendimento || []).slice(-1)[0];
-  conf("Escrever na unidade grava a anotação já distribuída: o botão Anotações rápidas não acende e a coluna a mostra", nEs && nEs.origem === "rapida"
-    && nEs.distribuida && nEs.distribuida.unidade === true && await p.evaluate(() => !document.querySelector(".det-notas.on"))
+  conf("Anotar sem card grava a anotação já distribuída: o botão Anotações rápidas não acende e a coluna a mostra", nEs
+    && nEs.distribuida && nEs.distribuida.unidade === true && await p.evaluate(() => !document.querySelector(".det-notas.on")) && !banco.escritas.some(x => x.t === "tarefas")
     && /retorno por telefone em janeiro/.test(await txt(".un-notas")));
   // mais de seis datas: o ver todos abre a lista inteira
   await p.evaluate(c => { for (let n = 1; n <= 5; n++) D.tarefas.push({ id: "tx" + n, cliente_id: c, caso_id: null, titulo: `📌 x: tarefa ${n}`, prazo: new Date(Date.now() + (50 + n) * 864e5).toISOString().slice(0, 10) }); repintarFicha(); }, E);
@@ -283,26 +290,22 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     const t = document.querySelector(".db-desp h3"), e = document.querySelector(".caso-esq .tq"), d = document.querySelector(".db-desp"), v = document.querySelector(".caso-esq .tq-vazio");
     return !!t && t.textContent.trim() === "Anotações do escritório" && !!e && !!d && Math.abs(e.getBoundingClientRect().top - d.getBoundingClientRect().top) < 2
       && !!v && parseFloat(getComputedStyle(v).paddingLeft) >= 10 && ![...document.querySelectorAll(".tl-vazio")].some(x => x.offsetParent); }));
-  // o Tarefa do cartão, como nas etapas: cria a tarefa do caso em formação com a data
+  // F1427 · a tarefa do caso em formação nasce no Anotar: texto, Atribuir a e Prazo no card abaixo do campo
   banco.escritas.length = 0;
-  await p.click('.caso-esq .tq button:has-text("Tarefa")');
-  await p.waitForSelector('[data-pcm="oque"]');   // F1341 · a mesma janela do + Tarefa da anotação
-  await p.fill('[data-pcm="oque"]', "pedir o CNIS atualizado");
-  await p.click(".tj-outra"); await p.fill('[data-pcm="data"]', iso(3));
-  const quemOpts = await p.$$eval('[data-pcm="quem"]', os => os.map(o => ({ v: o.value, s: o.checked })));
-  conf("F1254 · Quem faz aceita várias pessoas e vem com quem cria marcado", quemOpts.length >= 2 && quemOpts.filter(o => o.s).length === 1);
-  for (const o of quemOpts.slice(0, 2)) if (!o.s) await p.locator("label.tj-pl", { has: p.locator(`[data-pcm="quem"][value="${o.v}"]`) }).click();
-  await p.click("#pcm-ok");
+  const campoPc = p.locator(".esc-v12 textarea").first();
+  await campoPc.fill("pedir o CNIS atualizado");
+  const qBts = p.locator(".esc-v12 [data-pc=pa-quem]");
+  conf("F1427 · Atribuir a não vem com ninguém marcado", (await qBts.count()) >= 2 && (await p.locator(".esc-v12 [data-pc=pa-quem][aria-pressed=true]").count()) === 0);
+  await qBts.nth(0).click(); await qBts.nth(1).click();
+  const btAm = p.locator(".esc-v12 [data-pc=pa-dia]", { hasText: "Amanhã" }), dAm = await btAm.getAttribute("data-data"); await btAm.click();
+  const btAnotar = p.locator(".esc-v12 .an-esc .btn-mini.forte");
+  await btAnotar.click();
   await p.waitForTimeout(900);
-  const wTa = banco.escritas.find(x => x.m === "POST" && x.t === "andamentos"), wTt = banco.escritas.find(x => x.m === "POST" && x.t === "andamento_tarefas");
-  conf("Em formação: o Tarefa do Prazos e tarefas cria a tarefa do caso com a data, e ela aparece no cartão", wTa && wTa.corpo.caso_id === KH && wTa.corpo.texto === "pedir o CNIS atualizado"
-    && wTt && [].concat(wTt.corpo).length === 2 && [].concat(wTt.corpo)[0].lembrar_em === iso(3) && [].concat(wTt.corpo)[0].caso_id === KH && /pedir o CNIS atualizado/.test(await txt(".caso-esq .tq")));
+  conf("Em formação: o Anotar com Atribuir a e Prazo cria a tarefa do caso com a data, e ela aparece no cartão", (() => { const wTa = banco.escritas.find(x => x.m === "POST" && x.t === "andamentos"), wTt = banco.escritas.find(x => x.m === "POST" && x.t === "andamento_tarefas");
+    return wTa && wTa.corpo.caso_id === KH && wTa.corpo.texto === "pedir o CNIS atualizado" && wTt && [].concat(wTt.corpo).length === 2 && [].concat(wTt.corpo)[0].lembrar_em === dAm && [].concat(wTt.corpo)[0].caso_id === KH; })() && /pedir o CNIS atualizado/.test(await txt(".caso-esq .tq")));
   await p.evaluate(() => { window._apiOrig = api; api = async (u, o) => { if (/\/andamento_tarefas/.test(u) && o && o.method === "POST") throw new Error("falha simulada"); return window._apiOrig(u, o); }; });
   banco.escritas.length = 0;
-  await p.click('.caso-esq .tq button:has-text("Tarefa")');
-  await p.waitForSelector('[data-pcm="oque"]');
-  await p.fill('[data-pcm="oque"]', "conferir a CTPS");
-  await p.click("#pcm-ok");
+  await campoPc.fill("conferir a CTPS"); await qBts.nth(0).click(); await btAnotar.click();
   await p.waitForTimeout(900);
   await p.evaluate(() => { api = window._apiOrig; });
   const wTf = banco.escritas.find(x => x.m === "POST" && x.t === "andamentos" && x.corpo.texto === "conferir a CTPS");
@@ -312,7 +315,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // o Orientar pelo botão do fim do atendimento (Análise de Direito)
   await p.evaluate(c => abrirAtendimentoDe(c, "pc_h1"), H); await p.waitForTimeout(500);
   // antes, uma anotação pela gaveta Anotações do atendimento (campos.atendimento, com o pré-caso)
-  await p.evaluate(() => { const ta = document.getElementById("atend-nota"); ta.value = "Combinado trazer o PPP da usina."; ta.closest(".atend-conv-nova").querySelector(".adr-primario").click(); });
+  await p.evaluate(() => { const ta = document.getElementById("atend-nota"); ta.value = "Combinado trazer o PPP da usina."; ta.closest(".an-esc").querySelector(".btn-mini").click(); });
   await p.waitForTimeout(700);
   await p.evaluate(() => irSubCad("direito")); await p.waitForTimeout(300);
   banco.escritas.length = 0;

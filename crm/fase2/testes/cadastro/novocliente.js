@@ -400,18 +400,16 @@ FIX.colaboradores = [...FIX.colaboradores,
   // + atendimento em destaque (antes abria direto na Triagem)
   conf("F165 · nem Anotações nem Triagem — só Identificação e o + atendimento",
     await p.evaluate(() => {
-      const subs = [...document.querySelectorAll(".sub-menu:not(.anot-trilho) button")].map(b => b.textContent.trim());
-      return subs.length === 2 && /^Identificação/.test(subs[0]) && /\+ atendimento/.test(subs[1]);
+      return !document.querySelector(".sub-menu:not(.anot-trilho) button") && !!document.querySelector(".idf-acoes .atend-novo");   // F1413
     }));
   conf("F165 · a ficha do cliente novo abre na Identificação",
-    await p.evaluate(() => !document.querySelector(".tri-lista") && !!document.querySelector(".sub-menu button.on")
-      && /^Identificação/.test(document.querySelector(".sub-menu button.on").textContent.trim())));
+    await p.evaluate(() => !document.querySelector(".tri-lista") && !!document.querySelector(".idf .idf-comp")));
   // F167 · a Análise de Direito só depois da triagem: cliente novo vê só Cadastro
   conf("F167 · cliente novo vê no menu de cima só a Identificação, Casos e Lembretes (F1072, F1168)",
     await p.evaluate(() => { const mt = [...document.querySelectorAll(".menu-topo .mt:not(.mt-novopc)")].map(b => b.textContent.trim());
       return mt.length === 3 && /^Identificação/.test(mt[0]) && /^Casos/.test(mt[1]) && /^Lembretes/.test(mt[2]); }));   // F1168 · o Casos traz o Novo pré-caso
   // o + atendimento abre a Triagem, e o relato do balcão está dentro dela
-  await p.click(".sub-menu .atend-novo");
+  await p.click(".atend-novo");
   await p.waitForTimeout(500);
   await p.evaluate(() => irSubCad("triagem"));
   await p.waitForTimeout(400);
@@ -427,7 +425,7 @@ FIX.colaboradores = [...FIX.colaboradores,
   await p.evaluate(() => repintarFicha());
   await p.waitForTimeout(500);
   // F277 · as Aposentadorias futuras viraram o quadro Aposentadoria da Identificação, sem aba no menu
-  conf("encerrada a triagem, o Cadastro traz o quadro Aposentadoria, sem aba no menu",
+  conf("encerrada a triagem, o quadro Aposentadoria existe, sem aba no menu",
     await p.evaluate(() => /Aposentadoria/.test(caixaAposCadastro(D.cliPorId.get(clienteAberto))) && ![...document.querySelectorAll(".menu-topo .mt:not(.mt-novopc)")]
       .some(b => /Aposentadorias futuras/.test(b.textContent))));
   conf("e o botão Anotações também",
@@ -435,9 +433,9 @@ FIX.colaboradores = [...FIX.colaboradores,
       .some(b => /Anota/.test(b.textContent))));
   conf("o relato do balcão sai da Triagem (agora mora nas Anotações)",
     await p.evaluate(() => !document.querySelector(".tri-balcao")));
-  conf("cliente COM caso também tem o quadro Aposentadoria no Cadastro",
-    await p.evaluate(async cli => { await abrirFicha(cli); abaAtiva = 0; irSubCad("identificacao");
-      return !!document.querySelector(".idf-apos"); },
+  conf("cliente COM caso: a Identificação não traz a aposentadoria (F1422); o quadro abre na janela Aposentadorias futuras",
+    await p.evaluate(async cli => { await abrirFicha(cli); abaAtiva = 0; irSubCad("identificacao"); if(document.querySelector(".idf-apos")) return false;
+      verAposFuturas(cli); const ok = !!document.querySelector(".apos-modal .idf-apos"); fecharCaixa(); return ok; },
       CLI_CHEIO));
 
   // ── 5. cliente só com pré-caso também aparece em atendimento ────────────

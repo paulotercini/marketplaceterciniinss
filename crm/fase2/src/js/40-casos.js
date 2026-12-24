@@ -83,7 +83,7 @@ async function salvarAnotacaoRapida(){
     return aviso("Telefone com DDD é obrigatório para cadastrar");
   if(arNovo){
     const urg2=false;
-    const imp2=document.getElementById("ar-imp").checked;
+    const imp2=anImp(document.getElementById("ar-texto"));
     let novoCli;
     try{
       [novoCli]=await api(`/rest/v1/clientes`,{method:"POST",headers:{Prefer:"return=representation"},
@@ -92,7 +92,7 @@ async function salvarAnotacaoRapida(){
       const nota={em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id,
         texto:t, origem:"rapida"};
       if(urg2) nota.urgente=true;
-      if(imp2) nota.importante=true;
+      Object.assign(nota, impDe(imp2));
       const anx = arqs.length ? await arSubir(novoCli.id, null, null, arqs) : [];
       if(anx.length) nota.anexos = anx;
       novoCli.campos={atendimento:[nota]};
@@ -102,6 +102,7 @@ async function salvarAnotacaoRapida(){
     D.clientes.push(novoCli); D.cliPorId.set(novoCli.id, novoCli);
     if(!D.casosDoCliente.has(novoCli.id)) D.casosDoCliente.set(novoCli.id, []);
     reindexarCliente(novoCli);
+    if(imp2) await estrelaSincronizar(novoCli.id);
     arNovo=null; fecharCaixa(); limparRascunho("ar"); plim();
     aviso(`Cliente novo cadastrado com a anotação${urg2?" 🔥":""} — complete a ficha`, false);
     montarSidebar(); abrirFicha(novoCli.id);
@@ -121,14 +122,13 @@ async function salvarAnotacaoRapida(){
     montarSidebar(); render();
     return;
   }
-  const urg=false;
-  const imp=document.getElementById("ar-imp").checked;
+  const imp=anImp(document.getElementById("ar-texto"));
   const selCaso=document.getElementById("ar-caso");
   try{
     if(selCaso && selCaso.value){
       const casoId=selCaso.value, k=D.casoPorId.get(casoId), pp = passoPendente(casoId, "ar-passo-ck");   // F1285
       const [and]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-        body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"app", texto:t, ao_todo:true})})||[];   // F1000 · a anotação rápida vai ao To Do
+        body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"app", texto:t, ao_todo:true, ...impDe(imp)})})||[];   // F1000 · a anotação rápida vai ao To Do
       if(and && /@\p{L}/u.test(t)) await criarMencoes(t, casoId, and.id);   // F236 · o @ da anotação rápida avisa a pessoa
       const lem = soAnotacao() ? (cap.quem ? hoje() : null) :   /* F1224; F1321 · o @ da recepção atribui para hoje, como no compositor */ arLembrete() || (cap.data && cap.data.iso);   // F436 · o lembrete do ✨ Organizar; F446 · ou a data lida na frase
       const faz = cap.quem ? cap.quem.id : eu.id;   // F446 · o @ diz quem faz
@@ -139,23 +139,17 @@ async function salvarAnotacaoRapida(){
       const anx = arqs.length ? await arSubir(arCliSel, ehPreCaso(k) ? null : casoId, and && and.id, arqs) : [];
       // F403 · a cópia curta fica no cliente: é ela que o botão Anotações do cabeçalho lista e sinaliza
       const r = {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id, texto:t, caso_id:casoId, and_id:and && and.id};
-      if(imp) r.importante = true; if(anx.length) r.anexos = anx;
+      if(anx.length) r.anexos = anx;
       cli.campos = {...(cli.campos||{}), rapidas:[...((cli.campos||{}).rapidas||[]), r].slice(-50)};
       await api(`/rest/v1/clientes?id=eq.${arCliSel}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos:cli.campos})}).catch(()=>{});
-      if(urg||imp){
-        const mud={}; if(urg) mud.urgente=true; if(imp) mud.importante=true;
-        await api(`/rest/v1/casos?id=eq.${casoId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-          body:JSON.stringify(mud)});
-        if(k) Object.assign(k, mud);
-      }
-      aviso(`Anotação registrada em ${k?tituloCaso(k):"caso"}${urg?" — caso marcado 🔥 URGENTE":imp?" — caso marcado ⭐":""}${nPasso?" · retorno anterior concluído":""}`, false);
+      if(imp) await impGravou(arCliSel, and);
+      aviso(`Anotação registrada em ${k?tituloCaso(k):"caso"}${imp?" — marcada ⭐":""}${nPasso?" · retorno anterior concluído":""}`, false);
     }else{
       const nota={em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id,
         texto:t, origem:"rapida"};
       // F1180 · escrita na unidade (cliente sem caso em andamento), não espera distribuição a um caso
       if(arUnidade===cli.id) nota.distribuida = {em:nota.em, por:eu.id, unidade:true};
-      if(urg) nota.urgente=true;
-      if(imp) nota.importante=true;
+      Object.assign(nota, impDe(imp));
       const anx = arqs.length ? await arSubir(arCliSel, null, null, arqs) : [];
       if(anx.length) nota.anexos = anx;
       const notas=[...((cli.campos||{}).atendimento||[]), nota];
@@ -163,7 +157,8 @@ async function salvarAnotacaoRapida(){
       await api(`/rest/v1/clientes?id=eq.${arCliSel}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
         body:JSON.stringify({campos:cli.campos})});
       if(/@\p{L}/u.test(t)) await mencionarNoCliente(arCliSel, t);   // F236
-      aviso(`Anotação${urg?" 🔥 urgente":""} guardada na ficha de ${(cli.nome||"").split(" ")[0]}`, false);
+      if(imp) await estrelaSincronizar(arCliSel);
+      aviso(`Anotação guardada na ficha de ${(cli.nome||"").split(" ")[0]}`, false);
     }
   }catch(e){ return aviso("Não foi possível guardar — tente de novo"); }
   const cliId=arCliSel; arCliSel=null; arUnidade=null;
@@ -468,11 +463,10 @@ function caixaAtendimento(c, ks){
         </ul></div>`:""}
     </details>`}`}
 
-    <div class="mesa-bloco mesa-b3">
-      <div class="rotulo-caso">3 · Anotações deste atendimento</div>
+    <div class="mesa-bloco">
+      <div class="rotulo-caso">3 · Anotações</div>
       ${quadroPendencias(c)}
-      <textarea id="at-nota" rows="3" placeholder="a anotação deste atendimento — cada assunto pode ser uma anotação separada; o + guarda e abre espaço para a próxima"
-        style="width:100%;resize:vertical" oninput="sugerirRetorno('at-nota','at-sug','${c.id}')"></textarea>
+      ${anEscrever("Escrever no atendimento", `id="at-nota" oninput="sugerirRetorno('at-nota','at-sug','${c.id}')"`, `onclick="salvarNotaAtendimento2('${c.id}')"`)}
       <div id="at-sug" class="meio-sub"></div>
       ${/* F55 · o rodapé em cápsulas: cada grupo faz UMA pergunta em bom
            português, e a frase-viva confirma o efeito antes do clique —
@@ -485,7 +479,6 @@ function caixaAtendimento(c, ks){
           :`<input type="hidden" id="at-pc" value="">`}
         <div class="capsula"><span class="cap-perg">Como marcar?</span>
           <div class="cap-ctl">
-            <label class="chip-marca"><input type="checkbox" id="at-imp" onchange="atualizarFraseNota()">⭐ importante</label>
             <label class="chip-marca fogo"><input type="checkbox" id="at-urg" onchange="atualizarFraseNota()">urgente</label>
             <label class="chip-marca" title="fica presa no quadro de pendências até alguém resolver"><input type="checkbox" id="at-pend" onchange="atualizarFraseNota()">pendência</label>
           </div></div>
@@ -512,11 +505,10 @@ function caixaAtendimento(c, ks){
           <span class="cap-dica">move o caso para 🗓 Tarefas com Prazo</span></div>
       </div>
       <div class="caps-linha" style="align-items:center">
-        <span class="frase-viva" id="at-frase">Ao guardar: registra a anotação.</span>
+        <span class="frase-viva" id="at-frase">Ao anotar: registra a anotação.</span>
         <label class="cad-mini" style="cursor:pointer" title="anexar documento junto desta conversa">
           <input type="file" id="pc-arq2" accept="image/*,application/pdf" style="display:none"
             onchange="anexarPreCaso('${c.id}','pc-arq2')">📎 anexar</label>
-        <button class="btn-mini" onclick="salvarNotaAtendimento2('${c.id}')" title="+ Guardar anotação">+ Guardar<span class="sr-only"> anotação</span></button>
       </div>
       ${notas.length ? anHtmlFicha("cad-"+c.id, c, ()=>anDeLista(anDaFicha(c, null, (n, idx)=>
         `${(n.checklist||[]).length?`<div class="nck-lista">${n.checklist.map((ck,ci)=>
@@ -1147,12 +1139,15 @@ function avisoNovaVersao(d0){
 }
 
 // NUC-04 · aba aberta por dias recebe a versão nova e respeita a versão mínima (config_app.versao_minima).
-// A cada 15 min e ao voltar à aba, confere a página publicada e o mínimo; abaixo do mínimo, a gravação é recusada.
+// A cada 2 min (F1421) e ao voltar à aba, confere a página publicada e o mínimo; abaixo do mínimo, a gravação é recusada.
 let versaoBloqueada = false;
 async function conferirVersao(){
   const mv = minhaVersao(); if(!mv) return;
   try{
-    const r = await fetch(location.pathname, { cache:"no-store" });
+    // F1421 · a publicação grava versao.txt (poucos bytes): conferir a cada 2 min não baixa a página inteira (~870 KB)
+    // só no site publicado (https): fora dele não há versao.txt e o 404 sujaria o console
+    let r = location.protocol==="https:" ? await fetch(new URL("versao.txt", location.href), { cache:"no-store" }) : null;
+    if(!r || !r.ok) r = await fetch(location.pathname, { cache:"no-store" });
     const m = r.ok && /versão (\d+)\.(\d+)/.exec(await r.text());
     if(m && versaoMaisNova(m[1]+"."+m[2], mv)) avisoNovaVersao();
   }catch(e){}
@@ -1165,7 +1160,7 @@ async function conferirVersao(){
       const t = document.querySelector("#nova-versao span"); if(t) t.textContent = "Esta versão do CRM não grava mais. Recarregue para continuar."; }
   }catch(e){}
 }
-setInterval(conferirVersao, 15*60*1000);
+setInterval(conferirVersao, 2*60*1000);   // F1421 · era 15 min: a versão nova aparecia até 15 min depois de publicada
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") conferirVersao(); });
 
 // ══ F151 · AGENDA DE QUARTA (instrução do Paulo, 27.09.2026) ══════════════

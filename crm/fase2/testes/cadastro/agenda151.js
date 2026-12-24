@@ -12,7 +12,8 @@ const { criarAgenda, quartas } = require("./agendagas");
 const SUPA = "https://ficticio.supabase.co";
 const URL_AG = "https://script.google.com/macros/s/TESTE/exec";
 FIX.config_app = [...(FIX.config_app || []), { chave: "agenda_url", valor: URL_AG }];
-const g = criarAgenda({ "t-adm": { nome: "Paulo", papel: "admin" }, "t-eq": { nome: "Amanda", papel: "equipe" } });
+// a prova confere a agenda de quarta, não o recesso (recesso.js): sem a aberta, falha de 24/12 a 03/01
+const g = criarAgenda({ "t-adm": { nome: "Paulo", papel: "admin" }, "t-eq": { nome: "Amanda", papel: "equipe" } }, { aberta: true });
 // a quarta de hoje perde os horários já passados: as provas usam a próxima
 const q = (l => l[0] === new Date(Date.now()-3*3600e3).toISOString().slice(0,10) ? l.slice(1) : l.slice(0,6))(quartas(7));
 // a barra e a faixa mostram a primeira quarta da agenda (numa quarta, a de hoje): a fixtura vai a ela também
@@ -201,7 +202,9 @@ for (const d of new Set([quartas(1)[0], q[0]])) {
   const semReserva = await p.evaluate(() => agq.disp.dias.every(d => d.bloqueado || (d.livres["002"] || []).every(s => !s.reserva && s.inicio < "18:00")));
   conf("F151 · para a equipe, o encaixe das 18h00 não aparece", semReserva);
   await p.evaluate(() => { visao = "agendaq"; render(); });
-  conf("F152 · só o Paulo vê 'Dias de atendimento'", await p.locator('#topo-extra button:has-text("Dias de atendimento")').count() === 0);
+  // F1431 · cada advogado abre e fecha a própria agenda (Paulo, 24.12.2026): a Dra. Amanda vê os botões, apenas com a agenda dela
+  conf("F1431 · a advogada vê 'Dias de atendimento' da própria agenda", await p.locator('#topo-extra button:has-text("Dias de atendimento")').count() === 1
+    && await p.evaluate(() => agDono().meu === "amanda" && !agDono().admin));
 
   // sem vaga nas seis quartas: o alerta aparece
   // (a quinta que entrou na troca também precisa de feriado para zerar as vagas)

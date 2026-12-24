@@ -303,7 +303,9 @@ function faseEfetiva(k){
   if(f && f!=="outro") return f;
   // F981 · o MS impetrado para destravar o recurso não tira o caso do Conselho: com recurso no CRPS e apenas mandado de
   // segurança, a fase é o Conselho e o MS corre como trilha paralela (quadro do CRPS e cartão Judicial do MS)
-  const rec = crpsNups(k).length || k.ro_protocolado_em || k.re_protocolado_em, ps = processosDoCaso(k);
+  // F1441 · o processo marcado como de outro advogado (nosso: false) é apenas acompanhado e não faz do caso um caso judicial:
+  // a ação antiga de outro advogado escondia o cartão do INSS do pedido novo (caso relatado pelo Paulo, 24.12.2026)
+  const rec = crpsNups(k).length || k.ro_protocolado_em || k.re_protocolado_em, ps = processosDoCaso(k).filter(p=>p.nosso);
   if(ps.length && !(rec && ps.every(p=>p.papel==="ms"))) return "judicial";
   if(rec) return "conselho";
   if((k.protocolos||[]).length || k.der) return "inss";
@@ -1126,6 +1128,10 @@ function gracaDoCliente(c){
   _gracaMemo.set(c.id, {g, hj, r});
   return r;
 }
+// F1416 · quem tem vínculo em aberto no CNIS está trabalhando: a perda da qualidade não vira lembrete nem item do Meu Dia (pedido do Paulo, 24.12.2026)
+function gracaLembrete(c){
+  return ((cnisDe(c)||{}).vinculos||[]).some(v=>v.aberto && !v.fim && v.tipo!=="Benefício") ? null : gracaDoCliente(c);
+}
 // a decadência da revisão de cada carta de concessão do dossiê (art. 103 da Lei 8.213/91), nos dois anos que antecedem o fim
 function decadenciasDoCliente(cliId){
   const f = fontesDoDossie(cliId), hj = hoje(), out = [];
@@ -1141,7 +1147,7 @@ function linhasDeDatas(cliId){
   const linhas=[];
   const lembs=lembretesDo(cliId);
   // P1 · a perda da qualidade e a decadência da revisão são do cliente: sem caso, valem em todos
-  const gq = gracaDoCliente(c);
+  const gq = gracaLembrete(c);
   if(gq) linhas.push({data:gq.mantidaAte, ico:"🛡", natureza:"lembrete", cru:true, rotulo:"Qualidade de segurado até", curto:"Qualidade de segurado até",
     resumo:`perde em ${fmtBarra(gq.perda).slice(0,5)}`,
     rot:`<b>A qualidade de segurado se mantém até ${fmt(gq.mantidaAte)} e se perde em ${fmt(gq.perda)}</b>

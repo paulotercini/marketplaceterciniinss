@@ -276,18 +276,21 @@ let celInicio = false;
 let celSo = "";
 // F677 · o menu do celular é Casos, Cadastro, Prazos, Perícias e Honorários (pedido do Paulo, 21.11.2026); Casos reúne
 // os andamentos (botões Escritório, INSS, CRPS, Judicial), o resumo e os dados do benefício; "and" e "caso" ficam como sinônimos
-function celIr(qual, escolher, so){
+function celIr(qual, escolher, so, ev){
+  const eraCasos = celAba==="casos";
   celInicio = qual==="inicio"; celSo = so || "";
   if(celInicio){ repintarFicha(); const r = document.querySelector(".det-rolagem"); if(r) r.scrollTop = 0; return; }
   if(qual==="and" || qual==="caso") qual = "casos";
   if(qual==="casos" && escolher) subAba = "escritorio";   // F680 · sem o botão Escritório, o toque em Casos volta a ele
-  // com mais de um caso, o toque em Casos abre a escolha do caso
-  const ks = escolher && qual==="casos" ? (D.casosDoCliente.get(clienteAberto)||[]).filter(k=>k.fase!=="encerrado") : [];
+  // F1423 · com mais de um caso, sem caso ou já em Casos, o toque abre a mesma lista do computador (todos, encerrados, pré-casos e novos): é o único acesso a ela
+  const ks = D.casosDoCliente.get(clienteAberto)||[], lista = escolher && qual==="casos" && (eraCasos || !ks.length || ks.filter(k=>k.fase!=="encerrado").length>1);
+  const abrirLista = ()=>menuProcessos({stopPropagation(){ if(ev) ev.stopPropagation(); }, currentTarget:document.querySelector('.cel-abas [data-ca="casos"]')}, ks);
+  if(lista && !ks.length) return abrirLista();
   celAba = qual;
   abaAtiva = qual==="cad" ? 0 : qual==="hon" ? 4 : qual==="per" ? 3 : qual==="pz" ? 5 : qual==="pc" ? 6 : qual==="un" ? ABA_UNIDADE : 2;   // F326 · Prazos é a aba do cliente
   repintarFicha();
   const r = document.querySelector(".det-rolagem"); if(r) r.scrollTop = 0;
-  if(ks.length>1) escolherProcesso(clienteAberto, ks);
+  if(lista) abrirLista();
 }
 const celAbaNorm = () => abaAtiva===0 ? "cad" : abaAtiva===4 ? "hon" : abaAtiva===3 ? "per" : abaAtiva===5 ? "pz" : abaAtiva===6 ? "pc" : abaAtiva===ABA_UNIDADE ? "un" : "casos";
 function celCadIr(qual){ celCad = qual; const d = document.querySelector(".det-principal"); if(d) d.dataset.celCad = qual;
@@ -299,12 +302,12 @@ function celAbasHtml(c, ks, k, nPer, temHon){
   // F326 · a aba Prazos do celular é a do cliente (todos os casos), com o número dos vencidos em vermelho
   const z = (()=>{ try{ return prazosDoCliente(c.id); }catch(e){ return {total:0, venc:0}; } })();
   const un = etapaUnidade(c.id);   // F1180
-  const it = [ks.length && ["casos", `Casos${nNov?` <span class="ca-n">${nNov}</span>`:""}`], un && ["un", UN_ABA[un.etapa]], ["cad", "Identificação"],
+  const it = [["casos", `Casos ▾${nNov?` <span class="ca-n">${nNov}</span>`:""}`], un && ["un", UN_ABA[un.etapa]], ["cad", "Identificação"],
     (z.total || abaAtiva===5) && ["pz", `Lembretes${z.venc?` <span class="ca-n ca-venc" aria-label="${z.venc} vencido${z.venc>1?"s":""}">${z.venc}</span>`:""}`],
     nPer && ["per", "Perícias"], temHon && ["hon", "Honorários"]].filter(Boolean);
   it.unshift(["inicio", "‹ Início"]);
   return `<nav class="cel-abas" role="tablist" aria-label="Partes da ficha">${it.map(([q, r])=>
-    `<button role="tab" aria-selected="${celAba===q}" class="${celAba===q?"on":""}" onclick="celIr('${q}',1)">${r}</button>`).join("")}</nav>`;
+    `<button role="tab" data-ca="${q}" aria-selected="${celAba===q}" class="${celAba===q?"on":""}" onclick="celIr('${q}',1,'',event)">${r}</button>`).join("")}</nav>`;
 }
 // F1381 · a grade: o próximo prazo no alto e um cartão por parte da ficha, com resumo e contagem; cartão sem dado não aparece
 function celGradeIr(q, sub){ if(sub) subAba = sub; celIr(q, 0, sub); }
@@ -324,7 +327,7 @@ function celGradeHtml(c, k, o){
   const pgA = (o.pgs||[]).filter(p=>p.status==="aberto").length, zs = D.zapFicha||[], zn = zs.reduce((s,z)=>s+(z.nao_lidas||0),0);
   const un = etapaUnidade(c.id);
   const cards = [
-    k && ["esc", "Andamentos do Escritório", ult ? `${quem ? esc(quem.split(" ")[0])+": " : ""}${corta(ult.texto)}` : "Sem anotação", "celGradeIr('casos','escritorio')"],
+    k && ["esc", "Anotações do escritório", ult ? `${quem ? esc(quem.split(" ")[0])+": " : ""}${corta(ult.texto)}` : "Sem anotação", "celGradeIr('casos','escritorio')"],
     un && ["un", UN_ABA[un.etapa], esc(UN_ROT[un.etapa]||""), "celGradeIr('un')"],
     (pz.length || venc) && ["pz", "Lembretes", venc ? `${venc} vencido${venc>1?"s":""}` : `${pz.length} data${pz.length>1?"s":""}`, "celGradeIr('pz')", venc],
     vis.inss && ["inss", "INSS", (n=>n ? `${n} andamento${n>1?"s":""}` : "Sem andamento")(comentariosPat(ands).length), "celGradeIr('casos','inss')"],
@@ -352,9 +355,9 @@ function celPrincipalHtml(c, creds, k){
   return `<div class="cel-principal">
     <div class="cel-cad-seg seg-colab" role="group" aria-label="Dados do cadastro"><button data-cc="principal" aria-pressed="${celCad==="principal"}" onclick="celCadIr('principal')">Principal</button><button data-cc="mais" aria-pressed="${celCad==="mais"}" onclick="celCadIr('mais')">Mais dados</button></div>
     <div class="cel-dados">
-      <div class="cel-dado"><span class="cel-rot">CPF</span><b class="cel-val">${c.cpf ? fmtCpf(c.cpf) : "não informado"}</b>${c.cpf ? `<button class="btn-mini" onclick="copiar('${escJs(c.cpf)}','CPF copiado')">Copiar</button>` : ""}</div>
-      <div class="cel-dado"><span class="cel-rot">Meu INSS</span><b class="cel-val cel-txt">${cr ? "••••••" : "sem senha"}</b>${cr ? `<button class="btn-mini" onclick="copiarCred('${cr.id}')" title="Copiar senha">Copiar<span class="sr-only"> senha</span></button>` : ""}${c.cpf ? `<button class="btn-mini" onclick="entrarMeuInss('${c.id}')">Abrir ↗</button>` : ""}</div>
-      <div class="cel-dado"><span class="cel-rot">Telefone</span><b class="cel-val">${c.telefone ? esc(fmtTelBR(c.telefone)) : "não informado"}</b>${c.telefone ? `<a class="btn-mini" href="tel:${esc(soDig(c.telefone))}">Ligar</a>` : ""}</div>
+      <div class="cel-dado"><span class="cel-rot">CPF</span><b class="cel-val">${c.cpf ? cadCop(fmtCpf(c.cpf), c.cpf, "CPF copiado") : "não informado"}</b>${c.cpf ? `<button class="btn-mini" onclick="copiar('${escJs(c.cpf)}','CPF copiado')">Copiar</button>` : ""}</div>
+      <div class="cel-dado"><span class="cel-rot">Meu INSS</span><b class="cel-val cel-txt">${cr ? `<span class="cad-cop" onclick="copiarCred('${cr.id}')" title="clique para copiar a senha (fica registrado)">••••••</span>` : "sem senha"}</b>${cr ? `<button class="btn-mini" onclick="copiarCred('${cr.id}')" title="Copiar senha">Copiar<span class="sr-only"> senha</span></button>` : ""}${c.cpf ? `<button class="btn-mini" onclick="entrarMeuInss('${c.id}')">Abrir ↗</button>` : ""}</div>
+      <div class="cel-dado"><span class="cel-rot">Telefone</span><b class="cel-val">${c.telefone ? cadCop(fmtTelBR(c.telefone), fmtTelBR(c.telefone), "Telefone copiado") : "não informado"}</b>${c.telefone ? `<a class="btn-mini" href="tel:${esc(soDig(c.telefone))}">Ligar</a>` : ""}</div>
       ${/* E2.1 · no celular o Principal também diz quantos dados faltam para as peças */""}${(n => n ? `<div class="cel-dado cel-falta"><span class="cel-rot">Cadastro</span><b class="cel-val cel-txt">Corrigir: ${n===1 ? "1 dado" : `${n} dados`} para as peças</b><button type="button" class="btn-mini" onclick="celCadIr('mais')">Corrigir</button></div>` : "")(cadFaltandoChaves(c).length)}
     </div>
     <p class="meio-sub cel-rodape">Advogado responsável: <button type="button" class="cli-adv-bt" onclick="escolherAdvogado('${c.id}')">${esc(adv ? adv.nome : "escolher")}</button> · ${ativos ? "Cliente ativo" : "Sem caso em andamento"}</p>
@@ -994,6 +997,7 @@ async function alternarNavZap(){
 // avisa, para ninguém continuar trabalhando em cima do que já mudou.
 async function patchCaso(id, campos){
   const k = D && D.casoPorId && D.casoPorId.get(id), visto = k && k.mudou_em;
+  if(k && "importante" in campos && !("importante_por" in campos)) k.importante_por = null;   // F1397 · mudada à mão, como no gatilho do banco
   const patch = (filtro, sel) => api(`/rest/v1/casos?id=eq.${id}${filtro}&select=${sel}`,{method:"PATCH",
     headers:{Prefer:"return=representation"}, body:JSON.stringify(campos)});
   if(!visto) return void await patch("", "id");
@@ -1446,8 +1450,8 @@ const CARGA_2 = {
       // ⭐/⚡ as anotações marcadas, de TODOS os clientes — é a lista ⭐
       // Importante. Só as marcadas entram, então a consulta é pequena; o
       // catch cobre o banco que ainda não rodou o schema_por_em_dia.sql,
-    sinal: ()=>todas("andamentos","select=id,caso_id,texto,origem,criado_em,autor_id,importante,urgente"
-        +"&or=(importante.is.true,urgente.is.true)&order=criado_em.desc").catch(()=>[]),
+    sinal: ()=>todas("andamentos","select=id,caso_id,texto,origem,criado_em,autor_id,importante,importante_por,urgente"
+        +"&or=(importante.is.true,urgente.is.true)&excluir=not.is.true&order=criado_em.desc").catch(()=>[]),
 };
 // F150 · A ÚLTIMA SESSÃO GUARDADA NO APARELHO (autorizado pelo Paulo,
 // 27.09.2026). O CRM abre na hora com os dados da última vez e atualiza em

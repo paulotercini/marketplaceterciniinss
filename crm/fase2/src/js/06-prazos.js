@@ -223,7 +223,7 @@ function tudoSinalizado(){
   for(const a of (D.sinalizados||[])){
     if(!D.casoPorId.get(a.caso_id)) continue;
     fora.push({caso_id:a.caso_id, q:a.criado_em, texto:a.texto, fonte:"",
-      importante:!!a.importante, urgente:!!a.urgente, botoes:sinaisHtml(a)});
+      importante:!!a.importante, urgente:!!a.urgente, botoes:sinaisHtml(a), antiga:!a.importante_por && !a.urgente});
   }
   for(const k of (D.casos||[])){
     for(const b of crpsBlocos(k)){
@@ -253,14 +253,16 @@ function tudoSinalizado(){
   }
   return fora;
 }
+// F1424 · a tela Importante mostra apenas a estrela que alguém marcou (pedido do Paulo, 24.12.2026): sem o ⚡ sozinho,
+// sem as marcas antigas e automáticas (sem importante_por), que continuam gravadas e não são apagadas
+const sinalizadosImportantes = () => tudoSinalizado().filter(a=>a.importante && !a.antiga);
 function blocoSinalizados(){
-  const ss = tudoSinalizado();
+  const ss = sinalizadosImportantes();
   if(!ss.length) return "";
   const ord = ss.sort((a,b)=>(b.urgente?1:0)-(a.urgente?1:0)
     || ((a.q||"")<(b.q||"")?1:-1));
   const nUrg = ord.filter(a=>a.urgente).length;
-  return `<h3 class="secao">⭐ Marcados (${ord.length}${nUrg?` · ${nUrg} urgente`:""})</h3>`
-    + ord.map(a=>{
+  const linha = a=>{
         const k = D.casoPorId.get(a.caso_id)||{};
         const c = D.cliPorId.get(k.cliente_id)||{};
         const tp = tipoDoComentario(a.texto);
@@ -278,7 +280,8 @@ function blocoSinalizados(){
           </div>
           ${a.botoes}
         </div>`;
-      }).join("");
+      };
+  return `<h3 class="secao">⭐ Anotações marcadas (${ord.length}${nUrg?` · ${nUrg} urgente`:""})</h3>${ord.map(linha).join("")}`;
 }
 
 // F982 · o movimento genérico do PJe ("Expedição de Outros documentos") ganha o nome do documento que veio com ele
@@ -707,7 +710,7 @@ function itensAgendaTodos(){
   for(const k of ativos()){
     const cli = D.cliPorId.get(k.cliente_id); if(!cli || vistos.has(cli.id) || foraDoFluxo(k)) continue;
     vistos.add(cli.id);
-    const gq = gracaDoCliente(cli); if(!gq) continue;
+    const gq = gracaLembrete(cli); if(!gq) continue;
     por({data:somaDias(gq.perda, -30), cli, prazo:true, selo:"Qualidade",
       resumo:`a qualidade de segurado se perde em ${fmt(gq.perda)}: avaliar o recolhimento`}, advogadoDoCliente(cli.id));
   }
@@ -756,7 +759,7 @@ function itensAgendaTodos(){
   }
   for(const c of (D.clientes||[])){
     const a = marcaAtual(c);
-    if(!a || !a.data || a.data<hj) continue;
+    if(!a || !a.data || atendPassou(a)) continue;   // F1408 · terminado o horário, sai do Meu Dia
     const prof = equipeAtiva().find(x=>dsa((x.nome||"").split(" ")[0])===dsa(a.profissional||"paulo"));
     const falta = [!c.cpf&&"CPF", !enderecoLinha(c)&&"endereço", !c.dn&&"nascimento"].filter(Boolean);
     por({data:a.data, cli:c, selo:"Atendimento", resumo:`atendimento presencial${a.inicio?` às ${hmTxt(a.inicio)}`:""}${prof?` com ${prof.nome.split(" ")[0]}`:""}${falta.length?` · falta no cadastro: ${falta.join(", ")}`:""}`},
@@ -933,10 +936,10 @@ const listaUnica = gs => ulDia(gs.flatMap(([c,ks])=>(ks&&ks.length ? ks : [null]
 // sem caso na linha, todos os casos abertos do cliente; sem nada a marcar, a ⭐ fica apagada no mesmo lugar
 function estrelaDaLinha(k, t, cli){
   const svg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z"/></svg>`;
-  if(k) return `<button class="acao-card ${k.importante?"on":""}" title="Importante" data-estrela="${k.id}">${svg}</button>`;
-  if(t && !t.virtual) return `<button class="acao-card ${t.importante?"on":""}" title="Importante" data-estrela-t="${t.id}">${svg}</button>`;
+  if(k) return `<button class="acao-card ${k.importante?"on":""}" title="${esc(dicaEstrela("Importante", k.importante ? marcadasDoCaso(k) : []))}" data-estrela="${k.id}">${svg}</button>`;
+  if(t && !t.virtual) return `<button class="acao-card ${t.importante?"on":""}" title="${esc(dicaEstrela("Importante", (t.anotacoes||[]).filter(a=>a.importante_por).map(a=>({autor:a.autor_id, em:a.em, texto:a.texto}))))}" data-estrela-t="${t.id}">${svg}</button>`;
   const ks = cli ? ativos().filter(x=>x.cliente_id===cli.id) : [];
-  if(cli) return `<button class="acao-card ${estrelaCliAcesa(cli.id)?"on":""}" title="Importante${ks.length?": todos os casos deste cliente":""}" data-estrela-cli="${cli.id}">${svg}</button>`;
+  if(cli) return `<button class="acao-card ${estrelaCliAcesa(cli.id)?"on":""}" title="${esc(dicaEstrela(`Importante${ks.length?": todos os casos deste cliente":""}`, estrelaCliAcesa(cli.id) ? marcadasDoCliente(cli.id) : []))}" data-estrela-cli="${cli.id}">${svg}</button>`;
   return `<button class="acao-card" title="Importante: nada a marcar nesta linha" aria-disabled="true" disabled>${svg}</button>`;
 }
 let limAg = {};
@@ -981,7 +984,8 @@ function renderAgendaV10(qual){
   const em = n=>{ const x=new Date(hoje()+"T12:00:00"); x.setDate(x.getDate()+n); return x.toLocaleDateString("sv"); };
   const hj = hoje();
   let itens = planej || mdMostraVence() ? itensAgenda(col) : [];
-  if(!planej) itens = itens.filter(i=>i.data<=hj && contaNoDia(i, hj) && !cienteHoje(i));   // F1225 · hoje no topo, como no To Do; vencidas recolhidas ao final (Paulo, 12.12.2026; revê a F1190)
+  // F1437 · o Meu Dia mostra unicamente o que vence hoje (Paulo, 24.12.2026; revê a F1225): as vencidas ficam no Planejado
+  if(!planej) itens = itens.filter(i=>i.data===hj && contaNoDia(i, hj) && !cienteHoje(i));   // F1225 · hoje no topo, como no To Do; vencidas recolhidas ao final (Paulo, 12.12.2026; revê a F1190)
   else if(PZ_SO_TODO) itens = itens.filter(vencidaDoTodo);   // F872 · na transição o Planejado é o do To Do: sem mora, exigência, honorário e outros alertas do CRM (Paulo, 29.11.2026)
   let chipsNat = "";
   if(planej) chipsNat = blocoCarga(PZ_SO_TODO ? itensAgenda(null).filter(vencidaDoTodo) : itensAgenda(null));
@@ -1004,9 +1008,6 @@ function renderAgendaV10(qual){
     ["Vencidas", d=>d<hj, "venc"], ["Hoje", d=>d===hj, "hoje"], ["Amanhã", d=>d===em(1), ""],
     ["Próximos sete dias", d=>d>em(1) && d<=em(7), ""], ["Mais tarde", d=>d>em(7), ""],
   ] : [["Hoje", d=>d===hj, "hoje"]];   // F1225 · as vencidas vão fechadas ao final (seção fechada ao final)
-  // Meu Dia: o que vence hoje e, à parte, o que alguém pôs no dia à mão
-  const adic = planej ? [] : grupoClientes(D.meudia.filter(m=>!col || m.colaborador_id===col)
-    .map(m=>m.caso_id && D.casoPorId.get(m.caso_id)).filter(Boolean));
   const dia = new Date(hj+"T12:00:00").toLocaleDateString(IDIOMA,{weekday:"long", day:"numeric", month:"long"});
   const partes = planej
     ? [nV?`<b class="ag-venc" title="${esc(porSelo)}">${nV} ${nV===1?"vencida":"vencidas"}</b>`:"", nH?`${nH} para hoje`:"",
@@ -1018,7 +1019,9 @@ function renderAgendaV10(qual){
   const podePlan = !planej && (!visaoColab() || listasDoColab().includes("planejado"));
   // E3.1a · o Meu Dia diz o total; o detalhe (vencidas, hoje, amanhã) fica no title do número
   const fraseTxt = frase.replace(/<[^>]+>/g, "");
-  const nItens = `<b class="${nV?"ag-venc":"ag-n"}" title="${esc(fraseTxt[0].toUpperCase()+fraseTxt.slice(1))}">${nV+nH} ${nV+nH===1?"item":"itens"}</b>`;
+  // F1420 · o total conta também os atendimentos de hoje da Agenda, como a lista (era 35 no alto e 49 na lista)
+  const nAt = !planej && (!col || col===eu.id) ? atendimentosHoje(eu.id).length : 0, nTot = nV+nH+nAt;
+  const nItens = `<b class="${nV?"ag-venc":"ag-n"}" title="${esc(fraseTxt[0].toUpperCase()+fraseTxt.slice(1) + (nAt ? ` e ${nAt} ${nAt===1?"atendimento":"atendimentos"} da Agenda` : ""))}">${nTot} ${nTot===1?"item":"itens"}</b>`;
   // E3.1f · no celular o #sub-lista fica oculto: o dia e o total vão numa linha curta acima da faixa do prazo fatal
   const cabMob = !planej && celular() ? `<p class="md-cab">${dia[0].toUpperCase()+dia.slice(1)}. ${nItens}.</p>` : "";
   document.getElementById("sub-lista").innerHTML = `${dia[0].toUpperCase()+dia.slice(1)}. ${planej
@@ -1027,19 +1030,6 @@ function renderAgendaV10(qual){
     podePlan ? ` <a href="#" class="ag-link" onclick="event.preventDefault();filtroPlanColab=filtroDia;irPara('planejado')">ver no Planejado</a>` : ""}`;
   const nomes = equipeAtiva();
   document.getElementById("topo-extra").innerHTML = segColab("agcol", col);
-  // F160 · DELEGADAS POR MIM (lição do Tramitação Inteligente, 03.10.2026): o
-  // que eu pus na mão de outra pessoa e ainda está aberto, em qualquer data.
-  // Responde "o que eu passei e não voltou?" sem abrir caso por caso. Não
-  // obedece ao filtro por pessoa, porque a pergunta é sobre quem delegou.
-  // F236 · e diz se a menção que acompanhou a tarefa já foi lida
-  const envi = new Map((D.mencoesEnv||[]).map(m=>[`${m.andamento_id}|${m.para_id}`, m]));
-  const deleg = planej ? [] : itensAgenda(null).filter(i=>i.tc && i.tc.atribuido_por===eu.id && i.tc.colaborador_id!==eu.id)
-    .map(i=>{ const m = envi.get(`${i.tc.andamento_id}|${i.tc.colaborador_id}`);
-      return m ? {...i, extra:`não lida há ${Math.max(0, diasEntreIso(dataSP(m.criado_em), hj))} d`} : i; });
-  // F236 · as menções a mim ficam à parte das outras novidades, logo depois do que vence hoje (a que já
-  // aparece no dia como tarefa minha não se repete)
-  const naLista = new Set(itens.filter(i=>i.tc && i.data<=util).map(i=>i.andId));
-  const mencs = planej || (col && col!==eu.id) ? [] : (D.mencoes||[]).filter(m=>!naLista.has(m.andamento_id) && !mencaoAutomatica(m));
   // F437 · a ordem escolhida no ⋯ (Data é a ordem da agenda); a ⭐ do caso ou o nome do cliente
   const ordL = opcLista("ordem");
   if(ordL==="alfa") itens = [...itens].sort((a,b)=>((a.cli||{}).nome||"").localeCompare((b.cli||{}).nome||"","pt") || (a.data<b.data?-1:a.data>b.data?1:0));
@@ -1060,32 +1050,19 @@ function renderAgendaV10(qual){
       + (g.length>lim?`<button class="btn-rap mais-plan" data-mais="${esc(tit)}">Mostrar mais ${Math.min(200,g.length-lim)} de ${g.length-lim}</button>`:"")
       + (fech ? `</details>` : `</section>`);
   };
-  const nDegNL = deleg.filter(i=>i.extra).length;
   if(meuDia && agrL==="data" && !celular()) document.getElementById("sub-lista").insertAdjacentHTML("beforeend", contaDoDia(itens.filter(i=>i.data===hj), ats, eu.id));
   // no celular a conta vai fora do corpo, como no #sub-lista do computador: dentro, ela escondia o "Nada vence hoje"
   const contaMob = meuDia && agrL==="data" && celular() ? contaDoDia(itens.filter(i=>i.data===hj), ats, eu.id) : "";
-  const corpo = agrL!=="data" ? emGrupos(itens, i=>chaveGrupo(agrL, i.k, i.quem), i=>ulDia(linhaDia(i))) : (meuDia ? blocoOntem() : "")
+  const corpo = agrL!=="data" ? emGrupos(itens, i=>chaveGrupo(agrL, i.k, i.quem), i=>ulDia(linhaDia(i))) : ""
   + (planej ? secoes.slice(0,2).map(secao).join("")
     : (h => h ? `<section class="md-corr" data-tom="corr" aria-label="Corrigir hoje"><h3 class="secao md-corr-tit">Corrigir hoje <span class="pl-n">${itens.filter(i=>i.data===hj).length+ats.length}</span></h3>${h}</section>` : "")(secoes.slice(0,2).map(secao).join("")))   // E3.1c; E3.1f · na linha única, sem o cabeçalho da tabela
-  + (mencs.length ? `<section class="pl-grupo" data-tom="menc"><h3 class="secao">Menções a você <span class="pl-n">${mencs.length}</span></h3>`
-      + mencs.slice(0,8).map(linhaMencaoDia).join("")
-      + (mencs.length>8?`<button class="btn-rap mais-plan" onclick="irPara('mencoes')">ver as ${mencs.length} em Menções</button>`:"") + `</section>` : "")
-  + (meuDia ? secaoCumprido() + secaoMensagens() + secaoSugeridas() : "")
+
   + secoes.slice(2).map(secao).join("")
-  + (adic.length ? `<section class="pl-grupo"><h3 class="secao">Adicionados ao dia <span class="pl-n">${adic.length}</span></h3>`
-      + adic.map(([c,ks])=>cartaoCliente(c,ks)).join("") + `</section>` : "")
-  + (planej ? "" : secao(["Vencidas", d=>d<hj, "venc", true]))   // F1225 · fechadas, ao final: o To Do não as mostra no Meu Dia
-  + (planej ? "" : secaoDiasAnteriores(col))
-  // F236 · a recepção completa os cadastros quando sobra tempo (a procuração sai com a linha da rua em branco)
-  + (!planej && eu.cargo==="recepcao" && (!col || col===eu.id) ? blocoSemEndereco() : "")
-  // F236 · o que eu passei a outra pessoa fica recolhido embaixo: a primeira tela é o MEU trabalho
-  + (deleg.length ? `<details class="pl-grupo pl-dobra" data-tom="deleg"><summary><h3 class="secao">Delegadas por mim <span class="pl-n">${deleg.length}${nDegNL?` · ${nDegNL} sem leitura`:""}</span></h3></summary>`
-      + ulDia(deleg.slice(0,limAg["Delegadas por mim"]||50).map(linhaDia).join(""))
-      + (deleg.length>(limAg["Delegadas por mim"]||50)?`<button class="btn-rap mais-plan" data-mais="Delegadas por mim">Mostrar mais ${Math.min(200,deleg.length-(limAg["Delegadas por mim"]||50))} de ${deleg.length-(limAg["Delegadas por mim"]||50)}</button>`:"")
-      + `</details>` : "")
-  + (meuDia && agrL==="data" ? emOrdemDoDia(eu.id) : "");
+
+;
   document.querySelector(".meio").classList.add("lista-opc");
-  document.getElementById("conteudo-meio").innerHTML = chipsNat + cabMob + avisoSeMeuDia(planej) + (planej ? "" : faixaFatalDia(col, hj)) + contaMob + (corpo
+  document.getElementById("conteudo-meio").innerHTML = chipsNat + cabMob + contaMob + (planej ? avisoCRPS() + blocoDecadenciaDia(col) : "")   // F1437 · a decadência em 12 meses e o aviso do CRPS passam do Meu Dia ao Planejado
+    + (corpo
     || (planej?`<p class="meio-sub">Nada com data, agenda limpa.</p>`:vazioAcao(`Nada vence hoje. Para pôr um cliente no dia, ${
       celular()?"toque e segure":"clique com o botão direito"} no cartão dele e escolha Adicionar ao Meu Dia.`,"Planejado","irPara('planejado')")));
   if(!planej) ligarArrastoHora();   // F1260
@@ -1110,9 +1087,9 @@ function renderAgendaV10(qual){
   document.querySelectorAll("[data-sug-regra]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); criarTarefaDaRegra(b.dataset.sugCaso, b.dataset.sugRegra); });   // F441
   document.querySelectorAll("[data-sug-fora]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); guardar("crm_sug_fora", JSON.stringify([...sugFora(), b.dataset.sugFora].slice(-500))); render(); });
   ligarCartoes(); ligarTarefas();
-  buscarTextosAgenda([...itens, ...deleg].filter(i=>i.andId && !i.resumo).map(i=>i.andId));
-  buscarMotivosPz([...itens, ...deleg].filter(i=>i.k && (i.fatal || i.antes) && !i.tc && !i.motivo && i.k.prazo===(i.antes||i.data)).map(i=>i.k));   // F427
-  buscarUltPz([...itens, ...deleg].filter(i=>i.todoSemMotivo).map(i=>i.k));
+  buscarTextosAgenda(itens.filter(i=>i.andId && !i.resumo).map(i=>i.andId));
+  buscarMotivosPz(itens.filter(i=>i.k && (i.fatal || i.antes) && !i.tc && !i.motivo && i.k.prazo===(i.antes||i.data)).map(i=>i.k));   // F427
+  buscarUltPz(itens.filter(i=>i.todoSemMotivo).map(i=>i.k));
 }
 // ══════════════════════════════════════════════════════════════════════════
 // F442 · REAGENDAR OS VENCIDOS DE UMA VEZ (proposta 1 do Todoist, aprovada pelo Paulo em 08.11.2026)
@@ -1300,7 +1277,10 @@ async function loteEtapaA(i){
 }
 async function loteEstrela(){
   const ks = casosDaSel(); if(!ks.length) return aviso("Nenhum caso aberto na seleção");
-  const liga = ks.some(k=>!k.importante), muda = ks.filter(k=>!!k.importante!==liga);
+  const liga = ks.some(k=>!k.importante), presas = liga ? [] : ks.filter(k=>marcadasDoCaso(k).length);   // F1397 · com anotação marcada, a estrela só sai pela lista dela
+  const muda = ks.filter(k=>!!k.importante!==liga && !presas.includes(k));
+  if(presas.length) aviso(`${presas.length} ${presas.length===1 ? "caso continua" : "casos continuam"} com a estrela: há anotação marcada. Clique na estrela do caso para ver e retirar.`);
+  if(!muda.length) return;
   const r = await Promise.allSettled(muda.map(k=>patchCaso(k.id, {importante:liga}).then(()=>{ k.importante = liga; })));
   const ok = muda.filter((k,i)=>r[i].status==="fulfilled");
   _sel.clear(); montarSidebar(); render();
@@ -1342,7 +1322,7 @@ function porClienteDia(g){
     return `<div class="ag-grupo-cli"><div class="ag-cli-cab cartao" data-cli="${its[0].cli.id}"><b>${esc(its[0].cli.nome)}</b> <span class="pl-n">${its.length}</span></div>`
       + linhaAgenda(p) + `<details class="ag-mais-cli"><summary title="outros itens deste cliente">+${resto.length}</summary>${resto.map(linhaAgenda).join("")}</details></div>`; }).join("");
 }
-function avisoSeMeuDia(planej){ return planej ? "" : avisoCRPS() + blocoDecadenciaDia(filtroDia); }   // F831
+// F1437 · avisoSeMeuDia saiu: a decadência e o aviso do CRPS ficam no Planejado
 // F295 · o resumo de ontem (Onda D do fluxo do To Do): no último dia útil, quantas anotações eu fiz, em quantos
 // clientes, e quem eu despachei, com a data de volta. Recolhido; abre no clique
 const ultimoDiaUtil = () => diaUtilAntes(somaDias(hoje(), -1));

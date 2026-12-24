@@ -67,9 +67,9 @@ const SUPA = "https://ficticio.supabase.co";
   await p.waitForTimeout(200);
   conf("clique no cartão do CPF abre o editor", await p.$('#ed-campo'));
 
-  // 2. o cartão do nascimento também
+  // 2. o cartão do nascimento também, pelo lápis (F1405 · o clique no valor copia)
   await abrir(CLI_CHEIO);
-  await p.click('.painel[data-p="0"].ativo #campo-dn');
+  await p.click('.painel[data-p="0"].ativo .cad-campo:has(#campo-dn) .cad-lap');
   await p.waitForTimeout(200);
   conf("clique no cartão do nascimento abre o editor", await p.$('#ed-campo'));
 

@@ -513,9 +513,9 @@ function pintarFicha(){
   // F29 · Lembretes só aparece depois da triagem (ou para quem já tem caso
   // ou lembrete ativo): cliente novo vê SÓ o Cadastro
   const temLemb = ks.length || triagemFechada(c) || lembretesDo(cliId).length;
-  // F277 · as Aposentadorias futuras saíram do menu (pedido do Paulo, 25.10.2026): quem pedia a aba abre o Cadastro, com o
-  // quadro Aposentadoria à vista e, havendo card, os cards abertos por cima
-  if(abaAtiva===9){ abaAtiva = 0; subCad = "identificacao"; _atendAberto.delete(cliId); if(lembretesDo(cliId).length) queueMicrotask(()=>verAposFuturas(cliId)); }
+  // F277 · as Aposentadorias futuras saíram do menu (pedido do Paulo, 25.10.2026): quem pedia a aba abre a janela
+  // Aposentadorias futuras, com o quadro Aposentadoria no alto (F1422)
+  if(abaAtiva===9){ abaAtiva = 0; subCad = "identificacao"; _atendAberto.delete(cliId); queueMicrotask(()=>verAposFuturas(cliId)); }
   else queueMicrotask(()=>{ const am = document.querySelector("#modal .apos-modal");   // a janela aberta acompanha o que mudou
     if(am && am.dataset.cli===cliId) am.innerHTML = conteudoAposFuturas(c); });
   // o dinheiro é do CLIENTE: a lista 💵 Pagamentos do To Do é ESTA aba, não um
@@ -562,7 +562,7 @@ function pintarFicha(){
     : unCli   // F1180 · a etapa fora do Casos (Orientação, Aposentadoria futura, Futura com contribuição) ao lado do nome
       ? `<span class="cli-st lemb" title="${esc(UN_TIT[unCli.etapa])}${lembCli.length ? ` · ${lembCli.length} lembrete${lembCli.length>1?"s":""} ativo${lembCli.length>1?"s":""}` : ""}">${esc(UN_ROT[unCli.etapa])}</span>`
     : lembCli.length && !unEt
-      ? `<span class="cli-st lemb" title="nenhum processo em andamento, mas o escritório avisa de tempos em tempos — veja o quadro Aposentadoria no Cadastro">Sem processo — ${lembCli.length} lembrete${lembCli.length>1?"s":""} ativo${lembCli.length>1?"s":""}</span>`
+      ? `<span class="cli-st lemb" title="nenhum processo em andamento, mas o escritório avisa de tempos em tempos — veja a aba Lembretes">Sem processo — ${lembCli.length} lembrete${lembCli.length>1?"s":""} ativo${lembCli.length>1?"s":""}</span>`
       : ksR.length && !precasosDe(c).some(p=>!p.so_lembrete)
         ? `<span class="cli-st inativo" title="nenhum trabalho em andamento para este cliente">Cliente inativo — ${ksR.length>1?`os ${ksR.length} casos`:"o único caso"} encerrado${ksR.length>1?"s":""}${encDesde?` (último em ${fmt(dataSP(encDesde))})`:""}</span>`
         : (n=>n?`<span class="cli-st atend" title="pré-caso em formação: gerar o caso é gerar a procuração e assinar o contrato — até lá, o cliente fica amarelo, na lista Escritório">${(v=>v.length===1 ? `Em formação · ${nomePc(v[0].especie)}` : `Em formação — ${n} pré-casos`)(precasosDe(c).filter(p=>!p.so_lembrete))}</span>`
@@ -597,12 +597,10 @@ function pintarFicha(){
   <div class="det-topo">
     <div class="linha1">
       <button class="cel-voltar so-cel" onclick="fecharFicha()" title="voltar para a lista">‹</button>
-      ${/* o nome e a bolinha abrem o mapa dos casos (pedido do Paulo): em
-           que lista está cada um, e um clique leva direto ao processo */""}
       <span class="cli-bloco"><span class="cli-casos" title="clique para copiar o nome">
         ${(u=>u?`<img class="avatar foto-zap" src="${esc(u)}" alt="foto de ${esc(c.nome)} no WhatsApp" title="foto do WhatsApp — clique para ampliar" onclick="verFotoGrande(this.src)">`
-          :`<span class="avatar" style="--av:${corDoNome(c.nome)}">${esc(c.nome[0])}</span>`)(fotoDoCliente(c.id))}<h2 onclick="copiar('${escJs(c.nome)}','Nome copiado')">${esc(c.nome)}</h2>
-        <span class="cli-casos-seta" role="button" title="ver os casos deste cliente e em que lista está cada um" onclick="menuCasosDoCliente(event,'${cliId}')">▾</span>${/* F1180 · a etapa fora do Casos ao lado do nome */ (unCli || formCli) && temaV10() && !celular() ? stCli : ""}
+          :`<span class="avatar" style="--av:${corDoNome(c.nome)}" title="${/* F1427 · sem foto, a inicial ocupa o lugar dela; quando o telefone é de quem fala pelo cliente, a foto não é a dele (F340) */
+            (D.zapFicha||[]).some(z=>z.cliente_id===c.id && z.contato_nome) ? "sem foto: outra pessoa escreve pelo telefone deste cliente" : "sem foto do cliente no WhatsApp"}">${esc(c.nome[0])}</span>`)(fotoDoCliente(c.id))}<span class="cli-nm"><span class="cli-nml"><h2 onclick="copiar('${escJs(c.nome)}','Nome copiado')">${esc(c.nome)}</h2>${/* F1180 · a etapa fora do Casos ao lado do nome */ (unCli || formCli) && temaV10() && !celular() ? stCli : ""}</span>${/* F1423 · a idade na coluna do nome, à direita da foto; a lista dos casos abre só pela aba Casos ▾ (Paulo, 23.12.2026) */idadeHtml(c.dn)}</span>
       </span>${temaV10() && celular() ? linhaAdvogado(c, chipParceria(c, ks)) : ""}</span>
       ${/* F278 · o copiar o nome volta ao lado do nome (pedido do Paulo, 25.10.2026) */""}
       ${/* F101 · a parceria ao lado do nome, só quando existe: quem abre a
@@ -631,7 +629,7 @@ function pintarFicha(){
       ${/* abas em pivot claro (espec. 7.2): texto limpo, sem emoji de ícone */""}
       ${/* Documentos saiu do menu (08.98): ele é passo do atendimento, e o
            atendimento começa no Cadastro — o botão está lá dentro */""}
-      <button class="mt ${abaAtiva===0?"on":""}" data-vv="0">Identificação${pontoAba(casoSel && D.casoPorId.get(casoSel), "cad")}</button>
+      <button class="mt ${abaAtiva===0?"on":""}" data-vv="0">Identificação${/* F1413 · sem aviso de dado que falta: a tela abre com a porcentagem do cadastro (Paulo, 23.12.2026) */""}</button>
       ${/* ⚖️ F48 · sempre visível: cliente sem análise vê o convite a fazer
            a primeira — é assim que o histórico começa a existir */""}
       ${/* F171 · a Análise de Direito mudou-se para dentro do Cadastro */""}
@@ -646,11 +644,11 @@ function pintarFicha(){
       ${/* F668 · a aba Pré-caso saiu (onda 1, 21.11.2026): o pré-caso é caso em formação, no Casos ▾;
            sem caso nem pré-caso, o advogado vê o ＋ Pré-caso */""}
       ${/* F1168 · o item Pré-caso saiu do menu (pedido do Paulo, 10.12): o pré-caso aparece em Casos como "Em formação", e o Novo pré-caso mora lá */""}
-      ${ksR.length || pcDaFicha(c).n || (!soIdentificacao() && podeAtender()) ? `<button class="mt mt-proc ${abaAtiva===2?"on":""}" id="btn-processos"
+      ${ksR.length || pcDaFicha(c).n || !soIdentificacao() ? `<button class="mt mt-proc ${abaAtiva===2 || abaAtiva===ABA_UNIDADE?"on":""}" id="btn-processos"
         title="${(kk=>kk?"caso aberto: "+esc(tituloCaso(kk)):"escolher o caso do cliente")(casoSel&&D.casoPorId.get(casoSel))}">Casos${
-          (n=>n>1?` (${n})`:"")(processosDe(ksR).length + pcDaFicha(c).lista.length)} ▾</button>` : ""}
+          (n=>n>1?` (${n})`:"")(processosDe(ksR).filter(k=>k.fase!=="encerrado").length + pcDaFicha(c).lista.length + (etapaUnidade(cliId) ? 1 : 0))}${/* F1415 · o número conta só o que está em andamento: o encerrado segue no menu, sem inflar o Casos (n) */""} ▾</button>` : ""}
       ${/* F1180 · a aba da etapa (Orientação, Futura): a unidade visual do cliente sem caso em andamento */""}
-      ${(u=>u ? `<button class="mt mt-un ${abaAtiva===ABA_UNIDADE?"on":""}" data-vv="${ABA_UNIDADE}" title="${esc(UN_ROT[u.etapa])}">${UN_ABA[u.etapa]}</button>` : "")(etapaUnidade(cliId))}
+      ${/* F1416 · a aba da etapa saiu do menu: a Futura (e a Orientação) é item da lista de Casos ▾ (pedido do Paulo, 24.12.2026) */""}
       ${/* P3 · a aba Prazos junta as datas de todos os casos e as do cliente (decisão do Paulo, 31.10.2026) */""}
       ${(z=>`<button class="mt ${abaAtiva===5?"on":""}" data-vv="5">Lembretes${z.total?` <span class="mt-pzn">${z.total}</span>`:""}${z.venc?` <span class="mt-pzv">${z.venc} vencido${z.venc>1?"s":""}</span>`:""}</button>`)((()=>{ try{ return prazosDoCliente(cliId); }catch(e){ return {total:0, venc:0}; } })())}
       ${/* F170 · Perícias só com perícia AGENDADA (de hoje em diante, não
@@ -667,7 +665,7 @@ function pintarFicha(){
     ${temaV10() && celular() ? (k=>`${celAbasHtml(c, ks, k,
       evs.some(e=>dataSP(e.data_hora)>=hoje() && e.status!=="cancelada"), !!(pagK.length || pgs.length))}${celInicio ? celGradeHtml(c, k, {andsVis, evs, pgs, temHon: !!(ks.length || pagK.length || pgs.length)}) : ""}`)(casoSel && D.casoPorId.get(casoSel)) : ""}
     ${/* F1079 · o Próximo passo no alto de toda a ficha; no Caso e em Lembretes ele já está na tela */""}
-    ${abaAtiva!==2 && abaAtiva!==5 && abaAtiva!==ABA_UNIDADE && !soIdentificacao() ? `<div class="fx-px">${(()=>{ try{ return maProximo(cliId); }catch(e){ return ""; } })()}</div>` : ""}
+    ${/* F1415 · a linha Próximo passo saiu do alto da ficha (pedido do Paulo, 24.12.2026): as mesmas datas seguem em Lembretes (prazosDoCliente) */""}
   </div>
 
   <div class="painel ${abaAtiva===0?"ativo":""}" data-p="0">
@@ -726,7 +724,7 @@ function pintarFicha(){
           // comentário fixo, os prazos em quadros e só então o trabalho.
           const v10 = temaV10();
           const menu = `<div class="sub-menu${v10?" menu-andamentos":""}" style="width:100%">
-          <button class="${aba==="escritorio"?"on":""}" onclick="irSubAba('escritorio')">${v10?"Escritório":"Andamentos do Escritório"}</button>
+          <button class="${aba==="escritorio"?"on":""}" onclick="irSubAba('escritorio')">${v10?"Escritório":"Anotações do escritório"}</button>
           ${temINSS?`<button class="${cls("inss",faseEncerrada(k,"pat"))}" onclick="irSubAba('inss')">${v10?"INSS":"Andamentos INSS"}${v10Cel?"":rot(comentariosPat(andsVis).length, abaPatArquivada(k), faseEncerrada(k,"pat"))}</button>`:""}
           ${temCRPS?`<button class="${cls("crps",faseEncerrada(k,"crps"))}" onclick="irSubAba('crps')">${v10Cel?"CRPS":"CRPS"}${v10Cel?"":rot(crpsTotalEventos(k), abaCrpsArquivada(k), faseEncerrada(k,"crps"))}</button>`:""}
           ${temCNJ?`<button class="${cls("cnj",faseEncerrada(k,"cnj"))}" onclick="irSubAba('cnj')">${v10?"Judicial":"Andamentos do CNJ"}${v10Cel?"":rot((k.datajud&&k.datajud.ultimo)||andamentosPje(andsVis).length, abaCnjArquivada(k), faseEncerrada(k,"cnj"))}</button>`:""}
@@ -739,7 +737,7 @@ function pintarFicha(){
         // de escrever em cima e os andamentos embaixo
         // F155 · o comentário fixo atravessa as duas colunas, em itálico, logo
         // acima delas: é a primeira coisa que se lê ao abrir o caso
-        ? `${faixaFixo(k) /* F1249 · o comentário fixo no alto do caso, em destaque (pedido do Paulo, 13.12.2026) */}${ehPreCaso(k) ? "" /* F1171 · o caso em formação dispensa o cartão da espécie */ : cartaoDoCaso(k)}${barraPergunteIA(k) /* F1248 · abaixo do cartão da espécie (pedido do Paulo, 13.12) */}<div class="caso-2col caso-3col${!celular() && dirOculta() ? " dir-oculta" : !celular() && esqOculta() ? " esq-oculta" : ""}">${semMenu && !esqOculta() ? `<button type="button" class="caso-dir-alca" aria-expanded="${!dirOculta()}" title="${dirOculta() ? "mostrar os andamentos" : "recolher os andamentos"}" onclick="dirAlternar()"><span aria-hidden="true">${dirOculta() ? "‹" : "›"}</span><span class="sr-only">${dirOculta() ? "Mostrar os andamentos" : "Recolher os andamentos"}</span></button>` : ""}<aside class="caso-esq" aria-label="O caso">${/* F278 · três colunas (pedido do Paulo, 25.10.2026): o caso à esquerda, os andamentos no meio e os prazos à direita; com o WhatsApp aberto, os prazos descem para baixo do caso */""}${/* F1099 · Prazos e tarefas no lugar da espécie; o Próximo passo saiu (pedido do Paulo, 05.12.2026) */""}${quadroTarefas(k)}${caixaArquivos(k) /* F1249 · cartão Arquivos abaixo de Prazos e tarefas */}${ehPreCaso(k) ? cartaoDocsImprimir(k) : ""}${(h=>h && !lcNivel(k.id) ? h.replace('<section class="outras-abas"', '<section class="outras-abas" hidden') : h)(painelOutrasAbas(k))}${quadroDoAtendimento(k)}</aside>
+        ? `${faixaFixo(k) /* F1249 · o comentário fixo no alto do caso, em destaque (pedido do Paulo, 13.12.2026) */}${ehPreCaso(k) ? "" /* F1171 · o caso em formação dispensa o cartão da espécie */ : cartaoDoCaso(k)}${barraPergunteIA(k) /* F1248 · abaixo do cartão da espécie (pedido do Paulo, 13.12) */}<div class="caso-2col caso-3col${!celular() && dirOculta() ? " dir-oculta" : !celular() && esqOculta() ? " esq-oculta" : ""}">${semMenu && !esqOculta() ? `<button type="button" class="caso-dir-alca" aria-expanded="${!dirOculta()}" title="${dirOculta() ? "mostrar os andamentos" : "recolher os andamentos"}" onclick="dirAlternar()"><span aria-hidden="true">${dirOculta() ? "‹" : "›"}</span><span class="sr-only">${dirOculta() ? "Mostrar os andamentos" : "Recolher os andamentos"}</span></button>` : ""}<aside class="caso-esq" aria-label="O caso">${/* F278 · três colunas (pedido do Paulo, 25.10.2026): o caso à esquerda, os andamentos no meio e os prazos à direita; com o WhatsApp aberto, os prazos descem para baixo do caso */""}${/* F1099 · Prazos e tarefas no lugar da espécie; o Próximo passo saiu (pedido do Paulo, 05.12.2026) */""}${quadroTarefas(k)}${caixaArquivos(k) /* F1249 · cartão Arquivos abaixo de Prazos e tarefas */}${quadroAnalises(k)}${ehPreCaso(k) ? cartaoDocsImprimir(k) : botaoEncerrarEsq(k) /* F1411 · no caso, o Encerrar fecha a coluna */}${(h=>h && !lcNivel(k.id) ? h.replace('<section class="outras-abas"', '<section class="outras-abas" hidden') : h)(painelOutrasAbas(k))}${quadroDoAtendimento(k)}</aside>
            <div class="caso-dir${v10 && aba==="escritorio" && dashLigado() ? " db-recolhido" : ""}">${semMenu && !dirOculta() ? `<button type="button" class="caso-esq-alca" aria-expanded="${!esqOculta()}" title="${esqOculta() ? "mostrar os prazos e o cartão do caso" : "recolher os prazos e o cartão do caso"}" onclick="esqAlternar()"><span aria-hidden="true">${esqOculta() ? "›" : "‹"}</span><span class="sr-only">${esqOculta() ? "Mostrar os prazos e o cartão do caso" : "Recolher os prazos e o cartão do caso"}</span></button>` : ""}${bannerAClassificar(k)}${semMenu ? "" : menu}${v10Cel ? alertaVencidoCel(k) : ""}${/* F242 · as abas vêm antes do campo de escrever, e nas abas dos portais (INSS, Recurso, Judicial) o campo some: lá não se escreve andamento (pedido do Paulo, 18.10.2026) */""}${/^(inss|crps|cnj)$/.test(aba) || (v10 && aba==="escritorio" && dashLigado()) ? "" : composerCaso(k)}${/* F486 · o cartão do Escritório fica abaixo do campo de escrever (pedido do Paulo, 09.11.2026) */""}${v10 && aba==="escritorio" && dashLigado() ? dashboardLado(k, andsVis, painelDaAba()) : painelDaAba()}</div>${(faixaPrazos(k), "")/* F666 · o quadro saiu do Caso (fica no menu Prazos); a lista segue montada para a janela lateral do prazo */}</div>`
         : `${menu}${blocoFatos(k)}${/* F236 · o que o atendimento decidiu vale também no clássico, o visual padrão da equipe */""}${quadroDoAtendimento(k, true)}${painelDaAba()}`);
           function painelDaAba(){ return aba==="cnj" ? abaComProcessos(k, "cnj", ()=>painelCNJ(k, andsVis)) : aba==="crps" ? abaComProcessos(k, "crps", ()=>painelCRPS(k))
@@ -752,7 +750,7 @@ function pintarFicha(){
   </div>
 
   <div class="painel ${abaAtiva===5?"ativo":""}" data-p="5">
-    ${abaAtiva===5 ? barraCliIA(cliId, casoSel, "lembretes") + painelPrazosCliente(cliId) + `<div class="pz-rodape">${pzConcluidos()}${formNovoLembrete(c)}</div>` : ""}
+    ${abaAtiva===5 ? barraCliIA(cliId, casoSel, "lembretes") + painelPrazosCliente(cliId) + `<div class="pz-rodape">${pzConcluidos()}${formNovoLembrete(c)}<button type="button" class="btn-mini pz-apos" onclick="verAposFuturas('${cliId}')" title="a data provável de cada aposentadoria, os avisos e os cards do To Do">Aposentadorias</button></div>` : ""}
   </div>
 
   <div class="painel ${abaAtiva===ABA_UNIDADE?"ativo":""}" data-p="${ABA_UNIDADE}">
@@ -819,11 +817,13 @@ function pintarFicha(){
     // décima terceira linha o texto ficava escondido E sem rolagem — não dava
     // para reler o começo do próprio relato. Aqui o overflow é decidido pela
     // altura EFETIVA, então vale para qualquer teto, em qualquer tela.
-    const crescer=()=>{ campoAnd.style.height="auto";
+    const crescer=()=>{
+      if(campoAnd.closest(".an-esc") && CSS.supports("field-sizing", "content")){ campoAnd.style.height=""; return folgaComposer(); }   // F1391 · cresce pelo CSS
+      campoAnd.style.height="auto";
       campoAnd.style.height=Math.min(campoAnd.scrollHeight, celular()?110:220)+"px";
       campoAnd.style.overflowY = campoAnd.scrollHeight>campoAnd.clientHeight ? "auto" : "hidden";
       folgaComposer(); };
-    campoAnd.onkeydown=e=>{
+    if(!campoAnd.closest(".an-esc")) campoAnd.onkeydown=e=>{   // F1391 · no campo único, o Enter é do componente
       if(e.key==="Enter" && !e.shiftKey){ e.preventDefault();
         document.querySelector(".escrever button[onclick^='novoAndamento']").click(); }
     };
@@ -835,7 +835,7 @@ function pintarFicha(){
     const cxEsc = campoAnd.closest(".escrever");
     if(cxEsc){
       const abrirEsc = ()=>{ if(!cxEsc.classList.contains("esc-aberto")){
-        cxEsc.classList.add("esc-aberto");
+        cxEsc.classList.add("esc-aberto","escrevendo");
         if(campoAnd.dataset.dica) campoAnd.placeholder = campoAnd.dataset.dica;   // F260 · a dica longa só com o quadro aberto
         setTimeout(()=>{
           folgaComposer();
@@ -849,8 +849,8 @@ function pintarFicha(){
           }
         },0); } };
       const fecharEsc = ()=>{
-        if(campoAnd.value.trim() || cxEsc.contains(document.activeElement)) return;
-        cxEsc.classList.remove("esc-aberto");
+        if(campoAnd.value.trim() || cxEsc.contains(document.activeElement) || cxEsc.classList.contains("modo-tf")) return;
+        cxEsc.classList.remove("esc-aberto","escrevendo"); if(cxEsc.classList.contains("esc-mais-on")) escMais(false);
         campoAnd.placeholder = "Escrever no caso…";
         // as caixas que a barra abriu vão junto: sozinhas na tela, sem o botão
         // que as fecha (ele mora na barra), viravam painéis órfãos
@@ -861,13 +861,15 @@ function pintarFicha(){
         setTimeout(folgaComposer,0);
       };
       // F247 · os botões de um clique do campo fechado não abrem o campo: abrir empurrava o botão antes do clique
-      const abrirSeNaoUmClique = e=>{ if(!(e.target.closest && e.target.closest(".tipo-sr,.tipo-pc"))) abrirEsc(); };
+      // F1390 · no celular o campo abre depois do toque terminar: aberto antes, o toque caía no botão do pé (Pedir) que surgia sob o dedo
+      const abrirNoToque = ()=>{ celular() ? setTimeout(abrirEsc) : abrirEsc(); };
+      const abrirSeNaoUmClique = e=>{ if(!(e.target.closest && e.target.closest(".tipo-sr,.tipo-pc,.esc-reg,.esc-grav"))) abrirNoToque(); };
       cxEsc.addEventListener("mousedown", abrirSeNaoUmClique);
-      cxEsc.addEventListener("touchstart", abrirSeNaoUmClique, {passive:true});
-      campoAnd.addEventListener("focus", abrirEsc);
+      campoAnd.addEventListener("focus", abrirNoToque);
       // 150ms: tempo de o clique terminar (mouseup + click) antes de decidir
       cxEsc.addEventListener("focusout", ()=>setTimeout(fecharEsc, 150));
       // F182 · a frase "Ao registrar" acompanha cada clique e cada letra
+      cxEsc.addEventListener("click", e=>{ const b = e.target.closest("[data-pc]"); if(b) pclPaAcao(cxEsc, b, b.dataset.pc); });   // F1391
       ["click","input","change"].forEach(ev=>cxEsc.addEventListener(ev, ()=>setTimeout(pintarFrase)));
       pintarFrase();
     }
@@ -886,7 +888,7 @@ function pintarFicha(){
       const rasc=lerRascunho(kAtual.id);
       if(rasc && !campoAnd.value){
         campoAnd.value=rasc;
-        if(cxEsc) cxEsc.classList.add("esc-aberto");   // com texto, as ferramentas ficam à mão
+        if(cxEsc) cxEsc.classList.add("esc-aberto","escrevendo");   // com texto, as ferramentas ficam à mão
         pintarPrazoDoTexto(kAtual); pintarSugestoes(kAtual);
       }
       verDescartar(); crescer();
@@ -1027,20 +1029,22 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
   if(tela && cd==="identificacao") cd = "pa";   // F1173 · a trilha única começa no Primeiro atendimento e segue para a Análise   // F1172 · a tela do Atender é uma etapa só: a Análise de Direito, com o Primeiro atendimento dentro
   if(tela) for(const v of Object.keys(vis)) if(v!=="identificacao" && !ATEND_SUBS.has(v)) vis[v] = false;
   if(soIdentificacao()) for(const v of Object.keys(vis)) vis[v] = v==="identificacao";   // F249 · primeiro acesso; F355 · e o nível 1
+  // F1169 · o Atender mora no caso em formação (Casos), não na Identificação
+  const btAtend = soIdentificacao() || !podeAtender() || pcsVivos.length ? "" : `<button class="trilho-mais atend-novo"
+        title="abrir um atendimento novo — pode virar caso novo ou só lembrete"
+        onclick="novoAtendimento('${c.id}')">+ atendimento</button>`;
   return `
     ${tela ? cabecalhoAtendimento(c, cd, vis) : ""}
-    <div class="sub-menu" style="width:100%">
+    ${/* F1413 · na Identificação a linha repetia o menu e saiu (Paulo, 23.12.2026); o + atendimento foi para o cartão da porcentagem */""}
+    ${cd==="identificacao" ? "" : `<div class="sub-menu" style="width:100%">
       ${/* F277 · fora da tela de atendimento, o Cadastro é só a Identificação (pedido do Paulo); o que se abriu por um atalho
            (Documentos pelo "Nas outras abas") aparece enquanto está aberto */""}
       ${SUB_CAD.filter(([v])=>vis[v] && !tela && (v==="identificacao" || v===cd))
         .map(([v,r])=>`<button class="${cd===v?"on":""}" onclick="irSubCad('${v}')">${r}${
         v==="direito"&&analisesDe(c.id).length?` (${analisesDe(c.id).length})`:""}${
         v==="anotacoes"&&semCaso?` <span class="meio-sub">•</span>`:""}</button>`).join("")}
-      ${soIdentificacao() || !podeAtender() ? "" : !pcsVivos.length ? `<button class="trilho-mais atend-novo" style="align-self:center;margin-left:auto"
-        title="abrir um atendimento novo — pode virar caso novo ou só lembrete"
-        onclick="novoAtendimento('${c.id}')">+ atendimento</button>`
-        : ""}${/* F1169 · o Atender mora no caso em formação (Casos), não na Identificação */""}
-    </div>
+      ${btAtend}
+    </div>`}
     ${/* F176 · cliente mantido em Escritório: as três saídas no topo */""}
     ${/* F220 · na tela de atendimento o Desfecho e a Documentos fazem o papel da barra */""}
     ${!tela && (cd==="anotacoes"||cd==="direito") && (!ks.some(k=>k.fase!=="encerrado") || ks.some(k=>k.fase==="escritorio") || pcsVivos.length>0)
@@ -1057,43 +1061,7 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
          data que chega, não dado de cadastro (pedido do Paulo) */""}
     ${civilDoDossieCaixa(c)}
     ${qualificacaoCaixa(c)}
-    ${fichaIdentificacao(c, creds)}
-    ${(()=>{
-      return `
-    ${/* segundo cartão: quem este cliente é para o INSS e a quem ele se liga.
-         Eram três blocos soltos, cada um com moldura própria, empilhados
-         abaixo do cartão. Agora falam a mesma língua visual do de cima. */""}
-    ${/* F164 · o cartão inteiro só abre no ＋ (pedido do Paulo: tela limpa) */""}
-    ${/* F1167 · Parentes e amigos subiu para o lado do Contato (36-ficha) */""}
-    <details id="mais-opcoes" style="margin-top:14px"><summary style="cursor:pointer;color:var(--cinza)"><span class="cad-ic">${CAD_IC.engren}</span> Observações, pasta do Drive e agendamento</summary>
-      ${/* F23 · a credencial saiu daqui (a senha do Meu INSS já se cadastra no
-           próprio campo da grade). No lugar, o registro avulso: a observação
-           que não é andamento de caso nenhum — "prefere ligação de tarde",
-           "surdo do ouvido esquerdo", "quem ajuda é o sobrinho José". */""}
-      <div class="form-linha" style="margin-top:8px">
-        <input id="ra-texto" placeholder="registrar algo avulso sobre o cliente (não é andamento de caso)"
-          style="flex:1;min-width:240px"
-          onkeydown="if(event.key==='Enter'){event.preventDefault();novoRegistroAvulso('${c.id}');}">
-        <button onclick="novoRegistroAvulso('${c.id}')">Registrar</button>
-      </div>
-      ${((c.campos||{}).registros||[]).length ? anHtml("reg-"+c.id, ()=>anDeLista(((c.campos||{}).registros||[]).map((r, i)=>({em:r.em, autor_id:r.quem, texto:r.texto,
-        itens:r.quem===eu.id ? [anIt("Apagar", `apagarRegistroAvulso('${c.id}',${i})`, " perigo")] : []}))), {casos:[], dias:AN_DIAS}) : ""}
-      <div class="form-linha">
-        <input id="pd-url" placeholder="colar o link da pasta deste cliente no Drive (opcional — sem link, a busca é pelo nome)"
-          value="${esc((c.campos||{}).pasta_drive||"")}" style="flex:1;min-width:260px">
-        <button onclick="salvarPasta('${c.id}')" title="Vincular pasta">Vincular<span class="sr-only"> pasta</span></button>
-      </div>
-      <div class="form-linha" style="align-items:center">
-        <span style="font-size:13px;color:var(--cinza)">${CAD_IC.agenda} Agendar atendimento:</span>
-        <select id="ag-tipo"><option value="002">002: cliente antigo</option><option value="001">001: cliente novo</option></select>
-        <input type="date" id="ag-data"><input type="time" id="ag-hora" value="09:00">
-        <button onclick="agendarAtendimento('${c.id}')" aria-label="Abrir no Google Agenda">${iconeFonte("gcal")} Abrir</button>
-        <button class="btn-mini" onclick="irSubCad('documentos')"
-          title="a lista do benefício, sugerida pelo sistema — marcar, imprimir e cada item vira checklist do caso">${CAD_IC.doc} documentos para trazer</button>
-      </div>
-      <p style="margin-top:8px;font-size:12px;color:var(--cinza)">Toda visualização de senha é registrada (quem e quando).</p>
-    </details>`;
-    })()}`}
+    ${fichaIdentificacao(c, creds, btAtend)}`}
     ${/* F1169 · os cartões da formação (documentos, assinaturas, Criar e Encerrar) moram na tela de formação, aberta pelo Atender */""}
     ${tela && cd==="direito" ? (q=>{ const k = q && q.caso_id && D.casoPorId.get(q.caso_id); return k ? `<div class="pcf-na-tela">${gerarPcHtml(k)}</div>` : ""; })(preCasoAberto(c)) : ""}
     ${tela ? conversaAtendimento(c) : ""}`;
@@ -1201,13 +1169,12 @@ function conversaAtendimento(c){
   const pc = preCasoAberto(c), n = anNotas(linhasDoAtendimento(c, pc), []).length;
   // F283 · no modo atendimento as anotações ficam abertas, fixas à direita em todos os passos (pedido do Paulo, 26.10.2026)
   return `<details class="atend-conversa${notasAbertas() ? "" : " gaveta-fechada"}" id="atend-conversa" open ondragover="event.preventDefault()" ondrop="probSoltar(event)">
-    <summary>Anotações do atendimento${n?` (${n})`:""} <span class="meio-sub">@nome avisa a pessoa</span></summary>
+    <summary>Anotações${n?` (${n})`:""} <span class="meio-sub">@nome avisa a pessoa</span></summary>
     <div class="atend-conv-corpo">
-      ${/* F283b · o campo de escrever primeiro e maior; as anotações no componente único; os documentos em bloco próprio */""}
-      <div class="atend-conv-nova"><textarea id="atend-nota" rows="6" placeholder="Anote o que deve ser feito. Arraste aqui uma pendência; @Amanda avisa a Amanda"></textarea>
-        <button type="button" class="adr-bt adr-primario" onclick="notaDoAtendimento('${c.id}')">Anotar</button>
-        ${botaoGravarAtend()}</div>
-      <div class="atend-bloco"><h4>Anotações</h4>${anHtmlFicha("atend-"+c.id, c, ()=>linhasDoAtendimento(c, preCasoAberto(c)), {casos:pc && pc.caso_id ? [pc.caso_id] : []})}</div>
+      ${/* F283b · o campo de escrever primeiro (F1390 · cresce com o texto); as anotações no componente único; os documentos em bloco próprio */""}
+      ${anEscrever("Escrever no atendimento", `id="atend-nota" title="Arraste aqui uma pendência para anotá-la"`, `onclick="notaDoAtendimento('${c.id}')"`)}
+      <div class="atend-conv-nova">${botaoGravarAtend()}</div>
+      <div class="atend-bloco">${anHtmlFicha("atend-"+c.id, c, ()=>linhasDoAtendimento(c, preCasoAberto(c)), {casos:pc && pc.caso_id ? [pc.caso_id] : []})}</div>
       ${atalhosDossie(c)}
     </div></details>
     <button type="button" class="atend-aba-notas" onclick="atendNotas()" aria-controls="atend-conversa" aria-expanded="${notasAbertas()}">Anotações</button>`;

@@ -418,20 +418,17 @@ function exploracaoDireito(c, ks){
 function consideracoesDe(c){ return ((c.campos||{}).consideracoes)||[]; }
 async function addConsideracao(cliId){
   const c = D.cliPorId.get(cliId), el = document.getElementById("adx-cons"); if(!c || !el) return;
-  const texto = el.value.trim(); if(!texto) return aviso("Escreva a consideração");
-  const campos = {...(c.campos||{}), consideracoes:[...consideracoesDe(c), {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], texto}]};
+  const texto = el.value.trim(), imp = anImp(el); if(!texto) return aviso("Escreva a anotação");
+  const campos = {...(c.campos||{}), consideracoes:[...consideracoesDe(c), {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], texto, ...impDe(imp)}]};
   try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos})}); }
   catch(e){ return aviso("Não foi possível guardar — tente de novo"); }
-  c.campos = campos; el.value = ""; repintarFicha();
+  c.campos = campos; el.value = ""; anImpPoe(el, false); if(imp) await estrelaSincronizar(cliId); repintarFicha();
 }
+// F1390 · o campo e a lista juntos, como nas demais telas, ao lado de todos os passos da análise
 function caixaConsideracoes(c){
-  return `<section class="adx-sec"><h3>Minhas considerações</h3>
-    <textarea id="adx-cons" rows="3" placeholder="O que a leitura dos documentos mostrou, o que conferir, o que pedir ao cliente…"
-      style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--borda);border-radius:8px;font:inherit;font-size:14px;line-height:1.5;resize:vertical;background:var(--branco,#fff)"></textarea>
-    <div class="form-linha" style="justify-content:flex-end"><button type="button" class="adr-bt adr-primario" onclick="addConsideracao('${c.id}')" title="Adicionar consideração">Adicionar<span class="sr-only"> consideração</span></button></div></section>`;
-}
-function listaConsideracoes(c){
-  return `<section class="adx-sec adx-lado-cons"><h3>Considerações</h3>${anHtml("cons-"+c.id, ()=>anDeLista(consideracoesDe(c)), {casos:[], dias:AN_DIAS, vazio:"Nenhuma ainda."})}</section>`;
+  return `<section class="adx-sec adx-lado-cons"><h3>Anotações da análise</h3>
+    ${anEscrever("Escrever na análise", `id="adx-cons" title="O que a leitura dos documentos mostrou, o que conferir, o que pedir ao cliente"`, `onclick="addConsideracao('${c.id}')"`)}
+    ${anHtml("cons-"+c.id, ()=>anDeLista(consideracoesDe(c).map((n, i)=>({...n, est:anEstJs(c.id, "consideracoes", n, i)}))), {casos:[], dias:AN_DIAS, vazio:"Nenhuma anotação ainda."})}</section>`;
 }
 // ══════════════════════════════════════════════════════════════════════════
 // F217 · ANÁLISE POR BENEFÍCIO: o que se marca no Primeiro atendimento abre

@@ -102,7 +102,7 @@ function renderCardsApos(){
   const todos = cardsApos(), hs = [["vencido","Vencidos"],["90","Até 90 dias"],["ano","Até um ano"],["depois","Depois"],["sem","Sem data"],["todos","Todos"]];
   const n = Object.fromEntries(hs.map(([h])=>[h, h==="todos" ? todos.length : todos.filter(l=>horizonteDoCard(l)===h).length]));
   const sel = _cardsFiltro || (n.vencido ? "vencido" : "90"), lista = (sel==="todos" ? todos : todos.filter(l=>horizonteDoCard(l)===sel)).slice().sort((a, b)=>String(a.proximo_em||"9999").localeCompare(String(b.proximo_em||"9999")));
-  document.getElementById("sub-lista").textContent = `${todos.length} cards ativos, mantidos pela sincronização com o To Do; o card abre a ficha no Cadastro, com o quadro Aposentadoria`;
+  document.getElementById("sub-lista").textContent = `${todos.length} cards ativos, mantidos pela sincronização com o To Do; o card abre a ficha com a aposentadoria futura`;
   const porEtapa = APOS_ETAPAS.map(([e, rot])=>[e, rot, lista.filter(l=>etapaDoCard(l)===e)]).filter(x=>x[2].length);
   document.getElementById("conteudo-meio").innerHTML = `<div class="filtros">${hs.map(([h, rot])=>`<button class="fchip${sel===h?" on":""}" data-horiz="${h}" onclick="_cardsFiltro='${h}';render()">${rot} (${n[h]})</button>`).join("")}</div>`
     + (porEtapa.map(([e, rot, ls])=>`<h3 class="secao">${esc(rot)} (${ls.length})</h3>${ls.map(cartaoApos).join("")}`).join("") || "<p class='meio-sub'>Nenhum card neste horizonte.</p>");
@@ -137,7 +137,7 @@ function painelLembretes(c, naJanela){
         ${c.telefone?`<button class="btn-mini" onclick="zapAvisoLembrete('${l.id}')" title="abre o WhatsApp com a mensagem pronta e registra o aviso">${iconeFonte("zap")}</button>`:""}
         ${c.telefone ? btEnviarZap(c.id, `'${l.id}'`, "btn-mini", "enviarAvisoLembrete") : ""}
         <button class="btn-mini" onclick="copiar(${esc(JSON.stringify(msgLembrete(l,c)))},'Mensagem copiada 💬')" title="copiar msg"><span aria-hidden="true">Copiar</span><span class="sr-only">copiar msg</span></button>
-        <span class="lembrar-caixa">adiar para <input type="date" min="${hoje()}" onchange="adiarLembrete('${l.id}',this.value)"></span>
+        <span class="lembrar-caixa">adiar para <input type="date" min="${hoje()}" onchange="this.value>hoje()&&adiarLembrete('${l.id}',this.value)"></span>
         <button class="btn-mini" style="margin-left:auto" onclick="desligarLembrete('${l.id}')"
           title="desliga sem apagar — o histórico de avisos fica guardado">✕ desligar</button>
       </div>
@@ -349,7 +349,7 @@ function cartaoLembrete(l){
         onclick="event.stopPropagation();zapAvisoLembrete('${l.id}')">📲</button>`:""}
       <span class="lembrar-caixa" onclick="event.stopPropagation()" title="adiar">🗓
         <input type="date" min="${hoje()}" value="${l.proximo_em||""}"
-          onchange="adiarLembrete('${l.id}',this.value)"></span>
+          onchange="this.value>hoje()&&adiarLembrete('${l.id}',this.value)"></span>
     </div>`;
 }
 // migração combinada com o Paulo: os casos de 🙏 Aposentadorias Futuras que
@@ -1063,7 +1063,7 @@ function notasSemRepeticao(notas){
 const notasDoTodo = c => ((c.campos||{}).atendimento||[]).some(n=>n.origem==="todo");
 async function anotarNoDireito(cliId){
   const c = D.cliPorId.get(cliId), ta = document.getElementById("ad-anot"); if(!c || !ta) return;
-  const texto = (ta.value||"").trim(); if(!texto) return aviso("Escreva a anotação");
+  const texto = (ta.value||"").trim(), imp = anImp(ta); if(!texto) return aviso("Escreva a anotação");
   // integração · com caso ativo, o andamento da Análise vai para o caso (com
   // a marca "⚖️ Análise ·"), onde a equipe o lê; sem caso, segue no cadastro
   // F226 · no pré-caso a análise segue como anotação do atendimento (onda 3 a leva à linha)
@@ -1073,20 +1073,21 @@ async function anotarNoDireito(cliId){
     let and;
     try{
       [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-        body:JSON.stringify({caso_id:k.id, autor_id:eu.id, origem:"app", publico:false, texto:`⚖️ Análise · ${texto}`})})||[];
+        body:JSON.stringify({caso_id:k.id, autor_id:eu.id, origem:"app", publico:false, texto:`⚖️ Análise · ${texto}`, ...impDe(imp)})})||[];
     }catch(e){ return aviso("Não foi possível guardar o andamento — tente de novo"); }
     if(and){ and.andamentos_lidos=[{colaborador_id:eu.id}]; (D._andsFicha=D._andsFicha||[]).unshift(and); }
+    anImpPoe(ta, false); if(imp) await impGravou(cliId, and);
     aviso(`Andamento guardado no caso ${tituloCaso(k)}`, false);
     try{ await criarMencoes(`⚖️ Análise · ${texto}`, k.id, and && and.id); }catch(e){}   // F236 · o @nome vira menção
     return repintarFicha();
   }
-  const nota = {id: crypto.randomUUID(), em: new Date().toISOString(), quem: (eu.nome||"").split(" ")[0], texto, origem: "app"};
+  const nota = {id: crypto.randomUUID(), em: new Date().toISOString(), quem: (eu.nome||"").split(" ")[0], texto, origem: "app", ...impDe(imp)};
   const campos = {...(c.campos||{}), atendimento: [...((c.campos||{}).atendimento||[]), nota]};
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({campos})});
   }catch(e){ return aviso("Não foi possível guardar a anotação — tente de novo"); }
-  c.campos = campos; aviso("Anotação guardada", false);
+  c.campos = campos; aviso("Anotação guardada", false); anImpPoe(ta, false); if(imp) await estrelaSincronizar(cliId);
   try{ await mencionarNoCliente(cliId, texto); }catch(e){}   // F236 · o @nome vira menção, presa ao cliente
   repintarFicha();
 }
@@ -1117,16 +1118,13 @@ function quadroTriagemDireito(c, ks){
 }
 // F172 · as anotações do cliente (inclusive as que vieram da lista 🙋
 // Escritório do To Do) ficam aqui, e se anota daqui mesmo. F174 · o quadro
-// chama-se Andamentos e tem âncora (#ad-anotar) para o "Novo andamento".
+// chama-se Anotações (F1390) e tem âncora (#ad-anotar) para o "+ Anotação".
 function quadroAndamentos(c){
   const linhas = () => anJuntar(andsDoDireito(c), anDaFicha(c));   // F1389 · componente único
   return `<section class="adr-card ad-q-anot" id="ad-anotar" aria-labelledby="adr-t-anot">
-      <h2 class="adr-h" id="adr-t-anot">Andamentos</h2>
-      <label for="ad-anot" class="sr-so">Novo andamento</label>
-      <div id="ad-anot-sug" class="meio-sub" style="order:2"></div>
-      <textarea id="ad-anot" rows="2" placeholder="Novo andamento" oninput="sugerirRetorno('ad-anot','ad-anot-sug','${c.id}')"
-        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();anotarNoDireito('${c.id}');}"></textarea>
-      <button type="button" class="btn-mini forte adr-bt adr-primario" style="align-self:flex-end" onclick="anotarNoDireito('${c.id}')">Anotar</button>
+      <h2 class="adr-h" id="adr-t-anot">Anotações</h2>
+      ${anEscrever("Escrever na análise", `id="ad-anot" oninput="sugerirRetorno('ad-anot','ad-anot-sug','${c.id}')"`, `onclick="anotarNoDireito('${c.id}')"`)}
+      <div id="ad-anot-sug" class="meio-sub"></div>
       ${linhas().length ? anHtmlFicha("dir-"+c.id, c, linhas, {casos:(D.casosDoCliente.get(c.id)||[]).filter(k=>k.fase==="escritorio").map(k=>k.id)})
         : (kc=>kc ? `<p class="meio-sub" style="margin:0">As anotações do caso ficam na aba Casos. <button type="button" class="adr-link" onclick="irAoCaso('${kc.id}')" title="Abrir o caso">Abrir<span class="sr-only"> o caso</span></button></p>`
           : `<p class="meio-sub" style="margin:0">nenhuma anotação ainda</p>`)((D.casosDoCliente.get(c.id)||[]).find(k=>!k.pre_caso && k.fase!=="encerrado"))}

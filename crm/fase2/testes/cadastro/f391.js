@@ -82,10 +82,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // ── 1 · computador, fechado ──
   const p = await pagina({ viewport: { width: 1440, height: 1000 } });
   await p.evaluate(() => irSubAba("escritorio")); await p.waitForTimeout(300);
-  const tx = await r(p, "#and-texto"), dc = await r(p, ".esc-v12 .esc-dica");
-  conf("fechado, o campo é uma linha com a lembrança das chaves ao lado", tx && dc && tx.r <= dc.l && Math.abs((tx.t + tx.h / 2) - (dc.t + dc.h / 2)) < 8);
+  const tx = await r(p, "#and-texto"), dc = await r(p, ".esc-v12 .esc-reg");
+  conf("fechado, o campo é uma linha com o Anotar ao lado, como nas demais telas (F1390)", tx && dc && tx.r <= dc.l && Math.abs((tx.t + tx.h / 2) - (dc.t + dc.h / 2)) < 8);
   conf("fechado, Sem resposta e Pedir ficam para o pé do aberto (desenho A)", !(await vis(p, ".esc-v12 .tipo-sr")) && !(await vis(p, ".esc-v12 .tipo-pc")));
-  conf("fechado, o lápis antes do texto e o texto sem caixa própria", await p.evaluate(() => getComputedStyle(document.querySelector(".escrever.esc-v12"), "::before").width === "16px"
+  conf("fechado, sem lápis e com o texto sem caixa própria (F1390)", await p.evaluate(() => ["none", "normal"].includes(getComputedStyle(document.querySelector(".escrever.esc-v12"), "::before").content)
     && getComputedStyle(document.getElementById("and-texto")).borderTopWidth === "0px"));
   conf("fechado, as chaves ficam escondidas", !(await vis(p, ".esc-v12 .esc-tgs")));
   conf("o Pedir mostra uma palavra e diz 'ao cliente' ao leitor de tela", await p.evaluate(() => { const b = document.querySelector(".tipo-pc"); return b.firstChild.textContent.trim() === "Pedir" && b.textContent.trim() === "Pedir ao cliente"; }));
@@ -93,24 +93,24 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.locator(".escrever.esc-v12").screenshot({ path: OUT + "/fechado.png" });
   // ── 2 · computador, aberto ──
   await p.click("#and-texto"); await p.waitForTimeout(250);
+  conf("aberto, apenas o Mais, sem + Tarefa (F1391, F1427)", !(await vis(p, ".esc-v12 .esc-tgs")) && !/\+ Tarefa/.test(await p.locator(".esc-v12").innerText()) && await vis(p, ".esc-v12 .esc-mais-bt"));
+  await p.click(".esc-mais-bt"); await p.waitForTimeout(200);
   const barra = await p.evaluate(() => {
     const l = document.querySelector(".esc-v12 .esc-tgs"), y = e => { const b = e.getBoundingClientRect(); return b.top + b.height / 2; };
     const it = [l.querySelector(".tipo-mais > summary"), ...l.querySelectorAll(".esc-tg"), ...l.querySelectorAll(".esc-ic:not(.urg):not(.esc-mais-ic)")];
     return { umaLinha: it.every(e => Math.abs(y(e) - y(it[0])) < 6), semBorda: [...l.querySelectorAll(".esc-tg,.esc-ic")].every(e => getComputedStyle(e).borderTopWidth === "0px"),
       tipoNaBarra: !!l.querySelector(".tipo-ch[data-tipoand]"), prazo: [...l.querySelector(".esc-tg-pz").childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("").trim() };
   });
-  conf("aberto, Tipo, as três chaves e os ícones numa barra só", barra.umaLinha && barra.tipoNaBarra);
+  conf("no Mais, Tipo, as três chaves e os ícones numa barra só", barra.umaLinha && barra.tipoNaBarra);
   conf("as chaves e os ícones ficam sem borda", barra.semBorda);
   conf("a chave do prazo diz + Prazo fatal (F990)", barra.prazo === "+ Prazo fatal");
-  const pe = await p.evaluate(() => { const f = document.querySelector(".esc-v12 .esc-fim"), y = e => { const b = e.getBoundingClientRect(); return b.top + b.height / 2; };
-    const it = [f.querySelector(".esc-frase"), f.querySelector(".tipo-sr"), f.querySelector(".tipo-pc"), f.querySelector(".sug-abrir"), f.querySelector(".esc-reg")];
-    return it.map(e => e && [e.className, e.offsetParent ? Math.round(y(e)) : null]); });
-  conf("o pé traz Ao registrar, Sem resposta, Pedir, Sugestões e o Registrar na mesma linha", pe.every(x => x && x[1] !== null && Math.abs(x[1] - pe[4][1]) < 8));
+  conf("Sem resposta, Pedir e Sugestões na mesma linha, no fim do Mais (F1391)", await p.evaluate(() => { const y = q => { const e = document.querySelector(".esc-v12 .tipo-fila " + q); if(!e || !e.offsetParent) return null; const b = e.getBoundingClientRect(); return b.top + b.height / 2; };
+    const it = [".tipo-sr", ".tipo-pc", ".sug-abrir"].map(y); return it.every(v => v !== null && Math.abs(v - it[0]) < 8); }));
   const cor0 = await p.evaluate(() => getComputedStyle(document.querySelector(".esc-v12 .esc-reg")).backgroundColor);
   await p.evaluate(() => document.querySelector(".esc-tg-pz").click()); await p.waitForTimeout(250);
   const cor1 = await p.evaluate(() => getComputedStyle(document.querySelector(".esc-v12 .esc-reg")).backgroundColor);
   conf("com o Prazo ligado, o Registrar fica vermelho", cor1 === "rgb(179, 38, 30)" && cor0 !== cor1);
-  conf("com o Prazo ligado, o pé fica com Ao registrar e o Registrar", !(await vis(p, ".esc-fim .tipo-sr")) && !(await vis(p, ".esc-fim .sug-abrir")));
+  conf("com o Prazo ligado, a linha ao lado dos botões diz o prazo fatal (F1391)", /marca prazo fatal/.test(await p.locator(".esc-v12 .pa-fim #esc-frase").innerText()));
   await p.locator(".escrever.esc-v12").screenshot({ path: OUT + "/prazo.png" });
   await p.evaluate(() => document.querySelector(".esc-tg-pz").click());
   await p.waitForTimeout(250);
@@ -131,9 +131,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await m.evaluate(() => irSubAba("escritorio")); await m.waitForTimeout(300);
   conf("no celular, fechado, apenas o campo", !(await vis(m, ".esc-v12 .tipo-sr")));
   conf("no celular, o lembrete das chaves não aparece", !(await vis(m, ".esc-v12 .esc-dica")));
-  await m.tap("#and-texto"); await m.waitForTimeout(300);
-  conf("no celular, os ícones ficam no ⋯ e o pé tem Sem resposta, Pedir e Registrar", await vis(m, ".esc-mais-ic") && !(await vis(m, ".esc-v12 .esc-ferr")) && await vis(m, ".esc-fim .tipo-sr")
-    && await vis(m, ".esc-fim .tipo-pc") && !(await vis(m, ".esc-fim .sug-abrir")) && !(await vis(m, ".esc-fim .esc-frase")));
+  await m.tap("#and-texto"); await m.waitForTimeout(300); await m.tap(".esc-mais-bt"); await m.waitForTimeout(200);   // F1391
+  conf("no celular, os ícones ficam no ⋯ e o fim do Mais tem Sem resposta e Pedir", await vis(m, ".esc-mais-ic") && !(await vis(m, ".esc-v12 .esc-ferr")) && await vis(m, ".esc-v12 .tipo-fila .tipo-sr")
+    && await vis(m, ".esc-v12 .tipo-fila .tipo-pc") && await vis(m, ".esc-v12 .esc-reg"));
   conf("no celular, o ⋯ mostra os ícones", await m.evaluate(() => { document.querySelector(".esc-mais-ic").click(); const f = document.querySelector(".esc-v12 .esc-ferr"); const v = getComputedStyle(f).display !== "none"; document.querySelector(".esc-mais-ic").click(); return v; }));
   conf("no celular, com o campo aberto, os flutuantes somem", !(await vis(m, "#fab-rapida")) && !(await vis(m, "#fab-sug")));
   const larg = await m.evaluate(() => { const e = document.querySelector(".escrever.esc-v12"); return [...e.querySelectorAll("button,label,summary")].filter(x => x.offsetParent && !x.closest(".sugestoes")).filter(x => x.getBoundingClientRect().right > e.getBoundingClientRect().right + 1).map(x => x.className + "|" + x.textContent.trim().slice(0, 20)); });

@@ -286,7 +286,7 @@ async function providenciaZap(){
   if(casoSel!==p.caso_id) return;
   setTimeout(()=>{
     const tx = document.getElementById("and-texto"); if(!tx) return aviso("Abra o caso no Escritório para registrar");
-    tx.closest(".escrever")?.classList.add("esc-aberto");
+    escMais(true);
     if(p.tipo==="prazo"){
       const ck = document.getElementById("and-prazo-ck"); if(!ck) return;
       ck.checked = true; pzToggle(ck);
@@ -360,7 +360,14 @@ async function enviarZap(){
     const c = zapConvs.find(x=>x.id===conv);
     if(c){ c.bot_ativo=false; }
   }
-  if(zapAberta===conv){ zapResponder = null; await abrirConversa(conv); focarCampoZap(); }
+  // F1419 · depois de enviar, lê só o que mudou (recarregar a conversa inteira segurava a mensagem seguinte)
+  if(zapAberta===conv){
+    const res = zapResponder; zapResponder = null; focarCampoZap();
+    const c = zapConvs.find(x=>x.id===conv);
+    if(!zapNota && c && c.nao_lidas){ c.nao_lidas = 0; pintarListaZap(); }   // F480
+    await recarregarMsgs();
+    if(res && zapAberta===conv) pintarConversaGuardando();   // tira a citação que ficou
+  }
   if(zapNota) aviso("Anotado — só a equipe vê 🕵", false);
   else if(estadoPonte().txt!=="WhatsApp conectado")
     aviso("Guardado na fila — a ponte está fora do ar e envia quando voltar", false);
@@ -482,11 +489,12 @@ function usarModeloZap(m){
   document.querySelectorAll("[data-zk]").forEach(b=>b.onclick=()=>poe(ks[+b.dataset.zk]));
 }
 // o trecho entre chaves que ficou é o dado que o CRM não tem: trava o Enviar e diz qual falta
-function travaZap(){
+function travaZap(semAltura){
   const t = document.getElementById("zap-txt"), b = document.getElementById("zap-enviar"), av = document.getElementById("zap-falta");
   if(!t || !b) return;
   t.closest(".ze-linha")?.classList.toggle("ze-vazio", !t.value);   // F573: no lugar do :has(:placeholder-shown)
-  t.style.height="auto"; t.style.height = Math.min(t.scrollHeight, 176)+"px";   // F883: cresce com o texto, também quando o texto entra sem digitação (sugestão, modelo, rascunho); teto de 8 linhas e rola
+  if(!semAltura){ t.style.height="auto"; t.style.height = Math.min(t.scrollHeight, 176)+"px";   // F883: cresce com o texto, também quando o texto entra sem digitação (sugestão, modelo, rascunho); teto de 8 linhas e rola
+  }
   const faltam = zapNota ? [] : [...new Set((t.value||"").match(RX_CAMPO_ZAP)||[])];
   b.disabled = !!faltam.length;
   if(av){ av.hidden = !faltam.length; av.textContent = faltam.length ? `Preencha ou apague antes de enviar: ${faltam.join(", ")}` : ""; }
@@ -1576,24 +1584,24 @@ function colocarNoCampo(campo, texto){
 let zapAnot = null;   // {conv, sel:Set, fase:"sel"|"res"|"ia", r}
 const anotavelZap = m => (m.direcao==="entrada" || m.direcao==="saida") && !m.apagada_em && !["rascunho","agendada"].includes(m.status);
 function ckAnotZap(m){
-  if(!zapAnot || zapAnot.fase==="res" || zapAnot.conv!==m.conversa_id || !anotavelZap(m)) return "";
+  if(!zapAnot || zapAnot.fase!=="sel" || zapAnot.conv!==m.conversa_id || !anotavelZap(m)) return "";
   const on = zapAnot.sel.has(m.id);
   return `<label class="zap-anot-ck"><input type="checkbox" ${on?"checked":""} onchange="togAnotZap('${m.id}')" aria-label="Marcar para a anotação">${m.anotada_em?`<small>já anotada</small>`:""}</label>`;
 }
 // pedido do Paulo (03.12): o botão fica em cada caso, para a anotação ir ao caso escolhido
 function botaoAnotZap(c, k){
-  return !podeGravarCaso() || (zapAnot && zapAnot.conv===c.id) ? ""
-    : `<button class="btn-mini zp-anot-bt" onclick="iniciarAnotZap('${k.id}')" title="Resumir mensagens do WhatsApp numa anotação deste caso">Resumir</button>`;
+  return !podeGravarCaso() ? ""   // F1395 · com um resumo em andamento na conversa, o botão fica no lugar, desligado
+    : `<button class="btn-mini zp-anot-bt"${zapAnot && zapAnot.conv===c.id ? " disabled" : ""} onclick="iniciarAnotZap('${k.id}')" title="Resumir mensagens do WhatsApp numa anotação deste caso">Resumir</button>`;
 }
 function cardAnotZap(c, ks, k){
   const a = zapAnot && zapAnot.conv===c.id && zapAnot.caso===k.id ? zapAnot : null;
   if(!a || !podeGravarCaso()) return "";
-  if(a.fase!=="res") return `<section class="zp-card zp-anot"><h4>Anotar no caso</h4>
-    <p class="zp-sub">${a.fase==="ia"?iaPensando("Resumindo", a.ini):`${a.sel.size} mensage${a.sel.size===1?"m marcada":"ns marcadas"}. Marque ou desmarque na conversa.`}</p>
+  if(a.fase!=="res") return `<div class="zp-anot"><h4>Resumo do WhatsApp</h4>
+    <p class="zp-sub">${a.fase==="ia"?iaPensando("Resumindo", a.ini):!a.sel.size?"Não há mensagem nova desde a última anotação. Marque na conversa o que resumir.":`${a.sel.size} mensage${a.sel.size===1?"m marcada":"ns marcadas"}. Marque ou desmarque na conversa.`}</p>
     <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button>
-      <button class="btn-mini forte" style="margin-left:auto"${a.sel.size?"":` data-falta="Marque as mensagens"`} ${a.sel.size&&a.fase!=="ia"?"":"disabled"} onclick="resumirAnotZap()">Gerar</button></div></section>`;
+      <button class="btn-mini forte" style="margin-left:auto"${a.sel.size?"":` data-falta="Marque as mensagens"`} ${a.sel.size&&a.fase!=="ia"?"":"disabled"} onclick="resumirAnotZap()">Gerar</button></div></div>`;
   const r = a.r, atr = (D.atrDoCaso.get(r.caso_id)||[])[0] || eu.id;
-  return `<section class="zp-card zp-anot"><h4>Anotar no caso</h4>
+  return `<div class="zp-anot"><h4>Resumo do WhatsApp</h4>
     <label class="zp-sub" for="za-caso">Caso</label>
     <select id="za-caso" onchange="zapAnot.r.caso_id=this.value;document.getElementById('za-passo').innerHTML=passoCkHtml(this.value,'za-passo-ck')">${ks.map(k=>`<option value="${k.id}" ${k.id===r.caso_id?"selected":""}>${esc(k.beneficio||k.titulo||"Caso")}${ehPreCaso(k)?" (pré-caso)":""}</option>`).join("")}</select>
     <label class="zp-sub" for="za-txt">Resumo</label>
@@ -1604,20 +1612,23 @@ function cardAnotZap(c, ks, k){
     <div id="za-atr-l" ${r.retorno?"":"hidden"}><label class="zp-sub" for="za-atr">Atribuição</label>
       <select id="za-atr">${equipeAtiva().map(co=>`<option value="${co.id}" ${co.id===atr?"selected":""}>${esc(co.nome)}</option>`).join("")}</select></div>
     <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button><button class="btn-rap" onclick="zapAnot.fase='sel';pintarConversaGuardando();pintarPainelZap(zapConvs.find(x=>x.id===zapAberta))">Refazer</button>
-      <button class="btn-rap zp-anot-tf" style="margin-left:auto" onclick="gravarAnotZap(true)" title="Anotar no caso e criar a tarefa desta anotação: o que fazer, quem faz e quando">+ Tarefa</button>
-      <button class="zt-btn zt-assumir zp-anot-bt" onclick="gravarAnotZap()">Anotar</button></div></section>`;
+      <button class="zt-btn zt-assumir zp-anot-bt" style="margin-left:auto" onclick="gravarAnotZap()">Anotar</button></div></div>`;
 }
 function repintarAnotZap(){ pintarConversaGuardando(); pintarPainelZap(zapConvs.find(x=>x.id===zapAberta)); }
 async function iniciarAnotZap(casoId){
   const c = zapConvs.find(x=>x.id===zapAberta); if(!c || !c.cliente_id) return;
-  const ks = [D.casoPorId.get(casoId)].filter(Boolean);
+  if(zapAnot && zapAnot.conv===c.id && zapAnot.fase!=="sel") return;   // o clique repetido não pede dois resumos
+  const ks = [D.casoPorId.get(casoId)].filter(Boolean), a = zapAnot = {conv:c.id, caso:casoId, sel:new Set(), fase:"ia", ini:Date.now()};
+  repintarAnotZap();
   // pré-marca o que veio depois da última anotação do caso (o resumo automático não conta)
   let desde = "";
   try{ const [u] = await api(`/rest/v1/andamentos?select=criado_em&caso_id=in.(${ks.map(k=>k.id).join(",")})&origem=not.in.(zap_resumo,indicar)&excluir=is.false&order=criado_em.desc&limit=1`) || [];
        desde = (u && u.criado_em) || ""; }catch(e){}
   const ms = zapMsgs.filter(m=>anotavelZap(m) && !m.anotada_em && (m.quando_wa||m.criado_em) > desde).slice(-40);
-  zapAnot = {conv:c.id, caso:casoId, sel:new Set(ms.map(m=>m.id)), fase:"sel"};
-  repintarAnotZap();
+  if(zapAnot!==a) return;
+  // F1395 · um clique resume o que veio desde a última anotação (pedido do Paulo, 22.12.2026); sem mensagem nova, a equipe marca
+  a.sel = new Set(ms.map(m=>m.id)); if(ms.length) return resumirAnotZap();
+  a.fase = "sel"; repintarAnotZap();
 }
 function togAnotZap(id){ if(!zapAnot) return; zapAnot.sel.has(id) ? zapAnot.sel.delete(id) : zapAnot.sel.add(id); pintarPainelZap(zapConvs.find(x=>x.id===zapAberta)); }
 function cancelarAnotZap(){ zapAnot = null; repintarAnotZap(); }
@@ -1627,7 +1638,7 @@ async function resumirAnotZap(){
   let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"anotar", conversa_id:a.conv, mensagens:[...a.sel]})}); }
   catch(e){ r = {erro: msgErro(e)}; }
   if(zapAnot!==a) return;
-  if(!r || r.erro){ a.fase = "sel"; pintarPainelZap(zapConvs.find(x=>x.id===zapAberta)); return aviso("O resumo não saiu: "+String((r&&r.erro)||"").slice(0,120)); }
+  if(!r || r.erro){ a.fase = "sel"; repintarAnotZap(); return aviso("O resumo não saiu: "+String((r&&r.erro)||"").slice(0,120)); }
   a.r = {...r, caso_id:a.caso}; a.fase = "res"; repintarAnotZap();   // o caso é o do botão clicado
 }
 // F1342 · comTarefa: o "+ Tarefa" grava a anotação sem o Retorno e abre a janela do + Tarefa (F1338) sobre ela
@@ -1652,6 +1663,7 @@ async function gravarAnotZap(comTarefa){
   catch(_){ marcou = false; }
   if(marcou) zapMsgs.forEach(m=>{ if(a.sel.has(m.id)) m.anotada_em = em; });
   zapAnot = null; repintarAnotZap();
+  const kA = D.casoPorId.get(casoId); if(kA) tqCarregar(kA).catch(()=>{}).then(()=>zpAtualizar(kA));   // F1395 · o que foi gravado aparece nas anotações e nos prazos do painel
   if(!marcou) aviso("Anotado, mas não foi possível marcar as mensagens");
   else aviso((data ? "Anotado no caso, com tarefa ✔" : "Anotado no caso ✔") + (nPasso ? " · retorno anterior concluído" : ""), false);
   // o + Tarefa abre com o Retorno e a Atribuição já escolhidos; criada a tarefa, a data nova conclui o retorno anterior, como no Anotar

@@ -75,7 +75,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // o ⚡ oferece o cliente da ficha, nasce com ⭐ e tem anexo
   await p.evaluate(() => anotacaoRapida());
   conf("o ⚡ oferece o nome do cliente da ficha", (await p.textContent(".ar-cli")).includes("Ellen"));
-  conf("a ⭐ importante nasce marcada", await p.$eval("#ar-imp", e => e.checked));
+  conf("a ⭐ importante nasce marcada", await p.$eval("#modal .an-est", e => e.getAttribute("aria-pressed") === "true"));
   conf("há o botão de anexo", !!(await p.$("#ar-arq")));
   await p.click(".ar-cli");
   conf("o caso nasce em a distribuir", await p.$eval("#ar-caso", e => e.value === ""));
@@ -118,8 +118,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.fill("#ar-busca", "Bruno Fic"); await p.waitForTimeout(300);
   await p.click('#ar-achados .proc-op:has-text("Bruno")');
   await p.fill("#ar-texto", "Trouxe o RG");
-  await p.evaluate(() => salvarAnotacaoRapida()); await p.waitForTimeout(700);
-  const nb = ((T.clientes.find(c => c.id === cB.id).campos || {}).atendimento || []).find(n => n.texto === "Trouxe o RG");
+  await p.evaluate(() => salvarAnotacaoRapida());
+  // a gravação é assíncrona: espera até 5 s em vez de um tempo fixo, que falhava na máquina do CI carregada
+  const acharNb = () => ((T.clientes.find(c => c.id === cB.id).campos || {}).atendimento || []).find(n => n.texto === "Trouxe o RG");
+  for (let i = 0; i < 50 && !acharNb(); i++) await p.waitForTimeout(100);
+  const nb = acharNb();
   conf("digitando outro cliente, a anotação vai à ficha dele, como rápida e ⭐", !!nb && nb.origem === "rapida" && nb.importante === true);
 
   // no Cadastro: Separar e Não é cliente

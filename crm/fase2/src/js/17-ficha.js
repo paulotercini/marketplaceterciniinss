@@ -2,7 +2,7 @@
 function pintarCapturaAr(){
   const box = document.getElementById("ar-cap"), ta = document.getElementById("ar-texto"); if(!box || !ta) return;
   const cap = capturaDoTexto(ta.value, true);
-  if(cap.estrela){ const ck = document.getElementById("ar-imp"); if(ck) ck.checked = true; }
+  if(cap.estrela) anImpPoe(ta, true);
   box.innerHTML = capChips(cap, "ar", cap.quem && cap.quem.id!==eu.id ? "tarefa" : "lembrete")
     + (cap.data && !((document.getElementById("ar-caso")||{}).value) ? ` <span class="meio-sub">o lembrete precisa do caso</span>` : "");
 }
@@ -79,6 +79,14 @@ function idadeEm(dn, dataIso){
   let anos=h[0]-a;
   if(h[1]<m || (h[1]===m && h[2]<d)) anos--;
   return anos>=0 && anos<130 ? anos : null;
+}
+// F1412 · a idade completa sob o nome do cliente: "54 anos, 03 meses e 22 dias", sem a palavra Idade (pedidos do Paulo, 23 e 24.12.2026).
+// Mês sem o dia do nascimento (29/02, dia 31) completa-se no dia 1º seguinte, como em idadeEm e mesesDeVida
+function idadeHtml(dn){
+  const anos=idadeDe(dn), m=mesesDeVida(dn); if(anos==null || m==null) return "";
+  const [a,me,d]=dnIso(dn).split("-").map(Number), ult=new Date(a, me-1+m, d, 12); if(ult.getDate()!==d) ult.setDate(1);
+  const dias=Math.round((new Date(hoje()+"T12:00:00")-ult)/864e5), n2=(n,um,mais)=>`${String(n).padStart(2,"0")} ${n===1?um:mais}`;
+  return `<span class="cli-idade">${anos} ${anos===1?"ano":"anos"}, ${n2(m%12,"mês","meses")} e ${n2(dias,"dia","dias")}</span>`;
 }
 // ── Homem ou mulher pelo primeiro nome ───────────────────────────────────
 // O sistema decide sozinho, e a decisão vale para calcular a aposentadoria
@@ -1203,7 +1211,7 @@ function blocoCardsRever(){
     <p class="meio-sub" style="margin:8px 0 4px">Dê a nova data de revisão, a data provável do direito ou arquive. O card que já alcançou o direito não está aqui: ele cobra no Meu Dia até virar caso.</p>
     ${xs.map(({l, cli, dd, px, motivo})=>`<div class="semcpf-it cardrever" data-lemb="${l.id}"><b class="semcpf-nome" style="cursor:pointer" onclick="abrirFicha('${cli.id}')">${esc(cli.nome)}</b>
       <span class="meio-sub">${esc(cortaFrase(l.titulo||"", 80))} · ${motivo==="sem data" ? "sem data" : `lembrete venceu em ${fmt(px)}`}${dd ? ` · direito provável em ${fmt(dd.data)}` : ""}</span>
-      <span><label class="meio-sub">rever em <input type="date" min="${hoje()}" onchange="cardReverEm('${l.id}',this.value)"></label>
+      <span><label class="meio-sub">rever em <input type="date" min="${hoje()}" onchange="this.value>hoje()&&cardReverEm('${l.id}',this.value)"></label>
       <label class="meio-sub">direito em <input type="date" value="${dd ? dd.data : ""}" onchange="cardDataDireito('${l.id}',this.value)"></label>
       <select class="card-arquivar" aria-label="Arquivar o card" onchange="if(this.value){arquivarCard('${l.id}',this.value)}"><option value="">Arquivar…</option>${APOS_MOTIVOS.map(m=>`<option>${m}</option>`).join("")}</select></span></div>`).join("")}
   </details>`;
