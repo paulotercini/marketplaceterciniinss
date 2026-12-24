@@ -1064,7 +1064,7 @@ function fichaIdentificacao(c, creds, btAtend=""){
         ${cadCampo(c, "estado_civil", 4)}
         ${/* F1074 · plano da ficha (05.12.2026): o dado raro sai da vista, em Mais dados */""}
         <details class="idf-mais"${[c.pis_nit, c.profissao, c.nome_mae, c.origem].every(Boolean) ? "" : " open"}><summary>${/* E2.1 · "Em ordem" só quando os quatro estão preenchidos (aí nasce recolhido) */""}${[c.pis_nit, c.profissao, c.nome_mae, c.origem].every(Boolean) ? "Em ordem: 4 dados · " : ""}Mais dados</summary>
-        ${cadCampo(c, "pis_nit", 4, undefined, {rot:"PIS / NIT (todos)"})}
+        ${cadCampo(c, "pis_nit", 4)}
         ${cadCampo(c, "profissao", 4)}
         ${cadCampo(c, "nome_mae", 4)}
         ${cadCampo(c, "origem", 4)}

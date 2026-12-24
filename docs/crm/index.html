@@ -60763,7 +60763,7 @@ function fichaIdentificacao(c, creds, btAtend=""){
         ${cadCampo(c, "estado_civil", 4)}
         ${/* F1074 · plano da ficha (05.12.2026): o dado raro sai da vista, em Mais dados */""}
         <details class="idf-mais"${[c.pis_nit, c.profissao, c.nome_mae, c.origem].every(Boolean) ? "" : " open"}><summary>${/* E2.1 · "Em ordem" só quando os quatro estão preenchidos (aí nasce recolhido) */""}${[c.pis_nit, c.profissao, c.nome_mae, c.origem].every(Boolean) ? "Em ordem: 4 dados · " : ""}Mais dados</summary>
-        ${cadCampo(c, "pis_nit", 4, undefined, {rot:"PIS / NIT (todos)"})}
+        ${cadCampo(c, "pis_nit", 4)}
         ${cadCampo(c, "profissao", 4)}
         ${cadCampo(c, "nome_mae", 4)}
         ${cadCampo(c, "origem", 4)}
@@ -65009,7 +65009,7 @@ function verRapidas(cliId){
   caixa(`<h3 style="margin:0 0 8px">Anotações rápidas <small class="meio-sub">· ${esc(c.nome)}</small></h3>
     <div class="form-linha"><button style="margin-left:auto" onclick="anotacaoRapida(null,'${cliId}')" title="Escrever uma anotação rápida">+ Anotação<span class="sr-only"> rápida</span></button></div>
     ${pend.length ? `<h4 style="margin:8px 0 4px;color:#d64570">Para distribuir · ${pend.length}</h4><div class="rp-pend">${anHtml("rpp-"+cliId, ()=>anDeLista(anDaFicha(c, rapidaPendente, distribuir)), {casos:[]})}</div>` : ""}
-    ${feitas.length ? `<h4 style="margin:10px 0 4px">Distribuídas</h4>${anHtml("rpd-"+cliId, ()=>anDeLista(feitas.map(n=>({...n, mais:(m=>m ? `<div class="an-m">${m}</div>` : "")(anSelosFicha(c, n)) + casoDe(n)}))), {casos:[], dias:AN_DIAS})}` : ""}
+    ${feitas.length ? `<h4 style="margin:10px 0 4px">Distribuídas</h4>${anHtml("rpd-"+cliId, ()=>anDeLista([...anDaFicha(c, n=>n.origem==="rapida" && !rapidaPendente(n), casoDe), ...((c.campos||{}).rapidas||[]).map(n=>({...n, mais:casoDe(n)}))]), {casos:[], dias:AN_DIAS})}` : ""}
     ${!pend.length && !feitas.length ? `<p class="meio-sub">Nenhuma anotação rápida.</p>` : ""}`);
 }
 // F404 · leva a anotação da ficha ao caso (andamento com o autor e a data de origem, anexos e estrela junto) ou a conclui sem caso
@@ -69149,8 +69149,9 @@ function notasUnidade(c, u){
   const pcIds = new Set([...ks.flatMap(k=>[k.id, (k.precaso||{}).id]), ...(((c.campos||{}).pc_arquivados)||[]).map(p=>p.id)].filter(Boolean));
   // F1386 · as linhas vão ao componente único; o que vem da gaveta, das rápidas e do card do To Do é lista (sem ações de andamento)
   const ands = (D._andsFicha||[]).filter(a=>pcs.has(a.caso_id));
-  const gaveta = (((c.campos||{}).atendimento)||[]).filter(n=>!n.and_id && n.origem!=="rapida" && (!n.precaso_id || pcIds.has(n.precaso_id)));
-  return anJuntar(ands, [...gaveta, ...rapidasDoCliente(c),
+  // F1409 · a gaveta e as rápidas da ficha passam por anDaFicha: o autor edita e apaga (o resumo da gravação inclusive)
+  const daFicha = anDaFicha(c, n=>n.origem==="rapida" || (!n.and_id && (!n.precaso_id || pcIds.has(n.precaso_id))));
+  return anJuntar(ands, [...daFicha, ...(((c.campos||{}).rapidas)||[]),
     ...(((u.l||{}).detalhes||{}).anotacoes||[]).map(a=>({em:a.data, texto:a.texto, quem:a.inicial ? "ini:"+a.inicial : "To Do"}))]);
 }
 // o Escrever da unidade: a anotação fica no cliente, já distribuída (ele não tem caso a que levá-la)
