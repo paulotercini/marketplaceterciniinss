@@ -22,7 +22,7 @@ const CONFIG = {
   // F250f · o Marcos e a Amanda deixam o horário livre como "LIVRE 10:30-11:00" ou "LIVRE 09h30-10h00", sem o código:
   // é vaga sem tipo; o tipo vem do cliente na hora de agendar (001 primeiro atendimento, 002 cliente do escritório)
   REGEX_VAGA_LIVRE: /^\s*livre\b(?:(?!\d{4}[\s.-]?\d{4}).)*$/i,
-  VERSAO: 'F1435 · histórico das mudanças da agenda',
+  VERSAO: 'F1436 · histórico das mudanças da agenda',
   // Os três atendem na MESMA agenda (a do Paulo); a cor do evento diz de
   // quem ele é (colorId do Google: 9 = mirtilo/azul, 2 = sálvia/verde, o das vagas do Marcos,
   // 5 = banana/amarelo). Evento sem essas cores bloqueia todos.
@@ -759,7 +759,7 @@ function reabrir_(user, r) {
   return { ok: true, reabre: data, antes };
 }
 
-/* F1435 · histórico das mudanças da agenda (quem abriu, fechou ou marcou compromisso), as 60 últimas */
+/* F1436 · histórico das mudanças da agenda (quem abriu, fechou ou marcou compromisso), as 60 últimas */
 const ROTULO_AJUSTE_ = { definirDias: 'mudou os dias fixos', trocarDia: 'trocou um dia', desfazerAjuste: 'desfez uma troca',
   abrirVagas: 'abriu vagas', fecharVagas: 'fechou vagas', bloquearPeriodo: 'fechou', desbloquearPeriodo: 'reabriu',
   reabrir: 'mudou a reabertura do recesso', salvarModelo: 'salvou a semana padrão', compromisso: 'marcou compromisso' };
