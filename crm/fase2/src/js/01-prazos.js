@@ -1239,6 +1239,8 @@ function contTodo(id){
 function contadorTodo(id, nCrm){
   const t = contTodo(id);
   if(t==null) return nCrm ? `<span class="cont">${nCrm}</span>` : "";
+  // F1424 · o Importante conta as linhas da própria tela; o número do To Do fica no título
+  if(id==="importante") return nCrm ? `<span class="cont" title="${esc(`${nCrm} na lista · ${t} no Microsoft To Do`)}">${nCrm}</span>` : "";
   // Importante e Atribuídas a mim contam outra coisa no CRM (estrela do CRM, casos): o número dele vai ao título, sem ≠
   const proprio = {importante:"com estrela do CRM", minhas:"casos atribuídos no CRM"}[id];
   const dif = !proprio && (nCrm||0)!==t ? `<span class="div-todo" title="${esc(`Divergência. To Do: ${t} · CRM: ${nCrm||0}`)}">≠</span>` : "";
@@ -1250,8 +1252,7 @@ function montarSidebar(){
   const din = [
     ["meudia","☀️ Meu Dia", quantosNoMeuDia()],
     // F999 · logo abaixo do Meu Dia (pedido do Paulo, 02.12.2026)
-    ["importante","⭐ Importante", ativos().filter(k=>k.importante || tarefaImportante(k)).length + clientesImportantesSemCaso().length
-        + tudoSinalizado().filter(a=>!a.antiga).length],
+    ["importante","⭐ Importante", importanteContagem()],   // F1424 · a mesma conta das linhas da tela
     ["novidades","📣 Novidades", novidades().length],
     ["mencoes","📥 Menções", mencoesRecentes().length],   // F1070 · últimos 30 dias
     // F124 · o mesmo que a tela mostra: caso, tarefa e lembrete com data
