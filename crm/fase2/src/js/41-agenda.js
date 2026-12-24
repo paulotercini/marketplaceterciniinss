@@ -1032,6 +1032,8 @@ async function abrirMinhaAgenda(prof, mes, sel){
       <div class="aq-troca"><label class="aq-campo">Início<input id="ma-ini" type="time" class="aq-inp" value="09:00"></label><label class="aq-campo">Fim<input id="ma-fim" type="time" class="aq-inp" value="10:00"></label>
         <label class="aq-campo">Descrição<input id="ma-txt" class="aq-inp" maxlength="80" placeholder="Audiência, consulta"></label><button class="btn-rap forte" id="ma-comp">Marcar</button></div>`}
       ${(r.dias||[]).some(d=>d.data===sel) && prof===agq.prof ? `<div class="aq-bts"><button class="btn-rap" id="ma-ver">Ver o dia na agenda</button></div>` : ""}` : `<p class="meio-sub">Clique em um dia para abrir, fechar, reabrir ou marcar compromisso.</p>`}
+    <div class="aq-bts"><button class="btn-rap" id="ma-dias" title="Dias fixos da semana e semana padrão">Dias e semana padrão</button><button class="btn-rap" id="ma-vagas" title="Vagas, período e recesso">Vagas e período</button></div>
+    ${(aj.historico||[]).length ? `<h4>Últimas mudanças</h4><ul class="aq-hist">${aj.historico.map(h=>`<li><span>${esc(h.em)}</span> ${esc(h.quem)} ${esc(h.acao)}${h.datas?` ${esc(h.datas.replace(/\d{4}-\d{2}-\d{2}/g, dataBR))}`:""}${h.motivo?` (${esc(h.motivo)})`:""}</li>`).join("")}</ul>` : ""}
     <div class="aq-bts"><button class="btn-rap" onclick="fecharCaixa()">Fechar</button></div></div>`);
   const reabrirTela = async () => { delete agq.cache[prof]; await carregarAgenda(prof).catch(()=>{}); if(!agq.cache[prof]) agq.cache[prof] = r; if(prof===agq.prof) agq.disp = agq.cache[prof];
     montarSidebar(); if(visao==="agendaq") pintarAgenda(); };
@@ -1053,6 +1055,8 @@ async function abrirMinhaAgenda(prof, mes, sel){
   if($("ma-comp")) $("ma-comp").onclick = () => rodar("compromisso", {profissional:prof, data:sel, inicio:$("ma-ini").value, fim:$("ma-fim").value, texto:$("ma-txt").value},
     x => `Compromisso marcado em ${dataBR(sel)}${(x.vagas||[]).length?`; ${x.vagas.length} vaga(s) fechada(s)`:""}`,
     x => [["compromisso", {profissional:prof, remover:x.id}], ...((x.vagas||[]).length ? [["abrirVagas", {profissional:prof, vagas:x.vagas}]] : [])]);
+  $("ma-dias").onclick = () => { fecharCaixa(); abrirDiasAgenda(prof); };
+  $("ma-vagas").onclick = () => { fecharCaixa(); abrirVagasAgenda(prof); };
   if($("ma-ver")) $("ma-ver").onclick = () => { fecharCaixa(); agq.sel = sel; pintarAgenda(); };
 }
 // F1433 · "09:00 001, 9h45 002" vira [["09:00","001"],["09:45","002"]]; sem tipo, 001

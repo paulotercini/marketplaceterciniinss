@@ -73,7 +73,7 @@ const SUPA = "https://ficticio.supabase.co";
   conf("o formulário de agendar fica atrás do + perícia", ab.form);
   conf(`as futuras vêm primeiro, depois as anteriores (${ab.ordem})`, ab.ordem === "ev-fut,ev-avis,ev-pass,ev-canc");
   const menu = await p.evaluate(() => [...document.querySelectorAll('li.tl-pericia[data-ev="ev-fut"] .tl-mais-it')].map(b => b.textContent.trim()));
-  conf(`o ⋯ guarda Preparar, portal, mensagem, Google Agenda, copiar, enviar e cancelar (${menu.join(" · ")})`, menu.length === 8 && menu[0] === "Abrir" && menu[1] === "Preparar" && /^Abrir no/.test(menu[2]) && menu[3] === "Mensagem" && /Google Agenda/.test(menu[4]) && /^Enviar/.test(menu[6]) && /Cancelar/.test(menu[7]));   // F1060 · E2.4 · uma ação à vista
+  conf(`o ⋯ guarda Preparar, portal, mensagem, Google Agenda, copiar, enviar e cancelar (${menu.join(" · ")})`, menu.length === 10 && menu[0] === "Abrir" && menu[1] === "Preparar" && /^Abrir no/.test(menu[2]) && menu[3] === "Mensagem" && /Google Agenda/.test(menu[4]) && /^Enviar/.test(menu[6]) && menu[7] === "Editar" && /^Não é/.test(menu[8]) && /Cancelar/.test(menu[9]));   // F1435: Editar e Não é   // F1060 · E2.4 · uma ação à vista
   if (process.env.SHOTS) await (await p.$('.painel[data-p="3"]')).screenshot({ path: path.join(process.env.SHOTS, "pericias.png") });
 
   // Preparar abre o seguimento com o roteiro da perícia

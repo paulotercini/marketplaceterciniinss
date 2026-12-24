@@ -2298,6 +2298,18 @@ Code.gs: `podeMexer_`/`soDono_` (nome do token igual ao do profissional, ou admi
 CRM (41-agenda.js): botões Dias de atendimento e Vagas para o administrador e para o advogado (agDono), cada um apenas com a própria agenda; janela "Vagas e fechamentos" com Fechar período (motivo: Férias, Audiência, Curso, Compromisso pessoal, Recesso), Reabrir e "Abrir a partir de"; depois do fechamento, a janela Atendimentos no período fechado lista cada um com Remarcar (fluxo de remarcar existente) e Manter. Motivo aparece nas trocas marcadas de Dias de atendimento.
 Testes: f1243.js (30/30), agenda151.js (31/31, a Amanda vê os botões da própria agenda), recesso.js (permissões e reabre).
 
+## F1435 · Agenda: Não é perícia (v16.76, 24.12.2026)
+- Pedido do Paulo (24.12): "Deve ter a opção de que não é perícia". Botão "Não é perícia" (ou avaliação, audiência) na lista "sem desfecho" e "sem hora ou sem endereço" de Avisos de perícia, na prévia (ligada ou não), na escolha do Resultado (`botoesDoPassado`) e no ⋯ do cartão e da linha da perícia. `naoEhEvento` grava `status=cancelada` e acrescenta "✕ não é perícia" à obs: sai das listas, das contagens, dos lembretes (o cron exige `agendada`) e das tarefas do pacote F1310, sem gravar comparecimento nem falta; o Desfazer devolve status e obs. O leitor (`migrar.py`, ignore-duplicates pelo id) não recria o evento.
+- Causa dos falsos positivos com 00:00: `sync_todo.eventos_de` lia "tarefas de 18/12 (estudo pré-perícia) e de 22/12" e "avaliação social e enviar para o cliente até 07/12" como eventos. Agora recusa "pré-perícia", parêntese fechado entre a palavra e a data, "até" e "tarefa" (tests/test_crm_sync.py).
+- Editar no ⋯ da perícia (ficha e linha de Avisos de perícia): tipo, data, hora e local, com Desfazer. Data ou hora nova faz o aviso pedir nova aprovação (data_aprovada deixa de bater); local novo com aviso ligado desliga o aviso para nova prévia. Nada é enviado.
+- Linha de Avisos de perícia com ⋯: Editar, Remarcar, Não é perícia e, no dia da perícia depois da hora, Compareceu e Faltou. O bloco de cima ("sem desfecho" e "sem hora ou sem endereço") saiu: as que já passaram sem resultado ficam num grupo recolhido no fim da lista, com a contagem.
+- Clique no nome do cliente abre a ficha no caso da perícia (`abrirCasoSusp`). A falha ao carregar a agenda do advogado repintava a tela sem parar e a travava; agora repinta só com a agenda carregada.
+- Dr. Marcos no seletor de advogado (Paulo, 24.12): `PER_ADV.marcos`, vagas da agenda dele, e no banco `pericia_avisos_profissional_check`, `pericia_ligar` e `pericia_texto` ("o Dr. Marcos"), migração `f999zzzzz_f1435_pericia_marcos.sql`.
+- Varredura (24.12): 9 registros falsos comprovados marcados no banco (cancelada com "✕ não é …" ou "↻ remarcada"), cópia anterior em /mnt/project-files/pericias-varredura-2412/. Leitor: recusa "depois", "antes", "ligar", "novo pedido", "poderá", "seção" e o "2.1" com ponto sem ano; "após" só como palavra (aceita "APOSENTADORIA").
+- Gatilhos `evento_tz_substitui_antes/depois` (migração `f999zzzzz_f1435_evento_remarcado.sql`): a perícia remarcada cancela a imediatamente anterior do mesmo caso e tipo (até 120 dias); a data antiga lida depois nasce cancelada; o registro sem hora não duplica o do mesmo dia com hora. Nada se apaga.
+- Celular: `.app.celular .meio` (coluna principal) pegava o `.meio` da linha de Avisos de perícia, que ficava em meia largura com 192 px de folga; regra própria na linha.
+- Teste: `testes/cadastro/f1435.js` (17/17).
+
 ## F1433 · Agenda: semana padrão gera as vagas (v16.71, 24.12.2026)
 - Dias de atendimento > Semana padrão: o advogado escreve os horários de cada dia ("09:00 001, 09:45 002"); o Code.gs (`salvarModelo_`) grava `AJUSTES[prof].modelo` e cria as vagas das próximas 8 semanas, nos dias abertos, sem sobrepor evento do profissional; Desfazer devolve o modelo anterior.
 - Geração diária preguiçosa (`gerarDoDia_`, propriedade `MODELO_GERADO_EM`) na primeira chamada do dia, até 80 vagas por profissional.
@@ -2317,3 +2329,12 @@ Testes: f1243.js (30/30), agenda151.js (31/31, a Amanda vê os botões da própr
 - Botão "Minha agenda" (advogado na própria, administrador nas três): mês em grade com o estado de cada dia (Atende, Fechado com motivo, Recesso) e as vagas; o clique no dia oferece Fechar o dia (motivo), Reabrir o dia, Atender neste dia e Compromisso, cada um com Desfazer. A janela fecha após a ação para o Desfazer ficar à vista (VIS-03).
 - Code.gs `compromisso_`: cria o evento "Compromisso: texto" na cor do advogado e fecha as vagas livres que ele cobre (pelo `fecharVagas_`, que grava `horasFechadas`); `remover` apaga apenas o compromisso criado pelo CRM.
 - Testes: `f1243.js` (tela) e `f1433.js` (Code.gs).
+
+## F1436 · Agenda: histórico das mudanças em Minha agenda (v16.77, 24.12.2026)
+- Code.gs grava as 60 últimas mudanças (propriedade `HISTORICO_AJUSTES`: quando, quem, profissional, ação, datas, motivo) após cada ação de ajuste bem-sucedida no `doPost`; a geração automática da semana padrão não entra. `disponibilidade` devolve as 20 do profissional apenas ao dono da agenda e ao administrador.
+- Minha agenda mostra "Últimas mudanças" e os atalhos "Dias e semana padrão" e "Vagas e período", reunindo as três janelas num ponto de entrada.
+## F1438 · Geral: merge do PR sem nova rodada e prova instável repetida (v16.75, 24.12.2026)
+- Pedido do Paulo (24.12, 11h40): publicação e merge ainda demoram. Medido em 24.12: PR 1167 pronto às 10h52 e no ar às 11h35 (43 min); PR 1165, 22 min. Causa: cada PR que entra obriga os outros a trazer a main e repetir a verificação (~7 min), e f1162/f1348/f403 oscilam e pedem rodada nova.
+- `trazer_main.py --publicar <PR>`: com a verificação verde, traz a main e faz o merge na hora quando a main não mexeu em nenhum arquivo do PR (fora app.html, a cópia, a versão e o HISTORICO); se mexeu, faz o push e pede nova rodada. Atualiza também o vX.YY no cabeçalho da entrada do PR. `--forcar` para falha alheia.
+- `rodar.js`: prova que falha na rodada paralela roda de novo sozinha; se passar, conta como instável (aviso no GitHub) e não derruba a verificação.
+- `crm-aviso-falha.yml`: a suíte de tela vermelha na main avisa o administrador (uma vez por dia), já que o merge pode entrar sem nova rodada.
