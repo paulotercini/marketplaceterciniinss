@@ -77,7 +77,7 @@ function anTarefas(k){
       feita:r.concluida_em||"", para:fat && (D.atrDoCaso.get(k.id)||[]).length ? D.atrDoCaso.get(k.id) : [...new Set(r.quem||[])].filter(Boolean), texto:todo ? "" : r.titulo||"", todo, sem:todo && !r.lembrar_em, resps:[]}; });
 }
 const anSeta = a => /^↳ /.test(a.texto||"");
-const anRobo = (autor, texto) => (D.colPorId.get(autor)||{}).papel==="assistente_ia" || /^(✔ \[PRAZO CUMPRIDO\]|📅 |🗓 Véspera|INSS · )/.test(texto);
+const anRobo = (autor, texto) => (D.colPorId.get(autor)||{}).papel==="assistente_ia" || /^(✔ \[PRAZO CUMPRIDO\]|📅 |🗓 Véspera|INSS · |CNIS (do dossiê lido|inserido no CRM)|Declaração de Benefícios (do dossiê )?lida )/.test(texto);   // F1459 · a leitura do CNIS e da Declaração é registro automático
 const anSemPz = t => String(t||"").replace(/^↳\s*/, "").replace(RX_PZ_CARIMBO, "").trim();
 function anNotas(linhas, ks){
   const limpas = (linhas||[]).filter(a=>a && !a.excluir && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem));
@@ -293,7 +293,7 @@ function anCorpo(ch){
   const base = o.dias || Infinity, lim = _anLim.get(ch) || base; let vistos = 0, corpo = "", fora = 0, foraDias = 0, foraTf = 0;
   for(const b of juntos){
     if(vistos>=lim){ fora += (b.auto || b.itens.flatMap(n=>[n, ...anDescende(n).filter(f=>f.raiz===n)])).length; if(!b.auto){ foraDias++; foraTf += b.itens.reduce((s, n)=>s + anAbertas(n).length, 0); } continue; }
-    if(b.auto) corpo += b.auto.length>1 ? `<details class="an-autos"><summary>${b.auto.length} registros automáticos · ${esc(anDia(anD(b.auto[b.auto.length-1].em)))} a ${esc(anDia(anD(b.auto[0].em)))}</summary>${b.auto.map(n=>anAuto(n, o)).join("")}</details>` : anAuto(b.auto[0], o);
+    if(b.auto) corpo += b.auto.length>1 ? `<details class="an-autos"><summary>${b.auto.length} registros automáticos · ${esc([...new Set([b.auto[b.auto.length-1], b.auto[0]].map(n=>anDia(anD(n.em))))].join(" a "))}</summary>${b.auto.map(n=>anAuto(n, o)).join("")}</details>` : anAuto(b.auto[0], o);
     else { corpo += anBloco(b, o); vistos++; }
   }
   const aberto = lim>base;

@@ -156,7 +156,8 @@ function montarD(r){
   D.prefPorLista = new Map((listaPref||[]).map(x=>[x.chave,x]));
   D.config = new Map((cfgs||[]).map(x=>[x.chave,x.valor]));
   avisoAtribTodo();   // F1109 · AGD-04: fim da transição (F1320: segue a chave)
-  D.atrTodo = r.atrTodo || null;
+  D.atrTodo = r.atrTodo ? r.atrTodo.filter(x=>x.colaborador_id===eu.id) : null;
+  D.atrTodoDe = new Map(); for(const x of r.atrTodo||[]) if(x.colaborador_id) D.atrTodoDe.set(x.todo_task_id, [...new Set([...(D.atrTodoDe.get(x.todo_task_id)||[]), x.colaborador_id])]);
   // a cor do colaborador entra crua em dezenas de style="background:..." —
   // sanear UMA vez aqui protege todos os pontos de render de uma vez
   for(const co of D.colaboradores||[])

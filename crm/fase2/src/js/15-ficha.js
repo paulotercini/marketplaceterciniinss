@@ -652,7 +652,7 @@ async function gravarDeclaracaoLida(cliId, lido, opc={}){
     }catch(e){ escreveu = " Não foi possível gravar o NB no caso."; }
   }
   await lancarNoCaso(cliId, `Declaração de Benefícios ${opc.auto?"do dossiê lida pelo CRM":"lida no CRM"}: ${lido.beneficios.length} benefício(s), `
-    + `${ativos.length} em manutenção. ` + linhas.join(" | ") + "." + escreveu);
+    + `${ativos.length} em manutenção.` + (linhas.length ? ` ${linhas.join(" | ")}.` : "") + escreveu);
   repintarFicha();
   aviso(`Declaração lida — ${lido.beneficios.length} benefício(s) ✔`);
 }

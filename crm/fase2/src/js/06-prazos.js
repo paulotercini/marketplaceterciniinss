@@ -736,7 +736,7 @@ function itensAgendaTodos(){
   for(const l of (D.lembretes||[])){
     if(l.ativo===false || !l.proximo_em || (ehCardApos(l) && !cardVivo(l))) continue;
     const cli = D.cliPorId.get(l.cliente_id)||null;
-    const donos = l.responsavel_id ? [l.responsavel_id] : advogadoDoCliente(l.cliente_id);
+    const qm = quemDoCard(l), donos = qm.length ? qm : advogadoDoCliente(l.cliente_id);
     const dd = ehCardApos(l) && dataDireitoDoCard(l);
     // 31.10.2026 · a data marcada para rever o card (o "Concluir em" do To Do ou o rever em) adia a cobrança do direito
     if(dd && dd.data<=hj && !(proxDoCard(l) > hj)) por({data:dd.data, cli, cardDir:l, selo:"Aposentadoria",
