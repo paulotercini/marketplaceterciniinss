@@ -1382,6 +1382,7 @@ html .idf-atend h4{margin:10px 0 2px;font-size:13px}
 .aq-semana{display:flex;flex-wrap:wrap;gap:6px 16px}
 .aq-troca{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
 .aq-ajustes{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.aq-modelo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
 .aq-afet{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .aq-afet li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .aq-afet li span{flex:1;min-width:0;font-size:14px}

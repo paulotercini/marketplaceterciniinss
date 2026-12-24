@@ -22,7 +22,7 @@ const CONFIG = {
   // F250f · o Marcos e a Amanda deixam o horário livre como "LIVRE 10:30-11:00" ou "LIVRE 09h30-10h00", sem o código:
   // é vaga sem tipo; o tipo vem do cliente na hora de agendar (001 primeiro atendimento, 002 cliente do escritório)
   REGEX_VAGA_LIVRE: /^\s*livre\b(?:(?!\d{4}[\s.-]?\d{4}).)*$/i,
-  VERSAO: 'F1431 · cada advogado abre e fecha a própria agenda',
+  VERSAO: 'F1432 · semana padrão gera as vagas',
   // Os três atendem na MESMA agenda (a do Paulo); a cor do evento diz de
   // quem ele é (colorId do Google: 9 = mirtilo/azul, 2 = sálvia/verde, o das vagas do Marcos,
   // 5 = banana/amarelo). Evento sem essas cores bloqueia todos.
@@ -74,6 +74,7 @@ function doPost(e) {
   try {
     const req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     const user = autenticar_(req.token);
+    gerarDoDia_();
     switch (req.acao) {
       case 'disponibilidade':     out = disponibilidade_(user, req); break;
       case 'agendar':             out = agendar_(user, req); break;
@@ -92,6 +93,7 @@ function doPost(e) {
       case 'bloquearPeriodo':     out = bloquearPeriodo_(user, req); break;
       case 'desbloquearPeriodo':  out = desbloquearPeriodo_(user, req); break;
       case 'reabrir':             out = reabrir_(user, req); break;
+      case 'salvarModelo':        out = salvarModelo_(user, req); break;
       default: throw erro_('ACAO_INVALIDA', 'Ação desconhecida.');
     }
   } catch (err) {
@@ -202,6 +204,7 @@ function prof_(id) {
     dias: Array.isArray(aj.dias) ? aj.dias : p.dias,
     soVagas: typeof aj.soVagas === 'boolean' ? aj.soVagas : CONFIG.SO_VAGAS,
     extras: aj.extras || [], folgas: aj.folgas || [], motivos: aj.motivos || {},
+    modelo: aj.modelo || null, horasFechadas: aj.horasFechadas || {},
     // F1431 · reabertura gravada pelo botão Abrir a partir de, no lugar da constante REABERTO
     reabre: 'reabre' in aj ? aj.reabre : ((CONFIG.REABERTO || {})[chave] || '')
   });
@@ -426,7 +429,7 @@ function disponibilidade_(user, r) {
     tratamento: CONFIG.PROFISSIONAIS[k].tratamento, cor: CONFIG.PROFISSIONAIS[k].cor, dias: CONFIG.PROFISSIONAIS[k].dias }));
   return { ok: true, usuario: user.nome, papel: user.papel, profissional: prof.id, profissionais, duracao: CONFIG.DURACAO, dias, alerta,
            ajustes: { dias: prof.dias, extras: prof.extras.filter(d => d >= ymd_(agora)), folgas: prof.folgas.filter(d => d >= ymd_(agora)),
-             motivos: prof.motivos, reabre: prof.reabre, fechadoDesde: CONFIG.FECHADO_DESDE || '' },
+             motivos: prof.motivos, reabre: prof.reabre, fechadoDesde: CONFIG.FECHADO_DESDE || '', modelo: prof.modelo },
            podeMexer: podeMexer_(user, prof), meu: meuProfissional_(user) };
 }
 
@@ -690,9 +693,12 @@ function abrirVagas_(user, r) {
       if (eventosDoProfissional_(porDia[v.data] || [], prof).some(ev => sobrepoe_(ini, fim, new Date(ev.start.dateTime), new Date(ev.end.dateTime)))) { ocupadas++; return; }
       const ev = Calendar.Events.insert({ summary: t + ' - Livre', colorId: prof.cor,
         start: { dateTime: ini.toISOString(), timeZone: CONFIG.TZ }, end: { dateTime: fim.toISOString(), timeZone: CONFIG.TZ },
-        extendedProperties: { private: { profissional: prof.id, abertaPor: user.nome, abertaEm: agora_() } } }, CONFIG.CALENDAR_ID);
+        extendedProperties: { private: { profissional: prof.id, abertaPor: user.nome, abertaEm: agora_(), modelo: r.gerador ? '1' : '' } } }, CONFIG.CALENDAR_ID);
       (porDia[v.data] = porDia[v.data] || []).push(ev); ids.push(ev.id);
     });
+    if (pedidas && !r.gerador) { const aj = ajustes_(), a = Object.assign({}, aj[prof.id]), hf = Object.assign({}, a.horasFechadas);
+      pedidas.forEach(v => { if (hf[v.data]) hf[v.data] = hf[v.data].filter(h => h !== v.inicio); });
+      a.horasFechadas = hf; aj[prof.id] = a; gravarAjustes_(aj); }
     return { ok: true, criadas: ids.length, ids, ocupadas, bloqueadas, dias: datas.length };
   } finally { lock.releaseLock(); }
 }
@@ -707,6 +713,11 @@ function fecharVagas_(user, r) {
     Calendar.Events.remove(CONFIG.CALENDAR_ID, ev.id);
     saiu.push({ data: d, inicio: hm_(new Date(ev.start.dateTime)), tipo: tipoDaVaga_(ev) || tipoPelaDuracao_(ev) });
   }));
+  // F1432 · o horário fechado à mão não volta pela semana padrão
+  if (saiu.length) { const aj = ajustes_(), a = Object.assign({}, aj[prof.id]), hf = Object.assign({}, a.horasFechadas);
+    saiu.forEach(v => { hf[v.data] = Array.from(new Set((hf[v.data] || []).concat(v.inicio))).sort(); });
+    const hoje = ymd_(new Date()); Object.keys(hf).forEach(d => { if (d < hoje) delete hf[d]; });
+    a.horasFechadas = hf; aj[prof.id] = a; gravarAjustes_(aj); }
   return { ok: true, fechadas: saiu.length, vagas: saiu };
 }
 /** Bloqueia os dias de atendimento do período (folgas), como o "Não atende em" de cada dia. */
@@ -743,6 +754,59 @@ function reabrir_(user, r) {
   aj[prof.id] = Object.assign({}, aj[prof.id], { reabre: data });
   gravarAjustes_(aj);
   return { ok: true, reabre: data, antes };
+}
+
+/* F1432 · semana padrão: os horários de cada dia da semana viram vagas nas próximas semanas, sem tocar em atendimento */
+const GERADOR_ = { nome: 'Semana padrão', papel: 'admin' };
+const JANELA_MODELO_DIAS = 56, MAX_VAGAS_POR_RODADA = 80;
+function normalizarModelo_(m) {
+  const out = {};
+  Object.keys(m || {}).forEach(k => { const d = Number(k); if (!(d >= 0 && d <= 6)) return;
+    const hs = (m[k] || []).filter(x => Array.isArray(x) && /^\d{2}:\d{2}$/.test(String(x[0]))).map(x => [String(x[0]), x[1] === '002' ? '002' : '001']);
+    const vistos = {}; out[d] = hs.filter(x => !vistos[x[0]] && (vistos[x[0]] = 1)).sort((a, b) => a[0] < b[0] ? -1 : 1); });
+  return out;
+}
+/** As vagas que faltam no período, pelo modelo; o abrirVagas_ não cria sobre evento do profissional nem em dia fechado. */
+function vagasDoModelo_(prof, datas) {
+  if (!prof.modelo) return [];
+  const agora = new Date();
+  return [].concat.apply([], datas.filter(d => atendeNoDia_(prof, d)).map(d => (prof.modelo[diaSemana_(d)] || [])
+    .filter(x => (prof.horasFechadas[d] || []).indexOf(x[0]) < 0 && dt_(d, x[0]) > agora)
+    .map(x => ({ data: d, inicio: x[0], tipo: x[1] }))));
+}
+function gerarVagas_(prof, max) {
+  const hoje = ymd_(new Date()), fim = ymd_(new Date(dt_(hoje, '12:00').getTime() + (JANELA_MODELO_DIAS - 1) * 86400000));
+  const alvo = vagasDoModelo_(prof, datasEntre_(hoje, fim));
+  if (!alvo.length) return { criadas: 0 };
+  // shortcut: o abrirVagas_ relê o período inteiro a cada lote; dividir por semana se o tempo da chamada pesar
+  return abrirVagas_(GERADOR_, { profissional: prof.id, vagas: alvo.slice(0, max || MAX_VAGAS_POR_RODADA), gerador: true });
+}
+/** Uma vez por dia, na primeira chamada, completa a janela de cada profissional que tem semana padrão. */
+function gerarDoDia_() {
+  const props = PropertiesService.getScriptProperties(), hoje = ymd_(new Date());
+  if (props.getProperty('MODELO_GERADO_EM') === hoje) return;
+  props.setProperty('MODELO_GERADO_EM', hoje);
+  Object.keys(CONFIG.PROFISSIONAIS).forEach(k => { try { gerarVagas_(prof_(k)); } catch (e) {} });
+}
+/** Salva a semana padrão; retira as vagas livres que a semana padrão criou e saíram do modelo; cria as que faltam. */
+function salvarModelo_(user, r) {
+  const prof = prof_(r.profissional);
+  soDono_(user, prof);
+  const modelo = normalizarModelo_(r.modelo), antes = prof.modelo;
+  const aj = ajustes_(); aj[prof.id] = Object.assign({}, aj[prof.id], { modelo });
+  gravarAjustes_(aj);
+  const novo = prof_(prof.id), hoje = ymd_(new Date());
+  const datas = datasEntre_(hoje, ymd_(new Date(dt_(hoje, '12:00').getTime() + (JANELA_MODELO_DIAS - 1) * 86400000)));
+  const porDia = eventosDoPeriodo_(datas); let retiradas = 0;
+  datas.forEach(d => (porDia[d] || []).forEach(ev => {
+    const p = (ev.extendedProperties && ev.extendedProperties.private) || {};
+    if (p.modelo !== '1' || !ehVaga_(ev) || !contaPara_(ev, novo)) return;
+    const h = hm_(new Date(ev.start.dateTime)), m = (modelo[diaSemana_(d)] || []).find(x => x[0] === h);
+    if (m && atendeNoDia_(novo, d) && (tipoDaVaga_(ev) || tipoPelaDuracao_(ev)) === m[1]) return;
+    Calendar.Events.remove(CONFIG.CALENDAR_ID, ev.id); retiradas++;
+  }));
+  const g = gerarVagas_(novo, 250);
+  return { ok: true, modelo, antes, criadas: g.criadas || 0, retiradas };
 }
 
 /* ---------------------------- Teste no editor ---------------------------- */

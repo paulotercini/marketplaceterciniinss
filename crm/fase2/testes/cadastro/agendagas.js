@@ -36,7 +36,7 @@ function criarAgenda(tokens, op={}){
   const ctx = vm.createContext({
     Utilities, Calendar, Logger:{log(){}},
     PropertiesService:{ getScriptProperties:()=>({ getProperty:k=>props[k], setProperty:(k,v)=>{props[k]=v;} }) },
-    LockService:{ getScriptLock:()=>({ tryLock:()=>true, releaseLock(){} }) },
+    LockService:{ getScriptLock:()=>({ tryLock:()=>true, waitLock(){}, releaseLock(){} }) },
     ContentService:{ MimeType:{JSON:"json"}, createTextOutput:t=>({ t, setMimeType(){ return this; } }) },
     Date, JSON, Math, Number, String, Set, Error, Object,
   });
