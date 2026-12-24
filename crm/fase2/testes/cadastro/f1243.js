@@ -190,7 +190,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("advogado abre a própria agenda, sem a dos outros", await p.locator("[data-vgprof]").count() === 1 && await p.locator("[data-vgprof='marcos']").count() === 1 && await p.locator("#vg-bloq").count() === 1);
   // F1434 · Minha agenda: o mês do advogado, com o clique no dia
   await p.evaluate(() => { fecharCaixa(); agq.cache.marcos = { papel: "equipe", meu: "marcos", profissional: "marcos", profissionais: [{ id: "marcos", nome: "Marcos" }], dias: [],
-    ajustes: { dias: [1, 2, 3, 4, 5], extras: [], folgas: ["2099-01-07"], motivos: { "2099-01-07": "Férias" } } }; abrirMinhaAgenda(null, "2099-01"); }); await p.waitForTimeout(200);
+    ajustes: { dias: [1, 2, 3, 4, 5], extras: [], folgas: ["2099-01-07"], motivos: { "2099-01-07": "Férias" },
+      historico: [{ em: "24/12/2026 09:00", quem: "Marcos", prof: "marcos", acao: "fechou", datas: "2099-01-07", motivo: "Férias" }] } }; abrirMinhaAgenda(null, "2099-01"); }); await p.waitForTimeout(200);
+  conf("Minha agenda mostra as últimas mudanças com quem, o quê e o motivo", (await p.locator(".aq-hist li").innerText()).includes("Marcos fechou 07/01/2099 (Férias)")
+    && await p.locator("#ma-dias").count() === 1 && await p.locator("#ma-vagas").count() === 1);
   conf("Minha agenda mostra o mês do advogado com o dia fechado e o motivo", await p.locator("[data-madia]").count() === 31
     && (await p.locator("[data-madia='2099-01-07']").innerText()).includes("Férias") && (await p.locator("[data-madia='2099-01-06']").innerText()).includes("Atende")
     && !(await p.locator("[data-madia='2099-01-03']").innerText()).includes("Atende"));

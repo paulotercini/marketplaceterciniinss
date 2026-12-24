@@ -39,8 +39,14 @@ assert(evc && evc.summary === "Compromisso: Audiência" && evc.extendedPropertie
 const atend = g.eventos.find(e => !/Livre|Compromisso/.test(e.summary)) || null;
 if (atend) assert(!ch("t-mar", "compromisso", { profissional: "marcos", remover: atend.id }).ok, "remover não apaga evento que não é compromisso do CRM");
 assert(ch("t-mar", "compromisso", { profissional: "marcos", remover: cp.id }).ok && !g.eventos.some(e => e.id === cp.id), "Desfazer apaga o compromisso");
+// F1436 · histórico: cada mudança grava quem, o quê e quando; apenas o dono da agenda e o administrador o recebem
+const hist = ch("t-mar", "disponibilidade", { profissional: "marcos", dias: 3 }).ajustes.historico;
+assert(hist.length >= 4 && hist[0].quem === "Marcos" && hist[0].acao === "apagou compromisso" && hist.some(h => h.acao === "marcou compromisso" && h.motivo === "Audiência")
+  && hist.some(h => h.acao === "salvou a semana padrão") && hist.some(h => h.acao === "fechou vagas"), "o histórico registra as mudanças: " + JSON.stringify(hist.slice(0, 3)));
+assert(!hist.some(h => h.quem === "Semana padrão"), "a geração automática não enche o histórico");
+assert(ch("t-rec", "disponibilidade", { profissional: "marcos", dias: 3 }).ajustes.historico.length === 0, "a recepção não recebe o histórico");
 // a leitura do campo da tela: "09:00 001, 9h45 002, 14:00" vira a lista do modelo
 const src = require("fs").readFileSync(require("path").join(__dirname, "..", "..", "src", "js", "41-agenda.js"), "utf8");
 const lerModelo = new Function(src.match(/function lerModelo\(t\)\{[^\n]+/)[0] + "; return lerModelo;")();
 assert.deepStrictEqual(lerModelo("09:00 001, 9h45 002, 14:00"), [["09:00", "001"], ["09:45", "002"], ["14:00", "001"]], "lê o campo da semana padrão");
-console.log("PASSOU  semana padrão (F1433) e compromisso (F1434)\n1/1 passaram");
+console.log("PASSOU  semana padrão (F1433) compromisso (F1434) e histórico (F1436)\n1/1 passaram");
