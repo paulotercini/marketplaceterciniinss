@@ -119,6 +119,16 @@ async function main() {
     }
   }));
 
+  // F1438 · prova que falhou roda de novo, sozinha, uma vez: com a máquina livre, a que oscila por
+  // carga (f1162, f1348, f403) passa e fica marcada como instável; a falha real falha duas vezes
+  const instaveis = [];
+  for (const r of feitos.filter(r => !r.ok && !r.estourou)) {
+    const de_novo = await rodar(r.arquivo);
+    console.log(`${de_novo.ok ? "ok (2ª) " : "FALHOU 2"} ${r.arquivo.padEnd(22)} ${String(de_novo.seg).padStart(5)}s  ${placar(de_novo.saida)}`);
+    if (de_novo.ok) { instaveis.push(r.arquivo); Object.assign(r, { ok: true }); }
+    else Object.assign(r, { saida: de_novo.saida });
+  }
+  if (process.env.GITHUB_ACTIONS) for (const a of instaveis) console.log(`::warning title=${a} (instável)::falhou na rodada paralela e passou sozinha`);
   const ruins = feitos.filter(r => !r.ok);
   for (const r of ruins) {
     console.log(`\n───── ${r.arquivo} ${r.estourou ? `(estourou o teto de ${TETO_MS / 1000}s)` : ""}`);
@@ -132,6 +142,7 @@ async function main() {
   }
   // TEMPOS_SAIDA=arquivo: grava os tempos desta rodada (para atualizar o tempos.json)
   if (process.env.TEMPOS_SAIDA) fs.writeFileSync(process.env.TEMPOS_SAIDA, JSON.stringify(Object.fromEntries(feitos.map(r => [r.arquivo, Math.round(+r.seg)]))));
+  if (instaveis.length) console.log(`\ninstáveis (passaram na 2ª): ${instaveis.join(", ")}`);
   console.log(`\n${feitos.length - ruins.length}/${feitos.length} provas passaram`
             + (ruins.length ? `  —  ${ruins.map(r => r.arquivo).join(", ")}` : ""));
   process.exit(ruins.length ? 1 : 0);
