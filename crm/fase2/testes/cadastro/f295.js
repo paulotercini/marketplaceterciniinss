@@ -82,11 +82,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // 1 · o resumo de ontem no Meu Dia
   await p.evaluate(() => { filtroDia = null; irPara("meudia"); });
   await p.waitForTimeout(400);
-  const ont = await p.$eval(".md-ontem summary", e => e.textContent).catch(() => "");
-  conf("o Meu Dia traz o resumo do último dia útil", /2 anotações em 2 clientes/.test(ont) && /1 concluído por hoje/.test(ont));
-  await p.click(".md-ontem summary");
-  conf("aberto, lista quem foi concluído e quando volta", /Rodrigo Fictício Ontem/.test(await p.textContent(".md-ontem")) && /volta à fila em/.test(await p.textContent(".md-ontem")));
-  await p.screenshot({ path: path.join(OUT, "01-ontem.png") });
+  // F1437 · o Meu Dia mostra unicamente o que vence hoje: o resumo do último dia útil saiu
+  conf("F1437 · o Meu Dia não traz o resumo do último dia útil", !(await p.$(".md-ontem")));
 
   // 2 · o aviso das 8h, uma vez por dia útil
   const av = await p.evaluate(() => { guardar("crm_aviso8", ""); const d = new Date(hoje() + "T08:05:00");
