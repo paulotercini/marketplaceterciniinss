@@ -379,6 +379,7 @@ function pintarAgenda(){
     ${navMesAgenda(r)}
     <div class="aq-faixa" role="tablist" aria-label="Próximos dias de atendimento de ${esc(nomeProf(agq.prof))}">${faixa}</div>
     ${faixaLiberada()}
+    ${dia ? barraDiaAgenda(dia, r) : ""}
     ${dia ? (celular() ? diaCelularAgenda(dia) : linhaDoTempoAgenda(dia, r)) : ""}
     ${dia ? periciasDaAgenda(dia.data) : ""}
     ${quadroEspera(dia)}
@@ -388,6 +389,7 @@ function pintarAgenda(){
       <a href="#" onclick="event.preventDefault();document.getElementById('conteudo-meio').innerHTML=cardLigarAgenda()">trocar token</a></p>
   </div>`;
   alvo.querySelectorAll("[data-aqdia]").forEach(b=>b.onclick=()=>{ agq.sel=b.dataset.aqdia; pintarAgenda(); });
+  alvo.querySelectorAll("[data-aqabre]").forEach(b=>b.onclick=()=>abrirFecharDia(agq.prof, b.dataset.aqabre, b.dataset.aqmodo==="abrir"));
   alvo.querySelectorAll("[data-aqev]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const ev = dia.eventos.find(x=>x.id===b.dataset.aqev);
     if(!duploToqueAgenda(b.dataset.aqev)) menuEventoAgenda(b, ev); else { document.querySelectorAll(".aq-menu").forEach(m=>m.remove()); acaoEventoAgenda("abrir", ev); } });
   // E3.3 · a vaga da lista da semana leva o próprio dia (data-aqsem); a da grade, o dia escolhido
@@ -1005,6 +1007,33 @@ function estadoDiaAgenda(aj, d){
   if((aj.extras||[]).includes(d) || (aj.dias||[]).includes(new Date(d+"T12:00:00").getDay())) return {cls:"abre", txt:"Atende"};
   return {cls:"", txt:""};
 }
+// F1453 · um clique no dia escolhido da agenda: Fechar agenda (motivo "Não atende") ou Abrir agenda (reabre o dia fechado; no dia
+// sem vagas, copia os horários das outras semanas), sempre com Desfazer. Apenas o dono da agenda e o administrador veem a barra.
+function barraDiaAgenda(dia, r){
+  const prof = agq.prof; if(!prof || prof==="todos" || !agDono().de(prof) || dia.data < hoje()) return "";
+  const st = estadoDiaAgenda(r.ajustes || {}, dia.data); if(st.cls==="rec") return "";
+  const abrir = st.cls!=="abre" || !vagasDoDia(dia).length && !dia.atendimentos;
+  return `<div class="aq-bts aq-barradia"><button class="btn-rap ${abrir?"forte":""}" data-aqabre="${dia.data}" data-aqmodo="${abrir?"abrir":"fechar"}">${abrir?"Abrir agenda":"Fechar agenda"}</button>
+    <span class="meio-sub">${esc(nomeProf(prof))}, ${dataBR(dia.data)}${st.cls==="fec"?` · ${esc(st.txt)}`:""}</span></div>`;
+}
+async function abrirFecharDia(prof, d, abrir){
+  const r = agq.cache[prof] || agq.disp || {}, st = estadoDiaAgenda(r.ajustes || {}, d);
+  const volta = async (passos) => { try{ for(const [a, f] of passos) await agendaApi(a, f); delete agq.cache[prof]; await carregarAgenda(prof).catch(()=>{}); agq.disp = agq.cache[prof] || agq.disp; pintarAgenda(); aviso("Desfeito", false); }catch(e){ aviso(e.message); } };
+  const depois = async () => { delete agq.cache[prof]; await carregarAgenda(prof).catch(()=>{}); agq.disp = agq.cache[prof] || agq.disp; montarSidebar(); pintarAgenda(); };
+  try{
+    if(!abrir){ const x = await agendaApi("bloquearPeriodo", {profissional:prof, de:d, ate:d, motivo:"Não atende"}); await depois();
+      if((x.afetados||[]).length) afetadosAgenda(x.afetados, prof);
+      return avisoDesfazer(`${dataBR(d)} fechado${x.atendimentos?`. Há ${x.atendimentos} atendimento(s) marcado(s)`:""}`, () => volta([["desbloquearPeriodo", {profissional:prof, datas:[d]}]])); }
+    if(st.cls==="fec"){ const mot = (r.ajustes.motivos||{})[d] || ""; await agendaApi("desbloquearPeriodo", {profissional:prof, datas:[d]}); await depois();
+      return avisoDesfazer(`${dataBR(d)} aberto`, () => volta([["bloquearPeriodo", {profissional:prof, de:d, ate:d, motivo:mot}]])); }
+    const m = await agendaApi("modeloDoDia", {profissional:prof, data:d}), hs = m.horarios || [];
+    if(!hs.length) return abrirMinhaAgenda(prof, d.slice(0,7), d);   // sem semana anterior: os horários são escritos à mão
+    const troca = st.cls==="" ? await agendaApi("trocarDia", {profissional:prof, para:d}) : null;
+    const x = await agendaApi("abrirVagas", {profissional:prof, vagas:hs.map(([inicio, tipo])=>({data:d, inicio, tipo}))}); await depois();
+    avisoDesfazer(`${dataBR(d)} aberto: ${x.criadas||0} vaga(s) ${m.fonte==="semana padrão"?"da semana padrão":`como em ${dataBR(m.fonte)}`}`,
+      () => volta([...(x.ids||[]).length ? [["fecharVagas", {profissional:prof, de:d, ate:d, ids:x.ids}]] : [], ...troca ? [["desfazerAjuste", {profissional:prof, data:d}]] : []]));
+  }catch(e){ aviso(e.message); }
+}
 async function abrirMinhaAgenda(prof, mes, sel){
   const dono = agDono(); prof = dono.admin ? (prof || (agq.prof!=="todos" && agq.prof) || "paulo") : dono.meu;
   if(!prof) return aviso("Apenas o advogado muda a própria agenda.");
@@ -1025,12 +1054,11 @@ async function abrirMinhaAgenda(prof, mes, sel){
         return `<button class="aq-mesdia ${e.cls}${d===sel?" on":""}" data-madia="${d}" ${d<hj?"disabled":""} aria-label="${dataBR(d)} ${esc(e.txt||"sem atendimento")}"><b>${+d.slice(8)}</b><span>${esc(e.txt)}${v!=null?` · ${v} vaga${v===1?"":"s"}`:""}</span></button>`; }).join("")}</div>
     ${sel ? `<h4>${DIA_EXTENSO[new Date(sel+"T12:00:00").getDay()]}, ${dataBR(sel)}</h4>
       ${st.cls==="rec" ? `<p class="meio-sub">Dia dentro do recesso. Para reabrir, use Vagas > Abrir a partir de.</p>` : `<div class="aq-bts">
-        ${st.cls==="abre" ? `<label class="aq-campo">Motivo<select id="ma-mot" class="aq-inp">${["Férias","Audiência","Curso","Compromisso pessoal","Recesso do escritório"].map(m=>`<option>${m}</option>`).join("")}</select></label><button class="btn-rap forte" id="ma-fechar">Fechar o dia</button>` : ""}
-        ${st.cls==="fec" ? `<button class="btn-rap forte" id="ma-reabrir">Reabrir o dia</button>` : ""}
+        ${st.cls==="abre" ? `<label class="aq-campo">Motivo<select id="ma-mot" class="aq-inp">${["Não atende","Férias","Audiência","Curso","Compromisso pessoal","Recesso do escritório"].map(m=>`<option>${m}</option>`).join("")}</select></label><button class="btn-rap forte" id="ma-fechar">Fechar agenda</button>` : ""}
+        ${st.cls==="fec" ? `<button class="btn-rap forte" id="ma-reabrir">Abrir agenda</button>` : ""}
 </div>
-      ${st.cls==="" || (st.cls==="abre" && !vagasDe(sel)) ? `<h4>Abrir o dia</h4><p class="meio-sub" id="ma-fonte">Buscando os horários das outras semanas…</p>
-        <label class="aq-campo">Horários e tipo<textarea id="ma-hs" class="aq-inp" rows="3" placeholder="09:00 001, 09:45 002"></textarea></label>
-        <div class="aq-bts"><button class="btn-rap forte" id="ma-atender">${st.cls==="" ? "Atender neste dia" : "Abrir as vagas"}</button></div>` : ""}
+      ${st.cls==="" || (st.cls==="abre" && !vagasDe(sel)) ? `<div class="aq-bts"><button class="btn-rap forte" id="ma-atender">Abrir agenda</button></div><p class="meio-sub" id="ma-fonte">Buscando os horários das outras semanas…</p>
+        <details class="aq-ajuste"><summary>Ajustar horários</summary><label class="aq-campo">Horários e tipo<textarea id="ma-hs" class="aq-inp" rows="3" placeholder="09:00 001, 09:45 002"></textarea></label></details>` : ""}
       <h4>Compromisso</h4><p class="meio-sub">Ocupa o horário e fecha as vagas livres que ele cobre. Os atendimentos marcados continuam.</p>
       <div class="aq-troca"><label class="aq-campo">Início<input id="ma-ini" type="time" class="aq-inp" value="09:00"></label><label class="aq-campo">Fim<input id="ma-fim" type="time" class="aq-inp" value="10:00"></label>
         <label class="aq-campo">Descrição<input id="ma-txt" class="aq-inp" maxlength="80" placeholder="Audiência, consulta"></label><button class="btn-rap forte" id="ma-comp">Marcar</button></div>`}
