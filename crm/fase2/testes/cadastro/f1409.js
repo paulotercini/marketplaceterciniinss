@@ -1,4 +1,4 @@
-// F1407 · o autor edita a anotação do resumo da gravação em toda lista da ficha (24.12.2026). Uso: node f1407.js
+// F1409 · o autor edita a anotação do resumo da gravação em toda lista da ficha (24.12.2026). Uso: node f1409.js
 const { chromium } = require("playwright");
 const http = require("http");
 const fs = require("fs");
@@ -6,7 +6,7 @@ const path = require("path");
 const { FIX, SESSAO } = require("./fixturas");
 const { Banco, instalarBanco } = require("./banco-simulado");
 const SUPA = "https://ficticio.supabase.co";
-const OUT = process.argv[2] || "/tmp/f1407";
+const OUT = process.argv[2] || "/tmp/f1409";
 fs.mkdirSync(OUT, { recursive: true });
 
 const dados = {};
