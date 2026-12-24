@@ -961,6 +961,10 @@ async function abrirDiasAgenda(prof){
     <h4>Toda semana</h4>
     <div class="aq-semana">${[1,2,3,4,5,6,0].map(n=>`<label class="aq-ck"><input type="checkbox" data-djdia="${n}" ${aj.dias.includes(n)?"checked":""}> ${DIA_EXTENSO[n]}</label>`).join("")}</div>
     <div class="aq-bts"><button class="btn-rap forte" id="dj-salvar" title="Salvar os dias fixos">Salvar<span class="sr-only"> os dias fixos</span></button></div>
+    <h4>Semana padrão</h4>
+    <p class="meio-sub">Os horários de cada dia viram vagas nas próximas 8 semanas, nos dias abertos, sem tocar em atendimento. Escreva o horário e o tipo, como 09:00 001, 09:45 002; sem tipo, vale 001.</p>
+    <div class="aq-modelo">${aj.dias.slice().sort((a,b)=>(a||7)-(b||7)).map(n=>`<label class="aq-campo">${DIA_EXTENSO[n]}<input class="aq-inp" data-djmod="${n}" placeholder="09:00 001, 09:45 002" value="${esc(((aj.modelo||{})[n]||[]).map(x=>x[0]+" "+x[1]).join(", "))}"></label>`).join("") || `<p class="meio-sub">Marque antes os dias da semana.</p>`}</div>
+    <div class="aq-bts"><button class="btn-rap forte" id="dj-modelo">Salvar<span class="sr-only"> a semana padrão</span></button></div>
     <h4>Trocar um dia</h4>
     <div class="aq-troca">
       <label class="aq-campo">Não atende em<select id="dj-de" class="aq-inp"><option value="">(nenhum)</option>${proximos.map(d=>`<option value="${d}">${siglaData(d)}</option>`).join("")}</select></label>
@@ -978,6 +982,12 @@ async function abrirDiasAgenda(prof){
   document.getElementById("dj-salvar").onclick = async ()=>{
     const dias = [...document.querySelectorAll("[data-djdia]:checked")].map(i=>+i.dataset.djdia);
     try{ await agendaApi("definirDias", {profissional:prof, dias}); await depois("Dias de atendimento salvos"); }catch(e){ aviso(e.message); } };
+  document.getElementById("dj-modelo").onclick = async ()=>{
+    const modelo = {}; document.querySelectorAll("[data-djmod]").forEach(i=>{ modelo[i.dataset.djmod] = lerModelo(i.value); });
+    try{ const x = await agendaApi("salvarModelo", {profissional:prof, modelo}); await depois();
+      avisoDesfazer(`Semana padrão salva: ${x.criadas} vaga(s) criada(s)${x.retiradas?`, ${x.retiradas} retirada(s)`:""}`,
+        async ()=>{ try{ await agendaApi("salvarModelo", {profissional:prof, modelo:x.antes||{}}); await depois("Semana padrão desfeita"); }catch(e){ aviso(e.message); } }); }
+    catch(e){ aviso(e.message); } };
   document.getElementById("dj-trocar").onclick = async ()=>{
     const de = document.getElementById("dj-de").value, para = document.getElementById("dj-para").value;
     if(!de && !para) return aviso("Escolha o dia que sai e o dia que entra.");
@@ -987,6 +997,8 @@ async function abrirDiasAgenda(prof){
   document.querySelectorAll("[data-djdesf]").forEach(b=>b.onclick=async()=>{
     try{ await agendaApi("desfazerAjuste", {profissional:prof, data:b.dataset.djdesf}); await depois("Troca desfeita"); }catch(e){ aviso(e.message); } });
 }
+// F1433 · "09:00 001, 9h45 002" vira [["09:00","001"],["09:45","002"]]; sem tipo, 001
+function lerModelo(t){ return [...String(t||"").matchAll(/(\d{1,2})[:h](\d{2})(?:\s*(001|002))?/g)].map(m=>[m[1].padStart(2,"0")+":"+m[2], m[3]||"001"]); }
 // F1243 · vagas por período (plano de autonomia, lote 3): abrir e fechar vagas livres, e bloquear dias (só o Paulo), com Desfazer
 function abrirVagasAgenda(prof){
   const dono = agDono();
