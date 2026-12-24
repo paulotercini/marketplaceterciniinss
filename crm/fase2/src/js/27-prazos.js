@@ -800,7 +800,7 @@ function qdVerLembrete(id){
   const nota=((c.campos||{}).atendimento||[])
     .find(n=>`Anotação: ${(n.texto||"").slice(0,60)}`===l.titulo);
   if(nota) return qdCaixaNota(c, nota);
-  const resp=D.colPorId.get(l.responsavel_id), quem=D.colPorId.get(l.criado_por);
+  const resp=D.colPorId.get(quemDoCard(l)[0]), quem=D.colPorId.get(l.criado_por);
   caixa(`<h3 style="margin:0 0 6px">${esc(l.titulo||"Lembrete")}</h3>
     <p class="meio-sub" style="margin:0 0 10px">para ${fmt(l.proximo_em)}${
       l.intervalo_meses?` · repete a cada ${l.intervalo_meses} mês(es)`:""}${

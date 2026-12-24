@@ -960,6 +960,9 @@ const DIAS_DOCUMENTACAO = 60;
 const avisoDocs = data => diaUtilAntes(maisDiasISO(data, -DIAS_DOCUMENTACAO));
 const cardCrm = l => (l && l.crm && typeof l.crm==="object") ? l.crm : {};
 const ehCardApos = l => !!l && l.tipo==="aposentadoria_futura";
+// F1460 · quem faz o card: o responsável escolhido no CRM ou o atribuído no Microsoft To Do (o card não é caso e não tem atribuicoes)
+const quemDoCard = l => l.responsavel_id ? [l.responsavel_id] : (D.atrTodoDe && D.atrTodoDe.get((l.detalhes||{}).todo_task_id)) || [];
+const cardPassos = l => (cl=>cl.length ? `<ul class="card-check">${cl.map(i=>`<li class="${i.feito?"feito":""}">${i.feito?"☑":"☐"} ${esc(i.texto)}</li>`).join("")}</ul>` : "")((l.detalhes||{}).checklist||[]);
 const cardsApos = () => (D.lembretes||[]).filter(l=>ehCardApos(l) && l.ativo!==false);
 const rotEtapaCard = e => (APOS_ETAPAS.find(x=>x[0]===e)||[e,e])[1];
 // dd/mm/aaaa ou mm/aaaa, de 2013 em diante, em ISO; a data de nascimento fica de fora

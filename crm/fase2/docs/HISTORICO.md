@@ -2429,3 +2429,18 @@ Pedido do Paulo (24.12): ele não encontrava o Dispensar. A correção de 22.12 
 
 ## F1458 · Geral: importação automática sem o aviso "Importando" (v16.85, 24.12.2026)
 - Pedido do Paulo: a tela não deve chamar atenção a cada importação. A rodada automática (a cada minuto, no CRM aberto do administrador) deixa de mostrar "Importando N de M"; o aviso fica apenas no clique em Aplicar todas. Continua sem repintar a tela durante a rodada (F482/F485).
+
+## F1460 · Ficha: painel lateral e grade do celular iguais ao To Do na aposentadoria futura (v16.86, 24.12.2026)
+Pedido do Paulo (24.12.2026): a diferença entre o CRM e o To Do de um mesmo cliente. A data nova, as etapas, a anotação mais recente e
+quem faz já estavam no banco, no card (lembretes) do cliente. O painel lateral e a grade do celular liam o caso antigo da mesma tarefa,
+encerrado quando ela foi para 🙏 Aposentadorias Futuras, com o prazo e as anotações de então. Medido: 409 cards ativos, 348 com caso
+encerrado da mesma tarefa, 345 com prazo antigo nesse caso; outros 186 clientes com caso aberto sem prazo abriam o painel no encerrado.
+- `casoQueVale` (03-casos.js): o caso aberto vale antes do encerrado. Com o card ativo e sem caso aberto, o painel usa o card: Prazos e
+  tarefas (`unDatas`), Etapas (`cardPassos`), Atribuída a, anotações de `notasUnidade` e o Anotar da Unidade (`unAnotar`), que não grava
+  mais no caso encerrado.
+- `notasUnidade` inclui as anotações escritas no CRM no caso encerrado da mesma tarefa; as do To Do desse caso ficam fora (o card as tem).
+- `celGradeHtml`: o prazo de caso encerrado não entra no Próximo prazo.
+- `quemDoCard` (17-ficha.js): responsável do card ou, sem ele, o atribuído no To Do (`todo_atribuicoes`, agora lida inteira; `D.atrTodo`
+  segue com as de quem está logado). Vale no painel, na Unidade, nos Lembretes, em Prazos e na aba Futura.
+- `anRobo`: a leitura do CNIS e da Declaração de Benefícios passa a registro automático (linha cinza, sem o avatar). O ". ." saiu.
+- Nada foi gravado no banco nem no To Do. Teste f1460.js.

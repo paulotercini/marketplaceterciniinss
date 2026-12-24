@@ -5586,5 +5586,7 @@ html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .id-min b{min-width:6
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 :is(.cli-adv,.meio-sub){margin:0}
 /* F1449 · o botão do WhatsApp da ficha responde já ao 1º clique, enquanto espera o 2º */
 .btn-mini.zap-espera{opacity:.55}
+/* F1460 · o card da aposentadoria futura no painel lateral */
+#pcli .un-tq{margin-bottom:10px}#pcli .card-check{columns:1;margin:0;overflow-wrap:anywhere}
 </style>
 </head>

@@ -837,8 +837,10 @@ function itemDaLinha(el){
   if(it && it.k) return it;
   // a linha das listas do escritório (cartaoCliente) não tem item: vale o caso da data
   const ks = (el.dataset.casos||"").split(",").map(id=>D.casoPorId.get(id)).filter(Boolean);
-  return itemDoCaso(ks.find(x=>x.prazo) || ks[0]);
+  return itemDoCaso(casoQueVale(ks));
 }
+// F1460 · o caso aberto vale antes do encerrado, cujo prazo parou no dia do encerramento
+const casoQueVale = ks => (v=>v.find(k=>k.prazo) || v[0])((ab=>ab.length ? ab : ks)(ks.filter(k=>k.fase!=="encerrado")));
 function fecharExt(){
   document.querySelectorAll(".ag-ext").forEach(x=>x.remove());
   document.querySelectorAll(".cartao.ext-on").forEach(x=>{ x.classList.remove("ext-on"); x.removeAttribute("aria-expanded"); });
@@ -1251,7 +1253,10 @@ async function pcliMontar(){
   }
   // F1379 · a linha sem caso (busca, WhatsApp) abre o caso do cliente, para arquivos, anotações e + Tarefa
   const ksP = _pcli.casos.split(",").map(id=>D.casoPorId.get(id)).filter(Boolean);
-  const tq = _pcli.tq, it = tq ? tq.it : (document.body.contains(el) && itemDaLinha(el)) || itemDoCaso(ksP.find(x=>x.prazo) || ksP[0]);
+  const tq = _pcli.tq, it0 = tq ? tq.it : (document.body.contains(el) && itemDaLinha(el)) || itemDoCaso(casoQueVale(ksP));
+  // F1460 · a tarefa que foi para 🙏 Aposentadorias Futuras vive no card (lembretes); o caso que ela tinha encerrou e não recebe mais nada do
+  // To Do. Com o card ativo, prazo, quem faz, etapas e anotações vêm dele (Paulo, 24.12.2026)
+  const card = _pcli.card = tq ? null : cardFuturoDe(cli.id), it = card && it0 && it0.k && it0.k.fase==="encerrado" ? null : it0;
   const k = it && it.k, ks = _pcli.casos.split(",").map(id=>D.casoPorId.get(id)).filter(Boolean);
   document.querySelectorAll(".cartao.pcli-on").forEach(x=>x.classList.remove("pcli-on")); el.classList.add("pcli-on");
   let p = document.getElementById("pcli");
@@ -1286,13 +1291,13 @@ async function pcliMontar(){
   else p.innerHTML = `${tf ? pclTarefa(tq, it, mov) : `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>`}
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><span class="pcl-quem"><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>${idadeHtml(cli.dn)}</span>
       ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${/* F1007 · a ⭐ entre o nome e o WhatsApp (pedido do Paulo, 03.12.2026) */""}${podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${estrelaCliAcesa(cli.id)?" on":""}" data-pc="estrela" title="${esc(dicaEstrela("Importante", marcadasDoCliente(cli.id)))}" aria-label="Importante" aria-pressed="${estrelaCliAcesa(cli.id)}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}${/* F875/F880 · a Pasta ao lado do WhatsApp, também no celular (pedido do Paulo, 29.11.2026) */""}<button type="button" class="pcl-ic pcl-pasta" data-pc="pasta" title="${celular() ? "Abrir a pasta do cliente no Google Drive" : "Abrir a pasta do cliente no Windows Explorer"}">${CAD_IC.pasta}<span class="sr-only">Pasta</span></button><button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
-      <div class="pcl-tags">${k && k.especie ? `<span class="pcl-tag">${esc(k.especie)}</span>` : ""}${lista ? `<span class="pcl-tag pcl-lis">${esc(lista)}</span>` : ""}</div>
+      <div class="pcl-tags">${k && k.especie ? `<span class="pcl-tag">${esc(k.especie)}</span>` : ""}${lista ? `<span class="pcl-tag pcl-lis">${esc(lista)}</span>` : ""}${card ? `<span class="pcl-tag pcl-lis">Aposentadoria futura</span>` : ""}</div>
       <div class="pcl-dados">
       ${dado("CPF", cli.cpf ? `<span class="pcl-cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="Copiar o CPF">${esc(fmtCpf(cli.cpf))}</span>` : "sem CPF")}
       ${dado("Senha do Meu INSS", `<span class="pcl-senha">••••••</span>`, `<button type="button" class="btn-mini" data-pc="senha" aria-label="Copiar a senha do Meu INSS" title="Copiar a senha">Copiar</button>`)}
       ${parceriaDe(cli, ks) ? dado("Parceria", esc(parceriaDe(cli, ks))) : ""}
       <div class="pcl-d pcl-larga"><span class="pcl-r">Parentesco</span><span class="pcl-v pcl-par">…</span></div></div></section>
-    ${/* F1392 · sem Prazo nem Atribuição no alto: a data e quem faz estão na tarefa, dentro da anotação (pedido do Paulo, 21.12.2026) */""}${k ? pclArqHtml(k) : ""}${pclAnotHtml(k, cli)}`;
+    ${/* F1392 · sem Prazo nem Atribuição no alto: a data e quem faz estão na tarefa, dentro da anotação (pedido do Paulo, 21.12.2026) */""}${card ? unDatas(cli, etapaUnidade(cli.id)) + (p=>p ? `<section class="pcl-cx"><h3>Etapas do Microsoft To Do</h3>${p}</section>` : "")(cardPassos(card)) : ""}${(x=>x ? pclArqHtml(x) : "")(k || (it0 && it0.k))}${pclAnotHtml(k, cli)}`;
   const esc1 = esc0 && p.querySelector(".pa-sec .ae-nota"); if(esc1){ esc1.value = esc0; esc1.closest(".pa-sec").classList.add("escrevendo"); }
   Object.assign(p, {_it:it, _el:el, _atual:atr[0]||""});
   // a tarefa sem anotação (com título) não adivinha a origem pela data: o painel mostra o título dela, e a resposta fica no caso
@@ -1319,10 +1324,10 @@ async function pcliMontar(){
 }
 // F1386 · a lista do painel é o componente único (59-anotacoes.js): as anotações dos casos da linha ou, sem caso formado, as do atendimento (F1003)
 function pclLista(cli){
-  const cs = _pcli.casos, L = _pcli.linhas;
-  if(!cs) return anHtml("pcli-"+cli.id, ()=>anDeLista(anDaFicha(cli)), {casos:[], dias:AN_DIAS, grava:(txt, ref)=>pclNoAtendimento(cli, txt, ref)});
+  const cs = _pcli.casos, L = _pcli.linhas, card = _pcli.card;
+  if(!cs) return anHtml("pcli-"+cli.id, ()=>card ? notasUnidade(cli, {l:card}, []) : anDeLista(anDaFicha(cli)), {casos:[], dias:AN_DIAS, grava:(txt, ref)=>pclNoAtendimento(cli, txt, ref)});
   if(!L || L.casos!==cs) return `<div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div>`;
-  return anHtml("pcli-"+cs, ()=>L.r, {casos:cs.split(","), vazio:"Sem anotação da equipe neste caso.", temMais:L.mais,
+  return anHtml("pcli-"+cs, ()=>card ? notasUnidade(cli, {l:card}, L.r) : L.r, {casos:cs.split(","), vazio:"Sem anotação da equipe neste caso.", temMais:L.mais,
     buscar:()=>{ _pcli.qtd = (_pcli.qtd||15) + 50; pclCarregarUlt(document.getElementById("pcli"), cli.id); }});
 }
 function pclConta(p){
@@ -1395,10 +1400,10 @@ function pclPaOp(pa, mais, semFatal){
     <div class="pcl-fim pa-fim"><span class="pa-res"${mais ? ` id="esc-frase"` : ""} aria-live="polite">${tf ? esc(pclPaRes(pa)) : ""}</span><span class="pcl-dias pa-modo">${mais||""}</span></div>`;
 }
 function pclAnotHtml(k, cli){
-  const g = pclGrava() && !!k, pa = k ? pclPa(k) : null, tf = g && pa.modo==="tf";
+  const un = !k && _pcli.card, g = pclGrava() && !!(k || un), pa = k ? pclPa(k) : un ? (_pcli.pa = unPa(cli.id)) : null, tf = g && pa.modo==="tf";
   return `<section class="pcl-cx pa-sec${tf ? " modo-tf" : ""}"><h3>Anotações<span class="an-cnt" hidden></span></h3>
-    ${pclEscrever(k ? "Escrever no caso" : "Escrever no atendimento", "Anotar", ` onfocus="this.closest('.pa-sec').classList.add('escrevendo')"`, "pcl-"+(k||cli).id)}
-    ${g ? pclPaOp(pa) : ""}
+    ${pclEscrever(k ? "Escrever no caso" : un ? "Escrever sobre o cliente" : "Escrever no atendimento", "Anotar", ` onfocus="this.closest('.pa-sec').classList.add('escrevendo')"`, "pcl-"+(k||cli).id)}
+    ${g ? pclPaOp(pa, "", !k) : ""}
     <div class="pa-lista">${pclLista(cli)}</div></section>`;
 }
 // liga e desliga o modo, quem faz e a data sem redesenhar o painel (o texto escrito fica)
@@ -1529,6 +1534,7 @@ async function pcliAcao(p, b, cli){
   if(a==="anotar"){
     const ta = p.querySelector(".ae-nota:not(.pcl-rsp-tx)"), txt = ta.value.trim(), k = p._it && p._it.k; if(!txt) return aviso("Escreva a anotação");
     if(k && _pcli && pclPaTf(_pcli.pa) && p.querySelector(".pa-sec")) return pclCriarTarefa(p, k, ta, txt);
+    if(!k && _pcli && _pcli.card) return unAnotar(b, cli.id);   // F1460 · como na ficha: a anotação fica no cliente e a tarefa, na unidade
     if(!k){ const imp = anImp(ta); ta.value = ""; anImpPoe(ta, false); try{ return await pclNoAtendimento(cli, txt, null, impDe(imp)); }catch(e){ ta.value = txt; anImpPoe(ta, imp); return aviso("Não gravou: tente de novo"); } }
     return pclAnotar(k, ta, txt);
   }

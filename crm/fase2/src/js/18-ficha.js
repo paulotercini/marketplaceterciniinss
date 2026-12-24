@@ -64,7 +64,7 @@ async function levarCardAoCriarCaso(cliId, pcId, lid){
 // o cabeçalho do card na aba Lembretes: etapa, data provável com a fonte, ações e o checklist do To Do
 function cabCard(l, c){
   if(!ehCardApos(l)) return "";
-  const dd = dataDireitoDoCard(l), et = etapaDoCard(l), crm = cardCrm(l), d = l.detalhes||{}, cl = d.checklist||[];
+  const dd = dataDireitoDoCard(l), et = etapaDoCard(l), crm = cardCrm(l), d = l.detalhes||{};
   const pcLig = crm.precaso_id && precasosDe(c).find(p=>p.id===crm.precaso_id);
   const kCaso = et==="caso" && casoDoCard(l), al = alarmeDireito(l, c), vivo = !["caso","arquivado"].includes(et);
   return `<div class="card-apos-cab" data-lemb="${l.id}">
@@ -78,7 +78,7 @@ function cabCard(l, c){
       ${vivo && d.origem!=="precaso" ? `<button class="btn-mini" onclick="gerarCasoDoCard('${c.id}','${l.id}')" title="escolhe a espécie no catálogo, cria o caso e desliga este card">Criar<span class="sr-only"> o caso</span></button>` : ""}
       ${vivo ? `<select class="card-arquivar" aria-label="Arquivar o card" onchange="if(this.value){arquivarCard('${l.id}',this.value)}"><option value="">Arquivar…</option>${APOS_MOTIVOS.map(m=>`<option>${m}</option>`).join("")}</select>` : ""}
     </span>
-    ${cl.length ? `<ul class="card-check">${cl.map(i=>`<li class="${i.feito?"feito":""}">${i.feito?"☑":"☐"} ${esc(i.texto)}</li>`).join("")}</ul>` : ""}
+    ${cardPassos(l)}
   </div>`;
 }
 // a lista lateral "Aposentadorias futuras": os cards ativos por horizonte do lembrete e por etapa
@@ -86,7 +86,7 @@ let _cardsFiltro = null;   // F236 · sem escolha, abre nos vencidos quando há 
 function cartaoApos(l){
   const c = D.cliPorId.get(l.cliente_id); if(!c) return "";
   // F867 · a linha enxuta das listas: data, nome, previsão (o direito), atribuição
-  const dd = dataDireitoDoCard(l), hj = hoje(), d = l.proximo_em, resp = D.colPorId.get(l.responsavel_id);
+  const dd = dataDireitoDoCard(l), hj = hoje(), d = l.proximo_em, resp = D.colPorId.get(quemDoCard(l)[0]);
   const al = alarmeDireito(l, c);
   return `<div class="cartao ag-linha ag-enxuta card-apos" data-lemb="${l.id}" onclick="abrirCardApos('${c.id}')">
     <span class="ag-data${!d?"":d<hj?" venc":d===hj?" hoje":""}">${d ? (d===hj ? "hoje" : fmtBarra(d).slice(0,5)) : ""}</span>
@@ -111,7 +111,7 @@ function painelLembretes(c, naJanela){
   const ls = lembretesDo(c.id).sort((a,b)=>(a.proximo_em||"9999")<(b.proximo_em||"9999")?-1:1);
   const apos = aposDoCliente(c);
   const linha = l=>{
-    const resp = D.colPorId.get(l.responsavel_id);
+    const resp = D.colPorId.get(quemDoCard(l)[0]);
     const venc = l.proximo_em && l.proximo_em<=hoje();
     const avisos=(l.lembrete_avisos||[]).slice().sort((a,b)=>a.em<b.em?1:-1);
     const ult=avisos[0], uco=ult&&D.colPorId.get(ult.colaborador_id);
