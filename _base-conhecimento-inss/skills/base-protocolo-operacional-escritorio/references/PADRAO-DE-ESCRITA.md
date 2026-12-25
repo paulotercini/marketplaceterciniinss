@@ -49,10 +49,10 @@ A coluna Origem distingue o que o titular FIXOU do que foi PROPOSTO nesta Onda p
 | Parecer | 1 página | Fixado, protocolo regra 4 |
 | Análise da Vida Completa | Conclusão no topo, sem teto de páginas | Fixado, protocolo regra 4 |
 | Anotação `(C)` no To Do | 2 a 3 linhas | Fixado, protocolo regra 1 |
-| Síntese do caso em petição | 2 a 3 linhas | Fixado, Onda 118 |
+| Abertura da petição | 2 a 4 frases, seção 3 do `ESTILO-MODELO.md` | Titular, 24/12/2026 |
 | Componentes Visual Law por peça | 3 | Fixado, Onda 118 |
 | Peça processual ou administrativa | Quadro do `ESTILO-MODELO.md`, "A mesma peça em todos os ritos" | Titular, 24/12/2026 |
-| Jurisprudência transcrita em toda a peça | 1 página, 15 linhas por precedente, de preferência | Referência preferencial, Onda 181 |
+| Jurisprudência em peça | Um precedente por pedido, quando a tese depende dele | Titular, 24/12/2026 |
 | Relatório médico ao médico assistente | 1 folha | Fixado, modelo Delgina |
 | Orientação ao cliente para perícia | 1 página | Fixado, Onda 96 |
 | Requerimento administrativo | 1 folha, de preferência | Referência preferencial, Onda 181 |

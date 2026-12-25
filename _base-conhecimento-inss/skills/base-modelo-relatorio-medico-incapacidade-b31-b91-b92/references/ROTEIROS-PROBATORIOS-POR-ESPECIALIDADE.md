@@ -16,7 +16,7 @@ Segundo, o achado deve ser TRADUZIDO em impacto funcional concreto para as ativi
 
 Terceiro, o achado deve ser CONTEMPORÂNEO à DII e sustentado por exame complementar quando cabível.
 
-Quarto, a redação da petição deve VINCULAR cada elemento probatório ao ID do documento anexado, sob a proibição de referências genéricas do padrão do escritório.
+Quarto, a redação da petição indica o ID do documento que decide cada ponto, uma vez por ponto, sem referência genérica.
 
 Quinto, a estrutura padrão dos roteiros abaixo é. Alerta contra o vício comum, elementos clínicos a comprovar, ancoragem em exame complementar típico, texto padrão para a petição, alerta de mitigação de risco processual.
 
@@ -160,7 +160,7 @@ Este reference é aplicável ao modelo de relatório médico para B31, B32, B91 
 
 `especificacao-provas`. Na fase de especificação de provas, invocar cada elemento do roteiro para fundamentar pedido de perícia complementar quando o laudo do perito judicial ignorar aspecto essencial da especialidade.
 
-`peticao-previdenciaria`. Cada texto padrão pode ser adaptado ao caso e inserido na tese de mérito da petição, sempre com ID dos documentos referenciados.
+`peticao-previdenciaria`. Cada texto padrão pode ser adaptado ao caso e inserido na tese de mérito da petição, com o ID do documento que decide cada ponto, uma vez.
 
 `analise-documental-incapacidade` e `auditoria-laudo-pericial`. Usar o roteiro para auditar o laudo pericial da PMF ou do perito judicial. Ausência de análise dos elementos essenciais da especialidade é vício de fundamentação passível de impugnação e pedido de esclarecimentos.
 
