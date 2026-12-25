@@ -287,7 +287,7 @@ const casoDe = id => T.casos.find(k => k.id === id);
   conf("E2 o caso gerado antes da F236 recebe a natureza do atendimento ao abrir a ficha",
     banco.escritas.some(x => x.m === "PATCH" && x.t === "casos" && (x.ids || []).includes(E.id) && x.corpo.natureza === "concessao"));
   await abrir(E);
-  const jn = await p.evaluate(() => [...document.querySelectorAll(".jn-l .jn-b")].map(b => b.textContent.replace(/\s+/g, " ").trim()));
+  const jn = await p.evaluate(() => [...document.querySelectorAll(".jn-l .jn-b,.ltc-esc")].map(b => (b.title || b.textContent).replace(/\s+/g, " ").trim()));
   conf("E3 a jornada do Escritório diz o último passo do atendimento, com a data e quem", jn.some(t => new RegExp(`Escritório.*${barra(-5).slice(0, 5)} · documentos \\(Paulo\\)`).test(t)));
 
   // ── F · a pílula do clássico, a trilha e o atalho de honorários ──

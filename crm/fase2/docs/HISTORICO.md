@@ -2494,6 +2494,14 @@ O Paulo escolheu o projeto B (Escala de tempo) e pediu cautela com as datas reai
 - A data que falta ou diverge recebe "!" na linha, e o quadro diz o motivo. O cadastro não é alterado.
 - Teste: f1466.js (novo); f236-etapa, f236-final-docs e trilha183 ajustados: a fase que não houve deixa de aparecer.
 
+## F1469 · Ficha: a linha do tempo do caso começa no primeiro pedido (25.12.2026, v16.94)
+
+Pedido do Paulo (25.12.2026): "devemos elencar como início do prazo o primeiro pedido e não a primeira visita do cliente no escritório".
+A linha e o total passam a contar da data do primeiro pedido ao INSS (o mais antigo entre o PAT, a DER e o caso fundido); a DER de um
+pedido seguinte aparece como ato. O Escritório sai da linha e vira botão acima do Tudo; continua na linha apenas o caso ainda sem pedido.
+Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da visita ou da ação. Código: `iniciosDasFases`,
+`modeloTempo`, `ltcAgora` e `linhaTempoCaso` em `28-casos.js`; prova `f1466.js`.
+
 ## F1468 · Ficha: a distribuição do recurso não entra mais como ajuizamento (25.12.2026, v16.91)
 - Causa das datas erradas no cadastro: a importação do PJe e do e-SAJ preenchia o ajuizamento vazio com a distribuição do processo coletado, também no
   2º grau. `ajuizamentoPje(p, grau)` em 04-portais.js aceita apenas a data no ano do número do processo e, no 2º grau, apenas a ação que nasceu no
