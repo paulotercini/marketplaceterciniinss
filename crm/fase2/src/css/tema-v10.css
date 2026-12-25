@@ -5542,9 +5542,14 @@ html[data-tema="v10"] .app .ltc.jn-l{display:grid;grid-template-columns:168px mi
 .ltc-cel > :is(.ltc-cf,#x)::before{top:12px;left:6px;width:14px;height:14px;line-height:14px}
 /* a fase estreita usa o nome curto; o nome inteiro segue para o leitor de tela */
 .ltc-ab::after{content:attr(data-a);display:none}
-@container (max-width:66px){.ltc-lg .ltc-ab::after{display:block}.ltc-p .ltc-lg .jn-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@container (max-width:78px){.ltc-lg .ltc-ab::after{display:block}.ltc-p .ltc-lg .jn-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 @container (max-width:48px){.ltc-md .ltc-ab::after{display:block}.ltc-p .ltc-md .jn-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 html[data-tema="v10"] .ltc .jn-tudo{margin-left:0}
+/* F1469 · o Escritório saiu da linha, que começa no pedido; o botão fica acima do Tudo, no mesmo desenho */
+.ltc-bts{display:grid;gap:4px}
+html[data-tema="v10"] .ltc-bts > button{all:unset;cursor:pointer;box-sizing:border-box;height:28px;padding:0 calc(12px + 28px * var(--ponta-k));border:1px solid var(--p-cinza-4);border-radius:14px;background:var(--p-branco);color:var(--p-cinza-34);font:500 13px var(--f-ui);text-align:center}
+html[data-tema="v10"] .ltc-bts > button.on{background:var(--p-cinza-43);border-color:var(--p-cinza-43);color:var(--p-branco)}
+html[data-tema="v10"] .ltc-bts > button:focus-visible{outline:2px solid var(--p-cinza-43);outline-offset:2px}
 /* no celular, no lugar da barra INSS | CRPS | Judicial; o dedo lê a data e o ato numa linha, no lugar dos nomes */
 html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .caso-dir > .sub-menu.menu-andamentos.ltc-cel{display:block!important;width:auto!important;height:40px;margin:0 6px 6px;padding:0;background:none;border:0;border-radius:0;overflow:visible}
 html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .menu-andamentos.ltc-cel > .ltc-b{display:flex}
