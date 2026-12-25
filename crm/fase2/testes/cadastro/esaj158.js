@@ -98,8 +98,16 @@ let banco = [{ origem_id: `mov:${DIG}:${dia(10)}T00:00:x1`,
     doEd.every(a => a.texto.startsWith("e-SAJ TJSP (2º grau): ") && a.texto.endsWith(`— Embargos de Declaração Cível ${NUM}`)));
   conf("o resumo conta 6 movimentos novos e nenhum processo parado", r.resumo.movimentos === 6 && r.resumo.sem_mudanca === 0);
   const ficha = (r.fichas.find(f => f.caso_id === CASO1) || {}).campos || {};
-  conf("a ficha recebe a classe e a data da apelação, e não as dos embargos",
-    r.fichas.length === 1 && ficha.classe_judicial === "Apelação Cível" && ficha.ajuizado_em === dia(200));
+  conf("a ficha recebe a classe da apelação, e não a dos embargos, nem a data do recurso como ajuizamento",
+    r.fichas.length === 1 && ficha.classe_judicial === "Apelação Cível" && !("ajuizado_em" in ficha));
+  // F1468 · a distribuição do recurso não vira ajuizamento da ação
+  const aj = await p.evaluate(() => [
+    ajuizamentoPje({ numero: "5000001-10.2025.4.03.6314", distribuido: "2025-03-21" }, "1º grau"),
+    ajuizamentoPje({ numero: "5000001-10.2025.4.03.6314", distribuido: "2026-03-10" }, "1º grau"),
+    ajuizamentoPje({ numero: "5000001-10.2025.4.03.6314", distribuido: "2025-10-21" }, "2º grau"),
+    ajuizamentoPje({ numero: "5000001-10.2025.4.03.0000", distribuido: "2025-10-21" }, "2º grau"),
+    ajuizamentoPje({ numero: "5000001-10.2025.4.03.6314" }, "1º grau")]);
+  conf("F1468 · ajuizamento só com a data do ano do processo e fora do recurso", JSON.stringify(aj) === JSON.stringify(["2025-03-21", null, null, "2025-10-21", null]));
   conf("o link da ficha é o da apelação", JSON.stringify(ficha).includes(AP) && !JSON.stringify(ficha).includes(ED));
   conf("a tela oferece gravar os 6", /Aplicar 6 movimento/.test(r.tela) && /Julgado virtualmente/.test(r.tela));
 
