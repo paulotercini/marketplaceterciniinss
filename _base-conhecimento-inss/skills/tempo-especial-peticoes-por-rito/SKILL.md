@@ -104,7 +104,7 @@ Esta skill NÃO substitui as skills de CRPS (recurso-especial-crps, admissibilid
 
 ## Extensão
 
-Extensão de referência da peça por rito, 7 páginas na inicial, 4 no recurso inominado e 3 no recurso ao CRPS. É referência preferencial, e não limite obrigatório (Onda 181): a peça tem a extensão que a compreensão de cada pedido exige, e dela sai apenas a repetição, nunca fato, prova, cálculo, explicação de norma ou transição. Antes de escrever, nomear em uma frase o ponto que decide, e o dado que o prova acompanha cada pedido. Regra 10 do protocolo e `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Extensão de referência da peça por rito, 7 páginas na inicial, 4 no recurso inominado e 3 no recurso ao CRPS. É o limite esperado, e a maioria das peças fica abaixo dele. Para caber, sai o que não decide, nunca o fato, a prova, o requisito e a conta do ponto controvertido, e a peça mais de 25% acima do limite depende de autorização do titular (`peticao-previdenciaria/references/ESTILO-MODELO.md`, seção "A mesma peça em todos os ritos"). Antes de escrever, nomear em uma frase o ponto que decide, e o dado que o prova acompanha cada pedido. Regra 10 do protocolo e `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
 
 ## Redação da peça neste tema
 

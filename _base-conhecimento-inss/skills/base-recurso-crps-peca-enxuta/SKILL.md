@@ -112,15 +112,11 @@ REGRAS de redação a serem seguidas em TODA peça CRPS.
 
 ## TAMANHO DA PEÇA
 
-**Recurso ordinário típico.** 4 a 6 páginas.
-**Recurso especial.** 5 a 8 páginas (precisa demonstrar divergência ou contrariedade).
-**Embargos de declaração.** 1 a 2 páginas, máximo 3.
-**Agravo interno ao Pleno (art. 93 RICRPS).** 3 a 5 páginas (auditoria 03/10/2026).
-**PUJ (arts. 120-124).** 5 a 8 páginas.
-**Reclamação.** 3 a 5 páginas.
-**Memorial.** 2 páginas, de preferência.
+**Recurso ordinário, recurso especial, agravo interno ao Pleno (art. 93 RICRPS), PUJ (arts. 120-124) e reclamação.** Até 3 páginas. O recurso especial demonstra a divergência ou a contrariedade dentro desse limite.
+**Embargos de declaração.** Até 2 páginas.
+**Memorial.** 1 a 2 páginas.
 
-As extensões acima são referência preferencial, e não limite obrigatório (Onda 181). Peça mais longa merece busca de repetição, e só a repetição sai. Fato, prova, norma aplicada e transição ficam, porque peça enxuta é peça sem ruído, e não peça sem o dado que o conselheiro precisa para decidir.
+É o limite esperado, e a maioria das peças fica abaixo dele. Para caber, sai o que não decide, nunca o fato, a prova, o requisito e a conta do ponto controvertido, e a peça mais de 25% acima do limite depende de autorização do titular (`peticao-previdenciaria/references/ESTILO-MODELO.md`, seção "A mesma peça em todos os ritos"). Peça enxuta é peça sem ruído, e não peça sem o dado que o conselheiro precisa para decidir.
 
 ## FORMATAÇÃO ESPECÍFICA CRPS
 

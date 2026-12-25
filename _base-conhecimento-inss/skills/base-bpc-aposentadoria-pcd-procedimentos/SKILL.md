@@ -95,7 +95,7 @@ Autoridade coatora. Gerente Executivo do INSS no domicílio, Gerente da CEAB em 
 
 ## Tutela de urgência
 
-Em ação judicial com prova pré-constituída, cabe tutela de urgência. Implantação imediata. Prazo razoável (30 dias úteis).
+Em ação judicial com prova pré-constituída, cabe tutela de urgência, pedida apenas por decisão expressa do titular (política em `peticao-previdenciaria`). Implantação imediata. Prazo razoável (30 dias úteis).
 
 ## Dispensa de reavaliação
 
@@ -115,7 +115,7 @@ Quarto, recursos tempestivos.
 
 Quinto, MS em mora.
 
-Sexto, ação judicial com tutela de urgência.
+Sexto, ação judicial, com tutela de urgência apenas por decisão expressa do titular.
 
 Sétimo, dispensa de reavaliação em impedimento permanente.
 
@@ -144,7 +144,7 @@ Terceiro, Teleperícia tem limites.
 
 Quarto, MS por mora em prazo razoável inobservado.
 
-Quinto, tutela de urgência em prova pré-constituída.
+Quinto, tutela de urgência em prova pré-constituída, apenas por decisão expressa do titular.
 
 Sexto, dispensa de reavaliação pela Lei 15.157/2025.
 

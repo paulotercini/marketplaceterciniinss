@@ -159,7 +159,7 @@ Trava de honestidade. O mesmo STJ reafirma que o MS contra ato judicial é excep
 
 ## Extensão
 
-Extensão de referência do mandado de segurança, 5 páginas e 4 seções, de preferência (personalização do titular, Onda 158). É referência preferencial, e não limite obrigatório (Onda 181): a peça tem a extensão que a compreensão de cada pedido exige, e dela sai apenas a repetição, nunca fato, prova, cálculo, explicação de norma ou transição. Antes de escrever, nomear em uma frase o ponto que decide, e o dado que o prova acompanha cada pedido. Regra 10 do protocolo e `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Extensão de referência do mandado de segurança, 5 páginas e 4 seções, de preferência (personalização do titular, Onda 158). É o limite esperado, e a maioria das peças fica abaixo dele. Para caber, sai o que não decide, nunca o fato, a prova, o requisito e a conta do ponto controvertido, e a peça mais de 25% acima do limite depende de autorização do titular (`peticao-previdenciaria/references/ESTILO-MODELO.md`, seção "A mesma peça em todos os ritos"). Antes de escrever, nomear em uma frase o ponto que decide, e o dado que o prova acompanha cada pedido. Regra 10 do protocolo e `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
 
 ## MCPs da casa
 
