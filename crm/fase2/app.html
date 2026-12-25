@@ -8663,8 +8663,8 @@ html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .menu-andamentos.ltc-c
 #titulo-lista:has(.md-tit-data){display:flex;align-items:center;min-width:0;white-space:nowrap}
 .md-tit-data{margin-left:10px;min-width:0;white-space:normal;font-size:12px;line-height:1.25;font-weight:400;letter-spacing:0;color:var(--cinza)}
 .md-tit-data>span{white-space:nowrap}
-/* achado 6 da revisão de 25.12.2026 · a 330 px o ⋯ do topo do WhatsApp saía cortado à direita: coluna com 360 px e botões mais juntos */
-.app:not(.celular) .zap-lado{flex-basis:360px}
+/* achado 6 da revisão de 25.12.2026 · a 330 px o ⋯ do topo do WhatsApp saía cortado à direita: coluna com 360 px a partir de 1280 px (abaixo disso a conversa precisa do espaço, zaprep e f1017) e botões mais juntos */
+@media (min-width:1280px){.app:not(.celular) .zap-lado{flex-basis:360px}}
 .app:not(.celular) .zl-topo{gap:6px}
 </style>
 </head>
