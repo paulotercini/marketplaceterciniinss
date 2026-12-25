@@ -1118,7 +1118,7 @@ function pintarContatos(){
     return `<li><button type="button" class="cli-todos-it" data-cli="${c.id}"><span class="avatar" style="--av:${corDoNome(c.nome)}">${esc(c.nome[0])}</span>
       <span class="cli-todos-tx"><b>${esc(c.nome)}</b><span>${esc([k.cat, k.empresa, c.telefone ? fmtTelBR(c.telefone) : "", k.obs].filter(Boolean).join(" · "))}</span></span></button></li>`; }).join("")
     || `<li class="meio-sub">${todos.length ? "Nenhum contato com esse filtro." : "Nenhum contato ainda. Use ＋ Contato."}</li>`;
-  l.querySelectorAll("[data-cli]").forEach(b=>b.onclick=()=>abrirFicha(b.dataset.cli));
+  l.querySelectorAll("[data-cli]").forEach(b=>b.onclick=()=>{ celInicio = temaV10() && celular(); abrirFicha(b.dataset.cli); });   // F1477 · no celular a tela Clientes abre a grade de cartões
 }
 // F602 · 💰 Contribuições: quem paga o INSS por plano (qualidade_planos). No To Do continua em 🙏 Aposentadorias Futuras.
 function clientesContrib(){
@@ -1177,7 +1177,7 @@ function pintarClientesTodos(){
     || `<li class="meio-sub">${_cliFiltro.trim() ? `Ninguém com “${esc(_cliFiltro)}”.` : _cliSemTel ? "Todos os clientes têm telefone." : "Nenhum cliente nesta lista."}</li>`;   // F1376
   document.getElementById("cli-todos-n").textContent = achados.length > MAX
     ? `Mostrando ${MAX} de ${achados.length}: escolha a letra ou digite mais para achar.` : (_cliLetra && !q ? `${achados.length} na letra ${_cliLetra}.` : "");
-  l.querySelectorAll("[data-cli]").forEach(b=>b.onclick=()=>abrirFicha(b.dataset.cli));
+  l.querySelectorAll("[data-cli]").forEach(b=>b.onclick=()=>{ celInicio = temaV10() && celular(); abrirFicha(b.dataset.cli); });   // F1477 · no celular a tela Clientes abre a grade de cartões
   l.querySelectorAll("[data-salvatel]").forEach(b=>b.onclick=()=>completarTelefone(b.dataset.salvatel));
   l.querySelectorAll("[data-tel]").forEach(i=>i.onkeydown=e=>{ if(e.key==="Enter") completarTelefone(i.dataset.tel); });
   // a foto do WhatsApp (clientes.foto_url) entra depois, no lugar da inicial, sem repintar a lista

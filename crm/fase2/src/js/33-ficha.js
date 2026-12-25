@@ -862,7 +862,7 @@ function dataNatural(texto){
 
 function fecharFicha(rerender=true){
   { const d = document.getElementById("detalhe"); if(d) d.classList.remove("atend-tela"); }
-  clienteAberto=null; abaAtiva=2; celInicio=false; celSo="";
+  clienteAberto=null; abaAtiva=2; celInicio=false; celSo=""; celCasoG=false; celVolta="";
   // sem ficha, a conversa e o prazo ao lado não têm com o que conversar (o prazo aberto espremia o WhatsApp, teste 11.88, JUR-01)
   if(painelZapCli || painelPz) fecharPainelPrazo();
   menuFichaSessao=null;   // a exceção do ☰ morre com a ficha
@@ -921,7 +921,7 @@ function voltarUmPasso(){
   if(document.getElementById("app")?.classList.contains("zap-conv-aberta")) return voltarListaZap();
   if(clienteAberto){
     if(document.getElementById("detalhe")?.classList.contains("atend-tela")) return sairModoAtendimento(clienteAberto);
-    return fecharFicha();
+    return celVoltar();   // F1477 · no celular o voltar desce um nível da grade; no computador fecha a ficha
   }
   _voltandoTela = true;
   if(_telas.length) return irPara(_telas.pop());
