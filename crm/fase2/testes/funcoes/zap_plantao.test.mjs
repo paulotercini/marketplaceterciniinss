@@ -1427,6 +1427,17 @@ console.log("F1202 ok");
   assert.equal(festaJaRespondida([s("Feliz Natal!", true)], new Date("2026-12-20T20:00:00Z")), true);
   assert.equal(festaJaRespondida([s("Feliz Natal!", true)], new Date("2026-12-24T20:00:00Z")), false);
   assert.equal(festaJaRespondida([s("Um feliz natal para o senhor")], new Date("2026-12-20T20:00:00Z")), false, "voto da equipe não cala a resposta (F1459)");
-  assert.equal(nomeDaConversa([{ ...s("Boa tarde, Seu Tese"), tipo: "audio" }], "Seu Teste"), "Seu Teste", "nome de áudio transcrito não");
+  // F1462 · o tratamento do escritório, em qualquer ordem da saudação
+  const au = (t) => ({ ...s(t), tipo: "audio" });
+  assert.equal(nomeDaConversa([au("Seu Tese, boa tarde, tudo bem?")], "Teste"), "Seu Teste", "do áudio, só o tratamento");
+  assert.equal(nomeDaConversa([au("Seu Tese, boa tarde")], ""), "", "nome de áudio transcrito não");
+  assert.equal(nomeDaConversa([s("Sr. Teste, boa tarde! Tudo bem?"), s("*Dr. Paulo:*\n\nBom dia Sr. Teste"), s("Olá, Teste!"), au("Seu Tese, bom dia")], "Teste"), "Sr. Teste");
+  assert.equal(nomeDaConversa([s("Boa noite, dona Maria Helena!"), s("Senhor José, bom dia"), s("Senhor José, bom dia")], "Maria"), "Dona Maria Helena", "a pessoa da ficha");
+  assert.equal(nomeDaConversa([s("Boa tarde, Maria"), s("Boa tarde, Maria!"), s("Boa tarde, Maria!"), s("Dona Maria, bom dia")], ""), "Maria", "o uso dominante");
+  for (const t of ["Bom dia! Tudo bem?", "Boa tarde, tudo bem?", "Olá, bom dia", "Obrigado, boa noite", "Bom dia, Doutor Marcos avisou"]) assert.equal(nomeDaConversa([s(t)], ""), "", t);
+  assert.equal(respostaFesta("natal", "Sr. Teste"), "Feliz Natal, Sr. Teste! Muita paz, saúde e alegria para você e sua família.");
+  const { textoDeSaida } = await import("../../zap_plantao/index.ts");
+  for (const n of ["Sr. Teste", "Dona Maria"]) { const f = respostaFesta("natal", n); assert.equal(textoDeSaida(f, [], true), f, "o tratamento chega ao cliente"); }
+  assert.equal(textoDeSaida("Bom dia, Dona Maria!", [], false), "Bom dia, Maria!", "no texto da IA o corte segue");
   console.log("F1454 e F1455 ok");
 }
