@@ -1431,6 +1431,7 @@ function iniciosDasFases(k){
   if(der && !ped.includes(der)){
     if(prot.includes(der)){ inss.d = ped.filter(d=>d<der)[0] || ""; inss.al = ["DER é a data do recurso", `a DER do cadastro (${fmtBarra(der)}) é a data do recurso`]; }
     else if(perto) inss.al = [`PAT: ${fmtBarra(perto)}`, `o PAT registra o pedido em ${fmtBarra(perto)}`]; }
+  if(ped[0] && ped[0]<inss.d){ inss.der = inss.d; inss.d = ped[0]; }   // F1469 · a fase começa no primeiro pedido, ainda que a DER do caso seja a de um pedido seguinte
   if(inss.d && !inss.al) inss.al = conselho.d && inss.d>conselho.d ? ["DER posterior ao recurso", "DER posterior ao recurso, conferir"] : judicial.d && inss.d>judicial.d ? ["DER posterior à ação", "DER posterior ao ajuizamento, conferir"] : null;
   return {inss, conselho, judicial};
 }
@@ -1464,10 +1465,15 @@ function modeloTempo(k, cel){
   if(dec && dec.data<=ref) atos.push({d:dec.data, f:"inss", n:`${dec.resultado ? `Benefício ${dec.resultado==="deferido" ? "concedido" : dec.resultado}` : "Decisão do INSS"}${dec.apr ? " (data da anotação)" : ""}`});
   const impl = k.fase==="pagamento" || atos.some(a=>/implanta/i.test(a.n)) || (!!k.dib && (enc || k.fase==="outro" || (dec||{}).resultado==="deferido"));   // a DIB sozinha não diz que o benefício foi implantado
   const de = {inss:ini.inss.d, conselho:ini.conselho.d, judicial:ini.judicial.d, implantacao:atos.filter(a=>/implanta/i.test(a.n)).map(a=>a.d).sort()[0]};
+  for(const x of ligados){ const d = iniciosDasFases(x).inss.d; if(d && de.inss && d<de.inss) de.inss = d; }   // F982 · o pedido do caso fundido neste também conta
   const ult = houve.map(f=>de[f]).filter(Boolean).sort().pop() || ""; de.honorarios = pago.find(d=>d>=ult);   // a parcela paga antes da última fase não abre os honorários
   de.escritorio = [ini0, esc0, ...atos.map(a=>a.d), ...houve.map(f=>de[f])].filter(Boolean).sort()[0];
-  const S = [...houve, ...(impl ? ["implantacao"] : []), ...(de.honorarios ? ["honorarios"] : [])].map(f=>{ const i = de[f]||""; return {f, i: i>ref ? "" : i, al:(ini[f]||{}).al, ...(f==="escritorio" && esc0 ? {esc:esc0} : {})}; });
+  // F1469 · o caso começa no primeiro pedido, e não na visita ao escritório (Paulo, 25.12.2026); sem a data do pedido, no primeiro ato
+  // formal conhecido. O Escritório só ocupa a linha do caso que ainda não tem nenhum deles
+  const ped0 = (jorn[0]||{}).st==="a" ? "" : houve.filter(f=>f!=="escritorio").map(f=>de[f]).filter(d=>d && d<=ref).sort()[0];
+  const S = [...houve.filter(f=>!ped0 || f!=="escritorio"), ...(impl ? ["implantacao"] : []), ...(de.honorarios ? ["honorarios"] : [])].map(f=>{ const i = de[f]||""; return {f, i: i>ref ? "" : i, al:(ini[f]||{}).al, ...(f==="escritorio" && esc0 ? {esc:esc0} : {})}; });
   S.forEach((p,j)=>{ if(p.i) return;   // sem data cadastrada: o lugar é o meio entre as vizinhas, e o quadro diz que falta a data
+    if(!j){ p.sd = true; p.i = ped0; return; }
     const a = ltcDia(S[j-1].i), b = ltcDia((S.slice(j+1).find(x=>x.i && x.i>=S[j-1].i)||{}).i || ref); p.sd = true; p.i = ltcIso(Math.round((a+b)/2)); });
   const at = enc ? null : k.fase==="pagamento" ? S[S.length-1] : S.find(p=>(jorn.find(x=>x.f===p.f)||{}).st==="a");
   S.sort((a,b)=>a.i<b.i?-1:a.i>b.i?1:0);
@@ -1480,7 +1486,9 @@ function modeloTempo(k, cel){
   // o começo da fase também é ato, quando a trilha não o trouxe
   const COM = {inss:"Requerimento ao INSS (DER)", conselho:"Recurso protocolado", judicial:"Ação ajuizada", honorarios:"Honorários recebidos"};
   S.forEach(p=>{ if(!p.sd && COM[p.f] && !atos.some(a=>a.f===p.f && a.d===p.i)) atos.push({d:p.i, f:p.f, n:COM[p.f]}); });
-  if(esc0 && esc0<=ref) atos.push({d:esc0, f:"escritorio", n:"Primeira anotação do escritório"});
+  if(ini.inss.der && ini.inss.der<=ref) atos.push({d:ini.inss.der, f:"inss", n:"Requerimento ao INSS (DER)"});
+  if(ped0) atos.splice(0, atos.length, ...atos.filter(a=>a.d>=S[0].i && a.f!=="escritorio"));
+  else if(esc0 && esc0<=ref) atos.push({d:esc0, f:"escritorio", n:"Primeira anotação do escritório"});
   if(!atos.some(a=>a.d===S[0].i)) atos.push({d:S[0].i, f:S[0].f, n:"Primeiro registro do caso"});
   atos.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
   const fut = enc ? [] : [...jorn.filter(x=>x.st==="v").map(x=>x.f), ...(impl ? [] : ["implantacao"]), ...(de.honorarios ? [] : ["honorarios"])];
@@ -1505,7 +1513,8 @@ function ltcData(m, v){ const n = m.b.length-1; let j = 0; while(j<n-1 && m.x[j+
   return [ltcIso(Math.round(m.b[j]+(m.b[j+1]-m.b[j])*(v-m.x[j])/(m.x[j+1]-m.x[j]))), j]; }
 // o que o quadro diz: três linhas no computador, uma no celular (l)
 function ltcAgora(m){
-  const p = m.S[m.at], total = `${m.tot} no total`;
+  // o total conta do primeiro pedido: sem a data dele, o quadro pede a data em vez de contar da visita ao escritório ou da ação
+  const p = m.S[m.at], total = m.S[0].sd || (m.S[0].f==="escritorio" && m.at!==0) ? "falta a data do pedido" : `${m.tot} no total`;
   if(!p) return {f:m.S[0].f, a: m.enc ? "Caso encerrado" : "Em andamento", b: `${m.enc ? "em" : "desde"} ${fmtBarra(m.enc ? m.ref : m.S[0].i)}`, c:total};
   const n = LTC_FASE[p.f].n;
   return p.sd ? {f:p.f, a:n, b:"sem data de início", c:total} : {f:p.f, a:`${n} há ${ltcDias(ltcDia(m.ref)-ltcDia(p.esc||p.i))}`, b:`desde ${fmtBarra(p.esc||p.i)}`, c:total};
@@ -1558,7 +1567,7 @@ function linhaTempoCaso(k){
   const tudo = (/<button type="button" class="jn-tudo[\s\S]*?<\/button>/.exec(so)||[""])[0];
   const resto = so.replace(/<button role="tab"[\s\S]*?<\/button>/g, "").replace(tudo, "");
   const s = m.S.findIndex(p=>p.f===ltcSel[k.id]), q = s<0 ? ltcAgora(m) : ltcDaFase(m, s);
-  const ltc = `<div class="ltc jn-l${nova ? " ltc-nova" : ""}" aria-label="Linha do tempo do caso"><div class="ltc-i" title="${esc(q.t||"")}" style="--ft:${LTC_FASE[q.f].t}"><b>${esc(q.a)}</b><span>${esc(q.b)}</span><span${q.al ? ' class="al"' : ""}>${esc(q.c)}</span></div><div class="ltc-p" data-ltc="${chave}" role="group" aria-label="Fases do caso">${ltcPista(m, bt)}</div>${tudo}</div>`;
+  const ltc = `<div class="ltc jn-l${nova ? " ltc-nova" : ""}" aria-label="Linha do tempo do caso"><div class="ltc-i" title="${esc(q.t||"")}" style="--ft:${LTC_FASE[q.f].t}"><b>${esc(q.a)}</b><span>${esc(q.b)}</span><span${q.al ? ' class="al"' : ""}>${esc(q.c)}</span></div><div class="ltc-p" data-ltc="${chave}" role="group" aria-label="Fases do caso">${ltcPista(m, bt)}</div>${m.S.some(p=>p.f==="escritorio") ? tudo : `<span class="ltc-bts"><button type="button" class="ltc-esc${abaDoCaso.id===k.id && abaDoCaso.aba==="escritorio" ? " on" : ""}" title="${(/ title="([^"]*)"/.exec(bt.escritorio||"")||["", "Anotações do escritório"])[1]}" onclick="ltcSel={};trVerFase('${k.id}','escritorio')">Escritório</button>${tudo}</span>`}</div>`;   // F1469 · fora da linha, o Escritório segue a um clique
   // a linha do tempo ocupa o lugar da fila das fases, dentro da mesma faixa
   return resto ? resto.replace(/<div class="jn-l"[^>]*>[\s\S]*?<\/div>/, ()=>ltc).replace('class="tr-so-fases ', 'class="tr-so-fases ltc-faixa ') : `<section class="ltc-faixa">${ltc}</section>`;
 }
