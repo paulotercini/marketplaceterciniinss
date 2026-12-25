@@ -81,9 +81,9 @@ FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo
     document.getElementById("btn-conta").click();
     const menu = document.getElementById("menu-conta").textContent;
     document.getElementById("btn-conta").click();
-    const hoje = [...document.querySelectorAll("#grupo-dinamicas .lista-item")].map(e => e.dataset.v);
+    const hoje = [...document.querySelectorAll("#grupo-dinamicas .grupo-sub:first-child .lista-item")].map(e => e.dataset.v);
     // F602: 💰 Contribuições fica sob Aposentadorias futuras e não conta entre as seis
-    const listas = [...document.querySelectorAll("#grupo-fases .lista-item")].map(e => e.dataset.v).filter(v => v !== "contribuicoes");
+    const listas = [...document.querySelectorAll("#grupo-listas-esc .lista-item")].map(e => e.dataset.v).filter(v => v !== "contribuicoes");
     return { marca: getComputedStyle(document.querySelector(".v10-marca")).textTransform === "uppercase"
         && /Advocacia previdenciária/i.test(document.querySelector(".v10-marca").textContent),
       menu, hoje: hoje.join(","), nListas: listas.length, prazoFora: !listas.includes("fase:prazo"),
@@ -92,8 +92,8 @@ FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo
   conf("F144 · a marca diz ADVOCACIA PREVIDENCIÁRIA", lat.marca);
   conf("F144 · o menu da conta tem Sincronizar e Configurações", /Sincronizar/.test(lat.menu) && /Configurações/.test(lat.menu) && /Sair/.test(lat.menu));
   // F236 · as Novidades saem do "Mais" e entram na faixa do dia do administrador (é por elas que os prazos e as perícias chegam)
-  conf("F144/F151/F236 · HOJE tem Meu Dia, Importante, Menções, Novidades, Planejado, Agenda de quarta e Atribuídas", lat.hoje === "meudia,importante,mencoes,novidades,planejado,agendaq,minhas");
-  conf("F144/F868 · nove listas do escritório, com Tarefas com Prazo, Pagamentos e Marcos (F1070); o resto vai para Mais visões", lat.nListas === 9 && !lat.prazoFora && lat.mais);
+  conf("F1480 · Meu trabalho tem Meu Dia, Importante, Atribuídas, Minhas Tarefas, Menções e Novidades", lat.hoje === "meudia,importante,minhas,particulares,mencoes,novidades");
+  conf("F1480 · nove listas do escritório no grupo próprio, com Tarefas com Prazo, Pagamentos e Marcos; a gestão segue em Mais visões", lat.nListas === 9 && !lat.prazoFora && lat.mais);
 
   const sis = await p.evaluate(() => [
     sistemaDoAndamentoPje({texto:"PJe (1º grau): Certidão de Publicação Expedida — Cumprimento de Sentença 0000019-61.2026.8.26.0368"}),

@@ -2566,3 +2566,9 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 ## F1479 · Ficha: no celular, o Abrir não pergunta em qual caso (25.12.2026, v17.01)
 - Pedido do Paulo (foto do iPhone): cliente com mais de um caso em aberto abria a janela "Em qual caso registrar?" ao tocar em Abrir. Com a grade do cliente (F1477), cada caso já tem o seu cartão; no celular a janela não aparece e a ficha abre na grade. O computador continua com a janela.
 - f1381.js: cliente com dois casos, prova 0 (sem a janela).
+
+## F1480 · Menu lateral: grupos iguais para todos (25.12.2026, v17.02)
+- Paulo aprovou o print (25.12, "Aplicar"): no tema v10, o menu tem os grupos Meu trabalho (Meu Dia, Importante, Atribuídas a mim, Minhas Tarefas, Menções, Novidades), Agenda e atendimento (Agenda, Planejado, WhatsApp, Clientes, Contatos), Listas do escritório (Tarefas com Prazo a Marcos e Pagamentos) e 📖 Manuais no fim.
+- O que o perfil não tem não aparece (Novidades e Pagamentos só do titular). O colaborador não tem mais "Mais": tudo à vista (revoga o limite de 8 telas da F1328 no v10). O titular segue com "Mais visões" para as telas de gestão.
+- agruparMenu() em 01-prazos.js só move os itens já montados; o tema clássico não muda. Nível 0 e 1 seguem sem as Listas do escritório (#grupo-listas-esc).
+- Provas ajustadas: f1311, harmonia138, lateral83, f236-rotina.

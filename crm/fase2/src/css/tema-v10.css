@@ -76,6 +76,8 @@ html[data-tema="v10"] .coluna h4{color:var(--cinza-claro);font-weight:600}
 /* ── F83 · barra lateral: o primeiro grupo ganha título, vencidas em vermelho ─ */
 html[data-tema="v10"] #grupo-dinamicas::before{content:"Hoje";display:block;font-size:12px;font-weight:600;letter-spacing:.6px;color:var(--cinza-claro);padding:12px 10px 4px}
 html[data-tema="v10"] .app.mini-lateral #grupo-dinamicas::before{content:none}
+html[data-tema="v10"] #grupo-dinamicas.agrupado::before{content:none}   /* F1480 · os grupos têm título próprio */
+html[data-tema="v10"] #grupo-dinamicas .grupo-sub+.grupo-sub{margin-top:8px}
 html[data-tema="v10"] .sep{border-top-color:var(--borda)}
 html[data-tema="v10"] .lista-item .cont.venc{color:var(--venc);font-weight:600}
 html[data-tema="v10"] .lista-item .div-todo{color:var(--venc);font-size:12px;font-weight:600;margin-left:4px}
@@ -1961,6 +1963,7 @@ html[data-nivel="2"] .lista-item:not([data-v="agendaq"]):not([data-v="clientes"]
 .barra-cel [data-cel="meudia"],.barra-cel [data-cel="menu"]){display:none!important}
 /* F660b · o nível 2 vê as listas fixas (Escritório, INSS, ... Marcos) */
 :is(html[data-nivel="0"],html[data-nivel="1"]) .grupo:has(#grupo-fases){display:none!important}
+:is(html[data-nivel="0"],html[data-nivel="1"]) #grupo-listas-esc{display:none!important}   /* F1480 · as listas agrupadas seguem a mesma regra */
 html[data-nivel="0"] .barra-cel [data-cel="whatsapp"]{display:none!important}
 /* F355 · o nível 1 é o WhatsApp: conversa, agenda e Identificação; o que grava no caso fica para o nível 2. Na barra do celular, o WhatsApp no lugar do Buscar */
 html[data-nivel="1"] :is(.zp-tarefas,[onclick^="levarRobo"]),html[data-nivel="1"] .barra-cel .so-n0[data-cel="busca"]{display:none!important}

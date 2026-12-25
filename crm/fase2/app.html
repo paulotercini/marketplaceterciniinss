@@ -3173,6 +3173,8 @@ html[data-tema="v10"] .coluna h4{color:var(--cinza-claro);font-weight:600}
 /* ── F83 · barra lateral: o primeiro grupo ganha título, vencidas em vermelho ─ */
 html[data-tema="v10"] #grupo-dinamicas::before{content:"Hoje";display:block;font-size:12px;font-weight:600;letter-spacing:.6px;color:var(--cinza-claro);padding:12px 10px 4px}
 html[data-tema="v10"] .app.mini-lateral #grupo-dinamicas::before{content:none}
+html[data-tema="v10"] #grupo-dinamicas.agrupado::before{content:none}   /* F1480 · os grupos têm título próprio */
+html[data-tema="v10"] #grupo-dinamicas .grupo-sub+.grupo-sub{margin-top:8px}
 html[data-tema="v10"] .sep{border-top-color:var(--borda)}
 html[data-tema="v10"] .lista-item .cont.venc{color:var(--venc);font-weight:600}
 html[data-tema="v10"] .lista-item .div-todo{color:var(--venc);font-size:12px;font-weight:600;margin-left:4px}
@@ -5058,6 +5060,7 @@ html[data-nivel="2"] .lista-item:not([data-v="agendaq"]):not([data-v="clientes"]
 .barra-cel [data-cel="meudia"],.barra-cel [data-cel="menu"]){display:none!important}
 /* F660b · o nível 2 vê as listas fixas (Escritório, INSS, ... Marcos) */
 :is(html[data-nivel="0"],html[data-nivel="1"]) .grupo:has(#grupo-fases){display:none!important}
+:is(html[data-nivel="0"],html[data-nivel="1"]) #grupo-listas-esc{display:none!important}   /* F1480 · as listas agrupadas seguem a mesma regra */
 html[data-nivel="0"] .barra-cel [data-cel="whatsapp"]{display:none!important}
 /* F355 · o nível 1 é o WhatsApp: conversa, agenda e Identificação; o que grava no caso fica para o nível 2. Na barra do celular, o WhatsApp no lugar do Buscar */
 html[data-nivel="1"] :is(.zp-tarefas,[onclick^="levarRobo"]),html[data-nivel="1"] .barra-cel .so-n0[data-cel="busca"]{display:none!important}
@@ -11735,7 +11738,39 @@ function contadorTodo(id, nCrm){
 }
 // F1328 · as 8 telas do colaborador à vista no menu; as demais ficam em "Mais visões"
 const MENU_COLAB_VISTA = ["meudia","importante","clientes","novidades","mencoes","planejado","agendaq","whatsapp"];
+// F1480 · os mesmos quatro grupos para todos os perfis; o que o perfil não tem simplesmente não aparece.
+// Os itens já montados acima só mudam de lugar (contador, título e clique seguem os mesmos).
+const MENU_GRUPOS = [
+  ["Meu trabalho", ["meudia","importante","minhas","particulares","mencoes","novidades"]],
+  ["Agenda e atendimento", ["agendaq","planejado","whatsapp","clientes","contatos"]],
+  ["Listas do escritório", ["fase:prazo","fase:escritorio","fase:inss","fase:conselho","fase:judicial","fase:peticao_inicial","fase:aposentadoria_futura","contribuicoes","fase:marcos","fase:pagamento"]],
+  ["", ["extensoes"]],
+];
+function agruparMenu(){
+  const nav = document.getElementById("grupo-dinamicas").closest("nav") || document;
+  const itens = new Map();
+  nav.querySelectorAll(".lista-item[data-v]").forEach(el=>{ if(!itens.has(el.dataset.v)) itens.set(el.dataset.v, el); });
+  const din = document.getElementById("grupo-dinamicas");
+  din.classList.add("agrupado");
+  din.innerHTML = MENU_GRUPOS.map(([tit, ids])=>{
+    const els = ids.map(id=>itens.get(id)).filter(Boolean);
+    return els.length ? `<div class="grupo-sub"${tit==="Listas do escritório"?' id="grupo-listas-esc"':""}>${tit?`<h3>${tit}</h3>`:""}${els.map(e=>e.outerHTML).join("")}</div>` : "";
+  }).join("");
+  MENU_GRUPOS.forEach(([,ids])=>ids.forEach(id=>{ const e=itens.get(id); if(e && e.isConnected && !din.contains(e)) e.remove(); }));
+  // o que sobrar nas Listas do escritório (Checagem manual, Movidos no CRM) entra no fim das listas
+  const fases = document.getElementById("grupo-fases"), resto = fases.innerHTML.trim();
+  const gL = document.getElementById("grupo-listas-esc");
+  if(resto && gL) gL.insertAdjacentHTML("beforeend", resto);
+  fases.innerHTML = ""; fases.parentElement.hidden = true;
+  const mc = document.getElementById("grupo-mais-colab"); if(mc) mc.remove();   // colaborador: tudo à vista, sem "Mais"
+  // titular: o "Mais visões" segue com as telas de gestão; recontar o que ficou nele
+  const b = document.getElementById("btn-mais-visoes");
+  if(b){ const n = b.parentElement.querySelectorAll(".mais-lista .lista-item").length;
+    if(!n) b.parentElement.innerHTML = "";
+    else if(b.getAttribute("aria-expanded")==="false"){ b.querySelector(".txt").textContent = `Mais ${n} visões`; b.setAttribute("aria-label", `Mais ${n} visões`); } }
+}
 function montarSidebar(){
+  document.getElementById("grupo-fases").parentElement.hidden = false;   // F1480 · o agrupamento do v10 esconde; o clássico mostra
   const din = [
     ["meudia","☀️ Meu Dia", quantosNoMeuDia()],
     // F999 · logo abaixo do Meu Dia (pedido do Paulo, 02.12.2026)
@@ -11905,6 +11940,7 @@ function montarSidebar(){
       + `<div class="mais-lista"${aberto?"":" hidden"}>${mais}</div>`;
     document.getElementById("btn-mais-visoes").onclick=()=>{ guardar("crm_mais_visoes", aberto?"0":"1"); montarSidebar(); };
   }
+  if(temaV10()) agruparMenu();   // F1480 · grupos do menu iguais para todos (Paulo aprovou o print, 25.12)
   if(temaV10()) montarConta();   // também na visão do colaborador (nível 0 e 1), senão o menu da conta não abre
   const bVer=document.getElementById("btn-vercomo");
   if(bVer){ bVer.style.display = souAdmin() ? "" : "none"; bVer.classList.toggle("on", visaoColab());
