@@ -2500,3 +2500,12 @@ O Paulo escolheu o projeto B (Escala de tempo) e pediu cautela com as datas reai
   tribunal (origem 0000). Vale nos três caminhos: coleta, vínculo ao caso e caso novo.
 - Autorizado pelo Paulo, o cadastro foi corrigido com cópia (`_bkp_san`, lote `datas-oficiais-20261225`): 15 ajuizamentos e 2 DER.
 - Teste: esaj158.js.
+
+## F1471 · Geral: correções da revisão de usabilidade (25.12.2026, v16.94)
+- Origem: revisão design-critique de 25.12 (Claude Doc "Revisão de usabilidade do CRM"), achados 1 a 6.
+- Ficha no computador: o CPF e o "sem senha" não quebram mais; com nome longo o CPF cobria o Meu INSS (tema-v10.css, `.linha2 .id-min`).
+- Gravar o atendimento (topo da ficha e Escrever no caso) usa o ícone de ponto de gravação `IC_GRAV` (14-ficha.js); o microfone fica apenas para ditar.
+- A faixa "Trocou a atribuição no CRM?" deixa de ficar fixa: aparece por 15 s depois de um POST ou DELETE em `atribuicoes` (`atribTrocou` em `api`, 00-inicio.js), ainda limitada à transição do To Do.
+- WhatsApp no computador: coluna da lista com 360 px e topo com espaço de 6 px; o ⋯ não sai mais cortado.
+- Não alterados: a folga de 192 px das listas do celular já impede que os flutuantes cubram a última linha; os flutuantes recolhidos no ⋯ do WhatsApp e da ficha do celular seguem a auditoria de 23.11.
+- Teste: f1320.js ajustado (a faixa exige a troca gravada).
