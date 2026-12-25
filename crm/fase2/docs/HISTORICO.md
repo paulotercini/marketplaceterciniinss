@@ -2572,3 +2572,7 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 - O que o perfil não tem não aparece (Novidades e Pagamentos só do titular). O colaborador não tem mais "Mais": tudo à vista (revoga o limite de 8 telas da F1328 no v10). O titular segue com "Mais visões" para as telas de gestão.
 - agruparMenu() em 01-prazos.js só move os itens já montados; o tema clássico não muda. Nível 0 e 1 seguem sem as Listas do escritório (#grupo-listas-esc).
 - Provas ajustadas: f1311, harmonia138, lateral83, f236-rotina.
+
+## F1481 · Menu lateral: Minhas Tarefas para todos os colaboradores (25.12.2026, v17.03)
+- Pedido do Paulo ("Faltou o Minhas Tarefas para todos os colaboradores"): nos níveis 0 a 2 da transição a regra de CSS da F249 escondia 📋 Minhas Tarefas, e as listas de nível (_listasDoColab nos níveis 0 a 2, listasNivel2) não a traziam. Agora ela aparece em todo nível e cargo, no grupo Meu trabalho.
+- Provas f249 e f250 passam a esperar Minhas Tarefas nos níveis 0, 1 e 2.
