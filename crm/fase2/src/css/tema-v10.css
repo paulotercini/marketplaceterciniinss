@@ -5568,6 +5568,12 @@ html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .menu-andamentos.ltc-c
 #titulo-lista:has(.md-tit-data){display:flex;align-items:center;min-width:0;white-space:nowrap}
 .md-tit-data{margin-left:10px;min-width:0;white-space:normal;font-size:12px;line-height:1.25;font-weight:400;letter-spacing:0;color:var(--cinza)}
 .md-tit-data>span{white-space:nowrap}
+/* F1472 · no celular as pastilhas de filtro numa linha só, roladas de lado; o título de seção que gruda ao rolar ganha o fundo da tela */
+.app.celular #conteudo-meio > .filtros:has(> .fchip){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.app.celular #conteudo-meio > .filtros:has(> .fchip)::-webkit-scrollbar{display:none}
+.app.celular #conteudo-meio > .filtros > .fchip{flex:none}
+html[data-tema="v10"] #conteudo-meio > h3.secao{background:var(--fundo)}
+.exig-sem-pz{font-weight:400;letter-spacing:0;text-transform:none}
 /* F1473 · medida única (pedido do Paulo, 25.12.2026: "Os componentes devem manter simetria entre si"). Botão e campo com a mesma altura:
    32 px no computador, também nas janelas, e 44 px no celular; canto 8. Avatar quadrado de 24 px nas listas e 40 px na ficha. Cartão com canto 12.
    O !important é a garantia de que regra de tela não cria outra medida; quem confere é f1473.js. A ponta redonda segue o F1335. */

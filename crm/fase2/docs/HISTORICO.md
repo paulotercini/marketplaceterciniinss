@@ -2525,3 +2525,8 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 - Causa: ao clicar na pessoa em Atribuir a, o cursor saía do campo, e o Enter desmarcava a pessoa em vez de gravar. O clique no Anotar era obrigatório.
 - Agora o cursor permanece no campo ao escolher pessoa, Hoje, Amanhã ou Prazo fatal: campo, pessoa, Enter. Vale no caso, no painel lateral, no WhatsApp e na Unidade.
 - Teste: f1402.js, itens 9 a 11.
+**F1472** (25/12/2026) · v16.94 · Listas com espaço útil no celular (Paulo, 25.12: "Todo espaço deve ser útil ... aumento do que se pode ver em uma única tela sem precisar rolar")
+- "mostrando X de Y" vai em letra menor ao lado do título (`.md-tit-data`, a mesma do Meu Dia); as pastilhas de espécie ficam numa linha só, rolada de lado.
+- Lista INSS: "Só exigências" entra à frente das espécies, na mesma linha; o aviso "N vieram do INSS sem prazo anotado" vira " · N sem prazo anotado" no título da seção (frase inteira no title).
+- O título de seção que gruda ao rolar (h3.secao direto em #conteudo-meio) ganha o fundo da tela: antes ficava transparente sobre a linha do cliente (computador também).
+- Computador sem outra mudança. Flutuantes não tocados (thread de usabilidade; decisão de 31.10). Teste: f1472.js.
