@@ -89,7 +89,7 @@ async function abrir(nav, porta, colabs, sessao) {
   });
   conf("colaborador não libera a trava", !r2.lib);
   conf("Dr. Marcos (advogado) tem a lista ☕ Marcos, uma vez", r2.marcos && r2.uma === 1);
-  conf("outro Marcos fora do cargo de advogado não recebe a lista", !r2.rec);
+  conf("F1478: ☕ Marcos também na recepção (lista à vista de todos)", r2.rec);
   conf("colaborador: sem erro de página", m.erros.length === 0);
   await m.ctx.close();
 
