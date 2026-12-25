@@ -2555,3 +2555,10 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 
 **F1478** (25/12/2026) · v16.99 · Menu lateral: listas definidas pelo Paulo
 - Pedido do Paulo (25.12.2026): ☕ Marcos e Tarefas com Prazo à vista de todos (revoga a ACE-14, que deixava ☕ Marcos só com o Dr. Marcos); Organizacional sai do menu e fica Minhas Tarefas (nenhuma rotina no banco); Extensões e Manuais vira 📖 Manuais, com as extensões dentro; Análise de Direito sai do menu de todos (a tela e o quadro da ficha continuam); Novidades seguem apenas com o titular. Teste: f1311.js (r6).
+## F1477 · Ficha: navegação por cartões no celular (25.12.2026, v17.00)
+- Pedido do Paulo (foto do iPhone): a ficha do celular abre na grade de cartões quando se pesquisa o nome ou se toca na tela Clientes; nas listas (Meu Dia, Planejado, INSS, Escritório, CRPS, Judicial e as demais) continua o painel lateral, e o Abrir dele leva à mesma grade.
+- Grade do cliente: Próximo prazo no alto (todos os casos), Identificação, um cartão por caso em andamento e por pré-caso (fase e próxima data), Encerrados num cartão que abre a lista, a etapa (Futura/Orientação), Lembretes, Perícias e Honorários. O cartão WhatsApp saiu; Anotações, INSS, CRPS e Judicial passaram à grade do caso.
+- Grade do caso (celCasoIr): Próximo prazo do caso, Anotações do escritório (última anotação) e cartões menores de Judicial, CRPS, INSS, Perícias e Lembretes; cada um abre só a sua parte (celSo, F1382). O caso escolhido no Casos ▾ do celular também abre a grade do caso.
+- Voltar (botão ‹ e voltar do aparelho, celVoltar): parte → grade de onde veio → grade do cliente → lista.
+- Cartão compacto: ícone de traço na cor da parte, título, resumo e seta; caso e Identificação na largura toda (min. 64 px, toque inteiro).
+- Teste f1381.js refeito (19 provas: ordem, grade do caso, voltar, Clientes, pesquisa e painel lateral); f1382.js segue o caso antes do INSS.
