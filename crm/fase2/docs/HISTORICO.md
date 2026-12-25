@@ -2402,6 +2402,9 @@ Pedido do Paulo (24.12): ele não encontrava o Dispensar. A correção de 22.12 
 - F1453 (pedido do Paulo, 24.12): botões de um clique. Na Agenda, com um advogado escolhido, o dia escolhido traz **Fechar agenda** (motivo "Não atende") ou **Abrir agenda** (reabre o dia fechado; no dia sem vagas, copia os horários das outras semanas e abre), com Desfazer; apenas o dono e o administrador veem. Em Minha agenda os botões passam a Fechar agenda e Abrir agenda, e os horários ficam em "Ajustar horários".
 - Testes: f1452.js (Code.gs real), recesso.js atualizado, f1243.js (Abrir o dia, barra do dia e Desfazer).
 
+## F1467 · WhatsApp: felicitação que abre a conversa também espera 3 minutos (25.12.2026)
+- `zap_smb_para_ia` respondia em segundos, antes de chegar o histórico do celular, e a felicitação saía sem o nome. Com `zap_so_felicitacao`, a mensagem entra em `plantao:espera`. Migração `f999zzzzz_f1467`, prova em `testes/zap_f1455.sql`.
+
 ## F1463 · WhatsApp: todas as respostas da IA usam o tratamento que o escritório dá ao cliente (24.12.2026)
 - `comTratamento` recoloca "Sr.", "Dona" etc. no nome, uma vez por mensagem, quando a equipe já o usou na conversa (`nomeDaConversa` sobre `saidasDaEquipe`). Sem tratamento no histórico, segue o corte de `emLinhas`. O prompt não mudou.
 

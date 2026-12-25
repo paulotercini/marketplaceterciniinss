@@ -25,4 +25,13 @@ update zap_mensagens set criado_em = now() - interval '4 minutes' where id in (s
 select zap_plantao_vencidas() \g /dev/null
 insert into r select 'b3 depois de 3 minutos vai à IA', bot_ia = 'plantao:pedida' from zap_mensagens where id = (select m from c where k = 'so');
 insert into r select 'b4 com pergunta segue o prazo geral', bot_ia = 'plantao:espera' from zap_mensagens where id = (select m from c where k = 'pedido');
+-- F1467 · felicitação que abre a conversa
+insert into c(k, id) select 'abre', zap_abrir('5500000000098', 'Cliente Teste');
+insert into c(k, id) select 'abre pedido', zap_abrir('5500000000099', 'Cliente Teste');
+insert into zap_mensagens (conversa_id, direcao, texto) select id, 'entrada',
+  case k when 'abre' then 'Feliz Natal, doutor!' else 'Quando sai a perícia?' end from c where k like 'abre%';
+update c set m = (select x.id from zap_mensagens x where x.conversa_id = c.id order by seq desc limit 1) where k like 'abre%';
+select zap_smb_para_ia(id, m, 'Atendimento', 'Teste') from c where k like 'abre%' \g /dev/null
+insert into r select 'c1 felicitação que abre a conversa espera', bot_ia = 'plantao:espera' from zap_mensagens where id = (select m from c where k = 'abre');
+insert into r select 'c2 pedido que abre a conversa vai na hora', bot_ia = 'plantao:pedida' from zap_mensagens where id = (select m from c where k = 'abre pedido');
 select k, case when v then 'ok' else 'FALHOU' end as resultado from r order by k;
