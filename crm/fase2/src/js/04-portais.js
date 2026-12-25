@@ -578,7 +578,11 @@ function renderBase(){
     + (filtroEsp.size ? `<button class="fchip" data-fesp="">Limpar</button>` : "") + `</div>`;
   // F1352 · o filtro por pessoa sobe ao topo, no mesmo controle segmentado do Meu Dia; aqui fica a contagem e as espécies
   if(visao!=="importante") document.getElementById("topo-extra").innerHTML = segColab("fcol", filtroColab);
-  const chipsCol = ((filtroColab && visao!=="minhas") || filtroEsp.size ? `<div class="filtros"><span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span></div>` : "")
+  // F1472 · no celular (Paulo, 25.12: "todo espaço deve ser útil") a conta vai em letra menor ao lado do título e as pastilhas
+  // ficam numa linha só, rolada de lado; no computador nada muda
+  const cel = celular(), mostra = (filtroColab && visao!=="minhas") || filtroEsp.size;
+  if(cel && mostra) document.getElementById("titulo-lista")?.insertAdjacentHTML("beforeend", `<small class="md-tit-data filtro-conta">mostrando ${casosSel.length} de ${nTodos}</small>`);
+  const chipsCol = (!cel && mostra ? `<div class="filtros"><span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span></div>` : "")
     + chipsEsp;
   // na lista INSS, os casos em exigência (prazo legal de 30 dias) vêm primeiro
   const emExig = casosSel.filter(emExigencia);
@@ -587,13 +591,16 @@ function renderBase(){
     // quem tem prazo anotado vem primeiro, do mais apertado; depois os que o
     // INSS marcou e ainda não tiveram o prazo registrado aqui
     emExig.sort((a,b)=>(a.exigencia_prazo||"9999")<(b.exigencia_prazo||"9999")?-1:1);
-    const chipExigencia = `<div class="filtros" style="margin-top:-4px">
-      <button class="fchip ${soExigencia?"on":""}" id="chip-exig">Só exigências (${emExig.length})</button>
-      ${emExig.some(k=>!k.exigencia_prazo)?`<span class="meio-sub" style="align-self:center">
-        ${emExig.filter(k=>!k.exigencia_prazo).length} vieram do INSS sem prazo anotado: abra e registre a exigência</span>`:""}
+    const nSemPz = emExig.filter(k=>!k.exigencia_prazo).length, btExig = `<button class="fchip ${soExigencia?"on":""}" id="chip-exig">Só exigências (${emExig.length})</button>`;
+    // F1472 · no celular "Só exigências" entra à frente das espécies, na mesma linha, e o aviso dos sem prazo vai ao título da seção
+    const chipExigencia = cel ? "" : `<div class="filtros" style="margin-top:-4px">
+      ${btExig}
+      ${nSemPz?`<span class="meio-sub" style="align-self:center">
+        ${nSemPz} vieram do INSS sem prazo anotado: abra e registre a exigência</span>`:""}
     </div>`;
-    meio.innerHTML = chipsCol + chipExigencia
-      + `<h3 class="secao" style="color:var(--vermelho)">Em exigência: prazo de 30 dias (${emExig.length})</h3>`
+    const topoCel = !cel ? chipsCol : chipsEsp ? chipsEsp.replace('aria-label="Filtrar por espécie">', 'aria-label="Filtrar por espécie">' + btExig) : `<div class="filtros filtro-esp">${btExig}</div>`;
+    meio.innerHTML = topoCel + chipExigencia
+      + `<h3 class="secao" style="color:var(--vermelho)">Em exigência: prazo de 30 dias (${emExig.length})${cel && nSemPz ? `<span class="exig-sem-pz" title="vieram do INSS sem prazo anotado: abra e registre a exigência"> · ${nSemPz} sem prazo anotado</span>` : ""}</h3>`
       + ((temaV10() ? listaUnica(grupoClientes(emExig)) : grupoClientes(emExig).map(([c,ks])=>cartaoCliente(c,ks)).join(""))
          || "<p class='meio-sub'>Nenhuma exigência aberta. 👏</p>")
       + (soExigencia ? "" : `<h3 class="secao">Demais requerimentos (${resto.length})</h3>`
