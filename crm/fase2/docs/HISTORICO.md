@@ -2539,6 +2539,11 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 - O título de seção que gruda ao rolar (h3.secao direto em #conteudo-meio) ganha o fundo da tela: antes ficava transparente sobre a linha do cliente (computador também).
 - Computador sem outra mudança. Flutuantes não tocados (thread de usabilidade; decisão de 31.10). Teste: f1472.js.
 
+**F1475** (25/12/2026) · v16.96 · Demais listas no padrão do Meu Dia e da INSS, no celular (Paulo, 25.12: "Meu dia e INSS ficou correto. Agora as demais listas do crm devem seguir esse padrão")
+- Varredura das 47 telas em 390 e 440 px. Numa linha rolada de lado: letras dos Clientes (eram 3 linhas), legenda da Agenda (184 px) e as pastilhas de qualquer tela (Avisos de perícia, Planejado, Quadro).
+- Importante sem o selo fixo "Classificado por ordem alfabética" (não é controle). "mostrando X de Y" só quando o filtro esconde algum caso.
+- Título longo (mais de 16 letras) desce a 20 px (`tit-longo`, `tituloLista` em 01-prazos.js) e cabe inteiro: Aposentadorias futuras, Conselho de Recursos, Modelos de documentos, Extensões e Manuais. Pontos levantados também pela revisão de usabilidade de 25.12.
+- Computador sem mudança. Teste: f1475.js.
 ## F1473 · Geral: correções da revisão das demais telas (25.12.2026, v16.97)
 - Pedido do Paulo ("Faça as correções necessárias") sobre a seção "Demais telas, uma por uma" do relatório de usabilidade.
 - Vendas no celular: nome do prospecto em linha própria; telefone e benefício lado a lado (antes comprimidos a poucas letras).

@@ -5572,9 +5572,16 @@ html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .menu-andamentos.ltc-c
 .md-tit-data{margin-left:10px;min-width:0;white-space:normal;font-size:12px;line-height:1.25;font-weight:400;letter-spacing:0;color:var(--cinza)}
 .md-tit-data>span{white-space:nowrap}
 /* F1472 · no celular as pastilhas de filtro numa linha só, roladas de lado; o título de seção que gruda ao rolar ganha o fundo da tela */
-.app.celular #conteudo-meio > .filtros:has(> .fchip){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.app.celular #conteudo-meio > .filtros:has(> .fchip)::-webkit-scrollbar{display:none}
-.app.celular #conteudo-meio > .filtros > .fchip{flex:none}
+/* F1475 · o mesmo em todas as telas: filtros de pastilha, legenda da Agenda e letras dos Clientes numa linha rolada de lado */
+.app.celular #conteudo-meio :is(.filtros:has(> .fchip, > button), .cal-legenda, .cli-az){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.app.celular #conteudo-meio :is(.filtros:has(> .fchip, > button), .cal-legenda, .cli-az)::-webkit-scrollbar{display:none}
+.app.celular #conteudo-meio :is(.filtros:has(> .fchip, > button), .cal-legenda, .cli-az) > *{flex:none}
+.app.celular #titulo-lista:not(:has(.md-tit-data)){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app.celular #titulo-lista.tit-longo{font-size:20px}
+.app.celular #titulo-lista .h1-txt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.app.celular #titulo-lista:has(.md-tit-data) .h1-txt{flex:none}
+.app.celular #conteudo-meio .per5 .filtros{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.app.celular #conteudo-meio .per5 .filtros > .chips{flex:none;display:flex;flex-wrap:nowrap;overflow:visible}
 html[data-tema="v10"] #conteudo-meio > h3.secao{background:var(--fundo)}
 .exig-sem-pz{font-weight:400;letter-spacing:0;text-transform:none}
 /* achado 6 da revisão de 25.12.2026 · a 330 px o ⋯ do topo do WhatsApp saía cortado à direita: coluna com 360 px a partir de 1280 px (abaixo disso a conversa precisa do espaço, zaprep e f1017) e botões mais juntos */

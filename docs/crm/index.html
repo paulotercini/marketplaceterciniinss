@@ -8669,9 +8669,16 @@ html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .menu-andamentos.ltc-c
 .md-tit-data{margin-left:10px;min-width:0;white-space:normal;font-size:12px;line-height:1.25;font-weight:400;letter-spacing:0;color:var(--cinza)}
 .md-tit-data>span{white-space:nowrap}
 /* F1472 · no celular as pastilhas de filtro numa linha só, roladas de lado; o título de seção que gruda ao rolar ganha o fundo da tela */
-.app.celular #conteudo-meio > .filtros:has(> .fchip){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.app.celular #conteudo-meio > .filtros:has(> .fchip)::-webkit-scrollbar{display:none}
-.app.celular #conteudo-meio > .filtros > .fchip{flex:none}
+/* F1475 · o mesmo em todas as telas: filtros de pastilha, legenda da Agenda e letras dos Clientes numa linha rolada de lado */
+.app.celular #conteudo-meio :is(.filtros:has(> .fchip, > button), .cal-legenda, .cli-az){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.app.celular #conteudo-meio :is(.filtros:has(> .fchip, > button), .cal-legenda, .cli-az)::-webkit-scrollbar{display:none}
+.app.celular #conteudo-meio :is(.filtros:has(> .fchip, > button), .cal-legenda, .cli-az) > *{flex:none}
+.app.celular #titulo-lista:not(:has(.md-tit-data)){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app.celular #titulo-lista.tit-longo{font-size:20px}
+.app.celular #titulo-lista .h1-txt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.app.celular #titulo-lista:has(.md-tit-data) .h1-txt{flex:none}
+.app.celular #conteudo-meio .per5 .filtros{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.app.celular #conteudo-meio .per5 .filtros > .chips{flex:none;display:flex;flex-wrap:nowrap;overflow:visible}
 html[data-tema="v10"] #conteudo-meio > h3.secao{background:var(--fundo)}
 .exig-sem-pz{font-weight:400;letter-spacing:0;text-transform:none}
 /* achado 6 da revisão de 25.12.2026 · a 330 px o ⋯ do topo do WhatsApp saía cortado à direita: coluna com 360 px a partir de 1280 px (abaixo disso a conversa precisa do espaço, zaprep e f1017) e botões mais juntos */
@@ -8733,7 +8740,7 @@ html[data-tema="v10"] .detalhe{--r-cartao:12px;--r-bloco:12px}
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.98</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.99</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -11646,6 +11653,8 @@ function tituloLista(rot){
   const ic = i>0 ? svgIc(rot.slice(0,i), 19) : null;
   if(ic) h.innerHTML = `<span class="ic${rot.startsWith("⭐") ? " ic-imp" : ""}" aria-hidden="true">${ic}</span><span class="h1-txt">${esc(rot.slice(i+1))}</span>`;
   else h.textContent = rot;
+  // F1475 · no celular o título longo ("Aposentadorias futuras", "Extensões e Manuais") desce de corpo para caber inteiro na linha
+  h.classList.toggle("tit-longo", rot.replace(/^\S+\s/, "").length > 16);
 }
 
 // F827 · o menu conta o mesmo que a aba Novas (pintarListaZap): minhas ou que cubro, abertas, com não lida, fora da IA
@@ -15462,7 +15471,8 @@ function renderBase(){
   // F1472 · no celular (Paulo, 25.12: "todo espaço deve ser útil") a conta vai em letra menor ao lado do título e as pastilhas
   // ficam numa linha só, rolada de lado; no computador nada muda
   const cel = celular(), mostra = (filtroColab && visao!=="minhas") || filtroEsp.size;
-  if(cel && mostra) document.getElementById("titulo-lista")?.insertAdjacentHTML("beforeend", `<small class="md-tit-data filtro-conta">mostrando ${casosSel.length} de ${nTodos}</small>`);
+  // F1475 · no celular a conta só aparece quando o filtro esconde algum caso ("0 de 0" e "12 de 12" não dizem nada)
+  if(cel && mostra && casosSel.length < nTodos) document.getElementById("titulo-lista")?.insertAdjacentHTML("beforeend", `<small class="md-tit-data filtro-conta"><span>mostrando</span> <span>${casosSel.length} de ${nTodos}</span></small>`);
   const chipsCol = (!cel && mostra ? `<div class="filtros"><span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span></div>` : "")
     + chipsEsp;
   // na lista INSS, os casos em exigência (prazo legal de 30 dias) vêm primeiro
@@ -15503,7 +15513,7 @@ function renderBase(){
     if(visao==="importante"){
       const itens = itensImportante();
       const sin = blocoSinalizados();
-      meio.innerHTML = `<div class="filtros"><span class="fchip on imp-ord">↑ Classificado por ordem alfabética</span></div>`
+      meio.innerHTML = (cel ? "" : `<div class="filtros"><span class="fchip on imp-ord">↑ Classificado por ordem alfabética</span></div>`)   // F1475 · no celular o selo fixo sai: não é controle
         + ((temaV10() ? listaUnica(itens.map(([c,k])=>[c, k?[k]:[]])) : itens.map(([c,k])=>linhaImportanteTodo(c,k)).join("")) || (sin?"":vazioAcao("Nada marcado com ⭐.","","")))
         + sin;
     } else

@@ -581,7 +581,8 @@ function renderBase(){
   // F1472 · no celular (Paulo, 25.12: "todo espaço deve ser útil") a conta vai em letra menor ao lado do título e as pastilhas
   // ficam numa linha só, rolada de lado; no computador nada muda
   const cel = celular(), mostra = (filtroColab && visao!=="minhas") || filtroEsp.size;
-  if(cel && mostra) document.getElementById("titulo-lista")?.insertAdjacentHTML("beforeend", `<small class="md-tit-data filtro-conta">mostrando ${casosSel.length} de ${nTodos}</small>`);
+  // F1475 · no celular a conta só aparece quando o filtro esconde algum caso ("0 de 0" e "12 de 12" não dizem nada)
+  if(cel && mostra && casosSel.length < nTodos) document.getElementById("titulo-lista")?.insertAdjacentHTML("beforeend", `<small class="md-tit-data filtro-conta"><span>mostrando</span> <span>${casosSel.length} de ${nTodos}</span></small>`);
   const chipsCol = (!cel && mostra ? `<div class="filtros"><span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span></div>` : "")
     + chipsEsp;
   // na lista INSS, os casos em exigência (prazo legal de 30 dias) vêm primeiro
@@ -622,7 +623,7 @@ function renderBase(){
     if(visao==="importante"){
       const itens = itensImportante();
       const sin = blocoSinalizados();
-      meio.innerHTML = `<div class="filtros"><span class="fchip on imp-ord">↑ Classificado por ordem alfabética</span></div>`
+      meio.innerHTML = (cel ? "" : `<div class="filtros"><span class="fchip on imp-ord">↑ Classificado por ordem alfabética</span></div>`)   // F1475 · no celular o selo fixo sai: não é controle
         + ((temaV10() ? listaUnica(itens.map(([c,k])=>[c, k?[k]:[]])) : itens.map(([c,k])=>linhaImportanteTodo(c,k)).join("")) || (sin?"":vazioAcao("Nada marcado com ⭐.","","")))
         + sin;
     } else
