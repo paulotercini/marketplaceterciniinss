@@ -5564,5 +5564,9 @@ html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .menu-andamentos.ltc-c
 .ltc-cel.ltc-vendo .ltc-b > *{visibility:hidden}
 @media (prefers-reduced-motion:no-preference){.ltc-nova .ltc-r1{animation:ltc-enche .7s ease-out both}}
 @keyframes ltc-enche{from{clip-path:inset(0 100% 0 0)}}
+/* F1470 · data ao lado do título do Meu Dia no celular */
+#titulo-lista:has(.md-tit-data){display:flex;align-items:center;min-width:0;white-space:nowrap}
+.md-tit-data{margin-left:10px;min-width:0;white-space:normal;font-size:12px;line-height:1.25;font-weight:400;letter-spacing:0;color:var(--cinza)}
+.md-tit-data>span{white-space:nowrap}
 </style>
 </head>

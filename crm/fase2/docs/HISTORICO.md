@@ -2494,7 +2494,7 @@ O Paulo escolheu o projeto B (Escala de tempo) e pediu cautela com as datas reai
 - A data que falta ou diverge recebe "!" na linha, e o quadro diz o motivo. O cadastro não é alterado.
 - Teste: f1466.js (novo); f236-etapa, f236-final-docs e trilha183 ajustados: a fase que não houve deixa de aparecer.
 
-## F1469 · Ficha: a linha do tempo do caso começa no primeiro pedido (25.12.2026, v16.92)
+## F1469 · Ficha: a linha do tempo do caso começa no primeiro pedido (25.12.2026, v16.94)
 
 Pedido do Paulo (25.12.2026): "devemos elencar como início do prazo o primeiro pedido e não a primeira visita do cliente no escritório".
 A linha e o total passam a contar da data do primeiro pedido ao INSS (o mais antigo entre o PAT, a DER e o caso fundido); a DER de um
@@ -2508,3 +2508,8 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
   tribunal (origem 0000). Vale nos três caminhos: coleta, vínculo ao caso e caso novo.
 - Autorizado pelo Paulo, o cadastro foi corrigido com cópia (`_bkp_san`, lote `datas-oficiais-20261225`): 15 ajuizamentos e 2 DER.
 - Teste: esaj158.js.
+
+**F1470** (25/12/2026) · v16.93 · Meu Dia no celular com o topo compacto (Paulo, 25.12: "perdemos espaço de tela na parte de cima ... 9 itens fica repetido 3 vezes")
+- A data, com o ano, vai em letra menor ao lado do título ("sexta-feira, / 25 de dezembro de 2026", quebra na vírgula); a busca permanece.
+- Saíram no celular a linha "dia. N itens." (`cabMob`) e o título "Corrigir hoje N"; o total aparece uma vez, no grupo Hoje. Computador sem mudança.
+- Código: `renderAgendaV10` (06-prazos.js), `.md-tit-data` (tema-v10.css). Testes: e3a-meudia.js, f459.js.

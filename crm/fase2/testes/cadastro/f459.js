@@ -80,7 +80,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const colsCel = await p.evaluate(() => [...document.querySelectorAll(".md-lista>.md-lin")].map(l => Math.round((l.querySelector(".pzc-dia") || l).getBoundingClientRect().left)));
   conf("F1347 · no celular o dia de todas as linhas do Meu Dia fica na mesma coluna, sem círculo", colsCel.length > 1 && new Set(colsCel).size === 1 && await p.locator(".md-lin .md-ok").count() === 0) || console.log(colsCel);
   const tit = await p.evaluate(() => { const h = document.querySelector(".md-corr-tit"); return h ? getComputedStyle(h).position : "sem"; });
-  conf("F1347 · o título Corrigir hoje não gruda no alto ao rolar e não cobre as linhas", tit === "static") || console.log(tit);
+  // F1470 · no celular o título Corrigir hoje saiu (o total fica no grupo Hoje): ausente também não gruda
+  conf("F1347 · o título Corrigir hoje não gruda no alto ao rolar e não cobre as linhas", tit === "static" || tit === "sem") || console.log(tit);
   conf("a ⭐ e a inicial de quem age seguem na linha, para o menu e o computador", await linha.evaluate(el => !!el.querySelector(".md-est [data-estrela]") && (el.querySelector(".pzc-quem .pz-av") || {}).textContent === "P"));
   if(!conf("tudo na mesma altura, a data no canto esquerdo", vis.every(x => Math.abs((x.t + x.b) / 2 - (vis[0].t + vis[0].b) / 2) < 10) && vis[0].l < 30)) console.log(JSON.stringify(vis));
   const txt = await linha.locator(".pzc-t").innerText();
