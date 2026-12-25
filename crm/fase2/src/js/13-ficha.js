@@ -293,6 +293,11 @@ async function adotarDossie(cliId, cpf){
   }
   return orf.length;
 }
+// F1482 · a ficha traz as tarefas frescas dos casos do cliente e as listas (Meu Dia) adotam as mesmas: a baixa dada em outro
+// aparelho saía do painel e a linha continuava no Meu Dia (Paulo, 25.12, feriado sem tempo real). O filtro é o da carga inicial
+function adotarTarefasDaFicha(ids, ts){
+  for(const id of ids.split(",")) D.tarefasPorCaso.set(id, ts.filter(t=>t.caso_id===id && !t.concluida_em && !t.titulo && !t.todo_task_id));
+}
 function buscarFicha(cliId, ids){
   const adot = adotarDossie(cliId, (D.cliPorId.get(cliId)||{}).cpf).catch(()=>0);
   return Promise.all([
@@ -302,7 +307,7 @@ function buscarFicha(cliId, ids){
       todas("vinculos",`select=*&or=(cliente_id.eq.${cliId},ligado_a.eq.${cliId})`).catch(()=>[]),
       adot.then(()=>todas("anexos",`select=*&cliente_id=eq.${cliId}&order=criado_em.desc`)).catch(()=>[]),   // F1244 · o oculto fica à parte
       todas("conversas",`select=criado_em,texto,de_cliente&cliente_id=eq.${cliId}&order=criado_em.desc`).catch(()=>[]),
-      ids?todas("andamento_tarefas",`select=*&caso_id=in.(${ids})`).catch(()=>[]):[],
+      ids?todas("andamento_tarefas",`select=*&caso_id=in.(${ids})`).then(ts=>(adotarTarefasDaFicha(ids, ts), ts)).catch(()=>[]):[],
       // a conversa é de um cliente só, mas quem cuida do benefício de outro
       // (a namorada, o marido) tem o número na lista dele: aparece nas duas fichas
       todas("zap_conversas",`select=id,ultima_em,ultimo_texto,nao_lidas,telefone,nome_perfil,cliente_id,foto_url,contato_nome,contato_relacao,atendente_id&or=(${

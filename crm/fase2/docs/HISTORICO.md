@@ -2576,3 +2576,7 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 ## F1481 · Menu lateral: Minhas Tarefas para todos os colaboradores (25.12.2026, v17.03)
 - Pedido do Paulo ("Faltou o Minhas Tarefas para todos os colaboradores"): nos níveis 0 a 2 da transição a regra de CSS da F249 escondia 📋 Minhas Tarefas, e as listas de nível (_listasDoColab nos níveis 0 a 2, listasNivel2) não a traziam. Agora ela aparece em todo nível e cargo, no grupo Meu trabalho.
 - Provas f249 e f250 passam a esperar Minhas Tarefas nos níveis 0, 1 e 2.
+
+**F1482** (25/12/2026) · v17.02 · Meu Dia adota as tarefas atualizadas ao abrir o cliente (Paulo, 25.12: "Tem só uma tarefa aberta, mas aparecem duas no meu dia")
+- Causa: a tarefa de retorno ao cliente de 21/12 recebeu baixa às 18:05 em outro aparelho; o painel buscou as tarefas de novo e mostrou 1, mas o Meu Dia do celular guardava a carga do início (feriado, sem tempo real). A linha sem a anotação carregada mostrava o nome da lista ("Petições Iniciais").
+- `adotarTarefasDaFicha` (13-ficha.js): a busca da ficha substitui em `D.tarefasPorCaso` as tarefas abertas dos casos do cliente, com o filtro da carga inicial. Teste: f1482.js.
