@@ -117,7 +117,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   { const { p, ctx } = await pagina({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 2 }, { id: kI.cliente_id }, kI);
     await p.evaluate(() => document.querySelector(".det-principal")?.removeAttribute("data-cel-so")); await p.waitForTimeout(300);
     const d = await ler(p);
-    conf("celular: a barra segue abaixo do cartão, sem o degradê e sem a linha", !d.dentro && d.barras === 1 && !/linear-gradient/.test(d.fundo) && !d.fio && d.sobra <= 0);
+    conf("celular: a barra segue abaixo do cartão, sem o degradê do vermelho ao roxo e sem a linha", !d.dentro && d.barras === 1 && !/163, 38, 29/.test(d.fundo) && !d.fio && d.sobra <= 0);
     await p.screenshot({ path: path.join(OUT, "celular.png") }); await ctx.close(); }
 
   console.log("=== F1464 · degradê e Pergunte à IA no cartão do caso ===");

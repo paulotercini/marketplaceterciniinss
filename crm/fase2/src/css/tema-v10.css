@@ -5602,5 +5602,10 @@ html[data-tema="v10"] .cx-topo.cx-topo .linha-caso.lc5.lc5.lc5[data-n="0"] .lc-p
 html[data-tema="v10"] .cx-topo.cx-topo .tr-faixa{padding-top:14px}
 /* o cartão recorta os cantos; com o menu ⋯ aberto, o recorte sai para o menu caber */
 html[data-tema="v10"] .cx-topo.cx-topo:has(.lc5-cab .lc-menu[open]),html[data-tema="v10"] .cx-topo.cx-topo .linha-caso.lc5.lc5.lc5:has(.lc5-cab .lc-menu[open]){overflow:visible}
+/* F1465 · os demais cabeçalhos do caso com degradê suave, cada um no próprio tom, nos dois temas (opção Suave, escolha do Paulo, 25.12.2026) */
+html[data-tema="v10"] .db>.db-cab.db-cab,html[data-tema="v10"] .db>.pcf-dt>.db-cab.db-cab,html[data-tema="v10"] .tq.tq>.tq-cab.tq-cab{background:linear-gradient(100deg,color-mix(in srgb,var(--db-cor) 22%,var(--p-branco)),color-mix(in srgb,var(--db-cor) 5%,var(--p-branco)))}
+html[data-tema="v10"] .db .db-cab.db-cab.db-cab :is(h3,.db-ant,.db-par){color:color-mix(in srgb,var(--db-cor) 70%,var(--p-cinza-42))}
+html[data-tema="v10"] .tq.tq>.tq-cab.tq-cab{--db-cor:var(--p-vermelho-23);color:color-mix(in srgb,var(--db-cor) 70%,var(--p-cinza-42));box-shadow:inset 0 -2px 0 var(--fd-prazo-linha,var(--p-vermelho-21))}
+html[data-tema="v10"] .app.celular .cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab{background:linear-gradient(100deg,color-mix(in srgb,var(--lc-cor) 28%,var(--p-branco)),color-mix(in srgb,var(--lc-cor) 5%,var(--p-branco)))}
 </style>
 </head>

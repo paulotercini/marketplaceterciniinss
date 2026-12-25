@@ -2470,3 +2470,10 @@ O Paulo pediu o degradê do Próximo prazo do celular na versão do navegador e 
 - A grade sem dado nenhum não reserva mais altura entre o cabeçalho e as etapas.
 - Com o menu ⋯ aberto, o cartão deixa de recortar o conteúdo, e o menu aparece inteiro.
 - Testes: f1464.js (novo); f1099, f1412 e placa134 ajustados ao desenho novo.
+
+## F1465 · Ficha: degradê suave nos demais cabeçalhos do caso (25.12.2026, v16.89)
+O Paulo comparou quatro intensidades sobre a tela real e escolheu a Suave.
+- Prazos e tarefas, Anotações, INSS, CRPS e Judicial levam o degradê do próprio tom (22% à esquerda, 5% à direita), com o texto um pouco mais escuro.
+- No celular, o cabeçalho do cartão da espécie segue o mesmo desenho, na cor da fase. No computador, ele permanece com o degradê do F1464.
+- O cabeçalho Prazos e tarefas é o mesmo no WhatsApp e no painel lateral, e no tema escuro deixa o vermelho cheio, igual aos demais.
+- Teste: f1465.js (degradê, tom e contraste mínimo de 4,5 nos dois temas).

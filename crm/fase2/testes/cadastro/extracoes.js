@@ -62,17 +62,20 @@ const SUPA = "https://ficticio.supabase.co";
   };
 
   // 1) a data escrita no texto vira o lembrete do caso (estilo Todoist)
-  await p.fill("#and-texto", "Cobrar a agência, verificar em 24/12");
+  // 10 dias à frente: a data fixa 24/12 venceu e a prova passou a falhar em 25/12
+  const prz = new Date(Date.now() + 10 * 86400000).toLocaleDateString("sv", { timeZone: "America/Sao_Paulo" });
+  const [pa, pm, pd] = prz.split("-"), txtPrz = `Cobrar a agência, verificar em ${pd}/${pm}`;
+  await p.fill("#and-texto", txtPrz);
   await p.evaluate(() => pintarPrazoDoTexto());
-  conf("o chip do prazo aparece enquanto digita (24.12.2026)",
-    /24\.12\.2026/.test(await p.evaluate(() =>
-      (document.getElementById("and-prazo-chip") || {}).textContent || "")));
-  await registrar("Cobrar a agência, verificar em 24/12");
+  conf(`o chip do prazo aparece enquanto digita (${pd}.${pm}.${pa})`,
+    (await p.evaluate(() =>
+      (document.getElementById("and-prazo-chip") || {}).textContent || "")).includes(`${pd}.${pm}.${pa}`));
+  await registrar(txtPrz);
   // F73: a data do texto vira TAREFA DE LEMBRETE (andamento_tarefas), nunca
   // mais casos.prazo — o PRAZO FATAL só nasce do ⏰, do quadro 📅 ou do To Do
-  conf("a data do texto virou tarefa de lembrete (24/12), não prazo fatal",
+  conf(`a data do texto virou tarefa de lembrete (${pd}/${pm}), não prazo fatal`,
     escritos.some(x => x.m === "POST" && x.t === "andamento_tarefas" &&
-      x.corpo.lembrar_em === "2026-12-24") &&
+      x.corpo.lembrar_em === prz) &&
     !escritos.some(x => x.m === "PATCH" && x.t === "casos" && "prazo" in x.corpo));
 
   // 2) "DCB 16/09" vira a data de cessação, com alarme
