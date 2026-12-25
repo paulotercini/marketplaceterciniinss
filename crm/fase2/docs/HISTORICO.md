@@ -2493,3 +2493,10 @@ O Paulo escolheu o projeto B (Escala de tempo) e pediu cautela com as datas reai
   protocolo ou evento do e-Recursos; o acórdão da Junta não vale como da Câmara. A marca manual e a data da coleta não viram ato.
 - A data que falta ou diverge recebe "!" na linha, e o quadro diz o motivo. O cadastro não é alterado.
 - Teste: f1466.js (novo); f236-etapa, f236-final-docs e trilha183 ajustados: a fase que não houve deixa de aparecer.
+
+## F1468 · Ficha: a distribuição do recurso não entra mais como ajuizamento (25.12.2026, v16.91)
+- Causa das datas erradas no cadastro: a importação do PJe e do e-SAJ preenchia o ajuizamento vazio com a distribuição do processo coletado, também no
+  2º grau. `ajuizamentoPje(p, grau)` em 04-portais.js aceita apenas a data no ano do número do processo e, no 2º grau, apenas a ação que nasceu no
+  tribunal (origem 0000). Vale nos três caminhos: coleta, vínculo ao caso e caso novo.
+- Autorizado pelo Paulo, o cadastro foi corrigido com cópia (`_bkp_san`, lote `datas-oficiais-20261225`): 15 ajuizamentos e 2 DER.
+- Teste: esaj158.js.
