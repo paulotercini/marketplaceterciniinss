@@ -2461,3 +2461,12 @@ estivesse ligada a apenas um deles (72 clientes em 24.12). O vínculo das conver
 - Telefone dividido sem conversa no CRM (55 clientes) segue com a foto: não há como apurar de quem é.
 - Adiar o card da aposentadoria futura já ia ao To Do pela ponte (F1220). O aviso passa a dizer isso, e Prazos e tarefas exibe a data nova na hora.
 - Testes: f1423.js (telefone dividido), f1460.js (card adiado) e zap_f1461.sql.
+
+## F1464 · Ficha: degradê do Próximo prazo e Pergunte à IA no cartão do caso (24.12.2026, v16.88)
+O Paulo pediu o degradê do Próximo prazo do celular na versão do navegador e escolheu a variação E.
+- No computador, o cabeçalho do cartão da espécie recebe o degradê do vermelho ao roxo e a barra Pergunte à IA passa para dentro dele
+  (`iaNoCartao(k)` e `linhaCaso(k, ia)` em 28-casos.js). Os prazos continuam em Prazos e tarefas. A cor da fase passa para a pílula Fase atual.
+- No celular e no pré-caso, a barra permanece onde estava. A linha em movimento (`.cx-fio`) saiu das duas versões.
+- A grade sem dado nenhum não reserva mais altura entre o cabeçalho e as etapas.
+- Com o menu ⋯ aberto, o cartão deixa de recortar o conteúdo, e o menu aparece inteiro.
+- Testes: f1464.js (novo); f1099, f1412 e placa134 ajustados ao desenho novo.

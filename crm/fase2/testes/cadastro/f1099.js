@@ -1,4 +1,4 @@
-// F1099 · o cartão do caso: espécie, Gestão do caso, feixe na cor da fase, etapas e resumo num cartão só; Prazos e tarefas à esquerda;
+// F1099 · o cartão do caso: espécie, Gestão do caso, etapas e resumo num cartão só; Prazos e tarefas à esquerda;
 // sem Próximo passo; Pedir à IA; Excluir na Gestão; chip conferir; Corrigir no To Do. Banco simulado e dados fictícios. Uso: node f1099.js [fotos]
 const { chromium } = require("playwright");
 const http = require("http");
@@ -89,9 +89,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   let { p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } }, c1, k1);
   await p.waitForSelector(".tq:not([hidden]) .tq-it");
   const filhos = await caixa(p);
-  conf(`um cartão só: espécie, feixe, etapas e resumo (${filhos.join(", ")})`, filhos[0] === "linha-caso" && filhos[1] === "cx-fio" && filhos.length >= 3);
-  conf("o feixe usa a cor da fase", await p.evaluate(() => { const t = document.querySelector(".cx-topo"), f = document.querySelector(".cx-fio i");
-    return !!t.style.getPropertyValue("--fase") && getComputedStyle(f).borderTopColor !== "rgba(0, 0, 0, 0)"; }));
+  conf(`um cartão só: espécie, etapas e resumo, sem o feixe retirado na F1464 (${filhos.join(", ")})`, filhos[0] === "linha-caso" && !filhos.includes("cx-fio") && filhos.length >= 2);
   conf("Prazos e tarefas na coluna da esquerda, no lugar da espécie", await p.evaluate(() => { const a = document.querySelector(".caso-esq"); return !!a && a.firstElementChild && a.firstElementChild.matches(".tq") && !a.querySelector(".linha-caso"); }));
   conf("sem o Próximo passo", await p.locator(".ma, .ma-px").count() === 0);
   conf("Gestão do caso no canto direito do cabeçalho", await p.evaluate(() => { const b = document.querySelector(".lc5-cab .lc-gestao-bt"), c = document.querySelector(".lc5-cab");
