@@ -121,15 +121,15 @@ Fatos típicos a fixar como incontroversos.
 
 ### JEF (Juizados Especiais Federais)
 
-Manifestação enxuta e direta. Dois a quatro parágrafos. Sem fundamentação doutrinária. Vincular cada fato ao ID do documento e concluir com suficiência. A informalidade do JEF favorece a técnica porque muitos juízes decidem sem audiência, com base exclusivamente nos documentos.
+Manifestação enxuta e direta. Dois a quatro parágrafos. Sem fundamentação doutrinária. Vincular cada fato controvertido ao documento que o prova, com o ID uma vez, e concluir com suficiência. A informalidade do JEF favorece a técnica porque muitos juízes decidem sem audiência, com base exclusivamente nos documentos.
 
 ### Rito ordinário federal
 
-Manifestação mais densa. Fundamentar expressamente o art. 374, III e o art. 341 do CPC. Vincular cada fato ao documento por ID. Requerer julgamento antecipado com fundamentação.
+Mesma extensão da petição comum. Fundamentar no art. 374, III, e no art. 341 do CPC quando houver fato não impugnado. Vincular cada fato controvertido ao documento que o prova, com o ID uma vez. Requerer julgamento antecipado com fundamentação.
 
 ### CRPS (processo administrativo recursal)
 
-No CRPS, o equivalente é a manifestação após diligência ou na fase de instrução do recurso. Aplicar a mesma lógica de vincular cada fato a cada documento, utilizando os números de protocolo e folhas do processo administrativo.
+No CRPS, o equivalente é a manifestação após diligência ou na fase de instrução do recurso. Aplicar a mesma lógica de vincular cada fato controvertido ao documento que o prova, utilizando os números de protocolo e folhas do processo administrativo.
 
 ## Interação com Outras Skills
 

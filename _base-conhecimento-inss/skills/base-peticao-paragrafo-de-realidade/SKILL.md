@@ -38,16 +38,16 @@ Passo 4, costurar com a tese. A última frase liga a vida provada ao requisito j
 5. A última frase sempre conecta ao requisito legal em disputa. Sem essa costura o parágrafo é decorativo.
 6. Jamais inventar, arredondar ou presumir dado pessoal. Idade, datas, valores e diagnósticos saem do documento, nunca da memória.
 7. O parágrafo coroa a fundamentação técnica. Nunca a substitui. Peça sem tese não se salva com biografia.
-8. Verificar se algum dado fragiliza a tese, como vínculo recente no CNIS, renda não declarada ou contradição com o laudo. Dado que enfraquece a tese não entra no parágrafo, entra na análise estratégica do caso, e se o julgador o encontrará nos autos é enfrentado na fundamentação pela refutação antecipada, porque omitir prova contrária relevante viola o dever de veracidade (arts. 77, I, e 80, II, do CPC).
+8. Verificar se algum dado fragiliza a tese, como vínculo recente no CNIS, renda não declarada ou contradição com o laudo. Dado que enfraquece a tese não entra no parágrafo, entra na análise estratégica do caso, e se o julgador o encontrará nos autos é esclarecido na fundamentação pelo fato e pela prova, sem atribuir objeção ao INSS, porque omitir prova contrária relevante viola o dever de veracidade (arts. 77, I, e 80, II, do CPC).
 9. Registro jurídico formal, como no restante da peça. A secura não autoriza linguagem coloquial. Escreve-se "iniciou o trabalho rural", e não "começou na roça"; "hipótese em que a regra dos pontos afasta o fator", e não "o caso que a regra dos pontos livra do fator". A régua completa está em `peticao-previdenciaria/references/ESTILO-MODELO.md`, seção 10.
 
 ## Exemplo aprovado
 
-Caso real do escritório, BPC, visão monocular.
+BPC, visão monocular, com quatro dados.
 
-"Por trás da discussão técnica existe uma realidade que os autos documentam página a página. A embargante é uma mulher de 62 anos, não alfabetizada, que assinou a rogo a própria procuração (ID 377083818), inscrita no CadÚnico desde 2011 (ID 377092999, págs. 70 e 71) e com renda familiar per capita de R$ 0,00 apurada pelo próprio INSS (ID 377092999, pág. 86). Perdeu por completo a visão do olho esquerdo e depende de um único olho que enxerga 0,4 e adoece progressivamente, convivendo ainda com hipertensão, diabetes e depressão (ID 452142354). Do lar, fora do mercado de trabalho desde 1990, sem leitura e quase sem visão, teve o benefício negado sob o fundamento de que sua limitação não obstrui a participação plena na sociedade, sem que um único assistente social a tenha avaliado em qualquer fase do processo. Essas características pessoais são exatamente a matéria da avaliação social que o Tema 385 exige. A omissão apontada nestes embargos tem nome, idade e rosto."
+"A embargante tem 62 anos, não é alfabetizada e assinou a rogo a própria procuração. Perdeu a visão do olho esquerdo, e o direito enxerga 0,4. O benefício foi negado sob o fundamento de que a limitação não obstrui a participação na sociedade, sem que um assistente social a avaliasse em qualquer fase do processo. Essas características são a matéria da avaliação social que o Tema 385 exige."
 
-Por que funciona. Seis dados, todos com ID. Nenhum adjetivo inflado. A imagem se forma sozinha, a mulher que não lê e agora quase não enxerga. E a frase final devolve tudo ao vício jurídico da peça.
+Por que funciona. Quatro dados, todos provados nos autos, e nenhum adjetivo. O ID acompanha apenas o dado que ainda não foi localizado em outra parte da peça. A última frase liga o parágrafo ao vício em disputa.
 
 ## Contraexemplo proibido
 
