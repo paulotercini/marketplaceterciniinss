@@ -75,7 +75,7 @@ FIX.lembretes = [{ id: "l0000000-0000-0000-0000-00000000f481", cliente_id: CLI_C
   await p.waitForTimeout(500);
 
   // 1) o menu na barra lateral (pintado pelo montarSidebar já com os dados)
-  // F1477 · o Paulo tirou a Análise de Direito do menu de todos (25.12.2026); a tela segue por endereço e pela ficha
+  // F1478 · o Paulo tirou a Análise de Direito do menu de todos (25.12.2026); a tela segue por endereço e pela ficha
   conf("⚖️ Análise de Direito não está na barra lateral",
     await p.evaluate(() => !document.querySelector('.lista-item[data-v="direito"]')));
   // F277 · a Análise de Direito é passo do atendimento: fora dele o Cadastro é só a Identificação, e ela abre pelo atalho

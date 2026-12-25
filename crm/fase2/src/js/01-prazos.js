@@ -1281,7 +1281,7 @@ function montarSidebar(){
         || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.colaborador_id===eu.id)).length],
     ["particulares","📋 Minhas Tarefas", "🔒"],
     ["acervo","🧹 Cuidar do acervo", quantosNoAcervo()],
-    ["extensoes","📖 Manuais", null],   // F1019 · downloads e manuais (docs/crm/extensoes.json); F1477 · as extensões moram dentro dos Manuais (Paulo, 25.12)
+    ["extensoes","📖 Manuais", null],   // F1019 · downloads e manuais (docs/crm/extensoes.json); F1478 · as extensões moram dentro dos Manuais (Paulo, 25.12)
   ];
   // rótulo = "☀️ Meu Dia" -> ícone + texto separados (o texto some no menu recolhido)
   // ícone e texto em CÉLULAS SEPARADAS. Recolhido, só o ícone fica — e ele

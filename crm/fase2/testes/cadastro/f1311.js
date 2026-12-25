@@ -42,7 +42,7 @@ const CONV = { id: "d5990000-0000-0000-0000-000000001295", telefone: "5500000000
     && [...document.querySelectorAll("button[title]")].filter(b => !/[\p{L}\d]/u.test(b.textContent||"")).every(b => b.getAttribute("aria-label")));
   // F1328 · titular com até 8 telas à vista; Análise de Direito no "Mais"; Clientes e Importante à vista
   const r6 = await p.evaluate(() => { const vis=[...document.querySelectorAll("#grupo-dinamicas > .lista-item, #grupo-visoes > .lista-item")].map(e=>e.dataset.v);
-    return vis.length<=8 && vis.includes("clientes") && vis.includes("importante") && !document.querySelector('.sidebar [data-v="direito"]') && !document.querySelector('.sidebar [data-v="rotinas"]'); });   // F1477 · sem Análise de Direito e sem Organizacional no menu
+    return vis.length<=8 && vis.includes("clientes") && vis.includes("importante") && !document.querySelector('.sidebar [data-v="direito"]') && !document.querySelector('.sidebar [data-v="rotinas"]'); });   // F1478 · sem Análise de Direito e sem Organizacional no menu
   const ok = r1 && r2 && r3 && r4 && r5 && r6 && !er.length;
   console.log((r1?"✔ ":"✘ ") + "a aba do navegador diz a tela, sem nome de cliente", t1);
   console.log((r2?"✔ ":"✘ ") + "trocar o endereço à mão leva à tela");

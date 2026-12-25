@@ -2553,5 +2553,5 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 - Listas vazias: botão "Novo cliente" em vez de "Novo"; Organizacional com exemplo no title, sem corte no celular.
 - Não alterados: Tarefas com Prazo acende o Planejado (F378, f378.js); títulos, filtros e faixa do Importante no celular ficaram com a thread "To Do: enxugar Meu Dia e Importante"; contador de Atribuídas a mim aguarda o fim da ponte (04/01/2027); Entrar dos Portais segue o padrão btn-rap forte.
 
-**F1477** (25/12/2026) · v16.99 · Menu lateral: listas definidas pelo Paulo
+**F1478** (25/12/2026) · v16.99 · Menu lateral: listas definidas pelo Paulo
 - Pedido do Paulo (25.12.2026): ☕ Marcos e Tarefas com Prazo à vista de todos (revoga a ACE-14, que deixava ☕ Marcos só com o Dr. Marcos); Organizacional sai do menu e fica Minhas Tarefas (nenhuma rotina no banco); Extensões e Manuais vira 📖 Manuais, com as extensões dentro; Análise de Direito sai do menu de todos (a tela e o quadro da ficha continuam); Novidades seguem apenas com o titular. Teste: f1311.js (r6).
