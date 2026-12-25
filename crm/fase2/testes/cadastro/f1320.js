@@ -43,11 +43,11 @@ async function abrir(nav, porta, colabs, sessao) {
     const out = {};
     D.config.set("todo_transicao_ate", "2099-12-31");
     out.dentro = [emTransicaoTodo(), PZ_SO_TODO, editaPzTodo(true, "X") === "", transicaoTodoAte()];
-    avisoAtribTodo(); const av = document.getElementById("aviso-atrib-todo"); out.faixa = [!!av && av.style.display !== "none"];
+    atribTrocou(); const av = document.getElementById("aviso-atrib-todo"); out.faixa = [!!av && av.style.display !== "none"];
     D.config.set("todo_transicao_ate", "2000-01-01");
     out.fora = [emTransicaoTodo(), PZ_SO_TODO, editaPzTodo(true, "X") === "X", contTodo("fase:inss") === null];
     avisoAtribTodo(); out.faixa.push(!!av && av.style.display === "none");
-    D.config.set("todo_transicao_ate", "2099-12-31"); avisoAtribTodo(); out.faixa.push(!!av && av.style.display !== "none");
+    D.config.set("todo_transicao_ate", "2099-12-31"); atribTrocou(); out.faixa.push(!!av && av.style.display !== "none");
     D.config.set("todo_transicao_ate", "lixo");
     out.padrao = transicaoTodoAte();
     D.config.set("todo_transicao_ate", "\"2099-12-31\"");

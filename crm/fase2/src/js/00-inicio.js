@@ -114,7 +114,10 @@ function transicaoTodoAte(){
 }
 const emTransicaoTodo = () => hoje() <= transicaoTodoAte();
 // F1320 · a faixa "repita a troca no To Do" acompanha a chave (também quando o administrador a muda na sessão)
-const avisoAtribTodo = () => { const av = document.getElementById("aviso-atrib-todo"); if(av) av.style.display = emTransicaoTodo() ? "" : "none"; };
+// achado 3 da revisão de 25.12.2026 · a faixa aparece só por 15 s depois de uma troca de atribuição gravada (não fica fixa em toda tela)
+let atribTrocouEm = 0, atribFaixaTimer;
+const avisoAtribTodo = () => { const av = document.getElementById("aviso-atrib-todo"); if(av) av.style.display = emTransicaoTodo() && Date.now() - atribTrocouEm < 15000 ? "" : "none"; };
+const atribTrocou = () => { atribTrocouEm = Date.now(); avisoAtribTodo(); clearTimeout(atribFaixaTimer); atribFaixaTimer = setTimeout(avisoAtribTodo, 15100); };
 document.addEventListener("visibilitychange", () => { if(!document.hidden) avisoAtribTodo(); });   // aba aberta na virada do dia
 // na transição, o Meu Dia e o Planejado são os do To Do (F858, F868, F872); as provas da aba ligam PZ_TODOS_TIPOS
 Object.defineProperty(window, "PZ_SO_TODO", {configurable:true, get:()=>!window.PZ_TODOS_TIPOS && emTransicaoTodo()});
@@ -540,6 +543,7 @@ async function camposSemSobrescrita(caminho, opcoes){
   return {...opcoes, body: JSON.stringify({...corpo, campos: fim}), _camposFim: [m[1], JSON.stringify(nova)]};
 }
 async function api(caminho, opcoes={}, tentativa=0){
+  if(tentativa===0 && (opcoes.method==="POST" || opcoes.method==="DELETE") && /^\/rest\/v1\/atribuicoes(?:[?/]|$)/.test(caminho)) atribTrocou();
   if(tentativa===0 && opcoes.method==="PATCH" && !opcoes._camposFim) opcoes = await camposSemSobrescrita(caminho, opcoes);
   // F660 · a versão de leitura não grava nada (o banco também recusa, pelas políticas so_leitura_*)
   if(opcoes.method && opcoes.method!=="GET" && typeof semAnotar==="function" && semAnotar() && /^\/rest\/v1\/(andamentos|andamento_tarefas|tarefas|lembretes|meu_dia)(?:[?/]|$)/  /* F1321 · o POST não leva ? */.test(caminho)){

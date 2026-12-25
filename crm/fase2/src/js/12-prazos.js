@@ -1195,7 +1195,7 @@ function renderRotinas(){
     <div class="caso" style="margin-top:12px">
       <div class="rotulo-caso">＋ nova tarefa da rotina</div>
       <div class="form-linha" style="margin-top:6px">
-        <input id="rt-titulo" placeholder="o que precisa ser feito? (ex.: conferir a caixa de e-mail)" style="flex:1;min-width:240px">
+        <input id="rt-titulo" placeholder="o que precisa ser feito?" title="ex.: conferir a caixa de e-mail" style="flex:1;min-width:240px">
         <select id="rt-resp">
           <option value="">quem faz? (todos)</option>
           ${equipeAtiva().map(c=>`<option value="${c.id}" ${c.id===eu.id?"selected":""}>${esc(c.nome)}</option>`).join("")}

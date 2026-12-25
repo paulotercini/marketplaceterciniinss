@@ -2509,6 +2509,14 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 - Autorizado pelo Paulo, o cadastro foi corrigido com cópia (`_bkp_san`, lote `datas-oficiais-20261225`): 15 ajuizamentos e 2 DER.
 - Teste: esaj158.js.
 
+## F1471 · Geral: correções da revisão de usabilidade (25.12.2026, v16.96)
+- Origem: revisão design-critique de 25.12 (Claude Doc "Revisão de usabilidade do CRM"), achados 1 a 6.
+- Ficha no computador: o CPF e o "sem senha" não quebram mais; com nome longo o CPF cobria o Meu INSS (tema-v10.css, `.linha2 .id-min`).
+- Gravar o atendimento (topo da ficha e Escrever no caso) usa o ícone de ponto de gravação `IC_GRAV` (14-ficha.js); o microfone fica apenas para ditar.
+- A faixa "Trocou a atribuição no CRM?" deixa de ficar fixa: aparece por 15 s depois de um POST ou DELETE em `atribuicoes` (`atribTrocou` em `api`, 00-inicio.js), ainda limitada à transição do To Do.
+- WhatsApp no computador: coluna da lista com 360 px e topo com espaço de 6 px; o ⋯ não sai mais cortado.
+- Não alterados: a folga de 192 px das listas do celular já impede que os flutuantes cubram a última linha; os flutuantes recolhidos no ⋯ do WhatsApp e da ficha do celular seguem a auditoria de 23.11.
+- Teste: f1320.js ajustado (a faixa exige a troca gravada).
 **F1470** (25/12/2026) · v16.93 · Meu Dia no celular com o topo compacto (Paulo, 25.12: "perdemos espaço de tela na parte de cima ... 9 itens fica repetido 3 vezes")
 - A data, com o ano, vai em letra menor ao lado do título ("sexta-feira, / 25 de dezembro de 2026", quebra na vírgula); a busca permanece.
 - Saíram no celular a linha "dia. N itens." (`cabMob`) e o título "Corrigir hoje N"; o total aparece uma vez, no grupo Hoje. Computador sem mudança.
@@ -2525,3 +2533,11 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 - Importante sem o selo fixo "Classificado por ordem alfabética" (não é controle). "mostrando X de Y" só quando o filtro esconde algum caso.
 - Título longo (mais de 16 letras) desce a 20 px (`tit-longo`, `tituloLista` em 01-prazos.js) e cabe inteiro: Aposentadorias futuras, Conselho de Recursos, Modelos de documentos, Extensões e Manuais. Pontos levantados também pela revisão de usabilidade de 25.12.
 - Computador sem mudança. Teste: f1475.js.
+## F1473 · Geral: correções da revisão das demais telas (25.12.2026, v16.97)
+- Pedido do Paulo ("Faça as correções necessárias") sobre a seção "Demais telas, uma por uma" do relatório de usabilidade.
+- Vendas no celular: nome do prospecto em linha própria; telefone e benefício lado a lado (antes comprimidos a poucas letras).
+- Tabela no celular: coluna Cliente fixa (sticky, até 150 px) ao rolar de lado.
+- Dashboard: "Os mais urgentes" sem a coluna de selos, que saía cortada ("P...", "B.").
+- Avisos de perícia: a prévia vazia (#prev) não aparece sem perícia escolhida.
+- Listas vazias: botão "Novo cliente" em vez de "Novo"; Organizacional com exemplo no title, sem corte no celular.
+- Não alterados: Tarefas com Prazo acende o Planejado (F378, f378.js); títulos, filtros e faixa do Importante no celular ficaram com a thread "To Do: enxugar Meu Dia e Importante"; contador de Atribuídas a mim aguarda o fim da ponte (04/01/2027); Entrar dos Portais segue o padrão btn-rap forte.
