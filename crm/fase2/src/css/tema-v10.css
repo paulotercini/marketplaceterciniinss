@@ -1994,14 +1994,7 @@ html[data-tema="v10"] .tr-faixa .incap>summary{padding:6px 14px;font-size:12px}
 /* F243 · a ficha mais compacta: os dados do cliente na linha do nome e a faixa das etapas mais baixa */
 html[data-tema="v10"] .det-topo .linha1{flex-wrap:wrap;row-gap:6px}
 html[data-tema="v10"] .det-topo .resumo-lado{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 0 10px}
-html[data-tema="v10"] .tr-compacta .jn-l{grid-template-columns:repeat(var(--nf,4),minmax(0,1fr)) auto}
-html[data-tema="v10"] .tr-compacta .jn-b{min-height:36px;padding:6px 12px;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;white-space:nowrap;overflow:hidden}
-html[data-tema="v10"] .tr-compacta .jn-st{overflow:hidden;text-overflow:ellipsis;min-width:0}html[data-tema="v10"] .tr-compacta .jn-st .tr-agora b{font-weight:500}
-html[data-tema="v10"] .tr-compacta .jn-nome{flex:none}
 /* 11.92 · VCP-04: na aba da fase atual a etapa quebra em até duas linhas, em vez de "concl…" */
-html[data-tema="v10"] .tr-compacta .jn-b.jn-a{white-space:normal;flex-wrap:wrap;row-gap:2px;align-content:center}
-html[data-tema="v10"] .tr-compacta .jn-a .jn-st{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.25}
-html[data-tema="v10"] .tr-compacta .jn-l .tr-ajuda{align-self:center;margin:0 8px;position:relative}
 html[data-tema="v10"] .tr-ajuda-pend::after{content:"";position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:var(--p-vermelho-19)}
 html[data-tema="v10"] .tr-compacta .tr-corpo{padding:6px 14px 6px;gap:6px}
 html[data-tema="v10"] .tr-compacta .tr-et{min-height:0;gap:2px;padding:2px 4px 4px}
@@ -2705,22 +2698,6 @@ html[data-tema="v10"] .painel[data-p="2"] .timeline .resp-item .tl-corpo{margin-
 /* F183 · jornada por cor e trilha do rito, no alto do caso (abas da fase + trilha num cartão só) */
 html[data-tema="v10"] .tr-faixa{margin:0 0 16px;background:var(--p-branco);border:1px solid var(--borda);border-radius:12px;overflow:hidden}
 html[data-tema="v10"] .tr-faixa h3{margin:0;font-family:var(--f-ui)}
-html[data-tema="v10"] .jn-l{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-bottom:1px solid var(--borda);background:var(--p-branco)}
-html[data-tema="v10"] .jn-b{all:unset;cursor:pointer;box-sizing:border-box;min-height:46px;padding:6px 14px 6px;display:flex;flex-direction:column;justify-content:center;gap:1px;border-right:1px solid var(--borda);color:var(--p-cinza-26);position:relative;transition:background-color .15s ease}
-html[data-tema="v10"] .jn-b:last-child{border-right:0}
-html[data-tema="v10"] .jn-b::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:transparent}
-html[data-tema="v10"] .jn-b.jn-f,html[data-tema="v10"] .jn-b.jn-a{background:var(--ff);color:var(--ft)}
-html[data-tema="v10"] .jn-b.jn-a .jn-nome::after{content:"atual";margin-left:6px;font-size:12px;font-weight:500;border:1px solid var(--fc);border-radius:999px;padding:0 6px;line-height:16px}
-html[data-tema="v10"] .jn-b.jn-n{background:repeating-linear-gradient(135deg,var(--p-branco) 0 7px,var(--p-ambar-3) 7px 9px);color:var(--p-cinza-30)}
-html[data-tema="v10"] .jn-b.jn-ver{background:var(--p-branco);color:var(--ft)}
-html[data-tema="v10"] .jn-b.jn-ver::after{background:var(--fc)}
-@media (hover:hover) and (pointer:fine){html[data-tema="v10"] .jn-b:not(.jn-ver):hover{background:var(--p-ambar-3)}}
-html[data-tema="v10"] .jn-b:focus-visible{outline:2px solid var(--p-cinza-43);outline-offset:-2px}
-html[data-tema="v10"] .jn-nome{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500}
-html[data-tema="v10"] .jn-nome i{width:9px;height:9px;border-radius:50%;background:var(--fc);flex:none}
-html[data-tema="v10"] .jn-n .jn-nome i,html[data-tema="v10"] .jn-v .jn-nome i{background:transparent;border:1.5px solid var(--fc);box-sizing:border-box}
-html[data-tema="v10"] .jn-n .jn-nome i{border-style:dashed;border-color:var(--p-cinza-10)}
-html[data-tema="v10"] .jn-st{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html[data-tema="v10"] .tr-corpo{padding:12px 18px 14px;display:flex;flex-direction:column;gap:10px}
 html[data-tema="v10"] .tr-cab{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 html[data-tema="v10"] .tr-cab h3{font-size:14px;font-weight:500;color:var(--tt)}
@@ -2746,11 +2723,6 @@ html[data-tema="v10"] .tr-rol-box.tr-mais-dir::after,html[data-tema="v10"] .tr-r
 html[data-tema="v10"] .tr-rol-box.tr-mais-dir::after{right:-2px;background:linear-gradient(to right,rgba(255,255,255,0),var(--p-branco) 55%)}
 html[data-tema="v10"] .tr-rol-box.tr-mais-esq::before{left:-2px;background:linear-gradient(to left,rgba(255,255,255,0),var(--p-branco) 55%)}
 html[data-tema="v10"] .tr-l{padding-right:8px}
-html[data-tema="v10"] .jn-nome{min-width:0}
-html[data-tema="v10"] .jn-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html[data-tema="v10"] .app.celular .jn-f:not(.jn-par) .jn-nome::after{content:"✓";flex:none;margin-left:-2px;font-size:12px}
-html[data-tema="v10"] .app.celular .jn-n .jn-txt{text-decoration:none;color:var(--p-cinza-12)}
-html[data-tema="v10"] .app.celular .jn-b{padding:6px 6px}
 html[data-tema="v10"] .tr-l li[data-ex] .tr-sv .tr-b{background:var(--p-rosa-2)}
 html[data-tema="v10"] .tr-l{list-style:none;margin:0;padding:0;min-width:calc(var(--n) * 106px);display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 4px}
 html[data-tema="v10"] .tr-l>li{min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -2795,13 +2767,10 @@ html[data-tema="v10"] .tr-lv{background:var(--p-cinza-2)}
 html[data-tema="v10"] .tr-lo{border:1.5px dotted var(--p-cinza-10)}
 html[data-tema="v10"] .tr-ln{border:1.5px dashed var(--p-cinza-10)}
 html[data-tema="v10"] .tr-lx{background:var(--p-rosa-5)}
-html[data-tema="v10"] .app.celular .jn-b{min-height:40px;padding:6px 8px}
-html[data-tema="v10"] .app.celular .jn-nome{font-size:12px;gap:4px}
-html[data-tema="v10"] .app.celular .jn-st,html[data-tema="v10"] .app.celular .jn-b.jn-a .jn-nome::after{display:none}
 html[data-tema="v10"] .app.celular .tr-corpo{padding:10px 12px 12px}
 html[data-tema="v10"] .app.celular .tr-ritos{margin-left:0}
 html[data-tema="v10"] .app.celular .tr-acoes{flex-wrap:wrap;margin-left:0}
-@media (prefers-reduced-motion:reduce){html[data-tema="v10"] .tr-pnl{animation:none}html[data-tema="v10"] .tr-rol{scroll-behavior:auto}html[data-tema="v10"] .tr-b,html[data-tema="v10"] .tr-et,html[data-tema="v10"] .jn-b{transition:none}html[data-tema="v10"] .tr-bt:active{transform:none}}
+@media (prefers-reduced-motion:reduce){html[data-tema="v10"] .tr-pnl{animation:none}html[data-tema="v10"] .tr-rol{scroll-behavior:auto}html[data-tema="v10"] .tr-b,html[data-tema="v10"] .tr-et{transition:none}html[data-tema="v10"] .tr-bt:active{transform:none}}
 /* F254 · a faixa de prazos como o Planejado do To Do: linhas, grupos e a bolinha da natureza */
 html .faixa-prazos.fp2.fp2.fp2.fp2{display:block}
 html .faixa-prazos.fp2.fp2.fp2.fp2 .pz.fp2-lin{display:flex;align-items:center;gap:10px;flex:none;min-width:0;margin:0;padding:8px 10px;
@@ -2861,7 +2830,6 @@ html[data-tema="v10"] .caso-pz .faixa-prazos{margin-top:0}
 html[data-tema="v10"] body.zap-aberto .caso-pz .faixa-prazos{margin-top:12px}
 /* F286 · a alça de recolher: um botão-pílula no meio da borda de baixo do quadro; recolhido, fica sobre uma linha fina */
 html[data-tema="v10"] .tr-faixa{position:relative;overflow:visible;margin-bottom:22px}
-html[data-tema="v10"] .tr-faixa > .jn-l{border-top-left-radius:12px;border-top-right-radius:12px;overflow:hidden}
 html[data-tema="v10"] .tr-alca{position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);z-index:calc(var(--z-pagina) + 2);display:inline-flex;align-items:center;justify-content:center;gap:6px;
   height:22px;min-width:44px;padding:0 12px;border:1px solid var(--borda);border-radius:999px;background:var(--p-branco);color:var(--p-cinza-34);font:500 12px var(--f-ui);cursor:pointer;
   box-shadow:var(--sombra-painel);transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 160ms ease,color 160ms ease}
@@ -3577,14 +3545,6 @@ html[data-tema="v10"] .aq-ligar h3{font-size:15px}
 /* F320 · interface limpa (plano de 31.10.2026, imagens aprovadas pelo Paulo) */
 /* a faixa das fases: quatro quadros soltos, a fase atual com a borda da cor dela, e as etapas recolhidas numa linha */
 html[data-tema="v10"] .app:not(.celular) .tr-compacta{background:var(--p-branco);border:1px solid var(--borda);border-radius:12px;padding:0 0 6px}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-l{gap:8px;padding:10px 10px 6px;border:0;background:transparent;border-radius:12px}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b{border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);min-height:38px;padding:6px 12px;white-space:nowrap}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-a{border:2px solid var(--fc);padding:4px 10px;color:var(--texto);white-space:nowrap}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-a .jn-txt,html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-a .jn-st{font-weight:500;color:var(--texto)}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-ver:not(.jn-a){background:var(--ff)}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-st{font-size:13px;display:inline}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-st::before{content:"· "}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b::after{display:none}
 html[data-tema="v10"] .tr-resumo{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:4px 16px 14px;font-size:13px;color:var(--cinza)}
 /* F383 (12.41) · o resumo fica no alto também com o histórico aberto, e o histórico é vertical, a etapa mais nova no alto */
 html[data-tema="v10"] .tr-resumo{margin:0 16px 10px;padding:10px 12px;border-radius:6px;background:color-mix(in srgb,var(--tc) 7%,var(--p-branco));border-left:3px solid var(--tc)}
@@ -3633,20 +3593,8 @@ html[data-tema="v10"] .tr-prox{margin-left:auto;color:var(--cinza)}
 html[data-tema="v10"] .app:not(.celular) .tr-compacta .tr-corpo{padding:6px 14px 16px}
 html[data-tema="v10"] .tr-alca.tr-alca-et{height:24px;font-size:12px}
 html[data-tema="v10"] .tr-corpo[hidden],html[data-tema="v10"] .tr-resumo[hidden]{display:none!important}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-a .jn-nome::after{display:none}
 /* F323 · o que passou fica em cinza (pedido do Paulo, 31.10.2026): fases encerradas e etapas cumpridas em cinza com ✓; a etapa atual
    é a única peça colorida; a próxima tem o contorno; a fase em paralelo (o MS ao lado do recurso) continua na cor dela */
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-f:not(.jn-par){background:var(--p-ambar-3);border-color:var(--p-cinza-2);color:var(--p-cinza-18)}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-f.jn-ver:not(.jn-par){background:var(--p-cinza-2);border-color:var(--p-cinza-9)}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-f:not(.jn-par) .jn-nome i{width:16px;height:16px;background:var(--p-cinza-9);display:inline-grid;place-items:center}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-f:not(.jn-par) .jn-nome i::before{content:"✓";color:var(--p-branco);font-size:12px;font-style:normal;line-height:1}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-n{color:var(--p-cinza-14);border-style:dashed}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-n .jn-txt{text-decoration:none;color:var(--p-cinza-12)}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-a{background:var(--ff)}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-a .jn-txt{font-weight:500;color:var(--ft)}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-a .jn-st::before{content:none}
-html[data-tema="v10"] .jn-atual{display:inline-block;font-size:12px;font-weight:500;border-radius:999px;padding:1px 6px;line-height:16px;background:var(--fc);color:var(--p-branco)}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-par{background:var(--ff);border-color:var(--fc);color:var(--ft)}
 html[data-tema="v10"] .tr-sf .tr-b{background:var(--p-cinza-7)}
 html[data-tema="v10"] .tr-sf .tr-nm{color:var(--p-cinza-18)}
 html[data-tema="v10"] .tr-et.tr-sf .tr-nm::before{content:"✓ ";color:var(--p-cinza-12)}
@@ -3667,10 +3615,6 @@ html[data-tema="v10"] .tr-rol{scrollbar-width:none}
 html[data-tema="v10"] .tr-rol::-webkit-scrollbar{display:none}
 html[data-tema="v10"] .tr-leg i.tr-lf{background:var(--p-cinza-7)}
 /* F327 · o mesmo cinza no celular, o tempo na etapa e o selo da etapa na cor da fase (pedido do Paulo, 31.10.2026) */
-html[data-tema="v10"] .app.celular .jn-b.jn-f:not(.jn-par){background:var(--p-ambar-3);border-color:var(--p-cinza-2);color:var(--p-cinza-18)}
-html[data-tema="v10"] .app.celular .jn-f:not(.jn-par) .jn-nome i{background:var(--p-cinza-9)}
-html[data-tema="v10"] .app.celular .jn-b.jn-n{color:var(--p-cinza-14);border-style:dashed}
-html[data-tema="v10"] .app.celular .jn-b.jn-par{background:var(--ff);border-color:var(--fc);color:var(--ft)}
 html[data-tema="v10"] .tr-ha{color:var(--p-cinza-26)}
 html[data-tema="v10"] .tr-ha.tr-longo{color:var(--p-vermelho-21);font-weight:500}
 html[data-tema="v10"] .ag-tipo.ag-etapa:not(.ag-velha){background:var(--ff);color:var(--ft);border-color:color-mix(in srgb,var(--fc) 35%,var(--p-branco))}
@@ -3693,9 +3637,6 @@ html[data-tema="v10"] .menu-topo::before{content:none}
 }
 /* F405 · sem as abas dos andamentos (pedido do Paulo, 05.11.2026): o cartão da fase abre os andamentos dela, o "Tudo" abre o Caso Completo,
    e a seta no canto dos andamentos recolhe a coluna dos prazos e do cartão do caso */
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-l{grid-template-columns:repeat(var(--nf,4),minmax(0,1fr)) auto auto}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-and{box-shadow:inset 0 -3px 0 var(--fc)}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-and .jn-txt{font-weight:600}
 html[data-tema="v10"] .jn-tudo{all:unset;cursor:pointer;align-self:center;box-sizing:border-box;height:30px;padding:0 12px;border:1px solid var(--p-cinza-4);border-radius:15px;background:var(--p-branco);color:var(--p-cinza-34);font:500 13px var(--f-ui);margin-left:6px}
 html[data-tema="v10"] .jn-tudo.on{background:var(--p-cinza-43);border-color:var(--p-cinza-43);color:var(--p-branco)}
 html[data-tema="v10"] .jn-tudo:focus-visible,html[data-tema="v10"] .caso-esq-alca:focus-visible{outline:2px solid var(--p-cinza-43);outline-offset:2px}
@@ -4191,33 +4132,6 @@ html .linha-caso.lc5 .lc5-fase{font:500 12px/1.4 var(--f-ui);white-space:nowrap;
 .ma-leg em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cinza-claro,var(--p-cinza-26))}
 .ma-venc b{color:var(--p-vermelho-19)}
 .ma-nada{margin:6px 0 0;font-size:12px;color:var(--cinza-claro,var(--p-cinza-26))}
-/* F670 · linha do tempo do caso */
-.ltc-faixa .ltc{border:0;padding:0;margin:0 0 8px;background:none}
-.ltc{background:var(--p-branco);border:1px solid var(--p-cinza-2);border-radius:12px;padding:12px 16px;margin:0 0 12px}
-.ltc-k{font-size:12px;color:var(--p-cinza-20)}
-.ltc-t{font-size:20px;margin:2px 0 12px}
-.ltc-bar{display:flex;gap:4px}
-.ltc-s{min-width:0;display:flex;flex-direction:column;gap:4px}
-.ltc-y{font-size:12px;font-weight:500;color:var(--c);height:15px;font-variant-numeric:tabular-nums}
-.ltc-r{height:10px;border-radius:3px;background:var(--c)}
-.ltc-a .ltc-r{outline:2px solid var(--c);outline-offset:2px}
-.ltc-a .ltc-r{position:relative;overflow:hidden}
-html[data-tema="v10"] .app .ltc .ltc-a .ltc-r{background:var(--p-cinza-2);outline:1.5px solid var(--c);outline-offset:1px}
-.ltc-p{position:absolute;inset:0 auto 0 0;width:var(--p);background:var(--c);border-radius:3px 0 0 3px;transform-origin:left}
-.ltc-q{font-size:12px;color:var(--c);font-variant-numeric:tabular-nums;line-height:1}
-@media (prefers-reduced-motion:no-preference){.ltc-p{animation:ltc-enche .8s ease-out both}}@keyframes ltc-enche{from{transform:scaleX(0)}}
-.ltc-v .ltc-r{background:none;border:1px dashed var(--c)}
-html[data-tema="v10"] .app .tr-compacta .ltc .jn-b{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:4px}
-html[data-tema="v10"] .app .tr-compacta .ltc .jn-b,html[data-tema="v10"] .app .tr-compacta .ltc .jn-b::before,html[data-tema="v10"] .app .tr-compacta .ltc .jn-b::after{background:none!important;border:0!important;box-shadow:none!important}
-html[data-tema="v10"] .app .tr-compacta .ltc .jn-b::before,html[data-tema="v10"] .app .tr-compacta .ltc .jn-b::after{display:none!important}
-html[data-tema="v10"] .app .tr-compacta .ltc .jn-b:focus-visible{outline:2px solid var(--c);outline-offset:2px;border-radius:3px}
-html[data-tema="v10"] .app .tr-compacta .ltc .jn-b.jn-ver .ltc-r{box-shadow:0 0 0 2px var(--p-branco),0 0 0 4px var(--c)}
-html[data-tema="v10"] .app .tr-compacta .ltc .jn-nome i,html[data-tema="v10"] .app .tr-compacta .ltc .jn-st{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-html[data-tema="v10"] .app .tr-compacta .ltc .jn-nome{display:block;padding:0;font-size:12px;font-weight:400;color:var(--p-cinza-20);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html[data-tema="v10"] .app .tr-compacta .ltc .jn-b .ltc-y{order:-2}html[data-tema="v10"] .app .tr-compacta .ltc .jn-b .ltc-r{order:-1}
-html[data-tema="v10"] .app .ltc .ltc-bar.jn-l{display:flex;gap:4px;padding:0;border:0;background:none;border-radius:0;overflow:visible}
-html[data-tema="v10"] .ltc .jn-tudo{position:static;order:99;flex:none;align-self:flex-end;margin-left:8px}
-.ltc-n{font-size:12px;color:var(--p-cinza-20);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* F672 · a parceria logo abaixo do Responsável (pedido do Paulo, 21.11.2026) */
 .cli-adv{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px}
 .cli-adv-parc .chip{margin:0}
@@ -4284,12 +4198,6 @@ html[data-tema="v10"] .ag-selos .ag-tipo:not(.pre-caso,.ag-velha,.ag-susp,.ag-et
 .rc-tot b.venc{color:var(--venc-tinta,var(--p-vermelho-19))}
 .rc-vazio{padding:16px;background:var(--p-branco);border:1px solid var(--borda);border-radius:var(--r-md)}
 /* 8 · Caso: faixa do tempo com margem, um anel só na fase aberta, rótulos de 11px, selo da espécie no formato das listas */
-html[data-tema="v10"] .ltc-faixa .ltc{padding:12px 16px 4px}
-html[data-tema="v10"] .ltc-a .ltc-r{outline:0}
-html[data-tema="v10"] .app .tr-compacta .ltc .jn-b.jn-ver .ltc-r{box-shadow:0 0 0 2px var(--c)}
-html[data-tema="v10"] .ltc-bar{align-items:flex-start}
-html[data-tema="v10"] .ltc-k,html[data-tema="v10"] .ltc-n,html[data-tema="v10"] .app .tr-compacta .ltc .jn-nome{font-size:12px;letter-spacing:.04em}
-html[data-tema="v10"] .ltc-a .jn-nome{color:var(--c);font-weight:600}
 html .linha-caso.lc5.lc5.lc5 .lc5-esp{border-radius:var(--r-sm);font-family:var(--f-mono)}
 /* 9 · a ⭐ da ficha na cor das listas (o rosa estava fora da paleta) */
 .det-imp.on{color:var(--azul);border-color:var(--azul);background:var(--azul-fundo)}
@@ -4350,11 +4258,6 @@ html[data-tema="v10"] .timeline.tl-per li.tl-card:has(details[open]){z-index:cal
 .zt-telde{white-space:nowrap}
 .cad-tel-de{font-style:normal}
 /* ══ F835 · ficha do caso mais enxuta (27.11.2026): linha do tempo numa linha de texto, mini agenda recolhida em "Próximo prazo" e a ⭐ na linha das ações ══ */
-html[data-tema="v10"] .ltc-k,html[data-tema="v10"] .ltc-t{display:inline;font-size:13px;margin:0}
-html[data-tema="v10"] .ltc-k::after{content:" · "}
-html[data-tema="v10"] .ltc-t{font-weight:500}
-html[data-tema="v10"] .ltc-bar{margin-top:8px}
-html[data-tema="v10"] .ltc-v .ltc-r{border:0;background:var(--p-cinza-2)}
 .ma-dt > summary{display:flex;align-items:baseline;gap:8px;cursor:pointer;list-style:none;font-size:13px;min-height:24px}
 .ma-dt > summary::-webkit-details-marker{display:none}
 .ma-dt > summary::after{content:"▾";margin-left:auto;color:var(--cinza-claro,var(--p-cinza-26))}
@@ -4392,12 +4295,6 @@ html[data-tema="v10"] .fab-sug{background:var(--azul)}
 @media (hover:hover) and (pointer:fine){html[data-tema="v10"] .fab-sug:hover{background:var(--azul);filter:brightness(.92)}}
 /* ── F839 · pontos restantes da revisão de estrutura visual (27.11.2026) ── */
 /* faixa de etapas mais baixa: o total desde o 1º contato sai de cima da trilha e vai à esquerda dela */
-html[data-tema="v10"] .app:not(.celular) .ltc{display:grid;grid-template-columns:128px minmax(0,1fr);column-gap:16px;align-items:center;padding:8px 16px 4px}
-html[data-tema="v10"] .app:not(.celular) .ltc > .ltc-k{display:block;align-self:end;line-height:1.25}
-html[data-tema="v10"] .app:not(.celular) .ltc > .ltc-k::after{content:none}
-html[data-tema="v10"] .app:not(.celular) .ltc > .ltc-t{display:block;align-self:start}
-html[data-tema="v10"] .app:not(.celular) .ltc > .ltc-bar{grid-column:2;grid-row:1/span 2}
-html[data-tema="v10"] .app:not(.celular) .ltc > .ltc-bar:first-child{grid-column:1/-1}
 /* caso no celular: botões do cabeçalho com alvo de toque de 44px */
 html[data-tema="v10"] .app.celular .det-topo .det-imp{width:44px;height:44px}
 /* Meu Dia: a conta do dia continua a frase do alto, na mesma linha */
@@ -4421,8 +4318,6 @@ html[data-tema="v10"] .app.celular .det-topo .det-imp{width:44px;height:44px}
   --p-rosa-1:#FDF2F9; --p-rosa-2:#F3DDEC; --p-rosa-3:#E7BEDA; --p-rosa-4:#D64570; --p-rosa-5:#A5187F;
 }
 /* F847 · trilho da fase atual no tom claro da própria fase; "sem data" em cinza */
-html[data-tema="v10"] .app .ltc .ltc-a .ltc-r{background:color-mix(in srgb,var(--c) 16%,var(--p-branco))}
-html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400}
 .lote-lista{max-height:40vh;overflow:auto;margin:8px 0;padding-left:18px}   /* F862 · Sem novidade em lote */
 /* F867 · linha enxuta das listas de casos (Paulo, 29.11.2026): nome com a espécie, previsão, data, atribuição e a estrela */
 @container (min-width:721px){
@@ -5049,7 +4944,6 @@ html[data-tema="v10"] .tr-ritos button,html[data-tema="v10"] .tr-houve{padding-l
 html .tl-tarefa .tf-prog{padding-left:calc(10px + 26px * var(--ponta-k));padding-right:calc(10px + 26px * var(--ponta-k))}
 :is(#painel-prazo,#painel-prazo-esq) .zl-acoes button{padding-left:calc(8px + 26px * var(--ponta-k));padding-right:calc(8px + 26px * var(--ponta-k))}
 html[data-tema="v10"] .caso-esq .lc-gestao .chip-acomp{padding-left:calc(8px + 20px * var(--ponta-k));padding-right:calc(8px + 20px * var(--ponta-k))}
-html[data-tema="v10"] .jn-atual{padding-left:calc(6px + 18px * var(--ponta-k));padding-right:calc(6px + 18px * var(--ponta-k))}
 html[data-tema="v10"] .esc-v12 .esc-pnl .esc-pill{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
 :is(#pcli,.esc-v12,.zp-notas) .pcl-dias .esp-it{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
 html[data-tema="v10"] .cx-topo .lc5-grade>.lc-conferir{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
@@ -5063,7 +4957,6 @@ html .per5 .chip-f{padding-left:calc(12px + 34px * var(--ponta-k));padding-right
 .app.dados-guardados .meio::before{padding-left:calc(10px + 22px * var(--ponta-k));padding-right:calc(10px + 22px * var(--ponta-k))}
 .ben-chip small{padding-left:calc(6px + 20px * var(--ponta-k));padding-right:calc(6px + 20px * var(--ponta-k))}
 .adm-para small{padding-left:calc(8px + 22px * var(--ponta-k));padding-right:calc(8px + 22px * var(--ponta-k))}
-html[data-tema="v10"] .jn-b.jn-a .jn-nome::after{padding-left:calc(6px + 18px * var(--ponta-k));padding-right:calc(6px + 18px * var(--ponta-k))}
 html[data-tema="v10"] .tr-alca{padding-left:calc(12px + 22px * var(--ponta-k));padding-right:calc(12px + 22px * var(--ponta-k))}
 html[data-tema="v10"] .caso-esq .linha-caso .lc-mais-pe.tr-alca{padding-left:calc(12px + 22px * var(--ponta-k));padding-right:calc(12px + 22px * var(--ponta-k))}
 html .faixa-prazos.fp5.fp5.fp5.fp5.fp5 .fp5-n{padding-left:calc(6px + 20px * var(--ponta-k));padding-right:calc(6px + 20px * var(--ponta-k))}
@@ -5607,5 +5500,64 @@ html[data-tema="v10"] .db>.db-cab.db-cab,html[data-tema="v10"] .db>.pcf-dt>.db-c
 html[data-tema="v10"] .db .db-cab.db-cab.db-cab :is(h3,.db-ant,.db-par){color:color-mix(in srgb,var(--db-cor) 70%,var(--p-cinza-42))}
 html[data-tema="v10"] .tq.tq>.tq-cab.tq-cab{--db-cor:var(--p-vermelho-23);color:color-mix(in srgb,var(--db-cor) 70%,var(--p-cinza-42));box-shadow:inset 0 -2px 0 var(--fd-prazo-linha,var(--p-vermelho-21))}
 html[data-tema="v10"] .app.celular .cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab{background:linear-gradient(100deg,color-mix(in srgb,var(--lc-cor) 28%,var(--p-branco)),color-mix(in srgb,var(--lc-cor) 5%,var(--p-branco)))}
+/* F1466 · linha do tempo em escala (projeto B, escolha do Paulo, 25.12.2026): 76px no computador e 40px no celular, como antes */
+html[data-tema="v10"] .app .ltc.jn-l{display:grid;grid-template-columns:168px minmax(0,1fr) auto;column-gap:16px;align-items:center;height:76px;padding:0 16px;box-sizing:border-box;overflow:visible;font-size:12px;line-height:16px;border:0;border-radius:0}
+.ltc-i{display:grid;align-content:center;white-space:nowrap;min-width:0;color:var(--p-cinza-28)}
+.ltc-i > *{overflow:hidden;text-overflow:ellipsis}
+.ltc-i b{font-size:14px;line-height:20px;font-weight:500;color:var(--ft)}
+.ltc-i .al{color:var(--p-vermelho-23)}
+.ltc-p{position:relative;height:56px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ltc-p > *{position:absolute;box-sizing:border-box}
+.ltc-r{left:0;right:0;top:22px;height:6px;border-radius:3px;pointer-events:none}
+.ltc-r0{-webkit-mask:repeating-linear-gradient(90deg,var(--p-cinza-44) 0 6px,transparent 6px 8px);mask:repeating-linear-gradient(90deg,var(--p-cinza-44) 0 6px,transparent 6px 8px)}
+.ltc-r1{clip-path:var(--corte)}
+.ltc-t,.ltc-h{top:0;height:16px;line-height:16px;font-size:12px;white-space:nowrap;pointer-events:none;color:var(--p-cinza-28);font-variant-numeric:tabular-nums}
+.ltc-t{transform:translateX(-50%)}
+.ltc-t.ltc-prev{transform:none}
+.ltc-t.ltc-dir{transform:translateX(-100%)}
+.ltc-m{top:16px;width:1px;height:18px;background:var(--p-cinza-6);pointer-events:none}
+.ltc-e{top:18px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--p-branco);border:3px solid var(--fc);pointer-events:none}
+.ltc-pino{top:2px;width:0;height:24px;pointer-events:none}
+.ltc-pin{display:block;width:18px;height:24px;margin-left:-9px;overflow:visible;filter:drop-shadow(0 1px 2px var(--p-cinza-12))}
+.ltc-pin path{fill:var(--p-vermelho-23)}
+.ltc-pin circle{fill:var(--p-branco)}
+.ltc-h{margin-left:12px;color:var(--p-vermelho-23);font-weight:500}
+.ltc-h.ltc-esq{margin-left:-12px;transform:translateX(-100%)}
+.ltc-c{top:16px;width:2px;height:18px;margin-left:-1px;border-radius:1px;background:var(--p-cinza-42);pointer-events:none}
+.ltc-p > [hidden],.ltc-l{display:none}
+/* o #x inexistente dá peso à regra: ela vence a barra do celular sem repetir a cadeia dela */
+.ltc-p > :is(.ltc-b,#x){all:unset;position:absolute;box-sizing:border-box;top:0;bottom:0;display:flex;align-items:flex-end;container-type:inline-size;font-size:12px;line-height:16px;color:var(--ft);white-space:nowrap}
+.ltc-p > button:is(.ltc-b,#x){cursor:pointer}
+.ltc-p > :is(.ltc-b,#x)::after{content:none}
+.ltc-p > :is(.ltc-v,#x){color:var(--p-cinza-28)}
+.ltc-p > :is(.ltc-a,#x){font-weight:500}
+.ltc-p > button:is(.ltc-b,#x):focus-visible{outline:2px solid var(--p-vermelho-23);outline-offset:2px;border-radius:4px}
+.ltc-p .jn-txt,.ltc-ab::after{height:20px}
+.ltc-p .jn-txt{display:block}
+.ltc-p .jn-st{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ltc-par .jn-txt::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--fc);margin:0 4px 1px 0}
+.ltc-p > :is(.jn-and,.ltc-on,.on) :is(.jn-txt,.ltc-ab)::after,.ltc-p > :is(.jn-and,.ltc-on,.on) .jn-txt{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+/* data a conferir ou faltando: o sinal fica na linha, no começo da fase */
+.ltc-p > :is(.ltc-cf,#x)::before{content:"!";position:absolute;top:16px;left:8px;width:18px;height:18px;border-radius:50%;background:var(--p-ambar-6);color:var(--p-ambar-13);font-size:12px;line-height:18px;font-weight:700;text-align:center}
+.ltc-cel > :is(.ltc-cf,#x)::before{top:12px;left:6px;width:14px;height:14px;line-height:14px}
+/* a fase estreita usa o nome curto; o nome inteiro segue para o leitor de tela */
+.ltc-ab::after{content:attr(data-a);display:none}
+@container (max-width:66px){.ltc-lg .ltc-ab::after{display:block}.ltc-p .ltc-lg .jn-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@container (max-width:48px){.ltc-md .ltc-ab::after{display:block}.ltc-p .ltc-md .jn-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+html[data-tema="v10"] .ltc .jn-tudo{margin-left:0}
+/* no celular, no lugar da barra INSS | CRPS | Judicial; o dedo lê a data e o ato numa linha, no lugar dos nomes */
+html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .caso-dir > .sub-menu.menu-andamentos.ltc-cel{display:block!important;width:auto!important;height:40px;margin:0 6px 6px;padding:0;background:none;border:0;border-radius:0;overflow:visible}
+html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .menu-andamentos.ltc-cel > .ltc-b{display:flex}
+.ltc-cel .ltc-r{top:16px}
+.ltc-cel .ltc-e{top:14px;width:10px;height:10px;margin-left:-5px;border-width:2px}
+.ltc-cel .ltc-pino{top:0}
+.ltc-cel .ltc-pin{width:15px;height:20px;margin-left:-8px}
+.ltc-cel .ltc-c{top:12px;height:14px}
+.ltc-cel .jn-txt,.ltc-cel .ltc-ab::after{height:16px;text-underline-offset:2px!important}
+.ltc-cel .ltc-par .jn-txt::before{content:none}
+.ltc-cel.ltc-vendo .ltc-l{display:block;left:0;right:0;bottom:0;height:16px;font-size:12px;line-height:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ft);pointer-events:none}
+.ltc-cel.ltc-vendo .ltc-b > *{visibility:hidden}
+@media (prefers-reduced-motion:no-preference){.ltc-nova .ltc-r1{animation:ltc-enche .7s ease-out both}}
+@keyframes ltc-enche{from{clip-path:inset(0 100% 0 0)}}
 </style>
 </head>
