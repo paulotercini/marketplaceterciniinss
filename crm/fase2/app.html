@@ -8564,6 +8564,9 @@ html[data-tema="v10"] .app:not(.celular) .det-topo .linha2{display:grid;grid-tem
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .resumo-lado{display:grid;gap:0;justify-items:start;grid-row:1/3}
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .id-min{height:20px;align-items:center}
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .id-min b{min-width:64px;white-space:nowrap}
+/* achado 1 da revisão de 25.12.2026 · com nome longo o CPF quebrava em duas linhas e cobria o "sem senha": o valor não quebra */
+html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .id-min :is(.cop,.meio-sub){white-space:nowrap}
+html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .resumo-lado{flex-shrink:0}
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 :is(.cli-adv,.meio-sub){margin:0}
 /* F1449 · o botão do WhatsApp da ficha responde já ao 1º clique, enquanto espera o 2º */
 .btn-mini.zap-espera{opacity:.55}
@@ -8671,6 +8674,9 @@ html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .menu-andamentos.ltc-c
 .app.celular #conteudo-meio > .filtros > .fchip{flex:none}
 html[data-tema="v10"] #conteudo-meio > h3.secao{background:var(--fundo)}
 .exig-sem-pz{font-weight:400;letter-spacing:0;text-transform:none}
+/* achado 6 da revisão de 25.12.2026 · a 330 px o ⋯ do topo do WhatsApp saía cortado à direita: coluna com 360 px a partir de 1280 px (abaixo disso a conversa precisa do espaço, zaprep e f1017) e botões mais juntos */
+@media (min-width:1280px){.app:not(.celular) .zap-lado{flex-basis:360px}}
+.app:not(.celular) .zl-topo{gap:6px}
 </style>
 </head>
 <body>
@@ -8702,7 +8708,7 @@ html[data-tema="v10"] #conteudo-meio > h3.secao{background:var(--fundo)}
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.95</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.96</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -8810,7 +8816,7 @@ html[data-tema="v10"] #conteudo-meio > h3.secao{background:var(--fundo)}
 <div class="zap-ag" id="zap-ag"></div>
 <button class="fab-juntos" id="fab-juntos" type="button" onclick="alternarFabs()" aria-expanded="false" aria-label="Atalhos" title="agenda, sugestões e anotação rápida">⋯</button>
 <div id="modal" style="display:none"></div>
-<div id="aviso-atrib-todo" role="note">Trocou a atribuição no CRM? Repita a troca no Microsoft To Do: a atribuição não é enviada ao To Do.</div>
+<div id="aviso-atrib-todo" role="status" style="display:none">Trocou a atribuição no CRM? Repita a troca no Microsoft To Do: a atribuição não é enviada ao To Do.</div>
 
 <script>
 // PRIMEIRA linha do script: se ele rodar, o aviso de "navegador não executa"
@@ -8928,7 +8934,10 @@ function transicaoTodoAte(){
 }
 const emTransicaoTodo = () => hoje() <= transicaoTodoAte();
 // F1320 · a faixa "repita a troca no To Do" acompanha a chave (também quando o administrador a muda na sessão)
-const avisoAtribTodo = () => { const av = document.getElementById("aviso-atrib-todo"); if(av) av.style.display = emTransicaoTodo() ? "" : "none"; };
+// achado 3 da revisão de 25.12.2026 · a faixa aparece só por 15 s depois de uma troca de atribuição gravada (não fica fixa em toda tela)
+let atribTrocouEm = 0, atribFaixaTimer;
+const avisoAtribTodo = () => { const av = document.getElementById("aviso-atrib-todo"); if(av) av.style.display = emTransicaoTodo() && Date.now() - atribTrocouEm < 15000 ? "" : "none"; };
+const atribTrocou = () => { atribTrocouEm = Date.now(); avisoAtribTodo(); clearTimeout(atribFaixaTimer); atribFaixaTimer = setTimeout(avisoAtribTodo, 15100); };
 document.addEventListener("visibilitychange", () => { if(!document.hidden) avisoAtribTodo(); });   // aba aberta na virada do dia
 // na transição, o Meu Dia e o Planejado são os do To Do (F858, F868, F872); as provas da aba ligam PZ_TODOS_TIPOS
 Object.defineProperty(window, "PZ_SO_TODO", {configurable:true, get:()=>!window.PZ_TODOS_TIPOS && emTransicaoTodo()});
@@ -9354,6 +9363,7 @@ async function camposSemSobrescrita(caminho, opcoes){
   return {...opcoes, body: JSON.stringify({...corpo, campos: fim}), _camposFim: [m[1], JSON.stringify(nova)]};
 }
 async function api(caminho, opcoes={}, tentativa=0){
+  if(tentativa===0 && (opcoes.method==="POST" || opcoes.method==="DELETE") && /^\/rest\/v1\/atribuicoes(?:[?/]|$)/.test(caminho)) atribTrocou();
   if(tentativa===0 && opcoes.method==="PATCH" && !opcoes._camposFim) opcoes = await camposSemSobrescrita(caminho, opcoes);
   // F660 · a versão de leitura não grava nada (o banco também recusa, pelas políticas so_leitura_*)
   if(opcoes.method && opcoes.method!=="GET" && typeof semAnotar==="function" && semAnotar() && /^\/rest\/v1\/(andamentos|andamento_tarefas|tarefas|lembretes|meu_dia)(?:[?/]|$)/  /* F1321 · o POST não leva ? */.test(caminho)){
@@ -29098,7 +29108,8 @@ function pintarGravarAtend(){ ["atend-descartar", "atend-transcrever", "atend-se
   const r = document.getElementById("pa-roteiro"); if(r) rtRepintar(r.dataset.cli); }   // F1362 · com ou sem gravação, o roteiro muda a nota e a resposta curta
 // F532 · o Gravar também no canto da ficha, ao lado da ⭐ (pedido do Paulo, 11.11.2026): fora do atendimento,
 // a transcrição abre na ⚡ anotação rápida já com o cliente da ficha, para conferir e gravar
-const IC_MIC = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
+// achado 2 da revisão de 25.12.2026 · gravar o atendimento tem ícone próprio (ponto de gravação); o microfone fica só para ditar
+const IC_GRAV = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/></svg>`;
 let atendCli = null, atendCaso;   // atendCaso: id do caso; null = sem caso; undefined = gravação antiga (F539)
 function botaoGravarFicha(cliId){
   if(!cliId || !podeGravarCaso()) return "";
@@ -29109,7 +29120,7 @@ function botaoGravarFicha(cliId){
     : g && g.interrompida ? ["Continuar", "continuar a gravação interrompida"]
     : g ? ["Repetir", "enviar de novo a última gravação"]
     : ["Gravar", "gravar o atendimento e transcrever"];
-  return `<button type="button" id="ficha-gravar" data-cli="${cliId}" class="det-imp det-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" ${atendEnviando?"disabled":""} onclick="gravarDaFicha('${cliId}')">${IC_MIC}</button>` + (atendRec ? botaoConferirAtend().replace('class="adr-bt conf-bt"', 'class="conf-bt conf-ficha"') : "");   // F1363 · sem gravação, o Conferir fica apenas no atendimento
+  return `<button type="button" id="ficha-gravar" data-cli="${cliId}" class="det-imp det-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" ${atendEnviando?"disabled":""} onclick="gravarDaFicha('${cliId}')">${IC_GRAV}</button>` + (atendRec ? botaoConferirAtend().replace('class="adr-bt conf-bt"', 'class="conf-bt conf-ficha"') : "");   // F1363 · sem gravação, o Conferir fica apenas no atendimento
 }
 // F543 · o microfone ao lado de Escrever no caso grava direto naquele caso (pedido do Paulo, 11.11.2026)
 function botaoGravarCaso(k){
@@ -29120,7 +29131,7 @@ function botaoGravarCaso(k){
     : g && g.interrompida ? ["Continuar", "continuar a gravação interrompida"]
     : g ? ["Repetir", "enviar de novo a última gravação"]
     : ["Gravar", "gravar o atendimento e salvar o resumo neste caso"];
-  return `<button type="button" id="caso-gravar" data-caso="${k.id}" class="esc-ic esc-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" ${atendEnviando?"disabled":""} onclick="if(gravPendenteDeOutro('${k.cliente_id}'))return;if(!atendRec&&!atendGravado){atendCli='${k.cliente_id}';atendCaso='${k.id}'}gravarAtendimento()">${IC_MIC}</button>`;
+  return `<button type="button" id="caso-gravar" data-caso="${k.id}" class="esc-ic esc-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" ${atendEnviando?"disabled":""} onclick="if(gravPendenteDeOutro('${k.cliente_id}'))return;if(!atendRec&&!atendGravado){atendCli='${k.cliente_id}';atendCaso='${k.id}'}gravarAtendimento()">${IC_GRAV}</button>`;
 }
 // F543 · no topo da ficha a gravação pergunta antes em qual caso salvar (pedido do Paulo, 11.11.2026)
 // F1010 · a gravação pendente (interrompida ou com falha) de um cliente não se emenda com o atendimento de outro:
