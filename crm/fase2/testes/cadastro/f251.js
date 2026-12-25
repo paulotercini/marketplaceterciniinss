@@ -88,7 +88,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForSelector(".aq-faixa", { timeout: 15000 });
   conf("a colaboradora entra no nível 0 e cai direto na Agenda", await p.evaluate(() => meuNivel() === 0 && visao === "agendaq"));
   const itens = await p.evaluate(() => [...document.querySelectorAll(".lista-item")].filter(e => e.offsetParent !== null).map(e => e.dataset.v));
-  conf(`o menu tem Menções, Agenda e Clientes (REC-09) (${itens.join(", ")})`, itens.join() === "mencoes,agendaq,clientes");
+  conf(`o menu tem Menções, Agenda, Clientes e Minhas Tarefas (REC-09, F1481) (${itens.join(", ")})`, itens.join() === "particulares,mencoes,agendaq,clientes");
   conf("sem o título vazio das listas do escritório", !(await vis(".grupo:has(#grupo-fases) h3")));
   const profs = await p.$$eval("[data-aqprof]", b => b.map(x => x.dataset.aqprof));
   conf(`dá para ver Paulo, Marcos, Amanda e a Completa (${profs.join(", ")})`, profs.join() === "paulo,marcos,amanda,todos");
