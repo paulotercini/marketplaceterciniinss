@@ -2505,3 +2505,9 @@ O Paulo escolheu o projeto B (Escala de tempo) e pediu cautela com as datas reai
 - A data, com o ano, vai em letra menor ao lado do título ("sexta-feira, / 25 de dezembro de 2026", quebra na vírgula); a busca permanece.
 - Saíram no celular a linha "dia. N itens." (`cabMob`) e o título "Corrigir hoje N"; o total aparece uma vez, no grupo Hoje. Computador sem mudança.
 - Código: `renderAgendaV10` (06-prazos.js), `.md-tit-data` (tema-v10.css). Testes: e3a-meudia.js, f459.js.
+
+**F1473** (25/12/2026) · v16.95 · Medida única dos componentes (Paulo, 25.12: "Os componentes devem manter simetria entre si. Devem manter uma unidade em diversas telas")
+- Antes, em 38 telas a 1440 px: 13 alturas de botão, `.btn-mini` em 6 formas, avatar em 5 tamanhos e 4 raios de cartão.
+- Botão e campo: 32 px no computador, também nas janelas, e 44 px no celular, canto 8 (`--ctl`, `--r-ctl`). Avatar 24 px nas listas e 40 px na ficha, canto 25%.
+  Cartão com canto 12 (`--r-cx`). Bloco no fim de `tema-v10.css`; ficam de fora menu, flutuantes, pílulas de filtro e opções dentro de grupo.
+- Cores e funções sem mudança. Teste: f1473.js percorre 37 telas, a ficha e uma janela, no computador e no celular, e barra a medida diferente.

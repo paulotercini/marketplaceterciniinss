@@ -3842,7 +3842,7 @@ html[data-tema="v10"] .menu-conta button small{font-size:12px;color:var(--cinza-
 html[data-tema="v10"] .menu-conta hr{border:0;border-top:1px solid var(--borda);margin:4px 2px}
 @media (hover:hover) and (pointer:fine){html[data-tema="v10"] .menu-conta button:hover{background:var(--lateral-hover)}}
 html[data-tema="v10"] .v10-acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 12px}
-html[data-tema="v10"] .v10-acoes button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;border-radius:8px;
+html[data-tema="v10"] .v10-acoes button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:var(--ctl);border-radius:var(--r-ctl);
   font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 html[data-tema="v10"] .v10-cli{background:var(--azul);color:var(--p-branco);border:1px solid transparent}
 html[data-tema="v10"] .v10-anotar{background:var(--p-branco);color:var(--texto);border:1px solid var(--borda)}
@@ -8660,6 +8660,19 @@ html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .menu-andamentos.ltc-c
 #titulo-lista:has(.md-tit-data){display:flex;align-items:center;min-width:0;white-space:nowrap}
 .md-tit-data{margin-left:10px;min-width:0;white-space:normal;font-size:12px;line-height:1.25;font-weight:400;letter-spacing:0;color:var(--cinza)}
 .md-tit-data>span{white-space:nowrap}
+/* F1473 · medida única (pedido do Paulo, 25.12.2026: "Os componentes devem manter simetria entre si"). Botão e campo com a mesma altura:
+   32 px no computador, também nas janelas, e 44 px no celular; canto 8. Avatar quadrado de 24 px nas listas e 40 px na ficha. Cartão com canto 12.
+   O !important é a garantia de que regra de tela não cria outra medida; quem confere é f1473.js. A ponta redonda segue o F1335. */
+:root{--ctl:32px;--r-ctl:8px;--r-cx:12px}
+body:has(.app.celular){--ctl:44px}
+html[data-tema] :is(.btn,.btn-mini,.btn-rap:not(.ze-enviar),.btn-sal,.adr-bt,.tl-bt:not(.tl-bt-ic),.cad-mini,.vazio-bt,.v10-cli,.v10-anotar,.nova>button,.form-linha>button:not(.eq-ini)):not(.modal-cab>*){min-height:var(--ctl)!important;padding-top:4px!important;padding-bottom:4px!important;align-content:center;align-items:center;border-radius:var(--r-ctl)!important}
+html[data-tema] label:is(.btn-mini,.cad-mini,.adr-bt,.btn-rap){justify-content:center!important}
+:where(a,label,span):is(.btn,.btn-mini,.btn-rap,.btn-sal,.adr-bt,.tl-bt,.cad-mini):not([hidden]){display:inline-flex;align-items:center;gap:4px}   /* link e rótulo com cara de botão: texto no centro da altura */
+html[data-tema] :is(.modal-cx,.cfg-cx,.form-linha,.ncl-larga,.cal-topo,.cad-lb,.aq-campo,.adr-campo,.atend-docs,.org-nums,.org-caso footer,.pzj-campo,.tl-pz-f-campo,.pzx-cat,.conf-form,.tj-campo,.td-outro,.fx-rec,.ordenar,.busca) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden]),select),html[data-tema] .aq-inp{height:auto!important;min-height:var(--ctl)!important;padding-top:4px!important;padding-bottom:4px!important;border-radius:var(--r-ctl)!important}
+html[data-tema] :is(.avatar.mini,.pz-av,.tq-av,.fx-av,.v10-conta .avatar){width:24px!important;height:24px!important;border-radius:25%!important}
+html[data-tema] :is(.avatar:not(.mini,.v10-conta *),.zap-av){width:40px!important;height:40px!important;border-radius:25%!important}
+html[data-tema] :is(.card,.caso,.cfg-cx,.coluna,.pat-cx,.modelo,.aq-ligar,.dk-kpi,.dk-bloco,.dk-mini,.cx-topo,.lc-placa,.pz,.fatos,.zap-lado,.zap-dir):not(.painel[data-p="2"] .caso){border-radius:var(--r-cx)!important}
+html[data-tema="v10"] .detalhe{--r-cartao:12px;--r-bloco:12px}
 </style>
 </head>
 <body>
@@ -8691,7 +8704,7 @@ html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .menu-andamentos.ltc-c
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.93</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.95</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
