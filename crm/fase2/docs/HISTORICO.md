@@ -2444,3 +2444,12 @@ encerrado da mesma tarefa, 345 com prazo antigo nesse caso; outros 186 clientes 
   segue com as de quem está logado). Vale no painel, na Unidade, nos Lembretes, em Prazos e na aba Futura.
 - `anRobo`: a leitura do CNIS e da Declaração de Benefícios passa a registro automático (linha cinza, sem o avatar). O ". ." saiu.
 - Nada foi gravado no banco nem no To Do. Teste f1460.js.
+
+## F1461 · Ficha: foto de quem tem a conversa quando dois clientes dividem o telefone (v16.87, 24.12.2026)
+A foto do cadastro vem do WhatsApp do telefone. Com o mesmo telefone em dois cadastros, os dois recebiam a foto, embora a conversa
+estivesse ligada a apenas um deles (72 clientes em 24.12). O vínculo das conversas estava correto.
+- `fotos_de_outro()` devolve os clientes cuja foto é de outro (conversa do número ligada a outro cliente). `assinarFotosZap` não pede o
+  link dessas fotos, e a ficha, o painel lateral e a lista exibem a inicial. Nenhuma foto foi apagada; se a conversa mudar de cliente, a foto acompanha.
+- Telefone dividido sem conversa no CRM (55 clientes) segue com a foto: não há como apurar de quem é.
+- Adiar o card da aposentadoria futura já ia ao To Do pela ponte (F1220). O aviso passa a dizer isso, e Prazos e tarefas exibe a data nova na hora.
+- Testes: f1423.js (telefone dividido), f1460.js (card adiado) e zap_f1461.sql.

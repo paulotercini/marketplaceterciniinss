@@ -69,6 +69,12 @@ const montar = () => {
     C("Feita tira a linha do painel", !/Pedir a carteira/.test(await P.locator(".un-tq").innerText()));
     C("nada transborda na largura do painel", await P.evaluate(e => e.scrollWidth <= e.clientWidth + 1));
     // 3 · sem card, o caso aberto vale antes do encerrado
+    // F1461 · adiar o card grava a data no CRM, e Prazos e tarefas exibe a nova na hora, uma vez (a ponte F1220 a leva ao To Do)
+    const card = T.lembretes.find(l => l.cliente_id === c1.id && l.ativo), antes = card.proximo_em, dt = iso(40);
+    await p.evaluate(([i, d]) => { window.confirmar = async () => true; return adiarLembrete(i, d); }, [card.id, dt]); await painel(c1);
+    const tq = await P.locator(".un-tq").innerText();
+    C("card adiado: grava no CRM e o painel traz apenas a data nova", T.lembretes.find(l => l.id === card.id).proximo_em === dt && (tq.includes(dm(40)) || tq.includes(br(40))) && !tq.includes(dm(15)) && !/Juntar os documentos/.test(tq));
+    await p.evaluate(([i, d]) => { const l = D.lembretes.find(x => x.id === i); l.proximo_em = l.todo_prazo = d; }, [card.id, antes]);
     await painel(c2); C("com caso aberto, o painel é o dele", await p.evaluate(() => document.getElementById("pcli")._it.k.id) === k3.id && /Anotação do caso aberto/.test(await txt()));
     // 4 · a ficha
     await p.evaluate(() => fecharPainelCli()); await p.evaluate(id => { celInicio = celular(); return abrirFicha(id); }, c1.id); await p.waitForTimeout(900);
