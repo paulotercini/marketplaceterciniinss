@@ -117,7 +117,7 @@ Sétima regra. ISENÇÃO DE CUSTAS. Art. 129 par. único Lei 8.213/91. O segurad
 
 ## TUTELA DE URGÊNCIA NO NÚCLEO 4.0
 
-Pedido de tutela de urgência apenas por decisão expressa do titular (política em `peticao-previdenciaria`). Decidido o pedido, ele (CPC, art. 300) se amarra aos 9 tópicos.
+A tutela de urgência não entra em peça, e a liminar entra apenas no mandado de segurança (política em `peticao-previdenciaria`).
 
 1. Probabilidade do direito. Pelos documentos médicos (tópico 3.1, 3.9) + laudo administrativo confrontado (tópico 3.3).
 2. Perigo da demora. Período sem renda, despesas com tratamento, dependentes.
@@ -142,7 +142,6 @@ Antes de protocolar inicial acidentária no Núcleo 4.0, varrer.
 - [ ] Indicação das folhas onde se encontra cada documento.
 - [ ] Declaração da isenção do art. 129 par. único Lei 8.213.
 - [ ] Quesitos para o perito.
-- [ ] Tutela de urgência apenas se o titular a decidiu, e então fundamentada nos 9 tópicos.
 
 ## Requisitos cumulativos
 
@@ -182,7 +181,7 @@ Segundo, demonstrar que a sequela, ainda que aparentemente leve, impacta o exerc
 
 Terceiro, em caso de rol do Anexo III, usar como reforço. Em caso fora do rol, usar caráter exemplificativo.
 
-Quarto, em cessação indevida, restabelecer o benefício, com tutela de urgência para implantação imediata (art. 300 do CPC) apenas por decisão expressa do titular (política em `peticao-previdenciaria`) (auditoria 03/10/2026, retirada a Súmula 47/TNU).
+Quarto, em cessação indevida, restabelecer o benefício, sem pedido de tutela de urgência (política em `peticao-previdenciaria`) (auditoria 03/10/2026, retirada a Súmula 47/TNU).
 
 Quinto, quando lesão e aposentadoria forem anteriores a 11/11/1997, reivindicar a acumulação com aposentadoria (Súmula 507 STJ).
 

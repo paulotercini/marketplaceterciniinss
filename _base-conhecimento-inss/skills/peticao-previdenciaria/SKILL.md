@@ -45,7 +45,7 @@ Um precedente por ponto, quando a tese depende dele, transcrito apenas no trecho
 
 **NÃO incluir pedido de tutela de urgência** nas petições iniciais. A petição contém apenas os pedidos de mérito. Esta é a conduta padrão do escritório para todas as ações previdenciárias (concessão, restabelecimento, revisão, conversão, pensão por morte, BPC/LOAS, aposentadoria especial, etc.).
 
-**Exceção.** Somente incluir se o usuário expressamente solicitar ("inclua tutela de urgência", "quero tutela antecipada", "faça com liminar", "com pedido de urgência" ou equivalente inequívoco).
+**Sem exceção fora do mandado de segurança.** A tutela de urgência não entra em inicial, recurso, réplica ou manifestação, nem a pedido genérico de urgência. Decisão do titular de 25/12/2026.
 
 ### Regra Especial — Mandado de Segurança
 

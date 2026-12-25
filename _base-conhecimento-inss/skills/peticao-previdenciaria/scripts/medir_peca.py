@@ -174,8 +174,8 @@ def medir(md, tipo, extensao_livre=False):
     # 7. orcamento
     teto=PAGINAS.get(tipo); pag=total/PAL_PAGINA
     if teto:
-        # Onda 206: até 25% acima, aviso; além disso reprova, salvo autorização do titular (--extensao-livre)
-        if pag>teto: achados.append(('IMPORTANTE' if pag>teto*EXTENSAO_FOLGA and not extensao_livre else 'MENOR', f'Extensão estimada de {pag:.1f} páginas para {teto}. Retirar reforço, repetição e histórico não usado (ESTILO-MODELO, seções 4 e 5), nunca o fato, a prova ou a conta do ponto controvertido. Se todos os pontos são necessários, informar ao titular e usar --extensao-livre com a autorização dele.', ''))
+        # Onda 206: até 25% acima, aviso; além disso reprova, salvo peça com várias teses (--extensao-livre), com o excesso informado ao titular
+        if pag>teto: achados.append(('IMPORTANTE' if pag>teto*EXTENSAO_FOLGA and not extensao_livre else 'MENOR', f'Extensão estimada de {pag:.1f} páginas para {teto}. Retirar reforço, repetição e histórico não usado (ESTILO-MODELO, seções 4 e 5), nunca o fato, a prova ou a conta do ponto controvertido. Se a peça tem várias teses e cada uma exige o espaço, usar --extensao-livre e informar ao titular, fora da peça, o excesso e o motivo.', ''))
     return achados, ps, total, pag
 
 def main():

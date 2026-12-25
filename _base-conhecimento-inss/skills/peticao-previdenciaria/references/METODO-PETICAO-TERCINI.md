@@ -59,7 +59,7 @@ Os efeitos financeiros do Tema 1124/STJ ficam protegidos de dois modos. Quando t
 4. [Somente no rito ordinário] A condenação do Instituto Nacional do Seguro Social – INSS ao pagamento das custas processuais e dos honorários advocatícios (art. 85, § 3º, do CPC, observada a Súmula 111/STJ). No JEF o item sai, porque não há custas nem honorários em primeiro grau (art. 55 da Lei 9.099/95);
 5. Provar o alegado por todos os meios de prova admitidos em direito, especialmente pela via documental anexa e mediante a realização de [perícia judicial com médico especializado / perícia técnica / prova testemunhal / avaliação social], a ser designada por Vossa Excelência.
 
-Itens opcionais, entre colchetes, só quando cabíveis: a prioridade na tramitação (art. 1.048, I, do CPC), a renúncia ao excedente de sessenta salários mínimos no JEF, a intimação para complementar prova administrativa (Tema 1124/STJ, itens 1.4 e 2.2). Tutela de urgência só entra por decisão expressa do titular.
+Itens opcionais, entre colchetes, só quando cabíveis: a prioridade na tramitação (art. 1.048, I, do CPC), a renúncia ao excedente de sessenta salários mínimos no JEF, a intimação para complementar prova administrativa (Tema 1124/STJ, itens 1.4 e 2.2). Tutela de urgência não entra, e a liminar entra apenas no mandado de segurança.
 
 Valor da causa. "Dá-se à causa o valor de R$ [__] ([extenso])", correspondente à soma das parcelas vencidas e de doze vincendas (art. 292, §§ 1º e 2º, do CPC), que no JEF define a competência até sessenta salários mínimos.
 
