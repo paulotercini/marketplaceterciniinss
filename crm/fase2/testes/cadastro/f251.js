@@ -264,7 +264,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.fill("#cli-filtro", "ana fic"); await p.waitForTimeout(200);
   conf("digitar procura em todos e solta a letra", await p.evaluate(() => _cliLetra === "") && (await p.$$eval(".cli-todos-it b", b => b.map(x => x.textContent))).join() === "Ana Fictícia Colab");
   await p.setViewportSize({ width: 390, height: 800 }); await p.waitForTimeout(300);
-  conf("no celular o índice quebra a linha, sem rolar de lado", await p.evaluate(() => { const n = document.getElementById("cli-az"); return n.scrollWidth <= n.clientWidth + 1 && document.documentElement.scrollWidth <= window.innerWidth + 1; }));
+  // F1475 · no celular o índice fica numa linha que rola de lado dentro dela; a página não rola de lado
+  conf("no celular o índice fica numa linha, sem a página rolar de lado", await p.evaluate(() => { const n = document.getElementById("cli-az"); return (!document.querySelector(".app.celular") || n.getBoundingClientRect().height < 50) && document.documentElement.scrollWidth <= window.innerWidth + 1; }));
   const barra = await p.$$eval("#barra-cel button", b => b.filter(x => x.offsetParent !== null).map(x => x.dataset.cel));
   conf(`no celular a barra de baixo é Agenda, Clientes, Buscar e Menções (${barra.join(", ")})`, barra.join() === "agendaq,clientes,busca,mencoes" && !(await vis("#fab-rapida")));
   conf("os ícones da barra são desenhados, não emoji", await p.evaluate(() => [...document.querySelectorAll("#barra-cel button")].filter(b => b.offsetParent !== null).every(b => !!b.querySelector("b svg"))));
