@@ -1023,7 +1023,10 @@ function renderAgendaV10(qual){
   const nAt = !planej && (!col || col===eu.id) ? atendimentosHoje(eu.id).length : 0, nTot = nV+nH+nAt;
   const nItens = `<b class="${nV?"ag-venc":"ag-n"}" title="${esc(fraseTxt[0].toUpperCase()+fraseTxt.slice(1) + (nAt ? ` e ${nAt} ${nAt===1?"atendimento":"atendimentos"} da Agenda` : ""))}">${nTot} ${nTot===1?"item":"itens"}</b>`;
   // E3.1f · no celular o #sub-lista fica oculto: o dia e o total vão numa linha curta acima da faixa do prazo fatal
-  const cabMob = !planej && celular() ? `<p class="md-cab">${dia[0].toUpperCase()+dia.slice(1)}. ${nItens}.</p>` : "";
+  // F1470 · no celular a data, com o ano, vai em letra menor ao lado do título, e o total aparece uma vez, no grupo "Hoje" (Paulo, 25.12)
+  const cabMob = "";
+  { const h1 = document.getElementById("titulo-lista"); h1?.querySelector(".md-tit-data")?.remove();
+    if(h1 && !planej && celular()) h1.insertAdjacentHTML("beforeend", `<small class="md-tit-data">${new Date(hj+"T12:00:00").toLocaleDateString(IDIOMA,{weekday:"long", day:"numeric", month:"long", year:"numeric"}).replace(/^([^,]+,) (.+)$/, "<span>$1</span> <span>$2</span>")}</small>`); }
   document.getElementById("sub-lista").innerHTML = `${dia[0].toUpperCase()+dia.slice(1)}. ${planej
     ? (frase.startsWith("<") ? frase : frase[0].toUpperCase()+frase.slice(1))
     : nItens}.${
@@ -1055,7 +1058,7 @@ function renderAgendaV10(qual){
   const contaMob = meuDia && agrL==="data" && celular() ? contaDoDia(itens.filter(i=>i.data===hj), ats, eu.id) : "";
   const corpo = agrL!=="data" ? emGrupos(itens, i=>chaveGrupo(agrL, i.k, i.quem), i=>ulDia(linhaDia(i))) : ""
   + (planej ? secoes.slice(0,2).map(secao).join("")
-    : (h => h ? `<section class="md-corr" data-tom="corr" aria-label="Corrigir hoje"><h3 class="secao md-corr-tit">Corrigir hoje <span class="pl-n">${itens.filter(i=>i.data===hj).length+ats.length}</span></h3>${h}</section>` : "")(secoes.slice(0,2).map(secao).join("")))   // E3.1c; E3.1f · na linha única, sem o cabeçalho da tabela
+    : (h => h ? `<section class="md-corr" data-tom="corr" aria-label="Corrigir hoje">${celular() ? "" : `<h3 class="secao md-corr-tit">Corrigir hoje <span class="pl-n">${itens.filter(i=>i.data===hj).length+ats.length}</span></h3>`}${h}</section>` : "")(secoes.slice(0,2).map(secao).join("")))   // E3.1c; E3.1f · na linha única, sem o cabeçalho da tabela
 
   + secoes.slice(2).map(secao).join("")
 

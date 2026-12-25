@@ -2509,3 +2509,7 @@ O Paulo escolheu o projeto B (Escala de tempo) e pediu cautela com as datas reai
 - WhatsApp no computador: coluna da lista com 360 px e topo com espaço de 6 px; o ⋯ não sai mais cortado.
 - Não alterados: a folga de 192 px das listas do celular já impede que os flutuantes cubram a última linha; os flutuantes recolhidos no ⋯ do WhatsApp e da ficha do celular seguem a auditoria de 23.11.
 - Teste: f1320.js ajustado (a faixa exige a troca gravada).
+**F1470** (25/12/2026) · v16.93 · Meu Dia no celular com o topo compacto (Paulo, 25.12: "perdemos espaço de tela na parte de cima ... 9 itens fica repetido 3 vezes")
+- A data, com o ano, vai em letra menor ao lado do título ("sexta-feira, / 25 de dezembro de 2026", quebra na vírgula); a busca permanece.
+- Saíram no celular a linha "dia. N itens." (`cabMob`) e o título "Corrigir hoje N"; o total aparece uma vez, no grupo Hoje. Computador sem mudança.
+- Código: `renderAgendaV10` (06-prazos.js), `.md-tit-data` (tema-v10.css). Testes: e3a-meudia.js, f459.js.
