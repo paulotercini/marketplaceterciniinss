@@ -532,7 +532,8 @@ function pintarFicha(){
     const ativos=processosDe(ks).filter(k=>k.fase!=="encerrado" && !ehPreCaso(k));
     // com MAIS DE UM processo em aberto, ninguém adivinha em qual comentar:
     // o sistema pergunta antes de abrir (encerrados não contam para isso)
-    if(ativos.length>1) return escolherProcesso(cliId, ativos);
+    // F1479 · no celular a grade do cliente mostra um cartão por caso: a escolha é o toque no cartão, sem a janela (Paulo, 25.12.2026)
+    if(ativos.length>1 && !(celInicio && temaV10() && celular())) return escolherProcesso(cliId, ativos);
     casoSel = ativos.length ? ativos[0].id : ((ks.find(ehPreCaso)||ks[0]||{}).id || null);
   }
   const andsVis = casoSel ? ands.filter(a=>a.caso_id===casoSel) : ands;

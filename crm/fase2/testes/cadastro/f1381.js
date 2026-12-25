@@ -19,6 +19,7 @@ const k = { id: "b0000000-0000-4000-8000-000000000002", cliente_id: c.id, titulo
   arquivados: {}, marcadores: [], ronda: {}, prazos_tribunal: [], pje_links: {}, importante: false, urgente: false, dcb_prorrogacao_pedida: false,
   criado_em: "2026-01-02T12:00:00-03:00", origem_lista: "🌻 INSS", beneficio: "Aposentadoria por idade", especie: "B41", fase: "inss", prazo: "2099-12-23", todo_task_id: "tt1" };
 T.clientes.push(c); T.casos.push(k);
+T.casos.push({ ...k, id: "b0000000-0000-4000-8000-000000000009", especie: "B87", beneficio: "BPC", fase: "judicial", origem_lista: "👪 Judicial", todo_task_id: "tt2", prazo: null, protocolos: [] });   // F1479 · dois casos em aberto
 T.andamentos.push({ id: "a0000000-0000-4000-8000-000000000003", caso_id: k.id, texto: "Cliente traz os holerites na segunda", autor_id: FIX.colaboradores[0].id,
   criado_em: "2026-12-19T10:00:00-03:00", origem: "manual" });
 const ok = [];
@@ -50,13 +51,14 @@ const conf = (nome, v) => { ok.push(!!v); console.log((v ? "PASSOU  " : "FALHOU 
   await p.waitForSelector(".cel-grade", { timeout: 5000 }).catch(()=>{});
   const tit = async () => (await p.locator(".cel-grade .cg-t").allInnerTexts()).map(t => t.trim());
   const t1 = await tit();
+  conf("0 · com dois casos, o Abrir não mostra a janela Em qual caso (F1479)", !(await p.locator("#esc-t").count()));
   conf("1 · o Abrir leva à grade de cartões do cliente", await p.locator(".cel-grade").isVisible());
   conf("2 · ordem: Identificação, o caso, Lembretes (F1477)", t1[0] === "Identificação" && /idade/i.test(t1[1]) && t1.includes("Lembretes"));
   conf("3 · sem WhatsApp, Escritório, INSS nem Judicial na grade do cliente", !t1.some(t => /WhatsApp|Anotações|INSS|Judicial|CRPS/.test(t)));
   conf("4 · o próximo prazo aparece no alto", /próximo prazo/i.test(await p.locator(".cel-grade").innerText()) && /23\/12/.test(await p.locator(".cg-heroi").innerText()));
   conf("5 · na grade, as partes da ficha e as abas ficam escondidas", !(await p.locator(".painel.ativo").first().isVisible()) && !(await p.locator(".cel-abas").isVisible()));
   if(process.env.F1381_SHOT) await p.screenshot({ path: process.env.F1381_SHOT });
-  await p.locator(".cg-caso").first().click(); await p.waitForTimeout(400);
+  await p.locator(".cg-caso", { hasText: "idade" }).click(); await p.waitForTimeout(400);
   const t2 = await tit();
   conf("6 · o cartão do caso abre a grade do caso com Escritório e INSS", /próximo prazo do caso/i.test(await p.locator(".cg-heroi").innerText()) && t2.includes("Anotações do escritório") && t2.includes("INSS") && !t2.includes("Identificação"));
   conf("6b · o Escritório traz a última anotação", /holerites/.test(await p.locator(".cg-esc .cg-r").innerText()));

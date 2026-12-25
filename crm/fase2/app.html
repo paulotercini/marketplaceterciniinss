@@ -8747,7 +8747,7 @@ html[data-tema="v10"] .detalhe{--r-cartao:12px;--r-bloco:12px}
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.00</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.01</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -28357,7 +28357,8 @@ function pintarFicha(){
     const ativos=processosDe(ks).filter(k=>k.fase!=="encerrado" && !ehPreCaso(k));
     // com MAIS DE UM processo em aberto, ninguém adivinha em qual comentar:
     // o sistema pergunta antes de abrir (encerrados não contam para isso)
-    if(ativos.length>1) return escolherProcesso(cliId, ativos);
+    // F1479 · no celular a grade do cliente mostra um cartão por caso: a escolha é o toque no cartão, sem a janela (Paulo, 25.12.2026)
+    if(ativos.length>1 && !(celInicio && temaV10() && celular())) return escolherProcesso(cliId, ativos);
     casoSel = ativos.length ? ativos[0].id : ((ks.find(ehPreCaso)||ks[0]||{}).id || null);
   }
   const andsVis = casoSel ? ands.filter(a=>a.caso_id===casoSel) : ands;
