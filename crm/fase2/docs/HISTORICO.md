@@ -2562,3 +2562,7 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 - Voltar (botão ‹ e voltar do aparelho, celVoltar): parte → grade de onde veio → grade do cliente → lista.
 - Cartão compacto: ícone de traço na cor da parte, título, resumo e seta; caso e Identificação na largura toda (min. 64 px, toque inteiro).
 - Teste f1381.js refeito (19 provas: ordem, grade do caso, voltar, Clientes, pesquisa e painel lateral); f1382.js segue o caso antes do INSS.
+
+## F1479 · Ficha: no celular, o Abrir não pergunta em qual caso (25.12.2026, v17.01)
+- Pedido do Paulo (foto do iPhone): cliente com mais de um caso em aberto abria a janela "Em qual caso registrar?" ao tocar em Abrir. Com a grade do cliente (F1477), cada caso já tem o seu cartão; no celular a janela não aparece e a ficha abre na grade. O computador continua com a janela.
+- f1381.js: cliente com dois casos, prova 0 (sem a janela).
