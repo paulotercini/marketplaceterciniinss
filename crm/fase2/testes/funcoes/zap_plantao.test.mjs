@@ -1439,5 +1439,13 @@ console.log("F1202 ok");
   const { textoDeSaida } = await import("../../zap_plantao/index.ts");
   for (const n of ["Sr. Teste", "Dona Maria"]) { const f = respostaFesta("natal", n); assert.equal(textoDeSaida(f, [], true), f, "o tratamento chega ao cliente"); }
   assert.equal(textoDeSaida("Bom dia, Dona Maria!", [], false), "Bom dia, Maria!", "no texto da IA o corte segue");
+  // F1463 · o tratamento do escritório nas demais respostas
+  const sai = (t, c) => textoDeSaida(t, [], false, c);
+  assert.equal(sai("Boa noite, Teste! Recebemos o documento.", "Sr. Teste"), "Boa noite, Sr. Teste! Recebemos o documento.");
+  assert.equal(sai("Sr. Teste, boa noite! Tudo bem?", "Sr. Teste"), "Sr. Teste, boa noite! Tudo bem?", "sem dobrar");
+  assert.equal(sai("Bom dia, Fatima! Recebemos. Obrigado, Fatima.", "Dona Fátima"), "Bom dia, Dona Fátima! Recebemos. Obrigado.", "uma vez, com ou sem acento");
+  assert.equal(sai("Bom dia, Maria!", "Dona Maria Helena"), "Bom dia, Dona Maria Helena!");
+  assert.equal(sai("Bom dia, José! O Dr. Marcos responderá.", "Sr. Marcos"), "Bom dia, José! O Dr. Marcos responderá.", "outra pessoa não muda");
+  assert.equal(sai("Bom dia, Dona Maria!", "Maria"), "Bom dia, Maria!", "sem tratamento no histórico, a regra anterior");
   console.log("F1454 e F1455 ok");
 }

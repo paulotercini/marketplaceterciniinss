@@ -2402,6 +2402,9 @@ Pedido do Paulo (24.12): ele não encontrava o Dispensar. A correção de 22.12 
 - F1453 (pedido do Paulo, 24.12): botões de um clique. Na Agenda, com um advogado escolhido, o dia escolhido traz **Fechar agenda** (motivo "Não atende") ou **Abrir agenda** (reabre o dia fechado; no dia sem vagas, copia os horários das outras semanas e abre), com Desfazer; apenas o dono e o administrador veem. Em Minha agenda os botões passam a Fechar agenda e Abrir agenda, e os horários ficam em "Ajustar horários".
 - Testes: f1452.js (Code.gs real), recesso.js atualizado, f1243.js (Abrir o dia, barra do dia e Desfazer).
 
+## F1463 · WhatsApp: todas as respostas da IA usam o tratamento que o escritório dá ao cliente (24.12.2026)
+- `comTratamento` recoloca "Sr.", "Dona" etc. no nome, uma vez por mensagem, quando a equipe já o usou na conversa (`nomeDaConversa` sobre `saidasDaEquipe`). Sem tratamento no histórico, segue o corte de `emLinhas`. O prompt não mudou.
+
 ## F1462 · WhatsApp: a felicitação usa o tratamento que o escritório dá ao cliente (24.12.2026)
 - Paulo: "esse senhor eu sempre chamo de Sr. (nome)". A resposta trazia só o primeiro nome da ficha: a IA lia apenas o atendimento em curso e só reconhecia o nome depois da saudação.
 - `nomeDaConversa` lê todas as saídas da equipe na conversa (`saidasDaEquipe`), nas duas ordens ("Bom dia, Dona Maria", "Sr. João, boa tarde"), com Sr., Sra., Seu, Dona, Dr. e Dra. O tratamento prevalece quando usado em ao menos metade das vezes do nome simples. Do áudio transcrito vem só o tratamento.
