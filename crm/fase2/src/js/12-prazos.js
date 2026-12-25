@@ -1223,8 +1223,8 @@ function renderRotinas(){
 // F1019 · Extensões e Manuais: a lista mora em docs/crm/extensoes.json, ao lado do CRM;
 // thread nova só acrescenta entrada lá
 async function renderExtensoes(){
-  tituloLista("🧩 Extensões e Manuais");
-  document.getElementById("sub-lista").textContent = "Extensões, atualizações e manuais de uso do CRM.";
+  tituloLista("📖 Manuais");
+  document.getElementById("sub-lista").textContent = "Manuais de uso do CRM e, dentro deles, as extensões e as atualizações para baixar.";
   const meio = document.getElementById("conteudo-meio");
   meio.innerHTML = "<p class='meio-sub'>Carregando…</p>";
   let itens;
