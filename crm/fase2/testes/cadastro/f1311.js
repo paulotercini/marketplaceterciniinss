@@ -43,12 +43,18 @@ const CONV = { id: "d5990000-0000-0000-0000-000000001295", telefone: "5500000000
   // F1328 · titular com até 8 telas à vista; Análise de Direito no "Mais"; Clientes e Importante à vista
   const r6 = await p.evaluate(() => { const vis=[...document.querySelectorAll("#grupo-dinamicas > .lista-item, #grupo-visoes > .lista-item")].map(e=>e.dataset.v);
     return vis.length<=8 && vis.includes("clientes") && vis.includes("importante") && !!document.querySelector('#grupo-mais [data-v="direito"]'); });
-  const ok = r1 && r2 && r3 && r4 && r5 && r6 && !er.length;
+  // F1477 · o colaborador (advogado e recepção) vê as Novidades à vista, como decidiu a F1328
+  const r7 = await p.evaluate(() => { const o={papel:eu.papel,cargo:eu.cargo}, vis=[];
+    for(const cargo of ["advogado","recepcao"]){ eu.papel="colaborador"; eu.cargo=cargo; montarSidebar();
+      vis.push(!!document.querySelector('#grupo-dinamicas > .lista-item[data-v="novidades"]')); }
+    eu.papel=o.papel; eu.cargo=o.cargo; montarSidebar(); return vis.every(Boolean); });
+  const ok = r1 && r2 && r3 && r4 && r5 && r6 && r7 && !er.length;
   console.log((r1?"✔ ":"✘ ") + "a aba do navegador diz a tela, sem nome de cliente", t1);
   console.log((r2?"✔ ":"✘ ") + "trocar o endereço à mão leva à tela");
   console.log((r3?"✔ ":"✘ ") + "o aviso fica acima da janela aberta");
   console.log((r4?"✔ ":"✘ ") + "nenhum aviso manda rodar .sql no Supabase", er.join(" "));
   console.log((r5?"✔ ":"✘ ") + "link de salto ao conteúdo e botões de símbolo com nome acessível");
   console.log((r6?"✔ ":"✘ ") + "menu com até 8 telas à vista e o resto em Mais visões");
+  console.log((r7?"✔ ":"✘ ") + "colaborador vê as Novidades à vista (advogado e recepção)");
   await nav.close(); s.close(); process.exit(ok ? 0 : 1);
 })();

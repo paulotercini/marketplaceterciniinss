@@ -2552,3 +2552,6 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 - Avisos de perícia: a prévia vazia (#prev) não aparece sem perícia escolhida.
 - Listas vazias: botão "Novo cliente" em vez de "Novo"; Organizacional com exemplo no title, sem corte no celular.
 - Não alterados: Tarefas com Prazo acende o Planejado (F378, f378.js); títulos, filtros e faixa do Importante no celular ficaram com a thread "To Do: enxugar Meu Dia e Importante"; contador de Atribuídas a mim aguarda o fim da ponte (04/01/2027); Entrar dos Portais segue o padrão btn-rap forte.
+
+**F1477** (25/12/2026) · v16.99 · Novidades no menu dos colaboradores
+- A F1328 pôs as Novidades à vista do colaborador, mas nenhuma lista de cargo as liberava: advogados e recepção não as viam. `LISTAS_COLAB` e a lista da recepção ganharam "novidades" (05-portais.js). O filtro por cargo da F236 segue: advogado vê as dos casos dele e as sem dono; recepção, as dele e as que pedem agendar. Banco sem mudança (andamentos e andamentos_lidos já liam para colaborador ativo). Teste: f1311.js (r7).
