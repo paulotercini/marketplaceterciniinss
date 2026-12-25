@@ -1232,6 +1232,8 @@ function tituloLista(rot){
   const ic = i>0 ? svgIc(rot.slice(0,i), 19) : null;
   if(ic) h.innerHTML = `<span class="ic${rot.startsWith("⭐") ? " ic-imp" : ""}" aria-hidden="true">${ic}</span><span class="h1-txt">${esc(rot.slice(i+1))}</span>`;
   else h.textContent = rot;
+  // F1475 · no celular o título longo ("Aposentadorias futuras", "Extensões e Manuais") desce de corpo para caber inteiro na linha
+  h.classList.toggle("tit-longo", rot.replace(/^\S+\s/, "").length > 16);
 }
 
 // F827 · o menu conta o mesmo que a aba Novas (pintarListaZap): minhas ou que cubro, abertas, com não lida, fora da IA
