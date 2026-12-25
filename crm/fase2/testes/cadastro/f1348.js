@@ -36,7 +36,7 @@ const SUPA = "https://ficticio.supabase.co";
         sugOculta: getComputedStyle(document.getElementById("mh-sug")).display === "none", cabe: cx.right <= innerWidth && cx.left >= 0 };
     });
     const hex = c => "#" + c.match(/\d+/g).slice(0, 3).map(n => (+n).toString(16).padStart(2, "0")).join("").toUpperCase();
-    ok([m.hCli, m.hCaso, m.hValor].every(h => Math.abs(h - (larg < 700 ? 44 : 32)) < 0.6), `${larg}: campos na medida única, F1473 (${m.hCli}/${m.hCaso}/${m.hValor})`);
+    ok([m.hCli, m.hCaso, m.hValor].every(h => Math.abs(h - (larg < 700 ? 44 : 32)) < 0.6), `${larg}: campos na medida única, F1476 (${m.hCli}/${m.hCaso}/${m.hValor})`);
     ok(m.vao >= 20 && m.vao <= 28, `${larg}: rótulo acima do campo com espaço (${m.vao.toFixed(1)} px)`);
     ok(hex(m.fichaCor) === m.sist.toUpperCase(), `${larg}: ficha marcada na cor do sistema (${hex(m.fichaCor)})`);
     ok(m.radioOculto && m.fichaH >= 32, `${larg}: bolinha fora da vista e ficha de ${m.fichaH} px`);

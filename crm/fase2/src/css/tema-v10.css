@@ -5580,9 +5580,9 @@ html[data-tema="v10"] #conteudo-meio > h3.secao{background:var(--fundo)}
 /* achado 6 da revisão de 25.12.2026 · a 330 px o ⋯ do topo do WhatsApp saía cortado à direita: coluna com 360 px a partir de 1280 px (abaixo disso a conversa precisa do espaço, zaprep e f1017) e botões mais juntos */
 @media (min-width:1280px){.app:not(.celular) .zap-lado{flex-basis:360px}}
 .app:not(.celular) .zl-topo{gap:6px}
-/* F1473 · medida única (pedido do Paulo, 25.12.2026: "Os componentes devem manter simetria entre si"). Botão e campo com a mesma altura:
+/* F1476 · medida única (pedido do Paulo, 25.12.2026: "Os componentes devem manter simetria entre si"). Botão e campo com a mesma altura:
    32 px no computador, também nas janelas, e 44 px no celular; canto 8. Avatar quadrado de 24 px nas listas e 40 px na ficha. Cartão com canto 12.
-   O !important é a garantia de que regra de tela não cria outra medida; quem confere é f1473.js. A ponta redonda segue o F1335. */
+   O !important é a garantia de que regra de tela não cria outra medida; quem confere é f1476.js. A ponta redonda segue o F1335. */
 :root{--ctl:32px;--r-ctl:8px;--r-cx:12px}
 body:has(.app.celular){--ctl:44px}
 html[data-tema] :is(.btn,.btn-mini,.btn-rap:not(.ze-enviar),.btn-sal,.adr-bt,.tl-bt:not(.tl-bt-ic),.cad-mini,.vazio-bt,.v10-cli,.v10-anotar,.nova>button,.form-linha>button:not(.eq-ini)):not(.modal-cab>*){min-height:var(--ctl)!important;padding-top:4px!important;padding-bottom:4px!important;align-content:center;align-items:center}

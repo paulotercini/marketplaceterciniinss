@@ -1,6 +1,6 @@
-// F1473 · medida única (Paulo, 25.12.2026: "Os componentes devem manter simetria entre si. Devem manter uma unidade em diversas telas").
+// F1476 · medida única (Paulo, 25.12.2026: "Os componentes devem manter simetria entre si. Devem manter uma unidade em diversas telas").
 // Percorre 37 telas, a ficha e uma janela, no computador e no celular, e barra botão, campo, avatar e cartão fora da medida.
-// Dados fictícios. Uso: node f1473.js
+// Dados fictícios. Uso: node f1476.js
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const { FIX, SESSAO } = require("./fixturas");
