@@ -1266,7 +1266,39 @@ function contadorTodo(id, nCrm){
 }
 // F1328 · as 8 telas do colaborador à vista no menu; as demais ficam em "Mais visões"
 const MENU_COLAB_VISTA = ["meudia","importante","clientes","novidades","mencoes","planejado","agendaq","whatsapp"];
+// F1480 · os mesmos quatro grupos para todos os perfis; o que o perfil não tem simplesmente não aparece.
+// Os itens já montados acima só mudam de lugar (contador, título e clique seguem os mesmos).
+const MENU_GRUPOS = [
+  ["Meu trabalho", ["meudia","importante","minhas","particulares","mencoes","novidades"]],
+  ["Agenda e atendimento", ["agendaq","planejado","whatsapp","clientes","contatos"]],
+  ["Listas do escritório", ["fase:prazo","fase:escritorio","fase:inss","fase:conselho","fase:judicial","fase:peticao_inicial","fase:aposentadoria_futura","contribuicoes","fase:marcos","fase:pagamento"]],
+  ["", ["extensoes"]],
+];
+function agruparMenu(){
+  const nav = document.getElementById("grupo-dinamicas").closest("nav") || document;
+  const itens = new Map();
+  nav.querySelectorAll(".lista-item[data-v]").forEach(el=>{ if(!itens.has(el.dataset.v)) itens.set(el.dataset.v, el); });
+  const din = document.getElementById("grupo-dinamicas");
+  din.classList.add("agrupado");
+  din.innerHTML = MENU_GRUPOS.map(([tit, ids])=>{
+    const els = ids.map(id=>itens.get(id)).filter(Boolean);
+    return els.length ? `<div class="grupo-sub"${tit==="Listas do escritório"?' id="grupo-listas-esc"':""}>${tit?`<h3>${tit}</h3>`:""}${els.map(e=>e.outerHTML).join("")}</div>` : "";
+  }).join("");
+  MENU_GRUPOS.forEach(([,ids])=>ids.forEach(id=>{ const e=itens.get(id); if(e && e.isConnected && !din.contains(e)) e.remove(); }));
+  // o que sobrar nas Listas do escritório (Checagem manual, Movidos no CRM) entra no fim das listas
+  const fases = document.getElementById("grupo-fases"), resto = fases.innerHTML.trim();
+  const gL = document.getElementById("grupo-listas-esc");
+  if(resto && gL) gL.insertAdjacentHTML("beforeend", resto);
+  fases.innerHTML = ""; fases.parentElement.hidden = true;
+  const mc = document.getElementById("grupo-mais-colab"); if(mc) mc.remove();   // colaborador: tudo à vista, sem "Mais"
+  // titular: o "Mais visões" segue com as telas de gestão; recontar o que ficou nele
+  const b = document.getElementById("btn-mais-visoes");
+  if(b){ const n = b.parentElement.querySelectorAll(".mais-lista .lista-item").length;
+    if(!n) b.parentElement.innerHTML = "";
+    else if(b.getAttribute("aria-expanded")==="false"){ b.querySelector(".txt").textContent = `Mais ${n} visões`; b.setAttribute("aria-label", `Mais ${n} visões`); } }
+}
 function montarSidebar(){
+  document.getElementById("grupo-fases").parentElement.hidden = false;   // F1480 · o agrupamento do v10 esconde; o clássico mostra
   const din = [
     ["meudia","☀️ Meu Dia", quantosNoMeuDia()],
     // F999 · logo abaixo do Meu Dia (pedido do Paulo, 02.12.2026)
@@ -1436,6 +1468,7 @@ function montarSidebar(){
       + `<div class="mais-lista"${aberto?"":" hidden"}>${mais}</div>`;
     document.getElementById("btn-mais-visoes").onclick=()=>{ guardar("crm_mais_visoes", aberto?"0":"1"); montarSidebar(); };
   }
+  if(temaV10()) agruparMenu();   // F1480 · grupos do menu iguais para todos (Paulo aprovou o print, 25.12)
   if(temaV10()) montarConta();   // também na visão do colaborador (nível 0 e 1), senão o menu da conta não abre
   const bVer=document.getElementById("btn-vercomo");
   if(bVer){ bVer.style.display = souAdmin() ? "" : "none"; bVer.classList.toggle("on", visaoColab());
