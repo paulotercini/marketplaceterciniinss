@@ -136,7 +136,9 @@ O **Tema 301 da TNU** trata de matéria inteiramente diversa, segurado especial 
 
 ---
 
-## 6. Defesa antecipada contra o INSS
+## 6. Objeções do INSS, para uso interno e réplica
+
+A refutação entra na peça apenas quando a objeção já constar dos autos.
 
 ### 6.1 Objeção. O contrato estava suspenso, logo o Tema 300 não se aplica
 

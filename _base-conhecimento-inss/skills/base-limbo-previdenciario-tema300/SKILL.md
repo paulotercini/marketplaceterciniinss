@@ -83,9 +83,9 @@ Esse alerta prevalece sobre a rotina ordinária de saneamento de CNIS da skill `
 
 **Ação judicial.** Pedido de reconhecimento da manutenção da qualidade de segurado no período de limbo como prejudicial ao mérito do benefício postulado.
 
-## 8. Defesa antecipada contra o INSS
+## 8. Objeções do INSS, para uso interno e réplica
 
-Três objeções são previsíveis, todas refutadas em `references/JURISPRUDENCIA-E-REFUTACAO.md`.
+Entram na peça apenas quando já constarem dos autos. Na inicial, a prova e o fundamento positivo resolvem a fragilidade, sem nomear a objeção. São três, todas refutadas em `references/JURISPRUDENCIA-E-REFUTACAO.md`.
 
 O contrato estava suspenso ou licenciado, logo o Tema 300 não incide. O vínculo em aberto no CNIS é erro de baixa do CAGED. Reconhecer efeitos previdenciários sem recolhimento é tempo fictício, com ofensa ao art. 201, §14, da CF/88.
 
