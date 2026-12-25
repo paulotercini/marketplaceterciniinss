@@ -5542,7 +5542,7 @@ html[data-tema="v10"] .app .ltc.jn-l{display:grid;grid-template-columns:168px mi
 .ltc-cel > :is(.ltc-cf,#x)::before{top:12px;left:6px;width:14px;height:14px;line-height:14px}
 /* a fase estreita usa o nome curto; o nome inteiro segue para o leitor de tela */
 .ltc-ab::after{content:attr(data-a);display:none}
-@container (max-width:66px){.ltc-lg .ltc-ab::after{display:block}.ltc-p .ltc-lg .jn-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@container (max-width:78px){.ltc-lg .ltc-ab::after{display:block}.ltc-p .ltc-lg .jn-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 @container (max-width:48px){.ltc-md .ltc-ab::after{display:block}.ltc-p .ltc-md .jn-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 html[data-tema="v10"] .ltc .jn-tudo{margin-left:0}
 /* F1469 · o Escritório saiu da linha, que começa no pedido; o botão fica acima do Tudo, no mesmo desenho */
