@@ -913,7 +913,7 @@ async function conferirPje(coletaId){
       const campos={};
       if(!incidente){
         if(p.classe && !k.classe_judicial) campos.classe_judicial=p.classe;
-        if(p.distribuido && !k.ajuizado_em) campos.ajuizado_em=p.distribuido;
+        const aj=ajuizamentoPje(p, dados.grau); if(aj && !k.ajuizado_em) campos.ajuizado_em=aj;
         if(p.orgao && !k.orgao_judicial) campos.orgao_judicial=p.orgao;
         Object.assign(campos, camposLinkPje(k, dados.grau, linkPje(dados.host, p), p.numero));
       }
@@ -1156,6 +1156,12 @@ function botoesPjeDoCaso(k, cls, extra){
 // F223 · o caso com dois processos tinha um link por grau só: a novidade do
 // processo de 2021 abria os autos do de 2026. O link passa a ser guardado
 // também pelo número ("<20 dígitos>|<grau>"), e o de grau vale para o principal.
+// F1468 · a coleta do 2º grau traz a distribuição do recurso, não a da ação: só vale como ajuizamento a data no ano do número do processo
+// e, no 2º grau, a da ação que nasceu no tribunal (origem 0000)
+function ajuizamentoPje(p, grau){
+  const n = soDig(p.numero), d = String(p.distribuido||"").slice(0,10);
+  return d && n.length===20 && d.slice(0,4)===n.slice(9,13) && (!/^2/.test(p.grau||grau||"") || n.endsWith("0000")) ? d : null;
+}
 function camposLinkPje(k, grau, lk, num){
   if(!lk) return {};
   const m = linksPjeDoCaso(k), d = soDig(num), campos = {}, novo = {...m};
@@ -1182,9 +1188,10 @@ function clienteDasPartes(partes){
 // leva classe/ajuizamento/órgão/link junto; num banco sem as colunas novas,
 // grava só o número em vez de falhar inteiro
 async function vincularPjeNoCaso(p, k, nomeCli){
+  const aj=ajuizamentoPje(p, (planoPjeAtual||{}).grau);
   const corpo={processo:p.numero,
     ...(p.classe && !k.classe_judicial?{classe_judicial:p.classe}:{}),
-    ...(p.distribuido && !k.ajuizado_em?{ajuizado_em:p.distribuido}:{}),
+    ...(aj && !k.ajuizado_em?{ajuizado_em:aj}:{}),
     ...(p.orgao && !k.orgao_judicial?{orgao_judicial:p.orgao}:{}),
     ...camposLinkPje(k, (planoPjeAtual||{}).grau, linkPje((planoPjeAtual||{}).host, p), p.numero)};
   try{
@@ -1212,8 +1219,9 @@ async function criarCasoPjeParaCliente(p, c){
   if(!await confirmar(`Criar um caso Judicial novo para ${c.nome} com o processo ${p.numero}?`)) return;
   const base={cliente_id:c.id, titulo:c.nome,
     fase:"judicial", processo:p.numero, origem_lista:"👪 Judicial"};
+  const aj=ajuizamentoPje(p, (planoPjeAtual||{}).grau);
   const extra={...(p.classe?{classe_judicial:p.classe}:{}),
-               ...(p.distribuido?{ajuizado_em:p.distribuido}:{}),
+               ...(aj?{ajuizado_em:aj}:{}),
                ...(p.orgao?{orgao_judicial:p.orgao}:{}),
                ...camposLinkPje({}, (planoPjeAtual||{}).grau, linkPje((planoPjeAtual||{}).host, p), p.numero)};
   let k;
