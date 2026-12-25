@@ -277,7 +277,8 @@ async function adiarLembrete(id, data){
   await api(`/rest/v1/lembretes?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({proximo_em:data})});
   l.proximo_em=data;
-  aviso(`🗓 Adiado para ${fmt(data)}`, false);
+  if(l.todo_prazo) l.todo_prazo=data;   // F1461 · Prazos e tarefas exibe a data nova na hora; a ponte a grava no To Do em até 10 minutos (F1220)
+  aviso(`🗓 Adiado para ${fmt(data)}${(l.detalhes||{}).todo_task_id ? ". O To Do recebe a data em até 10 minutos" : ""}`, false);
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
 }
 async function desligarLembrete(id){

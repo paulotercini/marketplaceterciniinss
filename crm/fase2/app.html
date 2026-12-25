@@ -8716,7 +8716,7 @@ html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 :is(.cli-adv,.meio-su
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.86</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.87</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -21850,9 +21850,14 @@ function avatarZap(c){
   return u ? `<img class="zap-av" src="${esc(u)}" alt="">`
            : `<span class="zap-av vazio ${tom}">${esc(c.cliente_id||c.lead_id||c.nome_perfil?ini:"?")}</span>`;
 }
+// F1461 · dois clientes com o mesmo telefone: a foto é de quem tem a conversa do WhatsApp. O outro não recebe link, e toda tela exibe a inicial
+let fotosDeOutro = null;
 async function assinarFotosZap(cs){
+  if(!fotosDeOutro && cs.some(c=>/\/cli-/.test(c.foto_url||""))) fotosDeOutro = api("/rest/v1/rpc/fotos_de_outro", {method:"POST", body:"{}"})
+    .then(ids=>new Set((ids||[]).map(id=>`zap/perfil/cli-${id}.jpg`)), ()=>{ fotosDeOutro = null; return new Set(); });
+  const deOutro = await fotosDeOutro || new Set();
   // F471 · o link assinado vale 1 hora: passados 50 minutos assina de novo, porque o CRM aberto o dia todo ficava sem fotos (400)
-  const faltam = [...new Set(cs.map(c=>c.foto_url).filter(u=>u && !(zapFotos.has(u) && Date.now()-(zapFotosEm.get(u)||0) < 50*60e3)))];
+  const faltam = [...new Set(cs.map(c=>c.foto_url).filter(u=>u && !deOutro.has(u) && !(zapFotos.has(u) && Date.now()-(zapFotosEm.get(u)||0) < 50*60e3)))];
   if(!faltam.length) return;
   try{
     const d = await api(`/storage/v1/object/sign/${BUCKET}`,{method:"POST",
@@ -34506,7 +34511,8 @@ async function adiarLembrete(id, data){
   await api(`/rest/v1/lembretes?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({proximo_em:data})});
   l.proximo_em=data;
-  aviso(`🗓 Adiado para ${fmt(data)}`, false);
+  if(l.todo_prazo) l.todo_prazo=data;   // F1461 · Prazos e tarefas exibe a data nova na hora; a ponte a grava no To Do em até 10 minutos (F1220)
+  aviso(`🗓 Adiado para ${fmt(data)}${(l.detalhes||{}).todo_task_id ? ". O To Do recebe a data em até 10 minutos" : ""}`, false);
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
 }
 async function desligarLembrete(id){
