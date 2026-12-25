@@ -2518,4 +2518,10 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 - Antes, em 38 telas a 1440 px: 13 alturas de botão, `.btn-mini` em 6 formas, avatar em 5 tamanhos e 4 raios de cartão.
 - Botão e campo: 32 px no computador, também nas janelas, e 44 px no celular, canto 8 (`--ctl`, `--r-ctl`). Avatar 24 px nas listas e 40 px na ficha, canto 25%.
   Cartão com canto 12 (`--r-cx`). Bloco no fim de `tema-v10.css`; ficam de fora menu, flutuantes, pílulas de filtro e opções dentro de grupo.
+- `.btn-rap` guarda a ponta redonda do F1335, com a altura única. Provas que fixavam 36 ou 40 px (integra3, escritorio178, f1348, f1373) passam à medida nova.
 - Cores e funções sem mudança. Teste: f1473.js percorre 37 telas, a ficha e uma janela, no computador e no celular, e barra a medida diferente.
+
+**F1474** (25/12/2026) · v16.95 · Tarefa a colega com 2 cliques e Enter (Paulo, 25.12: "diminuir a quantidade de cliques")
+- Causa: ao clicar na pessoa em Atribuir a, o cursor saía do campo, e o Enter desmarcava a pessoa em vez de gravar. O clique no Anotar era obrigatório.
+- Agora o cursor permanece no campo ao escolher pessoa, Hoje, Amanhã ou Prazo fatal: campo, pessoa, Enter. Vale no caso, no painel lateral, no WhatsApp e na Unidade.
+- Teste: f1402.js, itens 9 a 11.

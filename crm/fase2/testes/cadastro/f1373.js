@@ -93,7 +93,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(() => { const e = [...document.querySelectorAll(".sidebar .lista-item[data-v]")].find(x => /Configura/.test(x.innerText)); e && e.click(); });
   await p.waitForTimeout(1200);
   const sel = await p.evaluate(() => { const s = document.querySelector(".cfg-cx select"), i = document.querySelector(".cfg-cx input"); return s && i ? { h: s.offsetHeight, r: getComputedStyle(s).borderRadius, ri: getComputedStyle(i).borderRadius } : null; });
-  conf(`a escolha das Configurações tem 36 px e o canto dos campos (${JSON.stringify(sel)})`, sel && sel.h >= 36 && sel.r === sel.ri);
+  conf(`a escolha das Configurações tem 32 px (F1473) e o canto dos campos (${JSON.stringify(sel)})`, sel && sel.h === 32 && sel.r === sel.ri);
   await p.close();
 
   // 2 · celular
