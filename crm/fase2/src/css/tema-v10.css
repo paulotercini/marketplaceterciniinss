@@ -1954,11 +1954,12 @@ html[data-tema="v10"] .tl-cab-fim .tl-barra-fim{margin-left:2px}
 .cli-sit.ativo{background:var(--p-verde-20)}.cli-sit.formacao{background:var(--p-ambar-10)}.cli-sit.inativo{background:var(--p-vermelho-16)}
 .cli-sit-t{font-style:normal;font-weight:600}.cli-sit-t.ativo{color:var(--p-verde-31)}.cli-sit-t.formacao{color:var(--p-laranja-44)}.cli-sit-t.inativo{color:var(--p-vermelho-23)}
 @media (hover:hover) and (pointer:fine){.cli-todos-it:hover{background:var(--fundo2,var(--p-ambar-3))}}
+/* F1481 · 📋 Minhas Tarefas em todo nível (Paulo, 25.12.2026) */
 /* F249 · o nível 0 (primeiro acesso): na ficha só o Cadastro (Identificação); na barra só a Agenda, e o Novo Cliente fica no botão fixo */
 html[data-nivel="0"] .menu-topo .mt:not([data-vv="0"]),html[data-nivel="1"] .menu-topo .mt:not([data-vv="0"]),html[data-nivel="2"] .menu-topo .mt:not([data-vv="0"]):not([data-vv="3"]):not([data-vv="5"]):not(.mt-proc),
-html[data-nivel="0"] .lista-item:not([data-v="agendaq"]):not([data-v="clientes"]):not([data-v="mencoes"]),
-html[data-nivel="1"] .lista-item:not([data-v="agendaq"]):not([data-v="clientes"]):not([data-v="mencoes"]):not([data-v="whatsapp"]),
-html[data-nivel="2"] .lista-item:not([data-v="agendaq"]):not([data-v="clientes"]):not([data-v="mencoes"]):not([data-v="whatsapp"]):not([data-v="novocliente"]):not([data-v^="fase:"]),
+html[data-nivel="0"] .lista-item:not([data-v="particulares"]):not([data-v="agendaq"]):not([data-v="clientes"]):not([data-v="mencoes"]),
+html[data-nivel="1"] .lista-item:not([data-v="particulares"]):not([data-v="agendaq"]):not([data-v="clientes"]):not([data-v="mencoes"]):not([data-v="whatsapp"]),
+html[data-nivel="2"] .lista-item:not([data-v="particulares"]):not([data-v="agendaq"]):not([data-v="clientes"]):not([data-v="mencoes"]):not([data-v="whatsapp"]):not([data-v="novocliente"]):not([data-v^="fase:"]),
 :is(html[data-nivel="0"],html[data-nivel="1"],html[data-nivel="2"]) :is(.cel-tudo,#btn-v10-anotar,.rapida-caixa,#fab-rapida,
 .barra-cel [data-cel="meudia"],.barra-cel [data-cel="menu"]){display:none!important}
 /* F660b · o nível 2 vê as listas fixas (Escritório, INSS, ... Marcos) */
