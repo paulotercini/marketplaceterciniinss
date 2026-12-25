@@ -67,8 +67,8 @@ const SUPA = "https://ficticio.supabase.co";
   const bts = await p.$$eval(".adr-barra-esc button", b => b.map(x => x.textContent.trim()));
   conf("barra do Escritório com + Anotação, Gerar procurações e Criar caso (F1390)",
     bts.length === 3 && /\+ Anotação/.test(bts[0]) && /Gerar procurações/.test(bts[1]) && /Criar caso/.test(bts[2]));
-  conf("os botões da barra têm ao menos 40px de altura",
-    (await p.$$eval(".adr-barra-esc button", b => b.map(x => x.getBoundingClientRect().height))).every(h => h >= 40));
+  conf("os botões da barra têm 32px de altura (F1476)",
+    (await p.$$eval(".adr-barra-esc button", b => b.map(x => x.getBoundingClientRect().height))).every(h => h === 32));
 
   // Novo andamento: vai à Análise de Direito com o cursor no campo
   await p.evaluate(() => { subCad = "identificacao"; repintarFicha(); });
