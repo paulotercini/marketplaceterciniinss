@@ -17,7 +17,7 @@ Petições de uma página que cumprem despacho ou movem o processo. Cada uma abr
 
 ## Conferente do tema
 
-`prova` para rol e juntada, `recursos-ordinarios` ou `jurista-processo-administrativo` para desistência, `honorarios-e-gratuidade` para gratuidade.
+`processualista-prova` para rol e juntada, `processualista-recursos-ordinarios` ou `jurista-processo-administrativo` para desistência, `processualista-honorarios-e-gratuidade` para gratuidade.
 
 ## Fontes integradas, leitura prévia obrigatória
 
