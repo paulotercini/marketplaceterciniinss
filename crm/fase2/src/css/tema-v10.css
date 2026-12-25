@@ -5545,9 +5545,14 @@ html[data-tema="v10"] .app .ltc.jn-l{display:grid;grid-template-columns:168px mi
 .ltc-cel > :is(.ltc-cf,#x)::before{top:12px;left:6px;width:14px;height:14px;line-height:14px}
 /* a fase estreita usa o nome curto; o nome inteiro segue para o leitor de tela */
 .ltc-ab::after{content:attr(data-a);display:none}
-@container (max-width:66px){.ltc-lg .ltc-ab::after{display:block}.ltc-p .ltc-lg .jn-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@container (max-width:78px){.ltc-lg .ltc-ab::after{display:block}.ltc-p .ltc-lg .jn-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 @container (max-width:48px){.ltc-md .ltc-ab::after{display:block}.ltc-p .ltc-md .jn-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 html[data-tema="v10"] .ltc .jn-tudo{margin-left:0}
+/* F1469 · o Escritório saiu da linha, que começa no pedido; o botão fica acima do Tudo, no mesmo desenho */
+.ltc-bts{display:grid;gap:4px}
+html[data-tema="v10"] .ltc-bts > button{all:unset;cursor:pointer;box-sizing:border-box;height:28px;padding:0 calc(12px + 28px * var(--ponta-k));border:1px solid var(--p-cinza-4);border-radius:14px;background:var(--p-branco);color:var(--p-cinza-34);font:500 13px var(--f-ui);text-align:center}
+html[data-tema="v10"] .ltc-bts > button.on{background:var(--p-cinza-43);border-color:var(--p-cinza-43);color:var(--p-branco)}
+html[data-tema="v10"] .ltc-bts > button:focus-visible{outline:2px solid var(--p-cinza-43);outline-offset:2px}
 /* no celular, no lugar da barra INSS | CRPS | Judicial; o dedo lê a data e o ato numa linha, no lugar dos nomes */
 html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .caso-dir > .sub-menu.menu-andamentos.ltc-cel{display:block!important;width:auto!important;height:40px;margin:0 6px 6px;padding:0;background:none;border:0;border-radius:0;overflow:visible}
 html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .menu-andamentos.ltc-cel > .ltc-b{display:flex}
@@ -5566,6 +5571,12 @@ html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .menu-andamentos.ltc-c
 #titulo-lista:has(.md-tit-data){display:flex;align-items:center;min-width:0;white-space:nowrap}
 .md-tit-data{margin-left:10px;min-width:0;white-space:normal;font-size:12px;line-height:1.25;font-weight:400;letter-spacing:0;color:var(--cinza)}
 .md-tit-data>span{white-space:nowrap}
+/* F1472 · no celular as pastilhas de filtro numa linha só, roladas de lado; o título de seção que gruda ao rolar ganha o fundo da tela */
+.app.celular #conteudo-meio > .filtros:has(> .fchip){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.app.celular #conteudo-meio > .filtros:has(> .fchip)::-webkit-scrollbar{display:none}
+.app.celular #conteudo-meio > .filtros > .fchip{flex:none}
+html[data-tema="v10"] #conteudo-meio > h3.secao{background:var(--fundo)}
+.exig-sem-pz{font-weight:400;letter-spacing:0;text-transform:none}
 /* achado 6 da revisão de 25.12.2026 · a 330 px o ⋯ do topo do WhatsApp saía cortado à direita: coluna com 360 px a partir de 1280 px (abaixo disso a conversa precisa do espaço, zaprep e f1017) e botões mais juntos */
 @media (min-width:1280px){.app:not(.celular) .zap-lado{flex-basis:360px}}
 .app:not(.celular) .zl-topo{gap:6px}

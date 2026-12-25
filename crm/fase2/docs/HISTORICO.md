@@ -2494,6 +2494,14 @@ O Paulo escolheu o projeto B (Escala de tempo) e pediu cautela com as datas reai
 - A data que falta ou diverge recebe "!" na linha, e o quadro diz o motivo. O cadastro não é alterado.
 - Teste: f1466.js (novo); f236-etapa, f236-final-docs e trilha183 ajustados: a fase que não houve deixa de aparecer.
 
+## F1469 · Ficha: a linha do tempo do caso começa no primeiro pedido (25.12.2026, v16.94)
+
+Pedido do Paulo (25.12.2026): "devemos elencar como início do prazo o primeiro pedido e não a primeira visita do cliente no escritório".
+A linha e o total passam a contar da data do primeiro pedido ao INSS (o mais antigo entre o PAT, a DER e o caso fundido); a DER de um
+pedido seguinte aparece como ato. O Escritório sai da linha e vira botão acima do Tudo; continua na linha apenas o caso ainda sem pedido.
+Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da visita ou da ação. Código: `iniciosDasFases`,
+`modeloTempo`, `ltcAgora` e `linhaTempoCaso` em `28-casos.js`; prova `f1466.js`.
+
 ## F1468 · Ficha: a distribuição do recurso não entra mais como ajuizamento (25.12.2026, v16.91)
 - Causa das datas erradas no cadastro: a importação do PJe e do e-SAJ preenchia o ajuizamento vazio com a distribuição do processo coletado, também no
   2º grau. `ajuizamentoPje(p, grau)` em 04-portais.js aceita apenas a data no ano do número do processo e, no 2º grau, apenas a ação que nasceu no
@@ -2501,7 +2509,7 @@ O Paulo escolheu o projeto B (Escala de tempo) e pediu cautela com as datas reai
 - Autorizado pelo Paulo, o cadastro foi corrigido com cópia (`_bkp_san`, lote `datas-oficiais-20261225`): 15 ajuizamentos e 2 DER.
 - Teste: esaj158.js.
 
-## F1471 · Geral: correções da revisão de usabilidade (25.12.2026, v16.94)
+## F1471 · Geral: correções da revisão de usabilidade (25.12.2026, v16.96)
 - Origem: revisão design-critique de 25.12 (Claude Doc "Revisão de usabilidade do CRM"), achados 1 a 6.
 - Ficha no computador: o CPF e o "sem senha" não quebram mais; com nome longo o CPF cobria o Meu INSS (tema-v10.css, `.linha2 .id-min`).
 - Gravar o atendimento (topo da ficha e Escrever no caso) usa o ícone de ponto de gravação `IC_GRAV` (14-ficha.js); o microfone fica apenas para ditar.
@@ -2513,3 +2521,9 @@ O Paulo escolheu o projeto B (Escala de tempo) e pediu cautela com as datas reai
 - A data, com o ano, vai em letra menor ao lado do título ("sexta-feira, / 25 de dezembro de 2026", quebra na vírgula); a busca permanece.
 - Saíram no celular a linha "dia. N itens." (`cabMob`) e o título "Corrigir hoje N"; o total aparece uma vez, no grupo Hoje. Computador sem mudança.
 - Código: `renderAgendaV10` (06-prazos.js), `.md-tit-data` (tema-v10.css). Testes: e3a-meudia.js, f459.js.
+
+**F1472** (25/12/2026) · v16.94 · Listas com espaço útil no celular (Paulo, 25.12: "Todo espaço deve ser útil ... aumento do que se pode ver em uma única tela sem precisar rolar")
+- "mostrando X de Y" vai em letra menor ao lado do título (`.md-tit-data`, a mesma do Meu Dia); as pastilhas de espécie ficam numa linha só, rolada de lado.
+- Lista INSS: "Só exigências" entra à frente das espécies, na mesma linha; o aviso "N vieram do INSS sem prazo anotado" vira " · N sem prazo anotado" no título da seção (frase inteira no title).
+- O título de seção que gruda ao rolar (h3.secao direto em #conteudo-meio) ganha o fundo da tela: antes ficava transparente sobre a linha do cliente (computador também).
+- Computador sem outra mudança. Flutuantes não tocados (thread de usabilidade; decisão de 31.10). Teste: f1472.js.
