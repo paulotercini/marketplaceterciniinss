@@ -75,8 +75,9 @@ FIX.lembretes = [{ id: "l0000000-0000-0000-0000-00000000f481", cliente_id: CLI_C
   await p.waitForTimeout(500);
 
   // 1) o menu na barra lateral (pintado pelo montarSidebar já com os dados)
-  conf("⚖️ Análise de Direito está na barra lateral",
-    await p.evaluate(() => !!document.querySelector('.lista-item[data-v="direito"]')));
+  // F1477 · o Paulo tirou a Análise de Direito do menu de todos (25.12.2026); a tela segue por endereço e pela ficha
+  conf("⚖️ Análise de Direito não está na barra lateral",
+    await p.evaluate(() => !document.querySelector('.lista-item[data-v="direito"]')));
   // F277 · a Análise de Direito é passo do atendimento: fora dele o Cadastro é só a Identificação, e ela abre pelo atalho
   conf("F277 · a Análise de Direito não está no menu do topo e abre dentro do Cadastro",
     await p.evaluate(() => { abaAtiva = 0; irSubCad("direito");
@@ -170,8 +171,8 @@ FIX.lembretes = [{ id: "l0000000-0000-0000-0000-00000000f481", cliente_id: CLI_C
       x.corpo.data === "2027-06-23" && x.corpo.especie === "Pedágio 100%" && x.corpo.lembrar_em));
 
   // 8) contador da barra lateral: 1 cliente com direito alcançado
-  conf("a barra lateral conta quem já pode aposentar",
-    await p.evaluate(() => (document.querySelector('.lista-item[data-v="direito"] .cont') || {}).textContent === "1"));
+  conf("a conta de quem já pode aposentar segue certa",
+    await p.evaluate(() => direitoAlcancado().length === 1));
 
   // 9) a visão global e o dashboard
   await p.evaluate(() => { fecharFicha(false); visao = "direito"; subDireito = "analises"; render(); });

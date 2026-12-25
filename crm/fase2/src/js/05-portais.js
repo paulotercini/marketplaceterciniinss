@@ -1118,7 +1118,7 @@ const souAdmin = () => !!eu && eu.papel==="admin";
 // conhece. O admin vê a mesma barra ligando "ver como colaborador".
 const visaoColab = () => !souAdmin() || ler("crm_ver_como")==="colab" || soIdentificacao();   // F249 · os níveis 0 e 1 também
 // F187 · o atendente precisa do WhatsApp e das Menções (aviso de transferência e @)
-const LISTAS_COLAB = ["meudia","mencoes","whatsapp","calendario","planejado","pessoas","agendaq","importante","particulares","rotinas",
+const LISTAS_COLAB = ["meudia","mencoes","whatsapp","calendario","planejado","pessoas","agendaq","importante","particulares",
   "fase:prazo","fase:escritorio","fase:inss","fase:conselho","fase:judicial","fase:peticao_inicial",
   "novocliente","contatos","extensoes"];
 // F220 · a barra por CARGO: o "Atribuídas a mim" é de todos (é por ele que a
@@ -1126,8 +1126,8 @@ const LISTAS_COLAB = ["meudia","mencoes","whatsapp","calendario","planejado","pe
 // futuras, a Análise de Direito e as perícias; a recepção vê o que atende
 // (cadastro, Escritório, agenda, perícias), sem as listas de processo
 const LISTAS_POR_CARGO = {
-  advogado: [...LISTAS_COLAB, "minhas", "fase:aposentadoria_futura", "contribuicoes", "direito", "agenda"],
-  recepcao: ["meudia","mencoes","whatsapp","planejado","calendario","pessoas","agendaq","minhas","particulares","rotinas","fase:escritorio","fase:prazo","agenda","novocliente","contatos","extensoes"],
+  advogado: [...LISTAS_COLAB, "minhas", "fase:aposentadoria_futura", "contribuicoes", "agenda"],
+  recepcao: ["meudia","mencoes","whatsapp","planejado","calendario","pessoas","agendaq","minhas","particulares","fase:escritorio","fase:prazo","agenda","novocliente","contatos","extensoes"],
 };
 // F660 · versão de leitura do colaborador: só as listas fixas, sem anotar nem mexer em prazo (o banco também recusa)
 const soLeitura = () => !!eu && eu.papel==="colaborador" && eu.so_leitura===true;
@@ -1143,8 +1143,8 @@ const listasFixasLigadas = () => soLeitura() || meuNivel()===2;   // F660b · o 
 const listasNivel2 = () => ["mencoes","agendaq","whatsapp","clientes","importante",...LISTAS_FIXAS, ...(podeCadastrar()?["novocliente"]:[])];
 const listasDoColab = () => listasFixasLigadas() ? listasNivel2() : _listasDoColab();   // F660b · lista fechada pelo Paulo (19.11.2026)
 const _listasDoColab = () => soIdentificacao() ? ["agendaq", "clientes", "mencoes", ...(meuNivel()>=1||(eu&&eu.gestor_zap)?["whatsapp"]:[]), ...(podeCadastrar()?["novocliente"]:[])]   // F249 · primeiro acesso: só a 📅 Agenda do Google (e o Novo Cliente); 11.91 · REC-09: as 📥 Menções em todos os níveis; F355 · o nível 1 também o 💬 WhatsApp
-  : [...new Set([...(LISTAS_POR_CARGO[(eu&&eu.cargo)||""] || [...LISTAS_COLAB, "minhas"]), ...(donoListaMarcos() ? ["fase:marcos"] : []),
-      ...listasNivel2().filter(x=>x!=="fase:marcos")])];   // F1322 · subir ao nível 3 não tira o que o nível 2 tinha (Clientes, Importante, listas dos processos; ☕ Marcos segue a ACE-14); pedido do Paulo, 15.12
+  : [...new Set([...(LISTAS_POR_CARGO[(eu&&eu.cargo)||""] || [...LISTAS_COLAB, "minhas"]), "fase:marcos",
+      ...listasNivel2()])];   // F1477 · ☕ Marcos à vista de todos (Paulo, 25.12.2026), revoga a ACE-14   // F1322 · subir ao nível 3 não tira o que o nível 2 tinha (Clientes, Importante, listas dos processos; ☕ Marcos segue a ACE-14); pedido do Paulo, 15.12
 // T2 (ACE-14) · a lista ☕ Marcos é a lista pessoal do Dr. Marcos no To Do: no nível 3 ela continua só com ele no CRM
 // (a leitura e o nível 2 seguem com as listas fixas da F660b, inclusive ☕ Marcos, por decisão do Paulo de 19.11.2026)
 const donoListaMarcos = () => !!eu && eu.cargo==="advogado" && semAcento(String(eu.nome||"")).toLowerCase().trim().split(/\s+/)[0]==="marcos";
