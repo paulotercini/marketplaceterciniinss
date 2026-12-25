@@ -260,10 +260,10 @@ const casoDe = id => T.casos.find(k => k.id === id);
   await abrir(G1);
   v = await tela();
   conf("G1 na petição inicial o INSS indeferido não aparece 'a vir', e a ação de outro advogado não faz o Judicial ter havido",
-    /INSS.*indeferido/.test(v.jornada[1] || "") && /Judicial a vir/.test(v.jornada[3] || ""));
+    v.jornada.some(x => /^INSS.*indeferido/.test(x)) && v.jornada.some(x => /^Judicial a vir/.test(x)));
   await abrir(G2);
   v = await tela();
-  conf("G2 o mandado de segurança paralelo aparece 'MS em curso', não 'a vir'", /Judicial MS em curso/.test(v.jornada[3] || ""));
+  conf("G2 o mandado de segurança paralelo aparece 'MS em curso', não 'a vir'", v.jornada.some(x => /^Judicial MS em curso/.test(x)));
 
   conf("sem erro de página", !erros.length);
   if (erros.length) console.log(erros.join("\n"));

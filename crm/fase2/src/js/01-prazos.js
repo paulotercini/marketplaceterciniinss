@@ -728,6 +728,14 @@ function entregaDaExigencia(a){
   return dia;
 }
 // os fatos do caso: {fase da trilha, etapa (ou null: só marca a trilha), passos da trilha, data, quando (ordem), por}
+// F1466 · a data do ajuizamento conferida: o cadastro recebia a distribuição do recurso (2º grau) no lugar da ação. Vale a data mais antiga,
+// entre o cadastro e o DataJud, que caia no ano do número do processo; sem nenhuma, falta a data. al = o que a tela avisa [curto, por extenso]
+function ajuizamentoDe(k){
+  const cad = String(k.ajuizado_em||"").slice(0,10), num = soDig(k.processo), ano = num.length===20 ? num.slice(9,13) : "";
+  const dj = (num && datajudDe(k, num)) || {}, of = [dj.ajuizado_em, ...(dj.instancias||[]).map(i=>i.ajuizado_em)].map(d=>String(d||"").slice(0,10)).filter(Boolean);
+  const d = [cad, ...of].filter(x=>x && (!ano || x.slice(0,4)===ano)).sort()[0] || "";
+  return {d, al: d===cad ? null : cad ? [`cadastro: ${fmtBarra(cad)}`, `o cadastro diz ${fmtBarra(cad)}, conferir`] : d ? null : [`processo de ${ano||"ano ignorado"}`, `falta a data do ajuizamento${ano ? ` (processo de ${ano})` : ""}`]};
+}
 function fatosDaEtapa(k, ands){
   const fs = [], hj = hoje();
   const qSP = ts => `${dataSP(ts)}T${horaSP(ts)||"12:00"}`;
@@ -743,12 +751,18 @@ function fatosDaEtapa(k, ands){
     let sit = oid.startsWith("situacao:") ? oid.split(":").slice(2).join(":")
       : oid.startsWith("importado:") ? (t.match(/situa[çc][ãa]o:\s*([^.—]+?)\s*\./i)||[])[1] : null;
     if(sit){
-      sit = sit.trim(); const s = dsa(sit), q = qSP(a.criado_em), d = q.slice(0,10), por = `pela situação do PAT “${sit}”`;
+      sit = sit.trim(); const s = dsa(sit), q = qSP(a.criado_em), por = `pela situação do PAT “${sit}”`;
+      // F1466 · o andamento nasce no dia da coleta: a data do ato é a da tela do PAT (a última atualização da concluída, a última mensagem do
+      // INSS na exigência). Sem ela, col marca que a data é a da coleta
+      const b = Object.values(k.pat||{}).find(x=>x && soDig(x.protocolo)===soDig(oid.split(":")[1])), col = q.slice(0,10);
+      const of = !b ? "" : /conclu|deferid/.test(s) ? (/^CONCLU/.test(b.status||"") ? String(b.dataUltimaAtualizacao||"").slice(0,10) : "")
+        : /exig/.test(s) ? (b.comentarios||[]).filter(c=>c.incluidoPorServidor).map(c=>String(c.dataCriacao||"").slice(0,10)).filter(x=>x && x<=col).sort().pop() : "";
+      const d = of && of<=col ? of : col, x = d===of ? {} : {col:true};
       if(/conclu|deferid/.test(s)){ const res = /indeferid/.test(s) ? "indeferido" : /deferid/.test(s) ? "deferido" : null;
-        add("inss","decidido",["Decisão"],d,q,por,{resultado:res}); }
-      else if(/cumprimento de exig/.test(s)) add("inss","aguardando análise",["Em exigência","Exigência cumprida"],d,q,por);
-      else if(/exig/.test(s)) add("inss","em exigência",["Em exigência"],d,q,por);
-      else if(/analise/.test(s)) add("inss", comAnalise ? "aguardando análise" : "requerimento protocolado", ["Requerimento protocolado","Em análise"], d, q, por);
+        add("inss","decidido",["Decisão"],d,q,por,{resultado:res, ...x}); }
+      else if(/cumprimento de exig/.test(s)) add("inss","aguardando análise",["Em exigência","Exigência cumprida"],d,q,por,x);
+      else if(/exig/.test(s)) add("inss","em exigência",["Em exigência"],d,q,por,x);
+      else if(/analise/.test(s)) add("inss", comAnalise ? "aguardando análise" : "requerimento protocolado", ["Requerimento protocolado","Em análise"], d, q, por, x);
       continue;
     }
     // a comunicação da decisão sem a situação "Concluída - …"
@@ -785,7 +799,7 @@ function fatosDaEtapa(k, ands){
   if(faseDaEtapa(k)==="inss" && k.decisao_em && (!k.der || k.decisao_em>=k.der))
     add("inss","decidido",["Decisão"],k.decisao_em,`${k.decisao_em}T00:00`,"pela decisão registrada no caso",{resultado:k.resultado||null});
   // ── a agenda: perícia e avaliação social (INSS ou juízo) e a sessão de julgamento do CRPS
-  const jud0 = k.ajuizado_em || "9999-12-31";
+  const ajz = ajuizamentoDe(k).d, jud0 = ajz || "9999-12-31";
   for(const e of (D.eventos||[])){
     if(e.caso_id!==k.id || e.status==="cancelada") continue;
     const tipo = String(e.tipo||""), dia = dataSP(e.data_hora); if(!dia) continue;
@@ -800,13 +814,13 @@ function fatosDaEtapa(k, ands){
     if(jud){
       // a perícia judicial marcada é o estado de agora: vale mais que a contestação juntada depois da designação
       if(marcada) add("judicial","perícia designada",["Perícia médica designada","Perícia designada","Perícia técnica ou audiência"],reg.slice(0,10),`${hj}T23:59`,`pela perícia judicial marcada para ${fmtBarra(dia)}`,{comData:true});
-      else { add("judicial",null,["Perícia médica designada","Perícia designada"],reg.slice(0,10),reg,"");   // F236 · a designação tem a data dela
+      else { add("judicial",null,["Perícia médica designada","Perícia designada"],reg.slice(0,10),reg,"",e.criado_em ? {} : {col:true});   // F236 · a designação tem a data dela
         add("judicial","perícia realizada",feita?["Perícia realizada"]:[],dia,qSP(e.data_hora),`pela perícia judicial de ${dCurta(dia)}${feita?"":", sem confirmação"}`,{comData:true}); }
     } else {
       const ag = soc ? ["Avaliação social agendada"] : ["Perícia agendada","Perícia médica agendada"];
       const fe = soc ? ["Avaliação social realizada"] : ["Perícia realizada","Perícia médica realizada"];
       if(marcada) add("inss","aguardando perícia",ag,reg.slice(0,10),reg,`pelo agendamento ${doPat?"no PAT ":""}de ${dCurta(reg.slice(0,10))}: ${oq} em ${fmtBarra(dia)}`,{comData:true});
-      else { add("inss",null,ag,reg.slice(0,10),reg,"");   // F236 · o agendamento tem a data dele
+      else { add("inss",null,ag,reg.slice(0,10),reg,"",e.criado_em ? {} : {col:true});   // F236 · o agendamento tem a data dele
         add("inss","perícia realizada",feita?fe:[],dia,qSP(e.data_hora),`pela ${oq} de ${dCurta(dia)}${feita?"":", sem confirmação de comparecimento"}`,{comData:true}); }
     }
   }
@@ -849,7 +863,7 @@ function fatosDaEtapa(k, ands){
       if(x) add("judicial", x.etapa, x.passos, d, `${d}T00:00`, `pelo movimento “${curto(x.parte)}” do DataJud`, {mover:x.mover});
     }
   }
-  if(k.ajuizado_em) add("judicial","ação distribuída",["Ação distribuída","Impetração"],k.ajuizado_em,`${k.ajuizado_em}T00:00`,"pela data do ajuizamento");
+  if(ajz) add("judicial","ação distribuída",["Ação distribuída","Impetração"],ajz,`${ajz}T00:00`,"pela data do ajuizamento");
   return fs;
 }
 // a etapa que os fatos propõem: o fato mais novo da fase do caso. velha = contradiz a etapa marcada;
@@ -881,14 +895,14 @@ function decisaoDoInss(k, ands){
   const corte = fs.filter(f=>f.fase!=="inss" && f.fase!=="peticao_inicial").map(f=>f.data).sort()[0] || "9999-12-31";   // F236
   const dec = fs.filter(f=>f.fase==="inss" && f.etapa==="decidido" && f.data<=corte).sort((a,b)=>a.quando<b.quando?-1:a.quando>b.quando?1:0);
   const r = dec.filter(f=>f.resultado).pop();
-  if(r) return {data:r.data, resultado:r.resultado};
+  if(r) return {data:r.data, resultado:r.resultado, ...(r.col ? {apr:true} : {})};   // apr · a data é a da coleta ou a da anotação, e não a da decisão
   const notas = ands.filter(a=>a && a.caso_id===k.id && (a.origem==="todo"||a.origem==="app") && dataSP(a.criado_em)<=corte)
     .sort((a,b)=>String(b.criado_em).localeCompare(String(a.criado_em)));
   for(const a of notas){ const m = dsa(a.texto).match(RX_NOTA_DECISAO);
     if(!m) continue;
     // F236 · a data escrita na nota ("indeferido em 09.10.2026") vale mais que o dia da anotação, se não for depois dele
     const dm = String(a.texto||"").match(/\b(?:em|de)\s+(\d{2})[\/.](\d{2})[\/.](\d{4})\b/), dn = dataSP(a.criado_em), de = dm ? `${dm[3]}-${dm[2]}-${dm[1]}` : null;
-    return {data: de && de<=dn ? de : dn, resultado:/^(indef|negad)/.test(m[1]) ? "indeferido" : "deferido"}; }
+    return {data: de && de<=dn ? de : dn, resultado:/^(indef|negad)/.test(m[1]) ? "indeferido" : "deferido", ...(de && de<=dn ? {} : {apr:true})}; }
   if(dec.length) return {data:dec[dec.length-1].data, resultado:null};
   if(k.resultado && k.decisao_em && corte!=="9999-12-31" && k.decisao_em<corte) return {data:k.decisao_em, resultado:k.resultado};
   return null;

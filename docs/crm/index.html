@@ -5091,14 +5091,7 @@ html[data-tema="v10"] .tr-faixa .incap>summary{padding:6px 14px;font-size:12px}
 /* F243 · a ficha mais compacta: os dados do cliente na linha do nome e a faixa das etapas mais baixa */
 html[data-tema="v10"] .det-topo .linha1{flex-wrap:wrap;row-gap:6px}
 html[data-tema="v10"] .det-topo .resumo-lado{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 0 10px}
-html[data-tema="v10"] .tr-compacta .jn-l{grid-template-columns:repeat(var(--nf,4),minmax(0,1fr)) auto}
-html[data-tema="v10"] .tr-compacta .jn-b{min-height:36px;padding:6px 12px;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;white-space:nowrap;overflow:hidden}
-html[data-tema="v10"] .tr-compacta .jn-st{overflow:hidden;text-overflow:ellipsis;min-width:0}html[data-tema="v10"] .tr-compacta .jn-st .tr-agora b{font-weight:500}
-html[data-tema="v10"] .tr-compacta .jn-nome{flex:none}
 /* 11.92 · VCP-04: na aba da fase atual a etapa quebra em até duas linhas, em vez de "concl…" */
-html[data-tema="v10"] .tr-compacta .jn-b.jn-a{white-space:normal;flex-wrap:wrap;row-gap:2px;align-content:center}
-html[data-tema="v10"] .tr-compacta .jn-a .jn-st{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.25}
-html[data-tema="v10"] .tr-compacta .jn-l .tr-ajuda{align-self:center;margin:0 8px;position:relative}
 html[data-tema="v10"] .tr-ajuda-pend::after{content:"";position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:var(--p-vermelho-19)}
 html[data-tema="v10"] .tr-compacta .tr-corpo{padding:6px 14px 6px;gap:6px}
 html[data-tema="v10"] .tr-compacta .tr-et{min-height:0;gap:2px;padding:2px 4px 4px}
@@ -5802,22 +5795,6 @@ html[data-tema="v10"] .painel[data-p="2"] .timeline .resp-item .tl-corpo{margin-
 /* F183 · jornada por cor e trilha do rito, no alto do caso (abas da fase + trilha num cartão só) */
 html[data-tema="v10"] .tr-faixa{margin:0 0 16px;background:var(--p-branco);border:1px solid var(--borda);border-radius:12px;overflow:hidden}
 html[data-tema="v10"] .tr-faixa h3{margin:0;font-family:var(--f-ui)}
-html[data-tema="v10"] .jn-l{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-bottom:1px solid var(--borda);background:var(--p-branco)}
-html[data-tema="v10"] .jn-b{all:unset;cursor:pointer;box-sizing:border-box;min-height:46px;padding:6px 14px 6px;display:flex;flex-direction:column;justify-content:center;gap:1px;border-right:1px solid var(--borda);color:var(--p-cinza-26);position:relative;transition:background-color .15s ease}
-html[data-tema="v10"] .jn-b:last-child{border-right:0}
-html[data-tema="v10"] .jn-b::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:transparent}
-html[data-tema="v10"] .jn-b.jn-f,html[data-tema="v10"] .jn-b.jn-a{background:var(--ff);color:var(--ft)}
-html[data-tema="v10"] .jn-b.jn-a .jn-nome::after{content:"atual";margin-left:6px;font-size:12px;font-weight:500;border:1px solid var(--fc);border-radius:999px;padding:0 6px;line-height:16px}
-html[data-tema="v10"] .jn-b.jn-n{background:repeating-linear-gradient(135deg,var(--p-branco) 0 7px,var(--p-ambar-3) 7px 9px);color:var(--p-cinza-30)}
-html[data-tema="v10"] .jn-b.jn-ver{background:var(--p-branco);color:var(--ft)}
-html[data-tema="v10"] .jn-b.jn-ver::after{background:var(--fc)}
-@media (hover:hover) and (pointer:fine){html[data-tema="v10"] .jn-b:not(.jn-ver):hover{background:var(--p-ambar-3)}}
-html[data-tema="v10"] .jn-b:focus-visible{outline:2px solid var(--p-cinza-43);outline-offset:-2px}
-html[data-tema="v10"] .jn-nome{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500}
-html[data-tema="v10"] .jn-nome i{width:9px;height:9px;border-radius:50%;background:var(--fc);flex:none}
-html[data-tema="v10"] .jn-n .jn-nome i,html[data-tema="v10"] .jn-v .jn-nome i{background:transparent;border:1.5px solid var(--fc);box-sizing:border-box}
-html[data-tema="v10"] .jn-n .jn-nome i{border-style:dashed;border-color:var(--p-cinza-10)}
-html[data-tema="v10"] .jn-st{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html[data-tema="v10"] .tr-corpo{padding:12px 18px 14px;display:flex;flex-direction:column;gap:10px}
 html[data-tema="v10"] .tr-cab{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 html[data-tema="v10"] .tr-cab h3{font-size:14px;font-weight:500;color:var(--tt)}
@@ -5843,11 +5820,6 @@ html[data-tema="v10"] .tr-rol-box.tr-mais-dir::after,html[data-tema="v10"] .tr-r
 html[data-tema="v10"] .tr-rol-box.tr-mais-dir::after{right:-2px;background:linear-gradient(to right,rgba(255,255,255,0),var(--p-branco) 55%)}
 html[data-tema="v10"] .tr-rol-box.tr-mais-esq::before{left:-2px;background:linear-gradient(to left,rgba(255,255,255,0),var(--p-branco) 55%)}
 html[data-tema="v10"] .tr-l{padding-right:8px}
-html[data-tema="v10"] .jn-nome{min-width:0}
-html[data-tema="v10"] .jn-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html[data-tema="v10"] .app.celular .jn-f:not(.jn-par) .jn-nome::after{content:"✓";flex:none;margin-left:-2px;font-size:12px}
-html[data-tema="v10"] .app.celular .jn-n .jn-txt{text-decoration:none;color:var(--p-cinza-12)}
-html[data-tema="v10"] .app.celular .jn-b{padding:6px 6px}
 html[data-tema="v10"] .tr-l li[data-ex] .tr-sv .tr-b{background:var(--p-rosa-2)}
 html[data-tema="v10"] .tr-l{list-style:none;margin:0;padding:0;min-width:calc(var(--n) * 106px);display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 4px}
 html[data-tema="v10"] .tr-l>li{min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -5892,13 +5864,10 @@ html[data-tema="v10"] .tr-lv{background:var(--p-cinza-2)}
 html[data-tema="v10"] .tr-lo{border:1.5px dotted var(--p-cinza-10)}
 html[data-tema="v10"] .tr-ln{border:1.5px dashed var(--p-cinza-10)}
 html[data-tema="v10"] .tr-lx{background:var(--p-rosa-5)}
-html[data-tema="v10"] .app.celular .jn-b{min-height:40px;padding:6px 8px}
-html[data-tema="v10"] .app.celular .jn-nome{font-size:12px;gap:4px}
-html[data-tema="v10"] .app.celular .jn-st,html[data-tema="v10"] .app.celular .jn-b.jn-a .jn-nome::after{display:none}
 html[data-tema="v10"] .app.celular .tr-corpo{padding:10px 12px 12px}
 html[data-tema="v10"] .app.celular .tr-ritos{margin-left:0}
 html[data-tema="v10"] .app.celular .tr-acoes{flex-wrap:wrap;margin-left:0}
-@media (prefers-reduced-motion:reduce){html[data-tema="v10"] .tr-pnl{animation:none}html[data-tema="v10"] .tr-rol{scroll-behavior:auto}html[data-tema="v10"] .tr-b,html[data-tema="v10"] .tr-et,html[data-tema="v10"] .jn-b{transition:none}html[data-tema="v10"] .tr-bt:active{transform:none}}
+@media (prefers-reduced-motion:reduce){html[data-tema="v10"] .tr-pnl{animation:none}html[data-tema="v10"] .tr-rol{scroll-behavior:auto}html[data-tema="v10"] .tr-b,html[data-tema="v10"] .tr-et{transition:none}html[data-tema="v10"] .tr-bt:active{transform:none}}
 /* F254 · a faixa de prazos como o Planejado do To Do: linhas, grupos e a bolinha da natureza */
 html .faixa-prazos.fp2.fp2.fp2.fp2{display:block}
 html .faixa-prazos.fp2.fp2.fp2.fp2 .pz.fp2-lin{display:flex;align-items:center;gap:10px;flex:none;min-width:0;margin:0;padding:8px 10px;
@@ -5958,7 +5927,6 @@ html[data-tema="v10"] .caso-pz .faixa-prazos{margin-top:0}
 html[data-tema="v10"] body.zap-aberto .caso-pz .faixa-prazos{margin-top:12px}
 /* F286 · a alça de recolher: um botão-pílula no meio da borda de baixo do quadro; recolhido, fica sobre uma linha fina */
 html[data-tema="v10"] .tr-faixa{position:relative;overflow:visible;margin-bottom:22px}
-html[data-tema="v10"] .tr-faixa > .jn-l{border-top-left-radius:12px;border-top-right-radius:12px;overflow:hidden}
 html[data-tema="v10"] .tr-alca{position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);z-index:calc(var(--z-pagina) + 2);display:inline-flex;align-items:center;justify-content:center;gap:6px;
   height:22px;min-width:44px;padding:0 12px;border:1px solid var(--borda);border-radius:999px;background:var(--p-branco);color:var(--p-cinza-34);font:500 12px var(--f-ui);cursor:pointer;
   box-shadow:var(--sombra-painel);transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 160ms ease,color 160ms ease}
@@ -6674,14 +6642,6 @@ html[data-tema="v10"] .aq-ligar h3{font-size:15px}
 /* F320 · interface limpa (plano de 31.10.2026, imagens aprovadas pelo Paulo) */
 /* a faixa das fases: quatro quadros soltos, a fase atual com a borda da cor dela, e as etapas recolhidas numa linha */
 html[data-tema="v10"] .app:not(.celular) .tr-compacta{background:var(--p-branco);border:1px solid var(--borda);border-radius:12px;padding:0 0 6px}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-l{gap:8px;padding:10px 10px 6px;border:0;background:transparent;border-radius:12px}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b{border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);min-height:38px;padding:6px 12px;white-space:nowrap}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-a{border:2px solid var(--fc);padding:4px 10px;color:var(--texto);white-space:nowrap}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-a .jn-txt,html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-a .jn-st{font-weight:500;color:var(--texto)}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-ver:not(.jn-a){background:var(--ff)}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-st{font-size:13px;display:inline}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-st::before{content:"· "}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b::after{display:none}
 html[data-tema="v10"] .tr-resumo{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:4px 16px 14px;font-size:13px;color:var(--cinza)}
 /* F383 (12.41) · o resumo fica no alto também com o histórico aberto, e o histórico é vertical, a etapa mais nova no alto */
 html[data-tema="v10"] .tr-resumo{margin:0 16px 10px;padding:10px 12px;border-radius:6px;background:color-mix(in srgb,var(--tc) 7%,var(--p-branco));border-left:3px solid var(--tc)}
@@ -6730,20 +6690,8 @@ html[data-tema="v10"] .tr-prox{margin-left:auto;color:var(--cinza)}
 html[data-tema="v10"] .app:not(.celular) .tr-compacta .tr-corpo{padding:6px 14px 16px}
 html[data-tema="v10"] .tr-alca.tr-alca-et{height:24px;font-size:12px}
 html[data-tema="v10"] .tr-corpo[hidden],html[data-tema="v10"] .tr-resumo[hidden]{display:none!important}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-a .jn-nome::after{display:none}
 /* F323 · o que passou fica em cinza (pedido do Paulo, 31.10.2026): fases encerradas e etapas cumpridas em cinza com ✓; a etapa atual
    é a única peça colorida; a próxima tem o contorno; a fase em paralelo (o MS ao lado do recurso) continua na cor dela */
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-f:not(.jn-par){background:var(--p-ambar-3);border-color:var(--p-cinza-2);color:var(--p-cinza-18)}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-f.jn-ver:not(.jn-par){background:var(--p-cinza-2);border-color:var(--p-cinza-9)}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-f:not(.jn-par) .jn-nome i{width:16px;height:16px;background:var(--p-cinza-9);display:inline-grid;place-items:center}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-f:not(.jn-par) .jn-nome i::before{content:"✓";color:var(--p-branco);font-size:12px;font-style:normal;line-height:1}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-n{color:var(--p-cinza-14);border-style:dashed}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-n .jn-txt{text-decoration:none;color:var(--p-cinza-12)}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-a{background:var(--ff)}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-a .jn-txt{font-weight:500;color:var(--ft)}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-a .jn-st::before{content:none}
-html[data-tema="v10"] .jn-atual{display:inline-block;font-size:12px;font-weight:500;border-radius:999px;padding:1px 6px;line-height:16px;background:var(--fc);color:var(--p-branco)}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-par{background:var(--ff);border-color:var(--fc);color:var(--ft)}
 html[data-tema="v10"] .tr-sf .tr-b{background:var(--p-cinza-7)}
 html[data-tema="v10"] .tr-sf .tr-nm{color:var(--p-cinza-18)}
 html[data-tema="v10"] .tr-et.tr-sf .tr-nm::before{content:"✓ ";color:var(--p-cinza-12)}
@@ -6764,10 +6712,6 @@ html[data-tema="v10"] .tr-rol{scrollbar-width:none}
 html[data-tema="v10"] .tr-rol::-webkit-scrollbar{display:none}
 html[data-tema="v10"] .tr-leg i.tr-lf{background:var(--p-cinza-7)}
 /* F327 · o mesmo cinza no celular, o tempo na etapa e o selo da etapa na cor da fase (pedido do Paulo, 31.10.2026) */
-html[data-tema="v10"] .app.celular .jn-b.jn-f:not(.jn-par){background:var(--p-ambar-3);border-color:var(--p-cinza-2);color:var(--p-cinza-18)}
-html[data-tema="v10"] .app.celular .jn-f:not(.jn-par) .jn-nome i{background:var(--p-cinza-9)}
-html[data-tema="v10"] .app.celular .jn-b.jn-n{color:var(--p-cinza-14);border-style:dashed}
-html[data-tema="v10"] .app.celular .jn-b.jn-par{background:var(--ff);border-color:var(--fc);color:var(--ft)}
 html[data-tema="v10"] .tr-ha{color:var(--p-cinza-26)}
 html[data-tema="v10"] .tr-ha.tr-longo{color:var(--p-vermelho-21);font-weight:500}
 html[data-tema="v10"] .ag-tipo.ag-etapa:not(.ag-velha){background:var(--ff);color:var(--ft);border-color:color-mix(in srgb,var(--fc) 35%,var(--p-branco))}
@@ -6790,9 +6734,6 @@ html[data-tema="v10"] .menu-topo::before{content:none}
 }
 /* F405 · sem as abas dos andamentos (pedido do Paulo, 05.11.2026): o cartão da fase abre os andamentos dela, o "Tudo" abre o Caso Completo,
    e a seta no canto dos andamentos recolhe a coluna dos prazos e do cartão do caso */
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-l{grid-template-columns:repeat(var(--nf,4),minmax(0,1fr)) auto auto}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-and{box-shadow:inset 0 -3px 0 var(--fc)}
-html[data-tema="v10"] .app:not(.celular) .tr-compacta .jn-b.jn-and .jn-txt{font-weight:600}
 html[data-tema="v10"] .jn-tudo{all:unset;cursor:pointer;align-self:center;box-sizing:border-box;height:30px;padding:0 12px;border:1px solid var(--p-cinza-4);border-radius:15px;background:var(--p-branco);color:var(--p-cinza-34);font:500 13px var(--f-ui);margin-left:6px}
 html[data-tema="v10"] .jn-tudo.on{background:var(--p-cinza-43);border-color:var(--p-cinza-43);color:var(--p-branco)}
 html[data-tema="v10"] .jn-tudo:focus-visible,html[data-tema="v10"] .caso-esq-alca:focus-visible{outline:2px solid var(--p-cinza-43);outline-offset:2px}
@@ -7288,33 +7229,6 @@ html .linha-caso.lc5 .lc5-fase{font:500 12px/1.4 var(--f-ui);white-space:nowrap;
 .ma-leg em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cinza-claro,var(--p-cinza-26))}
 .ma-venc b{color:var(--p-vermelho-19)}
 .ma-nada{margin:6px 0 0;font-size:12px;color:var(--cinza-claro,var(--p-cinza-26))}
-/* F670 · linha do tempo do caso */
-.ltc-faixa .ltc{border:0;padding:0;margin:0 0 8px;background:none}
-.ltc{background:var(--p-branco);border:1px solid var(--p-cinza-2);border-radius:12px;padding:12px 16px;margin:0 0 12px}
-.ltc-k{font-size:12px;color:var(--p-cinza-20)}
-.ltc-t{font-size:20px;margin:2px 0 12px}
-.ltc-bar{display:flex;gap:4px}
-.ltc-s{min-width:0;display:flex;flex-direction:column;gap:4px}
-.ltc-y{font-size:12px;font-weight:500;color:var(--c);height:15px;font-variant-numeric:tabular-nums}
-.ltc-r{height:10px;border-radius:3px;background:var(--c)}
-.ltc-a .ltc-r{outline:2px solid var(--c);outline-offset:2px}
-.ltc-a .ltc-r{position:relative;overflow:hidden}
-html[data-tema="v10"] .app .ltc .ltc-a .ltc-r{background:var(--p-cinza-2);outline:1.5px solid var(--c);outline-offset:1px}
-.ltc-p{position:absolute;inset:0 auto 0 0;width:var(--p);background:var(--c);border-radius:3px 0 0 3px;transform-origin:left}
-.ltc-q{font-size:12px;color:var(--c);font-variant-numeric:tabular-nums;line-height:1}
-@media (prefers-reduced-motion:no-preference){.ltc-p{animation:ltc-enche .8s ease-out both}}@keyframes ltc-enche{from{transform:scaleX(0)}}
-.ltc-v .ltc-r{background:none;border:1px dashed var(--c)}
-html[data-tema="v10"] .app .tr-compacta .ltc .jn-b{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:4px}
-html[data-tema="v10"] .app .tr-compacta .ltc .jn-b,html[data-tema="v10"] .app .tr-compacta .ltc .jn-b::before,html[data-tema="v10"] .app .tr-compacta .ltc .jn-b::after{background:none!important;border:0!important;box-shadow:none!important}
-html[data-tema="v10"] .app .tr-compacta .ltc .jn-b::before,html[data-tema="v10"] .app .tr-compacta .ltc .jn-b::after{display:none!important}
-html[data-tema="v10"] .app .tr-compacta .ltc .jn-b:focus-visible{outline:2px solid var(--c);outline-offset:2px;border-radius:3px}
-html[data-tema="v10"] .app .tr-compacta .ltc .jn-b.jn-ver .ltc-r{box-shadow:0 0 0 2px var(--p-branco),0 0 0 4px var(--c)}
-html[data-tema="v10"] .app .tr-compacta .ltc .jn-nome i,html[data-tema="v10"] .app .tr-compacta .ltc .jn-st{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-html[data-tema="v10"] .app .tr-compacta .ltc .jn-nome{display:block;padding:0;font-size:12px;font-weight:400;color:var(--p-cinza-20);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html[data-tema="v10"] .app .tr-compacta .ltc .jn-b .ltc-y{order:-2}html[data-tema="v10"] .app .tr-compacta .ltc .jn-b .ltc-r{order:-1}
-html[data-tema="v10"] .app .ltc .ltc-bar.jn-l{display:flex;gap:4px;padding:0;border:0;background:none;border-radius:0;overflow:visible}
-html[data-tema="v10"] .ltc .jn-tudo{position:static;order:99;flex:none;align-self:flex-end;margin-left:8px}
-.ltc-n{font-size:12px;color:var(--p-cinza-20);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* F672 · a parceria logo abaixo do Responsável (pedido do Paulo, 21.11.2026) */
 .cli-adv{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px}
 .cli-adv-parc .chip{margin:0}
@@ -7381,12 +7295,6 @@ html[data-tema="v10"] .ag-selos .ag-tipo:not(.pre-caso,.ag-velha,.ag-susp,.ag-et
 .rc-tot b.venc{color:var(--venc-tinta,var(--p-vermelho-19))}
 .rc-vazio{padding:16px;background:var(--p-branco);border:1px solid var(--borda);border-radius:var(--r-md)}
 /* 8 · Caso: faixa do tempo com margem, um anel só na fase aberta, rótulos de 11px, selo da espécie no formato das listas */
-html[data-tema="v10"] .ltc-faixa .ltc{padding:12px 16px 4px}
-html[data-tema="v10"] .ltc-a .ltc-r{outline:0}
-html[data-tema="v10"] .app .tr-compacta .ltc .jn-b.jn-ver .ltc-r{box-shadow:0 0 0 2px var(--c)}
-html[data-tema="v10"] .ltc-bar{align-items:flex-start}
-html[data-tema="v10"] .ltc-k,html[data-tema="v10"] .ltc-n,html[data-tema="v10"] .app .tr-compacta .ltc .jn-nome{font-size:12px;letter-spacing:.04em}
-html[data-tema="v10"] .ltc-a .jn-nome{color:var(--c);font-weight:600}
 html .linha-caso.lc5.lc5.lc5 .lc5-esp{border-radius:var(--r-sm);font-family:var(--f-mono)}
 /* 9 · a ⭐ da ficha na cor das listas (o rosa estava fora da paleta) */
 .det-imp.on{color:var(--azul);border-color:var(--azul);background:var(--azul-fundo)}
@@ -7447,11 +7355,6 @@ html[data-tema="v10"] .timeline.tl-per li.tl-card:has(details[open]){z-index:cal
 .zt-telde{white-space:nowrap}
 .cad-tel-de{font-style:normal}
 /* ══ F835 · ficha do caso mais enxuta (27.11.2026): linha do tempo numa linha de texto, mini agenda recolhida em "Próximo prazo" e a ⭐ na linha das ações ══ */
-html[data-tema="v10"] .ltc-k,html[data-tema="v10"] .ltc-t{display:inline;font-size:13px;margin:0}
-html[data-tema="v10"] .ltc-k::after{content:" · "}
-html[data-tema="v10"] .ltc-t{font-weight:500}
-html[data-tema="v10"] .ltc-bar{margin-top:8px}
-html[data-tema="v10"] .ltc-v .ltc-r{border:0;background:var(--p-cinza-2)}
 .ma-dt > summary{display:flex;align-items:baseline;gap:8px;cursor:pointer;list-style:none;font-size:13px;min-height:24px}
 .ma-dt > summary::-webkit-details-marker{display:none}
 .ma-dt > summary::after{content:"▾";margin-left:auto;color:var(--cinza-claro,var(--p-cinza-26))}
@@ -7489,12 +7392,6 @@ html[data-tema="v10"] .fab-sug{background:var(--azul)}
 @media (hover:hover) and (pointer:fine){html[data-tema="v10"] .fab-sug:hover{background:var(--azul);filter:brightness(.92)}}
 /* ── F839 · pontos restantes da revisão de estrutura visual (27.11.2026) ── */
 /* faixa de etapas mais baixa: o total desde o 1º contato sai de cima da trilha e vai à esquerda dela */
-html[data-tema="v10"] .app:not(.celular) .ltc{display:grid;grid-template-columns:128px minmax(0,1fr);column-gap:16px;align-items:center;padding:8px 16px 4px}
-html[data-tema="v10"] .app:not(.celular) .ltc > .ltc-k{display:block;align-self:end;line-height:1.25}
-html[data-tema="v10"] .app:not(.celular) .ltc > .ltc-k::after{content:none}
-html[data-tema="v10"] .app:not(.celular) .ltc > .ltc-t{display:block;align-self:start}
-html[data-tema="v10"] .app:not(.celular) .ltc > .ltc-bar{grid-column:2;grid-row:1/span 2}
-html[data-tema="v10"] .app:not(.celular) .ltc > .ltc-bar:first-child{grid-column:1/-1}
 /* caso no celular: botões do cabeçalho com alvo de toque de 44px */
 html[data-tema="v10"] .app.celular .det-topo .det-imp{width:44px;height:44px}
 /* Meu Dia: a conta do dia continua a frase do alto, na mesma linha */
@@ -7518,8 +7415,6 @@ html[data-tema="v10"] .app.celular .det-topo .det-imp{width:44px;height:44px}
   --p-rosa-1:#FDF2F9; --p-rosa-2:#F3DDEC; --p-rosa-3:#E7BEDA; --p-rosa-4:#D64570; --p-rosa-5:#A5187F;
 }
 /* F847 · trilho da fase atual no tom claro da própria fase; "sem data" em cinza */
-html[data-tema="v10"] .app .ltc .ltc-a .ltc-r{background:color-mix(in srgb,var(--c) 16%,var(--p-branco))}
-html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400}
 .lote-lista{max-height:40vh;overflow:auto;margin:8px 0;padding-left:18px}   /* F862 · Sem novidade em lote */
 /* F867 · linha enxuta das listas de casos (Paulo, 29.11.2026): nome com a espécie, previsão, data, atribuição e a estrela */
 @container (min-width:721px){
@@ -8146,7 +8041,6 @@ html[data-tema="v10"] .tr-ritos button,html[data-tema="v10"] .tr-houve{padding-l
 html .tl-tarefa .tf-prog{padding-left:calc(10px + 26px * var(--ponta-k));padding-right:calc(10px + 26px * var(--ponta-k))}
 :is(#painel-prazo,#painel-prazo-esq) .zl-acoes button{padding-left:calc(8px + 26px * var(--ponta-k));padding-right:calc(8px + 26px * var(--ponta-k))}
 html[data-tema="v10"] .caso-esq .lc-gestao .chip-acomp{padding-left:calc(8px + 20px * var(--ponta-k));padding-right:calc(8px + 20px * var(--ponta-k))}
-html[data-tema="v10"] .jn-atual{padding-left:calc(6px + 18px * var(--ponta-k));padding-right:calc(6px + 18px * var(--ponta-k))}
 html[data-tema="v10"] .esc-v12 .esc-pnl .esc-pill{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
 :is(#pcli,.esc-v12,.zp-notas) .pcl-dias .esp-it{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
 html[data-tema="v10"] .cx-topo .lc5-grade>.lc-conferir{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
@@ -8160,7 +8054,6 @@ html .per5 .chip-f{padding-left:calc(12px + 34px * var(--ponta-k));padding-right
 .app.dados-guardados .meio::before{padding-left:calc(10px + 22px * var(--ponta-k));padding-right:calc(10px + 22px * var(--ponta-k))}
 .ben-chip small{padding-left:calc(6px + 20px * var(--ponta-k));padding-right:calc(6px + 20px * var(--ponta-k))}
 .adm-para small{padding-left:calc(8px + 22px * var(--ponta-k));padding-right:calc(8px + 22px * var(--ponta-k))}
-html[data-tema="v10"] .jn-b.jn-a .jn-nome::after{padding-left:calc(6px + 18px * var(--ponta-k));padding-right:calc(6px + 18px * var(--ponta-k))}
 html[data-tema="v10"] .tr-alca{padding-left:calc(12px + 22px * var(--ponta-k));padding-right:calc(12px + 22px * var(--ponta-k))}
 html[data-tema="v10"] .caso-esq .linha-caso .lc-mais-pe.tr-alca{padding-left:calc(12px + 22px * var(--ponta-k));padding-right:calc(12px + 22px * var(--ponta-k))}
 html .faixa-prazos.fp5.fp5.fp5.fp5.fp5 .fp5-n{padding-left:calc(6px + 20px * var(--ponta-k));padding-right:calc(6px + 20px * var(--ponta-k))}
@@ -8704,6 +8597,65 @@ html[data-tema="v10"] .db>.db-cab.db-cab,html[data-tema="v10"] .db>.pcf-dt>.db-c
 html[data-tema="v10"] .db .db-cab.db-cab.db-cab :is(h3,.db-ant,.db-par){color:color-mix(in srgb,var(--db-cor) 70%,var(--p-cinza-42))}
 html[data-tema="v10"] .tq.tq>.tq-cab.tq-cab{--db-cor:var(--p-vermelho-23);color:color-mix(in srgb,var(--db-cor) 70%,var(--p-cinza-42));box-shadow:inset 0 -2px 0 var(--fd-prazo-linha,var(--p-vermelho-21))}
 html[data-tema="v10"] .app.celular .cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab{background:linear-gradient(100deg,color-mix(in srgb,var(--lc-cor) 28%,var(--p-branco)),color-mix(in srgb,var(--lc-cor) 5%,var(--p-branco)))}
+/* F1466 · linha do tempo em escala (projeto B, escolha do Paulo, 25.12.2026): 76px no computador e 40px no celular, como antes */
+html[data-tema="v10"] .app .ltc.jn-l{display:grid;grid-template-columns:168px minmax(0,1fr) auto;column-gap:16px;align-items:center;height:76px;padding:0 16px;box-sizing:border-box;overflow:visible;font-size:12px;line-height:16px;border:0;border-radius:0}
+.ltc-i{display:grid;align-content:center;white-space:nowrap;min-width:0;color:var(--p-cinza-28)}
+.ltc-i > *{overflow:hidden;text-overflow:ellipsis}
+.ltc-i b{font-size:14px;line-height:20px;font-weight:500;color:var(--ft)}
+.ltc-i .al{color:var(--p-vermelho-23)}
+.ltc-p{position:relative;height:56px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ltc-p > *{position:absolute;box-sizing:border-box}
+.ltc-r{left:0;right:0;top:22px;height:6px;border-radius:3px;pointer-events:none}
+.ltc-r0{-webkit-mask:repeating-linear-gradient(90deg,var(--p-cinza-44) 0 6px,transparent 6px 8px);mask:repeating-linear-gradient(90deg,var(--p-cinza-44) 0 6px,transparent 6px 8px)}
+.ltc-r1{clip-path:var(--corte)}
+.ltc-t,.ltc-h{top:0;height:16px;line-height:16px;font-size:12px;white-space:nowrap;pointer-events:none;color:var(--p-cinza-28);font-variant-numeric:tabular-nums}
+.ltc-t{transform:translateX(-50%)}
+.ltc-t.ltc-prev{transform:none}
+.ltc-t.ltc-dir{transform:translateX(-100%)}
+.ltc-m{top:16px;width:1px;height:18px;background:var(--p-cinza-6);pointer-events:none}
+.ltc-e{top:18px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--p-branco);border:3px solid var(--fc);pointer-events:none}
+.ltc-pino{top:2px;width:0;height:24px;pointer-events:none}
+.ltc-pin{display:block;width:18px;height:24px;margin-left:-9px;overflow:visible;filter:drop-shadow(0 1px 2px var(--p-cinza-12))}
+.ltc-pin path{fill:var(--p-vermelho-23)}
+.ltc-pin circle{fill:var(--p-branco)}
+.ltc-h{margin-left:12px;color:var(--p-vermelho-23);font-weight:500}
+.ltc-h.ltc-esq{margin-left:-12px;transform:translateX(-100%)}
+.ltc-c{top:16px;width:2px;height:18px;margin-left:-1px;border-radius:1px;background:var(--p-cinza-42);pointer-events:none}
+.ltc-p > [hidden],.ltc-l{display:none}
+/* o #x inexistente dá peso à regra: ela vence a barra do celular sem repetir a cadeia dela */
+.ltc-p > :is(.ltc-b,#x){all:unset;position:absolute;box-sizing:border-box;top:0;bottom:0;display:flex;align-items:flex-end;container-type:inline-size;font-size:12px;line-height:16px;color:var(--ft);white-space:nowrap}
+.ltc-p > button:is(.ltc-b,#x){cursor:pointer}
+.ltc-p > :is(.ltc-b,#x)::after{content:none}
+.ltc-p > :is(.ltc-v,#x){color:var(--p-cinza-28)}
+.ltc-p > :is(.ltc-a,#x){font-weight:500}
+.ltc-p > button:is(.ltc-b,#x):focus-visible{outline:2px solid var(--p-vermelho-23);outline-offset:2px;border-radius:4px}
+.ltc-p .jn-txt,.ltc-ab::after{height:20px}
+.ltc-p .jn-txt{display:block}
+.ltc-p .jn-st{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ltc-par .jn-txt::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--fc);margin:0 4px 1px 0}
+.ltc-p > :is(.jn-and,.ltc-on,.on) :is(.jn-txt,.ltc-ab)::after,.ltc-p > :is(.jn-and,.ltc-on,.on) .jn-txt{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+/* data a conferir ou faltando: o sinal fica na linha, no começo da fase */
+.ltc-p > :is(.ltc-cf,#x)::before{content:"!";position:absolute;top:16px;left:8px;width:18px;height:18px;border-radius:50%;background:var(--p-ambar-6);color:var(--p-ambar-13);font-size:12px;line-height:18px;font-weight:700;text-align:center}
+.ltc-cel > :is(.ltc-cf,#x)::before{top:12px;left:6px;width:14px;height:14px;line-height:14px}
+/* a fase estreita usa o nome curto; o nome inteiro segue para o leitor de tela */
+.ltc-ab::after{content:attr(data-a);display:none}
+@container (max-width:66px){.ltc-lg .ltc-ab::after{display:block}.ltc-p .ltc-lg .jn-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@container (max-width:48px){.ltc-md .ltc-ab::after{display:block}.ltc-p .ltc-md .jn-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+html[data-tema="v10"] .ltc .jn-tudo{margin-left:0}
+/* no celular, no lugar da barra INSS | CRPS | Judicial; o dedo lê a data e o ato numa linha, no lugar dos nomes */
+html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .caso-dir > .sub-menu.menu-andamentos.ltc-cel{display:block!important;width:auto!important;height:40px;margin:0 6px 6px;padding:0;background:none;border:0;border-radius:0;overflow:visible}
+html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .menu-andamentos.ltc-cel > .ltc-b{display:flex}
+.ltc-cel .ltc-r{top:16px}
+.ltc-cel .ltc-e{top:14px;width:10px;height:10px;margin-left:-5px;border-width:2px}
+.ltc-cel .ltc-pino{top:0}
+.ltc-cel .ltc-pin{width:15px;height:20px;margin-left:-8px}
+.ltc-cel .ltc-c{top:12px;height:14px}
+.ltc-cel .jn-txt,.ltc-cel .ltc-ab::after{height:16px;text-underline-offset:2px!important}
+.ltc-cel .ltc-par .jn-txt::before{content:none}
+.ltc-cel.ltc-vendo .ltc-l{display:block;left:0;right:0;bottom:0;height:16px;font-size:12px;line-height:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ft);pointer-events:none}
+.ltc-cel.ltc-vendo .ltc-b > *{visibility:hidden}
+@media (prefers-reduced-motion:no-preference){.ltc-nova .ltc-r1{animation:ltc-enche .7s ease-out both}}
+@keyframes ltc-enche{from{clip-path:inset(0 100% 0 0)}}
 </style>
 </head>
 <body>
@@ -8735,7 +8687,7 @@ html[data-tema="v10"] .app.celular .cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.89</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.90</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -11140,6 +11092,14 @@ function entregaDaExigencia(a){
   return dia;
 }
 // os fatos do caso: {fase da trilha, etapa (ou null: só marca a trilha), passos da trilha, data, quando (ordem), por}
+// F1466 · a data do ajuizamento conferida: o cadastro recebia a distribuição do recurso (2º grau) no lugar da ação. Vale a data mais antiga,
+// entre o cadastro e o DataJud, que caia no ano do número do processo; sem nenhuma, falta a data. al = o que a tela avisa [curto, por extenso]
+function ajuizamentoDe(k){
+  const cad = String(k.ajuizado_em||"").slice(0,10), num = soDig(k.processo), ano = num.length===20 ? num.slice(9,13) : "";
+  const dj = (num && datajudDe(k, num)) || {}, of = [dj.ajuizado_em, ...(dj.instancias||[]).map(i=>i.ajuizado_em)].map(d=>String(d||"").slice(0,10)).filter(Boolean);
+  const d = [cad, ...of].filter(x=>x && (!ano || x.slice(0,4)===ano)).sort()[0] || "";
+  return {d, al: d===cad ? null : cad ? [`cadastro: ${fmtBarra(cad)}`, `o cadastro diz ${fmtBarra(cad)}, conferir`] : d ? null : [`processo de ${ano||"ano ignorado"}`, `falta a data do ajuizamento${ano ? ` (processo de ${ano})` : ""}`]};
+}
 function fatosDaEtapa(k, ands){
   const fs = [], hj = hoje();
   const qSP = ts => `${dataSP(ts)}T${horaSP(ts)||"12:00"}`;
@@ -11155,12 +11115,18 @@ function fatosDaEtapa(k, ands){
     let sit = oid.startsWith("situacao:") ? oid.split(":").slice(2).join(":")
       : oid.startsWith("importado:") ? (t.match(/situa[çc][ãa]o:\s*([^.—]+?)\s*\./i)||[])[1] : null;
     if(sit){
-      sit = sit.trim(); const s = dsa(sit), q = qSP(a.criado_em), d = q.slice(0,10), por = `pela situação do PAT “${sit}”`;
+      sit = sit.trim(); const s = dsa(sit), q = qSP(a.criado_em), por = `pela situação do PAT “${sit}”`;
+      // F1466 · o andamento nasce no dia da coleta: a data do ato é a da tela do PAT (a última atualização da concluída, a última mensagem do
+      // INSS na exigência). Sem ela, col marca que a data é a da coleta
+      const b = Object.values(k.pat||{}).find(x=>x && soDig(x.protocolo)===soDig(oid.split(":")[1])), col = q.slice(0,10);
+      const of = !b ? "" : /conclu|deferid/.test(s) ? (/^CONCLU/.test(b.status||"") ? String(b.dataUltimaAtualizacao||"").slice(0,10) : "")
+        : /exig/.test(s) ? (b.comentarios||[]).filter(c=>c.incluidoPorServidor).map(c=>String(c.dataCriacao||"").slice(0,10)).filter(x=>x && x<=col).sort().pop() : "";
+      const d = of && of<=col ? of : col, x = d===of ? {} : {col:true};
       if(/conclu|deferid/.test(s)){ const res = /indeferid/.test(s) ? "indeferido" : /deferid/.test(s) ? "deferido" : null;
-        add("inss","decidido",["Decisão"],d,q,por,{resultado:res}); }
-      else if(/cumprimento de exig/.test(s)) add("inss","aguardando análise",["Em exigência","Exigência cumprida"],d,q,por);
-      else if(/exig/.test(s)) add("inss","em exigência",["Em exigência"],d,q,por);
-      else if(/analise/.test(s)) add("inss", comAnalise ? "aguardando análise" : "requerimento protocolado", ["Requerimento protocolado","Em análise"], d, q, por);
+        add("inss","decidido",["Decisão"],d,q,por,{resultado:res, ...x}); }
+      else if(/cumprimento de exig/.test(s)) add("inss","aguardando análise",["Em exigência","Exigência cumprida"],d,q,por,x);
+      else if(/exig/.test(s)) add("inss","em exigência",["Em exigência"],d,q,por,x);
+      else if(/analise/.test(s)) add("inss", comAnalise ? "aguardando análise" : "requerimento protocolado", ["Requerimento protocolado","Em análise"], d, q, por, x);
       continue;
     }
     // a comunicação da decisão sem a situação "Concluída - …"
@@ -11197,7 +11163,7 @@ function fatosDaEtapa(k, ands){
   if(faseDaEtapa(k)==="inss" && k.decisao_em && (!k.der || k.decisao_em>=k.der))
     add("inss","decidido",["Decisão"],k.decisao_em,`${k.decisao_em}T00:00`,"pela decisão registrada no caso",{resultado:k.resultado||null});
   // ── a agenda: perícia e avaliação social (INSS ou juízo) e a sessão de julgamento do CRPS
-  const jud0 = k.ajuizado_em || "9999-12-31";
+  const ajz = ajuizamentoDe(k).d, jud0 = ajz || "9999-12-31";
   for(const e of (D.eventos||[])){
     if(e.caso_id!==k.id || e.status==="cancelada") continue;
     const tipo = String(e.tipo||""), dia = dataSP(e.data_hora); if(!dia) continue;
@@ -11212,13 +11178,13 @@ function fatosDaEtapa(k, ands){
     if(jud){
       // a perícia judicial marcada é o estado de agora: vale mais que a contestação juntada depois da designação
       if(marcada) add("judicial","perícia designada",["Perícia médica designada","Perícia designada","Perícia técnica ou audiência"],reg.slice(0,10),`${hj}T23:59`,`pela perícia judicial marcada para ${fmtBarra(dia)}`,{comData:true});
-      else { add("judicial",null,["Perícia médica designada","Perícia designada"],reg.slice(0,10),reg,"");   // F236 · a designação tem a data dela
+      else { add("judicial",null,["Perícia médica designada","Perícia designada"],reg.slice(0,10),reg,"",e.criado_em ? {} : {col:true});   // F236 · a designação tem a data dela
         add("judicial","perícia realizada",feita?["Perícia realizada"]:[],dia,qSP(e.data_hora),`pela perícia judicial de ${dCurta(dia)}${feita?"":", sem confirmação"}`,{comData:true}); }
     } else {
       const ag = soc ? ["Avaliação social agendada"] : ["Perícia agendada","Perícia médica agendada"];
       const fe = soc ? ["Avaliação social realizada"] : ["Perícia realizada","Perícia médica realizada"];
       if(marcada) add("inss","aguardando perícia",ag,reg.slice(0,10),reg,`pelo agendamento ${doPat?"no PAT ":""}de ${dCurta(reg.slice(0,10))}: ${oq} em ${fmtBarra(dia)}`,{comData:true});
-      else { add("inss",null,ag,reg.slice(0,10),reg,"");   // F236 · o agendamento tem a data dele
+      else { add("inss",null,ag,reg.slice(0,10),reg,"",e.criado_em ? {} : {col:true});   // F236 · o agendamento tem a data dele
         add("inss","perícia realizada",feita?fe:[],dia,qSP(e.data_hora),`pela ${oq} de ${dCurta(dia)}${feita?"":", sem confirmação de comparecimento"}`,{comData:true}); }
     }
   }
@@ -11261,7 +11227,7 @@ function fatosDaEtapa(k, ands){
       if(x) add("judicial", x.etapa, x.passos, d, `${d}T00:00`, `pelo movimento “${curto(x.parte)}” do DataJud`, {mover:x.mover});
     }
   }
-  if(k.ajuizado_em) add("judicial","ação distribuída",["Ação distribuída","Impetração"],k.ajuizado_em,`${k.ajuizado_em}T00:00`,"pela data do ajuizamento");
+  if(ajz) add("judicial","ação distribuída",["Ação distribuída","Impetração"],ajz,`${ajz}T00:00`,"pela data do ajuizamento");
   return fs;
 }
 // a etapa que os fatos propõem: o fato mais novo da fase do caso. velha = contradiz a etapa marcada;
@@ -11293,14 +11259,14 @@ function decisaoDoInss(k, ands){
   const corte = fs.filter(f=>f.fase!=="inss" && f.fase!=="peticao_inicial").map(f=>f.data).sort()[0] || "9999-12-31";   // F236
   const dec = fs.filter(f=>f.fase==="inss" && f.etapa==="decidido" && f.data<=corte).sort((a,b)=>a.quando<b.quando?-1:a.quando>b.quando?1:0);
   const r = dec.filter(f=>f.resultado).pop();
-  if(r) return {data:r.data, resultado:r.resultado};
+  if(r) return {data:r.data, resultado:r.resultado, ...(r.col ? {apr:true} : {})};   // apr · a data é a da coleta ou a da anotação, e não a da decisão
   const notas = ands.filter(a=>a && a.caso_id===k.id && (a.origem==="todo"||a.origem==="app") && dataSP(a.criado_em)<=corte)
     .sort((a,b)=>String(b.criado_em).localeCompare(String(a.criado_em)));
   for(const a of notas){ const m = dsa(a.texto).match(RX_NOTA_DECISAO);
     if(!m) continue;
     // F236 · a data escrita na nota ("indeferido em 09.10.2026") vale mais que o dia da anotação, se não for depois dele
     const dm = String(a.texto||"").match(/\b(?:em|de)\s+(\d{2})[\/.](\d{2})[\/.](\d{4})\b/), dn = dataSP(a.criado_em), de = dm ? `${dm[3]}-${dm[2]}-${dm[1]}` : null;
-    return {data: de && de<=dn ? de : dn, resultado:/^(indef|negad)/.test(m[1]) ? "indeferido" : "deferido"}; }
+    return {data: de && de<=dn ? de : dn, resultado:/^(indef|negad)/.test(m[1]) ? "indeferido" : "deferido", ...(de && de<=dn ? {} : {apr:true})}; }
   if(dec.length) return {data:dec[dec.length-1].data, resultado:null};
   if(k.resultado && k.decisao_em && corte!=="9999-12-31" && k.decisao_em<corte) return {data:k.decisao_em, resultado:k.resultado};
   return null;
@@ -28473,7 +28439,7 @@ function pintarFicha(){
         // F155 · o comentário fixo atravessa as duas colunas, em itálico, logo
         // acima delas: é a primeira coisa que se lê ao abrir o caso
         ? `${faixaFixo(k) /* F1249 · o comentário fixo no alto do caso, em destaque (pedido do Paulo, 13.12.2026) */}${ehPreCaso(k) ? "" /* F1171 · o caso em formação dispensa o cartão da espécie */ : cartaoDoCaso(k)}${iaNoCartao(k) ? "" : barraPergunteIA(k) /* F1248 · abaixo do cartão da espécie (pedido do Paulo, 13.12) */}<div class="caso-2col caso-3col${!celular() && dirOculta() ? " dir-oculta" : !celular() && esqOculta() ? " esq-oculta" : ""}">${semMenu && !esqOculta() ? `<button type="button" class="caso-dir-alca" aria-expanded="${!dirOculta()}" title="${dirOculta() ? "mostrar os andamentos" : "recolher os andamentos"}" onclick="dirAlternar()"><span aria-hidden="true">${dirOculta() ? "‹" : "›"}</span><span class="sr-only">${dirOculta() ? "Mostrar os andamentos" : "Recolher os andamentos"}</span></button>` : ""}<aside class="caso-esq" aria-label="O caso">${/* F278 · três colunas (pedido do Paulo, 25.10.2026): o caso à esquerda, os andamentos no meio e os prazos à direita; com o WhatsApp aberto, os prazos descem para baixo do caso */""}${/* F1099 · Prazos e tarefas no lugar da espécie; o Próximo passo saiu (pedido do Paulo, 05.12.2026) */""}${quadroTarefas(k)}${caixaArquivos(k) /* F1249 · cartão Arquivos abaixo de Prazos e tarefas */}${quadroAnalises(k)}${ehPreCaso(k) ? cartaoDocsImprimir(k) : botaoEncerrarEsq(k) /* F1411 · no caso, o Encerrar fecha a coluna */}${(h=>h && !lcNivel(k.id) ? h.replace('<section class="outras-abas"', '<section class="outras-abas" hidden') : h)(painelOutrasAbas(k))}${quadroDoAtendimento(k)}</aside>
-           <div class="caso-dir${v10 && aba==="escritorio" && dashLigado() ? " db-recolhido" : ""}">${semMenu && !dirOculta() ? `<button type="button" class="caso-esq-alca" aria-expanded="${!esqOculta()}" title="${esqOculta() ? "mostrar os prazos e o cartão do caso" : "recolher os prazos e o cartão do caso"}" onclick="esqAlternar()"><span aria-hidden="true">${esqOculta() ? "›" : "‹"}</span><span class="sr-only">${esqOculta() ? "Mostrar os prazos e o cartão do caso" : "Recolher os prazos e o cartão do caso"}</span></button>` : ""}${bannerAClassificar(k)}${semMenu ? "" : menu}${v10Cel ? alertaVencidoCel(k) : ""}${/* F242 · as abas vêm antes do campo de escrever, e nas abas dos portais (INSS, Recurso, Judicial) o campo some: lá não se escreve andamento (pedido do Paulo, 18.10.2026) */""}${/^(inss|crps|cnj)$/.test(aba) || (v10 && aba==="escritorio" && dashLigado()) ? "" : composerCaso(k)}${/* F486 · o cartão do Escritório fica abaixo do campo de escrever (pedido do Paulo, 09.11.2026) */""}${v10 && aba==="escritorio" && dashLigado() ? dashboardLado(k, andsVis, painelDaAba()) : painelDaAba()}</div>${(faixaPrazos(k), "")/* F666 · o quadro saiu do Caso (fica no menu Prazos); a lista segue montada para a janela lateral do prazo */}</div>`
+           <div class="caso-dir${v10 && aba==="escritorio" && dashLigado() ? " db-recolhido" : ""}">${semMenu && !dirOculta() ? `<button type="button" class="caso-esq-alca" aria-expanded="${!esqOculta()}" title="${esqOculta() ? "mostrar os prazos e o cartão do caso" : "recolher os prazos e o cartão do caso"}" onclick="esqAlternar()"><span aria-hidden="true">${esqOculta() ? "›" : "‹"}</span><span class="sr-only">${esqOculta() ? "Mostrar os prazos e o cartão do caso" : "Recolher os prazos e o cartão do caso"}</span></button>` : ""}${bannerAClassificar(k)}${semMenu ? "" : v10Cel ? linhaTempoCel(k, menu) : menu}${v10Cel ? alertaVencidoCel(k) : ""}${/* F242 · as abas vêm antes do campo de escrever, e nas abas dos portais (INSS, Recurso, Judicial) o campo some: lá não se escreve andamento (pedido do Paulo, 18.10.2026) */""}${/^(inss|crps|cnj)$/.test(aba) || (v10 && aba==="escritorio" && dashLigado()) ? "" : composerCaso(k)}${/* F486 · o cartão do Escritório fica abaixo do campo de escrever (pedido do Paulo, 09.11.2026) */""}${v10 && aba==="escritorio" && dashLigado() ? dashboardLado(k, andsVis, painelDaAba()) : painelDaAba()}</div>${(faixaPrazos(k), "")/* F666 · o quadro saiu do Caso (fica no menu Prazos); a lista segue montada para a janela lateral do prazo */}</div>`
         : `${menu}${blocoFatos(k)}${/* F236 · o que o atendimento decidiu vale também no clássico, o visual padrão da equipe */""}${quadroDoAtendimento(k, true)}${painelDaAba()}`);
           function painelDaAba(){ return aba==="cnj" ? abaComProcessos(k, "cnj", ()=>painelCNJ(k, andsVis)) : aba==="crps" ? abaComProcessos(k, "crps", ()=>painelCRPS(k))
             : aba==="inss" ? abaComProcessos(k, "inss", ()=>painelINSS(k, andsVis))
@@ -50801,62 +50767,202 @@ function blocoFatos(k){
 }
 // F670 · linha do tempo do caso (protótipo do Base44 aprovado pelo Paulo, 21.11.2026): total desde o 1º contato e a barra
 // das fases na cor de cada uma, com o ano em que começou. Tudo lido do que já está gravado; nada se digita aqui.
-// F674 · a fase em curso enche pelo tempo decorrido sobre a duração média medida (mín. 15%, teto 90%; sem média, 50% sem número)
-function pctFase(k, f, desde){
+// F1466 · projeto B, Escala de tempo (escolha do Paulo, 25.12.2026): uma linha contínua em que a distância é o tempo real, do primeiro
+// contato à previsão da fase atual, com um ponto por ato e o alfinete em hoje. No celular ocupa o lugar da barra INSS | CRPS | Judicial.
+// duração média medida da fase, em dias (F674); 0 = sem média
+function mediaFase(k, f){
   const esp = String(k.especie||"").replace(/\D/g,"").slice(0,2);
-  const med = f==="inss" ? (/^(31|32|91|92)$/.test(esp) ? 18 : /^(87|88)$/.test(esp) ? 30 : esp ? 45 : 0)
+  return f==="inss" ? (/^(31|32|91|92)$/.test(esp) ? 18 : /^(87|88)$/.test(esp) ? 30 : esp ? 45 : 0)
     : f==="conselho" ? 425 : f==="judicial" ? (/^jef/.test(ritoDe(k, "judicial")||"") ? 274 : 0) : 0;
-  const dias = desde ? diasEntreIso(String(desde).slice(0,10), hoje()) : NaN;
-  if(!med || !(dias>=0)) return {p:50, mostra:false};
-  return {p: Math.round(Math.min(90, Math.max(15, dias/med*100))), mostra:true};
 }
-function linhaTempoCaso(k){
-  if(!ehPrev(k) || ehPreCaso(k)) return "";
-  const ano = s => (/^\d{4}/.exec(String(s||""))||[""])[0];
-  const fs = jornadaFases(k), st = f => (fs.find(x=>x.f===f)||{}).st;
+const LTC_FASE = {escritorio:{...COR_FASE.escritorio, a:"Esc."}, inss:COR_FASE.inss, conselho:COR_FASE.conselho, judicial:{...COR_FASE.judicial, a:"Jud."},
+  implantacao:{...COR_EXEC, n:"Implantação", a:"Impl."}, honorarios:{...COR_FASE.escritorio, n:"Honorários", a:"Honor."}};
+const ltcDia = d => Math.floor(Date.parse(d+"T12:00Z")/864e5), ltcIso = n => new Date(n*864e5+432e5).toISOString().slice(0,10);
+const ltcMes = d => `${["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"][+d.slice(5,7)-1]}/${d.slice(2,4)}`;
+const ltcDias = n => `${n} ${n===1?"dia":"dias"}`;
+// o começo de cada fase, conferido contra a fonte oficial. A data que não se sustenta não entra na linha: al diz o que conferir
+function iniciosDasFases(k){
+  const d10 = s => String(s||"").slice(0,10), telas = telasPat(k), rec = b => /^(TREC|RECESP)$/.test(b.siglaServico||"") || /recurso/i.test(b.nomeServico||"");
+  // só o pedido de benefício tem DER: a revisão, o acerto do CNIS e o recurso têm a data deles
+  const ped = telas.filter(b=>!rec(b) && !/^CANCEL/.test(b.status||"") && !/revis|atualizar|apura|validar|encaminhamento|calcular/i.test(b.nomeServico||"")).map(b=>d10(b.dataEntradaRequerimento)).filter(Boolean).sort();
+  const prot = [k.ro_protocolado_em, k.re_protocolado_em, ...telas.filter(rec).map(b=>b.dataEntradaRequerimento)].map(d10).filter(Boolean).sort();
+  const evs = crpsBlocos(k).filter(b=>!corMarca(k, "adv", "nup", soDig(b.nup))).flatMap(b=>b.eventos||[]).map(e=>d10(CRPS.dataParaISO(e.data))).filter(Boolean);
+  const conselho = {d:[...prot, ...evs].sort()[0]||""}, judicial = ajuizamentoDe(k), der = d10(k.der), inss = {d:der || ped[0] || ""};
+  const dia = d => ltcDia(d), perto = ped.filter(d=>der && Math.abs(dia(d)-dia(der))<=120).pop();
+  if(der && !ped.includes(der)){
+    if(prot.includes(der)){ inss.d = ped.filter(d=>d<der)[0] || ""; inss.al = ["DER é a data do recurso", `a DER do cadastro (${fmtBarra(der)}) é a data do recurso`]; }
+    else if(perto) inss.al = [`PAT: ${fmtBarra(perto)}`, `o PAT registra o pedido em ${fmtBarra(perto)}`]; }
+  if(inss.d && !inss.al) inss.al = conselho.d && inss.d>conselho.d ? ["DER posterior ao recurso", "DER posterior ao recurso, conferir"] : judicial.d && inss.d>judicial.d ? ["DER posterior à ação", "DER posterior ao ajuizamento, conferir"] : null;
+  return {inss, conselho, judicial};
+}
+let ltcM = {}, ltcSel = {};   // o modelo desenhado de cada caso e a fase clicada
+function modeloTempo(k, cel){
+  if(!ehPrev(k) || ehPreCaso(k)) return null;
+  const d10 = s => !s ? "" : String(s).length>10 ? dataSP(s) : String(s), jorn = jornadaFases(k);
   const pg = (D.pagamentos||[]).filter(p=>p.caso_id===k.id);
-  const pago = pg.filter(p=>p.status!=="aberto" && p.pago_em).map(p=>p.pago_em).sort();
-  const impl = !!k.dib || /^(pagamento|encerrado)$/.test(k.fase||"");
+  const pago = pg.filter(p=>p.status!=="aberto" && p.pago_em).map(p=>d10(p.pago_em)).sort();
+  const enc = k.fase==="encerrado", ref = (enc && d10(k.encerrado_em)) || hoje(), dec = decisaoDoInss(k), ini = iniciosDasFases(k);
   // F982 · depois de fusão ou de número levado, o início é o mais antigo entre este caso, os casos fundidos nele e os que
   // dividem com ele um número (NB, protocolo, NUP, processo); a DER também é contato
   const prim = x => andsDoCaso(x).filter(a=>!a.excluir).map(a=>a.criado_em).filter(Boolean).sort()[0];
   const meus = new Set(Object.values(numerosDoCaso(k)).flat().map(soDig).filter(Boolean));
   const ligados = (D.casosDoCliente.get(k.cliente_id)||[]).concat((D.fundidos||[]).filter(x=>x.cliente_id===k.cliente_id)).filter(x=>x.id!==k.id && ((((x.arquivados||{}).fundido||{}).para===k.id)
     || Object.values(numerosDoCaso(x)).flat().some(n=>meus.has(soDig(n)))));
-  const cli = D.cliPorId.get(k.cliente_id) || {}, ini = [prim(k), k.der, ...ligados.flatMap(x=>[prim(x), x.criado_em, x.der])].filter(Boolean).sort()[0]   // F670b · o início é a primeira anotação
-    || [cli.criado_em, k.criado_em].filter(Boolean).sort()[0];
-  const a0 = {escritorio:ini, inss:k.der, conselho:k.ro_protocolado_em, judicial:k.ajuizado_em};
-  const segs = [
-    ["escritorio", st("escritorio"), ano(ini), 2],
-    ["inss", st("inss"), ano(k.der), 1.6],
-    ["conselho", st("conselho"), ano(k.ro_protocolado_em), 1],
-    ["judicial", st("judicial"), ano(k.ajuizado_em), 2.4],
-    ["implantacao", impl ? "f" : "v", ano(k.dib), 1],
-    ["honorarios", pg.length && pago.length===pg.length ? "f" : pago.length ? "a" : "v", ano(pago[0]), 1.4]];
-  const COR = {implantacao:["#6B3FA0","Implantação"], honorarios:["#0E5C58","Honorários"]};
-  // F670c · a barra é a própria fila das fases: cada fase do processo é o botão que abre o seu cartão (decisão do Paulo, 21.11)
+  const cli = D.cliPorId.get(k.cliente_id) || {}, ini0 = d10([prim(k), ini.inss.d, ...ligados.flatMap(x=>[prim(x), x.criado_em, iniciosDasFases(x).inss.d])].filter(Boolean).sort()[0]   // F670b · o início é a primeira anotação
+    || [cli.criado_em, k.criado_em].filter(Boolean).sort()[0]) || ref;
+  // a primeira anotação do escritório: o andamento dos portais pode ser anterior ao contrato
+  const esc0 = d10([k, ...ligados].flatMap(x=>andsDoCaso(x).filter(a=>!a.excluir && !/^(pje|pat|crps|djen)$/.test(a.origem||"")).map(a=>a.criado_em)).filter(Boolean).sort()[0]);
+  // os atos: apenas os que têm fonte com data (portais, agenda e documentos). A marca feita à mão na trilha guarda o dia do clique, e o
+  // andamento sem a data do ato guarda o dia da coleta (col): nenhum dos dois entra
+  const houve = jorn.filter(x=>x.st==="f" || x.st==="a").map(x=>x.f), atos = [], fatos = fatosDaEtapa(k, andsDoCaso(k)).filter(x=>!x.col && x.data<=ref);
+  const esp = [k.re_protocolado_em, ...telasPat(k).filter(b=>b.siglaServico==="RECESP").map(b=>b.dataEntradaRequerimento), ...fatos.filter(x=>x.passos.includes("Recurso especial protocolado")).map(x=>x.data)].filter(Boolean).map(d=>String(d).slice(0,10)).sort()[0] || "9999";
+  for(const f of houve) for(const e of [...new Set(f==="conselho" ? [...TRILHAS.crps_junta.e, ...TRILHAS[ritoDe(k, f)].e] : TRILHAS[ritoDe(k, f)].e)].map(lerEtapaTrilha)){   // o caso na Câmara passou pela Junta
+    if(/^(Requerimento protocolado|Ação distribuída|Impetração)$/.test(e.n) || (f==="inss" && e.n==="Decisão")) continue;   // o começo e a decisão entram adiante, com a data conferida
+    // o mesmo acórdão do e-Recursos servia à Junta e à Câmara: antes do recurso especial é da Junta; depois, da Câmara
+    const d = fatos.filter(x=>x.fase===f && x.passos.includes(e.n) && (!/C[âa]mara/.test(e.n) || x.data>=esp) && (!/Junta/.test(e.n) || x.data<=esp)).map(x=>x.data).sort()[0];
+    if(d) atos.push({d, f, n:e.n}); }
+  for(const x of fatos) if(x.etapa==="perícia realizada" && !x.passos.length && houve.includes(x.fase)) atos.push({d:x.data, f:x.fase, n:"Perícia marcada, sem confirmação"});
+  if(dec && dec.data<=ref) atos.push({d:dec.data, f:"inss", n:`${dec.resultado ? `Benefício ${dec.resultado==="deferido" ? "concedido" : dec.resultado}` : "Decisão do INSS"}${dec.apr ? " (data da anotação)" : ""}`});
+  const impl = k.fase==="pagamento" || atos.some(a=>/implanta/i.test(a.n)) || (!!k.dib && (enc || k.fase==="outro" || (dec||{}).resultado==="deferido"));   // a DIB sozinha não diz que o benefício foi implantado
+  const de = {inss:ini.inss.d, conselho:ini.conselho.d, judicial:ini.judicial.d, implantacao:atos.filter(a=>/implanta/i.test(a.n)).map(a=>a.d).sort()[0]};
+  const ult = houve.map(f=>de[f]).filter(Boolean).sort().pop() || ""; de.honorarios = pago.find(d=>d>=ult);   // a parcela paga antes da última fase não abre os honorários
+  de.escritorio = [ini0, esc0, ...atos.map(a=>a.d), ...houve.map(f=>de[f])].filter(Boolean).sort()[0];
+  const S = [...houve, ...(impl ? ["implantacao"] : []), ...(de.honorarios ? ["honorarios"] : [])].map(f=>{ const i = de[f]||""; return {f, i: i>ref ? "" : i, al:(ini[f]||{}).al, ...(f==="escritorio" && esc0 ? {esc:esc0} : {})}; });
+  S.forEach((p,j)=>{ if(p.i) return;   // sem data cadastrada: o lugar é o meio entre as vizinhas, e o quadro diz que falta a data
+    const a = ltcDia(S[j-1].i), b = ltcDia((S.slice(j+1).find(x=>x.i && x.i>=S[j-1].i)||{}).i || ref); p.sd = true; p.i = ltcIso(Math.round((a+b)/2)); });
+  const at = enc ? null : k.fase==="pagamento" ? S[S.length-1] : S.find(p=>(jorn.find(x=>x.f===p.f)||{}).st==="a");
+  S.sort((a,b)=>a.i<b.i?-1:a.i>b.i?1:0);
+  const dI = S.find(p=>p.f==="inss"); if(dI && dec && dec.apr && !dI.al) dI.al = ["fim: data da anotação", "a data da decisão é a da anotação, conferir"];
+  const acordao = atos.filter(a=>a.f==="conselho" && /ac[óo]rd[ãa]o/i.test(a.n)).map(a=>a.d).sort().pop();
+  S.forEach((p,j)=>{ p.at = p===at; p.h = mediaFase(k, p.f);
+    p.par = !p.at && !enc && (p.f==="judicial" ? !!trilhaParalela(k) : p.f==="conselho" && !acordao && !faseEncerrada(k,"crps") && !impl);
+    const o = p.f==="inss" && dec ? dec.data : p.f==="conselho" ? acordao : "";
+    p.o = p.at || p.par ? ref : o && o>=p.i ? o : (S[j+1]||{}).i || ref; });
+  // o começo da fase também é ato, quando a trilha não o trouxe
+  const COM = {inss:"Requerimento ao INSS (DER)", conselho:"Recurso protocolado", judicial:"Ação ajuizada", honorarios:"Honorários recebidos"};
+  S.forEach(p=>{ if(!p.sd && COM[p.f] && !atos.some(a=>a.f===p.f && a.d===p.i)) atos.push({d:p.i, f:p.f, n:COM[p.f]}); });
+  if(esc0 && esc0<=ref) atos.push({d:esc0, f:"escritorio", n:"Primeira anotação do escritório"});
+  if(!atos.some(a=>a.d===S[0].i)) atos.push({d:S[0].i, f:S[0].f, n:"Primeiro registro do caso"});
+  atos.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  const fut = enc ? [] : [...jorn.filter(x=>x.st==="v").map(x=>x.f), ...(impl ? [] : ["implantacao"]), ...(de.honorarios ? [] : ["honorarios"])];
+  const t0 = ltcDia(S[0].i), r = ltcDia(ref), pv = at && !at.sd && at.h ? ltcDia(at.i)+at.h : 0, prev = pv>r ? pv : 0;
+  const t1 = prev || r+Math.max(1, Math.round((r-t0)*.03)), Z = fut.length ? 100-Math.min(cel || S.length<2 ? 56 : 44, (cel?14:11)*fut.length) : 100;
+  // a largura é o tempo; a fase curta recebe o mínimo para o nome caber, e as outras cedem na proporção
+  const b = [...S.map(p=>ltcDia(p.i)), t1], min = Math.min(cel?11:8, Z/S.length), w = S.map((p,j)=>Z*(b[j+1]-b[j])/(t1-t0)), fixo = new Set();
+  for(let v=0; v<S.length; v++){ const curtas = w.map((_,j)=>j).filter(j=>!fixo.has(j) && w[j]<min); if(!curtas.length) break;
+    curtas.forEach(j=>{ w[j] = min; fixo.add(j); });
+    const livre = w.filter((_,j)=>!fixo.has(j)).reduce((a,x)=>a+x, 0), cabe = Z-min*fixo.size; w.forEach((x,j)=>{ if(!fixo.has(j)) w[j] = x*cabe/livre; }); }
+  const x = [0]; w.forEach(v=>x.push(x[x.length-1]+v)); fut.forEach((f,j)=>{ S.push({f, fut:true}); x.push(Z+(100-Z)*(j+1)/fut.length); });
+  const m = {id:k.id, cel, S, x, b, atos, enc, ref, Z, prev: prev ? ltcIso(prev) : "", at: at ? S.indexOf(at) : -1};
+  m.hj = ltcX(m, r);
+  { const a = new Date(S[0].i+"T12:00Z"), h = new Date(ref+"T12:00Z"), n = (h.getUTCFullYear()-a.getUTCFullYear())*12 + h.getUTCMonth()-a.getUTCMonth() - (h.getUTCDate()<a.getUTCDate()?1:0), y = Math.floor(n/12), q = n%12;
+    m.tot = [y ? `${y} ${y>1?"anos":"ano"}` : "", q ? `${q} ${q>1?"meses":"mês"}` : ""].filter(Boolean).join(" e ") || "menos de um mês"; }
+  return m;
+}
+// da data para a posição na linha e da posição para a data
+function ltcX(m, d){ const n = m.b.length-1; let j = 0; while(j<n-1 && m.b[j+1]<=d) j++;
+  return m.x[j]+(m.x[j+1]-m.x[j])*Math.min(1, (d-m.b[j])/Math.max(1, m.b[j+1]-m.b[j])); }
+function ltcData(m, v){ const n = m.b.length-1; let j = 0; while(j<n-1 && m.x[j+1]<=v) j++;
+  return [ltcIso(Math.round(m.b[j]+(m.b[j+1]-m.b[j])*(v-m.x[j])/(m.x[j+1]-m.x[j]))), j]; }
+// o que o quadro diz: três linhas no computador, uma no celular (l)
+function ltcAgora(m){
+  const p = m.S[m.at], total = `${m.tot} no total`;
+  if(!p) return {f:m.S[0].f, a: m.enc ? "Caso encerrado" : "Em andamento", b: `${m.enc ? "em" : "desde"} ${fmtBarra(m.enc ? m.ref : m.S[0].i)}`, c:total};
+  const n = LTC_FASE[p.f].n;
+  return p.sd ? {f:p.f, a:n, b:"sem data de início", c:total} : {f:p.f, a:`${n} há ${ltcDias(ltcDia(m.ref)-ltcDia(p.esc||p.i))}`, b:`desde ${fmtBarra(p.esc||p.i)}`, c:total};
+}
+function ltcDaFase(m, j){
+  const p = m.S[j], n = LTC_FASE[p.f].n;
+  if(p.fut) return {f:p.f, j, fut:true, a:n, b:"fase futura", c:"", l:`${n}: fase futura`};
+  const [av, ex] = p.al||[""];   // o aviso ocupa o lugar da duração habitual; por extenso, na dica e na linha do celular
+  if(p.sd) return {f:p.f, j, a:n, b:"sem data de início", c:av, al:!!av, t:ex, l:`${n}: ${ex||"sem data de início"}`};
+  if(p.esc) return {f:p.f, j, a:n, b:`desde ${fmtBarra(p.esc)}`, c:"primeira anotação", l:`${n}: desde ${fmtBarra(p.esc)}`};
+  const d = ltcDia(p.o)-ltcDia(p.i), corre = p.at || p.par, mais = !!p.h && d>p.h;
+  return {f:p.f, j, a:`${n}: ${ltcDias(d)}`, b: corre ? `em curso desde ${fmtBarra(p.i)}` : `${p.i.slice(0,4)===p.o.slice(0,4) ? fmtBarra(p.i).slice(0,5) : fmtBarra(p.i).slice(0,6)+p.i.slice(2,4)} a ${fmtBarra(p.o)}`,
+    c: av || (p.h ? `habitual: ${p.h} dias` : ""), al:mais || !!av, t:ex, l: ex ? `${n}: ${ex}` : `${n}: ${ltcDias(d)}${p.h ? `, habitual ${p.h}` : ""}`};
+}
+function ltcDoPonto(m, v, larg){
+  if(v>=m.Z && m.Z<100) return ltcDaFase(m, Math.min(m.S.length-1, m.x.findLastIndex(x=>x<=v)));
+  let [d, j] = ltcData(m, v), vx = v;
+  const perto = m.atos.map(a=>[Math.abs(ltcX(m, ltcDia(a.d))-v)*larg/100, a]).sort((a,b)=>a[0]-b[0])[0];
+  if(perto && perto[0]<7){ d = perto[1].d; j = m.S.findIndex(p=>p.f===perto[1].f); vx = ltcX(m, ltcDia(d)); }
+  if(d>m.ref) return {f:m.S[j].f, j, v:vx, a:fmtBarra(d), b: m.prev ? "previsão" : "depois de hoje", c: m.prev ? `fim da fase em ${ltcMes(m.prev)}` : "", l: m.prev ? `${LTC_FASE[m.S[m.at].f].n}: fim previsto em ${ltcMes(m.prev)}` : fmtBarra(d)};
+  const u = m.atos.filter(a=>a.d<=d).pop(), mesmo = m.atos.filter(a=>a.d===u.d), n = [...new Set(mesmo.map(a=>a.n))].join(" e ");
+  return {f:m.S[j].f, j, v:vx, a:fmtBarra(d), b:n, c: u.d===d ? LTC_FASE[u.f].n : `em ${fmtBarra(u.d)}`, l:`${fmtBarra(u.d)}: ${n}`};
+}
+const LTC_PIN = `<svg class="ltc-pin" viewBox="0 0 18 24" aria-hidden="true"><path d="M9 24C7 19 .8 15.2.8 8.8a8.2 8.2 0 0 1 16.4 0C17.2 15.2 11 19 9 24z"/><circle cx="9" cy="8.8" r="3.3"/></svg>`;
+// a pista: a linha, os meses, os pontos dos atos, o alfinete e os nomes. bt = o botão que cada fase já tinha (a navegação não muda)
+function ltcPista(m, bt){
+  const {S, x, Z, hj, cel} = m, C = p => LTC_FASE[p.f].c, pc = v => +v.toFixed(2);
+  const grad = cor => `linear-gradient(90deg,${S.map((p,j)=>`${cor(p)} ${pc(j ? x[j]+1.5 : 0)}%,${cor(p)} ${pc(j<S.length-1 ? x[j+1]-1.5 : 100)}%`).join(",")})`;
+  const claro = grad(p=>p.fut ? "var(--p-cinza-4)" : `color-mix(in srgb,${C(p)} 34%,var(--p-branco))`), cheio = grad(p=>p.fut ? "var(--p-cinza-4)" : p.sd ? `color-mix(in srgb,${C(p)} 34%,var(--p-branco))` : C(p));
+  const t0 = m.b[0], t1 = m.b[m.b.length-1], esq = (m.prev && Z-hj<9) || hj>92, marcas = [];
+  if(!cel){ const vao = t1-t0, passo = vao<=120 ? 1 : vao<=600 ? 3 : vao<=1500 ? 6 : 12, ini = ltcIso(t0); let ult = -9;
+    for(let a = +ini.slice(0,4), q = 0; ; q += passo){ const d = `${a+Math.floor(q/12)}-${String(q%12+1).padStart(2,"0")}-01`, n = ltcDia(d); if(n>=t1) break; if(n<=t0) continue;
+      const v = ltcX(m, n); if(v<3 || v-ult<9 || v>Z-(m.prev?6:3) || (esq ? v>hj-10 && v<hj+4 : v>hj-5 && v<hj+10)) continue;
+      ult = v; marcas.push(`<span class="ltc-m" style="left:${pc(v)}%"></span><span class="ltc-t" style="left:${pc(v)}%">${passo===12 ? d.slice(0,4) : ltcMes(d)}</span>`); }
+    if(m.prev) marcas.push(`<span class="ltc-t ltc-prev${Z>85 ? " ltc-dir" : ""}" style="left:${pc(Z)}%">previsão ${ltcMes(m.prev)}</span>`); }
+  let uv = -9; const pontos = m.atos.map(a=>{ const v = ltcX(m, ltcDia(a.d)); if(v-uv<(cel?3:1.8)) return ""; uv = v;   // atos no mesmo lugar viram um ponto; o quadro diz cada um
+    return `<span class="ltc-e" style="left:${pc(v)}%;--fc:${LTC_FASE[a.f].c}"></span>`; }).join("");
+  const nomes = S.map((p,j)=>{ const f = LTC_FASE[p.f], cls = `ltc-b${p.fut ? " ltc-v" : ""}${p.at ? " ltc-a" : ""}${p.par ? " ltc-par" : ""}${p.sd || p.al ? " ltc-cf" : ""}${f.n.length>8 ? " ltc-lg" : f.a ? " ltc-md" : ""}`, pos = `left:${pc(x[j])}%;width:${pc(x[j+1]-x[j])}%;--fc:${f.c};--ft:${f.t}`;
+    const ab = f.a ? `<span class="ltc-ab" data-a="${f.a}" aria-hidden="true"></span>` : "";
+    return bt[p.f] ? bt[p.f].replace('class="', `data-f="${p.f}" class="${cls} `).replace(/ style="[^"]*"/, "").replace("<button ", `<button style="${pos}" `).replace("</button>", ab+"</button>")
+      : `<span class="${cls}" style="${pos}"><span class="jn-txt">${f.n}</span>${ab}</span>`; });
+  return nomes[0]+`<span class="ltc-r ltc-r0" style="background:${claro}"></span><span class="ltc-r ltc-r1" style="--corte:inset(0 ${pc(100-hj)}% 0 0);background:${cheio}"></span>${marcas.join("")}${nomes.slice(1).join("")}${pontos}<span class="ltc-c" hidden></span><span class="ltc-pino" style="left:${pc(hj)}%">${LTC_PIN}</span><span class="ltc-h${esq ? " ltc-esq" : ""}" style="left:${pc(hj)}%">${m.enc ? "fim" : "hoje"}</span><span class="ltc-l"></span>`;
+}
+function linhaTempoCaso(k){
+  const m = modeloTempo(k, false); if(!m) return "";
+  const chave = k.id+":pc", nova = !ltcM[chave]; ltcM[chave] = m;
+  // F670c · cada fase do processo é o botão que abre o seu cartão (decisão do Paulo, 21.11)
   const so = faixaSoFases(k), bt = {};
-  (so.match(/<button role="tab"[\s\S]*?<\/button>/g)||[]).forEach(b=>{ const m = /trVerFase\('[^']*','(\w+)'\)/.exec(b); if(m) bt[m[1]] = b; });
+  (so.match(/<button role="tab"[\s\S]*?<\/button>/g)||[]).forEach(b=>{ const q = /trVerFase\('[^']*','(\w+)'\)/.exec(b); if(q) bt[q[1]] = b; });
   const tudo = (/<button type="button" class="jn-tudo[\s\S]*?<\/button>/.exec(so)||[""])[0];
-  // o resumo da etapa atual (etapa, desde quando, próximo passo) fica numa linha dentro do mesmo quadro
   const resto = so.replace(/<button role="tab"[\s\S]*?<\/button>/g, "").replace(tudo, "");
-  const bar = segs.filter(([f,s])=>s!=="n" || bt[f]).map(([f,s,a,fl])=>{
-    const [c, n] = COR[f] || [COR_FASE[f].c, f==="conselho" ? "CRPS" : COR_FASE[f].n], fut = s==="v" || s==="n";
-    const pc = s==="a" ? pctFase(k, f, a0[f]) : null, fill = pc==null ? "" : `<i class="ltc-p" style="--p:${pc.p}%"></i>`;
-    // F847 · fase atual: percentual ao lado do ano; sem data cadastrada, "sem data" em cinza
-    const y = fut ? `<span class="ltc-y"></span>` : !a && s==="a" ? `<span class="ltc-y ltc-sd">sem data</span>`
-      : `<span class="ltc-y">${esc(a)}${pc&&pc.mostra?` · ${pc.p}%`:""}</span>`;
-    if(bt[f]) return bt[f].replace('class="jn-b ', `class="ltc-s${fut?" ltc-v":""}${s==="a"?" ltc-a":""} jn-b `).replace('style="', `style="flex:${fl};--c:${fut?"#B7BCC2":c};`)
-      .replace(/<\/button>$/, `${y}<span class="ltc-r">${fill}</span></button>`);
-    return `<div class="ltc-s${fut?" ltc-v":""}${s==="a"?" ltc-a":""}" style="flex:${fl};--c:${fut?"#B7BCC2":c}" title="${esc(n)}${a&&!fut?` · desde ${a}`:""}">
-      ${y}<span class="ltc-r"></span><span class="ltc-n">${esc(f==="implantacao" ? "Implant." : n)}</span></div>`; }).join("");
-  let tot = "";
-  if(ini){ const d0 = new Date(ini), h = new Date(), m = (h.getFullYear()-d0.getFullYear())*12 + h.getMonth()-d0.getMonth() - (h.getDate()<d0.getDate()?1:0);
-    const a = Math.floor(m/12), r = m%12;
-    tot = [a ? `${a} ${a>1?"anos":"ano"}` : "", r ? `${r} ${r>1?"meses":"mês"}` : ""].filter(Boolean).join(" e ") || "menos de um mês"; }
-  const ltc = `<div class="ltc" aria-label="Linha do tempo do caso">${tot ? `<div class="ltc-k">Total desde o 1º contato</div><div class="ltc-t">${tot}</div>` : ""}<div class="ltc-bar jn-l" role="group" aria-label="Fases do caso">${bar}${tudo}</div></div>`;
-  // a linha do tempo ocupa o lugar da fila das fases, dentro da mesma faixa (o resumo da etapa atual segue logo abaixo)
-  return resto ? resto.replace(/<div class="jn-l"[^>]*>([\s\S]*?)<\/div>/, (m, sobra)=>ltc.replace("</div></div>", `${sobra.trim()}</div></div>`)).replace('class="tr-so-fases ', 'class="tr-so-fases ltc-faixa ') : `<section class="ltc-faixa">${ltc}</section>`;
+  const s = m.S.findIndex(p=>p.f===ltcSel[k.id]), q = s<0 ? ltcAgora(m) : ltcDaFase(m, s);
+  const ltc = `<div class="ltc jn-l${nova ? " ltc-nova" : ""}" aria-label="Linha do tempo do caso"><div class="ltc-i" title="${esc(q.t||"")}" style="--ft:${LTC_FASE[q.f].t}"><b>${esc(q.a)}</b><span>${esc(q.b)}</span><span${q.al ? ' class="al"' : ""}>${esc(q.c)}</span></div><div class="ltc-p" data-ltc="${chave}" role="group" aria-label="Fases do caso">${ltcPista(m, bt)}</div>${tudo}</div>`;
+  // a linha do tempo ocupa o lugar da fila das fases, dentro da mesma faixa
+  return resto ? resto.replace(/<div class="jn-l"[^>]*>[\s\S]*?<\/div>/, ()=>ltc).replace('class="tr-so-fases ', 'class="tr-so-fases ltc-faixa ') : `<section class="ltc-faixa">${ltc}</section>`;
+}
+// no celular, a linha do tempo é a própria barra dos andamentos; sem lugar para um cartão que existe, fica a barra de antes
+function linhaTempoCel(k, menu){
+  const bt = {}, FASE = {inss:"inss", crps:"conselho", cnj:"judicial"};
+  const bs = menu.match(/<button[\s\S]*?<\/button>/g)||[], tudo = bs[bs.length-1];
+  bs.forEach(b=>{ const q = /irSubAba\('(\w+)'\)/.exec(b); if(q && FASE[q[1]]) bt[FASE[q[1]]] = b.replace(/>([^<]*)<\/button>/, '><span class="jn-txt">$1</span></button>'); });
+  if(!Object.keys(bt).length) return menu;   // F680 · o Escritório é nome na linha, sem botão: o toque em Casos volta a ele
+  const m = modeloTempo(k, true); if(!m || Object.keys(bt).some(f=>!m.S.some(p=>p.f===f))) return menu;
+  const chave = k.id+":cel", nova = !ltcM[chave]; ltcM[chave] = m;
+  return `<div class="sub-menu menu-andamentos ltc-cel ltc-p${nova ? " ltc-nova" : ""}" data-ltc="${chave}" role="group" aria-label="Linha do tempo do caso">${ltcPista(m, bt)}${tudo}</div>`;
+}
+// o cursor, o dedo e o teclado leem a linha; ao sair, o quadro volta ao estado atual
+{
+  const mod = P => P && ltcM[P.dataset.ltc]; let arr = null, viu = null, volta = 0;
+  const diz = (P, q) => { const I = P.parentElement.querySelector(".ltc-i"), L = P.querySelector(".ltc-l"), C = P.querySelector(".ltc-c"), t = q.fut ? "var(--p-cinza-28)" : LTC_FASE[q.f].t;
+    if(I){ I.style.setProperty("--ft", t); [q.a,q.b,q.c].forEach((s,i)=>I.children[i].textContent = s); I.children[2].classList.toggle("al", !!q.al); I.title = q.t||""; }
+    L.style.setProperty("--ft", t); L.textContent = q.l || ""; P.classList.toggle("ltc-vendo", !!q.l);
+    C.hidden = q.v==null; if(q.v!=null) C.style.left = q.v+"%";
+    P.querySelectorAll(".ltc-b").forEach((b,j)=>b.classList.toggle("ltc-on", j===q.j)); viu = q.l ? P : null; };
+  const solta = () => { clearTimeout(volta); const P = viu, m = mod(P); viu = null; if(!m || !P.isConnected) return;
+    const s = m.cel ? -1 : m.S.findIndex(p=>p.f===ltcSel[m.id]); diz(P, s<0 ? ltcAgora(m) : {...ltcDaFase(m, s), l:"", j:-1}); };
+  const ponto = (P, cx) => { const r = P.getBoundingClientRect(); diz(P, ltcDoPonto(mod(P), Math.max(0, Math.min(100, 100*(cx-r.left)/r.width)), r.width)); };
+  const pista = e => { const P = e.target.closest && e.target.closest(".ltc-p"); return mod(P) ? P : null; };
+  document.addEventListener("pointerdown", e=>{ const P = pista(e); arr = P ? {P, x:e.clientX, id:e.pointerId, foi:false} : null; });
+  document.addEventListener("pointermove", e=>{
+    if(arr){ if(!arr.foi && Math.abs(e.clientX-arr.x)>5){ arr.foi = true; try{ arr.P.setPointerCapture(arr.id); }catch(_){} } if(arr.foi){ clearTimeout(volta); ponto(arr.P, e.clientX); } return; }
+    if(e.pointerType!=="mouse") return;
+    const P = pista(e); if(P) ponto(P, e.clientX); else if(viu && !viu.contains(document.activeElement)) solta(); });
+  const fim = e => { if(arr && arr.foi && e.pointerType!=="mouse"){ clearTimeout(volta); volta = setTimeout(solta, 3500); } if(arr && !arr.foi) arr = null; else if(arr) setTimeout(()=>{ arr = null; }, 0); };
+  document.addEventListener("pointerup", fim); document.addEventListener("pointercancel", ()=>{ arr = null; });
+  document.addEventListener("click", e=>{
+    if(arr && arr.foi){ e.preventDefault(); e.stopPropagation(); return; }   // arrastar lê a linha, não abre o cartão
+    const t = e.target.closest && e.target.closest(".jn-tudo"); if(t && t.closest(".ltc")){ ltcSel = {}; return; }
+    const P = pista(e), b = P && e.target.closest(".ltc-b"); if(!b) return;
+    const m = mod(P), j = [...P.querySelectorAll(".ltc-b")].indexOf(b), ch = P.dataset.ltc; if(!m.cel){ if(b.dataset.f) ltcSel = {[m.id]:b.dataset.f}; return; }
+    // no celular o toque abre o cartão e diz a duração da fase por 3,5 segundos, na linha já redesenhada
+    setTimeout(()=>{ const N = [...document.querySelectorAll(".ltc-cel")].find(x=>x.dataset.ltc===ch), n = mod(N); if(!n) return;
+      diz(N, ltcDaFase(n, j)); clearTimeout(volta); volta = setTimeout(solta, 3500); }, 60);
+  }, true);
+  document.addEventListener("focusin", e=>{ const b = e.target.closest && e.target.closest(".ltc .ltc-b"), P = b && pista(e); if(P && b.matches(":focus-visible")) diz(P, ltcDaFase(mod(P), [...P.querySelectorAll(".ltc-b")].indexOf(b))); });
+  document.addEventListener("focusout", e=>{ if(pista(e) && viu) solta(); });
 }
 // F102 · as ações do caso (fundir / não é caso / encerrar / reabrir) servem
 // ao cartão e à linha do caso — um lugar só para os quatro botões

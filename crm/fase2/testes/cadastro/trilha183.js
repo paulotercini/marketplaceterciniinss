@@ -132,7 +132,7 @@ const DADOS = {
   await p.evaluate(() => desfazerAgora()); await p.waitForTimeout(300);
   conf("o desfazer devolve a trilha como estava", await p.evaluate(a => JSON.stringify(D.casoPorId.get(casoSel).trilha) === a, antesU));
   await p.evaluate(() => trFaseHouve(casoSel, "inss", "n")); await p.waitForTimeout(200);
-  conf("a fase passada pode ser marcada como 'não houve'", await p.evaluate(() => document.querySelectorAll(".jn-l .jn-b")[1].classList.contains("jn-n")));
+  conf("a fase passada marcada como 'não houve' sai da linha do tempo (F1466)", await p.evaluate(() => jornadaFases(D.casoPorId.get(casoSel)).find(x => x.f === "inss").st === "n" && ![...document.querySelectorAll(".jn-l .jn-b .jn-txt")].some(x => x.textContent === "INSS")));
   if (FOTO) await p.screenshot({ path: FOTO + "-1.png" });
   // a jornada: ver a trilha do Escritório, com o documento aguardado
   await p.evaluate(() => trVerFase(casoSel, "escritorio"));
