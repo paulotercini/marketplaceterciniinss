@@ -47,7 +47,7 @@ Quando o INSS oferece acordo junto com o laudo pericial, a recusa motivada segue
 
 ## Conferente do tema
 
-`prova`, o médico conferente da área, e o jurista do benefício (`jurista-incapacidade`, `auxilio-acidente`, `bpc-loas` ou `aposentadoria-pcd`). Em Catanduva, o `juiz-catanduva` antes do protocolo.
+`processualista-prova`, o médico conferente da área, e o jurista do benefício (`jurista-incapacidade`, `jurista-auxilio-acidente`, `jurista-bpc-loas` ou `jurista-aposentadoria-pcd`). Em Catanduva, o `juiz-catanduva` antes do protocolo.
 
 ## Fontes integradas, leitura prévia obrigatória
 

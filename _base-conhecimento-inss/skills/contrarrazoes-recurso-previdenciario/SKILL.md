@@ -5,7 +5,7 @@ description: "Contrarrazões do segurado a recurso do INSS. Use SEMPRE que o tit
 
 # Contrarrazões a recurso do INSS
 
-Peça de defesa da sentença favorável. O objetivo é manter cada capítulo e obrigar a Turma a enfrentar a refutação de cada argumento do INSS (art. 489, § 1º, IV, do CPC). Contrarrazões a recurso especial, extraordinário ou PEDILEF seguem a `cortes-superiores` e a `pedilef-cotejo-analitico-tnu`.
+Peça de defesa da sentença favorável. O objetivo é manter cada capítulo e obrigar a Turma a enfrentar a refutação de cada argumento do INSS (art. 489, § 1º, IV, do CPC). Contrarrazões a recurso especial, extraordinário ou PEDILEF seguem a `processualista-cortes-superiores` e a `pedilef-cotejo-analitico-tnu`.
 
 ## Prazo e endereçamento
 
@@ -38,7 +38,7 @@ Peça de defesa da sentença favorável. O objetivo é manter cada capítulo e o
 
 ## Conferente do tema
 
-`recursos-ordinarios`, com o jurista do benefício (por exemplo `jurista-incapacidade`, `jurista-tempo-especial`, `auxilio-acidente`) e o `honorarios-e-gratuidade` quando houver capítulo de verba.
+`processualista-recursos-ordinarios`, com o jurista do benefício (por exemplo `jurista-incapacidade`, `jurista-tempo-especial`, `jurista-auxilio-acidente`) e o `processualista-honorarios-e-gratuidade` quando houver capítulo de verba.
 
 ## Fontes integradas, leitura prévia obrigatória
 

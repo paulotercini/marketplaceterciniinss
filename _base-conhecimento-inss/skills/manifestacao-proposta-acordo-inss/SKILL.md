@@ -34,7 +34,7 @@ Entregue ao titular a comparação em tabela de valores e a recomendação, em t
 
 ## Conferente do tema
 
-`jef`, `jurista-execucao` para os consectários e o jurista do benefício.
+`processualista-jef`, `jurista-execucao` para os consectários e o jurista do benefício.
 
 ## Fontes integradas, leitura prévia obrigatória
 
