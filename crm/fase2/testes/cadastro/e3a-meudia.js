@@ -32,13 +32,18 @@ FIX.eventos = [{ id: "e9990000-0000-0000-0000-000000000001", caso_id: FIX.casos[
     if (cel) await p.evaluate(() => document.querySelector(".app").classList.add("celular"));
     await p.evaluate(() => { irPara("meudia"); }); await p.waitForTimeout(800);
     const md = await p.evaluate(() => ({ sub: document.getElementById("sub-lista").innerText,
-      fatal: !!document.querySelector(".md-fatal"), corr: (document.querySelector(".md-corr-tit")||{}).innerText, msg: [...document.querySelectorAll(".md-msg li")].map(l => l.innerText.replace(/\s+/g, " ")),
+      fatal: !!document.querySelector(".md-fatal"), corr: (document.querySelector(".md-corr-tit")||{}).innerText,
+      titData: (document.querySelector("#titulo-lista .md-tit-data")||{}).textContent || "", nPl: document.querySelectorAll("#conteudo-meio .md-corr .pl-n").length,
+      cab: !!document.querySelector("#conteudo-meio .md-cab"), msg: [...document.querySelectorAll(".md-msg li")].map(l => l.innerText.replace(/\s+/g, " ")),
       avisar: [...document.querySelectorAll(".md-lin .md-sec button.btn-mini")].map(b => b.textContent), visivel: [...document.querySelectorAll(".md-lin > button.btn-mini")].length,
       ordem: [...document.querySelectorAll("#conteudo-meio .md-fatal, #conteudo-meio .md-corr, #conteudo-meio .md-msg")].map(e => e.className.split(" ").find(c => /^md-/.test(c))) }));
     conf(`${nome} · o alto diz o dia por extenso e o total de itens`, /^\p{L}+(-feira)?, \d+ de \p{L}+\. \d+ ite(m|ns)\./u.test(md.sub), md.sub);
     // F1437 · o Meu Dia mostra unicamente o que vence hoje: saem a faixa do próximo fatal e as Mensagens prontas
     conf(`${nome} · F1437 · sem a faixa do prazo fatal e sem Mensagens prontas`, !md.fatal && !md.msg.length && !md.ordem.some(c => c !== "md-corr"), md.ordem);
-    conf(`${nome} · o grupo Corrigir hoje conta os itens`, /^Corrigir hoje \d+$/.test((md.corr || "").trim()), md.corr);
+    if (!cel) conf(`${nome} · o grupo Corrigir hoje conta os itens`, /^Corrigir hoje \d+$/.test((md.corr || "").trim()), md.corr);
+    // F1470 · no celular a data, com o ano, fica ao lado do título; o total aparece uma vez (grupo Hoje), sem "Corrigir hoje" nem a linha do dia
+    else conf("cel · F1470 · data com ano ao lado do título e total uma única vez", /^\p{L}+(-feira)?, \d+ de \p{L}+ de \d{4}$/u.test(md.titData) && !md.corr && !md.cab && md.nPl === 1, md);
+    if (!cel) conf("desk · F1470 · a data ao lado do título é só do celular", !md.titData, md.titData);
     if (!cel) conf("a perícia sem aviso guarda o Avisar no menu, fora da linha (F1089)", md.avisar.includes("Avisar") && md.visivel === 0, md);
     if (!cel) {
       const ag = await p.evaluate(d => periciasDaAgenda(d), dia(1));
