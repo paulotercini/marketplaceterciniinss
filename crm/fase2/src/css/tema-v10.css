@@ -5580,5 +5580,15 @@ html[data-tema="v10"] #conteudo-meio > h3.secao{background:var(--fundo)}
 /* achado 6 da revisão de 25.12.2026 · a 330 px o ⋯ do topo do WhatsApp saía cortado à direita: coluna com 360 px a partir de 1280 px (abaixo disso a conversa precisa do espaço, zaprep e f1017) e botões mais juntos */
 @media (min-width:1280px){.app:not(.celular) .zap-lado{flex-basis:360px}}
 .app:not(.celular) .zl-topo{gap:6px}
+/* F1473 · revisão das demais telas (25.12.2026) */
+/* Vendas no celular: o nome do prospecto em linha própria; telefone e benefício lado a lado */
+.app.celular .nova:has(#nl-nome) > #nl-nome{flex:1 1 100%}
+.app.celular .nova:has(#nl-nome) > :is(#nl-tel,#nl-ben){flex:1 1 40%;max-width:none!important}
+/* Tabela no celular: o nome do cliente fica à vista ao rolar a tabela de lado */
+.app.celular .tab-casos :is(th,td):first-child{max-width:150px;white-space:normal;position:sticky;left:0;z-index:var(--z-pagina);background:var(--branco);box-shadow:1px 0 0 var(--borda)}
+/* Dashboard: os selos não cabem na coluna dos mais urgentes e saíam cortados ("P...", "B.") */
+html[data-tema="v10"] #conteudo-meio .dk-urg .ag-selos{display:none}
+/* Avisos de perícia: sem perícia escolhida, a prévia vazia não aparece */
+.per5 #prev:empty{display:none}
 </style>
 </head>

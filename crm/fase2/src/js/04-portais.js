@@ -638,7 +638,7 @@ function renderBase(){
           return temaV10() ? listaUnica(gs) : gs.map(([c,ks])=>cartaoCliente(c,ks)).join(""); })((gs=>{ if(visao==="fase:prazo" && opcLista("ordem")==="prazo") gs.sort((x,y)=>{
             const m=ks=>ks.map(k=>k.prazo).filter(Boolean).sort()[0]||"9999";
             return m(x[1]).localeCompare(m(y[1])); }); return gs; })(grupoClientes(casosSel)))
-      || (emAtend.length?"":vazioAcao("Nenhum cliente aqui.", document.getElementById("btn-novo-cli")?"Novo":"", "document.getElementById('btn-novo-cli').click()")));
+      || (emAtend.length?"":vazioAcao("Nenhum cliente aqui.", document.getElementById("btn-novo-cli")?"Novo cliente":"", "document.getElementById('btn-novo-cli').click()")));
     if(visao==="importante"){
       const v = document.getElementById("ver-novidades");
       if(v) v.onclick = () => { visao="novidades"; render(); };
