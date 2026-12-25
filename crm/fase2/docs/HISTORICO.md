@@ -2522,14 +2522,14 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 - Saíram no celular a linha "dia. N itens." (`cabMob`) e o título "Corrigir hoje N"; o total aparece uma vez, no grupo Hoje. Computador sem mudança.
 - Código: `renderAgendaV10` (06-prazos.js), `.md-tit-data` (tema-v10.css). Testes: e3a-meudia.js, f459.js.
 
-**F1476** (25/12/2026) · v16.97 · Medida única dos componentes (Paulo, 25.12: "Os componentes devem manter simetria entre si. Devem manter uma unidade em diversas telas")
+**F1476** (25/12/2026) · v16.98 · Medida única dos componentes (Paulo, 25.12: "Os componentes devem manter simetria entre si. Devem manter uma unidade em diversas telas")
 - Antes, em 38 telas a 1440 px: 13 alturas de botão, `.btn-mini` em 6 formas, avatar em 5 tamanhos e 4 raios de cartão.
 - Botão e campo: 32 px no computador, também nas janelas, e 44 px no celular, canto 8 (`--ctl`, `--r-ctl`). Avatar 24 px nas listas e 40 px na ficha, canto 25%.
   Cartão com canto 12 (`--r-cx`). Bloco no fim de `tema-v10.css`; ficam de fora menu, flutuantes, pílulas de filtro e opções dentro de grupo.
 - `.btn-rap` guarda a ponta redonda do F1335, com a altura única. Provas que fixavam 36 ou 40 px (integra3, escritorio178, f1348, f1373) passam à medida nova.
 - Cores e funções sem mudança. Teste: f1476.js percorre 37 telas, a ficha e uma janela, no computador e no celular, e barra a medida diferente.
 
-**F1474** (25/12/2026) · v16.97 · Tarefa a colega com 2 cliques e Enter (Paulo, 25.12: "diminuir a quantidade de cliques")
+**F1474** (25/12/2026) · v16.98 · Tarefa a colega com 2 cliques e Enter (Paulo, 25.12: "diminuir a quantidade de cliques")
 - Causa: ao clicar na pessoa em Atribuir a, o cursor saía do campo, e o Enter desmarcava a pessoa em vez de gravar. O clique no Anotar era obrigatório.
 - Agora o cursor permanece no campo ao escolher pessoa, Hoje, Amanhã ou Prazo fatal: campo, pessoa, Enter. Vale no caso, no painel lateral, no WhatsApp e na Unidade.
 - Teste: f1402.js, itens 9 a 11.
@@ -2538,3 +2538,12 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 - Lista INSS: "Só exigências" entra à frente das espécies, na mesma linha; o aviso "N vieram do INSS sem prazo anotado" vira " · N sem prazo anotado" no título da seção (frase inteira no title).
 - O título de seção que gruda ao rolar (h3.secao direto em #conteudo-meio) ganha o fundo da tela: antes ficava transparente sobre a linha do cliente (computador também).
 - Computador sem outra mudança. Flutuantes não tocados (thread de usabilidade; decisão de 31.10). Teste: f1472.js.
+
+## F1473 · Geral: correções da revisão das demais telas (25.12.2026, v16.97)
+- Pedido do Paulo ("Faça as correções necessárias") sobre a seção "Demais telas, uma por uma" do relatório de usabilidade.
+- Vendas no celular: nome do prospecto em linha própria; telefone e benefício lado a lado (antes comprimidos a poucas letras).
+- Tabela no celular: coluna Cliente fixa (sticky, até 150 px) ao rolar de lado.
+- Dashboard: "Os mais urgentes" sem a coluna de selos, que saía cortada ("P...", "B.").
+- Avisos de perícia: a prévia vazia (#prev) não aparece sem perícia escolhida.
+- Listas vazias: botão "Novo cliente" em vez de "Novo"; Organizacional com exemplo no title, sem corte no celular.
+- Não alterados: Tarefas com Prazo acende o Planejado (F378, f378.js); títulos, filtros e faixa do Importante no celular ficaram com a thread "To Do: enxugar Meu Dia e Importante"; contador de Atribuídas a mim aguarda o fim da ponte (04/01/2027); Entrar dos Portais segue o padrão btn-rap forte.
