@@ -453,7 +453,8 @@ async function gravarArea(casoId, area){
   avisoDesfazer(`Matéria: ${AREAS[area]}`, async ()=>{ k.area = antes; await patchCaso(casoId, {area:antes}).catch(()=>{}); aviso("Desfeito"); repintarSusp(); });
 }
 // F1099 · O CARTÃO DO CASO (pedido do Paulo, 05.12.2026): a espécie, os dados principais e a Gestão do caso em cima,
-// um feixe de luz na cor da fase, as etapas e o resumo, num cartão só que atravessa a tela.
+// as etapas e o resumo, num cartão só que atravessa a tela.
+// F1464 · no computador o cabeçalho leva o degradê do celular e o Pergunte à IA; sai a linha em movimento (pedido do Paulo, 24.12.2026)
 // F1104 · as fases com cartão ativo, a do caso primeiro ("CRPS e Judicial")
 function fasesAtivas(k, lugar){
   const {liga} = cartoesDoCaso(k, (D._andsFicha||[]).filter(a=>a.caso_id===k.id));
@@ -462,9 +463,11 @@ function fasesAtivas(k, lugar){
 }
 function cartaoDoCaso(k){
   const lt = linhaTempoCaso(k), rs = quadroResumo(k);
-  return `<section class="cx-topo" style="--fase:${lcLugar(k)[0]}">${linhaCaso(k)}${lt || rs ? `<div class="cx-fio" aria-hidden="true"><i></i><i></i></div>` : ""}${lt}${rs}</section>`;
+  const ia = iaNoCartao(k) ? barraPergunteIA(k) : "";
+  return `<section class="cx-topo${ia ? " cx-ia" : ""}" style="--fase:${lcLugar(k)[0]}">${linhaCaso(k, ia)}${lt}${rs}</section>`;
 }
-function linhaCaso(k){
+function iaNoCartao(k){ return !celular() && !ehPreCaso(k); }   // F1464 · nos demais casos a barra segue abaixo do cartão
+function linhaCaso(k, ia=""){
   const n = lcNivel(k.id), prev = ehPrev(k);
   const [cor, lugar, dica] = lcLugar(k);
   const chips = [
@@ -498,7 +501,7 @@ function linhaCaso(k){
           /* F1413 · saiu da Identificação (Paulo, 23.12.2026) */
           k.fase!=="encerrado" ? `<button class="tl-mais-it sep-abrir" role="menuitem" onclick="separarParaCliente('${k.cliente_id}')" title="Imprimir e separar para o cliente">Separar<span class="sr-only">: imprimir e separar para o cliente</span></button>` : "",
           k.fixo && k.fixo.texto ? "" : `<button class="tl-mais-it fixar-caso" role="menuitem" onclick="lcEditarFixo('${k.id}')" title="fixar um comentário que aparece em destaque ao abrir o caso">${ICO_PIN} Fixar<span class="sr-only"> comentário</span></button>`,
-        ]).replace('class="tl-mais"', 'class="tl-mais mais-baixo lc-menu"')}
+        ]).replace('class="tl-mais"', 'class="tl-mais mais-baixo lc-menu"')}${ia}
       </div>
       ${chips ? `<div class="lc5-chips">${chips}</div>` : ""}
       ${/* F504 · a grade de detalhes: datas na fonte do CRM, NB e protocolo na fonte de código; o toque no número copia */""}
