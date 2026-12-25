@@ -36,17 +36,17 @@ const SUPA = "https://ficticio.supabase.co";
         sugOculta: getComputedStyle(document.getElementById("mh-sug")).display === "none", cabe: cx.right <= innerWidth && cx.left >= 0 };
     });
     const hex = c => "#" + c.match(/\d+/g).slice(0, 3).map(n => (+n).toString(16).padStart(2, "0")).join("").toUpperCase();
-    ok([m.hCli, m.hCaso, m.hValor].every(h => h >= 39.5 && h <= 40.5), `${larg}: campos com 40 px (${m.hCli}/${m.hCaso}/${m.hValor})`);
+    ok([m.hCli, m.hCaso, m.hValor].every(h => Math.abs(h - (larg < 700 ? 44 : 32)) < 0.6), `${larg}: campos na medida única, F1476 (${m.hCli}/${m.hCaso}/${m.hValor})`);
     ok(m.vao >= 20 && m.vao <= 28, `${larg}: rótulo acima do campo com espaço (${m.vao.toFixed(1)} px)`);
     ok(hex(m.fichaCor) === m.sist.toUpperCase(), `${larg}: ficha marcada na cor do sistema (${hex(m.fichaCor)})`);
-    ok(m.radioOculto && m.fichaH >= 36, `${larg}: bolinha fora da vista e ficha de ${m.fichaH} px`);
+    ok(m.radioOculto && m.fichaH >= 32, `${larg}: bolinha fora da vista e ficha de ${m.fichaH} px`);
     ok(m.rodDir && m.nBts === 2 && m.cancelBranco, `${larg}: rodapé à direita com Cancelar branco e Lançar`);
     ok(m.sugOculta && m.cabe, `${larg}: sugestões vazias recolhidas e janela dentro da tela`);
     await p.evaluate(() => novoContato()); await p.waitForSelector("#ct-nome");
     const c = await p.evaluate(() => { const n = document.getElementById("ct-nome"), cat = document.getElementById("ct-cat");
       return { col: getComputedStyle(n.closest("label")).flexDirection, h: cat.getBoundingClientRect().height,
         abaixo: cat.getBoundingClientRect().top > cat.closest("label").getBoundingClientRect().top + 14 }; });
-    ok(c.col === "column" && c.abaixo && c.h >= 39.5, `${larg}: Novo contato com rótulo acima do campo`);
+    ok(c.col === "column" && c.abaixo && c.h >= 31.5, `${larg}: Novo contato com rótulo acima do campo`);
     await ctx.close();
   }
   await nav.close(); s.close(); process.exit(falhas ? 1 : 0);

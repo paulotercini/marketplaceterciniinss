@@ -98,6 +98,21 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.locator(`#pcli [data-pc=pa-quem][data-id="${MEISSA}"]`).click(); const q2 = await pq();
   conf("7 · no painel lateral, nada vem marcado, o primeiro toque marca e o segundo soma", q0 === "" && q1 === MARCOS && q2 === [MARCOS, MEISSA].sort().join());
 
+  // 9 · F1474: com a pessoa escolhida, o Enter grava a tarefa, sem o clique no Anotar (painel lateral e caso)
+  await p.locator(`#pcli [data-pc=pa-quem][data-id="${MEISSA}"]`).click(); await p.keyboard.press("Enter"); await p.waitForTimeout(900);
+  const tarefas = (kid, texto) => { const a = T.andamentos.find(x => x.caso_id === kid && x.texto === texto); return a ? T.andamento_tarefas.filter(t => t.andamento_id === a.id).map(t => t.colaborador_id).join() : "sem anotação"; };
+  conf("9 · painel lateral: campo, pessoa e Enter criam a tarefa do colega", tarefas(kB.id, "X") === MARCOS);
+  await p.evaluate(() => fecharPainelCli());
+  await p.evaluate(([c, k]) => abrirFicha(c).then(() => { casoSel = k; repintarFicha(); }), [cA.id, kA.id]); await p.waitForTimeout(700);
+  let cliques = 0; const cl = async l => { cliques++; await l.click(); };
+  await cl(p.getByPlaceholder(/Escrever no caso/).first()); await p.keyboard.type("Pedir o CNIS");
+  await cl(p.locator(`.esc-v12 [data-pc=pa-quem][data-id="${MARCOS}"]`)); await p.keyboard.press("Enter"); await p.waitForTimeout(900);
+  conf("10 · no caso, a tarefa a colega sai com 2 cliques e Enter", tarefas(kA.id, "Pedir o CNIS") === MARCOS && cliques === 2);
+
+  // 11 · concluir: o Enter no Resultado (já com o cursor) conclui sem o segundo clique
+  const jan = p.evaluate(() => tqPedirPasso({ desc: "Tarefa de teste", quem: [] })); await p.waitForSelector("#modal [data-pcm=resultado]"); await p.waitForTimeout(200);
+  await p.keyboard.press("Enter"); conf("11 · a janela Concluir tarefa aceita o Enter", await Promise.race([jan.then(v => !!v), p.waitForTimeout(3000).then(() => false)]));
+
   conf("8 · nenhum erro de tela", erros.length === 0);
   if (erros.length) console.log(erros.join("\n"));
   await nav.close(); s.close();

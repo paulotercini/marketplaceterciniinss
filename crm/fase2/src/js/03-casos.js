@@ -1418,6 +1418,8 @@ function pclPaPintar(p){
   s.querySelector(".pa-res").textContent = tf ? pclPaRes(pa) : "";
   if(p.matches(".esc-v12")){ if(tf) escMais(false); pintarFrase(); folgaComposer(); }   // F1391 · no caso, a linha volta a dizer o que o Anotar vai gravar
 }
+// F1474 · escolher pessoa ou prazo com o ponteiro não tira o cursor do campo: o Enter grava em seguida, sem o clique no Anotar (antes, o Enter desmarcava a pessoa)
+document.addEventListener("mousedown", e=>{ if(e.target.closest && e.target.closest("[data-pc=pa-quem],[data-pc=pa-dia],[data-pc=pa-fatal]")) e.preventDefault(); });
 async function pclPaAcao(p, b, a){
   const pa = pclPaDe(p);
   // F1427 · cada toque marca ou desmarca: sem ninguém e sem prazo, o Anotar volta a gravar anotação simples
