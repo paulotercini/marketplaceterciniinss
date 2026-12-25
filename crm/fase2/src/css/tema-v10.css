@@ -5573,7 +5573,7 @@ html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .menu-andamentos.ltc-c
 .app.celular #conteudo-meio :is(.filtros:has(> .fchip, > button), .cal-legenda, .cli-az){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .app.celular #conteudo-meio :is(.filtros:has(> .fchip, > button), .cal-legenda, .cli-az)::-webkit-scrollbar{display:none}
 .app.celular #conteudo-meio :is(.filtros:has(> .fchip, > button), .cal-legenda, .cli-az) > *{flex:none}
-.app.celular #titulo-lista{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app.celular #titulo-lista:not(:has(.md-tit-data)){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .app.celular #titulo-lista.tit-longo{font-size:20px}
 .app.celular #titulo-lista .h1-txt{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .app.celular #titulo-lista:has(.md-tit-data) .h1-txt{flex:none}
