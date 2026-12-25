@@ -2527,3 +2527,12 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 - Lista INSS: "Só exigências" entra à frente das espécies, na mesma linha; o aviso "N vieram do INSS sem prazo anotado" vira " · N sem prazo anotado" no título da seção (frase inteira no title).
 - O título de seção que gruda ao rolar (h3.secao direto em #conteudo-meio) ganha o fundo da tela: antes ficava transparente sobre a linha do cliente (computador também).
 - Computador sem outra mudança. Flutuantes não tocados (thread de usabilidade; decisão de 31.10). Teste: f1472.js.
+
+## F1473 · Geral: correções da revisão das demais telas (25.12.2026, v16.97)
+- Pedido do Paulo ("Faça as correções necessárias") sobre a seção "Demais telas, uma por uma" do relatório de usabilidade.
+- Vendas no celular: nome do prospecto em linha própria; telefone e benefício lado a lado (antes comprimidos a poucas letras).
+- Tabela no celular: coluna Cliente fixa (sticky, até 150 px) ao rolar de lado.
+- Dashboard: "Os mais urgentes" sem a coluna de selos, que saía cortada ("P...", "B.").
+- Avisos de perícia: a prévia vazia (#prev) não aparece sem perícia escolhida.
+- Listas vazias: botão "Novo cliente" em vez de "Novo"; Organizacional com exemplo no title, sem corte no celular.
+- Não alterados: Tarefas com Prazo acende o Planejado (F378, f378.js); títulos, filtros e faixa do Importante no celular ficaram com a thread "To Do: enxugar Meu Dia e Importante"; contador de Atribuídas a mim aguarda o fim da ponte (04/01/2027); Entrar dos Portais segue o padrão btn-rap forte.
