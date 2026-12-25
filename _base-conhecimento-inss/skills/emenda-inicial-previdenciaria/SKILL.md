@@ -31,7 +31,7 @@ Liste cada exigência do despacho e classifique-a:
 
 ## Conferente do tema
 
-`postulatoria`, o `mandado-de-seguranca` quando a ação for MS, o `jef` quando o vício for de rito, e o jurista do benefício.
+`processualista-postulatoria`, o `processualista-mandado-de-seguranca` quando a ação for MS, o `processualista-jef` quando o vício for de rito, e o jurista do benefício.
 
 ## Fontes integradas, leitura prévia obrigatória
 

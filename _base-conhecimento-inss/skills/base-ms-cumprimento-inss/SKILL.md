@@ -114,7 +114,7 @@ Quando o prazo da liminar vence sem cumprimento, a petição segue esta ordem.
 3. Em MS contra demora do CRPS, os prazos do Regimento Interno (Portaria MPS 125/2026) e do art. 49 da Lei 9.784/99, conferidos no MCP `iurisprudencia` por `regimento_inss_crps`.
 4. Pedidos: intimação pessoal da autoridade para cumprir em prazo curto, multa diária (arts. 536, § 1º, e 537 do CPC), ciência ao Ministério Público Federal para o art. 26 da Lei 12.016/2009 e concessão da segurança.
 
-A redação segue a `peticao-previdenciaria` e passa pela `base-revisao-peticao-aprofundada`, com o agente `mandado-de-seguranca` como conferente.
+A redação segue a `peticao-previdenciaria` e passa pela `base-revisao-peticao-aprofundada`, com o agente `processualista-mandado-de-seguranca` como conferente.
 
 ## Alertas
 

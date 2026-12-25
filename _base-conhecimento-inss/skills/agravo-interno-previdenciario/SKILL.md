@@ -5,7 +5,7 @@ description: "Agravo interno do segurado contra decisão monocrática de relator
 
 # Agravo interno contra decisão monocrática
 
-Leva ao colegiado a decisão que o relator proferiu sozinho. O agravo não repete o recurso. Ataca os fundamentos da decisão monocrática, um a um, sob pena de não conhecimento (art. 1.021, § 1º, do CPC). Agravo em recurso especial ou extraordinário segue a `cortes-superiores`.
+Leva ao colegiado a decisão que o relator proferiu sozinho. O agravo não repete o recurso. Ataca os fundamentos da decisão monocrática, um a um, sob pena de não conhecimento (art. 1.021, § 1º, do CPC). Agravo em recurso especial ou extraordinário segue a `processualista-cortes-superiores`.
 
 ## Prazo e cabimento
 
@@ -37,7 +37,7 @@ Mesma lógica das contrarrazões (`contrarrazoes-recurso-previdenciario`). Abra 
 
 ## Conferente do tema
 
-`recursos-ordinarios`, `nulidades-e-sentenca` quando houver cerceamento, `prova` quando houver pedido pericial, e o jurista do benefício.
+`processualista-recursos-ordinarios`, `processualista-nulidades-e-sentenca` quando houver cerceamento, `processualista-prova` quando houver pedido pericial, e o jurista do benefício.
 
 ## Fontes integradas, leitura prévia obrigatória
 

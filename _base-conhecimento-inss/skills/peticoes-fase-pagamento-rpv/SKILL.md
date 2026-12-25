@@ -28,7 +28,7 @@ Nenhuma concordância sai sem conferir os cálculos: DIB, DIP, RMI, índice de c
 
 ## Conferente do tema
 
-`cumprimento-de-sentenca`, `jurista-execucao` e `honorarios-e-gratuidade`.
+`processualista-cumprimento-de-sentenca`, `jurista-execucao` e `processualista-honorarios-e-gratuidade`.
 
 ## Fontes integradas, leitura prévia obrigatória
 

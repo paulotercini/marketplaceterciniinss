@@ -2402,6 +2402,9 @@ Pedido do Paulo (24.12): ele não encontrava o Dispensar. A correção de 22.12 
 - F1453 (pedido do Paulo, 24.12): botões de um clique. Na Agenda, com um advogado escolhido, o dia escolhido traz **Fechar agenda** (motivo "Não atende") ou **Abrir agenda** (reabre o dia fechado; no dia sem vagas, copia os horários das outras semanas e abre), com Desfazer; apenas o dono e o administrador veem. Em Minha agenda os botões passam a Fechar agenda e Abrir agenda, e os horários ficam em "Ajustar horários".
 - Testes: f1452.js (Code.gs real), recesso.js atualizado, f1243.js (Abrir o dia, barra do dia e Desfazer).
 
+## F1467 · WhatsApp: felicitação que abre a conversa também espera 3 minutos (25.12.2026)
+- `zap_smb_para_ia` respondia em segundos, antes de chegar o histórico do celular, e a felicitação saía sem o nome. Com `zap_so_felicitacao`, a mensagem entra em `plantao:espera`. Migração `f999zzzzz_f1467`, prova em `testes/zap_f1455.sql`.
+
 ## F1463 · WhatsApp: todas as respostas da IA usam o tratamento que o escritório dá ao cliente (24.12.2026)
 - `comTratamento` recoloca "Sr.", "Dona" etc. no nome, uma vez por mensagem, quando a equipe já o usou na conversa (`nomeDaConversa` sobre `saidasDaEquipe`). Sem tratamento no histórico, segue o corte de `emLinhas`. O prompt não mudou.
 
@@ -2477,3 +2480,16 @@ O Paulo comparou quatro intensidades sobre a tela real e escolheu a Suave.
 - No celular, o cabeçalho do cartão da espécie segue o mesmo desenho, na cor da fase. No computador, ele permanece com o degradê do F1464.
 - O cabeçalho Prazos e tarefas é o mesmo no WhatsApp e no painel lateral, e no tema escuro deixa o vermelho cheio, igual aos demais.
 - Teste: f1465.js (degradê, tom e contraste mínimo de 4,5 nos dois temas).
+
+## F1466 · Ficha: linha do tempo do caso em escala, com as datas conferidas (25.12.2026, v16.90)
+O Paulo escolheu o projeto B (Escala de tempo) e pediu cautela com as datas reais, porque o levantamento anterior tinha erros.
+- A linha é contínua e a distância é o tempo real: um ponto por ato, o alfinete em hoje e a previsão da fase atual. Passar o cursor, arrastar o dedo
+  ou usar o teclado informa a data e o ato; clicar na fase abre o cartão dela. Altura igual à anterior (76px no computador, 40px no celular, no lugar
+  da barra INSS | CRPS | Judicial). O Escritório, no celular, é apenas nome (F680).
+- Conferência em 614 casos ativos (25.12.2026): 60 com a data do recurso no campo DER; 25 com o ajuizamento diferente do DataJud, em regra a
+  distribuição do recurso; decisão do INSS datada pelo dia da coleta; marcas da trilha datadas pelo dia do clique.
+- Regra das datas: `iniciosDasFases(k)` e `modeloTempo(k)` em 28-casos.js, `ajuizamentoDe(k)` e `fatosDaEtapa` em 01-prazos.js. O ajuizamento é a data mais
+  antiga entre o cadastro e o DataJud no ano do número do processo; a situação do PAT leva a última atualização do PAT; o Conselho começa no primeiro
+  protocolo ou evento do e-Recursos; o acórdão da Junta não vale como da Câmara. A marca manual e a data da coleta não viram ato.
+- A data que falta ou diverge recebe "!" na linha, e o quadro diz o motivo. O cadastro não é alterado.
+- Teste: f1466.js (novo); f236-etapa, f236-final-docs e trilha183 ajustados: a fase que não houve deixa de aparecer.
