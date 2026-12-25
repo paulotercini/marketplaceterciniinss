@@ -587,7 +587,19 @@ export function paraAgendador(system: string) {
 // a resposta que veio numa linha só ganha a quebra depois da primeira frase
 // F422r · as proteções que não dependem do agente (teste de 72 conversas, 07.11.2026); "antes" são os textos já enviados à pessoa
 // F1462 · a felicitação é texto do Paulo com o tratamento dele: o corte de "Sr." e "Dona", feito para o texto da IA, não se aplica
-export const textoDeSaida = (txt: string, antes: string[], festa: boolean) => festa ? txt : emLinhas(txt, antes);
+// F1463 · nas demais respostas, o nome volta com o tratamento que a equipe usa ("Sr. José"), uma vez; sem tratamento no histórico, fica o corte
+export const textoDeSaida = (txt: string, antes: string[], festa: boolean, comoChama = "") => festa ? txt : comTratamento(emLinhas(txt, antes), comoChama);
+export function comTratamento(txt: string, comoChama: string): string {
+  const k = comoChama.match(/^(?:Dona|Seu|Sra?\.|Dra?\.) (.+)$/);
+  if (!k) return txt;
+  let usado = false;
+  return txt.replace(/(^|\n|,\s*|(?:[Oo]l[aá]|[Oo]i|[Bb]om dia|[Bb]oa tarde|[Bb]oa noite|[Oo]brigad[oa])\s+)([A-ZÀ-Ý][a-zà-ÿ]{2,})(?: [A-ZÀ-Ý][a-zà-ÿ]{2,})?(?=\s*[,!.?])/g, (m, ini, n) => {
+    if (baseNome(n) !== baseNome(k[1])) return m;
+    if (usado && ini.startsWith(",")) return "";
+    usado = true;
+    return ini + comoChama;
+  });
+}
 export function emLinhas(txt: string, antes: string[] = []) {
   // o modelo ainda escrevia "o senhor ou a senhora" sem saber quem é (07.11.2026): o verbo segue na 3ª pessoa
   let t = String(txt || "").replace(/\s*,?\s*\ba?o\(a\) senhor\(a\)|\s+(?:a?o senhor ou [aà] senhora|[aà] senhora ou a?o senhor)\b/gi, "").trim();
@@ -1485,8 +1497,8 @@ const RX_VOCATIVO = [new RegExp(`^${CUMPR},?\\s+${TRAT}?${NOME_P}(?=\\s*[,!.?\\n
 const NAO_NOME = /^([oó]l[aá]|oi+|uma?|tudo|desculpa|melhor|obrigad[oa]|perfeito|certo|combinado|senhora?|feliz|fala)$/i;
 const tituloDe = (t = "") => { const k = t.toLowerCase().replace(".", "");
   return ({ dona: "Dona", seu: "Seu", sr: "Sr.", senhor: "Sr.", sra: "Sra.", senhora: "Sra.", dr: "Dr.", dra: "Dra." } as Record<string, string>)[k] || ""; };
+const baseNome = (n: string) => n.split(" ")[0].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 export function nomeDaConversa(msgs: Msg[] = [], ficha = ""): string {
-  const base = (n: string) => n.split(" ")[0].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const maior = (l: string[]) => { const c = new Map<string, number>(); for (const k of l) c.set(k, (c.get(k) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1])[0]?.[0] || ""; };
   const usos: { t: string; n: string }[] = [], audio: string[] = [];
   for (const m of msgs) {
@@ -1498,8 +1510,8 @@ export function nomeDaConversa(msgs: Msg[] = [], ficha = ""): string {
   }
   if (!usos.length) return ficha && audio.length ? `${maior(audio)} ${ficha}` : ficha;
   // telefone usado por mais de uma pessoa: vale a da ficha, se o escritório já a chamou pelo nome
-  const pessoa = ficha && usos.some((u) => base(u.n) === base(ficha)) ? base(ficha) : maior(usos.map((u) => base(u.n)));
-  const dela = usos.filter((u) => base(u.n) === pessoa), com = dela.filter((u) => u.t);
+  const pessoa = ficha && usos.some((u) => baseNome(u.n) === baseNome(ficha)) ? baseNome(ficha) : maior(usos.map((u) => baseNome(u.n)));
+  const dela = usos.filter((u) => baseNome(u.n) === pessoa), com = dela.filter((u) => u.t);
   // na dúvida entre "Maria" e "Dona Maria", o tratamento respeitoso
   return maior((com.length * 2 >= dela.length - com.length ? com : dela.filter((u) => !u.t)).map((u) => (u.t ? u.t + " " : "") + u.n));
 }
@@ -2699,7 +2711,9 @@ if (typeof Deno !== "undefined") {
       const hoje = enviadosHoje(x.mensagens);
       // F1203 · a janela de mensagens pode não ter a resposta anterior do dia: o banco diz se o aviso já saiu hoje (09.12.2026)
       if (x.conversa_id && await golpeNaConversa(x.conversa_id).catch(() => false)) hoje.push(AVISO_GOLPE);
-      const resposta = comAvisoGolpe(textoDeSaida(r.resposta, antes, !!festa), hoje,
+      const comoChama = festa || acao === "nada" || !r.resposta || !x.conversa_id ? ""
+        : await saidasDaEquipe(x.conversa_id).then((h) => nomeDaConversa(h, tratamentoDe(x))).catch((e) => { console.error("zap_plantao tratamento:", String(e)); return ""; });
+      const resposta = comAvisoGolpe(textoDeSaida(r.resposta, antes, !!festa, comoChama), hoje,
         acao !== "nada" && r.assunto !== "agradecimento" && r.assunto !== "felicitação" && !x.atendente && (!(x.remarcar || x.pericia || x.agendar) || !hoje.length));
       // F1207 · regra 8: texto com {variável} não sai; regra 21: promessa de retorno vira tarefa com responsável e data
       let varSolta = temVariavel(resposta);
