@@ -97,11 +97,12 @@ const NOTA = "a0000000-0000-4000-8000-000000000003";
   conf("10 · na grade, o ⋯ dos atalhos não cobre os cartões", !(await m.locator("#fab-juntos").isVisible()));
   const w = await m.locator(".pedir-ia > summary").evaluate(e => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().width > 60).catch(() => false);
   conf("11 · o texto Pedir à IA cabe no botão", w);
+  await m.locator(".cg-caso").first().click(); await m.waitForTimeout(400);   // F1477 · INSS e Judicial moram na grade do caso
   await m.locator(".cg-inss").click(); await m.waitForTimeout(400);
   conf("12 · o cartão INSS abre só o INSS (sem topo do caso, IA e Prazos e tarefas)", await m.evaluate(() => document.querySelector(".det-principal").dataset.celSo === "inss")
     && !(await m.locator(".painel.ativo .ia-barra").isVisible()) && !(await m.locator(".painel.ativo .caso-esq").isVisible()) && !(await m.locator(".painel.ativo .cx-topo").isVisible()));
   conf("12 · no cartão aberto, o ⋯ dos atalhos não cobre o conteúdo", !(await m.locator("#fab-juntos").isVisible()));
-  await m.evaluate(() => celIr("inicio", 1)); await m.waitForTimeout(400);
+  await m.evaluate(() => celCasoIr(casoSel)); await m.waitForTimeout(400);
   await m.locator(".cel-grade [onclick=\"celGradeIr('casos','cnj')\"]").click(); await m.waitForTimeout(400);
   conf("12 · o cartão Judicial não mostra o aviso da fila do INSS", await m.evaluate(() => document.querySelector(".det-principal").dataset.celSo === "cnj")
     && !/fila do INSS/.test(await m.locator(".painel.ativo").innerText()));

@@ -1038,6 +1038,7 @@ function menuProcessos(ev, ks){
     if(v==="__org__") return organizarCasos(clienteAberto);
     if(v==="__novo__"){ abaAtiva=7; }
     else { casoSel=v||null; abaAtiva=2; subAba="escritorio"; }   // F166
+    if(v && v!=="__novo__" && temaV10() && celular()) return celCasoIr(v);   // F1477 · no celular o caso escolhido abre a grade do caso
     repintarFicha();
   });
   setTimeout(()=>document.addEventListener("click", fecharMenuProcessos, {once:true}));
