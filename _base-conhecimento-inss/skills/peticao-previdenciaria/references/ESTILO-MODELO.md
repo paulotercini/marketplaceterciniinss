@@ -64,6 +64,7 @@ A vedação de inventar continua absoluta. O que entra é conferido nos autos. A
 - Uma ideia por frase, em geral de 12 a 25 palavras. Acima de 30, dividir.
 - Nada extenso entre o sujeito e o verbo. A ressalva vai para outra frase ou sai.
 - O sujeito é nomeado. "Ela própria", "a mesma" e "aquele período" obrigam o leitor a voltar.
+- O substantivo que exige complemento leva o complemento, também no título. Cessação de quê, recuperação de quê, alteração de quê, critério para quê, diferença entre o quê. A omissão do complemento nominal (elipse) obriga o leitor a deduzir o objeto, e cortar palavras não autoriza cortá-lo. A segunda menção pode trocar o complemento por pronome claro ("essa avaliação"), nunca suprimi-lo.
 - Verbo no lugar do substantivo abstrato. "O perito não examinou o ultrassom", e não "ausência de exame do ultrassom pelo perito".
 - Afirmação direta no lugar da dupla negação.
 - Parágrafo de um raciocínio, com duas a quatro frases e até 65 palavras. A primeira frase diz o assunto, e a última pode ser curta.
@@ -105,6 +106,8 @@ Registro formal com palavras comuns. A parte é "a Parte Autora" (Recorrente no 
 | livra do fator; lançou; tempo estadual | afasta o fator; computou; tempo de contribuição estadual |
 | a Junta; a Câmara | a Junta de Recursos; a Câmara de Julgamento |
 | posto que (causal); nada obstante; NCPC | porque; embora; CPC |
+| a cessação; a recuperação; a alteração posterior à perícia | a cessação do benefício; a recuperação da capacidade laborativa; a alteração da incapacidade posterior à perícia |
+| critério idôneo; a diferença entre as avaliações | critério idôneo para afastar a incapacidade; a diferença entre essa avaliação e o exame atual |
 
 Em Catanduva, o vocabulário do juízo (`base-juizo-catanduva`) orienta a escolha do termo técnico, e não a imitação do tamanho ou da estrutura da sentença.
 
@@ -128,3 +131,4 @@ A página é o limite esperado, e a maioria das peças fica abaixo dele. A pági
 3. Cada ID, data, artigo e aspas que restou muda a decisão?
 4. Alguma conclusão aparece duas vezes?
 5. Cada pedido tem fato, prova e razão no texto, sem salto?
+6. Cada substantivo que pede complemento (cessação, recuperação, alteração, critério, diferença) traz o complemento, inclusive nos títulos e fora das transcrições?
