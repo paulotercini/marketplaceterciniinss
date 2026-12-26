@@ -549,6 +549,8 @@ function pintarFicha(){
   // F226 · o pré-caso não é caso: o estado do cliente conta só os casos de verdade
   const ksR = ks.filter(k=>!k.pre_caso);
   const ativosCli = ksR.filter(k=>k.fase!=="encerrado");
+  // F1501 · o número do selo conta como o menu Casos: o caso em Pagamentos (fase "pagamento") mantém o cliente ativo, mas não é processo (Paulo, 26.12.2026)
+  const procCli = processosDe(ativosCli);
   const encDesde = ksR.map(k=>k.encerrado_em).filter(Boolean).sort().slice(-1)[0];
   const lembCli = lembretesDo(cliId);
   // F236 · o card com o direito alcançado sobe ao alto da ficha, para quem estiver atendendo
@@ -562,9 +564,9 @@ function pintarFicha(){
   // com o atendimento aberto (pré-caso vivo nascido do card), o selo é o Em formação; a aba da etapa continua, com o card
   const unEt = !ativosCli.length && etapaUnidade(cliId), unCli = unEt && abreNaUnidade(cliId) ? unEt : null;
   const stCli = ativosCli.length
-    ? `<span class="cli-st ${todosSusp?"susp":"ativo"}" title="${ativosCli.length} de ${ks.length} caso(s) em andamento${suspCli.length?` · ${suspCli.map(k=>`${tituloCaso(k)}: ${tituloSusp(suspensaoDe(k))}`).join("; ")}`:""}${lembCli.length?` · e ${lembCli.length} lembrete(s) na aba 🔔`:""}">${todosSusp
+    ? `<span class="cli-st ${todosSusp?"susp":"ativo"}" title="${procCli.length} de ${processosDe(ksR).length} caso(s) em andamento${procCli.length<ativosCli.length?" · honorários em recebimento":""}${suspCli.length?` · ${suspCli.map(k=>`${tituloCaso(k)}: ${tituloSusp(suspensaoDe(k))}`).join("; ")}`:""}${lembCli.length?` · e ${lembCli.length} lembrete(s) na aba 🔔`:""}">${todosSusp
         ? `⏸ Cliente ativo · suspenso${(t=>t.length===1?` · ${t[0]}`:"")([...new Set(suspCli.map(k=>rotSusp(suspensaoDe(k))))])}`
-        : `Cliente ativo · ${ativosCli.length} caso${ativosCli.length>1?"s":""}${suspCli.length?` · ${suspCli.length} suspenso${suspCli.length>1?"s":""}`:""}`}</span>`
+        : `Cliente ativo · ${procCli.length ? `${procCli.length} caso${procCli.length>1?"s":""}` : "honorários em recebimento"}${suspCli.length?` · ${suspCli.length} suspenso${suspCli.length>1?"s":""}`:""}`}</span>`
     : unCli   // F1180 · a etapa fora do Casos (Orientação, Aposentadoria futura, Futura com contribuição) ao lado do nome
       ? `<span class="cli-st lemb" title="${esc(UN_TIT[unCli.etapa])}${lembCli.length ? ` · ${lembCli.length} lembrete${lembCli.length>1?"s":""} ativo${lembCli.length>1?"s":""}` : ""}">${esc(UN_ROT[unCli.etapa])}</span>`
     : lembCli.length && !unEt
