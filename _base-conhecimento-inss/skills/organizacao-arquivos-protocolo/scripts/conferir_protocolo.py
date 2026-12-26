@@ -37,7 +37,7 @@ def conferir(pasta, sistema):
     erros, itens, total = [], [], 0
     for nome in sorted(os.listdir(pasta)):
         caminho = os.path.join(pasta, nome)
-        if not os.path.isfile(caminho):
+        if not os.path.isfile(caminho) or nome.startswith("Indice"):  # o índice é Google Doc, sem número
             continue
         tam = os.path.getsize(caminho)
         total += tam
@@ -55,7 +55,8 @@ def conferir(pasta, sistema):
         itens.append((int(nn), parte, tipo, nome))
     if limite_envio and total > limite_envio:
         erros.append(f"envio com {total / MB:.1f} MB, acima de {limite_envio // MB} MB; separar em mais de um envio")
-    numeros = sorted({n for n, *_ in itens})
+    anexos = [i for i in itens if i[0] != 0]  # 00 é a peça principal
+    numeros = sorted({n for n, *_ in anexos})
     if numeros and numeros != list(range(numeros[0], numeros[0] + len(numeros))):
         erros.append(f"numeração com salto: {numeros}")
     if numeros and numeros[0] != 1:
@@ -66,7 +67,7 @@ def conferir(pasta, sistema):
             erros.append(f"{nome}: número repetido")
         vistos.add((n, parte))
     ultimo = 0
-    for n, parte, tipo, nome in sorted(itens):
+    for n, parte, tipo, nome in sorted(anexos):
         p = posto(tipo)
         if p < ultimo:
             erros.append(f"{nome}: fora da ordem; o bloco procuração, hipossuficiência, não recebimento, identificação e comprovante de endereço vem antes")
@@ -79,7 +80,7 @@ def _teste():
         def cria(nome, tam=1000):
             with open(os.path.join(d, nome), "wb") as f:
                 f.write(b"0" * tam)
-        for nome in ["01 - Procuracao - 24122026.pdf", "02 - Declaracao Hipossuficiencia - 24122026.pdf",
+        for nome in ["00 - Peticao Inicial - 26122026.pdf", "Indice - 26122026.pdf", "01 - Procuracao - 24122026.pdf", "02 - Declaracao Hipossuficiencia - 24122026.pdf",
                      "03 - RG - 24122026.pdf", "04 - Comprovante Endereco - 24122026.pdf",
                      "05 - Declaracao Endereco - 24122026.pdf", "06 - RG Declarante - 24122026.pdf",
                      "07 - CNIS - 24122026.pdf", "08a - PPP Cica - 15032001.pdf", "08b - PPP Cica - 15032001.pdf"]:

@@ -1,6 +1,6 @@
 ---
 name: organizacao-arquivos-protocolo
-description: "Organização dos arquivos para protocolo no PJe (JEF e Vara Federal do TRF3), no e-SAJ (TJSP) e no Meu INSS. Use SEMPRE que o pedido for organizar, numerar, ordenar, separar, fatiar, renomear ou preparar os documentos para protocolar, distribuir ou juntar, e sempre que a skill inicial, a peticao-previdenciaria ou outra skill de peça chegar à montagem dos anexos. Define a ordem fixa dos documentos, a regra do documento assinado por terceiro, a renomeação no Google Drive, o nome curto de cada arquivo, os limites de tamanho de cada sistema, o script de conferência e o relatório de prontidão. Não redige peça e não protocola."
+description: "Organização dos arquivos para protocolo no PJe (JEF e Vara Federal do TRF3), no e-SAJ (TJSP) e no Meu INSS. Use SEMPRE em requerimento novo ao INSS e em ação judicial, depois da peça pronta, e sempre que o pedido for organizar, numerar, ordenar, separar, fatiar, renomear ou preparar os documentos para protocolar, distribuir ou juntar, e sempre que a skill inicial, a peticao-previdenciaria ou outra skill de peça chegar à montagem dos anexos. Define a ordem fixa dos documentos, a regra do documento assinado por terceiro, a renomeação no Google Drive, o nome curto de cada arquivo, os limites de tamanho de cada sistema, o script de conferência e o relatório de prontidão. Não redige peça e não protocola."
 ---
 
 # Organização dos Arquivos para Protocolo
@@ -11,7 +11,7 @@ Esta skill prepara, dentro do Google Drive, o jogo de arquivos que acompanha a p
 
 ## 2. Ordem fixa dos documentos
 
-A peça é o documento principal e não recebe número. Os anexos seguem esta ordem, definida pelo titular em 24/12/2026:
+A peça é o documento principal e recebe o número 00 (`00 - Peticao Inicial - DDMMAAAA.pdf`, `00 - Requerimento Administrativo - DDMMAAAA.pdf`). Os anexos seguem esta ordem, definida pelo titular em 24/12/2026:
 
 | NN | Documento | Observação |
 |----|-----------|------------|
@@ -64,15 +64,17 @@ O PJe recusa nome extenso ou com caractere especial, e a orientação dos tribun
 
 No Meu INSS, todo arquivo de 5 MB ou mais é dividido. No PJe e no e-SAJ, o arquivo acima de 5 MB é aceito até o limite da tabela, e a atenção recai sobre o nome. A parte recebe o mesmo NN com letra: `09a - PPP Cica - 15032001.pdf`, `09b - PPP Cica - 15032001.pdf`. No e-SAJ, o conjunto acima de 80 MB segue em mais de um envio, e o relatório indica o que vai em cada um. Os limites mudam por ato do tribunal: antes do protocolo, confira o campo de arquivos suportados do sistema.
 
-## 6. Montagem no Google Drive
+## 6. Subpasta de protocolo no Google Drive
+
+Em todo requerimento novo ao INSS e em toda ação judicial, a skill cria, na pasta do cliente, uma subpasta com **todos** os arquivos do protocolo já renomeados e na ordem da seção 2: a peça final, os documentos e o cálculo do valor da causa. Os originais permanecem na pasta do cliente, intactos, e a subpasta recebe cópias. Fora desses dois casos (petição intercorrente, recurso, cumprimento de exigência), a subpasta é criada quando o pedido for organizar os arquivos.
 
 1. Localize a pasta do cliente no Drive (`search_files`) e a lista de documentos definida pela skill da peça.
-2. Crie a subpasta `Protocolo <Sistema> - DDMMAAAA` (na inicial judicial, `Documentos da Peticao Inicial`).
-3. Baixe cada documento (`download_file_content`), separe o PDF que reúne vários documentos em um arquivo por documento com `pypdf` e divida pelo limite da seção 5.
-4. Confira legibilidade e orientação; página em branco, girada ou ilegível é corrigida antes da subida.
-5. Rode o script da seção 7 sobre a pasta local. Arquivo reprovado não sobe.
-6. Suba cada arquivo já com o nome final na subpasta (`create_file`).
-7. **Renomeie no Drive** o documento que vai inteiro, sem divisão, com o nome da seção 4 (`update_file`, quando `canEdit` for verdadeiro) e mova-o para a subpasta. Quando o Drive recusar a alteração, faça a cópia com o nome novo na subpasta (`copy_file`) e registre o original no índice. O nome anterior de cada arquivo renomeado fica no índice, para reversão.
+2. Crie a subpasta `Protocolo <INSS, PJe ou eSAJ> - DDMMAAAA`.
+3. Documento que vai inteiro: copie-o para a subpasta já com o nome da seção 4 (`copy_file`).
+4. Documento que precisa ser separado ou dividido: baixe-o (`download_file_content`), separe com `pypdf` um arquivo por documento, divida pelo limite da seção 5 e suba cada parte com o nome final (`create_file`).
+5. Grave na subpasta a peça final em PDF (`00 - ...`) e o cálculo do valor da causa, quando houver.
+6. Confira legibilidade e orientação; página em branco, girada ou ilegível é corrigida antes da subida.
+7. Rode o script da seção 7 sobre a cópia local da subpasta. Arquivo reprovado é corrigido antes da entrega.
 8. Apague os arquivos temporários locais.
 
 ## 7. Script de conferência
@@ -92,17 +94,17 @@ Cada arquivo recebe no sistema o tipo que corresponde a ele, e nunca "outros doc
 
 ## 9. Relatório de prontidão
 
-Primeiro arquivo da subpasta, `00 - Indice - DDMMAAAA` (Google Doc), em duas partes:
+Na subpasta, `Indice - DDMMAAAA` (Google Doc, sem número), em duas partes:
 
-- **Índice.** Tabela com NN, nome novo, nome anterior, tamanho, tipo no sistema e, para a prova, o fato que ela demonstra e o item da peça que a cita.
-- **Pronto para protocolar? SIM ou NÃO.** Sistema, foro e a lista de bloqueios, cada um com quem providencia: procuração sem assinatura, declaração sem documento do signatário, arquivo acima do limite, documento citado na peça e ausente da pasta, documento na pasta e não citado na peça.
+- **Índice.** Tabela com NN, nome novo, nome do original na pasta do cliente, tamanho, tipo no sistema e, para a prova, o fato que ela demonstra e o item da peça que a cita.
+- **Pronto para protocolar? SIM ou NÃO.** Sistema, foro e a lista de bloqueios, cada um com quem providencia: procuração sem assinatura, declaração sem documento do signatário, arquivo acima do limite, documento da ordem da seção 2 que falta (procuração, declaração, RG, comprovante, cálculo), documento citado na peça e ausente da pasta, documento na pasta e não citado na peça.
 
-No chat, a entrega segue as listas "Já temos" e "Falta", cada item com quem providencia ou onde obter.
+O documento que falta é informado ao titular antes do protocolo. No chat, a entrega segue as listas "Já temos" e "Falta", cada item com quem providencia ou onde obter.
 
 ## 10. Regras
 
 - Todo documento juntado é citado na peça, e todo documento citado na peça está na subpasta.
 - Documento que prejudica o pedido não entra; a exclusão vai para a seção "NÃO JUNTAR" do parecer da skill da peça.
-- Renomear e mover no Drive é permitido nesta skill, com o nome anterior registrado no índice. Apagar original é vedado.
+- O original na pasta do cliente não é renomeado, movido nem apagado. A subpasta recebe cópias renomeadas.
 - Não protocolar, não distribuir e não enviar mensagem.
 - Dado de cliente (nome, CPF, número de benefício) nunca vai para o repositório.
