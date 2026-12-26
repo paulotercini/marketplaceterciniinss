@@ -17,7 +17,7 @@ O **CDC não se aplica** à relação advogado-cliente (REsp 532.377/RJ, 2003). 
 
 ## 2. Cálculo dos honorários sucumbenciais — Tema 1050/STJ
 
-Para detalhamento completo dos precedentes, divergência TRF4 × STJ e remissões cruzadas, consultar a skill `precedentes-previdenciarios` (seção "Honorários advocatícios sucumbenciais — base de cálculo").
+Para detalhamento completo dos precedentes, divergência TRF4 × STJ e remissões cruzadas, consultar a skill `precedentes-previdenciarios` (`references/REMISSOES-CRUZADAS.md`, seção "Honorários advocatícios sucumbenciais").
 
 ### 2.1 Regra geral de cálculo em três etapas
 
