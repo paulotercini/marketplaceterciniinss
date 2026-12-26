@@ -160,7 +160,7 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 
 ## Juízo de Catanduva (Onda 179)
 
-O juízo não corrige o PPP e manda a discussão sobre o formulário à Justiça do Trabalho. A retificação, portanto, ocorre antes do ajuizamento, na empresa ou na via trabalhista. Detalhe em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 6.
+O juízo não corrige o PPP e manda a discussão sobre o formulário à Justiça do Trabalho. A retificação, portanto, ocorre antes do ajuizamento, na empresa ou na via trabalhista. Detalhe em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 6. O pedido à empresa inclui a cópia do LTCAT, e o PPP corrigido vai ao INSS em novo requerimento, conforme a `alerta-juizo-catanduva`.
 
 ## Três pilares
 

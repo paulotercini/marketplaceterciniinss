@@ -21,6 +21,8 @@ Os cinco arquivos se leem nesta ordem.
 4. `references/PERFIL-DJEN-2026-12.md`, com a taxa de resultado por matéria em 12 meses, o fundamento que decide cada uma e a extinção pelo formulário do Meu INSS.
 5. `references/TEMAS-DJEN-2026-12.md`, com o resultado de 26 temas pela frase exata da sentença, o fundamento indicado nos trechos lidos, quando apurado, e a orientação do escritório para a peça.
 
+**Alerta prévio.** O requisito que o juízo exige em cada assunto, a providência antes de ajuizar e a redação para a peça estão na `alerta-juizo-catanduva`.
+
 **Mandado de segurança.** Esta skill não se aplica ao mandado de segurança sobre a regularidade do processo no INSS (demora, reabertura, falta de motivação). A 1ª Vara de Catanduva tem, no juízo comum, competência apenas previdenciária e declina desses casos para São José do Rio Preto (Súmula 38/TRF3 e Provimentos CJF3R 74/2023 e 158/2025). Ver `ms-competencia-autoridade-coatora`, seção 2.4.
 
 ## Quem escreve
@@ -115,8 +117,8 @@ A conferência de 16/10/2026 não abriu as fontes oficiais, que estavam inacess�
 | Enunciado 52 dos JEFs da 3ª Região | gratuidade em 40% do teto | **não localizado**, não se cita |
 | Res. CNJ 595/2024, art. 6º | prazo de cumprimento | o artigo delega o prazo ao comitê do art. 7º |
 | Tema 1124 do STJ | prova apresentada apenas em juízo | vigente; o DJEN mostra extinções que o citam (sentença tipo C) |
-| Tema 385 da TNU | avaliação social obrigatória no BPC | a conferir no catálogo |
-| Tema 629 do STJ | extinção sem mérito por falta de prova material | a conferir no catálogo |
+| Tema 385 da TNU | avaliação social obrigatória no BPC | julgado em 24/06/2026, no catálogo |
+| Tema 629 do STJ | extinção sem mérito por falta de prova material | vigente |
 | Súmula 75 da TNU | presunção da anotação em CTPS | a conferir no catálogo |
 | Súmula 62 da TNU | tempo especial do contribuinte individual | a conferir no catálogo |
 | Enunciado do Boletim Periódico nº 03 da Comissão de Jurisprudência dos JEFs da 3ª Região | campos "rural e/ou especial" no Meu INSS | a conferir na fonte, **adverso** |

@@ -98,6 +98,10 @@ Quarto, em morte da mãe, transferência automática ao pai.
 
 Quinto, em adoção, provar os 10 dias cumpridos de guarda com sentença judicial.
 
+## Alerta do juízo de Catanduva
+
+O juízo negou o benefício a quem recolheu como MEI, em atraso, depois da perda da qualidade de segurada. Conferir a data de pagamento das guias, conforme a `alerta-juizo-catanduva`, seção 13 das referências.
+
 ## MCPs da casa
 
 Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".

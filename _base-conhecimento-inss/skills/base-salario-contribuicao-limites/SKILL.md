@@ -81,6 +81,10 @@ Quarto, cálculo do SB correto.
 
 Quinto, se necessário, ação de cômputo.
 
+## Alerta do juízo de Catanduva
+
+A restituição da contribuição acima do teto teve 5 procedências e 1 parcial em 6 sentenças. Ver `alerta-juizo-catanduva`, seção 14 das referências, com os documentos e a memória mês a mês.
+
 ## MCPs da casa
 
 Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".

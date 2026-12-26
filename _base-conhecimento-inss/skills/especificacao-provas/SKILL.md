@@ -174,7 +174,7 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 
 ## Juízo de Catanduva (Onda 179)
 
-O juízo de Catanduva julga antecipadamente sempre que a prova documental basta, indefere perícia técnica salvo empresa inativa ou recusa documentada e defere ofício à empregadora para juntar o LTCAT. A prova documental vai com a inicial. Detalhe em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seções 6 e 13.
+O juízo de Catanduva julga antecipadamente sempre que a prova documental basta, indefere perícia técnica salvo empresa inativa ou recusa documentada e defere ofício à empregadora para juntar o LTCAT. A prova documental vai com a inicial. Detalhe em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seções 6 e 13. Empresa encerrada exige a prova da tentativa com os sócios e a descrição das tarefas, conforme a `alerta-juizo-catanduva`, seção 3 das referências.
 
 ## Três pilares
 

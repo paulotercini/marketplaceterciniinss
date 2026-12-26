@@ -170,6 +170,10 @@ Fungibilidade previdenciária. Acionar `base-fungibilidade-previdenciaria` para 
 
 Hub das Portarias DPMF/DIRBEN/INSS aplicáveis a este benefício. Acionar `base-portarias-dpmf-inss-hub` para identificar quais Portarias regem o procedimento administrativo, o cálculo, as ratificações e os recursos no caso concreto.
 
+## Alerta do juízo de Catanduva
+
+Em caso de Monte Alto, Vista Alegre do Alto, Pirangi, Catanduva ou região, incluir a `alerta-juizo-catanduva` em todo pipeline, antes da skill de redação, e transcrever o alerta do assunto no plano entregue ao titular.
+
 ## MCPs da casa
 
 Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
