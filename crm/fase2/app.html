@@ -15231,7 +15231,7 @@ function dbBotoes(k, aba, dig, sis, fim="", sub=""){
   const tela = aba==="inss" ? "Ver a tela do requerimento no PAT" : aba==="crps" ? "Ver a tela do recurso no e-SISREC" : "";
   const det = b(`dbPainel('${escJs(pk)}','det')`, "Detalhes", "Ver os dados do processo e corrigir o cartão", "", ab==="det");
   const pn = ab==="exp" && exp ? dbExpedientes(k, x) : ab==="det" ? (aba==="cnj" ? dbDetalhes(k, x) : corDetalhesAdm(k, aba, x)) + corPainel(k, aba, x, sub) : "";
-  return `<div class="db-bts">${b(`lerProcesso('${k.id}','${aba}',${i})`, "Ler", "Ler o processo inteiro", "pri")}${tela ? b(`telaDoProcesso('${k.id}','${aba}',${i})`, "Tela", tela) : ""}${exp ? b(`dbPainel('${escJs(pk)}','exp')`, "Expedientes", "Ver os expedientes do PJe", "", ab==="exp") : ""}${det}${b(`baixarProcesso('${k.id}','${aba}',${i})`, "Baixar", aba==="cnj" && exp ? "Baixar o processo inteiro e os atos de comunicação do PJe (.zip)" : "Baixar o processo inteiro (.zip)")}${b(`claudeDoProcesso('${k.id}','${aba}',${i})`, "Claude", "Pedir ao Claude sobre o processo")}${fim}</div>${pn}`;
+  return `<div class="db-bts">${b(`lerProcesso('${k.id}','${aba}',${i})`, "Ler", "Ler o processo inteiro", "pri")}${tela ? b(`telaDoProcesso('${k.id}','${aba}',${i})`, "Tela", tela) : ""}${exp ? b(`dbPainel('${escJs(pk)}','exp')`, "Expedientes", "Ver os expedientes do PJe", "", ab==="exp") : ""}${det}${x.d===dig && corPodeLevar(k) ? b(`corMover('${k.id}','${aba}','${escJs(x.d)}')`, "Caso", "Levar este processo, com os andamentos, a outro caso do cliente") : ""}${b(`baixarProcesso('${k.id}','${aba}',${i})`, "Baixar", aba==="cnj" && exp ? "Baixar o processo inteiro e os atos de comunicação do PJe (.zip)" : "Baixar o processo inteiro (.zip)")}${b(`claudeDoProcesso('${k.id}','${aba}',${i})`, "Claude", "Pedir ao Claude sobre o processo")}${fim}</div>${pn}`;
 }
 function dbExpedientes(k, x){
   const vs = expedientesDe(k, x.d);
@@ -59673,7 +59673,7 @@ async function moverNumero(tipo, d, deId, paraId, opts={}){
     cPara.protocolos = [...new Set([...(para.protocolos||[]), d])]; mPara[`add:prot:${d}`] = {de:deId, por:eu.id, em:agora};
     // F374 · a tela do PAT do protocolo vai junto
     if(de.pat && de.pat[d]){ const {[d]:tela, ...resto} = de.pat; cDe.pat = resto; cPara.pat = {...(para.pat||{}), [d]: tela}; }
-    ands = (D._andsFicha||[]).filter(a=>a.caso_id===deId && a.origem==="pat" && String(a.origem_id||"").includes(":"+d));
+    ands = (D._andsFicha||[]).filter(a=>a.caso_id===deId && a.origem==="pat" && protDoAnd(de, a)===d);   // F1495 · o comentário do PAT sem o protocolo no origem_id também vai
   } else if(tipo==="nup"){
     const bloco = crpsBlocos(de).find(b=>soDig(b.nup)===d);
     Object.assign(cDe, {crps_nups:crpsNups(de).filter(n=>n!==d), crps_nup:null, crps:crpsBlocos(de).filter(b=>soDig(b.nup)!==d)});
@@ -70590,10 +70590,16 @@ async function corRetirar(id, aba, d, acao="retirar"){
   await corFeito(k, {acao, ...it}, `${fmtNum(t, d)} ${acao==="ignorar" ? "ignorado" : "retirado do caso"}`);
 }
 // Mover (outro caso do cliente) e Cliente (caso de outro cliente) usam o moverNumero da organização dos casos (F220)
+// F1495 · os outros casos do cliente a que o número pode ir: os abertos e os encerrados, sem o fundido nem o excluído
+// (o processo do e-SAJ estava num caso de isenção do imposto de renda, e o caso dele era outro; pedido do Paulo, 26.12.2026)
+const corDestinos = k => (D.casosDoCliente.get(k.cliente_id)||[]).filter(x=>x.id!==k.id && !x.excluido && !(x.arquivados||{}).fundido)
+  .sort((a,b)=>(a.fase==="encerrado")-(b.fase==="encerrado"));
+// o botão Caso de cada cartão do processo, ao lado de Detalhes: para quem pode mover e com outro caso do cliente
+const corPodeLevar = k => typeof podeExcluir==="function" && podeExcluir() && corDestinos(k).length>0;
 function corMover(id, aba, d){
   const k = corCaso(id), t = COR_TIPO[aba]; if(!k || !t) return;
-  const ks = (D.casosDoCliente.get(k.cliente_id)||[]).filter(x=>x.id!==k.id && x.fase!=="encerrado");
-  if(!ks.length) return aviso("O cliente não tem outro caso aberto. Use Cliente ou Retirar.");
+  const ks = corDestinos(k);
+  if(!ks.length) return aviso("O cliente não tem outro caso. Use Cliente ou Retirar no Detalhes.");
   caixa(`<h3 style="margin:0 0 6px">Mover ${esc(fmtNum(t, d))}</h3><p class="meio-sub">Escolha o caso de destino. Os andamentos, os documentos e as tarefas vão junto.</p>
     <div class="esp-lista">${ks.map(x=>`<button class="esp-it" onclick="corLevar('${k.id}','${aba}','${d}','${x.id}','mover')">${esc(rotCurtoCaso(x))}</button>`).join("")}</div>`);
 }
@@ -70708,7 +70714,7 @@ function corPainel(k, aba, x, sub){
   const t = COR_TIPO[aba], d = x.d; if(!t || !d) return "";
   const adm = typeof podeExcluir==="function" && podeExcluir(), id = k.id;
   const b = (f, rot, frase) => `<button type="button" class="db-bt" onclick="${f}" title="${esc(frase)}"><span aria-hidden="true">${rot}</span><span class="sr-only">${esc(frase)}</span></button>`;
-  const outros = (D.casosDoCliente.get(k.cliente_id)||[]).some(y=>y.id!==id && y.fase!=="encerrado");
+  const outros = corDestinos(k).length>0;
   const mesmos = processosDaFase(k, aba).filter(y=>y.d!==d).length;
   const desf = ((k.ronda||{}).subs_desfeitos||[]).filter(c=>c.startsWith(d+"|"));
   const adv = !!corMarca(k, "adv", t, d) || (t==="proc" && processosDoCaso(k).some(p=>soDig(p.numero)===d && !p.nosso));
