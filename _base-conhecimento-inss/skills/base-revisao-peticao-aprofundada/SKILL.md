@@ -13,7 +13,7 @@ A execução é AUTOMÁTICA e OBRIGATÓRIA após qualquer geração de peça pel
 
 **A revisão deixa a peça mais clara, nunca mais densa.** O julgador tem poucos segundos. Cada achado propõe, nesta ordem, retirar, mover, unir, reescrever com menos palavras e, por último, acrescentar. Os agentes tendem a devolver o fundamento, o documento e a data que faltaram, e raramente o que sobra. Por isso, o achado deles entra na peça apenas se mudar a decisão, e na forma de uma frase ou da substituição de um fundamento mais fraco. O critério de redação é único, o `peticao-previdenciaria/references/ESTILO-MODELO.md`, e prevalece sobre qualquer regra de texto desta skill e dos agentes.
 
-A verificação de prazo, decadência e cessação iminente usa o fuso `America/Sao_Paulo`, na forma de `references/VERIFICACAO-TEMPORAL-BRASIL.md`.
+A verificação de decadência, prescrição e cessação iminente usa o fuso `America/Sao_Paulo`, na forma de `references/VERIFICACAO-TEMPORAL-BRASIL.md`.
 
 ## MOMENTO DE ATIVAÇÃO
 
@@ -27,14 +27,14 @@ A revisão segue esta sequência, sem pular etapa e sem inverter a ordem. Cada e
 
 Etapa 1. Regra Zero, cascata de verificação de toda citação (Níveis 1 a 5). Lote de três ou mais citações não confirmadas vai ao `verificador-precedentes`.
 Etapa 2. `analista-cnis`, só em peça cuja causa de pedir dependa de tempo, carência, qualidade de segurado ou salário-de-benefício. Fixa os números antes de qualquer tese.
-Etapa 3. Camadas 1 a 5 desta skill, formal, normativa, fática, argumentativa e integridade probatória, e a cadeia de cada pedido (Camada 5-A).
+Etapa 3. Camadas 1 a 5 desta skill, formal, normativa, fática, argumentativa e integridade probatória, e a cadeia de cada pedido (Camada 5-A). Confere-se cada entrada do bloco CORREÇÕES DO TITULAR do `peca.dossie.md`, e a descumprida é IMPORTANTE.
 Etapa 4. Juristas Conferentes, de um a três pelo tema, mais o transversal quando cabível, disparados em paralelo.
 Etapa 5. Processualistas Conferentes, de um a três pela fase, disparados na mesma mensagem da Etapa 4. Na mesma mensagem segue o `conferente-tema-1124` em toda peça que fixe ou discuta o termo inicial dos efeitos financeiros (Onda 178).
-Etapa 6. `red-team-peticao`, a contestação do INSS.
-Etapa 7. `julgador-opositor`, o julgador que procura razão para não acolher, recebendo o relatório da Etapa 6.
+Etapa 6. `red-team-peticao`, a contestação do INSS, recebendo o dossiê do caso (`peca.dossie.md`, na forma de `peticao-previdenciaria/references/DOSSIE-DO-CASO.md`). Sem dossiê, a sessão o monta antes desta etapa.
+Etapa 7. `julgador-opositor`, o julgador que procura razão para não acolher, recebendo o relatório da Etapa 6 e apenas a Parte A do dossiê.
 Etapa 7-A. `juiz-catanduva`, na mesma mensagem da Etapa 7, em toda peça dirigida à Subseção de Catanduva (Onda 179). Simula a sentença com os critérios e as fórmulas reais do juízo e aponta os trechos fora da linguagem da unidade.
 Etapa 8. Decisor administrativo simulado, só em peça dirigida ao INSS ou ao CRPS.
-Etapa 9. `black-team`, só em peça de ALTO RISCO ou por pedido expresso, recebendo todos os relatórios anteriores.
+Etapa 9. `black-team`, só em peça de ALTO RISCO ou por pedido expresso, recebendo o dossiê e todos os relatórios anteriores.
 Etapa 10. Camada 6, leitura do julgador, densidade e retirada, depois de recebidos todos os pareceres. A peça revisada não termina maior do que entrou, salvo elo ausente em pedido.
 Etapa 10-A. `revisao-gramatical`, sobre o texto final. Erro que muda o sentido é IMPORTANTE, e os demais são MENOR.
 Etapa 11. Relatório consolidado de duas páginas, com recepção dos achados pela disciplina da Onda 99 e fluxo pós-revisão.
@@ -303,7 +303,7 @@ Quinta regra, a decisão estratégica é do advogado. Achado que recomenda aband
 2. **Volta ao titular como pergunta** o achado que exige fato ausente, documento que falta ou mudança de tese, de pedido ou de via. As perguntas seguem reunidas, cada uma com a recomendação e o efeito da escolha.
 3. BLOQUEANTE sem solução nos autos impede o protocolo. A peça se entrega como minuta, com o bloqueio na primeira linha da mensagem.
 
-Depois das correções, mede-se a peça de novo, ajusta-se o tamanho e grava-se `peca.revisao.md`, com os blocos REVISÃO APROFUNDADA e MEDIÇÃO FINAL.
+Depois das correções, mede-se a peça de novo, ajusta-se o tamanho e grava-se `peca.revisao.md`, com os blocos REVISÃO APROFUNDADA e MEDIÇÃO FINAL. Segue-se o conselho sobre a peça pronta, etapa 3-A da `peticao-previdenciaria`.
 
 **Peça que chega pronta para revisão.** Entrega-se o relatório e pergunta-se uma única vez se o titular deseja a versão corrigida.
 
@@ -327,7 +327,7 @@ Toda revisão DEVE executar as verificações abaixo, conforme política consoli
 
 6. **BPC para menores de 16 anos.** Aplicar critérios diferenciados de avaliação funcional e IFBrM.
 
-7. **Tempestividade em toda análise de fase recursal.** Verificar prazo e alertar se houver risco de intempestividade ou dados insuficientes.
+7. **Prazo e tempestividade fora da revisão.** O titular controla os prazos (26/12/2026). A ausência de tempestividade na peça não é achado, e a presença sem controvérsia é excesso a retirar (`ESTILO-MODELO.md`, seção 5).
 
 8. **Cruzamento de CNIS com documentação.** Quando CNIS for apresentado com outros documentos, cruzar automaticamente identificando divergências, vínculos ausentes, indicadores de pendência e períodos sem cobertura.
 

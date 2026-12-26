@@ -96,7 +96,7 @@ Na petição inicial e no mandado de segurança o documento é referido como "em
 
 Todas as peças seguem a mesma abertura (endereçamento, qualificação pela fórmula "já qualificada nos autos do processo em epígrafe, que move em face do INSTITUTO NACIONAL DO SEGURO SOCIAL (INSS), por seu advogado que esta subscreve, vem, respeitosamente, à presença de Vossa Excelência"), as mesmas seções numeradas com título nominal, a mesma seção final REQUERIMENTOS e o mesmo fecho.
 
-- Recurso inominado e apelação. Petição de interposição (nome do recurso, tempestividade e gratuidade em uma frase, pedido de remessa, fecho) e, em página seguinte, as RAZÕES, com 1. DOS FATOS E DA SENTENÇA RECORRIDA (o caso e o fundamento atacado, em dois ou três parágrafos), 2. DAS RAZÕES PARA A REFORMA DA SENTENÇA (uma subseção por fundamento) e 3. REQUERIMENTOS.
+- Recurso inominado e apelação. Petição de interposição (nome do recurso, gratuidade em uma frase, pedido de remessa, fecho) e, em página seguinte, as RAZÕES, com 1. DOS FATOS E DA SENTENÇA RECORRIDA (o caso e o fundamento atacado, em dois ou três parágrafos), 2. DAS RAZÕES PARA A REFORMA DA SENTENÇA (uma subseção por fundamento) e 3. REQUERIMENTOS.
 - Contrarrazões. 1. DO RECURSO INTERPOSTO, 2. DAS RAZÕES PARA A MANUTENÇÃO DA SENTENÇA, 3. REQUERIMENTOS.
 - Embargos de declaração. Uma seção por vício (DA OMISSÃO, DA CONTRADIÇÃO, DA OBSCURIDADE, DO ERRO MATERIAL), com o trecho da decisão e o ponto não enfrentado, e REQUERIMENTOS.
 - Manifestação sobre laudo pericial. 1. DO LAUDO PERICIAL (a conclusão e o que ela deixou de responder), 2. DAS RAZÕES PARA [ACOLHER / AFASTAR] A CONCLUSÃO PERICIAL, 3. REQUERIMENTOS, com os quesitos complementares.
@@ -105,4 +105,4 @@ Todas as peças seguem a mesma abertura (endereçamento, qualificação pela fó
 - Mandado de segurança. Endereçamento à Vara Federal competente, qualificação do impetrante, nome em destaque ("MANDADO DE SEGURANÇA COM PEDIDO LIMINAR"), autoridade coatora, e 1. DA COMPETÊNCIA E DA AUTORIDADE COATORA, 2. DOS FATOS, 3. DO DIREITO LÍQUIDO E CERTO, 4. DA LIMINAR (incluída por padrão, art. 7º, III, da Lei 12.016/2009, e retirada só por decisão do titular, conforme a política de tutela da `peticao-previdenciaria`), 5. REQUERIMENTOS.
 - Cumprimento de sentença, RPV e implantação. 1. DO TÍTULO JUDICIAL (o dispositivo transcrito), 2. DO CÁLCULO, 3. [DOS HONORÁRIOS / DO DESTAQUE / DA IMPLANTAÇÃO], 4. REQUERIMENTOS.
 
-A tempestividade ganha seção própria apenas quando o prazo for discutido. A gratuidade se pede pelos arts. 98 e 99 do CPC, e o valor da causa segue o art. 292, §§ 1º e 2º, do CPC.
+A tempestividade entra na peça apenas quando for o ponto controvertido (`ESTILO-MODELO.md`, seção 5). A gratuidade se pede pelos arts. 98 e 99 do CPC, e o valor da causa segue o art. 292, §§ 1º e 2º, do CPC.

@@ -39,7 +39,7 @@ Enunciado real: a existência de vara privativa, instituída por lei estadual, n
 
 Primeiro, art. 109 §2º CF. Ações contra autarquia federal podem ser ajuizadas no domicílio do autor, local do fato, local da sede funcional da autoridade ou DF.
 
-Segundo, em MS, prevalece o local da sede funcional da autoridade coatora.
+Segundo, em MS contra autarquia federal, a sede funcional da autoridade é uma das opções, e não a única. O impetrante pode escolher o foro do domicílio ou o da capital do Estado (`ms-competencia-autoridade-coatora`, seção 2.4).
 
 Terceiro, Tema 374 STF. Nas ações contra autarquias federais, o autor pode optar pelo foro do seu domicílio (art. 109, §2º, CF). A extensão ao MS é argumento [NÃO CONFIRMADO] (auditoria 03/10/2026).
 
@@ -137,8 +137,10 @@ O TRF3 tem jurisprudência firme do **Órgão Especial** no sentido de que o MS 
 - CC 5006551-85.2020.4.03.0000, Órgão Especial, Rel. Baptista Pereira, j. 24/06/2020.
 - CC 5014493-71.2020.4.03.0000, Órgão Especial, Rel. Nekatschalow, j. 08/07/2020.
 
+**Súmula 38/TRF3** [CONFERIDO, 26/12/2026]. Sem controvérsia sobre os requisitos do benefício, a demanda sobre a regularidade do processo administrativo previdenciário é da unidade com competência cível. O texto literal e o foro de Monte Alto e região estão em `ms-competencia-autoridade-coatora`, seção 2.4.
+
 **Distinção decisiva.**
-- Pedido APENAS de mora (impulsionar procedimento) → Vara CÍVEL Federal.
+- Pedido APENAS de mora, reabertura ou nova decisão motivada (regularidade do procedimento) → Vara CÍVEL Federal.
 - Pedido de mora CUMULADO com concessão/revisão do benefício → Vara PREVIDENCIÁRIA.
 - Distribuição da inicial deve refletir a estratégia.
 

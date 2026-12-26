@@ -115,7 +115,7 @@ Ler `references/MAPA-ROTEAMENTO.md` para a tabela completa de roteamento por cla
 → Se ação judicial, definir valor da causa para escolha do rito
 → Valor até 60 salários mínimos → JEF (36ª Subseção, Catanduva)
 → Valor acima de 60 SM → Rito ordinário federal (36ª Subseção, Catanduva)
-→ Se MS, acionar `ms-competencia-autoridade-coatora`
+→ Se MS, acionar `ms-competencia-autoridade-coatora` (seção 2.4). MS sobre a regularidade do processo no INSS não vai a Catanduva
 
 **Caso com benefício concedido mas incorreto**
 → Classificar como revisão

@@ -87,7 +87,7 @@ A QO 2/TNU consolida que o acolhimento do PEDILEF reforma a decisão recursal, c
 
 A divergência entre Turmas Recursais da mesma Região vai à Turma Regional de Uniformização (art. 14, § 1º, da Lei 10.259/2001). A divergência com turma de outra Região ou com súmula ou jurisprudência dominante do STJ vai à TNU (art. 14, § 2º). Quando o acórdão diverge de paradigmas das duas espécies, o escritório interpõe as duas peças no mesmo prazo, cada uma com o seu paradigma e o seu cotejo, sem repetir o paradigma de uma na outra. Confira no regimento das Turmas da 3ª Região e no Regimento Interno da TNU a forma de processamento simultâneo antes de protocolar.
 
-Estrutura das peças protocoladas: tempestividade, questão de direito material delimitada em uma frase, acórdão recorrido com o trecho da ratio, paradigma com fonte oficial e trecho, cotejo em quadro de duas colunas, demonstração de que não há reexame de prova (Súmula 42/TNU) e pedido de uniformização com o efeito concreto no caso.
+Estrutura das peças protocoladas: questão de direito material delimitada em uma frase, acórdão recorrido com o trecho da ratio, paradigma com fonte oficial e trecho, cotejo em quadro de duas colunas, demonstração de que não há reexame de prova (Súmula 42/TNU) e pedido de uniformização com o efeito concreto no caso.
 
 Antes de redigir, leia as fontes na ordem da seção "Fontes integradas" da `contrarrazoes-recurso-previdenciario`: CRM, andamentos, petição inicial e decisão, Drive, WhatsApp, agenda, Modelos Ouro pelo acervo e MCPs. A peça segue a `peticao-previdenciaria`, a regra da prova e a `humanizador-tedson`, e passa pela `base-revisao-peticao-aprofundada` (`revisor-cadeia-do-pedido`, `red-team-peticao`, `julgador-opositor`, `juiz-catanduva` e `black-team` em alto risco).
 

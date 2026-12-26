@@ -7,10 +7,6 @@ description: "Emenda à petição inicial em ação previdenciária ou mandado d
 
 Resposta ao despacho que aponta vício da inicial. A emenda responde a cada item do despacho, na ordem do despacho, e não reescreve a inicial. O que a emenda não sanar leva ao indeferimento (art. 321, parágrafo único, do CPC).
 
-## Prazo
-
-Quinze dias úteis da intimação (art. 321 do CPC), salvo prazo diverso no despacho. Informe a data-limite ao titular.
-
 ## Leitura do despacho
 
 Liste cada exigência do despacho e classifique-a:
@@ -42,7 +38,7 @@ Antes de redigir, a skill cruza as fontes abaixo, nesta ordem, e a peça não co
 3. Petição inicial e a decisão ou peça a que se responde, lidas por inteiro.
 4. Google Drive. Pasta do cliente, com as peças anteriores do caso e os documentos médicos, CNIS, PPP e CTC em leitura integral.
 5. Histórico do WhatsApp (`conversas_whatsapp`, `ler_conversa_whatsapp`), para fato relatado pelo cliente e documento enviado que ainda não está na pasta. Fato vindo da conversa entra na peça apenas com documento que o comprove.
-6. Agenda do escritório (`agenda` do CRM e Google Agenda), para perícia, audiência e prazo já marcados, que a peça e a data-limite devem respeitar.
+6. Agenda do escritório (`agenda` do CRM e Google Agenda), para perícia e audiência já marcadas, que a peça deve respeitar.
 7. Modelos Ouro 3.0 e peças protocoladas, pelo MCP `acervo`, como ponto de partida de estrutura, nunca como texto copiado.
 8. MCPs `normas`, `superiores`, `iurisprudencia` e `trf3`, e as skills e agentes indicados abaixo.
 

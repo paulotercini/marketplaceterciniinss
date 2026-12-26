@@ -20,15 +20,7 @@ DD/MM/AAAA, da [X]ª Junta de Recursos, pelas razões a seguir.
 O corpo foi revisto na auditoria de 03/10/2026 e na Onda 184, que alinhou a forma ao quadro "A mesma peça em todos os ritos" do `ESTILO-MODELO.md`.
 
 ```
-1. DA TEMPESTIVIDADE
-
-O Recorrente tomou ciência do acórdão recorrido em DD/MM/AAAA, conforme
-[aviso ou consulta ao e-Recursos], e apresenta este recurso especial em
-DD/MM/AAAA, dentro do prazo de 30 dias (art. 77 do Regimento Interno do
-CRPS).
-
-
-2. DO CABIMENTO
+1. DO CABIMENTO
 
 O acórdão recorrido julgou o recurso ordinário do Recorrente em matéria
 que não é de alçada exclusiva da Junta de Recursos, e não se limitou a
@@ -67,16 +59,16 @@ literal da súmula]". O acórdão decidiu em sentido oposto ao afirmar que
 "[trecho literal do acórdão]", embora [fato do caso, com a folha].
 
 
-3. DOS FATOS RELEVANTES PARA O RECURSO ESPECIAL
+2. DOS FATOS RELEVANTES PARA O RECURSO ESPECIAL
 
 [Apenas os fatos que pertencem ao núcleo da controvérsia, em ordem de
 data, com o documento e a folha. Sem repetir fatos já consolidados na
 Junta de Recursos.]
 
 
-4. DO MÉRITO
+3. DO MÉRITO
 
-4.1. DA [QUALIDADE DE SEGURADO, CARÊNCIA, INCAPACIDADE OU OUTRO REQUISITO
+3.1. DA [QUALIDADE DE SEGURADO, CARÊNCIA, INCAPACIDADE OU OUTRO REQUISITO
 NEGADO PELO ACÓRDÃO]
 
 O acórdão recorrido negou [o requisito] com a seguinte fundamentação:
@@ -89,14 +81,14 @@ norma expressa ou quando o pedido depende dela. O dispositivo já citado
 no cabimento não se repete aqui.]
 
 
-4.2. DA CONSEQUÊNCIA PARA O BENEFÍCIO
+3.2. DA CONSEQUÊNCIA PARA O BENEFÍCIO
 
 Desse modo, o Recorrente cumpre [o requisito] desde DD/MM/AAAA, e o
 [benefício] é devido desde a DER, porque [consequência com o número,
 como o tempo, a carência ou a data de início da incapacidade].
 
 
-5. DOS PEDIDOS
+4. DOS PEDIDOS
 
 Pelo exposto, requer o conhecimento e provimento do presente recurso
 especial para reformar o acórdão da [X]ª Junta de Recursos e
