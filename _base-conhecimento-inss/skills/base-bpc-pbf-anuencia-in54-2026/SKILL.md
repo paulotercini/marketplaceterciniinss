@@ -171,7 +171,7 @@ Documentação. Histórico do BPC. Termo de cessação. Decreto 12.534/2025 (sob
 
 ### 8.4. Cenário D. Idoso vulnerável sem alfabetização requer BPC
 
-Estratégia. Recusa expressa da assinatura do termo padrão. Solicitar acompanhamento por servidor do CRAS. Eventual MS preventivo com tutela de urgência.
+Estratégia. Recusa expressa da assinatura do termo padrão. Solicitar acompanhamento por servidor do CRAS. Eventual MS preventivo com pedido de liminar.
 
 ## 9. Documentos essenciais
 

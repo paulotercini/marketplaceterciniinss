@@ -85,13 +85,13 @@ FIX.andamento_tarefas = [TAREFA];
   conf("a novidade sem seguimento não ganha cabeçalho", (cab.find(x => x.id === "a1") || {}).cab === "");
 
   await p.evaluate(() => { const i = segItens.findIndex(x => x.andId === "a1"); abrirSeguimento(i); });
-  await p.waitForSelector("#seg-cat");
+  await p.waitForSelector("#seg-fatal");
   const seg = await p.evaluate(() => ({
-    cat: document.getElementById("seg-cat").value, de: document.getElementById("seg-de").value,
-    prazo: document.getElementById("seg-prazo").value, txt: document.getElementById("seg-txt").value,
+    cat: (catPrazo.seg || {}).id, de: (catPrazo.seg || {}).de, fatal: segAberto.fatal,
+    prazo: document.getElementById("seg-data").value, txt: document.getElementById("seg-txt").value,
     sug: (document.querySelector(".seg-sug") || {}).textContent || "",
     esperado: contarPrazo("2026-10-02", PRAZOS_CATALOGO.find(x => x.id === "ri")) }));
-  conf("o 📌 abre com o catálogo no recurso inominado e intimado em 02/10", seg.cat === "ri" && seg.de === "2026-10-02");
+  conf("o 📌 abre com o catálogo no recurso inominado e intimado em 02/10", seg.cat === "ri" && seg.de === "2026-10-02" && seg.fatal);
   conf("a data fatal já está contada em dias úteis a partir da intimação", seg.prazo === seg.esperado && seg.prazo > "2026-10-02");
   conf("o passo vem escrito e a sugestão diz de onde veio", /sentença/i.test(seg.txt) && /sugerido pelo movimento de 02.10.2026/.test(seg.sug));
   await p.evaluate(() => fecharCaixa());

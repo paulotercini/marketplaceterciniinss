@@ -71,7 +71,7 @@ Segundo, se couber no teto, JEF. Se ultrapassar, avaliar renúncia ao excedente.
 
 Terceiro, petição inicial enxuta, com foco nos fatos, na tese e nos documentos.
 
-Quarto, requerimento de tutela de urgência quando cabível.
+Quarto, sem requerimento de tutela de urgência (política em `peticao-previdenciaria`).
 
 Quinto, lista de documentos por ID.
 

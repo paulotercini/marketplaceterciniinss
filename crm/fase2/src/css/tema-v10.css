@@ -3641,10 +3641,8 @@ html[data-tema="v10"] .menu-topo::before{content:none}
 }
 /* F405 · sem as abas dos andamentos (pedido do Paulo, 05.11.2026): o cartão da fase abre os andamentos dela, o "Tudo" abre o Caso Completo,
    e a seta no canto dos andamentos recolhe a coluna dos prazos e do cartão do caso */
-html[data-tema="v10"] .jn-tudo{all:unset;cursor:pointer;align-self:center;box-sizing:border-box;height:30px;padding:0 12px;border:1px solid var(--p-cinza-4);border-radius:15px;background:var(--p-branco);color:var(--p-cinza-34);font:500 13px var(--f-ui);margin-left:6px}
-html[data-tema="v10"] .jn-tudo.on{background:var(--p-cinza-43);border-color:var(--p-cinza-43);color:var(--p-branco)}
-html[data-tema="v10"] .jn-tudo:focus-visible,html[data-tema="v10"] .caso-esq-alca:focus-visible{outline:2px solid var(--p-cinza-43);outline-offset:2px}
-@media (hover:hover) and (pointer:fine){html[data-tema="v10"] .jn-tudo:not(.on):hover,html[data-tema="v10"] .caso-esq-alca:hover{background:var(--p-ambar-3)}}
+html[data-tema="v10"] .caso-esq-alca:focus-visible{outline:2px solid var(--p-cinza-43);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){html[data-tema="v10"] .caso-esq-alca:hover{background:var(--p-ambar-3)}}
 html[data-tema="v10"] .app:not(.celular) .caso-3col > .caso-dir{position:relative}
 html[data-tema="v10"] .caso-esq-alca{all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:-18px;top:8px;z-index:calc(var(--z-pagina) + 1);width:24px;height:34px;display:grid;place-items:center;border:1px solid var(--borda);border-radius:6px;background:var(--p-branco);color:var(--p-cinza-34);font-size:15px;line-height:1}
 html[data-tema="v10"] .app:not(.celular) .caso-2col.caso-3col.esq-oculta{grid-template-columns:minmax(0,1fr);grid-template-areas:"dir";grid-template-rows:auto}
@@ -4093,9 +4091,9 @@ html .timeline.tl-fixos .tl-pz-pill{color:var(--dk-fatal,var(--p-vermelho-19))}
 #pcli .pcl-tt{margin:0 0 6px}
 #pcli .pcl-venc{margin:0 0 8px;font-weight:700;font-size:16px}
 #pcli .pcl-venc.venc{color:var(--p-vermelho-21)}
-:is(#pcli,.esc-v12,.zp-notas) .pcl-dias{display:flex;flex-wrap:wrap;gap:6px}
-:is(#pcli,.esc-v12,.zp-notas) .pcl-dias .esp-it{width:auto;border:1px solid var(--borda,var(--p-cinza-2));border-radius:999px;padding:4px 12px;cursor:pointer}
-:is(#pcli,.esc-v12,.zp-notas) .pcl-dias .esp-it:hover{background:var(--p-ambar-3)}
+:is(#pcli,.esc-v12,.zp-notas,.seg-v2) .pcl-dias{display:flex;flex-wrap:wrap;gap:6px}
+:is(#pcli,.esc-v12,.zp-notas,.seg-v2) .pcl-dias .esp-it{width:auto;border:1px solid var(--borda,var(--p-cinza-2));border-radius:999px;padding:4px 12px;cursor:pointer}
+:is(#pcli,.esc-v12,.zp-notas,.seg-v2) .pcl-dias .esp-it:hover{background:var(--p-ambar-3)}
 @media (min-width:1100px){body.pcli-aberto main.meio{margin-right:460px}}
 #pcli .mcal{max-width:none}
 /* F1384 · o calendário abre pelo Outra também no computador (painel mostra mais sem rolar) */
@@ -4902,7 +4900,6 @@ html[data-tema="v10"] .app.celular :is(.zl-chip,.zl-sel){padding-left:calc(14px 
 .escrever .btn-rap{padding-left:calc(14px + var(--ctl) * var(--ponta-k));padding-right:calc(14px + var(--ctl) * var(--ponta-k))}
 .esc-barra .btn-rap{padding-left:calc(10px + var(--ctl) * var(--ponta-k));padding-right:calc(10px + var(--ctl) * var(--ponta-k))}
 .enc-sug .btn-rap{padding-left:calc(10px + var(--ctl) * var(--ponta-k));padding-right:calc(10px + var(--ctl) * var(--ponta-k))}
-html[data-tema="v10"] .jn-tudo{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
 .lista-item .priv{padding-left:calc(6px + 17px * var(--ponta-k));padding-right:calc(6px + 17px * var(--ponta-k))}
 .cal-leg{padding-left:calc(10px + 24px * var(--ponta-k));padding-right:calc(10px + 24px * var(--ponta-k))}
 .cal-leg:has(>i:first-child){padding-left:calc((24px - 11px) / 2 - 1px);padding-right:calc(10px + 24px * var(--ponta-k))}
@@ -4949,7 +4946,7 @@ html .tl-tarefa .tf-prog{padding-left:calc(10px + 26px * var(--ponta-k));padding
 :is(#painel-prazo,#painel-prazo-esq) .zl-acoes button{padding-left:calc(8px + 26px * var(--ponta-k));padding-right:calc(8px + 26px * var(--ponta-k))}
 html[data-tema="v10"] .caso-esq .lc-gestao .chip-acomp{padding-left:calc(8px + 20px * var(--ponta-k));padding-right:calc(8px + 20px * var(--ponta-k))}
 html[data-tema="v10"] .esc-v12 .esc-pnl .esc-pill{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
-:is(#pcli,.esc-v12,.zp-notas) .pcl-dias .esp-it{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
+:is(#pcli,.esc-v12,.zp-notas,.seg-v2) .pcl-dias .esp-it{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
 html[data-tema="v10"] .cx-topo .lc5-grade>.lc-conferir{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
 .conf-ficha{padding-left:calc(8px + 28px * var(--ponta-k));padding-right:calc(8px + 28px * var(--ponta-k))}
 .conf-rot{padding-left:calc(6px + 20px * var(--ponta-k));padding-right:calc(6px + 20px * var(--ponta-k))}
@@ -5515,11 +5512,12 @@ html[data-tema="v10"] .db .db-cab.db-cab.db-cab :is(h3,.db-ant,.db-par){color:co
 html[data-tema="v10"] .tq.tq>.tq-cab.tq-cab{--db-cor:var(--p-vermelho-23);color:color-mix(in srgb,var(--db-cor) 70%,var(--p-cinza-42));box-shadow:inset 0 -2px 0 var(--fd-prazo-linha,var(--p-vermelho-21))}
 html[data-tema="v10"] .app.celular .cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab{background:linear-gradient(100deg,color-mix(in srgb,var(--lc-cor) 28%,var(--p-branco)),color-mix(in srgb,var(--lc-cor) 5%,var(--p-branco)))}
 /* F1466 · linha do tempo em escala (projeto B, escolha do Paulo, 25.12.2026): 76px no computador e 40px no celular, como antes */
-html[data-tema="v10"] .app .ltc.jn-l{display:grid;grid-template-columns:168px minmax(0,1fr) auto;column-gap:16px;align-items:center;height:76px;padding:0 16px;box-sizing:border-box;overflow:visible;font-size:12px;line-height:16px;border:0;border-radius:0}
+html[data-tema="v10"] .app .ltc.jn-l{display:grid;grid-template-columns:168px minmax(0,1fr);column-gap:16px;align-items:center;height:76px;padding:0 16px;box-sizing:border-box;overflow:visible;font-size:12px;line-height:16px;border:0;border-radius:0}
 .ltc-i{display:grid;align-content:center;white-space:nowrap;min-width:0;color:var(--p-cinza-28)}
 .ltc-i > *{overflow:hidden;text-overflow:ellipsis}
 .ltc-i b{font-size:14px;line-height:20px;font-weight:500;color:var(--ft)}
 .ltc-i .al{color:var(--p-vermelho-23)}
+.ltc-i.ltc-hoje b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:18px}   /* F1499 · a frase do que se aguarda, em até duas linhas */
 .ltc-p{position:relative;height:56px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .ltc-p > *{position:absolute;box-sizing:border-box}
 .ltc-r{left:0;right:0;top:22px;height:6px;border-radius:3px;pointer-events:none}
@@ -5558,12 +5556,33 @@ html[data-tema="v10"] .app .ltc.jn-l{display:grid;grid-template-columns:168px mi
 .ltc-ab::after{content:attr(data-a);display:none}
 @container (max-width:78px){.ltc-lg .ltc-ab::after{display:block}.ltc-p .ltc-lg .jn-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 @container (max-width:48px){.ltc-md .ltc-ab::after{display:block}.ltc-p .ltc-md .jn-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
-html[data-tema="v10"] .ltc .jn-tudo{margin-left:0}
-/* F1469 · o Escritório saiu da linha, que começa no pedido; o botão fica acima do Tudo, no mesmo desenho */
-.ltc-bts{display:grid;gap:4px}
-html[data-tema="v10"] .ltc-bts > button{all:unset;cursor:pointer;box-sizing:border-box;height:28px;padding:0 calc(12px + 28px * var(--ponta-k));border:1px solid var(--p-cinza-4);border-radius:14px;background:var(--p-branco);color:var(--p-cinza-34);font:500 13px var(--f-ui);text-align:center}
-html[data-tema="v10"] .ltc-bts > button.on{background:var(--p-cinza-43);border-color:var(--p-cinza-43);color:var(--p-branco)}
-html[data-tema="v10"] .ltc-bts > button:focus-visible{outline:2px solid var(--p-cinza-43);outline-offset:2px}
+/* F1487 · datas exatas acima da linha, em duas linhas de letra pequena, ligadas ao ponto por um fio; a faixa segue com 76px */
+.ltc-p.ltc-dt{height:68px}
+.ltc-dt .ltc-r{top:34px}
+.ltc-dt .ltc-e{top:30px}
+.ltc-dt .ltc-pino{top:12px}
+.ltc-dt .ltc-c{top:28px}
+.ltc-dt .ltc-pin{width:15px;height:20px;margin:2px 0 0 -8px}
+.ltc-dt > :is(.ltc-cf,#x)::before{position:static;flex:none;width:14px;height:14px;margin:0 4px 2px 0;line-height:14px}   /* ao lado do nome: na linha, os pontos o cobriam */
+.ltc-dt > ltc-datas{display:block;left:0;right:0;top:0;height:34px;pointer-events:none}
+ltc-datas svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+ltc-datas path{fill:none;stroke-width:1;opacity:.55}
+html[data-tema="v10"] :is(ltc-datas,.ltc-fita) .ltc-d.ltc-d.ltc-d{all:unset;box-sizing:border-box;display:grid;justify-items:center;font:400 12px/12px var(--f-ui);white-space:nowrap;color:var(--p-cinza-34);font-variant-numeric:tabular-nums}
+html[data-tema="v10"] .ltc-dt ltc-datas .ltc-d.ltc-d.ltc-d{position:absolute;top:0;pointer-events:auto}
+html[data-tema="v10"] :is(ltc-datas,.ltc-fita) .ltc-d.ltc-d.ltc-d[hidden]{display:none}
+.ltc-d b{font-weight:600;color:var(--ft)}
+html[data-tema="v10"] :is(ltc-datas,.ltc-fita) button.ltc-d.ltc-d.ltc-d{cursor:pointer}
+button.ltc-d b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+@media (hover:hover) and (pointer:fine){button.ltc-d:hover b{text-decoration-thickness:2px}}
+html[data-tema="v10"] :is(ltc-datas,.ltc-fita) button.ltc-d.ltc-d.ltc-d:focus-visible{outline:2px solid var(--p-vermelho-23);outline-offset:1px;border-radius:4px}
+ltc-datas .ltc-fx{position:absolute;top:0;font:400 12px/12px var(--f-ui);text-align:center;white-space:nowrap;color:var(--p-cinza-28)}
+/* só quando as datas não cabem em 12px a letra diminui (Paulo, 26.12.2026) */
+html[data-tema="v10"] .ltc-dt ltc-datas.mn :is(.ltc-d.ltc-d.ltc-d,.ltc-fx){font-size:10px;line-height:11px}
+ltc-datas .ltc-fh{color:var(--p-vermelho-23);font-weight:600}
+/* no celular as datas ficam numa fita rolada de lado, abaixo da barra */
+.ltc-fita{order:-1;display:flex;gap:4px;margin:0 6px 6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ltc-fita::-webkit-scrollbar{display:none}
+html[data-tema="v10"] .ltc-fita .ltc-d.ltc-d.ltc-d{flex:none;align-content:center;height:36px;padding:0 8px;line-height:14px;border-top:2px solid var(--fc);background:var(--p-branco)}
 /* no celular, no lugar da barra INSS | CRPS | Judicial; o dedo lê a data e o ato numa linha, no lugar dos nomes */
 html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .caso-dir > .sub-menu.menu-andamentos.ltc-cel{display:block!important;width:auto!important;height:40px;margin:0 6px 6px;padding:0;background:none;border:0;border-radius:0;overflow:visible}
 html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .menu-andamentos.ltc-cel > .ltc-b{display:flex}
@@ -5623,5 +5642,46 @@ html[data-tema] :is(.avatar.mini,.pz-av,.tq-av,.fx-av,.v10-conta .avatar){width:
 html[data-tema] :is(.avatar:not(.mini,.v10-conta *),.zap-av){width:40px!important;height:40px!important;border-radius:25%!important}
 html[data-tema] :is(.card,.caso,.cfg-cx,.coluna,.pat-cx,.modelo,.aq-ligar,.dk-kpi,.dk-bloco,.dk-mini,.cx-topo,.lc-placa,.pz,.fatos,.zap-lado,.zap-dir):not(.painel[data-p="2"] .caso){border-radius:var(--r-cx)!important}
 html[data-tema="v10"] .detalhe{--r-cartao:12px;--r-bloco:12px}
+/* F1484 · Minhas Tarefas (print aprovado pelo Paulo em 26.12.2026) */
+.mtf-ch{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.mtf-ch::-webkit-scrollbar{display:none}
+.mtf-ch .fchip{flex:none}
+html[data-tema="v10"] .meio .mtf-ch .fchip.on,#pcli .pcl-dias .esp-it.sel{background:var(--azul-fundo);border-color:var(--azul);color:var(--azul-escuro);font-weight:600}
+.mtf-h,.mtf-f summary{font-size:13px;font-weight:600;color:var(--cinza)}
+.mtf-h{margin:14px 2px 6px}
+.mtf-h.venc{color:var(--venc-tinta,var(--p-vermelho-19))}
+.mtf-h em,.mtf-f summary em{font-style:normal;font-weight:400;margin-left:8px;color:var(--cinza)}
+.mtf-u{list-style:none;margin:0;padding:0;background:var(--branco);border:1px solid var(--borda);border-radius:var(--r-cx);overflow:hidden}
+html[data-tema] #conteudo-meio .mtf-l{display:flex;align-items:center;gap:12px;margin:0;padding:8px 12px 8px 16px;border:0;border-radius:0;box-shadow:none;background:var(--branco);min-height:0;cursor:pointer}
+html[data-tema] #conteudo-meio .mtf-l+.mtf-l{border-top:1px solid var(--borda)}
+html[data-tema] #conteudo-meio .mtf-l.pcli-on{background:var(--azul-fundo)}
+.mtf-o{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.mtf-o b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app.celular .mtf-o b{white-space:normal}
+.mtf-o small{font-size:12px;color:var(--cinza)}
+.mtf-l.feita b{font-weight:400;color:var(--cinza)}
+.mtf-d{font-size:13px;color:var(--texto);min-width:42px;text-align:right}
+.mtf-d.venc{color:var(--venc-tinta,var(--p-vermelho-19));font-weight:600}
+.mtf-f{margin-top:10px;background:var(--branco);border:1px solid var(--borda);border-radius:var(--r-cx);overflow:hidden}
+.mtf-f summary{padding:12px 14px;cursor:pointer}
+.mtf-f .mtf-u{border:0;border-top:1px solid var(--borda);border-radius:0}
+.mtf-mais{font-size:13px;color:var(--cinza);padding:4px 16px}
+#pcli .mtf-exc{display:block;margin:4px 0 16px 12px;min-height:var(--ctl)}
+/* F1485 · o aviso do Meu Dia aparece inteiro, com quebra de linha, no computador e no celular */
+html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha .ag-txt{white-space:normal;overflow:visible;display:block;-webkit-line-clamp:unset}
+html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400}
+/* F1494 · Dar seguimento no padrão do Anotar: Lista, Lembrar em (Hoje, Amanhã e o mês) e Prazo fatal */
+.seg-v2 .seg-lin{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin:8px 0 0}
+.seg-v2 .seg-lin .cap-perg{padding-top:6px}
+.seg-v2 .pcl-dias{flex:1 1 60%;min-width:0}
+.seg-v2 .seg-lin .mcal{flex-basis:100%;max-width:280px;margin-left:0}
+.seg-v2 .seg-atual{font-size:12px;color:var(--cinza)}
+.seg-v2 .esp-it.on .seg-atual{color:inherit}
+.seg-v2 .seg-fatal.on{background:var(--p-vermelho-2);color:var(--p-vermelho-20)}
+.lc5-lugar.lc5-lista{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+@media (hover:hover){.lc5-lugar.lc5-lista:hover b{text-decoration:underline}}
+.lc5-lugar.lc5-lista:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+.lc5-seta{font-size:12px;opacity:.7}
+#menu-mover .mm-it.atual{font-weight:600}
 </style>
 </head>

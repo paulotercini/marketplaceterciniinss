@@ -83,13 +83,10 @@ Sexto, em caso de afronta ao Pleno, reclamação.
 
 Recurso CRPS pró-segurado segue padrão de redação ENXUTA, conforme skill `base-recurso-crps-peca-enxuta`. O CRPS é órgão administrativo vinculado a normativo e precedentes administrativos, NÃO a julgados judiciais.
 
-Tamanho esperado.
-- Recurso ordinário. 3 a 6 páginas.
-- Recurso especial. 5 a 8 páginas.
-- Embargos. 1 a 2 páginas, máximo 3.
-- Agravo ao Pleno. 3 a 5 páginas.
-- PUJ. 5 a 8 páginas.
-- Reclamação. 3 a 5 páginas.
+Tamanho esperado, pelo manual único (`peticao-previdenciaria/references/ESTILO-MODELO.md`, seção "A mesma peça em todos os ritos").
+- Recurso ordinário, recurso especial, agravo ao Pleno, PUJ e reclamação. Até 3 páginas.
+- Embargos. Até 2 páginas.
+- Memorial. 1 a 2 páginas.
 
 Fundamentação preferencial.
 - Constituição, leis, decretos, IN 128/2022, Portarias DIRBEN/INSS, Portaria MPS 125/2026 (RICRPS).

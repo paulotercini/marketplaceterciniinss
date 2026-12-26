@@ -82,10 +82,10 @@ Acionar `base-recurso-crps-peca-enxuta` (Onda 34) para diretrizes de redação e
 
 Acionar `peticao-previdenciaria` ou `base-peticao-previdenciaria-padrao-visual` no padrão CRPS (recuo 5cm, fonte Bookman Old Style 12pt, espaçamento 1,5).
 
-Tamanho típico esperado.
-- Recurso ordinário. 3 a 6 páginas.
-- Recurso especial. 5 a 8 páginas.
-- Embargos. 1 a 2 páginas, máximo 3.
+Tamanho esperado, pelo manual único (`peticao-previdenciaria/references/ESTILO-MODELO.md`, seção "A mesma peça em todos os ritos").
+- Recurso ordinário, recurso especial, agravo ao Pleno, PUJ e reclamação. Até 3 páginas.
+- Embargos. Até 2 páginas.
+- Memorial. 1 a 2 páginas.
 
 Acionar `base-revisao-peticao-aprofundada` (Onda 33) para auditoria pós-redação. Atenção especial aos anti-patterns 5 (argumentação genérica), 6 (excesso de jurisprudência judicial transcrita) e 11 (excesso de destaques).
 

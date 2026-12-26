@@ -119,11 +119,10 @@ FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo
   conf("F1088 · as listas usam a linha do Meu Dia e não mostram o #CPF", lista.agenda && lista.semCpf);
   conf("F1088 · com a ficha aberta, cada item mantém a altura da linha única", lista.umaLinha);
 
-  // F140 · o círculo de concluir a tarefa era um <span> vazio de 0×0 px
+  // F1484 · em Minhas Tarefas a linha não tem círculo de concluir (Paulo, 17.12 e 26.12); conclui-se no painel
   await p.evaluate(() => { visao = "particulares"; render(); }); await p.waitForTimeout(300);
-  const ck = await p.evaluate(() => { const c = document.querySelector('.cartao[data-tarefa] .check');
-    const r = c && c.getBoundingClientRect(); return r ? Math.round(r.width) : 0; });
-  conf(`a tarefa tem o círculo de concluir visível (${ck}px)`, ck >= 20);
+  const mt = await p.evaluate(() => ({ linhas: document.querySelectorAll('.cartao.mtf-l[data-tarefa]').length, circulos: document.querySelectorAll('.cartao.mtf-l .check').length }));
+  conf("Minhas Tarefas lista a tarefa sem círculo de concluir", mt.linhas > 0 && mt.circulos === 0);
   await p.evaluate(c => abrirFicha(c), CLI_CHEIO); await p.waitForTimeout(1000);
   // F166 · o caso abre nos andamentos do Escritório; o que se mede aqui é o
   // Caso completo
@@ -143,7 +142,7 @@ FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo
     const vis = e => e.getBoundingClientRect().width > 0;
     const tx = [...document.querySelectorAll(".detalhe *")].filter(e => vis(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()));
     const fam = tx.map(e => getComputedStyle(e).fontFamily.split(",")[0].replace(/"/g, ""));
-    const abas = [...document.querySelectorAll(".jn-l .jn-b, .jn-l .jn-tudo")].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+    const abas = [...document.querySelectorAll(".jn-l .jn-b")].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
     const verif = document.querySelector(".lc-verif");
     const peq = [...document.querySelectorAll(".timeline .tl-sinal, .timeline .tl-li, .pz .pz-mais")].filter(vis)
       .filter(e => { const r = e.getBoundingClientRect(); return Math.min(r.width, r.height) < 24; });
@@ -158,7 +157,7 @@ FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo
       peq: peq.length };
   });
   conf(`a ficha usa só a fonte do tema (${f.plex} em Inter, ${f.segoe} em Segoe UI)`, f.segoe === 0 && f.plex > 20);
-  conf(`F405 · as fases vão de Escritório ao Tudo (Caso Completo) (${f.primeira} … ${f.ultima})`, /^Escritório/.test(f.primeira || "") && /^Tudo/.test(f.ultima || ""));
+  conf(`F1497 · as fases começam no Escritório e não há botão Tudo (${f.primeira} … ${f.ultima})`, /^Escritório/.test(f.primeira || "") && !/^Tudo/.test(f.ultima || ""));
   /* F666 · o quadro de Prazos saiu do Caso */ false && conf("F145 · à esquerda, parada, a placa e os prazos", f.esq);
   conf("F405 · à direita, sem as abas: a seta, o campo de escrever e os andamentos", f.dir);
   conf("F504 · a placa em grade: rótulo em cima, valor embaixo", f.placa2);

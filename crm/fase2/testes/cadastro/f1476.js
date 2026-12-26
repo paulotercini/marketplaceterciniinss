@@ -7,7 +7,7 @@ const { FIX, SESSAO } = require("./fixturas");
 const SUPA = "https://ficticio.supabase.co";
 const VISTAS = "agendaq whatsapp importante meudia planejado novidades config acervo periciasaviso patinss quadro novocliente contatos auditoria vendas tabela sugestoesdia rotinas recebimentos portais pessoas particulares parcerias minhas mencoes marketing extensoes docmodelos direito dashboard contribuicoes clientes claude checagem calendario agenda".split(" ");
 // Desenho próprio, fora da medida: menu, flutuantes, letras e filtros em pílula, opções dentro de grupo e o que abre seção
-const EXCETO = ".lista-item,.fab-sug,.zag-pilula,.cal-leg,.fchip,.cli-az-l,.zl-chip,.zap-estado,.jn-tudo,.lc-mais,.chip-f,summary,#lateral *,.bgrupo *,[role=group] *,[role=tablist] *,.modal-cab *";
+const EXCETO = ".lista-item,.fab-sug,.zag-pilula,.cal-leg,.fchip,.cli-az-l,.zl-chip,.zap-estado,.lc-mais,.lc5-lista,.chip-f,summary,#lateral *,.bgrupo *,[role=group] *,[role=tablist] *,.modal-cab *";
 let falhas = 0;
 const prova = (nome, ruins) => { if (ruins.length) falhas++; console.log((ruins.length ? "FALHOU  " : "PASSOU  ") + nome + (ruins.length ? `: ${ruins.length}, ex. ${[...new Set(ruins)].slice(0, 6).join(" | ")}` : "")); };
 (async () => {

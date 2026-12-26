@@ -98,6 +98,6 @@ Liminar em MS em `mandado-seguranca-previdenciario`. Cumprimento de tutela em `e
 
 ## Juízo de Catanduva (Onda 179)
 
-Nenhuma das 78 sentenças e decisões do juízo concedeu tutela de urgência. A implantação ocorre após o trânsito, pela CEAB-DJ e pelo PREVJUD. Quando o titular decidir pedir a tutela, o pedido traz fundamentação autônoma do perigo. Detalhe na skill `base-juizo-catanduva`.
+Nenhuma das 78 sentenças e decisões do juízo concedeu tutela de urgência. A implantação ocorre após o trânsito, pela CEAB-DJ e pelo PREVJUD. A tutela de urgência não entra em peça, e a liminar entra apenas no mandado de segurança (política em `peticao-previdenciaria`). No mandado de segurança, a liminar traz fundamentação autônoma do perigo. Detalhe na skill `base-juizo-catanduva`.
 
 **Skills relacionadas.** `precedentes-previdenciarios`, `revisao-peticao`.

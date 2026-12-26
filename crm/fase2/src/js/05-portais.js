@@ -1155,10 +1155,26 @@ const podeCadastrar = () => meuNivel()>=2;     // F396 · criar o cliente e muda
 function semCadastro(){ if(podeCadastrar()) return false; aviso("Criar o cliente e mudar o cadastro é do nível 2"); return true; }
 function alternarVerComo(){
   guardar("crm_ver_como", visaoColab() ? "" : "colab");
-  if(visaoColab() && !listasDoColab().includes(visao) && !(souAdmin() && ["config","auditoria"].includes(visao))) visao = visaoInicialColab();   // F253 · as telas do administrador abrem em qualquer nível
+  if(visaoColab() && !listasDoColab().includes(visao) && !(souAdmin() && ["config","auditoria","semtodo"].includes(visao))) visao = visaoInicialColab();   // F253 · as telas do administrador abrem em qualquer nível
   montarSidebar(); render();
 }
 let segAberto = null;
+// F1494 · a data escolhida (atalho ou calendário) marca o atalho e o dia do mês; o mesmo toque desmarca
+function segData(d, manter){
+  const i=document.getElementById("seg-data"); if(!i || !segAberto) return;
+  i.value = i.value===d && !manter ? "" : d; if(!i.value) segAberto.fatal = false;
+  document.querySelectorAll(".seg-dia").forEach(b=>{ const on = b.dataset.d===i.value; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+  const m=document.querySelector(".seg-v2 .mcal");
+  if(m){ if(i.value && i.value>=m.dataset.min) m.dataset.mes = i.value.slice(0,7); m.innerHTML = mcalMiolo(m.dataset.min, m.dataset.mes, i.value); }
+  segFatal(segAberto.fatal);
+}
+function segFatal(on){
+  if(!segAberto) return; const i=document.getElementById("seg-data");
+  segAberto.fatal = !!on && !(typeof soAnotacao==="function" && soAnotacao());
+  if(segAberto.fatal && i && !i.value) return segData(pclPaDataPadrao(), true);
+  const b=document.getElementById("seg-fatal"); if(b){ b.classList.toggle("on", segAberto.fatal); b.setAttribute("aria-pressed", String(segAberto.fatal)); }
+  atualizarFraseSeg();
+}
 function abrirSeguimento(i){
   const s = segItens[i]; if(!s) return;
   const k = D.casoPorId.get(s.casoId)||{}, c = D.cliPorId.get(k.cliente_id)||{};
@@ -1168,10 +1184,11 @@ function abrirSeguimento(i){
   // certo é registrar o agendamento e conferir o RESULTADO no dia seguinte,
   // atribuído por padrão ao admin (pedido do Paulo)
   const ehJulg = ev && ev.tipo==="Julgamento";
-  segAberto = {...s, ev, quem:new Set(ehJulg?[colAdmin().id]:[])};
+  const listaAtual = listaNoSeletor(k);
+  segAberto = {...s, ev, quem:new Set(ehJulg?[colAdmin().id]:[]), listaAtual, lista:listaAtual, fatal:false};
   delete catPrazo.seg;   // F92 · o cálculo de um modal não vaza para o próximo
   const nome1 = (c.nome||"o cliente").split(" ")[0];
-  caixa(`<h3 style="margin:0 0 2px">Dar seguimento: ${esc(c.nome||"")}</h3>
+  caixa(`<div class="seg-v2"><h3 style="margin:0 0 2px">Dar seguimento: ${esc(c.nome||"")}</h3>
     <p class="meio-sub" style="margin:0 0 8px;max-height:64px;overflow:hidden">“${esc(s.texto.slice(0,180))}${s.texto.length>180?"…":""}”</p>
     ${ev?`<label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-bottom:8px;${jaAg?"color:var(--cinza)":""}">
       <input type="checkbox" id="seg-evt" ${jaAg?"disabled":"checked"}>
@@ -1181,33 +1198,24 @@ function abrirSeguimento(i){
       placeholder="anotação / o que precisa ser feito">${ev&&!jaAg?(ehJulg
         ?`⚖️ Julgamento agendado para ${fmt(ev.data)} às ${ev.hora}. Verificar o resultado no dia seguinte.`
         :`📞 Avisar ${esc(nome1)} que ${evFem(ev.tipo)?"a":"o"} ${esc(ev.tipo.toLowerCase())} foi agendad${evFem(ev.tipo)?"a":"o"} para ${fmt(ev.data)} às ${ev.hora} — oferecer atendimento de preparação antes.`):""}</textarea>
+    ${/* F1494 · a lista do caso à vista, com a atual marcada: escolher outra move o caso ao Registrar (a ponte leva ao To Do) */""}
+    <div class="seg-lin" role="group" aria-label="Lista"><span class="cap-perg">Lista:</span><span class="pcl-dias">${LISTAS_SELETOR.map(l=>
+      `<button type="button" class="esp-it seg-lista${l===segAberto.lista?" on":""}" data-l="${esc(l)}" aria-pressed="${l===segAberto.lista}"${l===segAberto.listaAtual?` title="lista atual"`:""}>${esc(l)}${l===segAberto.listaAtual?' <span class="seg-atual">atual</span>':""}</button>`).join("")}</span></div>
     <div class="form-linha" style="margin:8px 0 0;align-items:center;flex-wrap:wrap">
-      <span class="cap-perg">Quem cuida disso?</span>
+      <span class="cap-perg">Atribuir a:</span>
       ${equipeAtiva().map(co=>`<button class="btn-rap seg-quem${segAberto.quem.has(co.id)?" on":""}" data-col="${co.id}"
-        style="padding:4px 10px${segAberto.quem.has(co.id)?";background:#E8F1FB":""}" title="${esc(co.nome)}">${esc(co.nome.split(" ")[0])}</button>`).join("")}
+        style="padding:4px 10px" title="${esc(co.nome)}">${esc(co.nome.split(" ")[0])}</button>`).join("")}
       <button class="btn-rap" id="seg-todos" style="padding:4px 10px" title="a equipe inteira">todos</button>
       ${/* F160 · quem revisa, ao lado de quem faz: a mesma linha, porque é a
            mesma pergunta — e quem não tem revisor não precisa mexer */""}
       ${seletorRevisor("seg-rev")}
     </div>
-    <div class="form-linha" style="margin:8px 0 0;align-items:center;flex-wrap:wrap">
-      <span class="cap-perg">Lembrar quando?</span>
-      <input type="date" id="seg-data" onchange="atualizarFraseSeg()" value="${ev?(ev.tipo==="Julgamento"?proxDiaUtil(somaDias(ev.data,1)):hoje()):""}">
-      ${ev?`<button class="btn-mini" title="um dia útil depois de ${fmt(ev.data)} — para conferir o resultado"
-        onclick="document.getElementById('seg-data').value='${proxDiaUtil(somaDias(ev.data,1))}'">dia seguinte</button>
-      <button class="btn-mini" title="um dia útil antes de ${fmt(ev.data)}"
-        onclick="document.getElementById('seg-data').value='${diasUteisAntes(ev.data,1)}'">véspera</button>
-      <button class="btn-mini" onclick="document.getElementById('seg-data').value='${diasUteisAntes(ev.data,3)}'">3 dias úteis antes</button>`:""}
-      <button class="btn-mini" onclick="document.getElementById('seg-data').value='${hoje()}'">hoje</button>
-      <button class="btn-mini" onclick="document.getElementById('seg-data').value='${maisDias(1)}'">+1 dia útil</button>
-      <button class="btn-mini" onclick="document.getElementById('seg-data').value='${maisDias(7)}'">+1 semana</button>
-    </div>
-    <div class="form-linha" style="margin:8px 0 0;align-items:center;flex-wrap:wrap">
-      <span class="cap-perg">Prazo fatal?</span>
-      <input type="date" id="seg-prazo" onchange="atualizarFraseSeg()">
-      ${catalogoPrazoHtml("seg")}
-      <span class="meio-sub" style="font-size:12px">só se for prazo processual — a anotação sai com
-        “[PRAZO]” e o caso vai para 🗓 Tarefas com Prazo</span>
+    ${/* F1494 · Lembrar em: Hoje, Amanhã e o calendário do mês, como o Anotar e o Reagendar; Prazo fatal marca a data escolhida (F1427) */""}
+    <div class="seg-lin" role="group" aria-label="Lembrar em"><span class="cap-perg">Lembrar em:</span>
+      <input type="hidden" id="seg-data" value="${ev?(ev.tipo==="Julgamento"?proxDiaUtil(somaDias(ev.data,1)):hoje()):""}">
+      <span class="pcl-dias">${ev?[["dia seguinte", proxDiaUtil(somaDias(ev.data,1))], ["véspera", diasUteisAntes(ev.data,1)], ["3 dias úteis antes", diasUteisAntes(ev.data,3)]]
+        .map(([r,d])=>`<button type="button" class="esp-it btn-mini seg-dia" data-d="${d}" title="${fmtBarra(d)}">${r}</button>`).join(""):""}${pclTfDias().map(([r,d])=>`<button type="button" class="esp-it seg-dia" data-d="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}${soAnotacao()?"":`<button type="button" class="esp-it seg-fatal" id="seg-fatal" aria-pressed="false" title="Marca a data escolhida como prazo fatal: a anotação sai com [PRAZO] e o caso vai para 🗓 Tarefas com Prazo">Prazo fatal</button>`}</span>
+      ${miniCal(hoje(), ev?(ev.tipo==="Julgamento"?proxDiaUtil(somaDias(ev.data,1)):hoje()):"")}
     </div>
     <p class="frase-viva" id="seg-frase" style="display:block;margin:8px 0 0"></p>
     ${(ev&&!ehJulg)?roteiroPericiaHtml(ev, s.texto, k):""}
@@ -1218,8 +1226,8 @@ function abrirSeguimento(i){
     </div>`);
   document.querySelectorAll(".seg-quem").forEach(b=>b.onclick=()=>{
     const id=b.dataset.col;
-    if(segAberto.quem.has(id)){ segAberto.quem.delete(id); b.classList.remove("on"); b.style.background=""; }
-    else{ segAberto.quem.add(id); b.classList.add("on"); b.style.background="#E8F1FB"; }
+    if(segAberto.quem.has(id)){ segAberto.quem.delete(id); b.classList.remove("on"); }
+    else{ segAberto.quem.add(id); b.classList.add("on"); }
     atualizarFraseSeg();
   });
   const bTodos=document.getElementById("seg-todos");
@@ -1228,24 +1236,33 @@ function abrirSeguimento(i){
     const liga = segAberto.quem.size!==todos.length;
     segAberto.quem = new Set(liga?todos:[]);
     document.querySelectorAll(".seg-quem").forEach(b=>{
-      b.classList.toggle("on", liga); b.style.background = liga?"#E8F1FB":""; });
+      b.classList.toggle("on", liga); });
     atualizarFraseSeg();
   };
   // F159 · o movimento judicial sugere o passo, a data da intimação e o prazo
   // F236 · com o prazo que o tribunal deu ao mesmo ato (a data dele, contada da ciência), e sem prazo no ato favorável
   const sug = s.andId ? sugestaoDoAto((D._andsFicha||[]).find(x=>x.id===s.andId) || {id:s.andId, caso_id:s.casoId, texto:s.texto, origem:"pje"}) : null;
+  { const d0=(document.getElementById("seg-data")||{}).value; if(d0) segData(d0, true); }
+  // F1494 · sem o catálogo e o "intimado em" na tela: a data fatal sugerida (do tribunal, do texto ou contada pelo catálogo) vem marcada como Prazo fatal
   if(sug){
     const ta=document.getElementById("seg-txt");
     if(ta && !ta.value && sug.passo) ta.value = sug.passo;
-    const de=document.getElementById("seg-de"); if(de) de.value = sug.de;
-    const cat=document.getElementById("seg-cat");
-    if(sug.trib && sug.prazo){ const pz=document.getElementById("seg-prazo"); if(pz) pz.value = sug.prazo; }
-    else if(sug.cat && cat){ cat.value = sug.cat; aplicarCatalogoPrazo("seg"); }
-    else if(sug.prazo){ const pz=document.getElementById("seg-prazo"); if(pz) pz.value = sug.prazo; }
-    const base=document.getElementById("seg-cat-base");
-    if(base) base.insertAdjacentHTML("beforebegin",
-      `<span class="meio-sub seg-sug">sugerido pelo movimento de ${fmt(sug.de)}${sug.trib && sug.prazo?` (prazo do ${ROT_PRAZO[sug.trib.sistema]||"tribunal"}: ${sug.trib.ato||"intimação"}, vence ${fmt(sug.prazo)})`:sug.prazo?` (prazo citado no texto: ${fmt(sug.prazo)})`:""}${sug.favoravel?" (ato favorável: sem prazo nosso)":""} — confira antes de registrar</span>`);
+    let pz = sug.prazo || "";
+    const item = !pz && sug.cat && sug.de && PRAZOS_CATALOGO.find(x=>x.id===sug.cat);
+    if(item){ pz = contarPrazo(sug.de, item, k); catPrazo.seg = {...item, de:sug.de, fatal:pz, jf:item.uteis && ehJusticaFederal(k)}; }
+    if(pz && !sug.favoravel){ segData(pz, true); segFatal(true); }
+    const lin=document.querySelector(".seg-v2 [aria-label='Lembrar em']");
+    if(lin) lin.insertAdjacentHTML("afterend",
+      `<p class="meio-sub seg-sug" style="margin:4px 0 0">sugerido pelo movimento de ${fmt(sug.de)}${sug.trib && sug.prazo?` (prazo do ${ROT_PRAZO[sug.trib.sistema]||"tribunal"}: ${sug.trib.ato||"intimação"}, vence ${fmt(sug.prazo)})`:sug.prazo?` (prazo citado no texto: ${fmt(sug.prazo)})`:item?` (${esc(item.rot)}: ${item.n} dias${item.uteis?" úteis":" corridos"} da intimação, vence ${fmt(pz)})`:""}${sug.favoravel?" (ato favorável: sem prazo nosso)":""} — confira antes de registrar</p>`);
   }
+  document.querySelectorAll(".seg-lista").forEach(b=>b.onclick=()=>{ segAberto.lista = b.dataset.l;
+    document.querySelectorAll(".seg-lista").forEach(x=>{ const on = x===b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
+    atualizarFraseSeg(); });
+  document.querySelectorAll(".seg-dia").forEach(b=>b.onclick=()=>segData(b.dataset.d));
+  const bF=document.getElementById("seg-fatal"); if(bF) bF.onclick=()=>segFatal(!segAberto.fatal);
+  ligarMiniCal(document.querySelector(".seg-v2 .mcal"), segData);
+  // Enter registra, como o Anotar; Shift+Enter quebra a linha
+  const taE=document.getElementById("seg-txt"); if(taE) taE.onkeydown=e=>{ if(e.key==="Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); salvarSeguimento(); } };
   atualizarFraseSeg();
   const ta=document.getElementById("seg-txt"); ta.focus();
 }

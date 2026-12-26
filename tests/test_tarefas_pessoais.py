@@ -9,7 +9,10 @@ def test_sem_cpf_em_lista_pessoal_vira_minha_tarefa():
     m = migrar.mapear(crm_json([t("Bancos", "Renovar cartão", id="b1")]))
     assert not m["casos"] and not m["pulados"]
     (ta,) = m["tarefas"]
-    assert ta["titulo"] == "Bancos · Renovar cartão" and ta["particular_de"] == ("__INICIAL__", "P")
+    assert ta["titulo"] == "Renovar cartão" and ta["lista"] == "Bancos" and ta["particular_de"] == ("__INICIAL__", "P")
+
+    # F1484 · o que se leu no To Do vai junto, para o banco deixar passar apenas o que mudou lá
+    assert ta["todo_lido"] == {"titulo": "Renovar cartão", "lista": "Bancos", "prazo": None, "concluida": False}
 
 
 def test_lista_de_modelo_continua_fora():

@@ -366,7 +366,7 @@ function linhaMencaoDia(m){
   return `<div class="cartao ag-linha"${c?` data-cli="${c.id}"`:""}>
     <span class="ag-slot"><button class="check" data-menc-lida="${m.id}" aria-label="marcar como lida" title="lido: sai do Meu Dia"></button></span>
     <span class="ag-data${d===hj?" hoje":""}">${d===hj?"hoje":`${d.slice(8,10)}/${d.slice(5,7)}`}</span>
-    <div class="ag-txt"><b>${esc(c?c.nome:"Aviso")}</b><span class="ag-res"> · ${de?`${esc(de.nome.split(" ")[0])}: `:""}${esc(resumoAgenda(m.texto, eu)||m.texto||"")}</span></div>
+    <div class="ag-txt"><b>${esc(c?c.nome:"Aviso")}</b><span class="md-av-txt">${de?`${esc(de.nome.split(" ")[0])}: `:""}${esc(m.texto||"")}</span></div>
     <span class="acoes">${m.conversa_id?`<button class="btn-mini" onclick="event.stopPropagation();abrirConversaDaMencao('${m.conversa_id}')">Conversa</button>`:""}${estrelaDaLinha(k, null, c)}</span>
   </div>`;
 }
@@ -374,7 +374,7 @@ function linhaMencaoDia(m){
 // F1483 · quem não tem Meu Dia (níveis 0 e 2) vê os avisos no alto de Minhas Tarefas
 const visaoAvisos = () => (visaoColab() && !listasDoColab().includes("meudia")) ? "particulares" : "meudia";
 function avisosDoDia(){
-  const ms = (D.mencoes||[]).filter(m=>MENC_MANTIDA.test(m.texto||""));
+  const ms = (D.mencoes||[]).filter(m=>MENC_MANTIDA.test(m.texto||"") && !/^✔ WhatsApp: /.test(m.texto||""));   // F1485 · o WhatsApp restabelecido não entra
   return ms.length ? `<section class="md-avisos" aria-label="Avisos"><h3 class="secao">Avisos <span class="pl-n">${ms.length}</span></h3>${ms.slice(0,30).map(linhaMencaoDia).join("")}</section>` : "";
 }
 // F378 · O PLANEJADO JUNTA AS VISÕES DE DATA (decisão do Paulo, 02.11.2026): Calendário, Perícias & Audiências e Tarefas com
@@ -568,6 +568,7 @@ function ligarTarefas(){
   document.querySelectorAll("[data-conclui]").forEach(el=>el.onclick=async e=>{
     e.stopPropagation();
     const t = D.tarefas.find(x=>x.id===el.dataset.conclui);
+    if(!t.concluida && t.repetir) return extConcluir({_it:{t}, querySelector:()=>({value:""})});   // F1484 · passa à próxima data
     t.concluida = !t.concluida;
     if(t.concluida) plim(); else aviso("Conclusão desfeita ↩", false);
     // F140 · só o cartão que acabou de ser concluído anima o risco; nas
@@ -579,34 +580,74 @@ function ligarTarefas(){
     render();
   });
 }
+// F1484 · a estrutura aprovada pelo Paulo em 26.12.2026: grupos por data, listas pessoais, repetição e Passadas a colegas
+const passadaPorMim = t => t.particular_de!==eu.id && (t.passada_por||[]).includes(eu.id);
+async function gravarTarefaP(t, c){
+  await api(`/rest/v1/tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(c)});
+  Object.assign(t, c);
+}
+let mtfLista = "", mtfNovas = [], mtfAb = {};   // a lista escolhida, as criadas ainda sem tarefa (só na memória) e os grupos abertos
+const listasPessoais = () => [...new Set([...D.tarefas.filter(t=>t.particular_de===eu.id && !t.concluida && t.lista).map(t=>t.lista), ...mtfNovas])]
+  .sort((a,b)=>semEmoji(a).localeCompare(semEmoji(b), "pt-BR"));
+async function pedirLista(){
+  const v = await pedirPc("Nova lista", `<label class="adr-campo"><span>Nome</span><input data-pcm="nome" required autofocus data-enter-ok maxlength="40"></label>`, "Criar");
+  if(!v) return null;
+  const ja = listasPessoais().find(l=>dsa(semEmoji(l))===dsa(v.nome)); if(ja) return ja;
+  mtfNovas.push(v.nome); return v.nome;
+}
+function rotRepTarefa(t){
+  const r = t.repetir; if(!r) return "";
+  if(r.un==="u") return "todo dia útil";
+  if(r.un==="m") return `todo dia ${r.dia || +String(t.prazo||"").slice(8)}`;
+  const n = new Date(t.prazo+"T12:00:00").getDay();
+  return ["todo domingo","toda segunda","toda terça","toda quarta","toda quinta","toda sexta","todo sábado"][n] || "toda semana";
+}
+function linhaPessoal(t){
+  const hj = hoje(), sel = "mtf"+t.id, d = t.concluida ? dataSP(t.concluida_em||"") : t.prazo, c = D.cliPorId.get(t.cliente_id), col = passadaPorMim(t) && D.colPorId.get(t.particular_de);
+  _agIt.set(sel, {t, data:t.prazo||""});
+  const sub = [c && c.nome, t.lista && semEmoji(t.lista), t.repetir && !t.concluida && "repete "+rotRepTarefa(t), col && "com "+col.nome.split(" ")[0]].filter(Boolean).join(" · ");
+  const longe = d && Math.abs(new Date(d) - new Date(hj)) > 330*864e5;   // longe demais para dispensar o ano
+  return `<li class="cartao mtf-l${t.concluida ? " feita" : ""}" data-tarefa="${t.id}" data-sel="${sel}"><button type="button" class="mtf-o"><b>${esc(t.titulo)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</button>
+    ${col ? avPz(col.id) : ""}${d ? `<span class="mtf-d${!t.concluida && d<hj ? " venc" : ""}">${d===hj ? "Hoje" : d===somaDias(hj,1) ? "Amanhã" : longe ? fmtBarra(d) : fmtBarra(d).slice(0,5)}</span>` : ""}
+    <span class="md-est">${estrelaDaLinha(null, t, null)}</span></li>`;
+}
 function renderParticulares(){
   tituloLista("📋 Minhas Tarefas");
-  document.getElementById("sub-lista").textContent="🔒 Só você vê esta lista. Tarefas com prazo de hoje aparecem no seu Meu Dia.";
-  const minhas = D.tarefas.filter(t=>t.particular_de===eu.id)
-    .sort((a,b)=>((a.prazo||"9999")<(b.prazo||"9999")?-1:1));
-  const abertas = minhas.filter(t=>!t.concluida);
-  const feitas = minhas.filter(t=>t.concluida)
-    .sort((a,b)=>(a.concluida_em||"")<(b.concluida_em||"")?1:-1);
+  document.getElementById("sub-lista").textContent="";
+  const hj = hoje(), d7 = somaDias(hj, 7), listas = listasPessoais(); if(!listas.includes(mtfLista)) mtfLista = "";
+  const todas = D.tarefas.filter(t=>t.particular_de===eu.id || passadaPorMim(t)), vis = todas.filter(t=>!mtfLista || t.lista===mtfLista);
+  const ab = vis.filter(t=>!t.concluida).sort((a,b)=>(a.prazo||"9").localeCompare(b.prazo||"9") || !!b.importante-!!a.importante || a.titulo.localeCompare(b.titulo, "pt-BR"));
+  const m = ab.filter(t=>!passadaPorMim(t)), feitas = vis.filter(t=>t.concluida).sort((a,b)=>(b.concluida_em||"").localeCompare(a.concluida_em||""));
+  const ul = ts => `<ul class="mtf-u">${ts.map(linhaPessoal).join("")}</ul>`;
+  const grupo = (n, ts, cls="") => ts.length ? `<h3 class="mtf-h${cls}">${n}<em>${ts.length}</em></h3>${ul(ts)}` : "";
+  const dobra = (id, n, ts) => ts.length ? `<details class="mtf-f" data-mtf="${id}"${mtfAb[id] ? " open" : ""}><summary>${n}<em>${ts.length}</em></summary>${ul(ts.slice(0,100))}${ts.length>100 ? `<p class="mtf-mais">As 100 mais recentes.</p>` : ""}</details>` : "";
+  const chip = (l, rot, n) => `<button type="button" class="fchip${mtfLista===l ? " on" : ""}" data-mtl="${esc(l)}" aria-pressed="${mtfLista===l}">${esc(rot)}${n!=null ? ` <span class="fchip-n">${n}</span>` : ""}</button>`;
   document.getElementById("conteudo-meio").innerHTML = (visaoAvisos()==="particulares" ? avisosDoDia() : "") +
-    `<div class="nova"><input id="nt-titulo" placeholder="＋ Adicionar tarefa… (entende 'amanhã', 'sexta', 'dia 15')">
-     <input id="nt-prazo" type="date"><button onclick="novaTarefa()">Adicionar</button></div>`
-    + abertas.map(cartaoTarefa).join("")
-    + (feitas.length?`<details style="margin-top:12px"><summary style="cursor:pointer;color:var(--cinza);padding:6px 2px">✔ Concluídas (${feitas.length}): concluiu por engano? Abra e clique na bolinha para desfazer</summary>
-        ${feitas.map(cartaoTarefa).join("")}</details>`:"");
-  ligarTarefas();
-  document.getElementById("nt-titulo").onkeydown=e=>{ if(e.key==="Enter") novaTarefa(); };
+    `<div class="nova"><input id="nt-titulo" aria-label="Nova tarefa" placeholder="${celular() ? "Nova tarefa: ligar sexta" : "Nova tarefa: escreva e tecle Enter. Exemplo: ligar para a contadora sexta"}"><button onclick="novaTarefa()">Adicionar</button></div>
+     <div class="filtros mtf-ch">${chip("", "Todas")}${listas.map(l=>chip(l, semEmoji(l), todas.filter(t=>t.lista===l && !t.concluida && t.particular_de===eu.id).length)).join("")}<button type="button" class="fchip" id="mtf-mais">+ Lista</button></div>`
+    + grupo("Vencidas", m.filter(t=>t.prazo && t.prazo<hj), " venc") + grupo("Hoje", m.filter(t=>t.prazo===hj))
+    + grupo("Próximos 7 dias", m.filter(t=>t.prazo>hj && t.prazo<=d7)) + grupo("Mais tarde", m.filter(t=>t.prazo>d7))
+    + grupo("Passadas a colegas", ab.filter(passadaPorMim))
+    + dobra("sem", "Sem data", m.filter(t=>!t.prazo)) + dobra("feitas", "Concluídas", feitas)
+    + (vis.length ? "" : `<p class="mtf-mais">Nenhuma tarefa${mtfLista ? " nesta lista" : ""}.</p>`);
+  ligarCartoes();
+  document.getElementById("nt-titulo").onkeydown=e=>{ if(e.key==="Enter" && !e.isComposing) novaTarefa(); };
+  document.querySelectorAll("[data-mtl]").forEach(b=>b.onclick=()=>{ mtfLista = b.dataset.mtl; render(); });
+  document.querySelectorAll("[data-mtf]").forEach(x=>x.ontoggle=()=>{ mtfAb[x.dataset.mtf] = x.open; });
+  document.getElementById("mtf-mais").onclick = async ()=>{ const l = await pedirLista(); if(l){ mtfLista = l; render(); document.getElementById("nt-titulo")?.focus(); } };
 }
 async function novaTarefa(){
-  const ti=document.getElementById("nt-titulo"), pz=document.getElementById("nt-prazo");
-  if(!ti.value.trim()) return;
+  const ti=document.getElementById("nt-titulo"), tx=ti.value.trim(); if(!tx) return;
   // "renovar OAB amanhã" / "ligar dia 15" -> data extraída do texto (estilo Todoist)
-  const nat=dataNatural(ti.value.trim());
-  const escolheuData=!!pz.value;         // antes de limpar — o campo vence o texto
-  const [linha] = await api(`/rest/v1/tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
-    body:JSON.stringify({titulo:nat.titulo, prazo:pz.value||nat.prazo||null, particular_de:eu.id})});
-  D.tarefas.push(linha); ti.value=""; pz.value="";
-  if(!escolheuData&&nat.prazo) aviso("Prazo entendido: "+fmt(nat.prazo)+" 🗓");
-  render();
+  const nat=dataNatural(tx); ti.value="";
+  try{
+    const [linha] = await api(`/rest/v1/tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify({titulo:nat.titulo||tx, prazo:nat.prazo||null, particular_de:eu.id, lista:mtfLista||null})});
+    D.tarefas.push(linha);
+  }catch(e){ ti.value=tx; return aviso("Não gravou: tente de novo"); }
+  if(!nat.prazo) mtfAb.sem = true;   // a tarefa recém-criada fica à vista
+  else aviso("Prazo entendido: "+fmt(nat.prazo)+" 🗓");
+  render(); document.getElementById("nt-titulo")?.focus();
 }
 
 // ── F28: os CEPs de Monte Alto (arquivo do Paulo, 2025) ──────────────────

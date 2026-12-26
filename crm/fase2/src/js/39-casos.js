@@ -274,6 +274,16 @@ async function gerarCasoDoLembrete(cliId, pcId){
   }
   await gerarCasoDoPre(cliId, pcId);
 }
+// F1496 · o Gerar encerra também o pré-caso repetido do mesmo benefício (outra linha do 🙋 Escritório do cliente), com o
+// motivo "Virou caso": ele ficava aberto ao lado do caso, sem tarefa. O Reabrir do pré-caso arquivado é a volta
+async function encerrarPreCasosRepetidos(cliId, k, especie){
+  const agora = new Date().toISOString();
+  for(const x of (D.casosDoCliente.get(cliId)||[]).filter(x=>x.id!==k.id && x.pre_caso && x.fase==="escritorio" && mesmoBeneficio(especie, x.beneficio))){
+    const muda = {fase:"encerrado", pre_caso:true, encerrado_em:agora, mover_para:x.todo_task_id ? PC_MOVER_PARA.arquivo : null,
+      precaso:{...(x.precaso||{}), arquivo:{em:agora, origem:"crm", motivo:"Virou caso", por:(eu||{}).id||null, caso_id:k.id}}};
+    try{ await patchCaso(x.id, muda); Object.assign(x, muda); }catch(e){}
+  }
+}
 async function gerarCasoDoPre(cliId, pcId){
   const c = D.cliPorId.get(cliId); if(!c) return;
   const pcs = precasosDe(c);
@@ -334,6 +344,7 @@ async function gerarCasoDoPre(cliId, pcId){
     if(!D.casosDoCliente.has(cliId)) D.casosDoCliente.set(cliId,[]);
     D.casosDoCliente.get(cliId).push(k);
   }
+  await encerrarPreCasosRepetidos(cliId, k, pc.especie);   // F1496
   const marcas = Object.entries(pc.marc||{}).filter(([,v])=>v).map(([m])=>m);
   await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({caso_id:k.id, autor_id:eu.id,
@@ -845,7 +856,7 @@ const AJUDA = {
     <p>No atendimento marcado, use <b>Editar</b> para corrigir nome e telefone, ou remarque e cancele: a vaga volta a ficar livre. A opção <b>Completa</b> junta as agendas do Paulo, do Marcos e da Amanda.</p>`],
   minhas: ["Atribuídas a mim", `<p>Lista os casos em que você é responsável ou tem tarefa. Abra o caso, faça o que a tarefa pede e conclua a tarefa no próprio andamento.</p>`],
   importante: ["Importante", `<p>Lista os casos e as anotações marcados com a estrela. Quem acende e apaga a estrela é a pessoa: o <b>Concluir por hoje</b> não a apaga. A estrela do canto da ficha marca todos os casos abertos do cliente, e vai junto à tarefa do Microsoft To Do.</p><p>A estrela ao lado do Anotar marca a anotação e acende a do cliente. Com o mouse sobre a estrela do cliente, aparece a anotação a que se refere; o clique abre a lista das marcadas, para retirar.</p>`],
-  particulares: ["Minhas Tarefas", `<p>São as suas tarefas pessoais, que somente você vê. A tarefa com data entra também no seu Meu Dia.</p>`],
+  particulares: ["Minhas Tarefas", `<p>São as suas tarefas pessoais, que somente você vê. A tarefa com data de hoje entra também no seu Meu Dia.</p><p>Escreva a tarefa e tecle Enter; a data escrita no texto (amanhã, sexta, dia 15) vira o prazo. Clique na tarefa para concluir, mudar a data, repetir, escolher a lista, anotar, excluir ou passar a um colega. A tarefa passada a um colega fica visível para ele e continua na sua tela, em Passadas a colegas.</p>`],
   rotinas: ["Organizacional", `<p>São as rotinas do escritório que se repetem (semanal, mensal). Marque como feita quando cumprir; ela volta na próxima data.</p>`],
   acervo: ["Cuidar do acervo", `<p>Reúne as filas de arrumação: clientes com mais de um caso aberto, cadastros sem CPF, casos sem etapa. Cada fila diz o que conferir e oferece o botão que resolve.</p>`],
   calendario: ["Calendário", `<p>Mostra o mês com as perícias, audiências, prazos e tarefas. Clique no dia para ver o que há nele.</p>`],
@@ -886,7 +897,7 @@ const AJUDA = {
   "ficha:cadastro": ["Cadastro", `<p>Mostra a identificação do cliente. <b>Atualizar dossiê</b> busca de novo o que a extensão baixou e preenche os campos vazios, sem apagar o que foi digitado.</p>
     <p>Para atender o cliente, use <b>+ atendimento</b> (somente o advogado).</p>`],
   "ficha:caso": ["Caso", `<p>À esquerda fica o cartão do caso (espécie, números e tramitação); no meio, os andamentos; à direita, os prazos.</p>
-    <p>Nas abas, <b>Escritório</b> traz as anotações da equipe; <b>INSS</b>, <b>Recurso</b> e <b>Judicial</b>, o que veio dos portais; <b>Caso Completo</b>, tudo junto.</p>
+    <p>Nas abas, <b>Escritório</b> traz as anotações da equipe; <b>INSS</b>, <b>Recurso</b> e <b>Judicial</b>, o que veio dos portais. No computador, clique na fase da linha do tempo para abrir os andamentos dela e clique de novo para voltar às anotações.</p>
     <p>Escreva a anotação no campo do alto. Ao terminar o que havia a fazer hoje, use <b>Concluir por hoje</b> e escolha quando o cliente volta à fila.</p>`],
   "ficha:prazos": ["Prazos do cliente", `<p>Junta numa tela as datas de todos os casos do cliente e as que são do cliente: qualidade de segurado, decadência da revisão, contribuições a pagar e o card das Aposentadorias futuras. Cada caso continua com o seu quadro Prazos.</p>`],
   "ficha:pericias": ["Perícias", `<p>Lista as perícias e audiências do cliente. Agende com aviso para o cliente ser avisado; depois da data, responda se compareceu.</p>`],
@@ -895,7 +906,7 @@ const AJUDA = {
   "caso:abas": ["Abas do caso", `<ul>
     <li><b>Escritório</b>: as anotações da equipe e o campo de escrever.</li>
     <li><b>INSS</b>, <b>Recurso</b> e <b>Judicial</b>: somente o que veio dos portais, sem campo de escrever.</li>
-    <li><b>Caso Completo</b>: tudo junto, por fase e por mês.</li></ul>`],
+    <li><b>Tudo</b>, no celular: as fontes juntas, por fase e por mês.</li></ul>`],
   "caso:prazos": ["Prazos", `<p>Lista as datas do caso: prazo fatal, perícia, volta à fila e o que vence em sete dias. O prazo fatal mostra quanto falta. "Ver mais datas" abre as que ficam mais adiante.</p>
 <p>Anotação com ⏰ cria o prazo fatal; anotação com data cria o lembrete; Concluir por hoje marca a volta à fila.</p>
     <p>No caso do INSS, do Conselho e do Judicial, <b>Em análise</b> registra que o portal não mudou e <b>Movimentou</b> registra o que aconteceu.</p>`],

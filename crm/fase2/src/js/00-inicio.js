@@ -409,7 +409,7 @@ function celPrincipalHtml(c, creds, k){
     <p class="meio-sub cel-rodape">Advogado responsável: <button type="button" class="cli-adv-bt" onclick="escolherAdvogado('${c.id}')">${esc(adv ? adv.nome : "escolher")}</button> · ${ativos ? "Cliente ativo" : "Sem caso em andamento"}</p>
   </div>`;
 }
-let subAba = ler("crm_subaba") || "escritorio", instSel = 0;   // F166 · o caso abre nos andamentos do Escritório
+let subAba = (ler("crm_subaba")||"tudo").replace("tudo", "escritorio"), instSel = 0;   // F166 · o caso abre nos andamentos do Escritório
 let subCad = ler("crm_subcad") || "";   // divisão aberta do Cadastro
 // qual PROCESSO do caso está sendo olhado (número, "" = o principal) e de que
 // FONTE: a consulta oficial do CNJ ou a coleta do PJe. Duas listas de
@@ -1539,7 +1539,7 @@ const ordPor = campo => (a,b) => { const x=a[campo], y=b[campo];
 const INCREMENTAIS = {
   clientes:   {t:"clientes",   sel:"select=*", ord:ordPor("nome")},
   casos:      {t:"casos",      sel:"select=*"},
-  tarefas:    {t:"tarefas",    sel:"select=*"},
+  tarefas:    {t:"tarefas",    sel:"select=*", fica:t=>!t.excluida_em},
   eventos:    {t:"eventos",    sel:"select=*", ord:ordPor("data_hora"), fica:e=>!eventoFalso(e)},
   pagamentos: {t:"pagamentos", sel:"select=*"},
   // a carga completa traz só os ativos; a incremental traz também o que foi
@@ -1571,7 +1571,7 @@ function dicaEsconder(){
   clearTimeout(_dica.t);
   const a = _dica.alvo; _dica.alvo = null;
   if(a && a.dataset.dica != null){ a.setAttribute("title", a.dataset.dica); delete a.dataset.dica; a.removeAttribute("aria-describedby"); }
-  if(_dica.el) _dica.el.classList.remove("on");
+  if(_dica.el){ _dica.el.classList.remove("on"); Object.assign(_dica.el.style, {left:"0px", top:"0px"}); }   // F1494 · escondida, não fica além da borda (rolagem lateral ao girar a tela)
 }
 function dicaMostrar(a){
   const txt = (a.getAttribute("title")||"").trim();

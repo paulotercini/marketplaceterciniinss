@@ -119,7 +119,7 @@ Em Catanduva, o vocabulário do juízo (`base-juizo-catanduva`) orienta a escolh
 | Embargos de declaração | 2 | o trecho da decisão e o ponto omitido |
 | Petição comum, memorial | 1 a 2 | nada |
 
-A página é o limite esperado, e a maioria das peças fica abaixo dele. A peça que precisa de mais tem mais pontos controvertidos, e isso se informa ao titular na entrega. No CRPS e no INSS a linguagem é ainda mais simples, e o artigo entra apenas quando a decisão contrariou norma expressa.
+A página é o limite esperado, e a maioria das peças fica abaixo dele. A página é regra, e não verdade absoluta. A peça com várias teses excede o limite apenas na medida que cada tese exige, e o excesso e o motivo se informam ao titular na entrega, fora da peça. No CRPS e no INSS a linguagem é ainda mais simples, e o artigo entra apenas quando a decisão contrariou norma expressa.
 
 ## Leitura final
 

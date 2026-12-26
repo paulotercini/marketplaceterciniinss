@@ -195,7 +195,7 @@ Antes de finalizar o recurso, verificar.
 7. Precedentes favoráveis ao segurado que foram IGNORADOS pela decisão estão arguidos como omissão do art. 489, §1º, VI do CPC.
 8. O prequestionamento foi explicitado quando o recurso for PUIL, REsp ou RE.
 9. Nenhuma falácia, contradição ou blefe foi inventado para preencher a peça.
-10. A proibição de dois-pontos, travessão e "não é X, é Y" está observada.
+10. Não há travessão, "não é X, é Y" nem dois-pontos fora da citação e da enumeração.
 11. Em REsp ao STJ, foi incluído o RESUMO ANALÍTICO obrigatório do art. 343-A do RISTJ.
 12. O padrão visual do escritório foi observado no .docx final.
 
