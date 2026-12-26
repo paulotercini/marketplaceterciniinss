@@ -2594,3 +2594,8 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 - Banco (f999zzzzz_f1484_minhas_tarefas.sql): `tarefas.lista`, `repetir`, `passada_por` (quem passou continua a ver, pela política), `excluida_em` (exclusão lógica) e `todo_lido`.
 - To Do: a sincronização regravava a tarefa pessoal a cada rodada e desfazia o que se fazia no CRM. O gatilho `a_do_todo` compara com a leitura anterior (`todo_lido`): vence apenas o campo que mudou no To Do. O nome da lista saiu do título (migrar.py). O CRM não escreve de volta no To Do.
 - Menu do titular: "Tarefas" voltou a ser "Minhas Tarefas". Testes: f1484.js, colab_f1484.sql, test_tarefas_pessoais.py.
+
+**F1485** (26/12/2026) · v17.05 · Avisos do Meu Dia inteiros e sem o WhatsApp restabelecido (Paulo, 26.12)
+- O texto do aviso deixa a classe `.ag-res` (que a F303 esconde no celular e a do resumo corta em 88 caracteres) e passa a `.md-av-txt`: inteiro, com quebra de linha, no computador e no celular. As demais linhas do Meu Dia ficam como estavam.
+- `avisosDoDia()` não mostra os que começam por "✔ WhatsApp: "; os de falha ("⚠ WhatsApp: ") continuam. Nada é apagado.
+- Teste: f250 (aviso longo inteiro, celular a 390 px, restabelecido fora).
