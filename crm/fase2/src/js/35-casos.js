@@ -468,7 +468,7 @@ async function moverNumero(tipo, d, deId, paraId, opts={}){
     cPara.protocolos = [...new Set([...(para.protocolos||[]), d])]; mPara[`add:prot:${d}`] = {de:deId, por:eu.id, em:agora};
     // F374 · a tela do PAT do protocolo vai junto
     if(de.pat && de.pat[d]){ const {[d]:tela, ...resto} = de.pat; cDe.pat = resto; cPara.pat = {...(para.pat||{}), [d]: tela}; }
-    ands = (D._andsFicha||[]).filter(a=>a.caso_id===deId && a.origem==="pat" && String(a.origem_id||"").includes(":"+d));
+    ands = (D._andsFicha||[]).filter(a=>a.caso_id===deId && a.origem==="pat" && protDoAnd(de, a)===d);   // F1495 · o comentário do PAT sem o protocolo no origem_id também vai
   } else if(tipo==="nup"){
     const bloco = crpsBlocos(de).find(b=>soDig(b.nup)===d);
     Object.assign(cDe, {crps_nups:crpsNups(de).filter(n=>n!==d), crps_nup:null, crps:crpsBlocos(de).filter(b=>soDig(b.nup)!==d)});
