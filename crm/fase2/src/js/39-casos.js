@@ -897,7 +897,7 @@ const AJUDA = {
   "ficha:cadastro": ["Cadastro", `<p>Mostra a identificação do cliente. <b>Atualizar dossiê</b> busca de novo o que a extensão baixou e preenche os campos vazios, sem apagar o que foi digitado.</p>
     <p>Para atender o cliente, use <b>+ atendimento</b> (somente o advogado).</p>`],
   "ficha:caso": ["Caso", `<p>À esquerda fica o cartão do caso (espécie, números e tramitação); no meio, os andamentos; à direita, os prazos.</p>
-    <p>Nas abas, <b>Escritório</b> traz as anotações da equipe; <b>INSS</b>, <b>Recurso</b> e <b>Judicial</b>, o que veio dos portais; <b>Caso Completo</b>, tudo junto.</p>
+    <p>Nas abas, <b>Escritório</b> traz as anotações da equipe; <b>INSS</b>, <b>Recurso</b> e <b>Judicial</b>, o que veio dos portais. No computador, clique na fase da linha do tempo para abrir os andamentos dela e clique de novo para voltar às anotações.</p>
     <p>Escreva a anotação no campo do alto. Ao terminar o que havia a fazer hoje, use <b>Concluir por hoje</b> e escolha quando o cliente volta à fila.</p>`],
   "ficha:prazos": ["Prazos do cliente", `<p>Junta numa tela as datas de todos os casos do cliente e as que são do cliente: qualidade de segurado, decadência da revisão, contribuições a pagar e o card das Aposentadorias futuras. Cada caso continua com o seu quadro Prazos.</p>`],
   "ficha:pericias": ["Perícias", `<p>Lista as perícias e audiências do cliente. Agende com aviso para o cliente ser avisado; depois da data, responda se compareceu.</p>`],
@@ -906,7 +906,7 @@ const AJUDA = {
   "caso:abas": ["Abas do caso", `<ul>
     <li><b>Escritório</b>: as anotações da equipe e o campo de escrever.</li>
     <li><b>INSS</b>, <b>Recurso</b> e <b>Judicial</b>: somente o que veio dos portais, sem campo de escrever.</li>
-    <li><b>Caso Completo</b>: tudo junto, por fase e por mês.</li></ul>`],
+    <li><b>Tudo</b>, no celular: as fontes juntas, por fase e por mês.</li></ul>`],
   "caso:prazos": ["Prazos", `<p>Lista as datas do caso: prazo fatal, perícia, volta à fila e o que vence em sete dias. O prazo fatal mostra quanto falta. "Ver mais datas" abre as que ficam mais adiante.</p>
 <p>Anotação com ⏰ cria o prazo fatal; anotação com data cria o lembrete; Concluir por hoje marca a volta à fila.</p>
     <p>No caso do INSS, do Conselho e do Judicial, <b>Em análise</b> registra que o portal não mudou e <b>Movimentou</b> registra o que aconteceu.</p>`],

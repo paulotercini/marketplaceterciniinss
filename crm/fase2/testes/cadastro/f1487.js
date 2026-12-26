@@ -52,6 +52,9 @@ const CASOS = {
       { data: `${br(-1930)} 10:00`, tipo: "decisao", bruto: "Conhecer do Embargo e rejeitar - Acórdão: 9ª JR/2/2020", arquivos: [] },
       { data: `${br(-1650)} 10:00`, tipo: "decisao", bruto: "Conhecer do recurso e negar-lhe provimento - Acórdão: 1ª CAJ/3/2021", arquivos: [{ nome: "acordao.pdf", storage: "crps/teste/camara.pdf" }] }] }],
     datajud: { processo: N, ajuizado_em: iso(-1500), grau: "JE", instancias: [{ grau: "JE", ajuizado_em: iso(-1500), historico: [{ data: iso(-1097), nome: "Improcedência" }] }, { grau: "TR", historico: [{ data: iso(-800), nome: "Não-Acolhimento de Embargos de Declaração" }] }] } }),
+  // F1498 · o campo processo guarda a ação de outro advogado (N); a principal da ficha é a nova
+  origem: caso({ ...base2, nb: "1234567802", nbs: ["1234567802"], der: iso(-1800), ajuizado_em: iso(-300),
+    processos: [{ numero: N, tribunal: "TRF3" }, { numero: cnj(-300, "77"), tribunal: "TJSP", principal: true }], processo: N }),
   pouco: caso({ ...base2, nb: "1234567801", nbs: ["1234567801"], der: iso(-1800), ajuizado_em: iso(-1500) }),
 };
 const mov = (k, n, g, t, c) => and(k, n, `PJe (${g}º grau): ${t} — em ${br(n).replace(/\//g, ".")} 10:00 — PROCEDIMENTO DO JUIZADO ESPECIAL CÍVEL ${NC}`, { origem: "pje", origem_id: `mov:${N}:${iso(n)}T10:00:${c}`, autor_id: null });
@@ -69,6 +72,11 @@ const ev = (k, n, obs) => T.eventos.push({ id: id("f"), caso_id: k.id, cliente_i
 const P2 = CASOS.pouco;
 and(P2, -1000, "Verificar o resultado da perícia em 10/05"); ev(P2, -990, "perícia em 10/05"); ev(P2, -980, "perícia. Ver o resultado em 11/06");
 and(P2, -700, "Perícia agendada para o dia 12/12 às 14h00"); ev(P2, -690, "Perícia agendada para o dia 12/12 às 14h00");
+const P3 = CASOS.origem;
+for (const [n, t] of [[-320, "Perícia agendada para o dia 01/02 às 08h10"], [-250, "Perícia de prorrogação agendada para o dia 01/03 às 13h50"], [-200, "Perícia agendada para o dia 01/04 às 09h00, sala 2"],
+  [-120, "Perícia agendada para o dia 01/05 às 10h00, sala 3"], [-40, "Perícia agendada para o dia 01/06 às 11h00, sala 4"]]) ev(P3, n, t);
+and(P3, -210, "Perícia agendada para o dia 01/04 às 09h00, sala 2. O juiz abriu prazo para quesitos.");
+and(P3, -119, "Solicitei a prorrogação do benefício.");
 const ok = [];
 const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : "FALHOU  ") + nome); };
 
@@ -134,6 +142,12 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await abre(pc.p, P2); const M = await lerD(pc.p, ".ltc"); console.log(M.map(x => `${x.s} ${x.d}`).join(" | "));
   conf("o dia de ver o resultado não é data de perícia; a agendada é", M.filter(x => x.s === "Perícia").length === 1 && M.some(x => x.s === "Perícia" && x.d === c2(-690) && /pela agenda/.test(x.t)));
   conf("sem data na fonte, não há sentença nem trânsito", M.length === 3);
+  await abre(pc.p, P3); const O = await lerD(pc.p, ".ltc"), og = n => (O.find(x => x.s === "Perícia" && x.d === c2(n)) || { t: "" }).t; console.log(O.map(x => `${x.s} ${x.d}: ${x.t}`).join(" | "));
+  if (process.argv[2]) await (await pc.p.$(".cx-topo")).screenshot({ path: `${OUT}/pc-origem.png` });
+  conf("F1498: antes da ação principal, a prorrogação e a nota vizinha de prorrogação são do INSS", [-320, -250, -120].every(n => /no INSS/.test(og(n))));
+  conf("F1498: a nota com quesitos do juízo faz a perícia judicial", /judicial/i.test(og(-200)) && !/Não consta/.test(og(-200)));
+  conf("F1498: sem prova, a perícia não é dada por judicial", /Não consta se é do INSS ou judicial/.test(og(-40)));
+  conf("F1498: o ajuizamento é o da ação principal da ficha", O.some(x => x.s === "Ajuizam." && x.d === c2(-300)) && !O.some(x => x.s === "Ajuizam." && x.d === c2(-1500)));
   // as redações reais dos tribunais
   const cl = await pc.p.evaluate(() => [["Homologada a Transação · 📎 Sentença tipo B", 0], ["📎 Sentença - ID de origem 9", 1], ["Publicado Sentença em 1/1/2020", 0], ["Negado monocraticamente o provimento do recurso", 1], ["Conhecido o recurso e não-provido · 📎 Decisão", 1], ["Julgado virtualmente — Rejeitaram os embargos. V. U.", 1],
     ["Requisição de pagamento de pequeno valor paga", 0], ["Requisição de pagamento de precatório preparada para envio", 0], ["Baixa Definitiva — Extinto com fulcro no art. 9", 0], ["Concedida a Medida Liminar", 0], ["Concedida a Segurança", 0], ["Conclusos para julgamento", 0], ["Incidente Processual Instaurado — Seq.: 9 - Requisição de Pequeno Valor", 0], ["Negação de seguimento", 1]].map(([t, g]) => (atoDoTribunal(t, !!g) || ["-"])[0]).join());

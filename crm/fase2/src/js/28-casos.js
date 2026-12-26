@@ -854,7 +854,7 @@ function faixaTrilha(k){
       <span class="tr-prog" aria-hidden="true">${seg}</span>
       ${prox ? `<span class="tr-prox">Próximo: ${esc(minusc1(prox.e.n))}</span>` : ""}</div>${ver===faseAt ? linhaParalela(k, faseAt) : ""}`; })();
   return `<section class="tr-faixa tr tr-compacta${aberta?" tr-aberta":" tr-fechada"}${trFut[k.id]?" tr-fut-ver":""}" style="--tc:${C.c};--tt:${C.t};--tf:${C.f}" aria-label="Jornada e trilha do caso">
-    <div class="jn-l" role="tablist" aria-label="Fases do caso">${abas}${cel ? "" : `<button type="button" class="jn-tudo${abaDoCaso.id===k.id && abaDoCaso.aba==="tudo" ? " on" : ""}" aria-pressed="${abaDoCaso.id===k.id && abaDoCaso.aba==="tudo"}" title="Caso Completo: todas as fontes juntas, em ordem cronológica" onclick="irSubAba('tudo')">Tudo<span class="sr-only"> (Caso Completo)</span></button>`}<button class="tr-ajuda${confirma ? " tr-ajuda-pend" : ""}" aria-expanded="${trAjuda}" aria-controls="tr-leg"
+    <div class="jn-l" role="tablist" aria-label="Fases do caso">${abas}<button class="tr-ajuda${confirma ? " tr-ajuda-pend" : ""}" aria-expanded="${trAjuda}" aria-controls="tr-leg"
       title="${esc(`${T.nome}: o tipo de processo e o que cada marca quer dizer`)}" onclick="trAjuda=!trAjuda;trRepintar()">?</button>
 </div>
     ${resumo}
@@ -1496,12 +1496,12 @@ function marcosDoCaso(k, ini){
     return !/verific|\bver\b|resultado|aguard|lembr|\bapos\b|\bate\b/.test(antes) && (!!a || /(agendad|marcad)a/.test(s)) && /^\D{0,60}\d\d?[\/.]\d/.test(s); };
   const evs = (D.eventos||[]).filter(e=>e.caso_id===k.id && e.status!=="cancelada" && ehPericiaInss(e) && daNota(e.obs||"")).map(e=>({e, d:dataSP(e.data_hora)})).filter(x=>x.d && x.d<=hj);
   for(const {e,d} of evs){ if(der0!=="9999" && d<der0) continue;   // perícia de pedido anterior ao deste caso
-    const jz = /jef|juizado|justi[çc]a|vara|imesc|f[óo]rum|tribunal/i.test(e.local||"") || /judicial/i.test(e.obs||"");
+    const og = origemDaPericia(k, e, ands, ajz);
     if(evs.some(y=>/remarcad/i.test(y.e.obs||"") && y.d>d && dif(y.d,d)<=90)) continue;   // a remarcada substitui a anterior
-    per.push({d, f:jz || (ajz && d>=ajz) ? "judicial" : "inss", inc:!jz && !!ajz && d>=ajz, soc:/social/i.test(e.tipo||""), p:2}); }
+    per.push({d, f:og || "judicial", inc:!og, soc:/social/i.test(e.tipo||""), p:2}); }
   per.sort((a,b)=>a.p-b.p);
   per.forEach((x,i)=>{ if(per.some((y,j)=>j<i && y.d===x.d && !!y.soc===!!x.soc)) return;
-    const o = x.soc ? "Avaliação social" : "Perícia"; add(x.d, x.f, x.soc ? "Av. social" : "Perícia", `${o}${x.inc ? "" : x.f==="judicial" ? " judicial" : " no INSS"}${x.p===2 ? ", pela agenda" : ""}`, 3, x.doc); });
+    const o = x.soc ? "Avaliação social" : "Perícia"; add(x.d, x.f, x.soc ? "Av. social" : "Perícia", `${o}${x.inc ? "" : x.f==="judicial" ? " judicial" : " no INSS"}${x.p===2 ? ", pela agenda" : ""}${x.inc ? ". Não consta se é do INSS ou judicial" : ""}`, 3, x.doc, x.inc ? {inc:true} : {}); });
   // ── CRPS: os acórdãos do e-Recursos, cada um com o seu PDF
   const esp = d10(k.re_protocolado_em) || "9999", cr = [];
   for(const b of crpsBlocos(k).filter(b=>!corMarca(k, "adv", "nup", soDig(b.nup)))) for(const e of b.eventos||[]){ const s = dsa(`${e.bruto||""} ${e.resumo||""}`), d = isoCrps(e.data);
@@ -1546,7 +1546,7 @@ function marcosDoCaso(k, ini){
   return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:no(a)-no(b));
 }
 const ajuizadoDoProc = (k, p) => { const n = soDig(p.numero), ano = n.slice(9,13); return [p.ajuizado, (datajudDe(k, n)||{}).ajuizado_em].map(d=>String(d||"").slice(0,10)).filter(d=>d.slice(0,4)===ano).sort()[0] || ""; };
-const ltcCor = a => a.cu ? LTC_FASE.implantacao : LTC_FASE[a.f];
+const ltcCor = a => a.inc ? {c:"var(--p-cinza-28)", t:"var(--p-cinza-28)"} : a.cu ? LTC_FASE.implantacao : LTC_FASE[a.f];   // F1498 · a perícia sem origem conhecida fica em cinza
 let ltcM = {}, ltcSel = {};   // o modelo desenhado de cada caso e a fase clicada
 function modeloTempo(k, cel){
   if(!ehPrev(k) || ehPreCaso(k)) return null;
@@ -1671,7 +1671,7 @@ function ltcPista(m, bt){
     return `<span class="ltc-e" style="left:${pc(v)}%;--fc:${ltcCor(a).c}"></span>`; }).join("");
   const nomes = S.map((p,j)=>{ const f = LTC_FASE[p.f], cls = `ltc-b${p.fut ? " ltc-v" : ""}${p.at ? " ltc-a" : ""}${p.par ? " ltc-par" : ""}${p.sd || p.al ? " ltc-cf" : ""}${f.n.length>8 ? " ltc-lg" : f.a ? " ltc-md" : ""}`, pos = `left:${pc(x[j])}%;width:${pc(x[j+1]-x[j])}%;--fc:${f.c};--ft:${f.t}`;
     const ab = f.a ? `<span class="ltc-ab" data-a="${f.a}" aria-hidden="true"></span>` : "";
-    return bt[p.f] ? bt[p.f].replace('class="', `data-f="${p.f}" class="${cls} `).replace(/ style="[^"]*"/, "").replace("<button ", `<button style="${pos}" `).replace("</button>", ab+"</button>")
+    return bt[p.f] ? bt[p.f].replace(/ title="[^"]*/, t=>/ jn-and"/.test(bt[p.f]) && p.f!=="escritorio" ? t+". Clique de novo para voltar às anotações do Escritório" : t).replace('class="', `data-f="${p.f}" class="${cls} `).replace(/ style="[^"]*"/, "").replace("<button ", `<button style="${pos}" `).replace("</button>", ab+"</button>")
       : `<span class="${cls}" style="${pos}"><span class="jn-txt">${f.n}</span>${ab}</span>`; });
   return nomes[0]+`<span class="ltc-r ltc-r0" style="background:${claro}"></span><span class="ltc-r ltc-r1" style="--corte:inset(0 ${pc(100-hj)}% 0 0);background:${cheio}"></span>${marcas.join("")}${nomes.slice(1).join("")}${pontos}<span class="ltc-c" hidden></span><span class="ltc-pino" style="left:${pc(hj)}%">${LTC_PIN}</span>${dts ? `<ltc-datas><svg aria-hidden="true"></svg>${m.mc.map((a,i)=>ltcRotulo(m, a, i)).join("")}<span class="ltc-fx ltc-fh" data-x="${pc(hj)}">${m.enc ? "fim" : "hoje"}</span>${m.prev ? `<span class="ltc-fx" data-x="${pc(Z)}">previsão<br>${ltcMes(m.prev)}</span>` : ""}</ltc-datas>` : `<span class="ltc-h${esq ? " ltc-esq" : ""}" style="left:${pc(hj)}%">${m.enc ? "fim" : "hoje"}</span>`}<span class="ltc-l"></span>`;
 }
@@ -1704,10 +1704,9 @@ function linhaTempoCaso(k){
   // F670c · cada fase do processo é o botão que abre o seu cartão (decisão do Paulo, 21.11)
   const so = faixaSoFases(k), bt = {};
   (so.match(/<button role="tab"[\s\S]*?<\/button>/g)||[]).forEach(b=>{ const q = /trVerFase\('[^']*','(\w+)'\)/.exec(b); if(q) bt[q[1]] = b; });
-  const tudo = (/<button type="button" class="jn-tudo[\s\S]*?<\/button>/.exec(so)||[""])[0];
-  const resto = so.replace(/<button role="tab"[\s\S]*?<\/button>/g, "").replace(tudo, "");
+  const resto = so.replace(/<button role="tab"[\s\S]*?<\/button>/g, "");
   const s = m.S.findIndex(p=>p.f===ltcSel[k.id]), q = s<0 ? ltcAgora(m) : ltcDaFase(m, s); m.sel = ltcSel[k.id];
-  const ltc = `<div class="ltc jn-l${nova ? " ltc-nova" : ""}" aria-label="Linha do tempo do caso"><div class="ltc-i" title="${esc(q.t||"")}" style="--ft:${LTC_FASE[q.f].t}"><b>${esc(q.a)}</b><span>${esc(q.b)}</span><span${q.al ? ' class="al"' : ""}>${esc(q.c)}</span></div><div class="ltc-p${m.mc.length ? " ltc-dt" : ""}" data-ltc="${chave}" role="group" aria-label="Fases do caso">${ltcPista(m, bt)}</div>${m.S.some(p=>p.f==="escritorio") ? tudo : `<span class="ltc-bts"><button type="button" class="ltc-esc${abaDoCaso.id===k.id && abaDoCaso.aba==="escritorio" ? " on" : ""}" title="${(/ title="([^"]*)"/.exec(bt.escritorio||"")||["", "Anotações do escritório"])[1]}" onclick="ltcSel={};trVerFase('${k.id}','escritorio')">Escritório</button>${tudo}</span>`}</div>`;   // F1469 · fora da linha, o Escritório segue a um clique
+  const ltc = `<div class="ltc jn-l${nova ? " ltc-nova" : ""}" aria-label="Linha do tempo do caso"><div class="ltc-i" title="${esc(q.t||"")}" style="--ft:${LTC_FASE[q.f].t}"><b>${esc(q.a)}</b><span>${esc(q.b)}</span><span${q.al ? ' class="al"' : ""}>${esc(q.c)}</span></div><div class="ltc-p${m.mc.length ? " ltc-dt" : ""}" data-ltc="${chave}" role="group" aria-label="Fases do caso">${ltcPista(m, bt)}</div></div>`;
   // a linha do tempo ocupa o lugar da fila das fases, dentro da mesma faixa
   return resto ? resto.replace(/<div class="jn-l"[^>]*>[\s\S]*?<\/div>/, ()=>ltc).replace('class="tr-so-fases ', 'class="tr-so-fases ltc-faixa ') : `<section class="ltc-faixa">${ltc}</section>`;
 }
@@ -1743,9 +1742,10 @@ function linhaTempoCel(k, menu){
   document.addEventListener("pointerup", fim); document.addEventListener("pointercancel", ()=>{ arr = null; });
   document.addEventListener("click", e=>{
     if(arr && arr.foi){ e.preventDefault(); e.stopPropagation(); return; }   // arrastar lê a linha, não abre o cartão
-    const t = e.target.closest && e.target.closest(".jn-tudo"); if(t && t.closest(".ltc")){ ltcSel = {}; return; }
     const P = pista(e), b = P && e.target.closest(".ltc-b"); if(!b) return;
-    const m = mod(P), j = [...P.querySelectorAll(".ltc-b")].indexOf(b), ch = P.dataset.ltc; if(!m.cel){ if(b.dataset.f) ltcSel = {[m.id]:b.dataset.f}; return; }
+    const m = mod(P), j = [...P.querySelectorAll(".ltc-b")].indexOf(b), ch = P.dataset.ltc;
+    if(!m.cel){ if(b.matches(".jn-and:not([data-f=escritorio])")){ e.preventDefault(); e.stopPropagation(); ltcSel = {}; trVerFase(m.id, "escritorio"); }   // F1497 · o segundo clique na fase volta às anotações
+      else if(b.dataset.f) ltcSel = {[m.id]:b.dataset.f}; return; }
     // no celular o toque abre o cartão e diz a duração da fase por 3,5 segundos, na linha já redesenhada
     setTimeout(()=>{ const N = [...document.querySelectorAll(".ltc-cel")].find(x=>x.dataset.ltc===ch), n = mod(N); if(!n) return;
       diz(N, ltcDaFase(n, j)); clearTimeout(volta); volta = setTimeout(solta, 3500); }, 60);

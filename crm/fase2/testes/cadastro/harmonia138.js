@@ -142,7 +142,7 @@ FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo
     const vis = e => e.getBoundingClientRect().width > 0;
     const tx = [...document.querySelectorAll(".detalhe *")].filter(e => vis(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()));
     const fam = tx.map(e => getComputedStyle(e).fontFamily.split(",")[0].replace(/"/g, ""));
-    const abas = [...document.querySelectorAll(".jn-l .jn-b, .jn-l .jn-tudo")].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+    const abas = [...document.querySelectorAll(".jn-l .jn-b")].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
     const verif = document.querySelector(".lc-verif");
     const peq = [...document.querySelectorAll(".timeline .tl-sinal, .timeline .tl-li, .pz .pz-mais")].filter(vis)
       .filter(e => { const r = e.getBoundingClientRect(); return Math.min(r.width, r.height) < 24; });
@@ -157,7 +157,7 @@ FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo
       peq: peq.length };
   });
   conf(`a ficha usa só a fonte do tema (${f.plex} em Inter, ${f.segoe} em Segoe UI)`, f.segoe === 0 && f.plex > 20);
-  conf(`F405 · as fases vão de Escritório ao Tudo (Caso Completo) (${f.primeira} … ${f.ultima})`, /^Escritório/.test(f.primeira || "") && /^Tudo/.test(f.ultima || ""));
+  conf(`F1497 · as fases começam no Escritório e não há botão Tudo (${f.primeira} … ${f.ultima})`, /^Escritório/.test(f.primeira || "") && !/^Tudo/.test(f.ultima || ""));
   /* F666 · o quadro de Prazos saiu do Caso */ false && conf("F145 · à esquerda, parada, a placa e os prazos", f.esq);
   conf("F405 · à direita, sem as abas: a seta, o campo de escrever e os andamentos", f.dir);
   conf("F504 · a placa em grade: rótulo em cima, valor embaixo", f.placa2);

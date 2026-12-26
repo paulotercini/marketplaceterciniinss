@@ -2637,3 +2637,11 @@ Pedido do Paulo: os cartões do e-SAJ de um cliente estavam no caso de isenção
 - `concessaoDoCaso` deixa de ler a RPV da perícia médica como requisição do cliente.
 - Letra de 12px; quando as datas não cabem, 10px, exceção ordenada pelo Paulo e anotada em f834.
 - Testes: f1487 (novo, 19 itens); f1466 lê os rótulos novos.
+**F1497** (26/12/2026) · v17.10 · Botões Escritório e Tudo saem da linha do tempo no computador (Paulo, 26.12: "Isso pode tirar", "isso também pode tirar")
+- A linha ocupa a largura dos botões. O clique na fase abre os andamentos dela, e o segundo clique volta às anotações do Escritório; a dica da fase aberta diz isso.
+- O Caso Completo deixa de ter botão no computador e segue no celular (Tudo) e no tema clássico. Preferência guardada em "tudo" abre no Escritório.
+- Testes: f1466, f236-final-docs, harmonia138 e linha102 (este para na linha 137 também na main).
+**F1498** (26/12/2026) · v17.10 · Perícia do INSS deixa de constar como judicial na linha do tempo (Paulo, 26.12: "Está interpretando as perícias administrativas como perícias judicial")
+- Causa: toda perícia da agenda posterior ao ajuizamento era dada por judicial. `origemDaPericia` (01-prazos.js) passa a exigir prova, nesta ordem: PAT, texto da agenda, nota que a marcou, movimento do tribunal e notas vizinhas. Sem prova, o ponto fica cinza e o quadro diz "Não consta se é do INSS ou judicial". A etapa do caso usa a mesma regra.
+- `numPrincipal` (32-ficha.js): a ação marcada como Principal na ficha prevalece sobre o campo `processo`, e ajuizamento e trânsito deixam de vir da outra ação.
+- Testes: f1487 (4 itens novos).

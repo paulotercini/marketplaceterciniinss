@@ -409,7 +409,7 @@ function celPrincipalHtml(c, creds, k){
     <p class="meio-sub cel-rodape">Advogado responsável: <button type="button" class="cli-adv-bt" onclick="escolherAdvogado('${c.id}')">${esc(adv ? adv.nome : "escolher")}</button> · ${ativos ? "Cliente ativo" : "Sem caso em andamento"}</p>
   </div>`;
 }
-let subAba = ler("crm_subaba") || "escritorio", instSel = 0;   // F166 · o caso abre nos andamentos do Escritório
+let subAba = (ler("crm_subaba")||"tudo").replace("tudo", "escritorio"), instSel = 0;   // F166 · o caso abre nos andamentos do Escritório
 let subCad = ler("crm_subcad") || "";   // divisão aberta do Cadastro
 // qual PROCESSO do caso está sendo olhado (número, "" = o principal) e de que
 // FONTE: a consulta oficial do CNJ ou a coleta do PJe. Duas listas de
