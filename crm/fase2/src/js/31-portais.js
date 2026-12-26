@@ -376,7 +376,7 @@ function crpsDoCaso(k, ands){
   for(const a of ands||[]){ if(a.origem!=="pat" || a.excluir) continue;
     const m = /Atualiza[çc][ãa]o e-SISREC:[\s\S]*?\(e-Sisrec\):\s*(\d+)\.[\s\S]*?[ÚU]ltimo evento:\s*([\s\S]*?)\.?\s*(?=[ÓO]rg[ãa]o:|Situa[çc][ãa]o do processo:|$)/.exec(a.texto||""); if(!m || corMarca(k, "adv", "nup", m[1])) continue;
     const d = dataSP(a.criado_em), ult = bl.filter(b=>soDig(b.nup)===m[1]).flatMap(b=>(b.eventos||[]).map(dia)).sort().pop()||"";
-    if(d>ult) (pat[m[1]] ||= []).push({data:fmtBarra(d), bruto:m[2].trim(), ...(/Ac[óo]rd[ãa]o: /.test(m[2]) ? {tipo:"decisao"} : {tipo:"pat"})}); }
+    if(d>ult) (pat[m[1]] ||= []).push({data:fmtBarra(d), bruto:m[2].trim(), ...(/(Ac[óo]rd[ãa]o|Decis[ãa]o Monocr[áa]tica): /.test(m[2]) ? {tipo:"decisao"} : {tipo:"pat"})}); }
   return [...bl, ...Object.entries(pat).map(([nup, eventos])=>({nup, eventos}))];
 }
 function crpsTotalEventos(k){

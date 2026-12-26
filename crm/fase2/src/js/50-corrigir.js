@@ -14,6 +14,7 @@ function corAlheio(k, a){
   const o = String((a && a.origem_id)||"");
   if(a.origem==="pat"){ const d = protDoAnd(k, a); return !!(d && corMarca(k, "adv", "prot", d)); }
   if(a.origem==="crps") return !!corMarca(k, "adv", "nup", o.split("|")[0]);
+  if(a.origem==="pje") return !!k.especie && RX_CRIMINAL.test(String(a.texto||"").split(" — ").pop());   // F1503 · a ação penal do instituidor da reclusão não é a do benefício
   return false;
 }
 function corArquivado(k, aba, d){ return !!(d && COR_TIPO[aba] && corMarca(k, "arq", COR_TIPO[aba], d)); }
