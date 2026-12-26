@@ -794,6 +794,8 @@ function ajuizamentoDe(k){
   const d = [cad, ...of].filter(x=>x && (!ano || x.slice(0,4)===ano)).sort()[0] || "";
   return {d, al: d===cad ? null : cad ? [`cadastro: ${fmtBarra(cad)}`, `o cadastro diz ${fmtBarra(cad)}, conferir`] : d ? null : [`processo de ${ano||"ano ignorado"}`, `falta a data do ajuizamento${ano ? ` (processo de ${ano})` : ""}`]};
 }
+// F1499 · o INSS junta o dossiê (CNIS, histórico de créditos) no PJe com o tipo "Laudo Pericial": não é o laudo do perito
+const soDossieInss = t => { const n = [...String(t).matchAll(/📎 laudo pericial \(([^)]*)/gi)].map(m=>m[1]); return !!n.length && n.every(x=>/cnis|dossi[êe]|benef[íi]cios|hist[óo]rico de cr[ée]ditos|dados cadastrais|quadro resumo/i.test(x)); };
 function fatosDaEtapa(k, ands){
   const fs = [], hj = hoje();
   const qSP = ts => `${dataSP(ts)}T${horaSP(ts)||"12:00"}`;
@@ -902,6 +904,7 @@ function fatosDaEtapa(k, ands){
   if(k.re_protocolado_em) add("conselho","recurso protocolado",["Recurso especial protocolado"],k.re_protocolado_em,null,"pelo recurso especial protocolado");
   // ── Judicial: PJe, e-SAJ e eproc (sem o processo de outro advogado) e o DataJud
   const naoNossos = new Set(processosDoCaso(k).filter(p=>!p.nosso).map(p=>soDig(p.numero)));
+  const dossies = new Set(meus.filter(x=>x.origem==="pje" && soDossieInss(x.texto||"")).map(x=>dataDoMovimento(x).slice(0,10)));
   for(const a of meus){
     if(a.origem!=="pje" || /^prazo:/.test(String(a.origem_id||""))) continue;
     const m = String(a.texto||"").match(/^(PJe|e-SAJ TJSP|eproc TJSP)(?: \(([^)]*)\))?: ([\s\S]*?)(?: — em (\d{2})\.(\d{2})\.(\d{4})(?: (\d{2}:\d{2}))?)? — ([\s\S]*)$/);
@@ -909,6 +912,8 @@ function fatosDaEtapa(k, ands){
     const num = soDig((m[8].match(/\d[\d.\-]{14,}\s*$/)||[""])[0]);
     if(num && naoNossos.has(num)) continue;
     const d = m[6] ? `${m[6]}-${m[5]}-${m[4]}` : dataSP(a.criado_em);
+    if(/laudo pericial/i.test(m[3]) && (soDossieInss(m[3]) || (!/📎/.test(m[3]) && dossies.has(d)) || /CumSen/.test(m[8]))) continue;   // no cumprimento, o laudo não reabre a instrução
+    if(/^recebidos os autos$/i.test(m[3].trim()) && !/2º/.test(m[2]||"") && ajz && Math.abs(diasEntreIso(ajz, d))<=3) continue;   // o recebimento da inicial na vara
     const x = etapaDoMovimento(m[3], /2º|turma recursal|tribunal/i.test(m[2]||""));
     if(x) add("judicial", x.etapa, x.passos, d, `${d}T${m[7]||"12:00"}`, `pelo movimento “${curto(x.parte)}” do ${m[1]}`, {mover:x.mover});
   }
@@ -923,6 +928,61 @@ function fatosDaEtapa(k, ands){
   }
   if(ajz) add("judicial","ação distribuída",["Ação distribuída","Impetração"],ajz,`${ajz}T00:00`,"pela data do ajuizamento");
   return fs;
+}
+// F1499 · o que se aguarda hoje (Paulo, 26.12): {t: a frase, q: a data ou o começo da espera, por: a fonte}. Vale o registro mais novo entre o ato
+// oficial da fase do caso e a anotação do escritório que diz "aguardar ..."; a perícia e a sessão marcadas na agenda valem mais que os dois.
+// Sem registro que prove a espera, devolve null e a tela não diz nada
+const RX_AGUARDA = /(?:^|[.;:!?\n)]\s*|\be |\bsomente |\bapenas )(aguard(?:a|ar|ando|amos|e)(?:-se)?|conclusos?) ((?:(?:o|a|os|as|para|novo|nova) )*[^.;:\n()]*)/g,
+  RX_OBJ_AGUARDA = /^(?:(?:o|a|os|as|para|novo|nova|proximo|proxima|data|dia|da|do|de|juizo|prazo) )*(peric|avaliacao social|laudo|agendamento|designacao|sentenca|julgamento|decisao|despacho|acordao|contrarraz|contesta|replica|citacao|manifestacao d|resposta d[oa] (inss|juiz|gerencia)|implanta|rpv|precatorio|pagamento d[ao] (rpv|precat|atras|benef)|calculo|homologa|analise|reanalise|resultado|conclusao d|distribui|redistribui|admissibilidade|remessa|transito|transmissao|pauta|inclusao em pauta|cumprimento|liminar|ato d)/;
+function aguardaDaNota(a){
+  const cru = String(a.texto||""), t = dsa(cru); if(t.length!==cru.length || /^\s*(etapa:|🧭|✎|🔎|\[prazo)/i.test(cru)) return null;
+  if(/verificar se (o beneficio )?(ja )?foi implantad|proposta de acordo .{0,20}aceita|aceitei a proposta de acordo|acordo homologado/.test(t)) return "Aguarda a implantação do benefício";
+  const u = [...t.matchAll(RX_AGUARDA)].filter(m=>RX_OBJ_AGUARDA.test(m[2]) && !/\b(hoje|amanha|ontem)\b/.test(m[2])).pop(); if(!u) return null;   // a última espera escrita na nota
+  const i = u.index+u[0].length-u[2].length, c = cru.slice(i, i+u[2].length).replace(/\s+/g, " ").split(/,| e (?:avisar|depois|verificar|apresentar|cobrar|orientar|informar|ver)\b/)[0].trim();
+  return `${u[1].startsWith("conclus") ? "Conclusos" : "Aguarda"} ${c.length>64 ? c.slice(0, c.lastIndexOf(" ", 62))+"…" : c}`;
+}
+function aguardaDoCaso(k, ands){
+  if(!k || k.fase==="encerrado" || ehPreCaso(k)) return null;
+  const fase = faseDaEtapa(k), tf = fase==="pagamento" ? "judicial" : fase, hj = hoje(); if(!GRAU_ETAPA[fase] || fase==="escritorio" || fase==="aposentadoria_futura") return null;
+  const meus = (ands||[]).filter(a=>a && a.caso_id===k.id && !a.excluir), fs = fatosDaEtapa(k, meus).filter(f=>f.fase===tf);
+  const dDe = f => (f.por.match(/\d{2}\/\d{2}\/\d{4}/g)||[]).pop()||"", iso = d => d.split("/").reverse().join("-");
+  const marc = fs.filter(f=>f.comData && /^(aguardando perícia|perícia designada|em pauta)$/.test(f.etapa||"") && iso(dDe(f))>=hj).sort((a,b)=>iso(dDe(a))<iso(dDe(b))?-1:1)[0];
+  if(marc) return {t: marc.etapa==="em pauta" ? "Aguarda a sessão de julgamento" : /avalia/.test(marc.por) ? "Aguarda a avaliação social" : "Aguarda a perícia", q:`marcada para ${dDe(marc)}`, por:"agenda"};
+  // a perícia futura escrita na nota, quando a agenda não a traz
+  const notas = meus.filter(a=>/^(todo|app)$/.test(a.origem||"")).sort((a,b)=>String(b.criado_em).localeCompare(String(a.criado_em))), dias = d => diasEntreIso(d, hj);
+  const pn = tf!=="conselho" && notas.slice(0,6).flatMap(a=>[...dsa(a.texto).matchAll(/(pericia|avaliacao social)(?: (?:medica|judicial|social|agendada|marcada|designada|remarcada|no|inss))* (?:para |de |em )?(?:o )?(?:dia )?(\d\d)\/(\d\d)\/(\d{4})/g)].map(m=>({n:m[1], d:`${m[4]}-${m[3]}-${m[2]}`}))).filter(x=>x.d>=hj).sort((a,b)=>a.d<b.d?-1:1)[0];
+  if(pn) return {t:pn.n==="pericia" ? "Aguarda a perícia" : "Aguarda a avaliação social", q:`marcada para ${fmtBarra(pn.d)}`, por:"anotação do escritório"};
+  const g = e => grauEtapa(tf, e), at0 = fs.filter(f=>f.etapa && f.data<=hj && f.por!=="pela data do ajuizamento" && (fase!=="pagamento" || GRAU_ETAPA.pagamento[f.etapa]!=null)).sort((a,b)=>a.data<b.data ? -1 : a.data>b.data ? 1 : a.quando<b.quando ? -1 : a.quando>b.quando ? 1 : g(a.etapa)-g(b.etapa)).pop(),
+    at = at0 && at0.por==="pela decisão registrada no caso" && fs.filter(f=>f.etapa==="decidido" && !f.col && f!==at0 && f.data<=at0.data).pop() || at0;   // o cadastro pode ter o dia da coleta
+  // a nota posterior que conta o que se aguardava desfaz a espera
+  const FEITO = {"perícia realizada":/negad|indefer|deferid|concedid|prorrogad|cessa|\bdcb\b|reconhec|favoravel|laudo|segunda pericia/, "aguardando implantação":/implantad|concedid|carta de concess|\bativo\b|\bdcb\b|arquivad|improceden/, "RPV expedida":/rpv (foi )?paga|levantad|recebid|deposit/},
+    feito = (e, d) => FEITO[e] && meus.some(a=>/^(todo|app|zap_resumo)$/.test(a.origem||"") && dataSP(a.criado_em)>d && FEITO[e].test(dsa(a.texto||"").replace(/^etapa:.*/, "")));
+  const nota = notas.map(a=>({d:dataSP(a.criado_em), a})).filter(x=>dias(x.d)<=180).map(x=>({d:x.d, t:aguardaDaNota(x.a)})).find(x=>x.t && !(/implantação/.test(x.t) && feito("aguardando implantação", x.d)));
+  if(nota && (!at || nota.d>=at.data)) return {t:nota.t, q:`em ${fmtBarra(nota.d)}`, por:"anotação do escritório"};
+  // o benefício por incapacidade em curso aguarda a cessação ou a prorrogação
+  const dcb = tf!=="inss" || (at && /exig/.test(at.etapa)) ? "" : String(k.dcb||"").slice(0,10)>=hj ? k.dcb.slice(0,10) : notas.slice(0,8).map(a=>(dsa(a.texto||"").match(/(?:\bdcb|\bcessa(?:cao)?|prorrogad[oa]|\bativo)(?: prevista)?:? (?:para |em |ate |de )?(?:o dia )?(\d\d\/\d\d\/\d{4})/)||[])[1]).filter(Boolean).map(iso).find(d=>d>=hj);
+  if(dcb) return {t:"Benefício ativo", q:`cessa em ${fmtBarra(dcb)}`, por:dcb===String(k.dcb||"").slice(0,10) ? "DCB do cadastro" : "anotação do escritório"};
+  if(!at || dias(at.data)>(at.etapa==="em recurso" || tf==="conselho" && at.etapa!=="julgado" ? 1100 : 365)) return null;
+  if(!at.passos.includes("Laudo juntado") && feito(at.etapa, at.data)) return null;
+  if(tf==="inss" && at.etapa==="perícia realizada" && dias(at.data)>45) return null;
+  const pauta = tf==="judicial" && at.etapa==="em recurso" && !at.passos.some(x=>/Acórdão/.test(x)) && meus.map(a=>({a, d:/^pje$/.test(a.origem||"") && /pauta/i.test(a.texto||"") && !/retirad/i.test(a.texto) ? dataDoMovimento(a).slice(0,10) : ""})).filter(x=>x.d && x.d>=at.data).map(x=>x.d).sort().pop();
+  if(pauta) return {t:"Aguarda a sessão de julgamento", q:`pauta publicada em ${fmtBarra(pauta)}`, por:"movimento do tribunal"};
+  const rito = TRILHAS[ritoDe(k, tf==="peticao_inicial" ? "escritorio" : tf)].e.map(x=>lerEtapaTrilha(x)), temPer = /^B?(31|32|36|87|91|92|94)/.test(k.especie||"") && rito.some(e=>!e.op && /perícia/i.test(e.n)), P = n => at.passos.some(x=>n.test(x)),
+    jaPer = fs.some(f=>f.passos.some(x=>/per[ií]cia|laudo/i.test(x)) || f.etapa==="perícia realizada"), rel = fs.some(f=>f.passos.includes("Distribuído ao relator") && f.data>=at.data);
+  const res = at.resultado || (tf==="inss" && at.etapa==="decidido" && ((decisaoDoInss(k, meus)||{}).resultado || k.resultado));
+  const t = {inss:{"requerimento protocolado": temPer && !jaPer ? "Aguarda o agendamento da perícia" : "Aguarda a análise do INSS", "aguardando análise": temPer && !jaPer ? "Aguarda o agendamento da perícia" : "Aguarda a análise do INSS",
+      "perícia realizada":"Aguarda o resultado da perícia", "em exigência":"Exigência do INSS a cumprir", decidido: res==="deferido" ? "Benefício concedido" : res==="indeferido" ? "Benefício indeferido" : "Requerimento decidido"},
+    conselho:{"recurso protocolado":rel ? "Aguarda o julgamento do recurso" : "Aguarda a distribuição do recurso", "aguardando distribuição":rel ? "Aguarda o julgamento do recurso" : "Aguarda a distribuição ao relator",
+      "em diligência":"Aguarda o cumprimento da diligência", "em pauta":"Aguarda o acórdão", julgado:"Recurso julgado"},
+    peticao_inicial:{"a redigir":"Aguarda a petição inicial", redigida:"Aguarda a revisão da inicial", "a protocolar":"Aguarda o ajuizamento"},
+    judicial:{"ação distribuída": temPer && !jaPer ? "Aguarda a designação da perícia" : "Aguarda a citação do INSS", "aguardando citação":"Aguarda a contestação do INSS",
+      "contestação apresentada": temPer && !jaPer ? "Aguarda a designação da perícia" : "Aguarda a sentença", "perícia designada":"Aguarda a data da perícia", "perícia realizada":P(/laudo/i) ? "Aguarda a sentença, com laudo juntado" : "Aguarda o laudo pericial",
+      "aguardando sentença":"Conclusos para sentença", "sentença publicada":"Sentença proferida", "em recurso":P(/Acórdão/) ? "Acórdão proferido" : "Aguarda o julgamento do recurso",
+      "aguardando implantação": fase==="pagamento" ? "Aguarda a implantação do benefício" : "Trânsito em julgado", "benefício implantado":"Aguarda os cálculos dos atrasados",
+      "aguardando RPV":P(/homologados/) ? "Aguarda a expedição da RPV" : "Aguarda a definição dos cálculos", "RPV expedida":/precat/i.test(at.por) ? "Aguarda o pagamento do precatório" : "Aguarda o pagamento da RPV", recebido:"Valores liberados"}}[tf][at.etapa];
+  if(!t) return null;
+  const pz = at.etapa==="em exigência" && k.exigencia_prazo;
+  return {t, q: pz ? `prazo até ${fmtBarra(k.exigencia_prazo)}` : at.col ? "" : `${/^(Aguarda|Conclusos)/.test(t) ? "desde" : "em"} ${fmtBarra(at.data)}`, por:at.por.replace(/^pel[oa] /, "")};
 }
 // a etapa que os fatos propõem: o fato mais novo da fase do caso. velha = contradiz a etapa marcada;
 // mover = a fase que o fato pede (RPV → Pagamento). Só propõe: quem grava é o "Aceitar"

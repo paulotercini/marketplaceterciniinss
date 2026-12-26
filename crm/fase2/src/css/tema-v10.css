@@ -5517,6 +5517,7 @@ html[data-tema="v10"] .app .ltc.jn-l{display:grid;grid-template-columns:168px mi
 .ltc-i > *{overflow:hidden;text-overflow:ellipsis}
 .ltc-i b{font-size:14px;line-height:20px;font-weight:500;color:var(--ft)}
 .ltc-i .al{color:var(--p-vermelho-23)}
+.ltc-i.ltc-hoje b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:18px}   /* F1499 · a frase do que se aguarda, em até duas linhas */
 .ltc-p{position:relative;height:56px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .ltc-p > *{position:absolute;box-sizing:border-box}
 .ltc-r{left:0;right:0;top:22px;height:6px;border-radius:3px;pointer-events:none}

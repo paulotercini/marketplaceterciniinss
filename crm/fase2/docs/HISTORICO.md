@@ -2645,3 +2645,9 @@ Pedido do Paulo: os cartões do e-SAJ de um cliente estavam no caso de isenção
 - Causa: toda perícia da agenda posterior ao ajuizamento era dada por judicial. `origemDaPericia` (01-prazos.js) passa a exigir prova, nesta ordem: PAT, texto da agenda, nota que a marcou, movimento do tribunal e notas vizinhas. Sem prova, o ponto fica cinza e o quadro diz "Não consta se é do INSS ou judicial". A etapa do caso usa a mesma regra.
 - `numPrincipal` (32-ficha.js): a ação marcada como Principal na ficha prevalece sobre o campo `processo`, e ajuizamento e trânsito deixam de vir da outra ação.
 - Testes: f1487 (4 itens novos).
+
+**F1499** (26/12/2026) · v17.11 · O "hoje" da linha do tempo informa o que se aguarda (Paulo, 26.12: "O botão hoje consegue demonstrar o próximo passo que se aguarda?", "também pode vir das anotações do escritório", "somente ao passar o mouse em cima")
+- `aguardaDoCaso` (01-prazos.js): perícia ou sessão futura (agenda ou anotação); depois, o registro mais novo entre o ato oficial da fase (`fatosDaEtapa`) e a anotação "aguardar ..." de até 180 dias (`aguardaDaNota`, lista fechada de objetos); no INSS, o benefício ativo com a DCB. Sem prova, ou com nota posterior que desfaz a espera, não há frase.
+- `ltcHoje` (28-casos.js): aparece no quadro da linha, com data e fonte, só com o cursor sobre o alfinete ou a palavra "hoje"; no celular, com o toque. Altura igual.
+- Etapa do caso: o dossiê do INSS juntado com o tipo "Laudo Pericial", o laudo dentro do cumprimento e "Recebidos os autos" no dia do ajuizamento deixam de contar como laudo do perito e como recurso.
+- Conferido em 85 casos reais. Testes: f1487 (8 itens novos).
