@@ -187,11 +187,7 @@ Lição prática. O argumento de cerceamento por ausência de perícia técnica 
 
 Identificação do recorrente, do recorrido (INSS), do processo de origem, do acórdão recorrido.
 
-### 10.2. Tempestividade
-
-Comprovação da tempestividade conforme Resolução CJF 586/2019.
-
-### 10.3. Cabimento
+### 10.2. Cabimento
 
 Demonstração expressa de que a controvérsia é sobre DIREITO MATERIAL.
 
@@ -199,7 +195,7 @@ Citação afirmativa do art. 14 da Lei 10.259/2001 e da Súmula 43/TNU como filt
 
 Distinção expressa para afastar a objeção de matéria processual.
 
-### 10.4. Identificação da norma de direito material
+### 10.3. Identificação da norma de direito material
 
 Citação da norma substancial cuja interpretação está em controvérsia.
 
@@ -207,7 +203,7 @@ Citação do dispositivo constitucional (CF arts. 194 a 204).
 
 Citação da Lei 8.213/91, da LC 142/2013, da Lei 8.742/93, conforme o caso.
 
-### 10.5. Paradigma
+### 10.4. Paradigma
 
 Indicação do acórdão paradigma da TNU ou de outra Turma Recursal.
 
@@ -215,13 +211,13 @@ Cotejo analítico com identidade fático-jurídica.
 
 Cruzamento com `pedilef-cotejo-analitico-tnu`.
 
-### 10.6. Mérito
+### 10.5. Mérito
 
 Demonstração de que a interpretação correta da norma material é a do paradigma.
 
 Aplicação ao caso concreto.
 
-### 10.7. Pedido
+### 10.6. Pedido
 
 Conhecimento do PUIL/PEDILEF.
 

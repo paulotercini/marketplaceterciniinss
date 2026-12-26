@@ -24,7 +24,6 @@ Lei 10.259/2001. Skills relevantes. `base-jef-previdenciario`, `base-recursos-je
 
 ### Recurso Inominado JEF
 
-- [ ] Tempestividade (10 dias úteis, art. 41 Lei 9.099).
 - [ ] Endereçamento à Turma Recursal.
 - [ ] Razões com dialeticidade.
 - [ ] Pedido de reforma da sentença.
@@ -51,7 +50,6 @@ Vara Federal Comum. Skills relevantes. `base-rito-ordinario-trf`.
 
 ### Apelação
 
-- [ ] Tempestividade (15 dias úteis, art. 1.003 §5º CPC).
 - [ ] Endereçamento ao TRF competente.
 - [ ] Dialeticidade contra a sentença.
 - [ ] Pedido de reforma.
@@ -63,7 +61,6 @@ Skills relevantes. `admissibilidade-barreiras-crps`, `recursos-superiores-crps`,
 
 ### Recurso Ordinário à Junta de Recursos
 
-- [ ] Tempestividade (30 dias da intimação - art. 126 Lei 8.213/91).
 - [ ] Endereçamento à Junta de Recursos.
 - [ ] Recuo de 4 cm (padrão CRPS).
 - [ ] Dialeticidade contra a decisão administrativa de indeferimento.
@@ -73,7 +70,6 @@ Skills relevantes. `admissibilidade-barreiras-crps`, `recursos-superiores-crps`,
 
 ### Recurso Especial à Câmara de Julgamento
 
-- [ ] Tempestividade (30 dias do acórdão da JR).
 - [ ] Endereçamento à Câmara de Julgamento.
 - [ ] Contrariedade a Enunciado, súmula ou orientação consolidada.
 - [ ] Dialeticidade contra o acórdão da JR.
@@ -81,7 +77,6 @@ Skills relevantes. `admissibilidade-barreiras-crps`, `recursos-superiores-crps`,
 
 ### Embargos de Declaração CRPS
 
-- [ ] Tempestividade (5 dias).
 - [ ] Omissão, contradição, obscuridade ou erro material.
 - [ ] Pedido de efeito modificativo quando aplicável.
 
@@ -94,7 +89,7 @@ Skills relevantes. `mandado-seguranca-previdenciario`, `ms-competencia-autoridad
 - [ ] Cabimento. Direito líquido e certo com prova pré-constituída.
 - [ ] Autoridade coatora identificada corretamente (gerente APS, CEAB, JR, CAJ, Pleno do CRPS).
 - [ ] Competência territorial. Foro da sede da autoridade ou domicílio do impetrante (art. 109 §2º CF).
-- [ ] Tempestividade (120 dias - art. 23 Lei 12.016/2009).
+- [ ] Decadência da impetração (120 dias, art. 23 da Lei 12.016/2009), como requisito de cabimento.
 - [ ] Para omissão. Termo inicial renovado diariamente, porque a omissão continuada não deflagra o prazo do art. 23 da Lei 12.016/2009 (auditoria 03/10/2026).
 - [ ] Indicação do ato impugnado (comissivo) ou da omissão (omissivo).
 - [ ] Fumus boni iuris demonstrado por prova pré-constituída.
@@ -111,7 +106,6 @@ Skills relevantes. `base-tnu-admissibilidade-manual` (OBRIGATÓRIA), `pedilef-co
 
 ### PUIL/PEDILEF
 
-- [ ] Tempestividade (15 dias úteis, art. 12 RITNU).
 - [ ] Preparo dispensado (art. 48 RITNU).
 - [ ] Endereçamento à Turma Nacional de Uniformização.
 - [ ] Indicação da hipótese de cabimento (art. 12 §1º RITNU).
@@ -173,7 +167,6 @@ Skills relevantes. `base-tnu-admissibilidade-manual` (item 22), `precedentes-pre
 
 ### RE Oriundo de Acórdão TNU
 
-- [ ] Tempestividade (15 dias, art. 32 RITNU).
 - [ ] Acórdão de MÉRITO da TNU.
 - [ ] Ofensa direta à Constituição (não reflexa).
 - [ ] Esgotamento de instâncias.
@@ -229,7 +222,7 @@ Skills relevantes. `execucao-cumprimento-previdenciario`, `base-cumprimento-sent
 
 ### Cumprimento
 
-- [ ] Tempestividade do cumprimento (5 anos prescricionais).
+- [ ] Prescrição da pretensão executória (5 anos).
 - [ ] Cálculos compatíveis com a sentença e com a planilha CJF.
 - [ ] Juros e correção conforme Tema 810/STF e Tema 905/STJ.
 - [ ] SELIC só de 12/2021 a 08/2025 (EC 113/2021; Tema 1419/STF) e, a partir de 09/2025, INPC (IPCA no BPC) com taxa legal (Manual CJF 2026).

@@ -2700,3 +2700,13 @@ Sempre ativo, em toda resposta:
 
 Exceções: explicar por inteiro quando o titular pedir explicação; confirmar antes de ação destrutiva; após três tentativas falhas, apontar a premissa duvidosa; pergunta curta se o pedido for ambíguo. "Modo normal" desliga até o fim da conversa.
 - Merge do CRM: prova que falha na rodada paralela roda de novo sozinha e, se passar, fica como instável (movido do CLAUDE.md em 26.12.2026).
+
+**F1502** (26/12/2026) · v17.14 · Ficha: linha do tempo corrigida depois do teste com 10 clientes
+- Pedido do Paulo (26.12, 13h28): "Faça testes com 10 clientes para ver se está correto". Dez casos sorteados, de fases diferentes, comparados com os andamentos e documentos.
+- CRPS: sem a coleta do e-SISREC, os acórdãos e o julgamento vêm dos comentários do PAT "Atualização e-SISREC" (`crpsDoCaso`, só leitura). O "Requerimento protocolado - Tarefa" depois da primeira decisão deixa de ser chamado de recurso ordinário.
+- Cumprimento extinto: o trânsito posterior à RPV não abre mais a espera pela implantação; o hoje diz "Cumprimento de sentença encerrado". "Requisição de pagamento de pequeno valor paga" passa a ser lida como RPV paga.
+- Dossiê do INSS juntado como "Laudo Pericial" é reconhecido também pelos nomes dos arquivos guardados.
+- Mandado de segurança: aguarda a liminar e, decidida, a sentença; sem citação nem perícia.
+- INSS: a perícia agendada no PAT entra na linha, e a remarcada substitui a anterior; avaliação social de pedido de outro advogado sai. A anotação de decisão anterior à DER não vale para o pedido.
+- A fase com etapa marcada à mão mostra a data do ato, e não a do clique, quando há fonte oficial. "Classe retificada" não é ato de recurso.
+- Teste: f1487.js (38).

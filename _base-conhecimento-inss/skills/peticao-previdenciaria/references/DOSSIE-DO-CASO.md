@@ -14,7 +14,9 @@ Pelo conector CRM Tercini:
 4. `anotacoes_caso` (`limite` 100), `tarefas_caso` e `analises_caso`.
 5. `ler_conversa_whatsapp` pelo cliente (`quantas` 100). A ferramenta devolve as últimas mensagens, e a conversa maior entra em FONTES NÃO LIDAS como parcial.
 
-Consultam-se apenas as fontes do cliente da peça. Sem o conector, ou sem o cliente no CRM, a fonte se declara não lida, e o trabalho segue com os autos.
+6. O registro "Correções do titular nas peças", no Google Drive, na forma de `CORRECOES-DO-TITULAR.md`.
+
+Consultam-se apenas as fontes do cliente da peça e o registro do item 6, que não contém dado de cliente. Sem o conector, ou sem o cliente no CRM, a fonte se declara não lida, e o trabalho segue com os autos.
 
 ## 2. O registro
 
@@ -32,6 +34,9 @@ DIVERGÊNCIAS
 
 ALERTAS DE JUNTADA
 [documento fora do processo que muda um ponto, na forma do item 4, ou "nenhum"]
+
+CORREÇÕES DO TITULAR
+[entradas de CORRECOES-DO-TITULAR.md aplicáveis a esta peça, "nenhuma aplicável" ou "não lidas", com a razão]
 
 FONTES NÃO LIDAS
 [fonte e razão, ou "nenhuma"]

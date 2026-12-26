@@ -71,7 +71,7 @@ Checklist exaustivo de cada uma das 5 camadas da revisão aprofundada. Use como 
 - [ ] Indicação da autoridade coatora.
 - [ ] Direito líquido e certo com prova pré-constituída.
 - [ ] Pedido liminar com fumus boni iuris e periculum in mora.
-- [ ] Tempestividade (prazo decadencial 120 dias).
+- [ ] Decadência da impetração (120 dias), como requisito de cabimento.
 
 **Réplica.**
 - [ ] Seção 1. Delimitação de pontos controvertidos/incontroversos.
@@ -117,7 +117,7 @@ Para CADA citação de Tema STF/STJ/TNU, Súmula, IRDR, IAC, Enunciado CRPS.
 - [ ] Prazo decadencial verificado (se revisão).
 - [ ] Documentação IN 128 verificada.
 - [ ] BPC menor 16 anos com critérios diferenciados.
-- [ ] Tempestividade recursal verificada.
+- [ ] Nenhuma demonstração de tempestividade sem controvérsia.
 - [ ] CNIS cruzado com documentação.
 - [ ] Cálculo previdenciário só com dados completos.
 

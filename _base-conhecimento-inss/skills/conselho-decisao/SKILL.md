@@ -13,11 +13,11 @@ Serve a decisão de gestão do escritório (honorários, contratação, aceitar 
 
 ## Agentes
 
-1. `conselho-do-contra`, jurista com o olhar da defesa do INSS, que procura prazo fatal, barreira processual, requisito não provado e efeito colateral ao cliente.
+1. `conselho-do-contra`, jurista com o olhar da defesa do INSS, que procura decadência, barreira processual, requisito não provado e efeito colateral ao cliente.
 2. `conselho-do-zero`, jurista do direito material, que reconstrói o caso pelos requisitos e aponta o melhor benefício.
 3. `conselho-expansionista`, jurista do cálculo e dos pedidos, que procura tempo não aproveitado, regra mais vantajosa, pedido cumulável e DIB mais antiga.
 4. `conselho-de-fora`, o único leigo, sem ferramenta e sem contexto técnico, que lê a questão como o segurado.
-5. `conselho-executor`, processualista, que define o ato, o foro, o prazo, os documentos e o responsável.
+5. `conselho-executor`, processualista, que define o ato, o foro, os documentos e o responsável.
 6. `conselho-presidente`, sócio sênior, que confere os gatilhos obrigatórios, decide e entrega o próximo passo.
 
 ## Procedimento
@@ -38,11 +38,11 @@ Por decisão do titular (26/12/2026), o conselho examina toda peça depois da `b
 
 Seguem-se as etapas 4 a 7 do Procedimento, com estas diferenças.
 
-1. **Dossiê.** Os quatro juristas recebem o `peca.md`, o `peca.dossie.md`, o `peca.controversia.md`, o relatório da revisão, a data-limite e, se houve conselho antes da redação, o veredito anterior. O `analista-cnis` e o `medico-*` não rodam de novo quando o parecer já existe. O `conselho-de-fora` recebe, colados na mensagem, apenas a abertura e os pedidos.
-2. **Pergunta de cada um.** Do contra: que efeito irreversível o protocolo desta peça produz (coisa julgada, preclusão, renúncia, DIB pior)? Do zero: o pedido corresponde ao melhor direito que os fatos permitem? Expansionista: que pedido, período ou DIB ficou de fora? De fora: o segurado entenderia o que se pede e por quê? Executor: a peça pode ser protocolada agora, neste foro, com estes documentos e neste prazo?
-3. **Fora do exame.** Redação, gramática, formatação, citação e contestação provável já foram examinadas. Achado já tratado no relatório da revisão não se repete. O conselheiro sem achado novo diz isso em uma linha.
+1. **Dossiê.** Os quatro juristas recebem o `peca.md`, o `peca.dossie.md`, o `peca.controversia.md`, o relatório da revisão e, se houve conselho antes da redação, o veredito anterior. O `analista-cnis` e o `medico-*` não rodam de novo quando o parecer já existe. O `conselho-de-fora` recebe, colados na mensagem, apenas a abertura e os pedidos.
+2. **Pergunta de cada um.** Do contra: que efeito irreversível o protocolo desta peça produz (coisa julgada, preclusão, renúncia, DIB pior)? Do zero: o pedido corresponde ao melhor direito que os fatos permitem? Expansionista: que pedido, período ou DIB ficou de fora? De fora: o segurado entenderia o que se pede e por quê? Executor: a peça pode ser protocolada agora, neste foro, com estes documentos?
+3. **Fora do exame.** Prazo e tempestividade são do titular. Redação, gramática, formatação, citação e contestação provável já foram examinadas. Achado já tratado no relatório da revisão não se repete. O conselheiro sem achado novo diz isso em uma linha.
 4. **Decisor.** A etapa 8 se dispensa quando a revisão já simulou o julgador.
-5. **Destino do veredito.** O ajuste que não muda tese, pedido, via nem fato se aplica no `peca.md`, sem perguntar, e a peça não termina maior, salvo elo ausente. A mudança de tese, de pedido ou de via e a espera por prova voltam ao titular, com a recomendação e o prazo, e a peça se entrega como minuta.
+5. **Destino do veredito.** O ajuste que não muda tese, pedido, via nem fato se aplica no `peca.md`, sem perguntar, e a peça não termina maior, salvo elo ausente. A mudança de tese, de pedido ou de via e a espera por prova voltam ao titular, com a recomendação, e a peça se entrega como minuta.
 6. **Registro.** O veredito se grava em `peca.revisao.md`, no bloco VEREDITO DO CONSELHO, com a recomendação, os ajustes aplicados e a questão ao titular. A mensagem ao titular traz o veredito em até três linhas.
 
 O conselho roda uma única vez por peça. Apenas o titular o dispensa, e a dispensa se registra no mesmo bloco (`VEREDITO DO CONSELHO: dispensado pelo titular`).

@@ -7,16 +7,15 @@ description: "Defesa administrativa do segurado em procedimento de revisão, apu
 
 Peça dirigida ao INSS, no prazo do ofício, para manter o benefício e afastar a cobrança. A defesa delimita o ponto controvertido, aceita o que a revisão acertou e concentra a prova no que ela errou. Recurso contra a decisão final segue a `ponte-workflow-crps` e a `base-recurso-crps-peca-enxuta`.
 
-## Prazo e efeito
+## Efeito da revisão
 
-1. Prazo do art. 69, § 1º, da Lei 8.212/91, contado da ciência do ofício. Confira no MCP `normas` o prazo aplicável à categoria do segurado e informe a data-limite.
-2. A revisão produz efeitos apenas após o contraditório (arts. 587 e 588 da IN 128/2022). A defesa pede a manutenção do benefício até a decisão final e o recurso.
-3. Verifique a decadência do art. 103-A da Lei 8.213/91 para anular ato concessório.
+1. A revisão produz efeitos apenas após o contraditório (arts. 587 e 588 da IN 128/2022). A defesa pede a manutenção do benefício até a decisão final e o recurso.
+2. Verifique a decadência do art. 103-A da Lei 8.213/91 para anular ato concessório.
 
 ## Estrutura da peça (padrão das peças protocoladas)
 
 1. Rosto. Unidade (CEAB), número do processo de revisão, NB e data do ofício.
-2. Qualificação e objeto, com o dispositivo do prazo.
+2. Qualificação e objeto.
 3. Quadro de síntese, com duas linhas: ponto controvertido e o que se pede.
 4. DO OBJETO DA DEFESA E DO PONTO CONTROVERTIDO. O que o ofício apurou, com os números, e o que a defesa aceita e o que discute.
 5. Uma seção por erro da revisão. Cada seção abre pelo dado decisivo (dias, competências, valores) e o liga à prova (CTC, CNIS, Diário Oficial, PPP) e à norma infralegal (IN 128/2022 e Portarias DIRBEN, especialmente a 991 para tempo e a 997 para revisão). O cálculo vem refeito e auditável (`analista-cnis`).
@@ -41,7 +40,7 @@ Antes de redigir, a skill cruza as fontes abaixo, nesta ordem, e a peça não co
 3. Petição inicial e a decisão ou peça a que se responde, lidas por inteiro.
 4. Google Drive. Pasta do cliente, com as peças anteriores do caso e os documentos médicos, CNIS, PPP e CTC em leitura integral.
 5. Histórico do WhatsApp (`conversas_whatsapp`, `ler_conversa_whatsapp`), para fato relatado pelo cliente e documento enviado que ainda não está na pasta. Fato vindo da conversa entra na peça apenas com documento que o comprove.
-6. Agenda do escritório (`agenda` do CRM e Google Agenda), para perícia, audiência e prazo já marcados, que a peça e a data-limite devem respeitar.
+6. Agenda do escritório (`agenda` do CRM e Google Agenda), para perícia e audiência já marcadas, que a peça deve respeitar.
 7. Modelos Ouro 3.0 e peças protocoladas, pelo MCP `acervo`, como ponto de partida de estrutura, nunca como texto copiado.
 8. MCPs `normas`, `superiores`, `iurisprudencia` e `trf3`, e as skills e agentes indicados abaixo.
 

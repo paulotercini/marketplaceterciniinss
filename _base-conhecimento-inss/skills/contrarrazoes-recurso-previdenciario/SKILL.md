@@ -7,11 +7,10 @@ description: "Contrarrazões do segurado a recurso do INSS. Use SEMPRE que o tit
 
 Peça de defesa da sentença favorável. O objetivo é manter cada capítulo e obrigar a Turma a enfrentar a refutação de cada argumento do INSS (art. 489, § 1º, IV, do CPC). Contrarrazões a recurso especial, extraordinário ou PEDILEF seguem a `processualista-cortes-superiores` e a `pedilef-cotejo-analitico-tnu`.
 
-## Prazo e endereçamento
+## Endereçamento
 
-1. Apelação. Quinze dias úteis (arts. 1.003, § 5º, e 1.010, § 1º, do CPC). Peça de rosto ao juízo de origem, com pedido de remessa ao TRF3 (art. 1.010, § 3º).
-2. Recurso inominado no JEF. Dez dias úteis (art. 42, § 2º, e art. 12-A da Lei 9.099/95). Peça de rosto ao juízo do JEF, com pedido de remessa à Turma Recursal.
-3. Calcule a data-limite a partir da intimação e informe-a ao titular (gatilho de tempestividade).
+1. Apelação. Peça de rosto ao juízo de origem, com pedido de remessa ao TRF3 (art. 1.010, § 3º).
+2. Recurso inominado no JEF. Peça de rosto ao juízo do JEF, com pedido de remessa à Turma Recursal.
 
 ## Estrutura da peça (padrão das peças protocoladas)
 
@@ -49,7 +48,7 @@ Antes de redigir, a skill cruza as fontes abaixo, nesta ordem, e a peça não co
 3. Petição inicial e a decisão ou peça a que se responde, lidas por inteiro.
 4. Google Drive. Pasta do cliente, com as peças anteriores do caso e os documentos médicos, CNIS, PPP e CTC em leitura integral.
 5. Histórico do WhatsApp (`conversas_whatsapp`, `ler_conversa_whatsapp`), para fato relatado pelo cliente e documento enviado que ainda não está na pasta. Fato vindo da conversa entra na peça apenas com documento que o comprove.
-6. Agenda do escritório (`agenda` do CRM e Google Agenda), para perícia, audiência e prazo já marcados, que a peça e a data-limite devem respeitar.
+6. Agenda do escritório (`agenda` do CRM e Google Agenda), para perícia e audiência já marcadas, que a peça deve respeitar.
 7. Modelos Ouro 3.0 e peças protocoladas, pelo MCP `acervo`, como ponto de partida de estrutura, nunca como texto copiado.
 8. MCPs `normas`, `superiores`, `iurisprudencia` e `trf3`, e as skills e agentes indicados abaixo.
 

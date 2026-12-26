@@ -25,7 +25,7 @@ ANTES de processar um cliente, buscar TODAS as tarefas dele em TODAS as listas. 
 
 `(C)` da mesma data se COMPLEMENTA, nunca se refaz.
 
-**Fechamento de peça no CRM (29/11/2026).** Concluída a peça, registrar no caso, pelo MCP do CRM (`registrar_anotacao` e `atualizar_caso`), a anotação da providência e o prazo calculado como Prazo da IA, nunca fatal. Antes de gravar, ler o prazo existente do caso. Havendo divergência de data, informar as duas datas ao Paulo na resposta e não sobrescrever o prazo fatal. A anotação feita no CRM e a nova data seguem ao Microsoft To Do pela sincronização, de modo que não se digita a mesma data duas vezes.
+**Fechamento de peça no CRM (29/11/2026).** Concluída a peça, registrar no caso, pelo MCP do CRM (`registrar_anotacao`), a anotação da providência. O prazo não se calcula, não se grava e não se altera, porque o titular o controla (decisão de 26/12/2026). A anotação feita no CRM segue ao Microsoft To Do pela sincronização.
 
 ## 2. Fechamento obrigatório de parecer e relatório
 

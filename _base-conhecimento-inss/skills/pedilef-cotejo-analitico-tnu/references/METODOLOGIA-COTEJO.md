@@ -61,19 +61,17 @@ Selecionar o paradigma exige leitura integral do acórdão, nunca só da ementa.
 
 Em rito recursal TNU, com destaque argumentativo denso, conforme padrão do escritório.
 
-**I. Tempestividade.** Demonstração objetiva, com datas e fundamento no art. 14, §1º, e QO 32.
+**I. Cabimento.** Demonstração de que se trata de divergência de direito material, com afastamento preventivo das Súmulas 42 e 43.
 
-**II. Cabimento.** Demonstração de que se trata de divergência de direito material, com afastamento preventivo das Súmulas 42 e 43.
+**II. Prequestionamento.** Demonstração de que a matéria foi suscitada e apreciada (ou, se omissa, que houve impugnação em embargos de declaração, com invocação da QO 47 para fins de anulação).
 
-**III. Prequestionamento.** Demonstração de que a matéria foi suscitada e apreciada (ou, se omissa, que houve impugnação em embargos de declaração, com invocação da QO 47 para fins de anulação).
+**III. Paradigma(s) — Identificação e Validade.** Juntada ou indicação de link (QO 3). Verificação de não superação (QO 12). Verificação de validade subjetiva (QO 48 — não STF; QO 5 — STJ apenas em modalidades admitidas).
 
-**IV. Paradigma(s) — Identificação e Validade.** Juntada ou indicação de link (QO 3). Verificação de não superação (QO 12). Verificação de validade subjetiva (QO 48 — não STF; QO 5 — STJ apenas em modalidades admitidas).
+**IV. Cotejo Analítico.** Quadro comparativo paradigma por paradigma, precedido de introdução textual que antecipa a divergência e sucedido por síntese que integra os elementos. Obrigatório o formato tabular explícito, conforme a QO 59/TNU (auditoria 03/10/2026).
 
-**V. Cotejo Analítico.** Quadro comparativo paradigma por paradigma, precedido de introdução textual que antecipa a divergência e sucedido por síntese que integra os elementos. Obrigatório o formato tabular explícito, conforme a QO 59/TNU (auditoria 03/10/2026).
+**V. Mérito da Questão Uniformizada.** Sustentação da tese do segurado com fundamento normativo, precedentes e elementos probatórios do caso concreto.
 
-**VI. Mérito da Questão Uniformizada.** Sustentação da tese do segurado com fundamento normativo, precedentes e elementos probatórios do caso concreto.
-
-**VII. Pedido.** (a) conhecimento; (b) provimento para reformar (QO 38) ou anular (QO 20) o acórdão recorrido; (c) aplicação da tese ao caso, se cabível; (d) condenação em honorários.
+**VI. Pedido.** (a) conhecimento; (b) provimento para reformar (QO 38) ou anular (QO 20) o acórdão recorrido; (c) aplicação da tese ao caso, se cabível; (d) condenação em honorários.
 
 ## Articulação com o Acórdão Recorrido — Enfrentamento Integral (QO 18)
 

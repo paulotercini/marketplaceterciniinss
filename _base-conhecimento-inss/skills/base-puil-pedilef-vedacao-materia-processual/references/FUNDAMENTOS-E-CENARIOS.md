@@ -304,11 +304,7 @@ Solução. Reformular como divergência sobre a interpretação do art. 16 da Le
 
 Identificação. Tribunal, processo, partes, advogado, OAB.
 
-### 7.2. Tempestividade
-
-Demonstração de prazo conforme Resolução CJF 586/2019 ou CJF3R 80/2022.
-
-### 7.3. Cabimento (FUNDAMENTAL)
+### 7.2. Cabimento (FUNDAMENTAL)
 
 Demonstração expressa de que a controvérsia é sobre DIREITO MATERIAL.
 
@@ -318,7 +314,7 @@ Distinção expressa para afastar Súmula 43/TNU.
 
 Citação afirmativa do art. 14 da Lei 10.259/2001.
 
-### 7.4. Norma material em controvérsia
+### 7.3. Norma material em controvérsia
 
 Citação dos dispositivos constitucionais (CF arts. 194-204).
 
@@ -328,7 +324,7 @@ Citação da norma regulamentar (Decreto 3.048/99, Decreto 6.214/2007).
 
 Citação da norma técnica complementar (NR-15, NHO, Portarias).
 
-### 7.5. Paradigma
+### 7.4. Paradigma
 
 Indicação do paradigma (TR ou TNU).
 
@@ -338,13 +334,13 @@ Identidade fático-jurídica demonstrada.
 
 Cruzamento com `pedilef-cotejo-analitico-tnu`.
 
-### 7.6. Mérito
+### 7.5. Mérito
 
 Aplicação da tese paradigma ao caso.
 
 Demonstração da interpretação correta da norma material.
 
-### 7.7. Pedido
+### 7.6. Pedido
 
 Conhecimento.
 

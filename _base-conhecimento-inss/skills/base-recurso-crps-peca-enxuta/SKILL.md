@@ -50,28 +50,24 @@ A citação deve preservar redação LITERAL conforme protocolo de 5 níveis da 
 
 ## ESTRUTURA PADRÃO DA PEÇA ENXUTA
 
-Petição recursal CRPS pró-segurado segue estrutura mínima de 4 seções, cada uma direta ao ponto.
+Petição recursal CRPS pró-segurado segue estrutura mínima de 3 seções, cada uma direta ao ponto.
 
-### Seção 1 - Da Tempestividade e Admissibilidade (1 parágrafo curto)
+A tempestividade não entra (`ESTILO-MODELO.md`, seção 5). A inexistência de ação judicial sobre a mesma matéria consta em uma frase dos fatos.
 
-Indicar data de ciência, prazo recursal (30 dias para ordinário, etc.), data de protocolo. Confirmar legitimidade e interesse.
-
-Modelo. "A decisão impugnada foi cientificada em DD/MM/AAAA conforme [protocolo/extrato/aviso]. O presente recurso é apresentado em DD/MM/AAAA, dentro do prazo de 30 dias (art. 77 do Regimento Interno do CRPS)." (auditoria 03/10/2026)
-
-### Seção 2 - Dos Fatos Relevantes (1 ou 2 parágrafos cronológicos)
+### Seção 1 - Dos Fatos Relevantes (1 ou 2 parágrafos cronológicos)
 
 Apenas fatos verificáveis vinculados a documento. Sem adjetivação, sem narrativa emocional, sem repetições.
 
 Modelo. "Em DD/MM/AAAA o segurado requereu [benefício] no NB XXXX (protocolo Y). A perícia médica realizada em DD/MM/AAAA constatou [achado objetivo do laudo Z]. A APS proferiu decisão de [indeferimento/cessação] em DD/MM/AAAA fundamentada em [motivo declarado]."
 
-### Seção 3 - Do Mérito (núcleo da peça)
+### Seção 2 - Do Mérito (núcleo da peça)
 
 Subdividida em tópicos, um por requisito ou por erro da decisão. Cada tópico abre pelo fato e pelo erro da decisão, e a norma entra depois, por remissão curta (Onda 184).
 
 Estrutura recomendada por tópico.
 
 ```
-3.1. DA QUALIDADE DE SEGURADO
+2.1. DA QUALIDADE DE SEGURADO
 
 [O que a decisão disse, com o trecho literal e a folha ou o protocolo.]
 
@@ -84,7 +80,7 @@ Estrutura recomendada por tópico.
 
 Por bloco temático, em geral dois a quatro parágrafos, no máximo seis. Cada parágrafo com três linhas, no máximo quatro, desenvolvendo uma ideia em frases completas, e não em frases soltas.
 
-### Seção 4 - Dos Pedidos (1 ou 2 parágrafos finais)
+### Seção 3 - Dos Pedidos (1 ou 2 parágrafos finais)
 
 Direto e específico. Sem rodeios.
 
