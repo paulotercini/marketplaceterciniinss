@@ -1803,6 +1803,20 @@ def test_reidentificar_id_pelo_caso_final():
     assert len(m.reidentificar([dict(movido), dup])) == 1
 
 
+def test_fusao_nao_repete_anotacao_do_todo():
+    """F1504 · a anotação anterior à fusão mantém o id que a linha já tinha; a posterior leva o id do destino."""
+    m, md = migrar, migrar.md5("Texto")
+    def linha(dia):
+        return {"id": m.uid("andamento", "A", dia, md), "caso_id": "A", "_kid": "A", "_dia": dia, "_md5": md,
+                "_conversa": False, "texto": "Texto"}
+    mapa = {"andamentos": [linha("2026-12-03"), linha("2026-12-27")]}
+    m.redirecionar_fundidos(mapa, [{"id": "A", "arquivados": {"fundido": {"para": "D", "em": "2026-12-26T20:20:00+00:00"}}}])
+    out = {a["_dia"]: a for a in m.reidentificar(mapa["andamentos"])}
+    assert {a["caso_id"] for a in out.values()} == {"D"}
+    assert out["2026-12-03"]["id"] == m.uid("andamento", "A", "2026-12-03", md)
+    assert out["2026-12-27"]["id"] == m.uid("andamento", "D", "2026-12-27", md)
+
+
 def test_datas_mudadas_no_todo():
     mapa = {"casos": [{"id": "a", "todo_prazo": "2026-12-15"}, {"id": "b", "todo_prazo": "2026-12-10"},
                       {"id": "c", "todo_prazo": None}, {"id": "d", "todo_prazo": "2026-12-11"}]}
