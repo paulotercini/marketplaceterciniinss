@@ -8819,7 +8819,7 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-s
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.08</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.09</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -10631,7 +10631,7 @@ const VIGIA_MS = 180000;
 let vigiaLigada = false, vigiando = false;
 const VISTAS_VIGIADAS = ["meudia","planejado","minhas","importante","recebimentos","checagem",
   "particulares","mencoes","novidades","calendario","quadro","tabela","periciasaviso","sugestoesdia","pessoas","quadro1","quadro2","quadro3","dashboard",
-  "auditoria"];
+  "auditoria","semtodo"];
 function telaOcupada(){
   if(clienteAberto || buscaTxt) return true;
   if(!visao.startsWith("fase:") && !VISTAS_VIGIADAS.includes(visao)) return true;
@@ -12137,6 +12137,7 @@ function montarConta(){
   const op = (acao, rot, sub="") => `<button role="menuitem" data-conta="${acao}">${rot}${sub?`<small>${sub}</small>`:""}</button>`;
   m.innerHTML = (souAdmin() ? op("sync", syncRodando?"Sincronizando…":"Sincronizar", quando?`To Do ${quando}`:"To Do")
       + op("auditoria","Auditoria To Do", (r=>r?`${r.total} diferença(s) em ${fmtTS(r.em)}`:"")(resumoAuditoria()))
+      + op("semtodo","Casos sem tarefa no To Do", (n=>n?`${n} caso(s) a decidir`:"nenhum")(contaSemTodo()))   // F1496
       + (d=>d && !d.desfeito && (d.itens||[]).length ? op("desfazeraud", "Desfazer a correção da auditoria", `${d.itens.length} item(ns) em ${fmtTS(d.rodada)}`) : "")(audDesfazer())   // F1072
       + op("trava", "Liberar a criação de casos hoje", travaResumo())   // T2 · TDO-02: a trava da sincronização se libera aqui
       + op("config","Configurações") + `<hr>` : "")
@@ -12156,6 +12157,7 @@ function montarConta(){
        desfazeraud: ()=>desfazerCorrecaoAuditoria(),
        trava: ()=>liberarTravaHoje(),
        auditoria: ()=>{ audLista=null; audLinhas=null; irPara("auditoria"); },
+       semtodo: ()=>irPara("semtodo"),
        som: ()=>document.getElementById("btn-som").click(),
        push: ()=>alternarPushZap().then(montarConta),
        saude: ()=>janelaSaude(),
@@ -12895,10 +12897,13 @@ function indexar(D) {
   return { porProtocolo, porCpf };
 }
 
-function casosParecidos(D, clienteId, lista, especie) {
-  return (D.casos || []).filter(k =>
-    k.cliente_id === clienteId && k.fase !== 'encerrado' && k.fase === lista &&
-    (!especie || !k.especie || String(k.especie).toUpperCase() === String(especie).toUpperCase()));
+function casosParecidos(D, clienteId, lista, especie, beneficio) {
+  const vivos = (D.casos || []).filter(k => k.cliente_id === clienteId && k.fase !== 'encerrado');
+  const mesmaEsp = k => especie && k.especie && String(k.especie).toUpperCase() === String(especie).toUpperCase();
+  // F1496 · o caso do mesmo benefício aberto em OUTRA fase (Judicial, Conselho, Pagamentos) também recebe o protocolo,
+  // depois de conferido: abrir outro deixava o cliente com dois casos e um deles sem tarefa no To Do
+  return [...vivos.filter(k => k.fase === lista && (!especie || !k.especie || mesmaEsp(k))),
+          ...vivos.filter(k => k.fase !== lista && !k.pre_caso && (mesmaEsp(k) || mesmoBeneficio(beneficio, k.beneficio)))];
 }
 const casoParecido = (D, clienteId, lista, especie) =>
   casosParecidos(D, clienteId, lista, especie)[0];
@@ -13103,7 +13108,7 @@ function planoDeImportacao(pat, D, hoje) {
     // O PROTOCOLO CASOU EM POUCOS PORQUE O CAMPO QUASE NUNCA FOI PREENCHIDO,
     // não porque o caso não existe. Criar sem olhar duplicaria a ficha de
     // quem já está no CRM — e ninguém desfaz setenta duplicatas na mão.
-    const candidatos = casosParecidos(D, cli.id, lista, det.especie);
+    const candidatos = casosParecidos(D, cli.id, lista, det.especie, det.beneficio);
     const parecido = candidatos[0];
     if (parecido) {
       const j = porQueParecido(item, parecido, candidatos.length);
@@ -15583,7 +15588,7 @@ function filtroPessoaNoMais(){
 }
 function renderBase(){
   aplicarTema(); marcarBarraCel();
-  if(visaoColab() && !listasDoColab().includes(visao) && !(souAdmin() && ["config","auditoria"].includes(visao))) visao = visaoInicialColab();   // F253 · as telas do administrador abrem em qualquer nível
+  if(visaoColab() && !listasDoColab().includes(visao) && !(souAdmin() && ["config","auditoria","semtodo"].includes(visao))) visao = visaoInicialColab();   // F253 · as telas do administrador abrem em qualquer nível
   // o fade só quando a VISTA muda (trocar de lista, pesquisar) — render()
   // também roda em clique de chip/estrela e piscaria a cada toque
   const chaveVista=visao+"|"+(buscaTxt||"");
@@ -15635,6 +15640,7 @@ function renderBase(){
   if(visao==="portais") return souAdmin() ? renderPortais() : renderMeuDia();   // F989
   if(visao==="config") return souAdmin() ? renderConfig() : renderMeuDia();
   if(visao==="auditoria") return souAdmin() ? renderAuditoria() : renderMeuDia();
+  if(visao==="semtodo") return souAdmin() ? renderSemTodo() : renderMeuDia();   // F1496
   if(visao==="parcerias") return renderParcerias();
   if(visao==="marketing") return renderMarketing();
 
@@ -17772,7 +17778,7 @@ const podeCadastrar = () => meuNivel()>=2;     // F396 · criar o cliente e muda
 function semCadastro(){ if(podeCadastrar()) return false; aviso("Criar o cliente e mudar o cadastro é do nível 2"); return true; }
 function alternarVerComo(){
   guardar("crm_ver_como", visaoColab() ? "" : "colab");
-  if(visaoColab() && !listasDoColab().includes(visao) && !(souAdmin() && ["config","auditoria"].includes(visao))) visao = visaoInicialColab();   // F253 · as telas do administrador abrem em qualquer nível
+  if(visaoColab() && !listasDoColab().includes(visao) && !(souAdmin() && ["config","auditoria","semtodo"].includes(visao))) visao = visaoInicialColab();   // F253 · as telas do administrador abrem em qualquer nível
   montarSidebar(); render();
 }
 let segAberto = null;
@@ -59380,10 +59386,9 @@ function janelaEncerrar(casoId){
 // atribuições — e junta protocolos, nups, blocos do recurso e marcadores.
 // Campo do destino preenchido à mão NUNCA é sobrescrito (só o vazio herda).
 //
-// O incorporado: se nasceu no CRM/PAT (sem tarefa no To Do), é removido; se
-// veio do To Do, vira casca encerrada — apagar faria a sincronização
-// recriá-lo do zero — e a tarefa dele PRECISA ser concluída no To Do,
-// senão a próxima sincronização reabre a casca.
+// O incorporado vira casca encerrada (F1496: também o nascido no CRM/PAT, que
+// antes era apagado e perdia o Desfazer); a do To Do não volta a abrir, porque
+// a marca "fundido" faz a sincronização mantê-la encerrada.
 function janelaFundir(destinoId){
   fecharJanela();
   const d=D.casoPorId.get(destinoId); if(!d) return;
@@ -59420,9 +59425,7 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
   await casoInteiro(a, d);   // F379
   if(!opts.quieto && !await confirmar(`Fundir "${tituloCaso(a)}" para dentro de "${tituloCaso(d)}"?\n\n`
     +`Todo o histórico passa para o destino. `
-    +(a.todo_task_id
-      ?"O caso incorporado fica como casca encerrada, e a sincronização do To Do não o reabre."
-      :"O caso incorporado (criado no CRM) será removido."))) return null;
+    +"O caso incorporado fica como casca encerrada, com Desfazer, e a sincronização do To Do não o reabre.")) return null;
   const falhas=[];
   const t=async(rotulo,f)=>{ try{ await f(); }catch(e){ falhas.push(rotulo); } };
   const registro = {de:a.id, para:d.id, fase:a.fase, ids:{}};
@@ -59517,8 +59520,8 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
     body:JSON.stringify({caso_id:destinoId, autor_id:eu.id,
       texto:`⇄ Fundido: "${tituloCaso(a)}" (${listaDe(a)!=="—"?listaDe(a):NOME_FASE[a.fase]||""}) foi incorporado a este caso — é a continuação do mesmo pedido.`})}).catch(()=>{});
 
-  // o incorporado: apagar (nasceu no CRM) ou virar casca encerrada (To Do)
-  if(a.todo_task_id){
+  // o incorporado vira casca encerrada, venha do To Do ou do CRM (F1496: apagar o do CRM tirava o Desfazer da fusão)
+  {
     // F220 · a marca "fundido" faz a sincronização manter a casca encerrada
     const agora=new Date().toISOString();
     const cs={fase:"encerrado", encerrado_em:agora, encerrado_por:eu.id,
@@ -59531,24 +59534,22 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
     await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({caso_id:a.id, autor_id:eu.id,
         texto:`⇄ Caso fundido com "${tituloCaso(d)}" — o histórico foi movido para lá. A sincronização mantém esta casca encerrada; a tarefa do To Do pode ser concluída quando convier.`})}).catch(()=>{});
-  }else{
-    await t("remover", ()=>api(`/rest/v1/casos?id=eq.${a.id}`,{method:"DELETE"}));
   }
 
   if(opts.quieto){
     Object.assign(d, corpo);
-    if(a.todo_task_id) Object.assign(a, {fase:"encerrado", encerrado_em:new Date().toISOString(), arquivados:{...(a.arquivados||{}), fundido:{para:d.id, por:eu.id}}});
+    Object.assign(a, {fase:"encerrado", encerrado_em:new Date().toISOString(), arquivados:{...(a.arquivados||{}), fundido:{para:d.id, por:eu.id}}});
     const foram = new Set(registro.ids.andamentos);
     for(const x of (D._andsFicha||[])) if(foram.has(x.id)) x.caso_id = d.id;
     for(const x of (D.anexos||[])) if(x.caso_id===a.id) x.caso_id = d.id;
-    return a.todo_task_id ? registro : null;
+    return registro;
   }
   aviso(`⇄ Fundido em "${tituloCaso(d)}"${falhas.length?` (atenção: falhou em ${falhas.join(", ")})`:""}`);
   await carregar();
   montarSidebar(); casoSel=destinoId; abaAtiva=2;
   await abrirFicha(d.cliente_id);
   if(_orgReabrir===d.cliente_id) organizarCasos(d.cliente_id);
-  return a.todo_task_id ? registro : null;
+  return registro;
 }
 // F1425 · tabelas que a fusão também leva ao destino (com o id guardado para o Desfazer)
 const FUSAO_EXTRAS = ["analises_ia","caso_claude_msgs","djen_comunicacoes","andamentos_editados","andamentos_apagados"];
@@ -65270,6 +65271,16 @@ async function gerarCasoDoLembrete(cliId, pcId){
   }
   await gerarCasoDoPre(cliId, pcId);
 }
+// F1496 · o Gerar encerra também o pré-caso repetido do mesmo benefício (outra linha do 🙋 Escritório do cliente), com o
+// motivo "Virou caso": ele ficava aberto ao lado do caso, sem tarefa. O Reabrir do pré-caso arquivado é a volta
+async function encerrarPreCasosRepetidos(cliId, k, especie){
+  const agora = new Date().toISOString();
+  for(const x of (D.casosDoCliente.get(cliId)||[]).filter(x=>x.id!==k.id && x.pre_caso && x.fase==="escritorio" && mesmoBeneficio(especie, x.beneficio))){
+    const muda = {fase:"encerrado", pre_caso:true, encerrado_em:agora, mover_para:x.todo_task_id ? PC_MOVER_PARA.arquivo : null,
+      precaso:{...(x.precaso||{}), arquivo:{em:agora, origem:"crm", motivo:"Virou caso", por:(eu||{}).id||null, caso_id:k.id}}};
+    try{ await patchCaso(x.id, muda); Object.assign(x, muda); }catch(e){}
+  }
+}
 async function gerarCasoDoPre(cliId, pcId){
   const c = D.cliPorId.get(cliId); if(!c) return;
   const pcs = precasosDe(c);
@@ -65330,6 +65341,7 @@ async function gerarCasoDoPre(cliId, pcId){
     if(!D.casosDoCliente.has(cliId)) D.casosDoCliente.set(cliId,[]);
     D.casosDoCliente.get(cliId).push(k);
   }
+  await encerrarPreCasosRepetidos(cliId, k, pc.especie);   // F1496
   const marcas = Object.entries(pc.marc||{}).filter(([,v])=>v).map(([m])=>m);
   await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({caso_id:k.id, autor_id:eu.id,
@@ -72704,6 +72716,100 @@ async function impRetirar(cliId, i){
   resta ? janelaMarcadas(cliId) : fecharCaixa();
   estrelaPintar(cliId);
   if(!resta) aviso(estrelaCliAcesa(cliId) ? "Anotação sem a estrela. A do cliente foi acesa à mão e continua." : "Importante removido");
+}
+// F1496 · CASOS SEM TAREFA NO TO DO (Paulo, 26.12.2026, card "Aprovar tela e correções"): o caso aberto sem tarefa no
+// Microsoft To Do de cliente com outro caso aberto, ou cujo To Do já foi concluído. Cada linha traz a ação sugerida e os
+// três botões; nada muda sem o clique, e cada um tem conferência e Desfazer. Encerrar nunca é sugerido a caso com prazo,
+// tarefa aberta, perícia ou audiência marcada, honorário em aberto ou processo judicial sem resultado.
+const ST_LISTA_ESC = "🙋 Escritório";
+const stNums = k => new Set([...(k.protocolos||[]), k.processo, ...((k.processos||[]).map(p=>p && p.numero)), k.nb, ...(k.crps_nups||[])]
+  .map(soDig).filter(x=>x.length>=8));
+const stMesmo = (a, b) => { const A = stNums(a); return [...stNums(b)].some(x=>A.has(x)) || mesmoBeneficio(a.beneficio, b.beneficio); };
+const stAberto = k => k.fase!=="encerrado" && !k.encerrado_em && !k.excluido;
+// o que impede sugerir Encerrar (a lista sai na linha, para a decisão ter o motivo à vista)
+function stBloqueios(k){
+  const hj = hoje(), b = [];
+  if((k.prazo && k.prazo>=hj) || (k.todo_prazo && k.todo_prazo>=hj) || (k.exigencia_prazo && k.exigencia_prazo>=hj)) b.push("prazo");
+  if((D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em)) b.push("tarefa aberta");
+  if((D.eventos||[]).some(e=>e.caso_id===k.id && String(e.data||"").slice(0,10)>=hj && e.status==="agendada")) b.push("perícia ou audiência");
+  if((D.pagamentos||[]).some(p=>p.caso_id===k.id && p.status==="aberto")) b.push("honorário em aberto");
+  if(k.fase==="judicial" && soDig(k.processo) && !k.resultado) b.push("processo ativo");
+  return b;
+}
+const stEncerravel = k => k.pre_caso ? false : !!k.resultado || /conclu|cancel|indefer/i.test(String(k.situacao_inss||""));
+function casosSemTodo(){
+  const porCli = new Map();
+  for(const k of D.casos) if(!k.excluido){ if(!porCli.has(k.cliente_id)) porCli.set(k.cliente_id, []); porCli.get(k.cliente_id).push(k); }
+  const grupos = [];
+  for(const [cliId, ks] of porCli){
+    const abertos = ks.filter(stAberto), sem = abertos.filter(k=>!k.todo_task_id);
+    if(!sem.length) continue;
+    // o To Do do cliente foi concluído e restou caso aberto sem tarefa
+    const todoFechado = !abertos.some(k=>k.todo_task_id) && ks.some(k=>k.todo_task_id && !stAberto(k) && !((k.arquivados||{}).fundido));
+    if(abertos.length<2 && !todoFechado) continue;
+    const linhas = sem.map(k=>{
+      const irmaos = abertos.filter(x=>x.id!==k.id), bl = stBloqueios(k);
+      const par = irmaos.filter(x=>x.pre_caso===k.pre_caso && stMesmo(k, x))
+        .sort((a,b)=>(b.todo_task_id?1:0)-(a.todo_task_id?1:0) || String(a.criado_em).localeCompare(String(b.criado_em)))[0];
+      let acao = "criar", motivo = todoFechado ? "a tarefa do To Do foi concluída e o caso continua aberto" : "sem tarefa no To Do";
+      if(k.pre_caso && irmaos.some(x=>!x.pre_caso && String(x.criado_em)>=String(k.criado_em))){ acao = "encerrar"; motivo = "o pré-caso já virou caso"; }
+      else if(par){ acao = "fundir"; motivo = `repete "${tituloCaso(par)}"`; }
+      else if(stEncerravel(k) && !bl.length){ acao = "encerrar"; motivo = k.resultado ? `resultado: ${k.resultado}` : `no INSS: ${k.situacao_inss}`; }
+      return {k, par, acao, motivo, bl};
+    });
+    grupos.push({c:D.cliPorId.get(cliId)||{id:cliId, nome:"Cliente"}, linhas, todoFechado});
+  }
+  return grupos.sort((a,b)=>String(a.c.nome||"").localeCompare(String(b.c.nome||""), "pt"));
+}
+const contaSemTodo = () => casosSemTodo().reduce((n,g)=>n+g.linhas.length, 0);
+const ST_ROT = {fundir:"Fundir", encerrar:"Encerrar", criar:"Criar no To Do"};
+function renderSemTodo(){
+  tituloLista("Casos sem tarefa no To Do");
+  const gs = casosSemTodo(), n = gs.reduce((s,g)=>s+g.linhas.length, 0);
+  const conta = a => gs.reduce((s,g)=>s+g.linhas.filter(l=>l.acao===a).length, 0);
+  document.getElementById("sub-lista").textContent = n
+    ? `${n} caso(s) de ${gs.length} cliente(s). Sugestão: fundir ${conta("fundir")}, encerrar ${conta("encerrar")}, criar no To Do ${conta("criar")}.`
+    : "Nenhum caso aberto sem tarefa no To Do.";
+  const bt = (l, a) => {
+    const k = l.k, rot = ST_ROT[a], sug = l.acao===a;
+    if(a==="fundir" && !l.par) return "";
+    if(a==="encerrar" && l.bl.length) return `<button class="btn-mini" disabled title="não encerrar: ${esc(l.bl.join(", "))}">Encerrar</button>`;
+    if(a==="criar" && (k.criar_todo||{}).lista) return `<button class="btn-mini" onclick="semTodoCancelarCriar('${k.id}')" title="a tarefa nasce na próxima sincronização; clique para cancelar">Aguardando o To Do</button>`;
+    return `<button class="${sug?"btn-rap":"btn-mini"}" onclick="semTodo${a[0].toUpperCase()+a.slice(1)}('${k.id}'${a==="fundir"?`,'${l.par.id}'`:""})">${rot}</button>`;
+  };
+  document.getElementById("conteudo-meio").innerHTML = gs.map(g=>`<div class="caso st-cli">
+      <button class="btn-mini" onclick="abrirFicha('${g.c.id}')"><b>${esc(g.c.nome||"Cliente")}</b></button>
+      ${g.linhas.map(l=>`<div class="aud-linha st-lin">
+        <span><b>${esc(tituloCaso(l.k))}</b> <span class="meio-sub">${esc(l.k.pre_caso?"pré-caso":(NOME_FASE[l.k.fase]||l.k.fase))} · ${esc(l.motivo)}${l.bl.length?` · ${esc(l.bl.join(", "))}`:""}</span></span>
+        <span class="form-linha">${bt(l,"fundir")}${bt(l,"encerrar")}${bt(l,"criar")}</span>
+      </div>`).join("")}
+    </div>`).join("") || `<div class="caso"><p class="meio-sub">Todos os casos abertos têm tarefa no To Do.</p></div>`;
+}
+// Fundir: o fundirCasos confere e abre a ficha do destino; o Desfazer devolve o caso com o histórico que a fusão levou
+async function semTodoFundir(aId, dId){
+  if(!podeEstrutural()) return aviso("Fundir casos é do administrador e do gestor");
+  const reg = await fundirCasos(aId, dId);
+  if(reg) avisoDesfazer("Caso fundido", async ()=>{ await desfazerFusao(reg); await carregar(); montarSidebar(); render(); return true; });
+}
+// Encerrar: o pré-caso arquiva com o motivo "Virou caso"; o caso abre a janela do resultado (o Reabrir é a volta)
+async function semTodoEncerrar(id){
+  const k = D.casoPorId.get(id); if(!k) return;
+  if(k.pre_caso) return moverPreCaso(k.cliente_id, id, "arquivo", {motivo:"Virou caso"});
+  janelaEncerrar(id);
+}
+// Criar no To Do: grava o pedido (casos.criar_todo); o escrever_todo.py cria a tarefa na lista da fase na rodada seguinte
+async function semTodoCriar(id){
+  const k = D.casoPorId.get(id); if(!k) return;
+  const lista = k.pre_caso ? ST_LISTA_ESC : (LISTA_DA_FASE[k.fase] || "🗓 Tarefas com Prazo");
+  if(!await confirmar(`Criar a tarefa de "${tituloCaso(k)}" no Microsoft To Do, na lista ${lista}?\n\nA tarefa nasce na próxima sincronização.`)) return;
+  const v = {lista, por:eu.id, em:new Date().toISOString()};
+  try{ await patchCaso(id, {criar_todo:v}); }catch(e){ return aviso("Não foi possível gravar — tente de novo"); }
+  k.criar_todo = v; render();
+  avisoDesfazer(`Tarefa pedida ao To Do (${lista})`, async ()=>{ await patchCaso(id, {criar_todo:null}); k.criar_todo = null; render(); return true; });
+}
+async function semTodoCancelarCriar(id){
+  const k = D.casoPorId.get(id); if(!k || !await confirmar("Cancelar o pedido de tarefa no To Do?")) return;
+  await patchCaso(id, {criar_todo:null}).catch(()=>{}); k.criar_todo = null; render();
 }
 </script>
 </body>

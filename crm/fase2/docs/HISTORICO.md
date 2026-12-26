@@ -2595,6 +2595,14 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 - To Do: a sincronização regravava a tarefa pessoal a cada rodada e desfazia o que se fazia no CRM. O gatilho `a_do_todo` compara com a leitura anterior (`todo_lido`): vence apenas o campo que mudou no To Do. O nome da lista saiu do título (migrar.py). O CRM não escreve de volta no To Do.
 - Menu do titular: "Tarefas" voltou a ser "Minhas Tarefas". Testes: f1484.js, colab_f1484.sql, test_tarefas_pessoais.py.
 
+**F1496** (26/12/2026) · v17.08 · Casos sem tarefa no To Do: tela de decisão e três correções na origem (Paulo, 26.12, card "Aprovar tela e correções")
+- Levantamento (26.12, só leitura): 149 clientes com dois ou mais casos abertos; 77 casos sem tarefa no To Do (38 pré-casos, 24 do INSS criados pela importação do PAT, 15 judiciais criados pela importação do PJe e do eproc).
+- Tela (61-semtodo.js, menu da conta, administrador): o caso aberto sem tarefa de cliente com outro caso aberto, ou cujo To Do já foi concluído, com a ação sugerida (fundir no caso que repete o benefício ou o número; encerrar o pré-caso que virou caso e o caso concluído no INSS ou com resultado; criar no To Do). Encerrar fica desligado com prazo, tarefa aberta, perícia ou audiência marcada, honorário em aberto ou processo judicial sem resultado.
+- Fundir: o caso nascido no CRM era apagado na fusão e perdia o Desfazer. Agora vira casca encerrada, como o do To Do (35-casos.js).
+- Criar no To Do: grava `casos.criar_todo` (migração f1496); o escrever_todo.py (criar_pedidos, também no modo estreito) cria a tarefa na lista da fase com "Nome #CPF" e a marca "CRM · caso", e limpa o pedido. Desfazer e "Aguardando o To Do" cancelam antes da rodada.
+- PAT: casosParecidos passa a considerar o caso aberto do mesmo benefício em outra fase; o protocolo vai a "confira antes", e não a caso novo (02-portais.js e robo-pat/importar.js).
+- Gerar do pré-caso encerra o outro pré-caso do mesmo benefício, com o motivo "Virou caso" (39-casos.js).
+- Testes: f1496.js, importar.test.js (F1496), test_crm_fase2.py (criar_pedidos).
 **F1486** (26/12/2026) · v17.06 · Listas: uma regra de data e de vencida para todas, a do Planejado (Paulo, 25.12: "o crm indica tarefas vencidas que não seguem as datas do to do"; os vencidos da lista INSS não constavam no Planejado)
 - Causa: a linha das listas (agendaPorCaso, 01-prazos.js) tomava o primeiro item da agenda do caso, inclusive mora do INSS (DER + dias), exigência e prazo do recurso, com a data vermelha; o Planejado aceita só vencidaDoTodo. E a tarefa de retorno do CRM (andamento_tarefas, título nulo), que cobre o "Concluir em" (F1331), ficava fora do Planejado.
 - Regra (06-prazos.js, vencidaDoTodo): na transição, a data da linha em toda lista é o item mais cedo que o Planejado mostra; a tarefa de retorno conta como data do To Do; o "Concluir em" no dia da exigência ou do recurso também. Exigência, recurso, mandado de segurança e prazo fatal fora do To Do ficam escritos na linha ("Exigência venceu em 18/11"), sem aparência de vencido (avisoPorCaso). Mora do INSS não aparece como data.
@@ -2605,7 +2613,6 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 - `avisosDoDia()` não mostra os que começam por "✔ WhatsApp: "; os de falha ("⚠ WhatsApp: ") continuam. Nada é apagado.
 - Teste: f250 (aviso longo inteiro, celular a 390 px, restabelecido fora).
 
-**F1494** (26/12/2026) · v17.07 · Dar seguimento no padrão do Anotar e Fase atual que troca de lista (Paulo, 26.12)
 ## F1495 · Ficha: botão Caso no cartão do processo leva o processo a outro caso do cliente (26.12.2026)
 
 Pedido do Paulo: os cartões do e-SAJ de um cliente estavam no caso de isenção do imposto de renda e eram de outro caso dele (o processo entrou ali por uma mudança de 31/10/2026). O recurso Mover já existia, escondido no Detalhes e só para casos abertos.
@@ -2614,7 +2621,8 @@ Pedido do Paulo: os cartões do e-SAJ de um cliente estavam no caso de isenção
 - O Mover do Detalhes aceita também caso encerrado.
 - moverNumero do protocolo passa a levar o comentário do PAT sem o protocolo no origem_id (protDoAnd, F1451).
 - Prova: `testes/cadastro/f1495.js` (8 itens).
-**F1494** (26/12/2026) · v17.03 · Dar seguimento no padrão do Anotar e Fase atual que troca de lista (Paulo, 26.12)
+
+**F1494** (26/12/2026) · v17.07 · Dar seguimento no padrão do Anotar e Fase atual que troca de lista (Paulo, 26.12)
 - Janela Dar seguimento (Novidades e movimentos): linha Lista com as dez listas e a atual marcada ("atual"); escolher outra move o caso ao Registrar, pela mesma gravação do Mover (`gravarMover`, `mover_para` + fase; a ponte leva ao To Do). Trocar apenas a lista, sem anotação, também registra.
 - Lembrar em: Hoje, Amanhã (`pclTfDias`) e o calendário do mês (`miniCal`) sempre à vista; julgamento e perícia mantêm dia seguinte, véspera e 3 dias úteis antes. Só a pessoa: lembrar hoje (amanhã depois das 20h), como o Anotar. Enter registra.
 - Prazo fatal como no Anotar (F1427): botão que marca a data escolhida; carimbo ⏰ [PRAZO], tarefa de natureza fatal e `marcarTarefaComPrazo`. Saíram o campo de data fatal, o catálogo e o "intimado em"; a data sugerida pelo movimento (tribunal, texto ou catálogo contado em silêncio) vem marcada como Prazo fatal.
