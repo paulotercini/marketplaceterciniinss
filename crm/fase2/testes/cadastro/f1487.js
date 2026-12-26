@@ -77,6 +77,15 @@ for (const [n, t] of [[-320, "Perícia agendada para o dia 01/02 às 08h10"], [-
   [-120, "Perícia agendada para o dia 01/05 às 10h00, sala 3"], [-40, "Perícia agendada para o dia 01/06 às 11h00, sala 4"]]) ev(P3, n, t);
 and(P3, -210, "Perícia agendada para o dia 01/04 às 09h00, sala 2. O juiz abriu prazo para quesitos.");
 and(P3, -119, "Solicitei a prorrogação do benefício.");
+// F1499
+const INC = n => ({ ...JUD, especie: "B31", beneficio: "Auxílio por incapacidade temporária", nb: `12345679${n}`, nbs: [`12345679${n}`], der: iso(-300), ajuizado_em: iso(-100), trilha: { ritos: { judicial: "jef_inc" } } });
+const mv = (k, n, t, c) => and(k, n, `PJe (1º grau): ${t} — em ${br(n).replace(/\//g, ".")} 10:00 — PJEC ${NC}`, { origem: "pje", origem_id: `mov:${cnj(-100, "00")}:${iso(n)}T10:00:${c}`, autor_id: null });
+for (const [i, n] of ["marcada", "conclusos", "nota", "velha", "dossie"].entries()) CASOS[n] = caso(INC(10 + i));
+T.eventos.push({ id: id("f"), caso_id: CASOS.marcada.id, cliente_id: CASOS.marcada.cliente_id, tipo: "Perícia", status: "agendada", data_hora: ts(12), local: "Juizado Especial Federal", obs: "", criado_em: ts(-10) });
+mv(CASOS.conclusos, -20, "Conclusos para julgamento", "k");
+mv(CASOS.nota, -20, "Conclusos para julgamento", "k"); and(CASOS.nota, -5, "Falei com a vara. Aguardar a designação de nova perícia.");
+and(CASOS.velha, -240, "Aguardar o julgamento do recurso.");
+mv(CASOS.dossie, -30, "Juntada de laudo pericial · 📎 Laudo Pericial (000 Relatório Dados Cadastrais CNIS.pdf)", "d1"); mv(CASOS.dossie, -30, "Juntada de laudo pericial", "d2");
 const ok = [];
 const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : "FALHOU  ") + nome); };
 
@@ -148,6 +157,20 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("F1498: a nota com quesitos do juízo faz a perícia judicial", /judicial/i.test(og(-200)) && !/Não consta/.test(og(-200)));
   conf("F1498: sem prova, a perícia não é dada por judicial", /Não consta se é do INSS ou judicial/.test(og(-40)));
   conf("F1498: o ajuizamento é o da ação principal da ficha", O.some(x => x.s === "Ajuizam." && x.d === c2(-300)) && !O.some(x => x.s === "Ajuizam." && x.d === c2(-1500)));
+  // F1499 · o que se aguarda hoje, somente com o cursor sobre o alfinete
+  const hojeDe = async n => { await abre(pc.p, CASOS[n]); const c = await pc.p.$eval(".ltc .ltc-pino", e => { const r = e.getBoundingClientRect(); return [r.left, document.querySelector(".ltc .ltc-p").getBoundingClientRect()]; });
+    await pc.p.mouse.move(5, 5); await pc.p.waitForTimeout(80); const le = () => pc.p.$eval(".ltc-i", e => e.innerText.replace(/\n+/g, " / ")), fora = await le();
+    const y = await pc.p.$eval(".ltc .ltc-b:last-of-type", e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }); await pc.p.mouse.move(c[0] + 2, y, { steps: 3 }); await pc.p.waitForTimeout(80);
+    const sobre = await le(), alt = await pc.p.$eval(".ltc", e => Math.round(e.getBoundingClientRect().height)); if (process.argv[2]) await (await pc.p.$(".cx-topo")).screenshot({ path: `${OUT}/hoje-${n}.png` });
+    await pc.p.mouse.move(5, 5); console.log(`${n}: ${fora} >> ${sobre}`); return { fora, sobre, alt }; };
+  const h1 = await hojeDe("marcada"), h2 = await hojeDe("conclusos"), h3 = await hojeDe("nota"), h4 = await hojeDe("velha"), h5 = await hojeDe("dossie");
+  conf("F1499: perícia marcada, com a data", h1.sobre.startsWith(`Aguarda a perícia / marcada para ${br(12)}`) && h1.alt === 76);
+  conf("F1499: conclusos para sentença, pelo movimento", h2.sobre.startsWith(`Conclusos para sentença / desde ${br(-20)}`));
+  conf("F1499: a anotação mais nova que o ato prevalece", h3.sobre.startsWith("Aguarda a designação de nova perícia / em " + br(-5)));
+  conf("F1499: a frase aparece apenas sobre o hoje", [h1, h2, h3].every(h => !/Aguarda|Conclusos/.test(h.fora)));
+  conf("F1499: anotação antiga, sem ato, não vira espera", !/Aguarda|Conclusos/.test(h4.sobre));
+  conf("F1499: o dossiê do INSS juntado como laudo não é o laudo do perito", !/laudo|sentença/i.test(h5.sobre));
+  conf("F1499: caso encerrado não aguarda nada", await pc.p.evaluate(i => aguardaDoCaso({ ...D.casoPorId.get(i), fase: "encerrado" }, andsDoCaso(D.casoPorId.get(i))) === null, CASOS.marcada.id));
   // as redações reais dos tribunais
   const cl = await pc.p.evaluate(() => [["Homologada a Transação · 📎 Sentença tipo B", 0], ["📎 Sentença - ID de origem 9", 1], ["Publicado Sentença em 1/1/2020", 0], ["Negado monocraticamente o provimento do recurso", 1], ["Conhecido o recurso e não-provido · 📎 Decisão", 1], ["Julgado virtualmente — Rejeitaram os embargos. V. U.", 1],
     ["Requisição de pagamento de pequeno valor paga", 0], ["Requisição de pagamento de precatório preparada para envio", 0], ["Baixa Definitiva — Extinto com fulcro no art. 9", 0], ["Concedida a Medida Liminar", 0], ["Concedida a Segurança", 0], ["Conclusos para julgamento", 0], ["Incidente Processual Instaurado — Seq.: 9 - Requisição de Pequeno Valor", 0], ["Negação de seguimento", 1]].map(([t, g]) => (atoDoTribunal(t, !!g) || ["-"])[0]).join());
@@ -157,6 +180,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf(`celular: a barra segue com 40px e a fita traz todas as datas (${F.length}, ${g.fita}px)`, g.bar === 40 && g.fita <= 40 && F.length === L.length && g.sobra <= 0 && F.every(x => x.tam >= 11));
   if (process.argv[2]) { await cel.p.addStyleTag({ content: "#fab-juntos,[class*=fab],.toast{visibility:hidden!important}" }); await cel.p.evaluate(() => document.querySelector(".ltc-cel").scrollIntoView({ block: "center" })); await cel.p.waitForTimeout(300); await cel.p.screenshot({ path: `${OUT}/cel.png` }); }
 
+  await abre(cel.p, CASOS.conclusos); const t0 = await cel.p.$eval(".ltc-cel .ltc-l", e => getComputedStyle(e).display);
+  const pt = await cel.p.evaluate(() => { document.querySelector(".ltc-cel").scrollIntoView({ block: "center" }); const a = document.querySelector(".ltc-cel .ltc-pino").getBoundingClientRect(), b = document.querySelector(".ltc-cel .ltc-p, .ltc-cel").getBoundingClientRect(); return [a.left - 3, b.top + b.height / 2]; });
+  await cel.p.touchscreen.tap(...pt); await cel.p.waitForTimeout(400); const lc = await cel.p.$eval(".ltc-cel .ltc-l", e => getComputedStyle(e).display === "none" ? "" : e.textContent);
+  conf(`F1499: no celular, o toque no hoje traz a frase (${lc})`, t0 === "none" && lc === `Conclusos para sentença · desde ${br(-20)}`);
+  if (process.argv[2]) await cel.p.screenshot({ path: `${OUT}/hoje-cel.png`, clip: { x: 0, y: Math.max(0, pt[1] - 120), width: 390, height: 240 } });
   const ruins = ok.filter(x => !x[1]).length + erros.length;
   console.log("erros de console:", erros.length ? erros : "nenhum");
   console.log(`${ok.length - ok.filter(x => !x[1]).length}/${ok.length} passaram`);

@@ -1616,7 +1616,7 @@ function modeloTempo(k, cel){
     curtas.forEach(j=>{ w[j] = min; fixo.add(j); });
     const livre = w.filter((_,j)=>!fixo.has(j)).reduce((a,x)=>a+x, 0), cabe = Z-min*fixo.size; w.forEach((x,j)=>{ if(!fixo.has(j)) w[j] = x*cabe/livre; }); }
   const x = [0]; w.forEach(v=>x.push(x[x.length-1]+v)); fut.forEach((f,j)=>{ S.push({f, fut:true}); x.push(Z+(100-Z)*(j+1)/fut.length); });
-  const m = {id:k.id, cel, S, x, b, atos, mc, enc, ref, Z, prev: prev ? ltcIso(prev) : "", at: at ? S.indexOf(at) : -1};
+  const m = {id:k.id, cel, S, x, b, atos, mc, enc, ref, Z, prev: prev ? ltcIso(prev) : "", at: at ? S.indexOf(at) : -1, ag: enc ? null : aguardaDoCaso(k, andsDoCaso(k))};
   m.hj = ltcX(m, r);
   { const a = new Date(S[0].i+"T12:00Z"), h = new Date(ref+"T12:00Z"), n = (h.getUTCFullYear()-a.getUTCFullYear())*12 + h.getUTCMonth()-a.getUTCMonth() - (h.getUTCDate()<a.getUTCDate()?1:0), y = Math.floor(n/12), q = n%12;
     m.tot = [y ? `${y} ${y>1?"anos":"ano"}` : "", q ? `${q} ${q>1?"meses":"mês"}` : ""].filter(Boolean).join(" e ") || "menos de um mês"; }
@@ -1635,6 +1635,8 @@ function ltcAgora(m){
   const n = LTC_FASE[p.f].n;
   return p.sd ? {f:p.f, a:n, b:"sem data de início", c:total} : {f:p.f, a:`${n} há ${ltcDias(ltcDia(m.ref)-ltcDia(p.esc||p.i))}`, b:`desde ${fmtBarra(p.esc||p.i)}`, c:total};
 }
+// F1499 · o que se aguarda hoje: só com o mouse (ou o toque) sobre o alfinete (Paulo, 26.12)
+function ltcHoje(m){ const g = m.ag, j = m.S.findIndex(p=>p.f===(m.S[m.at]||m.S[0]).f); return {f:m.S[j].f, j, hoje:true, a:g.t, b:g.q, c:g.por, t:`${g.t}${g.q ? `, ${g.q}` : ""} (${g.por})`, l:`${g.t}${g.q ? ` · ${g.q}` : ""}`}; }
 function ltcDaFase(m, j){
   const p = m.S[j], n = LTC_FASE[p.f].n;
   if(p.fut) return {f:p.f, j, fut:true, a:n, b:"fase futura", c:"", l:`${n}: fase futura`};
@@ -1673,7 +1675,7 @@ function ltcPista(m, bt){
     const ab = f.a ? `<span class="ltc-ab" data-a="${f.a}" aria-hidden="true"></span>` : "";
     return bt[p.f] ? bt[p.f].replace(/ title="[^"]*/, t=>/ jn-and"/.test(bt[p.f]) && p.f!=="escritorio" ? t+". Clique de novo para voltar às anotações do Escritório" : t).replace('class="', `data-f="${p.f}" class="${cls} `).replace(/ style="[^"]*"/, "").replace("<button ", `<button style="${pos}" `).replace("</button>", ab+"</button>")
       : `<span class="${cls}" style="${pos}"><span class="jn-txt">${f.n}</span>${ab}</span>`; });
-  return nomes[0]+`<span class="ltc-r ltc-r0" style="background:${claro}"></span><span class="ltc-r ltc-r1" style="--corte:inset(0 ${pc(100-hj)}% 0 0);background:${cheio}"></span>${marcas.join("")}${nomes.slice(1).join("")}${pontos}<span class="ltc-c" hidden></span><span class="ltc-pino" style="left:${pc(hj)}%">${LTC_PIN}</span>${dts ? `<ltc-datas><svg aria-hidden="true"></svg>${m.mc.map((a,i)=>ltcRotulo(m, a, i)).join("")}<span class="ltc-fx ltc-fh" data-x="${pc(hj)}">${m.enc ? "fim" : "hoje"}</span>${m.prev ? `<span class="ltc-fx" data-x="${pc(Z)}">previsão<br>${ltcMes(m.prev)}</span>` : ""}</ltc-datas>` : `<span class="ltc-h${esq ? " ltc-esq" : ""}" style="left:${pc(hj)}%">${m.enc ? "fim" : "hoje"}</span>`}<span class="ltc-l"></span>`;
+  return nomes[0]+`<span class="ltc-r ltc-r0" style="background:${claro}"></span><span class="ltc-r ltc-r1" style="--corte:inset(0 ${pc(100-hj)}% 0 0);background:${cheio}"></span>${marcas.join("")}${nomes.slice(1).join("")}${pontos}<span class="ltc-c" hidden></span><span class="ltc-pino" style="left:${pc(hj)}%"${m.ag ? ` role="img" aria-label="Hoje: ${esc(m.ag.t)}"` : ""}>${LTC_PIN}</span>${dts ? `<ltc-datas><svg aria-hidden="true"></svg>${m.mc.map((a,i)=>ltcRotulo(m, a, i)).join("")}<span class="ltc-fx ltc-fh" data-x="${pc(hj)}">${m.enc ? "fim" : "hoje"}</span>${m.prev ? `<span class="ltc-fx" data-x="${pc(Z)}">previsão<br>${ltcMes(m.prev)}</span>` : ""}</ltc-datas>` : `<span class="ltc-h${esq ? " ltc-esq" : ""}" style="left:${pc(hj)}%">${m.enc ? "fim" : "hoje"}</span>`}<span class="ltc-l"></span>`;
 }
 // F1487 · o rótulo da data; com o documento no CRM é botão e abre em nova aba
 function ltcRotulo(m, a, i){   // a fase clicada tem todas as suas datas à vista
@@ -1724,20 +1726,22 @@ function linhaTempoCel(k, menu){
 {
   const mod = P => P && ltcM[P.dataset.ltc]; let arr = null, viu = null, volta = 0;
   const diz = (P, q) => { const I = P.parentElement.querySelector(".ltc-i"), L = P.querySelector(".ltc-l"), C = P.querySelector(".ltc-c"), t = q.fut ? "var(--p-cinza-28)" : LTC_FASE[q.f].t;
-    if(I){ I.style.setProperty("--ft", t); [q.a,q.b,q.c].forEach((s,i)=>I.children[i].textContent = s); I.children[2].classList.toggle("al", !!q.al); I.title = q.t||""; }
+    if(I){ I.style.setProperty("--ft", t); [q.a,q.b,q.c].forEach((s,i)=>I.children[i].textContent = s); I.children[2].classList.toggle("al", !!q.al); I.classList.toggle("ltc-hoje", !!q.hoje); I.title = q.t||""; }
     L.style.setProperty("--ft", t); L.textContent = q.l || ""; P.classList.toggle("ltc-vendo", !!q.l);
     C.hidden = q.v==null; if(q.v!=null) C.style.left = q.v+"%";
     P.querySelectorAll(".ltc-b").forEach((b,j)=>b.classList.toggle("ltc-on", j===q.j)); viu = q.l ? P : null; };
   const solta = () => { clearTimeout(volta); const P = viu, m = mod(P); viu = null; if(!m || !P.isConnected) return;
     const s = m.cel ? -1 : m.S.findIndex(p=>p.f===ltcSel[m.id]); diz(P, s<0 ? ltcAgora(m) : {...ltcDaFase(m, s), l:"", j:-1}); };
-  const ponto = (P, cx) => { const r = P.getBoundingClientRect(); diz(P, ltcDoPonto(mod(P), Math.max(0, Math.min(100, 100*(cx-r.left)/r.width)), r.width)); };
+  const noHoje = (P, cx, cy) => { if(!mod(P).ag) return false; const n = P.querySelector(".ltc-fh,.ltc-h"), r = n && n.getBoundingClientRect();
+    return Math.abs(cx - P.querySelector(".ltc-pino").getBoundingClientRect().left)<=14 || !!r && cx>=r.left && cx<=r.right && cy>=r.top && cy<=r.bottom; };
+  const ponto = (P, cx, cy) => { const r = P.getBoundingClientRect(); diz(P, noHoje(P, cx, cy) ? ltcHoje(mod(P)) : ltcDoPonto(mod(P), Math.max(0, Math.min(100, 100*(cx-r.left)/r.width)), r.width)); };
   const marco = (P, r) => { const m = mod(P), a = m.mc[r.dataset.i]; diz(P, {f:a.f, j:m.S.findIndex(p=>p.f===a.f), v:+r.dataset.x, a:fmtBarra(a.d), b:a.n, c:a.doc ? "clique abre o documento" : "sem documento no CRM", l:""}); viu = P; };
   const pista = e => { const P = e.target.closest && e.target.closest(".ltc-p"); return mod(P) ? P : null; };
   document.addEventListener("pointerdown", e=>{ const P = pista(e); arr = P ? {P, x:e.clientX, id:e.pointerId, foi:false} : null; });
   document.addEventListener("pointermove", e=>{
-    if(arr){ if(!arr.foi && Math.abs(e.clientX-arr.x)>5){ arr.foi = true; try{ arr.P.setPointerCapture(arr.id); }catch(_){} } if(arr.foi){ clearTimeout(volta); ponto(arr.P, e.clientX); } return; }
+    if(arr){ if(!arr.foi && Math.abs(e.clientX-arr.x)>5){ arr.foi = true; try{ arr.P.setPointerCapture(arr.id); }catch(_){} } if(arr.foi){ clearTimeout(volta); ponto(arr.P, e.clientX, e.clientY); } return; }
     if(e.pointerType!=="mouse") return;
-    const P = pista(e), r = P && e.target.closest(".ltc-d"); if(r) marco(P, r); else if(P) ponto(P, e.clientX); else if(viu && !viu.contains(document.activeElement)) solta(); });
+    const P = pista(e), r = P && e.target.closest(".ltc-d"); if(r) marco(P, r); else if(P) ponto(P, e.clientX, e.clientY); else if(viu && !viu.contains(document.activeElement)) solta(); });
   const fim = e => { if(arr && arr.foi && e.pointerType!=="mouse"){ clearTimeout(volta); volta = setTimeout(solta, 3500); } if(arr && !arr.foi) arr = null; else if(arr) setTimeout(()=>{ arr = null; }, 0); };
   document.addEventListener("pointerup", fim); document.addEventListener("pointercancel", ()=>{ arr = null; });
   document.addEventListener("click", e=>{
@@ -1748,7 +1752,7 @@ function linhaTempoCel(k, menu){
       else if(b.dataset.f) ltcSel = {[m.id]:b.dataset.f}; return; }
     // no celular o toque abre o cartão e diz a duração da fase por 3,5 segundos, na linha já redesenhada
     setTimeout(()=>{ const N = [...document.querySelectorAll(".ltc-cel")].find(x=>x.dataset.ltc===ch), n = mod(N); if(!n) return;
-      diz(N, ltcDaFase(n, j)); clearTimeout(volta); volta = setTimeout(solta, 3500); }, 60);
+      diz(N, noHoje(N, e.clientX, e.clientY) ? ltcHoje(n) : ltcDaFase(n, j)); clearTimeout(volta); volta = setTimeout(solta, 3500); }, 60);
   }, true);
   document.addEventListener("focusin", e=>{ const b = e.target.closest && e.target.closest(".ltc .ltc-b"), P = b && pista(e); if(P && b.matches(":focus-visible")) diz(P, ltcDaFase(mod(P), [...P.querySelectorAll(".ltc-b")].indexOf(b))); });
   document.addEventListener("focusin", e=>{ const r = e.target.closest && e.target.closest(".ltc .ltc-d"), P = r && pista(e); if(P && r.matches(":focus-visible")) marco(P, r); });
