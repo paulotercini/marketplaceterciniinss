@@ -934,9 +934,25 @@ function fatosDaEtapa(k, ands){
 // Sem registro que prove a espera, devolve null e a tela não diz nada
 const RX_AGUARDA = /(?:^|[.;:!?\n)]\s*|\be |\bsomente |\bapenas )(aguard(?:a|ar|ando|amos|e)(?:-se)?|conclusos?) ((?:(?:o|a|os|as|para|novo|nova) )*[^.;:\n()]*)/g,
   RX_OBJ_AGUARDA = /^(?:(?:o|a|os|as|para|novo|nova|proximo|proxima|data|dia|da|do|de|juizo|prazo) )*(peric|avaliacao social|laudo|agendamento|designacao|sentenca|julgamento|decisao|despacho|acordao|contrarraz|contesta|replica|citacao|manifestacao d|resposta d[oa] (inss|juiz|gerencia)|implanta|rpv|precatorio|pagamento d[ao] (rpv|precat|atras|benef)|calculo|homologa|analise|reanalise|resultado|conclusao d|distribui|redistribui|admissibilidade|remessa|transito|transmissao|pauta|inclusao em pauta|cumprimento|liminar|ato d)/;
+// F1500 · o acordo na ação (Paulo, 26.12): a proposta do INSS, o aceite e a homologação. {t, q, por} ou null
+const RX_ACEITE = /\baceitei (o|a proposta de) acordo|(proposta de )?acordo (do inss )?(foi )?aceit[ao]|(protocolei|apresentei|fiz|juntei) (a peticao de |o )?(aceite|aceitacao|concordancia)|aceit[ao]\w* (d?a |de )?proposta de acordo|concordancia com (a )?proposta de acordo/;
+function acordoDoCaso(meus, at, g){
+  const mv = meus.filter(a=>a.origem==="pje").map(a=>({t:dsa(a.texto||""), q:dataDoMovimento(a)})).filter(x=>x.q).sort((a,b)=>a.q<b.q?-1:1), por = "movimento do tribunal", dia = x => fmtBarra(x.q.slice(0,10));
+  const hom = mv.filter(x=>/homologad\w* (a |o )?(transacao|acordo)/.test(x.t)).pop(), sent = g("sentença publicada");
+  if(hom) return at && g(at.etapa)>sent ? null : {t:"Aguarda a implantação do benefício", q:`acordo homologado em ${dia(hom)}`, por};
+  if(at && g(at.etapa)>=sent) return null;
+  const prop = mv.filter(x=>/peticao de proposta de acordo|📎 proposta de acordo/.test(x.t)).pop(); if(!prop) return null;
+  const notas = meus.filter(a=>/^(todo|app)$/.test(a.origem||"") && dataSP(a.criado_em)>=prop.q.slice(0,10)).map(a=>dsa(a.texto||""));
+  if(notas.some(t=>/(recus|rejeit)\w* (a proposta|o acordo)|nao aceit\w+ (a proposta|o acordo)/.test(t))) return null;
+  const dep = mv.filter(x=>x.q>prop.q), ac = dep.find(x=>/peticao/.test(x.t) && /(aceit|concord)\w* .{0,30}acordo/.test(x.t)) || (notas.some(t=>RX_ACEITE.test(t)) || dep.some(x=>/conclusos/.test(x.t))) && dep.find(x=>/juntada de peticao de (peticao intercorrente|manifestacao)/.test(x.t));
+  const cl = dep.filter(x=>/conclusos/.test(x.t)).pop();
+  if(!ac) return notas.some(t=>RX_ACEITE.test(t)) ? {t:"Aguarda a homologação do acordo", q:"", por:"anotação do escritório"} : {t:"Proposta de acordo do INSS a responder", q:`apresentada em ${dia(prop)}`, por};
+  return cl && cl.q>=ac.q ? {t:"Conclusos para homologação do acordo", q:`desde ${dia(cl)}`, por} : {t:"Aguarda a homologação do acordo", q:`aceito em ${dia(ac)}`, por};
+}
 function aguardaDaNota(a){
   const cru = String(a.texto||""), t = dsa(cru); if(t.length!==cru.length || /^\s*(etapa:|🧭|✎|🔎|\[prazo)/i.test(cru)) return null;
-  if(/verificar se (o beneficio )?(ja )?foi implantad|proposta de acordo .{0,20}aceita|aceitei a proposta de acordo|acordo homologado/.test(t)) return "Aguarda a implantação do benefício";
+  if(/acordo (foi )?homologado|verificar se (o beneficio )?(ja )?(foi implantad|implantou)/.test(t)) return "Aguarda a implantação do benefício";
+  if(RX_ACEITE.test(t)) return "Aguarda a homologação do acordo";
   const u = [...t.matchAll(RX_AGUARDA)].filter(m=>RX_OBJ_AGUARDA.test(m[2]) && !/\b(hoje|amanha|ontem)\b/.test(m[2])).pop(); if(!u) return null;   // a última espera escrita na nota
   const i = u.index+u[0].length-u[2].length, c = cru.slice(i, i+u[2].length).replace(/\s+/g, " ").split(/,| e (?:avisar|depois|verificar|apresentar|cobrar|orientar|informar|ver)\b/)[0].trim();
   return `${u[1].startsWith("conclus") ? "Conclusos" : "Aguarda"} ${c.length>64 ? c.slice(0, c.lastIndexOf(" ", 62))+"…" : c}`;
@@ -954,10 +970,11 @@ function aguardaDoCaso(k, ands){
   if(pn) return {t:pn.n==="pericia" ? "Aguarda a perícia" : "Aguarda a avaliação social", q:`marcada para ${fmtBarra(pn.d)}`, por:"anotação do escritório"};
   const g = e => grauEtapa(tf, e), at0 = fs.filter(f=>f.etapa && f.data<=hj && f.por!=="pela data do ajuizamento" && (fase!=="pagamento" || GRAU_ETAPA.pagamento[f.etapa]!=null)).sort((a,b)=>a.data<b.data ? -1 : a.data>b.data ? 1 : a.quando<b.quando ? -1 : a.quando>b.quando ? 1 : g(a.etapa)-g(b.etapa)).pop(),
     at = at0 && at0.por==="pela decisão registrada no caso" && fs.filter(f=>f.etapa==="decidido" && !f.col && f!==at0 && f.data<=at0.data).pop() || at0;   // o cadastro pode ter o dia da coleta
+  const aco = tf==="judicial" && acordoDoCaso(meus, at, g); if(aco) return aco;
   // a nota posterior que conta o que se aguardava desfaz a espera
   const FEITO = {"perícia realizada":/negad|indefer|deferid|concedid|prorrogad|cessa|\bdcb\b|reconhec|favoravel|laudo|segunda pericia/, "aguardando implantação":/implantad|concedid|carta de concess|\bativo\b|\bdcb\b|arquivad|improceden/, "RPV expedida":/rpv (foi )?paga|levantad|recebid|deposit/},
     feito = (e, d) => FEITO[e] && meus.some(a=>/^(todo|app|zap_resumo)$/.test(a.origem||"") && dataSP(a.criado_em)>d && FEITO[e].test(dsa(a.texto||"").replace(/^etapa:.*/, "")));
-  const nota = notas.map(a=>({d:dataSP(a.criado_em), a})).filter(x=>dias(x.d)<=180).map(x=>({d:x.d, t:aguardaDaNota(x.a)})).find(x=>x.t && !(/implantação/.test(x.t) && feito("aguardando implantação", x.d)));
+  const nota = notas.map(a=>({d:dataSP(a.criado_em), a})).filter(x=>dias(x.d)<=180).map(x=>({d:x.d, t:aguardaDaNota(x.a)})).find(x=>x.t && !(/implantação|do acordo/.test(x.t) && feito("aguardando implantação", x.d)));
   if(nota && (!at || nota.d>=at.data)) return {t:nota.t, q:`em ${fmtBarra(nota.d)}`, por:"anotação do escritório"};
   // o benefício por incapacidade em curso aguarda a cessação ou a prorrogação
   const dcb = tf!=="inss" || (at && /exig/.test(at.etapa)) ? "" : String(k.dcb||"").slice(0,10)>=hj ? k.dcb.slice(0,10) : notas.slice(0,8).map(a=>(dsa(a.texto||"").match(/(?:\bdcb|\bcessa(?:cao)?|prorrogad[oa]|\bativo)(?: prevista)?:? (?:para |em |ate |de )?(?:o dia )?(\d\d\/\d\d\/\d{4})/)||[])[1]).filter(Boolean).map(iso).find(d=>d>=hj);
