@@ -12,13 +12,13 @@ Esta skill realiza auditoria técnico-jurídica de Perfis Profissiográficos Pre
 ## Fluxo de Trabalho
 
 1. Leia este SKILL.md completamente
-2. Leia `references/CHECKLIST.md` para obter o checklist completo de auditoria
-3. Leia `references/FUNDAMENTOS-METODOLOGIA.md` para obter os fundamentos normativos sobre metodologia, enquadramento e limites de tolerância
+2. Siga os eixos da seção "Para cada período, verificar obrigatoriamente", que são o checklist da auditoria
+3. Consulte `base-especial-ruido` para metodologia de medição e limites de tolerância do ruído, `base-especial-categoria-profissional-pre1995` para o enquadramento até 28/04/1995 e `base-especial-ppp-mudanca-layout-historico` para os formulários históricos
 4. Receba o PPP (PDF ou texto colado na conversa)
 5. Se houver múltiplos PPPs do mesmo segurado, analise-os em sequência cronológica
-6. Execute a auditoria conforme o checklist, período a período
-7. Quando identificar agente químico, leia `references/AGENTES-QUIMICOS.md`
-8. Quando identificar agente biológico, calor, frio, vibração ou periculosidade, leia `references/AGENTES-BIOLOGICOS-FISICOS.md`
+6. Execute a auditoria conforme esses eixos, período a período
+7. Quando identificar agente químico, leia a skill `base-especial-agentes-quimicos`
+8. Quando identificar agente biológico, calor, frio, vibração ou periculosidade, leia a skill do agente, conforme a seção "Checklist Rápido por Tipo de Agente"
 9. Apresente a análise estruturada conforme a seção "Estrutura da Análise" abaixo
 
 ## Regras Críticas
@@ -45,9 +45,9 @@ O PPP documenta a história laboral em períodos distintos, cada um com seus pr�
 
 **2. Enquadramento normativo** — Definir se o enquadramento se dá por categoria profissional (períodos até 28/04/1995), por agente nocivo qualitativo ou por agente nocivo quantitativo. Aplicar o limite de tolerância vigente à época conforme a evolução normativa (Decreto 53.831/64, Decreto 83.080/79, Decreto 2.172/97, Decreto 3.048/99, Decreto 4.882/2003).
 
-**3. Metodologia e técnica utilizada (CAMPO 15.5)** — Este é o eixo mais negligenciado e mais determinante da auditoria. A NR-15 NÃO é técnica de medição, é norma regulamentadora. A indicação isolada de "NR-15" no campo 15.5 significa que o PPP não demonstrou a obtenção do NEN, mas não permite presumir que a medição foi pontual. A dosimetria pode ser realizada com parâmetros da NR-15 (Q=5, NLI=85) ou da NHO-01 (Q=3, NLI=80), e o instrumento não determina a norma. Verificar se a técnica declarada é adequada ao agente e ao período normativo. Para ruído em períodos a partir de 19/11/2003, aplicar os quatro cenários do Comunicado CRPS 99/2025 (Cenário 1 — NHO-01 isolada, presume NEN; Cenário 2 — NEN isolado; Cenário 3 — NEN + NHO-01; Cenário 4 — NR-15 com NEN expresso). Na via judicial, a menção à NR-15 gera presunção relativa de regularidade (Tema 174/TNU, PEDILEF 0001717, novembro/2025). O Tema 317/TNU (setembro/2025) exige indicação expressa da norma, não bastando a menção a "dosimetria" ou "dosímetro". Consultar obrigatoriamente o arquivo `references/FUNDAMENTOS-METODOLOGIA.md` para os critérios de adequação e a estratégia por cenário.
+**3. Metodologia e técnica utilizada (CAMPO 15.5)** — Este é o eixo mais negligenciado e mais determinante da auditoria. A NR-15 NÃO é técnica de medição, é norma regulamentadora. A indicação isolada de "NR-15" no campo 15.5 significa que o PPP não demonstrou a obtenção do NEN, mas não permite presumir que a medição foi pontual. A dosimetria pode ser realizada com parâmetros da NR-15 (Q=5, NLI=85) ou da NHO-01 (Q=3, NLI=80), e o instrumento não determina a norma. Verificar se a técnica declarada é adequada ao agente e ao período normativo. Para ruído em períodos a partir de 19/11/2003, aplicar os quatro cenários do Comunicado CRPS 99/2025 (Cenário 1 — NHO-01 isolada, presume NEN; Cenário 2 — NEN isolado; Cenário 3 — NEN + NHO-01; Cenário 4 — NR-15 com NEN expresso). Na via judicial, a menção à NR-15 gera presunção relativa de regularidade (Tema 174/TNU, PEDILEF 0001717, novembro/2025). O Tema 317/TNU (setembro/2025) exige indicação expressa da norma, não bastando a menção a "dosimetria" ou "dosímetro". Consultar obrigatoriamente a skill `base-especial-ruido` para os critérios de adequação e a estratégia por cenário.
 
-**4. Intensidade/concentração declarada (CAMPO 15.4)** — Verificar a grandeza registrada. Para ruído, distinguir entre NPS (Nível de Pressão Sonora, medição pontual), LAVG/NE (Nível Médio, dosimetria não normalizada) e NEN (Nível de Exposição Normalizado, dosimetria normalizada para 480 minutos). Confrontar com o limite de tolerância vigente. **Sempre que o ruído estiver entre 82 e 85 dB(A), verificar a jornada efetiva do trabalhador (contratual + horas extras habituais). Se a jornada efetiva exceder 480 minutos e o valor não for NEN, calcular a normalização pela fórmula da NHO-01 com fator 10 (NEN = NE + 10 × log₁₀(TE/480)). Demonstrar complementarmente pela lógica C/T da NR-15 Anexo 1. Quando o LAVG estiver na faixa de 82 a 85 dB(A), verificar obrigatoriamente a existência de horas extras habituais nos contracheques, pois a jornada efetiva pode alterar decisivamente o NEN.** Consultar a seção 2.6 do arquivo `references/FUNDAMENTOS-METODOLOGIA.md` para a fórmula, critérios de aplicação, identificação de grandezas e comprovação de jornada efetiva.
+**4. Intensidade/concentração declarada (CAMPO 15.4)** — Verificar a grandeza registrada. Para ruído, distinguir entre NPS (Nível de Pressão Sonora, medição pontual), LAVG/NE (Nível Médio, dosimetria não normalizada) e NEN (Nível de Exposição Normalizado, dosimetria normalizada para 480 minutos). Confrontar com o limite de tolerância vigente. **Sempre que o ruído estiver entre 82 e 85 dB(A), verificar a jornada efetiva do trabalhador (contratual + horas extras habituais). Se a jornada efetiva exceder 480 minutos e o valor não for NEN, calcular a normalização pela fórmula da NHO-01 com fator 10 (NEN = NE + 10 × log₁₀(TE/480)). Demonstrar complementarmente pela lógica C/T da NR-15 Anexo 1. Quando o LAVG estiver na faixa de 82 a 85 dB(A), verificar obrigatoriamente a existência de horas extras habituais nos contracheques, pois a jornada efetiva pode alterar decisivamente o NEN.** Consultar a skill `base-especial-ruido`, Tese 4 (normalização por jornada efetiva), para a fórmula, critérios de aplicação, identificação de grandezas e comprovação de jornada efetiva.
 
 **5. EPI e EPC (CAMPOS 15.6 e 15.7)** — Analisar as declarações sobre eficácia de equipamentos de proteção. Aplicar o Tema 555/STF (ARE 664.335). Identificar preenchimento ambíguo (asteriscos, campos em branco, "N.A." sem justificativa).
 
@@ -98,17 +98,17 @@ Se o usuário apresentar mais de um PPP do mesmo segurado, a análise deve segui
 
 ## Checklist Rápido por Tipo de Agente
 
-**Agentes Químicos** — consultar `references/AGENTES-QUIMICOS.md`. Verificar nome técnico no campo 15.3 (Tema 298/TNU exige especificação), via de absorção (cutânea = Anexo 13 NR-15 = qualitativo), classificação LINACH (Grupo 1 = qualitativo + EPI irrelevante), curva de atenuação no campo 15.4 (valor já descontado = vício, viola Tema 555/STF), técnica no campo 15.5.
+**Agentes Químicos** — consultar `base-especial-agentes-quimicos`. Verificar nome técnico no campo 15.3 (Tema 298/TNU exige especificação), via de absorção (cutânea = Anexo 13 NR-15 = qualitativo), classificação LINACH (Grupo 1 = qualitativo + EPI irrelevante), curva de atenuação no campo 15.4 (valor já descontado = vício, viola Tema 555/STF), técnica no campo 15.5.
 
-**Agentes Biológicos** — consultar `references/AGENTES-BIOLOGICOS-FISICOS.md`. Não se exige exposição permanente. Basta risco potencial de contaminação superior ao risco geral, em caráter indissociável da prestação do serviço (Tema 211/TNU).
+**Agentes Biológicos** — consultar `base-especial-agentes-biologicos`. Não se exige exposição permanente. Basta risco potencial de contaminação superior ao risco geral, em caráter indissociável da prestação do serviço (Tema 211/TNU).
 
-**Calor** — consultar `references/AGENTES-BIOLOGICOS-FISICOS.md`. Tese trifásica do Tema 323/TNU. Verificar regime de trabalho e taxa de metabolismo.
+**Calor** — consultar `base-especial-calor-nho06`. Tese trifásica do Tema 323/TNU. Verificar regime de trabalho e taxa de metabolismo.
 
-**Frio** — consultar `references/AGENTES-BIOLOGICOS-FISICOS.md`. Código 1.0.4 Anexo IV Decreto 3.048/99. Câmaras frigoríficas.
+**Frio** — consultar `base-especial-frio-camara-frigorifica`. Código 1.0.4 Anexo IV Decreto 3.048/99. Câmaras frigoríficas.
 
-**Vibração** — consultar `references/AGENTES-BIOLOGICOS-FISICOS.md`. Vácuo normativo de 06/03/1997 a 13/08/2014 permite enquadramento qualitativo.
+**Vibração** — consultar `base-especial-vibracao`. Vácuo normativo de 06/03/1997 a 13/08/2014 permite enquadramento qualitativo.
 
-**Periculosidade** — consultar `references/AGENTES-BIOLOGICOS-FISICOS.md`. PUIL TNU admite após 05/03/1997. Tensão com EC 103/2019 após 13/11/2019.
+**Periculosidade** — consultar `base-especial-eletricidade-periculosidade` e, no motociclista, `base-especial-periculosidade-motociclista-nr16-anexov`. PUIL TNU admite após 05/03/1997. Tensão com EC 103/2019 após 13/11/2019.
 
 ## Interação com Outras Skills
 
@@ -134,12 +134,11 @@ Quando o segurado for menor de idade no período analisado, registrar a fundamen
 
 ## Referências
 
-Antes de realizar a auditoria, leia obrigatoriamente os seguintes arquivos.
+Antes de realizar a auditoria, leia obrigatoriamente as skills do agente e do período examinados.
 
-- `references/CHECKLIST.md` — Checklist completo de auditoria ponto a ponto, organizado por seção do PPP
-- `references/FUNDAMENTOS-METODOLOGIA.md` — Fundamentos normativos sobre metodologia de medição, evolução dos limites de tolerância, enquadramento por categoria profissional e agentes nocivos
-- `references/AGENTES-QUIMICOS.md` — Análise especializada de agentes químicos (hidrocarbonetos, benzeno, óleos minerais, OLUC, HPA, Anexo 13, LINACH, frentista, mecânico)
-- `references/AGENTES-BIOLOGICOS-FISICOS.md` — Análise especializada de agentes biológicos, calor, frio, vibração e periculosidade
+- Metodologia de medição, limites de tolerância e enquadramento por categoria: `base-especial-ruido`, `base-especial-categoria-profissional-pre1995` e `base-especial-ppp-mudanca-layout-historico`
+- Agentes químicos: `base-especial-agentes-quimicos` e, no tolueno, `base-tolueno-tema-382-tnu-via-cutanea`
+- Agentes biológicos, físicos e periculosidade: `base-especial-agentes-biologicos`, `base-especial-calor-nho06`, `base-especial-frio-camara-frigorifica`, `base-especial-vibracao`, `base-especial-radiacao-ionizante` e `base-especial-eletricidade-periculosidade`
 
 ## PPP e laudo do profissional autônomo (Onda 108)
 

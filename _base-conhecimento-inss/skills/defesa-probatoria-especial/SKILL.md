@@ -12,9 +12,9 @@ Esta skill consolida os três eixos de defesa probatória na aposentadoria espec
 ## Fluxo de Trabalho
 
 1. Leia este SKILL.md para o regime do EPI (conteúdo principal)
-2. Quando a impugnação do EPI exigir roteiro detalhado, leia `references/IMPUGNACAO-EPI.md`
-3. Para cerceamento de defesa e julgamento antecipado, leia `references/CERCEAMENTO-DEFESA.md`
-4. Para uso do PGR como prova, leia `references/PGR-NR1-PROVA.md`
+2. Quando a impugnação do EPI exigir roteiro detalhado, leia `base-especial-epi/references/TEMA-1090-STJ-TESE-LITERAL-E-ROTEIRO.md`
+3. Para cerceamento de defesa e julgamento antecipado, leia a skill `base-cpc-nulidades-cerceamento`
+4. Para uso do PGR como prova, siga a PARTE III desta skill
 
 ## PARTE I — EPI NA APOSENTADORIA ESPECIAL
 
@@ -55,7 +55,7 @@ O STJ deixou em aberto o rol de agentes com presunção de ineficácia. O IRDR 1
 4. Invocar standard atenuado da Tese III (dúvida favorece segurado)
 5. Se PPP indica EPI eficaz mas PGR classifica risco residual alto, usar como prova de ineficácia
 
-Consulte `references/IMPUGNACAO-EPI.md` para roteiro detalhado.
+Consulte `base-especial-epi/references/TEMA-1090-STJ-TESE-LITERAL-E-ROTEIRO.md` para roteiro detalhado.
 
 ## PARTE II — CERCEAMENTO DE DEFESA — Síntese
 
@@ -65,7 +65,7 @@ Precedentes centrais. REsp 2.152.968/RS (Min. Regina Helena Costa, j. 13/08/2024
 
 Evidências que justificam perícia (checklist). Pagamento de adicional de insalubridade. IEAN no CNIS. Código GFIP 01. Descrição de atividades com máquinas ruidosas ou produtos químicos. Ruído implausível no PPP. Lista de EPIs que confirma agentes. PPP sem técnica no campo 15.5. PPP com denominação genérica no 15.3. PPP sem NEN. Empresa extinta.
 
-Consulte `references/CERCEAMENTO-DEFESA.md` para fundamentação completa, estratégia por rito (JEF, ordinário, CRPS) e jurisprudência detalhada.
+Consulte `base-cpc-nulidades-cerceamento` para o regime das nulidades e a régua do prejuízo, e `base-cpc-prova-pericial-arts464-480` para o requerimento da perícia.
 
 ## PARTE III — PGR/NR-1 COMO PROVA — Síntese
 
@@ -80,8 +80,6 @@ O PGR é documento trabalhista (NR-1, itens 1.5.3 a 1.5.7.4), mas descreve o mes
 5. **Empresa terceirizada** — PGR da tomadora cobre o ambiente real de trabalho
 
 Requisição judicial do PGR pelo art. 396 CPC. Guarda obrigatória de 20 anos (NR-1, item 1.5.7.3). Recusa gera presunção do art. 400 CPC.
-
-Consulte `references/PGR-NR1-PROVA.md` para fundamentação completa e roteiro de requisição.
 
 ## PARTE IV — APOSENTADORIA ESPECIAL DO CI NÃO COOPERADO (Tema 1291/STJ)
 
@@ -106,7 +104,7 @@ Embora esta skill trate especificamente de cerceamento de defesa em aposentadori
 ## PARTE VI — TOLUENO PÓS-TEMA 382/TNU — DEFESA DO SEGURADO
 
 ### Diagnóstico estratégico
-O Tema 382/TNU (PUIL 5012678) fixou tese de que a simples exposição a tolueno por via cutânea, inclusive na forma líquida, **não autoriza** o reconhecimento de atividade especial pela análise qualitativa do Anexo 13 da NR-15. A defesa migrou para frentes argumentativas alternativas. Status do trânsito em julgado deve ser confirmado em `precedentes-previdenciarios` (entrada em `novos_especial_2025_2026.md`) antes de cada peça.
+O Tema 382/TNU (PUIL 5012678) fixou tese de que a simples exposição a tolueno por via cutânea, inclusive na forma líquida, **não autoriza** o reconhecimento de atividade especial pela análise qualitativa do Anexo 13 da NR-15. A defesa migrou para frentes argumentativas alternativas. Status do trânsito em julgado deve ser confirmado em `base-tolueno-tema-382-tnu-via-cutanea` antes de cada peça.
 
 ### Frente 1 — Co-exposição a cancerígenos LINACH Grupo 1
 Em atividades industriais com tolueno (pintura, gráfica, posto de combustíveis, química, plástica, calçadista, metalurgia), há quase sempre co-exposição a **benzeno**, hidrocarbonetos policíclicos aromáticos (HPA), nitroderivados, aminoderivados, óleo mineral usado e outros aromáticos da LINACH. Sustentar Tema 170/TNU integralmente. PEDILEF 5003231 (petróleo e derivados, qualitativa para LINACH) é fundamento direto (auditoria 03/10/2026, retirado o PEDILEF 0001717-22.2019.4.03.6318/SP, que trata de ruído).
@@ -129,7 +127,7 @@ Cabível **apenas** quando a medição do PPP está entre 20 e 78 ppm e o caso t
 Risco assumido. Não há tese vinculante TNU/STJ adotando ACGIH como parâmetro substitutivo da NR-15 para fins previdenciários. Empregar como reforço subsidiário, jamais como fundamento isolado.
 
 ### Frente 5 — Cerceamento por julgamento antecipado
-Quando o juiz julgar improcedente sem deferir perícia para apuração de co-exposição cancerígena ou enquadramento por atividade, sustentar cerceamento de defesa. Súmula 198/TFR, Tema 1031/STJ, REsp 2.152.968, arts. 369 e 370 do CPC, Enunciado 225/FONAJEF [NÃO CONFIRMADO]. O Enunciado 91/FONAJEF não ampara o pedido, porque declara o JEF incompetente para perícia complexa ou onerosa e pode ser invocado pelo INSS (auditoria 03/10/2026). Aplicar PARTE II desta skill (`references/CERCEAMENTO-DEFESA.md` quando disponível).
+Quando o juiz julgar improcedente sem deferir perícia para apuração de co-exposição cancerígena ou enquadramento por atividade, sustentar cerceamento de defesa. Súmula 198/TFR, Tema 1031/STJ, REsp 2.152.968, arts. 369 e 370 do CPC, Enunciado 225/FONAJEF [NÃO CONFIRMADO]. O Enunciado 91/FONAJEF não ampara o pedido, porque declara o JEF incompetente para perícia complexa ou onerosa e pode ser invocado pelo INSS (auditoria 03/10/2026). Aplicar PARTE II desta skill e a skill `base-cpc-nulidades-cerceamento`.
 
 ### Frente 6 — Diligência via PGR/NR-1 e Portaria MTE 2.021/2025
 A Portaria MTE 2.021/2025 obriga o empregador a disponibilizar laudos caracterizadores de insalubridade ao trabalhador. Usar como alavanca para acesso a PGR, PPRA histórico, LTCAT, laudos NR-15 e NR-16. Aplicar PARTE III desta skill.
@@ -143,15 +141,14 @@ Em recurso contra acórdão que aplica isoladamente o Tema 382, sustentar **dist
 Tolueno e benzeno têm regimes radicalmente distintos. O Tema 382 não se estende automaticamente a outros hidrocarbonetos aromáticos. Para benzeno, segue íntegra a análise qualitativa pelo Anexo 13-A da NR-15 e Tema 170/TNU. Para xileno, etilbenzeno e demais, verificar caso a caso a integração ao Grupo 1 da LINACH.
 
 ### Crosscheck obrigatório
-Antes de redigir defesa em caso com tolueno, consultar `precedentes-previdenciarios` (Tema 382 atualizado em `novos_especial_2025_2026.md`) e `auditoria-ppp` (seção 4-A — Tolueno pós-Tema 382).
+Antes de redigir defesa em caso com tolueno, consultar `base-tolueno-tema-382-tnu-via-cutanea` e `auditoria-ppp`.
 
 ## Referências
 
-- `references/IMPUGNACAO-EPI.md` — Roteiro detalhado de impugnação do EPI
-- `references/CERCEAMENTO-DEFESA.md` — Cerceamento de defesa, precedentes, checklist de evidências e estratégia por rito
-- `references/PGR-NR1-PROVA.md` — PGR como prova, 5 aplicações estratégicas e roteiro de requisição judicial
+- `base-especial-epi/references/TEMA-1090-STJ-TESE-LITERAL-E-ROTEIRO.md` — Tese literal do Tema 1090/STJ e roteiro de prova do EPI
+- `base-cpc-nulidades-cerceamento` — Nulidades processuais e cerceamento de defesa
 
-Sempre leia os arquivos de referência pertinentes antes de analisar questão probatória na aposentadoria especial.
+Sempre leia as referências pertinentes antes de analisar questão probatória na aposentadoria especial.
 
 ## MCPs da casa
 
