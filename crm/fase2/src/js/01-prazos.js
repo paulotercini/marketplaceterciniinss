@@ -771,8 +771,25 @@ function entregaDaExigencia(a){
 // os fatos do caso: {fase da trilha, etapa (ou null: só marca a trilha), passos da trilha, data, quando (ordem), por}
 // F1466 · a data do ajuizamento conferida: o cadastro recebia a distribuição do recurso (2º grau) no lugar da ação. Vale a data mais antiga,
 // entre o cadastro e o DataJud, que caia no ano do número do processo; sem nenhuma, falta a data. al = o que a tela avisa [curto, por extenso]
+// F1498 · de quem é a perícia da agenda: "judicial", "inss" ou "" quando nada no caso diz. Estar depois do ajuizamento não prova que é do
+// juízo: a prorrogação e o pedido novo correm no INSS ao lado da ação (Paulo, 26.12). A prova vem nesta ordem: o PAT, o texto da agenda,
+// a nota que a marcou, o movimento do tribunal e as notas vizinhas
+const RX_PER_JUD = /judicia[li]|\bjef\b|juizado|\bjuizo\b|\bvara\b|\bimesc\b|\bforum\b|tribunal|\bperit[oa]\b|\bjuiza?\b|quesito|nomei[oa]/, RX_PER_INSS = /\binss\b|prorroga|\b135\b|administrativ|\baps\b|agencia/,
+  RX_VIZ_JUD = /quesitos|manifest\S* (sobre|quanto|acerca|d?ao?) .{0,12}laudo/, RX_VIZ_INSS = /prorroga|\b135\b|solicit\S* (o |novo |um novo )?(beneficio|auxilio)|(beneficio|auxilio) solicitado|nao (foi )?(reconhec|constatad)/;
+function origemDaPericia(k, e, ands, ajz){
+  const dia = dataSP(e.data_hora), s = dsa(e.obs||"").trim(), br = fmtBarra(dia), doTrib = a => /^(pje|esaj|eproc)$/.test(a.origem||"");
+  const qual = (t, J, I) => { const j = (J||RX_PER_JUD).test(t), i = (I||RX_PER_INSS).test(t); return j===i ? "" : j ? "judicial" : "inss"; };
+  if(ands.some(a=>a.origem==="pat" && String(a.origem_id||"").startsWith("evento:") && String(a.origem_id).endsWith(":"+dia)) || telasPat(k).some(b=>(b.agendamentos||[]).some(g=>String(g.data||"").includes(br)))) return "inss";
+  const aqui = qual(dsa(`${e.local||""} ${e.obs||""}`)); if(aqui) return aqui;
+  if(!soDig(k.processo) || (ajz && dia<ajz)) return "inss";
+  const notas = ands.filter(a=>/^(todo|app)$/.test(a.origem||"") && !/^(etapa|🧭)/i.test(a.texto||"")).map(a=>({t:dsa(a.texto||""), n:diasEntreIso(dia, dataSP(a.criado_em)||dia)}));
+  if(s.length>12) for(const {t} of notas){ const i = t.indexOf(s), q = i<0 ? "" : qual(t.slice(i, i+s.length+260)); if(q) return q; }
+  for(const a of ands){ if(!doTrib(a)) continue; const t = dsa(a.texto||""), d = dataDoMovimento(a).slice(0,10), n = d ? diasEntreIso(dia, d) : 999;
+    if(/peric|perit/.test(t) && t.includes(br) || n>=-150 && n<=0 && /pericia (agendada|designada|marcada)|nomeado perito/.test(t) || n>=0 && n<=75 && /pericia realizada|laudo (da pericia|medico|social)/.test(t)) return "judicial"; }
+  return qual(notas.filter(x=>x.n>=-60 && x.n<=45).map(x=>x.t).join("\n"), RX_VIZ_JUD, RX_VIZ_INSS);
+}
 function ajuizamentoDe(k){
-  const cad = String(k.ajuizado_em||"").slice(0,10), num = soDig(k.processo), ano = num.length===20 ? num.slice(9,13) : "";
+  const cad = String(k.ajuizado_em||"").slice(0,10), num = numPrincipal(k), ano = num.length===20 ? num.slice(9,13) : "";
   const dj = (num && datajudDe(k, num)) || {}, of = [dj.ajuizado_em, ...(dj.instancias||[]).map(i=>i.ajuizado_em)].map(d=>String(d||"").slice(0,10)).filter(Boolean);
   const d = [cad, ...of].filter(x=>x && (!ano || x.slice(0,4)===ano)).sort()[0] || "";
   return {d, al: d===cad ? null : cad ? [`cadastro: ${fmtBarra(cad)}`, `o cadastro diz ${fmtBarra(cad)}, conferir`] : d ? null : [`processo de ${ano||"ano ignorado"}`, `falta a data do ajuizamento${ano ? ` (processo de ${ano})` : ""}`]};
@@ -849,14 +866,14 @@ function fatosDaEtapa(k, ands){
       if(marcada) add("conselho","em pauta",["Pautado"],reg.slice(0,10),reg,`pela sessão de julgamento marcada para ${fmtBarra(dia)}`,{comData:true});
       continue; }
     if(!/per[íi]cia|avalia[çc][ãa]o social/i.test(tipo) || /pr[ée]-?per[íi]cia|atendimento/i.test(tipo)) continue;
-    const jud = /jef|juizado|justi[çc]a|vara|imesc|f[óo]rum|tribunal/i.test(e.local||"") || (!e.local && dia>=jud0);
+    const og = origemDaPericia(k, e, meus, ajz), jud = og ? og==="judicial" : !e.local && dia>=jud0;
     const soc = /social/i.test(tipo), feita = e.status==="realizada", oq = soc ? "avaliação social" : "perícia";
     const doPat = meus.some(a => a.origem==="pat" && String(a.origem_id||"").startsWith("evento:") && String(a.origem_id).endsWith(":"+dia));
     if(jud){
       // a perícia judicial marcada é o estado de agora: vale mais que a contestação juntada depois da designação
-      if(marcada) add("judicial","perícia designada",["Perícia médica designada","Perícia designada","Perícia técnica ou audiência"],reg.slice(0,10),`${hj}T23:59`,`pela perícia judicial marcada para ${fmtBarra(dia)}`,{comData:true});
+      if(marcada) add("judicial","perícia designada",["Perícia médica designada","Perícia designada","Perícia técnica ou audiência"],reg.slice(0,10),`${hj}T23:59`,`pela perícia ${og ? "judicial " : ""}marcada para ${fmtBarra(dia)}`,{comData:true});
       else { add("judicial",null,["Perícia médica designada","Perícia designada"],reg.slice(0,10),reg,"",e.criado_em ? {} : {col:true});   // F236 · a designação tem a data dela
-        add("judicial","perícia realizada",feita?["Perícia realizada"]:[],dia,qSP(e.data_hora),`pela perícia judicial de ${dCurta(dia)}${feita?"":", sem confirmação"}`,{comData:true}); }
+        add("judicial","perícia realizada",feita?["Perícia realizada"]:[],dia,qSP(e.data_hora),`pela perícia ${og ? "judicial " : ""}de ${dCurta(dia)}${feita?"":", sem confirmação"}`,{comData:true}); }
     } else {
       const ag = soc ? ["Avaliação social agendada"] : ["Perícia agendada","Perícia médica agendada"];
       const fe = soc ? ["Avaliação social realizada"] : ["Perícia realizada","Perícia médica realizada"];

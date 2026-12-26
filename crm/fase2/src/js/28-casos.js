@@ -1496,12 +1496,12 @@ function marcosDoCaso(k, ini){
     return !/verific|\bver\b|resultado|aguard|lembr|\bapos\b|\bate\b/.test(antes) && (!!a || /(agendad|marcad)a/.test(s)) && /^\D{0,60}\d\d?[\/.]\d/.test(s); };
   const evs = (D.eventos||[]).filter(e=>e.caso_id===k.id && e.status!=="cancelada" && ehPericiaInss(e) && daNota(e.obs||"")).map(e=>({e, d:dataSP(e.data_hora)})).filter(x=>x.d && x.d<=hj);
   for(const {e,d} of evs){ if(der0!=="9999" && d<der0) continue;   // perícia de pedido anterior ao deste caso
-    const jz = /jef|juizado|justi[çc]a|vara|imesc|f[óo]rum|tribunal/i.test(e.local||"") || /judicial/i.test(e.obs||"");
+    const og = origemDaPericia(k, e, ands, ajz);
     if(evs.some(y=>/remarcad/i.test(y.e.obs||"") && y.d>d && dif(y.d,d)<=90)) continue;   // a remarcada substitui a anterior
-    per.push({d, f:jz || (ajz && d>=ajz) ? "judicial" : "inss", inc:!jz && !!ajz && d>=ajz, soc:/social/i.test(e.tipo||""), p:2}); }
+    per.push({d, f:og || "judicial", inc:!og, soc:/social/i.test(e.tipo||""), p:2}); }
   per.sort((a,b)=>a.p-b.p);
   per.forEach((x,i)=>{ if(per.some((y,j)=>j<i && y.d===x.d && !!y.soc===!!x.soc)) return;
-    const o = x.soc ? "Avaliação social" : "Perícia"; add(x.d, x.f, x.soc ? "Av. social" : "Perícia", `${o}${x.inc ? "" : x.f==="judicial" ? " judicial" : " no INSS"}${x.p===2 ? ", pela agenda" : ""}`, 3, x.doc); });
+    const o = x.soc ? "Avaliação social" : "Perícia"; add(x.d, x.f, x.soc ? "Av. social" : "Perícia", `${o}${x.inc ? "" : x.f==="judicial" ? " judicial" : " no INSS"}${x.p===2 ? ", pela agenda" : ""}${x.inc ? ". Não consta se é do INSS ou judicial" : ""}`, 3, x.doc, x.inc ? {inc:true} : {}); });
   // ── CRPS: os acórdãos do e-Recursos, cada um com o seu PDF
   const esp = d10(k.re_protocolado_em) || "9999", cr = [];
   for(const b of crpsBlocos(k).filter(b=>!corMarca(k, "adv", "nup", soDig(b.nup)))) for(const e of b.eventos||[]){ const s = dsa(`${e.bruto||""} ${e.resumo||""}`), d = isoCrps(e.data);
@@ -1546,7 +1546,7 @@ function marcosDoCaso(k, ini){
   return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:no(a)-no(b));
 }
 const ajuizadoDoProc = (k, p) => { const n = soDig(p.numero), ano = n.slice(9,13); return [p.ajuizado, (datajudDe(k, n)||{}).ajuizado_em].map(d=>String(d||"").slice(0,10)).filter(d=>d.slice(0,4)===ano).sort()[0] || ""; };
-const ltcCor = a => a.cu ? LTC_FASE.implantacao : LTC_FASE[a.f];
+const ltcCor = a => a.inc ? {c:"var(--p-cinza-28)", t:"var(--p-cinza-28)"} : a.cu ? LTC_FASE.implantacao : LTC_FASE[a.f];   // F1498 · a perícia sem origem conhecida fica em cinza
 let ltcM = {}, ltcSel = {};   // o modelo desenhado de cada caso e a fase clicada
 function modeloTempo(k, cel){
   if(!ehPrev(k) || ehPreCaso(k)) return null;
