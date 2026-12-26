@@ -1,6 +1,6 @@
 ---
 name: revisao-gramatical
-description: "Revisão gramatical e de sentido do texto em português do escritório. Confere a ligação entre parágrafos, a frase completa, a ambiguidade, a vírgula, a crase, a concordância, a regência e os vícios de linguagem. Use SEMPRE na passada final de petição, recurso, parecer, relatório e mensagem a cliente, e quando pedir corrija este texto, revise o português, confira a gramática, a vírgula ou a crase, tire a ambiguidade ou ligue os parágrafos. Complementa a peticao-previdenciaria e a base-revisao-peticao-aprofundada, sem alterar tese, fato, número ou pedido."
+description: "Revisão gramatical e de sentido do texto em português do escritório. Confere a ligação entre parágrafos, a frase completa, a ambiguidade, a vírgula, a crase, a concordância, a regência e os vícios de linguagem. Use SEMPRE em todo texto em português, na passada final de petição, recurso, parecer, relatório e mensagem a cliente e na resposta de chat, e quando pedir corrija este texto, revise o português, confira a gramática, a vírgula ou a crase, tire a ambiguidade ou ligue os parágrafos. Complementa a peticao-previdenciaria e a base-revisao-peticao-aprofundada, sem alterar tese, fato, número ou pedido."
 ---
 
 # Revisão gramatical e de sentido
@@ -113,8 +113,9 @@ Conferem-se ainda a cacofonia ("por cada"), a ortografia do Acordo de 1990 e os 
 | Peça em redação | etapa 2-B da `peticao-previdenciaria`, antes do .docx |
 | Peça em revisão | depois da Camada 6 da `base-revisao-peticao-aprofundada`. Erro que muda o sentido é IMPORTANTE, e os demais são MENOR |
 | Parecer, relatório e mensagem a cliente | passada final, depois da `humanizador-tedson` |
+| Resposta de chat, inclusive no Claude Code | conferência silenciosa antes do envio |
 
-Texto avulso é revisado a pedido. A resposta comum de chat não a chama.
+Texto avulso é revisado a pedido. No chat, as regras se aplicam na redação da própria resposta, sem reabrir a skill, sem lista de correções e sem aviso de que houve revisão. Código, comando, caminho de arquivo e saída de ferramenta não se corrigem.
 
 ## Entrega
 
