@@ -19,7 +19,7 @@ Os cinco arquivos se leem nesta ordem.
 2. `references/BLOCOS-BENEFICIOS.md`, com os blocos-modelo literais e o raciocínio do juízo em incapacidade, auxílio-acidente, BPC, pensão por morte, auxílio-reclusão, idade, qualidade de segurado, carência, coisa julgada e ausência à perícia.
 3. `references/BLOCOS-ESPECIAL-PROCESSO.md`, com os blocos de tempo especial, ruído, agentes biológicos e químicos, EPI, PPP e LTCAT, categoria profissional, tempo de contribuição, reafirmação da DER, revisões e as questões processuais, mais o esqueleto completo da sentença do JEF e da Vara e o vocabulário com contagem.
 4. `references/PERFIL-DJEN-2026-12.md`, com a taxa de resultado por matéria em 12 meses, o fundamento que decide cada uma e a extinção pelo formulário do Meu INSS.
-5. `references/TEMAS-DJEN-2026-12.md`, com o resultado e o fundamento decisivo de 30 temas pela frase exata da sentença, e o que a peça faz em cada um.
+5. `references/TEMAS-DJEN-2026-12.md`, com o resultado de 26 temas pela frase exata da sentença, o fundamento indicado nos trechos lidos, quando apurado, e a orientação do escritório para a peça.
 
 **Mandado de segurança.** Esta skill não se aplica ao mandado de segurança sobre a regularidade do processo no INSS (demora, reabertura, falta de motivação). A 1ª Vara de Catanduva tem, no juízo comum, competência apenas previdenciária e declina desses casos para São José do Rio Preto (Súmula 38/TRF3 e Provimentos CJF3R 74/2023 e 158/2025). Ver `ms-competencia-autoridade-coatora`, seção 2.4.
 
