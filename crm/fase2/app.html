@@ -8720,6 +8720,31 @@ html[data-tema] :is(.avatar.mini,.pz-av,.tq-av,.fx-av,.v10-conta .avatar){width:
 html[data-tema] :is(.avatar:not(.mini,.v10-conta *),.zap-av){width:40px!important;height:40px!important;border-radius:25%!important}
 html[data-tema] :is(.card,.caso,.cfg-cx,.coluna,.pat-cx,.modelo,.aq-ligar,.dk-kpi,.dk-bloco,.dk-mini,.cx-topo,.lc-placa,.pz,.fatos,.zap-lado,.zap-dir):not(.painel[data-p="2"] .caso){border-radius:var(--r-cx)!important}
 html[data-tema="v10"] .detalhe{--r-cartao:12px;--r-bloco:12px}
+/* F1484 · Minhas Tarefas (print aprovado pelo Paulo em 26.12.2026) */
+.mtf-ch{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.mtf-ch::-webkit-scrollbar{display:none}
+.mtf-ch .fchip{flex:none}
+html[data-tema="v10"] .meio .mtf-ch .fchip.on,#pcli .pcl-dias .esp-it.sel{background:var(--azul-fundo);border-color:var(--azul);color:var(--azul-escuro);font-weight:600}
+.mtf-h,.mtf-f summary{font-size:13px;font-weight:600;color:var(--cinza)}
+.mtf-h{margin:14px 2px 6px}
+.mtf-h.venc{color:var(--venc-tinta,var(--p-vermelho-19))}
+.mtf-h em,.mtf-f summary em{font-style:normal;font-weight:400;margin-left:8px;color:var(--cinza)}
+.mtf-u{list-style:none;margin:0;padding:0;background:var(--branco);border:1px solid var(--borda);border-radius:var(--r-cx);overflow:hidden}
+html[data-tema] #conteudo-meio .mtf-l{display:flex;align-items:center;gap:12px;margin:0;padding:8px 12px 8px 16px;border:0;border-radius:0;box-shadow:none;background:var(--branco);min-height:0;cursor:pointer}
+html[data-tema] #conteudo-meio .mtf-l+.mtf-l{border-top:1px solid var(--borda)}
+html[data-tema] #conteudo-meio .mtf-l.pcli-on{background:var(--azul-fundo)}
+.mtf-o{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.mtf-o b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app.celular .mtf-o b{white-space:normal}
+.mtf-o small{font-size:12px;color:var(--cinza)}
+.mtf-l.feita b{font-weight:400;color:var(--cinza)}
+.mtf-d{font-size:13px;color:var(--texto);min-width:42px;text-align:right}
+.mtf-d.venc{color:var(--venc-tinta,var(--p-vermelho-19));font-weight:600}
+.mtf-f{margin-top:10px;background:var(--branco);border:1px solid var(--borda);border-radius:var(--r-cx);overflow:hidden}
+.mtf-f summary{padding:12px 14px;cursor:pointer}
+.mtf-f .mtf-u{border:0;border-top:1px solid var(--borda);border-radius:0}
+.mtf-mais{font-size:13px;color:var(--cinza);padding:4px 16px}
+#pcli .mtf-exc{display:block;margin:4px 0 16px 12px;min-height:var(--ctl)}
 </style>
 </head>
 <body>
@@ -10401,7 +10426,7 @@ const ordPor = campo => (a,b) => { const x=a[campo], y=b[campo];
 const INCREMENTAIS = {
   clientes:   {t:"clientes",   sel:"select=*", ord:ordPor("nome")},
   casos:      {t:"casos",      sel:"select=*"},
-  tarefas:    {t:"tarefas",    sel:"select=*"},
+  tarefas:    {t:"tarefas",    sel:"select=*", fica:t=>!t.excluida_em},
   eventos:    {t:"eventos",    sel:"select=*", ord:ordPor("data_hora"), fica:e=>!eventoFalso(e)},
   pagamentos: {t:"pagamentos", sel:"select=*"},
   // a carga completa traz só os ativos; a incremental traz também o que foi
@@ -11598,7 +11623,7 @@ function quantosVencidos(){
   if(temaV10()) return 0;   // F1190 · o Meu Dia não tem vencidas: elas ficam no Planejado (Paulo, 10.12.2026)
   const tfVenc = k => (D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em && t.lembrar_em && t.lembrar_em<hj);
   const vencK = ativos().filter(k=>(k.prazo && k.prazo<hj) || tfVenc(k)).length;
-  const tVenc = (D.tarefas||[]).filter(t=>!t.concluida && t.prazo && t.prazo<hj).length
+  const tVenc = (D.tarefas||[]).filter(t=>!t.concluida && t.prazo && t.prazo<hj && !passadaPorMim(t)).length
     + docsPreCasoComData().filter(t=>t.prazo<hj).length;   // F93
   return vencK + tVenc;
 }
@@ -11612,7 +11637,7 @@ function quantosNoMeuDia(){
     .map(m=>D.casoPorId.get(m.caso_id)).filter(Boolean);
   const tfHoje = k => (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.lembrar_em===hoje());
   const hojeK = ativos().filter(k=>(k.prazo===hoje() || tfHoje(k)) && !casosDia.includes(k));
-  const tHoje = (D.tarefas||[]).filter(t=>!t.concluida && t.prazo===hoje());
+  const tHoje = (D.tarefas||[]).filter(t=>!t.concluida && t.prazo===hoje() && !passadaPorMim(t));
   const lembHoje = (D.lembretes||[]).filter(l=>l.ativo!==false && l.proximo_em && l.proximo_em<=hoje()).length;
   return casosDia.length + hojeK.length + tHoje.length + lembHoje;
 }
@@ -11912,7 +11937,7 @@ function montarSidebar(){
     // F1070 · as listas do To Do que faltavam no menu, com o número dele: Pagamentos, Marcos e Tarefas (esta abre as Minhas Tarefas)
     document.getElementById("grupo-fases").innerHTML += item("fase:pagamento","💵 Pagamentos",casosDaFase("pagamento").length)
       + item("fase:marcos","☕ Marcos",casosDaFase("marcos").length)
-      + (contTodo("lista:Tarefas")!=null ? item("particulares","✅ Tarefas",null,contadorTodo("lista:Tarefas",contTodo("lista:Tarefas"))) : "");
+      + (contTodo("lista:Tarefas")!=null ? item("particulares","📋 Minhas Tarefas",null,contadorTodo("lista:Tarefas",contTodo("lista:Tarefas"))) : "");
     // o que já estava montado em Visões vai inteiro para o "Mais", menos as duas da vista
     const vis = document.getElementById("grupo-visoes");
     const tmp = document.createElement("div"); tmp.innerHTML = vis.innerHTML;
@@ -14312,11 +14337,12 @@ async function extConcluir(x, andId){   // F1392 · andId: a anotação a que o 
   if(it.tc) return concluirDeVez(it.tc.id, txt);
   if(it.fatal) return registrarCumprimento(k.id, {texto:txt, andId:it.andId});
   if(it.t && !it.t.virtual){   // a tarefa pessoal
-    const t = it.t, muda = c => api(`/rest/v1/tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({concluida:c, concluida_em:c?new Date().toISOString():null})});
-    try{ await muda(true); }catch(e){ return aviso("Não gravou: tente de novo"); }
-    t.concluida = true; plim(); repintaExt(k);
-    return avisoDesfazer("Concluída", async ()=>{ await muda(false); t.concluida = false; repintaExt(k); aviso("Conclusão desfeita", false); }, 30000);
+    // F1484 · a que se repete não fecha: passa à próxima data
+    const t = it.t, prox = proximaRepeticao({repetir:t.repetir, lembrar_em:t.prazo}),
+      antes = prox ? {prazo:t.prazo||null} : {concluida:false, concluida_em:null};
+    try{ await gravarTarefaP(t, prox ? {prazo:prox} : {concluida:true, concluida_em:new Date().toISOString()}); }catch(e){ return aviso("Não gravou: tente de novo"); }
+    plim(); repintaExt(k);
+    return avisoDesfazer(prox ? `Concluída. Volta em ${fmtBarra(prox)}` : "Concluída", async ()=>{ await gravarTarefaP(t, antes); repintaExt(k); aviso("Conclusão desfeita", false); }, 30000);
   }
   if(it.selo==="Prazo do Microsoft To Do" || it.selo==="Volta à fila"){
     // concluir o retorno tira a data do caso; o despacho marcado "concluido" leva a data apagada ao To Do (ponte_despacho.py)
@@ -14765,28 +14791,52 @@ function pcliTarefa(el){
     await grava([...antes, {em:new Date().toISOString(), autor_id:eu.id, texto:txt, ...(ref ? {ref} : {}), ...impDe(imp)}], true);
     avisoDesfazer("Anotado", async ()=>{ await grava(antes, impA); aviso("Anotação desfeita", false); }, 30000); };
   const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))]];
+  // F1484 · Repetir, Lista e Excluir são da tarefa pessoal: a minha e a que passei a um colega
+  const minha = t.particular_de===eu.id || passadaPorMim(t), cliT = D.cliPorId.get(t.cliente_id), rep = t.repetir||{};
+  const pil = (pc, val, rot, on) => `<button type="button" class="esp-it${on ? " sel" : ""}" data-pc="${pc}" data-val="${esc(val)}" aria-pressed="${!!on}">${esc(rot)}</button>`;
   p.innerHTML = `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:var(--sist)">P</span><span class="pcl-nome">${esc(t.titulo||"Tarefa")}</span></div>
-      <div class="pcl-tags"><span class="pcl-tag">Tarefa pessoal</span></div></section>
+      <div class="pcl-tags"><span class="pcl-tag">Tarefa pessoal</span>${cliT ? `<button type="button" class="pa-lk" data-pc="ficha" title="Abrir a ficha">${esc(cliT.nome)}</button>` : ""}</div></section>
     ${podeGravarCaso() ? `<section class="pcl-cx"><h3>Atribuição</h3><div class="pcl-dias">${equipeAtiva().map(c=>`<button type="button" class="esp-it${c.id===t.particular_de?" sel":""}" data-pc="tpara" data-id="${c.id}" aria-pressed="${c.id===t.particular_de}" title="${c.id===t.particular_de?"Tirar a atribuição":"Atribuir a "+esc(c.nome.split(" ")[0])}">${esc(c.nome.split(" ")[0])}</button>`).join("")}</div></section>` : ""}
-    <section class="pcl-cx"><h3>Prazo<span class="pcl-tipo">Tarefa do escritório</span></h3>
+    <section class="pcl-cx"><h3>Prazo${minha ? "" : `<span class="pcl-tipo">Tarefa do escritório</span>`}</h3>
       <p class="pcl-venc${venc ? " venc" : ""}">${it.data ? esc(fmtBarra(it.data)) : "Sem data"}</p>
-      ${podeGravarCaso() ? `<button type="button" class="btn-mini forte pcl-concluir" style="margin:0 0 8px" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">Concluir</button>` : ""}
-      ${mov ? `<div class="pcl-dias"><span class="pcl-rot">Reagendar para:</span>${op.map(([r,d])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button></div>${miniCal(hoje(), it.data)}` : ""}</section>
+      ${t.concluida ? `<button type="button" class="btn-mini forte pcl-concluir" style="margin:0 0 8px" data-pc="reabrir" title="Voltar a tarefa à lista">Reabrir</button>`
+        : podeGravarCaso() || minha ? `<button type="button" class="btn-mini forte pcl-concluir" style="margin:0 0 8px" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">Concluir</button>` : ""}
+      ${mov && !t.concluida ? `<div class="pcl-dias"><span class="pcl-rot">Reagendar para:</span>${op.map(([r,d])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button></div>${miniCal(hoje(), it.data)}` : ""}</section>
+    ${minha && !t.concluida ? `<section class="pcl-cx"><h3>Repetir</h3><div class="pcl-dias">${[["","Não"],["u","Dia útil"],["d","Semana"],["m","Mês"]].map(([v,r])=>pil("repetir", v, r, (rep.un||"")===v)).join("")}</div></section>
+    <section class="pcl-cx"><h3>Lista</h3><div class="pcl-dias">${listasPessoais().map(l=>pil("lista", l, semEmoji(l), t.lista===l)).join("")}${pil("lista", "+", "Outra")}</div></section>` : ""}
     <section class="pcl-cx pa-sec"><h3>Anotações</h3>${pclEscrever("Escrever na tarefa", "Anotar", "", "tf-"+t.id)}
-      <div class="pa-lista">${anHtml("tarefa-"+t.id, ()=>anDeLista(notas), {casos:[], dias:AN_DIAS, vazio:"Sem anotação.", grava:(txt, ref)=>anotar(txt, ref)})}</div></section>`;
+      <div class="pa-lista">${anHtml("tarefa-"+t.id, ()=>anDeLista(notas), {casos:[], dias:AN_DIAS, vazio:"Sem anotação.", grava:(txt, ref)=>anotar(txt, ref)})}</div></section>
+    ${minha ? `<button type="button" class="pa-lk mtf-exc" data-pc="excluir" title="Excluir a tarefa">Excluir</button>` : ""}`;
   Object.assign(p, {_it:it, _el:el});
-  ligarMiniCal(p.querySelector(".mcal"), d => pcliReagendar(p, d));
+  // F1484 · grava a mudança, repinta e oferece o Desfazer
+  const mudar = async (c, msg) => { const antes = Object.fromEntries(Object.keys(c).map(x=>[x, t[x]??null]));
+    const poe = async v => { await gravarTarefaP(t, v); it.data = t.prazo||""; render(); pcliMontar(); };
+    try{ await poe(c); }catch(err){ return aviso("Não gravou: tente de novo"); }
+    avisoDesfazer(msg, ()=>poe(antes), 30000); };
+  if(p.querySelector(".mcal")) ligarMiniCal(p.querySelector(".mcal"), d => pcliReagendar(p, d));
   p.onclick = async e => { const b = e.target.closest("[data-pc]"); if(!b) return; e.stopPropagation(); const a = b.dataset.pc;
     if(a==="fechar") return fecharPainelCli();
     if(a==="outra") return p.classList.toggle("pcl-cal-on");
     if(a==="dia") return pcliReagendar(p, b.dataset.data);
+    if(a==="ficha"){ fecharPainelCli(); return abrirFicha(t.cliente_id); }
+    if(a==="concluir") return pcliConcluir(p);   // F1484 · o botão existia sem ação
+    if(a==="reabrir") return mudar({concluida:false, concluida_em:null}, "Reaberta");
+    if(a==="repetir"){ const un = b.dataset.val; if(un===(rep.un||"")) return;
+      if(!un) return mudar({repetir:null}, "Não repete mais");
+      const d = t.prazo || (un==="u" ? proxDiaUtil(hoje()) : hoje());
+      return mudar({repetir:{n:un==="d" ? 7 : 1, un, ...(un==="m" ? {dia:+d.slice(8)} : {})}, prazo:d}, `Repete ${rotRepTarefa({repetir:{un}, prazo:d})}`); }
+    if(a==="lista"){ const l = b.dataset.val==="+" ? await pedirLista() : b.dataset.val; if(!l) return;
+      return t.lista===l ? mudar({lista:null}, "Fora da lista") : mudar({lista:l}, `Na lista ${semEmoji(l)}`); }
+    if(a==="excluir"){ const era = {excluida_em:null, concluida:!!t.concluida};   // concluida junto: quem lê a tabela sem conhecer excluida_em também a deixa de fora
+      try{ await gravarTarefaP(t, {excluida_em:new Date().toISOString(), concluida:true}); }catch(err){ return aviso("Não gravou: tente de novo"); }
+      D.tarefas = D.tarefas.filter(x=>x!==t); fecharPainelCli(); render();
+      return avisoDesfazer("Excluída", async ()=>{ await gravarTarefaP(t, era); if(!D.tarefas.some(x=>x.id===t.id)) D.tarefas.push(t); render(); }, 30000); }
     // F1280 · a atribuição do lembrete sem cliente: tarefas.particular_de, de quem o Meu Dia mostra (Paulo, 14.12.2026)
-    if(a==="tpara"){ const antes = t.particular_de||null, para = b.dataset.id===antes ? null : b.dataset.id;
-      const grava = v => api(`/rest/v1/tarefas?id=eq.${t.id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({particular_de:v})});
-      t.particular_de = para;
-      try{ await grava(para); }catch(err){ t.particular_de = antes; return aviso("Não gravou: tente de novo"); }
-      render(); pcliMontar(); return avisoDesfazer(para ? `Atribuído a ${D.colPorId.get(para).nome.split(" ")[0]}` : "Atribuição retirada", async ()=>{ t.particular_de = antes; await grava(antes); render(); pcliMontar(); }, 30000); }
+    // F1484 · quem passa a tarefa continua a vê-la (passada_por); a pessoal não fica sem dono, porque iria a todos
+    if(a==="tpara"){ const para = b.dataset.id===t.particular_de ? null : b.dataset.id, pp = t.passada_por||[]; if(!para && minha) return;
+      return mudar({particular_de:para, ...(para && para!==eu.id && !pp.includes(eu.id) ? {passada_por:[...pp, eu.id]} : {})},
+        para ? `Atribuído a ${D.colPorId.get(para).nome.split(" ")[0]}` : "Atribuição retirada"); }
     if(a==="anotar"){ const ta = p.querySelector(".ae-nota"), txt = ta.value.trim(), imp = anImp(ta); if(!txt) return aviso("Escreva a anotação");
       try{ anImpPoe(ta, false); await anotar(txt, null, imp); }catch(err){ aviso("Não gravou: tente de novo"); } } };
 }
@@ -15336,7 +15386,7 @@ function verAnaliseIa(id, casoId){
 function ligarCartoes(){
   pintarCursor();                     // o cursor do teclado sobrevive ao render
   // F1001 · a tarefa pessoal (sem cliente) abre o mesmo painel lateral do cliente (pedido do Paulo, 01.12.2026)
-  document.querySelectorAll(".cartao.ag-linha[data-tarefa]:not([data-cli]),.cartao.md-lin[data-tarefa]:not([data-cli])").forEach(el=>{
+  document.querySelectorAll(".cartao.ag-linha[data-tarefa]:not([data-cli]),.cartao.md-lin[data-tarefa]:not([data-cli]),.cartao.mtf-l").forEach(el=>{
     el.onclick=e=>{ if(e.target.closest("[data-estrela],[data-conclui],.check,select,.md-sec")) return; if(pcliLigado()) abrirPainelCli(el); };
   });
   document.querySelectorAll(".cartao[data-cli]").forEach(el=>{
@@ -15649,7 +15699,7 @@ function renderMeuDia(){
     .filter(k=>!casosDia.includes(k));
   const vencK = ativos().filter(k=>(k.prazo && k.prazo<hoje() && doColab(k)) || tfDo(k, d=>d<hoje()))
     .filter(k=>!casosDia.includes(k));
-  const tCol = t => !filtroColab || t.particular_de===filtroColab || !t.particular_de;
+  const tCol = t => !filtroColab && !passadaPorMim(t) || t.particular_de===filtroColab || !t.particular_de;
   const docsPc = docsPreCasoComData();   // F93 · pedidos do pré-caso com data
   const tHoje = [...D.tarefas.filter(t=>!t.concluida && t.prazo===hoje()), ...docsPc.filter(t=>t.prazo===hoje())].filter(tCol);
   const tVenc = [...D.tarefas.filter(t=>!t.concluida && t.prazo && t.prazo<hoje()), ...docsPc.filter(t=>t.prazo<hoje())].filter(tCol);
@@ -19655,6 +19705,7 @@ function ligarTarefas(){
   document.querySelectorAll("[data-conclui]").forEach(el=>el.onclick=async e=>{
     e.stopPropagation();
     const t = D.tarefas.find(x=>x.id===el.dataset.conclui);
+    if(!t.concluida && t.repetir) return extConcluir({_it:{t}, querySelector:()=>({value:""})});   // F1484 · passa à próxima data
     t.concluida = !t.concluida;
     if(t.concluida) plim(); else aviso("Conclusão desfeita ↩", false);
     // F140 · só o cartão que acabou de ser concluído anima o risco; nas
@@ -19666,34 +19717,74 @@ function ligarTarefas(){
     render();
   });
 }
+// F1484 · a estrutura aprovada pelo Paulo em 26.12.2026: grupos por data, listas pessoais, repetição e Passadas a colegas
+const passadaPorMim = t => t.particular_de!==eu.id && (t.passada_por||[]).includes(eu.id);
+async function gravarTarefaP(t, c){
+  await api(`/rest/v1/tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(c)});
+  Object.assign(t, c);
+}
+let mtfLista = "", mtfNovas = [], mtfAb = {};   // a lista escolhida, as criadas ainda sem tarefa (só na memória) e os grupos abertos
+const listasPessoais = () => [...new Set([...D.tarefas.filter(t=>t.particular_de===eu.id && !t.concluida && t.lista).map(t=>t.lista), ...mtfNovas])]
+  .sort((a,b)=>semEmoji(a).localeCompare(semEmoji(b), "pt-BR"));
+async function pedirLista(){
+  const v = await pedirPc("Nova lista", `<label class="adr-campo"><span>Nome</span><input data-pcm="nome" required autofocus data-enter-ok maxlength="40"></label>`, "Criar");
+  if(!v) return null;
+  const ja = listasPessoais().find(l=>dsa(semEmoji(l))===dsa(v.nome)); if(ja) return ja;
+  mtfNovas.push(v.nome); return v.nome;
+}
+function rotRepTarefa(t){
+  const r = t.repetir; if(!r) return "";
+  if(r.un==="u") return "todo dia útil";
+  if(r.un==="m") return `todo dia ${r.dia || +String(t.prazo||"").slice(8)}`;
+  const n = new Date(t.prazo+"T12:00:00").getDay();
+  return ["todo domingo","toda segunda","toda terça","toda quarta","toda quinta","toda sexta","todo sábado"][n] || "toda semana";
+}
+function linhaPessoal(t){
+  const hj = hoje(), sel = "mtf"+t.id, d = t.concluida ? dataSP(t.concluida_em||"") : t.prazo, c = D.cliPorId.get(t.cliente_id), col = passadaPorMim(t) && D.colPorId.get(t.particular_de);
+  _agIt.set(sel, {t, data:t.prazo||""});
+  const sub = [c && c.nome, t.lista && semEmoji(t.lista), t.repetir && !t.concluida && "repete "+rotRepTarefa(t), col && "com "+col.nome.split(" ")[0]].filter(Boolean).join(" · ");
+  const longe = d && Math.abs(new Date(d) - new Date(hj)) > 330*864e5;   // longe demais para dispensar o ano
+  return `<li class="cartao mtf-l${t.concluida ? " feita" : ""}" data-tarefa="${t.id}" data-sel="${sel}"><button type="button" class="mtf-o"><b>${esc(t.titulo)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</button>
+    ${col ? avPz(col.id) : ""}${d ? `<span class="mtf-d${!t.concluida && d<hj ? " venc" : ""}">${d===hj ? "Hoje" : d===somaDias(hj,1) ? "Amanhã" : longe ? fmtBarra(d) : fmtBarra(d).slice(0,5)}</span>` : ""}
+    <span class="md-est">${estrelaDaLinha(null, t, null)}</span></li>`;
+}
 function renderParticulares(){
   tituloLista("📋 Minhas Tarefas");
-  document.getElementById("sub-lista").textContent="🔒 Só você vê esta lista. Tarefas com prazo de hoje aparecem no seu Meu Dia.";
-  const minhas = D.tarefas.filter(t=>t.particular_de===eu.id)
-    .sort((a,b)=>((a.prazo||"9999")<(b.prazo||"9999")?-1:1));
-  const abertas = minhas.filter(t=>!t.concluida);
-  const feitas = minhas.filter(t=>t.concluida)
-    .sort((a,b)=>(a.concluida_em||"")<(b.concluida_em||"")?1:-1);
+  document.getElementById("sub-lista").textContent="";
+  const hj = hoje(), d7 = somaDias(hj, 7), listas = listasPessoais(); if(!listas.includes(mtfLista)) mtfLista = "";
+  const todas = D.tarefas.filter(t=>t.particular_de===eu.id || passadaPorMim(t)), vis = todas.filter(t=>!mtfLista || t.lista===mtfLista);
+  const ab = vis.filter(t=>!t.concluida).sort((a,b)=>(a.prazo||"9").localeCompare(b.prazo||"9") || !!b.importante-!!a.importante || a.titulo.localeCompare(b.titulo, "pt-BR"));
+  const m = ab.filter(t=>!passadaPorMim(t)), feitas = vis.filter(t=>t.concluida).sort((a,b)=>(b.concluida_em||"").localeCompare(a.concluida_em||""));
+  const ul = ts => `<ul class="mtf-u">${ts.map(linhaPessoal).join("")}</ul>`;
+  const grupo = (n, ts, cls="") => ts.length ? `<h3 class="mtf-h${cls}">${n}<em>${ts.length}</em></h3>${ul(ts)}` : "";
+  const dobra = (id, n, ts) => ts.length ? `<details class="mtf-f" data-mtf="${id}"${mtfAb[id] ? " open" : ""}><summary>${n}<em>${ts.length}</em></summary>${ul(ts.slice(0,100))}${ts.length>100 ? `<p class="mtf-mais">As 100 mais recentes.</p>` : ""}</details>` : "";
+  const chip = (l, rot, n) => `<button type="button" class="fchip${mtfLista===l ? " on" : ""}" data-mtl="${esc(l)}" aria-pressed="${mtfLista===l}">${esc(rot)}${n!=null ? ` <span class="fchip-n">${n}</span>` : ""}</button>`;
   document.getElementById("conteudo-meio").innerHTML = (visaoAvisos()==="particulares" ? avisosDoDia() : "") +
-    `<div class="nova"><input id="nt-titulo" placeholder="＋ Adicionar tarefa… (entende 'amanhã', 'sexta', 'dia 15')">
-     <input id="nt-prazo" type="date"><button onclick="novaTarefa()">Adicionar</button></div>`
-    + abertas.map(cartaoTarefa).join("")
-    + (feitas.length?`<details style="margin-top:12px"><summary style="cursor:pointer;color:var(--cinza);padding:6px 2px">✔ Concluídas (${feitas.length}): concluiu por engano? Abra e clique na bolinha para desfazer</summary>
-        ${feitas.map(cartaoTarefa).join("")}</details>`:"");
-  ligarTarefas();
-  document.getElementById("nt-titulo").onkeydown=e=>{ if(e.key==="Enter") novaTarefa(); };
+    `<div class="nova"><input id="nt-titulo" aria-label="Nova tarefa" placeholder="${celular() ? "Nova tarefa: ligar sexta" : "Nova tarefa: escreva e tecle Enter. Exemplo: ligar para a contadora sexta"}"><button onclick="novaTarefa()">Adicionar</button></div>
+     <div class="filtros mtf-ch">${chip("", "Todas")}${listas.map(l=>chip(l, semEmoji(l), todas.filter(t=>t.lista===l && !t.concluida && t.particular_de===eu.id).length)).join("")}<button type="button" class="fchip" id="mtf-mais">+ Lista</button></div>`
+    + grupo("Vencidas", m.filter(t=>t.prazo && t.prazo<hj), " venc") + grupo("Hoje", m.filter(t=>t.prazo===hj))
+    + grupo("Próximos 7 dias", m.filter(t=>t.prazo>hj && t.prazo<=d7)) + grupo("Mais tarde", m.filter(t=>t.prazo>d7))
+    + grupo("Passadas a colegas", ab.filter(passadaPorMim))
+    + dobra("sem", "Sem data", m.filter(t=>!t.prazo)) + dobra("feitas", "Concluídas", feitas)
+    + (vis.length ? "" : `<p class="mtf-mais">Nenhuma tarefa${mtfLista ? " nesta lista" : ""}.</p>`);
+  ligarCartoes();
+  document.getElementById("nt-titulo").onkeydown=e=>{ if(e.key==="Enter" && !e.isComposing) novaTarefa(); };
+  document.querySelectorAll("[data-mtl]").forEach(b=>b.onclick=()=>{ mtfLista = b.dataset.mtl; render(); });
+  document.querySelectorAll("[data-mtf]").forEach(x=>x.ontoggle=()=>{ mtfAb[x.dataset.mtf] = x.open; });
+  document.getElementById("mtf-mais").onclick = async ()=>{ const l = await pedirLista(); if(l){ mtfLista = l; render(); document.getElementById("nt-titulo")?.focus(); } };
 }
 async function novaTarefa(){
-  const ti=document.getElementById("nt-titulo"), pz=document.getElementById("nt-prazo");
-  if(!ti.value.trim()) return;
+  const ti=document.getElementById("nt-titulo"), tx=ti.value.trim(); if(!tx) return;
   // "renovar OAB amanhã" / "ligar dia 15" -> data extraída do texto (estilo Todoist)
-  const nat=dataNatural(ti.value.trim());
-  const escolheuData=!!pz.value;         // antes de limpar — o campo vence o texto
-  const [linha] = await api(`/rest/v1/tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
-    body:JSON.stringify({titulo:nat.titulo, prazo:pz.value||nat.prazo||null, particular_de:eu.id})});
-  D.tarefas.push(linha); ti.value=""; pz.value="";
-  if(!escolheuData&&nat.prazo) aviso("Prazo entendido: "+fmt(nat.prazo)+" 🗓");
-  render();
+  const nat=dataNatural(tx); ti.value="";
+  try{
+    const [linha] = await api(`/rest/v1/tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify({titulo:nat.titulo||tx, prazo:nat.prazo||null, particular_de:eu.id, lista:mtfLista||null})});
+    D.tarefas.push(linha);
+  }catch(e){ ti.value=tx; return aviso("Não gravou: tente de novo"); }
+  if(!nat.prazo) mtfAb.sem = true;   // a tarefa recém-criada fica à vista
+  else aviso("Prazo entendido: "+fmt(nat.prazo)+" 🗓");
+  render(); document.getElementById("nt-titulo")?.focus();
 }
 
 // ── F28: os CEPs de Monte Alto (arquivo do Paulo, 2025) ──────────────────
@@ -27306,9 +27397,10 @@ function rotRepetir(r){
 }
 function somarRepetir(iso, r){
   if(r.un==="d") return maisDiasISO(iso, r.n);
+  if(r.un==="u") return proxDiaUtil(maisDiasISO(iso, 1));   // F1484 · todo dia útil
   const [a,m,d] = iso.split("-").map(Number), alvo = new Date(Date.UTC(a, m-1+r.n, 1));
   const ult = new Date(Date.UTC(alvo.getUTCFullYear(), alvo.getUTCMonth()+1, 0)).getUTCDate();
-  alvo.setUTCDate(Math.min(d, ult)); return alvo.toISOString().slice(0,10);
+  alvo.setUTCDate(Math.min(r.dia||d, ult)); return alvo.toISOString().slice(0,10);
 }
 function proximaRepeticao(t, hj){
   const r = t && t.repetir; if(!r || !r.n || t.natureza==="fatal") return null;
@@ -65491,7 +65583,7 @@ const AJUDA = {
     <p>No atendimento marcado, use <b>Editar</b> para corrigir nome e telefone, ou remarque e cancele: a vaga volta a ficar livre. A opção <b>Completa</b> junta as agendas do Paulo, do Marcos e da Amanda.</p>`],
   minhas: ["Atribuídas a mim", `<p>Lista os casos em que você é responsável ou tem tarefa. Abra o caso, faça o que a tarefa pede e conclua a tarefa no próprio andamento.</p>`],
   importante: ["Importante", `<p>Lista os casos e as anotações marcados com a estrela. Quem acende e apaga a estrela é a pessoa: o <b>Concluir por hoje</b> não a apaga. A estrela do canto da ficha marca todos os casos abertos do cliente, e vai junto à tarefa do Microsoft To Do.</p><p>A estrela ao lado do Anotar marca a anotação e acende a do cliente. Com o mouse sobre a estrela do cliente, aparece a anotação a que se refere; o clique abre a lista das marcadas, para retirar.</p>`],
-  particulares: ["Minhas Tarefas", `<p>São as suas tarefas pessoais, que somente você vê. A tarefa com data entra também no seu Meu Dia.</p>`],
+  particulares: ["Minhas Tarefas", `<p>São as suas tarefas pessoais, que somente você vê. A tarefa com data de hoje entra também no seu Meu Dia.</p><p>Escreva a tarefa e tecle Enter; a data escrita no texto (amanhã, sexta, dia 15) vira o prazo. Clique na tarefa para concluir, mudar a data, repetir, escolher a lista, anotar, excluir ou passar a um colega. A tarefa passada a um colega fica visível para ele e continua na sua tela, em Passadas a colegas.</p>`],
   rotinas: ["Organizacional", `<p>São as rotinas do escritório que se repetem (semanal, mensal). Marque como feita quando cumprir; ela volta na próxima data.</p>`],
   acervo: ["Cuidar do acervo", `<p>Reúne as filas de arrumação: clientes com mais de um caso aberto, cadastros sem CPF, casos sem etapa. Cada fila diz o que conferir e oferece o botão que resolve.</p>`],
   calendario: ["Calendário", `<p>Mostra o mês com as perícias, audiências, prazos e tarefas. Clique no dia para ver o que há nele.</p>`],

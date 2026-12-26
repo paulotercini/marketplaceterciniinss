@@ -682,9 +682,10 @@ function rotRepetir(r){
 }
 function somarRepetir(iso, r){
   if(r.un==="d") return maisDiasISO(iso, r.n);
+  if(r.un==="u") return proxDiaUtil(maisDiasISO(iso, 1));   // F1484 · todo dia útil
   const [a,m,d] = iso.split("-").map(Number), alvo = new Date(Date.UTC(a, m-1+r.n, 1));
   const ult = new Date(Date.UTC(alvo.getUTCFullYear(), alvo.getUTCMonth()+1, 0)).getUTCDate();
-  alvo.setUTCDate(Math.min(d, ult)); return alvo.toISOString().slice(0,10);
+  alvo.setUTCDate(Math.min(r.dia||d, ult)); return alvo.toISOString().slice(0,10);
 }
 function proximaRepeticao(t, hj){
   const r = t && t.repetir; if(!r || !r.n || t.natureza==="fatal") return null;

@@ -364,7 +364,7 @@ function verAnaliseIa(id, casoId){
 function ligarCartoes(){
   pintarCursor();                     // o cursor do teclado sobrevive ao render
   // F1001 · a tarefa pessoal (sem cliente) abre o mesmo painel lateral do cliente (pedido do Paulo, 01.12.2026)
-  document.querySelectorAll(".cartao.ag-linha[data-tarefa]:not([data-cli]),.cartao.md-lin[data-tarefa]:not([data-cli])").forEach(el=>{
+  document.querySelectorAll(".cartao.ag-linha[data-tarefa]:not([data-cli]),.cartao.md-lin[data-tarefa]:not([data-cli]),.cartao.mtf-l").forEach(el=>{
     el.onclick=e=>{ if(e.target.closest("[data-estrela],[data-conclui],.check,select,.md-sec")) return; if(pcliLigado()) abrirPainelCli(el); };
   });
   document.querySelectorAll(".cartao[data-cli]").forEach(el=>{
@@ -677,7 +677,7 @@ function renderMeuDia(){
     .filter(k=>!casosDia.includes(k));
   const vencK = ativos().filter(k=>(k.prazo && k.prazo<hoje() && doColab(k)) || tfDo(k, d=>d<hoje()))
     .filter(k=>!casosDia.includes(k));
-  const tCol = t => !filtroColab || t.particular_de===filtroColab || !t.particular_de;
+  const tCol = t => !filtroColab && !passadaPorMim(t) || t.particular_de===filtroColab || !t.particular_de;
   const docsPc = docsPreCasoComData();   // F93 · pedidos do pré-caso com data
   const tHoje = [...D.tarefas.filter(t=>!t.concluida && t.prazo===hoje()), ...docsPc.filter(t=>t.prazo===hoje())].filter(tCol);
   const tVenc = [...D.tarefas.filter(t=>!t.concluida && t.prazo && t.prazo<hoje()), ...docsPc.filter(t=>t.prazo<hoje())].filter(tCol);

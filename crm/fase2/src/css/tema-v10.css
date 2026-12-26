@@ -5623,5 +5623,30 @@ html[data-tema] :is(.avatar.mini,.pz-av,.tq-av,.fx-av,.v10-conta .avatar){width:
 html[data-tema] :is(.avatar:not(.mini,.v10-conta *),.zap-av){width:40px!important;height:40px!important;border-radius:25%!important}
 html[data-tema] :is(.card,.caso,.cfg-cx,.coluna,.pat-cx,.modelo,.aq-ligar,.dk-kpi,.dk-bloco,.dk-mini,.cx-topo,.lc-placa,.pz,.fatos,.zap-lado,.zap-dir):not(.painel[data-p="2"] .caso){border-radius:var(--r-cx)!important}
 html[data-tema="v10"] .detalhe{--r-cartao:12px;--r-bloco:12px}
+/* F1484 · Minhas Tarefas (print aprovado pelo Paulo em 26.12.2026) */
+.mtf-ch{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.mtf-ch::-webkit-scrollbar{display:none}
+.mtf-ch .fchip{flex:none}
+html[data-tema="v10"] .meio .mtf-ch .fchip.on,#pcli .pcl-dias .esp-it.sel{background:var(--azul-fundo);border-color:var(--azul);color:var(--azul-escuro);font-weight:600}
+.mtf-h,.mtf-f summary{font-size:13px;font-weight:600;color:var(--cinza)}
+.mtf-h{margin:14px 2px 6px}
+.mtf-h.venc{color:var(--venc-tinta,var(--p-vermelho-19))}
+.mtf-h em,.mtf-f summary em{font-style:normal;font-weight:400;margin-left:8px;color:var(--cinza)}
+.mtf-u{list-style:none;margin:0;padding:0;background:var(--branco);border:1px solid var(--borda);border-radius:var(--r-cx);overflow:hidden}
+html[data-tema] #conteudo-meio .mtf-l{display:flex;align-items:center;gap:12px;margin:0;padding:8px 12px 8px 16px;border:0;border-radius:0;box-shadow:none;background:var(--branco);min-height:0;cursor:pointer}
+html[data-tema] #conteudo-meio .mtf-l+.mtf-l{border-top:1px solid var(--borda)}
+html[data-tema] #conteudo-meio .mtf-l.pcli-on{background:var(--azul-fundo)}
+.mtf-o{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.mtf-o b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app.celular .mtf-o b{white-space:normal}
+.mtf-o small{font-size:12px;color:var(--cinza)}
+.mtf-l.feita b{font-weight:400;color:var(--cinza)}
+.mtf-d{font-size:13px;color:var(--texto);min-width:42px;text-align:right}
+.mtf-d.venc{color:var(--venc-tinta,var(--p-vermelho-19));font-weight:600}
+.mtf-f{margin-top:10px;background:var(--branco);border:1px solid var(--borda);border-radius:var(--r-cx);overflow:hidden}
+.mtf-f summary{padding:12px 14px;cursor:pointer}
+.mtf-f .mtf-u{border:0;border-top:1px solid var(--borda);border-radius:0}
+.mtf-mais{font-size:13px;color:var(--cinza);padding:4px 16px}
+#pcli .mtf-exc{display:block;margin:4px 0 16px 12px;min-height:var(--ctl)}
 </style>
 </head>
