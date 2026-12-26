@@ -509,11 +509,6 @@ async function renderConfig(){
           <b style="min-width:110px">${esc(c.nome)}</b>
           <label class="cfg-ck"><input type="checkbox" data-atende="${c.id}"
             ${c.atende_zap?"checked":""}> atende</label>
-          ${/* F10: quem recebe menção quando nasce caso novo. Marcado sozinho
-               para quem tem cargo de advogado, enquanto ninguém escolher. */""}
-          <label class="cfg-ck" title="recebe uma menção sempre que um caso novo é criado na tela">
-            <input type="checkbox" data-casonovo="${c.id}"
-              ${quemAvisaCasoNovo().some(x=>x.id===c.id)?"checked":""}> caso novo</label>
           ${/* F187 · papel no WhatsApp e setores de que a pessoa faz parte */""}
           <select data-papel="${c.id}" title="Gestor vê e transfere todas as conversas e tem o painel da equipe; administrador é gestor e tem também as Configurações do CRM">
             <option value="colaborador" ${c.papel!=="admin"&&!c.gestor_zap?"selected":""}>atendente</option>

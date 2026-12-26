@@ -364,11 +364,18 @@ function linhaMencaoDia(m){
         c = (k && D.cliPorId.get(k.cliente_id)) || (m.cliente_id && D.cliPorId.get(m.cliente_id)) || null;
   const hj = hoje(), d = m.criado_em ? dataSP(m.criado_em) : hj;
   return `<div class="cartao ag-linha"${c?` data-cli="${c.id}"`:""}>
-    <span class="ag-slot"><button class="check" data-menc-lida="${m.id}" aria-label="marcar como lida" title="lida — sai daqui e das Menções"></button></span>
+    <span class="ag-slot"><button class="check" data-menc-lida="${m.id}" aria-label="marcar como lida" title="lido: sai do Meu Dia"></button></span>
     <span class="ag-data${d===hj?" hoje":""}">${d===hj?"hoje":`${d.slice(8,10)}/${d.slice(5,7)}`}</span>
-    <div class="ag-txt"><b>${esc(c?c.nome:"Menção")}</b><span class="ag-res"> · ${de?`${esc(de.nome.split(" ")[0])}: `:""}${esc(resumoAgenda(m.texto, eu)||m.texto||"")}</span></div>
-    <span class="acoes">${m.caso_id?botoesResposta(m):""}${estrelaDaLinha(k, null, c)}</span>
+    <div class="ag-txt"><b>${esc(c?c.nome:"Aviso")}</b><span class="ag-res"> · ${de?`${esc(de.nome.split(" ")[0])}: `:""}${esc(resumoAgenda(m.texto, eu)||m.texto||"")}</span></div>
+    <span class="acoes">${m.conversa_id?`<button class="btn-mini" onclick="event.stopPropagation();abrirConversaDaMencao('${m.conversa_id}')">Conversa</button>`:""}${estrelaDaLinha(k, null, c)}</span>
   </div>`;
+}
+// F1483 · sem a caixa Menções, os avisos mantidos (prazo fatal, perícia, golpe, transferência, remarcação, ponte) ficam no Meu Dia
+// F1483 · quem não tem Meu Dia (níveis 0 e 2) vê os avisos no alto de Minhas Tarefas
+const visaoAvisos = () => (visaoColab() && !listasDoColab().includes("meudia")) ? "particulares" : "meudia";
+function avisosDoDia(){
+  const ms = (D.mencoes||[]).filter(m=>MENC_MANTIDA.test(m.texto||""));
+  return ms.length ? `<section class="md-avisos" aria-label="Avisos"><h3 class="secao">Avisos <span class="pl-n">${ms.length}</span></h3>${ms.slice(0,30).map(linhaMencaoDia).join("")}</section>` : "";
 }
 // F378 · O PLANEJADO JUNTA AS VISÕES DE DATA (decisão do Paulo, 02.11.2026): Calendário, Perícias & Audiências e Tarefas com
 // Prazo saem do menu e viram abas do Planejado; a 📅 Agenda (os atendimentos) continua à parte, para não se confundir com ele
@@ -442,7 +449,7 @@ function ligarArrastoFabs(){
   fabArrumar();
 }
 ligarArrastoFabs();
-function irPara(v){ visao=v; _sel.clear(); zag.fora=false; limparBusca(); fecharFicha(false); fecharPainelCli(); montarSidebar(); render(); pintarAgendaZap(); if(document.getElementById("app")?.classList.contains("fabs-on")) alternarFabs(); }
+function irPara(v){ if(v==="mencoes") v=visaoAvisos(); visao=v; _sel.clear(); zag.fora=false; limparBusca(); fecharFicha(false); fecharPainelCli(); montarSidebar(); render(); pintarAgendaZap(); if(document.getElementById("app")?.classList.contains("fabs-on")) alternarFabs(); }
 
 // ── 🗓️ Planejado (a agenda: filtros por período e por colaborador) ────────
 let filtroPlan="todas", filtroPlanColab=null;   // Planejado abre mostrando tudo, em seções
@@ -580,7 +587,7 @@ function renderParticulares(){
   const abertas = minhas.filter(t=>!t.concluida);
   const feitas = minhas.filter(t=>t.concluida)
     .sort((a,b)=>(a.concluida_em||"")<(b.concluida_em||"")?1:-1);
-  document.getElementById("conteudo-meio").innerHTML =
+  document.getElementById("conteudo-meio").innerHTML = (visaoAvisos()==="particulares" ? avisosDoDia() : "") +
     `<div class="nova"><input id="nt-titulo" placeholder="＋ Adicionar tarefa… (entende 'amanhã', 'sexta', 'dia 15')">
      <input id="nt-prazo" type="date"><button onclick="novaTarefa()">Adicionar</button></div>`
     + abertas.map(cartaoTarefa).join("")
@@ -668,7 +675,7 @@ function renderNovoCliente(){
       </div>
       <div class="form-linha" style="justify-content:space-between"><button class="btn-mini btn-sec" onclick="_ncl.etapa=1;renderNovoCliente()">Voltar</button>
         <button onclick="criarCliente()" title="Concluir cadastro">Concluir<span class="sr-only"> cadastro</span></button></div>
-      <p style="font-size:12px;color:var(--cinza);margin-top:8px">O cliente vai à lista Escritório e ${esc(quemAvisaClienteNovo().map(x=>x.nome.split(" ")[0]).join(", ")||"os advogados")} recebem a menção para abrir o atendimento.</p>
+      <p style="font-size:12px;color:var(--cinza);margin-top:8px">O cliente vai à lista Escritório.</p>
     </div>` : `
     <div class="caso ncl-larga">${passos}
       ${_ncl.nomeBusca ? `<p class="ncl-da-busca">Nome trazido da pesquisa: <b>${esc(_ncl.nomeBusca)}</b>. Na etapa 2, o nome do CNIS tem preferência.</p>` : ""}
@@ -1368,6 +1375,7 @@ async function lerMencao(id){
   montarSidebar(); render();
 }
 async function criarMencoes(texto, casoId, andamentoId, extras, conversaId){
+  return;   // F1483 · as menções saíram; o banco também recusa as que não são avisos mantidos
   const ids=new Set((extras||[]).filter(id=>id!==eu.id));
   const casados=new Set();
   equipeAtiva().forEach(co=>{ if(co.id===eu.id) return;

@@ -520,7 +520,6 @@ function renderDash(){
     <div class="card"><h4>Vendas em andamento</h4><div class="num">${D.leads.filter(l=>!["fechado","perdido"].includes(l.etapa)).length}</div></div>
     <div class="card"><h4>✅ Concedidos</h4><div class="num" style="color:var(--verde)">${D.casos.filter(k=>k.resultado==="deferido").length}</div></div>
     <div class="card"><h4>Taxa de êxito (com resultado)</h4><div class="num">${(()=>{const r=D.casos.filter(k=>["deferido","indeferido","acordo"].includes(k.resultado));return r.length?Math.round(100*r.filter(k=>k.resultado!=="indeferido").length/r.length)+"%":"—";})()}</div></div>
-    <div class="card"><h4>Menções pendentes (minhas)</h4><div class="num" style="color:var(--laranja)">${mencoesRecentes().length}</div></div>
     <div class="card"><h4>A receber (lançado)</h4><div class="num" style="color:var(--verde);font-size:22px">${moeda(recebiveis)}</div></div>
     <div class="card" style="grid-column:1/-1"><h4>Andamentos por colaborador: últimos 30 dias</h4>
       ${barras(Object.entries(porAutor).sort((a,b)=>b[1]-a[1]))}</div>
@@ -1035,7 +1034,7 @@ async function notificarLembrete(t, c, txt){
 }
 function cliqueNoAviso(d){
   if(d && d.crm==="zap"){ if(d.conversa) abrirConversaDaMencao(d.conversa, d.acao, d.mensagem); else { visao="whatsapp"; render(); } return; }
-  if(d && d.crm==="mencao"){ irPara("mencoes"); return; }
+  if(d && d.crm==="mencao"){ irPara(visaoAvisos()); return; }
   if(d && d.crm==="portais"){ irPara("portais"); return; }   // F989
   if(!d || d.crm!=="lembrete") return;
   if(d.acao==="concluir") concluirDeVez(d.tarefa);

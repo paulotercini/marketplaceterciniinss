@@ -114,26 +114,12 @@ FIX.andamentos.push({ id: AND1, caso_id: CASO1, autor_id: EU2, origem: "app",
   conf("registrou e desarmou (o próximo comentário não é resposta)",
     (await p.evaluate(() => respondeA)) === null);
 
-  // 3) o @ com menu — e a menção que não é ninguém avisa
-  await p.evaluate(() => menuArroba({ preventDefault(){}, stopPropagation(){}, clientX: 400, clientY: 300 }));
-  await p.waitForTimeout(200);
-  conf("o menu do @ lista os colegas (sem eu mesmo)",
-    (await p.evaluate(() => document.querySelectorAll("#menu-arroba .mm-it").length)) === 2);
-  await p.click('#menu-arroba .mm-it >> text=Marcos');
-  await p.waitForTimeout(200);
-  conf("o clique insere @Marcos no texto",
-    /@Marcos\s$/.test(await p.inputValue("#and-texto")));
+  // 3) F1483 · as menções saíram: o @ não cria menção e o compositor não tem o botão @
+  conf("o compositor não tem o botão @", !(await p.evaluate(() => [...document.querySelectorAll(".esc-ic")].some(b => b.textContent.trim() === "@"))));
   escritos.length = 0;
   await p.evaluate(caso => criarMencoes("@Marcos confere isso, por favor", caso, null, []), CASO1);
   await p.waitForTimeout(400);
-  conf("a menção ao Marcos é criada",
-    escritos.some(x => x.t === "mencoes" && x.corpo.para_id === EU2));
-  escritos.length = 0;
-  await p.evaluate(caso => criarMencoes("@Zenobio confere isso", caso, null, []), CASO1);
-  await p.waitForTimeout(400);
-  conf("@ que não é ninguém da equipe: avisa e NÃO cria menção",
-    /não é ninguém da equipe/.test(await aviso()) &&
-    !escritos.some(x => x.t === "mencoes"));
+  conf("o @Marcos não cria menção", !escritos.some(x => x.t === "mencoes"));
 
   // 4) a anotação do atendimento na língua do composer
   await p.evaluate(() => fecharFicha(false));

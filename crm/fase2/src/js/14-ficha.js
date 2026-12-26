@@ -543,14 +543,7 @@ async function notaDoAtendimento(cliId){
   try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos})}); }
   catch(e){ return aviso("Não foi possível guardar a anotação — tente de novo"); }
   c.campos = campos; ta.value = ""; anImpPoe(ta, false); if(imp) await estrelaSincronizar(cliId);
-  // @nome vira menção presa ao cliente (sem a coluna cliente_id, vai sem ela)
-  const alvos = equipeAtiva().filter(co=>co.id!==eu.id && new RegExp("@"+(co.nome||"").split(" ")[0]+"\\b","i").test(t));
-  for(const co of alvos){
-    const corpo = {de_id:eu.id, para_id:co.id, cliente_id:cliId, texto:`${c.nome}: ${t.slice(0,200)}`};
-    await api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)})
-      .catch(()=>{ delete corpo.cliente_id; return api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)}).catch(()=>{}); });
-  }
-  aviso(`Anotação guardada${alvos.length?` — ${alvos.map(x=>x.nome.split(" ")[0]).join(", ")} avisado(s)`:""}`, false);
+  aviso("Anotação guardada", false);   // F1483 · o @ não cria mais menção
   repintarFicha();
 }
 // fechar a tela de atendimento: o que foi escrito na Análise de Direito é registrado antes

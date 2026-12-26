@@ -1064,7 +1064,7 @@ function renderAgendaV10(qual){
 
 ;
   document.querySelector(".meio").classList.add("lista-opc");
-  document.getElementById("conteudo-meio").innerHTML = chipsNat + cabMob + contaMob + (planej ? avisoCRPS() + blocoDecadenciaDia(col) : "")   // F1437 · a decadência em 12 meses e o aviso do CRPS passam do Meu Dia ao Planejado
+  document.getElementById("conteudo-meio").innerHTML = chipsNat + cabMob + contaMob + (planej ? avisoCRPS() + blocoDecadenciaDia(col) : avisosDoDia())   // F1437 · a decadência em 12 meses e o aviso do CRPS passam do Meu Dia ao Planejado
     + (corpo
     || (planej?`<p class="meio-sub">Nada com data, agenda limpa.</p>`:vazioAcao(`Nada vence hoje. Para pôr um cliente no dia, ${
       celular()?"toque e segure":"clique com o botão direito"} no cartão dele e escolha Adicionar ao Meu Dia.`,"Planejado","irPara('planejado')")));
@@ -1222,7 +1222,7 @@ async function gravarLote(s, nota){
 function lotePassar(){
   const n = casosDaSel().length; if(!n) return aviso("Nenhum caso aberto na seleção");
   caixa(`<h3 style="margin:0 0 6px">Passar ${n} ${n===1?"caso":"casos"}</h3>
-    <p class="meio-sub">A pessoa escolhida entra como responsável e recebe uma menção por cliente; quem passa sai. As datas não mudam.</p>
+    <p class="meio-sub">A pessoa escolhida entra como responsável; quem passa sai. As datas não mudam.</p>
     <div class="desp-quem">${equipeAtiva().filter(c=>c.id!==eu.id).map(c=>`<button type="button" class="btn-mini" onclick="lotePassarA('${c.id}')">${esc(c.nome.split(" ")[0])}</button>`).join("")}</div>`);
 }
 // a pessoa entra como responsável e quem passava (eu, ou quem estava atribuído) sai; devolve o desfazer, ou null se não gravou

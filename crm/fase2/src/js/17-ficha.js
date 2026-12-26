@@ -1043,7 +1043,7 @@ function alarmeCardHtml(l, c, al){
     <p>A aposentadoria começa no dia do pedido (Lei 8.213/91, arts. 49 e 54; quem é empregado e sai do emprego tem 90 dias): cada mês sem pedir são ${moedaBR(al.valor)} a menos${al.estimado ? " (estimado no salário mínimo)" : al.analise ? ` (valor da análise de ${fmt(al.analise.data_analise)})` : ""}, ${moedaBR(al.porDia)} por dia${al.dias ? `; desde ${fmtBarra(al.desde)} já são cerca de ${moedaBR(al.perdido)}` : ""}.</p>
     <p><b>Próximo passo, hoje (${fmtBarra(hoje())}):</b> ligar para ${esc((c.nome||"").split(" ")[0])}, abrir o atendimento por este card e protocolar no mesmo dia; a data do pedido é a que conta, e o documento que faltar o INSS pede por exigência.${falta.length ? ` Para protocolar, falta: ${esc(falta.join(", "))}.` : ""}</p>
     <span class="card-acoes"><button class="btn-mini forte" onclick="abrirAtendimentoDoCard('${c.id}','${l.id}')" title="abre o atendimento ligado a este card, na Identificação em tela cheia">${pcLig ? "Continuar o atendimento" : "Abrir atendimento"}</button>
-      <button class="btn-mini" onclick="passarAoAdvogado('${c.id}','${l.id}')" title="menção ao advogado e tarefa para hoje">Passar<span class="sr-only"> ao advogado</span></button></span>
+      <button class="btn-mini" onclick="passarAoAdvogado('${c.id}','${l.id}')" title="tarefa para hoje ao advogado">Passar<span class="sr-only"> ao advogado</span></button></span>
   </div>`;
 }
 // F236 · o recado do direito alcançado tem destinatário: menção ao advogado e tarefa para hoje (quem atende no balcão passa

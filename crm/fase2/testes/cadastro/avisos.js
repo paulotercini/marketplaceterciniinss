@@ -133,29 +133,7 @@ FIX.casos.push({ ...FIX.casos[0], id: CASO_BPC, cliente_id: CLI_VAZIO, fase: "in
   conf(`a escolha gravada substitui o padrão (${JSON.stringify(quem2)})`,
     quem2.length === 1 && quem2[0] === "Ingrid Inventada");
 
-  // ── 3. a tela de Configurações mostra e grava a escolha ──────────────────
-  // o caso criado deixou o cliente com dois ativos, e o modal "escolher
-  // processo" ficou por cima da tela (trava conhecida, cowork/04)
-  await p.evaluate(() => {
-    const m = document.getElementById("modal");
-    if (m) { m.style.display = "none"; m.innerHTML = ""; }
-    fecharFicha(false);
-    D.config.delete("avisar_caso_novo"); visao = "config"; render();
-  });
-  await p.waitForTimeout(700);
-  const marcados = await p.evaluate(() =>
-    [...document.querySelectorAll("[data-casonovo]")].map(x => ({ id: x.dataset.casonovo, on: x.checked })));
-  conf(`Configurações marca os advogados, não a estagiária (${marcados.filter(x => x.on).length} de ${marcados.length})`,
-    marcados.length === 3 && marcados.filter(x => x.on).length === 2
-    && marcados.find(x => x.id === ADV).on && !marcados.find(x => x.id === EST).on);
-  escritos.length = 0;
-  await p.click(`[data-casonovo="${EST}"]`);
-  await p.waitForTimeout(600);
-  const cfg = escritos.find(x => x.t === "config_app");
-  conf(`marcar mais alguém grava os três na chave (${cfg && cfg.corpo.valor.split(",").length})`,
-    cfg && cfg.corpo.chave === "avisar_caso_novo"
-    && cfg.corpo.valor.split(",").sort().join() === [EU, ADV, EST].sort().join());
-  await (await p.$("#conteudo-meio")).screenshot({ path: path.join(__dirname, "f10-config.png") });
+  // ── 3. F1483 · a escolha de quem recebe o caso novo saiu das Configurações, com as menções
 
   console.log("=== avisos (F10, 2ª metade) ===");
   ok.forEach(([n, v]) => console.log((v ? "PASSOU  " : "FALHOU  ") + n));

@@ -128,7 +128,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForTimeout(400);
   conf("no nível 0, a tela inicial é a Agenda do Google", (await nivel()) === "0" && await p.evaluate(() => visao) === "agendaq");
   const itens = await p.evaluate(() => [...document.querySelectorAll(".lista-item")].filter(e => e.offsetParent !== null).map(e => e.dataset.v));
-  conf(`a barra mostra as Menções, a Agenda e os Clientes e Minhas Tarefas (REC-09, F1481) (${itens.join(", ")})`, itens.join() === "particulares,mencoes,agendaq,clientes");
+  conf(`a barra mostra a Agenda e os Clientes e Minhas Tarefas (REC-09, F1481) (${itens.join(", ")})`, itens.join() === "particulares,agendaq,clientes");
   conf("F396 · no nível 0 o Novo Cliente e a anotação rápida somem", !(await vis("#btn-v10-cli")) && !(await vis("#btn-v10-anotar")));
   await p.evaluate(() => irNovoCliente()); await p.waitForTimeout(300);
   conf("F396 · nem pelo atalho o nível 0 abre o Novo Cliente", await p.evaluate(() => visao) !== "novocliente");
@@ -148,7 +148,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForTimeout(400);
   conf("no nível 1, o html leva data-nivel=1 e a tela inicial é a Agenda", (await nivel()) === "1" && await p.evaluate(() => visao) === "agendaq");
   const itens1 = await p.evaluate(() => [...document.querySelectorAll(".lista-item")].filter(e => e.offsetParent !== null).map(e => e.dataset.v));
-  conf(`no nível 1 a barra mostra as Menções, a Agenda, os Clientes o WhatsApp e Minhas Tarefas (F1481) (${itens1.join(", ")})`, itens1.slice().sort().join() === "agendaq,clientes,mencoes,particulares,whatsapp");
+  conf(`no nível 1 a barra mostra a Agenda, os Clientes o WhatsApp e Minhas Tarefas (F1481) (${itens1.join(", ")})`, itens1.slice().sort().join() === "agendaq,clientes,particulares,whatsapp");
   await p.click('.lista-item[data-v="whatsapp"]'); await p.waitForTimeout(600);
   conf("o WhatsApp abre e mostra a conversa", await p.evaluate(() => visao) === "whatsapp" && await vis(".zap-conv"));
   await p.click(".zap-conv"); await p.waitForTimeout(800);
@@ -159,8 +159,6 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("a mensagem não vira andamento nem pelo atalho", !banco.escritas.slice(escAntes).some(e => e.t === "andamentos") && !(await vis(".modal-fundo")));
   conf("o painel da ficha não mostra tarefas para concluir", !(await vis("#zap-painel .zp-tarefas")));
   await p.screenshot({ path: path.join(OUT, "02-nivel1-whatsapp.png") });
-  await p.evaluate(() => irPara("mencoes")); await p.waitForTimeout(400);
-  conf("nas Menções do nível 1, sem Ok e Feito e sem abrir o caso, que gravam no caso", await vis(".mencao") && !(await vis(".mencao .menc-resp")) && !(await vis(".mencao .btn-mini.forte")));
   await p.evaluate(() => irPara("whatsapp")); await p.waitForTimeout(400);
   await p.evaluate(id => fichaComZap(id), cX.id); await p.waitForTimeout(800);
   const abas1 = await p.evaluate(() => [...document.querySelectorAll(".menu-topo .mt")].filter(e => e.offsetParent !== null).map(e => [...e.childNodes].filter(n => !(n.classList && n.classList.contains("mt-ponto"))).map(n => n.textContent).join("").trim()));
@@ -177,7 +175,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const itens2 = await p.evaluate(() => [...document.querySelectorAll(".lista-item")].filter(e => e.offsetParent !== null).map(e => e.dataset.v));
   // F660b · o nível 2 mostra também as listas fixas (pedido do Paulo, 19.11.2026)
   const fixas2 = "fase:aposentadoria_futura,fase:conselho,fase:escritorio,fase:inss,fase:judicial,fase:marcos,fase:peticao_inicial";
-  conf(`no nível 2 a barra mostra Menções, Agenda, WhatsApp, Clientes, Minhas Tarefas (F1481) e as listas fixas (${itens2.join(", ")})`, [`agendaq,clientes,${fixas2},mencoes,novocliente,particulares,whatsapp`, `agendaq,clientes,${fixas2},mencoes,particulares,whatsapp`].includes(itens2.slice().sort().join()));
+  conf(`no nível 2 a barra mostra Agenda, WhatsApp, Clientes, Minhas Tarefas (F1481) e as listas fixas (${itens2.join(", ")})`, [`agendaq,clientes,${fixas2},novocliente,particulares,whatsapp`, `agendaq,clientes,${fixas2},particulares,whatsapp`].includes(itens2.slice().sort().join()));
   conf("no nível 2 o botão do Novo Cliente aparece", await vis("#btn-v10-cli"));
   await p.click("#btn-v10-cli"); await p.waitForTimeout(400);
   conf("o Novo Cliente abre no nível 2", await p.evaluate(() => visao) === "novocliente");

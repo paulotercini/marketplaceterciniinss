@@ -4,6 +4,7 @@ function mencionarRetorno(taId, boxId, cliId, id){
 }
 // a menção da anotação sem caso fica presa ao cliente (sem a coluna cliente_id, vai sem ela)
 async function mencionarNoCliente(cliId, texto){
+  return;   // F1483 · as menções saíram
   const c = D.cliPorId.get(cliId);
   for(const co of equipeAtiva().filter(x=>x.id!==eu.id && new RegExp("@"+(x.nome||"").split(" ")[0]+"\\b","i").test(texto))){
     const corpo = {de_id:eu.id, para_id:co.id, cliente_id:cliId, texto:`${c?c.nome+": ":""}${texto.slice(0,200)}`};

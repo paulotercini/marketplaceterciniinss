@@ -88,7 +88,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForSelector(".aq-faixa", { timeout: 15000 });
   conf("a colaboradora entra no nível 0 e cai direto na Agenda", await p.evaluate(() => meuNivel() === 0 && visao === "agendaq"));
   const itens = await p.evaluate(() => [...document.querySelectorAll(".lista-item")].filter(e => e.offsetParent !== null).map(e => e.dataset.v));
-  conf(`o menu tem Menções, Agenda, Clientes e Minhas Tarefas (REC-09, F1481) (${itens.join(", ")})`, itens.join() === "particulares,mencoes,agendaq,clientes");
+  conf(`o menu tem Agenda, Clientes e Minhas Tarefas (REC-09, F1481, F1483) (${itens.join(", ")})`, itens.join() === "particulares,agendaq,clientes");
   conf("sem o título vazio das listas do escritório", !(await vis(".grupo:has(#grupo-fases) h3")));
   const profs = await p.$$eval("[data-aqprof]", b => b.map(x => x.dataset.aqprof));
   conf(`dá para ver Paulo, Marcos, Amanda e a Completa (${profs.join(", ")})`, profs.join() === "paulo,marcos,amanda,todos");
@@ -267,7 +267,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // F1475 · no celular o índice fica numa linha que rola de lado dentro dela; a página não rola de lado
   conf("no celular o índice fica numa linha, sem a página rolar de lado", await p.evaluate(() => { const n = document.getElementById("cli-az"); return (!document.querySelector(".app.celular") || n.getBoundingClientRect().height < 50) && document.documentElement.scrollWidth <= window.innerWidth + 1; }));
   const barra = await p.$$eval("#barra-cel button", b => b.filter(x => x.offsetParent !== null).map(x => x.dataset.cel));
-  conf(`no celular a barra de baixo é Agenda, Clientes, Buscar e Menções (${barra.join(", ")})`, barra.join() === "agendaq,clientes,busca,mencoes" && !(await vis("#fab-rapida")));
+  conf(`no celular a barra de baixo é Agenda, Clientes e Buscar (F1483) (${barra.join(", ")})`, barra.join() === "agendaq,clientes,busca" && !(await vis("#fab-rapida")));
   conf("os ícones da barra são desenhados, não emoji", await p.evaluate(() => [...document.querySelectorAll("#barra-cel button")].filter(b => b.offsetParent !== null).every(b => !!b.querySelector("b svg"))));
   await foto("07-indice-celular");
   await p.click('#barra-cel [data-cel="agendaq"]'); await p.waitForTimeout(300);
