@@ -15,7 +15,7 @@ Antes de melhorar a redação, identifica-se a função de cada parágrafo e mar
 
 O teste não autoriza retirar o fato, a prova, o requisito e a conta do ponto controvertido.
 
-**A redação de peça segue um manual único**, que prevalece em conflito: `_base-conhecimento-inss/skills/peticao-previdenciaria/references/ESTILO-MODELO.md`. Regra nova de redação altera esse arquivo e nunca cria outra skill. Chat, parecer e relatório seguem `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+**A redação de peça segue um manual único**, que prevalece em conflito: `_base-conhecimento-inss/skills/peticao-previdenciaria/references/ESTILO-MODELO.md`. Regra nova de redação altera esse arquivo e nunca cria outra skill. Chat, parecer e relatório seguem `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`. Todo texto em português, resposta de chat incluída, atende à skill `revisao-gramatical`, em conferência silenciosa.
 
 ## Regras de leitura (contexto)
 

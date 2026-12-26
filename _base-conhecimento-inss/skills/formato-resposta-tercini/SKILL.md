@@ -92,3 +92,4 @@ Esta skill não consulta fonte nova. Cada dado da tabela vem dos autos, do CNIS,
 4. Nenhuma célula traz dado deduzido, e o ausente está como "Não localizado".
 5. Após a tabela há no máximo três frases, sem rótulo com dois-pontos.
 6. Nenhum substantivo aparece sem o complemento que lhe dá sentido ("cessação do benefício", e não "cessação"), também na célula e no título.
+7. A resposta atende à `revisao-gramatical` (frase completa, vírgula, ambiguidade, crase, concordância e regência), sem mencionar a conferência.

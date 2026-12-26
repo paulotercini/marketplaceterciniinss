@@ -153,7 +153,7 @@ A regra vale para o chat, para o Cowork e para o relatório dos agentes ao titul
 `base-revisao-peticao-aprofundada`, Camada 6, para a aferição em peça judicial.
 `base-peticao-previdenciaria-padrao-visual` para a síntese e o Visual Law.
 `transcricao-atendimento` para o teste dos quatro elementos.
-`humanizador-tedson` para a passada final em todo texto em português.
+`humanizador-tedson` para a passada final em todo texto em português, seguida da `revisao-gramatical`, que confere a língua e o sentido em parecer, relatório, mensagem a cliente e resposta de chat. No chat, a conferência é silenciosa.
 
 ## Redação da peça
 

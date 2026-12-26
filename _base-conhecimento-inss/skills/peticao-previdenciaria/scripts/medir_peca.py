@@ -43,6 +43,14 @@ VOCAB_TROCAR = [(r'(?i)\bposto que\b', 'posto que é concessivo; para causa, por
     (r'(?i)\b(?:havia|haviam|tinha|tinham)\s+chegado\b|\bcheg(?:ou|aram)\b', 'coloquial; foi interposto, foi protocolado ou foi apresentado'),
     (r'(?i)\bmand(?:a|am|ou|aram)\b', 'coloquial; a norma determina, dispõe ou estabelece'),
     (r'\bJunta\b(?!\s+de\s+Recursos)|\bCâmara\b(?!\s+de\s+Julgamento)', 'órgão reduzido; Junta de Recursos ou Câmara de Julgamento, por extenso')]
+# Onda 216 (26/12/2026), erros de forma fixa da skill revisao-gramatical, fora de trecho entre aspas.
+# Crase em geral, vírgula, ambiguidade e coesão dependem de leitura e ficam com a skill.
+GRAMATICA_TROCAR = [(r'(?i)\bà partir\b', 'a partir, sem crase'), (r'(?i)\bhouveram\b', 'houve, impessoal'),
+    (r'(?i)\bfazem (?:mais de |cerca de |quase )?(?:\d+|um|uma|dois|duas|três|quatro|cinco|seis|sete|oito|nove|dez|\w+nta|vinte|muitos|alguns) (?:anos|meses|dias|semanas)\b', 'faz, impessoal'),
+    (r'(?i)\b(?:vai|vão|irá|irão) estar \w+ndo\b', 'gerundismo; futuro simples'), (r'(?i)\ba nível d[eoa]s?\b', 'em nível de, no âmbito de ou nada'),
+    (r'(?i)\bhá (?:[\w/]+ ){1,3}(?:anos?|m[eê]s(?:es)?|dias?|semanas?) atrás\b', 'pleonasmo; há dois anos'), (r'(?i)\beis que\b', 'porque ou uma vez que'),
+    (r'(?i)\bà medida em que\b|\bna medida que\b', 'à medida que (proporção) ou na medida em que (causa)'),
+    (r'(?i)\bhaja visto\b', 'haja vista'), (r'(?i)\btratam-se de\b', 'trata-se de')]
 # Onda 196 (11/12/2026), regra primordial da prova: conclusão sem prova e conceito sem o caso
 DOC_RX = r'(?i)(\bID\s*\d|em anexo|\bfls?\.\s*\d|laudo|\bPPP\b|perfil profissiogr|LTCAT|\bCNIS\b|CTPS|carteira de trabalho|\bCAT\b|comunicação de acidente|relatório|atestado|exame|resson[âa]ncia|tomografia|processo administrativo|comunicação de decisão|carta de|certidão|contrato|nota fiscal|autodeclaração|declaração|prontuário|receitu|documento|\bse[çc][ãa]o \d|\bitem \d)'
 CONCLUSAO_RX = r'(?i)\b(rest(?:a|am|ou|aram) (?:demonstrad|comprovad)\w*|(?:está|estão|foi|foram|ficou|ficaram) (?:demonstrad|comprovad)\w*|(?:comprovad|preenchid|satisfeit)[oa]s? (?:tod[oa]s )?(?:os|as) requisitos|faz jus a[o]?s? benefício|direito (?:está|resta) (?:demonstrado|comprovado))'
@@ -119,6 +127,10 @@ def medir(md, tipo, extensao_livre=False):
         for rx,troca in VOCAB_TROCAR:
             m=re.search(rx, p)
             if m: achados.append(('MENOR', f'"{m.group(0)}" em "{sec}". Vocabulário do manual (seção 10), {troca}.', p[:110]))
+        sem_aspas=re.sub(r'["“][^"”]*["”]', '', p)
+        for rx,troca in GRAMATICA_TROCAR:
+            m=re.search(rx, sem_aspas)
+            if m: achados.append(('MENOR', f'"{m.group(0)}" em "{sec}". Gramática (revisao-gramatical), {troca}.', p[:110]))
     # 3b. regra primordial da prova (Onda 196): conclusão sem prova e parágrafo de conceito sem o caso
     for sec,p in ps:
         if re.search(LISTA_RX, sec) or re.search(DOC_RX, p): continue
