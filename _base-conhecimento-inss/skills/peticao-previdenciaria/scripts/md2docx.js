@@ -21,6 +21,7 @@
    Onda 180: exige peca.cadeia.md ao lado de peca.md (Fase 2-A); sem ele, sai com código 3.
    Onda 205: exige também peca.controversia.md (PONTOS CONTROVERTIDOS) e o bloco ADERÊNCIA À CONTROVÉRSIA no peca.cadeia.md.
    Onda 219: exige no mapa o bloco CONVENCIMENTO (skill convencimento-juridico).
+   Onda 220: exige peca.revisao.md (REVISÃO APROFUNDADA e MEDIÇÃO FINAL com PASSA), gravado na etapa 3.
 */
 const fs=require('fs');
 const {Document,Packer,Paragraph,TextRun,ImageRun,Table,TableRow,TableCell,AlignmentType,WidthType,BorderStyle,ShadingType,Header,Footer,VerticalAlign,PageBreak}=require('docx');
@@ -82,7 +83,12 @@ if(!rest.includes('--sem-cadeia')){
   if(!/^\W*CONVENCIMENTO\b/m.test(ct)) falta.push('o bloco CONVENCIMENTO em '+contFile+', da skill convencimento-juridico (uma linha "Aplicação direta" basta no ponto que se resolve por conta ou por tese vinculante)');
   if(!/ADERÊNCIA À CONTROVÉRSIA/.test(c)) falta.push('o bloco ADERÊNCIA À CONTROVÉRSIA, do agente revisor-cadeia-do-pedido');
   if(/^@endereco:.*Catanduva/im.test(md)&&!/LINGUAGEM DO JUÍZO/.test(c)) falta.push('o bloco LINGUAGEM DO JUÍZO, do agente juiz-catanduva');
-  if(falta.length){console.error('Conversão bloqueada. Falta em '+cadeiaFile+': '+falta.join('; ')+'. Rode a Fase 2-A da peticao-previdenciaria, aplique as correções no .md e grave o relatório. Use --sem-cadeia apenas em documento que não seja peça.');process.exit(3);}
+  // Onda 220: a revisão e o ajuste do tamanho ficavam para depois do .docx e não eram feitos sem novo pedido.
+  const revFile=inFile.replace(/\.md$/i,'')+'.revisao.md';
+  const rv=fs.existsSync(revFile)?fs.readFileSync(revFile,'utf8'):'';
+  if(!/REVISÃO APROFUNDADA/.test(rv)) falta.push('o bloco REVISÃO APROFUNDADA em '+revFile+', da skill base-revisao-peticao-aprofundada');
+  if(!/^\W*MEDIÇÃO FINAL\W+PASSA\b/m.test(rv)) falta.push('a linha "MEDIÇÃO FINAL: PASSA" em '+revFile+', com o resultado do medir_peca.py depois da última correção');
+  if(falta.length){console.error('Conversão bloqueada. Falta, ao lado de '+inFile+' ('+cadeiaFile+' e demais arquivos): '+falta.join('; ')+'. Rode as etapas 2-A e 3 da peticao-previdenciaria, aplique as correções no .md e grave os relatórios. Use --sem-cadeia apenas em documento que não seja peça.');process.exit(3);}
 }
 const blocos=md.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean);
 const children=[];
