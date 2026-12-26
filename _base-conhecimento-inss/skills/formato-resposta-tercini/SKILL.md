@@ -91,3 +91,4 @@ Esta skill não consulta fonte nova. Cada dado da tabela vem dos autos, do CNIS,
 3. Toda tabela tem duas ou mais linhas e duas ou mais colunas, até cinco colunas e quinze palavras por célula.
 4. Nenhuma célula traz dado deduzido, e o ausente está como "Não localizado".
 5. Após a tabela há no máximo três frases, sem rótulo com dois-pontos.
+6. Nenhum substantivo aparece sem o complemento que lhe dá sentido ("cessação do benefício", e não "cessação"), também na célula e no título.
