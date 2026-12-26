@@ -77,8 +77,6 @@ Quarto, em ação previdenciária com isenção de custas, art. 129, parágrafo 
 
 Endereçamento e qualificação em uma linha cada.
 
-Tempestividade em uma frase, data da intimação e prazo.
-
 Bloco do vício 1. Trecho viciado citado entre aspas, com o ID (no CRPS, a folha), ao lado do ponto suscitado e do ID onde foi suscitado. Explicação objetiva do defeito em duas ou três frases, dizendo por que o ponto muda o resultado. Pedido de saneamento. Nenhuma lei se transcreve, e o art. 1.022 do CPC (no CRPS, o art. 92 do Regimento Interno) entra por remissão (Onda 184).
 
 Bloco do vício 2, se houver, na mesma forma.

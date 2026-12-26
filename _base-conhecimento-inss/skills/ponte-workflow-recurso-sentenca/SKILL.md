@@ -58,11 +58,11 @@ Acionar `peticao-previdenciaria` para a peça e `base-peticao-previdenciaria-pad
 
 ## 3. Documentos essenciais
 
-Decisão recorrida. Comprovante de ciência e cálculo do prazo. Peças e documentos dos autos citados por ID no mapa de ataque. Acórdão paradigma quando o recurso for especial ou de uniformização.
+Decisão recorrida. Peças e documentos dos autos citados por ID no mapa de ataque. Acórdão paradigma quando o recurso for especial ou de uniformização.
 
 ## 4. Pontos críticos pró-segurado
 
-Prazo é a primeira barreira. Embargos tempestivos interrompem o prazo do recurso seguinte.
+O prazo é controlado pelo titular. Embargos tempestivos interrompem o prazo do recurso seguinte.
 
 Dialeticidade. Recurso que não enfrenta a fundamentação específica da decisão não é conhecido. Cada tópico ataca um fundamento nominado.
 

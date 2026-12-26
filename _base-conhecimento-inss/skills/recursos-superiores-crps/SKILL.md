@@ -62,7 +62,7 @@ Pareceres da Consultoria Jurídica do MPS aprovados pelo Ministro vinculam as UJ
 
 ### Estrutura Recomendada do Recurso Especial
 
-1. Admissibilidade (tempestividade, legitimidade, não alçada exclusiva, interesse)
+1. Admissibilidade (legitimidade, não alçada exclusiva, interesse)
 2. Hipótese de anulação (enquadramento preciso no art. 91, §1º)
 3. Mérito, um tópico por requisito ou vício, aberto pelo fato e pelo erro do acórdão, com título nominal sem número de artigo e a norma (legislação, decreto, IN 128, enunciados, jurisprudência) por remissão curta, cada dispositivo citado uma vez e transcrito apenas o trecho exato da norma ou do Enunciado contrariado (Onda 184; modelo em `base-recurso-crps-peca-enxuta/references/MODELO-RECURSO-ESPECIAL-ENXUTO.md`)
 4. Precedentes (art. 109, §§2º-4º)

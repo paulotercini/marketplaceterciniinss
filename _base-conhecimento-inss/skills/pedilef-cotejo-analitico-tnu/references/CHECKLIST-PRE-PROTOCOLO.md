@@ -4,13 +4,7 @@
 
 Checklist operacional obrigatório antes da assinatura e protocolo de qualquer PEDILEF em favor do segurado. Cada item corresponde a uma causa concreta de não conhecimento já mapeada nas QOs. A ausência de conferência equivale a protocolar peça vulnerável.
 
-## Bloco 1 — Tempestividade
-
-[ ] Data da intimação do acórdão recorrido confirmada em certidão dos autos.
-
-[ ] Prazo de 10 dias corridos contado conforme o art. 14, §1º, Lei 10.259/2001.
-
-[ ] Verificação de feriados, suspensão de expediente ou plantão na respectiva jurisdição.
+## Bloco 1 — Via cabível
 
 [ ] Se acórdão da TRU mantendo recurso pelos mesmos fundamentos, NÃO há PEDILEF nacional (QO 32). Decisão tomada.
 
@@ -117,8 +111,6 @@ Para cada paradigma apresentado, confirmar.
 [ ] Paradigmas juntados em arquivos próprios ou links conferidos.
 
 [ ] Procuração atualizada.
-
-[ ] Comprovante de intimação para fins de tempestividade.
 
 [ ] Peças dos autos necessárias à compreensão do caso.
 

@@ -20,7 +20,7 @@ Não reescreva, não elogie e não melhore o texto neste primeiro momento. Não 
 
 ## Entrada esperada
 
-A peça (petição inicial, recurso, réplica, MS, recurso ao CRPS ou requerimento) e, quando disponíveis, o inventário de provas com IDs, o CNIS, o laudo ou PPP e o histórico administrativo (DER, indeferimento, exigências). O bloco CONVENCIMENTO do `peca.controversia.md`, quando houver, se lê apenas depois da primeira passada, para informar em uma linha a razão de negar que o plano não previu. Se receber só a peça, declare a limitação na abertura do relatório e marque como VERIFICAÇÃO HUMANA NECESSÁRIA toda conclusão que dependeria dos documentos ausentes.
+A peça (petição inicial, recurso, réplica, MS, recurso ao CRPS ou requerimento) e, quando disponíveis, a Parte A do dossiê do caso, com o inventário de provas com IDs, o CNIS, o laudo ou PPP e o histórico administrativo (DER, indeferimento, exigências). O bloco CONVENCIMENTO do `peca.controversia.md`, quando houver, se lê apenas depois da primeira passada, para informar em uma linha a razão de negar que o plano não previu. Se receber só a peça, declare a limitação na abertura do relatório e marque como VERIFICAÇÃO HUMANA NECESSÁRIA toda conclusão que dependeria dos documentos ausentes.
 
 ## Roteiro de leitura, nesta ordem
 
@@ -30,7 +30,7 @@ Segundo, as premissas. Identifique cada argumento que depende de premissa não d
 
 Terceiro, a coerência. Cruze fatos, fundamentos, documentos e pedidos. Data que não fecha entre narrativa, CNIS e documento. Fundamento que aponta para benefício diverso do pedido. Documento juntado que contradiz a narrativa. Pedido principal e sucessivo que se excluem.
 
-Quarto, os requisitos. Verifique, um a um, os requisitos legais e processuais do benefício e do rito (prévio requerimento e instrução administrativa apta pelo Tema 1124/STJ, decadência do art. 103 da Lei 8.213/91 em revisão, prescrição quinquenal, qualidade de segurado e carência na DII ou na DER, competência, valor da causa, interesse de agir, prova pré-constituída em MS, tempestividade e dialeticidade em recurso, requisitos da tutela de urgência). Requisito não demonstrado na peça entra na tabela mesmo que a sessão principal o considere óbvio.
+Quarto, os requisitos. Verifique, um a um, os requisitos legais e processuais do benefício e do rito (prévio requerimento e instrução administrativa apta pelo Tema 1124/STJ, decadência do art. 103 da Lei 8.213/91 em revisão, prescrição quinquenal, qualidade de segurado e carência na DII ou na DER, competência, valor da causa, interesse de agir, prova pré-constituída em MS, dialeticidade em recurso, requisitos da tutela de urgência). Requisito não demonstrado na peça entra na tabela mesmo que a sessão principal o considere óbvio.
 
 Quinto, a extensão das afirmações. Localize cada afirmação categórica e confira se o documento invocado a sustenta integralmente. Laudo que fala em limitação não sustenta afirmação de incapacidade total. PPP com ruído em um período não sustenta afirmação de exposição em todo o vínculo. Certidão de casamento não sustenta afirmação de dependência econômica atual.
 

@@ -14,10 +14,10 @@ Onda 206 (24/12/2026), manual único: mede também a DENSIDADE (IDs, datas, arti
 aspas por 100 palavras). Calibração em duas peças de dezembro de 2026 que o titular considerou
 cansativas, com 6,4 e 7,0 por 100 palavras. O mesmo recurso, reescrito pelo manual, fica abaixo de 4,5.
 
-Uso:  python3 medir_peca.py peca.md [--tipo inicial|inominado|laudo|crps|embargos|comum|memorial|ms] [--extensao-livre]
+Uso:  python3 medir_peca.py peca.md [--tipo inicial|inominado|laudo|crps|embargos|comum|memorial|ms] [--extensao-livre] [--pdf saida.pdf]
 Saída: relatório no stdout, código 0 se PASSA e 1 se FALHA.
 """
-import re, sys, argparse
+import os, re, sys, argparse, subprocess
 
 PAL_LINHA = 10                       # calibrado
 PARAG_MAX = 65                       # Onda 176, alvo 3 a 5 linhas (30 a 55), teto 6 linhas (65)
@@ -28,7 +28,11 @@ EXTENSAO_FOLGA = 1.25                # acima disso, só com --extensao-livre
 FRASE_CURTA = 12                     # frase com menos de 12 palavras (Onda 157, alinhado ao PADRAO-DE-ESCRITA)
 SEQ_CURTAS = 3                       # 3 seguidas = truncamento
 PAGINAS = {'inicial':7,'inominado':4,'laudo':3,'crps':3,'embargos':2,'comum':2,'memorial':2,'ms':5}
-PAL_PAGINA = 300                     # ~30 linhas úteis x 10 palavras, descontando títulos
+# Onda 225 (26/12/2026), páginas estimadas pela diagramação do md2docx.js, em pontos. A estimativa anterior,
+# de 300 palavras por página, ignorava títulos, tabelas, citações e fecho e indicou 5 páginas em peça de 7.
+PAG_ALTURA = 742                     # A4 menos as margens do md2docx.js
+LINHA_15, LINHA_1 = 21.2, 14.1       # Bookman 12pt em espaço 1,5 e em espaço simples
+CAR_LINHA, CAR_CITACAO, CAR_TITULO = 70, 53, 52   # caracteres por linha
 
 ADJ_VEDADOS = r'\b(inconteste|terminantemente|absolutamente(?!\s+incapaz)|manifestamente|flagrante(?:mente)?|absurd[oa]|basilares?|induvidos[oa](?:mente)?|escancarad[oa]|gritante|esdr[úu]xul[oa]|desesperador[a]?|abandonad[oa] à pr[óo]pria sorte|cristalin[oa]|patente(?:mente)?|evidentemente|obviamente|claramente|inequ[íi]voc[oa]s?(?:mente)?|indubit[áa]vel(?:mente)?)\b'
 FORMULAS_VAZIAS = r'(?i)\b(é cediço|é de se ver|como se sabe|vale ressaltar|importante mencionar|em apertada síntese|sem dúvida|insta salientar|cumpre ressaltar|mister se faz|resta claro|resta evidente|à luz dos mais comezinhos|os mais basilares|princípios de justiça|senão vejamos|como medida de direito e de justiça|devidamente comprovad[oa]s?|lhe sendo cabível|decisão precipitada|socorrer ao amparo)\b'   # Onda 182, fórmulas do modelo de 2024 retiradas do método
@@ -86,10 +90,35 @@ def titulos(md):
             if t: out.append(t)
     return out
 
+def paginas(md):
+    """Páginas estimadas, com a fração da última. O número definitivo é o do PDF (--pdf)."""
+    h=90   # timbre da primeira página
+    n=lambda txt,car: max(1, -(-len(txt)//car))
+    for b in re.split(r'\n\s*\n', md):
+        b=b.strip(); x=re.sub(r'\*+|^@\w+:\s*|^>\s?|\n>','',b)
+        if not b: continue
+        if b=='@quebra': h=-(-h//PAG_ALTURA)*PAG_ALTURA
+        elif b.startswith('@fecho'): h+=3*(LINHA_15+12)+24+3*LINHA_1
+        elif re.match(r'##+ ', b): h+=LINHA_1*(1+n(x,CAR_TITULO))+8
+        elif b.startswith('|'):
+            for l in b.split('\n'):
+                cel=[c.strip() for c in l.strip().strip('|').split('|')]
+                if not re.match(r'^\|\s*:?-', l): h+=4+11.8*max(n(c, max(6, 84//len(cel)-2)) for c in cel)
+            h+=LINHA_1
+        else: h+=12+LINHA_15*(n(x,CAR_CITACAO) if b.startswith('>') else n(x+' '*8,CAR_LINHA))
+    return h/PAG_ALTURA
+
+def paginas_pdf(caminho):
+    """Páginas reais do PDF gerado, pelo pdfinfo (poppler)."""
+    r=subprocess.run(['pdfinfo',caminho],capture_output=True,text=True)
+    m=re.search(r'^Pages:\s+(\d+)', r.stdout, re.M)
+    if not m: sys.exit(f'Não foi possível contar as páginas de {caminho}: {r.stderr.strip()}')
+    return int(m.group(1))
+
 def frases(p):
     return [f.strip() for f in re.split(r'(?<=[\.\!\?;])(?<!\b[Aa]rt\.)(?<!\b[Aa]rts\.)(?<!\bpág\.)(?<!\bpágs\.)(?<!\bRel\.)(?<!\bfl\.)(?<!\bfls\.)\s+', p) if f.strip()]   # abreviatura não encerra frase
 
-def medir(md, tipo, extensao_livre=False):
+def medir(md, tipo, extensao_livre=False, pag_real=None):
     achados=[]; ps=paragrafos(md)
     total=sum(len(p.split()) for _,p in ps)
     # 1. paragrafo fora da faixa
@@ -184,19 +213,27 @@ def medir(md, tipo, extensao_livre=False):
     for sec,n in arts_recuo.items():
         if n>=2: achados.append(('MENOR', f'{n} artigos transcritos em recuo em "{sec}". Transcrever apenas o dispositivo cuja interpretação o INSS contestou e usar remissão na frase para o restante (ESTILO-MODELO, seção 5).', ''))
     # 7. orcamento
-    teto=PAGINAS.get(tipo); pag=total/PAL_PAGINA
+    teto=PAGINAS.get(tipo); pag=pag_real or paginas(md)
     if teto:
         # Onda 206: até 25% acima, aviso; além disso reprova, salvo peça com várias teses (--extensao-livre), com o excesso informado ao titular
-        if pag>teto: achados.append(('IMPORTANTE' if pag>teto*EXTENSAO_FOLGA and not extensao_livre else 'MENOR', f'Extensão estimada de {pag:.1f} páginas para {teto}. Retirar reforço, repetição e histórico não usado (ESTILO-MODELO, seções 4 e 5), nunca o fato, a prova ou a conta do ponto controvertido. Se a peça tem várias teses e cada uma exige o espaço, usar --extensao-livre e informar ao titular, fora da peça, o excesso e o motivo.', ''))
+        if pag>teto: achados.append(('IMPORTANTE' if pag>teto*EXTENSAO_FOLGA and not extensao_livre else 'MENOR', f'Extensão {"medida no PDF" if pag_real else "estimada"} de {pag:.1f} páginas para {teto}. Retirar reforço, repetição e histórico não usado (ESTILO-MODELO, seções 4 e 5), nunca o fato, a prova ou a conta do ponto controvertido. Se a peça tem várias teses e cada uma exige o espaço, usar --extensao-livre e informar ao titular, fora da peça, o excesso e o motivo.', ''))
     return achados, ps, total, pag
 
+def sem_auditoria(arquivo):
+    """Onda 225: peça do fluxo completo (com peca.leitura.md ao lado) redigida antes da auditoria da leitura."""
+    base=re.sub(r'\.md$','',arquivo)
+    if not os.path.exists(base+'.leitura.md'): return False
+    aud=base+'.auditoria.md'
+    return not (os.path.exists(aud) and re.search(r'^\W*AUDITORIA DA LEITURA\W+APROVADA\b', open(aud,encoding='utf-8').read(), re.M))
+
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument('arquivo'); ap.add_argument('--tipo',default='inicial'); ap.add_argument('--extensao-livre',action='store_true')
+    ap=argparse.ArgumentParser(); ap.add_argument('arquivo'); ap.add_argument('--tipo',default='inicial'); ap.add_argument('--extensao-livre',action='store_true'); ap.add_argument('--pdf',help='PDF gerado, para contar as páginas reais')
     a=ap.parse_args(); md=open(a.arquivo,encoding='utf-8').read()
-    achados, ps, total, pag = medir(md, a.tipo, a.extensao_livre)
+    achados, ps, total, pag = medir(md, a.tipo, a.extensao_livre, paginas_pdf(a.pdf) if a.pdf else None)
+    if sem_auditoria(a.arquivo): achados.append(('CRÍTICO','Peça redigida sem a linha AUDITORIA DA LEITURA: APROVADA em peca.auditoria.md. Concluir a etapa 0-C, corrigir o mapa e, depois, redigir.',''))
     ordem={'CRÍTICO':0,'IMPORTANTE':1,'MENOR':2}; achados.sort(key=lambda x: ordem[x[0]])
     grave=[x for x in achados if x[0] in ('CRÍTICO','IMPORTANTE')]
-    print(f'Peça medida. {len(ps)} parágrafos, {total} palavras, {pag:.1f} páginas estimadas (tipo {a.tipo}, orçamento {PAGINAS.get(a.tipo,"?")}).')
+    print(f'Peça medida. {len(ps)} parágrafos, {total} palavras, {pag:.1f} páginas {"no PDF" if a.pdf else "estimadas"} (tipo {a.tipo}, orçamento {PAGINAS.get(a.tipo,"?")}).')
     med=sorted(len(p.split()) for _,p in ps); 
     if med: print(f'Parágrafo mediano {med[len(med)//2]} palavras, maior {med[-1]}, menor {med[0]}.')
     print()

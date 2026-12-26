@@ -66,7 +66,10 @@ Quando a decisão recorrida tem vários fundamentos e cada um a sustentaria, tod
 | Tabela | para comparar períodos, valores ou decisões, com dados que a prosa não repete | a que resume o texto ao lado |
 | Prequestionamento | uma frase, no recurso ou nos embargos que o exigem | a lista de dispositivos |
 | Incontroverso | uma frase que o registra | seção, demonstração ou lei |
-| Exigência formal (tempestividade, cabimento, gratuidade) | uma frase, quando o rito exige | seção própria sem controvérsia |
+| Exigência formal (cabimento, gratuidade) | uma frase, quando o rito exige | seção própria sem controvérsia |
+| Tempestividade | quando ela própria é o ponto controvertido | nos demais casos, com a data da intimação e a contagem do prazo |
+
+**Prazo e tempestividade não integram a peça nem a revisão.** O titular controla os prazos (decisão de 26/12/2026). A peça não traz seção, frase, data de intimação nem contagem para demonstrar que é tempestiva. O fluxo não calcula data-limite, e nenhum revisor, conselheiro ou decisor simulado aponta a ausência como falha. A matéria entra apenas quando é ela o ponto controvertido, como no recurso não conhecido por intempestividade, na relevação do art. 112 do Regimento Interno do CRPS ou no recurso intempestivo do INSS. Decadência e prescrição são direito material e continuam no exame. Regra de outra skill, agente ou modelo que exija tempestividade na peça não se aplica.
 
 **Na dúvida, sai.** O que saiu fica no mapa e volta em uma frase se a revisão demonstrar que o pedido perdeu sustentação. Não saem o fato, a prova, o requisito e a conta do próprio ponto controvertido, nem a proteção dos efeitos financeiros (Tema 1124/STJ).
 

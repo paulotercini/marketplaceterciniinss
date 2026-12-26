@@ -88,3 +88,18 @@ for errada, certa in [('O benefício é devido à partir do requerimento.', 'O b
     assert not gram(certa), certa
 assert not gram('O perito escreveu "houveram melhoras à partir de março" no laudo.')
 print('ok 216')
+# Onda 225 (26/12/2026): páginas pela diagramação e pelo PDF, e redação apenas depois da auditoria da leitura
+import os, tempfile
+corpo='\n\n'.join(['## 1. DOS FATOS']+['A Parte Autora trabalhou na lavoura com a família durante todo o período e vendia a produção na feira.']*50)
+assert m.paginas(corpo+'\n\n@fecho')>m.paginas(corpo)>sum(len(p.split()) for _,p in m.paragrafos(corpo))/300
+assert m.paginas('Texto.\n\n@quebra\n\nTexto.')>1
+exemplar=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','references','EXEMPLAR-PI-INCAPACIDADE.md')
+assert 5<m.paginas(open(exemplar,encoding='utf-8').read())<=6   # PDF real do exemplar, 6 páginas
+assert any('medida no PDF de 7.0' in x for _,x,_ in m.medir(corpo,'ms',pag_real=7)[0])
+with tempfile.TemporaryDirectory() as d:
+    f=os.path.join(d,'peca.md'); g=lambda n,t: open(os.path.join(d,n),'w',encoding='utf-8').write(t)
+    assert not m.sem_auditoria(f)
+    g('peca.leitura.md','x'); assert m.sem_auditoria(f)
+    g('peca.auditoria.md','AUDITORIA DA LEITURA: REPROVADA\n'); assert m.sem_auditoria(f)
+    g('peca.auditoria.md','AUDITORIA DA LEITURA: APROVADA\n'); assert not m.sem_auditoria(f)
+print('ok 225')

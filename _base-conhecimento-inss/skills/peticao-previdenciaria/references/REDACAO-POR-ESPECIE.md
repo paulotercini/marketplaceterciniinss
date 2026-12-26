@@ -186,6 +186,24 @@ Para evitar uma conclusão baseada apenas na idade. "A idade do autor deve ser a
 
 O ganho é substituir a afirmação genérica de que o segurado "não pode mais trabalhar" por uma demonstração individualizada das limitações e das perspectivas de reabilitação.
 
+## Mandado de segurança
+
+O centro da peça é o ato, e não o benefício. A redação compara o que a autoridade fez, na página do processo administrativo, com o que a norma determinava. Pede-se a correção do processo, e não a concessão, quando a prova do direito ao benefício depender de instrução.
+
+**Ato coator e autoridade.** "O [unidade indicada no despacho] indeferiu o requerimento em [data] (processo administrativo, p. [X]). O seu chefe responde pelo ato e pode corrigi-lo." A autoridade e o foro seguem a `ms-competencia-autoridade-coatora`, seções 1 e 2.4.
+
+**Direito líquido e certo.** Redação genérica. "O INSS violou o direito líquido e certo da impetrante ao devido processo legal."
+
+Redação mais precisa. "O INSS fixou o prazo da exigência até [data] (p. [X]) e encerrou o requerimento em [data] (p. [Y]), [N] dias antes. O art. [dispositivo] permite o encerramento apenas depois de esgotado o prazo."
+
+**Documento apresentado e ignorado.** "O despacho declara que a carteira de trabalho não foi apresentada (p. [X]). Ela consta das pp. [Y] a [Z], e a relação de anexos do próprio INSS registra o recebimento em [data]."
+
+**Liminar.** Sempre incluída. O fundamento relevante se demonstra com o documento, e o risco, com o efeito concreto da demora sobre o requerimento ou a subsistência. "A liminar é reversível, porque determina apenas nova análise e não impõe pagamento."
+
+**Requerimentos.** A ordem pedida diz o que a autoridade deve fazer, em que prazo e sobre qual requerimento. Pedido de "análise justa" não se cumpre nem se executa. Pedem-se também a notificação da autoridade, a ciência do órgão de representação judicial e a vista ao Ministério Público Federal.
+
+Ressalva. Havendo ação em curso sobre o benefício, a peça a informa e delimita o objeto do mandado de segurança, sem renúncia.
+
 ## Nas demais modalidades
 
 Mantém-se a mesma estrutura, ajustando o centro da argumentação. Qual requisito está em discussão, qual prova permite reconhecê-lo e como isso altera o direito ao benefício.

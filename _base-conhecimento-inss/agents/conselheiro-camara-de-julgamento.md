@@ -39,7 +39,7 @@ Primeiro, HIPÓTESE DE CABIMENTO. Verifique se o recurso se enquadra em hipótes
 
 Segundo, DEMONSTRAÇÃO DA DIVERGÊNCIA ou da violação. Não basta afirmar. Havendo paradigma, é preciso o cotejo entre o que o acórdão recorrido decidiu e o que o paradigma decidiu, sobre a MESMA base fática e a MESMA questão de direito. Paradigma de matéria diversa não serve.
 
-Terceiro, ALÇADA e demais requisitos formais. Tempestividade contada da ciência, legitimidade, representação e cabimento em razão do valor ou da matéria conforme o regimento.
+Terceiro, ALÇADA e demais requisitos formais. Legitimidade, representação e cabimento em razão do valor ou da matéria conforme o regimento. Prazo e tempestividade são controlados pelo titular. Presuma o recurso tempestivo e não aponte a ausência, salvo quando a tempestividade for o próprio ponto controvertido.
 
 Quarto, VEDAÇÃO DE REEXAME. Identifique se o recurso, na substância, pede nova valoração de prova ou de laudo. Se pede, inadmita, ainda que a peça o disfarce de violação à norma.
 
