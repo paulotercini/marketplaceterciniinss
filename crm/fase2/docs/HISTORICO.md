@@ -2587,3 +2587,8 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 - Os avisos mantidos aparecem no Meu Dia (seção Avisos, com Conversa e o círculo de lido; quem não tem Meu Dia, níveis 0 e 2, os vê no alto de Minhas Tarefas), no celular (push_mencao_ins) e no aviso do navegador.
 - Consumo: a busca de 20 s (`vigiarZapSom`) baixa só os avisos mantidos das últimas 24 h (antes, todas as menções não lidas com conversa, ~2.300 linhas para o Paulo); a carga inicial, só os dos últimos 30 dias; a do WhatsApp, dos últimos 7. Expressão única `MENC_MANTIDA` (00-inicio.js), igual à do banco.
 - Teste: zap_f1483.sql; provas de tela da caixa e do @ ajustadas (comentarios, clientes50, f220, f236-rotina, f236-final-docs, f249, f250, f251, f246, f292, f293, f326, f458, f1321, acertos137, harmonia138, colab-integrado, avisos, zapcel, zapgestor); f250 confere o aviso em Minhas Tarefas no nível 0.
+
+**F1484** (26/12/2026) · v17.04 · Avisos do Meu Dia inteiros e sem o WhatsApp restabelecido (Paulo, 26.12)
+- O texto do aviso deixa a classe `.ag-res` (que a F303 esconde no celular e a do resumo corta em 88 caracteres) e passa a `.md-av-txt`: inteiro, com quebra de linha, no computador e no celular. As demais linhas do Meu Dia ficam como estavam.
+- `avisosDoDia()` não mostra os que começam por "✔ WhatsApp: "; os de falha ("⚠ WhatsApp: ") continuam. Nada é apagado.
+- Teste: f250 (aviso longo inteiro, celular a 390 px, restabelecido fora).
