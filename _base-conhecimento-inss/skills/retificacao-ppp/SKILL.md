@@ -161,3 +161,7 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 ## Juízo de Catanduva (Onda 179)
 
 O juízo não corrige o PPP e manda a discussão sobre o formulário à Justiça do Trabalho. A retificação, portanto, ocorre antes do ajuizamento, na empresa ou na via trabalhista. Detalhe em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 6.
+
+## Três pilares
+
+Esta skill orienta ato a redigir. Antes da redação, o direito se demonstra no mapa da `peca-fato-controvertido` e o fundamento que abre se escolhe pela `convencimento-juridico`. Depois dela, a língua se confere pela `revisao-gramatical`. A ordem das fases está na `peticao-previdenciaria`.

@@ -107,3 +107,7 @@ IBDP, defesa do tempo militar.
 Aluno-aprendiz está em `base-aluno-aprendiz`. Contagem recíproca está em `base-contagem-reciproca-rgps-rpps`. Tempo rural anterior a 1991 está em `base-tempo-rural-anterior-1991`. Conversão de tempo especial está em `base-tempo-especial-conversao`.
 
 **Skills relacionadas.** `base-cnis-acerto-indicadores`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

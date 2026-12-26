@@ -133,3 +133,7 @@ Para precedentes, acionar `precedentes-previdenciarios`.
 Regra de pedágio em `base-professor-regra-transicao-pedagio-ec103`. Regra de idade progressiva em `base-professor-regra-transicao-idade-progressiva-ec103`. Direito adquirido em `base-professor-direito-adquirido-ec20`. Educação infantil em `base-professor-educacao-infantil-lei15326`.
 
 **Skills relacionadas.** `revisao-peticao`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

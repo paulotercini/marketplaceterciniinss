@@ -85,3 +85,7 @@ Ao verificar precedentes vinculantes, acione `precedentes-previdenciarios`.
 ## O que NÃO está nesta skill
 
 Não há redação substantiva de teses. Não há enquadramento de agentes específicos. Cada tema terá skill temática própria. Esta skill é meramente o pipeline de produção editorial.
+
+## Três pilares
+
+Toda skill nova nasce com esta seção, que diz a qual pilar ela serve. A skill de conteúdo serve à demonstração do direito, e a remissão às demais se copia de outra skill `base-`. O teste `tests/test_tres_pilares.py` recusa a skill sem a seção.

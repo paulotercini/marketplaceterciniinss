@@ -114,3 +114,7 @@ O IBDP sustenta institucionalmente o direito do segurado à transparência no c�
 ## O que NÃO está nesta skill
 
 Não estão aqui o direito adquirido pré-reforma, as regras de transição ou a regra permanente, que são objeto de skills específicas. Não está aqui a revisão da vida toda em benefícios concedidos antes de 13 de novembro de 2019, objeto de skill própria. Não estão aqui as peculiaridades do benefício assistencial BPC, sem RMI pela fórmula do art. 26 EC 103.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

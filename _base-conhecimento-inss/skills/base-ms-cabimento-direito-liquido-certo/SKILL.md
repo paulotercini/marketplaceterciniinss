@@ -167,3 +167,7 @@ Para Lei do Usuário, acionar `lei-13460-usuario-servico-publico`.
 ## O que NÃO está nesta skill
 
 Competência e autoridade coatora em `ms-competencia-autoridade-coatora`. Liminar em `base-ms-liminar-art7-iii`. Decadência específica em `base-ms-decadencia-omissao-demora`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

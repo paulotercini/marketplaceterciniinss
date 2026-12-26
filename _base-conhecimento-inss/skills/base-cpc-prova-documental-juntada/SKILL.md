@@ -74,3 +74,7 @@ Para requerimento de provas, acionar `especificacao-provas`.
 Prova pericial está em `base-cpc-prova-pericial-arts464-480`. Poderes instrutórios do juiz estão em `base-cpc-instrucao-poderes-do-juiz`. O mérito do benefício está nas skills temáticas.
 
 **Skills relacionadas.** `peticao-previdenciaria`, `revisao-peticao`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

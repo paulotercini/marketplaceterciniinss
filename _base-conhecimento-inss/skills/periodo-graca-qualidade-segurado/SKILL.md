@@ -174,3 +174,7 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 ## Juízo de Catanduva (Onda 179)
 
 O juízo conta uma a uma as contribuições sem perda da qualidade de segurado ("apenas 118 recolhimentos"), não computa o benefício intercalado para as 120 (Tema 365/TNU [NÃO CONFIRMADO], adverso) e exige do contribuinte individual prova positiva da cessação involuntária da atividade (Tema 239/TNU, tese conferida no MCP Iurisprudencia, auditoria 12/12/2026). CadÚnico e auxílio emergencial não bastaram. Blocos literais em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

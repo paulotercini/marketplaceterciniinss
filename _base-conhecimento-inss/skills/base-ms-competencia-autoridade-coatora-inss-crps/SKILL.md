@@ -151,3 +151,7 @@ Detalhamento integral, com fundamentação verificada em fonte primária (PDF do
 ## O que NÃO está nesta skill
 
 Cabimento em `base-ms-cabimento-direito-liquido-certo`. Liminar em `base-ms-liminar-art7-iii`. Cumprimento em `base-ms-cumprimento-inss`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

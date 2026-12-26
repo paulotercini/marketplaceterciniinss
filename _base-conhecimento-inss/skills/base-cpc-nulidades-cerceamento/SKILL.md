@@ -86,3 +86,7 @@ Fundamentação da decisão está em `base-cpc-fundamentacao-art489`. Ônus da p
 Hipótese específica e frequente. Quesitos indeferidos antes da perícia, laudo insuficiente, esclarecimentos indeferidos e julgamento imediato. A nulidade aqui depende de dois registros feitos NO MOMENTO CERTO, o protesto ao primeiro indeferimento e a demonstração do prejuízo concreto ao segundo. Sem eles, o tribunal responde com preclusão ou ausência de prejuízo. Escada processual de cinco degraus e seis argumentos ancorados no CPC em `auditoria-laudo-pericial/references/QUESITOS-NEGADOS-E-LAUDO-INSUFICIENTE.md`.
 
 **Skills relacionadas.** `peticao-previdenciaria`, `revisao-peticao`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

@@ -2,6 +2,8 @@
 
 ## Regra primordial da redação
 
+**Três pilares, em todo texto do escritório: demonstrar o direito, escrever em português correto e convencer** (titular, 26/12/2026).
+
 O texto do escritório, peça, parecer ou resposta, passa pelo **teste da função argumentativa** antes da entrega. Para cada parágrafo, pergunta-se o que a argumentação perderia se ele fosse excluído. Se a resposta for nada, o parágrafo sai.
 
 Antes de melhorar a redação, identifica-se a função de cada parágrafo e marcam-se os que podem sair sem prejuízo à tese. Depois, confere-se se a exclusão preserva os fatos, as provas, os fundamentos e os requisitos jurídicos. Seis vícios saem sempre:
@@ -15,7 +17,7 @@ Antes de melhorar a redação, identifica-se a função de cada parágrafo e mar
 
 O teste não autoriza retirar o fato, a prova, o requisito e a conta do ponto controvertido.
 
-**A redação de peça segue um manual único**, que prevalece em conflito: `_base-conhecimento-inss/skills/peticao-previdenciaria/references/ESTILO-MODELO.md`. Regra nova de redação altera esse arquivo e nunca cria outra skill. Chat, parecer e relatório seguem `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`. Todo texto em português, resposta de chat incluída, atende à skill `revisao-gramatical`, em conferência silenciosa.
+**A redação de peça segue um manual único**, que prevalece em conflito: `_base-conhecimento-inss/skills/peticao-previdenciaria/references/ESTILO-MODELO.md`. Regra nova de redação altera esse arquivo e nunca cria outra skill. A estratégia (quem decide, onde está a dúvida e qual fundamento abre) se define antes, pela skill `convencimento-juridico`, que não contém regra de redação. Chat, parecer e relatório seguem `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`. Todo texto em português, resposta de chat incluída, atende à skill `revisao-gramatical`, em conferência silenciosa.
 
 ## Regras de leitura (contexto)
 

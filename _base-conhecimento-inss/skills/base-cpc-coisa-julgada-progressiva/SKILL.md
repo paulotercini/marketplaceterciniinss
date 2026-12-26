@@ -121,3 +121,7 @@ Para fato superveniente, acionar `base-cpc-fato-superveniente-art493`.
 Execução contra INSS em `execucao-cumprimento-previdenciario`. RPV e precatório em `base-cumprimento-sentenca-rpv-precatorio`. Dialeticidade em `execucao-cumprimento-previdenciario`.
 
 **Skills relacionadas.** `precedentes-previdenciarios`, `revisao-peticao`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

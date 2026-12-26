@@ -70,3 +70,7 @@ Para redigir, acionar `peticao-previdenciaria`.
 Apelação está em `base-cpc-apelacao-efeitos-art1013`. Requisitos da tutela estão em `base-cpc-tutela-provisoria-previdenciaria`. O mérito do benefício está nas skills temáticas.
 
 **Skills relacionadas.** `revisao-peticao`.
+
+## Três pilares
+
+Esta skill orienta ato a redigir. Antes da redação, o direito se demonstra no mapa da `peca-fato-controvertido` e o fundamento que abre se escolhe pela `convencimento-juridico`. Depois dela, a língua se confere pela `revisao-gramatical`. A ordem das fases está na `peticao-previdenciaria`.

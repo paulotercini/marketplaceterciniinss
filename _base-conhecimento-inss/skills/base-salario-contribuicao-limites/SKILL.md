@@ -126,3 +126,7 @@ IBDP, advocacia previdenciária.
 Cálculo da RMI em `base-calculo-rmi-ec103`. Complementação EC 103 em `contribuicoes-complementacao-ec103`. CNIS em `cnis-acerto-indicadores`.
 
 **Skills relacionadas.** `peticao-previdenciaria`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

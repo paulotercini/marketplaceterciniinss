@@ -4,6 +4,10 @@ Onda 133 (09/09/2026). Extraído da varredura de 343 mensagens do titular (173 d
 
 **Peça processual ou administrativa.** A redação segue um único arquivo, `peticao-previdenciaria/references/ESTILO-MODELO.md` (Manual único de redação da peça). Este padrão rege o chat, o parecer, o relatório, a anotação e a mensagem.
 
+## Os três pilares
+
+Parecer, relatório, mensagem a cliente e resposta de chat atendem aos mesmos três pilares da peça (titular, 26/12/2026). O direito se demonstra com o fato, a prova e a norma. O português se confere pela `revisao-gramatical`. O convencimento vem da ordem, com a conclusão e a providência primeiro, na linguagem de quem lê, e das técnicas da seção "Persuasão com base empírica". Na peça, vale a tabela do `ESTILO-MODELO.md`.
+
 ## Regra primordial, o teste da função argumentativa
 
 Fixada pelo titular em 10/12/2026 e reforçada em 24/12/2026. Vale para peça, parecer e resposta.

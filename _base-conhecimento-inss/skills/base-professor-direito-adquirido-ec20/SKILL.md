@@ -136,3 +136,7 @@ Para redação, acionar `peticao-previdenciaria`.
 Regras da EC 103 em `base-professor-regra-transicao-pontos-ec103`, `base-professor-regra-transicao-pedagio-ec103` e `base-professor-regra-transicao-idade-progressiva-ec103`. Educação infantil em `base-professor-educacao-infantil-lei15326`.
 
 **Skills relacionadas.** `precedentes-previdenciarios`, `revisao-peticao`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

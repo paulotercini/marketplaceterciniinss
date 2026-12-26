@@ -112,3 +112,7 @@ IBDP, advocacia previdenciária.
 Incapacidade B31/B32 está nas skills próprias. Auxílio-acidente em `auxilio-acidente-b94`. Lei de Cotas no aspecto trabalhista, em skills específicas.
 
 **Skills relacionadas.** `mandado-seguranca-previdenciario`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

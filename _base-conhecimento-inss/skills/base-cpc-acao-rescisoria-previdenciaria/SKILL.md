@@ -137,3 +137,7 @@ Para precedentes, acionar `precedentes-previdenciarios`.
 Repropositura em `coisa-julgada-previdenciaria`. Precedentes vinculantes em `precedentes-previdenciarios`. Decadência do benefício em `decadencia-revisao-previdenciaria`.
 
 **Skills relacionadas.** `revisao-peticao`.
+
+## Três pilares
+
+Esta skill orienta ato a redigir. Antes da redação, o direito se demonstra no mapa da `peca-fato-controvertido` e o fundamento que abre se escolhe pela `convencimento-juridico`. Depois dela, a língua se confere pela `revisao-gramatical`. A ordem das fases está na `peticao-previdenciaria`.

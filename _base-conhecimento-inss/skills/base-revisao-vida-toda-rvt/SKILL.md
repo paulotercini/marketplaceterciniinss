@@ -125,3 +125,7 @@ Revisão do teto está em `base-revisao-teto-buraco-negro-verde`. Revisão do IR
 ## Juízo de Catanduva (Onda 179)
 
 O juízo julga improcedente a revisão da vida toda pelo Tema 1102/STF [NÃO CONFIRMADO] e pelas ADIs 2.110 e 2.111, sem aguardar o trânsito, com dispensa de honorários pela modulação. Detalhe em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 9.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

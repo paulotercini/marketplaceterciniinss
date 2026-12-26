@@ -134,3 +134,7 @@ Para RMI, acionar `base-calculo-rmi-ec103`.
 Anexo III em `base-b94-anexo-iii-quadros`. Cessação em `base-b94-cessacao-acumulacao-vedacao`. Sequela mínima em `base-b94-sequela-minima-sumula88-tnu`. Nexo em `base-b94-nexo-acidentario-ntep`.
 
 **Skills relacionadas.** `base-precedentes-catalogo-vinculantes`, `peticao-previdenciaria`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

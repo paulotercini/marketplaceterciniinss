@@ -121,3 +121,7 @@ A Lei nº 15.497, de 04/09/2026, conversão da MP 1.369/2026, reduziu de 45 para
 O PGB NÃO cria prazo legal de decisão nem concessão automática, e afirmar isso em peça é erro que a Procuradoria desmonta. Ele entra como reforço de razoabilidade no MS por demora, e o art. 6º, § 2º, da Lei 15.201/2025 obriga relatórios trimestrais públicos com o tempo médio de atendimento, que é prova produzida pelo próprio INSS.
 
 O programa vigora até 31/12/2026, na forma do art. 8º. Detalhamento e uso em peça em `references/PGB-PRAZO-30-DIAS-LEI-15497.md`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

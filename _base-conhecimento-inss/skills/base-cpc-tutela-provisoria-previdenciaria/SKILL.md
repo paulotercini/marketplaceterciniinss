@@ -101,3 +101,7 @@ Liminar em MS em `mandado-seguranca-previdenciario`. Cumprimento de tutela em `e
 Nenhuma das 78 sentenças e decisões do juízo concedeu tutela de urgência. A implantação ocorre após o trânsito, pela CEAB-DJ e pelo PREVJUD. A tutela de urgência não entra em peça, e a liminar entra apenas no mandado de segurança (política em `peticao-previdenciaria`). No mandado de segurança, a liminar traz fundamentação autônoma do perigo. Detalhe na skill `base-juizo-catanduva`.
 
 **Skills relacionadas.** `precedentes-previdenciarios`, `revisao-peticao`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

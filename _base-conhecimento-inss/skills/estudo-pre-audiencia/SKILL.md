@@ -116,3 +116,7 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 ## Integração com outras skills
 
 `estudo-pre-pericia` é a irmã para o ato pericial, mesma etapa zero, mesmo espírito. `triagem-caso` fornece o dossiê. As skills de matéria listadas no mapa fornecem o mérito. `especificacao-provas` na fase anterior (é ela que pede a audiência com fatos controvertidos delimitados). `base-cpc-nulidades-cerceamento` quando a audiência for indeferida. Após a audiência, o relato alimenta memoriais pela `peticao-previdenciaria`.
+
+## Três pilares
+
+O texto que sai daqui demonstra cada afirmação com a prova ou a norma. Ele convence porque começa pela conclusão e pela providência, na linguagem de quem lê, conforme o `PADRAO-DE-ESCRITA.md` da `base-protocolo-operacional-escritorio`. A língua se confere pela `revisao-gramatical`.

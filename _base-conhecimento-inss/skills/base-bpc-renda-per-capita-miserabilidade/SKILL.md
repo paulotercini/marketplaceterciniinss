@@ -143,3 +143,7 @@ Para anuência ao desligamento do PBF no requerimento do BPC pela IN 54/SENARC/M
 ## O que NÃO está nesta skill
 
 Requisitos estruturais gerais estão em `base-bpc-loas-requisitos`. Impedimento de longo prazo está em `base-bpc-impedimento-longo-prazo`. Aposentadoria PCD está em `base-aposentadoria-pcd-lc142`. Procedimentos administrativos estão em `base-bpc-aposentadoria-pcd-procedimentos`. Anuência ao desligamento do PBF está em `base-bpc-pbf-anuencia-in54-2026`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

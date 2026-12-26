@@ -114,3 +114,7 @@ Ao transpor esta matéria para peça, seguir o bloco "Aposentadoria especial" de
 ## Juízo de Catanduva (Onda 179)
 
 O juízo aplica o Tema 1090/STJ [NÃO CONFIRMADO] pelo ônus do autor e, no modelo do titular, não aplicou o item III (dúvida favorável ao autor) nos casos lidos. O argumento contra o EPI apresentado apenas nos embargos foi rejeitado como rediscussão. A peça ataca o EPI na inicial, por um dos itens do Tema 1090, com prova, e pede expressamente a aplicação do item III. Blocos literais em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 5.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

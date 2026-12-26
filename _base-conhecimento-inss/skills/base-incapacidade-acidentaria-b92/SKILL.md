@@ -127,3 +127,7 @@ O IBDP sustenta institucionalmente a proteção integral em caso de acidente ou 
 ## O que NÃO está nesta skill
 
 Não está aqui o B31 genérico não acidentário, objeto de `base-incapacidade-b31-temporaria`. Não está aqui o B32 não acidentário, objeto de `base-incapacidade-b32-permanente`. Não está aqui o auxílio-acidente B94, objeto de `base-auxilio-acidente-b94-pos-reforma`. Não está aqui o detalhamento procedimental da perícia, objeto de `base-pericia-medica-federal-telepericia`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

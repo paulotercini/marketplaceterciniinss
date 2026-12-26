@@ -80,3 +80,7 @@ Ao transpor esta matéria para peça, seguir o bloco "Aposentadoria especial" de
 ## Juízo de Catanduva (Onda 179)
 
 O juízo exige o agente pelo nome, o código do decreto da época e contato habitual e permanente, e não eventual. A medida de proteção eficaz afastou o agente, e o documento ausente do requerimento administrativo levou os efeitos financeiros para a citação. Blocos literais em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 4.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

@@ -156,3 +156,7 @@ Para cumprimento em ação ordinária, acionar `execucao-cumprimento-previdencia
 ## O que NÃO está nesta skill
 
 Cabimento em `base-ms-cabimento-direito-liquido-certo`. Liminar em `base-ms-liminar-art7-iii`. Competência em `base-ms-competencia-autoridade-coatora-inss-crps`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

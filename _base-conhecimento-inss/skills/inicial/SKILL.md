@@ -83,6 +83,9 @@ final. NAO protocole, NAO envie nada, NAO sobrescreva arquivos. So prepare.
   CTC) e o que falta solicitar antes de distribuir.
 
 ## 7. Ajuste da peca (sem sobrescrever)
+- Antes do ajuste, grave ou confira o mapa `peca.controversia.md` com o bloco
+  CONVENCIMENTO (skill `convencimento-juridico`). Se o plano mudar o fundamento que
+  abre ou a prova a juntar, a peca se ajusta ao plano.
 - Aplique as correcoes (citacoes, red-team, coerencia, padrao ouro/visual) e salve
   a versao ajustada como **NOVO** arquivo na subpasta `Claude`:
   `Peticao Inicial - <Cliente> - DDMMAAAA (revisada)`. Preserve o original.
@@ -171,3 +174,7 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 ## Cadeia de cada pedido (regra permanente, 12/10/2026)
 
 Toda peça produzida com esta skill passa, antes da entrega, pela conferência individual de cada pedido, ligando pedido, fatos, provas por ID, cálculo ou critério e conclusão jurídica, com correção pontual e sem reescrever a peça. Protocolo em `base-revisao-peticao-aprofundada/references/CADEIA-DO-PEDIDO.md` e Fase 2-A da `peticao-previdenciaria`.
+
+## Três pilares
+
+Esta skill orienta ato a redigir. Antes da redação, o direito se demonstra no mapa da `peca-fato-controvertido` e o fundamento que abre se escolhe pela `convencimento-juridico`. Depois dela, a língua se confere pela `revisao-gramatical`. A ordem das fases está na `peticao-previdenciaria`.
