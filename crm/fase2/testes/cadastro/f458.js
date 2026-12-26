@@ -99,7 +99,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("fechar pelo ‹ desarma o voltar", !e.ficha && !e.armado);
 
   // 4 · outra lista: o voltar leva à lista inicial
-  await p.evaluate(() => irPara("mencoes")); await p.waitForTimeout(500);
+  await p.evaluate(() => irPara("whatsapp")); await p.waitForTimeout(500);   // F1483 · a caixa Menções saiu
   conf("outra lista arma o voltar", (await estado(p)).armado);
   await p.goBack(); await p.waitForTimeout(600);
   conf("voltar leva ao Meu Dia", (await estado(p)).visao === "meudia");

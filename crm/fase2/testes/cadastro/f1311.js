@@ -41,14 +41,14 @@ const CONV = { id: "d5990000-0000-0000-0000-000000001295", telefone: "5500000000
   const r5 = await p.evaluate(() => !!document.querySelector('a.pular-conteudo[href="#principal"]') && !!document.getElementById("principal")
     && [...document.querySelectorAll("button[title]")].filter(b => !/[\p{L}\d]/u.test(b.textContent||"")).every(b => b.getAttribute("aria-label")));
   // F1328 · titular com até 8 telas à vista; Análise de Direito no "Mais"; Clientes e Importante à vista
-  const r6 = await p.evaluate(() => { const vis=[...document.querySelectorAll("#grupo-dinamicas > .lista-item, #grupo-visoes > .lista-item")].map(e=>e.dataset.v);
-    return vis.length<=8 && vis.includes("clientes") && vis.includes("importante") && !!document.querySelector('#grupo-mais [data-v="direito"]'); });
+  const r6 = await p.evaluate(() => { const vis=[...document.querySelectorAll("#grupo-dinamicas .lista-item, #grupo-visoes > .lista-item")].map(e=>e.dataset.v);
+    return (temaV10() ? !!document.getElementById("grupo-listas-esc") : vis.length<=8) && vis.includes("clientes") && vis.includes("importante") && !document.querySelector('.sidebar [data-v="direito"]') && !document.querySelector('.sidebar [data-v="rotinas"]'); });   // F1478 · sem Análise de Direito e sem Organizacional no menu
   const ok = r1 && r2 && r3 && r4 && r5 && r6 && !er.length;
   console.log((r1?"✔ ":"✘ ") + "a aba do navegador diz a tela, sem nome de cliente", t1);
   console.log((r2?"✔ ":"✘ ") + "trocar o endereço à mão leva à tela");
   console.log((r3?"✔ ":"✘ ") + "o aviso fica acima da janela aberta");
   console.log((r4?"✔ ":"✘ ") + "nenhum aviso manda rodar .sql no Supabase", er.join(" "));
   console.log((r5?"✔ ":"✘ ") + "link de salto ao conteúdo e botões de símbolo com nome acessível");
-  console.log((r6?"✔ ":"✘ ") + "menu com até 8 telas à vista e o resto em Mais visões");
+  console.log((r6?"✔ ":"✘ ") + "menu com Clientes e Importante à vista (F1480: grupos no v10), sem Análise de Direito nem Organizacional");
   await nav.close(); s.close(); process.exit(ok ? 0 : 1);
 })();

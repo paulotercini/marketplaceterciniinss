@@ -1,6 +1,6 @@
 ---
 name: base-revisao-peticao-aprofundada
-description: Revisão aprofundada de toda peça previdenciária do escritório Paulo Roberto Tercini Filho, acionada AUTOMATICAMENTE após qualquer petição, recurso, embargos, agravo, MS, contrarrazões, memorial, réplica ou manifestação gerada, e sempre que mencionar revisar, auditar, conferir, checar ou validar petição, segunda leitura, revisão antialucinação, revisão Tercini. Substitui a revisao-peticao. Protocolo antialucinação de cinco níveis, seis camadas (formal, normativa, fática, argumentativa, integridade probatória, extensão e legibilidade), severidade BLOQUEANTE, CRÍTICO, IMPORTANTE, MENOR, checklist por rito e ORDEM ÚNICA DE EXECUÇÃO dos agentes, analista-cnis, dezessete juristas, doze processualistas, decisores administrativos simulados, red-team-peticao, julgador-opositor, verificador-precedentes, black-team e passada de corte. Postura pró-segurado. NÃO use para PPP (auditoria-ppp), laudo (auditoria-laudo-pericial) nem decisão judicial (base-analise-decisao-tres-eixos).
+description: Revisão aprofundada de toda peça previdenciária do escritório Paulo Roberto Tercini Filho, acionada AUTOMATICAMENTE após qualquer petição, recurso, embargos, agravo, MS, contrarrazões, memorial, réplica ou manifestação gerada, e sempre que mencionar revisar, auditar, conferir, checar ou validar petição, segunda leitura, revisão antialucinação, revisão Tercini. Substitui a revisao-peticao. Protocolo antialucinação de cinco níveis, seis camadas (formal, normativa, fática, argumentativa, integridade probatória, leitura do julgador), severidade BLOQUEANTE, CRÍTICO, IMPORTANTE, MENOR, checklist por rito e ORDEM ÚNICA DE EXECUÇÃO dos agentes, analista-cnis, dezessete juristas, doze processualistas, decisores administrativos simulados, red-team-peticao, julgador-opositor, verificador-precedentes, black-team e retirada final. Postura pró-segurado. NÃO use para PPP (auditoria-ppp), laudo (auditoria-laudo-pericial) nem decisão judicial (base-analise-decisao-tres-eixos).
 ---
 
 # Skill Aprimorada de Revisão de Petições Previdenciárias
@@ -11,23 +11,9 @@ Esta é a versão aprimorada da skill `revisao-peticao` do escritório Paulo Rob
 
 A execução é AUTOMÁTICA e OBRIGATÓRIA após qualquer geração de peça pelas skills `peticao-previdenciaria` e `base-peticao-previdenciaria-padrao-visual`. Não depende de comando do usuário.
 
-Evolução desta versão em relação à anterior do escritório.
+**A revisão deixa a peça mais clara, nunca mais densa.** O julgador tem poucos segundos. Cada achado propõe, nesta ordem, retirar, mover, unir, reescrever com menos palavras e, por último, acrescentar. Os agentes tendem a devolver o fundamento, o documento e a data que faltaram, e raramente o que sobra. Por isso, o achado deles entra na peça apenas se mudar a decisão, e na forma de uma frase ou da substituição de um fundamento mais fraco. O critério de redação é único, o `peticao-previdenciaria/references/ESTILO-MODELO.md`, e prevalece sobre qualquer regra de texto desta skill e dos agentes.
 
-1. **Integração com base-legislacao-fontes-primarias** (Onda 31) - protocolo de 5 níveis de verificação com cruzamento literal contra os arquivos verificados de Constituição, leis, decretos, IN 128/2022 e portarias.
-
-2. **Integração com base-tnu-admissibilidade-manual** (Onda 30) - protocolos vinculantes para PUIL/PEDILEF do Manual TNU 10ª edição (24/02/2026).
-
-3. **Taxonomia corrigida das Portarias DIRBEN/INSS 990-996/2022** (Onda 32) - elimina o erro "Portaria 992 cálculo RMI" persistido entre as Ondas 23 e 30.
-
-4. **Quinta camada de auditoria** - Integridade Probatória, antes ausente.
-
-5. **Quarto nível de severidade** - BLOQUEANTE, acima de CRÍTICO.
-
-6. **Catálogo expandido para 22 anti-patterns** com exemplos pró e contra.
-
-7. **Checklists adicionais por rito** - inclui TNU, recurso administrativo CRPS e cumprimento de sentença.
-
-8. **Rotina de verificação temporal Brasil** (Onda 45) - Cruzamento automático com fuso `America/Sao_Paulo` e idioma `pt-BR` antes de protocolo. Aciona comando de sistema `TZ='America/Sao_Paulo' date` em 3 cenários críticos. (i) prazo recursal (CPC, JEF, CRPS, TNU). (ii) decadência art. 103 Lei 8.213/91 e prescrição quinquenal. (iii) cessação iminente de benefício temporário (B31, BPC, B25). Detalhamento em `references/VERIFICACAO-TEMPORAL-BRASIL.md`.
+A verificação de prazo, decadência e cessação iminente usa o fuso `America/Sao_Paulo`, na forma de `references/VERIFICACAO-TEMPORAL-BRASIL.md`.
 
 ## MOMENTO DE ATIVAÇÃO
 
@@ -45,7 +31,7 @@ A revisão segue esta sequência, sem pular etapa e sem inverter a ordem. Cada e
 
 Etapa 1. Regra Zero, cascata de verificação de toda citação (Níveis 1 a 5). Lote de três ou mais citações não confirmadas vai ao `verificador-precedentes`.
 Etapa 2. `analista-cnis`, só em peça cuja causa de pedir dependa de tempo, carência, qualidade de segurado ou salário-de-benefício. Fixa os números antes de qualquer tese.
-Etapa 3. Camadas 1 a 5 desta skill, formal, normativa, fática, argumentativa e integridade probatória, e a cadeia de cada pedido (Camada 5-A). A conferência da regra primordial da prova (Onda 196), na Camada 5, abre esta etapa, porque peça que não aborda a prova do caso não justifica as etapas seguintes.
+Etapa 3. Camadas 1 a 5 desta skill, formal, normativa, fática, argumentativa e integridade probatória, e a cadeia de cada pedido (Camada 5-A).
 Etapa 4. Juristas Conferentes, de um a três pelo tema, mais o transversal quando cabível, disparados em paralelo.
 Etapa 5. Processualistas Conferentes, de um a três pela fase, disparados na mesma mensagem da Etapa 4. Na mesma mensagem segue o `conferente-tema-1124` em toda peça que fixe ou discuta o termo inicial dos efeitos financeiros (Onda 178).
 Etapa 6. `red-team-peticao`, a contestação do INSS.
@@ -53,7 +39,7 @@ Etapa 7. `julgador-opositor`, o julgador que procura razão para não acolher, r
 Etapa 7-A. `juiz-catanduva`, na mesma mensagem da Etapa 7, em toda peça dirigida à Subseção de Catanduva (Onda 179). Simula a sentença com os critérios e as fórmulas reais do juízo e aponta os trechos fora da linguagem da unidade.
 Etapa 8. Decisor administrativo simulado, só em peça dirigida ao INSS ou ao CRPS.
 Etapa 9. `black-team`, só em peça de ALTO RISCO ou por pedido expresso, recebendo todos os relatórios anteriores.
-Etapa 10. Camada 6, aferição de extensão e passada de enxugamento sem meta, depois de recebidos todos os pareceres, porque o pipeline é aditivo e o enxugamento vem por último.
+Etapa 10. Camada 6, leitura do julgador, densidade e retirada, depois de recebidos todos os pareceres. A peça revisada não termina maior do que entrou, salvo elo ausente em pedido.
 Etapa 11. Relatório consolidado de duas páginas, com recepção dos achados pela disciplina da Onda 99 e fluxo pós-revisão.
 
 ## REGRA ZERO - PROTOCOLO ANTI-ALUCINAÇÃO DE 5 NÍVEIS
@@ -205,7 +191,7 @@ A peça que cite norma ou precedente NÃO VERIFICÁVEL em fonte primária deve s
 
 A revisão aprofundada despacha quatro frentes aos agentes do plugin, quando disponíveis na sessão.
 
-Primeiro, a leitura adversária. Antes de fechar o relatório, despachar a peça, o inventário de provas com IDs, o CNIS e o histórico administrativo ao agente `base-conhecimento-inss:red-team-peticao`. Ele simula a contestação do INSS, a Procuradoria e o voto contrário, devolve fragilidades por severidade (FATAL, GRAVE, MEDIA, MENOR) com blindagem recomendada e veredito de protocolo. A blindagem entra na peça como reforço de prova ou de fundamento positivo, nunca como parágrafo que nomeia e refuta defesa que o INSS ainda não apresentou (Onda 195). Os achados do agente entram no relatório desta skill com a severidade mapeada (FATAL vira BLOQUEANTE, GRAVE vira CRÍTICO, MEDIA vira IMPORTANTE, MENOR vira MENOR).
+Primeiro, a leitura adversária. Antes de fechar o relatório, despachar a peça, o inventário de provas com IDs, o CNIS e o histórico administrativo ao agente `base-conhecimento-inss:red-team-peticao`. Ele simula a contestação do INSS, a Procuradoria e o voto contrário, devolve fragilidades por severidade (FATAL, GRAVE, MEDIA, MENOR) com blindagem recomendada e veredito de protocolo. A blindagem entra na peça apenas quando muda a decisão, como prova ou fundamento positivo em uma frase, nunca como parágrafo que nomeia e refuta defesa que o INSS ainda não apresentou (Onda 195). Os achados do agente entram no relatório desta skill com a severidade mapeada (FATAL vira BLOQUEANTE, GRAVE vira CRÍTICO, MEDIA vira IMPORTANTE, MENOR vira MENOR).
 
 Segundo, o julgador opositor (Onda 140). Depois do red-team e antes de fechar o relatório, despachar a peça e o mesmo material ao agente `base-conhecimento-inss:julgador-opositor`. Ele não veste a pele do INSS, veste a do julgador que procura razão sustentável para NÃO acolher o pedido, e devolve, nesta ordem obrigatória, a tabela de vulnerabilidades (PONTO VULNERÁVEL, TRECHO DA PETIÇÃO, POSSÍVEL FUNDAMENTO PARA REJEIÇÃO, NÍVEL DE RISCO, O QUE PRECISO REVISAR), os três melhores fundamentos para rejeitar o pedido usando só as fragilidades da peça e dos documentos e, só então, como revisar ou fortalecer cada ponto. Na primeira passada ele não reescreve, não elogia e não melhora o texto. Conclusão que depende de informação ausente vem marcada VERIFICAÇÃO HUMANA NECESSÁRIA e NÃO se aplica sem o documento. Os achados entram no relatório desta skill com a severidade mapeada (ALTO vira CRÍTICO, e BLOQUEANTE quando o fundamento leva a extinção sem mérito ou a perda de efeitos financeiros, MÉDIO vira IMPORTANTE, BAIXO vira MENOR). Os três fundamentos de rejeição vão transcritos no relatório, porque são a lista de prioridade da correção.
 
@@ -237,10 +223,10 @@ Itens auditados:
 - Recuo de 2 cm (rito judicial) ou 4 cm (CRPS).
 - Rodapé do escritório.
 - **Dois-pontos** só antes de citação literal ou enumeração, nunca antes de miniconclusão (Onda 163).
-- Documentos referenciados por ID nas peças intermediárias, e "em anexo" na petição inicial e no mandado de segurança, sempre com emitente, data e trecho decisivo em negrito e itálico (Onda 174).
+- Documento decisivo identificado por ID nas peças intermediárias, uma vez por ponto, e "em anexo" na petição inicial e no mandado de segurança.
 - Estrutura do Método Tercini (`peticao-previdenciaria/references/METODO-PETICAO-TERCINI.md`, Onda 174). Na petição inicial, endereçamento, qualificação copiada da procuração, nome da ação centralizado, 1. DA INEXISTÊNCIA DE AÇÃO JUDICIAL COM O MESMO OBJETO, 2. DOS FATOS com a subseção do fato decisivo, 3. DO [BENEFÍCIO] com a lei transcrita apenas no dispositivo controvertido e o restante em remissão na frase (Onda 182), seções adicionais, REQUERIMENTOS na ordem do método, valor da causa pelo art. 292 do CPC, fecho "Termos em que," e "Pede deferimento." e QUESITOS quando houver perícia. Nas demais peças, o esqueleto da seção 4 do método. Desvio de ordem ou de fórmula é achado IMPORTANTE.
-- Voz do titular. "a Parte Autora", "a Autarquia Federal" depois da primeira menção na seção, virada "Entretanto, está equivocado o entendimento da Autarquia Federal, porque" e fecho do direito "Deste modo, Excelência". Os fatos ocupam a maior parte da peça, com data, documento e número, e a lei incontroversa transcrita em bloco é achado IMPORTANTE (Onda 182).
-- Linguagem do juízo (Onda 176, `peticao-previdenciaria/references/ESTILO-MODELO.md`). Em peça dirigida a Catanduva, a peça usa o vocabulário, os conectores e a sequência do bloco-modelo da matéria extraídos de 78 decisões do juízo (Onda 179, `base-juizo-catanduva`). Conferir, em silêncio, os dez pontos da auditoria do manual (padrão reproduzido, uma ideia por parágrafo, frase clara, conectores necessários, continuidade, vínculo entre fato, prova e direito, ausência de repetição, fluidez, possibilidade de redução e erro jurídico ou probatório), e reportar só o resultado. A vírgula isolada entre verbo e complemento é conferida aqui, porque o medidor não a detecta.
+- Voz do titular. "a Parte Autora", "a Autarquia Federal" depois da primeira menção na seção, virada "Entretanto, está equivocado o entendimento da Autarquia Federal, porque" e fecho do direito "Deste modo, Excelência". A lei incontroversa transcrita em bloco é achado IMPORTANTE.
+- Linguagem. Conferir a peça contra a "Leitura final" do manual e, em Catanduva, o vocabulário técnico da `base-juizo-catanduva`. A vírgula entre verbo e complemento é conferida aqui, porque o medidor não a detecta.
 
 ### Camada 2 - Conformidade Normativa
 
@@ -280,9 +266,9 @@ Cruza o conteúdo da petição com documentos anexados na conversa, CNIS quando 
 
 Verificações.
 
-- Cada afirmação fática da petição tem suporte documental por ID.
+- Cada afirmação fática tem suporte nos autos. A conferência é da revisão, e o ID entra no texto apenas no fato controvertido.
 - Datas, vínculos, valores e períodos consistentes.
-- Documentos relevantes ignorados pela petição.
+- Documento ignorado que mudaria a decisão. O que apenas confirma fato já provado não é achado.
 - Contradições entre afirmação da petição e documento.
 
 **Validação rigorosa da classificação de fatos incontroversos.** Quando a petição contiver tabela de fatos (Componente Visual Law 3), verificar se cada fato classificado como "incontroverso" atende ao critério processual estrito.
@@ -319,23 +305,23 @@ Critérios principais (ver detalhamento exaustivo no catálogo):
 20. **Petição sem seção de Efeitos Financeiros** (Tema 1124/STJ).
 21. **Discussão de matéria processual em PUIL** (novo, derivado da Onda 30 - Súmula 43/TNU).
 22. **Citação de norma sem leitura do arquivo verificado** (novo, anti-pattern anti-alucinação).
-23. **Coloquialismo ou palavra informal no corpo da peça**, incluído o Parágrafo de Realidade ("só", "chega a", "mostra", "ficou nos motivos", "está fora do rol", "na roça"). Severidade MENOR, com a troca da tabela Registro formal de `peticao-previdenciaria/references/ESTILO-MODELO.md`; o `medir_peca.py` aponta as formas já corrigidas pelo titular (12/10/2026).
-24. **Adjetivo no lugar da prova** (Onda 196, regra primordial). Severidade IMPORTANTE. A correção nomeia o documento e o dado que o adjetivo dispensava.
-25. **Parágrafo de conceito que serviria a qualquer peça** (Onda 196, regra primordial). Descrição de instituto, requisito ou princípio segundo a doutrina, sem o documento ou a conduta do caso que o preenche. Severidade IMPORTANTE, e a correção substitui o conceito pelo dado do caso ou retira o parágrafo.
-26. **Mesma conclusão repetida com outras palavras** (Onda 196, regra primordial). Severidade IMPORTANTE. A conclusão fica uma vez, no lugar em que a prova a sustenta.
-27. **Conclusão que declara o direito demonstrado sem nomear a prova** (Onda 196, regra primordial). Severidade CRÍTICA, porque entrega ao julgador a afirmação sem o fundamento. A correção acrescenta documento, ID e dado, ou a remissão expressa à seção em que estão.
+23. **Coloquialismo ou palavra informal no corpo da peça**. Severidade MENOR, com a troca da tabela da seção 10 do manual.
+24. **Adjetivo no lugar da prova**. Severidade IMPORTANTE. O adjetivo sai, e o fato fica.
+25. **Parágrafo de conceito que serviria a qualquer peça**. Severidade IMPORTANTE. A correção retira o parágrafo.
+26. **Mesma conclusão repetida com outras palavras**. Severidade IMPORTANTE. A conclusão fica uma vez.
+27. **Conclusão sem o fato que a sustenta**. Severidade CRÍTICA quando a prova não está em lugar nenhum da peça. Se já está no texto, a correção é retirar a conclusão solta.
+28. **Densidade**. Data, ID, artigo e trecho entre aspas que não mudam a decisão. Severidade IMPORTANTE, com a lista do que sai.
+29. **Reforço com o peso do principal**. Vários argumentos do mesmo tamanho para um ponto que um deles resolve. Severidade IMPORTANTE. Fica o fundamento que basta.
 
 ### Camada 5 - Integridade Probatória (NOVA)
 
 Verifica se as provas no processo são adequadamente exploradas na peça.
 
-**Conferência da regra primordial da prova (Onda 196, 11/12/2026).** Antes das demais verificações, confronta-se a peça com o inventário da prova de `peticao-previdenciaria/references/REGRA-PRIMORDIAL-PROVA.md`. Laudo médico, laudo pericial, perfil profissiográfico previdenciário, LTCAT, CAT, carteira de trabalho, CNIS e processo administrativo existentes nos autos ou na pasta do cliente e não citados na peça, sem razão registrada, são achado CRÍTICO. Seção que abre por conceito, e não pelo documento ou pelo dado que decide, é achado IMPORTANTE. Peça que poderia ser protocolada em nome de outro segurado com a troca do nome é BLOQUEANTE.
+A revisão lê toda a prova e a peça cita apenas a que decide. Documento lido e não citado é registrado no bloco FICOU DE FORA do mapa, e isso basta. É CRÍTICO o ponto controvertido sem prova e o documento omitido que mudaria a decisão. Peça que serviria a outro segurado com a troca do nome é BLOQUEANTE.
 
 Verificações.
-
-- Cada documento juntado tem referência por ID na peça.
-- Cada documento que sustenta uma tese é citado no momento da tese, não apenas listado.
-- Documentos que enfraquecem a tese estão SENDO confrontados (não escondidos).
+- Cada ponto controvertido tem o documento que o decide, indicado onde é usado.
+- Documento dos autos que contraria a tese é informado ao titular e, se a decisão ou a parte contrária o utilizou, enfrentado na peça.
 - Documentos pendentes de juntada estão sendo pleiteados.
 - Pedidos de prova (perícia, testemunhas, ofícios) estão direcionados a fatos específicos.
 - Em réplicas, a especificação de provas segue a técnica da skill `especificacao-provas`.
@@ -354,79 +340,21 @@ Esta camada é especialmente crítica em.
 
 Desde a Onda 180, a Camada 5-A despacha a peça ao agente `base-conhecimento-inss:revisor-cadeia-do-pedido` e incorpora o bloco devolvido. Quando a peça já traz o `peca.cadeia.md` da redação, a revisão confere se as correções foram aplicadas e repete o agente apenas sobre os pedidos alterados depois dele.
 
-Cada pedido é conferido sozinho, pela ligação entre o pedido, os fatos, as provas, o cálculo, o valor ou o critério, quando houver, e a conclusão jurídica. O teste é o do leitor sem retorno, que parte do pedido e encontra cada elo sem procurar informação dispersa e sem refazer conta ou raciocínio. Os defeitos são cinco, lacuna, salto lógico, fundamento genérico, prova não relacionada de forma explícita e cálculo sem demonstração. O protocolo, o que cada tipo de pedido exige, a severidade e o modelo do bloco do relatório estão em `references/CADEIA-DO-PEDIDO.md`. O elo que falta é buscado nos autos antes de ser apontado como lacuna. Regra permanente desde 12/10/2026, a Camada 5-A nunca é dispensada e suas correções pontuais são aplicadas na versão entregue sem aguardar o Passo 5, que continua valendo para os demais achados.
+Cada pedido é conferido sozinho, pela ligação entre o pedido, os fatos, as provas, o cálculo, o valor ou o critério, quando houver, e a conclusão jurídica. O teste é o do leitor sem retorno, que parte do pedido e encontra cada elo sem procurar informação dispersa e sem refazer conta ou raciocínio. Os defeitos são seis, lacuna, salto lógico, fundamento genérico, prova não relacionada, cálculo sem demonstração e elo soterrado por excesso. O protocolo, o que cada tipo de pedido exige, a severidade e o modelo do bloco do relatório estão em `references/CADEIA-DO-PEDIDO.md`. O elo que falta é buscado nos autos antes de ser apontado como lacuna. Regra permanente desde 12/10/2026, a Camada 5-A nunca é dispensada e suas correções pontuais são aplicadas na versão entregue sem aguardar o Passo 5, que continua valendo para os demais achados.
 
-### Camada 6 - Extensão de Referência e Legibilidade (Onda 120, revista na Onda 181)
+### Camada 6 - Leitura do julgador
 
-Esta camada existe porque o pipeline é aditivo. Os Juristas Conferentes, os Processualistas Conferentes e os Decisores Simulados devolvem sempre o fundamento que ficou de fora, e nunca o que sobra. Sem uma etapa que meça e retire a repetição, o crescimento da peça é o resultado natural do desenho. A medida, porém, é a compreensão do julgador, que lê uma vez só e decide, e não o número de páginas.
+Única camada que mede o que a peça causa em quem a lê. Roda por último, depois de recebidos os pareceres.
 
-#### Extensão de referência por tipo de peça (preferencial, Onda 181)
+1. **Relance.** Ler apenas a abertura de mérito, os títulos e a primeira frase de cada seção. Se não ficar claro o que se pede, o que se discute e por que procede, o achado é CRÍTICO.
+2. **Medição.** `python3 peticao-previdenciaria/scripts/medir_peca.py peca.md --tipo <tipo>`. Peça que FALHA volta à redação. O script mede densidade, extensão, frase, parágrafo, títulos, adjetivo e antecipação de defesa. A opção `--extensao-livre` depende de autorização do titular.
+3. **Retirada.** Para cada parágrafo e, dentro dele, para cada data, ID, artigo e transcrição, perguntar o que o pedido perde sem o elemento. Sem resposta, sai. **Na dúvida, sai**, e volta em uma frase se a cadeia do pedido se romper. Permanecem o fato, a prova, a conta e o requisito do ponto controvertido.
+4. **Fundamento que basta.** Por ponto, um fundamento decisivo desenvolvido. O segundo entra se for independente. Reforço sai, inclusive o trazido pelos Conferentes.
+5. **Aderência à controvérsia.** Trecho de mérito que não resolve ponto do `peca.controversia.md` é IMPORTANTE de exclusão, incontroverso em mais de uma frase é MENOR de redução, e ponto sem seção é CRÍTICO.
+6. **Voz alta.** Ler a peça uma vez, sem voltar. Cada frase que exigiu releitura é reescrita do zero. Encurtar a frase sem mudar a ideia produz texto telegráfico, que cansa tanto quanto o prolixo.
+7. **Defesa.** Argumento que já consta dos autos e não foi enfrentado é IMPORTANTE. Defesa apenas prevista sai do texto.
 
-Petição inicial, 7 páginas. Recurso inominado, 4 páginas. Manifestação sobre laudo, 3 páginas. Recurso ao CRPS, 3 páginas. Embargos de declaração, 2 páginas. Petições comuns, 2 páginas. Memorial, 2 páginas. Jurisprudência somada em toda a peça, 1 página.
-
-Desde 17/10/2026, por determinação do titular, essas medidas são **referência preferencial, e não limite obrigatório**. O teto obrigatório e a meta de corte de 20% produziam peças com fato, prova ou raciocínio retirados, que o juiz não conseguia compreender. A peça tem a extensão que a compreensão de cada pedido exige. Peça que resolve a matéria em menos páginas está certa e não se completa, e peça que precisa de mais páginas não se corta para caber.
-
-#### Como aferir
-
-A extensão se mede sobre o arquivo gerado e se informa no relatório, antes e depois da revisão, sem gerar achado por si.
-
-```bash
-soffice --headless --convert-to pdf "<arquivo.docx>" --outdir /tmp
-python3 -c "import pypdf,sys; print(len(pypdf.PdfReader(sys.argv[1]).pages))" "/tmp/<arquivo>.pdf"
-```
-
-Se a conversão falhar, a contagem de palavras do corpo serve de aproximação, com a ressalva de que é estimativa.
-
-#### Mapa de função argumentativa, regra primordial (Onda 192, 10/12/2026)
-
-Antes de propor qualquer melhoria de redação, a revisão identifica a função argumentativa de cada parágrafo e pergunta o que a argumentação perderia se ele fosse excluído. O relatório traz o mapa em lista, um item por parágrafo, com o número do parágrafo, a função (fato, prova, norma, requisito, refutação, pedido ou transição), o que se perde sem ele e a decisão de manter, fundir ou excluir.
-
-O parágrafo sem perda identificada é marcado para exclusão. Os quatro primeiros vícios da regra primordial de `PADRAO-DE-ESCRITA.md` (adjetivo no lugar da prova, parágrafo genérico, repetição disfarçada e conclusão sem demonstração) são achados com a severidade dos itens 24 a 27 da Camada 4, elevada pela regra primordial da prova (Onda 196, 11/12/2026). O quinto, o parágrafo que antecipa e refuta argumento que a contestação, o recurso e a decisão não apresentaram, é achado IMPORTANTE e sai inteiro, porque entrega ao INSS a matéria de defesa (Onda 195); a revisão confere se a prova que afasta a fragilidade consta do fundamento positivo. Marcadas as exclusões, confere-se se a peça ainda preserva fatos, provas, fundamentos e requisitos, e a passada seguinte aplica o que nunca sai.
-
-#### Passada de enxugamento, sem meta
-
-Toda peça passa por uma leitura de enxugamento antes do relatório final, sem meta de percentual. Saem apenas a repetição literal de fundamento já desenvolvido, a conclusão repetida ao fim de seção que já a trouxe, a fórmula vazia, o adjetivo de intensidade e o parágrafo de conceito que serviria a qualquer peça.
-
-O critério é o teste de exclusão da regra primordial (Onda 196). Para cada parágrafo, registra-se a função argumentativa (fato, prova, norma aplicada ao fato, refutação, cálculo, pedido) e pergunta-se se a argumentação perderia sentido sem ele. Se não perderia, o parágrafo sai.
-
-O que nunca sai. Fato ligado a prova, a prova indicada no ponto do fato, o cálculo ou a soma que sustenta o pedido, o requisito legal enfrentado, a explicação de como a norma se aplica ao caso, a transição que liga uma frase à outra, a ressalva ou o risco, e o elemento que a contestação previsível atacará. Na dúvida, o trecho fica.
-
-O enxugamento retira unidade inteira e nunca encurta frase nem desfaz conectivo, porque o encurtamento produz o texto telegráfico (Onda 138). Depois dele, a cadeia de cada pedido (Camada 5-A) é conferida de novo, e trecho cuja retirada rompe um elo volta à peça. O relatório lista o que saiu, por seção, para conferência humana.
-
-#### Conferência de persuasão (Onda 160)
-
-Depois do enxugamento, a revisão confere quatro técnicas da seção "Persuasão com base empírica" de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`. O argumento que o INSS ou a decisão apresentaram nos autos sem refutação em parágrafo próprio é achado IMPORTANTE, porque a peça perde a base de embargos por omissão. O argumento ainda não levantado, ao contrário, não se refuta na peça (Onda 195), e o parágrafo que o antecipa é achado IMPORTANTE de exclusão. O número do INSS lido antes do número do segurado na seção decisiva é achado MENOR, assim como o reconhecimento administrativo disponível nos autos e não usado como premissa. A pretensão redigida como pedido de exceção, quando cabe descrevê-la como aplicação ordinária de norma, também é achado MENOR.
-
-#### Fusão de fundamentos
-
-Por tese, um fundamento decisivo desenvolvido. Os demais entram em uma linha de menção, disponíveis para a réplica ou o recurso se o INSS os atacar, salvo quando o pedido não se compreende sem eles, caso em que se desenvolvem.
-
-Essa regra é o freio direto do efeito aditivo dos Conferentes. O retorno deles entra na peça como fundamento decisivo, se for melhor que o adotado, ou como linha de menção. Nunca como seção nova.
-
-#### Medição mecânica, primeiro (Onda 140)
-
-Antes da amostragem, rodar `python3 peticao-previdenciaria/scripts/medir_peca.py peca.md --tipo <tipo>` sobre o Markdown da peça. O script aplica o padrão calibrado, parágrafo de 20 a 65 palavras (alvo de 30 a 55), frase de até 40 palavras fora de transcrição, transição entre as frases, vocabulário do manual da Onda 176, títulos, sem sequência de frases curtas, sem adjetivo de intensidade nem fórmula vazia, dispositivo citado com explicação, documento com ID e extensão de referência, esta apenas informativa. Cada linha da saída é um achado desta camada, com a severidade que o script atribui. Peça que FALHA no script volta para a redação antes de qualquer outra camada, porque revisar prosa fora da medida é revisar o que vai ser reescrito. A amostragem abaixo cobre o que o script não mede.
-
-#### Amostragem de legibilidade
-
-Extensão dentro da referência não garante leitura fácil. Sortear três parágrafos do miolo, um da fundamentação de fato, um da de direito e um do confronto, e conferir cada um contra quatro pontos.
-
-1. O parágrafo tem de 3 a 5 linhas, com teto de 6, e suas frases se ligam pelos conectores do juízo (Onda 176, `peticao-previdenciaria/references/ESTILO-MODELO.md`).
-2. A primeira linha não resume o que as seguintes explicam (proibição do parágrafo-modelo).
-3. A abertura não é frase-decreto, e varia entre fato, data, documento por ID, norma ou consequência do parágrafo anterior.
-4. Termo técnico indispensável aparece definido em meia frase na primeira ocorrência.
-5. As frases são completas e encadeadas por conectivos. Sequência de três ou mais frases com menos de doze palavras e sem ligação entre elas é texto truncado, apontado pelo titular em 11/09/2026 como defeito tão grave quanto a prolixidade.
-6. O parágrafo argumentativo traz fato, prova por ID e norma aplicada, juntos. Faltando um dos três, o parágrafo é alegação, lista ou doutrina, e não argumento.
-7. Dispositivo legal citado vem acompanhado de uma frase que explica por que se aplica ao caso. Dispositivo listado sem essa frase é achado MENOR, e cinco ou mais na mesma seção elevam o conjunto a IMPORTANTE.
-8. Não há adjetivo de intensidade nem acusação ao julgador ou à autarquia. "Manifestamente", "absurda", "teratológica", "flagrante" e similares saem, e no lugar entra a descrição precisa do erro e da consequência.
-
-Falha em qualquer ponto gera achado, com o parágrafo transcrito e a reescrita sugerida. Falha em dois dos três parágrafos sorteados indica problema sistêmico, e a conferência se estende à peça inteira. O padrão de referência está em `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`, seção de redação argumentativa.
-
-#### Severidade dos achados desta camada
-
-Extensão acima da referência não gera achado, apenas informação no relatório (Onda 181). Gera achado a prolixidade concreta, isto é, a repetição de fundamento ou a fórmula vazia, como MENOR. Gera achado IMPORTANTE o corte que retirou fato, prova, cálculo, explicação de norma ou transição necessária à compreensão de um pedido.
-
-Falha sistêmica de legibilidade, dois ou mais dos três parágrafos sorteados, IMPORTANTE.
+Depois da retirada, a cadeia de cada pedido é conferida de novo. O relatório informa em uma linha as páginas e a densidade, antes e depois, e lista o que saiu.
 
 ## CLASSIFICAÇÃO DE SEVERIDADE QUÁDRUPLA
 
@@ -464,8 +392,9 @@ Enfraquece a peça ou gera risco processual, mas não a invalida.
 
 Exemplos.
 
-- Tema aplicável não citado.
-- Documento relevante não referenciado por ID.
+- Tema que mudaria o resultado não citado.
+- Documento que decide o ponto sem ID nas peças intermediárias.
+- Densidade acima do limite do medidor, reforço ou repetição.
 - Prazo decadencial próximo do esgotamento sem alerta.
 - Ausência de confronto entre prova e tese.
 - Fundamentação principiológica sem ancoragem fática.
@@ -499,11 +428,11 @@ Estrutura padrão entregue após apresentação do .docx.
 
 **Resumo executivo.** Duas a três frases indicando o resultado geral, com contagem de achados por severidade. Se houver BLOQUEANTES, destacar no topo com selo "PEÇA NÃO DEVE SER PROTOCOLADA".
 
-**Painel de extensão.** Linha única, informativa, com o tipo de peça, a referência preferencial, as páginas antes e depois do enxugamento e o que saiu. Exemplo, "Petição inicial. Referência 7 páginas. Antes 9. Depois 8. Saíram duas repetições na seção 3."
+**Painel de leitura.** Linha única com páginas e densidade antes e depois e o que saiu. Exemplo, "Petição inicial. Páginas 9 para 6. Densidade 6,8 para 3,9. Saíram três documentos convergentes e a seção de carência."
 
 **Cadeia dos pedidos (Onda 176).** Bloco CADEIA DOS PEDIDOS, uma linha por pedido com o veredito e a localização, seguido de O QUE ESCLARECER, CONECTAR OU REORGANIZAR, pedido a pedido, conforme `references/CADEIA-DO-PEDIDO.md`. Vício já reportado no bloco não se repete nas camadas.
 
-**Achados por camada.** Ordem (Formal → Normativa → Fática → Argumentativa → Integridade Probatória → Extensão e Legibilidade). Dentro de cada camada, ordenados por severidade decrescente (Bloqueante → Crítico → Importante → Menor).
+**Achados por camada.** Ordem (Formal → Normativa → Fática → Argumentativa → Integridade Probatória → Leitura do julgador). Dentro de cada camada, ordenados por severidade decrescente (Bloqueante → Crítico → Importante → Menor).
 
 **Teto do relatório e consolidação (Onda 133).** O relatório consolidado tem DUAS PÁGINAS. BLOQUEANTE e CRÍTICO entram sempre, na frente. IMPORTANTE e MENOR entram até o teto, e o excedente vira uma linha de contagem por camada. Os pareceres dos agentes despachados, juristas, processualistas, decisores, analista do CNIS, red-team e black-team, NÃO se empilham no relatório. Cada parecer vai gravado na subpasta Claude do cliente, com uma página cada, e NÃO vai ao chat, salvo pedido expresso do titular. O consolidado recebe só os achados deles que mudam o resultado, DEDUPLICADOS e com a linha de origem (agente e item) para rastreio, porque dois agentes apontando o mesmo vício por lentes diferentes é um achado, não dois. A regra de subida continua a mesma, PRECLUSÃO IMINENTE, BLOQUEANTE e CRÍTICO sobem sempre. O relatório que empilha pareceres é o que o titular apontou como "muitas folhas que cansam o leitor", e o objetivo dele é que o titular leia o consolidado em cinco minutos e só abra o parecer gravado se quiser a origem de um achado.
 
@@ -565,15 +494,13 @@ Se houver achados CRÍTICOS, IMPORTANTES ou MENORES sem BLOQUEANTES, perguntar.
 
 Aguardar resposta. Se autorizado, gerar nova versão do .docx aplicando as correções e apresentar o arquivo corrigido. Se autorizado tratar apenas críticos, perguntar se também deseja sugestões para os demais.
 
-A extensão acima da referência preferencial se informa em uma frase, sem proposta de novo corte (Onda 181). Corte adicional só se faz a pedido do titular, com o que sairia listado antes.
-
 ## CHECKLIST POR RITO
 
 Ver detalhamento completo em `references/CHECKLIST-POR-RITO.md`. Resumo abaixo.
 
-**JEF.** Revisão enxuta. Tolerar peças curtas. Flagrar excesso de fundamentação como MENOR. Verificar valor da causa (limite 60 SM).
+**JEF.** Revisão enxuta. Tolerar peças curtas. Flagrar excesso de fundamentação como IMPORTANTE. Verificar valor da causa (limite 60 SM).
 
-**Rito ordinário federal.** Revisão completa. Esgotamento dos fundamentos normativos. Verificar reexame necessário (art. 496, § 3º, I, CPC; Súmula 490/STJ mitigada pelo Tema 1081/STJ na previdenciária) (auditoria 12/12/2026).
+**Rito ordinário federal.** Revisão completa. Verificar reexame necessário (art. 496, § 3º, I, CPC; Súmula 490/STJ mitigada pelo Tema 1081/STJ na previdenciária) (auditoria 12/12/2026).
 
 **CRPS.** Revisão completa. Verificações específicas de admissibilidade e processo administrativo. Recuo de 4 cm.
 
@@ -611,8 +538,7 @@ Toda revisão DEVE executar as verificações abaixo, conforme política consoli
 
 8. **Cruzamento de CNIS com documentação.** Quando CNIS for apresentado com outros documentos, cruzar automaticamente identificando divergências, vínculos ausentes, indicadores de pendência e períodos sem cobertura.
 
-9. **Referência por ID em PJe.** Toda afirmação fática deve remeter ao ID. Vedado "conforme documentos em anexo".
-
+9. **Referência por ID em PJe.** O documento decisivo leva o ID. Vedado "conforme documentos em anexo".
 10. **Cálculos previdenciários.** NÃO realizar cálculo de RMI ou renda mensal sem dados completos do CNIS. Indicar exatamente quais informações faltam.
 
 ## INTEGRAÇÃO COM OUTRAS SKILLS DO PLUGIN
@@ -642,15 +568,6 @@ Esta skill é HUB de integração e DEVE acionar.
 A revisão NÃO substitui a análise individual de cada skill. Funciona como VERIFICAÇÃO de que as skills relevantes foram corretamente aplicadas durante a geração da peça. Se identificar que skill relevante não foi consultada, o achado deve indicar EXPRESSAMENTE qual skill deveria ter sido acionada.
 
 A revisão NÃO REALIZA cálculos previdenciários. Apenas verifica consistência com dados do CNIS e documentos.
-
-## EVOLUÇÃO COM O TEMPO
-
-Esta skill deve evoluir conforme novos achados sistêmicos forem identificados. Sempre que uma nova falha for descoberta em peça já protocolada, esta skill deve ser atualizada para incluir o novo anti-pattern, e a Onda Corretiva correspondente deve ser executada para varrer o plugin inteiro.
-
-Histórico de evolução.
-
-- **V1 (escritório).** 4 camadas, 3 severidades, 13 anti-patterns.
-- **V2 (plugin Onda 33).** 5 camadas (adiciona Integridade Probatória), 4 severidades (adiciona BLOQUEANTE), 22 anti-patterns, integração com Manual TNU, fontes primárias verificadas e taxonomia das Portarias.
 
 ## LIMITAÇÃO CONHECIDA
 
@@ -785,16 +702,5 @@ Achado dele com efeito BLOQUEANTE sobe ao relatório principal, no mesmo patamar
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
-
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
-
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.

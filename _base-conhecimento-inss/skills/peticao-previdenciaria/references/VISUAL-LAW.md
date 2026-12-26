@@ -116,7 +116,7 @@ Por que este exemplo é o padrão. Bate o olho e entende. As datas que aparecem 
 - `[CONTROVERTIDO]` — fato que o INSS negou expressamente ou que depende de prova pericial ou testemunhal ainda não produzida.
 - `[PARCIAL]` — fato com reconhecimento parcial pelo INSS ou prova que admite mais de uma interpretação.
 
-**Vinculação a provas.** Cada fato DEVE referenciar o documento comprobatório por ID. Nunca classificar fato como incontroverso sem indicar a prova.
+**Vinculação a provas.** Cada fato indica o documento que o prova, e o ID aparece uma vez por ponto em toda a peça. Nunca classificar fato como incontroverso sem indicar a prova.
 
 **Limite de linhas (Onda 118).** Máximo de 5 fatos. A tabela existe para REDUZIR o campo de decisão, e dez linhas o ampliam de volta. Fato incontroverso que não sustenta nenhum pedido não entra. As colunas Prova e Fonte podem ser fundidas em uma única coluna "Prova" quando a origem for o próprio documento, encurtando a tabela.
 

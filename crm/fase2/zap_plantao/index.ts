@@ -535,16 +535,12 @@ export const AG_ESPERA = `\n\nLista de espera: ofereça somente quando consultar
   `Não inclua sem o sim da pessoa, nem quem acabou de agendar ou remarcar para a data livre mais próxima: diga que essa já é a data mais cedo.`;   // teste de 30 conversas, 11.11.2026
 // F1061 · agenda de 2027 fechada (pedido do Paulo, 04.12.2026): vagas até 23/12 a todos; quem quer apenas 2027 entra na lista
 // Atendimento 2027 pela mesma ferramenta entrar_na_espera (com para_2027), sem mudar o agente do Console
-// shortcut: vale até 31/12/2026; ao abrir a agenda de 2027, apagar este bloco e o desvio em entrar_na_espera
-// F1404 · nova ordem do Paulo (23.12.2026): Dr. Marcos e Dra. Amanda abertos a partir de 04/01/2027, também pela IA; Dr. Paulo segue fechado em 2027
-export const AVISO_2027 = "Recesso de 24/12/2026 a 03/01/2027. O Dr. Marcos e a Dra. Amanda atendem a partir de 04/01/2027: ofereça normalmente as vagas devolvidas deles. " +
-  "A agenda de 2027 do Dr. Paulo ainda está fechada: se a pessoa quiser ou precisar do Dr. Paulo somente em 2027, explique que o escritório está implantando um sistema novo e, em razão disso " +
-  "e do treinamento necessário, estará agendando o Dr. Paulo somente no início de 2027, e pergunte se deseja que o nome fique anotado para o contato. " +
-  "Com o sim, chame entrar_na_espera com profissionais [\"paulo\"] e observacao começando por \"2027\". Não ofereça data de 2027 do Dr. Paulo nem prometa dia.";
-// a lista de espera de Marcos e Amanda com limite em 2027 é a lista comum; só o Dr. Paulo vai à lista Atendimento 2027 pela data
-export const quer2027 = (i: Record<string, any>) => /^\s*2027/.test(String(i.observacao || "")) ||
-  (/^\d{4}-\d{2}-\d{2}$/.test(String(i.ate || "")) && String(i.ate) >= "2027-01-01" &&
-    !(i.profissionais || []).some((p: string) => p === "marcos" || p === "amanda"));
+// F1452 · ordem do Paulo (24.12.2026): o recesso acaba em 03/01/2027 e os três atendem a partir de 04/01, pelas vagas da agenda
+// (Dr. Paulo em 06/01 e 20/01, não em 13/01). Restaurar a versão anterior: commit 350bf83 (F1404)
+export const AVISO_2027 = "Recesso de 24/12/2026 a 03/01/2027. A partir de 04/01/2027 o Dr. Paulo, o Dr. Marcos e a Dra. Amanda atendem: " +
+  "ofereça normalmente as vagas devolvidas, sem prometer dia que a agenda não trouxer.";
+// a lista Atendimento 2027 recebe apenas o pedido anotado com observação "2027"; a data limite em 2027 vai à lista de espera comum
+export const quer2027 = (i: Record<string, any>) => /^\s*2027/.test(String(i.observacao || ""));
 export const FER_ESPERA = {
   type: "custom", name: "entrar_na_espera",
   description: "Inclui na lista de espera da agenda quem pediu data mais cedo; o atendimento já agendado continua. O telefone sai da conversa.",
@@ -590,6 +586,20 @@ export function paraAgendador(system: string) {
 
 // a resposta que veio numa linha só ganha a quebra depois da primeira frase
 // F422r · as proteções que não dependem do agente (teste de 72 conversas, 07.11.2026); "antes" são os textos já enviados à pessoa
+// F1462 · a felicitação é texto do Paulo com o tratamento dele: o corte de "Sr." e "Dona", feito para o texto da IA, não se aplica
+// F1463 · nas demais respostas, o nome volta com o tratamento que a equipe usa ("Sr. José"), uma vez; sem tratamento no histórico, fica o corte
+export const textoDeSaida = (txt: string, antes: string[], festa: boolean, comoChama = "") => festa ? txt : comTratamento(emLinhas(txt, antes), comoChama);
+export function comTratamento(txt: string, comoChama: string): string {
+  const k = comoChama.match(/^(?:Dona|Seu|Sra?\.|Dra?\.) (.+)$/);
+  if (!k) return txt;
+  let usado = false;
+  return txt.replace(/(^|\n|,\s*|(?:[Oo]l[aá]|[Oo]i|[Bb]om dia|[Bb]oa tarde|[Bb]oa noite|[Oo]brigad[oa])\s+)([A-ZÀ-Ý][a-zà-ÿ]{2,})(?: [A-ZÀ-Ý][a-zà-ÿ]{2,})?(?=\s*[,!.?])/g, (m, ini, n) => {
+    if (baseNome(n) !== baseNome(k[1])) return m;
+    if (usado && ini.startsWith(",")) return "";
+    usado = true;
+    return ini + comoChama;
+  });
+}
 export function emLinhas(txt: string, antes: string[] = []) {
   // o modelo ainda escrevia "o senhor ou a senhora" sem saber quem é (07.11.2026): o verbo segue na 3ª pessoa
   let t = String(txt || "").replace(/\s*,?\s*\ba?o\(a\) senhor\(a\)|\s+(?:a?o senhor ou [aà] senhora|[aà] senhora ou a?o senhor)\b/gi, "").trim();
@@ -1464,6 +1474,79 @@ export function respostaCortesia(msgs: Msg[]): string {
   const t = String(saida?.texto || "");
   if (!t || /^(Por nada!|Eu que agradeço)/.test(t)) return "";
   return AGRADECO;
+}
+// F1454 · felicitação de Natal ou Ano Novo (Paulo, 24.12.2026): resposta pronta, com o nome já usado na conversa, sem aviso do golpe
+// nem oferta de serviço; com pergunta ou pedido junto, segue o atendimento normal
+const RX_FESTA = /feliz\s+natal|boas\s+festas|feliz\s+(ano\s+novo|20\d\d)|pr[oó]spero\s+(ano|20\d\d)|ano\s+novo|natal\s+(aben[cç]oado|feliz)|santo\s+natal|um\s+(lindo|aben[cç]oado|maravilhoso)\s+natal/i;
+const RX_PEDIDO = /\?|per[ií]cia|benef[ií]cio|processo|aposent|aux[ií]lio|loas|bpc|inss|atendimento|agend|marcar|consulta|document|pix|pagamento|pagar|parcela|d[uú]vida|preciso|gostaria|poderia|pode me|ajuda|recurso|audi[eê]ncia|valor|dinheiro|golpe|senha|resultado|andamento|liga(r|ção)|retorno|quando/i;
+export function soFelicitacao(msgs: Msg[] = []): "natal" | "ano" | "festas" | null {
+  const bloco: Msg[] = [];
+  for (const m of [...msgs].reverse()) { if (m.direcao !== "entrada") break; bloco.unshift(m); }
+  const textos = bloco.map((m) => String(m.texto || "").trim()).filter(Boolean);
+  if (!textos.length || !textos.some((t) => RX_FESTA.test(t))) return null;
+  if (bloco.some((m) => m.encaminhada) || textos.some((t) => t.length > 700 || RX_PEDIDO.test(t))) return null;
+  const tudo = textos.join(" ");
+  const natal = /natal|boas\s+festas/i.test(tudo), ano = /ano\s+novo|pr[oó]spero|feliz\s+20\d\d/i.test(tudo);
+  return natal && ano ? "festas" : ano ? "ano" : "natal";
+}
+// F1462 · como o escritório chama a pessoa ("Sr. Jairo, boa tarde", "Bom dia, Dona Maria"), no histórico inteiro; senão o nome da ficha.
+// O áudio transcrito erra o nome ("Seu Jairu"): dele vem só o tratamento, junto do nome da ficha
+const TRAT = String.raw`(?:([Dd]ona|[Ss]eu|[Ss]enhora?|[Ss]ra?\.?|[Dd]ra?\.?)\s+)`, NOME_P = String.raw`([A-ZÀ-Ý][a-zà-ÿ]{2,}(?: [A-ZÀ-Ý][a-zà-ÿ]{2,})?)`;
+const CUMPR = String.raw`(?:[Oo]l[aá]|[Oo]i|[Bb]om [Dd]ia|[Bb]oa [Tt]arde|[Bb]oa [Nn]oite)`;
+const RX_VOCATIVO = [new RegExp(`^${CUMPR},?\\s+${TRAT}?${NOME_P}(?=\\s*[,!.?\\n]|\\s*$)`), new RegExp(`^${TRAT}?${NOME_P},?\\s+${CUMPR}`)];
+const NAO_NOME = /^([oó]l[aá]|oi+|uma?|tudo|desculpa|melhor|obrigad[oa]|perfeito|certo|combinado|senhora?|feliz|fala)$/i;
+const tituloDe = (t = "") => { const k = t.toLowerCase().replace(".", "");
+  return ({ dona: "Dona", seu: "Seu", sr: "Sr.", senhor: "Sr.", sra: "Sra.", senhora: "Sra.", dr: "Dr.", dra: "Dra." } as Record<string, string>)[k] || ""; };
+const baseNome = (n: string) => n.split(" ")[0].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+export function nomeDaConversa(msgs: Msg[] = [], ficha = ""): string {
+  const maior = (l: string[]) => { const c = new Map<string, number>(); for (const k of l) c.set(k, (c.get(k) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1])[0]?.[0] || ""; };
+  const usos: { t: string; n: string }[] = [], audio: string[] = [];
+  for (const m of msgs) {
+    if (m.direcao !== "saida" || m.por_bot) continue;
+    const txt = String(m.texto || "").replace(/^\s*\*[^*]+:\*\s*/, "");
+    const k = RX_VOCATIVO.map((rx) => txt.match(rx)).find(Boolean);
+    if (!k || NAO_NOME.test(k[2].split(" ")[0]) || RX_DIMINUTIVO.test(k[2])) continue;
+    if (m.tipo === "audio") { if (k[1]) audio.push(tituloDe(k[1])); } else usos.push({ t: tituloDe(k[1]), n: k[2] });
+  }
+  if (!usos.length) return ficha && audio.length ? `${maior(audio)} ${ficha}` : ficha;
+  // telefone usado por mais de uma pessoa: vale a da ficha, se o escritório já a chamou pelo nome
+  const pessoa = ficha && usos.some((u) => baseNome(u.n) === baseNome(ficha)) ? baseNome(ficha) : maior(usos.map((u) => baseNome(u.n)));
+  const dela = usos.filter((u) => baseNome(u.n) === pessoa), com = dela.filter((u) => u.t);
+  // na dúvida entre "Maria" e "Dona Maria", o tratamento respeitoso
+  return maior((com.length * 2 >= dela.length - com.length ? com : dela.filter((u) => !u.t)).map((u) => (u.t ? u.t + " " : "") + u.n));
+}
+// o contexto da IA traz apenas o atendimento em curso; o tratamento está nos anteriores
+async function saidasDaEquipe(conversa: string): Promise<Msg[]> {
+  const r = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&direcao=eq.saida&por_bot=is.false&status=neq.rascunho` +
+    `&select=direcao,por_bot,tipo,texto,momento&order=momento.desc&limit=1000`, { headers: { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` } })).json();
+  if (!Array.isArray(r)) throw new Error("histórico sem resposta");
+  return r;
+}
+// F1456 · os textos são do Paulo (24.12), iguais no envio sem clique (config_app.zap_felicitacao_auto = 'sim') e no rascunho; sem assinatura.
+// O de "ano" é o primeiro dele sem a parte do Natal
+const FESTA_TXT: Record<string, string[]> = {
+  natal: ["Feliz Natal{n}! Muita paz, saúde e alegria para você e sua família."],
+  ano: ["Feliz Ano Novo{n}! Muita paz e saúde para você e sua família."],
+  festas: ["Feliz Natal e Feliz Ano Novo{n}! Muita paz e saúde para você e sua família.",
+    "Boas festas{n}! Que o Natal e o Ano Novo sejam abençoados para você e toda a sua família."],
+};
+export function respostaFesta(tipo: "natal" | "ano" | "festas", nome: string, semente = ""): string {
+  const v = FESTA_TXT[tipo], i = [...semente].reduce((a, c) => (a + c.charCodeAt(0)) % 997, 0) % v.length;
+  return v[i].replace("{n}", nome ? `, ${nome}` : "");
+}
+// F1459 · só a resposta da IA conta: o voto que a equipe deu antes, por iniciativa própria, não deixa a felicitação do cliente sem resposta
+export function festaJaRespondida(msgs: Msg[] = [], agora = new Date()): boolean {
+  const dia = (d: string | Date) => new Date(d).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+  return msgs.some((m) => m.direcao === "saida" && m.por_bot && dia(m.momento) === dia(agora) && RX_FESTA.test(m.texto || ""));
+}
+// o texto fica pronto na conversa (enviar, editar, descartar): o tom é o da pessoa, por isso só sai com o clique dela
+async function rascunhoFesta(conversa: string, texto: string) {
+  const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}`, "Content-Type": "application/json" };
+  const ja = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&status=eq.rascunho&select=id&limit=1`, { headers: h })).json();
+  if (Array.isArray(ja) && ja.length) return;
+  const r = await fetch(`${URL_SB}/rest/v1/zap_mensagens`, { method: "POST", headers: h,
+    body: JSON.stringify({ conversa_id: conversa, direcao: "saida", por_bot: true, tipo: "texto", texto, status: "rascunho" }) });
+  if (!r.ok) throw new Error(`rascunho: ${r.status} ${await r.text()}`);
 }
 export function cortesia(texto: string | null | undefined): "ola" | "fim" | null {
   const t = String(texto || "").toLowerCase().trim();
@@ -2543,7 +2626,16 @@ if (typeof Deno !== "undefined") {
       // F1202 · "não vou passar aí hoje" + "ok" no mesmo bloco: a cortesia não engole o cancelamento (09.12.2026)
       const cancela = blocoCancela(x.mensagens);
       const cort = !x.remarcar && !cancela && ultimaEnt?.tipo === "texto" ? (x.parceiro ? cortesiaParceiro(x.mensagens) : cortesia(ultimaEnt.texto)) : null;
-      if (cort) {
+      // F1454 · felicitação de fim de ano: sem a chave zap_felicitacao_auto, a IA não envia; deixa a resposta pronta para um clique
+      const festa = !x.remarcar && !cancela && x.conversa_id ? soFelicitacao(x.mensagens) : null;
+      if (festa) {
+        const antes = await saidasDaEquipe(x.conversa_id!).catch((e) => { console.error("zap_plantao tratamento:", String(e)); return x.mensagens; });
+        const nome = nomeDaConversa(antes, tratamentoDe(x)), ja = festaJaRespondida(x.mensagens);
+        const auto = !ja && await cfg("zap_felicitacao_auto").catch(() => "") === "sim";
+        if (!ja && !auto) await rascunhoFesta(x.conversa_id!, respostaFesta(festa, nome, x.conversa_id!))
+          .catch((e) => console.error("zap_plantao felicitação:", String(e)));
+        r = { acao: auto ? "responder" : "nada", resposta: auto ? respostaFesta(festa, nome, x.conversa_id!) : "", advogado: "", urgente: false, assunto: "felicitação", relato: "", nome: "" };
+      } else if (cort) {
         const h = Number(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hourCycle: "h23" }));
         const ola = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
         r = cort === "calar" ? { acao: "nada", resposta: "", advogado: "", urgente: false, assunto: "cortesia na conversa assumida", relato: "", nome: "" }
@@ -2619,8 +2711,10 @@ if (typeof Deno !== "undefined") {
       const hoje = enviadosHoje(x.mensagens);
       // F1203 · a janela de mensagens pode não ter a resposta anterior do dia: o banco diz se o aviso já saiu hoje (09.12.2026)
       if (x.conversa_id && await golpeNaConversa(x.conversa_id).catch(() => false)) hoje.push(AVISO_GOLPE);
-      const resposta = comAvisoGolpe(emLinhas(r.resposta, antes), hoje,
-        acao !== "nada" && r.assunto !== "agradecimento" && !x.atendente && (!(x.remarcar || x.pericia || x.agendar) || !hoje.length));
+      const comoChama = festa || acao === "nada" || !r.resposta || !x.conversa_id ? ""
+        : await saidasDaEquipe(x.conversa_id).then((h) => nomeDaConversa(h, tratamentoDe(x))).catch((e) => { console.error("zap_plantao tratamento:", String(e)); return ""; });
+      const resposta = comAvisoGolpe(textoDeSaida(r.resposta, antes, !!festa, comoChama), hoje,
+        acao !== "nada" && r.assunto !== "agradecimento" && r.assunto !== "felicitação" && !x.atendente && (!(x.remarcar || x.pericia || x.agendar) || !hoje.length));
       // F1207 · regra 8: texto com {variável} não sai; regra 21: promessa de retorno vira tarefa com responsável e data
       let varSolta = temVariavel(resposta);
       if (varSolta) { acao = "equipe"; r = { ...r, assunto: r.assunto || "resposta com variável sem preencher" }; }
@@ -2650,7 +2744,8 @@ if (typeof Deno !== "undefined") {
         await rpc("zap_equipe_retorno", { p_conversa: x.conversa_id, p_pergunta: pendenciaDe(r).pergunta }).catch((e) => console.error("zap_plantao equipe_retorno:", String(e)));
       if (acao === "equipe" && x.conversa_id && (x.perguntaPronta || !(varSolta ? "" : resposta)))
         await rpc("zap_aguarda_indicar", { p_msg: msg, p_dados: pendenciaDe(r) }).catch((e) => console.error("zap_plantao aguarda_indicar:", String(e)));
-      if (acao === "nada" || (cort === "fim" && acao === "responder")) await encerrarSemPedido(x, String(r.assunto || "cortesia"));
+      // F1455 · com a felicitação pronta para enviar, a conversa segue aberta
+      if ((acao === "nada" && r.assunto !== "felicitação") || (cort === "fim" && acao === "responder")) await encerrarSemPedido(x, String(r.assunto || "cortesia"));
       return json({ acao });
     } catch (e) {
       // não aplica: em 90 s o relógio do banco manda o aviso fixo

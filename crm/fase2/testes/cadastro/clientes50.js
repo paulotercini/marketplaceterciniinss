@@ -113,17 +113,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await ev(P, async k => { const [a] = await api(`/rest/v1/andamentos`, { method: "POST", headers: { Prefer: "return=representation" },
     body: JSON.stringify({ caso_id: k, autor_id: eu.id, texto: "@Ingrid confirmar o telefone da cliente" }) });
     await criarMencoes(a.texto, k, a.id); }, K(14).id);
-  conf("14 · @Ingrid no caso chega à Ingrid com o caso", menc(INGRID, m => m.caso_id === K(14).id).length === 1);
-  await I.recarregar();
-  const m14 = menc(INGRID, m => m.caso_id === K(14).id)[0];
-  await ev(I, id => responderMencao(id, "Ok."), m14.id); await espera(300);
-  conf("15 · o Ok da Ingrid vira resposta no caso e volta ao Paulo",
-    T.andamentos.some(a => a.caso_id === K(14).id && a.responde_a === m14.andamento_id && /Ok\./.test(a.texto)) &&
-    menc(PAULO, m => m.caso_id === K(14).id && /respondeu/.test(m.texto)).length === 1 && !!m14.lida_em);
+  // F1483 · as menções saíram: o @ no caso não cria menção (a 15 e a 16 eram o Ok da menção e o @ de fora da equipe)
+  conf("14 · @Ingrid no caso não cria menção", menc(INGRID, m => m.caso_id === K(14).id).length === 0);
   const n16 = T.mencoes.length;
-  await ev(P, k => criarMencoes("@Fulano veja isto", k, null), K(16).id);
-  conf("16 · @Fulano, que não é da equipe, não cria menção e avisa", T.mencoes.length === n16 &&
-    /não é ninguém da equipe/.test(await ev(P, () => (document.getElementById("aviso") || document.body).textContent)));
   await ev(P, k => criarMencoes("@Paulo lembrar", k, null), K(17).id);
   conf("17 · ninguém menciona a si mesmo", T.mencoes.length === n16);
   const n18 = await ev(I, c => avisarClienteNovo(c), C(18).id);
@@ -131,8 +123,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     menc(AMANDA, m => m.cliente_id === C(18).id).length === 1 && menc(PAULO, m => m.cliente_id === C(18).id).length === 1);
   await A.recarregar();
   const m18 = menc(AMANDA, m => m.cliente_id === C(18).id)[0];
-  const html19 = await ev(A, () => { visao = "mencoes"; render(); return document.getElementById("conteudo-meio").innerHTML; });
-  conf("19 · a menção sem caso também tem Ok e Feito", new RegExp(`responderMencao\\('${m18.id}'`).test(html19));
+  // F1483 · a caixa Menções saiu (a 19 conferia o Ok e o Feito nela)
   await ev(A, id => responderMencao(id, "Ok."), m18.id); await espera(300);
   conf("20 · o Ok da Amanda ao cliente novo volta à Ingrid e baixa a menção",
     menc(INGRID, m => m.cliente_id === C(18).id && /respondeu/.test(m.texto)).length === 1 && !!m18.lida_em);
@@ -140,9 +131,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("21 · o Pronto do balcão diz o estado do cadastro aos advogados",
     menc(AMANDA, m => m.cliente_id === C(21).id && /pronto para o atendimento/.test(m.texto)).length === 1);
   await ev(P, k => criarMencoes("@A conferir o laudo", k, null), K(22).id);
-  conf("22 · @A (a inicial) chega à Amanda", menc(AMANDA, m => m.caso_id === K(22).id).length === 1);
+  conf("22 · @A não cria menção (F1483)", menc(AMANDA, m => m.caso_id === K(22).id).length === 0);
   await ev(P, k => criarMencoes("@Ingrid e @Amanda, combinar a perícia", k, null), K(23).id);
-  conf("23 · duas pessoas citadas, duas menções", menc(AMANDA, m => m.caso_id === K(23).id).length === 1 && menc(INGRID, m => m.caso_id === K(23).id).length === 1);
+  conf("23 · duas pessoas citadas, nenhuma menção (F1483)", menc(AMANDA, m => m.caso_id === K(23).id).length === 0 && menc(INGRID, m => m.caso_id === K(23).id).length === 0);
 
   // ── 3. Pedido ao cliente e contato sem resposta (clientes 24 a 33) ────────────────────────────────────────────
   await ev(A, async k => { pedirAoCliente(k); document.getElementById("pc-itens").value = "Relatório médico atualizado\nRG"; await gravarPedidoAoCliente(k); }, K(24).id);
@@ -175,12 +166,12 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("34 · passar o cliente à Ingrid a avisa", menc(INGRID, m => m.caso_id === K(34).id && /passou a você/.test(m.texto)).length === 1);
   conf("35 · a Ingrid entra no caso", T.atribuicoes.some(a => a.caso_id === K(34).id && a.colaborador_id === INGRID));
   await ev(P, k => aplicarDespacho(D.casoPorId.get(k), { data: "2026-11-21" }, "Aguardar a perícia. @Amanda conferir depois"), K(36).id); await espera(300);
-  conf("36 · a @Amanda escrita no concluir por hoje é avisada", menc(AMANDA, m => m.caso_id === K(36).id).length === 1);
+  conf("36 · a @Amanda escrita no concluir por hoje não cria menção (F1483)", menc(AMANDA, m => m.caso_id === K(36).id).length === 0);
   await I.recarregar();
   const t37 = await ev(I, a => (itensAgendaTodos() || []).some(i => i.andId === a), "a5000000-0000-4000-8000-000000000037").catch(() => false);
   await ev(I, async id => { D.tarefasFicha = (await api(`/rest/v1/andamento_tarefas?id=eq.${id}&select=*`)) || []; await concluirDeVez(id, "Liguei e pedi o RG"); }, "d5000000-0000-4000-8000-000000000037");
   await espera(300);
-  conf("37 · concluir a tarefa que o Paulo passou avisa o Paulo", menc(PAULO, m => m.caso_id === K(37).id && /Liguei/.test(m.texto)).length === 1);
+  conf("37 · concluir a tarefa que o Paulo passou não cria menção (F1483)", menc(PAULO, m => m.caso_id === K(37).id && /Liguei/.test(m.texto)).length === 0);
   conf("38 · a tarefa passada à Ingrid aparecia no Meu Dia dela", t37);
   await ev(P, ([c, a]) => gravarAdvogado(c, a), [C(39).id, MARCOS]);
   conf("39 · o advogado escolhido na ficha vale primeiro", (await ev(P, c => advogadoDoCliente(c)[0], C(39).id)) === MARCOS);
@@ -190,7 +181,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("42 · anotação de um clique com lembrete", T.andamentos.some(a => a.caso_id === K(42).id && /vem amanhã/.test(a.texto)) &&
     T.andamento_tarefas.some(t => t.caso_id === K(42).id && t.lembrar_em === "2026-11-10"));
   await ev(P, k => criarMencoes("@Ingrid veja a conversa", k, null, [], "e5000000-0000-4000-8000-000000000043"), K(43).id);
-  conf("43 · a menção da nota do WhatsApp leva a conversa", menc(INGRID, m => m.conversa_id === "e5000000-0000-4000-8000-000000000043").length === 1);
+  conf("43 · a nota do WhatsApp com @ não cria menção (F1483)", menc(INGRID, m => m.conversa_id === "e5000000-0000-4000-8000-000000000043").length === 0);
 
   // ── 5. Cadastro e quem é avisado (clientes 44 a 50) ───────────────────────────────────────────────────────────
   conf("44 · o telefone principal acha a ficha (agenda e WhatsApp)", (await ev(I, t => clientesDoTelefone(t).map(c => c.id), C(44).telefone)).includes(C(44).id));

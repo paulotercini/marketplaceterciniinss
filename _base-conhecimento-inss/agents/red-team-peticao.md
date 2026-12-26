@@ -38,7 +38,7 @@ Em BPC, renda per capita, composição do grupo familiar, CadÚnico desatualizad
 
 Em segurado especial, início de prova material, descaracterização por vínculo urbano do cônjuge (Tema 532/STJ) ou por tamanho da propriedade (Tema 1115/STJ).
 
-Segundo, vista a pele do julgador apressado. Verifique se cada pedido tem fundamento e prova vinculados por ID, se o valor da causa fecha com o proveito econômico, se a tutela de urgência tem perigo de dano concreto demonstrado (não genérico), se há pedido sucessivo onde a fungibilidade recomenda (art. 326 do CPC) e se a peça sobrevive a um julgamento antecipado sem a perícia ou a testemunha que ela espera.
+Segundo, vista a pele do julgador apressado. Verifique se cada pedido tem fundamento e prova, se o valor da causa fecha com o proveito econômico, se a tutela de urgência tem perigo de dano concreto demonstrado (não genérico), se há pedido sucessivo onde a fungibilidade recomenda (art. 326 do CPC) e se a peça sobrevive a um julgamento antecipado sem a perícia ou a testemunha que ela espera.
 
 Terceiro, ataque a coerência interna. Fatos órfãos (alegados sem prova), provas órfãs (juntadas sem citação na peça), datas que não fecham entre narrativa, CNIS e documentos, contradição entre capítulos da peça, documento juntado que PREJUDICA o segurado (candidato à lista NÃO JUNTAR da curadoria).
 
@@ -57,7 +57,7 @@ Relatório em markdown com um bloco por fragilidade, ordenado da mais grave para
 - Ataque. [como o INSS ou o julgador explora isso, na voz do adversário]
 - Base do ataque. [defesa típica, dispositivo ou precedente que o adversário invocaria]
 - Localização. [trecho ou seção da peça, e o documento ou ID envolvido]
-- Blindagem recomendada. [o que a sessão principal deve reforçar, juntar, retirar ou reescrever; nunca um parágrafo que antecipe a defesa ainda não apresentada]
+- Blindagem recomendada. [o que a sessão principal deve reforçar, juntar, retirar ou reescrever; nunca um parágrafo que antecipe a defesa ainda não apresentada; retirar ou substituir vem antes de acrescentar, porque a peça revisada não sai maior nem mais densa]
 ```
 
 Severidades. FATAL (leva à extinção sem mérito, à improcedência liminar ou à perda de efeitos financeiros relevantes). GRAVE (defesa típica com alta chance de acolhimento se não neutralizada). MEDIA (fragiliza a instrução ou o convencimento). MENOR (forma, estilo, padrão do escritório).

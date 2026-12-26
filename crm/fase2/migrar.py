@@ -351,14 +351,14 @@ def mapear(dados, cpf_por_nome=None):
             continue
 
         # F857 · tarefa sem CPF fora das listas de casos é pessoal (decisão do Paulo, 28.11.2026):
-        # vai às 📋 Minhas Tarefas dele, com o nome da lista de origem à frente
+        # vai às 📋 Minhas Tarefas dele, com o nome da lista de origem no campo lista
         pessoal = (lista not in LISTA_FASE and lista not in LISTAS_MODELO and not lista_marcos(lista)
                    and not t["cpf"])
         if lista == LISTA_PARTICULAR or pessoal:
             tid = uid("tarefa", t["id"])
             tarefas[tid] = {
                 "id": tid, "caso_id": None,
-                "titulo": t["titulo"] if lista == LISTA_PARTICULAR else f"{lista} · {t['titulo']}",
+                "titulo": t["titulo"], "lista": None if lista == LISTA_PARTICULAR else lista,   # F1484 · a lista em campo próprio
                 "prazo": t["prazo"],
                 "concluida": t["concluida"],
                 "concluida_em": t["concluida_em"] and t["concluida_em"] + "T12:00:00" + TZ,
@@ -615,7 +615,10 @@ def mapear(dados, cpf_por_nome=None):
         "andamentos": list(andamentos.values()),
         "eventos": list(eventos.values()),
         # F1041 · chave uniforme (o insert usa as chaves da 1ª linha); só a tarefa pessoal traz notas do To Do
-        "tarefas": [{**x, "anotacoes_todo": x.get("anotacoes_todo", [])} for x in tarefas.values()],
+        # F1484 · todo_lido: o que se leu no To Do; o gatilho a_do_todo só deixa passar o campo que mudou lá
+        "tarefas": [{**x, "anotacoes_todo": x.get("anotacoes_todo", []), "lista": x.get("lista"),
+                     "todo_lido": {c: x.get(c) for c in ("titulo", "lista", "prazo", "concluida")}
+                     if x["particular_de"] else None} for x in tarefas.values()],
         "credenciais": list(credenciais.values()),
         "vinculos": list(vinculos.values()),
         "pagamentos": list(pagamentos.values()),
@@ -1684,7 +1687,8 @@ def gerar_sql(mapa):
         _sql_insert("tarefas", mapa["tarefas"],
                     # F868 · a tarefa pessoal do To Do (sem caso) segue a data do To Do, inclusive a data apagada
                     update_cols=("prazo = case when excluded.caso_id is null then excluded.prazo "
-                                 "else coalesce(excluded.prazo, tarefas.prazo) end", "concluida", "concluida_em", "anotacoes_todo")),
+                                 "else coalesce(excluded.prazo, tarefas.prazo) end", "concluida", "concluida_em", "anotacoes_todo",
+                                 "titulo", "lista", "todo_lido")),
         # só o item marcado mexe no status: aberto -> recebido, nunca o contrário
         _sql_insert("pagamentos", mapa.get("pagamentos", []), chave="todo_item_id",
                     update_cols=("descricao", "valor",
@@ -1776,7 +1780,7 @@ def faxina_soltas(url, chave, mapa):
     tf, cd = soltas_orfas(mapa, tb, cb)
     agora = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     for i in tf[:LIMITE_FAXINA]:
-        _rest(url, chave, "PATCH", f"/rest/v1/tarefas?id=eq.{i}", {"concluida": True, "concluida_em": agora},
+        _rest(url, chave, "PATCH", f"/rest/v1/tarefas?id=eq.{i}", {"concluida": True, "concluida_em": agora, "todo_lido": None},
               prefer="return=minimal")
     for i in cd[:LIMITE_FAXINA]:
         _rest(url, chave, "PATCH", f"/rest/v1/lembretes?id=eq.{i}", {"ativo": False}, prefer="return=minimal")

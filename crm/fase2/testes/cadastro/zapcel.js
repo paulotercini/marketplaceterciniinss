@@ -69,7 +69,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
     await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
     // F306 · a barra de baixo traz o WhatsApp no lugar do Buscar; a busca fica no alto
     const barra = await p.$$eval("#barra-cel button", b => b.filter(x => x.offsetParent !== null).map(x => x.dataset.cel));
-    conf(`a barra de baixo é Meu Dia, WhatsApp, Menções e Listas (${barra.join(", ")})`, barra.join() === "meudia,whatsapp,mencoes,menu");
+    conf(`a barra de baixo é Meu Dia, WhatsApp e Listas (F1483) (${barra.join(", ")})`, barra.join() === "meudia,whatsapp,menu");
     conf("o WhatsApp da barra tem a marca", await p.$eval('#barra-cel [data-cel="whatsapp"] b svg', e => !!e.querySelector('path[fill="#25D366"]')).catch(() => false));
     conf("a busca continua no alto da tela", await vis("#busca-cel"));
     await p.evaluate(() => { zapFiltro = "sem"; });

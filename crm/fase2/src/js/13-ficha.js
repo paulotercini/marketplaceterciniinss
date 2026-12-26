@@ -293,6 +293,11 @@ async function adotarDossie(cliId, cpf){
   }
   return orf.length;
 }
+// F1482 · a ficha traz as tarefas frescas dos casos do cliente e as listas (Meu Dia) adotam as mesmas: a baixa dada em outro
+// aparelho saía do painel e a linha continuava no Meu Dia (Paulo, 25.12, feriado sem tempo real). O filtro é o da carga inicial
+function adotarTarefasDaFicha(ids, ts){
+  for(const id of ids.split(",")) D.tarefasPorCaso.set(id, ts.filter(t=>t.caso_id===id && !t.concluida_em && !t.titulo && !t.todo_task_id));
+}
 function buscarFicha(cliId, ids){
   const adot = adotarDossie(cliId, (D.cliPorId.get(cliId)||{}).cpf).catch(()=>0);
   return Promise.all([
@@ -302,7 +307,7 @@ function buscarFicha(cliId, ids){
       todas("vinculos",`select=*&or=(cliente_id.eq.${cliId},ligado_a.eq.${cliId})`).catch(()=>[]),
       adot.then(()=>todas("anexos",`select=*&cliente_id=eq.${cliId}&order=criado_em.desc`)).catch(()=>[]),   // F1244 · o oculto fica à parte
       todas("conversas",`select=criado_em,texto,de_cliente&cliente_id=eq.${cliId}&order=criado_em.desc`).catch(()=>[]),
-      ids?todas("andamento_tarefas",`select=*&caso_id=in.(${ids})`).catch(()=>[]):[],
+      ids?todas("andamento_tarefas",`select=*&caso_id=in.(${ids})`).then(ts=>(adotarTarefasDaFicha(ids, ts), ts)).catch(()=>[]):[],
       // a conversa é de um cliente só, mas quem cuida do benefício de outro
       // (a namorada, o marido) tem o número na lista dele: aparece nas duas fichas
       todas("zap_conversas",`select=id,ultima_em,ultimo_texto,nao_lidas,telefone,nome_perfil,cliente_id,foto_url,contato_nome,contato_relacao,atendente_id&or=(${
@@ -386,7 +391,7 @@ async function abrirFicha(cliId){
   if(!c) return aviso("Cliente ainda carregando — tente de novo em instantes");
   const trocouCliente = clienteAberto !== cliId;
   if(trocouCliente){
-    casoSel = "__auto__";
+    casoSel = "__auto__"; celCasoG = false; celVolta = "";   // F1477
     mesaAberta.clear(); // F55 · ficha nova, mesa arrumada de novo
     // cliente novo: abre no 1º caso ativo — mas quem ainda não tem caso está
     // EM ATENDIMENTO, e a aba Casos abriria vazia; para esse, o começo é o
@@ -532,7 +537,8 @@ function pintarFicha(){
     const ativos=processosDe(ks).filter(k=>k.fase!=="encerrado" && !ehPreCaso(k));
     // com MAIS DE UM processo em aberto, ninguém adivinha em qual comentar:
     // o sistema pergunta antes de abrir (encerrados não contam para isso)
-    if(ativos.length>1) return escolherProcesso(cliId, ativos);
+    // F1479 · no celular a grade do cliente mostra um cartão por caso: a escolha é o toque no cartão, sem a janela (Paulo, 25.12.2026)
+    if(ativos.length>1 && !(celInicio && temaV10() && celular())) return escolherProcesso(cliId, ativos);
     casoSel = ativos.length ? ativos[0].id : ((ks.find(ehPreCaso)||ks[0]||{}).id || null);
   }
   const andsVis = casoSel ? ands.filter(a=>a.caso_id===casoSel) : ands;
@@ -592,11 +598,11 @@ function pintarFicha(){
         :`<span class="volta-pilula vazia" title="nenhuma data marcada para este cliente — sem lembrete, ninguém é cobrado de voltar aqui">📅 sem próxima data — marque nas Anotações</span>`)(proximaDataDe(cliId))}
 `;
   document.getElementById("detalhe").innerHTML=`
-  <div class="det-principal"${temaV10() && celular() ? ` data-cel-aba="${celInicio ? (celAbaNorm(), celAba = "inicio") : (celAba = celAbaNorm())}" data-cel-cad="${celCad}"${celSo && !celInicio ? ` data-cel-so="${celSo}"` : ""}` : ""}>
+  <div class="det-principal"${temaV10() && celular() ? ` data-cel-aba="${celInicio || (celCasoG && casoSel) ? (celAbaNorm(), celAba = "inicio") : (celAba = celAbaNorm())}" data-cel-cad="${celCad}"${celSo && !celInicio ? ` data-cel-so="${celSo}"` : ""}` : ""}>
   <div class="det-rolagem">
   <div class="det-topo">
     <div class="linha1">
-      <button class="cel-voltar so-cel" onclick="fecharFicha()" title="voltar para a lista">‹</button>
+      <button class="cel-voltar so-cel" onclick="celVoltar()" title="voltar">‹</button>
       <span class="cli-bloco"><span class="cli-casos" title="clique para copiar o nome">
         ${(u=>u?`<img class="avatar foto-zap" src="${esc(u)}" alt="foto de ${esc(c.nome)} no WhatsApp" title="foto do WhatsApp — clique para ampliar" onclick="verFotoGrande(this.src)">`
           :`<span class="avatar" style="--av:${corDoNome(c.nome)}" title="${/* F1427 · sem foto, a inicial ocupa o lugar dela; quando o telefone é de quem fala pelo cliente, a foto não é a dele (F340) */
@@ -614,7 +620,7 @@ function pintarFicha(){
       ${temaV10() && celular() ? `<span class="resumo resumo-lado">${resumoIn}</span>` : ""}
       ${/* F839 · espécie e fase na linha dos botões, logo abaixo do nome (antes ficavam soltas sob os ícones) */""}
       ${temaV10() && celular() && unCli ? `<span class="cel-sub">${esc(UN_ROT[unCli.etapa])}</span>` : ""}
-      ${temaV10() && celular() && !unCli ? (k=>k ? `<span class="cel-sub">${esc([k.especie, ehPreCaso(k) ? "Em formação" : NOME_FASE[faseEfetiva(k)]||NOME_FASE[k.fase]].filter(Boolean).join(" · "))}</span>` : "")(casoSel && D.casoPorId.get(casoSel)) : ""}
+      ${temaV10() && celular() && !unCli && !celInicio ? (k=>k ? `<span class="cel-sub">${esc([celCasoG ? tituloCaso(k) : k.especie, ehPreCaso(k) ? "Em formação" : NOME_FASE[faseEfetiva(k)]||NOME_FASE[k.fase]].filter(Boolean).join(" · "))}</span>` : "")(casoSel && D.casoPorId.get(casoSel)) : ""}
       ${/* F403 · o ⋯ do cabeçalho saiu: no lugar, as Anotações rápidas do cliente; Separar e Não é cliente foram ao Cadastro (pedido do Paulo, 05.11.2026) */""}
       ${/* F875 · quadrado de quatro: microfone e Anotações rápidas em cima, Pasta e estrela embaixo (pedido do Paulo, 29.11.2026) */""}
       <span class="det-mais-col">${botaoGravarFicha(cliId)}${botaoRapidas(c)}${botaoPastaFicha(c)}${botaoEstrelaFicha(cliId)}</span>
@@ -663,7 +669,7 @@ function pintarFicha(){
     </div>
     <button class="cel-tudo" onclick="fichaTudo()" title="⋯ mostrar tudo da ficha"><span aria-hidden="true">⋯ Tudo</span><span class="sr-only">⋯ mostrar tudo da ficha</span></button>
     ${temaV10() && celular() ? (k=>`${celAbasHtml(c, ks, k,
-      evs.some(e=>dataSP(e.data_hora)>=hoje() && e.status!=="cancelada"), !!(pagK.length || pgs.length))}${celInicio ? celGradeHtml(c, k, {andsVis, evs, pgs, temHon: !!(ks.length || pagK.length || pgs.length)}) : ""}`)(casoSel && D.casoPorId.get(casoSel)) : ""}
+      evs.some(e=>dataSP(e.data_hora)>=hoje() && e.status!=="cancelada"), !!(pagK.length || pgs.length))}${celInicio || (celCasoG && k) ? celGradeHtml(c, k, {andsVis, evs, pgs, temHon: !!(ks.length || pagK.length || pgs.length)}) : ""}`)(casoSel && D.casoPorId.get(casoSel)) : ""}
     ${/* F1079 · o Próximo passo no alto de toda a ficha; no Caso e em Lembretes ele já está na tela */""}
     ${/* F1415 · a linha Próximo passo saiu do alto da ficha (pedido do Paulo, 24.12.2026): as mesmas datas seguem em Lembretes (prazosDoCliente) */""}
   </div>
@@ -737,8 +743,8 @@ function pintarFicha(){
         // de escrever em cima e os andamentos embaixo
         // F155 · o comentário fixo atravessa as duas colunas, em itálico, logo
         // acima delas: é a primeira coisa que se lê ao abrir o caso
-        ? `${faixaFixo(k) /* F1249 · o comentário fixo no alto do caso, em destaque (pedido do Paulo, 13.12.2026) */}${ehPreCaso(k) ? "" /* F1171 · o caso em formação dispensa o cartão da espécie */ : cartaoDoCaso(k)}${barraPergunteIA(k) /* F1248 · abaixo do cartão da espécie (pedido do Paulo, 13.12) */}<div class="caso-2col caso-3col${!celular() && dirOculta() ? " dir-oculta" : !celular() && esqOculta() ? " esq-oculta" : ""}">${semMenu && !esqOculta() ? `<button type="button" class="caso-dir-alca" aria-expanded="${!dirOculta()}" title="${dirOculta() ? "mostrar os andamentos" : "recolher os andamentos"}" onclick="dirAlternar()"><span aria-hidden="true">${dirOculta() ? "‹" : "›"}</span><span class="sr-only">${dirOculta() ? "Mostrar os andamentos" : "Recolher os andamentos"}</span></button>` : ""}<aside class="caso-esq" aria-label="O caso">${/* F278 · três colunas (pedido do Paulo, 25.10.2026): o caso à esquerda, os andamentos no meio e os prazos à direita; com o WhatsApp aberto, os prazos descem para baixo do caso */""}${/* F1099 · Prazos e tarefas no lugar da espécie; o Próximo passo saiu (pedido do Paulo, 05.12.2026) */""}${quadroTarefas(k)}${caixaArquivos(k) /* F1249 · cartão Arquivos abaixo de Prazos e tarefas */}${quadroAnalises(k)}${ehPreCaso(k) ? cartaoDocsImprimir(k) : botaoEncerrarEsq(k) /* F1411 · no caso, o Encerrar fecha a coluna */}${(h=>h && !lcNivel(k.id) ? h.replace('<section class="outras-abas"', '<section class="outras-abas" hidden') : h)(painelOutrasAbas(k))}${quadroDoAtendimento(k)}</aside>
-           <div class="caso-dir${v10 && aba==="escritorio" && dashLigado() ? " db-recolhido" : ""}">${semMenu && !dirOculta() ? `<button type="button" class="caso-esq-alca" aria-expanded="${!esqOculta()}" title="${esqOculta() ? "mostrar os prazos e o cartão do caso" : "recolher os prazos e o cartão do caso"}" onclick="esqAlternar()"><span aria-hidden="true">${esqOculta() ? "›" : "‹"}</span><span class="sr-only">${esqOculta() ? "Mostrar os prazos e o cartão do caso" : "Recolher os prazos e o cartão do caso"}</span></button>` : ""}${bannerAClassificar(k)}${semMenu ? "" : menu}${v10Cel ? alertaVencidoCel(k) : ""}${/* F242 · as abas vêm antes do campo de escrever, e nas abas dos portais (INSS, Recurso, Judicial) o campo some: lá não se escreve andamento (pedido do Paulo, 18.10.2026) */""}${/^(inss|crps|cnj)$/.test(aba) || (v10 && aba==="escritorio" && dashLigado()) ? "" : composerCaso(k)}${/* F486 · o cartão do Escritório fica abaixo do campo de escrever (pedido do Paulo, 09.11.2026) */""}${v10 && aba==="escritorio" && dashLigado() ? dashboardLado(k, andsVis, painelDaAba()) : painelDaAba()}</div>${(faixaPrazos(k), "")/* F666 · o quadro saiu do Caso (fica no menu Prazos); a lista segue montada para a janela lateral do prazo */}</div>`
+        ? `${faixaFixo(k) /* F1249 · o comentário fixo no alto do caso, em destaque (pedido do Paulo, 13.12.2026) */}${ehPreCaso(k) ? "" /* F1171 · o caso em formação dispensa o cartão da espécie */ : cartaoDoCaso(k)}${iaNoCartao(k) ? "" : barraPergunteIA(k) /* F1248 · abaixo do cartão da espécie (pedido do Paulo, 13.12) */}<div class="caso-2col caso-3col${!celular() && dirOculta() ? " dir-oculta" : !celular() && esqOculta() ? " esq-oculta" : ""}">${semMenu && !esqOculta() ? `<button type="button" class="caso-dir-alca" aria-expanded="${!dirOculta()}" title="${dirOculta() ? "mostrar os andamentos" : "recolher os andamentos"}" onclick="dirAlternar()"><span aria-hidden="true">${dirOculta() ? "‹" : "›"}</span><span class="sr-only">${dirOculta() ? "Mostrar os andamentos" : "Recolher os andamentos"}</span></button>` : ""}<aside class="caso-esq" aria-label="O caso">${/* F278 · três colunas (pedido do Paulo, 25.10.2026): o caso à esquerda, os andamentos no meio e os prazos à direita; com o WhatsApp aberto, os prazos descem para baixo do caso */""}${/* F1099 · Prazos e tarefas no lugar da espécie; o Próximo passo saiu (pedido do Paulo, 05.12.2026) */""}${quadroTarefas(k)}${caixaArquivos(k) /* F1249 · cartão Arquivos abaixo de Prazos e tarefas */}${quadroAnalises(k)}${ehPreCaso(k) ? cartaoDocsImprimir(k) : botaoEncerrarEsq(k) /* F1411 · no caso, o Encerrar fecha a coluna */}${(h=>h && !lcNivel(k.id) ? h.replace('<section class="outras-abas"', '<section class="outras-abas" hidden') : h)(painelOutrasAbas(k))}${quadroDoAtendimento(k)}</aside>
+           <div class="caso-dir${v10 && aba==="escritorio" && dashLigado() ? " db-recolhido" : ""}">${semMenu && !dirOculta() ? `<button type="button" class="caso-esq-alca" aria-expanded="${!esqOculta()}" title="${esqOculta() ? "mostrar os prazos e o cartão do caso" : "recolher os prazos e o cartão do caso"}" onclick="esqAlternar()"><span aria-hidden="true">${esqOculta() ? "›" : "‹"}</span><span class="sr-only">${esqOculta() ? "Mostrar os prazos e o cartão do caso" : "Recolher os prazos e o cartão do caso"}</span></button>` : ""}${bannerAClassificar(k)}${semMenu ? "" : v10Cel ? linhaTempoCel(k, menu) : menu}${v10Cel ? alertaVencidoCel(k) : ""}${/* F242 · as abas vêm antes do campo de escrever, e nas abas dos portais (INSS, Recurso, Judicial) o campo some: lá não se escreve andamento (pedido do Paulo, 18.10.2026) */""}${/^(inss|crps|cnj)$/.test(aba) || (v10 && aba==="escritorio" && dashLigado()) ? "" : composerCaso(k)}${/* F486 · o cartão do Escritório fica abaixo do campo de escrever (pedido do Paulo, 09.11.2026) */""}${v10 && aba==="escritorio" && dashLigado() ? dashboardLado(k, andsVis, painelDaAba()) : painelDaAba()}</div>${(faixaPrazos(k), "")/* F666 · o quadro saiu do Caso (fica no menu Prazos); a lista segue montada para a janela lateral do prazo */}</div>`
         : `${menu}${blocoFatos(k)}${/* F236 · o que o atendimento decidiu vale também no clássico, o visual padrão da equipe */""}${quadroDoAtendimento(k, true)}${painelDaAba()}`);
           function painelDaAba(){ return aba==="cnj" ? abaComProcessos(k, "cnj", ()=>painelCNJ(k, andsVis)) : aba==="crps" ? abaComProcessos(k, "crps", ()=>painelCRPS(k))
             : aba==="inss" ? abaComProcessos(k, "inss", ()=>painelINSS(k, andsVis))
@@ -945,7 +951,7 @@ function pintarFicha(){
         body:JSON.stringify({de_id:eu.id, para_id:colId, caso_id:casosAtivos[0].id,
           texto:`👤 ${(eu.nome||"").split(" ")[0]} atribuiu a você o cliente ${c?c.nome:""}`.trim()})}).catch(()=>{});
     }
-    aviso(tinha?(colId!==eu.id?"Atribuído · a pessoa foi avisada":"Atribuído"):"Atribuição removida"); montarSidebar();
+    aviso(tinha?(colId!==eu.id?"Atribuído":"Atribuído"):"Atribuição removida"); montarSidebar();
     render();   // atualiza a coluna do meio na hora (avatar e cor do responsável)
   });
   // F236 · "recebido" pergunta o dia e o valor que entrou e, na parcela sem caso de quem tem dois ou mais, de qual caso

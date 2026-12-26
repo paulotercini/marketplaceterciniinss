@@ -156,7 +156,8 @@ function montarD(r){
   D.prefPorLista = new Map((listaPref||[]).map(x=>[x.chave,x]));
   D.config = new Map((cfgs||[]).map(x=>[x.chave,x.valor]));
   avisoAtribTodo();   // F1109 · AGD-04: fim da transição (F1320: segue a chave)
-  D.atrTodo = r.atrTodo || null;
+  D.atrTodo = r.atrTodo ? r.atrTodo.filter(x=>x.colaborador_id===eu.id) : null;
+  D.atrTodoDe = new Map(); for(const x of r.atrTodo||[]) if(x.colaborador_id) D.atrTodoDe.set(x.todo_task_id, [...new Set([...(D.atrTodoDe.get(x.todo_task_id)||[]), x.colaborador_id])]);
   // a cor do colaborador entra crua em dezenas de style="background:..." —
   // sanear UMA vez aqui protege todos os pontos de render de uma vez
   for(const co of D.colaboradores||[])
@@ -313,11 +314,19 @@ function agendaPorCaso(){
   if(!_agPorCaso){
     _agPorCaso = new Map();
     queueMicrotask(()=>{ _agPorCaso = null; });   // shortcut: vale a passada síncrona da tela; qualquer espera refaz a conta
-    for(const i of itensAgenda(null)) if(i.k && !_agPorCaso.has(i.k.id)) _agPorCaso.set(i.k.id, i);
+    // F1486 · REGRA ÚNICA DA DATA (Paulo, 25.12.2026: a lista INSS dizia vencido o que o Planejado não tinha). Na transição a
+    // data da linha é o item mais cedo que o Planejado mostra (vencidaDoTodo); o prazo real fora do To Do (exigência, recurso,
+    // mandado de segurança, prazo fatal) fica em avisoPorCaso, com rótulo próprio e sem aparência de vencido
+    _avPorCaso = new Map();
+    for(const i of itensAgenda(null)){ if(!i.k) continue;
+      if(PZ_SO_TODO && !vencidaDoTodo(i)){ if(i.prazo || i.fatal){ const a = _avPorCaso.get(i.k.id); if(!a || i.data<a.data) _avPorCaso.set(i.k.id, i); } continue; }
+      const a = _agPorCaso.get(i.k.id); if(!a || (PZ_SO_TODO && i.data<a.data)) _agPorCaso.set(i.k.id, i); }
   }
   return _agPorCaso;
 }
-const dataQueCobra = ks => ks.map(k=>(agendaPorCaso().get(k.id)||{}).data || k.prazo).filter(Boolean).sort()[0] || "9999";
+let _avPorCaso = new Map();
+const avisoPorCaso = () => (agendaPorCaso(), _avPorCaso);
+const dataQueCobra = ks => ks.map(k=>(agendaPorCaso().get(k.id)||{}).data || (!PZ_SO_TODO && k.prazo)).filter(Boolean).sort()[0] || "9999";
 // chip de prazo estilo semáforo 🚦
 function chipPrazo(prazo, motivo){
   if(!prazo) return "";
@@ -727,6 +736,14 @@ function entregaDaExigencia(a){
   return dia;
 }
 // os fatos do caso: {fase da trilha, etapa (ou null: só marca a trilha), passos da trilha, data, quando (ordem), por}
+// F1466 · a data do ajuizamento conferida: o cadastro recebia a distribuição do recurso (2º grau) no lugar da ação. Vale a data mais antiga,
+// entre o cadastro e o DataJud, que caia no ano do número do processo; sem nenhuma, falta a data. al = o que a tela avisa [curto, por extenso]
+function ajuizamentoDe(k){
+  const cad = String(k.ajuizado_em||"").slice(0,10), num = soDig(k.processo), ano = num.length===20 ? num.slice(9,13) : "";
+  const dj = (num && datajudDe(k, num)) || {}, of = [dj.ajuizado_em, ...(dj.instancias||[]).map(i=>i.ajuizado_em)].map(d=>String(d||"").slice(0,10)).filter(Boolean);
+  const d = [cad, ...of].filter(x=>x && (!ano || x.slice(0,4)===ano)).sort()[0] || "";
+  return {d, al: d===cad ? null : cad ? [`cadastro: ${fmtBarra(cad)}`, `o cadastro diz ${fmtBarra(cad)}, conferir`] : d ? null : [`processo de ${ano||"ano ignorado"}`, `falta a data do ajuizamento${ano ? ` (processo de ${ano})` : ""}`]};
+}
 function fatosDaEtapa(k, ands){
   const fs = [], hj = hoje();
   const qSP = ts => `${dataSP(ts)}T${horaSP(ts)||"12:00"}`;
@@ -742,12 +759,18 @@ function fatosDaEtapa(k, ands){
     let sit = oid.startsWith("situacao:") ? oid.split(":").slice(2).join(":")
       : oid.startsWith("importado:") ? (t.match(/situa[çc][ãa]o:\s*([^.—]+?)\s*\./i)||[])[1] : null;
     if(sit){
-      sit = sit.trim(); const s = dsa(sit), q = qSP(a.criado_em), d = q.slice(0,10), por = `pela situação do PAT “${sit}”`;
+      sit = sit.trim(); const s = dsa(sit), q = qSP(a.criado_em), por = `pela situação do PAT “${sit}”`;
+      // F1466 · o andamento nasce no dia da coleta: a data do ato é a da tela do PAT (a última atualização da concluída, a última mensagem do
+      // INSS na exigência). Sem ela, col marca que a data é a da coleta
+      const b = Object.values(k.pat||{}).find(x=>x && soDig(x.protocolo)===soDig(oid.split(":")[1])), col = q.slice(0,10);
+      const of = !b ? "" : /conclu|deferid/.test(s) ? (/^CONCLU/.test(b.status||"") ? String(b.dataUltimaAtualizacao||"").slice(0,10) : "")
+        : /exig/.test(s) ? (b.comentarios||[]).filter(c=>c.incluidoPorServidor).map(c=>String(c.dataCriacao||"").slice(0,10)).filter(x=>x && x<=col).sort().pop() : "";
+      const d = of && of<=col ? of : col, x = d===of ? {} : {col:true};
       if(/conclu|deferid/.test(s)){ const res = /indeferid/.test(s) ? "indeferido" : /deferid/.test(s) ? "deferido" : null;
-        add("inss","decidido",["Decisão"],d,q,por,{resultado:res}); }
-      else if(/cumprimento de exig/.test(s)) add("inss","aguardando análise",["Em exigência","Exigência cumprida"],d,q,por);
-      else if(/exig/.test(s)) add("inss","em exigência",["Em exigência"],d,q,por);
-      else if(/analise/.test(s)) add("inss", comAnalise ? "aguardando análise" : "requerimento protocolado", ["Requerimento protocolado","Em análise"], d, q, por);
+        add("inss","decidido",["Decisão"],d,q,por,{resultado:res, ...x}); }
+      else if(/cumprimento de exig/.test(s)) add("inss","aguardando análise",["Em exigência","Exigência cumprida"],d,q,por,x);
+      else if(/exig/.test(s)) add("inss","em exigência",["Em exigência"],d,q,por,x);
+      else if(/analise/.test(s)) add("inss", comAnalise ? "aguardando análise" : "requerimento protocolado", ["Requerimento protocolado","Em análise"], d, q, por, x);
       continue;
     }
     // a comunicação da decisão sem a situação "Concluída - …"
@@ -784,7 +807,7 @@ function fatosDaEtapa(k, ands){
   if(faseDaEtapa(k)==="inss" && k.decisao_em && (!k.der || k.decisao_em>=k.der))
     add("inss","decidido",["Decisão"],k.decisao_em,`${k.decisao_em}T00:00`,"pela decisão registrada no caso",{resultado:k.resultado||null});
   // ── a agenda: perícia e avaliação social (INSS ou juízo) e a sessão de julgamento do CRPS
-  const jud0 = k.ajuizado_em || "9999-12-31";
+  const ajz = ajuizamentoDe(k).d, jud0 = ajz || "9999-12-31";
   for(const e of (D.eventos||[])){
     if(e.caso_id!==k.id || e.status==="cancelada") continue;
     const tipo = String(e.tipo||""), dia = dataSP(e.data_hora); if(!dia) continue;
@@ -799,13 +822,13 @@ function fatosDaEtapa(k, ands){
     if(jud){
       // a perícia judicial marcada é o estado de agora: vale mais que a contestação juntada depois da designação
       if(marcada) add("judicial","perícia designada",["Perícia médica designada","Perícia designada","Perícia técnica ou audiência"],reg.slice(0,10),`${hj}T23:59`,`pela perícia judicial marcada para ${fmtBarra(dia)}`,{comData:true});
-      else { add("judicial",null,["Perícia médica designada","Perícia designada"],reg.slice(0,10),reg,"");   // F236 · a designação tem a data dela
+      else { add("judicial",null,["Perícia médica designada","Perícia designada"],reg.slice(0,10),reg,"",e.criado_em ? {} : {col:true});   // F236 · a designação tem a data dela
         add("judicial","perícia realizada",feita?["Perícia realizada"]:[],dia,qSP(e.data_hora),`pela perícia judicial de ${dCurta(dia)}${feita?"":", sem confirmação"}`,{comData:true}); }
     } else {
       const ag = soc ? ["Avaliação social agendada"] : ["Perícia agendada","Perícia médica agendada"];
       const fe = soc ? ["Avaliação social realizada"] : ["Perícia realizada","Perícia médica realizada"];
       if(marcada) add("inss","aguardando perícia",ag,reg.slice(0,10),reg,`pelo agendamento ${doPat?"no PAT ":""}de ${dCurta(reg.slice(0,10))}: ${oq} em ${fmtBarra(dia)}`,{comData:true});
-      else { add("inss",null,ag,reg.slice(0,10),reg,"");   // F236 · o agendamento tem a data dele
+      else { add("inss",null,ag,reg.slice(0,10),reg,"",e.criado_em ? {} : {col:true});   // F236 · o agendamento tem a data dele
         add("inss","perícia realizada",feita?fe:[],dia,qSP(e.data_hora),`pela ${oq} de ${dCurta(dia)}${feita?"":", sem confirmação de comparecimento"}`,{comData:true}); }
     }
   }
@@ -848,7 +871,7 @@ function fatosDaEtapa(k, ands){
       if(x) add("judicial", x.etapa, x.passos, d, `${d}T00:00`, `pelo movimento “${curto(x.parte)}” do DataJud`, {mover:x.mover});
     }
   }
-  if(k.ajuizado_em) add("judicial","ação distribuída",["Ação distribuída","Impetração"],k.ajuizado_em,`${k.ajuizado_em}T00:00`,"pela data do ajuizamento");
+  if(ajz) add("judicial","ação distribuída",["Ação distribuída","Impetração"],ajz,`${ajz}T00:00`,"pela data do ajuizamento");
   return fs;
 }
 // a etapa que os fatos propõem: o fato mais novo da fase do caso. velha = contradiz a etapa marcada;
@@ -880,14 +903,14 @@ function decisaoDoInss(k, ands){
   const corte = fs.filter(f=>f.fase!=="inss" && f.fase!=="peticao_inicial").map(f=>f.data).sort()[0] || "9999-12-31";   // F236
   const dec = fs.filter(f=>f.fase==="inss" && f.etapa==="decidido" && f.data<=corte).sort((a,b)=>a.quando<b.quando?-1:a.quando>b.quando?1:0);
   const r = dec.filter(f=>f.resultado).pop();
-  if(r) return {data:r.data, resultado:r.resultado};
+  if(r) return {data:r.data, resultado:r.resultado, ...(r.col ? {apr:true} : {})};   // apr · a data é a da coleta ou a da anotação, e não a da decisão
   const notas = ands.filter(a=>a && a.caso_id===k.id && (a.origem==="todo"||a.origem==="app") && dataSP(a.criado_em)<=corte)
     .sort((a,b)=>String(b.criado_em).localeCompare(String(a.criado_em)));
   for(const a of notas){ const m = dsa(a.texto).match(RX_NOTA_DECISAO);
     if(!m) continue;
     // F236 · a data escrita na nota ("indeferido em 09.10.2026") vale mais que o dia da anotação, se não for depois dele
     const dm = String(a.texto||"").match(/\b(?:em|de)\s+(\d{2})[\/.](\d{2})[\/.](\d{4})\b/), dn = dataSP(a.criado_em), de = dm ? `${dm[3]}-${dm[2]}-${dm[1]}` : null;
-    return {data: de && de<=dn ? de : dn, resultado:/^(indef|negad)/.test(m[1]) ? "indeferido" : "deferido"}; }
+    return {data: de && de<=dn ? de : dn, resultado:/^(indef|negad)/.test(m[1]) ? "indeferido" : "deferido", ...(de && de<=dn ? {} : {apr:true})}; }
   if(dec.length) return {data:dec[dec.length-1].data, resultado:null};
   if(k.resultado && k.decisao_em && corte!=="9999-12-31" && k.decisao_em<corte) return {data:k.decisao_em, resultado:k.resultado};
   return null;
@@ -1106,7 +1129,7 @@ function quantosVencidos(){
   if(temaV10()) return 0;   // F1190 · o Meu Dia não tem vencidas: elas ficam no Planejado (Paulo, 10.12.2026)
   const tfVenc = k => (D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em && t.lembrar_em && t.lembrar_em<hj);
   const vencK = ativos().filter(k=>(k.prazo && k.prazo<hj) || tfVenc(k)).length;
-  const tVenc = (D.tarefas||[]).filter(t=>!t.concluida && t.prazo && t.prazo<hj).length
+  const tVenc = (D.tarefas||[]).filter(t=>!t.concluida && t.prazo && t.prazo<hj && !passadaPorMim(t)).length
     + docsPreCasoComData().filter(t=>t.prazo<hj).length;   // F93
   return vencK + tVenc;
 }
@@ -1120,7 +1143,7 @@ function quantosNoMeuDia(){
     .map(m=>D.casoPorId.get(m.caso_id)).filter(Boolean);
   const tfHoje = k => (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.lembrar_em===hoje());
   const hojeK = ativos().filter(k=>(k.prazo===hoje() || tfHoje(k)) && !casosDia.includes(k));
-  const tHoje = (D.tarefas||[]).filter(t=>!t.concluida && t.prazo===hoje());
+  const tHoje = (D.tarefas||[]).filter(t=>!t.concluida && t.prazo===hoje() && !passadaPorMim(t));
   const lembHoje = (D.lembretes||[]).filter(l=>l.ativo!==false && l.proximo_em && l.proximo_em<=hoje()).length;
   return casosDia.length + hojeK.length + tHoje.length + lembHoje;
 }
@@ -1217,6 +1240,8 @@ function tituloLista(rot){
   const ic = i>0 ? svgIc(rot.slice(0,i), 19) : null;
   if(ic) h.innerHTML = `<span class="ic${rot.startsWith("⭐") ? " ic-imp" : ""}" aria-hidden="true">${ic}</span><span class="h1-txt">${esc(rot.slice(i+1))}</span>`;
   else h.textContent = rot;
+  // F1475 · no celular o título longo ("Aposentadorias futuras", "Extensões e Manuais") desce de corpo para caber inteiro na linha
+  h.classList.toggle("tit-longo", rot.replace(/^\S+\s/, "").length > 16);
 }
 
 // F827 · o menu conta o mesmo que a aba Novas (pintarListaZap): minhas ou que cubro, abertas, com não lida, fora da IA
@@ -1248,14 +1273,45 @@ function contadorTodo(id, nCrm){
   return `<span class="cont" title="${esc(`${t} no Microsoft To Do${proprio ? ` · ${nCrm||0} ${proprio}` : ""}`)}">${t}</span>${dif}`;
 }
 // F1328 · as 8 telas do colaborador à vista no menu; as demais ficam em "Mais visões"
-const MENU_COLAB_VISTA = ["meudia","importante","clientes","novidades","mencoes","planejado","agendaq","whatsapp"];
+const MENU_COLAB_VISTA = ["meudia","importante","clientes","novidades","planejado","agendaq","whatsapp"];
+// F1480 · os mesmos quatro grupos para todos os perfis; o que o perfil não tem simplesmente não aparece.
+// Os itens já montados acima só mudam de lugar (contador, título e clique seguem os mesmos).
+const MENU_GRUPOS = [
+  ["Meu trabalho", ["meudia","importante","minhas","particulares","novidades"]],
+  ["Agenda e atendimento", ["agendaq","planejado","whatsapp","clientes","contatos"]],
+  ["Listas do escritório", ["fase:prazo","fase:escritorio","fase:inss","fase:conselho","fase:judicial","fase:peticao_inicial","fase:aposentadoria_futura","contribuicoes","fase:marcos","fase:pagamento"]],
+  ["", ["extensoes"]],
+];
+function agruparMenu(){
+  const nav = document.getElementById("grupo-dinamicas").closest("nav") || document;
+  const itens = new Map();
+  nav.querySelectorAll(".lista-item[data-v]").forEach(el=>{ if(!itens.has(el.dataset.v)) itens.set(el.dataset.v, el); });
+  const din = document.getElementById("grupo-dinamicas");
+  din.classList.add("agrupado");
+  din.innerHTML = MENU_GRUPOS.map(([tit, ids])=>{
+    const els = ids.map(id=>itens.get(id)).filter(Boolean);
+    return els.length ? `<div class="grupo-sub"${tit==="Listas do escritório"?' id="grupo-listas-esc"':""}>${tit?`<h3>${tit}</h3>`:""}${els.map(e=>e.outerHTML).join("")}</div>` : "";
+  }).join("");
+  MENU_GRUPOS.forEach(([,ids])=>ids.forEach(id=>{ const e=itens.get(id); if(e && e.isConnected && !din.contains(e)) e.remove(); }));
+  // o que sobrar nas Listas do escritório (Checagem manual, Movidos no CRM) entra no fim das listas
+  const fases = document.getElementById("grupo-fases"), resto = fases.innerHTML.trim();
+  const gL = document.getElementById("grupo-listas-esc");
+  if(resto && gL) gL.insertAdjacentHTML("beforeend", resto);
+  fases.innerHTML = ""; fases.parentElement.hidden = true;
+  const mc = document.getElementById("grupo-mais-colab"); if(mc) mc.remove();   // colaborador: tudo à vista, sem "Mais"
+  // titular: o "Mais visões" segue com as telas de gestão; recontar o que ficou nele
+  const b = document.getElementById("btn-mais-visoes");
+  if(b){ const n = b.parentElement.querySelectorAll(".mais-lista .lista-item").length;
+    if(!n) b.parentElement.innerHTML = "";
+    else if(b.getAttribute("aria-expanded")==="false"){ b.querySelector(".txt").textContent = `Mais ${n} visões`; b.setAttribute("aria-label", `Mais ${n} visões`); } }
+}
 function montarSidebar(){
+  document.getElementById("grupo-fases").parentElement.hidden = false;   // F1480 · o agrupamento do v10 esconde; o clássico mostra
   const din = [
     ["meudia","☀️ Meu Dia", quantosNoMeuDia()],
     // F999 · logo abaixo do Meu Dia (pedido do Paulo, 02.12.2026)
     ["importante","⭐ Importante", importanteContagem()],   // F1424 · a mesma conta das linhas da tela
     ["novidades","📣 Novidades", novidades().length],
-    ["mencoes","📥 Menções", mencoesRecentes().length],   // F1070 · últimos 30 dias
     // F124 · o mesmo que a tela mostra: caso, tarefa e lembrete com data
     ["planejado","🗓️ Planejado", quantosNoPlanejado()],
     // F151 · a ocupação da próxima quarta ("9/14"), quando a agenda está ligada
@@ -1263,9 +1319,8 @@ function montarSidebar(){
     ["minhas","👤 Atribuídas a mim", ativos().filter(k=>(D.atrDoCaso.get(k.id)||[]).includes(eu.id)
         || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.colaborador_id===eu.id)).length],
     ["particulares","📋 Minhas Tarefas", "🔒"],
-    ["rotinas","🔁 Organizacional", (D.rotinas||[]).filter(r=>r.ativo!==false).length],
     ["acervo","🧹 Cuidar do acervo", quantosNoAcervo()],
-    ["extensoes","🧩 Extensões e Manuais", null],   // F1019 · downloads e manuais (docs/crm/extensoes.json)
+    ["extensoes","📖 Manuais", null],   // F1019 · downloads e manuais (docs/crm/extensoes.json); F1478 · as extensões moram dentro dos Manuais (Paulo, 25.12)
   ];
   // rótulo = "☀️ Meu Dia" -> ícone + texto separados (o texto some no menu recolhido)
   // ícone e texto em CÉLULAS SEPARADAS. Recolhido, só o ícone fica — e ele
@@ -1295,11 +1350,10 @@ function montarSidebar(){
     // F220 · as listas e as fases dependem do cargo (listasDoColab)
     const pode = listasDoColab();
     const maisColab = [];
-    const fasesColab = ["escritorio","inss","conselho","judicial","peticao_inicial","aposentadoria_futura","marcos"].filter(f=>pode.includes("fase:"+f));
+    const fasesColab = ["prazo","escritorio","inss","conselho","judicial","peticao_inicial","aposentadoria_futura","marcos"].filter(f=>pode.includes("fase:"+f));
     // F187 · o WhatsApp mora em Visões (que some para o colaborador): aqui ele
     // entra nas listas, porque é onde o atendente trabalha
     document.getElementById("grupo-dinamicas").innerHTML = [...din, ["whatsapp","💬 WhatsApp", (D.zapResumo||0) || null],
-        ["direito","⚖️ Análise de Direito", direitoAlcancado().length||null],
         ["clientes","👥 Clientes", (D.clientes||[]).filter(c=>c.nome && ehClienteDaLista(c)).length],
         ["contatos","📇 Contatos", (D.clientes||[]).filter(ehContato).length||null]]   // F250 · a lista de todos os clientes (nível 0)
       .filter(([id])=>pode.includes(id) && !["particulares","rotinas"].includes(id))
@@ -1316,7 +1370,7 @@ function montarSidebar(){
             + (f==="aposentadoria_futura" ? itemContrib(rotu) : ""); }).join("");
     document.getElementById("grupo-visoes").innerHTML = "";
     document.getElementById("grupo-visoes").parentElement.style.display = "none";
-    window._maisColab = [...din, ["whatsapp","💬 WhatsApp",null], ["direito","⚖️ Análise de Direito", direitoAlcancado().length||null],
+    window._maisColab = [...din, ["whatsapp","💬 WhatsApp",null],
         ["contatos","📇 Contatos", (D.clientes||[]).filter(ehContato).length||null]].filter(([id])=>maisColab.includes(id));
   } else {
   document.getElementById("grupo-visoes").parentElement.style.display = "";
@@ -1339,7 +1393,6 @@ function montarSidebar(){
   document.getElementById("grupo-visoes").innerHTML = [
     // ⚖️ F48 — o coração do escritório: o número é o que exige ação, clientes
     // cuja análise mais recente diz que o direito JÁ chegou
-    ["direito","⚖️ Análise de Direito", direitoAlcancado().length||null],
     // a lista de todos os clientes (F250) também na visão do titular, e não só na do colaborador
     ["clientes","👥 Clientes", (D.clientes||[]).filter(c=>c.nome && ehClienteDaLista(c)).length],
     ["contatos","📇 Contatos", (D.clientes||[]).filter(ehContato).length||null],   // F586
@@ -1377,7 +1430,6 @@ function montarSidebar(){
           ? `<span class="cont" title="${esc(`${contTodo("meudia")} no Meu Dia do To Do · ${nMd} de hoje no CRM`)}">${contTodo("meudia")}</span>${nVenc?`<span class="div-todo" title="${nVenc} vencida${nVenc>1?"s":""} pelo prazo">${nVenc}</span>`:""}`
           : nVenc?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${nMd} hoje">${nVenc}${nMd?` · ${nMd}`:""}</span>`:"")
       + item("importante",dd.importante[1],dd.importante[2])
-      + item("mencoes","📥 Menções",mencoesRecentes().length)   // F1070
       // F236 · as Novidades saem do "Mais": é por elas que os prazos e as perícias entram no escritório
       + ((ns, np)=>item("novidades","📣 Novidades", ns.length, np ? `<span class="cont venc" title="${np} pede${np>1?"m":""} ação (perícia, audiência ou julgamento a agendar) · ${ns.length} ao todo">${np} · ${ns.length}</span>` : ""))(novidades(), novidades().filter(a=>novPede(a)).length)   // F236 · o que pede ação à frente do total
       + item("planejado","🗓️ Planejado",dd.planejado[2])
@@ -1391,19 +1443,17 @@ function montarSidebar(){
     // F1070 · as listas do To Do que faltavam no menu, com o número dele: Pagamentos, Marcos e Tarefas (esta abre as Minhas Tarefas)
     document.getElementById("grupo-fases").innerHTML += item("fase:pagamento","💵 Pagamentos",casosDaFase("pagamento").length)
       + item("fase:marcos","☕ Marcos",casosDaFase("marcos").length)
-      + (contTodo("lista:Tarefas")!=null ? item("particulares","✅ Tarefas",null,contadorTodo("lista:Tarefas",contTodo("lista:Tarefas"))) : "");
+      + (contTodo("lista:Tarefas")!=null ? item("particulares","📋 Minhas Tarefas",null,contadorTodo("lista:Tarefas",contTodo("lista:Tarefas"))) : "");
     // o que já estava montado em Visões vai inteiro para o "Mais", menos as duas da vista
     const vis = document.getElementById("grupo-visoes");
     const tmp = document.createElement("div"); tmp.innerHTML = vis.innerHTML;
     const tira = id => { const el=tmp.querySelector(`[data-v="${id}"]`); if(el) el.remove(); return el; };
     tira("clientes"); tira("direito"); tira("agenda");
-    const nDir = direitoAlcancado().length;
     // F236 · o Importar fica à vista de quem aplica, com o número de coletas esperando
     vis.innerHTML = item("clientes","👥 Clientes",(D.clientes||[]).filter(c=>c.nome && ehClienteDaLista(c)).length)   // à vista do titular, e não no "Mais"
       ;   // F1328 · Análise de Direito foi ao "Mais" (8 telas à vista)   // F420 · o Importar saiu da vista e perdeu o contador: as coletas entram sozinhas e o que pede escolha vai às Novidades
-    const mais = ["particulares","rotinas","acervo","extensoes"].map(id=>{ const x=dd[id];
+    const mais = ["particulares","acervo","extensoes"].map(id=>{ const x=dd[id];
         return item(id,x[1],x[2]==="🔒"?null:x[2], x[2]==="🔒"?`<span class="priv">só você</span>`:""); }).join("")
-      + item("direito","⚖️ Análise de Direito",nDir)
       + item("checagem","🔎 Checagem manual",ativos().filter(k=>k.acompanhamento==="manual").length)
       + tmp.innerHTML;
     montarMais(gm, mais);
@@ -1424,6 +1474,7 @@ function montarSidebar(){
       + `<div class="mais-lista"${aberto?"":" hidden"}>${mais}</div>`;
     document.getElementById("btn-mais-visoes").onclick=()=>{ guardar("crm_mais_visoes", aberto?"0":"1"); montarSidebar(); };
   }
+  if(temaV10()) agruparMenu();   // F1480 · grupos do menu iguais para todos (Paulo aprovou o print, 25.12)
   if(temaV10()) montarConta();   // também na visão do colaborador (nível 0 e 1), senão o menu da conta não abre
   const bVer=document.getElementById("btn-vercomo");
   if(bVer){ bVer.style.display = souAdmin() ? "" : "none"; bVer.classList.toggle("on", visaoColab());

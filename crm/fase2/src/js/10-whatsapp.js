@@ -1014,7 +1014,7 @@ async function transferirConversa(){
   if(!eqs.length && !zapAux.setores.length) return aviso("Não há outro colaborador ativo");
   caixa(`<h3>Transferir a conversa</h3>
     <p class="meio-sub">Para uma pessoa, ou para um setor (o CRM escolhe quem está livre nele). Quem recebe
-       ganha um aviso em Menções, e fica uma nota na conversa dizendo de quem para quem e por quê.</p>
+       ganha o aviso no Meu Dia, e fica uma nota na conversa dizendo de quem para quem e por quê.</p>
     <p class="zx-rot">Pessoa</p>
     <div class="form-linha">${eqs.map(c=>{ const ja = zapConvs.find(x=>x.id===zapAberta)?.atendente_id===c.id;
       return `<button class="btn-rap" data-zt="${c.id}"${ja?` disabled title="${esc(c.nome)} já atende esta conversa"`:""}>${esc(c.nome)}${ja?" (já atende)":""}</button>`; }).join("")}</div>
@@ -1068,10 +1068,10 @@ async function cartaoTransfZap(ms){
   if(!pend.length){ if(el) el.remove(); return; }
   if(!el){ el = document.createElement("div"); el.id = "aviso-transf"; el.setAttribute("role","alert"); document.body.appendChild(el); }
   const html = `<div class="at-cab"><b>${pend.length>1?`${pend.length} conversas transferidas para você`:"Conversa transferida para você"}</b>
-      <button class="at-fechar" onclick="avisoTransfDepois()" aria-label="Fechar o aviso" title="Fechar; o aviso fica em Menções">✕</button></div>
+      <button class="at-fechar" onclick="avisoTransfDepois()" aria-label="Fechar o aviso" title="Fechar; o aviso fica no Meu Dia">✕</button></div>
     ${pend.slice(0,3).map(m=>`<div class="at-it"><span>${esc((m.texto||"").replace(/^💬\s*/,""))}<small>${esc(quandoFalou(m.criado_em))}</small></span>
       <button class="btn-rap" onclick="abrirTransfZap('${m.id}','${m.conversa_id}')">Abrir<span class="sr-only"> a conversa</span></button></div>`).join("")}
-    ${pend.length>3?`<p class="at-mais">e mais ${pend.length-3} em Menções</p>`:""}`;
+    ${pend.length>3?`<p class="at-mais">e mais ${pend.length-3} no Meu Dia</p>`:""}`;
   if(el._html!==html){ el.innerHTML = el._html = html; }
   el._ids = pend.map(m=>m.id);
 }
@@ -1296,7 +1296,7 @@ function pedirTransferencia(){
   if(!c || !at) return;
   const eqs = equipeAtiva().filter(x=>x.id!==at.id && x.papel!=="assistente_ia");
   caixa(`<h3>Pedir a transferência</h3>
-    <p class="meio-sub">A conversa está com ${esc(at.nome)}. O pedido vai a ${esc(at.nome)} e aos gestores em Menções, com o link da conversa.</p>
+    <p class="meio-sub">A conversa está com ${esc(at.nome)}. O pedido vai a ${esc(at.nome)} e aos gestores no Meu Dia, com o link da conversa.</p>
     <p class="zx-rot">Para quem</p>
     <div class="form-linha">${eqs.map(x=>`<button class="btn-rap ${x.id===eu.id?"on":""}" data-zpp="${x.id}">${x.id===eu.id?"Para mim":esc(x.nome)}</button>`).join("")}</div>
     <input id="zpp-motivo" placeholder="Motivo (opcional)" aria-label="Motivo (opcional)" style="width:100%;margin-top:10px">

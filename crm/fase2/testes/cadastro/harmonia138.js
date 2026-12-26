@@ -81,9 +81,9 @@ FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo
     document.getElementById("btn-conta").click();
     const menu = document.getElementById("menu-conta").textContent;
     document.getElementById("btn-conta").click();
-    const hoje = [...document.querySelectorAll("#grupo-dinamicas .lista-item")].map(e => e.dataset.v);
+    const hoje = [...document.querySelectorAll("#grupo-dinamicas .grupo-sub:first-child .lista-item")].map(e => e.dataset.v);
     // F602: 💰 Contribuições fica sob Aposentadorias futuras e não conta entre as seis
-    const listas = [...document.querySelectorAll("#grupo-fases .lista-item")].map(e => e.dataset.v).filter(v => v !== "contribuicoes");
+    const listas = [...document.querySelectorAll("#grupo-listas-esc .lista-item")].map(e => e.dataset.v).filter(v => v !== "contribuicoes");
     return { marca: getComputedStyle(document.querySelector(".v10-marca")).textTransform === "uppercase"
         && /Advocacia previdenciária/i.test(document.querySelector(".v10-marca").textContent),
       menu, hoje: hoje.join(","), nListas: listas.length, prazoFora: !listas.includes("fase:prazo"),
@@ -92,8 +92,8 @@ FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo
   conf("F144 · a marca diz ADVOCACIA PREVIDENCIÁRIA", lat.marca);
   conf("F144 · o menu da conta tem Sincronizar e Configurações", /Sincronizar/.test(lat.menu) && /Configurações/.test(lat.menu) && /Sair/.test(lat.menu));
   // F236 · as Novidades saem do "Mais" e entram na faixa do dia do administrador (é por elas que os prazos e as perícias chegam)
-  conf("F144/F151/F236 · HOJE tem Meu Dia, Importante, Menções, Novidades, Planejado, Agenda de quarta e Atribuídas", lat.hoje === "meudia,importante,mencoes,novidades,planejado,agendaq,minhas");
-  conf("F144/F868 · nove listas do escritório, com Tarefas com Prazo, Pagamentos e Marcos (F1070); o resto vai para Mais visões", lat.nListas === 9 && !lat.prazoFora && lat.mais);
+  conf("F1480 · Meu trabalho tem Meu Dia, Importante, Atribuídas, Minhas Tarefas e Novidades (F1483)", lat.hoje === "meudia,importante,minhas,particulares,novidades");
+  conf("F1480 · nove listas do escritório no grupo próprio, com Tarefas com Prazo, Pagamentos e Marcos; a gestão segue em Mais visões", lat.nListas === 9 && !lat.prazoFora && lat.mais);
 
   const sis = await p.evaluate(() => [
     sistemaDoAndamentoPje({texto:"PJe (1º grau): Certidão de Publicação Expedida — Cumprimento de Sentença 0000019-61.2026.8.26.0368"}),
@@ -119,11 +119,10 @@ FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo
   conf("F1088 · as listas usam a linha do Meu Dia e não mostram o #CPF", lista.agenda && lista.semCpf);
   conf("F1088 · com a ficha aberta, cada item mantém a altura da linha única", lista.umaLinha);
 
-  // F140 · o círculo de concluir a tarefa era um <span> vazio de 0×0 px
+  // F1484 · em Minhas Tarefas a linha não tem círculo de concluir (Paulo, 17.12 e 26.12); conclui-se no painel
   await p.evaluate(() => { visao = "particulares"; render(); }); await p.waitForTimeout(300);
-  const ck = await p.evaluate(() => { const c = document.querySelector('.cartao[data-tarefa] .check');
-    const r = c && c.getBoundingClientRect(); return r ? Math.round(r.width) : 0; });
-  conf(`a tarefa tem o círculo de concluir visível (${ck}px)`, ck >= 20);
+  const mt = await p.evaluate(() => ({ linhas: document.querySelectorAll('.cartao.mtf-l[data-tarefa]').length, circulos: document.querySelectorAll('.cartao.mtf-l .check').length }));
+  conf("Minhas Tarefas lista a tarefa sem círculo de concluir", mt.linhas > 0 && mt.circulos === 0);
   await p.evaluate(c => abrirFicha(c), CLI_CHEIO); await p.waitForTimeout(1000);
   // F166 · o caso abre nos andamentos do Escritório; o que se mede aqui é o
   // Caso completo

@@ -17,7 +17,7 @@ Petições de uma página que cumprem despacho ou movem o processo. Cada uma abr
 
 ## Conferente do tema
 
-`prova` para rol e juntada, `recursos-ordinarios` ou `jurista-processo-administrativo` para desistência, `honorarios-e-gratuidade` para gratuidade.
+`processualista-prova` para rol e juntada, `processualista-recursos-ordinarios` ou `jurista-processo-administrativo` para desistência, `processualista-honorarios-e-gratuidade` para gratuidade.
 
 ## Fontes integradas, leitura prévia obrigatória
 
@@ -35,7 +35,7 @@ Antes de redigir, a skill cruza as fontes abaixo, nesta ordem, e a peça não co
 ## Integração com o padrão de escrita e com os conferentes
 
 1. A redação segue a `peticao-previdenciaria`, com o teste da função argumentativa da Fase 1-A (regra primordial do CLAUDE.md, Onda 192) e o padrão de `PADRAO-DE-ESCRITA.md`.
-2. Regra da prova. Cada parágrafo liga fato, prova por ID ou folha e norma. Adjetivo no lugar da prova, parágrafo genérico sobre o instituto, repetição e conclusão sem demonstração saem.
+2. Redação. Segue o manual único `peticao-previdenciaria/references/ESTILO-MODELO.md`. Entra o fato que decide e a prova que o demonstra, com o ID uma vez, e a norma apenas onde é discutida. Adjetivo, explicação do instituto, repetição e documento que não decide saem.
 3. A `humanizador-tedson` passa ao final apenas para remover padrões de IA, sem voz pessoal.
 4. A peça passa pela `base-revisao-peticao-aprofundada`, que aciona o `revisor-cadeia-do-pedido`, o `red-team-peticao` e o `julgador-opositor`. O `juiz-catanduva` entra em processo da Subseção de Catanduva. O `black-team` entra em peça de alto risco (tese nova, valor alto, derrota anterior).
 5. O jurista ou processualista do tema, indicado na seção própria desta skill, confere a fundamentação antes da entrega.

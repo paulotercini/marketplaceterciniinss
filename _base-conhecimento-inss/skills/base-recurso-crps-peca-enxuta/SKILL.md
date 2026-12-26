@@ -5,7 +5,7 @@ description: Skill de redação enxuta, direta e clara para recursos destinados 
 
 # Skill de Redação Enxuta para Recursos ao CRPS
 
-**Regra primordial da prova (Onda 196, 11/12/2026).** Toda peça redigida por esta skill segue `peticao-previdenciaria/references/REGRA-PRIMORDIAL-PROVA.md`, que prevalece sobre as demais regras de redação. A peça se constrói sobre os documentos de prova do caso (laudo médico, laudo pericial, perfil profissiográfico previdenciário, LTCAT, CAT, carteira de trabalho, CNIS e processo administrativo), cada argumento nomeia documento, emitente, data, ID e dado, e ficam vedados o adjetivo no lugar da prova, o parágrafo de conceito que serviria a qualquer peça, a conclusão repetida e a conclusão sem prova, com teste de exclusão de cada parágrafo.
+**Redação da peça.** Toda peça redigida por esta skill segue o manual único `peticao-previdenciaria/references/ESTILO-MODELO.md`, que prevalece sobre qualquer regra de redação daqui. A peça é curta e trata apenas do que está em disputa. Cada ponto traz o fato e a prova que o decide, uma vez, e nenhum ID, data, artigo ou transcrição que não mude a decisão.
 
 ## PRINCÍPIO FUNDAMENTAL
 
@@ -58,7 +58,7 @@ Indicar data de ciência, prazo recursal (30 dias para ordinário, etc.), data d
 
 Modelo. "A decisão impugnada foi cientificada em DD/MM/AAAA conforme [protocolo/extrato/aviso]. O presente recurso é apresentado em DD/MM/AAAA, dentro do prazo de 30 dias (art. 77 do Regimento Interno do CRPS)." (auditoria 03/10/2026)
 
-### Seção 2 - Dos Fatos Relevantes (3 a 5 parágrafos cronológicos)
+### Seção 2 - Dos Fatos Relevantes (1 ou 2 parágrafos cronológicos)
 
 Apenas fatos verificáveis vinculados a documento. Sem adjetivação, sem narrativa emocional, sem repetições.
 
@@ -82,7 +82,7 @@ Estrutura recomendada por tópico.
 
 **Linguagem simples e artigo apenas quando extremamente necessário (Onda 184).** O recurso administrativo se escreve em linguagem mais simples que a peça judicial. O artigo de lei entra apenas quando a decisão contrariou norma expressa ou quando o pedido depende dele, e entra por remissão curta na frase. Não se transcreve lei em bloco. A única transcrição admitida é o trecho exato da norma ou do Enunciado do CRPS que a decisão contrariou, uma vez na peça. A hierarquia da seção anterior indica onde procurar o fundamento, e não uma lista de normas a citar. O título do tópico nomeia o requisito ou o vício, e nunca o número do artigo. A forma segue `peticao-previdenciaria/references/ESTILO-MODELO.md`, seção A mesma peça em todos os ritos, e os três modelos da pasta references já a aplicam.
 
-Por bloco temático, NÃO redigir mais de 8 parágrafos. Cada parágrafo com três linhas, no máximo quatro, desenvolvendo uma ideia em frases completas, e não em frases soltas.
+Por bloco temático, em geral dois a quatro parágrafos, no máximo seis. Cada parágrafo com três linhas, no máximo quatro, desenvolvendo uma ideia em frases completas, e não em frases soltas.
 
 ### Seção 4 - Dos Pedidos (1 ou 2 parágrafos finais)
 
@@ -102,7 +102,7 @@ REGRAS de redação a serem seguidas em TODA peça CRPS.
 
 4. **Vedada argumentação repetitiva.** O mesmo argumento exposto duas vezes enfraquece a peça. Exponha uma vez, com referência ao documento.
 
-5. **Vedada exposição genérica sem documento.** Toda afirmação fática deve referenciar documento por ID ou protocolo.
+5. **Vedada exposição genérica sem documento.** O fato que decide cada ponto indica o documento e a folha, uma vez.
 
 6. **Vedados superlativos sem fato.** "Extrema necessidade", "gravidade ímpar", "honra abalada" não pertencem ao léxico CRPS.
 
@@ -131,7 +131,7 @@ Conforme `base-peticao-previdenciaria-padrao-visual`.
 - Espaçamento 1,5.
 - Recuo de 5 cm (padrão CRPS, diferente de 2 cm judicial).
 - Títulos de seção em tabelas pretas com texto branco em negrito.
-- Documentos referenciados por ID ou protocolo administrativo.
+- Documento decisivo identificado por folha ou protocolo, uma vez.
 - Dois-pontos só antes de citação ou enumeração, nunca antes de miniconclusão (Onda 163).
 - Rodapé do escritório.
 
@@ -208,7 +208,7 @@ Ver os arquivos na pasta references desta skill.
 
 ## ALERTA CRÍTICO FINAL
 
-A peça enxuta NÃO é peça superficial. É peça densa em fundamentação normativa e fato concreto, sem ruído argumentativo. O conselheiro relator do CRPS lê dezenas de recursos por dia. A peça que entrega o argumento em uma página é mais persuasiva que a peça que distribui o argumento em dez páginas.
+A peça enxuta não é superficial. Ela traz o fato que decide, a prova e a norma contrariada, e nada além disso. O conselheiro relator do CRPS lê dezenas de recursos por dia. A peça que entrega o argumento em uma página é mais persuasiva que a peça que distribui o argumento em dez páginas.
 
 Toda redação CRPS gerada por skill geradora (`peticao-previdenciaria` ou `base-peticao-previdenciaria-padrao-visual`) DEVE passar pela skill `base-revisao-peticao-aprofundada` (Onda 33) ANTES do protocolo, com atenção especial à Camada 4 - Qualidade Argumentativa, e aos anti-patterns 5 (argumentação genérica), 6 (excesso de jurisprudência) e 11 (excesso de destaques).
 
@@ -222,19 +222,7 @@ O que eles confirmam sobre o padrão desta skill. A fundamentação no CRPS é N
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
-
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
-
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
-
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Cadeia de cada pedido (regra permanente, 12/10/2026)
 

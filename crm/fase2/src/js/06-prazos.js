@@ -604,7 +604,9 @@ let _agBase = null;
 // (o "Concluir em" do caso, a tarefa e o card); os alertas do CRM ficam nas listas próprias
 const SELOS_TODO = ["Prazo do Microsoft To Do", "Volta à fila"];
 // F868 · o "Concluir em" que o To Do não tem mais (todo_prazo vazio ou outro) não vence no Meu Dia
-const vencidaDoTodo = i => !!(i.t || i.l || (i.k && !i.tc && i.data===i.k.prazo && prazoDoTodo(i.k) && (!i.selo || SELOS_TODO.includes(i.selo))));
+// F1486 · a tarefa de anotação (título nulo) é a data de retorno do caso no CRM (F1170): conta como a do To Do, porque
+// cobre o "Concluir em" do mesmo dia (F1331) e, sem ela, a data sumia do Planejado e continuava vencida na lista
+const vencidaDoTodo = i => !!(i.t || i.l || (i.tc && !i.tc.titulo && !i.tc.concluida_em && !i.fatal) || (i.k && !i.tc && i.data===i.k.prazo && prazoDoTodo(i.k) && (!i.selo || SELOS_TODO.includes(i.selo) || i.fatal)));
 const contaNoDia = (i, hj) => !PZ_SO_TODO || vencidaDoTodo(i) || ((i.ev || i.tc) && i.data===hj);   // F972 · na transição o Meu Dia é o do To Do; ficam a tarefa da equipe e o agendamento de hoje
 function itensAgenda(col){
   if(!_agBase){ _agBase = itensAgendaTodos(); queueMicrotask(()=>{ _agBase = null; }); }   // shortcut: vale a passada síncrona da barra e da tela; qualquer espera refaz a conta
@@ -736,7 +738,7 @@ function itensAgendaTodos(){
   for(const l of (D.lembretes||[])){
     if(l.ativo===false || !l.proximo_em || (ehCardApos(l) && !cardVivo(l))) continue;
     const cli = D.cliPorId.get(l.cliente_id)||null;
-    const donos = l.responsavel_id ? [l.responsavel_id] : advogadoDoCliente(l.cliente_id);
+    const qm = quemDoCard(l), donos = qm.length ? qm : advogadoDoCliente(l.cliente_id);
     const dd = ehCardApos(l) && dataDireitoDoCard(l);
     // 31.10.2026 · a data marcada para rever o card (o "Concluir em" do To Do ou o rever em) adia a cobrança do direito
     if(dd && dd.data<=hj && !(proxDoCard(l) > hj)) por({data:dd.data, cli, cardDir:l, selo:"Aposentadoria",
@@ -926,10 +928,13 @@ function linhaDia(it){
 }
 // F1088 · o caso (ou o cliente sem caso) de qualquer lista vira o item da linha única: o da agenda, quando há, senão o prazo
 function itemDaLista(c, k){
-  const a = k && agendaPorCaso().get(k.id);
-  if(a) return a;
-  return {k, cli:c, data: k && k.prazo && (!PZ_SO_TODO || prazoDoTodo(k)) ? k.prazo : "",
+  const a = k && agendaPorCaso().get(k.id), av = k && avisoPorCaso().get(k.id);
+  // F1486 · o prazo fora do To Do aparece escrito na linha ("Exigência até 18/11"), sem a data vermelha de vencido
+  const extra = av ? `${av.fatal && !av.selo ? "Prazo fatal" : av.selo} ${av.data<hoje() ? "venceu em" : "até"} ${fmtBarra(av.data).slice(0,5)}` : "";
+  const it = a ? {...a} : {k, cli:c, data: k && k.prazo && (!PZ_SO_TODO || prazoDoTodo(k)) ? k.prazo : "",
     quem: k ? (D.atrDoCaso.get(k.id)||[]).map(id=>D.colPorId.get(id)).filter(Boolean) : []};
+  if(extra) it.extra = [it.extra, extra].filter(Boolean).join(" · ");
+  return it;
 }
 const listaUnica = gs => ulDia(gs.flatMap(([c,ks])=>(ks&&ks.length ? ks : [null]).map(k=>linhaDia(itemDaLista(c,k)))).join(""));
 // F464 · a ⭐ em todas as linhas (pedido do Paulo, 09.11.2026): o caso, a tarefa pessoal (tarefas.importante) ou,
@@ -1023,7 +1028,10 @@ function renderAgendaV10(qual){
   const nAt = !planej && (!col || col===eu.id) ? atendimentosHoje(eu.id).length : 0, nTot = nV+nH+nAt;
   const nItens = `<b class="${nV?"ag-venc":"ag-n"}" title="${esc(fraseTxt[0].toUpperCase()+fraseTxt.slice(1) + (nAt ? ` e ${nAt} ${nAt===1?"atendimento":"atendimentos"} da Agenda` : ""))}">${nTot} ${nTot===1?"item":"itens"}</b>`;
   // E3.1f · no celular o #sub-lista fica oculto: o dia e o total vão numa linha curta acima da faixa do prazo fatal
-  const cabMob = !planej && celular() ? `<p class="md-cab">${dia[0].toUpperCase()+dia.slice(1)}. ${nItens}.</p>` : "";
+  // F1470 · no celular a data, com o ano, vai em letra menor ao lado do título, e o total aparece uma vez, no grupo "Hoje" (Paulo, 25.12)
+  const cabMob = "";
+  { const h1 = document.getElementById("titulo-lista"); h1?.querySelector(".md-tit-data")?.remove();
+    if(h1 && !planej && celular()) h1.insertAdjacentHTML("beforeend", `<small class="md-tit-data">${new Date(hj+"T12:00:00").toLocaleDateString(IDIOMA,{weekday:"long", day:"numeric", month:"long", year:"numeric"}).replace(/^([^,]+,) (.+)$/, "<span>$1</span> <span>$2</span>")}</small>`); }
   document.getElementById("sub-lista").innerHTML = `${dia[0].toUpperCase()+dia.slice(1)}. ${planej
     ? (frase.startsWith("<") ? frase : frase[0].toUpperCase()+frase.slice(1))
     : nItens}.${
@@ -1055,13 +1063,13 @@ function renderAgendaV10(qual){
   const contaMob = meuDia && agrL==="data" && celular() ? contaDoDia(itens.filter(i=>i.data===hj), ats, eu.id) : "";
   const corpo = agrL!=="data" ? emGrupos(itens, i=>chaveGrupo(agrL, i.k, i.quem), i=>ulDia(linhaDia(i))) : ""
   + (planej ? secoes.slice(0,2).map(secao).join("")
-    : (h => h ? `<section class="md-corr" data-tom="corr" aria-label="Corrigir hoje"><h3 class="secao md-corr-tit">Corrigir hoje <span class="pl-n">${itens.filter(i=>i.data===hj).length+ats.length}</span></h3>${h}</section>` : "")(secoes.slice(0,2).map(secao).join("")))   // E3.1c; E3.1f · na linha única, sem o cabeçalho da tabela
+    : (h => h ? `<section class="md-corr" data-tom="corr" aria-label="Corrigir hoje">${celular() ? "" : `<h3 class="secao md-corr-tit">Corrigir hoje <span class="pl-n">${itens.filter(i=>i.data===hj).length+ats.length}</span></h3>`}${h}</section>` : "")(secoes.slice(0,2).map(secao).join("")))   // E3.1c; E3.1f · na linha única, sem o cabeçalho da tabela
 
   + secoes.slice(2).map(secao).join("")
 
 ;
   document.querySelector(".meio").classList.add("lista-opc");
-  document.getElementById("conteudo-meio").innerHTML = chipsNat + cabMob + contaMob + (planej ? avisoCRPS() + blocoDecadenciaDia(col) : "")   // F1437 · a decadência em 12 meses e o aviso do CRPS passam do Meu Dia ao Planejado
+  document.getElementById("conteudo-meio").innerHTML = chipsNat + cabMob + contaMob + (planej ? avisoCRPS() + blocoDecadenciaDia(col) : avisosDoDia())   // F1437 · a decadência em 12 meses e o aviso do CRPS passam do Meu Dia ao Planejado
     + (corpo
     || (planej?`<p class="meio-sub">Nada com data, agenda limpa.</p>`:vazioAcao(`Nada vence hoje. Para pôr um cliente no dia, ${
       celular()?"toque e segure":"clique com o botão direito"} no cartão dele e escolha Adicionar ao Meu Dia.`,"Planejado","irPara('planejado')")));
@@ -1219,7 +1227,7 @@ async function gravarLote(s, nota){
 function lotePassar(){
   const n = casosDaSel().length; if(!n) return aviso("Nenhum caso aberto na seleção");
   caixa(`<h3 style="margin:0 0 6px">Passar ${n} ${n===1?"caso":"casos"}</h3>
-    <p class="meio-sub">A pessoa escolhida entra como responsável e recebe uma menção por cliente; quem passa sai. As datas não mudam.</p>
+    <p class="meio-sub">A pessoa escolhida entra como responsável; quem passa sai. As datas não mudam.</p>
     <div class="desp-quem">${equipeAtiva().filter(c=>c.id!==eu.id).map(c=>`<button type="button" class="btn-mini" onclick="lotePassarA('${c.id}')">${esc(c.nome.split(" ")[0])}</button>`).join("")}</div>`);
 }
 // a pessoa entra como responsável e quem passava (eu, ou quem estava atribuído) sai; devolve o desfazer, ou null se não gravou

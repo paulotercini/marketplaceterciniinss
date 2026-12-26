@@ -5,7 +5,7 @@ description: "Contrarrazões do segurado a recurso do INSS. Use SEMPRE que o tit
 
 # Contrarrazões a recurso do INSS
 
-Peça de defesa da sentença favorável. O objetivo é manter cada capítulo e obrigar a Turma a enfrentar a refutação de cada argumento do INSS (art. 489, § 1º, IV, do CPC). Contrarrazões a recurso especial, extraordinário ou PEDILEF seguem a `cortes-superiores` e a `pedilef-cotejo-analitico-tnu`.
+Peça de defesa da sentença favorável. O objetivo é manter cada capítulo e obrigar a Turma a enfrentar a refutação de cada argumento do INSS (art. 489, § 1º, IV, do CPC). Contrarrazões a recurso especial, extraordinário ou PEDILEF seguem a `processualista-cortes-superiores` e a `pedilef-cotejo-analitico-tnu`.
 
 ## Prazo e endereçamento
 
@@ -38,7 +38,7 @@ Peça de defesa da sentença favorável. O objetivo é manter cada capítulo e o
 
 ## Conferente do tema
 
-`recursos-ordinarios`, com o jurista do benefício (por exemplo `jurista-incapacidade`, `jurista-tempo-especial`, `auxilio-acidente`) e o `honorarios-e-gratuidade` quando houver capítulo de verba.
+`processualista-recursos-ordinarios`, com o jurista do benefício (por exemplo `jurista-incapacidade`, `jurista-tempo-especial`, `jurista-auxilio-acidente`) e o `processualista-honorarios-e-gratuidade` quando houver capítulo de verba.
 
 ## Fontes integradas, leitura prévia obrigatória
 
@@ -56,7 +56,7 @@ Antes de redigir, a skill cruza as fontes abaixo, nesta ordem, e a peça não co
 ## Integração com o padrão de escrita e com os conferentes
 
 1. A redação segue a `peticao-previdenciaria`, com o teste da função argumentativa da Fase 1-A (regra primordial do CLAUDE.md, Onda 192) e o padrão de `PADRAO-DE-ESCRITA.md`.
-2. Regra da prova. Cada parágrafo liga fato, prova por ID ou folha e norma. Adjetivo no lugar da prova, parágrafo genérico sobre o instituto, repetição e conclusão sem demonstração saem.
+2. Redação. Segue o manual único `peticao-previdenciaria/references/ESTILO-MODELO.md`. Entra o fato que decide e a prova que o demonstra, com o ID uma vez, e a norma apenas onde é discutida. Adjetivo, explicação do instituto, repetição e documento que não decide saem.
 3. A `humanizador-tedson` passa ao final apenas para remover padrões de IA, sem voz pessoal.
 4. A peça passa pela `base-revisao-peticao-aprofundada`, que aciona o `revisor-cadeia-do-pedido`, o `red-team-peticao` e o `julgador-opositor`. O `juiz-catanduva` entra em processo da Subseção de Catanduva. O `black-team` entra em peça de alto risco (tese nova, valor alto, derrota anterior).
 5. O jurista ou processualista do tema, indicado na seção própria desta skill, confere a fundamentação antes da entrega.

@@ -1,5 +1,5 @@
 // F482 · a importação automática das coletas não pisca a tela nem tira o que se faz (pedido do Paulo, 09.11.2026):
-// durante a rodada nada se repinta e só aparece o "Importando N de M"; no fim, a tela ocupada fica como está.
+// durante a rodada nada se repinta e nenhum aviso aparece (F1458: nem o "Importando N de M"); no fim, a tela ocupada fica como está.
 // Banco simulado. Uso: node f482.js
 const { chromium } = require("playwright");
 const http = require("http");
@@ -75,7 +75,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("a tela não é repintada: o texto digitado e o foco continuam", fica);
   conf("com a tela ocupada a rodada não troca os dados em uso", await p.evaluate(() => D === window._D0));
   const avs = await p.evaluate(() => window._avisos);
-  conf("durante a rodada só aparece o aviso Importando", avs.length > 0 && avs.every(a => /^Importando/.test(a)));
+  conf("durante a rodada nenhum aviso aparece, nem o Importando (F1458)", avs.length === 0);
   conf("o modo silencioso termina com a rodada", await p.evaluate(() => coletaSilenciosa === false));
 
   // 2 · tela livre: no fim recarrega e repinta uma vez

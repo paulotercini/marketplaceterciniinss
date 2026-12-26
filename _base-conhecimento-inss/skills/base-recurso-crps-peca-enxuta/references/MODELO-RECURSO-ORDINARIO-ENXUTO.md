@@ -38,9 +38,8 @@ registrou [achado objetivo do laudo, folha __], e em DD/MM/AAAA a Agência
 da Previdência Social [indeferiu/cessou] o benefício por [motivo
 declarado na comunicação de decisão, folha __].
 
-O CNIS de DD/MM/AAAA (folha __) registra [X] contribuições, a última em
-MM/AAAA, e [o vínculo ou o benefício que mantém a qualidade de segurado,
-com as datas].
+[Apenas se a qualidade de segurado ou a carência foi negada: O CNIS
+(folha __) registra [X] contribuições, a última em MM/AAAA.]
 
 
 3. DO MÉRITO

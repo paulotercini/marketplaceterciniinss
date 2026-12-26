@@ -156,7 +156,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("conclui a tarefa de quem faz e deixa a revisão", esc.some(e => e.m === "PATCH" && e.t === "andamento_tarefas" && e.ids.includes(tVivo.id))
     && !esc.some(e => e.m === "PATCH" && e.t === "andamento_tarefas" && e.ids.includes(tRev.id)));
   conf("o comprovante sobe e fica preso à resposta", esc.some(e => e.t === "storage") && esc.some(e => e.m === "POST" && e.t === "anexos" && e.corpo.andamento_id === (T.andamentos.find(a => a.responde_a === nVivo.id) || {}).id));
-  conf("quem revisa é avisado", esc.some(e => e.m === "POST" && e.t === "mencoes" && JSON.stringify(e.corpo).includes(MARCOS)));
+  conf("quem revisa não recebe menção (F1483)", !esc.some(e => e.m === "POST" && e.t === "mencoes"));
   await p.waitForSelector(".timeline .tl-pz-ok");
   const cump = await p.evaluate(id => { const li = [...document.querySelectorAll(".timeline li.tl-card")].find(x => x.querySelector(".tl-pz-ok"));
     return { faixa: li.querySelector(".tl-pz-ok").textContent, resp: (li.querySelector(".tl-pz-resp") || {}).textContent || "", doc: !!li.querySelector(".tl-pz-doc") }; });
