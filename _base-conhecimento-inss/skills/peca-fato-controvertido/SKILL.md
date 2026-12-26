@@ -23,7 +23,7 @@ PONTOS CONTROVERTIDOS
 1. [o ponto, em até 15 palavras]
    Disputa. [o que o INSS, o perito ou o juízo afirmou, e onde]
    Fato. [o que aconteceu e contraria essa afirmação]
-   Prova. [o documento que decide, com ID; no máximo dois]
+   Prova. [o documento do processo que decide, com ID; no máximo dois; nunca a Parte B do dossiê]
    Conta. [parcelas e total, ou "não há"]
    Conclusão. [por que o fato preenche o requisito, com a norma que decide]
 

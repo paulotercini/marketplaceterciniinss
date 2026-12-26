@@ -6,7 +6,7 @@ O mapa da controvérsia se escreve apenas depois da primeira verificação, e a 
 
 ## 1. Obter o arquivo inteiro
 
-1. Reúnem-se em uma pasta de trabalho os arquivos do caso, e a leitura parte deles.
+1. Reúnem-se em uma pasta de trabalho os arquivos do caso, nas subpastas `autos/` e `fora-dos-autos/` do dossiê (`DOSSIE-DO-CASO.md`), e a leitura parte deles.
 2. O `read_file_content` do Drive devolve no máximo 80 páginas de PDF, sem avisar. Usa-se o `download_file_content`, que traz o arquivo original.
 3. O `ler_documento` e o `processo_inteiro` do CRM devolvem partes de 40 mil caracteres. Repete-se a chamada com `inicio` até o fim, e o texto completo se grava em `.txt`. Quando o original estiver no Drive, prefere-se o PDF, porque o `.txt` não permite conferir o total de páginas.
 4. PDF sem camada de texto passa por OCR em português ou é lido como imagem, página a página.
@@ -34,7 +34,7 @@ Depois, roda-se `python3 scripts/conferir_leitura.py peca.leitura.md --pasta <pa
 
 ## 3. Segunda verificação, pelo auditor independente
 
-O agente `base-conhecimento-inss:auditor-independente` roda duas vezes por peça e abre os originais nas duas. A mensagem de despacho traz apenas os caminhos dos arquivos, a espécie do benefício e o momento da auditoria. Não traz resumo, achado, tese nem conclusão de quem executou.
+O agente `base-conhecimento-inss:auditor-independente` roda duas vezes por peça e abre os originais nas duas. A mensagem de despacho traz apenas os caminhos dos arquivos, a espécie do benefício e o momento da auditoria. Quando houver as subpastas, informa que `fora-dos-autos/` não é prova. Não traz resumo, achado, tese nem conclusão de quem executou.
 
 1. **Etapa 0-C, leitura e mapa.** Escrito o mapa, o agente relê os documentos e apenas depois confere o mapa com eles. Recebe os originais e o `peca.controversia.md`. O `peca.leitura.md` não segue, porque contém os achados da primeira leitura.
 2. **Etapa 3-B, peça final.** Depois do conselho, o agente confere cada fato, data, valor e transcrição com o original e o cumprimento das etapas. Recebe os originais, o `peca.md` e todos os registros.

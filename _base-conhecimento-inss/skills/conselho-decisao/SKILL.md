@@ -38,7 +38,7 @@ Por decisão do titular (26/12/2026), o conselho examina toda peça depois da `b
 
 Seguem-se as etapas 4 a 7 do Procedimento, com estas diferenças.
 
-1. **Dossiê.** Os quatro juristas recebem o `peca.md`, o `peca.controversia.md`, o relatório da revisão, a data-limite e, se houve conselho antes da redação, o veredito anterior. O `analista-cnis` e o `medico-*` não rodam de novo quando o parecer já existe. O `conselho-de-fora` recebe, colados na mensagem, apenas a abertura e os pedidos.
+1. **Dossiê.** Os quatro juristas recebem o `peca.md`, o `peca.dossie.md`, o `peca.controversia.md`, o relatório da revisão, a data-limite e, se houve conselho antes da redação, o veredito anterior. O `analista-cnis` e o `medico-*` não rodam de novo quando o parecer já existe. O `conselho-de-fora` recebe, colados na mensagem, apenas a abertura e os pedidos.
 2. **Pergunta de cada um.** Do contra: que efeito irreversível o protocolo desta peça produz (coisa julgada, preclusão, renúncia, DIB pior)? Do zero: o pedido corresponde ao melhor direito que os fatos permitem? Expansionista: que pedido, período ou DIB ficou de fora? De fora: o segurado entenderia o que se pede e por quê? Executor: a peça pode ser protocolada agora, neste foro, com estes documentos e neste prazo?
 3. **Fora do exame.** Redação, gramática, formatação, citação e contestação provável já foram examinadas. Achado já tratado no relatório da revisão não se repete. O conselheiro sem achado novo diz isso em uma linha.
 4. **Decisor.** A etapa 8 se dispensa quando a revisão já simulou o julgador.

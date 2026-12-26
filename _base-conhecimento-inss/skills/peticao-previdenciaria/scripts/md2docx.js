@@ -25,6 +25,7 @@
    Onda 221: exige no peca.revisao.md o bloco VEREDITO DO CONSELHO (etapa 3-A, skill conselho-decisao).
    Onda 222: exige peca.leitura.md com CONFERÊNCIA DA LEITURA: PASSA (conferir_leitura.py) e peca.auditoria.md, do agente auditor-independente,
    com AUDITORIA DA LEITURA: APROVADA (0-C) e AUDITORIA FINAL: APROVADA (3-B), esta com o sha256 do peca.md auditado.
+   Onda 223: exige peca.dossie.md com os cinco blocos de references/DOSSIE-DO-CASO.md (etapa 0-C).
 */
 const fs=require('fs');
 const {Document,Packer,Paragraph,TextRun,ImageRun,Table,TableRow,TableCell,AlignmentType,WidthType,BorderStyle,ShadingType,Header,Footer,VerticalAlign,PageBreak}=require('docx');
@@ -78,6 +79,11 @@ if(!rest.includes('--sem-cadeia')){
   const cadeiaFile=inFile.replace(/\.md$/i,'')+'.cadeia.md';
   const c=fs.existsSync(cadeiaFile)?fs.readFileSync(cadeiaFile,'utf8'):'';
   const falta=[];
+  // Onda 223: as fontes do escritório se consultam antes do mapa, e a prova fica separada da informação interna.
+  const dosFile=inFile.replace(/\.md$/i,'')+'.dossie.md';
+  const ds=fs.existsSync(dosFile)?fs.readFileSync(dosFile,'utf8'):'';
+  for(const b of ['PARTE A, PROVA','PARTE B, INFORMAÇÃO INTERNA','DIVERGÊNCIAS','ALERTAS DE JUNTADA','FONTES NÃO LIDAS'])
+    if(!new RegExp('^\\W*'+b+'(?![A-ZÀ-Ú])','m').test(ds)) falta.push('o bloco '+b+' em '+dosFile+' (references/DOSSIE-DO-CASO.md)');
   // Onda 222: leitura incompleta contamina o mapa e tudo o que vem depois dele.
   const leiFile=inFile.replace(/\.md$/i,'')+'.leitura.md';
   const lt=fs.existsSync(leiFile)?fs.readFileSync(leiFile,'utf8'):'';

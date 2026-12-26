@@ -30,11 +30,11 @@ Etapa 2. `analista-cnis`, só em peça cuja causa de pedir dependa de tempo, car
 Etapa 3. Camadas 1 a 5 desta skill, formal, normativa, fática, argumentativa e integridade probatória, e a cadeia de cada pedido (Camada 5-A).
 Etapa 4. Juristas Conferentes, de um a três pelo tema, mais o transversal quando cabível, disparados em paralelo.
 Etapa 5. Processualistas Conferentes, de um a três pela fase, disparados na mesma mensagem da Etapa 4. Na mesma mensagem segue o `conferente-tema-1124` em toda peça que fixe ou discuta o termo inicial dos efeitos financeiros (Onda 178).
-Etapa 6. `red-team-peticao`, a contestação do INSS.
-Etapa 7. `julgador-opositor`, o julgador que procura razão para não acolher, recebendo o relatório da Etapa 6.
+Etapa 6. `red-team-peticao`, a contestação do INSS, recebendo o dossiê do caso (`peca.dossie.md`, na forma de `peticao-previdenciaria/references/DOSSIE-DO-CASO.md`). Sem dossiê, a sessão o monta antes desta etapa.
+Etapa 7. `julgador-opositor`, o julgador que procura razão para não acolher, recebendo o relatório da Etapa 6 e apenas a Parte A do dossiê.
 Etapa 7-A. `juiz-catanduva`, na mesma mensagem da Etapa 7, em toda peça dirigida à Subseção de Catanduva (Onda 179). Simula a sentença com os critérios e as fórmulas reais do juízo e aponta os trechos fora da linguagem da unidade.
 Etapa 8. Decisor administrativo simulado, só em peça dirigida ao INSS ou ao CRPS.
-Etapa 9. `black-team`, só em peça de ALTO RISCO ou por pedido expresso, recebendo todos os relatórios anteriores.
+Etapa 9. `black-team`, só em peça de ALTO RISCO ou por pedido expresso, recebendo o dossiê e todos os relatórios anteriores.
 Etapa 10. Camada 6, leitura do julgador, densidade e retirada, depois de recebidos todos os pareceres. A peça revisada não termina maior do que entrou, salvo elo ausente em pedido.
 Etapa 10-A. `revisao-gramatical`, sobre o texto final. Erro que muda o sentido é IMPORTANTE, e os demais são MENOR.
 Etapa 11. Relatório consolidado de duas páginas, com recepção dos achados pela disciplina da Onda 99 e fluxo pós-revisão.
