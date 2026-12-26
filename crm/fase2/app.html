@@ -9758,7 +9758,7 @@ async function iniciar(){
   const zq = new URLSearchParams(location.search).get("zap");
   const qs = new URLSearchParams(location.search);
   if(zq){ history.replaceState(null, "", location.pathname); abrirConversaDaMencao(zq, qs.get("acao"), qs.get("m")); }
-  else if(qs.get("mencoes")){ history.replaceState(null, "", location.pathname); irPara("meudia"); }
+  else if(qs.get("mencoes")){ history.replaceState(null, "", location.pathname); irPara(visaoAvisos()); }
   else if(qs.get("portais")){ history.replaceState(null, "", location.pathname); irPara("portais"); }   // F989
   if(!presencaLigada){ presencaLigada = true;
     const ponto = () => api(`/rest/v1/rpc/zap_presenca`,{method:"POST", body:"{}"}).catch(()=>{});
@@ -15481,8 +15481,8 @@ function renderBase(){
   if(visao==="contatos") return renderContatos();   // F586
   if(visao==="contribuicoes") return renderContribuicoes();   // F602
   if(visao==="calendario") return renderCalendario();
+  if(visao==="mencoes") visao = visaoAvisos();   // F1483 · a caixa Menções saiu: o link antigo abre onde estão os avisos
   if(visao==="particulares") return renderParticulares();
-  if(visao==="mencoes") visao = "meudia";   // F1483 · a caixa Menções saiu: o link antigo abre o Meu Dia
   if(visao==="meudia") return renderMeuDia();
   if(visao==="novocliente") return renderNovoCliente();
   if(visao==="claude") return renderClaude();
@@ -19453,11 +19453,13 @@ function linhaMencaoDia(m){
   return `<div class="cartao ag-linha"${c?` data-cli="${c.id}"`:""}>
     <span class="ag-slot"><button class="check" data-menc-lida="${m.id}" aria-label="marcar como lida" title="lido: sai do Meu Dia"></button></span>
     <span class="ag-data${d===hj?" hoje":""}">${d===hj?"hoje":`${d.slice(8,10)}/${d.slice(5,7)}`}</span>
-    <div class="ag-txt"><b>${esc(c?c.nome:"Menção")}</b><span class="ag-res"> · ${de?`${esc(de.nome.split(" ")[0])}: `:""}${esc(resumoAgenda(m.texto, eu)||m.texto||"")}</span></div>
+    <div class="ag-txt"><b>${esc(c?c.nome:"Aviso")}</b><span class="ag-res"> · ${de?`${esc(de.nome.split(" ")[0])}: `:""}${esc(resumoAgenda(m.texto, eu)||m.texto||"")}</span></div>
     <span class="acoes">${m.conversa_id?`<button class="btn-mini" onclick="event.stopPropagation();abrirConversaDaMencao('${m.conversa_id}')">Conversa</button>`:""}${estrelaDaLinha(k, null, c)}</span>
   </div>`;
 }
 // F1483 · sem a caixa Menções, os avisos mantidos (prazo fatal, perícia, golpe, transferência, remarcação, ponte) ficam no Meu Dia
+// F1483 · quem não tem Meu Dia (níveis 0 e 2) vê os avisos no alto de Minhas Tarefas
+const visaoAvisos = () => (visaoColab() && !listasDoColab().includes("meudia")) ? "particulares" : "meudia";
 function avisosDoDia(){
   const ms = (D.mencoes||[]).filter(m=>MENC_MANTIDA.test(m.texto||""));
   return ms.length ? `<section class="md-avisos" aria-label="Avisos"><h3 class="secao">Avisos <span class="pl-n">${ms.length}</span></h3>${ms.slice(0,30).map(linhaMencaoDia).join("")}</section>` : "";
@@ -19534,7 +19536,7 @@ function ligarArrastoFabs(){
   fabArrumar();
 }
 ligarArrastoFabs();
-function irPara(v){ visao=v; _sel.clear(); zag.fora=false; limparBusca(); fecharFicha(false); fecharPainelCli(); montarSidebar(); render(); pintarAgendaZap(); if(document.getElementById("app")?.classList.contains("fabs-on")) alternarFabs(); }
+function irPara(v){ if(v==="mencoes") v=visaoAvisos(); visao=v; _sel.clear(); zag.fora=false; limparBusca(); fecharFicha(false); fecharPainelCli(); montarSidebar(); render(); pintarAgendaZap(); if(document.getElementById("app")?.classList.contains("fabs-on")) alternarFabs(); }
 
 // ── 🗓️ Planejado (a agenda: filtros por período e por colaborador) ────────
 let filtroPlan="todas", filtroPlanColab=null;   // Planejado abre mostrando tudo, em seções
@@ -19672,7 +19674,7 @@ function renderParticulares(){
   const abertas = minhas.filter(t=>!t.concluida);
   const feitas = minhas.filter(t=>t.concluida)
     .sort((a,b)=>(a.concluida_em||"")<(b.concluida_em||"")?1:-1);
-  document.getElementById("conteudo-meio").innerHTML =
+  document.getElementById("conteudo-meio").innerHTML = (visaoAvisos()==="particulares" ? avisosDoDia() : "") +
     `<div class="nova"><input id="nt-titulo" placeholder="＋ Adicionar tarefa… (entende 'amanhã', 'sexta', 'dia 15')">
      <input id="nt-prazo" type="date"><button onclick="novaTarefa()">Adicionar</button></div>`
     + abertas.map(cartaoTarefa).join("")
@@ -27656,7 +27658,7 @@ async function notificarLembrete(t, c, txt){
 }
 function cliqueNoAviso(d){
   if(d && d.crm==="zap"){ if(d.conversa) abrirConversaDaMencao(d.conversa, d.acao, d.mensagem); else { visao="whatsapp"; render(); } return; }
-  if(d && d.crm==="mencao"){ irPara("meudia"); return; }
+  if(d && d.crm==="mencao"){ irPara(visaoAvisos()); return; }
   if(d && d.crm==="portais"){ irPara("portais"); return; }   // F989
   if(!d || d.crm!=="lembrete") return;
   if(d.acao==="concluir") concluirDeVez(d.tarefa);
@@ -65482,7 +65484,6 @@ const AJUDA = {
   // as listas do menu
   meudia: ["Meu Dia", `<p>Reúne o que você deve fazer hoje: as tarefas que vencem hoje, as vencidas, os prazos dos tribunais, as perícias sem confirmação e os avisos (prazo fatal, perícia, possível golpe, conversa transferida, remarcação e falha da ponte).</p>
     <p>Clique no nome do cliente para abrir a ficha. O resumo do último dia útil fica no alto, recolhido. Use os botões das pessoas para ver o dia de outro colega.</p>`],
-  mencoes: ["Menções", `<p>Lista as anotações em que alguém escreveu @ e o seu nome. Responda com <b>Ok</b> ou <b>Feito</b>: a resposta entra no caso e quem citou recebe o aviso.</p>`],
   novidades: ["Novidades", `<p>Mostra o que os portais trouxeram e ninguém leu: movimentos do PJe, do e-SAJ, do eproc, do e-Recursos e do Meu INSS. O que pede ação (perícia, audiência ou julgamento a agendar) aparece em destaque.</p>
     <p>Leia, tome a providência no caso e marque como lida.</p>`],
   planejado: ["Planejado", `<p>Mostra, por data, tudo o que tem dia marcado: casos com prazo, tarefas e lembretes. Serve para ver a semana e o mês antes de chegarem.</p><p>As abas do alto trocam a visão: Lista (por dia, com os filtros Prazos, Perícias, Tarefas, Retornos e Lembretes), Mês (o calendário), Perícias (perícias e audiências, inclusive as que pedem confirmação) e Casos (a lista Tarefas com Prazo, pela data fatal). A 📅 Agenda dos atendimentos continua à parte.</p>`],

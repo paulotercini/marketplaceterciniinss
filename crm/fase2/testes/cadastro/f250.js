@@ -166,7 +166,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // 4 · nível 0: a lista Clientes
   await p.evaluate(() => verComoNivel(0)); await p.waitForTimeout(400);
   const itens = await p.evaluate(() => [...document.querySelectorAll(".lista-item")].filter(e => e.offsetParent !== null).map(e => e.dataset.v));
-  conf(`no nível 0 a barra traz Minhas Tarefas (F1481), Menções, Agenda e Clientes (REC-09) (${itens.join(", ")})`, itens.join() === "particulares,mencoes,agendaq,clientes");
+  conf(`no nível 0 a barra traz Minhas Tarefas (F1481), Agenda e Clientes (REC-09, F1483) (${itens.join(", ")})`, itens.join() === "particulares,agendaq,clientes");
+  const av = await p.evaluate(() => { D.mencoes = [{ id: "AV1", para_id: eu.id, texto: "🩺 Perícia amanhã · Cliente Teste", criado_em: new Date().toISOString() },
+    { id: "AV2", para_id: eu.id, texto: "Mensagem do cliente sem resposta", criado_em: new Date().toISOString() }];
+    irPara("mencoes"); const s = document.querySelector("#conteudo-meio .md-avisos"); return [visao, s ? s.textContent : ""]; });
+  conf(`F1483 · sem Meu Dia, o aviso mantido aparece em Minhas Tarefas e o descartado não (${av[0]})`, av[0] === "particulares" && /perícia amanhã/i.test(av[1]) && !/sem resposta/.test(av[1]));
   await p.click('.lista-item[data-v="clientes"]'); await p.waitForTimeout(400);
   const nCli = await p.$$eval(".cli-todos-it", b => b.length);
   conf(`a lista Clientes mostra todos, em ordem (${nCli})`, nCli === 3 && /Ana/.test(await p.textContent(".cli-todos-it")));

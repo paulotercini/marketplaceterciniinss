@@ -92,7 +92,7 @@ FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo
   conf("F144 · a marca diz ADVOCACIA PREVIDENCIÁRIA", lat.marca);
   conf("F144 · o menu da conta tem Sincronizar e Configurações", /Sincronizar/.test(lat.menu) && /Configurações/.test(lat.menu) && /Sair/.test(lat.menu));
   // F236 · as Novidades saem do "Mais" e entram na faixa do dia do administrador (é por elas que os prazos e as perícias chegam)
-  conf("F1480 · Meu trabalho tem Meu Dia, Importante, Atribuídas, Minhas Tarefas, Menções e Novidades", lat.hoje === "meudia,importante,minhas,particulares,mencoes,novidades");
+  conf("F1480 · Meu trabalho tem Meu Dia, Importante, Atribuídas, Minhas Tarefas e Novidades (F1483)", lat.hoje === "meudia,importante,minhas,particulares,novidades");
   conf("F1480 · nove listas do escritório no grupo próprio, com Tarefas com Prazo, Pagamentos e Marcos; a gestão segue em Mais visões", lat.nListas === 9 && !lat.prazoFora && lat.mais);
 
   const sis = await p.evaluate(() => [

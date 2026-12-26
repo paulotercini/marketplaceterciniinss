@@ -103,7 +103,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("o modelo vira documento guardado em Documentos", an && an.origem === "gerado" && /Procuração/.test(an.nome) && an.caso_id === kA.id);
   conf("a anotação diz o que separar, quem imprime e até quando", and && /Separar para Rodrigo/.test(and.texto) && /Procuração; Pedido para Médico Assistente/.test(and.texto) && /@Meissa/.test(and.texto));
   conf("a Meissa recebe a tarefa para hoje", tf && tf.colaborador_id === MEISSA && tf.lembrar_em === hj && tf.natureza === "compromisso" && tf.andamento_id === and.id);
-  conf("e a menção", T.mencoes.slice(nMenc).some(m => m.para_id === MEISSA));
+  conf("e nenhuma menção (F1483)", !T.mencoes.slice(nMenc).some(m => m.para_id === MEISSA));
   const cAt = () => T.clientes.find(c => c.id === cA.id);
   conf("a ficha guarda o que está na pasta", (cAt().campos.entregar || []).length === 1);
   await p.waitForTimeout(300);

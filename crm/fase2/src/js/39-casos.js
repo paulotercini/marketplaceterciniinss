@@ -838,7 +838,6 @@ const AJUDA = {
   // as listas do menu
   meudia: ["Meu Dia", `<p>Reúne o que você deve fazer hoje: as tarefas que vencem hoje, as vencidas, os prazos dos tribunais, as perícias sem confirmação e os avisos (prazo fatal, perícia, possível golpe, conversa transferida, remarcação e falha da ponte).</p>
     <p>Clique no nome do cliente para abrir a ficha. O resumo do último dia útil fica no alto, recolhido. Use os botões das pessoas para ver o dia de outro colega.</p>`],
-  mencoes: ["Menções", `<p>Lista as anotações em que alguém escreveu @ e o seu nome. Responda com <b>Ok</b> ou <b>Feito</b>: a resposta entra no caso e quem citou recebe o aviso.</p>`],
   novidades: ["Novidades", `<p>Mostra o que os portais trouxeram e ninguém leu: movimentos do PJe, do e-SAJ, do eproc, do e-Recursos e do Meu INSS. O que pede ação (perícia, audiência ou julgamento a agendar) aparece em destaque.</p>
     <p>Leia, tome a providência no caso e marque como lida.</p>`],
   planejado: ["Planejado", `<p>Mostra, por data, tudo o que tem dia marcado: casos com prazo, tarefas e lembretes. Serve para ver a semana e o mês antes de chegarem.</p><p>As abas do alto trocam a visão: Lista (por dia, com os filtros Prazos, Perícias, Tarefas, Retornos e Lembretes), Mês (o calendário), Perícias (perícias e audiências, inclusive as que pedem confirmação) e Casos (a lista Tarefas com Prazo, pela data fatal). A 📅 Agenda dos atendimentos continua à parte.</p>`],

@@ -107,8 +107,8 @@ async function abrir(nav, porta, viewport, extra) {
   // 1 · a entrada
   conf("a Ingrid entra como colaboradora no nível 1", await p.evaluate(() => meuNivel() === 1 && visaoColab()));
   const itens = await p.evaluate(() => [...document.querySelectorAll(".lista-item")].filter(e => e.offsetParent !== null).map(e => e.dataset.v));
-  conf(`o menu tem Menções, Agenda, Clientes e WhatsApp, e nada do escritório (${itens.join(", ")})`,
-    ["mencoes", "agendaq", "clientes", "whatsapp"].every(x => itens.includes(x)) && !itens.some(x => /^(meudia|importante|escritorio|inss|judicial|config)/.test(x)));
+  conf(`o menu tem Agenda, Clientes e WhatsApp, e nada do escritório (${itens.join(", ")})`,
+    ["agendaq", "clientes", "whatsapp"].every(x => itens.includes(x)) && !itens.some(x => /^(meudia|importante|escritorio|inss|judicial|config)/.test(x)));
 
   // 2 · o WhatsApp: as duas conversas pendentes, assumir, responder e anotar
   await p.click('.lista-item[data-v="whatsapp"]');

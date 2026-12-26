@@ -356,8 +356,8 @@ const casoDe = id => T.casos.find(k => k.id === id);
   banco.escritas.length = 0;
   await p.evaluate(cli => { const ta = document.getElementById("ad-anot"); ta.value = "Cliente pediu retorno do @Marcos sobre a exigência."; return anotarNoDireito(cli); }, A3.cli);
   await p.waitForTimeout(600);
-  conf("H11 o andamento da Análise de Direito com @Marcos vira menção para ele",
-    banco.escritas.some(x => x.m === "POST" && x.t === "mencoes" && x.corpo.para_id === MARCOS && x.corpo.caso_id === A3.id));
+  conf("H11 o andamento da Análise de Direito com @Marcos não cria menção (F1483)",
+    !banco.escritas.some(x => x.m === "POST" && x.t === "mencoes" && x.corpo.para_id === MARCOS && x.corpo.caso_id === A3.id));
   conf("H12 sem pré-caso, a DII gravada no caso responde à análise do B31",
     await p.evaluate(([cli, d]) => { const c = D.cliPorId.get(cli); return reqCtx(c, D.casosDoCliente.get(cli) || [], "b31").v.inc_dii === d; }, [H10.cli, dia(-25)]));
   await docs(A3);
