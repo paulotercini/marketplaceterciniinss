@@ -3641,10 +3641,8 @@ html[data-tema="v10"] .menu-topo::before{content:none}
 }
 /* F405 · sem as abas dos andamentos (pedido do Paulo, 05.11.2026): o cartão da fase abre os andamentos dela, o "Tudo" abre o Caso Completo,
    e a seta no canto dos andamentos recolhe a coluna dos prazos e do cartão do caso */
-html[data-tema="v10"] .jn-tudo{all:unset;cursor:pointer;align-self:center;box-sizing:border-box;height:30px;padding:0 12px;border:1px solid var(--p-cinza-4);border-radius:15px;background:var(--p-branco);color:var(--p-cinza-34);font:500 13px var(--f-ui);margin-left:6px}
-html[data-tema="v10"] .jn-tudo.on{background:var(--p-cinza-43);border-color:var(--p-cinza-43);color:var(--p-branco)}
-html[data-tema="v10"] .jn-tudo:focus-visible,html[data-tema="v10"] .caso-esq-alca:focus-visible{outline:2px solid var(--p-cinza-43);outline-offset:2px}
-@media (hover:hover) and (pointer:fine){html[data-tema="v10"] .jn-tudo:not(.on):hover,html[data-tema="v10"] .caso-esq-alca:hover{background:var(--p-ambar-3)}}
+html[data-tema="v10"] .caso-esq-alca:focus-visible{outline:2px solid var(--p-cinza-43);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){html[data-tema="v10"] .caso-esq-alca:hover{background:var(--p-ambar-3)}}
 html[data-tema="v10"] .app:not(.celular) .caso-3col > .caso-dir{position:relative}
 html[data-tema="v10"] .caso-esq-alca{all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:-18px;top:8px;z-index:calc(var(--z-pagina) + 1);width:24px;height:34px;display:grid;place-items:center;border:1px solid var(--borda);border-radius:6px;background:var(--p-branco);color:var(--p-cinza-34);font-size:15px;line-height:1}
 html[data-tema="v10"] .app:not(.celular) .caso-2col.caso-3col.esq-oculta{grid-template-columns:minmax(0,1fr);grid-template-areas:"dir";grid-template-rows:auto}
@@ -4902,7 +4900,6 @@ html[data-tema="v10"] .app.celular :is(.zl-chip,.zl-sel){padding-left:calc(14px 
 .escrever .btn-rap{padding-left:calc(14px + var(--ctl) * var(--ponta-k));padding-right:calc(14px + var(--ctl) * var(--ponta-k))}
 .esc-barra .btn-rap{padding-left:calc(10px + var(--ctl) * var(--ponta-k));padding-right:calc(10px + var(--ctl) * var(--ponta-k))}
 .enc-sug .btn-rap{padding-left:calc(10px + var(--ctl) * var(--ponta-k));padding-right:calc(10px + var(--ctl) * var(--ponta-k))}
-html[data-tema="v10"] .jn-tudo{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
 .lista-item .priv{padding-left:calc(6px + 17px * var(--ponta-k));padding-right:calc(6px + 17px * var(--ponta-k))}
 .cal-leg{padding-left:calc(10px + 24px * var(--ponta-k));padding-right:calc(10px + 24px * var(--ponta-k))}
 .cal-leg:has(>i:first-child){padding-left:calc((24px - 11px) / 2 - 1px);padding-right:calc(10px + 24px * var(--ponta-k))}
@@ -5515,7 +5512,7 @@ html[data-tema="v10"] .db .db-cab.db-cab.db-cab :is(h3,.db-ant,.db-par){color:co
 html[data-tema="v10"] .tq.tq>.tq-cab.tq-cab{--db-cor:var(--p-vermelho-23);color:color-mix(in srgb,var(--db-cor) 70%,var(--p-cinza-42));box-shadow:inset 0 -2px 0 var(--fd-prazo-linha,var(--p-vermelho-21))}
 html[data-tema="v10"] .app.celular .cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab{background:linear-gradient(100deg,color-mix(in srgb,var(--lc-cor) 28%,var(--p-branco)),color-mix(in srgb,var(--lc-cor) 5%,var(--p-branco)))}
 /* F1466 · linha do tempo em escala (projeto B, escolha do Paulo, 25.12.2026): 76px no computador e 40px no celular, como antes */
-html[data-tema="v10"] .app .ltc.jn-l{display:grid;grid-template-columns:168px minmax(0,1fr) auto;column-gap:16px;align-items:center;height:76px;padding:0 16px;box-sizing:border-box;overflow:visible;font-size:12px;line-height:16px;border:0;border-radius:0}
+html[data-tema="v10"] .app .ltc.jn-l{display:grid;grid-template-columns:168px minmax(0,1fr);column-gap:16px;align-items:center;height:76px;padding:0 16px;box-sizing:border-box;overflow:visible;font-size:12px;line-height:16px;border:0;border-radius:0}
 .ltc-i{display:grid;align-content:center;white-space:nowrap;min-width:0;color:var(--p-cinza-28)}
 .ltc-i > *{overflow:hidden;text-overflow:ellipsis}
 .ltc-i b{font-size:14px;line-height:20px;font-weight:500;color:var(--ft)}
@@ -5558,12 +5555,6 @@ html[data-tema="v10"] .app .ltc.jn-l{display:grid;grid-template-columns:168px mi
 .ltc-ab::after{content:attr(data-a);display:none}
 @container (max-width:78px){.ltc-lg .ltc-ab::after{display:block}.ltc-p .ltc-lg .jn-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 @container (max-width:48px){.ltc-md .ltc-ab::after{display:block}.ltc-p .ltc-md .jn-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
-html[data-tema="v10"] .ltc .jn-tudo{margin-left:0}
-/* F1469 · o Escritório saiu da linha, que começa no pedido; o botão fica acima do Tudo, no mesmo desenho */
-.ltc-bts{display:grid;gap:4px}
-html[data-tema="v10"] .ltc-bts > button{all:unset;cursor:pointer;box-sizing:border-box;height:28px;padding:0 calc(12px + 28px * var(--ponta-k));border:1px solid var(--p-cinza-4);border-radius:14px;background:var(--p-branco);color:var(--p-cinza-34);font:500 13px var(--f-ui);text-align:center}
-html[data-tema="v10"] .ltc-bts > button.on{background:var(--p-cinza-43);border-color:var(--p-cinza-43);color:var(--p-branco)}
-html[data-tema="v10"] .ltc-bts > button:focus-visible{outline:2px solid var(--p-cinza-43);outline-offset:2px}
 /* F1487 · datas exatas acima da linha, em duas linhas de letra pequena, ligadas ao ponto por um fio; a faixa segue com 76px */
 .ltc-p.ltc-dt{height:68px}
 .ltc-dt .ltc-r{top:34px}

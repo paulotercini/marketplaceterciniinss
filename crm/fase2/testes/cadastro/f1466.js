@@ -135,14 +135,13 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("a marca feita à mão na trilha não vira data de ato", !z.atos.some(a => a.d === iso(-3)));
   z = await lerM(CASOS.completo); conf("a data que confere não recebe aviso", z.cf === 0 && z.judicial.i === iso(-100));
   // F1469 · a linha começa no primeiro pedido, e não na visita ao escritório
-  const ini = async k => { await troca(pc.p, k); return pc.p.evaluate(() => { const m = ltcM[casoSel + ":pc"]; return { i: m.S[0].i, f: m.S[0].f, tot: ltcAgora(m).c, atos: m.atos, esc: !!document.querySelector(".ltc .ltc-esc") }; }); };
+  const ini = async k => { await troca(pc.p, k); return pc.p.evaluate(() => { const m = ltcM[casoSel + ":pc"]; return { i: m.S[0].i, f: m.S[0].f, tot: ltcAgora(m).c, atos: m.atos, botoes: document.querySelectorAll(".jn-tudo,.ltc-esc").length }; }); };
   let v = await ini(CASOS.completo);
   conf(`a visita de 400 dias não abre a linha: ela começa na DER, e o total conta dela (${v.f} ${v.i}; ${v.tot})`, v.f === "inss" && v.i === iso(-350) && /^11 meses no total/.test(v.tot) && v.atos.every(a => a.d >= v.i && a.f !== "escritorio"));
-  await pc.p.click(".ltc .ltc-esc"); await pc.p.waitForTimeout(300);
-  conf("o botão Escritório abre as anotações", await pc.p.evaluate(() => subAba === "escritorio" && document.querySelector(".ltc-esc").classList.contains("on")));
+  conf("F1497 · sem os botões Escritório e Tudo, a linha vai até o fim do cartão", v.botoes === 0 && await pc.p.evaluate(() => { const l = document.querySelector(".ltc").getBoundingClientRect(), p = document.querySelector(".ltc .ltc-p").getBoundingClientRect(); return l.right - p.right <= 17; }));
   v = await ini(CASOS.doisPedidos); conf(`com dois pedidos, vale o primeiro, e a DER do caso segue como ato (${v.i})`, v.i === iso(-150) && v.atos.some(a => a.d === iso(-90) && /DER/.test(a.n)));
   v = await ini(CASOS.semData); conf(`sem a data do pedido, o quadro pede a data (${v.tot})`, /falta a data do pedido/.test(v.tot));
-  v = await ini(CASOS.escritorio); conf(`o caso ainda sem pedido mantém o Escritório (${v.f})`, v.f === "escritorio" && !v.esc);
+  v = await ini(CASOS.escritorio); conf(`o caso ainda sem pedido mantém o Escritório (${v.f})`, v.f === "escritorio");
   // posição proporcional ao tempo
   await troca(pc.p, CASOS.completo);
   const pr = await pc.p.evaluate(() => { const m = ltcM[casoSel + ":pc"], g = (a, b) => (m.x[b] - m.x[a]) / (m.b[b] - m.b[a]); return [g(0, 1), g(1, 2), g(2, 3)]; });
@@ -160,8 +159,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // clique e teclado
   await pc.p.click('.ltc [data-f="inss"]', { position: { x: 20, y: 50 } }); await pc.p.waitForTimeout(400); await pc.p.mouse.move(5, 5); r = await ler(pc.p);
   conf(`o clique na fase abre os andamentos dela e diz a duração (${r.info})`, /^INSS: 147 dias/.test(r.info) && /habitual: 45 dias/.test(r.info) && await pc.p.evaluate(() => subAba === "inss" && document.querySelector(".ltc .jn-and .jn-txt").textContent === "INSS"));
-  await pc.p.click(".ltc .jn-tudo"); await pc.p.waitForTimeout(400); r = await ler(pc.p); conf("Tudo abre o Caso Completo e devolve o estado atual", /^Judicial há/.test(r.info) && await pc.p.evaluate(() => subAba === "tudo"));
-  await pc.p.focus(".ltc .ltc-esc"); await pc.p.keyboard.press("Shift+Tab"); r = await ler(pc.p); conf(`o teclado lê a fase (${r.info})`, /^Judicial: 100 dias/.test(r.info));
+  conf("a fase aberta diz como voltar", /Clique de novo para voltar às anotações do Escritório/.test(await pc.p.getAttribute('.ltc [data-f="inss"]', "title")));
+  await pc.p.click('.ltc [data-f="inss"]', { position: { x: 20, y: 50 } }); await pc.p.waitForTimeout(400); await pc.p.mouse.move(5, 5); r = await ler(pc.p);
+  conf("F1497 · o segundo clique na fase volta às anotações e ao estado atual", /^Judicial há/.test(r.info) && await pc.p.evaluate(() => subAba === "escritorio" && !document.querySelector(".ltc .jn-and") && !!document.querySelector("#and-texto")));
+  await pc.p.focus('.ltc [data-f="inss"]'); for (let i = 0; i < 9 && !(await pc.p.evaluate(() => document.activeElement.dataset.f === "judicial")); i++) await pc.p.keyboard.press("Tab"); r = await ler(pc.p); conf(`o teclado lê a fase (${r.info})`, /^Judicial: 100 dias/.test(r.info));
   conf("sem animação infinita", await pc.p.evaluate(() => document.querySelector(".ltc").getAnimations({ subtree: true }).every(a => a.effect.getTiming().iterations !== Infinity)));
 
   // celular
