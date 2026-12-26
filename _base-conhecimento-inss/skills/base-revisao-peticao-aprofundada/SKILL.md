@@ -40,6 +40,7 @@ Etapa 7-A. `juiz-catanduva`, na mesma mensagem da Etapa 7, em toda peça dirigid
 Etapa 8. Decisor administrativo simulado, só em peça dirigida ao INSS ou ao CRPS.
 Etapa 9. `black-team`, só em peça de ALTO RISCO ou por pedido expresso, recebendo todos os relatórios anteriores.
 Etapa 10. Camada 6, leitura do julgador, densidade e retirada, depois de recebidos todos os pareceres. A peça revisada não termina maior do que entrou, salvo elo ausente em pedido.
+Etapa 10-A. `revisao-gramatical`, sobre o texto final. Erro que muda o sentido é IMPORTANTE, e os demais são MENOR.
 Etapa 11. Relatório consolidado de duas páginas, com recepção dos achados pela disciplina da Onda 99 e fluxo pós-revisão.
 
 ## REGRA ZERO - PROTOCOLO ANTI-ALUCINAÇÃO DE 5 NÍVEIS
@@ -107,7 +108,7 @@ Itens auditados:
 - Documento decisivo identificado por ID nas peças intermediárias, uma vez por ponto, e "em anexo" na petição inicial e no mandado de segurança.
 - Estrutura do Método Tercini (`peticao-previdenciaria/references/METODO-PETICAO-TERCINI.md`, Onda 174). Na petição inicial, endereçamento, qualificação copiada da procuração, nome da ação centralizado, 1. DA INEXISTÊNCIA DE AÇÃO JUDICIAL COM O MESMO OBJETO, 2. DOS FATOS com a subseção do fato decisivo, 3. DO [BENEFÍCIO] com a lei transcrita apenas no dispositivo controvertido e o restante em remissão na frase (Onda 182), seções adicionais, REQUERIMENTOS na ordem do método, valor da causa pelo art. 292 do CPC, fecho "Termos em que," e "Pede deferimento." e QUESITOS quando houver perícia. Nas demais peças, o esqueleto da seção 4 do método. Desvio de ordem ou de fórmula é achado IMPORTANTE.
 - Voz do titular. "a Parte Autora", "a Autarquia Federal" depois da primeira menção na seção, virada "Entretanto, está equivocado o entendimento da Autarquia Federal, porque" e fecho do direito "Deste modo, Excelência". A lei incontroversa transcrita em bloco é achado IMPORTANTE.
-- Linguagem. Conferir a peça contra a "Leitura final" do manual e, em Catanduva, o vocabulário técnico da `base-juizo-catanduva`. A vírgula entre verbo e complemento é conferida aqui, porque o medidor não a detecta.
+- Linguagem. Conferir a peça contra a "Leitura final" do manual e, em Catanduva, o vocabulário técnico da `base-juizo-catanduva`. A gramática, inclusive a vírgula entre verbo e complemento, que o medidor não detecta, é conferida na Etapa 10-A.
 
 ### Camada 2 - Conformidade Normativa
 
