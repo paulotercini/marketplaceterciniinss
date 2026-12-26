@@ -8811,7 +8811,7 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-s
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.13</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.14</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -11256,7 +11256,7 @@ const porDaProposta = p => p.comData ? p.por : `${p.por} de ${dCurta(p.data)}`;
 const REGRAS_ETAPA_JUD = [
   {rx:/requisicao de pequeno valor|expedicao de (requisi|rpv|precat)|expedid[oa]s? (a |o )?(requisi|rpv|precat)|rpv expedid|precatorio expedid|requisitorio/,
    nao:/pagamento|pago|cancelad|levantad|deposit/, etapa:"RPV expedida", passos:["RPV ou precatório expedido"], mover:"pagamento"},
-  {rx:/deposito (judicial )?(de|da|do) (rpv|requisi|precat)|comprovante de (deposito|pagamento|levantamento)|pagamento (de|da|do) (rpv|requisi|precat)|rpv paga|alvara|levantamento/, nao:/suspens/,
+  {rx:/deposito (judicial )?(de|da|do) (rpv|requisi|precat)|comprovante de (deposito|pagamento|levantamento)|pagamento (de|da|do) (rpv|requisi|precat)|rpv paga|requisicao de (pagamento de )?pequeno valor paga|alvara|levantamento/, nao:/suspens/,
    etapa:"recebido", passos:["RPV paga","Levantamento"], mover:"pagamento"},
   {rx:/homolog\w* (de |dos |os |o )?calculo|calculos? homologad/, etapa:"aguardando RPV", passos:["Cálculos homologados"]},
   {rx:/juntada de calculo|calculos? (da contadoria|do inss|de liquida)|(a|para a) contadoria|cumprimento de sentenca/, nao:/prazo|intima/, etapa:"aguardando RPV",
@@ -11267,7 +11267,7 @@ const REGRAS_ETAPA_JUD = [
   {rx:/conhecido o recurso|negado provimento|negar provimento|dado provimento|dar provimento|provido em parte|nao-provido|nao provido|acordao/, nao:/embargos|prazo|intima/,
    etapa:"em recurso", passos:["Acórdão da Turma Recursal","Acórdão do TRF3","Acórdão do TJSP"]},
   {rx:/recurso inominado|apelacao|razoes recursais|interposicao de recurso|em grau de recurso|remessa (ao|para o) (tribunal|trf)|turma recursal|recebidos os autos/,
-   nao:/prazo|intima/, etapa:"em recurso", passos:["Recurso inominado","Apelação","Apelação ou remessa necessária"]},
+   nao:/prazo|intima|classe (retificad|evoluid|alterad)/, etapa:"em recurso", passos:["Recurso inominado","Apelação","Apelação ou remessa necessária"]},
   {rx:/contrarrazoes/, nao:/prazo|intima/, etapa:"em recurso", passos:["Contrarrazões"]},
   {rx:/julgad[oa]s? (parcialmente )?(procedente|improcedente)|(im)?procedente o pedido|julgo (parcialmente )?(im)?procedente|extinto o processo|extincao do processo|homologad[oa] (o |a )?(acordo|transacao|desistencia)|homologo o acordo|sentenca (proferida|publicada|registrada)|^sentenca$|com resolucao do merito|^(im)?procedencia/,
    nao:/conclus|prazo|intima|embargos|ciencia/, etapa:"sentença publicada", passos:["Sentença"], g1:true},
@@ -11422,26 +11422,29 @@ function fatosDaEtapa(k, ands){
     }
   }
   // ── Conselho: o e-Recursos (pelo status cru, que não depende do rótulo da tradução)
-  for(const b of crpsBlocos(k).filter(b=>!corMarca(k, "adv", "nup", soDig(b.nup)))) for(const e of (b.eventos||[])){
+  const blC = crpsDoCaso(k, meus), decC = blC.flatMap(b=>(b.eventos||[]).filter(decideOCaso).map(e=>isoCrps(e.data))).filter(Boolean).sort()[0] || "9999";
+  for(const b of blC) for(const e of (b.eventos||[])){
     const iso = CRPS.dataParaISO(e.data)||"", d = iso.slice(0,10); if(!d) continue;
     const s = dsa(e.bruto||e.resumo||""), ef = (et, ps, por, x) => add("conselho", et, ps, d, iso.slice(0,16), por, x);
     if(/cumprimento de acord|acordao cumprido|analise de acord/.test(s)) ef(null,["Cumprimento pelo INSS"]);
-    else if(/conhecer d|nao conhecer|provimento|decisao monocratica/.test(s)) ef("julgado",["Acórdão da Junta","Acórdão da Câmara"],"pelo acórdão no e-Recursos");
+    else if(/conhecer d|nao conhecer|provimento|decisao monocratica|^anular o acord|- acordao: /.test(s)) ef("julgado",["Acórdão da Junta","Acórdão da Câmara"],"pelo acórdão no e-Recursos");
     else if(/recurso especial/.test(s)) ef("recurso protocolado",["Recurso especial protocolado"],"pelo recurso especial protocolado no e-Recursos");
+    else if(/interposicao de incidente/.test(s)) ef("recurso protocolado",[],"pelo incidente protocolado no e-SISREC");
     else if(/recurso ordinario/.test(s)) ef("recurso protocolado",["Recurso ordinário protocolado"],"pelo recurso ordinário protocolado no e-Recursos");
     else if(/contrarrazoes/.test(s)) ef(null,["Contrarrazões do INSS","Contrarrazões"]);
     else if(/diligencia|parecer do perito|providencias complementares/.test(s)) ef("em diligência",["Diligência ou parecer médico"],"pela diligência no e-Recursos");
     else if(/sessao de julgamento|inclusao em pauta|data\/hora da sessao/.test(s) && !/retirad|cancelad/.test(s)) ef("em pauta",["Pautado"],"pela pauta no e-Recursos");
-    else if(/aguardando distribuicao|para crps\b|(\d{5,}|crps) para \d+\S* ?(jr|caj)\b/.test(s)) ef("aguardando distribuição",["Encaminhado à Junta","Encaminhado à Câmara"],"pelo e-Recursos");   // F236 · sem repetir a etapa
+    else if(/aguardando distribuicao|para crps\b|(\d{5,}|crps|caj) para (\d+\S*ca )?\d+\S* ?(jr|caj)\b/.test(s)) ef("aguardando distribuição",["Encaminhado à Junta","Encaminhado à Câmara"],"pelo e-Recursos");   // F236 · sem repetir a etapa
     else if(/distribuido ao conselheiro|redistribuido/.test(s)) ef(null,["Distribuído ao relator"]);
-    // F322 · o e-Recursos registra o recurso como "Requerimento protocolado - Tarefa: <número>", sem dizer a espécie
-    else if(/^requerimento protocolado\s*-\s*tarefa/.test(s)) ef("recurso protocolado",["Recurso ordinário protocolado"],"pelo recurso protocolado no e-Recursos");
+    // F322 · o e-Recursos registra o recurso como "Requerimento protocolado - Tarefa: <número>", sem dizer a espécie. F1502 · depois da primeira decisão são embargos ou recurso especial, e não o recurso ordinário
+    else if(/^requerimento protocolado\s*-\s*tarefa/.test(s)) ef("recurso protocolado",d<=decC ? ["Recurso ordinário protocolado"] : [],"pelo recurso protocolado no e-Recursos");
   }
   if(k.ro_protocolado_em) add("conselho","recurso protocolado",["Recurso ordinário protocolado"],k.ro_protocolado_em,null,"pelo recurso ordinário protocolado");
   if(k.re_protocolado_em) add("conselho","recurso protocolado",["Recurso especial protocolado"],k.re_protocolado_em,null,"pelo recurso especial protocolado");
   // ── Judicial: PJe, e-SAJ e eproc (sem o processo de outro advogado) e o DataJud
   const naoNossos = new Set(processosDoCaso(k).filter(p=>!p.nosso).map(p=>soDig(p.numero)));
-  const dossies = new Set(meus.filter(x=>x.origem==="pje" && soDossieInss(x.texto||"")).map(x=>dataDoMovimento(x).slice(0,10)));
+  const lds = {}; for(const x of D.anexos||[]) if(x.caso_id===k.id && x.origem==="pje" && /^laudo pericial/i.test(x.nome||"")) (lds[dataDoAnexo(x)] ||= []).push(`📎 ${x.nome}`);   // F1502 · o movimento sem os nomes: vale o dos arquivos guardados
+  const dossies = new Set(Object.keys(lds).filter(d=>soDossieInss(lds[d].join(" "))).concat(meus.filter(x=>x.origem==="pje" && soDossieInss(x.texto||"")).map(x=>dataDoMovimento(x).slice(0,10))));
   for(const a of meus){
     if(a.origem!=="pje" || /^prazo:/.test(String(a.origem_id||""))) continue;
     const m = String(a.texto||"").match(/^(PJe|e-SAJ TJSP|eproc TJSP)(?: \(([^)]*)\))?: ([\s\S]*?)(?: — em (\d{2})\.(\d{2})\.(\d{4})(?: (\d{2}:\d{2}))?)? — ([\s\S]*)$/);
@@ -11463,6 +11466,9 @@ function fatosDaEtapa(k, ands){
       if(x) add("judicial", x.etapa, x.passos, d, `${d}T00:00`, `pelo movimento “${curto(x.parte)}” do DataJud`, {mover:x.mover});
     }
   }
+  // F1502 · o trânsito posterior à requisição é o do cumprimento extinto: não abre a espera pela implantação
+  const trs = fs.filter(f=>f.fase==="judicial" && f.passos.includes("Trânsito em julgado")).map(f=>f.data).sort(), rpv = fs.filter(f=>/^(RPV expedida|recebido)$/.test(f.etapa||"") && f.data>trs[0]).map(f=>f.data).sort()[0];
+  if(rpv) for(const f of fs) if(f.data>rpv && f.passos.includes("Trânsito em julgado")){ f.etapa = null; f.passos = []; }
   if(ajz) add("judicial","ação distribuída",["Ação distribuída","Impetração"],ajz,`${ajz}T00:00`,"pela data do ajuizamento");
   return fs;
 }
@@ -11521,10 +11527,10 @@ function aguardaDoCaso(k, ands){
   if(tf==="inss" && at.etapa==="perícia realizada" && dias(at.data)>45) return null;
   const pauta = tf==="judicial" && at.etapa==="em recurso" && !at.passos.some(x=>/Acórdão/.test(x)) && meus.map(a=>({a, d:/^pje$/.test(a.origem||"") && /pauta/i.test(a.texto||"") && !/retirad/i.test(a.texto) ? dataDoMovimento(a).slice(0,10) : ""})).filter(x=>x.d && x.d>=at.data).map(x=>x.d).sort().pop();
   if(pauta) return {t:"Aguarda a sessão de julgamento", q:`pauta publicada em ${fmtBarra(pauta)}`, por:"movimento do tribunal"};
-  const rito = TRILHAS[ritoDe(k, tf==="peticao_inicial" ? "escritorio" : tf)].e.map(x=>lerEtapaTrilha(x)), temPer = /^B?(31|32|36|87|91|92|94)/.test(k.especie||"") && rito.some(e=>!e.op && /perícia/i.test(e.n)), P = n => at.passos.some(x=>n.test(x)),
+  const rito = TRILHAS[ritoDe(k, tf==="peticao_inicial" ? "escritorio" : tf)].e.map(x=>lerEtapaTrilha(x)), ms = tf==="judicial" && (ritoDe(k, "judicial")==="ms" || meus.some(a=>a.origem==="pje" && /\bMSCiv\b/.test(a.texto||""))), temPer = !ms && /^B?(31|32|36|87|91|92|94)/.test(k.especie||"") && rito.some(e=>!e.op && /perícia/i.test(e.n)), P = n => at.passos.some(x=>n.test(x)),
     jaPer = fs.some(f=>f.passos.some(x=>/per[ií]cia|laudo/i.test(x)) || f.etapa==="perícia realizada"), rel = fs.some(f=>f.passos.includes("Distribuído ao relator") && f.data>=at.data);
   const res = at.resultado || (tf==="inss" && at.etapa==="decidido" && ((decisaoDoInss(k, meus)||{}).resultado || k.resultado));
-  const t = {inss:{"requerimento protocolado": temPer && !jaPer ? "Aguarda o agendamento da perícia" : "Aguarda a análise do INSS", "aguardando análise": temPer && !jaPer ? "Aguarda o agendamento da perícia" : "Aguarda a análise do INSS",
+  let t = {inss:{"requerimento protocolado": temPer && !jaPer ? "Aguarda o agendamento da perícia" : "Aguarda a análise do INSS", "aguardando análise": temPer && !jaPer ? "Aguarda o agendamento da perícia" : "Aguarda a análise do INSS",
       "perícia realizada":"Aguarda o resultado da perícia", "em exigência":"Exigência do INSS a cumprir", decidido: res==="deferido" ? "Benefício concedido" : res==="indeferido" ? "Benefício indeferido" : "Requerimento decidido"},
     conselho:{"recurso protocolado":rel ? "Aguarda o julgamento do recurso" : "Aguarda a distribuição do recurso", "aguardando distribuição":rel ? "Aguarda o julgamento do recurso" : "Aguarda a distribuição ao relator",
       "em diligência":"Aguarda o cumprimento da diligência", "em pauta":"Aguarda o acórdão", julgado:"Recurso julgado"},
@@ -11535,6 +11541,8 @@ function aguardaDoCaso(k, ands){
       "aguardando implantação": fase==="pagamento" ? "Aguarda a implantação do benefício" : "Trânsito em julgado", "benefício implantado":"Aguarda os cálculos dos atrasados",
       "aguardando RPV":P(/homologados/) ? "Aguarda a expedição da RPV" : "Aguarda a definição dos cálculos", "RPV expedida":/precat/i.test(at.por) ? "Aguarda o pagamento do precatório" : "Aguarda o pagamento da RPV", recebido:"Valores liberados"}}[tf][at.etapa];
   if(!t) return null;
+  // F1502 · no mandado de segurança não há citação nem perícia: aguarda-se a liminar e, decidida, a sentença
+  if(ms && /^(ação distribuída|aguardando citação|contestação apresentada)$/.test(at.etapa)) t = meus.some(a=>a.origem==="pje" && /(liminar|tutela).{0,40}\b(in)?(deferid|concedid)|\b(in|nao )?(concedid|deferid)\w* .{0,40}(liminar|tutela)/.test(dsa(a.texto||""))) ? "Aguarda a sentença" : "Aguarda a decisão sobre a liminar";
   const pz = at.etapa==="em exigência" && k.exigencia_prazo;
   return {t, q: pz ? `prazo até ${fmtBarra(k.exigencia_prazo)}` : at.col ? "" : `${/^(Aguarda|Conclusos)/.test(t) ? "desde" : "em"} ${fmtBarra(at.data)}`, por:at.por.replace(/^pel[oa] /, "")};
 }
@@ -11568,7 +11576,7 @@ function decisaoDoInss(k, ands){
   const dec = fs.filter(f=>f.fase==="inss" && f.etapa==="decidido" && f.data<=corte).sort((a,b)=>a.quando<b.quando?-1:a.quando>b.quando?1:0);
   const r = dec.filter(f=>f.resultado).pop();
   if(r) return {data:r.data, resultado:r.resultado, ...(r.col ? {apr:true} : {})};   // apr · a data é a da coleta ou a da anotação, e não a da decisão
-  const notas = ands.filter(a=>a && a.caso_id===k.id && (a.origem==="todo"||a.origem==="app") && dataSP(a.criado_em)<=corte)
+  const notas = ands.filter(a=>a && a.caso_id===k.id && (a.origem==="todo"||a.origem==="app") && dataSP(a.criado_em)<=corte && !(k.der && k.der<corte && dataSP(a.criado_em)<k.der))   // F1502 · a decisão anterior à DER é de outro pedido
     .sort((a,b)=>String(b.criado_em).localeCompare(String(a.criado_em)));
   for(const a of notas){ const m = dsa(a.texto).match(RX_NOTA_DECISAO);
     if(!m) continue;
@@ -11763,7 +11771,7 @@ function marcasDaTrilha(k, ver, faseAt, rito, ets){
   // indeferido: a prorrogação, a DCB e a carta de concessão não houve
   if(ver==="inss" && (decisaoDoInss(k)||{}).resultado==="indeferido")
     for(const n of ["Pedido de prorrogação","DCB","Carta de concessão"]) virt[n] = {s:"n", v:1};
-  const ms = ets.map(e => marcaTrilha(k, rito, e.n) || virt[e.n] || {});
+  const ms = ets.map(e => { const q = marcaTrilha(k, rito, e.n), v = virt[e.n]; return q ? (v && v.d ? {...q, d:v.d} : q) : v || {}; });   // F1502 · a marca à mão guarda o dia do clique: vale a data do ato
   if(ver!==faseAt) return ms.map(m => m.s==="a" ? {...m, s:"f"} : m);
   let at = passoDaEtapa(k, ets, ms);
   // F236 · o destaque não fica atrás de passo já cumprido de etapa mais adiantada (a perícia agendada "agora" com a decisão
@@ -51253,7 +51261,7 @@ function iniciosDasFases(k){
   // só o pedido de benefício tem DER: a revisão, o acerto do CNIS e o recurso têm a data deles
   const ped = telas.filter(b=>!rec(b) && !/^CANCEL/.test(b.status||"") && !/revis|atualizar|apura|validar|encaminhamento|calcular/i.test(b.nomeServico||"")).map(b=>d10(b.dataEntradaRequerimento)).filter(Boolean).sort();
   const prot = [k.ro_protocolado_em, k.re_protocolado_em, ...telas.filter(rec).map(b=>b.dataEntradaRequerimento)].map(d10).filter(Boolean).sort();
-  const evs = crpsBlocos(k).filter(b=>!corMarca(k, "adv", "nup", soDig(b.nup))).flatMap(b=>b.eventos||[]).map(e=>d10(CRPS.dataParaISO(e.data))).filter(Boolean);
+  const evs = crpsDoCaso(k, andsDoCaso(k)).flatMap(b=>b.eventos||[]).map(e=>d10(CRPS.dataParaISO(e.data))).filter(Boolean);
   const conselho = {d:[...prot, ...evs].sort()[0]||""}, judicial = ajuizamentoDe(k), der = d10(k.der), inss = {d:der || ped[0] || ""};
   const dia = d => ltcDia(d), perto = ped.filter(d=>der && Math.abs(dia(d)-dia(der))<=120).pop();
   if(der && !ped.includes(der)){
@@ -51311,6 +51319,9 @@ function marcosDoCaso(k, ini){
   const ajz = ini.judicial.d, der0 = [ini.inss.d, ...telas.map(b=>d10(b.dataEntradaRequerimento))].filter(Boolean).sort()[0] || "9999", fInss = fim.map(x=>x.d).concat(dec ? [dec.data] : []).sort().pop() || ajz || hj;
   const per = [];   // {d, f, soc, p: 0 laudo, 1 PAT, 2 agenda, doc}
   for(const b of telas) for(const a of b.agendamentos||[]){ const m = /(\d\d)\/(\d\d)\/(\d{4})/.exec(a.data||""), s = a.situacaoAgendamento||""; if(m && !/CANCEL|N[AÃ]O|REMARC|AUSEN/i.test(s)) per.push({d:isoBR(m[1],m[2],m[3]), f:"inss", soc:/social/i.test(a.tipo||""), p:/CUMPRID|REALIZ/i.test(s) ? 1 : 2}); }
+  // F1502 · o agendamento escrito no PAT; o pedido de nova data feito antes do dia marcado substitui o anterior
+  const ags = ands.filter(a=>a.origem==="pat").map(a=>/^\S+ · Agendamento de (per[íi]cia|avalia[çc][ãa]o social) realizado com sucesso[\s\S]*?solicita[çc][ãa]o: (\d\d)\/(\d\d)\/(\d{4})[\s\S]*?agendada: (\d\d)\/(\d\d)\/(\d{4})/.exec(a.texto||"")).filter(Boolean).map(m=>({soc:/social/.test(m[1]), sol:isoBR(m[2],m[3],m[4]), d:isoBR(m[5],m[6],m[7])}));
+  for(const x of ags) if(x.d>=der0 && !ags.some(y=>y!==x && y.soc===x.soc && y.sol>x.sol && y.sol<=x.d)) per.push({d:x.d, f:"inss", soc:x.soc, p:1.5});
   for(const a of docs){ if(!a.texto) continue;
     // o laudo do INSS traz a data de cada exame; valem os que caem entre o pedido e a decisão deste caso
     for(const m of a.texto.matchAll(/RESUMO\s+Data Exame:\s*(\d\d)\/(\d\d)\/(\d{4})/g)){ const d = isoBR(m[1],m[2],m[3]); if(d>=der0 && d<=fInss) per.push({d, f:"inss", p:0, doc:a.id}); }
@@ -51321,7 +51332,7 @@ function marcosDoCaso(k, ini){
   const daNota = o => { const s = dsa(o).trim(); if(!s) return true;
     if(/verific|\bver\b|aviso|aguard|lembr|\bate\b|a partir|resultado|\bapos\b|atendimento|fixou|\bdii\b/.test(s) || /^\S+( \S+)?\. /.test(s)) return false;
     const a = ands.find(a=>dsa(a.texto).includes(s)), t = a && dsa(a.texto), antes = t ? t.slice(0, t.indexOf(s)).split(/[.\n;]/).pop() : "";
-    return !/verific|\bver\b|resultado|aguard|lembr|\bapos\b|\bate\b/.test(antes) && (!!a || /(agendad|marcad)a/.test(s)) && /^\D{0,60}\d\d?[\/.]\d/.test(s); };
+    return !/verific|\bver\b|resultado|aguard|lembr|\bapos\b|\bate\b|outro advogado/.test(antes) && (!!a || /(agendad|marcad)a/.test(s)) && /^\D{0,60}\d\d?[\/.]\d/.test(s); };
   const evs = (D.eventos||[]).filter(e=>e.caso_id===k.id && e.status!=="cancelada" && ehPericiaInss(e) && daNota(e.obs||"")).map(e=>({e, d:dataSP(e.data_hora)})).filter(x=>x.d && x.d<=hj);
   for(const {e,d} of evs){ if(der0!=="9999" && d<der0) continue;   // perícia de pedido anterior ao deste caso
     const og = origemDaPericia(k, e, ands, ajz);
@@ -51329,12 +51340,12 @@ function marcosDoCaso(k, ini){
     per.push({d, f:og || "judicial", inc:!og, soc:/social/i.test(e.tipo||""), p:2}); }
   per.sort((a,b)=>a.p-b.p);
   per.forEach((x,i)=>{ if(per.some((y,j)=>j<i && y.d===x.d && !!y.soc===!!x.soc)) return;
-    const o = x.soc ? "Avaliação social" : "Perícia"; add(x.d, x.f, x.soc ? "Av. social" : "Perícia", `${o}${x.inc ? "" : x.f==="judicial" ? " judicial" : " no INSS"}${x.p===2 ? ", pela agenda" : ""}${x.inc ? ". Não consta se é do INSS ou judicial" : ""}`, 3, x.doc, x.inc ? {inc:true} : {}); });
+    const o = x.soc ? "Avaliação social" : "Perícia"; add(x.d, x.f, x.soc ? "Av. social" : "Perícia", `${o}${x.inc ? "" : x.f==="judicial" ? " judicial" : " no INSS"}${x.p===2 ? ", pela agenda" : x.p===1.5 ? ", agendada no PAT" : ""}${x.inc ? ". Não consta se é do INSS ou judicial" : ""}`, 3, x.doc, x.inc ? {inc:true} : {}); });
   // ── CRPS: os acórdãos do e-Recursos, cada um com o seu PDF
   const esp = d10(k.re_protocolado_em) || "9999", cr = [];
-  for(const b of crpsBlocos(k).filter(b=>!corMarca(k, "adv", "nup", soDig(b.nup)))) for(const e of b.eventos||[]){ const s = dsa(`${e.bruto||""} ${e.resumo||""}`), d = isoCrps(e.data);
+  for(const b of crpsDoCaso(k, ands)) for(const e of b.eventos||[]){ const s = dsa(`${e.bruto||""} ${e.resumo||""}`), d = isoCrps(e.data);
     if(!d || !decideOCaso(e) || /cumprimento de acord|acordao cumprido|analise de acord/.test(s)) continue;
-    const cam = /\bjr\b|junta de rec/.test(s) ? false : /\bcaj\b|camara/.test(s) || d>=esp, o = cam ? "Câmara" : "Junta", q = /embargo/.test(s) ? "ED" : /monocrat/.test(s) ? "Mon." : /revis/.test(s) ? "Rev." : "Ac.", doc = ((e.arquivos||[]).find(f=>f.storage)||{}).storage;
+    const cam = /- acordao: [^/]*\bcaj\b/.test(s) ? true : /\bjr\b|junta de rec/.test(s) ? false : /\bcaj\b|camara/.test(s) || d>=esp, o = cam ? "Câmara" : "Junta", q = /embargo/.test(s) ? "ED" : /monocrat/.test(s) ? "Mon." : /revis/.test(s) ? "Rev." : "Ac.", doc = ((e.arquivos||[]).find(f=>f.storage)||{}).storage;
     const ja = cr.find(x=>x.o===o && x.q===q && dif(x.d,d)<=3); if(ja){ ja.doc = ja.doc||doc; continue; } cr.push({d, o, q, doc}); }
   const Q = {ED:"Embargos de declaração,", "Mon.":"Decisão monocrática,", "Rev.":"Revisão de acórdão,", "Ac.":"Acórdão da"};
   cr.forEach(x=>add(x.d, "conselho", `${x.q} ${x.o}`, `${Q[x.q]} ${x.o==="Junta" ? "Junta de Recursos" : "Câmara de Julgamento"}`, x.q==="Ac." ? 1 : 2, x.doc && "crps:"+x.doc));
@@ -51444,7 +51455,8 @@ function modeloTempo(k, cel){
     curtas.forEach(j=>{ w[j] = min; fixo.add(j); });
     const livre = w.filter((_,j)=>!fixo.has(j)).reduce((a,x)=>a+x, 0), cabe = Z-min*fixo.size; w.forEach((x,j)=>{ if(!fixo.has(j)) w[j] = x*cabe/livre; }); }
   const x = [0]; w.forEach(v=>x.push(x[x.length-1]+v)); fut.forEach((f,j)=>{ S.push({f, fut:true}); x.push(Z+(100-Z)*(j+1)/fut.length); });
-  const m = {id:k.id, cel, S, x, b, atos, mc, enc, ref, Z, prev: prev ? ltcIso(prev) : "", at: at ? S.indexOf(at) : -1, ag: enc ? null : aguardaDoCaso(k, andsDoCaso(k)), velha: etapaDesmentida(k), fat: (S.find(p=>p.at)||{}).f};
+  const mcD = mc.filter(x=>x.d<=ref), rq = mcD.filter(x=>/^(RPV|Precatório)$/.test(x.s)).pop(), fimC = k.fase==="pagamento" && rq && mcD.filter(x=>x.s==="Trâns. cumpr." && x.d>rq.d).pop();   // F1502 · o cumprimento extinto
+  const m = {id:k.id, cel, S, x, b, atos, mc, enc, ref, Z, prev: prev ? ltcIso(prev) : "", at: at ? S.indexOf(at) : -1, ag: enc ? null : fimC ? {t:"Cumprimento de sentença encerrado", q:`trânsito em julgado em ${fmtBarra(fimC.d)}`, por:"movimento do tribunal"} : aguardaDoCaso(k, andsDoCaso(k)), velha: etapaDesmentida(k), fat: k.fase==="pagamento" ? "judicial" : (S.find(p=>p.at)||{}).f};
   m.hj = ltcX(m, r);
   { const a = new Date(S[0].i+"T12:00Z"), h = new Date(ref+"T12:00Z"), n = (h.getUTCFullYear()-a.getUTCFullYear())*12 + h.getUTCMonth()-a.getUTCMonth() - (h.getUTCDate()<a.getUTCDate()?1:0), y = Math.floor(n/12), q = n%12;
     m.tot = [y ? `${y} ${y>1?"anos":"ano"}` : "", q ? `${q} ${q>1?"meses":"mês"}` : ""].filter(Boolean).join(" e ") || "menos de um mês"; }
@@ -54621,6 +54633,16 @@ function crpsNups(k){
 }
 function crpsBlocos(k){
   return Array.isArray(k.crps) ? k.crps : (k.crps ? [k.crps] : []);
+}
+// F1502 · os recursos nossos com o que o PAT conta do e-SISREC ("Atualização e-SISREC: ... Último evento: ..."). O comentário nasce no dia do
+// ato; supre o recurso que não foi coletado e o que veio depois da última coleta. Só leitura: não altera casos.crps
+function crpsDoCaso(k, ands){
+  const bl = crpsBlocos(k).filter(b=>!corMarca(k, "adv", "nup", soDig(b.nup))), dia = e => isoCrps(e.data), pat = {};
+  for(const a of ands||[]){ if(a.origem!=="pat" || a.excluir) continue;
+    const m = /Atualiza[çc][ãa]o e-SISREC:[\s\S]*?\(e-Sisrec\):\s*(\d+)\.[\s\S]*?[ÚU]ltimo evento:\s*([\s\S]*?)\.?\s*(?=[ÓO]rg[ãa]o:|Situa[çc][ãa]o do processo:|$)/.exec(a.texto||""); if(!m || corMarca(k, "adv", "nup", m[1])) continue;
+    const d = dataSP(a.criado_em), ult = bl.filter(b=>soDig(b.nup)===m[1]).flatMap(b=>(b.eventos||[]).map(dia)).sort().pop()||"";
+    if(d>ult) (pat[m[1]] ||= []).push({data:fmtBarra(d), bruto:m[2].trim(), ...(/Ac[óo]rd[ãa]o: /.test(m[2]) ? {tipo:"decisao"} : {tipo:"pat"})}); }
+  return [...bl, ...Object.entries(pat).map(([nup, eventos])=>({nup, eventos}))];
 }
 function crpsTotalEventos(k){
   return crpsBlocos(k).reduce((s,b)=>s+((b.eventos||[]).length),0);
