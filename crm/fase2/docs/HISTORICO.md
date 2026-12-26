@@ -2605,6 +2605,7 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 - `avisosDoDia()` não mostra os que começam por "✔ WhatsApp: "; os de falha ("⚠ WhatsApp: ") continuam. Nada é apagado.
 - Teste: f250 (aviso longo inteiro, celular a 390 px, restabelecido fora).
 
+**F1494** (26/12/2026) · v17.07 · Dar seguimento no padrão do Anotar e Fase atual que troca de lista (Paulo, 26.12)
 ## F1495 · Ficha: botão Caso no cartão do processo leva o processo a outro caso do cliente (26.12.2026)
 
 Pedido do Paulo: os cartões do e-SAJ de um cliente estavam no caso de isenção do imposto de renda e eram de outro caso dele (o processo entrou ali por uma mudança de 31/10/2026). O recurso Mover já existia, escondido no Detalhes e só para casos abertos.
