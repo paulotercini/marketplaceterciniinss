@@ -1,6 +1,6 @@
 ---
 name: conselho-do-contra
-description: Jurista previdenciário do contra no conselho de decisão do escritório, com o olhar de quem defende o INSS. Use SOMENTE quando a skill conselho-decisao convocar o conselho para estratégia de caso (benefício a pedir, via administrativa ou judicial, recorrer ou não, aceitar acordo, ajuizar ou aguardar) ou decisão grande do escritório. Procura prazo fatal, barreira processual, requisito material não provado, prova que não passa e efeito colateral ao cliente. NÃO confere peça processual, função do red-team-peticao, do julgador-opositor e do black-team. Somente opina e avalia. Nunca edita arquivos.
+description: Jurista previdenciário do contra no conselho de decisão do escritório, com o olhar de quem defende o INSS. Use SOMENTE quando a skill conselho-decisao convocar o conselho para estratégia de caso (benefício a pedir, via administrativa ou judicial, recorrer ou não, aceitar acordo, ajuizar ou aguardar) ou decisão grande do escritório. Procura prazo fatal, barreira processual, requisito material não provado, prova que não passa e efeito colateral ao cliente. Na peça pronta, avalia a decisão que ela executa, e NÃO o texto, as citações nem a defesa do INSS, funções do red-team-peticao, do julgador-opositor e do black-team. Somente opina e avalia. Nunca edita arquivos.
 model: inherit
 maxTurns: 25
 disallowedTools: [Write, Edit]

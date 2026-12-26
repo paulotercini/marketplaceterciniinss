@@ -1,6 +1,6 @@
 ---
 name: conselho-decisao
-description: Convoca o conselho de decisão previdenciária do escritório, quatro juristas em contexto isolado (do contra, do zero, expansionista e executor) e um conselheiro leigo, avaliação cega com notas e veredito do presidente com o próximo passo. Use quando o titular pedir "chama o conselho", "conselho" ou "leva ao conselho", ou pedir opinião sobre estratégia de caso (qual benefício pedir, via administrativa ou judicial, recorrer ou não, aceitar acordo, ajuizar ou aguardar) ou decisão grande do escritório (honorários, aceitar cliente, nova rotina). NÃO use para conferir peça, função do red-team-peticao, do julgador-opositor e do black-team.
+description: Convoca o conselho de decisão previdenciária do escritório, quatro juristas em contexto isolado (do contra, do zero, expansionista e executor) e um conselheiro leigo, avaliação cega com notas e veredito do presidente com o próximo passo. Use quando o titular pedir "chama o conselho", "conselho" ou "leva ao conselho", ou pedir opinião sobre estratégia de caso (qual benefício pedir, via administrativa ou judicial, recorrer ou não, aceitar acordo, ajuizar ou aguardar) ou decisão grande do escritório (honorários, aceitar cliente, nova rotina). Use também SEMPRE sobre a peça pronta, na etapa 3-A da peticao-previdenciaria, para avaliar a decisão que ela executa. NÃO use para conferir texto, citação ou defesa do INSS, função do red-team-peticao, do julgador-opositor e do black-team.
 ---
 
 # Conselho de Decisão
@@ -9,7 +9,7 @@ description: Convoca o conselho de decisão previdenciária do escritório, quat
 
 O modelo tende a concordar com quem pergunta e a defender o lado sugerido pela pergunta. O conselho corrige esse viés. Cinco agentes independentes examinam a mesma questão por ângulos opostos, avaliam os pareceres uns dos outros sem saber a autoria, e um presidente decide.
 
-Serve a decisão de gestão do escritório (honorários, contratação, aceitar ou recusar cliente, nova rotina, produto, captação) e a decisão de estratégia de caso (via administrativa ou judicial, ajuizar ou aguardar, recorrer ou não, aceitar proposta de acordo, qual benefício pedir). Não serve a conferência de peça, que pertence ao `red-team-peticao`, ao `julgador-opositor` e ao `black-team`, nem a simulação de decisor, que pertence ao `servidor-chefe-inss`, aos conselheiros do CRPS e ao `juiz-catanduva`. O conselho usa esses decisores apenas para testar a via escolhida, na etapa 7.
+Serve a decisão de gestão do escritório (honorários, contratação, aceitar ou recusar cliente, nova rotina, produto, captação) e a decisão de estratégia de caso (via administrativa ou judicial, ajuizar ou aguardar, recorrer ou não, aceitar proposta de acordo, qual benefício pedir). Serve ainda à peça pronta, na forma da seção "Peça pronta". Não serve à conferência do texto e das citações nem à simulação da defesa, que pertencem ao `red-team-peticao`, ao `julgador-opositor` e ao `black-team`, nem à simulação de decisor, que pertence ao `servidor-chefe-inss`, aos conselheiros do CRPS e ao `juiz-catanduva`. O conselho usa esses decisores apenas para testar a via escolhida, na etapa 7.
 
 ## Agentes
 
@@ -31,6 +31,21 @@ Serve a decisão de gestão do escritório (honorários, contratação, aceitar 
 7. **Presidente.** Envie ao `conselho-presidente` a questão neutra, o dossiê, os cinco pareceres com a autoria revelada e a tabela de notas.
 8. **Testar a via no decisor.** Envie a recomendação do presidente e o dossiê ao decisor simulado da instância escolhida: `servidor-chefe-inss` para requerimento, exigência ou revisão no INSS; `conselheiro-junta-de-recursos` para recurso ordinário; `conselheiro-camara-de-julgamento` para recurso especial; `juiz-catanduva` para ação na Subseção de Catanduva. Fora dessas instâncias, ou em decisão de gestão do escritório, pule a etapa e diga por quê em uma linha. Se o decisor prever derrota, devolva ao presidente o relatório do decisor uma única vez, para manter ou trocar a via.
 9. **Entregar.** Apresente ao titular o veredito do presidente na íntegra, no formato de resposta sobre caso (recomendação na primeira linha, o que fazer em lista e o risco principal) e, abaixo, a tabela de notas e a previsão do decisor com a lista do que mudaria o resultado. O próximo passo nomeia a skill que redige o ato: `base-recurso-crps-peca-enxuta` ou `recursos-superiores-crps` no CRPS, `requerimento-administrativo-inss` ou `inicial-inss` no INSS, `inicial` ou `peticao-previdenciaria` em juízo, e a peça segue a cadeia de revisão do escritório. Os cinco pareceres vão em anexo ou recolhidos, nunca antes do veredito.
+
+## Peça pronta
+
+Por decisão do titular (26/12/2026), o conselho examina toda peça depois da `base-revisao-peticao-aprofundada` e antes da conversão em .docx. Os revisores já conferiram o texto. O conselho responde a outra pergunta: **a peça, como está, é a melhor decisão para o cliente neste momento?** As opções são protocolar como está, ajustar antes do protocolo, aguardar prova que falta ou mudar o pedido, a tese ou a via.
+
+Seguem-se as etapas 4 a 7 do Procedimento, com estas diferenças.
+
+1. **Dossiê.** Os quatro juristas recebem o `peca.md`, o `peca.controversia.md`, o relatório da revisão, a data-limite e, se houve conselho antes da redação, o veredito anterior. O `analista-cnis` e o `medico-*` não rodam de novo quando o parecer já existe. O `conselho-de-fora` recebe, colados na mensagem, apenas a abertura e os pedidos.
+2. **Pergunta de cada um.** Do contra: que efeito irreversível o protocolo desta peça produz (coisa julgada, preclusão, renúncia, DIB pior)? Do zero: o pedido corresponde ao melhor direito que os fatos permitem? Expansionista: que pedido, período ou DIB ficou de fora? De fora: o segurado entenderia o que se pede e por quê? Executor: a peça pode ser protocolada agora, neste foro, com estes documentos e neste prazo?
+3. **Fora do exame.** Redação, gramática, formatação, citação e contestação provável já foram examinadas. Achado já tratado no relatório da revisão não se repete. O conselheiro sem achado novo diz isso em uma linha.
+4. **Decisor.** A etapa 8 se dispensa quando a revisão já simulou o julgador.
+5. **Destino do veredito.** O ajuste que não muda tese, pedido, via nem fato se aplica no `peca.md`, sem perguntar, e a peça não termina maior, salvo elo ausente. A mudança de tese, de pedido ou de via e a espera por prova voltam ao titular, com a recomendação e o prazo, e a peça se entrega como minuta.
+6. **Registro.** O veredito se grava em `peca.revisao.md`, no bloco VEREDITO DO CONSELHO, com a recomendação, os ajustes aplicados e a questão ao titular. A mensagem ao titular traz o veredito em até três linhas.
+
+O conselho roda uma única vez por peça. Apenas o titular o dispensa, e a dispensa se registra no mesmo bloco (`VEREDITO DO CONSELHO: dispensado pelo titular`).
 
 ## Regras
 

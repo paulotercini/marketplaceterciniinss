@@ -22,6 +22,7 @@
    Onda 205: exige também peca.controversia.md (PONTOS CONTROVERTIDOS) e o bloco ADERÊNCIA À CONTROVÉRSIA no peca.cadeia.md.
    Onda 219: exige no mapa o bloco CONVENCIMENTO (skill convencimento-juridico).
    Onda 220: exige peca.revisao.md (REVISÃO APROFUNDADA e MEDIÇÃO FINAL com PASSA), gravado na etapa 3.
+   Onda 221: exige no peca.revisao.md o bloco VEREDITO DO CONSELHO (etapa 3-A, skill conselho-decisao).
 */
 const fs=require('fs');
 const {Document,Packer,Paragraph,TextRun,ImageRun,Table,TableRow,TableCell,AlignmentType,WidthType,BorderStyle,ShadingType,Header,Footer,VerticalAlign,PageBreak}=require('docx');
@@ -87,8 +88,9 @@ if(!rest.includes('--sem-cadeia')){
   const revFile=inFile.replace(/\.md$/i,'')+'.revisao.md';
   const rv=fs.existsSync(revFile)?fs.readFileSync(revFile,'utf8'):'';
   if(!/REVISÃO APROFUNDADA/.test(rv)) falta.push('o bloco REVISÃO APROFUNDADA em '+revFile+', da skill base-revisao-peticao-aprofundada');
+  if(!/^\W*VEREDITO DO CONSELHO\b/m.test(rv)) falta.push('o bloco VEREDITO DO CONSELHO em '+revFile+', da skill conselho-decisao, seção Peça pronta');
   if(!/^\W*MEDIÇÃO FINAL\W+PASSA\b/m.test(rv)) falta.push('a linha "MEDIÇÃO FINAL: PASSA" em '+revFile+', com o resultado do medir_peca.py depois da última correção');
-  if(falta.length){console.error('Conversão bloqueada. Falta, ao lado de '+inFile+' ('+cadeiaFile+' e demais arquivos): '+falta.join('; ')+'. Rode as etapas 2-A e 3 da peticao-previdenciaria, aplique as correções no .md e grave os relatórios. Use --sem-cadeia apenas em documento que não seja peça.');process.exit(3);}
+  if(falta.length){console.error('Conversão bloqueada. Falta, ao lado de '+inFile+' ('+cadeiaFile+' e demais arquivos): '+falta.join('; ')+'. Rode as etapas 2-A, 3 e 3-A da peticao-previdenciaria, aplique as correções no .md e grave os relatórios. Use --sem-cadeia apenas em documento que não seja peça.');process.exit(3);}
 }
 const blocos=md.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean);
 const children=[];

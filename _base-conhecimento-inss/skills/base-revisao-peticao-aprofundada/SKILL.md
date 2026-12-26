@@ -303,7 +303,7 @@ Quinta regra, a decisão estratégica é do advogado. Achado que recomenda aband
 2. **Volta ao titular como pergunta** o achado que exige fato ausente, documento que falta ou mudança de tese, de pedido ou de via. As perguntas seguem reunidas, cada uma com a recomendação e o efeito da escolha.
 3. BLOQUEANTE sem solução nos autos impede o protocolo. A peça se entrega como minuta, com o bloqueio na primeira linha da mensagem.
 
-Depois das correções, mede-se a peça de novo, ajusta-se o tamanho e grava-se `peca.revisao.md`, com os blocos REVISÃO APROFUNDADA e MEDIÇÃO FINAL.
+Depois das correções, mede-se a peça de novo, ajusta-se o tamanho e grava-se `peca.revisao.md`, com os blocos REVISÃO APROFUNDADA e MEDIÇÃO FINAL. Segue-se o conselho sobre a peça pronta, etapa 3-A da `peticao-previdenciaria`.
 
 **Peça que chega pronta para revisão.** Entrega-se o relatório e pergunta-se uma única vez se o titular deseja a versão corrigida.
 
