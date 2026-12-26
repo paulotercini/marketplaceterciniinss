@@ -17,6 +17,8 @@ Para cada parágrafo e, dentro dele, para cada data, documento, artigo e transcr
 5. **Antecipação de defesa não apresentada** ("nem se diga que", "o INSS sustentará"). A fragilidade se resolve com prova, sem nomear a objeção.
 6. **Densidade**, o acúmulo de IDs, datas, artigos e citações que obriga a ler duas vezes.
 
+**Complemento nominal completo.** Concisão corta palavra que nada acrescenta, nunca o complemento que dá sentido ao substantivo. "Cessação" vira "cessação do benefício"; "recuperação", "recuperação da capacidade laborativa"; "critério idôneo", "critério idôneo para afastar a incapacidade". A regra vale no chat, no parecer, no título e na peça, e a peça segue o item 6 do `ESTILO-MODELO.md`.
+
 ## Os oito padrões de correção, com a evidência
 
 Cada padrão abaixo traz as mensagens em que apareceu. Padrão sem evidência não entrou.

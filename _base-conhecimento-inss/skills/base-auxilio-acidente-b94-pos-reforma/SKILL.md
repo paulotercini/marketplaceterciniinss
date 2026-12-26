@@ -5,18 +5,7 @@ description: "Auxílio-acidente B94 pós EC 103/2019, com a estrutura de petiç�
 
 ## NOTA DE AUDITORIA (11/07/2026, com errata da mesma data)
 
-Conferencia em fonte oficial (CJF e STJ) sobre citacoes usadas nesta skill.
-
-1. Sumulas 88 e 89 da TNU EXISTEM e estao VIGENTES (aprovadas na Sessao Ordinaria de 17/04/2024, DJeN 24/04/2024). Texto literal da Sumula 88/TNU. "A existencia de limitacao, ainda que leve, para o desempenho da atividade para o trabalho habitual enseja a concessao do beneficio de auxilio-acidente, em observancia a tese fixada sob o Tema 416 do Superior Tribunal de Justica." Texto literal da Sumula 89/TNU. "Nao ha direito a concessao de beneficio de auxilio-acidente quando, apos consolidacao das lesoes decorrentes de acidente de qualquer natureza, resultarem sequelas que nao reduzem a capacidade laborativa habitual nem sequer demandam dispendio de maior esforco na execucao da atividade habitual." Usar sempre estes textos, nao parafrasear.
-2. Tema 201/TNU tem tese CONTRARIA ao contribuinte individual. "O contribuinte individual nao faz jus ao auxilio-acidente, diante de expressa exclusao legal." Nao usar como fundamento de sequela minima nem em favor da concessao. A tese de sequela minima e a Sumula 88/TNU c/c Tema 416/STJ.
-3. Nao confundir com a Sumula 89/STJ ("A acao acidentaria prescinde do exaurimento da via administrativa"), valida no contexto acidentario estadual.
-4-A. REsp 2.270.389/RS CONFERIDO POR INTEIRO TEOR (12/07/2026, fornecido pelo escritorio). Rel. Min. Teodoro Silva Santos, Segunda Turma, sessao virtual encerrada em 17/06/2026, unanime, DJEN 23/06/2026. Tres fundamentos pro-segurado. Primeiro, conversao de auxilio-doenca cessado em auxilio-acidente pelo mesmo fato gerador DISPENSA novo requerimento administrativo (excecao do Tema 350/STF, relacao juridica ja inaugurada com o B31), reforco federal a mesma tese do AI 2061943-13.2025 do TJSP. Segundo, DIB no dia seguinte a cessacao do B31 (Tema 862/STJ, leading cases REsp 1.729.555/SP e 1.786.736/SP), mesmo em acao ajuizada anos depois. Terceiro, fundo de direito imprescritivel, prescrevem apenas as parcelas quinquenais (EREsp 1.269.726/MG, Primeira Secao, j. 13/03/2019, DJe 20/03/2019, transcrito no voto). No caso concreto o B31 cessara em 08/02/2010 e a acao foi proposta muito depois, ainda assim provida.
-5. Etapa 3 (12/07/2026). PUIL 5000733-56.2021.4.04.7222/SC e PEDILEF 5026380-43.2022.4.02.5001/ES CONFERIDOS, existem e no sentido pro-segurado registrado (periodo de graca em B94). Portaria Conjunta 10.507/2024 e Comunicado Conjunto 868/2024 do TJSP CONFERIDOS em fonte oficial. QUARENTENA LEVANTADA em 12/07/2026. O AI 2061943-13.2025.8.26.0000 (Rel. Des. Richard Pae Kim, 17a Camara, j. 10/03/2025, Registro 2025.0000223191) e a decisao paradigma do processo 1013616-41.2026.8.26.0381 (Juiz Matheus de Souza Parducci Camargo, liberada em 22/05/2026) foram CONFERIDOS pelo inteiro teor extraido do ESAJ, fornecido pelo escritorio. Dados completos e regras adicionais na reference NUCLEO-4-0-TJSP-PADRAO-ACIDENTARIO.md.
-
-Quadro completo e errata em base-precedentes-catalogo-vinculantes/references/ATUALIZACAO-STATUS-2026-06.md.
-
-
-# Auxílio-Acidente (B94) Pós EC 103/2019
+Ler antes de citar precedente desta skill. Detalhe em `references/NOTA-DE-AUDITORIA-E-ERRATA.md`.
 
 ## Escopo
 
@@ -56,64 +45,11 @@ Lei 14.331/2022. Inseriu o art. 129-A na Lei 8.213/91. Estabelece peculiaridades
 
 ## ESTRUTURA OBRIGATÓRIA DA PETIÇÃO INICIAL NO NÚCLEO 4.0 TJSP - PADRÃO
 
-Toda petição inicial de ação acidentária (B91 acidentário, B92, B94) ajuizada no Núcleo Especializado de Justiça 4.0 do TJSP DEVE conter, sob pena de emenda obrigatória (CPC art. 330 IV e art. 485 I), os 9 tópicos abaixo. Fonte. Decisão paradigma do Juiz Matheus de Souza Parducci Camargo no processo 1013616-41.2026.8.26.0381 (22/05/2026).
-
-### Bloco A - Descrição do quadro clínico e funcional
-
-**Tópico 3.1.** Descrição clara da doença ou do acidente do trabalho e das limitações laborais que a parte autora eventualmente apresente.
-
-**Tópico 3.2.** Indicação das atividades para as quais a parte autora alega estar incapacitada, relacionando-as com as limitações laborais e esclarecendo se há prejuízo ou não para o trabalho habitual, assim considerado aquele no qual gerada a doença do trabalho ou a doença profissional ou, ainda, no qual ocorrido o acidente do trabalho.
-
-### Bloco B - Inconsistências da avaliação administrativa
-
-**Tópico 3.3.** Possíveis inconsistências da avaliação médico-pericial eventualmente realizada na via administrativa, fazendo o devido confronto com outros laudos médicos ou exames laboratoriais.
-
-### Bloco C - Declaração processual
-
-**Tópico 3.4.** Declaração quanto à existência ou não de ação judicial anterior com pretensão semelhante à presente, esclarecendo os motivos pelos quais se entende não haver litispendência ou coisa julgada, quando for o caso.
-
-### Bloco D - Documentação obrigatória
-
-**Tópico 3.5.** Comprovante de residência em nome da parte autora.
-
-**Tópico 3.6.** Procuração com assinatura eletrônica em plataforma credenciada pela ICP-Brasil (art. 1º §2º III "a" Lei 11.419/2006 e MP 2.200-2/2001).
-
-**Tópico 3.7.** Comprovante de indeferimento do benefício ou de sua não prorrogação. ATENÇÃO PRÓ-SEGURADO. Em pedido de revisão, restabelecimento ou manutenção de benefício anteriormente concedido, DISPENSA-SE o prévio requerimento administrativo (paradigma. AI 2061943-13.2025.8.26.0000, Rel. Des. Richard Pae Kim, 17ª Câmara de Direito Público, j. 10/03/2025, fundado no Tema 350/STF e Tema 660/STJ).
-
-**Tópico 3.8.** Comprovante da ocorrência do acidente do trabalho, sempre que houver acidente apontado como causa da incapacidade.
-
-**Tópico 3.9.** Documentação médica de que dispuser relativa à doença alegada como causa da incapacidade.
-
-### Bloco E - Forma de apresentação
-
-Petição de emenda DEVE ser apresentada EM TÓPICOS, com indicação expressa das folhas onde se encontram os documentos juntados.
-
-### Bloco F - Prazo e sanção
-
-Prazo. 15 dias úteis para emenda. Sanção. Indeferimento e extinção sem mérito (art. 330 IV e art. 485 I CPC).
+Obrigatório ao redigir ou emendar inicial de B94 no Núcleo 4.0. Detalhe em `references/ESTRUTURA-DA-INICIAL-NUCLEO-4-0.md`.
 
 ## ESTRATÉGIA PRÓ-SEGURADO NO NÚCLEO 4.0
 
-Primeira regra. PROTOCOLAR JÁ NO PADRÃO. Eliminar o risco de emenda da inicial é estratégia de celeridade. Cada emenda atrasa o processo em 15 a 60 dias.
-
-Segunda regra. NO TÓPICO 3.2, definir com PRECISÃO a profissão habitual e o conceito legal de "trabalho habitual" (art. 129-A §1º Lei 8.213/91 com Lei 14.331/2022). Trabalho habitual NÃO é qualquer trabalho. É aquele EM QUE foi gerada a doença ou ocorrido o acidente.
-
-Terceira regra. NO TÓPICO 3.3, sempre confrontar o laudo administrativo com.
-- Laudos do médico assistente (cruzar com `relatorio-medico-assistente`).
-- Exames complementares.
-- CAT (se houver).
-- Histórico do CNIS.
-- LTCAT/PPP da empresa (se houver).
-
-Cruzar com `auditoria-laudo-pericial`.
-
-Quarta regra. NO TÓPICO 3.7, em revisão/restabelecimento, INVOCAR o paradigma do TJSP (AI 2061943-13.2025.8.26.0000), o Tema 350/STF (RE 631.240/MG) e o Tema 660/STJ. Dispensa-se o requerimento administrativo.
-
-Quinta regra. NO TÓPICO 3.8, juntar CAT e cruzar com `ntep-nexo-acidentario`. Lembrar a presunção do art. 21-A Lei 8.213/91 quando aplicável o NTEP.
-
-Sexta regra. NO TÓPICO 3.9, modelo de relatório médico que segue os parâmetros do art. 129-A Lei 8.213 deve ser pedido ao médico assistente. Cruzar com `base-modelo-relatorio-medico-auxilio-acidente-b94`.
-
-Sétima regra. ISENÇÃO DE CUSTAS. Art. 129 par. único Lei 8.213/91. O segurado é isento "do pagamento de quaisquer custas e de verbas relativas à sucumbência". NÃO requerer gratuidade da justiça. Apenas declarar a isenção legal.
+Detalhe em `references/ESTRUTURA-DA-INICIAL-NUCLEO-4-0.md`.
 
 ## TUTELA DE URGÊNCIA NO NÚCLEO 4.0
 

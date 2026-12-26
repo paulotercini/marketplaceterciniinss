@@ -227,40 +227,15 @@ CHECKLIST DE PREQUESTIONAMENTO.
 
 ## 16 SOBRESTAMENTO - INCISO II ART. 14 RITNU
 
-O juiz responsável pelo exame preliminar de admissibilidade sobrestará o PUIL quando a matéria estiver afetada como repercussão geral pelo STF, repetitivo pelo STJ, IRDR (no TRF que irradiar efeitos sobre a Região do JEF) ou IAC.
-
-QUESTÃO DE ORDEM 51/TNU. "Não cabe a instauração de Incidente de Resolução de Demandas Repetitivas (IRDR) no âmbito da Turma Nacional de Uniformização dos Juizados Especiais Federais." (Sessão 13/03/2024, precedente 5033738-70.2022.4.04.0000).
-
-Significado prático. A TNU mantém seu sistema próprio de uniformização (recurso representativo de controvérsia do art. 16 RITNU), sem IRDR interno.
-
-DEFESA EM SOBRESTAMENTO INDEVIDO. Se o juiz da admissibilidade sobrestar o PUIL alegando afetação inexistente ou tese distinta, o recurso cabível é o agravo interno do art. 14 §3º RITNU em 15 dias.
+O PUIL é sobrestado quando a matéria está afetada no STF, no STJ, em IRDR ou em IAC. Contra o sobrestamento indevido cabe agravo interno em 15 dias. Detalhe em `references/JUIZO-PRELIMINAR-INCISOS-II-A-IV.md`.
 
 ## 17 NEGATIVA DE SEGUIMENTO - INCISO III ART. 14 RITNU
 
-O juiz negará seguimento ao PUIL quando o acórdão recorrido estiver em conformidade com entendimento consolidado em (Resolução CJF 347/2015 art. 3º §2º).
-
-- Repercussão geral STF.
-- Recurso repetitivo STJ.
-- Recurso representativo de controvérsia da TNU.
-- Pedido de uniformização dirigido ao STJ.
-- IRDR ou IAC com efeitos sobre a Região.
-- Súmula ou entendimento dominante STF, STJ ou TNU.
-
-ESTRATÉGIA PRÓ-SEGURADO. Antes de protocolar o PUIL, conferir se há tese contrária ao recorrido em algum dos canais acima. Se houver, embasar o PUIL diretamente nessa tese e indicar como paradigma.
+Antes do protocolo, conferir se o acórdão recorrido segue entendimento consolidado do STF, do STJ ou da TNU, hipótese em que o seguimento é negado. Detalhe em `references/JUIZO-PRELIMINAR-INCISOS-II-A-IV.md`.
 
 ## 18 JUÍZO DE RETRATAÇÃO E ADEQUAÇÃO - INCISO IV ART. 14 RITNU
 
-Quando o acórdão recorrido divergir de entendimento dominante consolidado, o juiz da admissibilidade DEVERÁ devolver os autos à Turma de Origem para juízo de retratação (RITNU usa "adequação", mas o efeito é o mesmo).
-
-Hipóteses de devolução para retratação (art. 3º §2º Resolução CJF 347/2015 c/c art. 15, IV, RITNU).
-- Repercussão geral STF / repetitivos STJ.
-- Recurso representativo de controvérsia TNU ou PUIL dirigido ao STJ.
-- IRDR ou IAC com efeitos sobre a Região.
-- Súmula ou entendimento dominante STF, STJ ou TNU.
-
-Efeito da retratação. A nova decisão da TR SUBSTITUI a anterior (§7º art. 14 RITNU). Pedidos de uniformização anteriormente interpostos ficam integralmente prejudicados. Contra a nova decisão NÃO cabe reclamação (porque ainda não houve decisão da TNU). Se a parte interpõe novo PUIL, o juiz da admissibilidade NÃO PODE efetuar nova remessa à Turma de origem, devendo prosseguir no exame de admissibilidade (§8º art. 14 RITNU).
-
-ESTRATÉGIA PRÓ-SEGURADO. Quando a TR de origem proferir acórdão desfavorável e existir tese vinculante favorável (repetitivo STJ, RG STF, súmula TNU), redigir PUIL pedindo devolução para juízo de retratação como pleito subsidiário.
+Havendo tese vinculante favorável, pedir a devolução para retratação como pleito subsidiário. Contra a nova decisão da origem não cabe reclamação. Detalhe em `references/JUIZO-PRELIMINAR-INCISOS-II-A-IV.md`.
 
 ## 19 DECISÃO MONOCRÁTICA - ART. 15 RITNU
 
@@ -295,117 +270,27 @@ QUESTÃO DE ORDEM 40/TNU. "O agravo contra a decisão de inadmissão do Incident
 
 ## 21 PUIL AO STJ - ART. 14 §4º LEI 10.259/2001 E ART. 31 RITNU
 
-O PUIL ao STJ é cabível quando a TNU, em questão de direito material, contrariar súmula ou jurisprudência dominante do STJ ou tese firmada em IRDR.
-
-REQUISITOS CUMULATIVOS.
-- Decisão da TNU é de MÉRITO (não de admissibilidade).
-- Decisão da TNU contraria súmula ou jurisprudência dominante do STJ.
-- A matéria foi efetivamente apreciada pelo colegiado da TNU (não decisão monocrática, sob pena de supressão de instância - STJ AgInt no PUIL 1.279/PR).
-
-Prazo. 15 dias. Interposição nos próprios autos. Contrarrazões em 15 dias.
-
-PEDIDO DE REMESSA. Se o PUIL ao STJ for inadmitido pela TNU, a parte poderá requerer nos próprios autos que o feito seja remetido ao STJ no prazo de 10 dias (art. 31 §3º RITNU).
-
-REGULAMENTAÇÃO STJ. Resolução STJ/GP nº 10/2007 e art. 67, parágrafo único, VIII-A do RI/STJ.
+Cabe contra acórdão de **mérito** do colegiado da TNU que contrarie súmula ou jurisprudência dominante do STJ. Prazo de 15 dias, e de 10 dias para pedir a remessa se inadmitido. Detalhe em `references/RECURSOS-AO-STJ-E-AO-STF-E-RECLAMACAO.md`.
 
 ## 22 RECURSO EXTRAORDINÁRIO ORIUNDO DE ACÓRDÃO TNU
 
-Cabe RE contra acórdão de MÉRITO da TNU prolatado contra Súmula ou entendimento do STF (art. 32 RITNU). Aplica-se a Súmula 640/STF que admite RE oriundo de Turma Recursal e por extensão da Turma de Uniformização.
-
-REQUISITOS.
-- Ofensa direta à Constituição (não reflexa nem indireta).
-- Esgotamento de todas as instâncias anteriores.
-- Prequestionamento (Súmula 282 STF + Súmula 356 STF + art. 1.025 CPC).
-- Repercussão geral em tópico destacado da petição.
-- Acórdão de MÉRITO (não monocrática).
-
-PRINCÍPIO DA UNIRRECORRIBILIDADE (STF, ARE 850.960-AgR, Min. Teori Zavascki, 2ª Turma, DJe 13/04/2015). O RE não pode ser interposto SIMULTANEAMENTE com o PUIL contra o mesmo capítulo do acórdão. Primeiro PUIL > depois eventual RE contra o futuro acórdão do PUIL.
-
-Prazo. 15 dias (art. 32 RITNU). Contrarrazões em 15 dias.
+Cabe contra acórdão de mérito da TNU, com ofensa direta à Constituição, prequestionamento e repercussão geral em tópico próprio. Prazo de 15 dias. Vedado o uso simultâneo com o PUIL contra o mesmo capítulo. Detalhe em `references/RECURSOS-AO-STJ-E-AO-STF-E-RECLAMACAO.md`.
 
 ## 23 AGRAVO E AGRAVO INTERNO CONTRA INADMISSÃO DE RE
 
-Sistema do CPC. Contra decisão da Presidência da TNU que inadmite RE.
-
-**AGRAVO EM RECURSO EXTRAORDINÁRIO (art. 1.042 CPC).**
-- Cabimento. Fundamento da inadmissão é o inciso V do art. 1.030 CPC (defeito formal, intempestividade, ausência de prequestionamento, ausência de questão constitucional, reexame de fatos).
-- Competência. Próprio STF.
-
-**AGRAVO INTERNO (art. 1.030 §2º CPC).**
-- Cabimento. Fundamento da inadmissão é o inciso I do art. 1.030 CPC (aplicação de tese de repercussão geral ou repetitivo).
-- Competência. Própria Presidência ou colegiado da TNU.
-
-ALERTA DE ARMADILHA. Erro grosseiro na escolha do recurso impede aplicação da fungibilidade (TNU PEDILEF 0525622-02.2017.4.05.8100, 21/06/2021).
-
-DIALETICIDADE OBRIGATÓRIA. O agravo interno deve impugnar especificamente os fundamentos da decisão agravada (art. 1.021 §1º CPC). Pode ser aplicada multa de 1% a 5% do valor da causa quando manifestamente inadmissível/improcedente em votação unânime (art. 1.021 §4º CPC), com depósito prévio para qualquer outro recurso (§5º), salvo Fazenda Pública e beneficiário de gratuidade.
+Inadmissão pelo art. 1.030, V, do CPC, agravo ao STF (art. 1.042). Inadmissão pelo art. 1.030, I, agravo interno. A troca é erro grosseiro e afasta a fungibilidade. Detalhe em `references/RECURSOS-AO-STJ-E-AO-STF-E-RECLAMACAO.md`.
 
 ## 24 RECLAMAÇÃO À TNU - ARTS. 40 A 45 RITNU
 
-A reclamação tem contornos ESTREITOS. As decisões da TNU não têm efeito vinculante exoprocessual (sobre demais órgãos jurisdicionais). Somente cabe reclamação para PRESERVAR a competência da TNU e GARANTIR a autoridade de suas decisões NO MESMO PROCESSO.
-
-**Cabimento.** Contra decisão DA ORIGEM que não proceder à adequação determinada pela TNU para preservar sua competência ou garantir a autoridade de suas decisões (art. 40 RITNU).
-
-**Prazo.** 15 dias contados da intimação da decisão da origem (art. 40 RITNU).
-
-**Forma.** Dirigida ao Presidente da TNU. Instruída com provas documentais. AUTUADA E DISTRIBUÍDA AO RELATOR DA CAUSA PRINCIPAL (art. 42 RITNU).
-
-**ATENÇÃO CRÍTICA.** A reclamação é AÇÃO AUTÔNOMA. Não admissível sua apresentação nos próprios autos (TNU Reclamação 5011435-67.2011.4.04.7107, Luísa Hickel Gamba, 21/06/2018). Apresentação nos autos principais é ERRO GROSSEIRO que impede fungibilidade.
-
-**Hipóteses de NÃO cabimento.**
-- Pretender a garantia de decisão proferida em processo em que a reclamante NÃO foi parte (art. 41, I RITNU).
-- Impugnar decisões proferidas pelo Presidente da TNU ou pelo magistrado responsável pelo juízo preliminar de admissibilidade nos casos dos arts. 14 e 15 do RITNU (art. 41, II RITNU).
-
-**Efeito procedente.** A TNU cassará a decisão impugnada, total ou parcialmente, ou determinará medida adequada à preservação da competência (art. 45 RITNU).
-
-**Honorários.** Cabe condenação em honorários advocatícios sucumbenciais em reclamação no âmbito da TNU (Questão de Ordem 52/TNU, Sexta Sessão 04.09.2024, precedentes 5000020-20.2024.4.90.0000, 5000018-50.2024.4.90.0000, 5000041-93.2024.4.90.0000 e 5000032-34.2024.4.90.0000).
+Ação autônoma, no prazo de 15 dias da intimação da decisão da origem que não cumpre a adequação determinada pela TNU. Não se apresenta nos autos principais. Detalhe em `references/RECURSOS-AO-STJ-E-AO-STF-E-RECLAMACAO.md`.
 
 ## 25 QUESTÕES DE ORDEM PRINCIPAIS - GUIA RÁPIDO
 
-**QO 10/TNU.** Não cabe PUIL com tese inovadora não ventilada anteriormente.
-
-**QO 13/TNU (alterada em 18/09/2019).** Não se admite PUIL quando a jurisprudência da TNU se firmou no mesmo sentido do acórdão recorrido (auditoria 03/10/2026).
-
-**QO 17/TNU.** Anulação do acórdão que decide tema alheio à controvérsia (DJ 17/06/2005); a omissão impugnada em ED é hipótese da QO 47, que remete a esta (auditoria 03/10/2026).
-
-**QO 24/TNU.** Não cabe PUIL contra acórdão no mesmo sentido do STJ.
-
-**QO 35/TNU.** Conhecimento do PUIL pressupõe efetiva apreciação do direito material controvertido.
-
-**QO 36/TNU.** ED para prequestionamento só quando matéria não apreciada apesar de suscitada.
-
-**QO 40/TNU.** Agravo contra inadmissão por Súmulas 42 e 43/TNU vai à TNU (nos próprios autos), não como agravo interno.
-
-**QO 47/TNU.** Em caso de omissão expressamente impugnada em ED na origem, admite-se anulação do acórdão por PUIL desde que apresentado paradigma válido (Sessão 15.02.2023, precedente 0001361-68.2017.4.03.6327).
-
-**QO 48/TNU.** Precedentes do STF não servem de paradigma em PUIL (auditoria 03/10/2026).
-
-**QO 49/TNU.** Posterior aglutinação de PUIL a outro afetado como representativo de controvérsia (Sessão 15.09.2023, precedente 5001931-18.2022.4.04.7118).
-
-**QO 51/TNU.** Não cabe instauração de IRDR no âmbito da TNU (Sessão 13.03.2024, precedente 5033738-70.2022.4.04.0000).
-
-**QO 52/TNU.** Cabe condenação em honorários sucumbenciais em reclamação no âmbito da TNU (Sessão 04.09.2024).
-
-**QO 54/TNU.** PUIL incabível contra acórdão em tutela provisória.
-
-**QO 55/TNU.** Desistência, abandono ou perda superveniente do objeto não impede exame do mérito em representativo de controvérsia (Sessão 20.08.2025, precedente 5001345-16.2019.4.04.7108/RS).
-
-**QO 58/TNU.** Quando houver omissão expressamente impugnada em ED que impeça verificação do efetivo cumprimento da decisão de adequação, admite-se anulação do acórdão por reclamação (Décima Sessão 3.12.2025, precedente 5000017-31.2025.4.90.0000).
+Ler ao enquadrar o óbice ou ao citar questão de ordem. O texto literal está em `references/QUESTOES-DE-ORDEM-COMPLETAS.md`. Detalhe em `references/GUIA-RAPIDO-QO-E-SUMULAS.md`.
 
 ## 26 SÚMULAS PRINCIPAIS - GUIA RÁPIDO
 
-**Súmula 42/TNU.** Não se conhece de PUIL que implique reexame de matéria de fato.
-
-**Súmula 43/TNU.** Não cabe PUIL que verse sobre matéria processual.
-
-**Súmula 86/TNU - CANCELADA em 26/08/2021.** Era. "Não cabe incidente de uniformização que tenha como objeto principal questão controvertida de natureza constitucional ainda não definida pelo STF em sua jurisprudência dominante."
-
-**Súmula 203/STJ.** Não cabe recurso especial contra decisão proferida por órgão de segundo grau dos Juizados Especiais.
-
-**Súmula 282/STF.** Inadmissível o RE quando não ventilada na decisão recorrida a questão federal suscitada.
-
-**Súmula 356/STF.** Ponto omisso da decisão, sobre o qual não foram opostos ED, não pode ser objeto de RE.
-
-**Súmula 640/STF.** É cabível RE contra decisão proferida por juiz de primeiro grau, nas causas de alçada, ou por Turma Recursal de Juizado Especial Cível ou Criminal. (aplicação por extensão à TNU)
+Súmulas 42 e 43 da TNU, 203 do STJ e 282, 356 e 640 do STF. A Súmula 86/TNU está cancelada desde 26/08/2021. Detalhe em `references/GUIA-RAPIDO-QO-E-SUMULAS.md`.
 
 ## 27 DIALETICIDADE RECURSAL
 
@@ -541,27 +426,11 @@ Esta skill deve ser acionada EM CONJUNTO com.
 
 ## 33 FONTES NORMATIVAS PRIMÁRIAS
 
-- **Lei 10.259/2001**, arts. 14, 15.
-- **Resolução CJF 586/2019** (RITNU), arts. 12 a 32 (admissibilidade e recursos) e 40 a 45 (reclamação).
-- **Resolução CJF 347/2015**, art. 3º §2º (negativa de seguimento) e art. 5º §3º (agravo interno).
-- **Resolução CJF 393/2016**, modificou Resolução 347/2015.
-- **Resolução CJF 790/2022**, alterou RITNU.
-- **Resolução CJF 923/2024**, alterou composição da TNU.
-- **Resolução CJF 938/2025**, alterou composição da TNU (perspectiva de gênero, raça e etnia).
-- **CPC 2015**, arts. 988-993 (reclamação), 1.021 (agravo interno), 1.022 (ED), 1.025 (prequestionamento ficto), 1.030 (admissibilidade de recursos excepcionais), 1.035 (repercussão geral), 1.036-1.041 (repetitivos), 1.042 (agravo em RE).
-- **Constituição Federal**, art. 102, III e art. 105, III (recursos excepcionais).
-- **RI/STJ**, art. 67, parágrafo único, VIII-A.
-- **Resolução STJ/GP nº 10/2007** (procedimento do PUIL ao STJ).
+Ler para citar a norma de regência, sobretudo o RITNU (Resolução CJF 586/2019) e a Resolução CJF 347/2015. Detalhe em `references/FONTES-DO-MANUAL.md`.
 
 ## 34 FONTES DOUTRINÁRIAS CITADAS NO MANUAL
 
-- ROCHA, Daniel Machado da. "Os Incidentes de Uniformização nos Juizados Especiais Federais", Revista Brasileira de Direito Previdenciário, v. 60, 2021.
-- DIDIER JR, Fredie; CUNHA, Leonardo Carneiro da. "Curso de direito processual civil", 13ª ed., Salvador, JusPodivm, 2016, v. 3.
-- SAVARIS, José Antonio; XAVIER, Flavia da Silva. "Manual dos recursos nos juizados especiais federais", 7ª ed., Curitiba, Alteridade, 2019.
-- MACEDO, Elaine Harzheim; SCALZILLI, Roberta. "Prequestionamento no recurso especial sob a ótica da função do STJ no sistema processual civil", Revista de Processo, v. 264, ago. 2015.
-- MACEDO, Lucas Buril. "Agravo interno. Análise das modificações legais e de sua recepção no Superior Tribunal de Justiça", Revista de Processo, v. 269, jul. 2017.
-- CAMBI, Eduardo; MINGATI, Vinícius Secafen. "Nova hipótese de cabimento da reclamação, protagonismo judiciário e segurança jurídica", Revista de Processo, v. 196, jun. 2011.
-- CORTÊS, Osmar Mendes Paixão. "Natureza e efeitos da decisão em recurso repetitivo", Revista de Processo, v. 273, nov. 2017.
+Ler apenas quando a peça citar doutrina. Detalhe em `references/FONTES-DO-MANUAL.md`.
 
 ## 35 ALERTA FINAL DE COMPLIANCE
 
@@ -582,4 +451,3 @@ POSTURA PRÓ-SEGURADO. Em casos de dúvida sobre cabimento, aplicar a interpreta
 ## MCPs da casa
 
 Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
-
