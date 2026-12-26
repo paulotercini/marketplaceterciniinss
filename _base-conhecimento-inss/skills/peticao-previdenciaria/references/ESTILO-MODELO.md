@@ -2,6 +2,8 @@
 
 Vale para toda peça do escritório, judicial ou administrativa. Em conflito com outra regra de redação do plugin, prevalece este arquivo. A voz se calibra pelos pares de `REDACAO-POR-ESPECIE.md`, escritos pelo titular.
 
+A correção da língua (vírgula, crase, concordância, regência, ambiguidade e ligação entre parágrafos) é conferida pela skill `revisao-gramatical`, que não altera as regras deste manual.
+
 ## 1. O leitor
 
 O julgador tem poucos segundos. Ele lê os títulos e a primeira frase de cada seção e decide se continua. A peça serve quando, nessa passada, ele entende **o que se pede, o que está em disputa e por que o pedido procede**. Depois disso, cada parágrafo precisa ser compreendido em uma única leitura, sem voltar atrás e sem procurar informação em outro lugar.
