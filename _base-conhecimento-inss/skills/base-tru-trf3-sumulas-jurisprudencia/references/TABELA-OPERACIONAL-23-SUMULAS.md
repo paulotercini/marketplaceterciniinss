@@ -195,7 +195,7 @@ Tema. Início de prova material art. 55 §3º.
 
 Aplicação. Lembrar a flexibilização ampla. Súmula 73/TNU, Súmula 149/STJ + Resolução CNJ 492/2023 (Protocolo Gênero).
 
-Combinar com. `documentos-comprobatorios-in128`, `perspectiva-genero-previdenciario`.
+Combinar com. `base-documentos-comprobatorios-in128`, `perspectiva-genero-previdenciario`.
 
 ### Súmula 12 - NEUTRA tributária
 
