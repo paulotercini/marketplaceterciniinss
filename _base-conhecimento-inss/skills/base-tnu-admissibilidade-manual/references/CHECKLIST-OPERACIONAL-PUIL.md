@@ -4,12 +4,11 @@ Checklist exaustivo de verificação ANTES do protocolo de PUIL/PEDILEF e recurs
 
 ## BLOCO A. PRESSUPOSTOS RECURSAIS GERAIS (Art. 14, I, RITNU)
 
-- [ ] **A.1 Tempestividade.** Data de intimação do acórdão da TR registrada. 15 dias úteis contados corretamente. ED, se opostos, interromperam o prazo (art. 1.026 CPC).
-- [ ] **A.2 Cabimento objetivo.** Acórdão é de MÉRITO (não decisão monocrática, não tutela provisória - QO 54/TNU).
-- [ ] **A.3 Legitimidade.** Parte recorrente foi parte no processo de origem.
-- [ ] **A.4 Interesse recursal.** A reforma traria utilidade para o segurado.
-- [ ] **A.5 Regularidade formal.** Petição assinada. Procuração nos autos. Identificação correta da TR de origem.
-- [ ] **A.6 Preparo.** Dispensado (art. 48 RITNU). Apenas confirmar que não há custas exigíveis.
+- [ ] **A.1 Cabimento objetivo.** Acórdão é de MÉRITO (não decisão monocrática, não tutela provisória - QO 54/TNU).
+- [ ] **A.2 Legitimidade.** Parte recorrente foi parte no processo de origem.
+- [ ] **A.3 Interesse recursal.** A reforma traria utilidade para o segurado.
+- [ ] **A.4 Regularidade formal.** Petição assinada. Procuração nos autos. Identificação correta da TR de origem.
+- [ ] **A.5 Preparo.** Dispensado (art. 48 RITNU). Apenas confirmar que não há custas exigíveis.
 
 ## BLOCO B. ENQUADRAMENTO NA HIPÓTESE DE CABIMENTO (Art. 12 §1º RITNU)
 

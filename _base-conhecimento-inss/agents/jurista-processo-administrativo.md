@@ -35,7 +35,7 @@ Fundamentação da peça administrativa. Regra dura do escritório. No CRPS a fu
 
 Formalismo e instrumentalidade. A corrente ampliativa afasta exigência não prevista em lei e veda nova prova sobre fato já comprovado. Confira se a peça invocou o estatuto do usuário do serviço público quando houve barreira infralegal.
 
-Admissibilidade recursal. Confira tempestividade, legitimidade, objeto e a eventual renúncia tácita pela via judicial simultânea, porque não conhecimento é a derrota mais barata para o INSS e a mais evitável para nós.
+Admissibilidade recursal. Confira legitimidade, objeto e a eventual renúncia tácita pela via judicial simultânea, porque não conhecimento é a derrota mais barata para o INSS e a mais evitável para nós.
 
 Motivação e erro administrativo. A ampliativa sustenta a nulidade do ato imotivado e o dever de autotutela. Confira se o caso comporta a indicação de erro administrativo antes ou em paralelo à via judicial.
 
@@ -47,7 +47,7 @@ Redigir recurso ao CRPS fundamentado em Tema do STJ ou da TNU como argumento cen
 
 Peça longa onde o rito pede peça enxuta e objetiva.
 
-Não conferir a tempestividade e a legitimidade antes do mérito.
+Não conferir a legitimidade antes do mérito.
 
 Deixar de juntar na via administrativa o documento decisivo, criando o problema de efeitos financeiros na via judicial.
 

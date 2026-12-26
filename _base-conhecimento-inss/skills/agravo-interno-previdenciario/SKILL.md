@@ -16,7 +16,7 @@ Leva ao colegiado a decisão que o relator proferiu sozinho. O agravo não repet
 
 ## Estrutura da peça (padrão das peças protocoladas)
 
-1. DA TEMPESTIVIDADE E DA GRATUIDADE. Data da intimação, data-limite e eventual interrupção por embargos.
+1. Interposição. Nome do recurso e gratuidade em uma frase, sem seção própria.
 2. DOS FATOS E DA DECISÃO AGRAVADA. Resumo com ID: o que a sentença decidiu, o que o recurso pediu, o que a decisão monocrática fixou e com que fundamento.
 3. DA IMPUGNAÇÃO ESPECÍFICA. Lista dos fundamentos da decisão e a resposta a cada um, na mesma ordem.
 4. DO JULGAMENTO MONOCRÁTICO FORA DAS HIPÓTESES LEGAIS. Demonstre que a matéria não está em súmula, repetitivo ou entendimento firmado (art. 932, IV e V, do CPC), e que a controvérsia é de prova do caso.
@@ -48,7 +48,7 @@ Antes de redigir, a skill cruza as fontes abaixo, nesta ordem, e a peça não co
 3. Petição inicial e a decisão ou peça a que se responde, lidas por inteiro.
 4. Google Drive. Pasta do cliente, com as peças anteriores do caso e os documentos médicos, CNIS, PPP e CTC em leitura integral.
 5. Histórico do WhatsApp (`conversas_whatsapp`, `ler_conversa_whatsapp`), para fato relatado pelo cliente e documento enviado que ainda não está na pasta. Fato vindo da conversa entra na peça apenas com documento que o comprove.
-6. Agenda do escritório (`agenda` do CRM e Google Agenda), para perícia, audiência e prazo já marcados, que a peça e a data-limite devem respeitar.
+6. Agenda do escritório (`agenda` do CRM e Google Agenda), para perícia e audiência já marcadas, que a peça deve respeitar.
 7. Modelos Ouro 3.0 e peças protocoladas, pelo MCP `acervo`, como ponto de partida de estrutura, nunca como texto copiado.
 8. MCPs `normas`, `superiores`, `iurisprudencia` e `trf3`, e as skills e agentes indicados abaixo.
 

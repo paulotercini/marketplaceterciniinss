@@ -108,3 +108,7 @@ O documento que falta é informado ao titular antes do protocolo. No chat, a ent
 - O original na pasta do cliente não é renomeado, movido nem apagado. A subpasta recebe cópias renomeadas.
 - Não protocolar, não distribuir e não enviar mensagem.
 - Dado de cliente (nome, CPF, número de benefício) nunca vai para o repositório.
+
+## Três pilares
+
+A demonstração do direito depende da correspondência entre cada documento e o fato que ele prova, conferida no índice da seção 9. O português correto dos nomes e do índice atende à `revisao-gramatical`. O convencimento foi definido antes, pela `convencimento-juridico`, e a ordem dos arquivos facilita ao julgador localizar a prova que decide.

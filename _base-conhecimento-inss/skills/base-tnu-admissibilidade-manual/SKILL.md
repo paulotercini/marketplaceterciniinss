@@ -318,10 +318,9 @@ A petição deve seguir a estrutura abaixo, refletindo a análise ordenada do ar
 PEDIDO DE UNIFORMIZAÇÃO DE INTERPRETAÇÃO DE LEI FEDERAL
 
 I - DOS PRESSUPOSTOS RECURSAIS GERAIS
-   I.1 - Tempestividade (intimação em XX/XX e prazo de 15 dias)
-   I.2 - Cabimento (acórdão de mérito proferido por TR)
-   I.3 - Legitimidade e interesse
-   I.4 - Dispensa de preparo (art. 48 RITNU)
+   I.1 - Cabimento (acórdão de mérito proferido por TR)
+   I.2 - Legitimidade e interesse
+   I.3 - Dispensa de preparo (art. 48 RITNU)
 
 II - DA HIPÓTESE DE CABIMENTO (ART. 12 §1º RITNU)
    II.1 - Enquadramento na hipótese [1/2/3/4]
@@ -363,7 +362,6 @@ IX - DOS PEDIDOS
 ## 30 PIPELINE OPERACIONAL PRÓ-SEGURADO
 
 **Etapa 1. Antes do PUIL.**
-- Verificar tempestividade do recurso inominado e do acórdão da TR.
 - Conferir se a tese central do PUIL coincide com a do recurso inominado.
 - Conferir se houve apreciação ou ED para suprir omissão.
 - Identificar paradigma VÁLIDO (não usar TRF).
