@@ -10816,11 +10816,19 @@ function agendaPorCaso(){
   if(!_agPorCaso){
     _agPorCaso = new Map();
     queueMicrotask(()=>{ _agPorCaso = null; });   // shortcut: vale a passada síncrona da tela; qualquer espera refaz a conta
-    for(const i of itensAgenda(null)) if(i.k && !_agPorCaso.has(i.k.id)) _agPorCaso.set(i.k.id, i);
+    // F1485 · REGRA ÚNICA DA DATA (Paulo, 25.12.2026: a lista INSS dizia vencido o que o Planejado não tinha). Na transição a
+    // data da linha é o item mais cedo que o Planejado mostra (vencidaDoTodo); o prazo real fora do To Do (exigência, recurso,
+    // mandado de segurança, prazo fatal) fica em avisoPorCaso, com rótulo próprio e sem aparência de vencido
+    _avPorCaso = new Map();
+    for(const i of itensAgenda(null)){ if(!i.k) continue;
+      if(PZ_SO_TODO && !vencidaDoTodo(i)){ if(i.prazo || i.fatal){ const a = _avPorCaso.get(i.k.id); if(!a || i.data<a.data) _avPorCaso.set(i.k.id, i); } continue; }
+      const a = _agPorCaso.get(i.k.id); if(!a || (PZ_SO_TODO && i.data<a.data)) _agPorCaso.set(i.k.id, i); }
   }
   return _agPorCaso;
 }
-const dataQueCobra = ks => ks.map(k=>(agendaPorCaso().get(k.id)||{}).data || k.prazo).filter(Boolean).sort()[0] || "9999";
+let _avPorCaso = new Map();
+const avisoPorCaso = () => (agendaPorCaso(), _avPorCaso);
+const dataQueCobra = ks => ks.map(k=>(agendaPorCaso().get(k.id)||{}).data || (!PZ_SO_TODO && k.prazo)).filter(Boolean).sort()[0] || "9999";
 // chip de prazo estilo semáforo 🚦
 function chipPrazo(prazo, motivo){
   if(!prazo) return "";
@@ -18388,7 +18396,9 @@ let _agBase = null;
 // (o "Concluir em" do caso, a tarefa e o card); os alertas do CRM ficam nas listas próprias
 const SELOS_TODO = ["Prazo do Microsoft To Do", "Volta à fila"];
 // F868 · o "Concluir em" que o To Do não tem mais (todo_prazo vazio ou outro) não vence no Meu Dia
-const vencidaDoTodo = i => !!(i.t || i.l || (i.k && !i.tc && i.data===i.k.prazo && prazoDoTodo(i.k) && (!i.selo || SELOS_TODO.includes(i.selo))));
+// F1485 · a tarefa de anotação (título nulo) é a data de retorno do caso no CRM (F1170): conta como a do To Do, porque
+// cobre o "Concluir em" do mesmo dia (F1331) e, sem ela, a data sumia do Planejado e continuava vencida na lista
+const vencidaDoTodo = i => !!(i.t || i.l || (i.tc && !i.tc.titulo && !i.tc.concluida_em && !i.fatal) || (i.k && !i.tc && i.data===i.k.prazo && prazoDoTodo(i.k) && (!i.selo || SELOS_TODO.includes(i.selo) || i.fatal)));
 const contaNoDia = (i, hj) => !PZ_SO_TODO || vencidaDoTodo(i) || ((i.ev || i.tc) && i.data===hj);   // F972 · na transição o Meu Dia é o do To Do; ficam a tarefa da equipe e o agendamento de hoje
 function itensAgenda(col){
   if(!_agBase){ _agBase = itensAgendaTodos(); queueMicrotask(()=>{ _agBase = null; }); }   // shortcut: vale a passada síncrona da barra e da tela; qualquer espera refaz a conta
@@ -18710,10 +18720,13 @@ function linhaDia(it){
 }
 // F1088 · o caso (ou o cliente sem caso) de qualquer lista vira o item da linha única: o da agenda, quando há, senão o prazo
 function itemDaLista(c, k){
-  const a = k && agendaPorCaso().get(k.id);
-  if(a) return a;
-  return {k, cli:c, data: k && k.prazo && (!PZ_SO_TODO || prazoDoTodo(k)) ? k.prazo : "",
+  const a = k && agendaPorCaso().get(k.id), av = k && avisoPorCaso().get(k.id);
+  // F1485 · o prazo fora do To Do aparece escrito na linha ("Exigência até 18/11"), sem a data vermelha de vencido
+  const extra = av ? `${av.fatal && !av.selo ? "Prazo fatal" : av.selo} ${av.data<hoje() ? "venceu em" : "até"} ${fmtBarra(av.data).slice(0,5)}` : "";
+  const it = a ? {...a} : {k, cli:c, data: k && k.prazo && (!PZ_SO_TODO || prazoDoTodo(k)) ? k.prazo : "",
     quem: k ? (D.atrDoCaso.get(k.id)||[]).map(id=>D.colPorId.get(id)).filter(Boolean) : []};
+  if(extra) it.extra = [it.extra, extra].filter(Boolean).join(" · ");
+  return it;
 }
 const listaUnica = gs => ulDia(gs.flatMap(([c,ks])=>(ks&&ks.length ? ks : [null]).map(k=>linhaDia(itemDaLista(c,k)))).join(""));
 // F464 · a ⭐ em todas as linhas (pedido do Paulo, 09.11.2026): o caso, a tarefa pessoal (tarefas.importante) ou,
