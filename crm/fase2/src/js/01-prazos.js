@@ -1121,7 +1121,7 @@ function quantosVencidos(){
   if(temaV10()) return 0;   // F1190 · o Meu Dia não tem vencidas: elas ficam no Planejado (Paulo, 10.12.2026)
   const tfVenc = k => (D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em && t.lembrar_em && t.lembrar_em<hj);
   const vencK = ativos().filter(k=>(k.prazo && k.prazo<hj) || tfVenc(k)).length;
-  const tVenc = (D.tarefas||[]).filter(t=>!t.concluida && t.prazo && t.prazo<hj).length
+  const tVenc = (D.tarefas||[]).filter(t=>!t.concluida && t.prazo && t.prazo<hj && !passadaPorMim(t)).length
     + docsPreCasoComData().filter(t=>t.prazo<hj).length;   // F93
   return vencK + tVenc;
 }
@@ -1135,7 +1135,7 @@ function quantosNoMeuDia(){
     .map(m=>D.casoPorId.get(m.caso_id)).filter(Boolean);
   const tfHoje = k => (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.lembrar_em===hoje());
   const hojeK = ativos().filter(k=>(k.prazo===hoje() || tfHoje(k)) && !casosDia.includes(k));
-  const tHoje = (D.tarefas||[]).filter(t=>!t.concluida && t.prazo===hoje());
+  const tHoje = (D.tarefas||[]).filter(t=>!t.concluida && t.prazo===hoje() && !passadaPorMim(t));
   const lembHoje = (D.lembretes||[]).filter(l=>l.ativo!==false && l.proximo_em && l.proximo_em<=hoje()).length;
   return casosDia.length + hojeK.length + tHoje.length + lembHoje;
 }
@@ -1435,7 +1435,7 @@ function montarSidebar(){
     // F1070 · as listas do To Do que faltavam no menu, com o número dele: Pagamentos, Marcos e Tarefas (esta abre as Minhas Tarefas)
     document.getElementById("grupo-fases").innerHTML += item("fase:pagamento","💵 Pagamentos",casosDaFase("pagamento").length)
       + item("fase:marcos","☕ Marcos",casosDaFase("marcos").length)
-      + (contTodo("lista:Tarefas")!=null ? item("particulares","✅ Tarefas",null,contadorTodo("lista:Tarefas",contTodo("lista:Tarefas"))) : "");
+      + (contTodo("lista:Tarefas")!=null ? item("particulares","📋 Minhas Tarefas",null,contadorTodo("lista:Tarefas",contTodo("lista:Tarefas"))) : "");
     // o que já estava montado em Visões vai inteiro para o "Mais", menos as duas da vista
     const vis = document.getElementById("grupo-visoes");
     const tmp = document.createElement("div"); tmp.innerHTML = vis.innerHTML;

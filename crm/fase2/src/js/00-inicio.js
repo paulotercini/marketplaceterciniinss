@@ -1539,7 +1539,7 @@ const ordPor = campo => (a,b) => { const x=a[campo], y=b[campo];
 const INCREMENTAIS = {
   clientes:   {t:"clientes",   sel:"select=*", ord:ordPor("nome")},
   casos:      {t:"casos",      sel:"select=*"},
-  tarefas:    {t:"tarefas",    sel:"select=*"},
+  tarefas:    {t:"tarefas",    sel:"select=*", fica:t=>!t.excluida_em},
   eventos:    {t:"eventos",    sel:"select=*", ord:ordPor("data_hora"), fica:e=>!eventoFalso(e)},
   pagamentos: {t:"pagamentos", sel:"select=*"},
   // a carga completa traz só os ativos; a incremental traz também o que foi
