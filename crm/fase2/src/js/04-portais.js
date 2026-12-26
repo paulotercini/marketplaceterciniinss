@@ -477,7 +477,7 @@ function filtroPessoaNoMais(){
 }
 function renderBase(){
   aplicarTema(); marcarBarraCel();
-  if(visaoColab() && !listasDoColab().includes(visao) && !(souAdmin() && ["config","auditoria"].includes(visao))) visao = visaoInicialColab();   // F253 · as telas do administrador abrem em qualquer nível
+  if(visaoColab() && !listasDoColab().includes(visao) && !(souAdmin() && ["config","auditoria","semtodo"].includes(visao))) visao = visaoInicialColab();   // F253 · as telas do administrador abrem em qualquer nível
   // o fade só quando a VISTA muda (trocar de lista, pesquisar) — render()
   // também roda em clique de chip/estrela e piscaria a cada toque
   const chaveVista=visao+"|"+(buscaTxt||"");
@@ -529,6 +529,7 @@ function renderBase(){
   if(visao==="portais") return souAdmin() ? renderPortais() : renderMeuDia();   // F989
   if(visao==="config") return souAdmin() ? renderConfig() : renderMeuDia();
   if(visao==="auditoria") return souAdmin() ? renderAuditoria() : renderMeuDia();
+  if(visao==="semtodo") return souAdmin() ? renderSemTodo() : renderMeuDia();   // F1496
   if(visao==="parcerias") return renderParcerias();
   if(visao==="marketing") return renderMarketing();
 

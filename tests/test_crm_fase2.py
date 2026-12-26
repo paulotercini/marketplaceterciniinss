@@ -1544,6 +1544,19 @@ def test_mover_sem_lista_de_origem_nao_toca_em_nada(monkeypatch):
     assert patches == [] and gc.chamadas == []
 
 
+def test_f1496_criar_no_todo_cria_a_tarefa_pedida_e_limpa_o_pedido():
+    patches, gc = [], _GCM()
+    caso = {"id": "abcd1234-0000", "titulo": "Cliente Teste", "prazo": None, "criar_todo": {"lista": "👪 Judicial"},
+            "clientes": {"nome": "Cliente Teste", "cpf": "00000000000"}}
+    rest = _rest_fake({"criar_todo=not.is.null": [caso]}, patches)
+    assert escrever_todo.criar_pedidos(rest, gc, {"👪 Judicial": "LJ"}) == 1
+    assert gc.chamadas[0][:3] == ("criar", "LJ", "Cliente Teste #00000000000")
+    assert gc.chamadas[0][3]["body_content"] == "CRM · caso abcd1234"
+    assert patches == [("/rest/v1/casos?id=eq.abcd1234-0000", {"todo_task_id": "T2", "origem_lista": "👪 Judicial", "criar_todo": None})]
+    patches.clear()
+    assert escrever_todo.criar_pedidos(rest, gc, {}) == 0 and patches == []
+
+
 # ── F1003 · o resumo da gravação de atendimento sem caso vai ao To Do ──────
 class _GCT(_GC):
     def __init__(self, corpo=""):
