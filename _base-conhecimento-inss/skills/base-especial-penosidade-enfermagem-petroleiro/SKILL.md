@@ -138,3 +138,7 @@ Para categoria pré-1995, acionar `base-especial-categoria-profissional-pre1995`
 Calor em `base-especial-calor-nho06`. Frio em `base-especial-frio-camara-frigorifica`. Radiação em `base-especial-radiacao-ionizante`. Categoria em `base-especial-categoria-profissional-pre1995`.
 
 **Skills relacionadas.** `defesa-probatoria-especial`, `peticao-previdenciaria`, `tempo-especial-peticoes-por-rito`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

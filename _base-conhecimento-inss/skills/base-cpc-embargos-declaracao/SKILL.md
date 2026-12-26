@@ -128,3 +128,7 @@ Toda peça produzida com esta skill passa, antes da entrega, pela conferência i
 O juízo rejeitou os 14 embargos de declaração do corpus que rediscutiam o mérito, por "evidente caráter infringente". As correções vieram de erro material e de erro de fato documentado. Os embargos trazem o trecho da sentença ao lado do ponto omitido e o ID em que o ponto foi suscitado, e o inconformismo vai ao recurso. Detalhe em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 14.
 
 Forma da peça (Onda 184). Segue ESTILO-MODELO.md, seção A mesma peça em todos os ritos.
+
+## Três pilares
+
+Esta skill orienta ato a redigir. Antes da redação, o direito se demonstra no mapa da `peca-fato-controvertido` e o fundamento que abre se escolhe pela `convencimento-juridico`. Depois dela, a língua se confere pela `revisao-gramatical`. A ordem das fases está na `peticao-previdenciaria`.

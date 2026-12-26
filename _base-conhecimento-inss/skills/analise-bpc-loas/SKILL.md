@@ -209,3 +209,7 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 ## Juízo de Catanduva (Onda 179)
 
 O juízo confere a renda de cada integrante no CNIS e no sistema do INSS, presume renda de quem recolhe como contribuinte individual e julga prejudicada a análise econômica quando o laudo afasta o impedimento. A peça traz a composição exata do grupo familiar do art. 20, § 1º, da Lei 8.742/93, quem fica fora dele e as despesas extraordinárias quantificadas e documentadas. Blocos literais em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`, seção BPC.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

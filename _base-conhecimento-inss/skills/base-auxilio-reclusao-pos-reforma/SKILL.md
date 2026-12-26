@@ -118,3 +118,7 @@ O IBDP sustenta institucionalmente o direito dos dependentes à proteção duran
 Não está aqui a pensão por morte, objeto de `base-pensao-por-morte-pos-reforma`. Não estão aqui os detalhes processuais de pensão, objeto de `pensao-por-morte`.
 
 **Skills relacionadas.** `triagem-caso-novo`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

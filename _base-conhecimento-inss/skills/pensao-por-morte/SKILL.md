@@ -212,3 +212,7 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 ## Juízo de Catanduva (Onda 179)
 
 O juízo recusou a união estável provada apenas por testemunhas, ainda que "segura e conclusiva", e não aceitou documento posterior ao óbito nem sentença estadual sem o INSS. A peça traz início de prova material contemporâneo dos 24 meses anteriores ao óbito, em nome dos dois e no mesmo endereço. Blocos literais em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

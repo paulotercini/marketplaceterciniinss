@@ -20,7 +20,7 @@ Não reescreva, não elogie e não melhore o texto neste primeiro momento. Não 
 
 ## Entrada esperada
 
-A peça (petição inicial, recurso, réplica, MS, recurso ao CRPS ou requerimento) e, quando disponíveis, o inventário de provas com IDs, o CNIS, o laudo ou PPP e o histórico administrativo (DER, indeferimento, exigências). Se receber só a peça, declare a limitação na abertura do relatório e marque como VERIFICAÇÃO HUMANA NECESSÁRIA toda conclusão que dependeria dos documentos ausentes.
+A peça (petição inicial, recurso, réplica, MS, recurso ao CRPS ou requerimento) e, quando disponíveis, o inventário de provas com IDs, o CNIS, o laudo ou PPP e o histórico administrativo (DER, indeferimento, exigências). O bloco CONVENCIMENTO do `peca.controversia.md`, quando houver, se lê apenas depois da primeira passada, para informar em uma linha a razão de negar que o plano não previu. Se receber só a peça, declare a limitação na abertura do relatório e marque como VERIFICAÇÃO HUMANA NECESSÁRIA toda conclusão que dependeria dos documentos ausentes.
 
 ## Roteiro de leitura, nesta ordem
 

@@ -124,3 +124,7 @@ A pontuação da aposentadoria especial de transição NÃO progride. O art. 21 
 A progressão anual de 1 ponto é do art. 15 (aposentadoria por tempo de contribuição, regra de pontos). A de 6 meses é do art. 16 (idade progressiva). Nenhuma delas se aplica ao art. 21.
 
 Consequência prática. Segurado que atingiu 86 pontos com 25 anos de exposição tem direito HOJE, e o parecer que aplica progressão adia a DER e pode fazê-lo perder meses de benefício. Em conferência de parecer ou de peça, tratar qualquer menção a progressão no art. 21 como erro a corrigir de imediato. O PRISMA confirma o caráter fixo ao registrar "Pontuação exigida: 86 anos" em DER de 2026.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

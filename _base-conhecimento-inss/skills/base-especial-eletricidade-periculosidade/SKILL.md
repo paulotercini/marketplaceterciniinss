@@ -62,3 +62,7 @@ Ao pedir retificação do PPP à empresa, acione `retificacao-ppp`.
 ## O que NÃO está nesta skill
 
 Não há regras sobre ruído, vibração, químicos, biológicos, calor ou inflamáveis isoladamente. Cada um tem skill específica.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

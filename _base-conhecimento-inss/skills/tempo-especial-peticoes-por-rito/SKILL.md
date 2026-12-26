@@ -117,3 +117,7 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 ## Juízo de Catanduva (Onda 179)
 
 O juízo examina o PPP período a período, pelo regime de prova de cada época, parte do que o INSS já reconheceu no processo administrativo e extingue por falta de interesse o período já enquadrado. A peça separa os períodos por regime de prova, indica o código do decreto, requer na inicial o ofício à empregadora para juntar o LTCAT e pede, em ordem subsidiária, especial, tempo de contribuição, reafirmação da DER e declaração dos períodos. Blocos literais e esqueleto da sentença em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`.
+
+## Três pilares
+
+Esta skill orienta ato a redigir. Antes da redação, o direito se demonstra no mapa da `peca-fato-controvertido` e o fundamento que abre se escolhe pela `convencimento-juridico`. Depois dela, a língua se confere pela `revisao-gramatical`. A ordem das fases está na `peticao-previdenciaria`.

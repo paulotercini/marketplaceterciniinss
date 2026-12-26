@@ -134,3 +134,7 @@ Fundamento invocado na justificativa. Art. 12 da Portaria MPS 154/2008 e art. 96
 Defesa possível. Primeiro, o enunciado tem caráter meramente doutrinário por declaração do próprio TRF4 e não vincula. Segundo, ele pressupõe vínculo ATIVO, de modo que a exoneração ou o encerramento do vínculo antes da DER afasta a hipótese, e a data do encerramento passa a ser o fato decisivo a provar. Terceiro, o marco da Lei 13.846/2019 abre discussão de direito adquirido para quem reuniu os requisitos antes dela.
 
 **Skills relacionadas.** `base-cnis-acerto-indicadores`, `base-documentos-comprobatorios-in128`, `base-rpps-na-otica-do-rgps`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

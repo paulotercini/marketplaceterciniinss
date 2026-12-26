@@ -140,3 +140,7 @@ O art. 369-A da IN 128/2022, acrescido pela IN PRES/INSS 212, de 06/08/2026, dis
 Leitura combinada. O direito nasce com o nascimento, e o efeito financeiro segue o art. 369, que fixa a DIP na DATA DO ÓBITO para o dependente menor de dezesseis anos quando o requerimento ocorre em até cento e oitenta dias do óbito. Como o filho póstumo é menor de dezesseis, a janela aplicável é a de cento e oitenta dias contados do ÓBITO, e não do nascimento.
 
 Regra prática. Requerer dentro da janela e pedir expressamente o efeito financeiro desde o óbito, sob pena de o INSS fixar a DIP na data do requerimento. Detalhamento em `base-portarias-dpmf-inss-hub/references/IN-212-2026-ALTERACOES-IN-128.md`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

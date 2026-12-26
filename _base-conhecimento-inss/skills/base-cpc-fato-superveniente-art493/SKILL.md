@@ -117,3 +117,7 @@ Para coisa julgada progressiva, acionar `base-cpc-coisa-julgada-progressiva`.
 Reafirmação da DER como instituto autônomo em `reafirmacao-der`. Coisa julgada progressiva em `base-cpc-coisa-julgada-progressiva`. Direito adquirido em `base-aposentadoria-direito-adquirido`.
 
 **Skills relacionadas.** `precedentes-previdenciarios`, `revisao-peticao`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

@@ -66,3 +66,7 @@ Ao pedir retificação do PPP à empresa, acione `retificacao-ppp`.
 Não há regras sobre ruído, eletricidade, periculosidade, calor, químicos ou biológicos. Cada um tem skill específica.
 
 **Skills relacionadas.** `tempo-especial-peticoes-por-rito`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

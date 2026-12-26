@@ -166,3 +166,7 @@ Toda peça produzida com esta skill passa, antes da entrega, pela conferência i
 ## Juízo de Catanduva (Onda 179)
 
 O recurso contra sentença do JEF de Catanduva parte dos critérios registrados na skill `base-juizo-catanduva`, porque eles indicam o fundamento que a sentença usou e o que faltou na prova.
+
+## Três pilares
+
+Esta skill orienta ato a redigir. Antes da redação, o direito se demonstra no mapa da `peca-fato-controvertido` e o fundamento que abre se escolhe pela `convencimento-juridico`. Depois dela, a língua se confere pela `revisao-gramatical`. A ordem das fases está na `peticao-previdenciaria`.

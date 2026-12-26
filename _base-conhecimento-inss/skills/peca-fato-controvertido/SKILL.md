@@ -27,6 +27,9 @@ PONTOS CONTROVERTIDOS
    Conta. [parcelas e total, ou "não há"]
    Conclusão. [por que o fato preenche o requisito, com a norma que decide]
 
+CONVENCIMENTO
+[um bloco por ponto, na forma da skill convencimento-juridico; "Aplicação direta" no ponto que se resolve por conta ou por tese vinculante]
+
 INCONTROVERSO
 [uma linha por requisito ou fato não discutido]
 
@@ -67,3 +70,7 @@ Lidos apenas o primeiro parágrafo de mérito, os títulos e a primeira frase de
 3. O teste do relance devolve pedido, disputa e solução.
 
 O agente `revisor-cadeia-do-pedido` faz essa conferência na Fase 2-A e devolve o bloco ADERÊNCIA À CONTROVÉRSIA. Norma, precedente e acervo se pesquisam na forma do bloco "MCPs da casa" da `peticao-previdenciaria`.
+
+## Três pilares
+
+Esta skill responde pela demonstração do direito, porque liga cada ponto ao fato, à prova, à conta e à norma. Do mapa partem a `convencimento-juridico`, que escolhe o fundamento que abre, e a redação, que termina na `revisao-gramatical`.

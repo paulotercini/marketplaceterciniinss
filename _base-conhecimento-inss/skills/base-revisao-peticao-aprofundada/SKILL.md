@@ -203,7 +203,7 @@ Cada pedido é conferido sozinho, pela ligação entre o pedido, os fatos, as pr
 1. **Relance.** Ler apenas a abertura de mérito, os títulos e a primeira frase de cada seção. Se não ficar claro o que se pede, o que se discute e por que procede, o achado é CRÍTICO.
 2. **Medição.** `python3 peticao-previdenciaria/scripts/medir_peca.py peca.md --tipo <tipo>`. Peça que FALHA volta à redação. O script mede densidade, extensão, frase, parágrafo, títulos, adjetivo e antecipação de defesa. A opção `--extensao-livre` cabe apenas na peça com várias teses, e o excesso e o motivo se informam ao titular fora da peça.
 3. **Retirada.** Para cada parágrafo e, dentro dele, para cada data, ID, artigo e transcrição, perguntar o que o pedido perde sem o elemento. Sem resposta, sai. **Na dúvida, sai**, e volta em uma frase se a cadeia do pedido se romper. Permanecem o fato, a prova, a conta e o requisito do ponto controvertido.
-4. **Fundamento que basta.** Por ponto, um fundamento decisivo desenvolvido. O segundo entra se for independente. Reforço sai, inclusive o trazido pelos Conferentes.
+4. **Fundamento que basta.** Por ponto, um fundamento decisivo desenvolvido, o da linha Abre do bloco CONVENCIMENTO do mapa. O segundo entra se for independente. Reforço sai, inclusive o trazido pelos Conferentes.
 5. **Aderência à controvérsia.** Trecho de mérito que não resolve ponto do `peca.controversia.md` é IMPORTANTE de exclusão, incontroverso em mais de uma frase é MENOR de redução, e ponto sem seção é CRÍTICO.
 6. **Voz alta.** Ler a peça uma vez, sem voltar. Cada frase que exigiu releitura é reescrita do zero. Encurtar a frase sem mudar a ideia produz texto telegráfico, que cansa tanto quanto o prolixo.
 7. **Defesa.** Argumento que já consta dos autos e não foi enfrentado é IMPORTANTE. Defesa apenas prevista sai do texto.
@@ -395,3 +395,7 @@ Achado dele com efeito BLOQUEANTE sobe ao relatório principal, no mesmo patamar
 ## MCPs da casa
 
 Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+
+## Três pilares
+
+A revisão confere os três. A demonstração do direito, pela cadeia de cada pedido. O convencimento, pela comparação da peça com o plano da `convencimento-juridico`. O português correto, pela `revisao-gramatical`.

@@ -68,3 +68,7 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 Na isenção de carência, o juízo usa a data mais antiga da doença que aparecer nos documentos médicos, e a filiação tardia de quem já era portador da doença afasta a isenção. A peça prova que a doença começou depois da filiação ou do reingresso, ou que houve agravamento posterior com carência cumprida. Blocos literais em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`.
 
 **Skills relacionadas.** `revisao-peticao`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

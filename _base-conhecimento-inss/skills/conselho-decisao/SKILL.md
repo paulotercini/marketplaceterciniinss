@@ -41,3 +41,7 @@ Serve a decisão de gestão do escritório (honorários, contratação, aceitar 
 - Antes de qualquer peça decorrente do veredito, toda citação [NÃO CONFIRMADO] passa pela conferência na fonte oficial, e a peça segue a peticao-previdenciaria.
 - Custo. São doze chamadas de agente por conselho (cinco, cinco, o presidente e o decisor), treze quando o decisor prevê derrota, além do `analista-cnis` e do `medico-*` quando o dossiê os exige. O teste de 23/12/2026, com doze chamadas, consumiu cerca de 2 milhões de tokens e sete minutos. Para questão pequena, reversível ou de resposta normativa direta, responda sem o conselho e diga por quê em uma linha.
 - Precedente ou artigo citado por conselheiro sai [NÃO CONFIRMADO] até a conferência na fonte oficial, conforme o protocolo operacional do escritório.
+
+## Três pilares
+
+O texto que sai daqui demonstra cada afirmação com a prova ou a norma. Ele convence porque começa pela conclusão e pela providência, na linguagem de quem lê, conforme o `PADRAO-DE-ESCRITA.md` da `base-protocolo-operacional-escritorio`. A língua se confere pela `revisao-gramatical`.

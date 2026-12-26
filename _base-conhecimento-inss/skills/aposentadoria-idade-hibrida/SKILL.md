@@ -228,3 +228,7 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 ## Juízo de Catanduva (Onda 179)
 
 O juízo conta a carência competência a competência e recusa o benefício por incapacidade como carência quando não há atividade efetiva antes e depois (Tema 1125/STF [NÃO CONFIRMADO], que trata apenas da carência). Tempo de Prefeitura provado apenas por testemunha foi recusado. A peça traz a tabela de carência por competência, partindo do número do INSS, e a certidão do município antes do ajuizamento. Blocos literais em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

@@ -147,3 +147,6 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 
 CRM do escritório. A ficha, as anotações e a agenda de cada caso se leem no MCP `crm`, o CRM Tercini, por `buscar_clientes`, `ficha_cliente`, `anotacoes_caso`, `agenda`, `novidades` e `equipe`. As ferramentas `registrar_anotacao` e `criar_tarefa` gravam em nome do colaborador logado, só acrescentam e só se usam quando o titular pedir o registro. Dado de cliente lido no CRM não sai para o repositório nem para skill.
 
+## Três pilares
+
+O texto que sai daqui demonstra cada afirmação com a prova ou a norma. Ele convence porque começa pela conclusão e pela providência, na linguagem de quem lê, conforme o `PADRAO-DE-ESCRITA.md` da `base-protocolo-operacional-escritorio`. A língua se confere pela `revisao-gramatical`.

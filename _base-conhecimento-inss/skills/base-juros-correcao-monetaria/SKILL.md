@@ -110,3 +110,7 @@ Frederico Amado, correção monetária. Hugo Goes, juros. Marco Aurélio Serau J
 ## O que NÃO está nesta skill
 
 Tributação em `tributacao-beneficios-previdenciarios`. Cumprimento e requisitórios em `base-cumprimento-sentenca-rpv-precatorio`. Honorários contratuais em `honorarios-contrato-previdenciario`. Compensação de inacumuláveis em `impugnacao-cumprimento-concomitantes`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

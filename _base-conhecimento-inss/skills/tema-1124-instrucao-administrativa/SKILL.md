@@ -148,3 +148,7 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 ## Juízo de Catanduva (Onda 179)
 
 O juízo não cita o Tema 1124/STJ, mas aplica a mesma lógica: o documento que não instruiu o requerimento administrativo desloca os efeitos financeiros para a citação, e o pedido de revisão fixa os efeitos da revisão. A prova vai ao INSS antes da ação. Detalhe em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 15.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

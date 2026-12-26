@@ -93,3 +93,7 @@ Esta skill não consulta fonte nova. Cada dado da tabela vem dos autos, do CNIS,
 5. Após a tabela há no máximo três frases, sem rótulo com dois-pontos.
 6. Nenhum substantivo aparece sem o complemento que lhe dá sentido ("cessação do benefício", e não "cessação"), também na célula e no título.
 7. A resposta atende à `revisao-gramatical` (frase completa, vírgula, ambiguidade, crase, concordância e regência), sem mencionar a conferência.
+
+## Três pilares
+
+O texto que sai daqui demonstra cada afirmação com a prova ou a norma. Ele convence porque começa pela conclusão e pela providência, na linguagem de quem lê, conforme o `PADRAO-DE-ESCRITA.md` da `base-protocolo-operacional-escritorio`. A língua se confere pela `revisao-gramatical`.

@@ -4,6 +4,18 @@ Vale para toda peça do escritório, judicial ou administrativa. Em conflito com
 
 A correção da língua (vírgula, crase, concordância, regência, ambiguidade e ligação entre parágrafos) é conferida pela skill `revisao-gramatical`, que não altera as regras deste manual.
 
+## Os três pilares
+
+"Nós precisamos demonstrar o direito, ter um português correto e sermos convincentes." (titular, 26/12/2026)
+
+| Pilar | O que exige | Onde se confere |
+|---|---|---|
+| Demonstração do direito | Cada pedido com fato, prova, conta e norma | Mapa da controvérsia (`peca-fato-controvertido`) e agente `revisor-cadeia-do-pedido` |
+| Português correto | Frase completa, sem erro nem ambiguidade | `revisao-gramatical` |
+| Convencimento | Fundamento e prova escolhidos para a dúvida de quem decide | `convencimento-juridico` |
+
+A peça sai quando atende aos três. A falta de um não se compensa com outro. O texto correto e bem escrito que não demonstra o direito perde, e o direito demonstrado sobre ponto que ninguém discute não convence.
+
 ## 1. O leitor
 
 O julgador tem poucos segundos. Ele lê os títulos e a primeira frase de cada seção e decide se continua. A peça serve quando, nessa passada, ele entende **o que se pede, o que está em disputa e por que o pedido procede**. Depois disso, cada parágrafo precisa ser compreendido em uma única leitura, sem voltar atrás e sem procurar informação em outro lugar.
@@ -35,7 +47,7 @@ Cada ponto recebe uma subseção, na ordem do mais forte para o mais fraco, salv
 3. O que esse fato significa para o requisito, dito com verbo simples.
 4. A consequência, uma vez. A conclusão não volta em outra seção.
 
-**O fundamento que basta.** Antes de redigir, escolhe-se o fundamento que, sozinho, faria o julgador decidir a favor. Ele abre a subseção e recebe o espaço. O segundo entra se for independente do primeiro, isto é, se o pedido ainda procederia caso o primeiro fosse rejeitado. O que apenas reforça sai. Cinco razões do mesmo tamanho parecem cinco razões fracas, e o leitor não sabe qual decide.
+**O fundamento que basta.** Antes de redigir, escolhe-se o fundamento que, sozinho, faria o julgador decidir a favor. Ele abre a subseção e recebe o espaço. A escolha se faz pela skill `convencimento-juridico` e consta do mapa. O segundo entra se for independente do primeiro, isto é, se o pedido ainda procederia caso o primeiro fosse rejeitado. O que apenas reforça sai. Cinco razões do mesmo tamanho parecem cinco razões fracas, e o leitor não sabe qual decide.
 
 Quando a decisão recorrida tem vários fundamentos e cada um a sustentaria, todos são enfrentados, os principais em um parágrafo cada e os demais reunidos em um só. Mesmo assim, a subseção não passa de seis parágrafos. Se passar, há mais de um ponto controvertido, ou há reforço a retirar.
 
@@ -134,3 +146,4 @@ A página é o limite esperado, e a maioria das peças fica abaixo dele. A pági
 4. Alguma conclusão aparece duas vezes?
 5. Cada pedido tem fato, prova e razão no texto, sem salto?
 6. Cada substantivo que pede complemento (cessação, recuperação, alteração, critério, diferença) traz o complemento, inclusive nos títulos e fora das transcrições?
+7. O fundamento que abre responde à dúvida de quem decide, registrada no mapa?
