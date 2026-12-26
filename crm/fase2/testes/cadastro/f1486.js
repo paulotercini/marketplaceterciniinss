@@ -1,4 +1,4 @@
-// F1485 (Paulo, 25.12.2026): "o crm indica tarefas vencidas que não seguem as datas do to do" e os vencidos da lista INSS não
+// F1486 (Paulo, 25.12.2026): "o crm indica tarefas vencidas que não seguem as datas do to do" e os vencidos da lista INSS não
 // constavam no Planejado. Regra única: a data e o vencido de cada caso são os mesmos em todas as listas, e todo vencido de
 // qualquer lista está nas Vencidas do Planejado. A mora do INSS não tem aparência de vencida; a exigência fora do To Do fica
 // escrita na linha. O teste falha se duas listas mostrarem data ou vencido diferentes para o mesmo caso.
@@ -8,7 +8,7 @@ const { FIX, SESSAO } = require("./fixturas");
 const SUPA = "https://ficticio.supabase.co";
 const dia = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString("sv", { timeZone: "America/Sao_Paulo" }); };
 const EU = FIX.colaboradores[0].id, base = FIX.casos[0], cli0 = FIX.clientes.find(c => c.id === base.cliente_id);
-const id = (p, n) => `${p}148500${n}-0000-0000-0000-000000000001`;
+const id = (p, n) => `${p}148600${n}-0000-0000-0000-000000000001`;
 const casos = {
   mora:  { especie: "B42", der: dia(-200) },
   exig:  { especie: "B42", der: dia(-60), exigencia_prazo: dia(-20), situacao_inss: "Em exigência" },
@@ -16,7 +16,7 @@ const casos = {
   tarefa:{ especie: "B31", der: dia(-30) },
 };
 Object.entries(casos).forEach(([nome, x], i) => {
-  FIX.clientes.push({ ...cli0, id: id("c", i), nome: `Cliente Teste ${nome}`, cpf: `99914850${i}00`, telefone: `55000000${40 + i}` });
+  FIX.clientes.push({ ...cli0, id: id("c", i), nome: `Cliente Teste ${nome}`, cpf: `99914860${i}00`, telefone: `55000000${40 + i}` });
   FIX.casos.push({ ...base, id: id("k", i), cliente_id: id("c", i), importante: true, todo_task_id: null, ...x });
   FIX.atribuicoes.push({ caso_id: id("k", i), colaborador_id: EU });
 });
@@ -63,7 +63,7 @@ const LISTAS = ["fase:inss", "planejado", "meudia", "minhas", "importante"];
   conf("tarefa de retorno vencida: vencida na lista INSS", vencDe(inss, id("k", 3)).length === 1, inss[id("k", 3)]);
   // a regra entre listas: todo vencido de qualquer lista está no Planejado com a mesma data; a mesma data em toda lista
   for (const v of LISTAS) for (const k of Object.keys(vistas[v])) {
-    if (!Object.values(casos).length || !k.includes("148500")) continue;
+    if (!Object.values(casos).length || !k.includes("148600")) continue;
     const vs = vencDe(vistas[v], k), vp = vencDe(plan, k);
     conf(`${v} · ${k.slice(0, 9)}: vencido também no Planejado, mesma data`, vs.every(d => vp.includes(d)), { lista: vs, planejado: vp });
     if (v !== "planejado" && v !== "meudia") {
@@ -72,7 +72,7 @@ const LISTAS = ["fase:inss", "planejado", "meudia", "minhas", "importante"];
     }
   }
   await ctx.close(); await nav.close(); s.close();
-  console.log("=== F1485 · uma regra de data e de vencida em todas as listas ===");
+  console.log("=== F1486 · uma regra de data e de vencida em todas as listas ===");
   ok.forEach(([n, v, x]) => console.log((v ? "PASSOU  " : "FALHOU  ") + n + (v ? "" : "  " + JSON.stringify(x))));
   console.log("erros de página: " + (erros.join(" | ") || "nenhum"));
   console.log(`${ok.filter(x => x[1]).length}/${ok.length} passaram`);

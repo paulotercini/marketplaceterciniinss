@@ -2595,10 +2595,11 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 - To Do: a sincronização regravava a tarefa pessoal a cada rodada e desfazia o que se fazia no CRM. O gatilho `a_do_todo` compara com a leitura anterior (`todo_lido`): vence apenas o campo que mudou no To Do. O nome da lista saiu do título (migrar.py). O CRM não escreve de volta no To Do.
 - Menu do titular: "Tarefas" voltou a ser "Minhas Tarefas". Testes: f1484.js, colab_f1484.sql, test_tarefas_pessoais.py.
 
-**F1485** (26/12/2026) · v17.05 · Listas: uma regra de data e de vencida para todas, a do Planejado (Paulo, 25.12: "o crm indica tarefas vencidas que não seguem as datas do to do"; os vencidos da lista INSS não constavam no Planejado)
+**F1486** (26/12/2026) · v17.06 · Listas: uma regra de data e de vencida para todas, a do Planejado (Paulo, 25.12: "o crm indica tarefas vencidas que não seguem as datas do to do"; os vencidos da lista INSS não constavam no Planejado)
 - Causa: a linha das listas (agendaPorCaso, 01-prazos.js) tomava o primeiro item da agenda do caso, inclusive mora do INSS (DER + dias), exigência e prazo do recurso, com a data vermelha; o Planejado aceita só vencidaDoTodo. E a tarefa de retorno do CRM (andamento_tarefas, título nulo), que cobre o "Concluir em" (F1331), ficava fora do Planejado.
 - Regra (06-prazos.js, vencidaDoTodo): na transição, a data da linha em toda lista é o item mais cedo que o Planejado mostra; a tarefa de retorno conta como data do To Do; o "Concluir em" no dia da exigência ou do recurso também. Exigência, recurso, mandado de segurança e prazo fatal fora do To Do ficam escritos na linha ("Exigência venceu em 18/11"), sem aparência de vencido (avisoPorCaso). Mora do INSS não aparece como data.
-- Ordem "Data mais próxima" (dataQueCobra) segue a mesma data. Teste: f1485.js (falha se duas listas mostram data ou vencido diferentes para o mesmo caso; no código anterior, 12 divergências).
+- Ordem "Data mais próxima" (dataQueCobra) segue a mesma data. Teste: f1486.js (falha se duas listas mostram data ou vencido diferentes para o mesmo caso; no código anterior, 12 divergências).
+
 **F1485** (26/12/2026) · v17.05 · Avisos do Meu Dia inteiros e sem o WhatsApp restabelecido (Paulo, 26.12)
 - O texto do aviso deixa a classe `.ag-res` (que a F303 esconde no celular e a do resumo corta em 88 caracteres) e passa a `.md-av-txt`: inteiro, com quebra de linha, no computador e no celular. As demais linhas do Meu Dia ficam como estavam.
 - `avisosDoDia()` não mostra os que começam por "✔ WhatsApp: "; os de falha ("⚠ WhatsApp: ") continuam. Nada é apagado.
