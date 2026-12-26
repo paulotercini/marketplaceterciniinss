@@ -1,6 +1,6 @@
 ---
 name: base-rpps-na-otica-do-rgps
-description: "Skill base sobre o Regime Próprio de Previdência Social (RPPS) na ótica do segurado do RGPS, com foco em contagem recíproca, certidão de tempo de contribuição (CTC), migração de regime e desaverbação. Use SEMPRE que mencionar RPPS, regime próprio, servidor público, certidão tempo contribuição, CTC, contagem recíproca, art. 96 Lei 8.213, art. 201 §9º CF, EC 103/2019 RPPS, migração RGPS para RPPS, migração RPPS para RGPS, desaverbação, exoneração, demissão servidor, posse cargo público, art. 130 IN 128/2022, Portaria SPS 154/2008, regime próprio municipal, abono permanência, Tema 942 STF (RE 1.014.286). Hub para o segurado do RGPS que tem ou teve vínculo com RPPS, com defesa contra negativa de averbação, recusa de CTC e perda de tempo. NÃO use para servidor público em ação contra ente federativo (foco no RGPS). Cruza com cnis-acerto-indicadores e peticao-previdenciaria."
+description: "Skill base sobre o Regime Próprio de Previdência Social (RPPS) na ótica do segurado do RGPS, com foco em contagem recíproca, certidão de tempo de contribuição (CTC), migração de regime e desaverbação. Use SEMPRE que mencionar RPPS, regime próprio, servidor público, certidão tempo contribuição, CTC, contagem recíproca, art. 96 Lei 8.213, art. 201 §9º CF, EC 103/2019 RPPS, migração RGPS para RPPS, migração RPPS para RGPS, desaverbação, exoneração, demissão servidor, posse cargo público, art. 130 IN 128/2022, Portaria SPS 154/2008, regime próprio municipal, abono permanência, Tema 942 STF (RE 1.014.286). Hub para o segurado do RGPS que tem ou teve vínculo com RPPS, com defesa contra negativa de averbação, recusa de CTC e perda de tempo. NÃO use para servidor público em ação contra ente federativo (foco no RGPS)."
 ---
 
 # RPPS na ótica do RGPS
@@ -55,3 +55,4 @@ Hub das Portarias DPMF/DIRBEN/INSS aplicáveis a este benefício. Acionar `base-
 
 Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
+**Skills relacionadas.** `base-cnis-acerto-indicadores`.

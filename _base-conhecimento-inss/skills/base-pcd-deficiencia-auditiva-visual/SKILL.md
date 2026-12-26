@@ -1,6 +1,6 @@
 ---
 name: base-pcd-deficiencia-auditiva-visual
-description: "Deficiência auditiva e deficiência visual na aposentadoria PCD da LC 142/2013 e no BPC, critérios audiométricos, oftalmológicos, Lei 14.768/2023, Decreto 5.296/2004, Súmula 552 STJ, surdez unilateral, surdez bilateral, baixa visão e cegueira. Use SEMPRE que mencionar deficiência auditiva LC 142, deficiência visual LC 142, surdez unilateral aposentadoria, surdez bilateral PCD, audiometria PCD, baixa visão LC 142, cegueira LC 142, CID H90 H91 H54, Lei 14.768/2023, Decreto 5.296/2004, Súmula 552 STJ, IF-BrA sensorial, BPC surdo, BPC cego, AASI implante coclear, prejuízo funcional sensorial. Cruza com aposentadoria-deficiencia, peticao-previdenciaria, revisao-peticao, base-pcd-if-bra-metodologia, base-pcd-did-retroativa, base-pcd-conversao-tempo-especial-pcd, deficiencia-auditiva-previdenciaria e analise-bpc-loas."
+description: "Deficiência auditiva e deficiência visual na aposentadoria PCD da LC 142/2013 e no BPC, critérios audiométricos, oftalmológicos, Lei 14.768/2023, Decreto 5.296/2004, Súmula 552 STJ, surdez unilateral, surdez bilateral, baixa visão e cegueira. Use SEMPRE que mencionar deficiência auditiva LC 142, deficiência visual LC 142, surdez unilateral aposentadoria, surdez bilateral PCD, audiometria PCD, baixa visão LC 142, cegueira LC 142, CID H90 H91 H54, Lei 14.768/2023, Decreto 5.296/2004, Súmula 552 STJ, IF-BrA sensorial, BPC surdo, BPC cego, AASI implante coclear, prejuízo funcional sensorial."
 ---
 
 # Deficiência Auditiva e Visual na Aposentadoria PCD
@@ -131,3 +131,5 @@ Percorrer as SEIS barreiras do art. 3º, IV, uma a uma, registrando a que existi
 Cobrar os quatro incisos do art. 2º, § 1º, na avaliação e no relatório. Impedimentos nas funções e estruturas do corpo, fatores socioambientais, psicológicos e pessoais, limitação no desempenho de atividades e restrição de participação. Laudo que só descreve o corpo deixa de avaliar três quartos do que a lei manda avaliar.
 
 O conceito tem base convencional com estatura de emenda constitucional (Decreto Legislativo 186/2008 e Decreto 6.949/2009), o que impede portaria, instrução normativa ou instrumento de avaliação de restringi-lo.
+
+**Skills relacionadas.** `base-pcd-did-retroativa`, `peticao-previdenciaria`, `revisao-peticao`.

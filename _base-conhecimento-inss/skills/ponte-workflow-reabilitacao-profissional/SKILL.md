@@ -1,6 +1,6 @@
 ---
 name: ponte-workflow-reabilitacao-profissional
-description: "Workflow pró-segurado de Reabilitação Profissional do INSS, costurando regime das Portarias DIRBEN 1.310/2025 e 1.333/2026, defesa contra cessação prematura, suspensão indevida e encerramento abusivo do PRP, e produção de mandado de segurança ou peça administrativa. Use SEMPRE que mencionar workflow reabilitação, pipeline RP, ação RP, mandado de segurança RP, suspensão PRP, encerramento PRP, recusa de encaminhamento à PMF, conversão administrativa B31 em B32, alta sem reabilitação, retorno ao trabalho não compatível, certificado de reabilitação. Cruza com mandado-seguranca-previdenciario, ms-competencia-autoridade-coatora, peticao-previdenciaria. NÃO use para B32 sem componente de reabilitação ou para BPC."
+description: "Workflow pró-segurado de Reabilitação Profissional do INSS, costurando regime das Portarias DIRBEN 1.310/2025 e 1.333/2026, defesa contra cessação prematura, suspensão indevida e encerramento abusivo do PRP, e produção de mandado de segurança ou peça administrativa. Use SEMPRE que mencionar workflow reabilitação, pipeline RP, ação RP, mandado de segurança RP, suspensão PRP, encerramento PRP, recusa de encaminhamento à PMF, conversão administrativa B31 em B32, alta sem reabilitação, retorno ao trabalho não compatível, certificado de reabilitação. NÃO use para B32 sem componente de reabilitação ou para BPC."
 ---
 
 # Workflow Reabilitação Profissional

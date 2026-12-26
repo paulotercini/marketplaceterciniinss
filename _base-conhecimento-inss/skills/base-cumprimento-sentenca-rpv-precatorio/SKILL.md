@@ -1,6 +1,6 @@
 ---
 name: base-cumprimento-sentenca-rpv-precatorio
-description: "Cumprimento de sentença contra o INSS, expedição de RPV e precatório, juros e correção monetária, honorários, tributação e destaque. Use SEMPRE que mencionar cumprimento de sentença previdenciário, execução INSS, RPV, precatório, art. 100 CF, art. 17 Lei 10.259, Lei 11.960/2009, Tema 810 STF, Tema 905 STJ, art. 85 CPC, honorários sucumbenciais, Súmula 111 STJ, Tema 1050 STJ, destaque honorários, IR sobre atrasados, RRA art. 12-A Lei 7.713, Tema 368 STF, deságio precatório, teto RPV, 60 salários-mínimos, parcelamento, expedição de ofício, dialeticidade recursal execução, impugnação ao cumprimento, IRDR 18 TRF4. Cruza com execucao-cumprimento-previdenciario, peticao-previdenciaria, tributacao-beneficios-previdenciarios, honorarios-contrato-previdenciario e impugnacao-cumprimento-concomitantes."
+description: "Cumprimento de sentença contra o INSS, expedição de RPV e precatório, juros e correção monetária, honorários, tributação e destaque. Use SEMPRE que mencionar cumprimento de sentença previdenciário, execução INSS, RPV, precatório, art. 100 CF, art. 17 Lei 10.259, Lei 11.960/2009, Tema 810 STF, Tema 905 STJ, art. 85 CPC, honorários sucumbenciais, Súmula 111 STJ, Tema 1050 STJ, destaque honorários, IR sobre atrasados, RRA art. 12-A Lei 7.713, Tema 368 STF, deságio precatório, teto RPV, 60 salários-mínimos, parcelamento, expedição de ofício, dialeticidade recursal execução, impugnação ao cumprimento, IRDR 18 TRF4."
 ---
 
 # Cumprimento de Sentença Previdenciário. RPV e Precatório

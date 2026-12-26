@@ -1,6 +1,6 @@
 ---
 name: base-carencia-por-especie-art27a
-description: "Skill base sobre carência previdenciária por espécie e a regra do art. 27-A da Lei 8.213/91, com defesa do segurado contra exigência abusiva de nova carência integral após perda da qualidade. Use SEMPRE que mencionar carência previdenciária, art. 25 Lei 8.213, art. 26 Lei 8.213, art. 27 Lei 8.213, art. 27-A Lei 8.213, Lei 13.846/2019, MP 871/2019, perda qualidade segurado, reingresso carência, 1/3 carência reingresso, metade carência reingresso, carência integral, carência B31, carência B32, carência B21, carência aposentadoria idade, carência aposentadoria tempo, carência salário-maternidade, carência auxílio-acidente, carência BPC, isenção carência, art. 26 isenção, acidente trabalho carência, doença grave carência, Tema 365 TNU. Hub para defesa pró-segurado contra exigência integral de carência após reingresso e contra recusa de cômputo. NÃO use para período de graça isolado (skill periodo-graca-qualidade-segurado). Cruza com peticao-previdenciaria e revisao-peticao."
+description: "Skill base sobre carência previdenciária por espécie e a regra do art. 27-A da Lei 8.213/91, com defesa do segurado contra exigência abusiva de nova carência integral após perda da qualidade. Use SEMPRE que mencionar carência previdenciária, art. 25 Lei 8.213, art. 26 Lei 8.213, art. 27 Lei 8.213, art. 27-A Lei 8.213, Lei 13.846/2019, MP 871/2019, perda qualidade segurado, reingresso carência, 1/3 carência reingresso, metade carência reingresso, carência integral, carência B31, carência B32, carência B21, carência aposentadoria idade, carência aposentadoria tempo, carência salário-maternidade, carência auxílio-acidente, carência BPC, isenção carência, art. 26 isenção, acidente trabalho carência, doença grave carência, Tema 365 TNU. Hub para defesa pró-segurado contra exigência integral de carência após reingresso e contra recusa de cômputo. NÃO use para período de graça isolado (skill periodo-graca-qualidade-segurado)."
 ---
 
 # Carência por Espécie e art. 27-A da Lei 8.213/91
@@ -66,3 +66,5 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 ## Juízo de Catanduva (Onda 179)
 
 Na isenção de carência, o juízo usa a data mais antiga da doença que aparecer nos documentos médicos, e a filiação tardia de quem já era portador da doença afasta a isenção. A peça prova que a doença começou depois da filiação ou do reingresso, ou que houve agravamento posterior com carência cumprida. Blocos literais em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`.
+
+**Skills relacionadas.** `revisao-peticao`.

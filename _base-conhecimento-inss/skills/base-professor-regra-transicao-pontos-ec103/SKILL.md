@@ -1,6 +1,6 @@
 ---
 name: base-professor-regra-transicao-pontos-ec103
-description: "Regra de transição por pontos para professor no RGPS (art. 15 §3º EC 103/2019), pontuação anual progressiva, tempo mínimo de contribuição e magistério, funções de magistério pela Lei 11.301/2006 e ADI 3772 STF, professor universitário e integração com direito adquirido. Use SEMPRE que mencionar regra de pontos do professor, art. 15 §3º EC 103, pontuação progressiva professor, magistério na educação básica, funções de magistério, Lei 11.301/2006, ADI 3772 STF, professor RGPS pontos, tempo mínimo 25 anos mulher 30 anos homem professor, pontos 81/91 professor, ingresso até 13/11/2019 professor. Cruza com peticao-previdenciaria, precedentes-previdenciarios, revisao-peticao, aposentadoria-professor-rgps e base-professor-direito-adquirido-ec20."
+description: "Regra de transição por pontos para professor no RGPS (art. 15 §3º EC 103/2019), pontuação anual progressiva, tempo mínimo de contribuição e magistério, funções de magistério pela Lei 11.301/2006 e ADI 3772 STF, professor universitário e integração com direito adquirido. Use SEMPRE que mencionar regra de pontos do professor, art. 15 §3º EC 103, pontuação progressiva professor, magistério na educação básica, funções de magistério, Lei 11.301/2006, ADI 3772 STF, professor RGPS pontos, tempo mínimo 25 anos mulher 30 anos homem professor, pontos 81/91 professor, ingresso até 13/11/2019 professor."
 ---
 
 # Regra de Transição por Pontos para Professor
@@ -131,3 +131,5 @@ Para precedentes, acionar `precedentes-previdenciarios`.
 ## O que NÃO está nesta skill
 
 Regra de pedágio em `base-professor-regra-transicao-pedagio-ec103`. Regra de idade progressiva em `base-professor-regra-transicao-idade-progressiva-ec103`. Direito adquirido em `base-professor-direito-adquirido-ec20`. Educação infantil em `base-professor-educacao-infantil-lei15326`.
+
+**Skills relacionadas.** `revisao-peticao`.

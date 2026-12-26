@@ -1,6 +1,6 @@
 ---
 name: base-cpc-agravo-instrumento-art1015
-description: "Agravo de instrumento no processo previdenciário, rol do art. 1.015 do CPC e taxatividade mitigada do Tema 988/STJ, ótica pró-segurado. Use SEMPRE que mencionar agravo de instrumento, AI, decisão interlocutória, art. 1.015 CPC, rol taxativo, taxatividade mitigada, Tema 988 STJ, REsp 1.704.520, urgência recursal, art. 1.015 I tutela provisória, indeferimento de tutela de urgência, revogação de tutela, decisão sobre competência, decisão sobre prova, prazo 15 dias agravo, art. 1.016 CPC, art. 1.017 CPC, art. 1.019 efeito suspensivo agravo, art. 1.009 §1º questões não agraváveis em preliminar de apelação, ausência de preclusão, agravo interno art. 1.021 CPC contra decisão monocrática. Base para atacar interlocutória urgente e preservar a questão para a apelação. Cruza com base-analise-decisao-tres-eixos, base-cpc-tutela-provisoria-previdenciaria, base-rito-ordinario-trf, base-cpc-apelacao-efeitos-art1013, peticao-previdenciaria e revisao-peticao. NÃO use para apelação nem para o mérito do benefício isolado."
+description: "Agravo de instrumento no processo previdenciário, rol do art. 1.015 do CPC e taxatividade mitigada do Tema 988/STJ, ótica pró-segurado. Use SEMPRE que mencionar agravo de instrumento, AI, decisão interlocutória, art. 1.015 CPC, rol taxativo, taxatividade mitigada, Tema 988 STJ, REsp 1.704.520, urgência recursal, art. 1.015 I tutela provisória, indeferimento de tutela de urgência, revogação de tutela, decisão sobre competência, decisão sobre prova, prazo 15 dias agravo, art. 1.016 CPC, art. 1.017 CPC, art. 1.019 efeito suspensivo agravo, art. 1.009 §1º questões não agraváveis em preliminar de apelação, ausência de preclusão, agravo interno art. 1.021 CPC contra decisão monocrática. Base para atacar interlocutória urgente e preservar a questão para a apelação. NÃO use para apelação nem para o mérito do benefício isolado."
 ---
 
 # Agravo de Instrumento. Art. 1.015 do CPC
@@ -68,3 +68,5 @@ Para redigir, acionar `peticao-previdenciaria`.
 ## O que NÃO está nesta skill
 
 Apelação está em `base-cpc-apelacao-efeitos-art1013`. Requisitos da tutela estão em `base-cpc-tutela-provisoria-previdenciaria`. O mérito do benefício está nas skills temáticas.
+
+**Skills relacionadas.** `revisao-peticao`.

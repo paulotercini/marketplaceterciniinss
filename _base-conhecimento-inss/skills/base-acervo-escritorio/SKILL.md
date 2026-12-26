@@ -1,6 +1,6 @@
 ---
 name: base-acervo-escritorio
-description: Acervo do escritório Paulo Roberto Tercini Filho em base LOCAL, respondendo pelo que o PRÓPRIO escritório já escreveu. Use SEMPRE que mencionar acervo do escritório, peça protocolada, como já sustentamos, o que já escrevemos, Modelo Ouro, buscar tese própria, trecho argumentativo, peça anterior, precedente já citado pelo escritório, em que peça usamos determinado Tema, e SEMPRE antes de redigir petição, recurso ou parecer. Detalha as seis ferramentas do MCP acervo e o vocabulário dos filtros de origem, tipo de peça, benefício e rito. VEDAÇÃO, o acervo existe para o advogado LER o que já sustentou, e reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. Não tem jurisprudência, que fica nos MCPs trf3 e iurisprudencia, nem rascunho, nem laudo, CNIS, PPP ou documento pessoal. Cruza com peticao-previdenciaria, inicial, inicial-inss, base-revisao-peticao-aprofundada e base-precedentes-catalogo-vinculantes.
+description: "Acervo do escritório Paulo Roberto Tercini Filho em base LOCAL, respondendo pelo que o PRÓPRIO escritório já escreveu. Use SEMPRE que mencionar acervo do escritório, peça protocolada, como já sustentamos, o que já escrevemos, Modelo Ouro, buscar tese própria, trecho argumentativo, peça anterior, precedente já citado pelo escritório, em que peça usamos determinado Tema, e SEMPRE antes de redigir petição, recurso ou parecer. Detalha as seis ferramentas do MCP acervo e o vocabulário dos filtros de origem, tipo de peça, benefício e rito. VEDAÇÃO, o acervo existe para o advogado LER o que já sustentou, e reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. Não tem jurisprudência, que fica nos MCPs trf3 e iurisprudencia, nem rascunho, nem laudo, CNIS, PPP ou documento pessoal."
 ---
 
 # Acervo do escritório, o MCP `acervo`
@@ -91,3 +91,5 @@ quando a auditoria termina com `AUDITORIA OK` e zero vazamento. O comando
 ## VEDAÇÃO
 
 **O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.**
+
+**Skills relacionadas.** `base-precedentes-catalogo-vinculantes`, `base-revisao-peticao-aprofundada`, `inicial-inss`, `peticao-previdenciaria`.
