@@ -1,6 +1,6 @@
 ---
 name: base-especial-epi
-description: "Base de teses de defesa do segurado sobre EPI em aposentadoria especial. Use SEMPRE que mencionar EPI, equipamento de proteção individual, eficácia de EPI, neutralização de nocividade, Tema 555 STF, ARE 664.335, Tema 1090 STJ, Tema 213 TNU, Tema 383 TNU, IRDR 15 TRF4, Parecer Fundacentro 2/2025 e 3/2025, eficácia versus efetividade, hipóteses excepcionais EPI, standard probatório atenuado, ônus da prova EPI, campo 15.7 PPP, certificado CA, EPI ineficaz para ruído cancerígenos biológicos, art. 291 IN 128, Súmula 87 TNU, EPC versus EPI, primazia EPC, ficha de entrega, troca periódica, higienização, treinamento NR-6, limitação protetor auricular, eficácia real em campo, irrelevância do carimbo eficaz, Frederico Amado, Hugo Goes. Tese LITERAL do Tema 1090 conferida no SCON em 14/08/2026 com os cinco caminhos do ônus, EDcl REsp 2.116.343 cancerígenos, EDcl REsp 2.080.584 lista aberta, modulação afastada, vedação de pedir inversão do art. 373 §1º, Enunciado 18 I Jornada TRF4 contribuinte individual (Onda 109). Traz hipóteses excepcionais firmadas e roteiro pró-segurado. NÃO use para outros agentes isoladamente. Cruza com base-tema383-tnu-fundacentro-epi-biologicos, auditoria-ppp, peticao-previdenciaria e defesa-probatoria-especial."
+description: "Teses de defesa do segurado sobre EPI em aposentadoria especial. Use SEMPRE que mencionar EPI, equipamento de proteção individual, eficácia ou efetividade de EPI, neutralização da nocividade, Tema 555 STF, ARE 664.335, Tema 1090 STJ, Temas 213 e 383 TNU, IRDR 15 TRF4, Súmula 87 TNU, Parecer Fundacentro 2/2025 e 3/2025, hipóteses excepcionais, standard probatório atenuado, ônus da prova do EPI, campo 15.7 do PPP, certificado CA, EPI ineficaz para ruído, cancerígenos ou biológicos, art. 291 IN 128, EPC, ficha de entrega, troca periódica, higienização, treinamento NR-6, protetor auricular, carimbo eficaz, EDcl REsp 2.116.343, EDcl REsp 2.080.584, contribuinte individual (Enunciado 18 da I Jornada TRF4). NÃO use para outros agentes isoladamente."
 ---
 
 # Base Temática. EPI em Aposentadoria Especial
@@ -66,19 +66,7 @@ A posição pró-segurado é reforçada em doutrina consolidada. Frederico Amado
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
-
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
-
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
-
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -126,3 +114,7 @@ Ao transpor esta matéria para peça, seguir o bloco "Aposentadoria especial" de
 ## Juízo de Catanduva (Onda 179)
 
 O juízo aplica o Tema 1090/STJ [NÃO CONFIRMADO] pelo ônus do autor e, no modelo do titular, não aplicou o item III (dúvida favorável ao autor) nos casos lidos. O argumento contra o EPI apresentado apenas nos embargos foi rejeitado como rediscussão. A peça ataca o EPI na inicial, por um dos itens do Tema 1090, com prova, e pede expressamente a aplicação do item III. Blocos literais em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 5.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

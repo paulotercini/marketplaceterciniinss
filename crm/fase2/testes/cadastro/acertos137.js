@@ -71,7 +71,7 @@ const SUPA = "https://ficticio.supabase.co";
         return { svg: !!b.querySelector("b svg"), razao: (Math.max(a, f) + .05) / (Math.min(a, f) + .05) };
       });
     });
-    conf(`os quatro rótulos da barra passam do contraste 4,5 (${barra.map(x => x.razao.toFixed(1)).join(", ")})`, barra.length === 4 && barra.every(x => x.razao >= 4.5));
+    conf(`os três rótulos da barra passam do contraste 4,5 (F1483) (${barra.map(x => x.razao.toFixed(1)).join(", ")})`, barra.length === 3 && barra.every(x => x.razao >= 4.5));
     conf("a barra usa os ícones desenhados, não emoji", barra.every(x => x.svg));
     conf("o Meu Dia vazio ensina a tocar e segurar", await p.evaluate(() =>
       /toque e segure/.test(document.getElementById("conteudo-meio").textContent) &&

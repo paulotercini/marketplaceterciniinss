@@ -1,6 +1,6 @@
 ---
 name: base-especial-agentes-biologicos
-description: "Base de teses pró-segurado sobre agentes biológicos em aposentadoria especial. Use SEMPRE que mencionar agentes biológicos, saúde, enfermeiro, enfermagem, técnico enfermagem, auxiliar enfermagem, médico, cirurgião-dentista, odontologia, dentista, laboratório, hospital, UTI, UBS, SAMU, ambulância, socorrista, motorista SAMU, resgate, fisioterapeuta, fonoaudiólogo, farmácia hospitalar, limpeza hospitalar, lavanderia hospitalar, coleta de lixo infectante, necrópsia, necrotério, agente funerário, tuberculose, hepatite, HIV, Covid-19, vírus, bactéria, fungo, SARS-CoV-2, EPI biológico, Tema 211 TNU, Tema 205 TNU, Tema 1090 STJ, Tema 555 STF, Tema 383 TNU, Parecer Fundacentro Tema 383, NR-32, Anexo 14 NR-15, habitualidade biológica, exposição intermitente biológica. Inclui o catálogo de odontologia conferido em TRF3 e TRF4 (Onda 108), acionado por dentista contribuinte individual, PPP do próprio consultório, ácido fosfórico, orto-cresol, hidróxido de cálcio, auxiliar de consultório dentário, art. 64 Decreto 3.048, Tema 1291 STJ, Súmula 68 TNU, Pet 10.262 STJ, Portaria 450/2020 autodeclaração. CORREÇÃO, o Tema 1090 STJ não lista biológicos na tese literal, quem lista é o IRDR 15 TRF4. Traz enquadramento qualitativo, refutação da tese de exposição eventual e roteiro pró-segurado. NÃO use para ruído, químicos ou físicos. Cruza com base-tema383-tnu-fundacentro-epi-biologicos, auditoria-ppp, base-especial-epi e peticao-previdenciaria."
+description: "Teses sobre agentes biológicos em aposentadoria especial. Use SEMPRE que mencionar agentes biológicos, enfermeiro, técnico ou auxiliar de enfermagem, médico, dentista, odontologia, auxiliar de consultório dentário, fisioterapeuta, fonoaudiólogo, laboratório, hospital, UTI, UBS, SAMU, ambulância, socorrista, farmácia, limpeza ou lavanderia hospitalar, coleta de lixo, necrotério, agente funerário, tuberculose, hepatite, HIV, Covid-19, vírus, bactéria, fungo, EPI biológico, exposição intermitente, habitualidade, Temas 205, 211 e 383 TNU, Temas 1090 e 1291 STJ, Tema 555 STF, Súmula 68 TNU, IRDR 15 TRF4, Parecer Fundacentro, NR-32, Anexo 14 da NR-15, dentista contribuinte individual, PPP do próprio consultório, ácido fosfórico, orto-cresol, Portaria 450/2020. O Tema 1090 STJ não lista biológicos na tese literal, quem lista é o IRDR 15 TRF4. NÃO use para ruído, químicos ou físicos."
 ---
 
 # Base Temática. Agentes Biológicos em Aposentadoria Especial
@@ -66,19 +66,7 @@ Frederico Amado, em Direito Previdenciário, sustenta que o Anexo 14 da NR-15 tr
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
-
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
-
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
-
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -106,3 +94,7 @@ A prova decisiva é a profissiografia do campo 14.2 do PPP, que descreve banheir
 ## Juízo de Catanduva (Onda 179)
 
 Depois de 05/03/1997, o juízo exige contato direto e habitual com pacientes portadores de doenças infectocontagiosas ou com material contaminado e "acentuado risco de contaminação". Atividade de apoio foi recusada, e o EPI anotado como eficaz afastou o agente. A peça ataca o EPI, com prova, na inicial (Tema 1090/STJ [NÃO CONFIRMADO]). Blocos literais em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 3. A exigência de contato direto com paciente infectado contraria o PUIL 5001532-42.2024.4.04.7110/RS da TNU (Onda 197), e no JEF de Catanduva o recurso inominado e o pedido de uniformização a enfrentam com esse paradigma.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

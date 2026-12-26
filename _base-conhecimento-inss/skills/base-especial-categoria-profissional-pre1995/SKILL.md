@@ -1,6 +1,6 @@
 ---
 name: base-especial-categoria-profissional-pre1995
-description: "Enquadramento por categoria profissional até 28/04/1995 pelos Decretos 53.831/64 e 83.080/79, presunção de exposição, Súmula 198 TFR, fim da categoria pela Lei 9.032/95 e estratégias para períodos antigos sem PPP. Use SEMPRE que mencionar categoria profissional pré-1995, enquadramento por categoria, Decreto 53.831/64, Decreto 83.080/79, Súmula 198 TFR, Súmula 555 STJ, Lei 9.032/95, atividade até 28/04/1995, presunção exposição até 1995, fim da categoria profissional, transição enquadramento, motorista categoria, frentista categoria, telefonista categoria, metalúrgico categoria, atividade sem PPP pré-1995, código 1.1.6 53.831, código 2.5.7 83.080, anotação CTPS especial, declaração empresa atividade. Cruza com auditoria-ppp, peticao-previdenciaria, base-especial-calor-nho06, base-especial-frio-camara-frigorifica, base-especial-radiacao-ionizante, base-especial-penosidade-enfermagem-petroleiro e defesa-probatoria-especial."
+description: "Enquadramento por categoria profissional até 28/04/1995 pelos Decretos 53.831/64 e 83.080/79, presunção de exposição, Súmula 198 TFR, fim da categoria pela Lei 9.032/95 e estratégias para períodos antigos sem PPP. Use SEMPRE que mencionar categoria profissional pré-1995, enquadramento por categoria, Decreto 53.831/64, Decreto 83.080/79, Súmula 198 TFR, Súmula 555 STJ, Lei 9.032/95, atividade até 28/04/1995, presunção exposição até 1995, fim da categoria profissional, transição enquadramento, motorista categoria, frentista categoria, telefonista categoria, metalúrgico categoria, atividade sem PPP pré-1995, código 1.1.6 53.831, código 2.5.7 83.080, anotação CTPS especial, declaração empresa atividade."
 ---
 
 # Categoria Profissional pré-1995
@@ -119,19 +119,7 @@ IBDP.
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
-
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
-
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
-
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -144,3 +132,9 @@ Para penosidade, acionar `base-especial-penosidade-enfermagem-petroleiro`.
 ## O que NÃO está nesta skill
 
 Calor em `base-especial-calor-nho06`. Frio em `base-especial-frio-camara-frigorifica`. Radiação em `base-especial-radiacao-ionizante`. Penosidade em `base-especial-penosidade-enfermagem-petroleiro`.
+
+**Skills relacionadas.** `defesa-probatoria-especial`, `peticao-previdenciaria`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

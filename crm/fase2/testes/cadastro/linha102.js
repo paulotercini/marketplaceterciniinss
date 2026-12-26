@@ -162,17 +162,16 @@ FIX.andamento_tarefas = [{ id: "t0000000-0000-0000-0000-0000000f1021", andamento
   if (process.env.FOTO) await p.screenshot({ path: process.env.FOTO + "-fixo.png" });
 
   // ── F103 · o menu dos andamentos ─────────────────────────────────────────
-  // F405 · sem as abas (pedido do Paulo, 05.11.2026): o cartão da fase abre os andamentos dela e o "Tudo" abre o Caso Completo
+  // F405 · sem as abas (pedido do Paulo, 05.11.2026): o cartão da fase abre os andamentos dela; F1497 · o botão Tudo saiu do computador
   const menu = await p.evaluate(() => {
     const esc = document.querySelector(".escrever"), tl = document.querySelector(".painel[data-p='2'] .timeline");
     const fases = [...document.querySelectorAll(".jn-l .jn-b")].map(b => b.querySelector(".jn-txt").textContent.trim());
-    const tudo = document.querySelector(".jn-l .jn-tudo");
-    return { semAbas: !document.querySelector(".caso-dir .menu-andamentos"), fases, tudoOn: !!(tudo && tudo.classList.contains("on")),
+    return { semAbas: !document.querySelector(".caso-dir .menu-andamentos"), fases, semTudo: !document.querySelector(".jn-tudo"),
       umCompositor: document.querySelectorAll("#and-texto").length === 1, temTl: !!tl, esc: !!esc };
   });
   conf("F405 · as abas Escritório, INSS e Judicial saíram de cima do campo de escrever", menu.semAbas && menu.umCompositor && menu.temTl);
-  conf("F405 · os cartões das fases ficam como entrada dos andamentos, com o Tudo no fim", /Escritório/.test(menu.fases.join("|")) && menu.fases.includes("INSS"));
-  conf("o Caso Completo abre por padrão (o Tudo aceso)", menu.tudoOn);
+  conf("F405 · os cartões das fases ficam como entrada dos andamentos", /Escritório/.test(menu.fases.join("|")) && menu.fases.includes("INSS"));
+  conf("F1497 · o botão Tudo não aparece no computador", menu.semTudo);
   const idTudo = await p.evaluate(() => { const li = [...document.querySelectorAll(".painel[data-p='2'] .timeline li.tl-of")].find(l => /Contestar o laudo/.test(l.textContent));
     const av = li && li.querySelector(".tl-cab .avatar"); return av && { ini: av.textContent.trim(), cor: av.style.background, fonte: av.classList.contains("av-fonte"), marco: li.classList.contains("tudo-marco") }; });
   conf("no Caso completo quem escreveu aparece com a bolinha da sua cor, mesmo sendo marco", idTudo && idTudo.ini === "P" && /rgb\(37, 100, 207\)|#2564cf/i.test(idTudo.cor) && !idTudo.fonte);
@@ -201,7 +200,7 @@ FIX.andamento_tarefas = [{ id: "t0000000-0000-0000-0000-0000000f1021", andamento
   await p.click(".caso-dir-alca"); await p.waitForTimeout(300);
   const d2 = await dirL();
   conf("F435 · um clique na mesma flecha devolve os andamentos", d2.dir && !d2.oculta && d2.esqAlca);
-  await p.evaluate(() => document.querySelector(".jn-l .jn-tudo").click()); await p.waitForTimeout(300);
+  await p.evaluate(() => irSubAba("tudo")); await p.waitForTimeout(300);
   await p.evaluate(() => irSubAba("crps")); await p.waitForTimeout(300);
   const crps = await p.evaluate(() => ({ menu: [...document.querySelectorAll(".sub-menu.instancias button")].map(b => b.textContent.replace(/\s+/g, " ").trim()),
     on: (document.querySelector(".sub-menu.instancias button.on") || {}).textContent || "",

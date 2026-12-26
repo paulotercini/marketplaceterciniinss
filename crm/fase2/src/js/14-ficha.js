@@ -165,7 +165,8 @@ function pintarGravarAtend(){ ["atend-descartar", "atend-transcrever", "atend-se
   const r = document.getElementById("pa-roteiro"); if(r) rtRepintar(r.dataset.cli); }   // F1362 · com ou sem gravação, o roteiro muda a nota e a resposta curta
 // F532 · o Gravar também no canto da ficha, ao lado da ⭐ (pedido do Paulo, 11.11.2026): fora do atendimento,
 // a transcrição abre na ⚡ anotação rápida já com o cliente da ficha, para conferir e gravar
-const IC_MIC = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
+// achado 2 da revisão de 25.12.2026 · gravar o atendimento tem ícone próprio (ponto de gravação); o microfone fica só para ditar
+const IC_GRAV = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/></svg>`;
 let atendCli = null, atendCaso;   // atendCaso: id do caso; null = sem caso; undefined = gravação antiga (F539)
 function botaoGravarFicha(cliId){
   if(!cliId || !podeGravarCaso()) return "";
@@ -176,7 +177,7 @@ function botaoGravarFicha(cliId){
     : g && g.interrompida ? ["Continuar", "continuar a gravação interrompida"]
     : g ? ["Repetir", "enviar de novo a última gravação"]
     : ["Gravar", "gravar o atendimento e transcrever"];
-  return `<button type="button" id="ficha-gravar" data-cli="${cliId}" class="det-imp det-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" ${atendEnviando?"disabled":""} onclick="gravarDaFicha('${cliId}')">${IC_MIC}</button>` + (atendRec ? botaoConferirAtend().replace('class="adr-bt conf-bt"', 'class="conf-bt conf-ficha"') : "");   // F1363 · sem gravação, o Conferir fica apenas no atendimento
+  return `<button type="button" id="ficha-gravar" data-cli="${cliId}" class="det-imp det-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" ${atendEnviando?"disabled":""} onclick="gravarDaFicha('${cliId}')">${IC_GRAV}</button>` + (atendRec ? botaoConferirAtend().replace('class="adr-bt conf-bt"', 'class="conf-bt conf-ficha"') : "");   // F1363 · sem gravação, o Conferir fica apenas no atendimento
 }
 // F543 · o microfone ao lado de Escrever no caso grava direto naquele caso (pedido do Paulo, 11.11.2026)
 function botaoGravarCaso(k){
@@ -187,7 +188,7 @@ function botaoGravarCaso(k){
     : g && g.interrompida ? ["Continuar", "continuar a gravação interrompida"]
     : g ? ["Repetir", "enviar de novo a última gravação"]
     : ["Gravar", "gravar o atendimento e salvar o resumo neste caso"];
-  return `<button type="button" id="caso-gravar" data-caso="${k.id}" class="esc-ic esc-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" ${atendEnviando?"disabled":""} onclick="if(gravPendenteDeOutro('${k.cliente_id}'))return;if(!atendRec&&!atendGravado){atendCli='${k.cliente_id}';atendCaso='${k.id}'}gravarAtendimento()">${IC_MIC}</button>`;
+  return `<button type="button" id="caso-gravar" data-caso="${k.id}" class="esc-ic esc-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" ${atendEnviando?"disabled":""} onclick="if(gravPendenteDeOutro('${k.cliente_id}'))return;if(!atendRec&&!atendGravado){atendCli='${k.cliente_id}';atendCaso='${k.id}'}gravarAtendimento()">${IC_GRAV}</button>`;
 }
 // F543 · no topo da ficha a gravação pergunta antes em qual caso salvar (pedido do Paulo, 11.11.2026)
 // F1010 · a gravação pendente (interrompida ou com falha) de um cliente não se emenda com o atendimento de outro:
@@ -542,14 +543,7 @@ async function notaDoAtendimento(cliId){
   try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos})}); }
   catch(e){ return aviso("Não foi possível guardar a anotação — tente de novo"); }
   c.campos = campos; ta.value = ""; anImpPoe(ta, false); if(imp) await estrelaSincronizar(cliId);
-  // @nome vira menção presa ao cliente (sem a coluna cliente_id, vai sem ela)
-  const alvos = equipeAtiva().filter(co=>co.id!==eu.id && new RegExp("@"+(co.nome||"").split(" ")[0]+"\\b","i").test(t));
-  for(const co of alvos){
-    const corpo = {de_id:eu.id, para_id:co.id, cliente_id:cliId, texto:`${c.nome}: ${t.slice(0,200)}`};
-    await api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)})
-      .catch(()=>{ delete corpo.cliente_id; return api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)}).catch(()=>{}); });
-  }
-  aviso(`Anotação guardada${alvos.length?` — ${alvos.map(x=>x.nome.split(" ")[0]).join(", ")} avisado(s)`:""}`, false);
+  aviso("Anotação guardada", false);   // F1483 · o @ não cria mais menção
   repintarFicha();
 }
 // fechar a tela de atendimento: o que foi escrito na Análise de Direito é registrado antes

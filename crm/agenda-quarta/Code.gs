@@ -22,7 +22,7 @@ const CONFIG = {
   // F250f · o Marcos e a Amanda deixam o horário livre como "LIVRE 10:30-11:00" ou "LIVRE 09h30-10h00", sem o código:
   // é vaga sem tipo; o tipo vem do cliente na hora de agendar (001 primeiro atendimento, 002 cliente do escritório)
   REGEX_VAGA_LIVRE: /^\s*livre\b(?:(?!\d{4}[\s.-]?\d{4}).)*$/i,
-  VERSAO: 'F1436 · histórico das mudanças da agenda',
+  VERSAO: 'F1452 · abrir o dia com os horários das outras semanas',
   // Os três atendem na MESMA agenda (a do Paulo); a cor do evento diz de
   // quem ele é (colorId do Google: 9 = mirtilo/azul, 2 = sálvia/verde, o das vagas do Marcos,
   // 5 = banana/amarelo). Evento sem essas cores bloqueia todos.
@@ -36,13 +36,15 @@ const CONFIG = {
   // F250h · o escritório marca à mão no Google os horários livres: só a vaga é oferecida, e o dia sem vaga não tem horário.
   // O cálculo antigo (os horários vagos de 15 em 15 minutos) volta para quem tiver soVagas: false nos AJUSTES.
   SO_VAGAS: true,
-  // F-recesso · ordem do Paulo (03.12.2026): último atendimento em 23/12/2026; recesso de 24/12 a 03/01 e 2027 fechado até nova ordem.
+  // F-recesso · ordem do Paulo (03.12.2026): último atendimento em 23/12/2026; recesso de 24/12 a 03/01 (o fim vale pelo FIM_DO_RECESSO, F1452).
   // Todo dia a partir desta data fica bloqueado para os três (IA, Agendar, lista de espera e Agenda). Para reabrir, troque a data ou use ''.
   FECHADO_DESDE: '2026-12-24',
   // F1404 · nova ordem do Paulo (23.12.2026): o Dr. Marcos e a Dra. Amanda voltam a atender a partir desta data, pela equipe no CRM.
   // O robô do WhatsApp (IA, lista de espera, confirmação) também oferece (Paulo, 23.12.2026); REABERTO_ROBO: false volta a fechar só para ele.
   REABERTO: { marcos: '2027-01-04', amanda: '2027-01-04' },
   REABERTO_ROBO: true,
+  // F1452 · ordem do Paulo (24.12.2026): o recesso termina em 03/01/2027; a partir desta data ninguém fica fechado pelo FECHADO_DESDE
+  FIM_DO_RECESSO: '2027-01-04',
   // dia inteiro nestas agendas bloqueia o dia de quem está na lista
   CALENDARIOS_BLOQUEIO_DIA_INTEIRO: [
     { id: 'e83gr2c3gb344uo2nkll6geaac@group.calendar.google.com', quem: ['paulo'] },                    // Férias
@@ -74,6 +76,7 @@ function doPost(e) {
   try {
     const req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     const user = autenticar_(req.token);
+    ordemF1452_();
     gerarDoDia_();
     switch (req.acao) {
       case 'disponibilidade':     out = disponibilidade_(user, req); break;
@@ -95,6 +98,7 @@ function doPost(e) {
       case 'reabrir':             out = reabrir_(user, req); break;
       case 'salvarModelo':        out = salvarModelo_(user, req); break;
       case 'compromisso':         out = compromisso_(user, req); break;
+      case 'modeloDoDia':         out = modeloDoDia_(user, req); break;
       default: throw erro_('ACAO_INVALIDA', 'Ação desconhecida.');
     }
     if (out && out.ok && ROTULO_AJUSTE_[req.acao]) registrarAjuste_(user, req);
@@ -208,7 +212,7 @@ function prof_(id) {
     extras: aj.extras || [], folgas: aj.folgas || [], motivos: aj.motivos || {},
     modelo: aj.modelo || null, horasFechadas: aj.horasFechadas || {},
     // F1431 · reabertura gravada pelo botão Abrir a partir de, no lugar da constante REABERTO
-    reabre: 'reabre' in aj ? aj.reabre : ((CONFIG.REABERTO || {})[chave] || '')
+    reabre: fimDoRecesso_('reabre' in aj ? aj.reabre : ((CONFIG.REABERTO || {})[chave] || ''))
   });
 }
 /** Atende nesta data? O dia fixo da semana, menos as folgas, mais os dias extras. */
@@ -238,9 +242,12 @@ function proximosDias_(prof, n, desde) {
   return res;
 }
 
+/** F1452 · a reabertura nunca passa do fim do recesso: sem data ou com data posterior, vale o FIM_DO_RECESSO. */
+function fimDoRecesso_(reabre) { const f = CONFIG.FIM_DO_RECESSO || ''; return f && (!reabre || reabre > f) ? f : reabre; }
 function ehRobo_(user) { return !!user && /rob[oô]/i.test(String(user.nome || '')); }
 function fechado_(data, prof, user) {
   if (!CONFIG.FECHADO_DESDE || String(data) < CONFIG.FECHADO_DESDE) return false;
+  if (CONFIG.FIM_DO_RECESSO && String(data) >= CONFIG.FIM_DO_RECESSO) return false;
   const reabre = prof && (prof.reabre !== undefined ? prof.reabre : (CONFIG.REABERTO || {})[prof.id]);
   return !(reabre && String(data) >= reabre && user && (CONFIG.REABERTO_ROBO || !ehRobo_(user)));
 }
@@ -850,6 +857,42 @@ function salvarModelo_(user, r) {
   }));
   const g = gerarVagas_(novo, 250);
   return { ok: true, modelo, antes, criadas: g.criadas || 0, retiradas };
+}
+
+/** F1452 · os horários e códigos para abrir um dia: a semana padrão do dia da semana; sem ela, o mesmo dia da semana mais recente,
+ *  até 8 semanas antes, com vaga ou atendimento do profissional. Apenas lê: nada é criado. */
+function modeloDoDia_(user, r) {
+  const prof = prof_(r.profissional); soDono_(user, prof); dataValida_(r.data);
+  const pad = (prof.modelo || {})[diaSemana_(r.data)] || [];
+  if (pad.length) return { ok: true, horarios: pad, fonte: 'semana padrão' };
+  for (let i = 1; i <= 8; i++) {
+    const d = ymd_(new Date(dt_(r.data, '12:00').getTime() - 7 * i * 86400000));
+    const hs = {}; eventosDoProfissional_(eventosDoDia_(d), prof).forEach(ev => {
+      const t = ehVaga_(ev) ? (tipoDaVaga_(ev) || tipoPelaDuracao_(ev)) : ehAtendimento_(ev) ? ev.summary.match(CONFIG.REGEX_ATENDIMENTO)[1] : null;
+      if (t) hs[hm_(new Date(ev.start.dateTime))] = t; });
+    const lista = Object.keys(hs).sort().map(h => [h, hs[h]]);
+    if (lista.length) return { ok: true, horarios: lista, fonte: d };
+  }
+  return { ok: true, horarios: [], fonte: '' };
+}
+
+/** F1452 · ordem do Paulo (24.12.2026), cumprida uma vez: ele atende em 06/01 e 20/01/2027, com os horários da última quarta com vagas,
+ *  e não atende em 13/01/2027. Fica no histórico de Minha agenda e se desfaz pelos botões Reabrir e Fechar vagas. */
+function ordemF1452_() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('ORDEM_F1452')) return;
+  props.setProperty('ORDEM_F1452', agora_());
+  const quem = { nome: 'Paulo (ordem de 24.12)', papel: 'admin' };
+  try {
+    bloquearPeriodo_(quem, { profissional: 'paulo', de: '2027-01-13', ate: '2027-01-13', motivo: 'Não atende' });
+    registrarAjuste_(quem, { acao: 'bloquearPeriodo', profissional: 'paulo', de: '2027-01-13', ate: '2027-01-13', motivo: 'Não atende' });
+    ['2027-01-06', '2027-01-20'].forEach(d => {
+      const m = modeloDoDia_(quem, { profissional: 'paulo', data: d });
+      if (!m.horarios.length) return;
+      abrirVagas_(quem, { profissional: 'paulo', vagas: m.horarios.map(x => ({ data: d, inicio: x[0], tipo: x[1] })) });
+      registrarAjuste_(quem, { acao: 'abrirVagas', profissional: 'paulo', de: d, ate: d });
+    });
+  } catch (e) { props.setProperty('ORDEM_F1452', 'falhou: ' + e.message); }
 }
 
 /* ---------------------------- Teste no editor ---------------------------- */

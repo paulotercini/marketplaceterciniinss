@@ -1,6 +1,6 @@
 ---
 name: segurado-especial-rural
-description: "Skill do segurado especial rural (art. 11, VII, Lei 8.213/91). Use SEMPRE que mencionar segurado especial, trabalhador rural, aposentadoria rural, aposentadoria por idade rural, economia familiar, boia-fria, CNPJ segurado especial, MEI rural, faturamento alto rural, notas fiscais segurado especial, descaracterização, módulo fiscal, autodeclaração rural, DAP, CAF, PRONAF, bloco de notas, Sintegra, SNCR, Ofício-Circular 46/2019, art. 106 Lei 8.213, art. 116 IN 128, prova rural, labor infantil rural, Tema 219 TNU, Enunciado 8 CRPS, período de graça segurado especial, Tema 348 TNU, Tema 629 STJ repropositura, Tema 327 TNU cônjuge, Enunciado 15 CRPS, art. 109 IN 128. Acionar AUTOMATICAMENTE com peticao-previdenciaria, documentos-comprobatorios-in128, perspectiva-genero-previdenciario quando envolver segurado especial ou atividade rural. Hub temático. NÃO use para aposentadoria especial por agente nocivo, BPC/LOAS ou incapacidade sem componente rural."
+description: "Skill do segurado especial rural (art. 11, VII, Lei 8.213/91). Use SEMPRE que mencionar segurado especial, trabalhador rural, aposentadoria rural, aposentadoria por idade rural, economia familiar, boia-fria, CNPJ segurado especial, MEI rural, faturamento alto rural, notas fiscais segurado especial, descaracterização, módulo fiscal, autodeclaração rural, DAP, CAF, PRONAF, bloco de notas, Sintegra, SNCR, Ofício-Circular 46/2019, art. 106 Lei 8.213, art. 116 IN 128, prova rural, labor infantil rural, Tema 219 TNU, Enunciado 8 CRPS, período de graça segurado especial, Tema 348 TNU, Tema 629 STJ repropositura, Tema 327 TNU cônjuge, Enunciado 15 CRPS, art. 109 IN 128. Acionar AUTOMATICAMENTE com peticao-previdenciaria, base-documentos-comprobatorios-in128, perspectiva-genero-previdenciario quando envolver segurado especial ou atividade rural. Hub temático. NÃO use para aposentadoria especial por agente nocivo, BPC/LOAS ou incapacidade sem componente rural."
 ---
 
 # Segurado Especial Rural — Regime Jurídico e Estratégia
@@ -120,41 +120,11 @@ Essas bases são as mesmas consultadas pelo INSS no procedimento de ratificaçã
 
 ## Labor infantil rural
 
-### Marco normativo
-
-O art. 11, VII, da Lei 8.213/91 não estabelece idade mínima para o segurado especial. A vedação constitucional ao trabalho infantil (art. 7º, XXXIII, CF) é norma de proteção ao menor, não podendo ser utilizada contra o segurado para negar direito previdenciário.
-
-### Precedentes
-
-**Tema 219/TNU**, explicitado no PUIL 5005824-38.2022.4.04.7111/RS (j. 18/11/2025), conforme o acervo TNU do MCP Iurisprudencia (auditoria 03/10/2026). Tese em três pontos. (1) Comprovação segue mesmos meios de prova dos demais segurados. (2) Exige-se participação efetiva e indispensabilidade (art. 11, §§1º e 6º). (3) Vedada negativa por fundamentação genérica ("infância sacrificada", "exploração de mão de obra").
-
-**ACP 5031617-51.2018.4.04.7100/RS + Portaria Conjunta INSS/PFE 7/2020.** INSS obrigado a reconhecer trabalho rural de menor de qualquer idade, desde que comprovado. Abrangência territorial do TRF4.
-
-**Enunciado 8 do CRPS (Resolução CRPS/MPS 12/2025).** Aceita cômputo de labor rural antes dos 12 anos. Na prática, o CRPS reconhece a partir de 7-8 anos com instrumentos ratificadores contemporâneos.
-
-**Ofício-Circular 46/2019.** Limite temporal de 7 anos e meio para ratificação por autodeclaração.
-
-### Estratégia
-
-Na via administrativa, invocar a Portaria Conjunta 7/2020 e o Enunciado 8. Na via judicial, fundamentar no Tema 219/TNU. Quando o CRPS negar período antes dos 8 anos, o recurso especial pode invocar o art. 109 da Portaria MPS 125/2026 (precedente judicial do Tema 219/TNU vincula argumentação, embora não vincule decisão).
-
----
+O trabalho rural do menor é computável com a mesma prova dos demais segurados, vedada a negativa genérica (Tema 219/TNU). Ler quando houver período anterior aos 12 anos. Detalhe em `references/PERIODO-DE-GRACA-E-LABOR-INFANTIL.md`.
 
 ## Período de graça
 
-**Tema 348/TNU** (PEDILEF 0504229-18.2022.4.05.8400/RN, Rel. Juiz Federal Neian Milhomem Cruz, afetação 14/12/2023, julgado em 14/05/2025, acórdão publicado 15/05/2025, trânsito em julgado 17/06/2025, por unanimidade). Tese firmada — "O segurado especial tem direito à prorrogação do período de graça por inatividade involuntária, aplicando-se por analogia o art. 15, §2º, da Lei nº 8.213/91."
-
-**Fundamento central do voto condutor.** A atividade dos segurados especiais guarda relação indissociável com questões climáticas e ambientais. Estiagem prolongada, enchentes, eventos extremos e degradação ambiental comprometem a produção rural, a pesca artesanal e o extrativismo, configurando "inatividade involuntária" análoga ao desemprego involuntário do segurado urbano.
-
-**Alcance da tese.** O Tema 348 amplia o conceito de "desemprego involuntário" do §2º para abranger a inatividade forçada por causas típicas do segurado especial, que não se insere na relação formal de emprego. A prorrogação é cumulável com o §1º (120 contribuições ou 120 meses de atividade rural sem interrupção), totalizando até 36 meses de período de graça.
-
-**Implicações práticas.** Segurado especial que parou de exercer atividade rural por motivo involuntário (seca, perda de safra, enchente, despejo, doença, degradação ambiental) mantém qualidade de segurado por pelo menos 12 meses, prorrogáveis por mais 12 com a comprovação da inatividade involuntária. Fundamental em pensão por morte e aposentadoria por idade quando o segurado parou antes de completar a idade mínima.
-
-**Prova da inatividade involuntária.** Declaração de Aptidão ao PRONAF ou CAF com registro de perda de safra. Laudo de defesa civil sobre evento climático. Certidão de órgão ambiental. Declaração de sindicato rural. Prova testemunhal isolada é admissível (Súmula 27/TNU combinada com Tema 1360/STJ). A expressão "inatividade involuntária" adotada pela TNU é mais ampla que "desemprego involuntário" e dispensa o registro em órgão do Ministério do Trabalho.
-
-**Resistência administrativa.** O INSS não incorporou administrativamente o Tema 348. Indeferimentos baseados na inaplicabilidade do §2º ao segurado especial devem ser combatidos por recurso ao CRPS (Enunciado 8 + art. 109 Portaria MPS 125/2026 para precedente judicial) ou mandado de segurança.
-
----
+A inatividade involuntária por causa climática ou ambiental prorroga o período de graça por analogia ao art. 15, § 2º (Tema 348/TNU). Ler quando o segurado parou a atividade antes do óbito, da incapacidade ou da idade. Detalhe em `references/PERIODO-DE-GRACA-E-LABOR-INFANTIL.md`.
 
 ## Indenização de tempo rural pós-31/10/1991
 
@@ -223,19 +193,19 @@ Enunciados 8 (labor infantil) e 15 (tempo especial) são as bases. Quando o INSS
 |----------|----------------|
 | Redigir petição | `peticao-previdenciaria` |
 | Segurada mulher | `perspectiva-genero-previdenciario` |
-| Orientar documentação | `documentos-comprobatorios-in128` |
+| Orientar documentação | `base-documentos-comprobatorios-in128` |
 | Carta de documentos ao cliente | `atendimento-respostas-padrao` (seção "Pedido de documentos ao cliente") |
 | Fundamentação jurisprudencial | `precedentes-previdenciarios` |
 | Indenizar contribuições pós-1991 | `indenizacao-contribuicoes-atraso` |
 | Verificar Tema 1124/STJ | `tema-1124-instrucao-administrativa` |
 | PPP de empregador rural | `auditoria-ppp` |
 | Mandado de segurança contra INSS | `ms-competencia-autoridade-coatora` |
-| Recurso ao CRPS | `recurso-especial-crps`, `admissibilidade-relevacao-crps` |
+| Recurso ao CRPS | `recursos-superiores-crps`, `admissibilidade-barreiras-crps` |
 | Repropositura após improcedência | Tema 629/STJ (nesta skill) + `tema-1124-instrucao-administrativa` |
-| Acerto de CNIS rural | `inss-rac-formularios` + `indicadores-cnis` |
+| Acerto de CNIS rural | `base-cnis-acerto-indicadores` |
 | Triagem de caso novo | `triagem-caso-novo` (roteia para cá se detectar segurado especial) |
 | Descaracterização → CI rural | `contribuinte-individual-in128` (quando produtor migra para CI pelo art. 90, I, IN 128) |
-| Tutela de urgência | `regras-tutela-urgencia` |
+| Tutela de urgência | `base-cpc-tutela-provisoria-previdenciaria` |
 | Especificação de provas | `especificacao-provas` |
 
 ---
@@ -274,16 +244,8 @@ Entram só os documentos em nome do cliente e do imóvel da tese, e nenhum docum
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
+## Três pilares
 
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
-
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

@@ -1,6 +1,6 @@
 ---
 name: base-revisao-teto-buraco-negro-verde
-description: "Revisão do teto previdenciário, buraco negro e buraco verde, com aplicação das ECs 20/1998 e 41/2003, Tema 76 STF (RE 564.354), revisão do art. 26 da Lei 8.870/1994 e revisão pelo art. 144 da Lei 8.213/91. Use SEMPRE que mencionar revisão do teto, aplicação do teto previdenciário, limitador de RMI, buraco negro (outubro 1988 a abril 1991), buraco verde (março 1994 a fevereiro 1997), art. 144 Lei 8.213/91, art. 26 Lei 8.870/1994, Tema 76 STF, RE 564.354, EC 20/1998, EC 41/2003, readequação ao novo teto, RMI glosada pelo teto, salário de benefício limitado, valores acima do teto, revisão do teto aposentadorias, integração teto pensão por morte, teto após reforma, decadência revisão teto, prescrição parcelas teto. Cruza com decadencia-revisao-previdenciaria, peticao-previdenciaria, revisao-peticao, base-calculo-rmi-ec103 e precedentes-previdenciarios."
+description: "Revisão do teto previdenciário, buraco negro e buraco verde, com aplicação das ECs 20/1998 e 41/2003, Tema 76 STF (RE 564.354), revisão do art. 26 da Lei 8.870/1994 e revisão pelo art. 144 da Lei 8.213/91. Use SEMPRE que mencionar revisão do teto, aplicação do teto previdenciário, limitador de RMI, buraco negro (outubro 1988 a abril 1991), buraco verde (março 1994 a fevereiro 1997), art. 144 Lei 8.213/91, art. 26 Lei 8.870/1994, Tema 76 STF, RE 564.354, EC 20/1998, EC 41/2003, readequação ao novo teto, RMI glosada pelo teto, salário de benefício limitado, valores acima do teto, revisão do teto aposentadorias, integração teto pensão por morte, teto após reforma, decadência revisão teto, prescrição parcelas teto."
 ---
 
 # Revisão do Teto Previdenciário (Buraco Negro e Buraco Verde)
@@ -69,19 +69,7 @@ Sexto, aferir vantagem concreta. Protocolar requerimento administrativo (Tema 11
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
-
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
-
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
-
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -125,3 +113,7 @@ IBDP, defesa do teto revisado.
 ## O que NÃO está nesta skill
 
 RVT está em `base-revisao-vida-toda-rvt`. Revisão do IRSM está em `base-revisao-irsm-fevereiro-1994`. Melhor benefício do art. 29 II está em `base-revisao-art29-melhor-beneficio`. Reajustes ORTN/OTN estão em `base-revisao-reajuste-ortn-otn`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

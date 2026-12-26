@@ -1,6 +1,6 @@
 ---
 name: contribuinte-individual-in128
-description: "Hub do contribuinte individual na IN 128/2022. Taxonomia art. 90 (41 espécies, 4 blocos), matrizes probatórias arts. 94-95, validação CNIS art. 92, encerramento art. 93, eSocial art. 97, exceções indenização art. 103, barreira óbito art. 106. Use SEMPRE que mencionar contribuinte individual, CI, autônomo, prestador de serviço, empresário individual, sócio administrador, MEI, médico-residente, cartorário, ministro religioso, motorista app, taxista, cooperado, síndico, profissional liberal, art. 90 92 93 94 95 97 98 99 103 106 IN 128, enquadramento CI, encerramento atividade CNIS, presunção continuidade CI, dossiê empresário, plano B prestador, filiação retroação DIC, zona indenização regência, retenção presumida Lei 10.666, contrato social. Acionar com indenizacao-contribuicoes-atraso, cnis-acerto-indicadores, contribuicoes-complementacao-ec103, documentos-comprobatorios-in128, peticao-previdenciaria, triagem-caso-novo. NÃO use para segurado especial, empregado CLT ou facultativo."
+description: "Hub do contribuinte individual na IN 128/2022. Taxonomia art. 90 (41 espécies, 4 blocos), matrizes probatórias arts. 94-95, validação CNIS art. 92, encerramento art. 93, eSocial art. 97, exceções indenização art. 103, barreira óbito art. 106. Use SEMPRE que mencionar contribuinte individual, CI, autônomo, prestador de serviço, empresário individual, sócio administrador, MEI, médico-residente, cartorário, ministro religioso, motorista app, taxista, cooperado, síndico, profissional liberal, art. 90 92 93 94 95 97 98 99 103 106 IN 128, enquadramento CI, encerramento atividade CNIS, presunção continuidade CI, dossiê empresário, plano B prestador, filiação retroação DIC, zona indenização regência, retenção presumida Lei 10.666, contrato social. Acionar com indenizacao-contribuicoes-atraso, base-cnis-acerto-indicadores, contribuicoes-complementacao-ec103, base-documentos-comprobatorios-in128, peticao-previdenciaria, triagem-caso-novo. NÃO use para segurado especial, empregado CLT ou facultativo."
 ---
 
 # Contribuinte Individual — IN 128/2022
@@ -55,33 +55,15 @@ Para a matriz completa cruzando subcategoria × era temporal, ler `references/MA
 
 ### As 4 eras
 
-**Era 1 — Pré-Lei 9.876 (até novembro/1999).** Comprovação baseada no status jurídico. Para empresários, bastam atos constitutivos (contrato social, alteração, baixa). A existência legal da empresa presume a atividade. Para profissionais liberais, inscrição em conselho de classe + documentos contemporâneos. Para prestadores a empresas, contrato ou RPA. Para motoristas/condutores, CNH + certificado de propriedade/arrendamento + documentos contemporâneos.
-
-**Era 2 — Transição (novembro/1999 a março/2003).** A Lei 9.876/1999 unificou as categorias. Para empresários, a continuidade do exercício passa a ser condicionada ao recebimento financeiro (art. 92, §1º). A regra especial é que, a partir de 29/11/1999, o empresário somente será segurado obrigatório no mês exato em que receber remuneração comprovada da empresa. Para prestadores, mantém-se contrato/RPA.
-
-**Era 3 — Lei 10.666/03 (abril/2003 até eSocial) — Retenção Presumida.** A responsabilidade pelo recolhimento transfere-se para a empresa contratante (art. 4º, Lei 10.666/03). Para prestadores a empresas, o comprovante passa a exigir CNPJ, valor pago e valor retido. Para empresários, a comprovação passa a ser documental sobre o repasse, exigindo DIRPF ou comprovante de pró-labore. Para médico-residente, a responsabilidade de recolhimento é da empresa (instituição de ensino).
-
-**Era 4 — eSocial.** Eventos eletrônicos enviados pela empresa são acatados automaticamente pelo CNIS. Prestadores comprovam via recibos do eSocial. Conflitos resolvidos pelo art. 97.
+A prova muda em 29/11/1999 (Lei 9.876), em 04/2003 (Lei 10.666) e com o eSocial. Ler a era de cada período do caso. Detalhe em `references/MATRIZ-PROBATORIA-POR-ERA.md`.
 
 ### Dossiê probatório do empresário (art. 94, V)
 
-Até 28/11/1999, o "império do contrato social" prevalece. Comprovação baseada exclusivamente nos atos constitutivos (constituição, alteração, baixa). O alvo é a atuação na gestão, direção ou com retirada documentada de pró-labore. A existência legal da empresa presume a atividade.
-
-A partir de 29/11/1999, a "exigência da remuneração" se impõe. A continuidade do exercício fica estritamente condicionada ao recebimento financeiro. Exige documentos contemporâneos que comprovem recebimento de remuneração (pró-labore ou distribuição tributável). A partir de abril/2003, com a Lei 10.666/03, a comprovação passa a ser documental sobre o repasse, exigindo DIRPF ou comprovante de pró-labore.
+Até 28/11/1999 bastam os atos constitutivos. Depois, exige-se prova da remuneração. Detalhe em `references/MATRIZ-PROBATORIA-POR-ERA.md`.
 
 ### Plano B probatório para prestadores de serviço (art. 94, §7º)
 
-Quando o recibo original não existe (período anterior ao eSocial), há caminho alternativo.
-
-O caminho ideal é apresentar documentos contemporâneos (contrato, RPA, recibo com retenção, DIRPF da época).
-
-O caminho alternativo exige declaração fornecida pela empresa devidamente assinada, com requisitos cumulativos. A declaração deve conter identificação completa do contratante (CNPJ), identificação do prestador (CPF), discriminação mensal dos valores pagos, valores de base de cálculo e desconto, e afirmação expressa de extração de registros existentes.
-
-A declaração deve vir acompanhada de elemento corroborador, consistente em prova de depósitos ou transferências bancárias da época.
-
-**ALERTA OPERACIONAL** — A apresentação de declaração isolada (sem o elemento corroborador) dispara obrigatoriamente a emissão de Pesquisa Externa pelo INSS para confirmar os registros físicos e contábeis (art. 94, §8º). O advogado deve antecipar essa exigência e já instruir o requerimento com os extratos bancários corroborativos.
-
----
+Sem o recibo, usa-se declaração da empresa com extrato bancário da época. A declaração isolada gera pesquisa externa. Detalhe em `references/MATRIZ-PROBATORIA-POR-ERA.md`.
 
 ## 3. ENGENHARIA DO CNIS — Arts. 91, 92 e 93
 
@@ -215,8 +197,8 @@ A segurança jurídica do contribuinte individual exige o mapeamento simultâneo
 
 - **indenizacao-contribuicoes-atraso** — para cálculo de indenização, depósito judicial, carência com recolhimento em atraso, Temas 609 e 1103 STJ
 - **contribuicoes-complementacao-ec103** — para complementação, agrupamento e utilização de excedente pós-EC 103
-- **cnis-acerto-indicadores** — para indicadores do CNIS e formulários RAC
-- **documentos-comprobatorios-in128** — para documentação geral perante o INSS
+- **base-cnis-acerto-indicadores** — para indicadores do CNIS e formulários RAC
+- **base-documentos-comprobatorios-in128** — para documentação geral perante o INSS
 - **pensao-por-morte** — quando envolver barreira do óbito (art. 106) em caso de pensão
 - **peticao-previdenciaria** — para redação de petições envolvendo CI
 - **triagem-caso-novo** — roteamento de casos novos envolvendo CI
@@ -266,16 +248,8 @@ Três cuidados. Primeiro, não aceitar recusa de cômputo em aposentadoria progr
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
+## Três pilares
 
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
-
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

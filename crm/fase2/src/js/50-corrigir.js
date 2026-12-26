@@ -6,12 +6,13 @@
 const COR_TIPO = {inss:"prot", crps:"nup", cnj:"proc"};
 const COR_ROT = {arquivar:"Arquivado", mover:"Movido a outro caso", cliente:"Levado a outro cliente", retirar:"Retirado do caso",
   juntar:"Juntado ao principal", separar:"Separado em cartão próprio", principal:"Tornado principal", duplicado:"Duplicado retirado",
-  advogado:"Marcado como de outro advogado", ignorar:"Ignorado", corrigir:"Número corrigido"};
+  advogado:"Marcado como de outro advogado", ignorar:"Ignorado", corrigir:"Número corrigido",
+  servico:"Serviço corrigido", andamento:"Andamento levado a outro protocolo"};
 const corMarca = (k, pref, tipo, d) => ((k && k.arquivados)||{})[`${pref}:${tipo}:${d}`] || null;
 // o andamento do protocolo ou do recurso marcado como de outro advogado não move etapa nem gera aviso (01-prazos)
 function corAlheio(k, a){
   const o = String((a && a.origem_id)||"");
-  if(a.origem==="pat"){ const d = (o.match(/:(\d{6,})/)||[])[1]; return !!(d && corMarca(k, "adv", "prot", d)); }
+  if(a.origem==="pat"){ const d = protDoAnd(k, a); return !!(d && corMarca(k, "adv", "prot", d)); }
   if(a.origem==="crps") return !!corMarca(k, "adv", "nup", o.split("|")[0]);
   return false;
 }
@@ -106,10 +107,16 @@ async function corRetirar(id, aba, d, acao="retirar"){
   await corFeito(k, {acao, ...it}, `${fmtNum(t, d)} ${acao==="ignorar" ? "ignorado" : "retirado do caso"}`);
 }
 // Mover (outro caso do cliente) e Cliente (caso de outro cliente) usam o moverNumero da organização dos casos (F220)
+// F1495 · os outros casos do cliente a que o número pode ir: os abertos e os encerrados, sem o fundido nem o excluído
+// (o processo do e-SAJ estava num caso de isenção do imposto de renda, e o caso dele era outro; pedido do Paulo, 26.12.2026)
+const corDestinos = k => (D.casosDoCliente.get(k.cliente_id)||[]).filter(x=>x.id!==k.id && !x.excluido && !(x.arquivados||{}).fundido)
+  .sort((a,b)=>(a.fase==="encerrado")-(b.fase==="encerrado"));
+// o botão Caso de cada cartão do processo, ao lado de Detalhes: para quem pode mover e com outro caso do cliente
+const corPodeLevar = k => typeof podeExcluir==="function" && podeExcluir() && corDestinos(k).length>0;
 function corMover(id, aba, d){
   const k = corCaso(id), t = COR_TIPO[aba]; if(!k || !t) return;
-  const ks = (D.casosDoCliente.get(k.cliente_id)||[]).filter(x=>x.id!==k.id && x.fase!=="encerrado");
-  if(!ks.length) return aviso("O cliente não tem outro caso aberto. Use Cliente ou Retirar.");
+  const ks = corDestinos(k);
+  if(!ks.length) return aviso("O cliente não tem outro caso. Use Cliente ou Retirar no Detalhes.");
   caixa(`<h3 style="margin:0 0 6px">Mover ${esc(fmtNum(t, d))}</h3><p class="meio-sub">Escolha o caso de destino. Os andamentos, os documentos e as tarefas vão junto.</p>
     <div class="esp-lista">${ks.map(x=>`<button class="esp-it" onclick="corLevar('${k.id}','${aba}','${d}','${x.id}','mover')">${esc(rotCurtoCaso(x))}</button>`).join("")}</div>`);
 }
@@ -204,6 +211,8 @@ async function corReverter(id, em){
   else if(acao==="separar") await corGravar(k, {ronda:{...(k.ronda||{}), subs_desfeitos:[...new Set([...(((k.ronda||{}).subs_desfeitos)||[]), it.chave])]}});
   else if(acao==="principal" && it.antes){ const p = processosDoCaso(k).find(x=>soDig(x.numero)===it.antes); if(p) await salvarProcessos(id, processosDoCaso(k), p.numero); }
   else if(acao==="corrigir"){ await corTirar(k, tipo, it.novo, false); await corDevolver(k, it); }
+  else if(acao==="servico") await corTrilhaMapa(k, "serv_prot", d, it.mao0);
+  else if(acao==="andamento") await corTrilhaMapa(k, "ands_prot", it.aid, it.mao0);
   // o número devolvido volta a ser o principal, se era antes da correção
   if(acao!=="principal" && it.antes && soDig(k.processo)!==it.antes){ const p = processosDoCaso(k).find(x=>soDig(x.numero)===it.antes); if(p) await salvarProcessos(id, processosDoCaso(k), p.numero); }
   await corGravar(k, {ronda:{...(k.ronda||{}), correcoes:corHist(k).filter(x=>x.em!==em)}});
@@ -222,7 +231,7 @@ function corPainel(k, aba, x, sub){
   const t = COR_TIPO[aba], d = x.d; if(!t || !d) return "";
   const adm = typeof podeExcluir==="function" && podeExcluir(), id = k.id;
   const b = (f, rot, frase) => `<button type="button" class="db-bt" onclick="${f}" title="${esc(frase)}"><span aria-hidden="true">${rot}</span><span class="sr-only">${esc(frase)}</span></button>`;
-  const outros = (D.casosDoCliente.get(k.cliente_id)||[]).some(y=>y.id!==id && y.fase!=="encerrado");
+  const outros = corDestinos(k).length>0;
   const mesmos = processosDaFase(k, aba).filter(y=>y.d!==d).length;
   const desf = ((k.ronda||{}).subs_desfeitos||[]).filter(c=>c.startsWith(d+"|"));
   const adv = !!corMarca(k, "adv", t, d) || (t==="proc" && processosDoCaso(k).some(p=>soDig(p.numero)===d && !p.nosso));
@@ -237,11 +246,58 @@ function corPainel(k, aba, x, sub){
     mesmos ? b(`corRetirar('${id}','${aba}','${d}','duplicado')`, "Duplicado", "Cartão repetido: retirar este número e manter os andamentos no caso") : "",
     adv ? "" : b(`corAdvogado('${id}','${aba}','${d}')`, "Advogado", "Processo de outro advogado: apenas acompanhar"),
     b(`corRetirar('${id}','${aba}','${d}','ignorar')`, "Ignorar", "Não previdenciário ou sem interesse: parar de acompanhar"),
-    adm ? b(`corCorrigir('${id}','${aba}','${d}')`, "Corrigir", "Corrigir o número cadastrado") : ""].filter(Boolean).join("");
-  const hist = corHist(k).filter(h=>h.d===d || h.novo===d).slice(0, 5);
+    adm ? b(`corCorrigir('${id}','${aba}','${d}')`, "Corrigir", "Corrigir o número cadastrado") : "",
+    t==="prot" ? b(`corServico('${id}','${d}')`, "Serviço", "Corrigir o serviço (espécie) que o cartão mostra") : "",
+    t==="prot" && telasPat(k).length>1 ? b(`corAndamentos('${id}','${d}')`, "Andamentos", "Levar um andamento ao cartão do protocolo certo") : ""].filter(Boolean).join("");
+  const hist = corHist(k).filter(h=>h.d===d || h.novo===d || h.de===d).slice(0, 5);
   return `<div class="db-pn cor-pn" role="region" aria-label="Corrigir ${esc(x.id)}"><h4>Corrigir</h4><div class="db-bts">${bts}</div>
     ${hist.length ? `<ul class="cor-hist">${hist.map(h=>{ const co = D.colPorId && D.colPorId.get(h.por);
       return `<li>${esc(COR_ROT[h.acao]||h.acao)} · ${co ? esc(co.nome)+" · " : ""}${fmtTS(h.em)} <button type="button" class="btn-mini" onclick="corReverter('${id}','${escJs(h.em)}')" title="Reverter esta correção">Reverter</button></li>`; }).join("")}</ul>` : ""}</div>`;
+}
+
+// F1451 · o Paulo corrige no CRM o serviço do cartão e o protocolo de cada andamento do PAT (pedido de 24.12.2026).
+// As correções ficam em casos.trilha (serv_prot e ands_prot), que a coleta da extensão não grava; nada é apagado.
+async function corTrilhaMapa(k, campo, chave, valor){
+  const t = trilhaDe(k), m = {...(t[campo]||{})};
+  if(valor) m[chave] = valor; else delete m[chave];
+  await corGravar(k, {trilha:{...t, [campo]:m}});
+}
+function corServico(id, d){
+  const k = corCaso(id); if(!k) return;
+  const mao = ((trilhaDe(k).serv_prot)||{})[d], pat = (Object.values(k.pat||{}).find(b=>b && soDig(b.protocolo)===d)||{}).nomeServico || "";
+  caixa(`<h3 style="margin:0 0 6px">Serviço do protocolo ${esc(d)}</h3>
+    <p class="meio-sub">O PAT informa: ${esc(pat || "sem serviço")}. O texto abaixo passa a ser o título do cartão.</p>
+    <input id="cor-serv" value="${esc(mao || pat)}" style="width:100%" aria-label="Serviço do protocolo" autofocus>
+    <div class="adr-modal-bts">${mao ? `<button type="button" class="btn-rap" onclick="corServicoOk('${id}','${d}',true)" title="Voltar ao serviço informado pelo PAT">Automático</button>` : ""}<button type="button" class="btn-rap forte" onclick="corServicoOk('${id}','${d}')">Gravar</button></div>`);
+}
+async function corServicoOk(id, d, auto){
+  const k = corCaso(id); if(!k) return;
+  const mao0 = ((trilhaDe(k).serv_prot)||{})[d] || null, novo = auto ? null : (document.getElementById("cor-serv").value||"").trim() || null;
+  fecharCaixa(); if(novo===mao0) return;
+  await corTrilhaMapa(k, "serv_prot", d, novo);
+  await corFeito(k, {acao:"servico", tipo:"prot", d, mao0, novo}, novo ? `Serviço do cartão: ${novo}` : "Serviço do cartão: o do PAT");
+}
+// os andamentos do PAT do caso, cada um com o protocolo a que pertence; trocar leva o andamento ao outro cartão
+function corAndamentos(id, d){
+  const k = corCaso(id); if(!k) return;
+  const ps = telasPat(k).map(b=>soDig(b.protocolo)), mao = (trilhaDe(k).ands_prot)||{};
+  const ands = andsDoCaso(k).filter(a=>a.origem==="pat" && !a.excluir)
+    .sort((a,b)=>dataDoDb(a)<dataDoDb(b)?1:-1);
+  const lin = a=>{ const p = protDoAnd(k, a);
+    return `<li class="jc-lin"><span class="jc-nome"><b>${esc(dataSP(dataDoDb(a)))}</b> ${esc(String(a.texto||"").slice(0,160))}</span>
+      <select aria-label="Protocolo do andamento" onchange="corAndamentoOk('${id}','${escJs(a.id)}',this.value)">
+      ${ps.map(x=>`<option value="${x}"${x===p ? " selected" : ""}>${esc(servicoPat(k, x) || "Protocolo")} · ${x}</option>`).join("")}
+      ${mao[a.id] ? `<option value="">Automático</option>` : ""}</select></li>`; };
+  caixa(`<h3 style="margin:0 0 6px">Andamentos do INSS</h3><p class="meio-sub">Escolha o protocolo de cada andamento. O andamento passa ao cartão do protocolo escolhido; a coleta seguinte respeita a escolha.</p>
+    <ul class="jc-lista">${ands.map(lin).join("") || `<li class="meio-sub">Sem andamentos do PAT.</li>`}</ul>
+    <div class="adr-modal-bts"><button type="button" class="btn-rap" onclick="fecharCaixa()">Fechar</button></div>`);
+}
+async function corAndamentoOk(id, aid, p){
+  const k = corCaso(id); if(!k) return;
+  const a = andsDoCaso(k).find(x=>x.id===aid), mao0 = ((trilhaDe(k).ands_prot)||{})[aid] || null, de = protDoAnd(k, a);
+  await corTrilhaMapa(k, "ands_prot", aid, p || null);
+  fecharCaixa();
+  await corFeito(k, {acao:"andamento", tipo:"prot", d:p || protDoAnd(k, a), de, aid, mao0}, p ? `Andamento levado ao protocolo ${p}` : "Andamento: protocolo automático");
 }
 
 // as listas Processos soltos e Ignorados: os números retirados de algum caso, de todo o escritório, com Reverter

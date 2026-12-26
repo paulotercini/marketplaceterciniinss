@@ -78,7 +78,7 @@ async function rodar(nav, porta, cargo) {
   const r2 = t.andamentos.find(a => /conferir o CNIS/.test(a.texto || "")), tf2 = r2 && t.andamento_tarefas.find(x => x.andamento_id === r2.id);
   conf(`${R}: @ na anotação rápida atribui a tarefa a quem foi citado`, tf2 && tf2.colaborador_id === PAULO
     && String(tf2.lembrar_em).slice(0, 10) === (cargo === "recepcao" ? iso(0) : "2027-01-20"));
-  conf(`${R}: @ na anotação rápida avisa a pessoa`, t.mencoes.some(m => m.para_id === PAULO && m.de_id === COL));
+  conf(`${R}: @ na anotação rápida não cria menção (F1483)`, !t.mencoes.some(m => m.para_id === PAULO && m.de_id === COL));
   await rapida(p, p.CLI2, `Sem caso, anotada pela ${R}.`);
   const nt = ((t.clientes.find(c => c.id === p.CLI2).campos || {}).atendimento || []).find(n => /Sem caso/.test(n.texto));
   conf(`${R}: anotação na unidade (cliente sem caso) fica na ficha com o autor`, nt && nt.autor_id === COL && nt.distribuida && nt.distribuida.unidade);
@@ -112,7 +112,7 @@ async function rodar(nav, porta, cargo) {
     conf("advogado: a unidade sem + Tarefa (F1430)", await p.pg.evaluate(() => typeof novaTarefaUnidade === "undefined"));
   }
   // F1322 · o nível 3 mantém o que o nível 2 tinha no menu
-  conf(`${R}: menu com Clientes, Importante e as listas dos processos`, await p.pg.evaluate(() => ["clientes","importante","mencoes","agendaq","whatsapp",...LISTAS_FIXAS.filter(x => x !== "fase:marcos")].every(x => listasDoColab().includes(x))
+  conf(`${R}: menu com Clientes, Importante e as listas dos processos`, await p.pg.evaluate(() => ["clientes","importante","agendaq","whatsapp",...LISTAS_FIXAS.filter(x => x !== "fase:marcos")].every(x => listasDoColab().includes(x))
     && !!document.querySelector('.lista-item[data-v="clientes"]')));
   conf(`${R}: sem erro de página`, !p.erros.length); if (p.erros.length) console.log(p.erros.slice(0, 3));
   await p.ctx.close();

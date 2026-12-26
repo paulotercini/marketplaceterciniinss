@@ -1,6 +1,6 @@
 ---
 name: base-honorarios-contratuais-cobranca
-description: "Honorários contratuais e cobrança de clientes em advocacia previdenciária pró-segurado, distintos de honorários de sucumbência. Use SEMPrE que mencionar honorários contratuais, contrato de honorários advocatícios, cobrança de cliente, lista 💵 Pagamentos, Microsoft To Do Pagamentos, percentual sobre atrasados, percentual sobre mensalidade, honorários ad exitum, honorários iniciais, honorários por etapa, parcelamento de honorários, inadimplência cliente, distrato com cliente, retenção de documentos por inadimplência, ação de cobrança honorários, execução honorários OAB, retenção art 22 EAOAB, contrato escrito advocatício, honorários em RPV, destaque de honorários no precatório, antecipação cliente, cobrança preventiva, lembrete de pagamento, código de ética OAB cobrança. Cruza com base-cpc-honorarios-sucumbencia-previdenciaria, base-cumprimento-sentenca-rpv-precatorio, base-canais-falabr-corregedoria-cgu e base-aposentadoria-futura-pipeline."
+description: "Honorários contratuais e cobrança de clientes em advocacia previdenciária pró-segurado, distintos de honorários de sucumbência. Use SEMPrE que mencionar honorários contratuais, contrato de honorários advocatícios, cobrança de cliente, lista 💵 Pagamentos, Microsoft To Do Pagamentos, percentual sobre atrasados, percentual sobre mensalidade, honorários ad exitum, honorários iniciais, honorários por etapa, parcelamento de honorários, inadimplência cliente, distrato com cliente, retenção de documentos por inadimplência, ação de cobrança honorários, execução honorários OAB, retenção art 22 EAOAB, contrato escrito advocatício, honorários em RPV, destaque de honorários no precatório, antecipação cliente, cobrança preventiva, lembrete de pagamento, código de ética OAB cobrança."
 ---
 
 # Honorários Contratuais e Cobrança de Clientes
@@ -142,16 +142,10 @@ EAOAB (Lei 8.906/1994), arts. 22 a 26, fundamento dos honorários.
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
+**Skills relacionadas.** `base-aposentadoria-futura-pipeline`.
 
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
+## Três pilares
 
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+O texto que sai daqui demonstra cada afirmação com a prova ou a norma. Ele convence porque começa pela conclusão e pela providência, na linguagem de quem lê, conforme o `PADRAO-DE-ESCRITA.md` da `base-protocolo-operacional-escritorio`. A língua se confere pela `revisao-gramatical`.

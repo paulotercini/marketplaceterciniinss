@@ -1397,3 +1397,55 @@ console.log("F1202 ok");
   assert.equal(tm("Quais são as regras para aposentar por idade?"), false);
   console.log("F1327 ok");
 }
+{
+  // F1454 · felicitação de fim de ano deixa resposta pronta para um clique
+  const { soFelicitacao, nomeDaConversa, respostaFesta, festaJaRespondida, caiNoF893, guardaSaida, temVariavel } = await import("../../zap_plantao/index.ts");
+  const e = (texto, extra = {}) => ({ direcao: "entrada", por_bot: false, tipo: "texto", texto, momento: "2026-12-24T12:00:00Z", ...extra });
+  const s = (texto, por_bot = false) => ({ direcao: "saida", por_bot, tipo: "texto", texto, momento: "2026-12-20T12:00:00Z" });
+  assert.equal(soFelicitacao([e("Feliz Natal Dr. Paulo! 🎄 Que Deus abençoe sua família")]), "natal");
+  assert.equal(soFelicitacao([e("Boa noite"), e("Feliz Ano Novo! Um próspero 2027")]), "ano");
+  assert.equal(soFelicitacao([e("Feliz Natal e próspero Ano Novo")]), "festas");
+  assert.equal(soFelicitacao([e("Feliz natal! Doutor, e a minha perícia?")]), null, "felicitação com pergunta segue o atendimento");
+  assert.equal(soFelicitacao([e("Feliz Natal, preciso marcar um atendimento")]), null);
+  assert.equal(soFelicitacao([e("Bom dia")]), null);
+  assert.equal(soFelicitacao([e("Feliz Natal"), s("Feliz Natal!")]), null, "só o último bloco do cliente conta");
+  assert.equal(soFelicitacao([e("Feliz Natal a todos", { encaminhada: 5 })]), null, "corrente encaminhada não");
+  assert.equal(nomeDaConversa([s("*Dr. Paulo:*\n\nBom dia, Dona Maria! Tudo certo"), s("Olá, Maria"), s("Bom dia, Dona Maria")], "Maria"), "Dona Maria");
+  assert.equal(nomeDaConversa([s("Bom dia, Zezinho")], "José"), "José", "diminutivo não");
+  assert.equal(nomeDaConversa([s("Olá, João", true)], ""), "", "mensagem do robô não ensina o tratamento");
+  const t = respostaFesta("natal", "Dona Maria", "abc");
+  assert.ok(/Dona Maria/.test(t) && /Natal/.test(t) && !/golpe|servi[cç]o|\bIA\b/.test(t), t);
+  assert.ok(!/,\s*[!.]|^,/.test(respostaFesta("ano", "", "x")), "sem nome não sobra vírgula");
+  for (const k of ["natal", "ano", "festas"]) for (const sem of ["a", "b", "c", "d"]) assert.match(respostaFesta(k, "", sem), /^[A-Z]/);
+  assert.ok(!/autom[aá]tica/i.test(t), "sem a linha (Paulo, 24.12)");
+  // F1456 · o envio sem clique traz só os textos do Paulo, sem assinatura, e passa pelas guardas
+  for (const k of ["natal", "ano", "festas"]) for (const n of ["Dona Maria", ""]) for (const sem of ["a", "b"]) {
+    const a = respostaFesta(k, n, sem);
+    assert.ok(/^(Feliz|Boas festas)/.test(a) && !/agradec|carinho|autom[aá]tica|golpe|Paulo|\bDra?\b|obrigad|\beu\b/i.test(a) && !/,\s*!/.test(a), a);
+    assert.ok(!guardaSaida(a, false) && !temVariavel(a) && !caiNoF893("responder", { acao: "responder", resposta: a, assunto: "felicitação" }, { mensagens: [e("Feliz Natal")] }), a);
+  }
+  assert.equal(festaJaRespondida([s("Feliz Natal!", true)], new Date("2026-12-20T20:00:00Z")), true);
+  assert.equal(festaJaRespondida([s("Feliz Natal!", true)], new Date("2026-12-24T20:00:00Z")), false);
+  assert.equal(festaJaRespondida([s("Um feliz natal para o senhor")], new Date("2026-12-20T20:00:00Z")), false, "voto da equipe não cala a resposta (F1459)");
+  // F1462 · o tratamento do escritório, em qualquer ordem da saudação
+  const au = (t) => ({ ...s(t), tipo: "audio" });
+  assert.equal(nomeDaConversa([au("Seu Tese, boa tarde, tudo bem?")], "Teste"), "Seu Teste", "do áudio, só o tratamento");
+  assert.equal(nomeDaConversa([au("Seu Tese, boa tarde")], ""), "", "nome de áudio transcrito não");
+  assert.equal(nomeDaConversa([s("Sr. Teste, boa tarde! Tudo bem?"), s("*Dr. Paulo:*\n\nBom dia Sr. Teste"), s("Olá, Teste!"), au("Seu Tese, bom dia")], "Teste"), "Sr. Teste");
+  assert.equal(nomeDaConversa([s("Boa noite, dona Maria Helena!"), s("Senhor José, bom dia"), s("Senhor José, bom dia")], "Maria"), "Dona Maria Helena", "a pessoa da ficha");
+  assert.equal(nomeDaConversa([s("Boa tarde, Maria"), s("Boa tarde, Maria!"), s("Boa tarde, Maria!"), s("Dona Maria, bom dia")], ""), "Maria", "o uso dominante");
+  for (const t of ["Bom dia! Tudo bem?", "Boa tarde, tudo bem?", "Olá, bom dia", "Obrigado, boa noite", "Bom dia, Doutor Marcos avisou"]) assert.equal(nomeDaConversa([s(t)], ""), "", t);
+  assert.equal(respostaFesta("natal", "Sr. Teste"), "Feliz Natal, Sr. Teste! Muita paz, saúde e alegria para você e sua família.");
+  const { textoDeSaida } = await import("../../zap_plantao/index.ts");
+  for (const n of ["Sr. Teste", "Dona Maria"]) { const f = respostaFesta("natal", n); assert.equal(textoDeSaida(f, [], true), f, "o tratamento chega ao cliente"); }
+  assert.equal(textoDeSaida("Bom dia, Dona Maria!", [], false), "Bom dia, Maria!", "no texto da IA o corte segue");
+  // F1463 · o tratamento do escritório nas demais respostas
+  const sai = (t, c) => textoDeSaida(t, [], false, c);
+  assert.equal(sai("Boa noite, Teste! Recebemos o documento.", "Sr. Teste"), "Boa noite, Sr. Teste! Recebemos o documento.");
+  assert.equal(sai("Sr. Teste, boa noite! Tudo bem?", "Sr. Teste"), "Sr. Teste, boa noite! Tudo bem?", "sem dobrar");
+  assert.equal(sai("Bom dia, Fatima! Recebemos. Obrigado, Fatima.", "Dona Fátima"), "Bom dia, Dona Fátima! Recebemos. Obrigado.", "uma vez, com ou sem acento");
+  assert.equal(sai("Bom dia, Maria!", "Dona Maria Helena"), "Bom dia, Dona Maria Helena!");
+  assert.equal(sai("Bom dia, José! O Dr. Marcos responderá.", "Sr. Marcos"), "Bom dia, José! O Dr. Marcos responderá.", "outra pessoa não muda");
+  assert.equal(sai("Bom dia, Dona Maria!", "Maria"), "Bom dia, Maria!", "sem tratamento no histórico, a regra anterior");
+  console.log("F1454 e F1455 ok");
+}

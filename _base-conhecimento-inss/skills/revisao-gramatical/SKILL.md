@@ -1,0 +1,133 @@
+---
+name: revisao-gramatical
+description: "Revisão gramatical e de sentido do texto em português do escritório. Confere a ligação entre parágrafos, a frase completa, a ambiguidade, a vírgula, a crase, a concordância, a regência e os vícios de linguagem. Use SEMPRE em todo texto em português, na passada final de petição, recurso, parecer, relatório e mensagem a cliente e na resposta de chat, e quando pedir corrija este texto, revise o português, confira a gramática, a vírgula ou a crase, tire a ambiguidade ou ligue os parágrafos. Complementa a peticao-previdenciaria e a base-revisao-peticao-aprofundada, sem alterar tese, fato, número ou pedido."
+---
+
+# Revisão gramatical e de sentido
+
+O manual `peticao-previdenciaria/references/ESTILO-MODELO.md` decide o que dizer e em que estilo. Esta skill confere **se a língua está correta e se o texto faz sentido**. Em conflito, prevalece o manual. Coloquialismo e vocabulário estão na seção 10 do manual, e o complemento do substantivo ("cessação do benefício"), na seção 6.
+
+## Limites
+
+1. Não se altera tese, fato, data, número, pedido, nome, termo técnico nem título no padrão do escritório.
+2. A citação literal fica como está no original, inclusive com erro.
+3. Não se acrescenta argumento.
+4. **Dúvida de sentido volta ao titular.** Se a correção depende de fato dos autos ou muda o alcance da frase, apresentam-se as duas redações e pergunta-se qual é a certa.
+5. Texto correto não se altera. Preferência de estilo não é erro.
+
+## Nível 1. Entre os parágrafos
+
+- **Ligação.** Entre a última frase de um parágrafo e a primeira do seguinte, há relação de causa, consequência, oposição, acréscimo ou ordem dos fatos. A retomada do assunto ("esse laudo", "esse período") liga melhor do que o conectivo avulso.
+- **Parágrafo novo.** Abre-se quando muda o assunto, a prova, o período ou o requisito. A conclusão de vários parágrafos fica em parágrafo próprio.
+- **Parágrafo unido.** Unem-se os que tratam da mesma ideia, dentro do limite de 65 palavras do manual.
+
+| Relação real | Conectivo | Erro frequente |
+|---|---|---|
+| Causa | porque, uma vez que, pois | "eis que" e "posto que" com valor de causa |
+| Consequência | assim, por isso, portanto | "portanto" sem premissa anterior |
+| Oposição | contudo, no entanto, embora | "contudo" entre fatos que não se opõem |
+| Acréscimo | além disso, também | "ademais" em todo parágrafo |
+
+*Errado.* "O perito reconheceu a lesão. Portanto, concluiu pela capacidade."
+*Certo.* "O perito reconheceu a lesão. **Contudo**, concluiu pela capacidade."
+
+## Nível 2. Na frase
+
+| Ponto | Errado | Certo |
+|---|---|---|
+| Frase incompleta | O INSS negou o benefício. Embora o PPP indicasse ruído. | O INSS negou o benefício, embora o PPP indicasse ruído. |
+| "Seu" com dois donos | O perito informou ao segurado que o seu relatório estava incompleto. | O perito informou ao segurado que o relatório do médico assistente estava incompleto. |
+| Adjunto deslocado | O INSS indeferiu o pedido apresentado em 5 de maio sem motivação. | O INSS indeferiu, sem motivação, o pedido apresentado em 5 de maio. |
+| Gerúndio sem dono | A segurada encontrou o perito saindo da sala. | A segurada encontrou o perito quando ele saía da sala. |
+| Paralelismo | Requer a concessão do benefício e que sejam pagos os atrasados. | Requer a concessão do benefício e o pagamento dos atrasados. |
+| Tempo verbal | O segurado plantava milho e vende a produção. | O segurado plantava milho e vendia a produção. |
+| Preposição omitida | O documento que a Parte Autora se refere consta dos autos. | O documento a que a Parte Autora se refere consta dos autos. |
+| Sujeito com preposição | O fato do INSS negar o pedido. | O fato de o INSS negar o pedido. |
+
+"Esse" retoma o que foi dito, e "este" anuncia o que será dito. "Que", "ele" e "o qual" ficam junto do nome que retomam, ou o nome se repete. O caso do "seu" depende dos autos, e a ele se aplica o limite 4.
+
+### Vírgula
+
+**Nunca** separa
+
+- o sujeito do verbo, ainda que longo. *Errado.* "O laudo elaborado pelo perito do juízo, não menciona o exame."
+- o verbo ou o substantivo do seu complemento. *Errado.* "O perito afirmou, que não há incapacidade."
+
+**Sempre** marca
+
+- a expressão intercalada, em par. *Certo.* "O perito, no entanto, não examinou o ultrassom."
+- o aposto e a oração explicativa. *Certo.* "A CTPS, que é prova do vínculo, foi apresentada."
+- a oração ou o adjunto longo que abre a frase. *Certo.* "Quando o benefício foi cessado, o tratamento continuava."
+- a oração com "mas" ou "porém" e a ligada por "e" com outro sujeito.
+
+**A vírgula que muda o direito.** "Os períodos que constam do PPP são especiais" trata apenas dos períodos do PPP. "Os períodos, que constam do PPP, são especiais" afirma que todos são. A escolha é do titular.
+
+## Nível 3. Na palavra
+
+**Crase.** Troca-se a palavra feminina por uma masculina. Se surgir "ao", há crase ("recorreu à Junta de Recursos", "recorreu ao Conselho"). Não há crase antes de verbo ("a partir de", "a pagar"), de masculino ("a pedido"), de "ela", "essa", "esta", "uma" e "Vossa Excelência", nem entre palavras repetidas ("frente a frente"). Há crase em "à época", "à medida que", "às vezes" e "às 14h". "De 2010 a 2015" não leva crase, e "das 8h às 17h" leva.
+
+**Concordância.**
+
+| Errado | Certo |
+|---|---|
+| Houveram contribuições. Podem haver períodos concomitantes. | Houve contribuições. Pode haver períodos concomitantes. |
+| Fazem dois anos que o benefício cessou. | Faz dois anos que o benefício cessou. |
+| Tratam-se de períodos especiais. | Trata-se de períodos especiais. |
+| Juntou-se os documentos. | Juntaram-se os documentos. |
+| Segue anexo as certidões. | Seguem anexas as certidões. |
+
+**Regência.**
+
+- *Sem preposição.* Implicar a perda, corroborar o laudo.
+- *Com preposição.* Consistir em, constar de, obedecer a, visar a (com o sentido de pretender), proceder ao cálculo, preferir uma coisa a outra.
+
+**Pronome.**
+
+- Não inicia a frase. "Trata-se", e não "Se trata".
+- Vem antes do verbo depois de "não", "que", "quando", "nunca", "já" e "também" ("não se comprovou").
+- Não vem depois de particípio nem de futuro ("tornar-se-á" ou "se tornará", e não "tornará-se").
+- "Cujo" concorda com o que vem depois e dispensa artigo ("o segurado cuja renda").
+
+**Vícios.**
+
+| Evitar | Usar |
+|---|---|
+| vai estar analisando | analisará |
+| há dois anos atrás | há dois anos |
+| o laudo e o mesmo foi juntado | o laudo, que foi juntado |
+| o processo onde se discute | o processo em que se discute |
+| comprovou através de testemunhas | comprovou por meio de testemunhas |
+| a nível de; em sede de recurso | em nível de, ou nada; no recurso |
+| face a; frente ao exposto | em face de; diante do exposto |
+| à medida em que; ao meu ver | à medida que (proporção); a meu ver |
+| inacolher; inocorrência | rejeitar; não ocorrência |
+
+Conferem-se ainda a cacofonia ("por cada"), a ortografia do Acordo de 1990 e os pares a/há, a princípio/em princípio, ao encontro de/de encontro a, sessão/seção/cessão e porque/por que.
+
+**Não é erro.** "Uma vez que" causal, "em anexo" na inicial e no mandado de segurança, a crase facultativa antes de possessivo ("a sua" ou "à sua") e a variante que os gramáticos admitem.
+
+## Quando atua
+
+| Texto | Momento |
+|---|---|
+| Peça em redação | etapa 2-B da `peticao-previdenciaria`, antes do .docx |
+| Peça em revisão | depois da Camada 6 da `base-revisao-peticao-aprofundada`. Erro que muda o sentido é IMPORTANTE, e os demais são MENOR |
+| Parecer, relatório e mensagem a cliente | passada final, depois da `humanizador-tedson` |
+| Resposta de chat, inclusive no Claude Code | conferência silenciosa antes do envio |
+
+Texto avulso é revisado a pedido. No chat, as regras se aplicam na redação da própria resposta, sem reabrir a skill, sem lista de correções e sem aviso de que houve revisão. Código, comando, caminho de arquivo e saída de ferramenta não se corrigem.
+
+## Entrega
+
+- **Peça.** Texto corrigido e, fora dela, até cinco correções relevantes e as dúvidas de sentido.
+- **Pedido avulso.** Texto corrigido e tabela com trecho, correção e motivo.
+
+Antes da entrega, confere-se com o original se datas, números, nomes, pedidos e trechos entre aspas são os mesmos.
+
+## Fontes
+
+Manual de Redação da Presidência da República (3ª edição, 2018) e materiais indicados pelo titular (Especial CADIP do TJSP e curso da Escola Judicial do TRT5, ambos de 2022, e curso do TRE-PI). Os exemplos são fictícios.
+
+## Três pilares
+
+Esta skill responde pelo português correto e atua por último. A demonstração do direito vem da `peca-fato-controvertido`, e o convencimento, da `convencimento-juridico`. A correção da língua não altera nenhum dos dois.

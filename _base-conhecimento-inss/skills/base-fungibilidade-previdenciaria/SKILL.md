@@ -1,18 +1,11 @@
 ---
 name: base-fungibilidade-previdenciaria
-description: "Fungibilidade previdenciária ampliativa em favor do segurado e vedação à conversão prejudicial pelo REsp 2.246.096/MG (Informativo 885/STJ, Min. Gurgel de Faria, Primeira Turma, 14/04/2026). Use SEMPRE que mencionar fungibilidade previdenciária, REsp 2.246.096, Informativo 885 STJ, conversão de benefício, Tema 217 TNU, Tema 1018 STJ direito de opção, Tema 995 STJ reafirmação DER, Tema 350 STF, Tema 334 STF, Tema 1124 STJ, fungibilidade B31 B91 B32 B92 B94, fungibilidade aposentadoria invalidez auxílio-acidente, fungibilidade idade rural híbrida, fungibilidade BPC aposentadoria, julgamento extra petita, reformatio in pejus, arts. 141 492 CPC, art. 326 CPC pedidos sucessivos, congruência adstrição, decisão surpresa art. 10 CPC, Súmula 45 STJ, Súmula 47 TNU, condições pessoais sociais, dever melhor benefício. Cruza com peticao-previdenciaria, revisao-peticao, precedentes-previdenciarios, reafirmacao-der, tema-1124-instrucao-administrativa."
+description: "Fungibilidade previdenciária ampliativa em favor do segurado e vedação à conversão prejudicial pelo REsp 2.246.096/MG (Informativo 885/STJ, Min. Gurgel de Faria, Primeira Turma, 14/04/2026). Use SEMPRE que mencionar fungibilidade previdenciária, REsp 2.246.096, Informativo 885 STJ, conversão de benefício, Tema 217 TNU, Tema 1018 STJ direito de opção, Tema 995 STJ reafirmação DER, Tema 350 STF, Tema 334 STF, Tema 1124 STJ, fungibilidade B31 B91 B32 B92 B94, fungibilidade aposentadoria invalidez auxílio-acidente, fungibilidade idade rural híbrida, fungibilidade BPC aposentadoria, julgamento extra petita, reformatio in pejus, arts. 141 492 CPC, art. 326 CPC pedidos sucessivos, congruência adstrição, decisão surpresa art. 10 CPC, Súmula 45 STJ, Súmula 47 TNU, condições pessoais sociais, dever melhor benefício."
 ---
 
 ## NOTA DE AUDITORIA (11/07/2026, com errata da mesma data)
 
-Conferencia em fonte oficial (CJF e STJ) sobre citacoes usadas nesta skill.
-
-1. Sumulas 88 e 89 da TNU EXISTEM e estao VIGENTES (aprovadas na Sessao Ordinaria de 17/04/2024, DJeN 24/04/2024). Texto literal da Sumula 88/TNU. "A existencia de limitacao, ainda que leve, para o desempenho da atividade para o trabalho habitual enseja a concessao do beneficio de auxilio-acidente, em observancia a tese fixada sob o Tema 416 do Superior Tribunal de Justica." Texto literal da Sumula 89/TNU. "Nao ha direito a concessao de beneficio de auxilio-acidente quando, apos consolidacao das lesoes decorrentes de acidente de qualquer natureza, resultarem sequelas que nao reduzem a capacidade laborativa habitual nem sequer demandam dispendio de maior esforco na execucao da atividade habitual." Usar sempre estes textos, nao parafrasear.
-2. Tema 201/TNU tem tese CONTRARIA ao contribuinte individual. "O contribuinte individual nao faz jus ao auxilio-acidente, diante de expressa exclusao legal." Nao usar como fundamento de sequela minima nem em favor da concessao. A tese de sequela minima e a Sumula 88/TNU c/c Tema 416/STJ.
-3. Nao confundir com a Sumula 89/STJ ("A acao acidentaria prescinde do exaurimento da via administrativa"), valida no contexto acidentario estadual.
-
-Quadro completo e errata em base-precedentes-catalogo-vinculantes/references/ATUALIZACAO-STATUS-2026-06.md.
-
+As Súmulas 88 e 89 da TNU estão vigentes. O Tema 201/TNU é contrário ao contribuinte individual e não fundamenta sequela mínima. Detalhe em `references/NOTA-DE-AUDITORIA-2026-07-11.md`.
 
 # Fungibilidade Previdenciária. REsp 2.246.096/MG e Limites Processuais
 
@@ -162,67 +155,7 @@ Quando a flexibilização indevida implica rateio menor com inclusão de depende
 
 ## 6. Aplicação por espécie de benefício
 
-### 6.1. Benefícios por incapacidade
-
-Relação clássica fungível. B31 (auxílio-doença) e B32/B92 (aposentadoria por incapacidade permanente). Segurado pleiteia B32, perícia constata incapacidade temporária. Cabível conceder B31 (REsp 824.075/PR, jurisprudência consolidada da TNU).
-
-Inversa vedada pelo REsp 2.246.096/MG. Quando reduzir amparo, B32 não pode ser convertido em B31 nem em B94.
-
-Súmula 47/TNU. "Uma vez reconhecida a incapacidade parcial para o trabalho, o juiz deve analisar as condições pessoais e sociais do segurado para a concessão de aposentadoria por invalidez". Instrumento poderoso para impedir que B32 seja substituído por B31.
-
-Súmula 88/TNU (17/04/2024). Auxílio-acidente devido independentemente do grau (Tema 416/STJ).
-
-Súmula 89/TNU (17/04/2024). Não há direito a auxílio-acidente sem redução da capacidade laborativa habitual.
-
-Tema 862/STJ. Termo inicial do auxílio-acidente é o dia seguinte ao da cessação do auxílio-doença que lhe deu origem.
-
-### 6.2. Acidentários (B92, B91 acidentário, B94)
-
-Fungibilidade entre B91 acidentário e B92 admitida. Competência da Justiça Estadual em acidentes de trabalho (CF, art. 109, I).
-
-Conversão de B92 em B94 vedada quando reduzir renda (REsp 2.246.096/MG).
-
-### 6.3. Aposentadorias programáveis
-
-Aposentadoria por idade e por tempo de contribuição. Fungibilidade amplamente reconhecida pelo STJ desde longa data, observado o requisito comum de carência.
-
-Aposentadoria comum e aposentadoria especial. Fungibilidade depende de o INSS ter tido acesso à documentação (PPP, LTCAT). Sem isso, falta interesse de agir quanto à especial (Temas 350/STF e 1124/STJ).
-
-Aposentadoria comum e aposentadoria do professor. Admitida quando o magistério está documentado (Tema 1011/STJ).
-
-Aposentadoria comum e aposentadoria PCD pela LC 142/2013. Exige especificação da deficiência (CID, grau, data de início) na via administrativa.
-
-Regras de transição da EC 103/2019. Fungibilidade entre as próprias regras é tese poderosa para o segurado, com fundamento no art. 201, §7º, da CF, e no Tema 334/STF.
-
-### 6.4. Aposentadoria rural e híbrida
-
-Tema 1007/STJ. REsp 1.674.221/SP e REsp 1.788.404/PR, Min. Napoleão Nunes Maia Filho, Primeira Seção, 14/08/2019, DJe 04/09/2019.
-
-"O tempo de serviço rural, ainda que remoto e descontínuo, anterior ao advento da Lei 8.213/1991, pode ser computado para fins da carência necessária à obtenção da aposentadoria híbrida por idade, ainda que não tenha sido efetivado o recolhimento das contribuições".
-
-Fungibilidade entre aposentadoria por idade rural pura (art. 48 §§1º e 2º) e híbrida (art. 48 §§3º e 4º) é pacífica.
-
-### 6.5. Pensão por morte (B21/B93)
-
-Fungibilidade quanto à modalidade de dependência e quanto à legislação aplicável.
-
-Risco quando a flexibilização indevida implica rateio menor. Impugnar conversões que reduzam a quota.
-
-### 6.6. Auxílio-reclusão (B25)
-
-Interage com pensão por morte quando o segurado preso falece. Fungibilidade admitida para o trânsito do dependente entre os benefícios sem solução de continuidade.
-
-### 6.7. Salário-maternidade (B80)
-
-Fungibilidade entre urbana e rural depende da qualificação na DER, com efeitos financeiros adequados ao regime correspondente.
-
-### 6.8. BPC/LOAS
-
-Entre BPC idoso e BPC PCD. A fungibilidade entre as duas espécies de BPC segue o princípio geral da fungibilidade exposto nesta skill. O Tema 217/TNU não a fundamenta, porque trata apenas da relação entre o benefício assistencial e os benefícios por incapacidade (auditoria 12/12/2026).
-
-Entre BPC e benefícios previdenciários. Admitida em via judicial, mas exige cuidado redobrado.
-
-Conversão de aposentadoria pleiteada em BPC quando ausente a qualidade de segurado é vantajosa ao demandante que estaria sem amparo. Conversão inversa tem risco grave de prejuízo.
+Ler a espécie do caso. Conversão que reduza a renda é vedada (B32 em B31 ou B94, B92 em B94, REsp 2.246.096/MG). A troca de aposentadoria comum por especial depende de o INSS ter recebido PPP e LTCAT (Temas 350/STF e 1124/STJ). Detalhe em `references/APLICACAO-POR-ESPECIE.md`.
 
 ## 7. Estratégias processuais para o advogado do segurado
 
@@ -400,21 +333,7 @@ Décimo, em conversão B32 → B31, B91 → B94, aposentadoria → BPC, atacar i
 
 ## 14. Doutrina de apoio
 
-José Antônio Savaris. Direito Processual Previdenciário, 11ª edição, 2023, Editora Alteridade. Capítulo específico sobre o princípio da fungibilidade e a congruência.
-
-Carlos Alberto Pereira de Castro e João Batista Lazzari. Manual de Direito Previdenciário. Aborda a fungibilidade administrativa e judicial.
-
-Frederico Amado. Curso de Direito e Processo Previdenciário. Trata da matéria.
-
-Hermes Arrais Alencar. Benefícios Previdenciários. Doutrina sobre fungibilidade entre as espécies.
-
-Marina Vasques Duarte. Direito Previdenciário.
-
-Wladimir Novaes Martinez. Curso de Direito Previdenciário.
-
-Daniel Pulino. Aposentadoria por Invalidez.
-
-Marco Aurélio Serau Junior. Direito Previdenciário e Processo Judicial Previdenciário.
+Ler apenas quando a peça citar doutrina. Detalhe em `references/DOUTRINA.md`.
 
 ## 15. O que NÃO está nesta skill
 
@@ -438,16 +357,8 @@ Autodeclaração rural e ratificação pelos arts. 92, 93 e 94 da Portaria 990/2
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
+## Três pilares
 
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
-
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

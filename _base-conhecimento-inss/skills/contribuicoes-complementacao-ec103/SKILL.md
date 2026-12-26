@@ -1,6 +1,6 @@
 ---
 name: contribuicoes-complementacao-ec103
-description: "Skill de contribuições previdenciárias, complementação EC103, recolhimento trimestral, contribuições abaixo do mínimo e qualidade de segurado. Use SEMPRE que mencionar complementação EC103, art. 195 §14 CF, DARF 1872/1873, código GPS errado, recolhimento trimestral, códigos 1104/1457/1503/1163/1554, ICOMPL-VR-SM-EC103, IAGRUP, PSC-MEN-SM-EC103, Tema 349 TNU, PUIL 5000078-47.2022.4.04.7126 TRU4, contribuição empregado abaixo mínimo, presunção contribuição 1973-1994, art. 21 IN 128, período de graça arts. 44/53/54 Portaria 991, GPS diferença valor devido, RetGPS, agrupamento/utilização excedente. Acionar com indicadores-cnis, inss-rac-formularios, peticao-previdenciaria, segurado-especial-rural. NÃO use para RMI, aposentadoria especial ou BPC/LOAS."
+description: "Skill de contribuições previdenciárias, complementação EC103, recolhimento trimestral, contribuições abaixo do mínimo e qualidade de segurado. Use SEMPRE que mencionar complementação EC103, art. 195 §14 CF, DARF 1872/1873, código GPS errado, recolhimento trimestral, códigos 1104/1457/1503/1163/1554, ICOMPL-VR-SM-EC103, IAGRUP, PSC-MEN-SM-EC103, Tema 349 TNU, PUIL 5000078-47.2022.4.04.7126 TRU4, contribuição empregado abaixo mínimo, presunção contribuição 1973-1994, art. 21 IN 128, período de graça arts. 44/53/54 Portaria 991, GPS diferença valor devido, RetGPS, agrupamento/utilização excedente. Acionar com base-cnis-acerto-indicadores, base-cnis-acerto-indicadores, peticao-previdenciaria, segurado-especial-rural. NÃO use para RMI, aposentadoria especial ou BPC/LOAS."
 ---
 
 # Contribuições Previdenciárias, Complementação EC103 e Qualidade de Segurado
@@ -168,41 +168,7 @@ INSS indefere aposentadoria por "não comprovação de tempestividade" de contri
 
 ## SEÇÃO 7 — Qualidade de segurado e período de graça
 
-> Para regime jurídico completo do período de graça, incluindo todas as teses, precedentes e checklist de verificação, consultar skill `periodo-graca-qualidade-segurado`.
-
-### Beneficiário mantém qualidade ilimitada (exceto B94)
-
-Art. 44 da Portaria 991/2022. Segurado em gozo de benefício mantém qualidade sem limite de prazo, exceto auxílio-acidente (B94) e auxílio-suplementar. Auxílio-acidente com DIB até 17/06/2019 (véspera da Lei 13.846) mantém qualidade por 12 meses contados da publicação da lei, com possibilidade de prorrogação (art. 44, §1º). Auxílio-acidente com DIB posterior a 18/06/2019 não gera manutenção da qualidade.
-
-### Prorrogações cumuláveis
-
-Art. 53 Portaria 991/2022 — prorrogação de +12 meses quando mais de 120 contribuições sem interrupção que acarrete perda da qualidade. Art. 54 — prorrogação adicional de +12 meses por desemprego involuntário comprovado (seguro-desemprego, inscrição no SINE ou outros eventos no CNIS). As prorrogações são cumuláveis.
-
-### IN 188/2025 — cessação antecipada da prorrogação por desemprego
-
-A IN PRES/INSS 188/2025 (DOU 10/07/2025) deu nova redação ao §8º do art. 184 da IN 128/2022 (auditoria 03/10/2026) com três hipóteses de cessação antecipada da prorrogação de 12 meses por desemprego. Retorno à atividade remunerada (com salário de contribuição mínimo, conforme Portaria 1301/2025), recebimento de benefício por incapacidade ou recebimento de salário-maternidade. A cessação é imediata, mas inicia novo período de graça pelo art. 15, II.
-
-### Prazos máximos por situação
-
-Cessação de atividade remunerada — base 12 meses + 12 (se +120 contribuições) + 12 (se desempregado) = até 36 meses. Segurado em gozo de benefício (exceto B94) — ilimitado. Segurado facultativo — 6 meses, sem prorrogação. A perda efetiva ocorre no dia seguinte ao término do prazo para recolhimento da contribuição do mês subsequente ao final do período de graça (§4º art. 15), o que concede aproximadamente 1 mês e 15 dias adicionais ao prazo nominal.
-
-### Precedentes vinculantes aplicáveis
-
-**Tema 255/TNU** (j. 16/10/2020). Direito à prorrogação por 120 contribuições se incorpora ao patrimônio jurídico. **Tema 1352/STJ** (1ª Seção, julgado em 11/11/2026, acórdão publicado em 18/11/2026) confirmou o uso permanente, sem limite de reingressos (auditoria 12/12/2026).
-
-**Tema 365/TNU** (j. 12/11/2025, auditoria 25/07/2026, rodada 2, data conferida na pagina oficial do CJF) — benefício por incapacidade intercalado NÃO conta para as 120 contribuições.
-
-**Tema 1360/STJ** (j. 11/03/2026, repetitivo, vinculante) — prova do desemprego por qualquer meio admitido em Direito. Mera ausência de CTPS/CNIS não basta. Prova testemunhal isolada é suficiente (Súmula 27/TNU).
-
-**Tema 239/TNU** (j. 28/04/2021) — prorrogação por desemprego estendida ao contribuinte individual. Incorporado na IN 128/2022 art. 184 §10.
-
-**Tema 245/TNU** (j. 19/06/2020) — benefício irregular de boa-fé mantém qualidade durante a fruição (art. 15, I, c/c LINDB art. 21).
-
-**Tema 349/TNU** (j. 16/10/2024). Contribuição abaixo do mínimo não impede qualidade de segurado. Matéria afetada ao STF pelo Tema 1467, mérito pendente (auditoria 12/12/2026).
-
-**PEDILEF 0002300-36.2024.4.05.8109/CE** (D.E. 17/12/2025) — a TNU só anulou o acórdão e devolveu o caso à Turma Recursal, sem fixar tese. A prorrogação para o dia útil seguinte, quando o fim do período de graça cai em dia sem expediente bancário, decorre do art. 15, §4º, da Lei 8.213/91 c/c o art. 30, §2º, I, da Lei 8.212/91 (auditoria 03/10/2026).
-
----
+Síntese dos arts. 44, 53 e 54 da Portaria 991/2022, da IN 188/2025 e dos precedentes. O regime completo está em `periodo-graca-qualidade-segurado`. Detalhe em `references/QUALIDADE-E-PERIODO-DE-GRACA.md`.
 
 ## SEÇÃO 8 — Indicadores EC103 no CNIS (referência completa)
 
@@ -224,29 +190,21 @@ CF art. 195, §14 → EC 103/2019, art. 29 → Decreto 10.410/2020 (art. 19-E do
 
 | Situação | Skill |
 |---|---|
-| CNIS com indicadores EC103 | `indicadores-cnis` |
-| Precisa corrigir código GPS ou pedir RAC | `inss-rac-formularios` |
+| CNIS com indicadores EC103 | `base-cnis-acerto-indicadores` |
+| Precisa corrigir código GPS ou pedir RAC | `base-cnis-acerto-indicadores` |
 | Segurado especial com código errado | `segurado-especial-rural` |
 | Petição envolvendo contribuição abaixo do mínimo | `peticao-previdenciaria` + `precedentes-previdenciarios` |
 | Indeferimento por falta de carência | `tema-1124-instrucao-administrativa` |
 | Contribuição em atraso para período anterior | `indenizacao-contribuicoes-atraso` |
-| Planejamento previdenciário com contribuições irregulares | `planejamento-previdenciario` |
+| Planejamento previdenciário com contribuições irregulares | `base-planejamento-previdenciario` |
 | Pensão por morte e período de graça | `pensao-por-morte` + `periodo-graca-qualidade-segurado` |
 | Qualidade de segurado e período de graça | `periodo-graca-qualidade-segurado` |
 | BPC e renda de benefício previdenciário | `analise-bpc-loas` |
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
+## Três pilares
 
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
-
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

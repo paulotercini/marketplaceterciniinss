@@ -1,6 +1,6 @@
 ---
 name: base-temas-pendentes-radar
-description: "Radar dos temas previdenciários do STF e do STJ pendentes, recém-julgados ou cancelados, com a questão, a situação, o leading case, as skills afetadas e o link oficial. Use SEMPRE antes de citar tema pendente, antes de pedir ou contestar sobrestamento, ao revisar skill que mencione tema afetado, e quando mencionar radar de temas, temas pendentes, sobrestamento, repercussão geral reconhecida, repetitivo afetado, Tema 1497 STF, Tema 1467 STF, Tema 1499 STF, Tema 1484 STF, Tema 1470 STF, Tema 1421 STF, Tema 1353 STF, Tema 1329 STF, Tema 1352 STJ, Tema 1435 STJ, Tema 1426 STJ, Tema 1418 STJ, Tema 1366 STJ, Tema 1472 STJ, Tema 1254 STJ, Tema 1220 STJ cancelado, Tema 1328 STJ cancelado. Fotografia de 12/12/2026 (Onda 196). NÃO substitui o catálogo base-precedentes-catalogo-vinculantes, que guarda a tese literal dos temas julgados."
+description: "Radar dos temas previdenciários do STF e do STJ pendentes, recém-julgados ou cancelados, com a questão, a situação, o leading case, as skills afetadas e o link oficial. Use SEMPRE antes de citar tema pendente, antes de pedir ou contestar sobrestamento, ao revisar skill que mencione tema afetado, e quando mencionar radar de temas, temas pendentes, sobrestamento, repercussão geral reconhecida, repetitivo afetado, Tema 1497 STF, Tema 1467 STF, Tema 1499 STF, Tema 1484 STF, Tema 1470 STF, Tema 1421 STF, Tema 1353 STF, Tema 1329 STF, Tema 1352 STJ, Tema 1435 STJ, Tema 1426 STJ, Tema 1418 STJ, Tema 1366 STJ, Tema 1472 STJ, Tema 1254 STJ, Tema 1220 STJ cancelado, Tema 1328 STJ cancelado. Fotografia de 12/12/2026. NÃO substitui o catálogo base-precedentes-catalogo-vinculantes, que guarda a tese literal dos temas julgados."
 ---
 
 # Radar de temas pendentes do STF e do STJ
@@ -49,3 +49,7 @@ A cada Onda de auditoria, rodar `buscar_temas` do MCP `superiores` com `previden
 ## MCPs da casa
 
 Consulta obrigatória aos MCPs. Nenhum tema desta lista entra em peça sem `obter_tema` no MCP `superiores` e leitura no `link_oficial`. O achado nasce [NÃO CONFIRMADO] e sobe a [CONFERIDO] apenas depois da leitura na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`. Para ver como o tribunal aplica ou sobrestá, usar `buscar_decisoes_superiores` com o filtro `tema`. Protocolo completo em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

@@ -1,6 +1,6 @@
 ---
 name: base-auditoria-adversarial-decisao-judicial
-description: "Skill de auditoria adversarial de decisão judicial contrária ao segurado (sentença, acórdão de Turma Recursal, acórdão de TRF, acórdão de STJ ou STF em capítulos desfavoráveis, decisão monocrática de relator, decisão interlocutória, tutela indeferida) para desconstruir o julgado antes de redigir recurso ou incidente. Use SEMPRE que mencionar auditar sentença, analisar sentença desfavorável, auditar acórdão, analisar acórdão contrário, preparar apelação, preparar recurso inominado, preparar embargos de declaração, preparar agravo interno, preparar PUIL, preparar recurso especial, encontrar falha na sentença, decisão sem fundamentação, art. 489 §1º violado, distinguishing de precedente colado pelo juiz, contradição interna do acórdão, decisão surpresa, argumento não enfrentado. NÃO use para auditoria de contestação, parecer da PFE-INSS ou acórdão do CRPS (skill base-auditoria-adversarial-contestacao-inss). NÃO use para triagem inicial de eixos processuais (skill base-analise-decisao-tres-eixos, que roda ANTES desta). NÃO use para auditoria de laudo pericial (skill auditoria-laudo-pericial) nem de PPP (skill auditoria-ppp). Acionar em conjunto com base-analise-decisao-tres-eixos (triagem prévia), base-cpc-fundamentacao-art489, base-cpc-embargos-declaracao, base-cpc-apelacao-efeitos-art1013, base-cpc-agravo-instrumento-art1015, base-recursos-jef, base-recurso-crps-peca-enxuta, base-tnu-admissibilidade-manual, base-precedentes-catalogo-vinculantes e peticao-previdenciaria."
+description: "Auditoria adversarial de decisão judicial contrária ao segurado (sentença, acórdão, monocrática, interlocutória, tutela indeferida) antes de redigir recurso ou incidente. Use SEMPRE que mencionar auditar ou analisar sentença ou acórdão desfavorável, preparar apelação, recurso inominado, embargos de declaração, agravo interno, PUIL ou recurso especial, falha na sentença, decisão sem fundamentação, art. 489 §1º violado, distinguishing de precedente citado pelo juiz, contradição interna do acórdão, decisão surpresa, argumento não enfrentado. NÃO use para contestação, parecer da PFE-INSS ou acórdão do CRPS (base-auditoria-adversarial-contestacao-inss), triagem inicial (base-analise-decisao-tres-eixos, que roda ANTES desta), laudo pericial (auditoria-laudo-pericial) nem PPP (auditoria-ppp)."
 ---
 
 ## NOTA DE COEXISTÊNCIA (unificação de linhas, Onda 67, 12/07/2026)
@@ -195,22 +195,16 @@ Antes de finalizar o recurso, verificar.
 7. Precedentes favoráveis ao segurado que foram IGNORADOS pela decisão estão arguidos como omissão do art. 489, §1º, VI do CPC.
 8. O prequestionamento foi explicitado quando o recurso for PUIL, REsp ou RE.
 9. Nenhuma falácia, contradição ou blefe foi inventado para preencher a peça.
-10. A proibição de dois-pontos, travessão e "não é X, é Y" está observada.
+10. Não há travessão, "não é X, é Y" nem dois-pontos fora da citação e da enumeração.
 11. Em REsp ao STJ, foi incluído o RESUMO ANALÍTICO obrigatório do art. 343-A do RISTJ.
 12. O padrão visual do escritório foi observado no .docx final.
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
+**Skills relacionadas.** `base-recurso-crps-peca-enxuta`.
 
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
+## Três pilares
 
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

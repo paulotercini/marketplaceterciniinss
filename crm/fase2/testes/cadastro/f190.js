@@ -155,7 +155,7 @@ const caso = extra => ({ ...FIX.casos[0], fase: "judicial", especie: "B42", proc
     return /tl-oficial/.test(h) && /Criar tarefa ou prazo/.test(h) && /Abrir no PJe/.test(h) && /msgCliente/.test(h); }, CASO1));
   // Criar prazo abre o seguimento já preenchido pelo catálogo
   await p.evaluate(() => { subAba = "tudo"; repintarFicha(); document.querySelector(".tl-prazo-sug button").click(); }); await p.waitForTimeout(250);
-  conf("Criar prazo abre com o prazo do catálogo e a data já preenchidos", await p.evaluate(() => !!(document.getElementById("seg-cat") || {}).value && !!(document.getElementById("seg-prazo") || {}).value));
+  conf("Criar prazo abre com o prazo do catálogo e a data já preenchidos", await p.evaluate(() => !!(catPrazo.seg || {}).id && segAberto.fatal && !!(document.getElementById("seg-data") || {}).value));
   await p.evaluate(() => fecharCaixa());
   // F390 · o movimento lido é linha simples no trilho; o não lido conserva a caixa com respiro
   conf("todo cartão oficial é linha no trilho ou caixa com respiro, em toda aba", await p.evaluate(() => { const r = [];

@@ -1,6 +1,6 @@
 ---
 name: base-ctc-estadual-conferencia-e-lancamento-previus
-description: "Analisa Certidão de Tempo de Contribuição (CTC) de RPPS estadual para contagem recíproca no RGPS, confere a contagem de tempo, consolida as remunerações e gera os arquivos de importação do Prévius (tempo e salários de contribuição). Use SEMPRE que receber CTC estadual, CTC de SEDUC, CTC de professor, Relação das Bases de Cálculo de Contribuição, Anexo X da Portaria MTP 1.467/2022, Relação das Remunerações de Contribuições por competências, dias eventuais, professor eventual, substituições, vínculos concomitantes no serviço público, e sempre que precisar conferir se a contagem do Prévius bate com a CTC, montar planilha competência x remuneração, tratar tempo descontínuo, ou preparar CSV de importação de tempo e de salários no Prévius. Cruza com base-contagem-reciproca-rgps-rpps, base-cnis-acerto-indicadores, base-carencia-por-especie-art27a, base-calculo-rmi-ec103 e aposentadoria-professor-rgps. NÃO use para CTC federal SIPEC, tempo especial por agente nocivo, nem para CNIS puro do RGPS."
+description: "Analisa Certidão de Tempo de Contribuição (CTC) de RPPS estadual para contagem recíproca no RGPS, confere a contagem de tempo, consolida as remunerações e gera os arquivos de importação do Prévius (tempo e salários de contribuição). Use SEMPRE que receber CTC estadual, CTC de SEDUC, CTC de professor, Relação das Bases de Cálculo de Contribuição, Anexo X da Portaria MTP 1.467/2022, Relação das Remunerações de Contribuições por competências, dias eventuais, professor eventual, substituições, vínculos concomitantes no serviço público, e sempre que precisar conferir se a contagem do Prévius bate com a CTC, montar planilha competência x remuneração, tratar tempo descontínuo, ou preparar CSV de importação de tempo e de salários no Prévius. NÃO use para CTC federal SIPEC, tempo especial por agente nocivo, nem para CNIS puro do RGPS."
 ---
 
 # Conferência de CTC Estadual e Lançamento no Prévius
@@ -147,16 +147,8 @@ Prévius. O formato dos importadores (colunas, tipos, separador) é do software 
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
+## Três pilares
 
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
-
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

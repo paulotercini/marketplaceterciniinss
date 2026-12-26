@@ -1,6 +1,6 @@
 ---
 name: base-pcd-fibromialgia-lei15176
-description: "Fibromialgia como deficiência pela Lei 15.176/2025, repercussão na aposentadoria PCD da LC 142/2013 e no BPC/LOAS, prova diagnóstica, critérios ACR, avaliação biopsicossocial em dor crônica generalizada, fadiga, distúrbios do sono e cognição. Use SEMPRE que mencionar fibromialgia, Lei 15.176/2025, dor crônica generalizada, CID M79.7, FIQ, FIQR, FSQ, CSI, BPI, escala ACR 2010, ACR 2016, WPI, ESS, Guideline SBR 2026, diretrizes SBR fibromialgia, individualização de achados fibromialgia, relatório médico fibromialgia, laudo fibromialgia genérico, achado individual fibromialgia, alodínia, hiperalgesia, dor por região, fadiga em tarefa, sono não reparador, cognição fibro fog, resposta terapêutica fibromialgia, diretriz fibromialgia tratamento, amitriptilina duloxetina pregabalina, TCC ACT fibromialgia, neuromodulação tDCS rTMS, acupuntura fibromialgia, fadiga crônica fibromialgia, distúrbio do sono fibromialgia, cognição fog mental, fibromialgia BPC, fibromialgia aposentadoria PCD, IF-BrA fibromialgia, perícia biopsicossocial fibromialgia, doença sem prova objetiva, prova multidisciplinar, reumatologista neurologista, prejuízo funcional. Cruza com aposentadoria-deficiencia, peticao-previdenciaria, revisao-peticao, base-pcd-if-bra-metodologia, base-pcd-did-retroativa, analise-bpc-loas e formacao-documentacao-did-pcd."
+description: "Fibromialgia como deficiência pela Lei 15.176/2025, na aposentadoria PCD da LC 142/2013 e no BPC/LOAS. Use SEMPRE que mencionar fibromialgia, Lei 15.176/2025, CID M79.7, dor crônica generalizada, critérios ACR 2010 e 2016, WPI, ESS, FIQ, FIQR, FSQ, CSI, BPI, Guideline SBR 2026, relatório médico ou laudo genérico de fibromialgia, achado individual, alodínia, hiperalgesia, fadiga, sono não reparador, cognição, fibro fog, resposta terapêutica, amitriptilina, duloxetina, pregabalina, TCC, ACT, neuromodulação, tDCS, rTMS, acupuntura, IF-BrA ou perícia biopsicossocial em fibromialgia, doença sem prova objetiva, prova multidisciplinar, reumatologista, neurologista, prejuízo funcional."
 ---
 
 # Fibromialgia como Deficiência (Lei 15.176/2025)
@@ -121,19 +121,7 @@ IBDP.
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
-
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
-
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
-
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -156,3 +144,9 @@ Percorrer as SEIS barreiras do art. 3º, IV, uma a uma, registrando a que existi
 Cobrar os quatro incisos do art. 2º, § 1º, na avaliação e no relatório. Impedimentos nas funções e estruturas do corpo, fatores socioambientais, psicológicos e pessoais, limitação no desempenho de atividades e restrição de participação. Laudo que só descreve o corpo deixa de avaliar três quartos do que a lei manda avaliar.
 
 O conceito tem base convencional com estatura de emenda constitucional (Decreto Legislativo 186/2008 e Decreto 6.949/2009), o que impede portaria, instrução normativa ou instrumento de avaliação de restringi-lo.
+
+**Skills relacionadas.** `formacao-documentacao-did-pcd`, `revisao-peticao`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

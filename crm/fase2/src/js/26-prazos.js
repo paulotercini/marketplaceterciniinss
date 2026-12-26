@@ -952,7 +952,7 @@ async function concluirTarefaSolta(id){
   try{ await api(`/rest/v1/tarefas?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({concluida:true, concluida_em:em})}); }
   catch(e){ return aviso("Não gravou — tente de novo"); }
-  t.concluida = true; t.concluida_em = em; fecharCaixa(); plim(); repintarFicha();
+  t.concluida = true; t.concluida_em = em; fecharCaixa(); plim(); repintarFicha(); pcliMontar();
 }
 // F236 · o pedido de prorrogação do prazo da exigência por igual período (IN 128/2022, art. 566, § 2º), pronto para colar
 async function copiarPedidoProrrogacaoExig(casoId){
@@ -1213,7 +1213,7 @@ function linhasDeDatas(cliId){
   lembs.forEach(l=>{ if(!l.proximo_em) return;
     linhas.push({data:l.proximo_em, ico:"🔔", natureza:"lembrete", lembTipo:l.tipo||"",
       rot:`${l.titulo||"Lembrete"}${l.intervalo_meses?` · repete a cada ${l.intervalo_meses} mês(es)`:""}`,
-      avs:bolinha(D.colPorId.get(l.responsavel_id)),
+      avs:quemDoCard(l).map(id=>bolinha(D.colPorId.get(id))).join(""),
       clique:`onclick="qdVerLembrete('${l.id}')"`,
       edita:`onchange="adiarLembrete('${l.id}',this.value)"`,
       acao:`<button class="btn-mini" onclick="lembreteAvisado('${l.id}','manual')"

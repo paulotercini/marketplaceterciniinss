@@ -61,13 +61,14 @@ const SUPA = "https://ficticio.supabase.co";
         rotulos: placa ? [...placa.querySelectorAll(".lc-f > .lc-k")].map(x => x.textContent.trim()) : [],
         tramNoCaso: (k => !!k && /Tramitação/.test(lcNumeros(k)))([...D.casoPorId.values()].find(k => k.cliente_id === cli && k.fase !== "encerrado")),   // F504 · a tramitação mora em "Números do caso e gestão"
         altura: placa ? Math.round(placa.getBoundingClientRect().height) : 0,
+        visiveis: placa ? [...placa.querySelectorAll(".lc-f > .lc-k")].filter(x => x.getClientRects().length).length : 0,
         colunas: placa ? (getComputedStyle(placa).flexDirection === "column" ? 2 : getComputedStyle(placa).gridTemplateColumns.split(" ").length) : 0,   // F182 · lista rótulo/valor conta como as duas colunas
         urgenteSemEmoji: !/🔥/.test((cab && cab.textContent) || "") };
     }, CLI_CHEIO);
     conf("a faixa do caso tem o cabeçalho e a placa dentro da .lc-topo", r.placa && r.cab);
     conf("F287/F1099 · o nome do pedido no cabeçalho, a canetinha ao lado da espécie e a Gestão do caso no canto do cabeçalho", r.benNoCab && r.maisNoCab && r.maisDepois);
     conf("a placa traz DER, a Tramitação fica em Números do caso (F504) e a etapa mora na faixa das fases (F287)", r.rotulos.includes("DER") && r.tramNoCaso && !r.rotulos.includes("Etapa"));
-    conf(`F145 · a placa tem uma linha a cada par de quadros (${r.altura}px)`, r.altura > 18 * r.rotulos.length && r.altura < 70 * Math.ceil(r.rotulos.length / 2));
+    conf(`F145 · a placa tem uma linha a cada par de quadros (${r.altura}px)`, r.visiveis ? r.altura > 18 * r.rotulos.length && r.altura < 70 * Math.ceil(r.rotulos.length / 2) : r.altura === 0);   // F1464 · sem quadro visível, a placa não ocupa altura
     conf(`F145 · a placa fica em pares, duas colunas (${r.colunas})`, r.colunas === 2);
     conf("o selo de urgente não usa emoji", r.urgenteSemEmoji);
     const meta = await p.evaluate(() => document.querySelector('meta[name="viewport"]').content);

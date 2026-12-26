@@ -23,7 +23,7 @@ Checklist exaustivo de cada uma das 5 camadas da revisão aprofundada. Use como 
 
 ### 1.3 Referenciação Documental
 
-- [ ] Todo documento citado tem ID (ex. "CNIS - ID 13476890").
+- [ ] O documento que decide cada ponto tem ID, uma vez, na frase em que serve de prova. A repetição do ID sai.
 - [ ] Vedado "conforme documentos em anexo" sem ID.
 - [ ] Vedado "documentos juntados na inicial" sem identificação específica.
 - [ ] Em PJe, formato "(ID XXXXXXXX)" ou "(doc. ID XXXXXXXX)".
@@ -132,7 +132,7 @@ Conforme tipo de peça, verificar se as skills abaixo foram acionadas pela skill
 - [ ] `ms-competencia-autoridade-coatora` (MS).
 - [ ] `base-tnu-admissibilidade-manual` (PUIL/PEDILEF).
 - [ ] `pedilef-cotejo-analitico-tnu` (PUIL/PEDILEF).
-- [ ] `documentos-comprobatorios-in128` (matriz probatória).
+- [ ] `base-documentos-comprobatorios-in128` (matriz probatória).
 - [ ] `auditoria-ppp` (aposentadoria especial com PPP).
 - [ ] `base-portarias-dpmf-inss-hub` (citação de Portarias DPMF).
 - [ ] `analise-documental-incapacidade` (B31/B91/B94).
@@ -146,7 +146,7 @@ Conforme tipo de peça, verificar se as skills abaixo foram acionadas pela skill
 
 ### 3.1 Suporte Documental
 
-- [ ] Cada afirmação fática tem documento de suporte por ID.
+- [ ] Cada afirmação fática foi conferida nos autos. O ID aparece na peça apenas para o fato que decide.
 - [ ] Datas declaradas conferem com documentos.
 - [ ] Vínculos empregatícios declarados conferem com CNIS.
 - [ ] Valores declarados conferem com documentos.
@@ -211,7 +211,7 @@ Ver o catálogo completo de 22 anti-patterns no arquivo `CATALOGO-ANTI-PATTERNS.
 
 ### 5.1 Provas Documentais
 
-- [ ] Cada documento juntado tem referência por ID na peça.
+- [ ] Cada ponto controvertido traz o documento que o decide. O documento juntado que não decide fica na relação de anexos, fora do texto.
 - [ ] Cada documento que sustenta tese é citado no momento da tese.
 - [ ] Documentos que enfraquecem a tese estão sendo confrontados.
 - [ ] Documentos pendentes de juntada estão sendo pleiteados.

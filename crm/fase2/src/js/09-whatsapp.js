@@ -32,9 +32,14 @@ function avatarZap(c){
   return u ? `<img class="zap-av" src="${esc(u)}" alt="">`
            : `<span class="zap-av vazio ${tom}">${esc(c.cliente_id||c.lead_id||c.nome_perfil?ini:"?")}</span>`;
 }
+// F1461 · dois clientes com o mesmo telefone: a foto é de quem tem a conversa do WhatsApp. O outro não recebe link, e toda tela exibe a inicial
+let fotosDeOutro = null;
 async function assinarFotosZap(cs){
+  if(!fotosDeOutro && cs.some(c=>/\/cli-/.test(c.foto_url||""))) fotosDeOutro = api("/rest/v1/rpc/fotos_de_outro", {method:"POST", body:"{}"})
+    .then(ids=>new Set((ids||[]).map(id=>`zap/perfil/cli-${id}.jpg`)), ()=>{ fotosDeOutro = null; return new Set(); });
+  const deOutro = await fotosDeOutro || new Set();
   // F471 · o link assinado vale 1 hora: passados 50 minutos assina de novo, porque o CRM aberto o dia todo ficava sem fotos (400)
-  const faltam = [...new Set(cs.map(c=>c.foto_url).filter(u=>u && !(zapFotos.has(u) && Date.now()-(zapFotosEm.get(u)||0) < 50*60e3)))];
+  const faltam = [...new Set(cs.map(c=>c.foto_url).filter(u=>u && !deOutro.has(u) && !(zapFotos.has(u) && Date.now()-(zapFotosEm.get(u)||0) < 50*60e3)))];
   if(!faltam.length) return;
   try{
     const d = await api(`/storage/v1/object/sign/${BUCKET}`,{method:"POST",

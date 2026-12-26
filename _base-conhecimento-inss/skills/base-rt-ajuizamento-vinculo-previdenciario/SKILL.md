@@ -1,6 +1,6 @@
 ---
 name: base-rt-ajuizamento-vinculo-previdenciario
-description: Skill especializada no ajuizamento de Reclamatória Trabalhista para reconhecimento de vínculo empregatício com FINS PREVIDENCIÁRIOS, em postura pró-segurado do INSS. Diferencia o regime de imprescritibilidade do reconhecimento de vínculo (art. 11 §1º CLT incluído pela Lei 9.658/1998) da prescrição bienal e quinquenal de verbas trabalhistas (art. 7º XXIX CF). Imprescritibilidade da anotação da CTPS quando decorrente de reconhecimento judicial. Súmula 368 do TST sobre competência da Justiça do Trabalho para execução das contribuições previdenciárias. Súmula Vinculante 8 do STF que fixou em 5 anos o prazo prescricional para crédito tributário previdenciário (declarando inconstitucionais os prazos de 10 anos). Súmula Vinculante 53 do STF sobre limites da execução pela Justiça Laboral. Marco temporal de 04/03/2009 (Súmula 368, IV, V e VI TST) distinguindo Regime de Caixa (até 04/03/2009 - fato gerador na liquidação) e Regime de Competência (a partir de 05/03/2009 - fato gerador na prestação do serviço). Art. 34 e art. 125-A da Lei 8.213/91 (incluído pela Lei 9.658/1998) sobre dever do INSS de computar contribuições não recolhidas. IN 128/2022 INSS Livro I Título I Capítulo I Seção XIX sobre reclamatória trabalhista. Use SEMPRE que mencionar ajuizamento de reclamatória trabalhista para reconhecimento de vínculo empregatício para fins previdenciários, RT para aposentadoria, RT para INSS, vínculo sem registro CTPS, período 1991-1997 sem CTPS, prescrição reconhecimento vínculo, imprescritibilidade vínculo, anotação CTPS por sentença trabalhista, contribuição previdenciária por RT, Súmula 368 TST, Súmula Vinculante 8 STF, Súmula Vinculante 53 STF, art. 11 §1º CLT, art. 34 Lei 8.213, art. 125-A Lei 8.213, regime de caixa, regime de competência, marco 04/03/2009, fato gerador contribuição RT, liquidação sentença trabalhista. Use SEMPRE em consulta prévia sobre viabilidade de ajuizar RT para usar como prova previdenciária. Postura exclusivamente pró-segurado. Cruza com base-reclamatoria-trabalhista-prova-previdenciaria (skill irmã sobre RT JÁ AJUIZADA como prova), peticao-previdenciaria, documentos-comprobatorios-in128, base-legislacao-fontes-primarias, base-precedentes-catalogo-vinculantes, base-revisao-peticao-aprofundada. NÃO use para reclamatória trabalhista já com sentença em uso como prova previdenciária (essa é a base-reclamatoria-trabalhista-prova-previdenciaria) nem para discussão da execução das contribuições já constituídas.
+description: "Ajuizamento de reclamatória trabalhista para reconhecimento de vínculo com fins previdenciários. Use SEMPRE que mencionar ajuizar RT para aposentadoria ou para o INSS, vínculo sem registro em CTPS, período de 1991 a 1997 sem CTPS, imprescritibilidade do reconhecimento de vínculo, art. 11 §1º CLT, prescrição bienal e quinquenal, anotação de CTPS por sentença, contribuição previdenciária decorrente de RT, Súmula 368 TST, Súmulas Vinculantes 8 e 53 STF, art. 34 e art. 125-A da Lei 8.213, regime de caixa, regime de competência, marco de 04/03/2009, fato gerador da contribuição, liquidação de sentença trabalhista, e na consulta prévia sobre a viabilidade da RT como prova previdenciária. NÃO use para RT já ajuizada ou com sentença em uso como prova (base-reclamatoria-trabalhista-prova-previdenciaria) nem para execução de contribuições já constituídas."
 ---
 
 # Ajuizamento de Reclamatória Trabalhista para Fins Previdenciários
@@ -126,87 +126,7 @@ A IN 128/2022 INSS, em seu Livro I, Título I, Capítulo I, Seção XIX, trata e
 
 ## ESTRUTURA DA PEÇA RT PRÓ-SEGURADO
 
-### Petição inicial trabalhista para reconhecimento de vínculo com fins previdenciários
-
-```
-EXCMO. SR. JUIZ DO TRABALHO DA VARA DE [...]
-
-[NOME], [qualificação], vem propor a presente
-
-AÇÃO TRABALHISTA DECLARATÓRIA DE VÍNCULO EMPREGATÍCIO
-COM PEDIDO DE ANOTAÇÃO DE CTPS PARA FINS PREVIDENCIÁRIOS
-
-em face de [EX-EMPREGADOR], pelas razões de fato e de direito a seguir.
-
-1. DOS FATOS
-
-[descrição do vínculo entre DD/MM/AAAA e DD/MM/AAAA, função exercida,
-remuneração média, ausência de registro em CTPS, indicação de
-testemunhas, juntada de documentos comprobatórios]
-
-2. DA IMPRESCRITIBILIDADE DO RECONHECIMENTO DO VÍNCULO
-
-O art. 11, §1º, da CLT, com redação dada pela Lei 9.658/1998, afasta
-expressamente a prescrição para ações com objetivo de anotações para
-fins de prova junto à Previdência Social. O reconhecimento do vínculo
-empregatício é, portanto, IMPRESCRITÍVEL quando voltado à prova
-previdenciária. Esta tese é consolidada na jurisprudência do TST.
-
-3. DA AUSÊNCIA DE PEDIDO DE VERBAS TRABALHISTAS
-
-O reclamante reconhece a prescrição quinquenal incidente sobre as
-verbas trabalhistas decorrentes do contrato extinto há mais de 5
-anos. Por essa razão, RENUNCIA EXPRESSAMENTE ao recebimento de
-verbas trabalhistas (saldo salarial, férias, 13º, FGTS, horas extras),
-limitando o objeto da ação ao reconhecimento do vínculo e à anotação
-da CTPS para fins de comprovação perante o INSS.
-
-4. DA ANOTAÇÃO DA CTPS
-
-O direito à anotação da CTPS por sentença trabalhista é IMPRESCRITÍVEL
-(jurisprudência consolidada do TST). A determinação deve incluir a
-data de admissão, função, remuneração média e data de saída,
-preenchendo o vínculo no CNIS perante o INSS.
-
-5. DO RECOLHIMENTO DAS CONTRIBUIÇÕES PREVIDENCIÁRIAS
-
-A Justiça do Trabalho é competente para determinar o recolhimento das
-contribuições previdenciárias incidentes sobre as parcelas objeto de
-condenação em pecúnia ou de acordo homologado (art. 114, VIII, CF;
-Súmula 368, I, TST; Súmula Vinculante 53/STF). Para serviços prestados
-até 04/03/2009, o fato gerador é o efetivo pagamento das verbas, com
-mora a partir do dia 2 do mês seguinte ao da liquidação (Súmula 368,
-IV, TST) (auditoria 12/12/2026).
-
-A prescrição da cobrança das contribuições é de 5 anos, conforme
-Súmula Vinculante 8 do STF e art. 174 do CTN, contados a partir da
-constituição definitiva do crédito tributário, que pressupõe o fato
-gerador (efetivo pagamento das verbas, para serviços até 04/03/2009)
-(auditoria 12/12/2026).
-
-6. DAS PROVAS
-
-Documentos juntados (relação por ID).
-Prova testemunhal (rol em separado).
-Prova material complementar de [...].
-
-7. DOS PEDIDOS
-
-a) DECLARAÇÃO de vínculo empregatício entre o reclamante e o
-   reclamado no período de DD/MM/AAAA a DD/MM/AAAA, na função de
-   [...], com remuneração média de R$ [...].
-b) DETERMINAÇÃO de anotação da CTPS do reclamante.
-c) DETERMINAÇÃO de recolhimento das contribuições previdenciárias
-   incidentes sobre as parcelas objeto de condenação em pecúnia ou de
-   acordo homologado (art. 114, VIII, CF; Súmula 368, I, TST; Súmula
-   Vinculante 53/STF) (auditoria 12/12/2026).
-d) Comunicação ao INSS para atualização do CNIS.
-
-8. DO VALOR DA CAUSA
-
-R$ [...] (valor estimado para fins fiscais, sem corresponder a
-crédito trabalhista pleiteado).
-```
+Ler ao redigir a inicial trabalhista declaratória de vínculo. Detalhe em `references/MODELO-INICIAL-TRABALHISTA.md`.
 
 ## DOCUMENTAÇÃO PROBATÓRIA
 
@@ -297,7 +217,7 @@ Ajuizar RT sem prova material mínima pode caracterizar lide temerária. Sempre 
 Esta skill DEVE ser acionada em conjunto com.
 
 - `base-reclamatoria-trabalhista-prova-previdenciaria` (skill irmã) para uso da sentença depois de transitada.
-- `documentos-comprobatorios-in128` (skill local) para matriz probatória.
+- `base-documentos-comprobatorios-in128` (skill local) para matriz probatória.
 - `peticao-previdenciaria` ou `base-peticao-previdenciaria-padrao-visual` para a peça previdenciária subsequente.
 - `base-legislacao-fontes-primarias` para verificação literal dos artigos citados.
 - `base-precedentes-catalogo-vinculantes` para verificação dos Temas e Súmulas.
@@ -330,7 +250,7 @@ Pedidos a acrescentar ao modelo desta skill nessa hipótese.
 
 Cuidados próprios. Atentar à prescrição bienal e quinquenal do art. 7º, XXIX, da CF quanto aos salários, que não se confunde com a imprescritibilidade do reconhecimento de vínculo do art. 11, §1º, da CLT. Instruir com a prova da comunicação da alta ao empregador, fato constitutivo pelo Enunciado 302/2026 do TRT7, e monitorar o IRR 302 do TST, afetado e sem tese.
 
-Acionar `base-limbo-previdenciario-tema300` para o roteiro probatório completo e a defesa antecipada contra o INSS.
+Acionar `base-limbo-previdenciario-tema300` para o roteiro probatório completo e a resposta às objeções do INSS já apresentadas nos autos.
 
 ## ALERTA OPERACIONAL FINAL
 
@@ -345,16 +265,8 @@ Postura pró-segurado exclusiva. Toda análise deve favorecer a maximização do
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
+## Três pilares
 
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
-
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

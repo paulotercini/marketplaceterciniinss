@@ -1,6 +1,6 @@
 ---
 name: auditoria-laudo-pericial
-description: "Skill para auditoria técnica de laudos periciais previdenciários. Use SEMPRE que enviar laudo pericial para análise, revisão, impugnação ou contestação. Use quando mencionar analisar laudo, revisar perícia, impugnar laudo, contestar perícia, problemas no laudo, contradições na perícia, laudo pericial, perícia médica, perito, quesitos, laudo do INSS, perícia judicial, parecer técnico contrário, ou análise crítica de laudos médicos em contexto previdenciário. Abrange laudos de incapacidade laboral (auxílio-doença, aposentadoria por invalidez, auxílio-acidente) e laudos de avaliação de deficiência (BPC/LOAS). Funciona com laudo isolado ou com cruzamento de documentos médicos. Teleperícia, laudo videoconferência, Portaria DPMF/INSS 19/2026, auditoria laudo remoto, cerceamento Teleperícia. Inclui o Modo 3 de impugnação dirigida em 9 blocos (Onda 84), acionado por impugnação em 9 blocos, roteiro de impugnação, dupla camada assistente técnico, quesitos cirúrgicos, quesitos suplementares, pedido de esclarecimentos ao perito, pedido de nova perícia, falhas metodológicas do laudo, padrão técnico exigido, estrutura da impugnação, risco da impugnação. Inclui o Modo 3-A (Onda 107), acionado por juiz indeferiu quesitos, quesitos do juízo suprem, esclarecimentos indeferidos, laudo insuficiente, cerceamento na perícia, diagnóstico não é incapacidade. NÃO use para criação de petições, consultas genéricas sobre perícia ou análise de documentos que não sejam laudos periciais."
+description: "Auditoria técnica de laudo pericial previdenciário, de incapacidade (B31, B32, B94) ou de deficiência (BPC/LOAS), judicial ou do INSS. Use SEMPRE que houver laudo pericial para analisar, revisar, impugnar ou contestar, e quando mencionar contradição na perícia, falha metodológica do laudo, perito, quesitos, quesitos suplementares, pedido de esclarecimentos, nova perícia, parecer técnico contrário, assistente técnico, impugnação em 9 blocos, risco da impugnação, juiz indeferiu quesitos, quesitos do juízo suprem, esclarecimentos indeferidos, laudo insuficiente, cerceamento na perícia, diagnóstico não é incapacidade, Teleperícia, laudo por videoconferência, Portaria DPMF/INSS 19/2026. Funciona com o laudo isolado ou cruzado com os documentos médicos. NÃO use para criar petição, consulta genérica sobre perícia ou documento que não seja laudo pericial."
 ---
 
 # Skill de Auditoria Técnica de Laudos Periciais Previdenciários
@@ -171,19 +171,7 @@ O parecer médico é instrumento INTERNO. Ele orienta a peça, alimenta quesitos
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
-
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
-
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
-
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Cadeia de cada pedido (regra permanente, 12/10/2026)
 
@@ -194,3 +182,7 @@ Toda peça produzida com esta skill passa, antes da entrega, pela conferência i
 O juízo trata o laudo pericial como prova de "maior credibilidade" por ser "equidistante dos interesses das partes" e indefere quesito complementar "englobado nos quesitos já respondidos". A divergência com relatório particular, sozinha, não altera o resultado. A manifestação sobre o laudo pericial ataca vício formal, quesito não respondido, contradição interna ou falta de habilitação do perito, sempre com o trecho do laudo e o ID, e o quesito complementar é novo. Blocos literais em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`.
 
 Forma da peça (Onda 184). Segue ESTILO-MODELO.md, seção A mesma peça em todos os ritos.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

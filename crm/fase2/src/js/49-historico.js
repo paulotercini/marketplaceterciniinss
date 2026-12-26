@@ -65,5 +65,5 @@ HIST_REVERTER["cliente:editar"] = async h => {
   const c = D.cliPorId.get(h.registro_id); if(c){ Object.assign(c, h.antes); reindexarCliente(c); }
 };
 // correções do cartão do processo (F1231): o Reverter do histórico é o mesmo do painel Detalhes
-for(const a of ["arquivar","mover","cliente","retirar","juntar","separar","principal","duplicado","advogado","ignorar","corrigir"])
+for(const a of ["arquivar","mover","cliente","retirar","juntar","separar","principal","duplicado","advogado","ignorar","corrigir","servico","andamento"])
   HIST_REVERTER["processo:"+a] = async h => { if(!(h.antes||{}).em) throw new Error("sem marca"); await corReverter(h.registro_id, h.antes.em); };

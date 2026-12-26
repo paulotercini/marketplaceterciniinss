@@ -922,7 +922,7 @@ async function carregarAuxZap(){
     todas("zap_conversa_etiquetas","select=conversa_id,etiqueta_id").catch(()=>[]),
     todas("zap_retornos","select=*&feito_em=is.null&order=quando").catch(()=>[]),
     todas("colaborador_setores","select=colaborador_id,setor_id").catch(()=>[]),
-    todas("mencoes",`select=conversa_id&para_id=eq.${eu.id}&lida_em=is.null&conversa_id=not.is.null`).catch(()=>[]),
+    todas("mencoes",`select=conversa_id&para_id=eq.${eu.id}&lida_em=is.null&conversa_id=not.is.null${mencMantidaQ(7)}`).catch(()=>[]),
     todas("zap_bot_passos","select=chave,ordem&ativo=eq.true&order=ordem").catch(()=>[]),
     // F1250 · as transferências para mim dos últimos 3 dias: a conversa recebida e ainda não aberta fica em destaque
     todas("zap_transferencias",`select=conversa_id,por,motivo,em&para_id=eq.${eu.id}&por=not.is.null&por=neq.${eu.id}&tipo=in.(pessoa,setor)&em=gte.${new Date(Date.now()-3*864e5).toISOString()}&order=em.desc`).catch(()=>[]),

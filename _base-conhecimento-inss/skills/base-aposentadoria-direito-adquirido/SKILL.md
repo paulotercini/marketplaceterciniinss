@@ -1,6 +1,6 @@
 ---
 name: base-aposentadoria-direito-adquirido
-description: "Direito adquirido à aposentadoria pré-reforma EC 103/2019, proteção exclusiva do segurado. Use SEMPRE que mencionar direito adquirido aposentadoria, regras pré-reforma, art. 3º EC 103, Súmula 359 STF, RE 630.501, Tema 334 STF, melhor benefício, aposentadoria por tempo de contribuição 35 25, aposentadoria proporcional, EC 20 art. 9º, pedágio 20% integral, pedágio 40% proporcional, aposentadoria especial pré-reforma, requisitos antes 13/11/2019, reafirmação DER, acervo contributivo pré-reforma, tempus regit actum, afastar regra nova menos vantajosa, professor 30 25, art. 53 Lei 8.213, fator previdenciário, regra 85/95 progressiva Lei 13.183/2015, desaposentação Tema 503 STF, revisão da vida toda Tema 1102 STF e modulação. Postura pró-segurado, Portaria 990/2022, Portaria 1.316/2025, Portaria 991/2022 (reconhecimento), Portaria 992/2022 (manutenção). Cruza com peticao-previdenciaria, precedentes-previdenciarios, revisao-peticao e reafirmacao-der."
+description: "Direito adquirido à aposentadoria pré-reforma EC 103/2019, proteção exclusiva do segurado. Use SEMPRE que mencionar direito adquirido aposentadoria, regras pré-reforma, art. 3º EC 103, Súmula 359 STF, RE 630.501, Tema 334 STF, melhor benefício, aposentadoria por tempo de contribuição 35 25, aposentadoria proporcional, EC 20 art. 9º, pedágio 20% integral, pedágio 40% proporcional, aposentadoria especial pré-reforma, requisitos antes 13/11/2019, reafirmação DER, acervo contributivo pré-reforma, tempus regit actum, afastar regra nova menos vantajosa, professor 30 25, art. 53 Lei 8.213, fator previdenciário, regra 85/95 progressiva Lei 13.183/2015, desaposentação Tema 503 STF, revisão da vida toda Tema 1102 STF e modulação. Postura pró-segurado, Portaria 990/2022, Portaria 1.316/2025, Portaria 991/2022 (reconhecimento), Portaria 992/2022 (manutenção)."
 ---
 
 # Aposentadoria com Direito Adquirido Pré EC 103/2019
@@ -53,19 +53,7 @@ Verificar se há tempo especial omitido no PPP que feche a conta antes da reform
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
-
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
-
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
-
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -114,3 +102,7 @@ Não está aqui a regra de transição da EC 103. Isso é objeto de `base-aposen
 ## Redação da peça neste tema
 
 Ao transpor esta matéria para peça, seguir o bloco "Aposentadoria por tempo de contribuição com direito adquirido" de `peticao-previdenciaria/references/REDACAO-POR-ESPECIE.md`, que traz os pares de redação genérica e precisa fixados pelo titular. A fórmula é afirmar o fato, localizar a prova por ID, explicar a relevância e formular a consequência, em parágrafos de três a quatro linhas e sem adjetivo de intensidade.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

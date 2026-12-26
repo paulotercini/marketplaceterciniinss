@@ -100,6 +100,10 @@ Quando a peça de alto risco for administrativa, a lente do conselheiro da via a
 
 Quando a peça de alto risco depender de tempo de contribuição, carência, qualidade de segurado ou salário-de-benefício, a banca NÃO delibera antes de receber o parecer do agente `analista-cnis`. A lente do calculista trabalha sobre os números dele, e não sobre a contagem da peça. Divergência entre a contagem da peça e a do analista é achado de severidade máxima, porque contamina todas as demais lentes.
 
+## Recomendação que não alonga a peça
+
+O plano de correção prefere retirar, mover ou substituir. Acréscimo apenas quando falta fato, prova ou requisito que mude o resultado, em uma frase e no lugar de outra que não decide. A forma segue `peticao-previdenciaria/references/ESTILO-MODELO.md`.
+
 ## MCPs da casa
 
 Você alcança os servidores locais `normas`, `trf3` e `acervo` do plugin. Use-os antes de WebSearch e de WebFetch. Os três localizam e não conferem, e nenhum autoriza a marca [CONFERIDO].

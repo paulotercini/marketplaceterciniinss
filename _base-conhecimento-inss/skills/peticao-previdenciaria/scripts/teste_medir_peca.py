@@ -57,3 +57,34 @@ assert any('Parágrafo de conceito' in a for a in achados('Segundo a doutrina, a
 assert not any('Parágrafo de conceito' in a for a in achados('Segundo a doutrina, o requisito se preenche pela exposição habitual, e o laudo técnico de condições ambientais do trabalho (ID 55) registra exposição em toda a jornada.'))
 assert any('Adjetivo' in a for a in achados('A incapacidade é inequívoca e o relatório médico do ortopedista registra a limitação para carga acima de cinco quilos desde março.'))
 print('ok 6')
+# Onda 206 (24/12/2026), manual único: densidade, extensão e previsão da defesa
+denso='## 2. DA INCAPACIDADE\n\n'+'\n\n'.join(['Em 02/06/2026 a Parte Autora juntou o relatório de 28/05/2026 (ID 111) e o exame (ID 112), em desacordo com o art. 473 do CPC, e o laudo registra "acompanhamento".']*8)
+leve='## 2. DA INCAPACIDADE\n\n'+'\n\n'.join(['O perito não examinou a prova mais importante do processo. O exame feito semanas antes da perícia indicava inflamação quase cinco vezes acima do limite de referência (ID 112).']*8)
+assert any(s=='IMPORTANTE' and 'Densidade' in x for s,x,_ in m.medir(denso,'laudo')[0])
+assert not any('Densidade' in x or 'em um parágrafo' in x for x in achados(leve,'laudo'))
+extensa='\n\n'.join(['A Parte Autora trabalhou na lavoura com a família durante todo o período e vendia a produção na feira.']*50)
+sev=lambda livre: [s for s,x,_ in m.medir(extensa,'embargos',livre)[0] if 'Extensão' in x]
+assert sev(False)==['IMPORTANTE'] and sev(True)==['MENOR'], (sev(False),sev(True))
+for prev in ['O INSS sustentará que o formulário é extemporâneo.', 'É previsível que a Autarquia Federal negue o vínculo.', 'A Autarquia Federal poderá alegar a perda da qualidade de segurado.']:
+    assert any('Antecipação de defesa' in x for x in achados(prev)), prev
+# parágrafo curto e direto não é defeito
+assert not achados('O perito não examinou o ultrassom.')
+# abreviatura não encerra frase
+assert len(m.frases('O recurso segue os arts. 41 e 42 da lei. A Parte Autora trabalha (pág. 3).'))==2
+print('ok 206')
+# Onda 216 (26/12/2026), erros gramaticais de forma fixa: a errada cai, a correta passa, a citação literal não se corrige
+gram=lambda t: any('Gramática' in x for x in achados(t))
+for errada, certa in [('O benefício é devido à partir do requerimento.', 'O benefício é devido a partir do requerimento.'),
+        ('Houveram contribuições no período.', 'Houve contribuições no período.'),
+        ('Fazem dois anos que o benefício cessou.', 'Os documentos fazem prova de dois anos de trabalho.'),
+        ('O INSS vai estar analisando o pedido.', 'O INSS vai analisar o pedido.'),
+        ('A nível de recurso, a prova foi aceita.', 'O ruído supera o nível tolerado.'),
+        ('A doença começou há dois anos atrás.', 'A doença começou há dois anos.'),
+        ('O pedido procede, eis que há prova.', 'O pedido procede, uma vez que há prova.'),
+        ('A dor aumenta à medida em que o esforço cresce.', 'A dor aumenta à medida que o esforço cresce.'),
+        ('O pedido procede, haja visto o laudo.', 'O pedido procede, haja vista o laudo.'),
+        ('Tratam-se de períodos especiais.', 'Trata-se de períodos especiais.')]:
+    assert gram(errada), errada
+    assert not gram(certa), certa
+assert not gram('O perito escreveu "houveram melhoras à partir de março" no laudo.')
+print('ok 216')

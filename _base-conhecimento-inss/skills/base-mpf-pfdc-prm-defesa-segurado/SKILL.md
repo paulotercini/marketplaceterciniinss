@@ -1,6 +1,6 @@
 ---
 name: base-mpf-pfdc-prm-defesa-segurado
-description: "Provocação do MPF em defesa do segurado contra omissões e ilegalidades do INSS. PFDC, GT Pessoa com Deficiência (Portaria PFDC 33/2024), PRM, Notícia de Fato (Resolução CNMP 174/2017), ofício de requisição (LC 75/93, art. 8º), Procedimento Preparatório, ACP (Lei 7.347/85), Convenção de Nova Iorque (Decreto 6.949/2009), prevaricação (CP art. 319). Use SEMPRE que mencionar MPF previdenciário, Notícia de Fato MPF, Procuradoria da República, PRM, PFDC, GT Pessoa com Deficiência, ofício requisição MPF, LC 75/93 art. 8º, ACP previdenciária, Lei 7.347/85, Convenção Nova Iorque, Decreto 6.949/2009, atendimento PR/SP, SAJ-MPF, peticionamento eletrônico MPF, distribuição reflexa, Resolução CNMP 174/2017, Procedimento Preparatório MPF, prevaricação CP 319 INSS, omissão estrutural INSS, prioridade Estatuto PCD, Lei 13.146 art. 9º VII. Cruza com base-erro-administrativo-iea-13975, base-canais-falabr-corregedoria-cgu, base-pfe-inss-anpd-dpu-conade, base-notificacao-extrajudicial-mapeamento-institucional."
+description: "Provocação do MPF em defesa do segurado contra omissões e ilegalidades do INSS. PFDC, GT Pessoa com Deficiência (Portaria PFDC 33/2024), PRM, Notícia de Fato (Resolução CNMP 174/2017), ofício de requisição (LC 75/93, art. 8º), Procedimento Preparatório, ACP (Lei 7.347/85), Convenção de Nova Iorque (Decreto 6.949/2009), prevaricação (CP art. 319). Use SEMPRE que mencionar MPF previdenciário, Notícia de Fato MPF, Procuradoria da República, PRM, PFDC, GT Pessoa com Deficiência, ofício requisição MPF, LC 75/93 art. 8º, ACP previdenciária, Lei 7.347/85, Convenção Nova Iorque, Decreto 6.949/2009, atendimento PR/SP, SAJ-MPF, peticionamento eletrônico MPF, distribuição reflexa, Resolução CNMP 174/2017, Procedimento Preparatório MPF, prevaricação CP 319 INSS, omissão estrutural INSS, prioridade Estatuto PCD, Lei 13.146 art. 9º VII."
 ---
 
 # MPF, PFDC e PRM. Defesa do Segurado
@@ -225,16 +225,8 @@ Hub das Portarias DPMF/DIRBEN/INSS aplicáveis a este benefício. Acionar `base-
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
+## Três pilares
 
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
-
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Esta skill orienta ato a redigir. Antes da redação, o direito se demonstra no mapa da `peca-fato-controvertido` e o fundamento que abre se escolhe pela `convencimento-juridico`. Depois dela, a língua se confere pela `revisao-gramatical`. A ordem das fases está na `peticao-previdenciaria`.

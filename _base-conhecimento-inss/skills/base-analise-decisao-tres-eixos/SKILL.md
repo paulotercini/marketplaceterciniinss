@@ -1,6 +1,6 @@
 ---
 name: base-analise-decisao-tres-eixos
-description: "Roteiro obrigatório de análise de toda decisão previdenciária, com auditoria forense da decisão contra os autos antes da triagem em três eixos, orquestrador pró-segurado que dispara ao receber decisão. Use SEMPRE que receber ou mencionar sentença, acórdão, decisão administrativa, decisão do CRPS, decisão do INSS, indeferimento, analisar decisão, auditar decisão, mapa de omissões, confronto fático-probatório, erro de valoração da prova, ratio decidendi do juiz, contra-precedente, cerceamento, qual peça cabe, próximo passo após decisão. Conduz a Fase 0 de auditoria em cinco passos e os eixos 1 de preliminares e prejudiciais, 2 de vícios de integração e 3 de mérito. Cruza com base-cpc-embargos-declaracao, base-cpc-nulidades-cerceamento, base-cpc-fundamentacao-art489, decadencia-revisao-previdenciaria, base-precedentes-catalogo-vinculantes, ponte-workflow-recurso-sentenca, peticao-previdenciaria e revisao-peticao. NÃO use para redigir a peça final, apenas para triar e mapear o ataque à decisão."
+description: "Roteiro obrigatório de análise de toda decisão previdenciária, com auditoria forense da decisão contra os autos antes da triagem em três eixos, orquestrador pró-segurado que dispara ao receber decisão. Use SEMPRE que receber ou mencionar sentença, acórdão, decisão administrativa, decisão do CRPS, decisão do INSS, indeferimento, analisar decisão, auditar decisão, mapa de omissões, confronto fático-probatório, erro de valoração da prova, ratio decidendi do juiz, contra-precedente, cerceamento, qual peça cabe, próximo passo após decisão. Conduz a Fase 0 de auditoria em cinco passos e os eixos 1 de preliminares e prejudiciais, 2 de vícios de integração e 3 de mérito. NÃO use para redigir a peça final, apenas para triar e mapear o ataque à decisão."
 ---
 
 # Análise de Decisão em Três Eixos
@@ -97,19 +97,7 @@ Nenhum precedente entra na peça sem conferência na fonte primária, na ordem d
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
-
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
-
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
-
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -122,3 +110,7 @@ A redação da peça final está nas skills de cada via e na `peticao-previdenci
 ## Redação da peça neste tema
 
 Ao transpor esta matéria para peça, seguir o bloco "técnica 6 (demonstrar por que a omissão altera o resultado)" de `peticao-previdenciaria/references/REDACAO-POR-ESPECIE.md`, que traz os pares de redação genérica e precisa fixados pelo titular. A fórmula é afirmar o fato, localizar a prova por ID, explicar a relevância e formular a consequência, em parágrafos de três a quatro linhas e sem adjetivo de intensidade.
+
+## Três pilares
+
+O texto que sai daqui demonstra cada afirmação com a prova ou a norma. Ele convence porque começa pela conclusão e pela providência, na linguagem de quem lê, conforme o `PADRAO-DE-ESCRITA.md` da `base-protocolo-operacional-escritorio`. A língua se confere pela `revisao-gramatical`.

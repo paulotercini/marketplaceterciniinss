@@ -48,7 +48,7 @@ function botaoZapCliente(cliId){
   if(!zs.length) return "";
   const n = zs.reduce((s,z)=>s+(z.nao_lidas||0),0);
   // F1442 · um clique abre a conversa ao lado; dois cliques abrem a tela do WhatsApp do cliente (pedido do Paulo, 24.12.2026)
-  return `<button class="btn-mini" onclick="verZapCliente('${cliId}')" ondblclick="zapTelaCli('${cliId}')"
+  return `<button class="btn-mini" onclick="zapCliClique(this,'${cliId}')"
     style="background:#EDF8F1;border-color:#BFE3CC;color:#128C4B;font-weight:500"
     title="um clique: conversa ao lado · dois cliques: tela do WhatsApp">${iconeFonte("zap")}${n?` <b>${n}</b><span class="sr-only"> nova${n>1?"s":""}</span>`:""}</button>`;
 }
@@ -210,20 +210,24 @@ async function enviarAgendarIA(cliId){
 async function fichaComZap(cliId){ await abrirFicha(cliId); if(clienteAberto===cliId) await zapAoLado(cliId); }
 // no celular não há "ao lado": a conversa cobriria a ficha que a pessoa pediu para ver (teste da colaboradora, 02.11.2026)
 const zapAoLado = cliId => celular() ? null : verZapCliente(cliId);
-let _zapTelaGen = 0;   // F1442 · conta os duplos cliques: a leitura iniciada antes de um deles não reabre o painel
+// F1449 · o painel ao lado recolhe a lista e desloca o botão: o 1º clique espera 400 ms pelo 2º antes de abrir o painel
+let _zapCliq = null;
+function zapCliClique(bt, cliId){
+  if(_zapCliq){ clearTimeout(_zapCliq); _zapCliq = null; bt.classList.remove("zap-espera"); return zapTelaCli(cliId); }
+  bt.classList.add("zap-espera");
+  _zapCliq = setTimeout(()=>{ _zapCliq = null; bt.classList.remove("zap-espera"); verZapCliente(cliId); }, 400);
+}
 function zapTelaCli(cliId){
-  _zapTelaGen++;
   const zs = D.zapFicha||[], z = zs.find(x=>x.cliente_id===cliId) || zs[0];
   if(z) zapNaTela(z.id);
 }
 async function verZapCliente(cliId){
-  const zs = D.zapFicha||[], gen = _zapTelaGen; if(!zs.length) return;
+  const zs = D.zapFicha||[]; if(!zs.length) return;
   const ids = zs.map(z=>z.id).join(",");
   const ms = await todas("zap_mensagens",
     `select=id,direcao,autor_id,por_bot,tipo,texto,midia_url,midia_nome,status,quando_wa,criado_em&conversa_id=in.(${ids})&direcao=neq.interna&status=neq.rascunho&order=momento.desc,seq.desc&limit=300`)
     .catch(()=>null);
   if(ms===null) return aviso("Não foi possível carregar as mensagens");
-  if(gen!==_zapTelaGen) return;   // F1442 · o duplo clique já levou à tela do WhatsApp: a leitura do 1º clique não reabre o painel
   ms.reverse();
   let dia = "";
   const linhas = ms.map(m=>{
@@ -505,11 +509,6 @@ async function renderConfig(){
           <b style="min-width:110px">${esc(c.nome)}</b>
           <label class="cfg-ck"><input type="checkbox" data-atende="${c.id}"
             ${c.atende_zap?"checked":""}> atende</label>
-          ${/* F10: quem recebe menção quando nasce caso novo. Marcado sozinho
-               para quem tem cargo de advogado, enquanto ninguém escolher. */""}
-          <label class="cfg-ck" title="recebe uma menção sempre que um caso novo é criado na tela">
-            <input type="checkbox" data-casonovo="${c.id}"
-              ${quemAvisaCasoNovo().some(x=>x.id===c.id)?"checked":""}> caso novo</label>
           ${/* F187 · papel no WhatsApp e setores de que a pessoa faz parte */""}
           <select data-papel="${c.id}" title="Gestor vê e transfere todas as conversas e tem o painel da equipe; administrador é gestor e tem também as Configurações do CRM">
             <option value="colaborador" ${c.papel!=="admin"&&!c.gestor_zap?"selected":""}>atendente</option>
@@ -1114,7 +1113,7 @@ function pintarContatos(){
     return `<li><button type="button" class="cli-todos-it" data-cli="${c.id}"><span class="avatar" style="--av:${corDoNome(c.nome)}">${esc(c.nome[0])}</span>
       <span class="cli-todos-tx"><b>${esc(c.nome)}</b><span>${esc([k.cat, k.empresa, c.telefone ? fmtTelBR(c.telefone) : "", k.obs].filter(Boolean).join(" · "))}</span></span></button></li>`; }).join("")
     || `<li class="meio-sub">${todos.length ? "Nenhum contato com esse filtro." : "Nenhum contato ainda. Use ＋ Contato."}</li>`;
-  l.querySelectorAll("[data-cli]").forEach(b=>b.onclick=()=>abrirFicha(b.dataset.cli));
+  l.querySelectorAll("[data-cli]").forEach(b=>b.onclick=()=>{ celInicio = temaV10() && celular(); abrirFicha(b.dataset.cli); });   // F1477 · no celular a tela Clientes abre a grade de cartões
 }
 // F602 · 💰 Contribuições: quem paga o INSS por plano (qualidade_planos). No To Do continua em 🙏 Aposentadorias Futuras.
 function clientesContrib(){
@@ -1173,7 +1172,7 @@ function pintarClientesTodos(){
     || `<li class="meio-sub">${_cliFiltro.trim() ? `Ninguém com “${esc(_cliFiltro)}”.` : _cliSemTel ? "Todos os clientes têm telefone." : "Nenhum cliente nesta lista."}</li>`;   // F1376
   document.getElementById("cli-todos-n").textContent = achados.length > MAX
     ? `Mostrando ${MAX} de ${achados.length}: escolha a letra ou digite mais para achar.` : (_cliLetra && !q ? `${achados.length} na letra ${_cliLetra}.` : "");
-  l.querySelectorAll("[data-cli]").forEach(b=>b.onclick=()=>abrirFicha(b.dataset.cli));
+  l.querySelectorAll("[data-cli]").forEach(b=>b.onclick=()=>{ celInicio = temaV10() && celular(); abrirFicha(b.dataset.cli); });   // F1477 · no celular a tela Clientes abre a grade de cartões
   l.querySelectorAll("[data-salvatel]").forEach(b=>b.onclick=()=>completarTelefone(b.dataset.salvatel));
   l.querySelectorAll("[data-tel]").forEach(i=>i.onkeydown=e=>{ if(e.key==="Enter") completarTelefone(i.dataset.tel); });
   // a foto do WhatsApp (clientes.foto_url) entra depois, no lugar da inicial, sem repintar a lista

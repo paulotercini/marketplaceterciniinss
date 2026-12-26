@@ -43,11 +43,11 @@ async function abrir(nav, porta, colabs, sessao) {
     const out = {};
     D.config.set("todo_transicao_ate", "2099-12-31");
     out.dentro = [emTransicaoTodo(), PZ_SO_TODO, editaPzTodo(true, "X") === "", transicaoTodoAte()];
-    avisoAtribTodo(); const av = document.getElementById("aviso-atrib-todo"); out.faixa = [!!av && av.style.display !== "none"];
+    atribTrocou(); const av = document.getElementById("aviso-atrib-todo"); out.faixa = [!!av && av.style.display !== "none"];
     D.config.set("todo_transicao_ate", "2000-01-01");
     out.fora = [emTransicaoTodo(), PZ_SO_TODO, editaPzTodo(true, "X") === "X", contTodo("fase:inss") === null];
     avisoAtribTodo(); out.faixa.push(!!av && av.style.display === "none");
-    D.config.set("todo_transicao_ate", "2099-12-31"); avisoAtribTodo(); out.faixa.push(!!av && av.style.display !== "none");
+    D.config.set("todo_transicao_ate", "2099-12-31"); atribTrocou(); out.faixa.push(!!av && av.style.display !== "none");
     D.config.set("todo_transicao_ate", "lixo");
     out.padrao = transicaoTodoAte();
     D.config.set("todo_transicao_ate", "\"2099-12-31\"");
@@ -89,7 +89,7 @@ async function abrir(nav, porta, colabs, sessao) {
   });
   conf("colaborador não libera a trava", !r2.lib);
   conf("Dr. Marcos (advogado) tem a lista ☕ Marcos, uma vez", r2.marcos && r2.uma === 1);
-  conf("outro Marcos fora do cargo de advogado não recebe a lista", !r2.rec);
+  conf("F1478: ☕ Marcos também na recepção (lista à vista de todos)", r2.rec);
   conf("colaborador: sem erro de página", m.erros.length === 0);
   await m.ctx.close();
 

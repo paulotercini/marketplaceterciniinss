@@ -112,12 +112,11 @@ function conf(peso, nome, ok) {
   const amanda = await entrar("amanda");
   const lateralA = (await textoDe(amanda, "#grupo-dinamicas .lista-item, #grupo-fases .lista-item")).join(" | ");
   conf(2, "2.1 a advogada tem Atribuídas a mim e Aposentadorias futuras", /Atribuídas a mim/.test(lateralA) && /Aposentadorias futuras/i.test(lateralA));
-  await amanda.evaluate(() => { visao = "mencoes"; render(); });
-  await amanda.waitForTimeout(300);
-  await amanda.click(".mencao button:has-text('abrir o atendimento')");
+  // F1483 · a caixa Menções saiu: o atendimento abre pela ficha (abrirAtendimentoDe, o mesmo caminho do antigo botão)
+  await amanda.evaluate(id => abrirAtendimentoDe(id), cli.id);
   await amanda.waitForTimeout(1500);
   const telaPA = await amanda.evaluate(() => ({ sub: subCad, tela: document.getElementById("detalhe").classList.contains("atend-tela") }));
-  conf(3, "2.2 a menção abre o atendimento no Primeiro atendimento, em tela cheia", telaPA.sub === "pa" && telaPA.tela);
+  conf(3, "2.2 o atendimento abre no Primeiro atendimento, em tela cheia", telaPA.sub === "pa" && telaPA.tela);
   const pa = await amanda.evaluate(() => ({
     semDz: !!document.querySelector(".pa-sem-dz"), relato: /costureira/.test((document.querySelector(".pa-sem-dz") || {}).innerText || ""),
     chip: !!document.querySelector('.ben-chip[data-fam="tempo"].on'), opc: !!document.querySelector('.ben-opc[data-opc="tempo.idade"].on') }));
@@ -130,7 +129,7 @@ function conf(peso, nome, ok) {
   const cliA = banco.t.clientes.find(c => c.id === cli.id);
   const notaOk = ((cliA.campos || {}).atendimento || []).some(x => /CTPS antiga/.test(x.texto));
   const mencMarcos = banco.t.mencoes.some(m => m.para_id === COL.marcos && m.cliente_id === cli.id && /CTPS antiga/.test(m.texto));
-  conf(2, "2.4 a conversa da equipe grava a anotação e avisa quem foi citado", notaOk && mencMarcos);
+  conf(2, "2.4 a conversa da equipe grava a anotação, e o @ não cria menção (F1483)", notaOk && !mencMarcos);
   conf(2, "2.5 a barra do Escritório não duplica o Desfecho na tela de atendimento", await amanda.evaluate(() => { irSubCad("direito"); return !document.querySelector(".adr-barra-esc"); }));
 
   // ══ 3 · PAULO: ANÁLISE, DESFECHO E O CASO (14) ═════════════════════════

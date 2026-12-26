@@ -1,6 +1,6 @@
 ---
 name: base-segurado-especial-autodeclaracao-arts-92-93-94
-description: "Autodeclaração do segurado especial e ratificação pelos arts. 92, 93 e 94 da Portaria DIRBEN/INSS 990/2022 (com alterações pelas 1005/2022, 1079/2022, 1209/2024, 1240/2024, 1251/2025 e 1299/2025). Use SEMPRE que mencionar autodeclaração rural, segurado especial autodeclaração, art. 38-B Lei 8.213, art. 92 Portaria 990, art. 93 Portaria 990 36 incisos, art. 94 carência, art. 94 §5º flexibilização, bases governamentais, InfoDAP CAF DAP, CAFIR módulos fiscais, RGP, SDPA, SIPRA INCRA, SNCR, MEI Rural LC 155/2016, eSocial Doméstico Rural, Tema 1115 STJ 4 módulos fiscais, Tema 642 STJ, Tema 1007 STJ híbrida, Súmula 14 TNU, Súmula 73 TNU, Súmula 577 STJ, Tema 532 STJ, Tema 219 TNU labor infantil, Tema 327 TNU, Súmula 6 TNU, Tema 348 TNU. Cruza com segurado-especial-rural, documentos-comprobatorios-in128, perspectiva-genero-previdenciario, base-portarias-dpmf-inss-hub, peticao-previdenciaria, precedentes-previdenciarios."
+description: "Autodeclaração do segurado especial e ratificação pelos arts. 92, 93 e 94 da Portaria DIRBEN/INSS 990/2022 (com alterações pelas 1005/2022, 1079/2022, 1209/2024, 1240/2024, 1251/2025 e 1299/2025). Use SEMPRE que mencionar autodeclaração rural, segurado especial autodeclaração, art. 38-B Lei 8.213, art. 92 Portaria 990, art. 93 Portaria 990 36 incisos, art. 94 carência, art. 94 §5º flexibilização, bases governamentais, InfoDAP CAF DAP, CAFIR módulos fiscais, RGP, SDPA, SIPRA INCRA, SNCR, MEI Rural LC 155/2016, eSocial Doméstico Rural, Tema 1115 STJ 4 módulos fiscais, Tema 642 STJ, Tema 1007 STJ híbrida, Súmula 14 TNU, Súmula 73 TNU, Súmula 577 STJ, Tema 532 STJ, Tema 219 TNU labor infantil, Tema 327 TNU, Súmula 6 TNU, Tema 348 TNU."
 ---
 
 # Autodeclaração do Segurado Especial. Arts. 92, 93 e 94 da Portaria 990/2022
@@ -263,109 +263,11 @@ Qualquer benefício acima. Cláusula de flexibilização. 1 instrumento único d
 
 ## 7. Aplicação a cada modalidade de aposentadoria
 
-### 7.1. Aposentadoria por idade rural pura
-
-Idade. 60 anos homem, 55 anos mulher.
-
-Carência. 180 meses, comprovada na forma do art. 39, I e parágrafo único, no período imediatamente anterior ao requerimento ou ao implemento da idade (Tema 642/STJ).
-
-Estratégia. Aplicar art. 94, I, com prioridade ao §5º. Quando o cliente tem documentos esparsos, mapear se algum tem vigência suficientemente prolongada para cobrir as duas metades.
-
-Limites jurisprudenciais ao art. 94 (vinculantes para o juízo).
-
-Súmula 14/TNU. "Para a concessão de aposentadoria rural por idade, não se exige que o início de prova material corresponda a todo o período equivalente à carência do benefício."
-
-Súmula 46/TNU: o exercício de atividade urbana intercalada não impede a concessão de benefício previdenciário de trabalhador rural, condição que deve ser analisada no caso concreto.
-
-Súmula 577/STJ. "É possível reconhecer o tempo de serviço rural anterior ao documento mais antigo apresentado, desde que amparado em convincente prova testemunhal colhida sob o contraditório."
-
-Tema 638/STJ (REsp 1.348.633): é possível reconhecer tempo rural anterior ao documento mais antigo apresentado (origem da Súmula 577 STJ). Já o Tema 554/STJ (REsp 1.321.493; auditoria 03/10/2026, corrigido o número, antes indicado como Tema 532/STJ, que trata do trabalho urbano de membro do grupo familiar) mitiga a exigência de prova material para o boia-fria/diarista.
-
-### 7.2. Aposentadoria por idade híbrida
-
-Idade. 65 anos homem, 62 anos mulher.
-
-Carência. 180 meses, somando tempo rural e urbano.
-
-Tema 1007/STJ (REsp 1.674.221). É irrelevante a natureza da última atividade exercida. O tempo rural anterior à Lei 8.213/91 é cômputável independentemente de recolhimento.
-
-Aplicação do art. 94, II. Cada período rural autodeclarado precisa de seu próprio ratificador, salvo aplicação do §5º.
-
-Armadilha frequente. O INSS recusa documentos antigos do cônjuge (geralmente do marido) quando a requerente é mulher do lar ou trabalhou na infância e adolescência junto à família. Combater com Súmula 6/TNU, Tema 327/TNU, Súmula 5/TNU e Resolução CNJ 492/2023 (Protocolo de Gênero).
-
-### 7.3. Aposentadoria por tempo de contribuição com período rural
-
-Período rural anterior a 31/10/1991. Cômputo como tempo de contribuição independentemente do recolhimento das contribuições, exceto para efeito de carência (art. 55, §2º, Lei 8.213/91). A indenização (art. 96, IV, Lei 8.213/91 c/c art. 45-A, Lei 8.212/91) só se exige na contagem recíproca (auditoria 03/10/2026).
-
-Período rural posterior a 31/10/1991. Computa apenas se o segurado especial contribuiu facultativamente nessa mesma condição, e não como contribuinte individual (art. 25, §1º, Lei 8.212/91, e art. 39, II, Lei 8.213/91) (auditoria 03/10/2026).
-
-Aplicação do art. 94, II. Cada bloco rural exige ratificador. Priorizar instrumentos de longa vigência para acionar o §5º.
-
-### 7.4. Aposentadoria por idade urbana com cômputo rural
-
-Há divergência jurisprudencial sobre cômputo de período rural anterior a 1991 sem indenização para fins de carência da aposentadoria por idade urbana. Para contagem recíproca, a indenização é obrigatória (Decreto 3.048/99, art. 123).
-
-### 7.5. Empregado rural, contribuinte individual rural e trabalhador avulso rural
-
-Esses segurados rurais NÃO são segurados especiais, mas têm direito à aposentadoria por idade reduzida quando comprovam o exercício de atividade rural pelos meios próprios da categoria.
-
-Empregado rural. Comprova-se por CTPS, ficha de registro de empregados, contrato individual de trabalho, FGTS (arts. 34 a 40 da Portaria 990).
-
-Contribuinte individual rural. Comprova-se na forma do art. 61 da Portaria 990. Para período até 31/12/2010, aplica-se o art. 143 da Lei 8.213/91 com necessidade de comprovação efetiva da atividade.
-
-Trabalhador avulso rural. Certificado do sindicato ou OGMO (arts. 53 a 57 da Portaria 990).
-
-A autodeclaração e os arts. 92, 93 e 94 da Portaria 990 NÃO se aplicam diretamente a essas categorias, mas o §2º do art. 34 da Portaria autoriza Justificação Administrativa para empregado rural com base em início de prova material para o art. 143.
+Ler a modalidade do caso: rural pura, híbrida, por tempo de contribuição, urbana com cômputo rural, e empregado, contribuinte individual e avulso rurais, aos quais os arts. 92 a 94 não se aplicam diretamente. Detalhe em `references/APLICACAO-POR-MODALIDADE.md`.
 
 ## 8. Confronto Portaria 990 versus jurisprudência vinculante
 
-### 8.1. Súmulas e Temas que derrotam leitura restritiva
-
-Súmula 14/TNU. Início de prova material não precisa cobrir toda a carência.
-
-Súmula 34/TNU. Contemporaneidade do início de prova material à época dos fatos.
-
-Súmula 41/TNU. "A circunstância de um dos integrantes do núcleo familiar desempenhar atividade urbana não implica, por si só, a descaracterização do trabalhador rural como segurado especial, condição que deve ser analisada no caso concreto." [NÃO CONFIRMADO na página oficial; texto transcrito em acórdãos da TNU no MCP Iurisprudencia, PUIL 5003218-02.2024.4.04.7003, j. 20/02/2026] (auditoria 12/12/2026).
-
-Súmula 46/TNU. Atividade urbana intercalada não impede o benefício rural.
-
-Súmula 5/TNU. A prestação de serviço rural por menor de 12 a 14 anos, até o advento da Lei 8.213/91, devidamente comprovada, pode ser reconhecida para fins previdenciários. Para labor antes dos 12 anos, ver Tema 219/TNU (auditoria 12/12/2026, acrescido o limite temporal, antes "a partir de 12 anos").
-
-Súmula 6/TNU. Certidão de casamento aproveita ao outro cônjuge.
-
-Súmula 73/TNU (enunciado real): o tempo de gozo de auxílio-doença ou aposentadoria por invalidez, intercalado com atividade, conta como tempo de contribuição e carência.
-
-Súmula 149/STJ. Rol exemplificativo de prova material.
-
-Súmula 577/STJ. Prova testemunhal pode levar tempo rural anterior ao documento mais antigo.
-
-Tema 554/STJ (REsp 1.321.493/PR). Para o trabalhador boia-fria, a prova material de apenas parte do período, complementada por prova testemunhal idônea e robusta, não viola a Súmula 149/STJ (auditoria 12/12/2026, corrigido o número antes indicado como Tema 532/STJ, que trata do trabalho urbano de membro do grupo familiar) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores STJ-TEMA-554].
-
-Tema 642/STJ. Atividade rural no período imediatamente anterior à DER ou ao implemento da idade.
-
-Tema 1007/STJ. Irrelevância da última atividade na híbrida.
-
-Tema 1115/STJ. Área superior a 4 módulos, por si só, não descaracteriza.
-
-Tema 219/TNU. Labor infanto-juvenil. Vedada negativa por fundamentação genérica.
-
-Tema 327/TNU. O documento em nome do cônjuge ou companheiro que o qualifica como empregado rural é início de prova material para o segurado especial (PUIL 0040819-60.2014.4.01.3803/MG, publicado em 07/11/2024). Para o cônjuge qualificado como lavrador ou agricultor, o fundamento é a Súmula 6/TNU (auditoria 12/12/2026, trocado o rótulo "prova emprestada do cônjuge", que não corresponde à tese).
-
-Tema 348/TNU. Prorrogação do período de graça do segurado especial por inatividade involuntária. Trânsito em julgado em 17/06/2025.
-
-### 8.2. Sequência argumentativa em recurso e ação
-
-Estrutura recomendada de fundamentação contra indeferimento por aplicação rigorosa do art. 94.
-
-1. Apresentar a autodeclaração e mapear cada base governamental e cada documento do art. 93 que ratifica o período declarado.
-
-2. Demonstrar a incidência do §5º do art. 94, se houver instrumento de longa duração.
-
-3. Atacar o indeferimento como violação da própria Portaria (não consulta a todas as bases do art. 90, §6º; não consideração do §5º).
-
-4. Subsidiariamente, atacar a leitura literal como contrária à Lei e aos precedentes vinculantes (Súmulas TNU 14, 34, 73; Súmula 577/STJ; Temas 532, 642 e 1115/STJ).
-
-5. Em última camada, ofertar prova testemunhal sob contraditório como ratificadora do período rural não coberto por documento.
+Ler antes de redigir recurso ou ação contra a aplicação restritiva do art. 94. Detalhe em `references/CONFRONTO-COM-A-JURISPRUDENCIA.md`.
 
 ## 9. Sequência operacional. Check-list
 
@@ -391,41 +293,7 @@ Estrutura recomendada de fundamentação contra indeferimento por aplicação ri
 
 ## 10. Riscos e armadilhas operacionais
 
-### 10.1. Risco de descaracterização
-
-MEI urbano fora da lista do Ofício-Circular 46/2019. Indeferimento quase certo.
-
-Empregado urbano simultâneo do titular do grupo familiar. Quebra de regime de economia familiar se não houver prova de continuidade do labor rural.
-
-DAP/CAF cancelada ou suspensa. Não serve como ratificador (art. 90, §6º). Buscar outra base ou documentos do art. 93.
-
-SDPA notificado e não pago. Não serve.
-
-CAFIR com área acima de 4 módulos fiscais a partir de 23/06/2008. Gera período "negativo". Combater com Tema 1115/STJ.
-
-### 10.2. Risco de reconhecimento parcial
-
-O art. 92, §3º, autoriza ratificação parcial, mas o segurado NÃO é obrigado a aceitar. Recorrer ao CRPS e judicializar integralmente quando o INSS reconhecer fragmentariamente.
-
-### 10.3. Risco de extinção sem mérito (Tema 1124/STJ)
-
-Antes de judicializar, verificar se autodeclaração e todos os documentos foram apresentados administrativamente. Se não, há risco de extinção sem mérito por falta de prévio requerimento administrativo regular.
-
-Solução. Reabrir o PA com complementação ou aproveitar DER já existente com nova documentação.
-
-### 10.4. Pegadinha do contrato de comodato
-
-O art. 93, I, exige registro ou reconhecimento de firma em cartório. Comodato meramente verbal ou não registrado NÃO opera como ratificador na via administrativa.
-
-Na via judicial, contrato verbal pode ser provado por prova testemunhal robusta sob Súmula 577/STJ, mas o INSS administrativamente não aceita.
-
-### 10.5. Pegadinha do labor rural infanto-juvenil
-
-A Portaria 990 não fixa idade mínima para reconhecimento, mas o Ofício-Circular 46/2019 estabelece limite de 7 anos e meio para ratificação por autodeclaração. Resistência administrativa é certa abaixo dessa idade. Combater com Enunciado 8/CRPS, Tema 219/TNU e Súmula 5/TNU.
-
-### 10.6. Pegadinha do quilombola e do indígena
-
-A Portaria 1209/2024 (XXXVI) e a Portaria 1.079/2022 (X) criaram regimes específicos (auditoria 03/10/2026). Para quilombola, exige declaração do INCRA. Para indígena, exige certidão da FUNAI. A simples autodeclaração étnica e a prova material genérica frequentemente são recusadas administrativamente.
+Ler antes do protocolo. Trata da descaracterização, do reconhecimento parcial, da extinção sem mérito (Tema 1124/STJ), do comodato sem registro, do labor infantil e das regras próprias do quilombola e do indígena. Detalhe em `references/RISCOS-OPERACIONAIS.md`.
 
 ## 11. Documentos essenciais
 
@@ -455,7 +323,7 @@ Hub de portarias DPMF/INSS em `base-portarias-dpmf-inss-hub`.
 
 Segurado especial em `segurado-especial-rural`.
 
-Documentos comprobatórios em `documentos-comprobatorios-in128`.
+Documentos comprobatórios em `base-documentos-comprobatorios-in128`.
 
 Precedentes em `precedentes-previdenciarios`.
 
@@ -467,7 +335,7 @@ Aposentadoria rural em `aposentadoria-idade-hibrida` e na própria.
 
 Tema 1124 em `tema-1124-instrucao-administrativa`.
 
-CNIS em `cnis-acerto-indicadores`.
+CNIS em `base-cnis-acerto-indicadores`.
 
 Auditoria em `revisao-peticao`.
 
@@ -551,16 +419,10 @@ Redação oficial de cada indicador e a correção das siglas que circulam em ma
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
+**Skills relacionadas.** `peticao-previdenciaria`.
 
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
+## Três pilares
 
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

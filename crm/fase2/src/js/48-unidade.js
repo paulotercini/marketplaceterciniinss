@@ -85,7 +85,7 @@ function unItens(c, u){
       it.push({data:String(t.lembrar_em).slice(0, 10), selo:"Tarefa", tq:[k.id, t.id], txt:t.titulo || tqDaAnotacao({andamentos:{texto:andTxt(t.andamento_id)}})});
     }
   const l = u.l, kf = u.kf;
-  if(l && l.todo_prazo) it.push({data:l.todo_prazo, selo:"To Do", txt:"Prazo no To Do"});
+  if(l && l.todo_prazo) it.push({data:l.todo_prazo, selo:"To Do", txt:"Prazo no To Do", quem:quemDoCard(l)});
   if(l && l.proximo_em && l.proximo_em!==l.todo_prazo) it.push({data:l.proximo_em, selo:"Documentos", txt:"Juntar os documentos da aposentadoria"});
   const dd = l ? dataDireitoDoCard(l) : kf && (kf.precaso||{}).data_direito ? {data:kf.precaso.data_direito} : null;
   if(dd) it.push({data:dd.data, selo:"Direito", txt:"Direito provável", forte:true});
@@ -100,14 +100,14 @@ const unConta = iso => diasAte(iso) <= 30 ? tqConta(iso) : "";
 // o ano aparece quando não é o corrente: o direito provável de 2028 não pode ler como deste ano
 const unData = iso => iso.slice(0, 4)!==hoje().slice(0, 4) ? fmtBarra(iso) : tqDataLinha(iso);
 const unLinha = x => `<div class="tq-it un-it${x.forte ? " forte" : ""}"><span class="tq-selo">${esc(x.selo)}</span>
-  <div class="tq-txt"><span class="tq-data">${unData(x.data)}</span>${unConta(x.data)}<div class="tq-desc">${esc(x.txt)}</div></div>
+  <div class="tq-txt"><span class="tq-data">${unData(x.data)}</span>${unConta(x.data)}<div class="tq-desc">${esc(x.txt)}</div>${(x.quem||[]).length ? `<div class="an-m">Atribuída a: ${x.quem.map(id=>anAv(id, "an-avm")).join(" ")}</div>` : ""}</div>
   ${x.tarefa || x.tq ? `<button type="button" class="btn-mini" onclick="${x.tq ? `unConcluirTq('${x.tq[0]}','${x.tq[1]}')` : `concluirTarefaSolta('${x.tarefa}')`}" title="Dar a tarefa por feita">Feita<span class="sr-only">: dar a tarefa por feita</span></button>` : "<span></span>"}</div>`;
 // a tarefa do caso em formação se conclui como no cartão do caso (todos os atribuídos); a unidade repinta depois
 async function unConcluirTq(casoId, id){
   const k = D.casoPorId.get(casoId); if(!k) return;
   if(!_TQ.has(casoId)) await tqCarregar(k);
   const antes = _desfazer;
-  await tqConcluir(casoId, id, true); repintarFicha();
+  await tqConcluir(casoId, id, true); repintarFicha(); pcliMontar();
   // o Desfazer do tqConcluir reabre a tarefa; a unidade repinta junto
   const v = _desfazer; if(typeof v==="function" && v!==antes) _desfazer = async () => { const r = await v(); repintarFicha(); return r; };
 }
@@ -146,21 +146,24 @@ async function unAnotar(b, cliId){
       body:JSON.stringify(quem.map(id=>({cliente_id:cliId, caso_id:null, titulo:`📌 ${c.nome}: ${txt}`.slice(0, 200), prazo:data, particular_de:id, ...(imp ? {importante:true} : {})})))}) || [];
   }catch(e){ b.disabled = false; return aviso("Não gravei a tarefa: tente de novo"); }
   b.disabled = false; (D.tarefas = D.tarefas||[]).push(...tfs);
-  ta.value = ""; anImpPoe(b, false); Object.assign(pa, {modo:"nota", quem:[], data:"", fatal:false}); repintarFicha();
+  ta.value = ""; anImpPoe(b, false); Object.assign(pa, {modo:"nota", quem:[], data:"", fatal:false}); repintarFicha(); pcliMontar();
   const nomes = quem.map(id=>((D.colPorId.get(id)||{}).nome||"").split(" ")[0]).join(" e "), ids = tfs.map(t=>t.id);
   avisoDesfazer(`Tarefa para ${nomes}, ${fmtBarra(data).slice(0,5)}`, async ()=>{
     try{ await api(`/rest/v1/tarefas?id=in.(${ids.join(",")})`,{method:"DELETE"}); }catch(e){ return aviso("Não foi possível desfazer"); }
-    D.tarefas = D.tarefas.filter(t=>!ids.includes(t.id)); repintarFicha();
+    D.tarefas = D.tarefas.filter(t=>!ids.includes(t.id)); repintarFicha(); pcliMontar();
   }, 30000);
 }
 // coluna 2 · as anotações do escritório sobre o cliente: as do atendimento (andamentos dos pré-casos e as da gaveta
 // Anotações, campos.atendimento, com os filtros do cartão do caso em formação), as rápidas do CRM e as do Microsoft
 // To Do do card, sem repetir o mesmo texto (a orientação fica só no cartão da etapa)
-function notasUnidade(c, u){
-  const ks = (D.casosDoCliente.get(c.id)||[]).filter(k=>k.pre_caso), pcs = new Set(ks.map(k=>k.id));
+// F1460 · e as escritas no CRM no caso encerrado da mesma tarefa, de antes de ela ir para 🙏 Aposentadorias Futuras; as do To Do desse
+// caso já estão no card, que segue a tarefa. linhas: os andamentos já lidos pelo painel lateral
+function notasUnidade(c, u, linhas){
+  const tk = ((u.l||{}).detalhes||{}).todo_task_id, meus = D.casosDoCliente.get(c.id)||[], irmao = new Set(meus.filter(k=>tk && k.todo_task_id===tk).map(k=>k.id));
+  const ks = meus.filter(k=>k.pre_caso), pcs = new Set([...ks.map(k=>k.id), ...irmao]);
   const pcIds = new Set([...ks.flatMap(k=>[k.id, (k.precaso||{}).id]), ...(((c.campos||{}).pc_arquivados)||[]).map(p=>p.id)].filter(Boolean));
   // F1386 · as linhas vão ao componente único; o que vem da gaveta, das rápidas e do card do To Do é lista (sem ações de andamento)
-  const ands = (D._andsFicha||[]).filter(a=>pcs.has(a.caso_id));
+  const ands = (linhas || (D._andsFicha||[]).filter(a=>pcs.has(a.caso_id))).filter(a=>!(a.origem==="todo" && irmao.has(a.caso_id)));
   // F1409 · a gaveta e as rápidas da ficha passam por anDaFicha: o autor edita e apaga (o resumo da gravação inclusive)
   const daFicha = anDaFicha(c, n=>n.origem==="rapida" || (!n.and_id && (!n.precaso_id || pcIds.has(n.precaso_id))));
   return anJuntar(ands, [...daFicha, ...(((c.campos||{}).rapidas)||[]),

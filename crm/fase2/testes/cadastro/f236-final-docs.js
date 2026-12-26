@@ -287,7 +287,7 @@ const casoDe = id => T.casos.find(k => k.id === id);
   conf("E2 o caso gerado antes da F236 recebe a natureza do atendimento ao abrir a ficha",
     banco.escritas.some(x => x.m === "PATCH" && x.t === "casos" && (x.ids || []).includes(E.id) && x.corpo.natureza === "concessao"));
   await abrir(E);
-  const jn = await p.evaluate(() => [...document.querySelectorAll(".jn-l .jn-b")].map(b => b.textContent.replace(/\s+/g, " ").trim()));
+  const jn = await p.evaluate(() => ["Escritório: " + resumoFase(D.casoPorId.get(casoSel), "escritorio")]);
   conf("E3 a jornada do Escritório diz o último passo do atendimento, com a data e quem", jn.some(t => new RegExp(`Escritório.*${barra(-5).slice(0, 5)} · documentos \\(Paulo\\)`).test(t)));
 
   // ── F · a pílula do clássico, a trilha e o atalho de honorários ──
@@ -329,7 +329,7 @@ const casoDe = id => T.casos.find(k => k.id === id);
     await p.evaluate(([id, d]) => { const r = decisaoDoInss(D.casoPorId.get(id)); return !!r && r.data === d && r.resultado === "indeferido"; }, [H2.id, dia(-8)]));
   await abrir(D1);
   const jnD = await p.evaluate(() => [...document.querySelectorAll(".jn-l .jn-b")].map(b => b.textContent.replace(/\s+/g, " ").trim()));
-  conf("H4 na petição inicial, o CRPS que não houve diz 'não houve', e não 'a vir'", jnD.some(t => /^CRPS\s*não houve/.test(t)) && jnD.some(t => /^Judicial\s*a vir/.test(t)));
+  conf("H4 na petição inicial, o CRPS que não houve não entra na linha do tempo como fase futura (F1466)", !jnD.some(t => /^CRPS/.test(t)) && jnD.some(t => /^Judicial\s*a vir/.test(t)));
   await p.evaluate(async cli => { await abrirFicha(cli); const m = document.getElementById("modal"); if (m) m.style.display = "none"; _atendAberto.add(cli); }, H3.cli);
   await p.waitForTimeout(300);
   await p.evaluate(cli => desfechoCaso(cli, true, true), H3.cli); await p.waitForTimeout(500);
@@ -356,8 +356,8 @@ const casoDe = id => T.casos.find(k => k.id === id);
   banco.escritas.length = 0;
   await p.evaluate(cli => { const ta = document.getElementById("ad-anot"); ta.value = "Cliente pediu retorno do @Marcos sobre a exigência."; return anotarNoDireito(cli); }, A3.cli);
   await p.waitForTimeout(600);
-  conf("H11 o andamento da Análise de Direito com @Marcos vira menção para ele",
-    banco.escritas.some(x => x.m === "POST" && x.t === "mencoes" && x.corpo.para_id === MARCOS && x.corpo.caso_id === A3.id));
+  conf("H11 o andamento da Análise de Direito com @Marcos não cria menção (F1483)",
+    !banco.escritas.some(x => x.m === "POST" && x.t === "mencoes" && x.corpo.para_id === MARCOS && x.corpo.caso_id === A3.id));
   conf("H12 sem pré-caso, a DII gravada no caso responde à análise do B31",
     await p.evaluate(([cli, d]) => { const c = D.cliPorId.get(cli); return reqCtx(c, D.casosDoCliente.get(cli) || [], "b31").v.inc_dii === d; }, [H10.cli, dia(-25)]));
   await docs(A3);

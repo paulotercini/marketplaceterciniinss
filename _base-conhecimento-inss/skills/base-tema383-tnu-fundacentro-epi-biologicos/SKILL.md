@@ -1,6 +1,6 @@
 ---
 name: base-tema383-tnu-fundacentro-epi-biologicos
-description: "Tema 383/TNU sobre EPI e agentes biológicos, JULGADO em 24/09/2026 (tese literal, campos 13.3, 13.7, 14.2 e 15.9 do PPP, notificação e ação trabalhista com pedido certo, prova sem PPP), ancorado nos Pareceres nº 2/2025/SLEP/CAP/DPA e nº 3/2025/SATP/DPA da Fundacentro (Ofício 221/2025/PRES de 30/10/2025). Use SEMPRE que mencionar Tema 383 TNU, agentes biológicos aposentadoria especial, EPI biológico, EPI eficaz biológico, Parecer Fundacentro 2/2025, Parecer Fundacentro 3/2025, SLEP, SATP, FPA, FPMR, N95 PFF2, ensaio vedação respirador, Lenhart 2004 opinião especialistas, ALARP NBR IEC 31010, hierarquia controle NIOSH, eficácia versus efetividade EPI, Portaria MTP 672/2021, PPR Fundacentro 2016, NR-32, Cartilha ANVISA 2009, TIAN 2022 metanálise, VIMIEIRO 2025, ARAÚJO 2023 hepatites, BELLINI 2022, profissional saúde, ACS Aedes aegypti, Covid frente saúde. Cruza com base-especial-agentes-biologicos, base-especial-epi, defesa-probatoria-especial, auditoria-ppp, peticao-previdenciaria, precedentes-previdenciarios."
+description: "Tema 383/TNU sobre EPI e agentes biológicos, JULGADO em 24/09/2026 (tese literal, campos 13.3, 13.7, 14.2 e 15.9 do PPP, notificação e ação trabalhista com pedido certo, prova sem PPP), ancorado nos Pareceres nº 2/2025/SLEP/CAP/DPA e nº 3/2025/SATP/DPA da Fundacentro (Ofício 221/2025/PRES de 30/10/2025). Use SEMPRE que mencionar Tema 383 TNU, agentes biológicos aposentadoria especial, EPI biológico, EPI eficaz biológico, Parecer Fundacentro 2/2025, Parecer Fundacentro 3/2025, SLEP, SATP, FPA, FPMR, N95 PFF2, ensaio vedação respirador, Lenhart 2004 opinião especialistas, ALARP NBR IEC 31010, hierarquia controle NIOSH, eficácia versus efetividade EPI, Portaria MTP 672/2021, PPR Fundacentro 2016, NR-32, Cartilha ANVISA 2009, TIAN 2022 metanálise, VIMIEIRO 2025, ARAÚJO 2023 hepatites, BELLINI 2022, profissional saúde, ACS Aedes aegypti, Covid frente saúde."
 ---
 
 # Tema 383/TNU. Pareceres Fundacentro sobre EPI e Agentes Biológicos
@@ -72,89 +72,7 @@ Programa de Proteção Respiratória (PPR). Fundacentro, TORLONI, 2016. Recomend
 
 ## 3. Pareceres da Fundacentro. Conteúdo central
 
-### 3.1. Origem e processo
-
-Ofício Eletrônico nº 221/2025/GABINETE PRES/PRES-FUNDACENTRO, datado de 07/02/2024 e assinado em 30/10/2025 pelo Presidente Pedro Tourinho de Siqueira.
-
-Processo nº 1004356-32.2019.4.01.3802/MG. Tema 383 da TNU. Juíza Relatora Lílian Oliveira da Costa Tourinho.
-
-Anexos.
-
-Parecer nº 2/2025/SLEP/CAP/DPA (SEI 0353163). Pareceristas Fernanda de Freitas Ventura e Silvia Helena de Araújo Nicolai.
-
-Parecer nº 3/2025/SATP/DPA (SEI 0353215). Parecerista Érica Lui Reinhardt.
-
-### 3.2. Parecer nº 2/2025/SLEP/CAP/DPA. Pontos centrais
-
-Distingue eficácia (desempenho em laboratório) e efetividade (desempenho real no ambiente de trabalho).
-
-Avaliação para CA (Portaria MTP 672/2021) afere apenas eficácia, não efetividade.
-
-A efetividade do EPI no ambiente de trabalho depende de uma ampla gama de fatores. Adoção de critérios adequados de seleção, uso, guarda, higienização/limpeza, manutenção e substituição. Treinamento. Fatores individuais. Procedimentos de uso correto.
-
-Não é cientificamente correto equiparar o conceito de Fator de Proteção (FP) de respirador para agente químico com a capacidade de impedir a contaminação por um agente biológico.
-
-FPA (Fator de Proteção Atribuído). Para PFF2/N95, FPA = 10 (mínimo do PPR). Significa que para 95% dos usuários treinados, a concentração do contaminante no ar inalado será no mínimo 10 vezes menor.
-
-FPMR (Fator de Proteção Mínimo Requerido). C/LE. Calculado para agentes químicos. Não se aplica a agentes biológicos por ausência de Limite de Exposição Ocupacional (LEO) para esses agentes.
-
-Método de seleção para agentes biológicos. Opinião de especialistas (LENHART, 2004). Abordagem qualitativa, não quantitativa.
-
-No Brasil não existe regulamentação específica sobre proteção respiratória contra agentes biológicos para trabalhadores da saúde. Apenas Cartilha ANVISA 2009.
-
-CDC/NIOSH desde 1995 recomenda N95 como mínimo para agentes biológicos.
-
-EPI sozinho não neutraliza o risco. FP = Co/Ci e Ci nunca será zero.
-
-### 3.3. Parecer nº 3/2025/SATP/DPA. Pontos centrais
-
-A eficácia do EPI biológico não é constante. É afetada por.
-
-Tempo de uso contínuo. Saturação após 8 a 12 horas.
-
-Vedação/ajuste ao corpo do usuário. Falhas progressivas.
-
-Carga viral/bacteriana do ambiente.
-
-Procedimentos de alto risco (intubação aumenta 2,5x o risco de transmissão; intubação isolada 4,7x).
-
-Reutilização de N95/PFF2. 13% rompimento de tirantes após 20 paramentações. 30% após 4 dias. Mais de 90% mantém vedação no primeiro turno de 8-12h, mas decai e chega a 92,8% de falhas após 5 turnos consecutivos. 50% falham na vedação após 5 ciclos de paramentação.
-
-Falhas > 5% são inaceitáveis no ensaio de vedação. Ensaio anual obrigatório (OSHA, ABNT, recomendação NIOSH baseada em ZHUANG et al. 2016).
-
-Calor/umidade. Trabalhador sua e quebra a barreira instintivamente.
-
-Luvas. Contaminam-se 50-70% das vezes após contato com superfícies/paciente. 5-29% mantêm contaminação residual após retirada. Rompimento até 100% em cirurgia geral. 96% das quebras de barreira são indetectáveis. Estudo HENTZ et al. 2001 reportou 278 incidentes em 111 cirurgias.
-
-EPI permite apenas MINIMIZAÇÃO do risco. Critério ALARP (NBR IEC 31010:2021). Três níveis de risco: intolerável, tolerável, aceitável.
-
-Hierarquia de controle de riscos (NIOSH, 2024). EPI é a medida menos efetiva, último recurso. Ordem preferencial. (a) eliminar os riscos, (b) substituir os riscos, (c) controles de engenharia, (d) controles administrativos, (e) EPI.
-
-Estudo TIAN et al. (2022). Metanálise. 191.004 trabalhadores da saúde, 5 vírus respiratórios (Covid-19, MERS, SARS, H1N1, H5N1). Trabalhadores de linha de frente têm 1,66 vezes mais chance de infecção que os não de linha de frente.
-
-Tabela TIAN 2022 (Tabela 1 do Parecer 3). Redução do risco de infecção pelo uso de EPIs.
-
-Luvas. 25,7% sem vs 14,3% com. Redução -11,5%.
-
-Vestimenta. 30,6% sem vs 16,9% com. Redução -13,7%.
-
-Máscara cirúrgica. 20,6% sem vs 8,8% com. Redução -11,9%.
-
-Respirador N95/PFF2. 6,6% sem vs 2,2% com. Redução -4,4%.
-
-Protetor facial. 19,9% sem vs 9,2% com. Redução -10,6%.
-
-Média. 20,68% sem vs 10,28% com. Redução -10,42%.
-
-Estudo VIMIEIRO et al. (2025). Revisão sistemática. Reutilização de N95 compromete vedação por desgaste e ruptura de tirantes.
-
-Estudo ARAÚJO et al. (2023). Aproximadamente 40% das infecções por hepatites B e C entre trabalhadores da saúde são ocupacionais. Não há EPI capaz de proteger ACS/ACE da picada do Aedes aegypti.
-
-Estudo BELLINI et al. (2022). Luvas criam falsa segurança e podem aumentar paradoxalmente o risco de infecção pela diminuição da higienização das mãos.
-
-### 3.4. Conclusão da Fundacentro
-
-"Os EPIs constantes do PPP, se utilizados isoladamente como única medida de proteção, são incapazes de eliminar ou neutralizar a exposição nociva ou minimizar o risco a um nível aceitável, impossibilitando a descaracterização da atividade como especial".
+Dois pareceres técnicos (nº 2/2025/SLEP/CAP/DPA e nº 3/2025/SATP/DPA) juntados ao processo do Tema 383/TNU. O certificado de aprovação afere eficácia em laboratório, e não efetividade no trabalho. O fator de proteção de respirador para agente químico não se transfere ao agente biológico. O EPI isolado minimiza o risco e não o neutraliza. Ler para os dados de falha de vedação, luvas e reutilização e para a transcrição da conclusão. Detalhe em `references/PARECERES-FUNDACENTRO.md`.
 
 ## 4. Eixos pró-segurado consolidados
 
@@ -278,21 +196,7 @@ Nono, o Tema 383 foi julgado em 24/09/2026 (seção 0). Nas hipóteses do item I
 
 ## 10. Doutrina de apoio
 
-Wladimir Novaes Martinez. Comentários à Lei Básica da Previdência Social. Aprofunda o tema do EPI e da especialidade.
-
-Hugo Goes. Manual de Direito Previdenciário. Detalha o regime do EPI e os enquadramentos.
-
-Frederico Amado. Direito Previdenciário. Aprofunda a aposentadoria especial e a refutação do EPI eficaz.
-
-Daniel Pulino. Aposentadoria por Invalidez. Aprofunda a perícia e o nexo.
-
-Marco Aurélio Serau Junior. Direito Previdenciário e Processo Judicial Previdenciário.
-
-João Batista Lazzari, Carlos Alberto Pereira de Castro. Manual de Direito Previdenciário.
-
-Adriana Andrade. Aposentadoria Especial.
-
-Roberta Densa Pereira. Aposentadoria Especial e EPI.
+Ler apenas quando a peça citar doutrina. Detalhe em `references/DOUTRINA.md`.
 
 ## 11. O que NÃO está nesta skill
 
@@ -314,16 +218,8 @@ Hub das Portarias DPMF/DIRBEN/INSS aplicáveis a este benefício. Acionar `base-
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
+## Três pilares
 
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
-
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

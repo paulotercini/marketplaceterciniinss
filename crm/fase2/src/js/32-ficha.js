@@ -359,11 +359,13 @@ async function pjeForaDoCaso(andId, casoId){
 // `casos.processo` é o principal (o que o DataJud consulta e a busca acha).
 // Cada item pode ser marcado como NÃO NOSSO — processo que o cliente teve com
 // outro advogado, que interessa acompanhar mas não é trabalho do escritório.
+// F1498 · o processo marcado como principal na lista vale mais que o número antigo da ficha (a ação de outro advogado, por exemplo)
+const numPrincipal = k => soDig((Array.isArray(k.processos) && k.processos.find(p=>p && p.principal===true && soDig(p.numero)) || {}).numero || k.processo);
 function processosDoCaso(k){
   const lista = Array.isArray(k.processos) ? k.processos.slice() : [];
   const norm = p => (typeof p === "string" ? {numero:p} : {...p});
   const out = lista.map(norm).filter(p=>soDig(p.numero));
-  const prin = soDig(k.processo);
+  const prin = numPrincipal(k);
   if(prin && !out.some(p=>soDig(p.numero)===prin))
     out.unshift({numero:k.processo, nosso:true});
   return out.map(p=>{

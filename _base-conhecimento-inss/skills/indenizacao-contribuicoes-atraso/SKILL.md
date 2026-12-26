@@ -61,56 +61,28 @@ Não admite recolhimento em atraso fora do período de graça (art. 11 do RPS). 
 
 ### 3.1 Enunciado 5 do CRPS — exigência de prova material
 
-O Enunciado 5 do CRPS estabelece que o recolhimento em atraso de contribuições pelo contribuinte individual exige a comprovação do efetivo exercício de atividade remunerada (art. 55, §3º, Lei 8.213/91). A simples geração e pagamento de GPS NÃO garante o cômputo do período. O INSS pode (e frequentemente faz) indeferir o benefício por ausência de prova material da atividade, mesmo com as contribuições quitadas.
-
-Regras do Enunciado 5
-
-- Inciso I — concessão de prestações ao CI em débito exige recolhimento prévio para reaquisição da qualidade de segurado (exceto CI prestador de serviço à empresa, a partir de abril/2003)
-- Inciso II — perde qualidade de segurado o CI que deixa de recolher por tempo superior ao período de graça, mesmo em exercício de atividade
-- Inciso III — contribuições em atraso após o período de graça NÃO contam para carência nem para manutenção da qualidade de segurado, apenas como tempo de contribuição
-- Inciso IV — havendo perda da qualidade de segurado, carência somente com contribuições em dia após nova filiação
-- Inciso V — contribuições do CI empresário NÃO se presumem recolhidas quando a atividade é exercida na própria empresa (titular, sócio, administrador)
-- Inciso VI — carência do empresário até 24/07/1991 pode incluir contribuições em atraso, desde que comprovada atividade
+O pagamento da guia não garante o cômputo do período, e a contribuição paga após o período de graça não conta para carência nem para qualidade de segurado. Detalhe em `references/COMPROVACAO-DA-ATIVIDADE.md`.
 
 ### 3.2 Art. 92 da IN 128/2022 — presunção de continuidade da atividade
 
-O art. 92 da IN 128/2022 é a ferramenta central para resolver a comprovação sem necessidade de provas documentais mês a mês. Quando a atividade de contribuinte individual está cadastrada no CNIS sem evidência de interrupção ou encerramento (art. 92, I) (auditoria 03/10/2026), o INSS presume a continuidade do exercício da atividade para todo o período subsequente.
-
-Hipóteses do art. 92
-
-- Inciso I — quando há atividade cadastrada no CNIS, nessa condição, sem evidência de interrupção ou encerramento, o período se considera comprovado (auditoria 03/10/2026)
-- Inciso II — quando inexiste atividade cadastrada mas há contribuição recolhida em qualquer inscrição, a data de início é considerada como o primeiro dia da competência da primeira contribuição sem atraso na condição de CI
-
-Exceções e limitações
-
-- §1º — para empresário a partir de 29/11/1999 (Lei 9.876/1999), a filiação depende do recebimento de remuneração da empresa
-- §4º — havendo encerramento ou interrupção, o reinício deve ser comprovado documentalmente (art. 94)
-- §5º — vínculo empregatício concomitante NÃO impede o reconhecimento da atividade como CI
-- §6º — para inclusão e atualização, o segurado deve preencher o RAC (Anexo I-E, item 2.5 — Reconhecimento de Filiação e Atualização de Atividade)
+Atividade cadastrada no CNIS sem baixa presume-se contínua, o que dispensa prova mês a mês. Detalhe em `references/COMPROVACAO-DA-ATIVIDADE.md`.
 
 ### 3.3 Art. 94 da IN 128/2022 — comprovação subsidiária
 
-Quando o art. 92 não se aplica (ausência de contribuição prévia em dia), a comprovação da atividade se faz pelo art. 94, com documentos contemporâneos conforme a subcategoria do CI. Exemplos por subcategoria
-
-- Profissional liberal com conselho de classe — inscrição no conselho + documentos contemporâneos
-- Condutor autônomo — habilitação + certificado de propriedade/contrato de veículo
-- Prestador de serviço — contratos, notas fiscais, recibos, inscrição municipal (ISS)
-- Empresário — atos constitutivos, alterações e baixa da empresa (até 28/11/1999) ou comprovação de recebimento de remuneração (a partir de 29/11/1999)
+Sem contribuição anterior em dia, a prova se faz por documento contemporâneo da subcategoria. Detalhe em `references/COMPROVACAO-DA-ATIVIDADE.md`.
 
 ### 3.4 Fluxo seguro — sequência obrigatória antes do pagamento
 
-1. **Analisar o CNIS** — identificar se há contribuição recolhida em dia como CI no período pretérito (skill indicadores-cnis)
+1. **Analisar o CNIS** — identificar se há contribuição recolhida em dia como CI no período pretérito (skill base-cnis-acerto-indicadores)
 2. **Verificar atividade cadastrada** — se há atividade registrada no CNIS e se houve baixa formal
 3. **Invocar o art. 92 da IN 128** — se há contribuição prévia em dia e ausência de baixa, a presunção de continuidade se aplica automaticamente
-4. **Preencher o RAC** — formulário de Reconhecimento de Filiação e Atualização de Atividade (Anexo I-E, item 2.5) para formalizar o período junto ao INSS (skill inss-rac-formularios)
+4. **Preencher o RAC** — formulário de Reconhecimento de Filiação e Atualização de Atividade (Anexo I-E, item 2.5) para formalizar o período junto ao INSS (skill base-cnis-acerto-indicadores)
 5. **Aguardar o reconhecimento** — o INSS deve processar o RAC e reconhecer o período de atividade
 6. **Somente após o reconhecimento** — solicitar emissão das guias de pagamento (GPS) e orientar o recolhimento
 
 ### 3.5 Contradição do INSS — argumento de defesa
 
-O TRF4 reconheceu a contradição na postura do INSS que, de um lado, presume a continuidade da atividade para considerar o CI em débito (podendo cobrar contribuições), mas de outro exige comprovação adicional quando o segurado quer recolher em atraso. Precedente da 6ª Turma (AG 5005184-28.2022.4.04.0000/RS, Relatora Taís Schilling Ferraz, 15/06/2022) afirma que, se a normativa administrativa presume a continuidade da atividade até comunicação do encerramento, não é razoável exigir comprovação adicional para o mesmo período.
-
-Esse argumento é especialmente útil em mandados de segurança contra exigência de prova documental mês a mês quando o segurado já possui contribuição prévia em dia e não deu baixa.
+A presunção de continuidade usada para cobrar vale também para reconhecer. Ler no mandado de segurança. Detalhe em `references/COMPROVACAO-DA-ATIVIDADE.md`.
 
 ## 4. BASE DE CÁLCULO E ENCARGOS
 
@@ -134,31 +106,7 @@ A indenização do art. 45-A NÃO tem natureza tributária. Trata-se de faculdad
 
 ## 5. CONTROVÉRSIA DO DECRETO 10.410/2020
 
-### 8.1 O problema
-
-O Decreto 10.410/2020 revogou o art. 59 do Decreto 3.048/99. O INSS, com base nessa revogação e no Comunicado DIVBEN3 nº 02/2021, passou a entender que contribuições recolhidas em atraso a partir de 01/07/2020 não poderiam ser computadas para fins de direito adquirido anterior à EC 103/2019 nem para deduzir tempo de pedágio nas regras de transição.
-
-### 8.2 A resposta judicial — posição consolidada
-
-A jurisprudência do TRF4 é unânime em afastar essa restrição. Fundamentos consolidados em múltiplas turmas (6ª, 9ª, TRS/SC)
-
-1. A revogação do art. 59 do Decreto 3.048/99 não modifica direito que encontra amparo na Lei 8.213/91 e que não foi alterado pela EC 103/2019
-2. O art. 49, II, da Lei 8.213/91 permanece vigente e prevê que a aposentadoria é devida desde a DER
-3. O Comunicado DIVBEN3 é norma interna sem força de lei
-4. O art. 167 da IN 77/2015 confirma que débito de contribuições não é óbice para concessão
-5. Decreto regulamentar não pode restringir direito previsto em lei (princípio da legalidade, art. 5º, II, CF)
-
-### 8.3 Precedentes-chave TRF4
-
-- 9ª Turma, Des. Paulo Afonso Brum Vaz (5019303-10.2022.4.04.7205/SC, 5010449-27.2022.4.04.7205/SC, 5000777-95.2022.4.04.7204)
-- 9ª Turma, Des. Celso Kipper (5012705-83.2021.4.04.7202, 5001579-12.2021.4.04.7210)
-- 9ª Turma, Desª. Eliana Paggiarin Marinho (AG 5036235-91.2021.4.04.0000)
-- 6ª Turma, Des. João Batista Pinto Silveira (AG 5002439-75.2022.4.04.0000)
-- TRS/SC, Des. Sebastião Ogê Muniz (5002698-08.2021.4.04.7210, 5006782-76.2021.4.04.7202)
-
-### 5.4 Via processual recomendada
-
-Mandado de segurança é a via adequada quando o INSS recusa a emissão das guias ou condiciona o cômputo à data do recolhimento com base no Comunicado DIVBEN3. A autoridade coatora é o Gerente Executivo da APS ou o Gerente da CEAB (verificar com a skill ms-competencia-autoridade-coatora). O direito líquido e certo decorre diretamente do art. 49, II, da Lei 8.213/91.
+O INSS recusa a contribuição paga em atraso desde 01/07/2020 para direito adquirido e pedágio, e o TRF4 afasta a restrição. Ler antes do mandado de segurança. Detalhe em `references/DECRETO-10410-2020.md`.
 
 ## 6. EFEITOS FINANCEIROS — INTERESSE OBSTADO vs. RESISTIDO
 
@@ -266,7 +214,7 @@ Ao analisar caso envolvendo indenização de contribuições em atraso, verifica
 3. **Período anterior ou posterior a 11/10/1996** — define incidência de juros e multa (Tema 1103/STJ)
 4. **Finalidade** — cômputo no RGPS ou contagem recíproca RPPS (define base de cálculo e exigências)
 5. **Comprovação prévia da atividade (ANTES de gerar GPS)** — verificar no CNIS se há contribuição em dia como CI; se sim, invocar art. 92 da IN 128/2022 (presunção de continuidade) e preencher RAC antes de qualquer pagamento; se não, reunir documentos do art. 94 da IN 128/2022 (Enunciado 5 do CRPS)
-6. **Documentos comprobatórios** — contemporâneos ao período (consultar skill documentos-comprobatorios-in128)
+6. **Documentos comprobatórios** — contemporâneos ao período (consultar skill base-documentos-comprobatorios-in128)
 7. **Solicitação de guias na via administrativa** — verificar se houve pedido expresso e documentado (define efeitos financeiros)
 8. **Perda da qualidade de segurado** — impacto na carência (art. 27, II, Lei 8.213/91 e art. 28, §4º, RPS)
 9. **Via processual** — MS (recusa de guias/Comunicado DIVBEN3), ação ordinária com depósito judicial (valores elevados), JEF (valores dentro da alçada)
@@ -278,15 +226,15 @@ Ao analisar caso envolvendo indenização de contribuições em atraso, verifica
 
 - **peticao-previdenciaria** — para redação de petições, MS e recursos envolvendo indenização
 - **contribuinte-individual-in128** — para enquadramento taxonômico do CI (art. 90), matrizes probatórias temporais (arts. 94-95), protocolo de encerramento (art. 93) e exceções à indenização (art. 103)
-- **documentos-comprobatorios-in128** — para orientação sobre prova documental da atividade
+- **base-documentos-comprobatorios-in128** — para orientação sobre prova documental da atividade
 - **tema-1124-instrucao-administrativa** — para conformidade do prévio requerimento administrativo
 - **precedentes-previdenciarios** — para fundamentação jurisprudencial vinculante
 - **ms-competencia-autoridade-coatora** — para definição de competência e autoridade coatora em MS
 - **decadencia-revisao-previdenciaria** — quando a indenização visa revisão de benefício já concedido
 - **inss-canais-atendimento** — para orientação sobre canal adequado para solicitar emissão de guias
-- **inss-rac-formularios** — quando a indenização exigir acerto prévio de CNIS
-- **indicadores-cnis** — para identificação de pendências que afetem o cômputo
-- **planejamento-previdenciario** — quando a indenização integra estratégia de planejamento
+- **base-cnis-acerto-indicadores** — quando a indenização exigir acerto prévio de CNIS
+- **base-cnis-acerto-indicadores** — para identificação de pendências que afetem o cômputo
+- **base-planejamento-previdenciario** — quando a indenização integra estratégia de planejamento
 - **aposentadoria-idade-hibrida** — quando o caso envolver aposentadoria por idade híbrida (dispensa de indenização para rural pós-1991 como carência)
 
 ## Arquivos de referência
@@ -297,16 +245,8 @@ Antes de concluir análise ou peça com base nesta skill, leia também, conforme
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
+## Três pilares
 
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
-
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.
