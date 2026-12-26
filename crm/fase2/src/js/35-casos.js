@@ -6,10 +6,9 @@
 // atribuições — e junta protocolos, nups, blocos do recurso e marcadores.
 // Campo do destino preenchido à mão NUNCA é sobrescrito (só o vazio herda).
 //
-// O incorporado: se nasceu no CRM/PAT (sem tarefa no To Do), é removido; se
-// veio do To Do, vira casca encerrada — apagar faria a sincronização
-// recriá-lo do zero — e a tarefa dele PRECISA ser concluída no To Do,
-// senão a próxima sincronização reabre a casca.
+// O incorporado vira casca encerrada (F1486: também o nascido no CRM/PAT, que
+// antes era apagado e perdia o Desfazer); a do To Do não volta a abrir, porque
+// a marca "fundido" faz a sincronização mantê-la encerrada.
 function janelaFundir(destinoId){
   fecharJanela();
   const d=D.casoPorId.get(destinoId); if(!d) return;
@@ -46,9 +45,7 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
   await casoInteiro(a, d);   // F379
   if(!opts.quieto && !await confirmar(`Fundir "${tituloCaso(a)}" para dentro de "${tituloCaso(d)}"?\n\n`
     +`Todo o histórico passa para o destino. `
-    +(a.todo_task_id
-      ?"O caso incorporado fica como casca encerrada, e a sincronização do To Do não o reabre."
-      :"O caso incorporado (criado no CRM) será removido."))) return null;
+    +"O caso incorporado fica como casca encerrada, com Desfazer, e a sincronização do To Do não o reabre.")) return null;
   const falhas=[];
   const t=async(rotulo,f)=>{ try{ await f(); }catch(e){ falhas.push(rotulo); } };
   const registro = {de:a.id, para:d.id, fase:a.fase, ids:{}};
@@ -143,8 +140,8 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
     body:JSON.stringify({caso_id:destinoId, autor_id:eu.id,
       texto:`⇄ Fundido: "${tituloCaso(a)}" (${listaDe(a)!=="—"?listaDe(a):NOME_FASE[a.fase]||""}) foi incorporado a este caso — é a continuação do mesmo pedido.`})}).catch(()=>{});
 
-  // o incorporado: apagar (nasceu no CRM) ou virar casca encerrada (To Do)
-  if(a.todo_task_id){
+  // o incorporado vira casca encerrada, venha do To Do ou do CRM (F1486: apagar o do CRM tirava o Desfazer da fusão)
+  {
     // F220 · a marca "fundido" faz a sincronização manter a casca encerrada
     const agora=new Date().toISOString();
     const cs={fase:"encerrado", encerrado_em:agora, encerrado_por:eu.id,
@@ -157,24 +154,22 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
     await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({caso_id:a.id, autor_id:eu.id,
         texto:`⇄ Caso fundido com "${tituloCaso(d)}" — o histórico foi movido para lá. A sincronização mantém esta casca encerrada; a tarefa do To Do pode ser concluída quando convier.`})}).catch(()=>{});
-  }else{
-    await t("remover", ()=>api(`/rest/v1/casos?id=eq.${a.id}`,{method:"DELETE"}));
   }
 
   if(opts.quieto){
     Object.assign(d, corpo);
-    if(a.todo_task_id) Object.assign(a, {fase:"encerrado", encerrado_em:new Date().toISOString(), arquivados:{...(a.arquivados||{}), fundido:{para:d.id, por:eu.id}}});
+    Object.assign(a, {fase:"encerrado", encerrado_em:new Date().toISOString(), arquivados:{...(a.arquivados||{}), fundido:{para:d.id, por:eu.id}}});
     const foram = new Set(registro.ids.andamentos);
     for(const x of (D._andsFicha||[])) if(foram.has(x.id)) x.caso_id = d.id;
     for(const x of (D.anexos||[])) if(x.caso_id===a.id) x.caso_id = d.id;
-    return a.todo_task_id ? registro : null;
+    return registro;
   }
   aviso(`⇄ Fundido em "${tituloCaso(d)}"${falhas.length?` (atenção: falhou em ${falhas.join(", ")})`:""}`);
   await carregar();
   montarSidebar(); casoSel=destinoId; abaAtiva=2;
   await abrirFicha(d.cliente_id);
   if(_orgReabrir===d.cliente_id) organizarCasos(d.cliente_id);
-  return a.todo_task_id ? registro : null;
+  return registro;
 }
 // F1425 · tabelas que a fusão também leva ao destino (com o id guardado para o Desfazer)
 const FUSAO_EXTRAS = ["analises_ia","caso_claude_msgs","djen_comunicacoes","andamentos_editados","andamentos_apagados"];

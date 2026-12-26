@@ -86,7 +86,7 @@ const VIGIA_MS = 180000;
 let vigiaLigada = false, vigiando = false;
 const VISTAS_VIGIADAS = ["meudia","planejado","minhas","importante","recebimentos","checagem",
   "particulares","mencoes","novidades","calendario","quadro","tabela","periciasaviso","sugestoesdia","pessoas","quadro1","quadro2","quadro3","dashboard",
-  "auditoria"];
+  "auditoria","semtodo"];
 function telaOcupada(){
   if(clienteAberto || buscaTxt) return true;
   if(!visao.startsWith("fase:") && !VISTAS_VIGIADAS.includes(visao)) return true;

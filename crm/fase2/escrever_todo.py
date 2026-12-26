@@ -289,6 +289,7 @@ def mover_listas(rest=None, gc=None):
     if gc is None:
         import graph_client as gc
     listas_map = {l.get("displayName"): l["id"] for l in gc.list_lists()}
+    criar_pedidos(rest, gc, listas_map)
     # O Graph não tem endpoint de mover: recria a tarefa na lista nova
     # (título, corpo, prazo, importância e checklist) e apaga a antiga.
     movs = rest("GET", "/rest/v1/casos"
@@ -341,6 +342,38 @@ def mover_listas(rest=None, gc=None):
 
 
 LIMITE = 60     # por rodada: um engano não se espalha pela lista inteira
+
+
+def criar_pedidos(rest, gc, listas_map):
+    """F1486 · o Criar no To Do da tela "Casos sem tarefa no To Do" (decisão do Paulo de 26.12.2026): o caso aberto
+    sem tarefa ganha a tarefa na lista pedida (casos.criar_todo), com o nome e o CPF no título e a marca "CRM · caso"
+    no corpo, que a importação seguinte usa para devolver a tarefa ao mesmo caso. Só o pedido feito por uma pessoa,
+    caso a caso; o modo completo (ESCREVER_TODO = 1) segue desligado."""
+    pedidos = rest("GET", "/rest/v1/casos?criar_todo=not.is.null&todo_task_id=is.null&fase=neq.encerrado"
+                          f"&select=id,titulo,prazo,criar_todo,clientes(nome,cpf)&limit={LIMITE}") or []
+    feitos = 0
+    for k in pedidos:
+        lista = (k.get("criar_todo") or {}).get("lista")
+        lid = listas_map.get(lista)
+        if not lid:
+            print(f"  lista do pedido inexistente no To Do: {lista}")
+            continue
+        cli = k.get("clientes") or {}
+        titulo = (cli.get("nome") or k.get("titulo") or "Cliente").strip()
+        cpf = (cli.get("cpf") or "").strip()
+        if cpf and cpf not in titulo:
+            titulo = f"{titulo} #{cpf}"
+        try:
+            t = gc.create_task(lid, titulo, body_content=f"CRM · caso {k['id'][:8]}",
+                               due_date_iso=(k["prazo"] + "T12:00:00") if k.get("prazo") else None)
+            rest("PATCH", f"/rest/v1/casos?id=eq.{k['id']}",
+                 {"todo_task_id": t["id"], "origem_lista": lista, "criar_todo": None}, prefer="return=minimal")
+            feitos += 1
+        except Exception as e:      # noqa: BLE001 — um pedido com problema não trava os demais
+            print(f"  erro ao criar a tarefa de {k['id'][:8]}: {e}")
+    if feitos:
+        print(f"tarefas criadas no To Do a pedido do CRM: {feitos}")
+    return feitos
 
 
 def escrever_anotacoes(rest=None, gc=None):

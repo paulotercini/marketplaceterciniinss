@@ -448,3 +448,17 @@ test('protocolo do recurso não grava DER: a data vai ao protocolo do recurso', 
   assert.equal(novo.der, null);
   assert.deepStrictEqual(novo.datas, { ro_protocolado_em: '2026-07-31' });
 });
+
+// F1486 · o cliente com o mesmo benefício aberto em outra fase não ganha caso novo: o protocolo vai à conferência
+test('F1486: mesmo benefício em outra fase vira possível duplicado, não caso novo', () => {
+  const D = CRM();
+  D.casos.push({ id: 'k2', cliente_id: 'c2', fase: 'judicial', beneficio: 'Aposentadoria por idade rural', protocolos: [] });
+  const pat = { lista: [{ protocolo: '999', cpf: '22222222222' }],
+    detalhes: [det({ protocolo: '999', beneficio: 'Aposentadoria por Idade Rural' })] };
+  const p = I.planoDeImportacao(pat, D, HOJE);
+  assert.strictEqual(p.novos.length, 0);
+  assert.strictEqual(p.possiveisDuplicados[0].caso_id, 'k2');
+  const outro = { lista: [{ protocolo: '998', cpf: '22222222222' }],
+    detalhes: [det({ protocolo: '998', beneficio: 'Pensão por morte' })] };
+  assert.strictEqual(I.planoDeImportacao(outro, D, HOJE).novos.length, 1);
+});

@@ -274,6 +274,16 @@ async function gerarCasoDoLembrete(cliId, pcId){
   }
   await gerarCasoDoPre(cliId, pcId);
 }
+// F1486 · o Gerar encerra também o pré-caso repetido do mesmo benefício (outra linha do 🙋 Escritório do cliente), com o
+// motivo "Virou caso": ele ficava aberto ao lado do caso, sem tarefa. O Reabrir do pré-caso arquivado é a volta
+async function encerrarPreCasosRepetidos(cliId, k, especie){
+  const agora = new Date().toISOString();
+  for(const x of (D.casosDoCliente.get(cliId)||[]).filter(x=>x.id!==k.id && x.pre_caso && x.fase==="escritorio" && mesmoBeneficio(especie, x.beneficio))){
+    const muda = {fase:"encerrado", pre_caso:true, encerrado_em:agora, mover_para:x.todo_task_id ? PC_MOVER_PARA.arquivo : null,
+      precaso:{...(x.precaso||{}), arquivo:{em:agora, origem:"crm", motivo:"Virou caso", por:(eu||{}).id||null, caso_id:k.id}}};
+    try{ await patchCaso(x.id, muda); Object.assign(x, muda); }catch(e){}
+  }
+}
 async function gerarCasoDoPre(cliId, pcId){
   const c = D.cliPorId.get(cliId); if(!c) return;
   const pcs = precasosDe(c);
@@ -334,6 +344,7 @@ async function gerarCasoDoPre(cliId, pcId){
     if(!D.casosDoCliente.has(cliId)) D.casosDoCliente.set(cliId,[]);
     D.casosDoCliente.get(cliId).push(k);
   }
+  await encerrarPreCasosRepetidos(cliId, k, pc.especie);   // F1486
   const marcas = Object.entries(pc.marc||{}).filter(([,v])=>v).map(([m])=>m);
   await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({caso_id:k.id, autor_id:eu.id,
