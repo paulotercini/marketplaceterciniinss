@@ -5648,5 +5648,9 @@ html[data-tema] #conteudo-meio .mtf-l.pcli-on{background:var(--azul-fundo)}
 .mtf-f .mtf-u{border:0;border-top:1px solid var(--borda);border-radius:0}
 .mtf-mais{font-size:13px;color:var(--cinza);padding:4px 16px}
 #pcli .mtf-exc{display:block;margin:4px 0 16px 12px;min-height:var(--ctl)}
+/* F1485 · o aviso do Meu Dia aparece inteiro, com quebra de linha, no computador e no celular */
+html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha .ag-txt{white-space:normal;overflow:visible;display:block;-webkit-line-clamp:unset}
+html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400}
 </style>
 </head>
+
