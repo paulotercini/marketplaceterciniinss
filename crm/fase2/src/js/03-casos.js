@@ -1026,11 +1026,12 @@ async function extConcluir(x, andId){   // F1392 · andId: a anotação a que o 
   if(it.tc) return concluirDeVez(it.tc.id, txt);
   if(it.fatal) return registrarCumprimento(k.id, {texto:txt, andId:it.andId});
   if(it.t && !it.t.virtual){   // a tarefa pessoal
-    const t = it.t, muda = c => api(`/rest/v1/tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({concluida:c, concluida_em:c?new Date().toISOString():null})});
-    try{ await muda(true); }catch(e){ return aviso("Não gravou: tente de novo"); }
-    t.concluida = true; plim(); repintaExt(k);
-    return avisoDesfazer("Concluída", async ()=>{ await muda(false); t.concluida = false; repintaExt(k); aviso("Conclusão desfeita", false); }, 30000);
+    // F1484 · a que se repete não fecha: passa à próxima data
+    const t = it.t, prox = proximaRepeticao({repetir:t.repetir, lembrar_em:t.prazo}),
+      antes = prox ? {prazo:t.prazo||null} : {concluida:false, concluida_em:null};
+    try{ await gravarTarefaP(t, prox ? {prazo:prox} : {concluida:true, concluida_em:new Date().toISOString()}); }catch(e){ return aviso("Não gravou: tente de novo"); }
+    plim(); repintaExt(k);
+    return avisoDesfazer(prox ? `Concluída. Volta em ${fmtBarra(prox)}` : "Concluída", async ()=>{ await gravarTarefaP(t, antes); repintaExt(k); aviso("Conclusão desfeita", false); }, 30000);
   }
   if(it.selo==="Prazo do Microsoft To Do" || it.selo==="Volta à fila"){
     // concluir o retorno tira a data do caso; o despacho marcado "concluido" leva a data apagada ao To Do (ponte_despacho.py)
@@ -1479,28 +1480,52 @@ function pcliTarefa(el){
     await grava([...antes, {em:new Date().toISOString(), autor_id:eu.id, texto:txt, ...(ref ? {ref} : {}), ...impDe(imp)}], true);
     avisoDesfazer("Anotado", async ()=>{ await grava(antes, impA); aviso("Anotação desfeita", false); }, 30000); };
   const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))]];
+  // F1484 · Repetir, Lista e Excluir são da tarefa pessoal: a minha e a que passei a um colega
+  const minha = t.particular_de===eu.id || passadaPorMim(t), cliT = D.cliPorId.get(t.cliente_id), rep = t.repetir||{};
+  const pil = (pc, val, rot, on) => `<button type="button" class="esp-it${on ? " sel" : ""}" data-pc="${pc}" data-val="${esc(val)}" aria-pressed="${!!on}">${esc(rot)}</button>`;
   p.innerHTML = `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:var(--sist)">P</span><span class="pcl-nome">${esc(t.titulo||"Tarefa")}</span></div>
-      <div class="pcl-tags"><span class="pcl-tag">Tarefa pessoal</span></div></section>
+      <div class="pcl-tags"><span class="pcl-tag">Tarefa pessoal</span>${cliT ? `<button type="button" class="pa-lk" data-pc="ficha" title="Abrir a ficha">${esc(cliT.nome)}</button>` : ""}</div></section>
     ${podeGravarCaso() ? `<section class="pcl-cx"><h3>Atribuição</h3><div class="pcl-dias">${equipeAtiva().map(c=>`<button type="button" class="esp-it${c.id===t.particular_de?" sel":""}" data-pc="tpara" data-id="${c.id}" aria-pressed="${c.id===t.particular_de}" title="${c.id===t.particular_de?"Tirar a atribuição":"Atribuir a "+esc(c.nome.split(" ")[0])}">${esc(c.nome.split(" ")[0])}</button>`).join("")}</div></section>` : ""}
-    <section class="pcl-cx"><h3>Prazo<span class="pcl-tipo">Tarefa do escritório</span></h3>
+    <section class="pcl-cx"><h3>Prazo${minha ? "" : `<span class="pcl-tipo">Tarefa do escritório</span>`}</h3>
       <p class="pcl-venc${venc ? " venc" : ""}">${it.data ? esc(fmtBarra(it.data)) : "Sem data"}</p>
-      ${podeGravarCaso() ? `<button type="button" class="btn-mini forte pcl-concluir" style="margin:0 0 8px" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">Concluir</button>` : ""}
-      ${mov ? `<div class="pcl-dias"><span class="pcl-rot">Reagendar para:</span>${op.map(([r,d])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button></div>${miniCal(hoje(), it.data)}` : ""}</section>
+      ${t.concluida ? `<button type="button" class="btn-mini forte pcl-concluir" style="margin:0 0 8px" data-pc="reabrir" title="Voltar a tarefa à lista">Reabrir</button>`
+        : podeGravarCaso() || minha ? `<button type="button" class="btn-mini forte pcl-concluir" style="margin:0 0 8px" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">Concluir</button>` : ""}
+      ${mov && !t.concluida ? `<div class="pcl-dias"><span class="pcl-rot">Reagendar para:</span>${op.map(([r,d])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button></div>${miniCal(hoje(), it.data)}` : ""}</section>
+    ${minha && !t.concluida ? `<section class="pcl-cx"><h3>Repetir</h3><div class="pcl-dias">${[["","Não"],["u","Dia útil"],["d","Semana"],["m","Mês"]].map(([v,r])=>pil("repetir", v, r, (rep.un||"")===v)).join("")}</div></section>
+    <section class="pcl-cx"><h3>Lista</h3><div class="pcl-dias">${listasPessoais().map(l=>pil("lista", l, semEmoji(l), t.lista===l)).join("")}${pil("lista", "+", "Outra")}</div></section>` : ""}
     <section class="pcl-cx pa-sec"><h3>Anotações</h3>${pclEscrever("Escrever na tarefa", "Anotar", "", "tf-"+t.id)}
-      <div class="pa-lista">${anHtml("tarefa-"+t.id, ()=>anDeLista(notas), {casos:[], dias:AN_DIAS, vazio:"Sem anotação.", grava:(txt, ref)=>anotar(txt, ref)})}</div></section>`;
+      <div class="pa-lista">${anHtml("tarefa-"+t.id, ()=>anDeLista(notas), {casos:[], dias:AN_DIAS, vazio:"Sem anotação.", grava:(txt, ref)=>anotar(txt, ref)})}</div></section>
+    ${minha ? `<button type="button" class="pa-lk mtf-exc" data-pc="excluir" title="Excluir a tarefa">Excluir</button>` : ""}`;
   Object.assign(p, {_it:it, _el:el});
-  ligarMiniCal(p.querySelector(".mcal"), d => pcliReagendar(p, d));
+  // F1484 · grava a mudança, repinta e oferece o Desfazer
+  const mudar = async (c, msg) => { const antes = Object.fromEntries(Object.keys(c).map(x=>[x, t[x]??null]));
+    const poe = async v => { await gravarTarefaP(t, v); it.data = t.prazo||""; render(); pcliMontar(); };
+    try{ await poe(c); }catch(err){ return aviso("Não gravou: tente de novo"); }
+    avisoDesfazer(msg, ()=>poe(antes), 30000); };
+  if(p.querySelector(".mcal")) ligarMiniCal(p.querySelector(".mcal"), d => pcliReagendar(p, d));
   p.onclick = async e => { const b = e.target.closest("[data-pc]"); if(!b) return; e.stopPropagation(); const a = b.dataset.pc;
     if(a==="fechar") return fecharPainelCli();
     if(a==="outra") return p.classList.toggle("pcl-cal-on");
     if(a==="dia") return pcliReagendar(p, b.dataset.data);
+    if(a==="ficha"){ fecharPainelCli(); return abrirFicha(t.cliente_id); }
+    if(a==="concluir") return pcliConcluir(p);   // F1484 · o botão existia sem ação
+    if(a==="reabrir") return mudar({concluida:false, concluida_em:null}, "Reaberta");
+    if(a==="repetir"){ const un = b.dataset.val; if(un===(rep.un||"")) return;
+      if(!un) return mudar({repetir:null}, "Não repete mais");
+      const d = t.prazo || (un==="u" ? proxDiaUtil(hoje()) : hoje());
+      return mudar({repetir:{n:un==="d" ? 7 : 1, un, ...(un==="m" ? {dia:+d.slice(8)} : {})}, prazo:d}, `Repete ${rotRepTarefa({repetir:{un}, prazo:d})}`); }
+    if(a==="lista"){ const l = b.dataset.val==="+" ? await pedirLista() : b.dataset.val; if(!l) return;
+      return t.lista===l ? mudar({lista:null}, "Fora da lista") : mudar({lista:l}, `Na lista ${semEmoji(l)}`); }
+    if(a==="excluir"){ const era = {excluida_em:null, concluida:!!t.concluida};   // concluida junto: quem lê a tabela sem conhecer excluida_em também a deixa de fora
+      try{ await gravarTarefaP(t, {excluida_em:new Date().toISOString(), concluida:true}); }catch(err){ return aviso("Não gravou: tente de novo"); }
+      D.tarefas = D.tarefas.filter(x=>x!==t); fecharPainelCli(); render();
+      return avisoDesfazer("Excluída", async ()=>{ await gravarTarefaP(t, era); if(!D.tarefas.some(x=>x.id===t.id)) D.tarefas.push(t); render(); }, 30000); }
     // F1280 · a atribuição do lembrete sem cliente: tarefas.particular_de, de quem o Meu Dia mostra (Paulo, 14.12.2026)
-    if(a==="tpara"){ const antes = t.particular_de||null, para = b.dataset.id===antes ? null : b.dataset.id;
-      const grava = v => api(`/rest/v1/tarefas?id=eq.${t.id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({particular_de:v})});
-      t.particular_de = para;
-      try{ await grava(para); }catch(err){ t.particular_de = antes; return aviso("Não gravou: tente de novo"); }
-      render(); pcliMontar(); return avisoDesfazer(para ? `Atribuído a ${D.colPorId.get(para).nome.split(" ")[0]}` : "Atribuição retirada", async ()=>{ t.particular_de = antes; await grava(antes); render(); pcliMontar(); }, 30000); }
+    // F1484 · quem passa a tarefa continua a vê-la (passada_por); a pessoal não fica sem dono, porque iria a todos
+    if(a==="tpara"){ const para = b.dataset.id===t.particular_de ? null : b.dataset.id, pp = t.passada_por||[]; if(!para && minha) return;
+      return mudar({particular_de:para, ...(para && para!==eu.id && !pp.includes(eu.id) ? {passada_por:[...pp, eu.id]} : {})},
+        para ? `Atribuído a ${D.colPorId.get(para).nome.split(" ")[0]}` : "Atribuição retirada"); }
     if(a==="anotar"){ const ta = p.querySelector(".ae-nota"), txt = ta.value.trim(), imp = anImp(ta); if(!txt) return aviso("Escreva a anotação");
       try{ anImpPoe(ta, false); await anotar(txt, null, imp); }catch(err){ aviso("Não gravou: tente de novo"); } } };
 }

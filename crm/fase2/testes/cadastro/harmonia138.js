@@ -119,11 +119,10 @@ FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo
   conf("F1088 · as listas usam a linha do Meu Dia e não mostram o #CPF", lista.agenda && lista.semCpf);
   conf("F1088 · com a ficha aberta, cada item mantém a altura da linha única", lista.umaLinha);
 
-  // F140 · o círculo de concluir a tarefa era um <span> vazio de 0×0 px
+  // F1484 · em Minhas Tarefas a linha não tem círculo de concluir (Paulo, 17.12 e 26.12); conclui-se no painel
   await p.evaluate(() => { visao = "particulares"; render(); }); await p.waitForTimeout(300);
-  const ck = await p.evaluate(() => { const c = document.querySelector('.cartao[data-tarefa] .check');
-    const r = c && c.getBoundingClientRect(); return r ? Math.round(r.width) : 0; });
-  conf(`a tarefa tem o círculo de concluir visível (${ck}px)`, ck >= 20);
+  const mt = await p.evaluate(() => ({ linhas: document.querySelectorAll('.cartao.mtf-l[data-tarefa]').length, circulos: document.querySelectorAll('.cartao.mtf-l .check').length }));
+  conf("Minhas Tarefas lista a tarefa sem círculo de concluir", mt.linhas > 0 && mt.circulos === 0);
   await p.evaluate(c => abrirFicha(c), CLI_CHEIO); await p.waitForTimeout(1000);
   // F166 · o caso abre nos andamentos do Escritório; o que se mede aqui é o
   // Caso completo

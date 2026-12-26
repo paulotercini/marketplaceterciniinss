@@ -173,10 +173,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     { id: "AV4", para_id: eu.id, texto: "⚠ WhatsApp: a ponte parou. Primeira frase longa o bastante para passar dos oitenta e oito caracteres do resumo. Segunda frase do aviso.", criado_em: new Date().toISOString() }];
     irPara("mencoes"); const s = document.querySelector("#conteudo-meio .md-avisos"); return [visao, s ? s.textContent : ""]; });
   conf(`F1483 · sem Meu Dia, o aviso mantido aparece em Minhas Tarefas e o descartado não (${av[0]})`, av[0] === "particulares" && /perícia amanhã/i.test(av[1]) && !/sem resposta/.test(av[1]));
-  conf("F1484 · o aviso vem inteiro, o WhatsApp restabelecido não entra e o de falha sim", /Segunda frase do aviso/.test(av[1]) && !/ponte voltou/.test(av[1]) && /ponte parou/.test(av[1]));
+  conf("F1485 · o aviso vem inteiro, o WhatsApp restabelecido não entra e o de falha sim", /Segunda frase do aviso/.test(av[1]) && !/ponte voltou/.test(av[1]) && /ponte parou/.test(av[1]));
   await p.setViewportSize({ width: 390, height: 800 }); await p.waitForTimeout(300);
   const cel = await p.evaluate(() => [...document.querySelectorAll("#conteudo-meio .md-avisos .md-av-txt")].map(e => [getComputedStyle(e).display, e.offsetHeight, e.getBoundingClientRect().right <= innerWidth]));
-  conf(`F1484 · no celular o texto do aviso aparece (${JSON.stringify(cel)})`, cel.length === 2 && cel.every(([d, h, dentro]) => d !== "none" && h > 0 && dentro) && cel[1][1] > cel[0][1]);
+  conf(`F1485 · no celular o texto do aviso aparece (${JSON.stringify(cel)})`, cel.length === 2 && cel.every(([d, h, dentro]) => d !== "none" && h > 0 && dentro) && cel[1][1] > cel[0][1]);
   await p.setViewportSize({ width: 1280, height: 900 }); await p.waitForTimeout(300);
   await p.click('.lista-item[data-v="clientes"]'); await p.waitForTimeout(400);
   const nCli = await p.$$eval(".cli-todos-it", b => b.length);
