@@ -2651,3 +2651,9 @@ Pedido do Paulo: os cartões do e-SAJ de um cliente estavam no caso de isenção
 - `ltcHoje` (28-casos.js): aparece no quadro da linha, com data e fonte, só com o cursor sobre o alfinete ou a palavra "hoje"; no celular, com o toque. Altura igual.
 - Etapa do caso: o dossiê do INSS juntado com o tipo "Laudo Pericial", o laudo dentro do cumprimento e "Recebidos os autos" no dia do ajuizamento deixam de contar como laudo do perito e como recurso.
 - Conferido em 85 casos reais. Testes: f1487 (8 itens novos).
+
+**F1500** (26/12/2026) · v17.12 · A linha do tempo reconhece o acordo com o INSS e não repete a etapa atrasada (Paulo, 26.12: "Aparece que a perícia foi realizada, mas nos andamentos do processo já consta petição de acordo do INSS, petição nossa aceitando o acordo e o processo foi para conclusão")
+- Causa: a dica da fase atual lia `casos.etapa`, atrasada. Em `ltcPista` (28-casos.js), diz o mesmo que o "hoje"; sem frase e com a etapa desmentida, diz apenas a fase.
+- `acordoDoCaso` (01-prazos.js): proposta a responder, aguarda a homologação, conclusos para homologação e aguarda a implantação. O aceite vem do nome do anexo, da anotação ou da petição seguida de conclusão; recusa anotada mantém a sentença.
+- "Aceitei o acordo ... verificar se implantou" não dispensa a homologação quando os andamentos ainda não a registram.
+- Conferido em 93 casos reais. Testes: f1487 (2 itens novos).
