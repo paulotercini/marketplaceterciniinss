@@ -53,7 +53,7 @@ Exceção com formato próprio. Aposentadoria com PPP, caso rural e processo jud
 
 ## 5. Documento recebido é lido na íntegra
 
-Leitura integral, com OCR em português quando necessário, e análise crítica. Nunca leitura por amostragem.
+Leitura integral, com OCR em português quando necessário, e análise crítica. Nunca leitura por amostragem. Quando a leitura servir a uma peça, ela se comprova na forma de `peticao-previdenciaria/references/LEITURA-DOS-DOCUMENTOS.md`, com registro do começo, do meio e do fim e dupla verificação.
 
 Em processo administrativo de incapacidade ou de auxílio-acidente, LOCALIZAR a perícia médica federal e a decisão, extraindo NB, data e o motivo EXATO.
 
