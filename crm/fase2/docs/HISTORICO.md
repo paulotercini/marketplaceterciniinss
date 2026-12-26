@@ -2604,3 +2604,12 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 - O texto do aviso deixa a classe `.ag-res` (que a F303 esconde no celular e a do resumo corta em 88 caracteres) e passa a `.md-av-txt`: inteiro, com quebra de linha, no computador e no celular. As demais linhas do Meu Dia ficam como estavam.
 - `avisosDoDia()` não mostra os que começam por "✔ WhatsApp: "; os de falha ("⚠ WhatsApp: ") continuam. Nada é apagado.
 - Teste: f250 (aviso longo inteiro, celular a 390 px, restabelecido fora).
+
+## F1495 · Ficha: botão Caso no cartão do processo leva o processo a outro caso do cliente (26.12.2026)
+
+Pedido do Paulo: os cartões do e-SAJ de um cliente estavam no caso de isenção do imposto de renda e eram de outro caso dele (o processo entrou ali por uma mudança de 31/10/2026). O recurso Mover já existia, escondido no Detalhes e só para casos abertos.
+
+- Botão **Caso** em cada cartão do processo (INSS, CRPS e Judicial), ao lado de Detalhes, para administrador e gestor quando o cliente tem outro caso. Abre a lista dos outros casos, abertos primeiro e encerrados depois (sem o fundido); a escolha leva o número, os andamentos, os documentos e as tarefas (moverNumero), com Desfazer e Reverter no histórico. A marca `mov:` mantém a sincronização do To Do sem devolver o número.
+- O Mover do Detalhes aceita também caso encerrado.
+- moverNumero do protocolo passa a levar o comentário do PAT sem o protocolo no origem_id (protDoAnd, F1451).
+- Prova: `testes/cadastro/f1495.js` (8 itens).
