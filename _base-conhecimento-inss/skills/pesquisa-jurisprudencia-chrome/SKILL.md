@@ -43,65 +43,13 @@ Ordem de consulta por origem do precedente, vinculantes de STF, STJ e TNU antes 
 
 ## 4. Bases e caminhos
 
-### 4.1 TRF3, base textual (prioritária, nossa região)
+Ler o tribunal do caso, para o endereço, o passo a passo no Chrome e os operadores.
 
-Endereço `https://web.trf3.jus.br/jurisprudencia/`, título da página "Busca Jurisprudência".
-
-Três acervos separados, e o padrão é acórdãos do TRF3. Monocráticas em `https://web.trf3.jus.br/jurisprudencia/home/index/2`, Turmas Recursais (JEF) em `https://web.trf3.jus.br/jurisprudencia/home/index/1`. Em matéria de JEF, consultar os três, porque a Turma Recursal decide o que o segurado recebe na prática.
-
-**Passo a passo que funciona no Chrome.** Localizar o campo de pesquisa livre, preencher com `form_input`, e disparar clicando no **ícone de lupa** à direita do campo. O clique pela referência de acessibilidade do botão não submete o formulário, o clique na lupa submete. O resultado abre em `https://web.trf3.jus.br/jurisprudencia/Home/ListaResumida/1?np=0`, com contador de resultados, paginação e o seletor de 10, 30 ou 50 por página.
-
-Campo de pesquisa livre `txtPesqLivre`, limite de 255 caracteres, formulário postando em `/jurisprudencia/Home/ResultadoTotais`.
-
-Pesquisa avançada abre pelo botão `+` ao lado da lupa. Campos, `numero` (número do processo), `data_inicial` e `data_final` (com escolha entre publicação e julgamento), `numclasse`, `ementa`, `indexacao`, `legislacao`, mais os seletores de relator, classe processual e órgão julgador. Ementa, indexação e legislação não aceitam conectores.
-
-Operadores da pesquisa livre, `"..."` para expressão exata, `e`, `ou`, `adj`, `não`, `prox`, `mesmo`, `com` e `$` para truncamento. O operador padrão é `e`.
-
-Inteiro teor de acórdão em `https://web.trf3.jus.br/acordaos/Acordao/BuscarDocumentoGedpro/{id}`. Esse endereço é estável e pode ser raspado depois pelo Firecrawl local, o que serve para arquivar o texto na pasta do cliente.
-
-Consulta de partida sugerida para tempo especial, expressão exata do agente combinada com o dispositivo, por exemplo `"aposentadoria especial" e "ruído" e "EPI"`.
-
-### 4.2 TRU da 3ª Região
-
-Não tem site próprio. A TRU está dentro do acervo das Turmas Recursais, em `https://web.trf3.jus.br/jurisprudencia/home/index/1`. Abrir a pesquisa avançada e escolher, no seletor **Órgão Julgador**, a opção **"Turma Regional de Uniformização"**. O mesmo seletor lista as 15 Turmas Recursais de São Paulo e as 2 de Mato Grosso do Sul, o que permite isolar a turma do caso.
-
-### 4.3 Súmulas do TRF3
-
-`https://www.trf3.jus.br/diretoria-geral/biblioteca/setor-de-apoio-a-jurisprudencia/sumulas-do-trf3`, repositório oficial. Antes de citar súmula regional, conferir o texto e se está cancelada.
-
-### 4.4 CJF, Jurisprudência Unificada e TNU
-
-Portal de consultas do CJF em `https://jurisprudencia.cjf.jus.br/`, que reúne Jurisprudência Unificada, TNU, TRF1 e Colegiado do CJF.
-
-Jurisprudência Unificada em `https://www2.cjf.jus.br/jurisprudencia/unificada/`.
-
-TNU em `https://jurisprudencia.cjf.jus.br/tnu`, com aviso da própria base de que julgados a partir de julho de 2017 estão em `https://eproctnu-jur.cjf.jus.br`. Para PEDILEF e PUIL recentes, ir direto na base nova, sob pena de conclusão errada por acervo incompleto.
-
-Página institucional da TNU em `https://www.cjf.jus.br/cjf/corregedoria-da-justica-federal/turma-nacional-de-uniformizacao/jurisprudencia-1`, útil para representativos e temas.
-
-Atalho, a própria página do TRF3 tem botões para Jurisprudência Unificada do CJF, Jurisprudência Unificada da TNU e Súmulas do TRF3.
-
-### 4.5 STJ
-
-Porta de entrada em `https://www.stj.jus.br/sites/portalp/paginas/Sob-medida/Advogado/Jurisprudencia/Pesquisa-de-Jurisprudencia.aspx`, que reúne acórdãos, súmulas, decisões monocráticas, Informativo e Pesquisa Pronta.
-
-Base de acórdãos em `https://scon.stj.jus.br/SCON/` e íntegra em `https://processo.stj.jus.br/SCON/acordaos/`.
-
-Tema repetitivo exige a redação literal da tese e a situação do trânsito. Nunca citar tese de repetitivo por resumo de portal jurídico.
-
-### 4.6 STF
-
-São duas bases distintas, e a confusão entre elas é fonte de citação errada.
-
-**Jurisprudência (acórdãos e decisões)** em `https://jurisprudencia.stf.jus.br/`. Operadores exibidos na própria página, `e`, `ou`, `não`, `""`, `"..."~`, `~`, `$`, `?` e `()`. Tem pesquisa avançada e tesauro.
-
-**Repercussão geral e temas** em `https://portal.stf.jus.br/jurisprudenciaRepercussao/pesquisarProcesso.asp`. Filtros de situação do tema, palavra-chave, número do tema, análise de repercussão geral (com repercussão, sem repercussão, matéria infraconstitucional, julgamento de mérito no Plenário presencial), intervalo de datas e classe processual. Operadores `e`, `ou`, `adj`, `não`, `prox`, `mesmo` e `$`. A tese do tema vinculante sai daqui, com a situação atual marcada.
-
-Atenção, `https://portal.stf.jus.br/jurisprudenciaRepercussao/` sem o `pesquisarProcesso.asp` devolve erro 403.
-
-### 4.7 TRF4
-
-`https://jurisprudencia.trf4.jus.br/pesquisa/pesquisa.php`. Usar como persuasivo, sinalizando na peça que é de outra Região, e apenas quando o TRF3 for omisso ou desfavorável.
+- **TRF3.** Acórdãos, monocráticas e Turmas Recursais são acervos separados. Em matéria de JEF, consultar os três. A TRU está no acervo das Turmas Recursais.
+- **TNU.** Julgados a partir de julho de 2017 estão na base nova do eproc.
+- **STJ.** Tese de repetitivo exige a redação literal e a situação do trânsito.
+- **STF.** Jurisprudência e repercussão geral são bases distintas.
+- **TRF4.** Apenas persuasivo, sinalizado como de outra Região. Detalhe em `references/BASES-E-CAMINHOS.md`.
 
 ## 5. Quando o Chrome não é o caminho
 
@@ -141,17 +89,7 @@ Sessão do TRF3 expira. Se a lista vier vazia depois de um tempo parado, recarre
 
 ## 9. Endereços e técnicas conferidos na auditoria de 03/10/2026
 
-A rodada de verificação em fonte oficial leu pelo navegador súmulas e temas do STF e do STJ, ações de controle concentrado, questões de ordem e súmulas da TNU e enunciados do FONAJEF. O que funcionou fica registrado para as próximas conferências.
-
-STF. A súmula se lê pelo permalink `https://jurisprudencia.stf.jus.br/pages/search/seq-sumula{N}/false`, depois que a página termina de carregar. A página `https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num={N}` identifica o tema, mas a tese literal só aparece em `verAndamentoProcesso.asp?incidente={inc}&numeroProcesso={RE}&classeProcesso=RE&numeroTema={N}`. Embargos e modulação saem de `https://portal.stf.jus.br/processos/abaDecisoes.asp?incidente={inc}`. ADI e ADPF se abrem por `https://portal.stf.jus.br/processos/listarProcessos.asp?classe=ADI&numeroProcesso={N}`, que redireciona para `detalhe.asp?incidente={inc}`. A ementa do próprio acórdão aparece primeiro na pesquisa de jurisprudência com o número entre aspas e ordenação por data de julgamento (`sort=julgamento_data&sortBy=asc`). O portal recusa muitas requisições simultâneas, e não se deve passar de duas por vez.
-
-STJ. O arquivo `www.stj.jus.br/docs_internet/VerbetesSTJ_asc.txt` está desatualizado, para na Súmula 471 e não registra cancelamentos, e por isso não serve de fonte. As súmulas se leem nas Súmulas Anotadas do SCON, em `https://scon.stj.jus.br/SCON/sumstj/toc.jsp?tipo=sumula+ou+su&b=SUMU&p=false&h=true&l=100&numDocsPagina=100&ordenacao=-%40NUM&i=1` (e `i=101`, `i=201` e assim por diante), e as canceladas na mesma página com `inde=(sumula+adj+cancelada).emen,inde.`. O SCON exibe uma verificação automática que passa sozinha em alguns segundos. O tema repetitivo se lê em `https://processo.stj.jus.br/repetitivos/temas_repetitivos/pesquisa.jsp?novaConsulta=true&tipo_pesquisa=T&cod_tema_inicial={N}&cod_tema_final={N}`, uma consulta por vez, porque o servidor guarda a pesquisa na sessão e consultas paralelas devolvem o tema errado.
-
-CJF e TNU. As questões de ordem estão em `https://www.cjf.jus.br/phpdoc/virtus/questoesdeordem.php` e as súmulas em `https://www.cjf.jus.br/phpdoc/virtus/listaSumulas.php`, ambas com redirecionamento para www2.cjf.jus.br. Os enunciados do FONAJEF de 1 a 110 estão no PDF da lista completa, em `https://www.cjf.jus.br/cjf/corregedoria-da-justica-federal/corregedoria-geral-da-justica-federal/enunciados-fonajef/lista-completa-dos-enunciados-do-fonajef.pdf`; os posteriores constam do sítio da AJUFE, que é fonte secundária. O Regimento Interno da TNU (Resolução CJF 586/2019, texto compilado) está em `https://www.cjf.jus.br/cjf/corregedoria-da-justica-federal/turma-nacional-de-uniformizacao/regimento_interno/res-586-2019-regimento-interno-da-tnu.pdf`, e por ele o pedido de uniformização tem 15 dias da intimação do acórdão recorrido (art. 12), contados em dias úteis (art. 27, §2º).
-
-TST. Em 03/10/2026 o portal de súmulas do TST não respondeu, e a Súmula 368 ficou em fonte secundária, com [NÃO CONFIRMADO].
-
-Técnica comum. Numa aba aberta no próprio portal, o `javascript_tool` busca as páginas por fetch de mesma origem, extrai o texto e o grava no corpo da página, que se lê por `get_page_text`. O retorno direto do `javascript_tool` é cortado em cerca de mil caracteres e bloqueia texto com endereço que tenha parâmetros. PDF se lê injetando o pdf.js do cdnjs na aba da mesma origem. Cada agente usa a própria aba e a fecha ao terminar.
+Ler quando o portal não abrir ou ao conferir súmulas e temas em lote. O arquivo `VerbetesSTJ_asc.txt` está desatualizado e não serve de fonte. Detalhe em `references/ENDERECOS-AUDITORIA-2026-10-03.md`.
 
 ## MCP trf3, localizar no servidor e CONFERIR no portal (Onda 144)
 
@@ -190,4 +128,3 @@ Os dois servidores funcionam interligados, e a ordem é fixa. O TRF3 só se pesq
 Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 STF e STJ (MCP `superiores`). O servidor local `superiores` guarda os temas de repercussão geral do STF, os temas repetitivos, IAC, PUIL, SIRDR e controvérsias do STJ, a Jurisprudência em Teses do previdenciário e as decisões e acórdãos dos dois tribunais. Antes de citar tema do STF ou do STJ, use `obter_tema` (por `tribunal` e `numero`, como STF 1102 ou STJ 1124) e confira a tese e a situação no `link_oficial` devolvido, porque situação e tese são as da data da coleta. A Jurisprudência em Teses é a fotografia da data de cada edição e pode estar superada, como a tese da desaposentação da edição 67, afastada pelo Tema 503 do STF. Antes de usá-la, confira o tema vinculante. Para ver como o STJ aplica o tema, use `buscar_decisoes_superiores` com o filtro `tema` pelo número e leia o inteiro teor em `obter_decisao_superiores`. O MCP localiza e não confere, de modo que o achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido no `link_oficial`.
-
