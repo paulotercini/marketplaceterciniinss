@@ -640,7 +640,9 @@ def reidentificar(linhas):
     out = {}
     for a in linhas:
         if a.get("_kid") and a["caso_id"] != a["_kid"]:
-            a["id"] = uid("andamento", a["caso_id"], a["_dia"], "dia" if a.get("_conversa") else a["_md5"])
+            # F1504 · a anotação anterior à fusão já tem linha com o id do caso fundido, e a fusão a levou ao destino
+            a["id"] = uid("andamento", a.get("_antes_da_fusao") or a["caso_id"], a["_dia"],
+                          "dia" if a.get("_conversa") else a["_md5"])
         b = out.get(a["id"])
         if not b or len(a["texto"]) > len(b["texto"]):
             out[a["id"]] = a
@@ -1216,12 +1218,13 @@ def redirecionar_fundidos(mapa, marcados):
     cadeia de fusões, e não à casca encerrada. Sem isso a perícia anotada no
     To Do entrava de novo na casca, ao lado da que a fusão levou ao destino, e a
     tarefa voltava à casca a cada rodada. Devolve quantas linhas mudaram de caso."""
-    para = {}
+    para, fundido_em = {}, {}
     for m in marcados or []:
         arq = m.get("arquivados") if isinstance(m.get("arquivados"), dict) else {}
         fus = arq.get("fundido")
         if isinstance(fus, dict) and fus.get("para"):
             para[m["id"]] = fus["para"]
+            fundido_em[m["id"]] = _dia_sp(fus["em"]) if fus.get("em") else ""
 
     def destino(k):
         vistos = set()
@@ -1237,6 +1240,8 @@ def redirecionar_fundidos(mapa, marcados):
     for chave in ("andamentos", "eventos", "tarefas", "tarefas_docs", "pagamentos"):
         for linha in mapa.get(chave) or []:
             if linha.get("caso_id") in para:
+                if linha.get("_dia") and linha["_dia"] <= fundido_em[linha["caso_id"]]:
+                    linha["_antes_da_fusao"] = linha["caso_id"]   # F1504 · mantém o id da linha que a fusão levou
                 linha["caso_id"] = destino(linha["caso_id"])
                 n += 1
     return n
