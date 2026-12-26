@@ -132,7 +132,7 @@ Conforme tipo de peça, verificar se as skills abaixo foram acionadas pela skill
 - [ ] `ms-competencia-autoridade-coatora` (MS).
 - [ ] `base-tnu-admissibilidade-manual` (PUIL/PEDILEF).
 - [ ] `pedilef-cotejo-analitico-tnu` (PUIL/PEDILEF).
-- [ ] `documentos-comprobatorios-in128` (matriz probatória).
+- [ ] `base-documentos-comprobatorios-in128` (matriz probatória).
 - [ ] `auditoria-ppp` (aposentadoria especial com PPP).
 - [ ] `base-portarias-dpmf-inss-hub` (citação de Portarias DPMF).
 - [ ] `analise-documental-incapacidade` (B31/B91/B94).
