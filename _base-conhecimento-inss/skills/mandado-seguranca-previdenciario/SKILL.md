@@ -93,7 +93,7 @@ No âmbito previdenciário, o MS é a via preferencial sempre que a questão for
 
 **Por que MS.** O acordo homologado no RE 1.171.152/STF (ex-Tema 1066, cancelado; auditoria 25/07/2026) fixa prazos máximos por espécie, de 30 a 90 dias. O direito líquido e certo é à análise conclusiva do pedido, não ao benefício em si. Não é necessário aguardar indeferimento formal para impetrar.
 
-**Competência material.** Vara Cível Federal (não Previdenciária) quando o MS visar apenas compelir o INSS a concluir análise. Se discutir mérito do benefício, competência da Vara Previdenciária. CC 5014490-19.2020.4.03.0000 (TRF3, Órgão Especial).
+**Competência material.** Vara Cível Federal (não Previdenciária) quando o MS visar apenas a regularidade do processo administrativo, como a conclusão da análise ou a reabertura (Súmula 38/TRF3). Para Monte Alto e região, São José do Rio Preto, e não Catanduva (`ms-competencia-autoridade-coatora`, seção 2.4). Se discutir mérito do benefício, competência da Vara Previdenciária. CC 5014490-19.2020.4.03.0000 (TRF3, Órgão Especial).
 
 **Skills complementares.** Acionar `inss-canais-atendimento` para verificar protocolos e prazos.
 

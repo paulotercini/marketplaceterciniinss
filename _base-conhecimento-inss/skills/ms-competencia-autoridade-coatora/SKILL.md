@@ -69,6 +69,14 @@ Autoridade coatora é o **Chefe de Divisão da Perícia Médica Federal** (não 
 
 Pessoa jurídica interessada é a **União Federal** (a Perícia Médica Federal integra a estrutura da Secretaria de Previdência, não do INSS propriamente).
 
+### 1.7. Serviço de Gerenciamento de Ações Prioritárias (SEGAP)
+
+Autoridade coatora é o **Chefe do Serviço de Gerenciamento de Ações Prioritárias** quando o despacho traz essa unidade. O Serviço integra a administração central, na gestão das Centrais de Análise (Anexo I da Portaria PRES/INSS 1.851/2025, incluído pela Portaria 1.878/2025 e alterado pela 1.901/2025; [organograma de 20/05/2026](https://www.gov.br/inss/pt-br/acesso-a-informacao/institucional/organograma20.05.2026.pdf), p. 37) [CONFERIDO]. Não pertence à Superintendência Regional Sudeste I nem se confunde com a Coordenação de Ações Prioritárias (art. 165 do Regimento Interno), que presta consultoria jurídica.
+
+A peça indica essa vinculação em uma frase, e o cadastro do PJe repete a autoridade indicada na peça. A 1ª Vara de Ourinhos mandou emendar por confundir os dois órgãos (5000514-87.2026.4.03.6125), e a 1ª Vara de Avaré, porque o cadastro trazia o Superintendente Regional (5000398-60.2026.4.03.6132) [CONFERIDO no DJEN].
+
+**Regra geral.** A autoridade se lê no campo "Unidade" do despacho que praticou o ato, na data da impetração, e não na região do segurado.
+
 ## 2. Competência Territorial
 
 ### 2.1. Regra geral (faculdade do impetrante)
@@ -85,7 +93,7 @@ O impetrante pode escolher entre quatro foros, conforme art. 109, §2º, CF/88, 
 
 ### 2.2. Aplicação ao MS contra CEAB
 
-Se a autoridade coatora for o Gerente da CEAB/RD/SR I, a sede funcional é em São Paulo/SP, o que fixa a competência na Subseção Judiciária de São Paulo. Mas o impetrante pode igualmente impetrar no foro de seu domicílio.
+Se a autoridade coatora for o Gerente da CEAB/RD/SR I, a sede funcional é em São Paulo/SP, o que fixa a competência na Subseção Judiciária de São Paulo. Mas o impetrante pode igualmente impetrar no foro de seu domicílio. A CEAB-RD integra a Superintendência Regional Sudeste I (organograma de 20/05/2026, p. 48).
 
 O TRF3, no CC 5008294-33.2020.4.03.0000 (Órgão Especial, Rel. Des. Fed. André Nabarrete), determinou que o juiz que recebe MS contra o Chefe de APS **não pode declinar da competência** para a sede da autoridade se o impetrante optou pelo foro de seu domicílio (auditoria 03/10/2026). Se entender que a autoridade indicada é incorreta, deve extinguir por ilegitimidade, e não declinar a competência. Competência e legitimidade não se confundem.
 
@@ -93,11 +101,26 @@ O TRF3, no CC 5008294-33.2020.4.03.0000 (Órgão Especial, Rel. Des. Fed. André
 
 CC 5015986-83.2020.4.03.0000 (TRF3, Órgão Especial). Firmou que a faculdade do art. 109, §2º, CF se aplica ao mandado de segurança, cabendo ao impetrante a escolha entre o foro do seu domicílio e o da sede da autoridade coatora.
 
+### 2.4. Onde impetrar, conferido em 26/12/2026 (Onda 225)
+
+A escolha do foro é do titular. Antes dela, define-se a matéria pela Súmula 38/TRF3 [CONFERIDO na página oficial de súmulas].
+
+> Ausente controvérsia a respeito dos requisitos para a concessão ou revisão de benefício da seguridade social, cumpre à unidade judiciária com competência cível o julgamento de demanda que verse sobre a regularidade de processo administrativo previdenciário.
+
+| Pedido | Monte Alto e região |
+|---|---|
+| Regularidade do processo no INSS (demora, reabertura, falta de motivação, documento ignorado) | Varas Federais de **São José do Rio Preto**. A 1ª Vara de Catanduva tem, no juízo comum, competência apenas previdenciária (Provimento CJF3R 74/2023, arts. 3º e 4º, e Anexo I do Provimento CJF3R 158/2025) e declina desses mandados de segurança |
+| Requisito do benefício em discussão | 1ª Vara Federal de **Catanduva** |
+
+**São Paulo, capital.** O impetrante domiciliado no interior pode impetrar na capital do Estado, qualquer que seja a sede da autoridade (art. 109, § 2º, da CF, Tema 374/STF e Súmula 689/STF). Nesse sentido, o CC 5029675-87.2026.4.03.0000 (TRF3, 3ª Seção, decisão monocrática, publicada em 17/12/2026) [CONFERIDO no DJEN], que tratou de vara previdenciária, com o prazo recursal a conferir. O risco está na divisão interna da capital, porque há varas cíveis que julgam o pedido de reabertura e outras que o remetem às previdenciárias (levantamento no DJEN de 26/12/2026, a repetir antes do ajuizamento) [NÃO CONFIRMADO por leitura integral]. Outro foro do Estado, fora do domicílio e da capital, não é opção.
+
+Para Matão, Araraquara, Jaboticabal e Guariba, a divisão entre cível e previdenciário na subseção não foi conferida. Você deve verificar isso no provimento vigente antes de indicar a vara.
+
 ## 3. Competência Material
 
 ### 3.1. MS por demora/omissão = Vara Cível Federal (não Previdenciária)
 
-O Órgão Especial do TRF3, no CC 5014490-19.2020.4.03.0000 (Rel. Des. Fed. Newton de Lucca, j. 28/08/2020), firmou que mandado de segurança impetrado para **compelir o INSS a concluir análise de requerimento administrativo** tem natureza administrativa, e não previdenciária. O writ visa suprir falha na prestação de serviço público. O direito líquido e certo é à análise conclusiva do pedido, não ao benefício em si. A competência é da **Vara Cível Federal**.
+O Órgão Especial do TRF3, no CC 5014490-19.2020.4.03.0000 (Rel. Des. Fed. Newton de Lucca, j. 28/08/2020), firmou que mandado de segurança impetrado para **compelir o INSS a concluir análise de requerimento administrativo** tem natureza administrativa, e não previdenciária. O writ visa suprir falha na prestação de serviço público. O direito líquido e certo é à análise conclusiva do pedido, não ao benefício em si. A competência é da **Vara Cível Federal**. A Súmula 38/TRF3 consolidou a orientação (seção 2.4).
 
 Essa distinção é relevante especialmente em São Paulo, onde há varas especializadas (previdenciárias e cíveis).
 
@@ -170,7 +193,7 @@ Antes de impetrar qualquer MS contra o INSS, verificar obrigatoriamente no Meu I
 
 3. Definir a competência territorial (foro do domicílio ou sede da autoridade coatora).
 
-4. Definir a competência material (Vara Cível para demora/omissão, Vara Previdenciária para mérito).
+4. Definir a competência material pela Súmula 38/TRF3 (vara cível para a regularidade do processo administrativo, vara previdenciária para o requisito do benefício) e a subseção pela seção 2.4.
 
 5. Identificar a pessoa jurídica interessada (INSS ou União Federal) e a representação judicial correspondente (PGF/PRF ou PGU/PRU).
 
