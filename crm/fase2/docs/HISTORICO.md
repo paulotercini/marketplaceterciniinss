@@ -2657,3 +2657,6 @@ Pedido do Paulo: os cartões do e-SAJ de um cliente estavam no caso de isenção
 - `acordoDoCaso` (01-prazos.js): proposta a responder, aguarda a homologação, conclusos para homologação e aguarda a implantação. O aceite vem do nome do anexo, da anotação ou da petição seguida de conclusão; recusa anotada mantém a sentença.
 - "Aceitei o acordo ... verificar se implantou" não dispensa a homologação quando os andamentos ainda não a registram.
 - Conferido em 93 casos reais. Testes: f1487 (2 itens novos).
+
+## F1501 · Ficha: selo "Cliente ativo · N casos" conta como o menu Casos (26.12.2026, v17.13)
+Pedido do Paulo (26.12): o selo dizia 2 casos, e o menu Casos listava um. O segundo era o caso em Pagamentos (fase "pagamento"), que `processosDe()` já tira do menu, da aba Casos (N) e da grade do celular. O selo passa a contar `processosDe(ativosCli)`; o caso em Pagamentos mantém o cliente ativo e, sozinho, aparece como "honorários em recebimento". 55 clientes têm caso em Pagamentos. Teste: `testes/cadastro/f1501.js`.
