@@ -11,7 +11,11 @@ A peça é **curta, direta e convincente**. O julgador deve bater o olho e enten
 
 ## Fluxo
 
+**Um único pedido de peça executa todas as etapas, da 0 à 4, sem esperar novo comando entre elas**, também quando o pedido vem de outro Claude, como o Duet ou o coordenador de um projeto. Volta ao titular como pergunta apenas o que depende dele: fato ausente, documento decisivo que falta e mudança de tese, de pedido ou de via. As perguntas seguem reunidas em uma mensagem, e o que não depende da resposta continua.
+
 **0. Acervo.** Consulta-se o MCP `acervo` por `buscar_tese_acervo`, sem filtro de benefício, e lê-se o trecho por `obter_trecho_acervo`, para saber como o escritório já sustentou a tese. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é anonimizado, e o arquivo de origem não é. Número de peças do acervo não entra em peça nem em parecer. Limites da base em `references/PESQUISA-NO-MCP-ACERVO.md`.
+
+**0-B. Estratégia, quando houver escolha em aberto.** Benefício, via, recorrer ou não, acordo, ajuizar ou aguardar se decidem antes do mapa, pela skill `conselho-decisao`, quando o titular a pedir ou quando a dúvida mudar o pedido. Estratégia já definida dispensa o conselho, que não confere peça. Veredito diferente do que o titular pediu volta a ele antes da redação.
 
 **0-C. Prova e mapa.** Os documentos do caso são lidos na íntegra, e deles se escolhe o que decide cada ponto. Grava-se `peca.controversia.md` na forma da skill `peca-fato-controvertido`, com as cinco linhas de cada pedido. O inventário completo fica no trabalho interno e não é transportado para a peça.
 
@@ -27,9 +31,9 @@ A peça é **curta, direta e convincente**. O julgador deve bater o olho e enten
 
 **2-B. Gramática e sentido.** A skill `revisao-gramatical` confere no `peca.md` a ligação entre os parágrafos, a frase completa, a ambiguidade, a vírgula, a crase, a concordância e a regência. Não altera tese, fato, número nem pedido. Depois dela, mede-se de novo, e a dúvida de sentido volta ao titular.
 
-**3. Converter.** `node scripts/md2docx.js peca.md saida.docx` (`--crps` para recuo de 4 cm; `--logo <caminho>` substitui a logo embutida; `--sem-cadeia` apenas em documento que não seja peça; na primeira vez, `npm install` em `scripts/`). O script não converte sem o mapa e sem o `peca.cadeia.md`. Depois, gera-se o PDF e confere-se a primeira página.
+**3. Revisar, corrigir e ajustar o tamanho.** `base-revisao-peticao-aprofundada` confere o `peca.md`. As correções se aplicam no próprio `peca.md`, sem pedir autorização, na forma do "Fluxo pós-revisão" daquela skill. Depois da última correção, repetem-se a medição e a 2-B. Grava-se `peca.revisao.md` com dois blocos: REVISÃO APROFUNDADA (achados, correções aplicadas e questões ao titular) e MEDIÇÃO FINAL, em uma linha, com o resultado do medidor e as páginas antes e depois (`MEDIÇÃO FINAL: PASSA, 6,8 páginas, antes 8,1`).
 
-**4. Revisar e entregar.** `base-revisao-peticao-aprofundada` confere a peça. O negrito marca o dado decisivo de cada seção, e a data do fecho entra como `@fecho DD/MM/AAAA` quando o protocolo for em outro dia. O .docx e o .pdf se gravam em `G:\Meu Drive\Processos\<letra inicial>\<Nome> #<CPF>`. Pasta não localizada não se cria, e o caminho é informado ao titular. Registram-se no CRM a anotação e o Prazo da IA (`base-protocolo-operacional-escritorio`, seção 1). A mensagem ao titular informa em uma frase os pedidos conferidos e a pendência que restou.
+**4. Converter e entregar.** `node scripts/md2docx.js peca.md saida.docx` (`--crps` para recuo de 4 cm; `--logo <caminho>` substitui a logo embutida; `--sem-cadeia` apenas em documento que não seja peça; na primeira vez, `npm install` em `scripts/`). O script não converte sem o mapa, sem o `peca.cadeia.md` e sem o `peca.revisao.md`. Depois, gera-se o PDF e confere-se a primeira página. O negrito marca o dado decisivo de cada seção, e a data do fecho entra como `@fecho DD/MM/AAAA` quando o protocolo for em outro dia. O .docx e o .pdf se gravam em `G:\Meu Drive\Processos\<letra inicial>\<Nome> #<CPF>`. Pasta não localizada não se cria, e o caminho é informado ao titular. Registram-se no CRM a anotação e o Prazo da IA (`base-protocolo-operacional-escritorio`, seção 1). A mensagem ao titular informa em uma frase os pedidos conferidos e a pendência que restou. O protocolo é ato do titular.
 
 ## Gramática do Markdown da peça
 

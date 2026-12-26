@@ -17,13 +17,9 @@ A verificação de prazo, decadência e cessação iminente usa o fuso `America/
 
 ## MOMENTO DE ATIVAÇÃO
 
-Acionada imediatamente após geração do .docx pela skill geradora de peças. O fluxo completo é o seguinte.
+Na peça redigida pela `peticao-previdenciaria`, é a etapa 3 daquela skill. Roda sobre o `peca.md`, antes da conversão, sem comando do titular. As correções seguem o "Fluxo pós-revisão", e o resultado se grava em `peca.revisao.md`, sem o qual o `md2docx.js` não converte. A formatação que o script produz se confere no .docx e no PDF, depois da conversão.
 
-Passo 1. Skill geradora produz a peça em .docx.
-Passo 2. Arquivo é apresentado ao usuário com link computer://.
-Passo 3. Esta skill é acionada AUTOMATICAMENTE pela `peticao-previdenciaria`. A `revisao-peticao` é apenas redirecionamento para esta desde a Onda 139.
-Passo 4. Relatório de revisão é entregue na conversa.
-Passo 5. Se houver achados BLOQUEANTES ou CRÍTICOS, perguntar se deseja correção automática antes do uso da peça.
+Na peça que chega pronta, em .docx ou .pdf, a revisão roda sobre o arquivo e o relatório se entrega na conversa. A `revisao-peticao` é apenas redirecionamento para esta desde a Onda 139.
 
 ## ORDEM ÚNICA DE EXECUÇÃO (Onda 139)
 
@@ -301,15 +297,15 @@ Quinta regra, a decisão estratégica é do advogado. Achado que recomenda aband
 
 ## FLUXO PÓS-REVISÃO
 
-Se houver achados BLOQUEANTES, alertar.
+**Peça em redação no escritório (há `peca.md`).** O pedido da peça já autoriza a correção. Cada achado, depois de verificado pela disciplina da Onda 99, tem um destes destinos.
 
-"A peça contém [N] achados BLOQUEANTES que IMPEDEM o protocolo. Antes de qualquer correção automática, é necessário discutir a estratégia de cada item, pois pode haver impacto material no resultado pretendido. Posso detalhar cada bloqueio?"
+1. **Corrige-se no `peca.md`, sem perguntar**, o achado de qualquer severidade que se resolve com os autos, a norma ou o precedente conferido, sem mudar tese, pedido, via nem fato. A citação sem origem verificável sai ou é substituída por outra conferida.
+2. **Volta ao titular como pergunta** o achado que exige fato ausente, documento que falta ou mudança de tese, de pedido ou de via. As perguntas seguem reunidas, cada uma com a recomendação e o efeito da escolha.
+3. BLOQUEANTE sem solução nos autos impede o protocolo. A peça se entrega como minuta, com o bloqueio na primeira linha da mensagem.
 
-Se houver achados CRÍTICOS, IMPORTANTES ou MENORES sem BLOQUEANTES, perguntar.
+Depois das correções, mede-se a peça de novo, ajusta-se o tamanho e grava-se `peca.revisao.md`, com os blocos REVISÃO APROFUNDADA e MEDIÇÃO FINAL.
 
-"Foram identificados [N] achados ([X] críticos, [Y] importantes, [Z] menores). Deseja que eu gere uma versão corrigida automaticamente? Posso também tratar apenas dos críticos."
-
-Aguardar resposta. Se autorizado, gerar nova versão do .docx aplicando as correções e apresentar o arquivo corrigido. Se autorizado tratar apenas críticos, perguntar se também deseja sugestões para os demais.
+**Peça que chega pronta para revisão.** Entrega-se o relatório e pergunta-se uma única vez se o titular deseja a versão corrigida.
 
 ## CHECKLIST POR RITO
 
