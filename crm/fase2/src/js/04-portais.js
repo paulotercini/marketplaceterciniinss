@@ -510,10 +510,10 @@ function renderBase(){
   if(visao==="contribuicoes") return renderContribuicoes();   // F602
   if(visao==="calendario") return renderCalendario();
   if(visao==="particulares") return renderParticulares();
+  if(visao==="mencoes") visao = "meudia";   // F1483 · a caixa Menções saiu: o link antigo abre o Meu Dia
   if(visao==="meudia") return renderMeuDia();
   if(visao==="novocliente") return renderNovoCliente();
   if(visao==="claude") return renderClaude();
-  if(visao==="mencoes") return renderMencoes();
   if(visao==="docmodelos") return renderModelosDoc();
   if(visao==="quadro") return renderQuadro();
   if(visao==="tabela") return renderTabela();

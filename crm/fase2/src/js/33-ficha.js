@@ -956,7 +956,7 @@ if(voltarLigado() && navigator.standalone===true){
 // ── celular ───────────────────────────────────────────────────────────────
 // No aparelho a tela não comporta as quatro colunas do computador. Em vez de
 // espremer tudo, o celular mostra UMA tela por vez e leva na barra de baixo
-// as quatro coisas que se faz na rua: o dia, achar o cliente, as menções e
+// as quatro coisas que se faz na rua: o dia, achar o cliente, o WhatsApp e
 // as listas. A ficha abre por cima e volta pelo "‹".
 const CEL = window.matchMedia("(max-width:760px), (pointer:coarse) and (max-height:500px)");
 function celular(){ return CEL.matches; }
@@ -1014,8 +1014,6 @@ function marcarBarraCel(){
   const foco = buscaTxt ? "busca" : visao;
   document.querySelectorAll("#barra-cel button").forEach(b=>
     b.classList.toggle("on", b.dataset.cel===foco));
-  const s=document.getElementById("selo-menc"), n=mencoesRecentes().length;
-  if(s){ s.textContent=n; s.style.display = n ? "block" : "none"; }
   // F306 · o mesmo contador do 💬 WhatsApp do menu
   const z=document.getElementById("selo-zap"), nz=D.zapResumo||0;
   if(z){ z.textContent=nz; z.style.display = nz ? "block" : "none"; }

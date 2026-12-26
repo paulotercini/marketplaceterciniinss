@@ -117,17 +117,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     && kt(kB).prazo === alvo && kt(kB).importante === true && (kt(kB).ronda.despacho || {}).prazo === alvo);
   conf("e não cria o lembrete, que seria duplicado", T.andamento_tarefas.length === nTar);
 
-  // 4 · "Feito" na menção
-  await p.evaluate(() => { fecharFicha(false); visao = "mencoes"; render(); });
-  await p.waitForTimeout(400);
-  conf("a menção traz 'Ok' e 'Feito'", (await p.$$(".mencao .menc-resp")).length === 2);
-  const nAnd = T.andamentos.length, nMenc = T.mencoes.length;
-  await p.click('.mencao .menc-resp:has-text("Feito")');
-  await p.waitForTimeout(800);
-  const resp = T.andamentos.slice(nAnd).find(a => a.caso_id === kC.id);
-  conf("a resposta entra no caso, em resposta à anotação do Marcos", resp && resp.texto === "@Marcos Feito." && resp.responde_a === aC.id);
-  conf("o Marcos é avisado", T.mencoes.slice(nMenc).some(m => m.para_id === MARCOS && /respondeu "Feito\."/.test(m.texto)));
-  conf("a menção sai da caixa", !!T.mencoes.find(m => m.andamento_id === aC.id && m.para_id === PAULO).lida_em && !(await p.$(".mencao .menc-resp")));
+  // 4 · F1483 · a caixa Menções saiu (o "Feito" na menção era dela)
 
   // 5 · o prazo fatal avisa a 2 dias úteis, no Meu Dia de hoje
   await p.evaluate(([kid, d]) => { const k = D.casoPorId.get(kid); k.prazo = d; k.fase = "outro"; k.mover_para = "🗓 Tarefas com Prazo"; k.ronda = { ...(k.ronda||{}), prazo_de: "🌻 INSS" }; }, [kD.id, alvo]);   // F379

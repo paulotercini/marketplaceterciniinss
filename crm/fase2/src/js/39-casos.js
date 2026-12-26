@@ -836,7 +836,7 @@ let arCliSel=null, arLead=null, arNovo=null, arUnidade=null;   // F1180 · arUni
 // lista de todos os assuntos no pé. Os textos moram em AJUDA; os lugares, em AJUDA_ALVOS.
 const AJUDA = {
   // as listas do menu
-  meudia: ["Meu Dia", `<p>Reúne o que você deve fazer hoje: as tarefas que vencem hoje, as vencidas, os prazos dos tribunais, as perícias sem confirmação e as menções.</p>
+  meudia: ["Meu Dia", `<p>Reúne o que você deve fazer hoje: as tarefas que vencem hoje, as vencidas, os prazos dos tribunais, as perícias sem confirmação e os avisos (prazo fatal, perícia, possível golpe, conversa transferida, remarcação e falha da ponte).</p>
     <p>Clique no nome do cliente para abrir a ficha. O resumo do último dia útil fica no alto, recolhido. Use os botões das pessoas para ver o dia de outro colega.</p>`],
   mencoes: ["Menções", `<p>Lista as anotações em que alguém escreveu @ e o seu nome. Responda com <b>Ok</b> ou <b>Feito</b>: a resposta entra no caso e quem citou recebe o aviso.</p>`],
   novidades: ["Novidades", `<p>Mostra o que os portais trouxeram e ninguém leu: movimentos do PJe, do e-SAJ, do eproc, do e-Recursos e do Meu INSS. O que pede ação (perícia, audiência ou julgamento a agendar) aparece em destaque.</p>
@@ -926,7 +926,7 @@ const AJUDA = {
 };
 // os grupos da lista de assuntos, na ordem em que se aprende
 const AJUDA_GRUPOS = [
-  ["O dia", ["meudia","mencoes","novidades","planejado","pessoas","agendaq","minhas","importante","particulares","calendario","agenda"]],
+  ["O dia", ["meudia","novidades","planejado","pessoas","agendaq","minhas","importante","particulares","calendario","agenda"]],
   ["As listas", ["fase:escritorio","fase:inss","fase:conselho","fase:judicial","fase:peticao_inicial","fase:aposentadoria_futura","fase:prazo","checagem","clientes","direito","rotinas","acervo"]],
   ["A ficha e o caso", ["busca","novocliente","ficha","ficha:cadastro","ficha:caso","caso:abas","caso:cartao","caso:etapas","caso:prazos","caso:escrever","caso:concluir","caso:conferir","trouxe","ficha:prazos","ficha:pericias","ficha:honorarios","ficha:novocaso"]],
   ["O atendimento", ["atend","atend:identificacao","atend:pa","atend:direito","atend:documentos"]],
@@ -1236,6 +1236,7 @@ function quemDaRetorno(texto, cliId){
 // vale para a anotação rápida e para as anotações do atendimento (cliente sem caso); o compositor do caso
 // já tem o @ com a lista da equipe
 function sugerirRetorno(taId, boxId, cliId){
+  return;   // F1483 · sem menções, o "@ recebe o recado" saiu
   const ta=document.getElementById(taId), box=document.getElementById(boxId); if(!ta || !box) return;
   const qs = quemDaRetorno(ta.value, cliId);
   box.innerHTML = qs.length ? `Pede retorno de alguém? ${qs.map(c=>`<button type="button" class="btn-mini" onclick="mencionarRetorno('${taId}','${boxId}','${cliId||""}','${c.id}')">@${esc(c.nome.split(" ")[0])} recebe o recado</button>`).join(" ")}` : "";

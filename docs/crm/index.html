@@ -8848,7 +8848,6 @@ html[data-tema="v10"] .detalhe{--r-cartao:12px;--r-bloco:12px}
   <button data-cel="busca" class="so-n0"><b aria-hidden="true">🔍</b>Buscar</button>
   <button data-cel="meudia"><b aria-hidden="true">☀️</b>Meu Dia</button>
   <button data-cel="whatsapp"><b aria-hidden="true">💬</b>WhatsApp<span class="selo" id="selo-zap" style="display:none"></span></button>
-  <button data-cel="mencoes"><b aria-hidden="true">📥</b>Menções<span class="selo" id="selo-menc" style="display:none"></span></button>
   <button data-cel="menu"><b aria-hidden="true">☰</b>Listas</button>
 </nav>
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
@@ -9759,7 +9758,7 @@ async function iniciar(){
   const zq = new URLSearchParams(location.search).get("zap");
   const qs = new URLSearchParams(location.search);
   if(zq){ history.replaceState(null, "", location.pathname); abrirConversaDaMencao(zq, qs.get("acao"), qs.get("m")); }
-  else if(qs.get("mencoes")){ history.replaceState(null, "", location.pathname); irPara("mencoes"); }
+  else if(qs.get("mencoes")){ history.replaceState(null, "", location.pathname); irPara("meudia"); }
   else if(qs.get("portais")){ history.replaceState(null, "", location.pathname); irPara("portais"); }   // F989
   if(!presencaLigada){ presencaLigada = true;
     const ponto = () => api(`/rest/v1/rpc/zap_presenca`,{method:"POST", body:"{}"}).catch(()=>{});
@@ -9770,6 +9769,11 @@ let presencaLigada = false, zapSomLigado = false;
 // mensagem nova numa conversa minha ou sem dono, e transferência/@ para mim.
 // Olha a cada 20 s em qualquer tela do CRM; a primeira volta só aprende.
 let zapSomVisto = null, zapAudioCtx = null;
+// F1483 · as menções saíram (decisão do Paulo, 25.12.2026). O banco só aceita os avisos mantidos (mencao_mantida no banco,
+// a mesma expressão) e o CRM só baixa esses, dos últimos dias: prazo fatal, perícia, possível golpe, conversa
+// transferida, remarcação e falha da ponte. Eles aparecem no Meu Dia, no celular e no aviso do navegador.
+const MENC_MANTIDA = /^(⚠ URGENTE · )?(⏰ Prazo fatal|🩺|⚠ URGENTE · possível golpe|📅 O cliente pediu para remarcar|📅 Remarcação|⚠ WhatsApp: |✔ WhatsApp: |💬 Conversa com )|transferiu para você|esperando no setor|pede que a conversa com/;
+const mencMantidaQ = dias => `&texto=match.${encodeURIComponent(MENC_MANTIDA.source)}&criado_em=gte.${new Date(Date.now()-dias*864e5).toISOString()}`;
 const somZapLigado = () => ler("crm_zap_som") !== "0";
 // F360 · o aviso do navegador tem chave própria (ligado por padrão), separada do som, e sai também com a aba
 // à vista quando a pessoa não está na própria conversa
@@ -9807,7 +9811,7 @@ async function vigiarZapSom(){
   if(!eu) return;
   const [cs, ms] = await Promise.all([
     todas("zap_conversas","select=id,nao_lidas,atendente_id,status,nome_perfil,cliente_id,lead_id,telefone,foto_url,contato_nome&nao_lidas=gt.0").catch(()=>null),
-    todas("mencoes",`select=id,texto,conversa_id,criado_em&para_id=eq.${eu.id}&lida_em=is.null&conversa_id=not.is.null`).catch(()=>null)]);
+    todas("mencoes",`select=id,texto,conversa_id,criado_em&para_id=eq.${eu.id}&lida_em=is.null&conversa_id=not.is.null${mencMantidaQ(1)}`).catch(()=>null)]);
   if(!cs || !ms) return;
   await lerSilencioZap();
   const minhas = cs.filter(c=>c.status!=="resolvida" && (c.atendente_id===eu.id || !c.atendente_id) && !silenciadaZap(c.id));
@@ -10318,7 +10322,7 @@ const CARGA_1 = {
     eventos: ()=>todas("eventos","select=*&order=data_hora").then(l=>l.filter(e=>!eventoFalso(e))),
     pagamentos: ()=>todas("pagamentos","select=*"),
     meudia: ()=>todas("meu_dia",`select=*&dia=eq.${hoje()}`),
-    mencoes: ()=>todas("mencoes",`select=*&para_id=eq.${eu.id}&lida_em=is.null&order=criado_em.desc`),
+    mencoes: ()=>todas("mencoes",`select=*&para_id=eq.${eu.id}&lida_em=is.null${mencMantidaQ(30)}&order=criado_em.desc`),   // F1483
     apos: ()=>todas("aposentadorias","select=*&order=data").catch(()=>[]),
     qualid: ()=>todas("qualidade_planos","select=*&ativo=is.true&order=criado_em").catch(()=>null),   // F282
     listaPref: ()=>todas("lista_pref","select=*").catch(()=>[]),
@@ -11738,11 +11742,11 @@ function contadorTodo(id, nCrm){
   return `<span class="cont" title="${esc(`${t} no Microsoft To Do${proprio ? ` · ${nCrm||0} ${proprio}` : ""}`)}">${t}</span>${dif}`;
 }
 // F1328 · as 8 telas do colaborador à vista no menu; as demais ficam em "Mais visões"
-const MENU_COLAB_VISTA = ["meudia","importante","clientes","novidades","mencoes","planejado","agendaq","whatsapp"];
+const MENU_COLAB_VISTA = ["meudia","importante","clientes","novidades","planejado","agendaq","whatsapp"];
 // F1480 · os mesmos quatro grupos para todos os perfis; o que o perfil não tem simplesmente não aparece.
 // Os itens já montados acima só mudam de lugar (contador, título e clique seguem os mesmos).
 const MENU_GRUPOS = [
-  ["Meu trabalho", ["meudia","importante","minhas","particulares","mencoes","novidades"]],
+  ["Meu trabalho", ["meudia","importante","minhas","particulares","novidades"]],
   ["Agenda e atendimento", ["agendaq","planejado","whatsapp","clientes","contatos"]],
   ["Listas do escritório", ["fase:prazo","fase:escritorio","fase:inss","fase:conselho","fase:judicial","fase:peticao_inicial","fase:aposentadoria_futura","contribuicoes","fase:marcos","fase:pagamento"]],
   ["", ["extensoes"]],
@@ -11777,7 +11781,6 @@ function montarSidebar(){
     // F999 · logo abaixo do Meu Dia (pedido do Paulo, 02.12.2026)
     ["importante","⭐ Importante", importanteContagem()],   // F1424 · a mesma conta das linhas da tela
     ["novidades","📣 Novidades", novidades().length],
-    ["mencoes","📥 Menções", mencoesRecentes().length],   // F1070 · últimos 30 dias
     // F124 · o mesmo que a tela mostra: caso, tarefa e lembrete com data
     ["planejado","🗓️ Planejado", quantosNoPlanejado()],
     // F151 · a ocupação da próxima quarta ("9/14"), quando a agenda está ligada
@@ -11896,7 +11899,6 @@ function montarSidebar(){
           ? `<span class="cont" title="${esc(`${contTodo("meudia")} no Meu Dia do To Do · ${nMd} de hoje no CRM`)}">${contTodo("meudia")}</span>${nVenc?`<span class="div-todo" title="${nVenc} vencida${nVenc>1?"s":""} pelo prazo">${nVenc}</span>`:""}`
           : nVenc?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${nMd} hoje">${nVenc}${nMd?` · ${nMd}`:""}</span>`:"")
       + item("importante",dd.importante[1],dd.importante[2])
-      + item("mencoes","📥 Menções",mencoesRecentes().length)   // F1070
       // F236 · as Novidades saem do "Mais": é por elas que os prazos e as perícias entram no escritório
       + ((ns, np)=>item("novidades","📣 Novidades", ns.length, np ? `<span class="cont venc" title="${np} pede${np>1?"m":""} ação (perícia, audiência ou julgamento a agendar) · ${ns.length} ao todo">${np} · ${ns.length}</span>` : ""))(novidades(), novidades().filter(a=>novPede(a)).length)   // F236 · o que pede ação à frente do total
       + item("planejado","🗓️ Planejado",dd.planejado[2])
@@ -15480,10 +15482,10 @@ function renderBase(){
   if(visao==="contribuicoes") return renderContribuicoes();   // F602
   if(visao==="calendario") return renderCalendario();
   if(visao==="particulares") return renderParticulares();
+  if(visao==="mencoes") visao = "meudia";   // F1483 · a caixa Menções saiu: o link antigo abre o Meu Dia
   if(visao==="meudia") return renderMeuDia();
   if(visao==="novocliente") return renderNovoCliente();
   if(visao==="claude") return renderClaude();
-  if(visao==="mencoes") return renderMencoes();
   if(visao==="docmodelos") return renderModelosDoc();
   if(visao==="quadro") return renderQuadro();
   if(visao==="tabela") return renderTabela();
@@ -17598,8 +17600,8 @@ const souAdmin = () => !!eu && eu.papel==="admin";
 // F131 · a barra do colaborador é a do To Do: só as listas que a equipe já
 // conhece. O admin vê a mesma barra ligando "ver como colaborador".
 const visaoColab = () => !souAdmin() || ler("crm_ver_como")==="colab" || soIdentificacao();   // F249 · os níveis 0 e 1 também
-// F187 · o atendente precisa do WhatsApp e das Menções (aviso de transferência e @)
-const LISTAS_COLAB = ["meudia","mencoes","whatsapp","calendario","planejado","pessoas","agendaq","importante","particulares",
+// F187 · o atendente precisa do WhatsApp; F1483 · as Menções saíram (os avisos mantidos ficam no Meu Dia)
+const LISTAS_COLAB = ["meudia","whatsapp","calendario","planejado","pessoas","agendaq","importante","particulares",
   "fase:prazo","fase:escritorio","fase:inss","fase:conselho","fase:judicial","fase:peticao_inicial",
   "novocliente","contatos","extensoes"];
 // F220 · a barra por CARGO: o "Atribuídas a mim" é de todos (é por ele que a
@@ -17608,7 +17610,7 @@ const LISTAS_COLAB = ["meudia","mencoes","whatsapp","calendario","planejado","pe
 // (cadastro, Escritório, agenda, perícias), sem as listas de processo
 const LISTAS_POR_CARGO = {
   advogado: [...LISTAS_COLAB, "minhas", "fase:aposentadoria_futura", "contribuicoes", "agenda"],
-  recepcao: ["meudia","mencoes","whatsapp","planejado","calendario","pessoas","agendaq","minhas","particulares","fase:escritorio","fase:prazo","agenda","novocliente","contatos","extensoes"],
+  recepcao: ["meudia","whatsapp","planejado","calendario","pessoas","agendaq","minhas","particulares","fase:escritorio","fase:prazo","agenda","novocliente","contatos","extensoes"],
 };
 // F660 · versão de leitura do colaborador: só as listas fixas, sem anotar nem mexer em prazo (o banco também recusa)
 const soLeitura = () => !!eu && eu.papel==="colaborador" && eu.so_leitura===true;
@@ -17621,9 +17623,9 @@ const semAnotar = () => soLeitura() || (!!eu && eu.papel==="colaborador" && meuN
 const visaoInicialColab = () => soIdentificacao() ? "agendaq" : soLeitura() ? "fase:escritorio" : "meudia";
 // F660 · na leitura, o que o colaborador já tinha continua (WhatsApp, Agenda), sem Meu Dia, Importante e Planejado, e com as listas fixas
 const listasFixasLigadas = () => soLeitura() || meuNivel()===2;   // F660b · o nível 2 (e o admin que o olha) também vê as listas fixas
-const listasNivel2 = () => ["mencoes","agendaq","whatsapp","clientes","importante","particulares",...LISTAS_FIXAS, ...(podeCadastrar()?["novocliente"]:[])];
+const listasNivel2 = () => ["agendaq","whatsapp","clientes","importante","particulares",...LISTAS_FIXAS, ...(podeCadastrar()?["novocliente"]:[])];
 const listasDoColab = () => listasFixasLigadas() ? listasNivel2() : _listasDoColab();   // F660b · lista fechada pelo Paulo (19.11.2026)
-const _listasDoColab = () => soIdentificacao() ? ["agendaq", "clientes", "mencoes", "particulares", ...(meuNivel()>=1||(eu&&eu.gestor_zap)?["whatsapp"]:[]), ...(podeCadastrar()?["novocliente"]:[])]   // F249 · primeiro acesso: só a 📅 Agenda do Google (e o Novo Cliente); 11.91 · REC-09: as 📥 Menções em todos os níveis; F355 · o nível 1 também o 💬 WhatsApp
+const _listasDoColab = () => soIdentificacao() ? ["agendaq", "clientes", "particulares", ...(meuNivel()>=1||(eu&&eu.gestor_zap)?["whatsapp"]:[]), ...(podeCadastrar()?["novocliente"]:[])]   // F249 · primeiro acesso: só a 📅 Agenda do Google (e o Novo Cliente); 11.91 · REC-09: as 📥 Menções em todos os níveis; F355 · o nível 1 também o 💬 WhatsApp
   : [...new Set([...(LISTAS_POR_CARGO[(eu&&eu.cargo)||""] || [...LISTAS_COLAB, "minhas"]), "fase:marcos",
       ...listasNivel2()])];   // F1481 · 📋 Minhas Tarefas em todo nível e cargo (Paulo, 25.12.2026) · F1478 · ☕ Marcos à vista de todos (Paulo, 25.12.2026), revoga a ACE-14   // F1322 · subir ao nível 3 não tira o que o nível 2 tinha (Clientes, Importante, listas dos processos; ☕ Marcos segue a ACE-14); pedido do Paulo, 15.12
 // T2 (ACE-14) · a lista ☕ Marcos é a lista pessoal do Dr. Marcos no To Do: no nível 3 ela continua só com ele no CRM
@@ -18796,7 +18798,7 @@ function renderAgendaV10(qual){
 
 ;
   document.querySelector(".meio").classList.add("lista-opc");
-  document.getElementById("conteudo-meio").innerHTML = chipsNat + cabMob + contaMob + (planej ? avisoCRPS() + blocoDecadenciaDia(col) : "")   // F1437 · a decadência em 12 meses e o aviso do CRPS passam do Meu Dia ao Planejado
+  document.getElementById("conteudo-meio").innerHTML = chipsNat + cabMob + contaMob + (planej ? avisoCRPS() + blocoDecadenciaDia(col) : avisosDoDia())   // F1437 · a decadência em 12 meses e o aviso do CRPS passam do Meu Dia ao Planejado
     + (corpo
     || (planej?`<p class="meio-sub">Nada com data, agenda limpa.</p>`:vazioAcao(`Nada vence hoje. Para pôr um cliente no dia, ${
       celular()?"toque e segure":"clique com o botão direito"} no cartão dele e escolha Adicionar ao Meu Dia.`,"Planejado","irPara('planejado')")));
@@ -18954,7 +18956,7 @@ async function gravarLote(s, nota){
 function lotePassar(){
   const n = casosDaSel().length; if(!n) return aviso("Nenhum caso aberto na seleção");
   caixa(`<h3 style="margin:0 0 6px">Passar ${n} ${n===1?"caso":"casos"}</h3>
-    <p class="meio-sub">A pessoa escolhida entra como responsável e recebe uma menção por cliente; quem passa sai. As datas não mudam.</p>
+    <p class="meio-sub">A pessoa escolhida entra como responsável; quem passa sai. As datas não mudam.</p>
     <div class="desp-quem">${equipeAtiva().filter(c=>c.id!==eu.id).map(c=>`<button type="button" class="btn-mini" onclick="lotePassarA('${c.id}')">${esc(c.nome.split(" ")[0])}</button>`).join("")}</div>`);
 }
 // a pessoa entra como responsável e quem passava (eu, ou quem estava atribuído) sai; devolve o desfazer, ou null se não gravou
@@ -19449,11 +19451,16 @@ function linhaMencaoDia(m){
         c = (k && D.cliPorId.get(k.cliente_id)) || (m.cliente_id && D.cliPorId.get(m.cliente_id)) || null;
   const hj = hoje(), d = m.criado_em ? dataSP(m.criado_em) : hj;
   return `<div class="cartao ag-linha"${c?` data-cli="${c.id}"`:""}>
-    <span class="ag-slot"><button class="check" data-menc-lida="${m.id}" aria-label="marcar como lida" title="lida — sai daqui e das Menções"></button></span>
+    <span class="ag-slot"><button class="check" data-menc-lida="${m.id}" aria-label="marcar como lida" title="lido: sai do Meu Dia"></button></span>
     <span class="ag-data${d===hj?" hoje":""}">${d===hj?"hoje":`${d.slice(8,10)}/${d.slice(5,7)}`}</span>
     <div class="ag-txt"><b>${esc(c?c.nome:"Menção")}</b><span class="ag-res"> · ${de?`${esc(de.nome.split(" ")[0])}: `:""}${esc(resumoAgenda(m.texto, eu)||m.texto||"")}</span></div>
-    <span class="acoes">${m.caso_id?botoesResposta(m):""}${estrelaDaLinha(k, null, c)}</span>
+    <span class="acoes">${m.conversa_id?`<button class="btn-mini" onclick="event.stopPropagation();abrirConversaDaMencao('${m.conversa_id}')">Conversa</button>`:""}${estrelaDaLinha(k, null, c)}</span>
   </div>`;
+}
+// F1483 · sem a caixa Menções, os avisos mantidos (prazo fatal, perícia, golpe, transferência, remarcação, ponte) ficam no Meu Dia
+function avisosDoDia(){
+  const ms = (D.mencoes||[]).filter(m=>MENC_MANTIDA.test(m.texto||""));
+  return ms.length ? `<section class="md-avisos" aria-label="Avisos"><h3 class="secao">Avisos <span class="pl-n">${ms.length}</span></h3>${ms.slice(0,30).map(linhaMencaoDia).join("")}</section>` : "";
 }
 // F378 · O PLANEJADO JUNTA AS VISÕES DE DATA (decisão do Paulo, 02.11.2026): Calendário, Perícias & Audiências e Tarefas com
 // Prazo saem do menu e viram abas do Planejado; a 📅 Agenda (os atendimentos) continua à parte, para não se confundir com ele
@@ -19753,7 +19760,7 @@ function renderNovoCliente(){
       </div>
       <div class="form-linha" style="justify-content:space-between"><button class="btn-mini btn-sec" onclick="_ncl.etapa=1;renderNovoCliente()">Voltar</button>
         <button onclick="criarCliente()" title="Concluir cadastro">Concluir<span class="sr-only"> cadastro</span></button></div>
-      <p style="font-size:12px;color:var(--cinza);margin-top:8px">O cliente vai à lista Escritório e ${esc(quemAvisaClienteNovo().map(x=>x.nome.split(" ")[0]).join(", ")||"os advogados")} recebem a menção para abrir o atendimento.</p>
+      <p style="font-size:12px;color:var(--cinza);margin-top:8px">O cliente vai à lista Escritório.</p>
     </div>` : `
     <div class="caso ncl-larga">${passos}
       ${_ncl.nomeBusca ? `<p class="ncl-da-busca">Nome trazido da pesquisa: <b>${esc(_ncl.nomeBusca)}</b>. Na etapa 2, o nome do CNIS tem preferência.</p>` : ""}
@@ -20453,6 +20460,7 @@ async function lerMencao(id){
   montarSidebar(); render();
 }
 async function criarMencoes(texto, casoId, andamentoId, extras, conversaId){
+  return;   // F1483 · as menções saíram; o banco também recusa as que não são avisos mantidos
   const ids=new Set((extras||[]).filter(id=>id!==eu.id));
   const casados=new Set();
   equipeAtiva().forEach(co=>{ if(co.id===eu.id) return;
@@ -21490,7 +21498,7 @@ async function carregarAuxZap(){
     todas("zap_conversa_etiquetas","select=conversa_id,etiqueta_id").catch(()=>[]),
     todas("zap_retornos","select=*&feito_em=is.null&order=quando").catch(()=>[]),
     todas("colaborador_setores","select=colaborador_id,setor_id").catch(()=>[]),
-    todas("mencoes",`select=conversa_id&para_id=eq.${eu.id}&lida_em=is.null&conversa_id=not.is.null`).catch(()=>[]),
+    todas("mencoes",`select=conversa_id&para_id=eq.${eu.id}&lida_em=is.null&conversa_id=not.is.null${mencMantidaQ(7)}`).catch(()=>[]),
     todas("zap_bot_passos","select=chave,ordem&ativo=eq.true&order=ordem").catch(()=>[]),
     // F1250 · as transferências para mim dos últimos 3 dias: a conversa recebida e ainda não aberta fica em destaque
     todas("zap_transferencias",`select=conversa_id,por,motivo,em&para_id=eq.${eu.id}&por=not.is.null&por=neq.${eu.id}&tipo=in.(pessoa,setor)&em=gte.${new Date(Date.now()-3*864e5).toISOString()}&order=em.desc`).catch(()=>[]),
@@ -24504,7 +24512,7 @@ async function transferirConversa(){
   if(!eqs.length && !zapAux.setores.length) return aviso("Não há outro colaborador ativo");
   caixa(`<h3>Transferir a conversa</h3>
     <p class="meio-sub">Para uma pessoa, ou para um setor (o CRM escolhe quem está livre nele). Quem recebe
-       ganha um aviso em Menções, e fica uma nota na conversa dizendo de quem para quem e por quê.</p>
+       ganha o aviso no Meu Dia, e fica uma nota na conversa dizendo de quem para quem e por quê.</p>
     <p class="zx-rot">Pessoa</p>
     <div class="form-linha">${eqs.map(c=>{ const ja = zapConvs.find(x=>x.id===zapAberta)?.atendente_id===c.id;
       return `<button class="btn-rap" data-zt="${c.id}"${ja?` disabled title="${esc(c.nome)} já atende esta conversa"`:""}>${esc(c.nome)}${ja?" (já atende)":""}</button>`; }).join("")}</div>
@@ -24558,10 +24566,10 @@ async function cartaoTransfZap(ms){
   if(!pend.length){ if(el) el.remove(); return; }
   if(!el){ el = document.createElement("div"); el.id = "aviso-transf"; el.setAttribute("role","alert"); document.body.appendChild(el); }
   const html = `<div class="at-cab"><b>${pend.length>1?`${pend.length} conversas transferidas para você`:"Conversa transferida para você"}</b>
-      <button class="at-fechar" onclick="avisoTransfDepois()" aria-label="Fechar o aviso" title="Fechar; o aviso fica em Menções">✕</button></div>
+      <button class="at-fechar" onclick="avisoTransfDepois()" aria-label="Fechar o aviso" title="Fechar; o aviso fica no Meu Dia">✕</button></div>
     ${pend.slice(0,3).map(m=>`<div class="at-it"><span>${esc((m.texto||"").replace(/^💬\s*/,""))}<small>${esc(quandoFalou(m.criado_em))}</small></span>
       <button class="btn-rap" onclick="abrirTransfZap('${m.id}','${m.conversa_id}')">Abrir<span class="sr-only"> a conversa</span></button></div>`).join("")}
-    ${pend.length>3?`<p class="at-mais">e mais ${pend.length-3} em Menções</p>`:""}`;
+    ${pend.length>3?`<p class="at-mais">e mais ${pend.length-3} no Meu Dia</p>`:""}`;
   if(el._html!==html){ el.innerHTML = el._html = html; }
   el._ids = pend.map(m=>m.id);
 }
@@ -24786,7 +24794,7 @@ function pedirTransferencia(){
   if(!c || !at) return;
   const eqs = equipeAtiva().filter(x=>x.id!==at.id && x.papel!=="assistente_ia");
   caixa(`<h3>Pedir a transferência</h3>
-    <p class="meio-sub">A conversa está com ${esc(at.nome)}. O pedido vai a ${esc(at.nome)} e aos gestores em Menções, com o link da conversa.</p>
+    <p class="meio-sub">A conversa está com ${esc(at.nome)}. O pedido vai a ${esc(at.nome)} e aos gestores no Meu Dia, com o link da conversa.</p>
     <p class="zx-rot">Para quem</p>
     <div class="form-linha">${eqs.map(x=>`<button class="btn-rap ${x.id===eu.id?"on":""}" data-zpp="${x.id}">${x.id===eu.id?"Para mim":esc(x.nome)}</button>`).join("")}</div>
     <input id="zpp-motivo" placeholder="Motivo (opcional)" aria-label="Motivo (opcional)" style="width:100%;margin-top:10px">
@@ -25680,11 +25688,6 @@ async function renderConfig(){
           <b style="min-width:110px">${esc(c.nome)}</b>
           <label class="cfg-ck"><input type="checkbox" data-atende="${c.id}"
             ${c.atende_zap?"checked":""}> atende</label>
-          ${/* F10: quem recebe menção quando nasce caso novo. Marcado sozinho
-               para quem tem cargo de advogado, enquanto ninguém escolher. */""}
-          <label class="cfg-ck" title="recebe uma menção sempre que um caso novo é criado na tela">
-            <input type="checkbox" data-casonovo="${c.id}"
-              ${quemAvisaCasoNovo().some(x=>x.id===c.id)?"checked":""}> caso novo</label>
           ${/* F187 · papel no WhatsApp e setores de que a pessoa faz parte */""}
           <select data-papel="${c.id}" title="Gestor vê e transfere todas as conversas e tem o painel da equipe; administrador é gestor e tem também as Configurações do CRM">
             <option value="colaborador" ${c.papel!=="admin"&&!c.gestor_zap?"selected":""}>atendente</option>
@@ -27139,7 +27142,6 @@ function renderDash(){
     <div class="card"><h4>Vendas em andamento</h4><div class="num">${D.leads.filter(l=>!["fechado","perdido"].includes(l.etapa)).length}</div></div>
     <div class="card"><h4>✅ Concedidos</h4><div class="num" style="color:var(--verde)">${D.casos.filter(k=>k.resultado==="deferido").length}</div></div>
     <div class="card"><h4>Taxa de êxito (com resultado)</h4><div class="num">${(()=>{const r=D.casos.filter(k=>["deferido","indeferido","acordo"].includes(k.resultado));return r.length?Math.round(100*r.filter(k=>k.resultado!=="indeferido").length/r.length)+"%":"—";})()}</div></div>
-    <div class="card"><h4>Menções pendentes (minhas)</h4><div class="num" style="color:var(--laranja)">${mencoesRecentes().length}</div></div>
     <div class="card"><h4>A receber (lançado)</h4><div class="num" style="color:var(--verde);font-size:22px">${moeda(recebiveis)}</div></div>
     <div class="card" style="grid-column:1/-1"><h4>Andamentos por colaborador: últimos 30 dias</h4>
       ${barras(Object.entries(porAutor).sort((a,b)=>b[1]-a[1]))}</div>
@@ -27654,7 +27656,7 @@ async function notificarLembrete(t, c, txt){
 }
 function cliqueNoAviso(d){
   if(d && d.crm==="zap"){ if(d.conversa) abrirConversaDaMencao(d.conversa, d.acao, d.mensagem); else { visao="whatsapp"; render(); } return; }
-  if(d && d.crm==="mencao"){ irPara("mencoes"); return; }
+  if(d && d.crm==="mencao"){ irPara("meudia"); return; }
   if(d && d.crm==="portais"){ irPara("portais"); return; }   // F989
   if(!d || d.crm!=="lembrete") return;
   if(d.acao==="concluir") concluirDeVez(d.tarefa);
@@ -28813,7 +28815,7 @@ function pintarFicha(){
         body:JSON.stringify({de_id:eu.id, para_id:colId, caso_id:casosAtivos[0].id,
           texto:`👤 ${(eu.nome||"").split(" ")[0]} atribuiu a você o cliente ${c?c.nome:""}`.trim()})}).catch(()=>{});
     }
-    aviso(tinha?(colId!==eu.id?"Atribuído · a pessoa foi avisada":"Atribuído"):"Atribuição removida"); montarSidebar();
+    aviso(tinha?(colId!==eu.id?"Atribuído":"Atribuído"):"Atribuição removida"); montarSidebar();
     render();   // atualiza a coluna do meio na hora (avatar e cor do responsável)
   });
   // F236 · "recebido" pergunta o dia e o valor que entrou e, na parcela sem caso de quem tem dois ou mais, de qual caso
@@ -29610,14 +29612,7 @@ async function notaDoAtendimento(cliId){
   try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos})}); }
   catch(e){ return aviso("Não foi possível guardar a anotação — tente de novo"); }
   c.campos = campos; ta.value = ""; anImpPoe(ta, false); if(imp) await estrelaSincronizar(cliId);
-  // @nome vira menção presa ao cliente (sem a coluna cliente_id, vai sem ela)
-  const alvos = equipeAtiva().filter(co=>co.id!==eu.id && new RegExp("@"+(co.nome||"").split(" ")[0]+"\\b","i").test(t));
-  for(const co of alvos){
-    const corpo = {de_id:eu.id, para_id:co.id, cliente_id:cliId, texto:`${c.nome}: ${t.slice(0,200)}`};
-    await api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)})
-      .catch(()=>{ delete corpo.cliente_id; return api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)}).catch(()=>{}); });
-  }
-  aviso(`Anotação guardada${alvos.length?` — ${alvos.map(x=>x.nome.split(" ")[0]).join(", ")} avisado(s)`:""}`, false);
+  aviso("Anotação guardada", false);   // F1483 · o @ não cria mais menção
   repintarFicha();
 }
 // fechar a tela de atendimento: o que foi escrito na Análise de Direito é registrado antes
@@ -34210,7 +34205,7 @@ function alarmeCardHtml(l, c, al){
     <p>A aposentadoria começa no dia do pedido (Lei 8.213/91, arts. 49 e 54; quem é empregado e sai do emprego tem 90 dias): cada mês sem pedir são ${moedaBR(al.valor)} a menos${al.estimado ? " (estimado no salário mínimo)" : al.analise ? ` (valor da análise de ${fmt(al.analise.data_analise)})` : ""}, ${moedaBR(al.porDia)} por dia${al.dias ? `; desde ${fmtBarra(al.desde)} já são cerca de ${moedaBR(al.perdido)}` : ""}.</p>
     <p><b>Próximo passo, hoje (${fmtBarra(hoje())}):</b> ligar para ${esc((c.nome||"").split(" ")[0])}, abrir o atendimento por este card e protocolar no mesmo dia; a data do pedido é a que conta, e o documento que faltar o INSS pede por exigência.${falta.length ? ` Para protocolar, falta: ${esc(falta.join(", "))}.` : ""}</p>
     <span class="card-acoes"><button class="btn-mini forte" onclick="abrirAtendimentoDoCard('${c.id}','${l.id}')" title="abre o atendimento ligado a este card, na Identificação em tela cheia">${pcLig ? "Continuar o atendimento" : "Abrir atendimento"}</button>
-      <button class="btn-mini" onclick="passarAoAdvogado('${c.id}','${l.id}')" title="menção ao advogado e tarefa para hoje">Passar<span class="sr-only"> ao advogado</span></button></span>
+      <button class="btn-mini" onclick="passarAoAdvogado('${c.id}','${l.id}')" title="tarefa para hoje ao advogado">Passar<span class="sr-only"> ao advogado</span></button></span>
   </div>`;
 }
 // F236 · o recado do direito alcançado tem destinatário: menção ao advogado e tarefa para hoje (quem atende no balcão passa
@@ -50026,7 +50021,6 @@ function linhaCaso(k, ia=""){
           k.fase!=="encerrado" && !ehPreCaso(k) ? `<button class="tl-mais-it desp-bt" role="menuitem" onclick="despachar('${k.id}',event)" title="Concluir por hoje: escolher quando o cliente volta à fila e tirar do Meu Dia; se quiser, passar a outra pessoa">✔ Concluir<span class="sr-only"> por hoje</span></button>` : "",
           k.fase!=="encerrado" && !ehPreCaso(k) && !suspensaoDe(k) ? `<button class="tl-mais-it lc-suspender" role="menuitem" onclick="suspenderCaso('${k.id}')" title="marcar o caso como suspenso por tema do STF, do STJ, da TNU ou do TRF3">⏸ Suspender<span class="sr-only"> por tema</span></button>` : "",
           `<button class="tl-mais-it lc-area" role="menuitem" onclick="escolherArea('${k.id}')" title="trocar a matéria do caso (previdenciária, cível, trabalhista, família, criminal, tributária)">Matéria<span class="sr-only"> do caso</span></button>`,
-          `<button class="tl-mais-it lc-seguir" role="menuitem" onclick="seguirCaso('${k.id}')" title="${sigoCaso(k.id) ? "deixar de receber as anotações e os movimentos deste caso nas Menções" : "receber nas Menções cada anotação e cada movimento oficial deste caso, sem ser responsável"}">${sigoCaso(k.id) ? `Seguindo<span class="sr-only">: deixar de seguir</span>` : `Seguir<span class="sr-only"> o caso</span>`}</button>`,
           `<button class="tl-mais-it lc-apagadas" role="menuitem" onclick="verApagadas('${k.id}')" title="ver as anotações e os prazos apagados deste caso, com quem apagou e quando">Apagadas<span class="sr-only"> anotações</span></button>`,
           /* F1413 · saiu da Identificação (Paulo, 23.12.2026) */
           k.fase!=="encerrado" ? `<button class="tl-mais-it sep-abrir" role="menuitem" onclick="separarParaCliente('${k.cliente_id}')" title="Imprimir e separar para o cliente">Separar<span class="sr-only">: imprimir e separar para o cliente</span></button>` : "",
@@ -51297,8 +51291,6 @@ function composerCaso(k){
             style="display:none" onchange="anexar('${k.id}','${k.cliente_id}')">
           <button class="esc-ic" onclick="document.getElementById('arq-inp').click()"
             title="anexar: foto do documento ou arquivo"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5 12.2 19.3a4.6 4.6 0 0 1-6.5-6.5l8.3-8.3a3 3 0 0 1 4.3 4.3l-8.2 8.2a1.5 1.5 0 0 1-2.1-2.1l7.5-7.5"/></svg></button>
-          <button class="esc-ic" onclick="menuArroba(event)" style="font-weight:800;font-size:13px"
-            title="@ mencionar um colega: ele recebe esta anotação na caixa 📥 Menções">@</button>
           <button class="esc-ic" onclick="janelaDocsAnotacao()"
             title="solicitar documentos no meio do atendimento: marca na lista do benefício, entra na anotação e vira checklist — sem apagar o que você já digitou"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.8 1.8 0 0 0 5.2 5.3v13.4A1.8 1.8 0 0 0 7 20.5h10a1.8 1.8 0 0 0 1.8-1.8V8.8l-5.3-5.3Z"/><path d="M13.5 3.5V9h5.3M9 13.5h6M9 17h4"/></svg></button>
           <button class="esc-ic urg ${k.urgente?"on":""}" onclick="toggleUrg('${k.id}')" title="marcar o processo como urgente"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c.4 2.6-1 4.1-2.3 5.6C8.4 10.6 7.5 12.1 7.5 14a4.5 4.5 0 0 0 9 0c0-1.6-.7-3-1.7-4.2-.2 1.1-.8 2-1.8 2.5.6-2.6-.1-5.6-1-8.8Z"/></svg></button>
@@ -57237,7 +57229,7 @@ if(voltarLigado() && navigator.standalone===true){
 // ── celular ───────────────────────────────────────────────────────────────
 // No aparelho a tela não comporta as quatro colunas do computador. Em vez de
 // espremer tudo, o celular mostra UMA tela por vez e leva na barra de baixo
-// as quatro coisas que se faz na rua: o dia, achar o cliente, as menções e
+// as quatro coisas que se faz na rua: o dia, achar o cliente, o WhatsApp e
 // as listas. A ficha abre por cima e volta pelo "‹".
 const CEL = window.matchMedia("(max-width:760px), (pointer:coarse) and (max-height:500px)");
 function celular(){ return CEL.matches; }
@@ -57295,8 +57287,6 @@ function marcarBarraCel(){
   const foco = buscaTxt ? "busca" : visao;
   document.querySelectorAll("#barra-cel button").forEach(b=>
     b.classList.toggle("on", b.dataset.cel===foco));
-  const s=document.getElementById("selo-menc"), n=mencoesRecentes().length;
-  if(s){ s.textContent=n; s.style.display = n ? "block" : "none"; }
   // F306 · o mesmo contador do 💬 WhatsApp do menu
   const z=document.getElementById("selo-zap"), nz=D.zapResumo||0;
   if(z){ z.textContent=nz; z.style.display = nz ? "block" : "none"; }
@@ -65490,7 +65480,7 @@ let arCliSel=null, arLead=null, arNovo=null, arUnidade=null;   // F1180 · arUni
 // lista de todos os assuntos no pé. Os textos moram em AJUDA; os lugares, em AJUDA_ALVOS.
 const AJUDA = {
   // as listas do menu
-  meudia: ["Meu Dia", `<p>Reúne o que você deve fazer hoje: as tarefas que vencem hoje, as vencidas, os prazos dos tribunais, as perícias sem confirmação e as menções.</p>
+  meudia: ["Meu Dia", `<p>Reúne o que você deve fazer hoje: as tarefas que vencem hoje, as vencidas, os prazos dos tribunais, as perícias sem confirmação e os avisos (prazo fatal, perícia, possível golpe, conversa transferida, remarcação e falha da ponte).</p>
     <p>Clique no nome do cliente para abrir a ficha. O resumo do último dia útil fica no alto, recolhido. Use os botões das pessoas para ver o dia de outro colega.</p>`],
   mencoes: ["Menções", `<p>Lista as anotações em que alguém escreveu @ e o seu nome. Responda com <b>Ok</b> ou <b>Feito</b>: a resposta entra no caso e quem citou recebe o aviso.</p>`],
   novidades: ["Novidades", `<p>Mostra o que os portais trouxeram e ninguém leu: movimentos do PJe, do e-SAJ, do eproc, do e-Recursos e do Meu INSS. O que pede ação (perícia, audiência ou julgamento a agendar) aparece em destaque.</p>
@@ -65580,7 +65570,7 @@ const AJUDA = {
 };
 // os grupos da lista de assuntos, na ordem em que se aprende
 const AJUDA_GRUPOS = [
-  ["O dia", ["meudia","mencoes","novidades","planejado","pessoas","agendaq","minhas","importante","particulares","calendario","agenda"]],
+  ["O dia", ["meudia","novidades","planejado","pessoas","agendaq","minhas","importante","particulares","calendario","agenda"]],
   ["As listas", ["fase:escritorio","fase:inss","fase:conselho","fase:judicial","fase:peticao_inicial","fase:aposentadoria_futura","fase:prazo","checagem","clientes","direito","rotinas","acervo"]],
   ["A ficha e o caso", ["busca","novocliente","ficha","ficha:cadastro","ficha:caso","caso:abas","caso:cartao","caso:etapas","caso:prazos","caso:escrever","caso:concluir","caso:conferir","trouxe","ficha:prazos","ficha:pericias","ficha:honorarios","ficha:novocaso"]],
   ["O atendimento", ["atend","atend:identificacao","atend:pa","atend:direito","atend:documentos"]],
@@ -65890,6 +65880,7 @@ function quemDaRetorno(texto, cliId){
 // vale para a anotação rápida e para as anotações do atendimento (cliente sem caso); o compositor do caso
 // já tem o @ com a lista da equipe
 function sugerirRetorno(taId, boxId, cliId){
+  return;   // F1483 · sem menções, o "@ recebe o recado" saiu
   const ta=document.getElementById(taId), box=document.getElementById(boxId); if(!ta || !box) return;
   const qs = quemDaRetorno(ta.value, cliId);
   box.innerHTML = qs.length ? `Pede retorno de alguém? ${qs.map(c=>`<button type="button" class="btn-mini" onclick="mencionarRetorno('${taId}','${boxId}','${cliId||""}','${c.id}')">@${esc(c.nome.split(" ")[0])} recebe o recado</button>`).join(" ")}` : "";
@@ -65900,6 +65891,7 @@ function mencionarRetorno(taId, boxId, cliId, id){
 }
 // a menção da anotação sem caso fica presa ao cliente (sem a coluna cliente_id, vai sem ela)
 async function mencionarNoCliente(cliId, texto){
+  return;   // F1483 · as menções saíram
   const c = D.cliPorId.get(cliId);
   for(const co of equipeAtiva().filter(x=>x.id!==eu.id && new RegExp("@"+(x.nome||"").split(" ")[0]+"\\b","i").test(texto))){
     const corpo = {de_id:eu.id, para_id:co.id, cliente_id:cliId, texto:`${c?c.nome+": ":""}${texto.slice(0,200)}`};

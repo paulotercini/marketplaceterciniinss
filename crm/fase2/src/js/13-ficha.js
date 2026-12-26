@@ -951,7 +951,7 @@ function pintarFicha(){
         body:JSON.stringify({de_id:eu.id, para_id:colId, caso_id:casosAtivos[0].id,
           texto:`👤 ${(eu.nome||"").split(" ")[0]} atribuiu a você o cliente ${c?c.nome:""}`.trim()})}).catch(()=>{});
     }
-    aviso(tinha?(colId!==eu.id?"Atribuído · a pessoa foi avisada":"Atribuído"):"Atribuição removida"); montarSidebar();
+    aviso(tinha?(colId!==eu.id?"Atribuído":"Atribuído"):"Atribuição removida"); montarSidebar();
     render();   // atualiza a coluna do meio na hora (avatar e cor do responsável)
   });
   // F236 · "recebido" pergunta o dia e o valor que entrou e, na parcela sem caso de quem tem dois ou mais, de qual caso

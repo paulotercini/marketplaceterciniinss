@@ -896,7 +896,7 @@ async function iniciar(){
   const zq = new URLSearchParams(location.search).get("zap");
   const qs = new URLSearchParams(location.search);
   if(zq){ history.replaceState(null, "", location.pathname); abrirConversaDaMencao(zq, qs.get("acao"), qs.get("m")); }
-  else if(qs.get("mencoes")){ history.replaceState(null, "", location.pathname); irPara("mencoes"); }
+  else if(qs.get("mencoes")){ history.replaceState(null, "", location.pathname); irPara("meudia"); }
   else if(qs.get("portais")){ history.replaceState(null, "", location.pathname); irPara("portais"); }   // F989
   if(!presencaLigada){ presencaLigada = true;
     const ponto = () => api(`/rest/v1/rpc/zap_presenca`,{method:"POST", body:"{}"}).catch(()=>{});
@@ -907,6 +907,11 @@ let presencaLigada = false, zapSomLigado = false;
 // mensagem nova numa conversa minha ou sem dono, e transferência/@ para mim.
 // Olha a cada 20 s em qualquer tela do CRM; a primeira volta só aprende.
 let zapSomVisto = null, zapAudioCtx = null;
+// F1483 · as menções saíram (decisão do Paulo, 25.12.2026). O banco só aceita os avisos mantidos (mencao_mantida no banco,
+// a mesma expressão) e o CRM só baixa esses, dos últimos dias: prazo fatal, perícia, possível golpe, conversa
+// transferida, remarcação e falha da ponte. Eles aparecem no Meu Dia, no celular e no aviso do navegador.
+const MENC_MANTIDA = /^(⚠ URGENTE · )?(⏰ Prazo fatal|🩺|⚠ URGENTE · possível golpe|📅 O cliente pediu para remarcar|📅 Remarcação|⚠ WhatsApp: |✔ WhatsApp: |💬 Conversa com )|transferiu para você|esperando no setor|pede que a conversa com/;
+const mencMantidaQ = dias => `&texto=match.${encodeURIComponent(MENC_MANTIDA.source)}&criado_em=gte.${new Date(Date.now()-dias*864e5).toISOString()}`;
 const somZapLigado = () => ler("crm_zap_som") !== "0";
 // F360 · o aviso do navegador tem chave própria (ligado por padrão), separada do som, e sai também com a aba
 // à vista quando a pessoa não está na própria conversa
@@ -944,7 +949,7 @@ async function vigiarZapSom(){
   if(!eu) return;
   const [cs, ms] = await Promise.all([
     todas("zap_conversas","select=id,nao_lidas,atendente_id,status,nome_perfil,cliente_id,lead_id,telefone,foto_url,contato_nome&nao_lidas=gt.0").catch(()=>null),
-    todas("mencoes",`select=id,texto,conversa_id,criado_em&para_id=eq.${eu.id}&lida_em=is.null&conversa_id=not.is.null`).catch(()=>null)]);
+    todas("mencoes",`select=id,texto,conversa_id,criado_em&para_id=eq.${eu.id}&lida_em=is.null&conversa_id=not.is.null${mencMantidaQ(1)}`).catch(()=>null)]);
   if(!cs || !ms) return;
   await lerSilencioZap();
   const minhas = cs.filter(c=>c.status!=="resolvida" && (c.atendente_id===eu.id || !c.atendente_id) && !silenciadaZap(c.id));
@@ -1455,7 +1460,7 @@ const CARGA_1 = {
     eventos: ()=>todas("eventos","select=*&order=data_hora").then(l=>l.filter(e=>!eventoFalso(e))),
     pagamentos: ()=>todas("pagamentos","select=*"),
     meudia: ()=>todas("meu_dia",`select=*&dia=eq.${hoje()}`),
-    mencoes: ()=>todas("mencoes",`select=*&para_id=eq.${eu.id}&lida_em=is.null&order=criado_em.desc`),
+    mencoes: ()=>todas("mencoes",`select=*&para_id=eq.${eu.id}&lida_em=is.null${mencMantidaQ(30)}&order=criado_em.desc`),   // F1483
     apos: ()=>todas("aposentadorias","select=*&order=data").catch(()=>[]),
     qualid: ()=>todas("qualidade_planos","select=*&ativo=is.true&order=criado_em").catch(()=>null),   // F282
     listaPref: ()=>todas("lista_pref","select=*").catch(()=>[]),
