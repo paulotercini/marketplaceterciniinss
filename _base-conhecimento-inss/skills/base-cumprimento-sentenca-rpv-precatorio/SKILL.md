@@ -140,3 +140,7 @@ IBDP, advocacia previdenciária.
 ## O que NÃO está nesta skill
 
 Atividades concomitantes em `impugnacao-cumprimento-concomitantes`. Tributação detalhada em `tributacao-beneficios-previdenciarios`. Honorários contratuais em `honorarios-contrato-previdenciario`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

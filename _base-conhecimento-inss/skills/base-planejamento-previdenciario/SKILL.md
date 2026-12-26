@@ -129,3 +129,7 @@ Nenhum cenário se projeta sobre CNIS não auditado. Despachar ao agente `analis
 Regra prática. Contribuir para alcançar carência ou tempo sem antes limpar o CNIS é dinheiro parado, e recomendar espera com base em contagem errada custa meses ao cliente.
 
 **Skills relacionadas.** `peticao-previdenciaria`.
+
+## Três pilares
+
+O texto que sai daqui demonstra cada afirmação com a prova ou a norma. Ele convence porque começa pela conclusão e pela providência, na linguagem de quem lê, conforme o `PADRAO-DE-ESCRITA.md` da `base-protocolo-operacional-escritorio`. A língua se confere pela `revisao-gramatical`.

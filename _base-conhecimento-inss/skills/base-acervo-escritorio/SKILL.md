@@ -93,3 +93,7 @@ quando a auditoria termina com `AUDITORIA OK` e zero vazamento. O comando
 **O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.**
 
 **Skills relacionadas.** `base-precedentes-catalogo-vinculantes`, `base-revisao-peticao-aprofundada`, `inicial-inss`, `peticao-previdenciaria`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

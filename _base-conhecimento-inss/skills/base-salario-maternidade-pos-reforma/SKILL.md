@@ -155,3 +155,7 @@ Não está aqui o salário-família, objeto de `base-salario-familia-quota`. Nã
 A Portaria Interministerial MPS/MS nº 15, de 03/07/2026, incluiu a gestação de alto risco entre as afecções que dispensam carência nos benefícios por INCAPACIDADE, e não no salário-maternidade.
 
 São benefícios diversos e sucessivos. A gestante de alto risco com incapacidade por mais de quinze dias recebe B31 durante a gestação, e o salário-maternidade a partir do parto, que dispensa carência e exige a qualidade de segurada (ADI 2110/STF [CONFERIDO em 03/10/2026, https://portal.stf.jus.br/processos/detalhe.asp?incidente=1795150]; Enunciado 19/CRPS) (auditoria 03/10/2026). Confundir os dois leva a pedido errado. Ver `base-carencia-por-especie-art27a/references/GESTACAO-ALTO-RISCO-DISPENSA-CARENCIA.md`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

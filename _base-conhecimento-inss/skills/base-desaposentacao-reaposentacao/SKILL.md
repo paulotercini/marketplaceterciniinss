@@ -125,3 +125,7 @@ IBDP, advocacia previdenciária.
 Reafirmação da DER em `reafirmacao-der`. Planejamento em `base-planejamento-previdenciario`. Revisões específicas em skills próprias (IRSM de fevereiro de 1994, Tema 334, Tema 1102) (auditoria 03/10/2026). Saiu da lista o Tema 327/TNU, que trata de início de prova material rural em nome do cônjuge empregado rural (auditoria 12/12/2026).
 
 **Skills relacionadas.** `precedentes-previdenciarios`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

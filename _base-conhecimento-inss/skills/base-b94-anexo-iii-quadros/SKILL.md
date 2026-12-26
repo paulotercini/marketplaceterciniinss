@@ -149,3 +149,7 @@ ALERTA NORMATIVO. O art. 104, inciso II, do Decreto 3.048/99, que trazia o "maio
 Ganho da redação vigente. O caput do art. 104, na redação do Decreto 10.410/2020, refere as situações do Anexo III "A EXEMPLO DE", afirmando o caráter exemplificativo com mais clareza que a redação antiga, e somando-se ao art. 354, § 1º, da IN 128/2022.
 
 **Skills relacionadas.** `auditoria-laudo-pericial`, `peticao-previdenciaria`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

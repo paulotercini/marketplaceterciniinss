@@ -49,3 +49,7 @@ A cada Onda de auditoria, rodar `buscar_temas` do MCP `superiores` com `previden
 ## MCPs da casa
 
 Consulta obrigatória aos MCPs. Nenhum tema desta lista entra em peça sem `obter_tema` no MCP `superiores` e leitura no `link_oficial`. O achado nasce [NÃO CONFIRMADO] e sobe a [CONFERIDO] apenas depois da leitura na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`. Para ver como o tribunal aplica ou sobrestá, usar `buscar_decisoes_superiores` com o filtro `tema`. Protocolo completo em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

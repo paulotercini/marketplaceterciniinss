@@ -15,6 +15,8 @@ A peça é **curta, direta e convincente**. O julgador deve bater o olho e enten
 
 **0-C. Prova e mapa.** Os documentos do caso são lidos na íntegra, e deles se escolhe o que decide cada ponto. Grava-se `peca.controversia.md` na forma da skill `peca-fato-controvertido`, com as cinco linhas de cada pedido. O inventário completo fica no trabalho interno e não é transportado para a peça.
 
+**0-D. Convencimento.** A skill `convencimento-juridico` define, para cada ponto controvertido, quem decide, onde está a dúvida, de qual premissa se parte, que regra o pedido cria e qual fundamento abre, e grava o bloco CONVENCIMENTO no mesmo mapa. O plano pode mudar a prova a juntar ou o pedido, e por isso precede a redação.
+
 **1. Redigir.** Escreve-se `peca.md` a partir do mapa, na gramática abaixo, com a ordem de seções de `references/METODO-PETICAO-TERCINI.md`. Lê-se antes o bloco da espécie em `references/REDACAO-POR-ESPECIE.md`, que dá a voz do titular. A abertura se escreve por último.
 
 **1-A. Retirar.** Relê-se cada parágrafo, ID, data, artigo e trecho entre aspas com uma pergunta: o que o pedido perde sem isso? Sem resposta, sai.
@@ -72,3 +74,6 @@ Skills de apoio, conforme o tema: `base-precedentes-catalogo-vinculantes`, `tema
 
 Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
+## Três pilares
+
+Esta skill reúne os três na ordem das fases. A demonstração do direito está no mapa da controvérsia (`peca-fato-controvertido`) e na conferência do agente `revisor-cadeia-do-pedido`. O convencimento está na Fase 0-D (`convencimento-juridico`), e o português correto, na etapa 2-B (`revisao-gramatical`).

@@ -69,3 +69,7 @@ A leitura produz o mapa de ataque. Para arquitetar a réplica, acionar `ponte-wo
 ## O que NÃO está nesta skill
 
 A leitura de decisão está em `base-analise-decisao-tres-eixos`. A redação da réplica está na `peticao-previdenciaria` e na `ponte-workflow-replica-contestacao`. O mérito de cada benefício está nas skills temáticas.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

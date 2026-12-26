@@ -66,3 +66,7 @@ Para precedentes de prova, acionar `precedentes-previdenciarios`.
 Fundamentação da decisão está em `base-cpc-fundamentacao-art489`. Nulidades e cerceamento estão em `base-cpc-nulidades-cerceamento`. O mérito de cada benefício está nas skills temáticas.
 
 **Skills relacionadas.** `peticao-previdenciaria`, `revisao-peticao`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

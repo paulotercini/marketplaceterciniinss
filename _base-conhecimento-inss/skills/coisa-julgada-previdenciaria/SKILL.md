@@ -225,3 +225,7 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 ## Juízo de Catanduva (Onda 179)
 
 Em incapacidade, o juízo extingue a nova ação quando o perito repete a DII da ação anterior e a afasta apenas com prova de agravamento posterior ao trânsito. A peça aponta o fato novo com documento datado e formula quesito para que o perito fixe a data do agravamento. Blocos literais em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`, seção de coisa julgada.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

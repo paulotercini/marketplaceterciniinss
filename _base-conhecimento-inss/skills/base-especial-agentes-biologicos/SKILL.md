@@ -94,3 +94,7 @@ A prova decisiva é a profissiografia do campo 14.2 do PPP, que descreve banheir
 ## Juízo de Catanduva (Onda 179)
 
 Depois de 05/03/1997, o juízo exige contato direto e habitual com pacientes portadores de doenças infectocontagiosas ou com material contaminado e "acentuado risco de contaminação". Atividade de apoio foi recusada, e o EPI anotado como eficaz afastou o agente. A peça ataca o EPI, com prova, na inicial (Tema 1090/STJ [NÃO CONFIRMADO]). Blocos literais em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 3. A exigência de contato direto com paciente infectado contraria o PUIL 5001532-42.2024.4.04.7110/RS da TNU (Onda 197), e no JEF de Catanduva o recurso inominado e o pedido de uniformização a enfrentam com esse paradigma.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

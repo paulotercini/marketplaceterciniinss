@@ -127,3 +127,7 @@ Antes da entrega, confere-se com o original se datas, números, nomes, pedidos e
 ## Fontes
 
 Manual de Redação da Presidência da República (3ª edição, 2018) e materiais indicados pelo titular (Especial CADIP do TJSP e curso da Escola Judicial do TRT5, ambos de 2022, e curso do TRE-PI). Os exemplos são fictícios.
+
+## Três pilares
+
+Esta skill responde pelo português correto e atua por último. A demonstração do direito vem da `peca-fato-controvertido`, e o convencimento, da `convencimento-juridico`. A correção da língua não altera nenhum dos dois.

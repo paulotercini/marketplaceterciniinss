@@ -123,3 +123,7 @@ IBDP, defesa da conversão.
 Auditoria de PPP está em `auditoria-ppp`. Aposentadoria especial pós-reforma está em `base-aposentadoria-especial-transicao-ec103`. Agentes nocivos específicos estão em `base-especial-ruido`, `base-especial-agentes-quimicos`, `base-especial-agentes-biologicos`, `base-especial-vibracao`, `base-especial-eletricidade-periculosidade`.
 
 **Skills relacionadas.** `tempo-especial-peticoes-por-rito`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

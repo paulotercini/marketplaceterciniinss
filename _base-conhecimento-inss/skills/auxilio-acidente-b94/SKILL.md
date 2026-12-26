@@ -180,3 +180,7 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 ## Juízo de Catanduva (Onda 179)
 
 O juízo fixa a DIB no dia seguinte à cessação do auxílio-doença, pelo Tema 862/STJ (REsp 1.729.555/SP, j. 09/06/2021, DJe 01/07/2021, trânsito em julgado), com a prescrição quinquenal (auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores, STJ-TEMA-862]. Exige prova objetiva da sequela funcional, e a dor sem achado no exame não convence. A peça traz a DCB do benefício de origem e quesito que obrigue o perito a medir a limitação e a enquadrar o caso no Anexo III do Decreto 3.048/99. Blocos literais em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

@@ -185,3 +185,7 @@ CORREÇÃO DE RIGOR. A portaria NÃO tem dispositivo revogatório expresso. Os a
 Ganho pró-segurado. O § 1º do art. 7º incorpora a lógica da LBI à norma administrativa que rege a perícia do BPC, e a definição de irreversível do inciso II admite que a irreversibilidade decorra da limitação de acesso a tratamentos e tecnologias ou do contexto ambiental. Cautela com o parágrafo único do art. 8º, que autoriza indeferimento quando as alterações puderem ser resolvidas em menos de dois anos.
 
 Redação literal de todos os dispositivos, do quesito acrescido aos Anexos I e II e a leitura pró-segurado em cinco pontos em `references/PORTARIA-CONJUNTA-37-2026-CONFERIDA-DOU.md`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

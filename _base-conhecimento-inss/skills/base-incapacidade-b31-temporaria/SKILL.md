@@ -188,3 +188,7 @@ Permanecem exigíveis a qualidade de segurada na DII e a incapacidade por mais d
 ## Juízo de Catanduva (Onda 179)
 
 O juízo decide pelo laudo pericial e pelo CNIS. Confere a qualidade de segurado e a carência na DII do perito, homologa acordo com frequência e fixa a DIP na sentença, com implantação após o trânsito pela CEAB-DJ. A peça demonstra os dois requisitos na DII provável, com a contagem mês a mês. Blocos literais em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

@@ -124,3 +124,7 @@ A responsabilidade do empregador pelos salários do período é matéria trabalh
 ## Hub de portarias administrativas
 
 Acionar `base-portarias-dpmf-inss-hub` para identificar quais Portarias regem o procedimento administrativo, a ratificação do vínculo e os recursos no caso concreto.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

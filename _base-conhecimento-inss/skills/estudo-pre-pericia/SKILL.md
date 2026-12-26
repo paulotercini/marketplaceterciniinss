@@ -184,3 +184,7 @@ O parecer médico é instrumento INTERNO. Ele orienta a peça, alimenta quesitos
 ## Juízo de Catanduva (Onda 179)
 
 O juízo acolhe o laudo pericial por fórmula fixa e confere a qualidade de segurado e a carência na DII que o perito fixar, e não na DER. O estudo pré-perícia leva à perícia exames e relatórios datados que permitam ao perito fixar a DII ou a data do agravamento, e prepara quesito sobre a assistência permanente de terceiro quando houver pedido dos 25%. Blocos literais em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`, seção de benefício por incapacidade.
+
+## Três pilares
+
+O texto que sai daqui demonstra cada afirmação com a prova ou a norma. Ele convence porque começa pela conclusão e pela providência, na linguagem de quem lê, conforme o `PADRAO-DE-ESCRITA.md` da `base-protocolo-operacional-escritorio`. A língua se confere pela `revisao-gramatical`.

@@ -147,3 +147,7 @@ O IBDP sustenta institucionalmente o direito à perícia adequada e ao laudo fun
 ## O que NÃO está nesta skill
 
 Não está aqui a auditoria de laudos específicos, objeto de `auditoria-laudo-pericial`. Não estão aqui as regras específicas de cada benefício (B31/B32/B91/B92/B94), objeto de skills temáticas próprias. Não está aqui a avaliação biopsicossocial do BPC em detalhe, objeto de `analise-bpc-loas`. Não está aqui a orientação direta ao segurado, objeto de `orientacao-cliente-pericia`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

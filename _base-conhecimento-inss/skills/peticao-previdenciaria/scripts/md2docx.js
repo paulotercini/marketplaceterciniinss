@@ -20,6 +20,7 @@
    Sem --logo, usa assets/logo-tercini.PNG da base-peticao-previdenciaria-padrao-visual (PNG). Sem logo, sai com código 4.
    Onda 180: exige peca.cadeia.md ao lado de peca.md (Fase 2-A); sem ele, sai com código 3.
    Onda 205: exige também peca.controversia.md (PONTOS CONTROVERTIDOS) e o bloco ADERÊNCIA À CONTROVÉRSIA no peca.cadeia.md.
+   Onda 219: exige no mapa o bloco CONVENCIMENTO (skill convencimento-juridico).
 */
 const fs=require('fs');
 const {Document,Packer,Paragraph,TextRun,ImageRun,Table,TableRow,TableCell,AlignmentType,WidthType,BorderStyle,ShadingType,Header,Footer,VerticalAlign,PageBreak}=require('docx');
@@ -78,6 +79,7 @@ if(!rest.includes('--sem-cadeia')){
   const contFile=inFile.replace(/\.md$/i,'')+'.controversia.md';
   const ct=fs.existsSync(contFile)?fs.readFileSync(contFile,'utf8'):'';
   if(!/PONTOS CONTROVERTIDOS/.test(ct)) falta.push('o mapa da controvérsia em '+contFile+', com o bloco PONTOS CONTROVERTIDOS (skill peca-fato-controvertido)');
+  if(!/^\W*CONVENCIMENTO\b/m.test(ct)) falta.push('o bloco CONVENCIMENTO em '+contFile+', da skill convencimento-juridico (uma linha "Aplicação direta" basta no ponto que se resolve por conta ou por tese vinculante)');
   if(!/ADERÊNCIA À CONTROVÉRSIA/.test(c)) falta.push('o bloco ADERÊNCIA À CONTROVÉRSIA, do agente revisor-cadeia-do-pedido');
   if(/^@endereco:.*Catanduva/im.test(md)&&!/LINGUAGEM DO JUÍZO/.test(c)) falta.push('o bloco LINGUAGEM DO JUÍZO, do agente juiz-catanduva');
   if(falta.length){console.error('Conversão bloqueada. Falta em '+cadeiaFile+': '+falta.join('; ')+'. Rode a Fase 2-A da peticao-previdenciaria, aplique as correções no .md e grave o relatório. Use --sem-cadeia apenas em documento que não seja peça.');process.exit(3);}

@@ -62,3 +62,7 @@ Para redigir, acionar `peticao-previdenciaria`.
 A decadência do art. 103 detalhada está em `decadencia-revisao-previdenciaria`. As revisões específicas com prazo estão nas skills de revisão. O mérito do benefício está nas skills temáticas.
 
 **Skills relacionadas.** `revisao-peticao`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

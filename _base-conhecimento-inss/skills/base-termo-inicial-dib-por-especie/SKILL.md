@@ -66,3 +66,7 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 O juízo fixa a DIB na DER como regra, no dia seguinte à cessação do auxílio-doença no auxílio-acidente, na citação quando o documento não instruiu o requerimento e no pedido de revisão na revisão. Detalhe em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 15, e em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`.
 
 **Skills relacionadas.** `precedentes-previdenciarios`, `revisao-peticao`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

@@ -137,3 +137,7 @@ Para redação, acionar `peticao-previdenciaria`.
 Regras EC 103 em skills específicas. Direito adquirido em `base-professor-direito-adquirido-ec20`. Detalhes operacionais em `aposentadoria-professor-rgps`.
 
 **Skills relacionadas.** `precedentes-previdenciarios`, `revisao-peticao`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

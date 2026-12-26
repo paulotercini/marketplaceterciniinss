@@ -147,3 +147,7 @@ Para NTEP geral, acionar `ntep-nexo-acidentario`.
 Anexo III em `base-b94-anexo-iii-quadros`. Sequela mínima em `base-b94-sequela-minima-sumula88-tnu`. NTEP geral em `ntep-nexo-acidentario`.
 
 **Skills relacionadas.** `auditoria-laudo-pericial`, `peticao-previdenciaria`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.
