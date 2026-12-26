@@ -30,7 +30,7 @@ O alerta do LTCAT está no `SKILL.md`.
 | Químico | Componente identificado e contato habitual e permanente | Descrição genérica, contato intermitente e EPI eficaz |
 | Biológico | Contato direto e acentuado risco de contaminação | Contato restrito a uma tarefa, como a higienização de banheiros |
 | Categoria até 28/04/1995 | Estampador e laminador | Torneiro mecânico; ajudante geral, serralheiro e montador apenas pela CTPS; rurícola da cana |
-| EPI | Tempo anterior a 03/12/1998, ruído e cancerígeno até 30/06/2020 | EPI eficaz no PPP sem prova contrária, também para biológico e perigoso (Tema 1090/STJ, ônus do autor) |
+| EPI | Tempo anterior a 03/12/1998, ruído e cancerígeno até 30/06/2020 | EPI eficaz no PPP sem prova contrária, também para biológico e perigoso (Tema 1090/STJ, ônus do autor); para profissional de saúde em hospital, invocar o Tema 383/TNU |
 | Laudo | Extemporâneo, com ambiente inalterado; laudo trabalhista como prova emprestada | Laudo de terceiro sem relação com o autor |
 
 Uma sentença do JEF aceitou 88 dB com a menção apenas a "dosimetria", em texto contraditório. Não se conta com ela. O mês sem contribuição no CNIS prejudica o período especial. A ação proposta com LTCAT novo depois da coisa julgada foi extinta (uma sentença). O vigilante enfrenta o Tema 1209/STF, adverso.

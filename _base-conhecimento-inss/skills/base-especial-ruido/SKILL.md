@@ -121,6 +121,8 @@ Ao transpor esta matéria para peça, seguir o bloco "Aposentadoria especial" de
 
 Depois de 18/11/2003, o juízo exige a técnica NHO-01 ou NR-15 e o nível normalizado, e recusou o PPP que mencionava apenas "decibelímetro" (Tema 174/TNU, tese conferida no MCP Iurisprudencia) (auditoria 12/12/2026). O EPI não descaracteriza o ruído (Tema 555/STF [NÃO CONFIRMADO]). O juízo ainda cita a Súmula 32 da TNU, que está cancelada e não se cita. Blocos literais em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 2.
 
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+
 ## Três pilares
 
 Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

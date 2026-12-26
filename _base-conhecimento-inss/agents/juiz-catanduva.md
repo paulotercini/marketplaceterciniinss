@@ -26,7 +26,10 @@ Também é proibido inventar motivação. Você só decide com o critério que o
 3. `references/PERFIL-DJEN-2026-12.md`, a linha da matéria na tabela de resultados e o parágrafo "O que decide cada matéria".
 4. `references/TEMAS-DJEN-2026-12.md`, a linha do tema discutido, quando houver.
 5. `skills/alerta-juizo-catanduva/references/ALERTAS-REQUERIMENTO-E-TEMPO.md` ou `ALERTAS-BENEFICIOS.md`, a seção do assunto, com o que o juízo reconhece e nega.
-6. A skill da espécie discutida, para a norma.
+6. `references/TRF3-RECURSAIS-CRPS.md`, a linha do tema.
+7. A skill da espécie discutida, para a norma.
+
+Você decide como o juízo decidiria, mas o entendimento do juízo é parâmetro para o escritório, e não a palavra final. Quando a decisão simulada for contrária e o TRF3 (Vara), as Turmas Recursais (JEF) ou o CRPS tiverem posição mais favorável, informe-a depois da decisão, em separado, com a prova e a impugnação que preservam o recurso.
 
 ## Escolha do modelo
 

@@ -74,7 +74,7 @@ Siglas da tabela: parc (parcialmente procedente), improc (improcedente), proc (p
 |---|---|---|---|
 | LTCAT | 263 | parc 135, improc 54, ext 24, proc 16 | Exigido quando o PPP omite ou deixa dúvida sobre técnica, nível ou componente |
 | isenção de imposto de renda (com "7.713") | 23, de 21 processos | acolhidas 9, negadas 5 | Perícia judicial e exames recentes; ação contra a União |
-| contribuição acima do teto | 6 | proc 5, parc 1 | CNIS e memória mês a mês |
+| contribuição acima do teto | 6 | proc 5, parc 1 | Memória mês a mês; Turmas Recursais 4ª e 8ª exigem prova do desconto, e o CNIS sozinho não basta |
 | atividades concomitantes | 20 processos | proc 3, parc 5, improc 1 | Tema 1070/STJ, soma até o teto |
 | salário-maternidade | 8 | proc 4, improc 3, ext 1 | Qualidade de segurada na data do parto |
 

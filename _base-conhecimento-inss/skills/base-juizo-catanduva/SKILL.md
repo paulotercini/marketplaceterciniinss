@@ -13,13 +13,16 @@ O corpus tem 53 documentos do JEF e 25 da Vara. Os resultados são 26 improcedê
 
 Onda 226, 26/12/2026. A leitura do DJEN em 12 meses por matéria somou cerca de 2.000 sentenças e corrigiu quatro pontos do corpus do CRM. **O JEF concede tutela na sentença de procedência** em BPC e em idade rural. A Vara, no modelo A, reafirma a DER e confere o CA do EPI. O JEF extingue de forma sistemática o capítulo de tempo especial ou rural não assinalado no Meu INSS. A taxa de resultado por matéria, o fundamento decisivo e o método estão em `references/PERFIL-DJEN-2026-12.md`.
 
-Os cinco arquivos se leem nesta ordem.
+**Peso do juízo.** O entendimento do juízo é parâmetro. Prevalecem o TRF3, no processo da Vara, e as Turmas Recursais, no processo do JEF. A peça atende ao critério do juízo quando há prova e adota o fundamento do tribunal quando ele é mais favorável.
+
+Os seis arquivos se leem nesta ordem.
 
 1. Este `SKILL.md`, com o perfil, as regras de redação e a tabela de precedentes.
 2. `references/BLOCOS-BENEFICIOS.md`, com os blocos-modelo literais e o raciocínio do juízo em incapacidade, auxílio-acidente, BPC, pensão por morte, auxílio-reclusão, idade, qualidade de segurado, carência, coisa julgada e ausência à perícia.
 3. `references/BLOCOS-ESPECIAL-PROCESSO.md`, com os blocos de tempo especial, ruído, agentes biológicos e químicos, EPI, PPP e LTCAT, categoria profissional, tempo de contribuição, reafirmação da DER, revisões e as questões processuais, mais o esqueleto completo da sentença do JEF e da Vara e o vocabulário com contagem.
 4. `references/PERFIL-DJEN-2026-12.md`, com a taxa de resultado por matéria em 12 meses, o fundamento que decide cada uma e a extinção pelo formulário do Meu INSS.
 5. `references/TEMAS-DJEN-2026-12.md`, com o resultado de 26 temas pela frase exata da sentença, o fundamento indicado nos trechos lidos, quando apurado, e a orientação do escritório para a peça.
+6. `references/TRF3-RECURSAIS-CRPS.md`, com a comparação por tema entre o juízo, o TRF3, as Turmas Recursais e o CRPS, e a escolha da via.
 
 **Alerta prévio.** O requisito que o juízo exige em cada assunto, a providência antes de ajuizar e a redação para a peça estão na `alerta-juizo-catanduva`.
 
@@ -119,8 +122,8 @@ A conferência de 16/10/2026 não abriu as fontes oficiais, que estavam inacess�
 | Tema 1124 do STJ | prova apresentada apenas em juízo | vigente; o DJEN mostra extinções que o citam (sentença tipo C) |
 | Tema 385 da TNU | avaliação social obrigatória no BPC | julgado em 24/06/2026, no catálogo |
 | Tema 629 do STJ | extinção sem mérito por falta de prova material | vigente |
-| Súmula 75 da TNU | presunção da anotação em CTPS | a conferir no catálogo |
-| Súmula 62 da TNU | tempo especial do contribuinte individual | a conferir no catálogo |
+| Súmula 75 da TNU | presunção da anotação em CTPS | tese localizada; abrir a página oficial |
+| Súmula 62 da TNU | tempo especial do contribuinte individual | tese localizada; abrir a página oficial |
 | Enunciado do Boletim Periódico nº 03 da Comissão de Jurisprudência dos JEFs da 3ª Região | campos "rural e/ou especial" no Meu INSS | a conferir na fonte, **adverso** |
 
 ## Repetir o estudo

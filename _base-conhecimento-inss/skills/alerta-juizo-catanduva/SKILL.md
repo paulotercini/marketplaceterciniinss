@@ -7,6 +7,10 @@ description: "Alerta prévio sobre o entendimento do juízo federal de Catanduva
 
 Onda 226, 26/12/2026. O titular determinou que o entendimento do juízo lhe seja comunicado quando o assunto for tratado e, sobretudo, antes do ajuizamento. A skill `base-juizo-catanduva` ensina como o juízo escreve e decide. Esta informa, por assunto, o que ele exige e o que se providencia antes.
 
+## O peso do alerta
+
+**O entendimento do juízo é parâmetro, e não verdade absoluta.** O que prevalece é o TRF3, no processo da Vara, e as Turmas Recursais, no processo do JEF. O alerta previne a perda evitável e nunca basta para descartar o direito. Antes de aconselhar o não ajuizamento, consulte `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`, que compara o juízo, os tribunais e o CRPS por tema e indica a via mais favorável.
+
 ## Quando o alerta é obrigatório
 
 1. **Consulta ou análise** de caso com foro em Catanduva. O alerta do assunto vem na própria resposta.
@@ -18,12 +22,13 @@ Fora de Catanduva, a skill não se aplica. Ação acidentária corre na Justiça
 
 ## Formato do alerta
 
-O alerta tem até quatro linhas por assunto e entra fora da peça.
+O alerta tem até cinco linhas por assunto e entra fora da peça.
 
 > **Alerta de Catanduva: [assunto].**
 > O juízo exige: [requisito].
 > Neste caso: [o que consta dos autos ou da pasta e o que falta].
 > Antes de ajuizar: [providência, com quem a cumpre].
+> Em recurso ou no CRPS: [posição mais favorável, se houver].
 
 Sem lacuna, basta uma frase: "Catanduva: requisito de [assunto] atendido por [documento]". Não se dispara alerta de assunto alheio ao caso.
 

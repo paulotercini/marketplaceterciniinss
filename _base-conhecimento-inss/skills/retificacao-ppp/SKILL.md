@@ -162,6 +162,8 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 
 O juízo não corrige o PPP e manda a discussão sobre o formulário à Justiça do Trabalho. A retificação, portanto, ocorre antes do ajuizamento, na empresa ou na via trabalhista. Detalhe em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 6. O pedido à empresa inclui a cópia do LTCAT, e o PPP corrigido vai ao INSS em novo requerimento, conforme a `alerta-juizo-catanduva`.
 
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+
 ## Três pilares
 
 Esta skill orienta ato a redigir. Antes da redação, o direito se demonstra no mapa da `peca-fato-controvertido` e o fundamento que abre se escolhe pela `convencimento-juridico`. Depois dela, a língua se confere pela `revisao-gramatical`. A ordem das fases está na `peticao-previdenciaria`.
