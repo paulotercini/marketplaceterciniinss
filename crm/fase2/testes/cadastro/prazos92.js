@@ -101,22 +101,17 @@ const SUPA = "https://ficticio.supabase.co";
   conf("no compositor o catálogo fica escondido até marcar ⏰", antes === "none" && comp.depois !== "none");
   conf("recurso ao CRPS de 01/03/2027 → 30 corridos → 31/03/2027 no campo da data fatal", comp.data === "2027-03-31");
 
-  // ── o modal 📌 dar seguimento: escolher pelo nome preenche a data ─────────
+  // ── o modal 📌 dar seguimento: F1494 · sem catálogo na tela; a data contada pelo catálogo (sugestão do movimento) vem como Prazo fatal ──
+  const catSeg = (de, id, caso) => { const item = PRAZOS_CATALOGO.find(x => x.id === id), pz = contarPrazo(de, item, D.casoPorId.get(caso));
+    catPrazo.seg = { ...item, de, fatal: pz }; segData(pz, true); segFatal(true); };
   await p.evaluate(([caso]) => { const i = segRegistrar(caso, "Sentença improcedente publicada.", null); abrirSeguimento(i); }, [CASO1]);
-  await p.waitForSelector("#seg-cat");
-  // F384 · 25 entradas (REsp/RE, AREsp/ARE, agravo interno e ED, reclamação e agravo do CRPS); F415 · 26, com a reanálise documental
-  conf("o catálogo aparece ao lado do prazo fatal, com as 27 entradas",
-    await p.evaluate(() => document.querySelectorAll("#seg-cat option").length === PRAZOS_CATALOGO.length + 1 && PRAZOS_CATALOGO.length === 27));
-  await p.evaluate(() => {
-    document.getElementById("seg-de").value = "2027-03-01";
-    const sel = document.getElementById("seg-cat"); sel.value = "ri"; sel.dispatchEvent(new Event("change"));
-  });
-  const m = await p.evaluate(() => ({
-    prazo: document.getElementById("seg-prazo").value,
-    base: document.getElementById("seg-cat-base").textContent,
+  await p.waitForSelector("#seg-fatal");
+  conf("o catálogo segue com as 27 entradas, fora da tela do seguimento",
+    await p.evaluate(() => PRAZOS_CATALOGO.length === 27 && !document.getElementById("seg-cat")));
+  await p.evaluate(([f, caso]) => { new Function("return " + f)()("2027-03-01", "ri", caso); }, [catSeg.toString(), CASO1]);
+  const m = await p.evaluate(() => ({ prazo: document.getElementById("seg-data").value, fatal: segAberto.fatal,
     frase: document.getElementById("seg-frase").textContent }));
-  conf("recurso inominado intimado em 01/03/2027 → prazo fatal 15/03/2027", m.prazo === "2027-03-15");
-  conf("a base legal aparece junto da conta", /art\. 42 da Lei 9\.099\/95/.test(m.base) && /15\.03\.2027/.test(m.base));
+  conf("recurso inominado intimado em 01/03/2027 → prazo fatal 15/03/2027", m.prazo === "2027-03-15" && m.fatal);
   conf("a frase-viva já anuncia o PRAZO FATAL", /PRAZO FATAL 15\.03\.2027/.test(m.frase));
   await p.evaluate(() => { document.getElementById("seg-txt").value = "Sentença improcedente."; });
   await p.evaluate(() => salvarSeguimento());
@@ -129,13 +124,9 @@ const SUPA = "https://ficticio.supabase.co";
 
   // trocada a data à mão, o carimbo do catálogo NÃO entra (a data manda)
   await p.evaluate(([caso]) => { const i = segRegistrar(caso, "Outra intimação.", null); abrirSeguimento(i); }, [CASO1]);
-  await p.waitForSelector("#seg-cat");
-  await p.evaluate(() => {
-    document.getElementById("seg-de").value = "2027-03-01";
-    const sel = document.getElementById("seg-cat"); sel.value = "ri"; sel.dispatchEvent(new Event("change"));
-    document.getElementById("seg-prazo").value = "2027-03-20";
-    document.getElementById("seg-txt").value = "Prazo combinado à mão.";
-  });
+  await p.waitForSelector("#seg-fatal");
+  await p.evaluate(([f, caso]) => { new Function("return " + f)()("2027-03-01", "ri", caso);
+    segData("2027-03-20", true); document.getElementById("seg-txt").value = "Prazo combinado à mão."; }, [catSeg.toString(), CASO1]);
   await p.evaluate(() => salvarSeguimento());
   await p.waitForTimeout(600);
   const and2 = escritos.filter(e => e.t === "andamentos").map(e => JSON.parse(e.corpo)).pop() || {};

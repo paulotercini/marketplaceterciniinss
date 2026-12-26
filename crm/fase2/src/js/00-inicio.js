@@ -1571,7 +1571,7 @@ function dicaEsconder(){
   clearTimeout(_dica.t);
   const a = _dica.alvo; _dica.alvo = null;
   if(a && a.dataset.dica != null){ a.setAttribute("title", a.dataset.dica); delete a.dataset.dica; a.removeAttribute("aria-describedby"); }
-  if(_dica.el) _dica.el.classList.remove("on");
+  if(_dica.el){ _dica.el.classList.remove("on"); Object.assign(_dica.el.style, {left:"0px", top:"0px"}); }   // F1494 · escondida, não fica além da borda (rolagem lateral ao girar a tela)
 }
 function dicaMostrar(a){
   const txt = (a.getAttribute("title")||"").trim();
