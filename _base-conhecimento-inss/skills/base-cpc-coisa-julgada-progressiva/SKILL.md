@@ -1,6 +1,6 @@
 ---
 name: base-cpc-coisa-julgada-progressiva
-description: "Coisa julgada progressiva no Direito Previdenciário, IRDR 18 TRF4, Tema 28 STF, estabilização parcial, capítulos autônomos da sentença, trânsito em julgado por capítulos e execução imediata da parte incontroversa. Use SEMPRE que mencionar coisa julgada progressiva, IRDR 18 TRF4, Tema 28 STF, capítulos da sentença, trânsito parcial, execução provisória, execução definitiva parcial, art. 1.013 CPC, art. 502 CPC, art. 523 CPC, art. 356 CPC julgamento antecipado parcial, recurso parcial do INSS, execução do incontroverso, implantação imediata de parte, cumprimento parcial de sentença, apelação parcial INSS previdenciária. Cruza com peticao-previdenciaria, revisao-peticao, precedentes-previdenciarios, execucao-cumprimento-previdenciario, base-cumprimento-sentenca-rpv-precatorio e base-cpc-fato-superveniente-art493."
+description: "Coisa julgada progressiva no Direito Previdenciário, IRDR 18 TRF4, Tema 28 STF, estabilização parcial, capítulos autônomos da sentença, trânsito em julgado por capítulos e execução imediata da parte incontroversa. Use SEMPRE que mencionar coisa julgada progressiva, IRDR 18 TRF4, Tema 28 STF, capítulos da sentença, trânsito parcial, execução provisória, execução definitiva parcial, art. 1.013 CPC, art. 502 CPC, art. 523 CPC, art. 356 CPC julgamento antecipado parcial, recurso parcial do INSS, execução do incontroverso, implantação imediata de parte, cumprimento parcial de sentença, apelação parcial INSS previdenciária."
 ---
 
 # Coisa Julgada Progressiva no Previdenciário
@@ -119,3 +119,5 @@ Para fato superveniente, acionar `base-cpc-fato-superveniente-art493`.
 ## O que NÃO está nesta skill
 
 Execução contra INSS em `execucao-cumprimento-previdenciario`. RPV e precatório em `base-cumprimento-sentenca-rpv-precatorio`. Dialeticidade em `execucao-cumprimento-previdenciario`.
+
+**Skills relacionadas.** `precedentes-previdenciarios`, `revisao-peticao`.

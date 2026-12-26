@@ -1,6 +1,6 @@
 ---
 name: base-cpc-prescricao-decadencia-processual
-description: "Prescrição e decadência no plano processual previdenciário pelo CPC, com exigência de contraditório prévio, ótica pró-segurado. Use SEMPRE que mencionar prescrição, decadência, prescrição quinquenal, fundo de direito, prestações de trato sucessivo, Súmula 85 STJ, Decreto 20.910/32, art. 487 II CPC decretação de ofício, art. 487 parágrafo único contraditório prévio, art. 10 CPC decisão surpresa, art. 332 §1º improcedência liminar, art. 921 III prescrição intercorrente, Súmula 150 STF, decadência art. 103 Lei 8.213, prazo decadencial de revisão, marco interruptivo, requerimento administrativo, distinção prescrição e decadência. Base para afastar prescrição e decadência decretadas sem contraditório e limitar a prescrição às parcelas quinquenais, preservando o fundo de direito. Cruza com base-analise-decisao-tres-eixos, decadencia-revisao-previdenciaria, base-cpc-fundamentacao-art489, base-termo-inicial-dib-por-especie, peticao-previdenciaria e revisao-peticao. NÃO use para o mérito do benefício isolado."
+description: "Prescrição e decadência no plano processual previdenciário pelo CPC, com exigência de contraditório prévio, ótica pró-segurado. Use SEMPRE que mencionar prescrição, decadência, prescrição quinquenal, fundo de direito, prestações de trato sucessivo, Súmula 85 STJ, Decreto 20.910/32, art. 487 II CPC decretação de ofício, art. 487 parágrafo único contraditório prévio, art. 10 CPC decisão surpresa, art. 332 §1º improcedência liminar, art. 921 III prescrição intercorrente, Súmula 150 STF, decadência art. 103 Lei 8.213, prazo decadencial de revisão, marco interruptivo, requerimento administrativo, distinção prescrição e decadência. Base para afastar prescrição e decadência decretadas sem contraditório e limitar a prescrição às parcelas quinquenais, preservando o fundo de direito. NÃO use para o mérito do benefício isolado."
 ---
 
 # Prescrição e Decadência no Plano Processual
@@ -60,3 +60,5 @@ Para redigir, acionar `peticao-previdenciaria`.
 ## O que NÃO está nesta skill
 
 A decadência do art. 103 detalhada está em `decadencia-revisao-previdenciaria`. As revisões específicas com prazo estão nas skills de revisão. O mérito do benefício está nas skills temáticas.
+
+**Skills relacionadas.** `revisao-peticao`.

@@ -1,6 +1,6 @@
 ---
 name: base-cpc-apelacao-efeitos-art1013
-description: "Apelação previdenciária e seus efeitos, com causa madura do art. 1.013 §3º do CPC, ótica pró-segurado. Use SEMPRE que mencionar apelação, recurso de apelação, art. 1.009 CPC, efeito devolutivo, efeito suspensivo, art. 1.012 CPC, efeito translativo, matéria de ordem pública em apelação, art. 1.013 CPC, art. 1.013 §1º questões suscitadas e não decididas, art. 1.013 §3º causa madura, teoria da causa madura, tantum devolutum quantum appellatum, reformatio in pejus, vedação de reforma para pior, apelante único, reexame necessário, remessa oficial, art. 496 CPC, art. 496 §3º I autarquia mil salários, Súmula 490 STJ sentença ilíquida, Súmula 45 STJ, questões de fato novas art. 1.014. Base para dimensionar o recurso e pedir julgamento direto do mérito no TRF. Cruza com base-analise-decisao-tres-eixos, base-rito-ordinario-trf, base-cpc-teoria-capitulos-sentenca, base-cpc-fundamentacao-art489, peticao-previdenciaria e revisao-peticao. NÃO use para agravo de instrumento nem para o mérito do benefício isolado."
+description: "Apelação previdenciária e seus efeitos, com causa madura do art. 1.013 §3º do CPC, ótica pró-segurado. Use SEMPRE que mencionar apelação, recurso de apelação, art. 1.009 CPC, efeito devolutivo, efeito suspensivo, art. 1.012 CPC, efeito translativo, matéria de ordem pública em apelação, art. 1.013 CPC, art. 1.013 §1º questões suscitadas e não decididas, art. 1.013 §3º causa madura, teoria da causa madura, tantum devolutum quantum appellatum, reformatio in pejus, vedação de reforma para pior, apelante único, reexame necessário, remessa oficial, art. 496 CPC, art. 496 §3º I autarquia mil salários, Súmula 490 STJ sentença ilíquida, Súmula 45 STJ, questões de fato novas art. 1.014. Base para dimensionar o recurso e pedir julgamento direto do mérito no TRF. NÃO use para agravo de instrumento nem para o mérito do benefício isolado."
 ---
 
 # Apelação e Efeitos. Art. 1.013 do CPC
@@ -84,3 +84,5 @@ Para redigir, acionar `peticao-previdenciaria`.
 ## O que NÃO está nesta skill
 
 Agravo de instrumento está em `base-cpc-agravo-instrumento-art1015`. Capítulos e coisa julgada parcial estão em `base-cpc-teoria-capitulos-sentenca`. O mérito do benefício está nas skills temáticas.
+
+**Skills relacionadas.** `revisao-peticao`.

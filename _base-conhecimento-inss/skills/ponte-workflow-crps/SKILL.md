@@ -1,6 +1,6 @@
 ---
 name: ponte-workflow-crps
-description: "Workflow pró-segurado de recurso ao CRPS (Junta de Recursos e Câmara de Julgamento), costurando admissibilidade, instrução, mérito vinculante e produção da peça recursal no padrão CRPS. Use SEMPRE que mencionar workflow CRPS, pipeline CRPS, recurso ordinário CRPS, recurso especial CRPS, JR Junta de Recursos, CAJ Câmara de Julgamento, embargos CRPS, agravo CRPS, sustentação oral Fala.BR, PUJ Conselho Pleno, art. 89 art. 90 art. 91, Portaria 462/2026 admissibilidade. Cruza com admissibilidade-barreiras-crps, incidentes-instrucao-crps, recursos-superiores-crps, peticao-previdenciaria. NÃO use para mandado de segurança, ação judicial originária ou recursos no JEF."
+description: "Workflow pró-segurado de recurso ao CRPS (Junta de Recursos e Câmara de Julgamento), costurando admissibilidade, instrução, mérito vinculante e produção da peça recursal no padrão CRPS. Use SEMPRE que mencionar workflow CRPS, pipeline CRPS, recurso ordinário CRPS, recurso especial CRPS, JR Junta de Recursos, CAJ Câmara de Julgamento, embargos CRPS, agravo CRPS, sustentação oral Fala.BR, PUJ Conselho Pleno, art. 89 art. 90 art. 91, Portaria 462/2026 admissibilidade. NÃO use para mandado de segurança, ação judicial originária ou recursos no JEF."
 ---
 
 # Workflow CRPS

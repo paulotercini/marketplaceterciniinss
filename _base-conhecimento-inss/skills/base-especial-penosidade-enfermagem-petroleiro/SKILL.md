@@ -1,6 +1,6 @@
 ---
 name: base-especial-penosidade-enfermagem-petroleiro
-description: "Atividade especial por penosidade, enfermagem hospitalar pelos decretos de regência e Temas 205 e 211 TNU (auditoria 12/12/2026), atividade petroleira pela Lei 5.811/72, vigilantes (Tema 1031 STJ superado pelo Tema 1209 STF, auditoria 12/12/2026), eletricistas e atividades penosas tradicionais. Use SEMPRE que mencionar penosidade aposentadoria especial, enfermagem hospitalar especial, técnico enfermagem especial, auxiliar enfermagem especial, Tema 211 TNU enfermagem, atividade petroleira aposentadoria, Lei 5.811/72, plataforma petróleo aposentadoria, vigilante Tema 1031 STJ, eletricista alta tensão especial, motorista ônibus rodoviário, frentista aposentadoria, atividade penosa pré-1995, código 2.1.3 Decreto 53.831, código 1.1.6 Decreto 83.080, biológico hospital, paciente sem isolamento. Cruza com auditoria-ppp, tempo-especial-peticoes-por-rito, peticao-previdenciaria, base-especial-calor-nho06, base-especial-frio-camara-frigorifica, base-especial-radiacao-ionizante, base-especial-categoria-profissional-pre1995 e defesa-probatoria-especial."
+description: "Atividade especial por penosidade, enfermagem hospitalar pelos decretos de regência e Temas 205 e 211 TNU (auditoria 12/12/2026), atividade petroleira pela Lei 5.811/72, vigilantes (Tema 1031 STJ superado pelo Tema 1209 STF, auditoria 12/12/2026), eletricistas e atividades penosas tradicionais. Use SEMPRE que mencionar penosidade aposentadoria especial, enfermagem hospitalar especial, técnico enfermagem especial, auxiliar enfermagem especial, Tema 211 TNU enfermagem, atividade petroleira aposentadoria, Lei 5.811/72, plataforma petróleo aposentadoria, vigilante Tema 1031 STJ, eletricista alta tensão especial, motorista ônibus rodoviário, frentista aposentadoria, atividade penosa pré-1995, código 2.1.3 Decreto 53.831, código 1.1.6 Decreto 83.080, biológico hospital, paciente sem isolamento."
 ---
 
 # Penosidade, Enfermagem e Petroleiro
@@ -136,3 +136,5 @@ Para categoria pré-1995, acionar `base-especial-categoria-profissional-pre1995`
 ## O que NÃO está nesta skill
 
 Calor em `base-especial-calor-nho06`. Frio em `base-especial-frio-camara-frigorifica`. Radiação em `base-especial-radiacao-ionizante`. Categoria em `base-especial-categoria-profissional-pre1995`.
+
+**Skills relacionadas.** `defesa-probatoria-especial`, `peticao-previdenciaria`, `tempo-especial-peticoes-por-rito`.

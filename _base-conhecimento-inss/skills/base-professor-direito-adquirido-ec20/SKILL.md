@@ -1,6 +1,6 @@
 ---
 name: base-professor-direito-adquirido-ec20
-description: "Direito adquirido do professor pela EC 20/98 art. 9º §2º com bônus de 17 por cento homem e 20 por cento mulher sobre tempo de magistério até 16/12/1998, integração com regras de transição da EC 103/2019 e direito adquirido preservado pelo art. 5º XXXVI CF. Use SEMPRE que mencionar direito adquirido professor EC 20, art. 9º §2º EC 20/98, acréscimo 17 por cento professor homem, acréscimo 20 por cento professora mulher, bônus magistério pré-98, tempo professor antes 16/12/1998, proporcional professor, integral professor, opção direito adquirido professor, fator previdenciário professor direito adquirido, Súmula 726 STF, tempo misto professor. Cruza com peticao-previdenciaria, precedentes-previdenciarios, revisao-peticao, aposentadoria-professor-rgps, base-professor-regra-transicao-pontos-ec103, base-professor-regra-transicao-pedagio-ec103 e base-professor-regra-transicao-idade-progressiva-ec103."
+description: "Direito adquirido do professor pela EC 20/98 art. 9º §2º com bônus de 17 por cento homem e 20 por cento mulher sobre tempo de magistério até 16/12/1998, integração com regras de transição da EC 103/2019 e direito adquirido preservado pelo art. 5º XXXVI CF. Use SEMPRE que mencionar direito adquirido professor EC 20, art. 9º §2º EC 20/98, acréscimo 17 por cento professor homem, acréscimo 20 por cento professora mulher, bônus magistério pré-98, tempo professor antes 16/12/1998, proporcional professor, integral professor, opção direito adquirido professor, fator previdenciário professor direito adquirido, Súmula 726 STF, tempo misto professor."
 ---
 
 # Direito Adquirido do Professor pela EC 20/98
@@ -134,3 +134,5 @@ Para redação, acionar `peticao-previdenciaria`.
 ## O que NÃO está nesta skill
 
 Regras da EC 103 em `base-professor-regra-transicao-pontos-ec103`, `base-professor-regra-transicao-pedagio-ec103` e `base-professor-regra-transicao-idade-progressiva-ec103`. Educação infantil em `base-professor-educacao-infantil-lei15326`.
+
+**Skills relacionadas.** `precedentes-previdenciarios`, `revisao-peticao`.

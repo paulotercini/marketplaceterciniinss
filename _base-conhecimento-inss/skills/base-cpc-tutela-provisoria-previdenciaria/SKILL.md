@@ -1,6 +1,6 @@
 ---
 name: base-cpc-tutela-provisoria-previdenciaria
-description: "Tutela provisória (arts. 294 a 311 CPC) aplicada ao Direito Previdenciário, tutela de urgência antecipada e cautelar, tutela de evidência, estabilização do art. 304, requisitos pró-segurado, caráter alimentar e hipossuficiência. Use SEMPRE que mencionar tutela provisória, tutela de urgência, tutela antecipada, tutela cautelar, tutela de evidência, liminar previdenciária, implantação imediata, restabelecimento liminar, perigo de dano previdenciário, probabilidade do direito, reversibilidade, art. 294 CPC, art. 300 CPC, art. 303 CPC, art. 304 CPC, art. 311 CPC, estabilização de tutela, fumus boni iuris previdenciário, natureza alimentar, irreversibilidade benefício. Cruza com peticao-previdenciaria, revisao-peticao, precedentes-previdenciarios, base-cpc-fato-superveniente-art493 e mandado-seguranca-previdenciario."
+description: "Tutela provisória (arts. 294 a 311 CPC) aplicada ao Direito Previdenciário, tutela de urgência antecipada e cautelar, tutela de evidência, estabilização do art. 304, requisitos pró-segurado, caráter alimentar e hipossuficiência. Use SEMPRE que mencionar tutela provisória, tutela de urgência, tutela antecipada, tutela cautelar, tutela de evidência, liminar previdenciária, implantação imediata, restabelecimento liminar, perigo de dano previdenciário, probabilidade do direito, reversibilidade, art. 294 CPC, art. 300 CPC, art. 303 CPC, art. 304 CPC, art. 311 CPC, estabilização de tutela, fumus boni iuris previdenciário, natureza alimentar, irreversibilidade benefício."
 ---
 
 # Tutela Provisória no Direito Previdenciário
@@ -99,3 +99,5 @@ Liminar em MS em `mandado-seguranca-previdenciario`. Cumprimento de tutela em `e
 ## Juízo de Catanduva (Onda 179)
 
 Nenhuma das 78 sentenças e decisões do juízo concedeu tutela de urgência. A implantação ocorre após o trânsito, pela CEAB-DJ e pelo PREVJUD. Quando o titular decidir pedir a tutela, o pedido traz fundamentação autônoma do perigo. Detalhe na skill `base-juizo-catanduva`.
+
+**Skills relacionadas.** `precedentes-previdenciarios`, `revisao-peticao`.

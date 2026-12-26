@@ -1,6 +1,6 @@
 ---
 name: base-reabilitacao-profissional
-description: "Reabilitação profissional (B26), art. 89 e 93 Lei 8.213/91, PRP Programa de Reabilitação Profissional, alta programada, cota de PCD, inserção no mercado, estabilidade pós-alta e encerramento. Use SEMPRE que mencionar reabilitação profissional, B26, PRP, art. 89 Lei 8.213, art. 93 Lei 8.213, cota PCD, Lei de Cotas, readaptação, inserção no mercado, elegibilidade reabilitação, encerramento reabilitação, certificado de reabilitação, alta por reabilitação, art. 101 Lei 8.213, Tema 177 TNU, Portaria 991, IN 128 reabilitação, perícia de reabilitação, limbo previdenciário, limbo jurídico, estabilidade art. 118, conversão B31 B32 B26, contrarrazões cessação reabilitação, PRP inconclusa, atestado de reabilitação. Cruza com mandado-seguranca-previdenciario, peticao-previdenciaria, base-incapacidade-b31-temporaria, base-incapacidade-b32-permanente, analise-documental-incapacidade e ntep-nexo-acidentario."
+description: "Reabilitação profissional (B26), art. 89 e 93 Lei 8.213/91, PRP Programa de Reabilitação Profissional, alta programada, cota de PCD, inserção no mercado, estabilidade pós-alta e encerramento. Use SEMPRE que mencionar reabilitação profissional, B26, PRP, art. 89 Lei 8.213, art. 93 Lei 8.213, cota PCD, Lei de Cotas, readaptação, inserção no mercado, elegibilidade reabilitação, encerramento reabilitação, certificado de reabilitação, alta por reabilitação, art. 101 Lei 8.213, Tema 177 TNU, Portaria 991, IN 128 reabilitação, perícia de reabilitação, limbo previdenciário, limbo jurídico, estabilidade art. 118, conversão B31 B32 B26, contrarrazões cessação reabilitação, PRP inconclusa, atestado de reabilitação."
 ---
 
 # Reabilitação Profissional (B26)
@@ -110,3 +110,5 @@ IBDP, advocacia previdenciária.
 ## O que NÃO está nesta skill
 
 Incapacidade B31/B32 está nas skills próprias. Auxílio-acidente em `auxilio-acidente-b94`. Lei de Cotas no aspecto trabalhista, em skills específicas.
+
+**Skills relacionadas.** `mandado-seguranca-previdenciario`.

@@ -1,6 +1,6 @@
 ---
 name: ponte-workflow-cumprimento-sentenca
-description: "Workflow pró-segurado de cumprimento de sentença previdenciária, costurando elaboração de cálculos, expedição de RPV ou precatório, IR sobre atrasados, destaque de honorários e impugnação ao cumprimento deficiente do INSS. Use SEMPRE que mencionar workflow cumprimento, pipeline cumprimento, execução previdenciária, RPV precatório, cálculo de atrasados, planilha contadoria, IR atrasados, RRA, deságio JEF, dialeticidade, impugnação cumprimento INSS, descumprimento Tema 1.070, Cecalc Fábrica de Cálculos, destaque honorários, base sucumbencial. Cruza com execucao-cumprimento-previdenciario, impugnacao-cumprimento-concomitantes, peticao-previdenciaria. NÃO use para fase de conhecimento ou recurso de mérito."
+description: "Workflow pró-segurado de cumprimento de sentença previdenciária, costurando elaboração de cálculos, expedição de RPV ou precatório, IR sobre atrasados, destaque de honorários e impugnação ao cumprimento deficiente do INSS. Use SEMPRE que mencionar workflow cumprimento, pipeline cumprimento, execução previdenciária, RPV precatório, cálculo de atrasados, planilha contadoria, IR atrasados, RRA, deságio JEF, dialeticidade, impugnação cumprimento INSS, descumprimento Tema 1.070, Cecalc Fábrica de Cálculos, destaque honorários, base sucumbencial. NÃO use para fase de conhecimento ou recurso de mérito."
 ---
 
 # Workflow Cumprimento de Sentença

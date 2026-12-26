@@ -1,6 +1,6 @@
 ---
 name: base-aluno-aprendiz
-description: "Cômputo do tempo de aluno-aprendiz como tempo de contribuição, com base na Súmula 96 TCU, Súmula 18 TNU, IN 128/2022 e Decreto 4.073/1942. Use SEMPRE que mencionar aluno-aprendiz, tempo de aluno-aprendiz, escola industrial, escola técnica federal, SENAI como aluno-aprendiz, CEFET aluno-aprendiz, escola agrícola federal, ESPCEX, Decreto 4.073/1942, Lei 3.552/1959, Súmula 96 TCU, Súmula 18 TNU, PEDILEF aluno-aprendiz, retribuição pecuniária, Fundo de Caixa Escolar, remuneração aprendiz, cômputo em RPPS, contagem recíproca aluno-aprendiz, certidão ensino técnico federal, prova do período aluno-aprendiz, declaração escolar, histórico escolar federal, Portaria 990/2022, Portaria 1.316/2025. Cruza com cnis-acerto-indicadores, documentos-comprobatorios-in128, peticao-previdenciaria, base-contagem-reciproca-rgps-rpps e precedentes-previdenciarios."
+description: "Cômputo do tempo de aluno-aprendiz como tempo de contribuição, com base na Súmula 96 TCU, Súmula 18 TNU, IN 128/2022 e Decreto 4.073/1942. Use SEMPRE que mencionar aluno-aprendiz, tempo de aluno-aprendiz, escola industrial, escola técnica federal, SENAI como aluno-aprendiz, CEFET aluno-aprendiz, escola agrícola federal, ESPCEX, Decreto 4.073/1942, Lei 3.552/1959, Súmula 96 TCU, Súmula 18 TNU, PEDILEF aluno-aprendiz, retribuição pecuniária, Fundo de Caixa Escolar, remuneração aprendiz, cômputo em RPPS, contagem recíproca aluno-aprendiz, certidão ensino técnico federal, prova do período aluno-aprendiz, declaração escolar, histórico escolar federal, Portaria 990/2022, Portaria 1.316/2025."
 ---
 
 # Tempo de Aluno-Aprendiz
@@ -107,3 +107,5 @@ IBDP, defesa do aluno-aprendiz.
 ## O que NÃO está nesta skill
 
 Contagem recíproca entre regimes está em `base-contagem-reciproca-rgps-rpps`. Tempo militar obrigatório está em `base-servico-militar-obrigatorio`. Tempo rural anterior a 1991 está em `base-tempo-rural-anterior-1991`. Conversão de tempo especial está em `base-tempo-especial-conversao`.
+
+**Skills relacionadas.** `base-cnis-acerto-indicadores`.

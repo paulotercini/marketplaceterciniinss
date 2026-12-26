@@ -1,6 +1,6 @@
 ---
 name: base-professor-regra-transicao-pedagio-ec103
-description: "Regra de transição com pedágio de 100 por cento para professor no RGPS (art. 20 §1º EC 103/2019), idade mínima de 52 anos mulher e 55 anos homem, tempo mínimo de magistério e duplicação do tempo remanescente em 13/11/2019. Use SEMPRE que mencionar pedágio 100 por cento professor, art. 20 §1º EC 103, regra de pedágio professor, idade 52 55 professor, professor próximo da aposentadoria, pedágio duplo tempo faltante, ingresso até 13/11/2019 professor, funções de magistério pedágio, Lei 11.301/2006, ADI 3772 STF, cálculo pedágio professor, tempo remanescente em 2019. Cruza com peticao-previdenciaria, precedentes-previdenciarios, revisao-peticao, aposentadoria-professor-rgps, base-professor-regra-transicao-pontos-ec103 e base-professor-regra-transicao-idade-progressiva-ec103."
+description: "Regra de transição com pedágio de 100 por cento para professor no RGPS (art. 20 §1º EC 103/2019), idade mínima de 52 anos mulher e 55 anos homem, tempo mínimo de magistério e duplicação do tempo remanescente em 13/11/2019. Use SEMPRE que mencionar pedágio 100 por cento professor, art. 20 §1º EC 103, regra de pedágio professor, idade 52 55 professor, professor próximo da aposentadoria, pedágio duplo tempo faltante, ingresso até 13/11/2019 professor, funções de magistério pedágio, Lei 11.301/2006, ADI 3772 STF, cálculo pedágio professor, tempo remanescente em 2019."
 ---
 
 # Regra de Transição com Pedágio de 100 por Cento para Professor
@@ -148,3 +148,5 @@ Para redação, acionar `peticao-previdenciaria`.
 ## O que NÃO está nesta skill
 
 Regra de pontos em `base-professor-regra-transicao-pontos-ec103`. Idade progressiva em `base-professor-regra-transicao-idade-progressiva-ec103`. Direito adquirido em `base-professor-direito-adquirido-ec20`. Educação infantil em `base-professor-educacao-infantil-lei15326`.
+
+**Skills relacionadas.** `precedentes-previdenciarios`, `revisao-peticao`.

@@ -1,6 +1,6 @@
 ---
 name: base-ms-liminar-art7-iii
-description: "Liminar em mandado de segurança previdenciário (art. 7º III Lei 12.016/2009), fumus boni iuris, periculum in mora, requisitos pró-segurado, vedações, impedimentos e rito do agravo contra decisão liminar. Use SEMPRE que mencionar liminar em MS previdenciário, art. 7º III Lei 12.016, fumus boni iuris MS, periculum in mora MS, concessão de liminar INSS, suspensão de liminar, agravo de instrumento MS, revogação de liminar, implantação liminar de benefício, restabelecimento liminar, liminar contra CEAB, liminar contra CRPS, liminar pericial, Súmula 212 STJ cancelada, vedação de compensação tributária, caráter irreversível. Cruza com mandado-seguranca-previdenciario, ms-competencia-autoridade-coatora, base-ms-cabimento-direito-liquido-certo, base-ms-competencia-autoridade-coatora-inss-crps e peticao-previdenciaria."
+description: "Liminar em mandado de segurança previdenciário (art. 7º III Lei 12.016/2009), fumus boni iuris, periculum in mora, requisitos pró-segurado, vedações, impedimentos e rito do agravo contra decisão liminar. Use SEMPRE que mencionar liminar em MS previdenciário, art. 7º III Lei 12.016, fumus boni iuris MS, periculum in mora MS, concessão de liminar INSS, suspensão de liminar, agravo de instrumento MS, revogação de liminar, implantação liminar de benefício, restabelecimento liminar, liminar contra CEAB, liminar contra CRPS, liminar pericial, Súmula 212 STJ cancelada, vedação de compensação tributária, caráter irreversível."
 ---
 
 > Nota da auditoria de citações (25/07/2026). A Súmula 212 STJ foi CANCELADA pela 1ª Seção em 14/09/2022 (PS 375, DJe 19/09/2022). A nota oficial do STJ não registra a ADI 4.296 como causa [NÃO CONFIRMADO] (auditoria 03/10/2026).
@@ -133,3 +133,5 @@ Para tutela em ação ordinária, acionar `base-cpc-tutela-provisoria-previdenci
 ## O que NÃO está nesta skill
 
 Cabimento geral em `base-ms-cabimento-direito-liquido-certo`. Cumprimento em `base-ms-cumprimento-inss`. Decadência em `base-ms-decadencia-omissao-demora`.
+
+**Skills relacionadas.** `mandado-seguranca-previdenciario`.

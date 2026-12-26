@@ -1,6 +1,6 @@
 ---
 name: base-cpc-instrucao-poderes-do-juiz
-description: "Instrução processual e poderes instrutórios do juiz no processo previdenciário pelo CPC, ótica pró-segurado. Use SEMPRE que mencionar produção de prova, instrução processual, direito à prova, art. 369 CPC, poderes instrutórios, prova de ofício, art. 370 CPC, juiz determina prova, apreciação da prova, livre convencimento motivado, art. 371 CPC, prova emprestada, art. 372 CPC, condução do processo, art. 139 CPC, saneamento e organização, art. 357 CPC, pontos controvertidos, delimitação das questões, audiência de saneamento, inspeção judicial, arts. 481 a 484 CPC, ordem de produção de provas. Base para provocar o juiz a determinar a prova decisiva de ofício e organizar a instrução em favor do segurado hipossuficiente. Cruza com base-analise-decisao-tres-eixos, base-cpc-onus-prova-art373, base-cpc-prova-documental-juntada, base-cpc-prova-pericial-arts464-480, base-cpc-nulidades-cerceamento, especificacao-provas, peticao-previdenciaria e revisao-peticao. NÃO use para o mérito do benefício isolado."
+description: "Instrução processual e poderes instrutórios do juiz no processo previdenciário pelo CPC, ótica pró-segurado. Use SEMPRE que mencionar produção de prova, instrução processual, direito à prova, art. 369 CPC, poderes instrutórios, prova de ofício, art. 370 CPC, juiz determina prova, apreciação da prova, livre convencimento motivado, art. 371 CPC, prova emprestada, art. 372 CPC, condução do processo, art. 139 CPC, saneamento e organização, art. 357 CPC, pontos controvertidos, delimitação das questões, audiência de saneamento, inspeção judicial, arts. 481 a 484 CPC, ordem de produção de provas. Base para provocar o juiz a determinar a prova decisiva de ofício e organizar a instrução em favor do segurado hipossuficiente. NÃO use para o mérito do benefício isolado."
 ---
 
 # Instrução e Poderes Instrutórios do Juiz. CPC
@@ -71,3 +71,5 @@ Para requerer provas, acionar `especificacao-provas`.
 ## O que NÃO está nesta skill
 
 O ônus da prova está em `base-cpc-onus-prova-art373`. Documentos e perícia têm skills próprias. O mérito do benefício está nas skills temáticas.
+
+**Skills relacionadas.** `peticao-previdenciaria`, `revisao-peticao`.

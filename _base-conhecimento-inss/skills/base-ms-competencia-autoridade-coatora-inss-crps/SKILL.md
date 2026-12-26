@@ -1,6 +1,6 @@
 ---
 name: base-ms-competencia-autoridade-coatora-inss-crps
-description: "Competência territorial, material e autoridade coatora em mandado de segurança previdenciário contra INSS, CEAB, CEAB-DJ, gerência executiva e CRPS (JR, CAJ, Conselho Pleno). Use SEMPRE que mencionar autoridade coatora INSS, CEAB, Central de Análise de Benefícios, gerente executivo INSS, CRPS autoridade coatora, Junta de Recursos autoridade coatora, Câmara de Julgamento autoridade coatora, Conselho Pleno autoridade coatora, sede funcional, foro do domicílio do impetrante, competência em MS previdenciário, art. 109 §2º CF, Tema 374 STF, Vara Federal Cível, Vara Previdenciária, deslocamento de competência, ato complexo. Cruza com mandado-seguranca-previdenciario, ms-competencia-autoridade-coatora, peticao-previdenciaria e base-ms-cabimento-direito-liquido-certo."
+description: "Competência territorial, material e autoridade coatora em mandado de segurança previdenciário contra INSS, CEAB, CEAB-DJ, gerência executiva e CRPS (JR, CAJ, Conselho Pleno). Use SEMPRE que mencionar autoridade coatora INSS, CEAB, Central de Análise de Benefícios, gerente executivo INSS, CRPS autoridade coatora, Junta de Recursos autoridade coatora, Câmara de Julgamento autoridade coatora, Conselho Pleno autoridade coatora, sede funcional, foro do domicílio do impetrante, competência em MS previdenciário, art. 109 §2º CF, Tema 374 STF, Vara Federal Cível, Vara Previdenciária, deslocamento de competência, ato complexo."
 ---
 
 # Competência e Autoridade Coatora em MS Previdenciário
