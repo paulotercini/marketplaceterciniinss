@@ -2613,7 +2613,6 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 - `avisosDoDia()` não mostra os que começam por "✔ WhatsApp: "; os de falha ("⚠ WhatsApp: ") continuam. Nada é apagado.
 - Teste: f250 (aviso longo inteiro, celular a 390 px, restabelecido fora).
 
-**F1494** (26/12/2026) · v17.07 · Dar seguimento no padrão do Anotar e Fase atual que troca de lista (Paulo, 26.12)
 ## F1495 · Ficha: botão Caso no cartão do processo leva o processo a outro caso do cliente (26.12.2026)
 
 Pedido do Paulo: os cartões do e-SAJ de um cliente estavam no caso de isenção do imposto de renda e eram de outro caso dele (o processo entrou ali por uma mudança de 31/10/2026). O recurso Mover já existia, escondido no Detalhes e só para casos abertos.
@@ -2622,7 +2621,8 @@ Pedido do Paulo: os cartões do e-SAJ de um cliente estavam no caso de isenção
 - O Mover do Detalhes aceita também caso encerrado.
 - moverNumero do protocolo passa a levar o comentário do PAT sem o protocolo no origem_id (protDoAnd, F1451).
 - Prova: `testes/cadastro/f1495.js` (8 itens).
-**F1494** (26/12/2026) · v17.03 · Dar seguimento no padrão do Anotar e Fase atual que troca de lista (Paulo, 26.12)
+
+**F1494** (26/12/2026) · v17.07 · Dar seguimento no padrão do Anotar e Fase atual que troca de lista (Paulo, 26.12)
 - Janela Dar seguimento (Novidades e movimentos): linha Lista com as dez listas e a atual marcada ("atual"); escolher outra move o caso ao Registrar, pela mesma gravação do Mover (`gravarMover`, `mover_para` + fase; a ponte leva ao To Do). Trocar apenas a lista, sem anotação, também registra.
 - Lembrar em: Hoje, Amanhã (`pclTfDias`) e o calendário do mês (`miniCal`) sempre à vista; julgamento e perícia mantêm dia seguinte, véspera e 3 dias úteis antes. Só a pessoa: lembrar hoje (amanhã depois das 20h), como o Anotar. Enter registra.
 - Prazo fatal como no Anotar (F1427): botão que marca a data escolhida; carimbo ⏰ [PRAZO], tarefa de natureza fatal e `marcarTarefaComPrazo`. Saíram o campo de data fatal, o catálogo e o "intimado em"; a data sugerida pelo movimento (tribunal, texto ou catálogo contado em silêncio) vem marcada como Prazo fatal.
