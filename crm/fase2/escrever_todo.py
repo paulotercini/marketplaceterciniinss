@@ -345,7 +345,7 @@ LIMITE = 60     # por rodada: um engano não se espalha pela lista inteira
 
 
 def criar_pedidos(rest, gc, listas_map):
-    """F1486 · o Criar no To Do da tela "Casos sem tarefa no To Do" (decisão do Paulo de 26.12.2026): o caso aberto
+    """F1496 · o Criar no To Do da tela "Casos sem tarefa no To Do" (decisão do Paulo de 26.12.2026): o caso aberto
     sem tarefa ganha a tarefa na lista pedida (casos.criar_todo), com o nome e o CPF no título e a marca "CRM · caso"
     no corpo, que a importação seguinte usa para devolver a tarefa ao mesmo caso. Só o pedido feito por uma pessoa,
     caso a caso; o modo completo (ESCREVER_TODO = 1) segue desligado."""

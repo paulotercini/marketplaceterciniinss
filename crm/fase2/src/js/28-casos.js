@@ -487,7 +487,8 @@ function linhaCaso(k, ia=""){
         <button class="lapis" title="trocar a espécie ou o pedido deste caso" aria-label="trocar a espécie ou o pedido deste caso" onclick="escolherEspecie('${k.id}')">✎</button></div>`}
         <div class="lc-cab"><b class="lc-ben ${(k.especie||k.beneficio||tituloProprio(k))?"":"lc-vazio"}" title="${esc(k.especie?`${k.especie} · `:"")}${esc((k.especie||k.beneficio) ? tituloCaso(k) : tituloProprio(k) || tituloCaso(k))}. Clique na canetinha para trocar">${
           !prev ? esc(tituloProprio(k) || `Caso ${AREAS[areaDe(k)].toLowerCase()}`) : (k.especie||k.beneficio) ? esc(tituloCaso(k)) : tituloProprio(k) ? esc(tituloProprio(k)) : "definir o pedido"}</b></div>
-        <span class="lc5-lugar" title="${esc(dica ? `lista: ${dica}` : "onde o caso está agora")}">${prev ? `Fase atual: <b>${esc(fasesAtivas(k, lugar))}</b>` : esc(lugar)}</span>
+        ${k.fase!=="encerrado" && !ehPreCaso(k) ? `<button type="button" class="lc5-lugar lc5-lista" aria-haspopup="menu" onclick="menuLista(event,'${k.id}')" title="${esc(dica ? `lista: ${dica}. ` : "")}Clique para trocar de lista">${prev ? `Fase atual: <b>${esc(fasesAtivas(k, lugar))}</b>` : esc(lugar)}<span class="lc5-seta" aria-hidden="true">▾</span></button>` /* F1494 · a Fase atual troca de lista (Paulo, 26.12.2026) */
+          : `<span class="lc5-lugar" title="${esc(dica ? `lista: ${dica}` : "onde o caso está agora")}">${prev ? `Fase atual: <b>${esc(fasesAtivas(k, lugar))}</b>` : esc(lugar)}</span>`}
         ${/* F1099 · Gestão do caso no canto direito do cartão, abre números, gestão e ações (pedido do Paulo, 05.12.2026) */""}<button type="button" class="lc-mais lc-dobra lc-gestao-bt" onclick="lcAbrir('${k.id}',${n?0:2})" aria-expanded="${n?"true":"false"}"
           title="${n?"fechar a gestão do caso":"tramitação, números do caso (NB, e-Sisrec, processo judicial), gestão, ações e cadastro"}"><span>Gestão do caso</span>${setaAlca(!n)}</button>
         

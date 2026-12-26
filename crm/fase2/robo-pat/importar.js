@@ -55,7 +55,7 @@ function indexar(D) {
 function casosParecidos(D, clienteId, lista, especie, beneficio) {
   const vivos = (D.casos || []).filter(k => k.cliente_id === clienteId && k.fase !== 'encerrado');
   const mesmaEsp = k => especie && k.especie && String(k.especie).toUpperCase() === String(especie).toUpperCase();
-  // F1486 · o caso do mesmo benefício aberto em OUTRA fase (Judicial, Conselho, Pagamentos) também recebe o protocolo,
+  // F1496 · o caso do mesmo benefício aberto em OUTRA fase (Judicial, Conselho, Pagamentos) também recebe o protocolo,
   // depois de conferido: abrir outro deixava o cliente com dois casos e um deles sem tarefa no To Do
   return [...vivos.filter(k => k.fase === lista && (!especie || !k.especie || mesmaEsp(k))),
           ...vivos.filter(k => k.fase !== lista && !k.pre_caso && (mesmaEsp(k) || mesmoBeneficio(beneficio, k.beneficio)))];

@@ -1,4 +1,4 @@
-// F1486 · CASOS SEM TAREFA NO TO DO (Paulo, 26.12.2026, card "Aprovar tela e correções"): o caso aberto sem tarefa no
+// F1496 · CASOS SEM TAREFA NO TO DO (Paulo, 26.12.2026, card "Aprovar tela e correções"): o caso aberto sem tarefa no
 // Microsoft To Do de cliente com outro caso aberto, ou cujo To Do já foi concluído. Cada linha traz a ação sugerida e os
 // três botões; nada muda sem o clique, e cada um tem conferência e Desfazer. Encerrar nunca é sugerido a caso com prazo,
 // tarefa aberta, perícia ou audiência marcada, honorário em aberto ou processo judicial sem resultado.

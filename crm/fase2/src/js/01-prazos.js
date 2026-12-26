@@ -314,11 +314,19 @@ function agendaPorCaso(){
   if(!_agPorCaso){
     _agPorCaso = new Map();
     queueMicrotask(()=>{ _agPorCaso = null; });   // shortcut: vale a passada síncrona da tela; qualquer espera refaz a conta
-    for(const i of itensAgenda(null)) if(i.k && !_agPorCaso.has(i.k.id)) _agPorCaso.set(i.k.id, i);
+    // F1486 · REGRA ÚNICA DA DATA (Paulo, 25.12.2026: a lista INSS dizia vencido o que o Planejado não tinha). Na transição a
+    // data da linha é o item mais cedo que o Planejado mostra (vencidaDoTodo); o prazo real fora do To Do (exigência, recurso,
+    // mandado de segurança, prazo fatal) fica em avisoPorCaso, com rótulo próprio e sem aparência de vencido
+    _avPorCaso = new Map();
+    for(const i of itensAgenda(null)){ if(!i.k) continue;
+      if(PZ_SO_TODO && !vencidaDoTodo(i)){ if(i.prazo || i.fatal){ const a = _avPorCaso.get(i.k.id); if(!a || i.data<a.data) _avPorCaso.set(i.k.id, i); } continue; }
+      const a = _agPorCaso.get(i.k.id); if(!a || (PZ_SO_TODO && i.data<a.data)) _agPorCaso.set(i.k.id, i); }
   }
   return _agPorCaso;
 }
-const dataQueCobra = ks => ks.map(k=>(agendaPorCaso().get(k.id)||{}).data || k.prazo).filter(Boolean).sort()[0] || "9999";
+let _avPorCaso = new Map();
+const avisoPorCaso = () => (agendaPorCaso(), _avPorCaso);
+const dataQueCobra = ks => ks.map(k=>(agendaPorCaso().get(k.id)||{}).data || (!PZ_SO_TODO && k.prazo)).filter(Boolean).sort()[0] || "9999";
 // chip de prazo estilo semáforo 🚦
 function chipPrazo(prazo, motivo){
   if(!prazo) return "";
@@ -395,6 +403,32 @@ const LISTAS_MOVER=[
   ["🙏 Aposentadorias Futuras","aposentadoria_futura"], ["💵 Pagamentos","pagamento"],
   ["☕ Marcos","outro"],   // F857 · a lista Marcos também recebe tarefa movida
 ];
+// F1494 · o seletor de lista da Fase atual e do Dar seguimento, na ordem pedida pelo Paulo (26.12.2026). Contribuições não é lista
+// do To Do (lá os planos continuam em Aposentadorias Futuras): o caso vai a Aposentadorias Futuras e, sem plano, abre o plano de pagamento
+const LISTA_CONTRIB = "💰 Contribuições";
+const LISTAS_SELETOR = ["🙋 Escritório","🌻 INSS","🖥 Conselho de Recursos","👪 Judicial","☕ Marcos","🙏 Aposentadorias Futuras",
+  "💡 Petições Iniciais",LISTA_CONTRIB,"💵 Pagamentos","🗓 Tarefas com Prazo"];
+const listaReal = l => l===LISTA_CONTRIB ? "🙏 Aposentadorias Futuras" : l;
+const temPlano = k => (D.qualidade||[]).some(q=>q.cliente_id===k.cliente_id && q.ativo!==false);
+const listaNoSeletor = k => { const l = listaDe(k); return l==="🙏 Aposentadorias Futuras" && temPlano(k) ? LISTA_CONTRIB : l; };
+function menuLista(ev, casoId){
+  ev.stopPropagation(); fecharMenuMover();
+  const k=D.casoPorId.get(casoId); if(!k) return; const atual=listaNoSeletor(k), bt=ev.currentTarget;
+  const m=document.createElement("div"); m.id="menu-mover"; m.setAttribute("role","menu"); m.setAttribute("aria-label","Mover o caso para");
+  m.innerHTML=`<div class="mm-tit">Mover para</div>`+LISTAS_SELETOR.map(l=>`<div class="mm-it${l===atual?" atual":""}" role="menuitemradio" aria-checked="${l===atual}" tabindex="-1" data-l="${esc(l)}">${esc(l)}${l===atual?" ✓":""}</div>`).join("");
+  document.body.appendChild(m);
+  const r=bt && bt.getBoundingClientRect ? bt.getBoundingClientRect() : {left:ev.clientX, bottom:ev.clientY};
+  m.style.left=Math.max(8, Math.min(r.left, innerWidth-(m.offsetWidth||240)-8))+"px";
+  m.style.top=Math.max(8, Math.min(r.bottom+4, innerHeight-(m.offsetHeight||320)-8))+"px";
+  const its=[...m.querySelectorAll(".mm-it")];
+  its.forEach(it=>it.onclick=e=>{ e.stopPropagation(); fecharMenuMover(); if(it.dataset.l!==atual) moverCaso(casoId, it.dataset.l); });
+  m.onkeydown=e=>{ const i=its.indexOf(e.target);
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); its[(i+(e.key==="ArrowDown"?1:-1)+its.length)%its.length].focus(); }
+    else if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.target.click(); }
+    else if(e.key==="Escape"){ e.preventDefault(); fecharMenuMover(); bt && bt.focus && bt.focus(); } };
+  (its.find(x=>x.classList.contains("atual"))||its[0]).focus();
+  setTimeout(()=>document.addEventListener("click", fecharMenuMover, {once:true}));
+}
 // F982 · o número da lista segue a regra do To Do: caso aberto com tarefa no To Do, naquela lista. O que existe apenas no CRM
 // (cliente em atendimento, pré-caso, caso sem tarefa no To Do, caso de outra lista) aparece no título do contador
 const LISTA_DA_FASE = Object.fromEntries(LISTAS_MOVER.filter(([,f])=>f!=="outro").map(([l,f])=>[f,l]));
@@ -532,16 +566,23 @@ async function trazerParaHoje(){
   montarSidebar(); render();
 }
 
-async function moverCaso(casoId, lista){
-  const k=D.casoPorId.get(casoId); if(!k || listaDe(k)===lista) return fecharMenuMover();
+// grava antes de mudar a memória: falha não deixa a tela com o caso movido até o F5 (F1494 · também o Dar seguimento)
+async function gravarMover(k, lista){
+  lista = listaReal(lista);
   const fase=(LISTAS_MOVER.find(([l])=>l===lista)||[])[1];
   const limpaEtapa = fase && fase!==k.fase && k.etapa && !etapasAceitas(fase).includes(k.etapa);
-  // grava antes de mudar a memória: falha não deixa a tela com o caso movido até o F5
-  const campos = {mover_para:lista, ...(fase?{fase}:{}), ...(limpaEtapa?{etapa:null}:{})};
-  try{ await patchCaso(casoId, campos); }
-  catch(_){ fecharMenuMover(); return aviso("Não foi possível mover"); }
+  // F1494 · no 🗓 Tarefas com Prazo o caso guarda a lista de onde veio, como no prazo fatal (marcarTarefaComPrazo): a volta sabe o caminho
+  const ronda = lista==="🗓 Tarefas com Prazo" && listaDe(k)!==lista ? {ronda:{...(k.ronda||{}), prazo_de:listaDe(k)}} : {};
+  const campos = {mover_para:lista, ...(fase?{fase}:{}), ...(limpaEtapa?{etapa:null}:{}), ...ronda};
+  await patchCaso(k.id, campos);
   Object.assign(k, campos);
+}
+async function moverCaso(casoId, lista){
+  const k=D.casoPorId.get(casoId); if(!k || listaDe(k)===listaReal(lista)) return fecharMenuMover();
+  try{ await gravarMover(k, lista); }
+  catch(_){ fecharMenuMover(); return aviso("Não foi possível mover"); }
   fecharMenuMover();
+  if(lista===LISTA_CONTRIB && !temPlano(k) && typeof verQualidade==="function") verQualidade(k.cliente_id);
   aviso(`Movido para ${lista} — a sincronização do To Do não desfaz a mudança`);
   montarSidebar(); render();
 }

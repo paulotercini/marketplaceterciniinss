@@ -4093,9 +4093,9 @@ html .timeline.tl-fixos .tl-pz-pill{color:var(--dk-fatal,var(--p-vermelho-19))}
 #pcli .pcl-tt{margin:0 0 6px}
 #pcli .pcl-venc{margin:0 0 8px;font-weight:700;font-size:16px}
 #pcli .pcl-venc.venc{color:var(--p-vermelho-21)}
-:is(#pcli,.esc-v12,.zp-notas) .pcl-dias{display:flex;flex-wrap:wrap;gap:6px}
-:is(#pcli,.esc-v12,.zp-notas) .pcl-dias .esp-it{width:auto;border:1px solid var(--borda,var(--p-cinza-2));border-radius:999px;padding:4px 12px;cursor:pointer}
-:is(#pcli,.esc-v12,.zp-notas) .pcl-dias .esp-it:hover{background:var(--p-ambar-3)}
+:is(#pcli,.esc-v12,.zp-notas,.seg-v2) .pcl-dias{display:flex;flex-wrap:wrap;gap:6px}
+:is(#pcli,.esc-v12,.zp-notas,.seg-v2) .pcl-dias .esp-it{width:auto;border:1px solid var(--borda,var(--p-cinza-2));border-radius:999px;padding:4px 12px;cursor:pointer}
+:is(#pcli,.esc-v12,.zp-notas,.seg-v2) .pcl-dias .esp-it:hover{background:var(--p-ambar-3)}
 @media (min-width:1100px){body.pcli-aberto main.meio{margin-right:460px}}
 #pcli .mcal{max-width:none}
 /* F1384 · o calendário abre pelo Outra também no computador (painel mostra mais sem rolar) */
@@ -4949,7 +4949,7 @@ html .tl-tarefa .tf-prog{padding-left:calc(10px + 26px * var(--ponta-k));padding
 :is(#painel-prazo,#painel-prazo-esq) .zl-acoes button{padding-left:calc(8px + 26px * var(--ponta-k));padding-right:calc(8px + 26px * var(--ponta-k))}
 html[data-tema="v10"] .caso-esq .lc-gestao .chip-acomp{padding-left:calc(8px + 20px * var(--ponta-k));padding-right:calc(8px + 20px * var(--ponta-k))}
 html[data-tema="v10"] .esc-v12 .esc-pnl .esc-pill{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
-:is(#pcli,.esc-v12,.zp-notas) .pcl-dias .esp-it{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
+:is(#pcli,.esc-v12,.zp-notas,.seg-v2) .pcl-dias .esp-it{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
 html[data-tema="v10"] .cx-topo .lc5-grade>.lc-conferir{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
 .conf-ficha{padding-left:calc(8px + 28px * var(--ponta-k));padding-right:calc(8px + 28px * var(--ponta-k))}
 .conf-rot{padding-left:calc(6px + 20px * var(--ponta-k));padding-right:calc(6px + 20px * var(--ponta-k))}
@@ -5648,5 +5648,21 @@ html[data-tema] #conteudo-meio .mtf-l.pcli-on{background:var(--azul-fundo)}
 .mtf-f .mtf-u{border:0;border-top:1px solid var(--borda);border-radius:0}
 .mtf-mais{font-size:13px;color:var(--cinza);padding:4px 16px}
 #pcli .mtf-exc{display:block;margin:4px 0 16px 12px;min-height:var(--ctl)}
+/* F1485 · o aviso do Meu Dia aparece inteiro, com quebra de linha, no computador e no celular */
+html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha .ag-txt{white-space:normal;overflow:visible;display:block;-webkit-line-clamp:unset}
+html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400}
+/* F1494 · Dar seguimento no padrão do Anotar: Lista, Lembrar em (Hoje, Amanhã e o mês) e Prazo fatal */
+.seg-v2 .seg-lin{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin:8px 0 0}
+.seg-v2 .seg-lin .cap-perg{padding-top:6px}
+.seg-v2 .pcl-dias{flex:1 1 60%;min-width:0}
+.seg-v2 .seg-lin .mcal{flex-basis:100%;max-width:280px;margin-left:0}
+.seg-v2 .seg-atual{font-size:12px;color:var(--cinza)}
+.seg-v2 .esp-it.on .seg-atual{color:inherit}
+.seg-v2 .seg-fatal.on{background:var(--p-vermelho-2);color:var(--p-vermelho-20)}
+.lc5-lugar.lc5-lista{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+@media (hover:hover){.lc5-lugar.lc5-lista:hover b{text-decoration:underline}}
+.lc5-lugar.lc5-lista:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+.lc5-seta{font-size:12px;opacity:.7}
+#menu-mover .mm-it.atual{font-weight:600}
 </style>
 </head>

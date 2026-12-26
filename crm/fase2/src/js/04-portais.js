@@ -152,7 +152,7 @@ function dbBotoes(k, aba, dig, sis, fim="", sub=""){
   const tela = aba==="inss" ? "Ver a tela do requerimento no PAT" : aba==="crps" ? "Ver a tela do recurso no e-SISREC" : "";
   const det = b(`dbPainel('${escJs(pk)}','det')`, "Detalhes", "Ver os dados do processo e corrigir o cartão", "", ab==="det");
   const pn = ab==="exp" && exp ? dbExpedientes(k, x) : ab==="det" ? (aba==="cnj" ? dbDetalhes(k, x) : corDetalhesAdm(k, aba, x)) + corPainel(k, aba, x, sub) : "";
-  return `<div class="db-bts">${b(`lerProcesso('${k.id}','${aba}',${i})`, "Ler", "Ler o processo inteiro", "pri")}${tela ? b(`telaDoProcesso('${k.id}','${aba}',${i})`, "Tela", tela) : ""}${exp ? b(`dbPainel('${escJs(pk)}','exp')`, "Expedientes", "Ver os expedientes do PJe", "", ab==="exp") : ""}${det}${b(`baixarProcesso('${k.id}','${aba}',${i})`, "Baixar", aba==="cnj" && exp ? "Baixar o processo inteiro e os atos de comunicação do PJe (.zip)" : "Baixar o processo inteiro (.zip)")}${b(`claudeDoProcesso('${k.id}','${aba}',${i})`, "Claude", "Pedir ao Claude sobre o processo")}${fim}</div>${pn}`;
+  return `<div class="db-bts">${b(`lerProcesso('${k.id}','${aba}',${i})`, "Ler", "Ler o processo inteiro", "pri")}${tela ? b(`telaDoProcesso('${k.id}','${aba}',${i})`, "Tela", tela) : ""}${exp ? b(`dbPainel('${escJs(pk)}','exp')`, "Expedientes", "Ver os expedientes do PJe", "", ab==="exp") : ""}${det}${x.d===dig && corPodeLevar(k) ? b(`corMover('${k.id}','${aba}','${escJs(x.d)}')`, "Caso", "Levar este processo, com os andamentos, a outro caso do cliente") : ""}${b(`baixarProcesso('${k.id}','${aba}',${i})`, "Baixar", aba==="cnj" && exp ? "Baixar o processo inteiro e os atos de comunicação do PJe (.zip)" : "Baixar o processo inteiro (.zip)")}${b(`claudeDoProcesso('${k.id}','${aba}',${i})`, "Claude", "Pedir ao Claude sobre o processo")}${fim}</div>${pn}`;
 }
 function dbExpedientes(k, x){
   const vs = expedientesDe(k, x.d);
@@ -529,7 +529,7 @@ function renderBase(){
   if(visao==="portais") return souAdmin() ? renderPortais() : renderMeuDia();   // F989
   if(visao==="config") return souAdmin() ? renderConfig() : renderMeuDia();
   if(visao==="auditoria") return souAdmin() ? renderAuditoria() : renderMeuDia();
-  if(visao==="semtodo") return souAdmin() ? renderSemTodo() : renderMeuDia();   // F1486
+  if(visao==="semtodo") return souAdmin() ? renderSemTodo() : renderMeuDia();   // F1496
   if(visao==="parcerias") return renderParcerias();
   if(visao==="marketing") return renderMarketing();
 

@@ -6,7 +6,7 @@
 // atribuições — e junta protocolos, nups, blocos do recurso e marcadores.
 // Campo do destino preenchido à mão NUNCA é sobrescrito (só o vazio herda).
 //
-// O incorporado vira casca encerrada (F1486: também o nascido no CRM/PAT, que
+// O incorporado vira casca encerrada (F1496: também o nascido no CRM/PAT, que
 // antes era apagado e perdia o Desfazer); a do To Do não volta a abrir, porque
 // a marca "fundido" faz a sincronização mantê-la encerrada.
 function janelaFundir(destinoId){
@@ -140,7 +140,7 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
     body:JSON.stringify({caso_id:destinoId, autor_id:eu.id,
       texto:`⇄ Fundido: "${tituloCaso(a)}" (${listaDe(a)!=="—"?listaDe(a):NOME_FASE[a.fase]||""}) foi incorporado a este caso — é a continuação do mesmo pedido.`})}).catch(()=>{});
 
-  // o incorporado vira casca encerrada, venha do To Do ou do CRM (F1486: apagar o do CRM tirava o Desfazer da fusão)
+  // o incorporado vira casca encerrada, venha do To Do ou do CRM (F1496: apagar o do CRM tirava o Desfazer da fusão)
   {
     // F220 · a marca "fundido" faz a sincronização manter a casca encerrada
     const agora=new Date().toISOString();
@@ -463,7 +463,7 @@ async function moverNumero(tipo, d, deId, paraId, opts={}){
     cPara.protocolos = [...new Set([...(para.protocolos||[]), d])]; mPara[`add:prot:${d}`] = {de:deId, por:eu.id, em:agora};
     // F374 · a tela do PAT do protocolo vai junto
     if(de.pat && de.pat[d]){ const {[d]:tela, ...resto} = de.pat; cDe.pat = resto; cPara.pat = {...(para.pat||{}), [d]: tela}; }
-    ands = (D._andsFicha||[]).filter(a=>a.caso_id===deId && a.origem==="pat" && String(a.origem_id||"").includes(":"+d));
+    ands = (D._andsFicha||[]).filter(a=>a.caso_id===deId && a.origem==="pat" && protDoAnd(de, a)===d);   // F1495 · o comentário do PAT sem o protocolo no origem_id também vai
   } else if(tipo==="nup"){
     const bloco = crpsBlocos(de).find(b=>soDig(b.nup)===d);
     Object.assign(cDe, {crps_nups:crpsNups(de).filter(n=>n!==d), crps_nup:null, crps:crpsBlocos(de).filter(b=>soDig(b.nup)!==d)});

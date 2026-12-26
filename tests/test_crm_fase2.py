@@ -1544,7 +1544,7 @@ def test_mover_sem_lista_de_origem_nao_toca_em_nada(monkeypatch):
     assert patches == [] and gc.chamadas == []
 
 
-def test_f1486_criar_no_todo_cria_a_tarefa_pedida_e_limpa_o_pedido():
+def test_f1496_criar_no_todo_cria_a_tarefa_pedida_e_limpa_o_pedido():
     patches, gc = [], _GCM()
     caso = {"id": "abcd1234-0000", "titulo": "Cliente Teste", "prazo": None, "criar_todo": {"lista": "👪 Judicial"},
             "clientes": {"nome": "Cliente Teste", "cpf": "00000000000"}}

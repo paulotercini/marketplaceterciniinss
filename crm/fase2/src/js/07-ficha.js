@@ -366,7 +366,7 @@ function linhaMencaoDia(m){
   return `<div class="cartao ag-linha"${c?` data-cli="${c.id}"`:""}>
     <span class="ag-slot"><button class="check" data-menc-lida="${m.id}" aria-label="marcar como lida" title="lido: sai do Meu Dia"></button></span>
     <span class="ag-data${d===hj?" hoje":""}">${d===hj?"hoje":`${d.slice(8,10)}/${d.slice(5,7)}`}</span>
-    <div class="ag-txt"><b>${esc(c?c.nome:"Aviso")}</b><span class="ag-res"> · ${de?`${esc(de.nome.split(" ")[0])}: `:""}${esc(resumoAgenda(m.texto, eu)||m.texto||"")}</span></div>
+    <div class="ag-txt"><b>${esc(c?c.nome:"Aviso")}</b><span class="md-av-txt">${de?`${esc(de.nome.split(" ")[0])}: `:""}${esc(m.texto||"")}</span></div>
     <span class="acoes">${m.conversa_id?`<button class="btn-mini" onclick="event.stopPropagation();abrirConversaDaMencao('${m.conversa_id}')">Conversa</button>`:""}${estrelaDaLinha(k, null, c)}</span>
   </div>`;
 }
@@ -374,7 +374,7 @@ function linhaMencaoDia(m){
 // F1483 · quem não tem Meu Dia (níveis 0 e 2) vê os avisos no alto de Minhas Tarefas
 const visaoAvisos = () => (visaoColab() && !listasDoColab().includes("meudia")) ? "particulares" : "meudia";
 function avisosDoDia(){
-  const ms = (D.mencoes||[]).filter(m=>MENC_MANTIDA.test(m.texto||""));
+  const ms = (D.mencoes||[]).filter(m=>MENC_MANTIDA.test(m.texto||"") && !/^✔ WhatsApp: /.test(m.texto||""));   // F1485 · o WhatsApp restabelecido não entra
   return ms.length ? `<section class="md-avisos" aria-label="Avisos"><h3 class="secao">Avisos <span class="pl-n">${ms.length}</span></h3>${ms.slice(0,30).map(linhaMencaoDia).join("")}</section>` : "";
 }
 // F378 · O PLANEJADO JUNTA AS VISÕES DE DATA (decisão do Paulo, 02.11.2026): Calendário, Perícias & Audiências e Tarefas com

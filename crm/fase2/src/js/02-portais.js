@@ -12,7 +12,7 @@ function montarConta(){
   const op = (acao, rot, sub="") => `<button role="menuitem" data-conta="${acao}">${rot}${sub?`<small>${sub}</small>`:""}</button>`;
   m.innerHTML = (souAdmin() ? op("sync", syncRodando?"Sincronizando…":"Sincronizar", quando?`To Do ${quando}`:"To Do")
       + op("auditoria","Auditoria To Do", (r=>r?`${r.total} diferença(s) em ${fmtTS(r.em)}`:"")(resumoAuditoria()))
-      + op("semtodo","Casos sem tarefa no To Do", (n=>n?`${n} caso(s) a decidir`:"nenhum")(contaSemTodo()))   // F1486
+      + op("semtodo","Casos sem tarefa no To Do", (n=>n?`${n} caso(s) a decidir`:"nenhum")(contaSemTodo()))   // F1496
       + (d=>d && !d.desfeito && (d.itens||[]).length ? op("desfazeraud", "Desfazer a correção da auditoria", `${d.itens.length} item(ns) em ${fmtTS(d.rodada)}`) : "")(audDesfazer())   // F1072
       + op("trava", "Liberar a criação de casos hoje", travaResumo())   // T2 · TDO-02: a trava da sincronização se libera aqui
       + op("config","Configurações") + `<hr>` : "")
@@ -775,7 +775,7 @@ function indexar(D) {
 function casosParecidos(D, clienteId, lista, especie, beneficio) {
   const vivos = (D.casos || []).filter(k => k.cliente_id === clienteId && k.fase !== 'encerrado');
   const mesmaEsp = k => especie && k.especie && String(k.especie).toUpperCase() === String(especie).toUpperCase();
-  // F1486 · o caso do mesmo benefício aberto em OUTRA fase (Judicial, Conselho, Pagamentos) também recebe o protocolo,
+  // F1496 · o caso do mesmo benefício aberto em OUTRA fase (Judicial, Conselho, Pagamentos) também recebe o protocolo,
   // depois de conferido: abrir outro deixava o cliente com dois casos e um deles sem tarefa no To Do
   return [...vivos.filter(k => k.fase === lista && (!especie || !k.especie || mesmaEsp(k))),
           ...vivos.filter(k => k.fase !== lista && !k.pre_caso && (mesmaEsp(k) || mesmoBeneficio(beneficio, k.beneficio)))];
