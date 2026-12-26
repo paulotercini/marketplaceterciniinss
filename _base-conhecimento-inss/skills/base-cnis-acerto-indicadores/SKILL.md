@@ -235,7 +235,7 @@ Cruzar com `tema-1124-instrucao-administrativa`.
 **Anexo I-E.** Acerto específico (variável).
 **Anexo I-F.** Acerto específico (variável).
 
-Detalhamento operacional dos RAC em `references/RAC-FORMULARIOS-2026.md`.
+Texto dos anexos na IN 128/2022, consultada no MCP `normas`.
 
 ## CRUZAMENTO COM OUTRAS SKILLS
 
