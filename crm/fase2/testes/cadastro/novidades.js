@@ -97,10 +97,11 @@ FIX.andamentos.push({ id: NOV, caso_id: CASO1, origem: "pat", origem_id: "novtes
   conf("os atalhos véspera / dia seguinte existem",
     await p.evaluate(() => [...document.querySelectorAll(".modal-cx .btn-mini")]
       .filter(b => /véspera|dia seguinte/.test(b.textContent)).length >= 2));
-  conf("a linha ⏰ PRAZO existe", await p.evaluate(() => !!document.getElementById("seg-prazo")));
+  conf("o botão Prazo fatal existe", await p.evaluate(() => !!document.getElementById("seg-fatal")));
 
-  // 4) preencher o PRAZO e registrar: anotação [PRAZO] + caso para 🗓
-  await p.fill("#seg-prazo", iso(dPrazo));
+  // 4) escolher a data, marcar Prazo fatal e registrar: anotação [PRAZO] + caso para 🗓 (F1494)
+  await p.evaluate(d => segData(d, true), iso(dPrazo));
+  await p.click("#seg-fatal");
   escritos.length = 0;
   await p.click('.modal-cx button:has-text("Registrar")');
   await p.waitForTimeout(800);

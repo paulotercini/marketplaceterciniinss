@@ -2613,3 +2613,10 @@ Pedido do Paulo: os cartões do e-SAJ de um cliente estavam no caso de isenção
 - O Mover do Detalhes aceita também caso encerrado.
 - moverNumero do protocolo passa a levar o comentário do PAT sem o protocolo no origem_id (protDoAnd, F1451).
 - Prova: `testes/cadastro/f1495.js` (8 itens).
+**F1494** (26/12/2026) · v17.03 · Dar seguimento no padrão do Anotar e Fase atual que troca de lista (Paulo, 26.12)
+- Janela Dar seguimento (Novidades e movimentos): linha Lista com as dez listas e a atual marcada ("atual"); escolher outra move o caso ao Registrar, pela mesma gravação do Mover (`gravarMover`, `mover_para` + fase; a ponte leva ao To Do). Trocar apenas a lista, sem anotação, também registra.
+- Lembrar em: Hoje, Amanhã (`pclTfDias`) e o calendário do mês (`miniCal`) sempre à vista; julgamento e perícia mantêm dia seguinte, véspera e 3 dias úteis antes. Só a pessoa: lembrar hoje (amanhã depois das 20h), como o Anotar. Enter registra.
+- Prazo fatal como no Anotar (F1427): botão que marca a data escolhida; carimbo ⏰ [PRAZO], tarefa de natureza fatal e `marcarTarefaComPrazo`. Saíram o campo de data fatal, o catálogo e o "intimado em"; a data sugerida pelo movimento (tribunal, texto ou catálogo contado em silêncio) vem marcada como Prazo fatal.
+- Fase atual do cartão do caso vira botão (`menuLista`) com as listas na ordem pedida: Escritório, INSS, Conselho de Recursos, Judicial, Marcos, Aposentadorias Futuras, Petições Iniciais, Contribuições, Pagamentos, Tarefas com Prazo. Contribuições não é lista do To Do: o caso vai a Aposentadorias Futuras e, sem plano, abre o plano de pagamento. Ir a Tarefas com Prazo guarda `ronda.prazo_de` (a lista de volta), sem mexer no prazo fatal nem nas anotações.
+- Dica (`#dica`) escondida volta a 0,0: não causa rolagem lateral ao estreitar a tela.
+- Testes: f1494 (novo, computador e celular); novidades, prazo159 e f190 passaram ao botão Prazo fatal; f1476 isenta a Fase atual (selo de 20 px).

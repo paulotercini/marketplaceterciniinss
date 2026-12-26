@@ -2,8 +2,10 @@
 function atualizarFraseSeg(){
   const el=document.getElementById("seg-frase"); if(!el||!segAberto) return;
   const v=id=>{const e=document.getElementById(id);return e?e.value:"";};
-  el.innerHTML = fraseAcao({quem:[...segAberto.quem], lembrar:v("seg-data"), prazo:v("seg-prazo")})
-    .replace("registra a anotação","registra a anotação no caso");
+  const mv = segAberto.lista && segAberto.lista!==segAberto.listaAtual;
+  el.innerHTML = fraseAcao({quem:[...segAberto.quem], lembrar:v("seg-data"), prazo:segAberto.fatal ? v("seg-data") : ""})
+    .replace("registra a anotação","registra a anotação no caso")
+    .replace(/\.$/, mv ? `; move o caso para <b>${esc(segAberto.lista)}</b>.` : ".");
 }
 
 // os passos marcados do roteiro viram andamento + tarefa, na ordem em que o
@@ -80,8 +82,9 @@ async function gravarRoteiroPericia(s){
 async function salvarSeguimento(){
   const s = segAberto; if(!s) return;
   let nota = (document.getElementById("seg-txt")||{}).value?.trim()||"";
-  const dia = (document.getElementById("seg-data")||{}).value||"";
-  const prazo = (document.getElementById("seg-prazo")||{}).value||"";
+  let dia = (document.getElementById("seg-data")||{}).value||"";
+  // F1494 · Prazo fatal marca a data escolhida (F1427): a tarefa nasce de natureza fatal nessa data
+  const prazo = s.fatal ? dia : "";
   const agendar = s.ev && (document.getElementById("seg-evt")||{}).checked;
   const pessoas = [...s.quem];
   // F40 · prazo processual direto da novidade: a anotação nasce prefixada
@@ -90,9 +93,11 @@ async function salvarSeguimento(){
   const carimbo = carimboCatalogo("seg", prazo);
   if(prazo && !nota && !carimbo) nota = "Prazo processual anotado a partir da novidade do portal.";
   if(prazo) nota = `⏰ [PRAZO ${fmt(prazo)}] ${carimbo}${nota}`.trim();
-  if(!nota && !agendar && !s.prep) return aviso("Escreva a anotação — ou marque o agendamento");
-  if(pessoas.length && !dia) return aviso("Tarefa para alguém precisa de data — escolha quando lembrar");
-  if(pessoas.length && !nota) return aviso("Tarefa para alguém precisa da anotação do que fazer");
+  const mudaLista = !!s.lista && s.lista!==s.listaAtual;   // F1494 · trocar de lista sem anotar também registra
+  if(!nota && !agendar && !s.prep && !mudaLista) return aviso("Escreva a anotação — ou marque o agendamento");
+  // F1494 · como o Anotar: só a pessoa, lembrar hoje (amanhã depois das 20h)
+  if(pessoas.length && !dia) dia = pclPaDataPadrao();
+  if(pessoas.length && !nota && !mudaLista) return aviso("Tarefa para alguém precisa da anotação do que fazer");
   // sem pessoa mas com data: o lembrete é de quem registrou (regra da casa)
   const alvos = pessoas.length ? pessoas : (dia && nota ? [eu.id] : []);
   // F160 · o revisor entra na mesma data, com o papel marcado
@@ -107,9 +112,12 @@ async function salvarSeguimento(){
           publico:false, ...(s.andId?{responde_a:s.andId}:{})})})||[];
       feito.push("anotado");
     }
+    // F1494 · a lista escolhida antes do prazo fatal: o 🗓 Tarefas com Prazo guarda a nova lista como a de volta
+    const k = D.casoPorId.get(s.casoId);
+    if(k && mudaLista){ await gravarMover(k, s.lista); feito.push(`movido para ${s.lista}`); }
     if(prazo){ await marcarTarefaComPrazo(s.casoId, prazo); feito.push(`⏰ prazo ${fmt(prazo)}`); }
-    if(alvos.length && novo) await criarTarefasDe(novo.id, s.casoId, alvos, revisor, dia);
-    if(alvos.length) feito.push(`tarefa ${fmt(dia)} (${alvos.map(id=>(D.colPorId.get(id)||{}).inicial||"?").join(",")}${
+    if(alvos.length && novo) await criarTarefasDe(novo.id, s.casoId, alvos, revisor, dia, prazo ? "fatal" : undefined);
+    if(alvos.length && novo) feito.push(`tarefa ${fmt(dia)} (${alvos.map(id=>(D.colPorId.get(id)||{}).inicial||"?").join(",")}${
       revisor && !alvos.includes(revisor) ? ` · ${(D.colPorId.get(revisor)||{}).inicial||"?"} revisa` : ""})`);
     if(agendar && !evJaAgendado(s.casoId, s.ev.data)){
       // F71 · a obs guarda o trecho de origem: auditável, e o banner 🕵️ do
@@ -128,6 +136,7 @@ async function salvarSeguimento(){
     if(s.andId && novo) (segNovidades.get(s.andId)||segNovidades.set(s.andId,[]).get(s.andId)).push(novo);
     if(s.deNovidade && s.andId) await marcarLidas([s.andId]);
     fecharCaixa(); segAberto=null;
+    if(k && mudaLista && s.lista===LISTA_CONTRIB && !temPlano(k) && typeof verQualidade==="function") verQualidade(k.cliente_id);
     plim(); aviso(`✔ Seguimento: ${feito.join(" · ")}`, false);
     montarSidebar();
     if(clienteAberto) abrirFicha(clienteAberto); else render();

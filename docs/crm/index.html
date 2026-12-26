@@ -7190,9 +7190,9 @@ html .timeline.tl-fixos .tl-pz-pill{color:var(--dk-fatal,var(--p-vermelho-19))}
 #pcli .pcl-tt{margin:0 0 6px}
 #pcli .pcl-venc{margin:0 0 8px;font-weight:700;font-size:16px}
 #pcli .pcl-venc.venc{color:var(--p-vermelho-21)}
-:is(#pcli,.esc-v12,.zp-notas) .pcl-dias{display:flex;flex-wrap:wrap;gap:6px}
-:is(#pcli,.esc-v12,.zp-notas) .pcl-dias .esp-it{width:auto;border:1px solid var(--borda,var(--p-cinza-2));border-radius:999px;padding:4px 12px;cursor:pointer}
-:is(#pcli,.esc-v12,.zp-notas) .pcl-dias .esp-it:hover{background:var(--p-ambar-3)}
+:is(#pcli,.esc-v12,.zp-notas,.seg-v2) .pcl-dias{display:flex;flex-wrap:wrap;gap:6px}
+:is(#pcli,.esc-v12,.zp-notas,.seg-v2) .pcl-dias .esp-it{width:auto;border:1px solid var(--borda,var(--p-cinza-2));border-radius:999px;padding:4px 12px;cursor:pointer}
+:is(#pcli,.esc-v12,.zp-notas,.seg-v2) .pcl-dias .esp-it:hover{background:var(--p-ambar-3)}
 @media (min-width:1100px){body.pcli-aberto main.meio{margin-right:460px}}
 #pcli .mcal{max-width:none}
 /* F1384 · o calendário abre pelo Outra também no computador (painel mostra mais sem rolar) */
@@ -8046,7 +8046,7 @@ html .tl-tarefa .tf-prog{padding-left:calc(10px + 26px * var(--ponta-k));padding
 :is(#painel-prazo,#painel-prazo-esq) .zl-acoes button{padding-left:calc(8px + 26px * var(--ponta-k));padding-right:calc(8px + 26px * var(--ponta-k))}
 html[data-tema="v10"] .caso-esq .lc-gestao .chip-acomp{padding-left:calc(8px + 20px * var(--ponta-k));padding-right:calc(8px + 20px * var(--ponta-k))}
 html[data-tema="v10"] .esc-v12 .esc-pnl .esc-pill{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
-:is(#pcli,.esc-v12,.zp-notas) .pcl-dias .esp-it{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
+:is(#pcli,.esc-v12,.zp-notas,.seg-v2) .pcl-dias .esp-it{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
 html[data-tema="v10"] .cx-topo .lc5-grade>.lc-conferir{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
 .conf-ficha{padding-left:calc(8px + 28px * var(--ponta-k));padding-right:calc(8px + 28px * var(--ponta-k))}
 .conf-rot{padding-left:calc(6px + 20px * var(--ponta-k));padding-right:calc(6px + 20px * var(--ponta-k))}
@@ -8748,9 +8748,21 @@ html[data-tema] #conteudo-meio .mtf-l.pcli-on{background:var(--azul-fundo)}
 /* F1485 · o aviso do Meu Dia aparece inteiro, com quebra de linha, no computador e no celular */
 html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha .ag-txt{white-space:normal;overflow:visible;display:block;-webkit-line-clamp:unset}
 html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400}
+/* F1494 · Dar seguimento no padrão do Anotar: Lista, Lembrar em (Hoje, Amanhã e o mês) e Prazo fatal */
+.seg-v2 .seg-lin{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin:8px 0 0}
+.seg-v2 .seg-lin .cap-perg{padding-top:6px}
+.seg-v2 .pcl-dias{flex:1 1 60%;min-width:0}
+.seg-v2 .seg-lin .mcal{flex-basis:100%;max-width:280px;margin-left:0}
+.seg-v2 .seg-atual{font-size:12px;color:var(--cinza)}
+.seg-v2 .esp-it.on .seg-atual{color:inherit}
+.seg-v2 .seg-fatal.on{background:var(--p-vermelho-2);color:var(--p-vermelho-20)}
+.lc5-lugar.lc5-lista{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+@media (hover:hover){.lc5-lugar.lc5-lista:hover b{text-decoration:underline}}
+.lc5-lugar.lc5-lista:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+.lc5-seta{font-size:12px;opacity:.7}
+#menu-mover .mm-it.atual{font-weight:600}
 </style>
 </head>
-
 <body>
 <a class="pular-conteudo" href="#principal">Ir para o conteúdo</a>   <!-- VIS-46 · salto para quem navega pelo teclado -->
 
@@ -8780,7 +8792,7 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-s
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.02</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.03</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -10462,7 +10474,7 @@ function dicaEsconder(){
   clearTimeout(_dica.t);
   const a = _dica.alvo; _dica.alvo = null;
   if(a && a.dataset.dica != null){ a.setAttribute("title", a.dataset.dica); delete a.dataset.dica; a.removeAttribute("aria-describedby"); }
-  if(_dica.el) _dica.el.classList.remove("on");
+  if(_dica.el){ _dica.el.classList.remove("on"); Object.assign(_dica.el.style, {left:"0px", top:"0px"}); }   // F1494 · escondida, não fica além da borda (rolagem lateral ao girar a tela)
 }
 function dicaMostrar(a){
   const txt = (a.getAttribute("title")||"").trim();
@@ -10909,6 +10921,32 @@ const LISTAS_MOVER=[
   ["🙏 Aposentadorias Futuras","aposentadoria_futura"], ["💵 Pagamentos","pagamento"],
   ["☕ Marcos","outro"],   // F857 · a lista Marcos também recebe tarefa movida
 ];
+// F1494 · o seletor de lista da Fase atual e do Dar seguimento, na ordem pedida pelo Paulo (26.12.2026). Contribuições não é lista
+// do To Do (lá os planos continuam em Aposentadorias Futuras): o caso vai a Aposentadorias Futuras e, sem plano, abre o plano de pagamento
+const LISTA_CONTRIB = "💰 Contribuições";
+const LISTAS_SELETOR = ["🙋 Escritório","🌻 INSS","🖥 Conselho de Recursos","👪 Judicial","☕ Marcos","🙏 Aposentadorias Futuras",
+  "💡 Petições Iniciais",LISTA_CONTRIB,"💵 Pagamentos","🗓 Tarefas com Prazo"];
+const listaReal = l => l===LISTA_CONTRIB ? "🙏 Aposentadorias Futuras" : l;
+const temPlano = k => (D.qualidade||[]).some(q=>q.cliente_id===k.cliente_id && q.ativo!==false);
+const listaNoSeletor = k => { const l = listaDe(k); return l==="🙏 Aposentadorias Futuras" && temPlano(k) ? LISTA_CONTRIB : l; };
+function menuLista(ev, casoId){
+  ev.stopPropagation(); fecharMenuMover();
+  const k=D.casoPorId.get(casoId); if(!k) return; const atual=listaNoSeletor(k), bt=ev.currentTarget;
+  const m=document.createElement("div"); m.id="menu-mover"; m.setAttribute("role","menu"); m.setAttribute("aria-label","Mover o caso para");
+  m.innerHTML=`<div class="mm-tit">Mover para</div>`+LISTAS_SELETOR.map(l=>`<div class="mm-it${l===atual?" atual":""}" role="menuitemradio" aria-checked="${l===atual}" tabindex="-1" data-l="${esc(l)}">${esc(l)}${l===atual?" ✓":""}</div>`).join("");
+  document.body.appendChild(m);
+  const r=bt && bt.getBoundingClientRect ? bt.getBoundingClientRect() : {left:ev.clientX, bottom:ev.clientY};
+  m.style.left=Math.max(8, Math.min(r.left, innerWidth-(m.offsetWidth||240)-8))+"px";
+  m.style.top=Math.max(8, Math.min(r.bottom+4, innerHeight-(m.offsetHeight||320)-8))+"px";
+  const its=[...m.querySelectorAll(".mm-it")];
+  its.forEach(it=>it.onclick=e=>{ e.stopPropagation(); fecharMenuMover(); if(it.dataset.l!==atual) moverCaso(casoId, it.dataset.l); });
+  m.onkeydown=e=>{ const i=its.indexOf(e.target);
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); its[(i+(e.key==="ArrowDown"?1:-1)+its.length)%its.length].focus(); }
+    else if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.target.click(); }
+    else if(e.key==="Escape"){ e.preventDefault(); fecharMenuMover(); bt && bt.focus && bt.focus(); } };
+  (its.find(x=>x.classList.contains("atual"))||its[0]).focus();
+  setTimeout(()=>document.addEventListener("click", fecharMenuMover, {once:true}));
+}
 // F982 · o número da lista segue a regra do To Do: caso aberto com tarefa no To Do, naquela lista. O que existe apenas no CRM
 // (cliente em atendimento, pré-caso, caso sem tarefa no To Do, caso de outra lista) aparece no título do contador
 const LISTA_DA_FASE = Object.fromEntries(LISTAS_MOVER.filter(([,f])=>f!=="outro").map(([l,f])=>[f,l]));
@@ -11046,16 +11084,23 @@ async function trazerParaHoje(){
   montarSidebar(); render();
 }
 
-async function moverCaso(casoId, lista){
-  const k=D.casoPorId.get(casoId); if(!k || listaDe(k)===lista) return fecharMenuMover();
+// grava antes de mudar a memória: falha não deixa a tela com o caso movido até o F5 (F1494 · também o Dar seguimento)
+async function gravarMover(k, lista){
+  lista = listaReal(lista);
   const fase=(LISTAS_MOVER.find(([l])=>l===lista)||[])[1];
   const limpaEtapa = fase && fase!==k.fase && k.etapa && !etapasAceitas(fase).includes(k.etapa);
-  // grava antes de mudar a memória: falha não deixa a tela com o caso movido até o F5
-  const campos = {mover_para:lista, ...(fase?{fase}:{}), ...(limpaEtapa?{etapa:null}:{})};
-  try{ await patchCaso(casoId, campos); }
-  catch(_){ fecharMenuMover(); return aviso("Não foi possível mover"); }
+  // F1494 · no 🗓 Tarefas com Prazo o caso guarda a lista de onde veio, como no prazo fatal (marcarTarefaComPrazo): a volta sabe o caminho
+  const ronda = lista==="🗓 Tarefas com Prazo" && listaDe(k)!==lista ? {ronda:{...(k.ronda||{}), prazo_de:listaDe(k)}} : {};
+  const campos = {mover_para:lista, ...(fase?{fase}:{}), ...(limpaEtapa?{etapa:null}:{}), ...ronda};
+  await patchCaso(k.id, campos);
   Object.assign(k, campos);
+}
+async function moverCaso(casoId, lista){
+  const k=D.casoPorId.get(casoId); if(!k || listaDe(k)===listaReal(lista)) return fecharMenuMover();
+  try{ await gravarMover(k, lista); }
+  catch(_){ fecharMenuMover(); return aviso("Não foi possível mover"); }
   fecharMenuMover();
+  if(lista===LISTA_CONTRIB && !temPlano(k) && typeof verQualidade==="function") verQualidade(k.cliente_id);
   aviso(`Movido para ${lista} — a sincronização do To Do não desfaz a mudança`);
   montarSidebar(); render();
 }
@@ -17704,6 +17749,22 @@ function alternarVerComo(){
   montarSidebar(); render();
 }
 let segAberto = null;
+// F1494 · a data escolhida (atalho ou calendário) marca o atalho e o dia do mês; o mesmo toque desmarca
+function segData(d, manter){
+  const i=document.getElementById("seg-data"); if(!i || !segAberto) return;
+  i.value = i.value===d && !manter ? "" : d; if(!i.value) segAberto.fatal = false;
+  document.querySelectorAll(".seg-dia").forEach(b=>{ const on = b.dataset.d===i.value; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+  const m=document.querySelector(".seg-v2 .mcal");
+  if(m){ if(i.value && i.value>=m.dataset.min) m.dataset.mes = i.value.slice(0,7); m.innerHTML = mcalMiolo(m.dataset.min, m.dataset.mes, i.value); }
+  segFatal(segAberto.fatal);
+}
+function segFatal(on){
+  if(!segAberto) return; const i=document.getElementById("seg-data");
+  segAberto.fatal = !!on && !(typeof soAnotacao==="function" && soAnotacao());
+  if(segAberto.fatal && i && !i.value) return segData(pclPaDataPadrao(), true);
+  const b=document.getElementById("seg-fatal"); if(b){ b.classList.toggle("on", segAberto.fatal); b.setAttribute("aria-pressed", String(segAberto.fatal)); }
+  atualizarFraseSeg();
+}
 function abrirSeguimento(i){
   const s = segItens[i]; if(!s) return;
   const k = D.casoPorId.get(s.casoId)||{}, c = D.cliPorId.get(k.cliente_id)||{};
@@ -17713,10 +17774,11 @@ function abrirSeguimento(i){
   // certo é registrar o agendamento e conferir o RESULTADO no dia seguinte,
   // atribuído por padrão ao admin (pedido do Paulo)
   const ehJulg = ev && ev.tipo==="Julgamento";
-  segAberto = {...s, ev, quem:new Set(ehJulg?[colAdmin().id]:[])};
+  const listaAtual = listaNoSeletor(k);
+  segAberto = {...s, ev, quem:new Set(ehJulg?[colAdmin().id]:[]), listaAtual, lista:listaAtual, fatal:false};
   delete catPrazo.seg;   // F92 · o cálculo de um modal não vaza para o próximo
   const nome1 = (c.nome||"o cliente").split(" ")[0];
-  caixa(`<h3 style="margin:0 0 2px">Dar seguimento: ${esc(c.nome||"")}</h3>
+  caixa(`<div class="seg-v2"><h3 style="margin:0 0 2px">Dar seguimento: ${esc(c.nome||"")}</h3>
     <p class="meio-sub" style="margin:0 0 8px;max-height:64px;overflow:hidden">“${esc(s.texto.slice(0,180))}${s.texto.length>180?"…":""}”</p>
     ${ev?`<label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-bottom:8px;${jaAg?"color:var(--cinza)":""}">
       <input type="checkbox" id="seg-evt" ${jaAg?"disabled":"checked"}>
@@ -17726,33 +17788,24 @@ function abrirSeguimento(i){
       placeholder="anotação / o que precisa ser feito">${ev&&!jaAg?(ehJulg
         ?`⚖️ Julgamento agendado para ${fmt(ev.data)} às ${ev.hora}. Verificar o resultado no dia seguinte.`
         :`📞 Avisar ${esc(nome1)} que ${evFem(ev.tipo)?"a":"o"} ${esc(ev.tipo.toLowerCase())} foi agendad${evFem(ev.tipo)?"a":"o"} para ${fmt(ev.data)} às ${ev.hora} — oferecer atendimento de preparação antes.`):""}</textarea>
+    ${/* F1494 · a lista do caso à vista, com a atual marcada: escolher outra move o caso ao Registrar (a ponte leva ao To Do) */""}
+    <div class="seg-lin" role="group" aria-label="Lista"><span class="cap-perg">Lista:</span><span class="pcl-dias">${LISTAS_SELETOR.map(l=>
+      `<button type="button" class="esp-it seg-lista${l===segAberto.lista?" on":""}" data-l="${esc(l)}" aria-pressed="${l===segAberto.lista}"${l===segAberto.listaAtual?` title="lista atual"`:""}>${esc(l)}${l===segAberto.listaAtual?' <span class="seg-atual">atual</span>':""}</button>`).join("")}</span></div>
     <div class="form-linha" style="margin:8px 0 0;align-items:center;flex-wrap:wrap">
-      <span class="cap-perg">Quem cuida disso?</span>
+      <span class="cap-perg">Atribuir a:</span>
       ${equipeAtiva().map(co=>`<button class="btn-rap seg-quem${segAberto.quem.has(co.id)?" on":""}" data-col="${co.id}"
-        style="padding:4px 10px${segAberto.quem.has(co.id)?";background:#E8F1FB":""}" title="${esc(co.nome)}">${esc(co.nome.split(" ")[0])}</button>`).join("")}
+        style="padding:4px 10px" title="${esc(co.nome)}">${esc(co.nome.split(" ")[0])}</button>`).join("")}
       <button class="btn-rap" id="seg-todos" style="padding:4px 10px" title="a equipe inteira">todos</button>
       ${/* F160 · quem revisa, ao lado de quem faz: a mesma linha, porque é a
            mesma pergunta — e quem não tem revisor não precisa mexer */""}
       ${seletorRevisor("seg-rev")}
     </div>
-    <div class="form-linha" style="margin:8px 0 0;align-items:center;flex-wrap:wrap">
-      <span class="cap-perg">Lembrar quando?</span>
-      <input type="date" id="seg-data" onchange="atualizarFraseSeg()" value="${ev?(ev.tipo==="Julgamento"?proxDiaUtil(somaDias(ev.data,1)):hoje()):""}">
-      ${ev?`<button class="btn-mini" title="um dia útil depois de ${fmt(ev.data)} — para conferir o resultado"
-        onclick="document.getElementById('seg-data').value='${proxDiaUtil(somaDias(ev.data,1))}'">dia seguinte</button>
-      <button class="btn-mini" title="um dia útil antes de ${fmt(ev.data)}"
-        onclick="document.getElementById('seg-data').value='${diasUteisAntes(ev.data,1)}'">véspera</button>
-      <button class="btn-mini" onclick="document.getElementById('seg-data').value='${diasUteisAntes(ev.data,3)}'">3 dias úteis antes</button>`:""}
-      <button class="btn-mini" onclick="document.getElementById('seg-data').value='${hoje()}'">hoje</button>
-      <button class="btn-mini" onclick="document.getElementById('seg-data').value='${maisDias(1)}'">+1 dia útil</button>
-      <button class="btn-mini" onclick="document.getElementById('seg-data').value='${maisDias(7)}'">+1 semana</button>
-    </div>
-    <div class="form-linha" style="margin:8px 0 0;align-items:center;flex-wrap:wrap">
-      <span class="cap-perg">Prazo fatal?</span>
-      <input type="date" id="seg-prazo" onchange="atualizarFraseSeg()">
-      ${catalogoPrazoHtml("seg")}
-      <span class="meio-sub" style="font-size:12px">só se for prazo processual — a anotação sai com
-        “[PRAZO]” e o caso vai para 🗓 Tarefas com Prazo</span>
+    ${/* F1494 · Lembrar em: Hoje, Amanhã e o calendário do mês, como o Anotar e o Reagendar; Prazo fatal marca a data escolhida (F1427) */""}
+    <div class="seg-lin" role="group" aria-label="Lembrar em"><span class="cap-perg">Lembrar em:</span>
+      <input type="hidden" id="seg-data" value="${ev?(ev.tipo==="Julgamento"?proxDiaUtil(somaDias(ev.data,1)):hoje()):""}">
+      <span class="pcl-dias">${ev?[["dia seguinte", proxDiaUtil(somaDias(ev.data,1))], ["véspera", diasUteisAntes(ev.data,1)], ["3 dias úteis antes", diasUteisAntes(ev.data,3)]]
+        .map(([r,d])=>`<button type="button" class="esp-it btn-mini seg-dia" data-d="${d}" title="${fmtBarra(d)}">${r}</button>`).join(""):""}${pclTfDias().map(([r,d])=>`<button type="button" class="esp-it seg-dia" data-d="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}${soAnotacao()?"":`<button type="button" class="esp-it seg-fatal" id="seg-fatal" aria-pressed="false" title="Marca a data escolhida como prazo fatal: a anotação sai com [PRAZO] e o caso vai para 🗓 Tarefas com Prazo">Prazo fatal</button>`}</span>
+      ${miniCal(hoje(), ev?(ev.tipo==="Julgamento"?proxDiaUtil(somaDias(ev.data,1)):hoje()):"")}
     </div>
     <p class="frase-viva" id="seg-frase" style="display:block;margin:8px 0 0"></p>
     ${(ev&&!ehJulg)?roteiroPericiaHtml(ev, s.texto, k):""}
@@ -17763,8 +17816,8 @@ function abrirSeguimento(i){
     </div>`);
   document.querySelectorAll(".seg-quem").forEach(b=>b.onclick=()=>{
     const id=b.dataset.col;
-    if(segAberto.quem.has(id)){ segAberto.quem.delete(id); b.classList.remove("on"); b.style.background=""; }
-    else{ segAberto.quem.add(id); b.classList.add("on"); b.style.background="#E8F1FB"; }
+    if(segAberto.quem.has(id)){ segAberto.quem.delete(id); b.classList.remove("on"); }
+    else{ segAberto.quem.add(id); b.classList.add("on"); }
     atualizarFraseSeg();
   });
   const bTodos=document.getElementById("seg-todos");
@@ -17773,24 +17826,33 @@ function abrirSeguimento(i){
     const liga = segAberto.quem.size!==todos.length;
     segAberto.quem = new Set(liga?todos:[]);
     document.querySelectorAll(".seg-quem").forEach(b=>{
-      b.classList.toggle("on", liga); b.style.background = liga?"#E8F1FB":""; });
+      b.classList.toggle("on", liga); });
     atualizarFraseSeg();
   };
   // F159 · o movimento judicial sugere o passo, a data da intimação e o prazo
   // F236 · com o prazo que o tribunal deu ao mesmo ato (a data dele, contada da ciência), e sem prazo no ato favorável
   const sug = s.andId ? sugestaoDoAto((D._andsFicha||[]).find(x=>x.id===s.andId) || {id:s.andId, caso_id:s.casoId, texto:s.texto, origem:"pje"}) : null;
+  { const d0=(document.getElementById("seg-data")||{}).value; if(d0) segData(d0, true); }
+  // F1494 · sem o catálogo e o "intimado em" na tela: a data fatal sugerida (do tribunal, do texto ou contada pelo catálogo) vem marcada como Prazo fatal
   if(sug){
     const ta=document.getElementById("seg-txt");
     if(ta && !ta.value && sug.passo) ta.value = sug.passo;
-    const de=document.getElementById("seg-de"); if(de) de.value = sug.de;
-    const cat=document.getElementById("seg-cat");
-    if(sug.trib && sug.prazo){ const pz=document.getElementById("seg-prazo"); if(pz) pz.value = sug.prazo; }
-    else if(sug.cat && cat){ cat.value = sug.cat; aplicarCatalogoPrazo("seg"); }
-    else if(sug.prazo){ const pz=document.getElementById("seg-prazo"); if(pz) pz.value = sug.prazo; }
-    const base=document.getElementById("seg-cat-base");
-    if(base) base.insertAdjacentHTML("beforebegin",
-      `<span class="meio-sub seg-sug">sugerido pelo movimento de ${fmt(sug.de)}${sug.trib && sug.prazo?` (prazo do ${ROT_PRAZO[sug.trib.sistema]||"tribunal"}: ${sug.trib.ato||"intimação"}, vence ${fmt(sug.prazo)})`:sug.prazo?` (prazo citado no texto: ${fmt(sug.prazo)})`:""}${sug.favoravel?" (ato favorável: sem prazo nosso)":""} — confira antes de registrar</span>`);
+    let pz = sug.prazo || "";
+    const item = !pz && sug.cat && sug.de && PRAZOS_CATALOGO.find(x=>x.id===sug.cat);
+    if(item){ pz = contarPrazo(sug.de, item, k); catPrazo.seg = {...item, de:sug.de, fatal:pz, jf:item.uteis && ehJusticaFederal(k)}; }
+    if(pz && !sug.favoravel){ segData(pz, true); segFatal(true); }
+    const lin=document.querySelector(".seg-v2 [aria-label='Lembrar em']");
+    if(lin) lin.insertAdjacentHTML("afterend",
+      `<p class="meio-sub seg-sug" style="margin:4px 0 0">sugerido pelo movimento de ${fmt(sug.de)}${sug.trib && sug.prazo?` (prazo do ${ROT_PRAZO[sug.trib.sistema]||"tribunal"}: ${sug.trib.ato||"intimação"}, vence ${fmt(sug.prazo)})`:sug.prazo?` (prazo citado no texto: ${fmt(sug.prazo)})`:item?` (${esc(item.rot)}: ${item.n} dias${item.uteis?" úteis":" corridos"} da intimação, vence ${fmt(pz)})`:""}${sug.favoravel?" (ato favorável: sem prazo nosso)":""} — confira antes de registrar</p>`);
   }
+  document.querySelectorAll(".seg-lista").forEach(b=>b.onclick=()=>{ segAberto.lista = b.dataset.l;
+    document.querySelectorAll(".seg-lista").forEach(x=>{ const on = x===b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
+    atualizarFraseSeg(); });
+  document.querySelectorAll(".seg-dia").forEach(b=>b.onclick=()=>segData(b.dataset.d));
+  const bF=document.getElementById("seg-fatal"); if(bF) bF.onclick=()=>segFatal(!segAberto.fatal);
+  ligarMiniCal(document.querySelector(".seg-v2 .mcal"), segData);
+  // Enter registra, como o Anotar; Shift+Enter quebra a linha
+  const taE=document.getElementById("seg-txt"); if(taE) taE.onkeydown=e=>{ if(e.key==="Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); salvarSeguimento(); } };
   atualizarFraseSeg();
   const ta=document.getElementById("seg-txt"); ta.focus();
 }
@@ -17798,8 +17860,10 @@ function abrirSeguimento(i){
 function atualizarFraseSeg(){
   const el=document.getElementById("seg-frase"); if(!el||!segAberto) return;
   const v=id=>{const e=document.getElementById(id);return e?e.value:"";};
-  el.innerHTML = fraseAcao({quem:[...segAberto.quem], lembrar:v("seg-data"), prazo:v("seg-prazo")})
-    .replace("registra a anotação","registra a anotação no caso");
+  const mv = segAberto.lista && segAberto.lista!==segAberto.listaAtual;
+  el.innerHTML = fraseAcao({quem:[...segAberto.quem], lembrar:v("seg-data"), prazo:segAberto.fatal ? v("seg-data") : ""})
+    .replace("registra a anotação","registra a anotação no caso")
+    .replace(/\.$/, mv ? `; move o caso para <b>${esc(segAberto.lista)}</b>.` : ".");
 }
 
 // os passos marcados do roteiro viram andamento + tarefa, na ordem em que o
@@ -17876,8 +17940,9 @@ async function gravarRoteiroPericia(s){
 async function salvarSeguimento(){
   const s = segAberto; if(!s) return;
   let nota = (document.getElementById("seg-txt")||{}).value?.trim()||"";
-  const dia = (document.getElementById("seg-data")||{}).value||"";
-  const prazo = (document.getElementById("seg-prazo")||{}).value||"";
+  let dia = (document.getElementById("seg-data")||{}).value||"";
+  // F1494 · Prazo fatal marca a data escolhida (F1427): a tarefa nasce de natureza fatal nessa data
+  const prazo = s.fatal ? dia : "";
   const agendar = s.ev && (document.getElementById("seg-evt")||{}).checked;
   const pessoas = [...s.quem];
   // F40 · prazo processual direto da novidade: a anotação nasce prefixada
@@ -17886,9 +17951,11 @@ async function salvarSeguimento(){
   const carimbo = carimboCatalogo("seg", prazo);
   if(prazo && !nota && !carimbo) nota = "Prazo processual anotado a partir da novidade do portal.";
   if(prazo) nota = `⏰ [PRAZO ${fmt(prazo)}] ${carimbo}${nota}`.trim();
-  if(!nota && !agendar && !s.prep) return aviso("Escreva a anotação — ou marque o agendamento");
-  if(pessoas.length && !dia) return aviso("Tarefa para alguém precisa de data — escolha quando lembrar");
-  if(pessoas.length && !nota) return aviso("Tarefa para alguém precisa da anotação do que fazer");
+  const mudaLista = !!s.lista && s.lista!==s.listaAtual;   // F1494 · trocar de lista sem anotar também registra
+  if(!nota && !agendar && !s.prep && !mudaLista) return aviso("Escreva a anotação — ou marque o agendamento");
+  // F1494 · como o Anotar: só a pessoa, lembrar hoje (amanhã depois das 20h)
+  if(pessoas.length && !dia) dia = pclPaDataPadrao();
+  if(pessoas.length && !nota && !mudaLista) return aviso("Tarefa para alguém precisa da anotação do que fazer");
   // sem pessoa mas com data: o lembrete é de quem registrou (regra da casa)
   const alvos = pessoas.length ? pessoas : (dia && nota ? [eu.id] : []);
   // F160 · o revisor entra na mesma data, com o papel marcado
@@ -17903,9 +17970,12 @@ async function salvarSeguimento(){
           publico:false, ...(s.andId?{responde_a:s.andId}:{})})})||[];
       feito.push("anotado");
     }
+    // F1494 · a lista escolhida antes do prazo fatal: o 🗓 Tarefas com Prazo guarda a nova lista como a de volta
+    const k = D.casoPorId.get(s.casoId);
+    if(k && mudaLista){ await gravarMover(k, s.lista); feito.push(`movido para ${s.lista}`); }
     if(prazo){ await marcarTarefaComPrazo(s.casoId, prazo); feito.push(`⏰ prazo ${fmt(prazo)}`); }
-    if(alvos.length && novo) await criarTarefasDe(novo.id, s.casoId, alvos, revisor, dia);
-    if(alvos.length) feito.push(`tarefa ${fmt(dia)} (${alvos.map(id=>(D.colPorId.get(id)||{}).inicial||"?").join(",")}${
+    if(alvos.length && novo) await criarTarefasDe(novo.id, s.casoId, alvos, revisor, dia, prazo ? "fatal" : undefined);
+    if(alvos.length && novo) feito.push(`tarefa ${fmt(dia)} (${alvos.map(id=>(D.colPorId.get(id)||{}).inicial||"?").join(",")}${
       revisor && !alvos.includes(revisor) ? ` · ${(D.colPorId.get(revisor)||{}).inicial||"?"} revisa` : ""})`);
     if(agendar && !evJaAgendado(s.casoId, s.ev.data)){
       // F71 · a obs guarda o trecho de origem: auditável, e o banner 🕵️ do
@@ -17924,6 +17994,7 @@ async function salvarSeguimento(){
     if(s.andId && novo) (segNovidades.get(s.andId)||segNovidades.set(s.andId,[]).get(s.andId)).push(novo);
     if(s.deNovidade && s.andId) await marcarLidas([s.andId]);
     fecharCaixa(); segAberto=null;
+    if(k && mudaLista && s.lista===LISTA_CONTRIB && !temPlano(k) && typeof verQualidade==="function") verQualidade(k.cliente_id);
     plim(); aviso(`✔ Seguimento: ${feito.join(" · ")}`, false);
     montarSidebar();
     if(clienteAberto) abrirFicha(clienteAberto); else render();
@@ -50123,7 +50194,8 @@ function linhaCaso(k, ia=""){
         <button class="lapis" title="trocar a espécie ou o pedido deste caso" aria-label="trocar a espécie ou o pedido deste caso" onclick="escolherEspecie('${k.id}')">✎</button></div>`}
         <div class="lc-cab"><b class="lc-ben ${(k.especie||k.beneficio||tituloProprio(k))?"":"lc-vazio"}" title="${esc(k.especie?`${k.especie} · `:"")}${esc((k.especie||k.beneficio) ? tituloCaso(k) : tituloProprio(k) || tituloCaso(k))}. Clique na canetinha para trocar">${
           !prev ? esc(tituloProprio(k) || `Caso ${AREAS[areaDe(k)].toLowerCase()}`) : (k.especie||k.beneficio) ? esc(tituloCaso(k)) : tituloProprio(k) ? esc(tituloProprio(k)) : "definir o pedido"}</b></div>
-        <span class="lc5-lugar" title="${esc(dica ? `lista: ${dica}` : "onde o caso está agora")}">${prev ? `Fase atual: <b>${esc(fasesAtivas(k, lugar))}</b>` : esc(lugar)}</span>
+        ${k.fase!=="encerrado" && !ehPreCaso(k) ? `<button type="button" class="lc5-lugar lc5-lista" aria-haspopup="menu" onclick="menuLista(event,'${k.id}')" title="${esc(dica ? `lista: ${dica}. ` : "")}Clique para trocar de lista">${prev ? `Fase atual: <b>${esc(fasesAtivas(k, lugar))}</b>` : esc(lugar)}<span class="lc5-seta" aria-hidden="true">▾</span></button>` /* F1494 · a Fase atual troca de lista (Paulo, 26.12.2026) */
+          : `<span class="lc5-lugar" title="${esc(dica ? `lista: ${dica}` : "onde o caso está agora")}">${prev ? `Fase atual: <b>${esc(fasesAtivas(k, lugar))}</b>` : esc(lugar)}</span>`}
         ${/* F1099 · Gestão do caso no canto direito do cartão, abre números, gestão e ações (pedido do Paulo, 05.12.2026) */""}<button type="button" class="lc-mais lc-dobra lc-gestao-bt" onclick="lcAbrir('${k.id}',${n?0:2})" aria-expanded="${n?"true":"false"}"
           title="${n?"fechar a gestão do caso":"tramitação, números do caso (NB, e-Sisrec, processo judicial), gestão, ações e cadastro"}"><span>Gestão do caso</span>${setaAlca(!n)}</button>
         
