@@ -85,6 +85,15 @@ T.eventos.push({ id: id("f"), caso_id: CASOS.marcada.id, cliente_id: CASOS.marca
 mv(CASOS.conclusos, -20, "Conclusos para julgamento", "k");
 mv(CASOS.nota, -20, "Conclusos para julgamento", "k"); and(CASOS.nota, -5, "Falei com a vara. Aguardar a designação de nova perícia.");
 and(CASOS.velha, -240, "Aguardar o julgamento do recurso.");
+// F1500 · o acordo: proposta, aceite, conclusão e homologação, com a etapa do cadastro atrasada
+for (const [i, n] of ["proposta", "aceite", "acordo", "homologado", "recusado"].entries()) {
+  const k = CASOS[n] = caso({ ...INC(20 + i), etapa: "perícia realizada" });
+  mv(k, -12, "Juntada de Petição de proposta de acordo", "p1");
+  if (i) mv(k, -10, i === 1 ? "Juntada de Petição de petição intercorrente · 📎 Petição Intercorrente (Aceitação de proposta de acordo)" : "Juntada de Petição de petição intercorrente · 📎 Petição Intercorrente", "p2");
+  if (i > 1) mv(k, -9, "Conclusos para julgamento", "p3");
+  if (i === 3) mv(k, -3, "Homologada a Transação · 📎 Sentença tipo B", "p4");
+  if (i === 4) and(k, -10, "Apresentei manifestação recusando a proposta de acordo do INSS.");
+}
 mv(CASOS.dossie, -30, "Juntada de laudo pericial · 📎 Laudo Pericial (000 Relatório Dados Cadastrais CNIS.pdf)", "d1"); mv(CASOS.dossie, -30, "Juntada de laudo pericial", "d2");
 const ok = [];
 const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : "FALHOU  ") + nome); };
@@ -170,6 +179,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("F1499: a frase aparece apenas sobre o hoje", [h1, h2, h3].every(h => !/Aguarda|Conclusos/.test(h.fora)));
   conf("F1499: anotação antiga, sem ato, não vira espera", !/Aguarda|Conclusos/.test(h4.sobre));
   conf("F1499: o dossiê do INSS juntado como laudo não é o laudo do perito", !/laudo|sentença/i.test(h5.sobre));
+  const ac = await (async () => { const r = []; for (const n of ["proposta", "aceite", "acordo", "homologado", "recusado"]) { await abre(pc.p, CASOS[n]);
+    r.push(await pc.p.evaluate(i => { const k = D.casoPorId.get(i), a = aguardaDoCaso(k, andsDoCaso(k)); return [a && a.t, [...document.querySelectorAll('.painel[data-p="2"] .ltc .jn-b.jn-a')].map(e => e.title || e.dataset.dica || "").join()]; }, CASOS[n].id)); } return r; })();
+  conf("F1500: proposta, aceite, conclusos, homologação e recusa dizem o passo certo", ac.map(x => x[0]).join("|") === "Proposta de acordo do INSS a responder|Aguarda a homologação do acordo|Conclusos para homologação do acordo|Aguarda a implantação do benefício|Conclusos para sentença");
+  conf("F1500: a dica da fase atual segue os andamentos, e não a etapa atrasada", ac.every(x => x[1].toLowerCase().includes(x[0].toLowerCase()) && !/perícia realizada/.test(x[1])));
+  if (process.argv[2]) await hojeDe("acordo");
   conf("F1499: caso encerrado não aguarda nada", await pc.p.evaluate(i => aguardaDoCaso({ ...D.casoPorId.get(i), fase: "encerrado" }, andsDoCaso(D.casoPorId.get(i))) === null, CASOS.marcada.id));
   // as redações reais dos tribunais
   const cl = await pc.p.evaluate(() => [["Homologada a Transação · 📎 Sentença tipo B", 0], ["📎 Sentença - ID de origem 9", 1], ["Publicado Sentença em 1/1/2020", 0], ["Negado monocraticamente o provimento do recurso", 1], ["Conhecido o recurso e não-provido · 📎 Decisão", 1], ["Julgado virtualmente — Rejeitaram os embargos. V. U.", 1],

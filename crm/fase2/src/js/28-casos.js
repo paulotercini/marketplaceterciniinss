@@ -754,6 +754,7 @@ function ganttEtapas(k, faseAt){
   return `<div class="tr-gt" role="group" aria-label="Etapas do caso por meses"><div class="tr-gt-r"><span class="tr-gt-n"></span><div class="tr-gt-m">${regua}</div></div>
     <div class="tr-gt-c">${lanes.map(faixa).join("")}<div class="tr-gt-hoje" style="left:calc(110px + (100% - 110px) * ${pos(h)/100})"><span>hoje</span></div></div></div>`;
 }
+const minusc1 = t => /^[A-ZÀ-Ú][a-zà-ú]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
 function faixaTrilha(k){
   const faseAt = faseDaTrilha(k); if(!faseAt) return "";
   const ver = trVer[k.id] || faseAt, C = COR_FASE[ver], rito = ritoDe(k, ver), T = TRILHAS[rito];
@@ -839,7 +840,6 @@ function faixaTrilha(k){
   // F320 · as etapas recolhidas (plano de interface limpa, 31.10.2026): no computador a faixa nasce com as fases e uma linha
   // só, com a etapa, desde quando, a barra de progresso e o próximo passo; "ver as etapas" abre a trilha inteira
   // a inicial minúscula só na palavra comum ("Acórdão do TRF3" fica "acórdão do TRF3"; "INSS" fica)
-  const minusc1 = t => /^[A-ZÀ-Ú][a-zà-ú]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
   const cel = celular(), aberta = cel || etapasAbertas() || sel!=null || trAjuda;
   const resumo = cel ? "" : (()=>{
     const vis = ets.map((e,i)=>({e, i, m:MK[i]||{}})).filter(x=>!x.e.op || x.m.s);
@@ -1616,7 +1616,7 @@ function modeloTempo(k, cel){
     curtas.forEach(j=>{ w[j] = min; fixo.add(j); });
     const livre = w.filter((_,j)=>!fixo.has(j)).reduce((a,x)=>a+x, 0), cabe = Z-min*fixo.size; w.forEach((x,j)=>{ if(!fixo.has(j)) w[j] = x*cabe/livre; }); }
   const x = [0]; w.forEach(v=>x.push(x[x.length-1]+v)); fut.forEach((f,j)=>{ S.push({f, fut:true}); x.push(Z+(100-Z)*(j+1)/fut.length); });
-  const m = {id:k.id, cel, S, x, b, atos, mc, enc, ref, Z, prev: prev ? ltcIso(prev) : "", at: at ? S.indexOf(at) : -1, ag: enc ? null : aguardaDoCaso(k, andsDoCaso(k))};
+  const m = {id:k.id, cel, S, x, b, atos, mc, enc, ref, Z, prev: prev ? ltcIso(prev) : "", at: at ? S.indexOf(at) : -1, ag: enc ? null : aguardaDoCaso(k, andsDoCaso(k)), velha: etapaDesmentida(k), fat: (S.find(p=>p.at)||{}).f};
   m.hj = ltcX(m, r);
   { const a = new Date(S[0].i+"T12:00Z"), h = new Date(ref+"T12:00Z"), n = (h.getUTCFullYear()-a.getUTCFullYear())*12 + h.getUTCMonth()-a.getUTCMonth() - (h.getUTCDate()<a.getUTCDate()?1:0), y = Math.floor(n/12), q = n%12;
     m.tot = [y ? `${y} ${y>1?"anos":"ano"}` : "", q ? `${q} ${q>1?"meses":"mês"}` : ""].filter(Boolean).join(" e ") || "menos de um mês"; }
@@ -1673,7 +1673,8 @@ function ltcPista(m, bt){
     return `<span class="ltc-e" style="left:${pc(v)}%;--fc:${ltcCor(a).c}"></span>`; }).join("");
   const nomes = S.map((p,j)=>{ const f = LTC_FASE[p.f], cls = `ltc-b${p.fut ? " ltc-v" : ""}${p.at ? " ltc-a" : ""}${p.par ? " ltc-par" : ""}${p.sd || p.al ? " ltc-cf" : ""}${f.n.length>8 ? " ltc-lg" : f.a ? " ltc-md" : ""}`, pos = `left:${pc(x[j])}%;width:${pc(x[j+1]-x[j])}%;--fc:${f.c};--ft:${f.t}`;
     const ab = f.a ? `<span class="ltc-ab" data-a="${f.a}" aria-hidden="true"></span>` : "";
-    return bt[p.f] ? bt[p.f].replace(/ title="[^"]*/, t=>/ jn-and"/.test(bt[p.f]) && p.f!=="escritorio" ? t+". Clique de novo para voltar às anotações do Escritório" : t).replace('class="', `data-f="${p.f}" class="${cls} `).replace(/ style="[^"]*"/, "").replace("<button ", `<button style="${pos}" `).replace("</button>", ab+"</button>")
+    // F1500 · a etapa do cadastro pode estar atrasada: a dica da fase atual diz o mesmo que o "hoje"
+    return bt[p.f] ? bt[p.f].replace(/ title="[^"]*/, t=>p.f===m.fat && (m.ag || m.velha) ? ` title="${f.n}${m.ag ? `: ${esc(minusc1(m.ag.t))}` : ""}` : t).replace(/ title="[^"]*/, t=>/ jn-and"/.test(bt[p.f]) && p.f!=="escritorio" ? t+". Clique de novo para voltar às anotações do Escritório" : t).replace('class="', `data-f="${p.f}" class="${cls} `).replace(/ style="[^"]*"/, "").replace("<button ", `<button style="${pos}" `).replace("</button>", ab+"</button>")
       : `<span class="${cls}" style="${pos}"><span class="jn-txt">${f.n}</span>${ab}</span>`; });
   return nomes[0]+`<span class="ltc-r ltc-r0" style="background:${claro}"></span><span class="ltc-r ltc-r1" style="--corte:inset(0 ${pc(100-hj)}% 0 0);background:${cheio}"></span>${marcas.join("")}${nomes.slice(1).join("")}${pontos}<span class="ltc-c" hidden></span><span class="ltc-pino" style="left:${pc(hj)}%"${m.ag ? ` role="img" aria-label="Hoje: ${esc(m.ag.t)}"` : ""}>${LTC_PIN}</span>${dts ? `<ltc-datas><svg aria-hidden="true"></svg>${m.mc.map((a,i)=>ltcRotulo(m, a, i)).join("")}<span class="ltc-fx ltc-fh" data-x="${pc(hj)}">${m.enc ? "fim" : "hoje"}</span>${m.prev ? `<span class="ltc-fx" data-x="${pc(Z)}">previsão<br>${ltcMes(m.prev)}</span>` : ""}</ltc-datas>` : `<span class="ltc-h${esq ? " ltc-esq" : ""}" style="left:${pc(hj)}%">${m.enc ? "fim" : "hoje"}</span>`}<span class="ltc-l"></span>`;
 }
