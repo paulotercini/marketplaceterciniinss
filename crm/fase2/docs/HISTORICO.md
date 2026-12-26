@@ -2710,3 +2710,12 @@ Exceções: explicar por inteiro quando o titular pedir explicação; confirmar 
 - INSS: a perícia agendada no PAT entra na linha, e a remarcada substitui a anterior; avaliação social de pedido de outro advogado sai. A anotação de decisão anterior à DER não vale para o pedido.
 - A fase com etapa marcada à mão mostra a data do ato, e não a do clique, quando há fonte oficial. "Classe retificada" não é ato de recurso.
 - Teste: f1487.js (38).
+
+**F1503** (26/12/2026) · v17.15 · Ficha: linha do tempo conferida em 18 rodadas de 10 clientes
+- Pedido do Paulo (26.12, 13h52): "Vá testando de 10 em 10 até que o acerto seja maior que 8 e faça as correções a cada rodada". Acertos antes da correção: 3, 0, 3, 5, 3, 7, 4, 3, 4, 10, 7, 8, 5, 8, 6, 8, 8 e 9.
+- Hoje no INSS: benefício solicitado sem protocolo no PAT, perícia a agendar, resposta do colega na mesma nota, "em análise", cessação escrita na nota, benefício ainda não implantado, resultado lido do despacho quando a tela diz apenas "Concluído".
+- Hoje no CRPS: distribuição ao relator, retirada de pauta, diligência devolvida, decisão monocrática, acórdão da Junta anulado pela Câmara, embargos e recurso especial da nota.
+- Hoje no Judicial: conclusos para despacho ou decisão, sessão adiada, processo suspenso por Tema, embargos e agravo pendentes, segurança concedida, sentença anulada, cumprimento em curso, autos arquivados.
+- Datas: a perícia escrita na nota e ausente da agenda entra; saem a data trocada, a de pedido anterior e a do INSS posterior à ação na espécie sem incapacidade. O trânsito segue o dia escrito na certidão ou o movimento mais antigo. A prorrogação não substitui a primeira concessão. O ajuizamento de ação de outro pedido não entra na fase do INSS.
+- Sem prova, sem frase: o dado que falta no cadastro continua sem ser presumido.
+- Teste: f1487.js (56), com 18 casos fictícios, um por redação lida errado.

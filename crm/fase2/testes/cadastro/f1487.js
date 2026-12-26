@@ -53,7 +53,7 @@ const CASOS = {
       { data: `${br(-1650)} 10:00`, tipo: "decisao", bruto: "Conhecer do recurso e negar-lhe provimento - Acórdão: 1ª CAJ/3/2021", arquivos: [{ nome: "acordao.pdf", storage: "crps/teste/camara.pdf" }] }] }],
     datajud: { processo: N, ajuizado_em: iso(-1500), grau: "JE", instancias: [{ grau: "JE", ajuizado_em: iso(-1500), historico: [{ data: iso(-1097), nome: "Improcedência" }] }, { grau: "TR", historico: [{ data: iso(-800), nome: "Não-Acolhimento de Embargos de Declaração" }] }] } }),
   // F1498 · o campo processo guarda a ação de outro advogado (N); a principal da ficha é a nova
-  origem: caso({ ...base2, nb: "1234567802", nbs: ["1234567802"], der: iso(-1800), ajuizado_em: iso(-300),
+  origem: caso({ ...base2, especie: "B31", beneficio: "Auxílio por incapacidade temporária", nb: "1234567802", nbs: ["1234567802"], der: iso(-1800), ajuizado_em: iso(-300),
     processos: [{ numero: N, tribunal: "TRF3" }, { numero: cnj(-300, "77"), tribunal: "TJSP", principal: true }], processo: N }),
   pouco: caso({ ...base2, nb: "1234567801", nbs: ["1234567801"], der: iso(-1800), ajuizado_em: iso(-1500) }),
 };
@@ -105,6 +105,31 @@ F2.extinto = caso({ ...INC(31), fase: "pagamento", origem_lista: "💰 Pagamento
 mv(F2.extinto, -80, `Transitado em Julgado em ${br(-80)}`, "t1"); mv(F2.extinto, -60, "Requisição de pagamento de pequeno valor preparada para envio", "r"); mv(F2.extinto, -40, "Requisição de pagamento de pequeno valor paga", "g"); mv(F2.extinto, -20, "Extinta a execução ou o cumprimento da sentença", "x"); mv(F2.extinto, -5, `Transitado em Julgado em ${br(-5)}`, "t2");
 F2.anexos = caso(INC(32)); anx(F2.anexos, mv(F2.anexos, -30, "Juntada de laudo pericial", "l"), "Laudo Pericial (000 Extrato CNIS.pdf)");
 F2.ms = caso({ ...INC(33), trilha: null, especie: "B42", beneficio: "Aposentadoria" }); and(F2.ms, -30, `PJe (1º grau): Distribuído por sorteio — em ${br(-30).replace(/\//g, ".")} 10:00 — MSCiv ${NC}`, { origem: "pje", origem_id: `mov:${N}:${iso(-30)}T10:00:m`, autor_id: null });
+// F1503 · dezoito rodadas de dez casos reais: cada linha é a redação que a frase do "hoje" lia errado, com dados fictícios
+const INSS = { ajuizado_em: null, processos: [], processo: null, trilha: null, fase: "inss", origem_lista: "🌻 INSS" }, F3 = [];
+const f3 = (nome, extra, atos, t, mc) => { const k = caso({ ...INC(40 + F3.length), ...extra }); atos(k); F3.push([nome, k, t, mc]); };
+const pj = (k, n, t, g = 1) => and(k, n, `PJe (${g}º grau): ${t} — em ${br(n).replace(/\//g, ".")} 10:00 — PJEC ${NC}`, { origem: "pje", origem_id: `mov:${N}:${iso(n)}T10:00:${++seq}`, autor_id: null });
+const nt = (k, n, t) => and(k, n, t, { origem: "todo", autor_id: null });
+const sis = (k, n, t) => pat(k, n, `Atualização e-SISREC: Protocolo (GET): 1. Protocolo (e-Sisrec): 44233000000202013. Último evento: ${t}. Situação do processo: Teste.`);
+const CRP = { ...INSS, especie: "B42", beneficio: "Aposentadoria", fase: "conselho", origem_lista: "⚖ Conselho", ro_protocolado_em: iso(-290), crps_nups: ["44233000000202013"] };
+f3("benefício solicitado na nota, sem protocolo", { ...INSS, der: null }, k => nt(k, -10, "✔ Benefício solicitado (123)."), "Aguarda a análise do INSS");
+f3("benefício solicitado, com perícia a agendar", INSS, k => nt(k, -10, "Benefício solicitado. Necessário agendar perícia médica."), "Aguarda o agendamento da perícia");
+f3("a resposta do colega na mesma nota", INSS, k => nt(k, -10, "Benefício solicitado - em análise (123) (A): Benefício concedido."), "Benefício concedido", "Conclusão " + iso(-10));
+f3("a nota mais nova diz em análise", INSS, k => nt(k, -5, "Em análise, sem movimentação."), "Aguarda a análise do INSS");
+f3("a cessação escrita na nota", INSS, k => nt(k, -20, `Benefício foi prorrogado - Data da cessação do benefício: ${br(40)}.`), "Benefício ativo");
+f3("prorrogação não substitui a primeira concessão", INSS, k => { nt(k, -200, `Senha alterada - Benefício concedido até ${br(-30)}.`); nt(k, -60, "Prorrogação solicitada."); nt(k, -20, `Benefício concedido até ${br(40)}.`); }, "Benefício ativo", "Conclusão " + iso(-200));
+f3("benefício ainda não implantado", { ...INSS, der: iso(-500) }, k => { nt(k, -30, "Benefício ainda não foi implantado."); nt(k, 0, "Não foi implantado."); }, "Aguarda a implantação do benefício");
+f3("a oração que segue a espera sai da frase", {}, k => nt(k, -5, "Somente aguardar o pagamento do precatório que é da Dra. Fulana."), "Aguarda o pagamento do precatório");
+f3("pedido novo depois da ação encerrada", { ...INSS, ajuizado_em: iso(-900), processo: N, processos: [{ numero: N }], der: iso(-60) }, k => { pj(k, -700, "Julgado improcedente o pedido · 📎 Sentença"); nt(k, -30, "Benefício indeferido."); }, null, "DER " + iso(-60));
+f3("ação de outro pedido, sem processo no caso", { ...INSS, ajuizado_em: iso(-320) }, k => nt(k, -30, "Benefício indeferido."), null, "Conclusão " + iso(-30));
+f3("autos arquivados", {}, k => { pj(k, -60, `Transitado em Julgado em ${br(-70)}`); pj(k, -50, "Arquivado Definitivamente"); and(k, -900, "PJe (1º grau): 📎 Petição inicial", { origem: "pje", origem_id: `mov:${N}:${iso(-900)}T10:00:z`, autor_id: null }); }, "Autos arquivados");
+f3("arquivado, com embargos na nota posterior", {}, k => { pj(k, -60, "Julgado improcedente o pedido · 📎 Sentença"); pj(k, -50, "Arquivado Definitivamente"); nt(k, -10, "Apresentei os embargos de declaração."); }, "Aguarda o julgamento dos embargos de declaração");
+f3("conclusos para despacho", {}, k => pj(k, -10, "Conclusos para despacho"), "Conclusos para despacho");
+f3("sessão adiada", {}, k => { pj(k, -90, "Remetidos os Autos (em grau de recurso) para Turma Recursal"); pj(k, -30, "Incluído em pauta para " + br(-10), 2); pj(k, -8, "Deliberado em Sessão - Adiado", 2); }, "Aguarda a nova sessão de julgamento");
+f3("o trânsito do dia escrito na certidão", { fase: "judicial" }, k => { pj(k, -90, "Julgado improcedente o pedido · 📎 Sentença"); pj(k, -20, `Transitado em Julgado em ${br(-40)}`); }, "Trânsito em julgado", "Trânsito " + iso(-40));
+f3("distribuído ao relator", CRP, k => sis(k, -30, "Distribuído ao Conselheiro Relator - Conselheiro: TESTE. Órgão: 1ª JR"), "Aguarda o julgamento do recurso");
+f3("acórdão da Junta anulado pela Câmara", CRP, k => { sis(k, -200, "Conhecer do Recurso e negar-lhe provimento, por unanimidade - Acórdão: 1ª JR/1/2026. Órgão: 1ª JR"); sis(k, -20, "Anular o acórdão da Junta de Recursos - Acórdão: 2ª CAJ/2/2026. Órgão: 2ª CAJ"); }, "Acórdão da Junta anulado: aguarda o novo julgamento");
+f3("embargos depois do acórdão da Junta", CRP, k => { sis(k, -30, "Conhecer do Recurso e negar-lhe provimento, por unanimidade - Acórdão: 1ª JR/1/2026. Órgão: 1ª JR"); nt(k, -5, "Apresentei embargos de declaração."); }, "Aguarda o julgamento dos embargos de declaração");
 const ok = [];
 const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : "FALHOU  ") + nome); };
 
@@ -196,11 +221,13 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   if (process.argv[2]) await hojeDe("acordo");
   const f2 = {}; for (const [n, k] of Object.entries(F2)) { await abre(pc.p, k);
     f2[n] = await pc.p.evaluate(i => { const m = modeloTempo(D.casoPorId.get(i), false); return { t: m.ag && m.ag.t, q: m.ag && m.ag.q, mc: m.mc.map(x => `${x.s} ${x.d}`) }; }, k.id); }
-  conf(`F1502: o recurso contado pelo PAT traz os acórdãos e o julgamento (${f2.sisrec.t})`, f2.sisrec.t === "Recurso julgado" && f2.sisrec.q === "em " + br(-20) && f2.sisrec.mc.includes("Ac. Junta " + iso(-200)) && f2.sisrec.mc.includes("Ac. Câmara " + iso(-20)));
+  conf(`F1502: o recurso contado pelo PAT traz os acórdãos e o julgamento (${f2.sisrec.t})`, f2.sisrec.t === "Acórdão da Junta anulado: aguarda o novo julgamento" && f2.sisrec.q === "desde " + br(-20) && f2.sisrec.mc.includes("Ac. Junta " + iso(-200)) && f2.sisrec.mc.includes("Ac. Câmara " + iso(-20)));
   conf("F1502: a perícia agendada no PAT entra, e a remarcada substitui a anterior", f2.sisrec.mc.filter(x => /^Perícia/.test(x)).join() === "Perícia " + iso(-40));
   conf(`F1502: cumprimento extinto não aguarda a implantação (${f2.extinto.t})`, f2.extinto.t === "Cumprimento de sentença encerrado" && f2.extinto.q.endsWith(br(-5)));
   conf(`F1502: o dossiê reconhecido pelos arquivos não é o laudo do perito (${f2.anexos.t})`, !/laudo|sentença/i.test(f2.anexos.t || ""));
   conf(`F1502: mandado de segurança aguarda a liminar (${f2.ms.t})`, f2.ms.t === "Aguarda a decisão sobre a liminar");
+  for (const [n, k, t, mc] of F3) { const r = await pc.p.evaluate(async ([i, c]) => { await abrirFicha(c); const m = modeloTempo(D.casoPorId.get(i), false); return { t: m && m.ag && m.ag.t, mc: m ? m.mc.map(x => `${x.s} ${x.d}`) : [] }; }, [k.id, k.cliente_id]);
+    conf(`F1503: ${n} (${r.t}${mc ? " · " + r.mc.join(", ") : ""})`, (t === null || r.t === t) && (!mc || r.mc.includes(mc))); }
   conf("F1499: caso encerrado não aguarda nada", await pc.p.evaluate(i => aguardaDoCaso({ ...D.casoPorId.get(i), fase: "encerrado" }, andsDoCaso(D.casoPorId.get(i))) === null, CASOS.marcada.id));
   // as redações reais dos tribunais
   const cl = await pc.p.evaluate(() => [["Homologada a Transação · 📎 Sentença tipo B", 0], ["📎 Sentença - ID de origem 9", 1], ["Publicado Sentença em 1/1/2020", 0], ["Negado monocraticamente o provimento do recurso", 1], ["Conhecido o recurso e não-provido · 📎 Decisão", 1], ["Julgado virtualmente — Rejeitaram os embargos. V. U.", 1],
