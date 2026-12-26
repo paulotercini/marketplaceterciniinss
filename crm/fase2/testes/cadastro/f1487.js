@@ -95,6 +95,16 @@ for (const [i, n] of ["proposta", "aceite", "acordo", "homologado", "recusado"].
   if (i === 4) and(k, -10, "Apresentei manifestação recusando a proposta de acordo do INSS.");
 }
 mv(CASOS.dossie, -30, "Juntada de laudo pericial · 📎 Laudo Pericial (000 Relatório Dados Cadastrais CNIS.pdf)", "d1"); mv(CASOS.dossie, -30, "Juntada de laudo pericial", "d2");
+// F1502 · dez casos reais conferidos: o recurso contado pelo PAT, o cumprimento extinto, o dossiê sem nome no movimento, o mandado de segurança e a perícia agendada no PAT
+const F2 = {}; const pat = (k, n, t) => and(k, n, `Escritório · ${t}`, { origem: "pat", origem_id: String(700000000 + ++seq), autor_id: null });
+F2.sisrec = caso({ ...INC(30), especie: "B42", beneficio: "Aposentadoria", fase: "conselho", origem_lista: "⚖ Conselho", ajuizado_em: null, processos: [], processo: null, trilha: null, ro_protocolado_em: iso(-290), re_protocolado_em: iso(-90), crps_nups: ["44233000000202012"] });
+for (const [n, t] of [[-200, "Conhecer do Recurso e dar-lhe provimento parcial, por unanimidade - Acórdão: 1ªCA 15ª JR/1/2026. Órgão: 1ªCA 15ª JR"], [-90, "Interposição de Recurso Especial - (Por: CLIENTE TESTE). Órgão: 21150513"], [-20, "Anular o acórdão da Junta de Recursos - Acórdão: 2ª CAJ/2/2026. Órgão: 2ª CAJ"], [-20, "Encaminhamento automático - 2ª CAJ para 21150513"]])
+  pat(F2.sisrec, n, `Atualização e-SISREC: Protocolo (GET): 1. Protocolo (e-Sisrec): 44233000000202012. Último evento: ${t}. Situação do processo: Teste.`);
+for (const [d, a] of [[-60, -50], [-55, -40]]) pat(F2.sisrec, d, `Agendamento de perícia realizado com sucesso (protocolo: 1 - data e hora da solicitação: ${br(d)} 11:53 - data e hora agendada: ${br(a)} 07:00 (horário de Brasília) - unidade: (1) - APS TESTE)`);
+F2.extinto = caso({ ...INC(31), fase: "pagamento", origem_lista: "💰 Pagamento" });
+mv(F2.extinto, -80, `Transitado em Julgado em ${br(-80)}`, "t1"); mv(F2.extinto, -60, "Requisição de pagamento de pequeno valor preparada para envio", "r"); mv(F2.extinto, -40, "Requisição de pagamento de pequeno valor paga", "g"); mv(F2.extinto, -20, "Extinta a execução ou o cumprimento da sentença", "x"); mv(F2.extinto, -5, `Transitado em Julgado em ${br(-5)}`, "t2");
+F2.anexos = caso(INC(32)); anx(F2.anexos, mv(F2.anexos, -30, "Juntada de laudo pericial", "l"), "Laudo Pericial (000 Extrato CNIS.pdf)");
+F2.ms = caso({ ...INC(33), trilha: null, especie: "B42", beneficio: "Aposentadoria" }); and(F2.ms, -30, `PJe (1º grau): Distribuído por sorteio — em ${br(-30).replace(/\//g, ".")} 10:00 — MSCiv ${NC}`, { origem: "pje", origem_id: `mov:${N}:${iso(-30)}T10:00:m`, autor_id: null });
 const ok = [];
 const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : "FALHOU  ") + nome); };
 
@@ -184,6 +194,13 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("F1500: proposta, aceite, conclusos, homologação e recusa dizem o passo certo", ac.map(x => x[0]).join("|") === "Proposta de acordo do INSS a responder|Aguarda a homologação do acordo|Conclusos para homologação do acordo|Aguarda a implantação do benefício|Conclusos para sentença");
   conf("F1500: a dica da fase atual segue os andamentos, e não a etapa atrasada", ac.every(x => x[1].toLowerCase().includes(x[0].toLowerCase()) && !/perícia realizada/.test(x[1])));
   if (process.argv[2]) await hojeDe("acordo");
+  const f2 = {}; for (const [n, k] of Object.entries(F2)) { await abre(pc.p, k);
+    f2[n] = await pc.p.evaluate(i => { const m = modeloTempo(D.casoPorId.get(i), false); return { t: m.ag && m.ag.t, q: m.ag && m.ag.q, mc: m.mc.map(x => `${x.s} ${x.d}`) }; }, k.id); }
+  conf(`F1502: o recurso contado pelo PAT traz os acórdãos e o julgamento (${f2.sisrec.t})`, f2.sisrec.t === "Recurso julgado" && f2.sisrec.q === "em " + br(-20) && f2.sisrec.mc.includes("Ac. Junta " + iso(-200)) && f2.sisrec.mc.includes("Ac. Câmara " + iso(-20)));
+  conf("F1502: a perícia agendada no PAT entra, e a remarcada substitui a anterior", f2.sisrec.mc.filter(x => /^Perícia/.test(x)).join() === "Perícia " + iso(-40));
+  conf(`F1502: cumprimento extinto não aguarda a implantação (${f2.extinto.t})`, f2.extinto.t === "Cumprimento de sentença encerrado" && f2.extinto.q.endsWith(br(-5)));
+  conf(`F1502: o dossiê reconhecido pelos arquivos não é o laudo do perito (${f2.anexos.t})`, !/laudo|sentença/i.test(f2.anexos.t || ""));
+  conf(`F1502: mandado de segurança aguarda a liminar (${f2.ms.t})`, f2.ms.t === "Aguarda a decisão sobre a liminar");
   conf("F1499: caso encerrado não aguarda nada", await pc.p.evaluate(i => aguardaDoCaso({ ...D.casoPorId.get(i), fase: "encerrado" }, andsDoCaso(D.casoPorId.get(i))) === null, CASOS.marcada.id));
   // as redações reais dos tribunais
   const cl = await pc.p.evaluate(() => [["Homologada a Transação · 📎 Sentença tipo B", 0], ["📎 Sentença - ID de origem 9", 1], ["Publicado Sentença em 1/1/2020", 0], ["Negado monocraticamente o provimento do recurso", 1], ["Conhecido o recurso e não-provido · 📎 Decisão", 1], ["Julgado virtualmente — Rejeitaram os embargos. V. U.", 1],
