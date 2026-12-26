@@ -1684,14 +1684,17 @@ function ltcRotulo(m, a, i){   // a fase clicada tem todas as suas datas à vist
 // menor peso (perícia, embargos), que segue legível pelo cursor
 function ltcArruma(el){
   const W = el.clientWidth; if(!W) return;
+  let l, fx, fim;
+  for(const mn of [false, true]){ el.classList.toggle("mn", mn);   // 12px; sem largura para todas, 10px
   const q = [...el.querySelectorAll(".ltc-d,.ltc-fx")].map(e=>{ e.hidden = false; return {e, w:e.offsetWidth+8, c:e.dataset.x*W/100, fx:e.classList.contains("ltc-fx"), p:+e.dataset.p}; });
-  const fx = q.filter(x=>x.fx).map(x=>({...x, l:Math.max(0, Math.min(W-x.w+8, x.c-x.w/2+4))})), fim = fx.length ? fx[0].l-8 : W; let l = q.filter(x=>!x.fx).sort((a,b)=>a.c-b.c);
+  fx = q.filter(x=>x.fx).map(x=>({...x, l:Math.max(0, Math.min(W-x.w+8, x.c-x.w/2+4))})); fim = fx.length ? fx[0].l-8 : W; l = q.filter(x=>!x.fx).sort((a,b)=>a.c-b.c);
+  if(l.reduce((s,x)=>s+x.w, 0)<=fim+8) break; }
   fx.forEach((x,i)=>{ if(i && x.l<fx[0].l+fx[0].w){ const v = fx[0].l+fx[0].w; if(v+x.w-8>W) x.e.hidden = true; else x.l = v; } x.e.style.left = x.l+"px"; });
   while(l.reduce((s,x)=>s+x.w, 0)>fim+8 && l.length){ const pior = Math.max(...l.map(x=>x.p)), i = l.findLastIndex(x=>x.p===pior); l[i].e.hidden = true; l.splice(i, 1); }
   // blocos: os que se encostam andam juntos, na média das posições desejadas
   let B = []; for(const x of l){ B.push({q:[x], s:x.c-x.w/2, w:x.w}); for(;;){ const b = B[B.length-1], a = B[B.length-2]; b.l = Math.max(0, Math.min(fim+8-b.w, b.s/b.q.length));
     if(!a || a.l+a.w<=b.l) break; a.s += b.s-b.q.length*a.w; a.w += b.w; a.q.push(...b.q); B.pop(); } }
-  let fio = ""; for(const b of B){ let v = b.l; for(const x of b.q){ x.e.style.left = v+"px"; const m = v+(x.w-8)/2; fio += `<path d="M${m.toFixed(1)} 23V25L${x.c.toFixed(1)} 30V33" style="stroke:${x.e.style.getPropertyValue("--fc")}"/>`; v += x.w; } }
+  let fio = ""; for(const b of B){ let v = b.l; for(const x of b.q){ x.e.style.left = v+"px"; const m = v+(x.w-8)/2; fio += `<path d="M${m.toFixed(1)} 24V26L${x.c.toFixed(1)} 30V33" style="stroke:${x.e.style.getPropertyValue("--fc")}"/>`; v += x.w; } }
   el.querySelector("svg").innerHTML = fio;
 }
 customElements.define("ltc-datas", class extends HTMLElement{ connectedCallback(){ this.ro = new ResizeObserver(()=>ltcArruma(this)); this.ro.observe(this); } disconnectedCallback(){ this.ro.disconnect(); } });

@@ -8672,7 +8672,7 @@ html[data-tema="v10"] .ltc-bts > button:focus-visible{outline:2px solid var(--p-
 .ltc-dt > ltc-datas{display:block;left:0;right:0;top:0;height:34px;pointer-events:none}
 ltc-datas svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 ltc-datas path{fill:none;stroke-width:1;opacity:.55}
-html[data-tema="v10"] :is(ltc-datas,.ltc-fita) .ltc-d.ltc-d.ltc-d{all:unset;box-sizing:border-box;display:grid;justify-items:center;font:400 10px/11px var(--f-ui);white-space:nowrap;color:var(--p-cinza-34);font-variant-numeric:tabular-nums}
+html[data-tema="v10"] :is(ltc-datas,.ltc-fita) .ltc-d.ltc-d.ltc-d{all:unset;box-sizing:border-box;display:grid;justify-items:center;font:400 12px/12px var(--f-ui);white-space:nowrap;color:var(--p-cinza-34);font-variant-numeric:tabular-nums}
 html[data-tema="v10"] .ltc-dt ltc-datas .ltc-d.ltc-d.ltc-d{position:absolute;top:0;pointer-events:auto}
 html[data-tema="v10"] :is(ltc-datas,.ltc-fita) .ltc-d.ltc-d.ltc-d[hidden]{display:none}
 .ltc-d b{font-weight:600;color:var(--ft)}
@@ -8680,12 +8680,14 @@ html[data-tema="v10"] :is(ltc-datas,.ltc-fita) button.ltc-d.ltc-d.ltc-d{cursor:p
 button.ltc-d b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
 @media (hover:hover) and (pointer:fine){button.ltc-d:hover b{text-decoration-thickness:2px}}
 html[data-tema="v10"] :is(ltc-datas,.ltc-fita) button.ltc-d.ltc-d.ltc-d:focus-visible{outline:2px solid var(--p-vermelho-23);outline-offset:1px;border-radius:4px}
-ltc-datas .ltc-fx{position:absolute;top:0;font:400 10px/11px var(--f-ui);text-align:center;white-space:nowrap;color:var(--p-cinza-28)}
+ltc-datas .ltc-fx{position:absolute;top:0;font:400 12px/12px var(--f-ui);text-align:center;white-space:nowrap;color:var(--p-cinza-28)}
+/* só quando as datas não cabem em 12px a letra diminui (Paulo, 26.12.2026) */
+html[data-tema="v10"] .ltc-dt ltc-datas.mn :is(.ltc-d.ltc-d.ltc-d,.ltc-fx){font-size:10px;line-height:11px}
 ltc-datas .ltc-fh{color:var(--p-vermelho-23);font-weight:600}
 /* no celular as datas ficam numa fita rolada de lado, abaixo da barra */
 .ltc-fita{order:-1;display:flex;gap:4px;margin:0 6px 6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .ltc-fita::-webkit-scrollbar{display:none}
-html[data-tema="v10"] .ltc-fita .ltc-d.ltc-d.ltc-d{flex:none;align-content:center;height:36px;padding:0 8px;font-size:11px;line-height:14px;border-top:2px solid var(--fc);background:var(--p-branco)}
+html[data-tema="v10"] .ltc-fita .ltc-d.ltc-d.ltc-d{flex:none;align-content:center;height:36px;padding:0 8px;line-height:14px;border-top:2px solid var(--fc);background:var(--p-branco)}
 /* no celular, no lugar da barra INSS | CRPS | Judicial; o dedo lê a data e o ato numa linha, no lugar dos nomes */
 html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .caso-dir > .sub-menu.menu-andamentos.ltc-cel{display:block!important;width:auto!important;height:40px;margin:0 6px 6px;padding:0;background:none;border:0;border-radius:0;overflow:visible}
 html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .menu-andamentos.ltc-cel > .ltc-b{display:flex}
@@ -51416,14 +51418,17 @@ function ltcRotulo(m, a, i){   // a fase clicada tem todas as suas datas à vist
 // menor peso (perícia, embargos), que segue legível pelo cursor
 function ltcArruma(el){
   const W = el.clientWidth; if(!W) return;
+  let l, fx, fim;
+  for(const mn of [false, true]){ el.classList.toggle("mn", mn);   // 12px; sem largura para todas, 10px
   const q = [...el.querySelectorAll(".ltc-d,.ltc-fx")].map(e=>{ e.hidden = false; return {e, w:e.offsetWidth+8, c:e.dataset.x*W/100, fx:e.classList.contains("ltc-fx"), p:+e.dataset.p}; });
-  const fx = q.filter(x=>x.fx).map(x=>({...x, l:Math.max(0, Math.min(W-x.w+8, x.c-x.w/2+4))})), fim = fx.length ? fx[0].l-8 : W; let l = q.filter(x=>!x.fx).sort((a,b)=>a.c-b.c);
+  fx = q.filter(x=>x.fx).map(x=>({...x, l:Math.max(0, Math.min(W-x.w+8, x.c-x.w/2+4))})); fim = fx.length ? fx[0].l-8 : W; l = q.filter(x=>!x.fx).sort((a,b)=>a.c-b.c);
+  if(l.reduce((s,x)=>s+x.w, 0)<=fim+8) break; }
   fx.forEach((x,i)=>{ if(i && x.l<fx[0].l+fx[0].w){ const v = fx[0].l+fx[0].w; if(v+x.w-8>W) x.e.hidden = true; else x.l = v; } x.e.style.left = x.l+"px"; });
   while(l.reduce((s,x)=>s+x.w, 0)>fim+8 && l.length){ const pior = Math.max(...l.map(x=>x.p)), i = l.findLastIndex(x=>x.p===pior); l[i].e.hidden = true; l.splice(i, 1); }
   // blocos: os que se encostam andam juntos, na média das posições desejadas
   let B = []; for(const x of l){ B.push({q:[x], s:x.c-x.w/2, w:x.w}); for(;;){ const b = B[B.length-1], a = B[B.length-2]; b.l = Math.max(0, Math.min(fim+8-b.w, b.s/b.q.length));
     if(!a || a.l+a.w<=b.l) break; a.s += b.s-b.q.length*a.w; a.w += b.w; a.q.push(...b.q); B.pop(); } }
-  let fio = ""; for(const b of B){ let v = b.l; for(const x of b.q){ x.e.style.left = v+"px"; const m = v+(x.w-8)/2; fio += `<path d="M${m.toFixed(1)} 23V25L${x.c.toFixed(1)} 30V33" style="stroke:${x.e.style.getPropertyValue("--fc")}"/>`; v += x.w; } }
+  let fio = ""; for(const b of B){ let v = b.l; for(const x of b.q){ x.e.style.left = v+"px"; const m = v+(x.w-8)/2; fio += `<path d="M${m.toFixed(1)} 24V26L${x.c.toFixed(1)} 30V33" style="stroke:${x.e.style.getPropertyValue("--fc")}"/>`; v += x.w; } }
   el.querySelector("svg").innerHTML = fio;
 }
 customElements.define("ltc-datas", class extends HTMLElement{ connectedCallback(){ this.ro = new ResizeObserver(()=>ltcArruma(this)); this.ro.observe(this); } disconnectedCallback(){ this.ro.disconnect(); } });

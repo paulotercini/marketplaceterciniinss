@@ -2627,4 +2627,5 @@ Pedido do Paulo: os cartões do e-SAJ de um cliente estavam no caso de isenção
 - `atoDoTribunal` lê a redação do PJe, do e-SAJ, do eproc e do DataJud. Mais de uma ação no caso: o quadro diz o número do processo.
 - Computador: rótulos sobre a linha, com fio até o ponto, nos mesmos 76 px (`<ltc-datas>`, `ltcArruma`); sem largura, saem primeiro perícias e embargos, que voltam ao clicar na fase ou passar o cursor. Celular: fita de 36 px sob a linha, com todas as datas.
 - `concessaoDoCaso` deixa de ler a RPV da perícia médica como requisição do cliente.
+- Letra de 12px; quando as datas não cabem, 10px, exceção ordenada pelo Paulo e anotada em f834.
 - Testes: f1487 (novo, 19 itens); f1466 lê os rótulos novos.
