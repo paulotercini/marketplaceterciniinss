@@ -142,7 +142,7 @@ function concessaoDoCaso(k){
     else if(/^(pje|esaj|eproc)$/.test(a.origem||"") && /\b(?:julgad[oa]|julgo)\s+(?:parcialmente\s+)?procedente\b|\bprocedente em parte\b|\bhomologad[oa] o acordo\b/i.test(t))
       s.push({em: dataSP(dataDoMovimento(a)), rot: /acordo/i.test(t) ? "acordo homologado" : "sentença de procedência", via:"rec"});
   }
-  const reqs = docs.filter(a=>a.texto && RX_REQUISICAO.test(a.nome||"") && !/comprovante|dep[óo]sito|alvar/i.test(a.nome||"")).map(requisicaoDoDoc)
+  const reqs = docs.filter(a=>a.texto && RX_REQUISICAO.test(a.nome||"") && !/comprovante|dep[óo]sito|alvar|per[íi][ct]/i.test(a.nome||"")).map(requisicaoDoDoc)
     .concat(reqsDoCaso(k).map(reqManual));   // F832 · e a registrada à mão
   const mc = (k.datajud||{}).marcos || {};
   const exped = reqs.map(r=>r.em).filter(Boolean).sort()[0] || (mc.requisitorio||{}).data || null;
