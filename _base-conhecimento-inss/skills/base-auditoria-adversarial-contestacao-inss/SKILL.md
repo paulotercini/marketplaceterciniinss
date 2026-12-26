@@ -140,7 +140,7 @@ Antes de finalizar a réplica ou impugnação, verificar.
 4. Cada precedente citado pelo adversário foi conferido no catálogo antes do distinguishing.
 5. O distinguishing compara base fática do precedente com o caso concreto, não apenas afirma diferença.
 6. Nenhuma falácia, contradição ou blefe foi inventado para preencher a peça.
-7. A proibição de dois-pontos, travessão e "não é X, é Y" está observada.
+7. Não há travessão, "não é X, é Y" nem dois-pontos fora da citação e da enumeração.
 8. O formato segue o padrão do escritório quando gerado como .docx.
 
 ## MCPs da casa

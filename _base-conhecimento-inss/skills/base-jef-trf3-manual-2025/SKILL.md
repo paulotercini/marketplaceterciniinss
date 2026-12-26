@@ -274,7 +274,7 @@ Recurso. O Manual é anterior à Resolução CJF 1.010/2026. Desde 18/12/2026, a
 - [ ] PA com indeferimento.
 - [ ] Documentos do art. 129-A Lei 8.213/91 (relatórios médicos, exames, atestados).
 - [ ] CID e CRM nos documentos médicos.
-- [ ] Pedido de tutela de urgência fundamentado.
+- [ ] Sem pedido de tutela de urgência (política em `peticao-previdenciaria`).
 - [ ] Atestados detalhados.
 
 ### Concessão de BPC/LOAS
