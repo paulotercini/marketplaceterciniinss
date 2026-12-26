@@ -12,11 +12,11 @@ Esta skill realiza auditoria técnico-jurídica de laudos periciais previdenciá
 ## Fluxo de Trabalho
 
 1. Leia este SKILL.md completamente
-2. Leia `references/CHECKLIST.md` para obter o checklist completo de auditoria
-3. Leia `references/FUNDAMENTOS.md` para obter os fundamentos normativos
+2. Siga as categorias da seção "2. ACHADOS DA AUDITORIA" e, no Modo 3, o roteiro de `references/ROTEIRO-IMPUGNACAO-9-BLOCOS.md`
+3. Consulte os fundamentos normativos nas skills `base-cpc-prova-pericial-arts464-480`, `base-validacao-formal-laudo-medico-checklist-ab` e `base-pericia-medica-federal-telepericia`
 4. Receba o laudo pericial (PDF ou texto colado na conversa)
 5. Se houver documentos médicos particulares, receba-os também
-6. Execute a auditoria conforme o checklist
+6. Execute a auditoria conforme o modo de operação aplicável
 7. Gere o relatório em .docx usando a skill `peticao-previdenciaria` para formatação
 
 ## Regras Críticas

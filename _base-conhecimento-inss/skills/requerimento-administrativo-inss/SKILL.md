@@ -147,7 +147,7 @@ O teste final é comparar o documento com uma petição judicial. Se parecer uma
 
 ## Referências
 
-Consultar `references/FORMATTING.md` da skill peticao-previdenciaria para os parâmetros técnicos de formatação do .docx, adaptando apenas o endereçamento e o recuo.
+Consultar `references/MECANICA-DOCX.md` da skill `peticao-previdenciaria` para os parâmetros técnicos de formatação do .docx, adaptando apenas o endereçamento e o recuo.
 
 ## Decisor simulado antes do protocolo (Onda 114)
 

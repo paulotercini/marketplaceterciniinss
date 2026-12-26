@@ -14,9 +14,9 @@ A solicitação de retificação é instrumento extrajudicial. Não é petição
 ## Fluxo de Trabalho
 
 1. Leia este SKILL.md completamente
-2. Leia `references/TEMPLATE.js` para obter o código-base do template
+2. Leia a seção "Implementação Técnica em docx-js" de `peticao-previdenciaria/references/MECANICA-DOCX.md` para o código-base e aplique as medidas fixadas nesta skill
 3. Identifique os vícios a corrigir a partir da auditoria do PPP (skill auditoria-ppp)
-4. Adapte o template ao caso concreto, selecionando os pedidos aplicáveis
+4. Adapte o código-base ao caso concreto, selecionando os pedidos aplicáveis
 5. Gere o .docx usando docx-js (npm package `docx`)
 6. Valide o documento gerado
 

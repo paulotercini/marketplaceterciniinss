@@ -51,7 +51,7 @@ Se o usuário enviar documentos (CNIS, carta de indeferimento, laudo, PPP), extr
 
 ## Classificação do Caso
 
-Após a coleta, classificar o caso em uma ou mais das categorias abaixo. Ler o arquivo `references/MAPA-CLASSIFICACAO.md` para a árvore decisória completa com critérios de enquadramento.
+Após a coleta, classificar o caso em uma ou mais das categorias abaixo.
 
 ### Categorias principais
 
@@ -82,7 +82,7 @@ Um caso pode ter mais de uma classificação. Exemplo comum é o segurado que pr
 
 ## Roteamento de Skills
 
-Após a classificação, acionar automaticamente as skills pertinentes conforme a tabela em `references/MAPA-ROTEAMENTO.md`. O roteamento não é exaustivo. Se durante a análise surgir necessidade de skill não prevista na tabela, acionar igualmente.
+Após a classificação, acionar automaticamente as skills pertinentes conforme a seção "3. Pipelines padrão por benefício" da skill `ponte-orquestrador-previdenciario`. O roteamento não é exaustivo. Se durante a análise surgir necessidade de skill não prevista na tabela, acionar igualmente.
 
 ### Skills universais (acionadas em TODO caso)
 
@@ -96,7 +96,7 @@ Estas skills são acionadas independentemente da classificação.
 
 ### Skills condicionais (acionadas conforme classificação)
 
-Ler `references/MAPA-ROTEAMENTO.md` para a tabela completa de roteamento por classificação.
+Ler a seção "3. Pipelines padrão por benefício" da skill `ponte-orquestrador-previdenciario`. Na classificação sem fluxo próprio ali, acionar a skill cuja descrição nomeie o benefício.
 
 ## Determinação do Rito e Foro
 
@@ -241,10 +241,9 @@ Lista das skills consultadas durante a triagem, para rastreabilidade.
 
 ## Referências
 
-Antes de classificar qualquer caso, consultar os arquivos de referência.
+Antes de acionar as skills do caso, consultar a referência.
 
-- `references/MAPA-CLASSIFICACAO.md` — árvore decisória de classificação por dados do segurado
-- `references/MAPA-ROTEAMENTO.md` — tabela de roteamento de skills por classificação
+- `ponte-orquestrador-previdenciario`, seção "3. Pipelines padrão por benefício"
 
 ## Análise do CNIS na triagem (Onda 117)
 

@@ -15,11 +15,11 @@ O erro mais grave que um advogado pode cometer ao peticionar tempo especial é t
 
 1. Leia este SKILL.md completamente
 2. Identifique o rito e o órgão julgador
-3. Leia o arquivo de referência correspondente
-   - CRPS (recurso ordinário ou especial) → `references/CRPS-TEMPO-ESPECIAL.md`
-   - JEF (petição inicial ou recurso inominado) → `references/JEF-TEMPO-ESPECIAL.md`
-   - Rito ordinário federal (petição inicial, apelação, TRF3) → `references/RITO-COMUM-TRF3-TEMPO-ESPECIAL.md`
-4. Leia SEMPRE `references/EPI-ESTRATEGIA-POR-ORGAO.md` quando houver controvérsia sobre EPI
+3. Leia a skill do rito correspondente
+   - CRPS (recurso ordinário ou especial) → `base-recurso-crps-peca-enxuta`
+   - JEF (petição inicial ou recurso inominado) → `base-jef-previdenciario` e, no recurso, `base-recursos-jef`
+   - Rito ordinário federal (petição inicial, apelação, TRF3) → `base-rito-ordinario-trf`
+4. Leia SEMPRE a skill `base-especial-epi` quando houver controvérsia sobre EPI
 5. Leia SEMPRE a skill `base-especial-ruido` quando o agente nocivo for ruído (auditoria 03/10/2026, a remissão anterior apontava arquivo inexistente)
 6. Aplique as regras de transposição ao redigir a petição
 6. Acione a skill `peticao-previdenciaria` para formatação do .docx
@@ -43,7 +43,7 @@ No JEF, a perícia indireta é corriqueira, a prova testemunhal é colhida em au
 No rito ordinário, a instrução é mais formal, com prazo para perícia, laudos escritos, quesitos das partes e possibilidade de assistente técnico.
 
 ### Princípio 4 – Prevenir a contestação pela prova
-O INSS apresenta contestações padronizadas, mas com ênfases diferentes conforme o rito. No CRPS, a contraparte é a própria estrutura administrativa do INSS. No JEF e no rito ordinário, a AGU contesta com teses específicas. Cada arquivo de referência mapeia as contestações típicas por agente nocivo e por rito, e o mapa orienta a prova que a inicial junta e descreve, como a técnica de medição e o campo do EPI no PPP. A inicial não nomeia nem refuta a tese que o INSS ainda não apresentou, porque o parágrafo de antecipação entrega a matéria de defesa (Onda 195); a refutação expressa fica para a réplica e as razões de recurso, sobre o argumento efetivamente deduzido.
+O INSS apresenta contestações padronizadas, mas com ênfases diferentes conforme o rito. No CRPS, a contraparte é a própria estrutura administrativa do INSS. No JEF e no rito ordinário, a AGU contesta com teses específicas. A skill `base-especial-*` do agente nocivo traz a jurisprudência e a refutação do tema, que orientam a prova que a inicial junta e descreve, como a técnica de medição e o campo do EPI no PPP. A inicial não nomeia nem refuta a tese que o INSS ainda não apresentou, porque o parágrafo de antecipação entrega a matéria de defesa (Onda 195); a refutação expressa fica para a réplica e as razões de recurso, sobre o argumento efetivamente deduzido.
 
 ## Regras Críticas
 
@@ -62,19 +62,19 @@ Esta skill NÃO substitui as skills de CRPS (recurso-especial-crps, admissibilid
 ## Mapa de Decisão Rápido
 
 **O caso é administrativo (indeferimento ou cessação pelo INSS)?**
-→ Recurso ordinário ao CRPS. Leia `references/CRPS-TEMPO-ESPECIAL.md`.
+→ Recurso ordinário ao CRPS. Leia a skill `base-recurso-crps-peca-enxuta`.
 → Acione `recurso-especial-crps` se já houver acórdão de JR para impugnar.
 
 **O caso é judicial e o valor da causa é até 60 salários mínimos?**
-→ JEF. Leia `references/JEF-TEMPO-ESPECIAL.md`.
+→ JEF. Leia a skill `base-jef-previdenciario`.
 → Foro conforme skill `competencia-foro-escritorio` (Catanduva, 36ª Subseção).
 
 **O caso é judicial e o valor da causa ultrapassa 60 salários mínimos?**
-→ Rito ordinário. Leia `references/RITO-COMUM-TRF3-TEMPO-ESPECIAL.md`.
+→ Rito ordinário. Leia a skill `base-rito-ordinario-trf`.
 → Foro conforme skill `competencia-foro-escritorio`.
 
 **Há controvérsia sobre EPI em qualquer dos ritos?**
-→ Leia SEMPRE `references/EPI-ESTRATEGIA-POR-ORGAO.md`.
+→ Leia SEMPRE a skill `base-especial-epi`.
 
 **O agente nocivo é ruído?**
 → Leia SEMPRE a skill `base-especial-ruido`. De 06/03/1997 a 18/11/2003, CRPS e Judiciário adotam o mesmo limite de 90 dB (Enunciado 13 do CRPS e Tema 694/STJ); a divergência que pode definir a escolha entre via administrativa e judicial está no PPP sem NEN, que o Comunicado CRPS 99/2025 recusa e o Tema 1.083/STJ admite pelo pico de ruído com perícia judicial (auditoria 03/10/2026).
@@ -96,10 +96,10 @@ Esta skill NÃO substitui as skills de CRPS (recurso-especial-crps, admissibilid
 
 ## Referências Obrigatórias
 
-- `references/CRPS-TEMPO-ESPECIAL.md` – Posicionamento e estratégia perante o CRPS
-- `references/JEF-TEMPO-ESPECIAL.md` – Posicionamento e estratégia perante o JEF e Turma Recursal
-- `references/RITO-COMUM-TRF3-TEMPO-ESPECIAL.md` – Posicionamento e estratégia perante Varas Federais e TRF3
-- `references/EPI-ESTRATEGIA-POR-ORGAO.md` – Tratamento da questão do EPI conforme o órgão julgador
+- `base-recurso-crps-peca-enxuta` – Recurso perante o CRPS
+- `base-jef-previdenciario` e `base-recursos-jef` – JEF e Turma Recursal
+- `base-rito-ordinario-trf` – Varas Federais e TRF3
+- `base-especial-epi` – Controvérsia sobre EPI
 - skill `base-especial-ruido`, com as teses de defesa do segurado em aposentadoria especial por ruído (auditoria 03/10/2026, a remissão anterior apontava arquivo inexistente)
 
 ## Extensão

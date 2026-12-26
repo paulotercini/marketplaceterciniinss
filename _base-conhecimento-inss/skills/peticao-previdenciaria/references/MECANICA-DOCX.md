@@ -592,7 +592,7 @@ O logo do escritório consiste em duas formas triangulares em tons de cinza (cla
 
 ### Documentação Completa
 
-Ver `assets/README-LOGO.md` na pasta da skill para o procedimento completo de configuração e troubleshooting do logo.
+Ver `base-peticao-previdenciaria-padrao-visual/assets/README-LOGO.md` para o procedimento completo de configuração e troubleshooting do logo.
 
 ---
 
@@ -672,7 +672,7 @@ O logo do escritório consiste em duas formas triangulares em tons de cinza (cla
 
 ### Documentação Completa
 
-Ver `assets/README-LOGO.md` na pasta da skill para o procedimento completo de configuração e troubleshooting do logo.
+Ver `base-peticao-previdenciaria-padrao-visual/assets/README-LOGO.md` para o procedimento completo de configuração e troubleshooting do logo.
 
 ---
 
