@@ -152,7 +152,7 @@ function dbBotoes(k, aba, dig, sis, fim="", sub=""){
   const tela = aba==="inss" ? "Ver a tela do requerimento no PAT" : aba==="crps" ? "Ver a tela do recurso no e-SISREC" : "";
   const det = b(`dbPainel('${escJs(pk)}','det')`, "Detalhes", "Ver os dados do processo e corrigir o cartão", "", ab==="det");
   const pn = ab==="exp" && exp ? dbExpedientes(k, x) : ab==="det" ? (aba==="cnj" ? dbDetalhes(k, x) : corDetalhesAdm(k, aba, x)) + corPainel(k, aba, x, sub) : "";
-  return `<div class="db-bts">${b(`lerProcesso('${k.id}','${aba}',${i})`, "Ler", "Ler o processo inteiro", "pri")}${tela ? b(`telaDoProcesso('${k.id}','${aba}',${i})`, "Tela", tela) : ""}${exp ? b(`dbPainel('${escJs(pk)}','exp')`, "Expedientes", "Ver os expedientes do PJe", "", ab==="exp") : ""}${det}${b(`baixarProcesso('${k.id}','${aba}',${i})`, "Baixar", aba==="cnj" && exp ? "Baixar o processo inteiro e os atos de comunicação do PJe (.zip)" : "Baixar o processo inteiro (.zip)")}${b(`claudeDoProcesso('${k.id}','${aba}',${i})`, "Claude", "Pedir ao Claude sobre o processo")}${fim}</div>${pn}`;
+  return `<div class="db-bts">${b(`lerProcesso('${k.id}','${aba}',${i})`, "Ler", "Ler o processo inteiro", "pri")}${tela ? b(`telaDoProcesso('${k.id}','${aba}',${i})`, "Tela", tela) : ""}${exp ? b(`dbPainel('${escJs(pk)}','exp')`, "Expedientes", "Ver os expedientes do PJe", "", ab==="exp") : ""}${det}${x.d===dig && corPodeLevar(k) ? b(`corMover('${k.id}','${aba}','${escJs(x.d)}')`, "Caso", "Levar este processo, com os andamentos, a outro caso do cliente") : ""}${b(`baixarProcesso('${k.id}','${aba}',${i})`, "Baixar", aba==="cnj" && exp ? "Baixar o processo inteiro e os atos de comunicação do PJe (.zip)" : "Baixar o processo inteiro (.zip)")}${b(`claudeDoProcesso('${k.id}','${aba}',${i})`, "Claude", "Pedir ao Claude sobre o processo")}${fim}</div>${pn}`;
 }
 function dbExpedientes(k, x){
   const vs = expedientesDe(k, x.d);
@@ -364,7 +364,7 @@ function verAnaliseIa(id, casoId){
 function ligarCartoes(){
   pintarCursor();                     // o cursor do teclado sobrevive ao render
   // F1001 · a tarefa pessoal (sem cliente) abre o mesmo painel lateral do cliente (pedido do Paulo, 01.12.2026)
-  document.querySelectorAll(".cartao.ag-linha[data-tarefa]:not([data-cli]),.cartao.md-lin[data-tarefa]:not([data-cli])").forEach(el=>{
+  document.querySelectorAll(".cartao.ag-linha[data-tarefa]:not([data-cli]),.cartao.md-lin[data-tarefa]:not([data-cli]),.cartao.mtf-l").forEach(el=>{
     el.onclick=e=>{ if(e.target.closest("[data-estrela],[data-conclui],.check,select,.md-sec")) return; if(pcliLigado()) abrirPainelCli(el); };
   });
   document.querySelectorAll(".cartao[data-cli]").forEach(el=>{
@@ -383,6 +383,7 @@ function ligarCartoes(){
       // F1101 · duplo clique abre a ficha completa; o clique simples espera 250 ms para não abrir o painel antes (Paulo, 05.12.2026)
       clearTimeout(el._umClique);
       if(e.detail===2 && !el._toque){ if(typeof fecharPainelCli==="function") fecharPainelCli(); return abrirDaLinha(el); }
+      if(buscaTxt && temaV10() && celular()){ celInicio = true; return abrirDaLinha(el); }   // F1477 · no celular, quem pesquisou o nome vai direto à grade de cartões
       if(!e.ctrlKey && !e.metaKey && pcliLigado()) return void (el._toque ? abrirPainelCli(el) : el._umClique=setTimeout(()=>abrirPainelCli(el), 250));   // F647 · o clique na linha de qualquer lista abre o painel lateral (a extensão F455 saiu)
       if(el.dataset.casos && extLigada() && !e.ctrlKey && !e.metaKey) return alternarExt(el);   // F455 · a linha se estende
       abrirDaLinha(el);
@@ -476,7 +477,7 @@ function filtroPessoaNoMais(){
 }
 function renderBase(){
   aplicarTema(); marcarBarraCel();
-  if(visaoColab() && !listasDoColab().includes(visao) && !(souAdmin() && ["config","auditoria"].includes(visao))) visao = visaoInicialColab();   // F253 · as telas do administrador abrem em qualquer nível
+  if(visaoColab() && !listasDoColab().includes(visao) && !(souAdmin() && ["config","auditoria","semtodo"].includes(visao))) visao = visaoInicialColab();   // F253 · as telas do administrador abrem em qualquer nível
   // o fade só quando a VISTA muda (trocar de lista, pesquisar) — render()
   // também roda em clique de chip/estrela e piscaria a cada toque
   const chaveVista=visao+"|"+(buscaTxt||"");
@@ -508,11 +509,11 @@ function renderBase(){
   if(visao==="contatos") return renderContatos();   // F586
   if(visao==="contribuicoes") return renderContribuicoes();   // F602
   if(visao==="calendario") return renderCalendario();
+  if(visao==="mencoes") visao = visaoAvisos();   // F1483 · a caixa Menções saiu: o link antigo abre onde estão os avisos
   if(visao==="particulares") return renderParticulares();
   if(visao==="meudia") return renderMeuDia();
   if(visao==="novocliente") return renderNovoCliente();
   if(visao==="claude") return renderClaude();
-  if(visao==="mencoes") return renderMencoes();
   if(visao==="docmodelos") return renderModelosDoc();
   if(visao==="quadro") return renderQuadro();
   if(visao==="tabela") return renderTabela();
@@ -528,6 +529,7 @@ function renderBase(){
   if(visao==="portais") return souAdmin() ? renderPortais() : renderMeuDia();   // F989
   if(visao==="config") return souAdmin() ? renderConfig() : renderMeuDia();
   if(visao==="auditoria") return souAdmin() ? renderAuditoria() : renderMeuDia();
+  if(visao==="semtodo") return souAdmin() ? renderSemTodo() : renderMeuDia();   // F1496
   if(visao==="parcerias") return renderParcerias();
   if(visao==="marketing") return renderMarketing();
 
@@ -578,7 +580,12 @@ function renderBase(){
     + (filtroEsp.size ? `<button class="fchip" data-fesp="">Limpar</button>` : "") + `</div>`;
   // F1352 · o filtro por pessoa sobe ao topo, no mesmo controle segmentado do Meu Dia; aqui fica a contagem e as espécies
   if(visao!=="importante") document.getElementById("topo-extra").innerHTML = segColab("fcol", filtroColab);
-  const chipsCol = ((filtroColab && visao!=="minhas") || filtroEsp.size ? `<div class="filtros"><span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span></div>` : "")
+  // F1472 · no celular (Paulo, 25.12: "todo espaço deve ser útil") a conta vai em letra menor ao lado do título e as pastilhas
+  // ficam numa linha só, rolada de lado; no computador nada muda
+  const cel = celular(), mostra = (filtroColab && visao!=="minhas") || filtroEsp.size;
+  // F1475 · no celular a conta só aparece quando o filtro esconde algum caso ("0 de 0" e "12 de 12" não dizem nada)
+  if(cel && mostra && casosSel.length < nTodos) document.getElementById("titulo-lista")?.insertAdjacentHTML("beforeend", `<small class="md-tit-data filtro-conta"><span>mostrando</span> <span>${casosSel.length} de ${nTodos}</span></small>`);
+  const chipsCol = (!cel && mostra ? `<div class="filtros"><span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span></div>` : "")
     + chipsEsp;
   // na lista INSS, os casos em exigência (prazo legal de 30 dias) vêm primeiro
   const emExig = casosSel.filter(emExigencia);
@@ -587,13 +594,16 @@ function renderBase(){
     // quem tem prazo anotado vem primeiro, do mais apertado; depois os que o
     // INSS marcou e ainda não tiveram o prazo registrado aqui
     emExig.sort((a,b)=>(a.exigencia_prazo||"9999")<(b.exigencia_prazo||"9999")?-1:1);
-    const chipExigencia = `<div class="filtros" style="margin-top:-4px">
-      <button class="fchip ${soExigencia?"on":""}" id="chip-exig">Só exigências (${emExig.length})</button>
-      ${emExig.some(k=>!k.exigencia_prazo)?`<span class="meio-sub" style="align-self:center">
-        ${emExig.filter(k=>!k.exigencia_prazo).length} vieram do INSS sem prazo anotado: abra e registre a exigência</span>`:""}
+    const nSemPz = emExig.filter(k=>!k.exigencia_prazo).length, btExig = `<button class="fchip ${soExigencia?"on":""}" id="chip-exig">Só exigências (${emExig.length})</button>`;
+    // F1472 · no celular "Só exigências" entra à frente das espécies, na mesma linha, e o aviso dos sem prazo vai ao título da seção
+    const chipExigencia = cel ? "" : `<div class="filtros" style="margin-top:-4px">
+      ${btExig}
+      ${nSemPz?`<span class="meio-sub" style="align-self:center">
+        ${nSemPz} vieram do INSS sem prazo anotado: abra e registre a exigência</span>`:""}
     </div>`;
-    meio.innerHTML = chipsCol + chipExigencia
-      + `<h3 class="secao" style="color:var(--vermelho)">Em exigência: prazo de 30 dias (${emExig.length})</h3>`
+    const topoCel = !cel ? chipsCol : chipsEsp ? chipsEsp.replace('aria-label="Filtrar por espécie">', 'aria-label="Filtrar por espécie">' + btExig) : `<div class="filtros filtro-esp">${btExig}</div>`;
+    meio.innerHTML = topoCel + chipExigencia
+      + `<h3 class="secao" style="color:var(--vermelho)">Em exigência: prazo de 30 dias (${emExig.length})${cel && nSemPz ? `<span class="exig-sem-pz" title="vieram do INSS sem prazo anotado: abra e registre a exigência"> · ${nSemPz} sem prazo anotado</span>` : ""}</h3>`
       + ((temaV10() ? listaUnica(grupoClientes(emExig)) : grupoClientes(emExig).map(([c,ks])=>cartaoCliente(c,ks)).join(""))
          || "<p class='meio-sub'>Nenhuma exigência aberta. 👏</p>")
       + (soExigencia ? "" : `<h3 class="secao">Demais requerimentos (${resto.length})</h3>`
@@ -615,7 +625,7 @@ function renderBase(){
     if(visao==="importante"){
       const itens = itensImportante();
       const sin = blocoSinalizados();
-      meio.innerHTML = `<div class="filtros"><span class="fchip on imp-ord">↑ Classificado por ordem alfabética</span></div>`
+      meio.innerHTML = (cel ? "" : `<div class="filtros"><span class="fchip on imp-ord">↑ Classificado por ordem alfabética</span></div>`)   // F1475 · no celular o selo fixo sai: não é controle
         + ((temaV10() ? listaUnica(itens.map(([c,k])=>[c, k?[k]:[]])) : itens.map(([c,k])=>linhaImportanteTodo(c,k)).join("")) || (sin?"":vazioAcao("Nada marcado com ⭐.","","")))
         + sin;
     } else
@@ -631,7 +641,7 @@ function renderBase(){
           return temaV10() ? listaUnica(gs) : gs.map(([c,ks])=>cartaoCliente(c,ks)).join(""); })((gs=>{ if(visao==="fase:prazo" && opcLista("ordem")==="prazo") gs.sort((x,y)=>{
             const m=ks=>ks.map(k=>k.prazo).filter(Boolean).sort()[0]||"9999";
             return m(x[1]).localeCompare(m(y[1])); }); return gs; })(grupoClientes(casosSel)))
-      || (emAtend.length?"":vazioAcao("Nenhum cliente aqui.", document.getElementById("btn-novo-cli")?"Novo":"", "document.getElementById('btn-novo-cli').click()")));
+      || (emAtend.length?"":vazioAcao("Nenhum cliente aqui.", document.getElementById("btn-novo-cli")?"Novo cliente":"", "document.getElementById('btn-novo-cli').click()")));
     if(visao==="importante"){
       const v = document.getElementById("ver-novidades");
       if(v) v.onclick = () => { visao="novidades"; render(); };
@@ -668,7 +678,7 @@ function renderMeuDia(){
     .filter(k=>!casosDia.includes(k));
   const vencK = ativos().filter(k=>(k.prazo && k.prazo<hoje() && doColab(k)) || tfDo(k, d=>d<hoje()))
     .filter(k=>!casosDia.includes(k));
-  const tCol = t => !filtroColab || t.particular_de===filtroColab || !t.particular_de;
+  const tCol = t => !filtroColab && !passadaPorMim(t) || t.particular_de===filtroColab || !t.particular_de;
   const docsPc = docsPreCasoComData();   // F93 · pedidos do pré-caso com data
   const tHoje = [...D.tarefas.filter(t=>!t.concluida && t.prazo===hoje()), ...docsPc.filter(t=>t.prazo===hoje())].filter(tCol);
   const tVenc = [...D.tarefas.filter(t=>!t.concluida && t.prazo && t.prazo<hoje()), ...docsPc.filter(t=>t.prazo<hoje())].filter(tCol);

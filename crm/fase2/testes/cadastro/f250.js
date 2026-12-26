@@ -166,7 +166,18 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // 4 · nível 0: a lista Clientes
   await p.evaluate(() => verComoNivel(0)); await p.waitForTimeout(400);
   const itens = await p.evaluate(() => [...document.querySelectorAll(".lista-item")].filter(e => e.offsetParent !== null).map(e => e.dataset.v));
-  conf(`no nível 0 a barra traz Menções, Agenda e Clientes (REC-09) (${itens.join(", ")})`, itens.join() === "mencoes,agendaq,clientes");
+  conf(`no nível 0 a barra traz Minhas Tarefas (F1481), Agenda e Clientes (REC-09, F1483) (${itens.join(", ")})`, itens.join() === "particulares,agendaq,clientes");
+  const av = await p.evaluate(() => { D.mencoes = [{ id: "AV1", para_id: eu.id, texto: "🩺 Perícia amanhã · Cliente Teste", criado_em: new Date().toISOString() },
+    { id: "AV2", para_id: eu.id, texto: "Mensagem do cliente sem resposta", criado_em: new Date().toISOString() },
+    { id: "AV3", para_id: eu.id, texto: "✔ WhatsApp: a ponte voltou", criado_em: new Date().toISOString() },
+    { id: "AV4", para_id: eu.id, texto: "⚠ WhatsApp: a ponte parou. Primeira frase longa o bastante para passar dos oitenta e oito caracteres do resumo. Segunda frase do aviso.", criado_em: new Date().toISOString() }];
+    irPara("mencoes"); const s = document.querySelector("#conteudo-meio .md-avisos"); return [visao, s ? s.textContent : ""]; });
+  conf(`F1483 · sem Meu Dia, o aviso mantido aparece em Minhas Tarefas e o descartado não (${av[0]})`, av[0] === "particulares" && /perícia amanhã/i.test(av[1]) && !/sem resposta/.test(av[1]));
+  conf("F1485 · o aviso vem inteiro, o WhatsApp restabelecido não entra e o de falha sim", /Segunda frase do aviso/.test(av[1]) && !/ponte voltou/.test(av[1]) && /ponte parou/.test(av[1]));
+  await p.setViewportSize({ width: 390, height: 800 }); await p.waitForTimeout(300);
+  const cel = await p.evaluate(() => [...document.querySelectorAll("#conteudo-meio .md-avisos .md-av-txt")].map(e => [getComputedStyle(e).display, e.offsetHeight, e.getBoundingClientRect().right <= innerWidth]));
+  conf(`F1485 · no celular o texto do aviso aparece (${JSON.stringify(cel)})`, cel.length === 2 && cel.every(([d, h, dentro]) => d !== "none" && h > 0 && dentro) && cel[1][1] > cel[0][1]);
+  await p.setViewportSize({ width: 1280, height: 900 }); await p.waitForTimeout(300);
   await p.click('.lista-item[data-v="clientes"]'); await p.waitForTimeout(400);
   const nCli = await p.$$eval(".cli-todos-it", b => b.length);
   conf(`a lista Clientes mostra todos, em ordem (${nCli})`, nCli === 3 && /Ana/.test(await p.textContent(".cli-todos-it")));

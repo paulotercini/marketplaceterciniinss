@@ -76,6 +76,8 @@ html[data-tema="v10"] .coluna h4{color:var(--cinza-claro);font-weight:600}
 /* ── F83 · barra lateral: o primeiro grupo ganha título, vencidas em vermelho ─ */
 html[data-tema="v10"] #grupo-dinamicas::before{content:"Hoje";display:block;font-size:12px;font-weight:600;letter-spacing:.6px;color:var(--cinza-claro);padding:12px 10px 4px}
 html[data-tema="v10"] .app.mini-lateral #grupo-dinamicas::before{content:none}
+html[data-tema="v10"] #grupo-dinamicas.agrupado::before{content:none}   /* F1480 · os grupos têm título próprio */
+html[data-tema="v10"] #grupo-dinamicas .grupo-sub+.grupo-sub{margin-top:8px}
 html[data-tema="v10"] .sep{border-top-color:var(--borda)}
 html[data-tema="v10"] .lista-item .cont.venc{color:var(--venc);font-weight:600}
 html[data-tema="v10"] .lista-item .div-todo{color:var(--venc);font-size:12px;font-weight:600;margin-left:4px}
@@ -745,7 +747,7 @@ html[data-tema="v10"] .menu-conta button small{font-size:12px;color:var(--cinza-
 html[data-tema="v10"] .menu-conta hr{border:0;border-top:1px solid var(--borda);margin:4px 2px}
 @media (hover:hover) and (pointer:fine){html[data-tema="v10"] .menu-conta button:hover{background:var(--lateral-hover)}}
 html[data-tema="v10"] .v10-acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 12px}
-html[data-tema="v10"] .v10-acoes button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;border-radius:8px;
+html[data-tema="v10"] .v10-acoes button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:var(--ctl);border-radius:var(--r-ctl);
   font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 html[data-tema="v10"] .v10-cli{background:var(--azul);color:var(--p-branco);border:1px solid transparent}
 html[data-tema="v10"] .v10-anotar{background:var(--p-branco);color:var(--texto);border:1px solid var(--borda)}
@@ -1952,15 +1954,17 @@ html[data-tema="v10"] .tl-cab-fim .tl-barra-fim{margin-left:2px}
 .cli-sit.ativo{background:var(--p-verde-20)}.cli-sit.formacao{background:var(--p-ambar-10)}.cli-sit.inativo{background:var(--p-vermelho-16)}
 .cli-sit-t{font-style:normal;font-weight:600}.cli-sit-t.ativo{color:var(--p-verde-31)}.cli-sit-t.formacao{color:var(--p-laranja-44)}.cli-sit-t.inativo{color:var(--p-vermelho-23)}
 @media (hover:hover) and (pointer:fine){.cli-todos-it:hover{background:var(--fundo2,var(--p-ambar-3))}}
+/* F1481 · 📋 Minhas Tarefas em todo nível (Paulo, 25.12.2026) */
 /* F249 · o nível 0 (primeiro acesso): na ficha só o Cadastro (Identificação); na barra só a Agenda, e o Novo Cliente fica no botão fixo */
 html[data-nivel="0"] .menu-topo .mt:not([data-vv="0"]),html[data-nivel="1"] .menu-topo .mt:not([data-vv="0"]),html[data-nivel="2"] .menu-topo .mt:not([data-vv="0"]):not([data-vv="3"]):not([data-vv="5"]):not(.mt-proc),
-html[data-nivel="0"] .lista-item:not([data-v="agendaq"]):not([data-v="clientes"]):not([data-v="mencoes"]),
-html[data-nivel="1"] .lista-item:not([data-v="agendaq"]):not([data-v="clientes"]):not([data-v="mencoes"]):not([data-v="whatsapp"]),
-html[data-nivel="2"] .lista-item:not([data-v="agendaq"]):not([data-v="clientes"]):not([data-v="mencoes"]):not([data-v="whatsapp"]):not([data-v="novocliente"]):not([data-v^="fase:"]),
+html[data-nivel="0"] .lista-item:not([data-v="particulares"]):not([data-v="agendaq"]):not([data-v="clientes"]):not([data-v="mencoes"]),
+html[data-nivel="1"] .lista-item:not([data-v="particulares"]):not([data-v="agendaq"]):not([data-v="clientes"]):not([data-v="mencoes"]):not([data-v="whatsapp"]),
+html[data-nivel="2"] .lista-item:not([data-v="particulares"]):not([data-v="agendaq"]):not([data-v="clientes"]):not([data-v="mencoes"]):not([data-v="whatsapp"]):not([data-v="novocliente"]):not([data-v^="fase:"]),
 :is(html[data-nivel="0"],html[data-nivel="1"],html[data-nivel="2"]) :is(.cel-tudo,#btn-v10-anotar,.rapida-caixa,#fab-rapida,
 .barra-cel [data-cel="meudia"],.barra-cel [data-cel="menu"]){display:none!important}
 /* F660b · o nível 2 vê as listas fixas (Escritório, INSS, ... Marcos) */
 :is(html[data-nivel="0"],html[data-nivel="1"]) .grupo:has(#grupo-fases){display:none!important}
+:is(html[data-nivel="0"],html[data-nivel="1"]) #grupo-listas-esc{display:none!important}   /* F1480 · as listas agrupadas seguem a mesma regra */
 html[data-nivel="0"] .barra-cel [data-cel="whatsapp"]{display:none!important}
 /* F355 · o nível 1 é o WhatsApp: conversa, agenda e Identificação; o que grava no caso fica para o nível 2. Na barra do celular, o WhatsApp no lugar do Buscar */
 html[data-nivel="1"] :is(.zp-tarefas,[onclick^="levarRobo"]),html[data-nivel="1"] .barra-cel .so-n0[data-cel="busca"]{display:none!important}
@@ -3637,10 +3641,8 @@ html[data-tema="v10"] .menu-topo::before{content:none}
 }
 /* F405 · sem as abas dos andamentos (pedido do Paulo, 05.11.2026): o cartão da fase abre os andamentos dela, o "Tudo" abre o Caso Completo,
    e a seta no canto dos andamentos recolhe a coluna dos prazos e do cartão do caso */
-html[data-tema="v10"] .jn-tudo{all:unset;cursor:pointer;align-self:center;box-sizing:border-box;height:30px;padding:0 12px;border:1px solid var(--p-cinza-4);border-radius:15px;background:var(--p-branco);color:var(--p-cinza-34);font:500 13px var(--f-ui);margin-left:6px}
-html[data-tema="v10"] .jn-tudo.on{background:var(--p-cinza-43);border-color:var(--p-cinza-43);color:var(--p-branco)}
-html[data-tema="v10"] .jn-tudo:focus-visible,html[data-tema="v10"] .caso-esq-alca:focus-visible{outline:2px solid var(--p-cinza-43);outline-offset:2px}
-@media (hover:hover) and (pointer:fine){html[data-tema="v10"] .jn-tudo:not(.on):hover,html[data-tema="v10"] .caso-esq-alca:hover{background:var(--p-ambar-3)}}
+html[data-tema="v10"] .caso-esq-alca:focus-visible{outline:2px solid var(--p-cinza-43);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){html[data-tema="v10"] .caso-esq-alca:hover{background:var(--p-ambar-3)}}
 html[data-tema="v10"] .app:not(.celular) .caso-3col > .caso-dir{position:relative}
 html[data-tema="v10"] .caso-esq-alca{all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:-18px;top:8px;z-index:calc(var(--z-pagina) + 1);width:24px;height:34px;display:grid;place-items:center;border:1px solid var(--borda);border-radius:6px;background:var(--p-branco);color:var(--p-cinza-34);font-size:15px;line-height:1}
 html[data-tema="v10"] .app:not(.celular) .caso-2col.caso-3col.esq-oculta{grid-template-columns:minmax(0,1fr);grid-template-areas:"dir";grid-template-rows:auto}
@@ -4089,9 +4091,9 @@ html .timeline.tl-fixos .tl-pz-pill{color:var(--dk-fatal,var(--p-vermelho-19))}
 #pcli .pcl-tt{margin:0 0 6px}
 #pcli .pcl-venc{margin:0 0 8px;font-weight:700;font-size:16px}
 #pcli .pcl-venc.venc{color:var(--p-vermelho-21)}
-:is(#pcli,.esc-v12,.zp-notas) .pcl-dias{display:flex;flex-wrap:wrap;gap:6px}
-:is(#pcli,.esc-v12,.zp-notas) .pcl-dias .esp-it{width:auto;border:1px solid var(--borda,var(--p-cinza-2));border-radius:999px;padding:4px 12px;cursor:pointer}
-:is(#pcli,.esc-v12,.zp-notas) .pcl-dias .esp-it:hover{background:var(--p-ambar-3)}
+:is(#pcli,.esc-v12,.zp-notas,.seg-v2) .pcl-dias{display:flex;flex-wrap:wrap;gap:6px}
+:is(#pcli,.esc-v12,.zp-notas,.seg-v2) .pcl-dias .esp-it{width:auto;border:1px solid var(--borda,var(--p-cinza-2));border-radius:999px;padding:4px 12px;cursor:pointer}
+:is(#pcli,.esc-v12,.zp-notas,.seg-v2) .pcl-dias .esp-it:hover{background:var(--p-ambar-3)}
 @media (min-width:1100px){body.pcli-aberto main.meio{margin-right:460px}}
 #pcli .mcal{max-width:none}
 /* F1384 · o calendário abre pelo Outra também no computador (painel mostra mais sem rolar) */
@@ -4894,11 +4896,10 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
 .fchip{padding-left:calc(12px + 25px * var(--ponta-k));padding-right:calc(12px + 25px * var(--ponta-k))}
 .zl-chip,.zl-sel{padding-left:calc(10px + 26px * var(--ponta-k));padding-right:calc(10px + 26px * var(--ponta-k))}
 html[data-tema="v10"] .app.celular :is(.zl-chip,.zl-sel){padding-left:calc(14px + 40px * var(--ponta-k));padding-right:calc(14px + 40px * var(--ponta-k))}
-.btn-rap{padding-left:calc(14px + 30px * var(--ponta-k));padding-right:calc(14px + 30px * var(--ponta-k))}
-.escrever .btn-rap{padding-left:calc(14px + 30px * var(--ponta-k));padding-right:calc(14px + 30px * var(--ponta-k))}
-.esc-barra .btn-rap{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
-.enc-sug .btn-rap{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
-html[data-tema="v10"] .jn-tudo{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
+.btn-rap{padding-left:calc(14px + var(--ctl) * var(--ponta-k));padding-right:calc(14px + var(--ctl) * var(--ponta-k))}
+.escrever .btn-rap{padding-left:calc(14px + var(--ctl) * var(--ponta-k));padding-right:calc(14px + var(--ctl) * var(--ponta-k))}
+.esc-barra .btn-rap{padding-left:calc(10px + var(--ctl) * var(--ponta-k));padding-right:calc(10px + var(--ctl) * var(--ponta-k))}
+.enc-sug .btn-rap{padding-left:calc(10px + var(--ctl) * var(--ponta-k));padding-right:calc(10px + var(--ctl) * var(--ponta-k))}
 .lista-item .priv{padding-left:calc(6px + 17px * var(--ponta-k));padding-right:calc(6px + 17px * var(--ponta-k))}
 .cal-leg{padding-left:calc(10px + 24px * var(--ponta-k));padding-right:calc(10px + 24px * var(--ponta-k))}
 .cal-leg:has(>i:first-child){padding-left:calc((24px - 11px) / 2 - 1px);padding-right:calc(10px + 24px * var(--ponta-k))}
@@ -4945,7 +4946,7 @@ html .tl-tarefa .tf-prog{padding-left:calc(10px + 26px * var(--ponta-k));padding
 :is(#painel-prazo,#painel-prazo-esq) .zl-acoes button{padding-left:calc(8px + 26px * var(--ponta-k));padding-right:calc(8px + 26px * var(--ponta-k))}
 html[data-tema="v10"] .caso-esq .lc-gestao .chip-acomp{padding-left:calc(8px + 20px * var(--ponta-k));padding-right:calc(8px + 20px * var(--ponta-k))}
 html[data-tema="v10"] .esc-v12 .esc-pnl .esc-pill{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
-:is(#pcli,.esc-v12,.zp-notas) .pcl-dias .esp-it{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
+:is(#pcli,.esc-v12,.zp-notas,.seg-v2) .pcl-dias .esp-it{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
 html[data-tema="v10"] .cx-topo .lc5-grade>.lc-conferir{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
 .conf-ficha{padding-left:calc(8px + 28px * var(--ponta-k));padding-right:calc(8px + 28px * var(--ponta-k))}
 .conf-rot{padding-left:calc(6px + 20px * var(--ponta-k));padding-right:calc(6px + 20px * var(--ponta-k))}
@@ -5282,14 +5283,21 @@ html[data-tema="v10"] .cg-heroi{all:unset;display:grid;gap:6px;padding:14px 16px
 html[data-tema="v10"] .cg-heroi-rot{font-size:12px;font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:.04em}
 html[data-tema="v10"] .cg-pzl{font-size:14px;line-height:1.35;padding:6px 10px;border-radius:8px;background:rgb(255 255 255 / .14)}
 html[data-tema="v10"] .cg-pzl.venc{box-shadow:inset 0 0 0 2px var(--p-ambar-7)}
-html[data-tema="v10"] .cg-cartoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-html[data-tema="v10"] .cg-c{all:unset;position:relative;display:flex;flex-direction:column;gap:4px;min-height:96px;padding:12px 12px 40px;border-radius:14px;background:var(--p-branco);border:1px solid var(--borda);cursor:pointer;--cg:var(--cg-cinza)}
+/* F1477 · cartões compactos (pedido do Paulo, 25.12.2026): ícone de traço na cor da parte, título e resumo, seta; caso e Identificação na largura toda */
+html[data-tema="v10"] .cg-cartoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html[data-tema="v10"] .cg-c{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 12px;border-radius:var(--r-cx,12px);background:var(--p-branco);border:1px solid var(--borda);cursor:pointer;-webkit-tap-highlight-color:transparent;--cg:var(--cg-cinza)}
+html[data-tema="v10"] .cg-c:active{background:var(--p-cinza-2);transform:scale(.98)}
+html[data-tema="v10"] .cg-largo{grid-column:1 / -1}
 html[data-tema="v10"] .cg-c:focus-visible,html[data-tema="v10"] .cg-heroi:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
-html[data-tema="v10"] .cg-t{font-size:14px;font-weight:600;color:var(--texto);line-height:1.25}
+html[data-tema="v10"] .cg-ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;color:var(--cg);background:color-mix(in srgb,var(--cg) 12%,var(--p-branco))}
+html[data-tema="v10"] .cg-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html[data-tema="v10"] .cg-t{font-size:14px;font-weight:600;color:var(--texto);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html[data-tema="v10"] .cg-r{font-size:12px;color:var(--cinza);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-html[data-tema="v10"] .cg-ic{position:absolute;right:12px;bottom:12px;width:24px;height:24px;border-radius:6px;background:var(--cg)}
-html[data-tema="v10"] .cg-n{position:absolute;top:10px;right:10px;min-width:20px;height:20px;border-radius:10px;padding:0 calc(4px + 20px * var(--ponta-k));box-sizing:border-box;background:var(--p-vermelho-23);color:var(--p-branco);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+html[data-tema="v10"] .cg-seta{flex:none;font-size:20px;line-height:1;color:var(--p-cinza-22)}
+html[data-tema="v10"] .cg-n{flex:none;min-width:20px;height:20px;border-radius:10px;padding:0 calc(4px + 20px * var(--ponta-k));box-sizing:border-box;background:var(--p-vermelho-23);color:var(--p-branco);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
 html[data-tema="v10"] .cg-esc{--cg:var(--cg-esc)}html[data-tema="v10"] .cg-inss{--cg:var(--cg-inss)}html[data-tema="v10"] .cg-crps{--cg:var(--cg-crps)}html[data-tema="v10"] .cg-cnj{--cg:var(--cg-jud)}
+html[data-tema="v10"] .cg-caso{--cg:var(--p-vermelho-23)}html[data-tema="v10"] .cg-cad{--cg:var(--cg-inss)}html[data-tema="v10"] .cg-enc{--cg:var(--cg-cinza)}
+html[data-tema="v10"] .cg-caso .cg-t{font-size:15px}
 html[data-tema="v10"] .cg-per,html[data-tema="v10"] .cg-hon{--cg:var(--cg-verde)}html[data-tema="v10"] .cg-pz,html[data-tema="v10"] .cg-un{--cg:var(--cg-amb)}html[data-tema="v10"] .cg-zap{--cg:var(--cg-zap)}
 /* F1382 · Anotações do painel lateral (proposta aprovada pelo Paulo, 20.12.2026): Anotação | + Tarefa, tarefas abertas em âmbar, Responder e + Tarefa */
 :is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pa-modo{display:inline-flex}
@@ -5467,6 +5475,9 @@ html[data-tema="v10"] .app:not(.celular) .det-topo .linha2{display:grid;grid-tem
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .resumo-lado{display:grid;gap:0;justify-items:start;grid-row:1/3}
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .id-min{height:20px;align-items:center}
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .id-min b{min-width:64px;white-space:nowrap}
+/* achado 1 da revisão de 25.12.2026 · com nome longo o CPF quebrava em duas linhas e cobria o "sem senha": o valor não quebra */
+html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .id-min :is(.cop,.meio-sub){white-space:nowrap}
+html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .resumo-lado{flex-shrink:0}
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 :is(.cli-adv,.meio-sub){margin:0}
 /* F1449 · o botão do WhatsApp da ficha responde já ao 1º clique, enquanto espera o 2º */
 .btn-mini.zap-espera{opacity:.55}
@@ -5501,11 +5512,12 @@ html[data-tema="v10"] .db .db-cab.db-cab.db-cab :is(h3,.db-ant,.db-par){color:co
 html[data-tema="v10"] .tq.tq>.tq-cab.tq-cab{--db-cor:var(--p-vermelho-23);color:color-mix(in srgb,var(--db-cor) 70%,var(--p-cinza-42));box-shadow:inset 0 -2px 0 var(--fd-prazo-linha,var(--p-vermelho-21))}
 html[data-tema="v10"] .app.celular .cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab{background:linear-gradient(100deg,color-mix(in srgb,var(--lc-cor) 28%,var(--p-branco)),color-mix(in srgb,var(--lc-cor) 5%,var(--p-branco)))}
 /* F1466 · linha do tempo em escala (projeto B, escolha do Paulo, 25.12.2026): 76px no computador e 40px no celular, como antes */
-html[data-tema="v10"] .app .ltc.jn-l{display:grid;grid-template-columns:168px minmax(0,1fr) auto;column-gap:16px;align-items:center;height:76px;padding:0 16px;box-sizing:border-box;overflow:visible;font-size:12px;line-height:16px;border:0;border-radius:0}
+html[data-tema="v10"] .app .ltc.jn-l{display:grid;grid-template-columns:168px minmax(0,1fr);column-gap:16px;align-items:center;height:76px;padding:0 16px;box-sizing:border-box;overflow:visible;font-size:12px;line-height:16px;border:0;border-radius:0}
 .ltc-i{display:grid;align-content:center;white-space:nowrap;min-width:0;color:var(--p-cinza-28)}
 .ltc-i > *{overflow:hidden;text-overflow:ellipsis}
 .ltc-i b{font-size:14px;line-height:20px;font-weight:500;color:var(--ft)}
 .ltc-i .al{color:var(--p-vermelho-23)}
+.ltc-i.ltc-hoje b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:18px}   /* F1499 · a frase do que se aguarda, em até duas linhas */
 .ltc-p{position:relative;height:56px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .ltc-p > *{position:absolute;box-sizing:border-box}
 .ltc-r{left:0;right:0;top:22px;height:6px;border-radius:3px;pointer-events:none}
@@ -5542,9 +5554,35 @@ html[data-tema="v10"] .app .ltc.jn-l{display:grid;grid-template-columns:168px mi
 .ltc-cel > :is(.ltc-cf,#x)::before{top:12px;left:6px;width:14px;height:14px;line-height:14px}
 /* a fase estreita usa o nome curto; o nome inteiro segue para o leitor de tela */
 .ltc-ab::after{content:attr(data-a);display:none}
-@container (max-width:66px){.ltc-lg .ltc-ab::after{display:block}.ltc-p .ltc-lg .jn-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@container (max-width:78px){.ltc-lg .ltc-ab::after{display:block}.ltc-p .ltc-lg .jn-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 @container (max-width:48px){.ltc-md .ltc-ab::after{display:block}.ltc-p .ltc-md .jn-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
-html[data-tema="v10"] .ltc .jn-tudo{margin-left:0}
+/* F1487 · datas exatas acima da linha, em duas linhas de letra pequena, ligadas ao ponto por um fio; a faixa segue com 76px */
+.ltc-p.ltc-dt{height:68px}
+.ltc-dt .ltc-r{top:34px}
+.ltc-dt .ltc-e{top:30px}
+.ltc-dt .ltc-pino{top:12px}
+.ltc-dt .ltc-c{top:28px}
+.ltc-dt .ltc-pin{width:15px;height:20px;margin:2px 0 0 -8px}
+.ltc-dt > :is(.ltc-cf,#x)::before{position:static;flex:none;width:14px;height:14px;margin:0 4px 2px 0;line-height:14px}   /* ao lado do nome: na linha, os pontos o cobriam */
+.ltc-dt > ltc-datas{display:block;left:0;right:0;top:0;height:34px;pointer-events:none}
+ltc-datas svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+ltc-datas path{fill:none;stroke-width:1;opacity:.55}
+html[data-tema="v10"] :is(ltc-datas,.ltc-fita) .ltc-d.ltc-d.ltc-d{all:unset;box-sizing:border-box;display:grid;justify-items:center;font:400 12px/12px var(--f-ui);white-space:nowrap;color:var(--p-cinza-34);font-variant-numeric:tabular-nums}
+html[data-tema="v10"] .ltc-dt ltc-datas .ltc-d.ltc-d.ltc-d{position:absolute;top:0;pointer-events:auto}
+html[data-tema="v10"] :is(ltc-datas,.ltc-fita) .ltc-d.ltc-d.ltc-d[hidden]{display:none}
+.ltc-d b{font-weight:600;color:var(--ft)}
+html[data-tema="v10"] :is(ltc-datas,.ltc-fita) button.ltc-d.ltc-d.ltc-d{cursor:pointer}
+button.ltc-d b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+@media (hover:hover) and (pointer:fine){button.ltc-d:hover b{text-decoration-thickness:2px}}
+html[data-tema="v10"] :is(ltc-datas,.ltc-fita) button.ltc-d.ltc-d.ltc-d:focus-visible{outline:2px solid var(--p-vermelho-23);outline-offset:1px;border-radius:4px}
+ltc-datas .ltc-fx{position:absolute;top:0;font:400 12px/12px var(--f-ui);text-align:center;white-space:nowrap;color:var(--p-cinza-28)}
+/* só quando as datas não cabem em 12px a letra diminui (Paulo, 26.12.2026) */
+html[data-tema="v10"] .ltc-dt ltc-datas.mn :is(.ltc-d.ltc-d.ltc-d,.ltc-fx){font-size:10px;line-height:11px}
+ltc-datas .ltc-fh{color:var(--p-vermelho-23);font-weight:600}
+/* no celular as datas ficam numa fita rolada de lado, abaixo da barra */
+.ltc-fita{order:-1;display:flex;gap:4px;margin:0 6px 6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ltc-fita::-webkit-scrollbar{display:none}
+html[data-tema="v10"] .ltc-fita .ltc-d.ltc-d.ltc-d{flex:none;align-content:center;height:36px;padding:0 8px;line-height:14px;border-top:2px solid var(--fc);background:var(--p-branco)}
 /* no celular, no lugar da barra INSS | CRPS | Judicial; o dedo lê a data e o ato numa linha, no lugar dos nomes */
 html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .caso-dir > .sub-menu.menu-andamentos.ltc-cel{display:block!important;width:auto!important;height:40px;margin:0 6px 6px;padding:0;background:none;border:0;border-radius:0;overflow:visible}
 html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .menu-andamentos.ltc-cel > .ltc-b{display:flex}
@@ -5559,5 +5597,91 @@ html[data-tema="v10"] .app.celular [data-cel-aba="casos"] .menu-andamentos.ltc-c
 .ltc-cel.ltc-vendo .ltc-b > *{visibility:hidden}
 @media (prefers-reduced-motion:no-preference){.ltc-nova .ltc-r1{animation:ltc-enche .7s ease-out both}}
 @keyframes ltc-enche{from{clip-path:inset(0 100% 0 0)}}
+/* F1470 · data ao lado do título do Meu Dia no celular */
+#titulo-lista:has(.md-tit-data){display:flex;align-items:center;min-width:0;white-space:nowrap}
+.md-tit-data{margin-left:10px;min-width:0;white-space:normal;font-size:12px;line-height:1.25;font-weight:400;letter-spacing:0;color:var(--cinza)}
+.md-tit-data>span{white-space:nowrap}
+/* F1472 · no celular as pastilhas de filtro numa linha só, roladas de lado; o título de seção que gruda ao rolar ganha o fundo da tela */
+/* F1475 · o mesmo em todas as telas: filtros de pastilha, legenda da Agenda e letras dos Clientes numa linha rolada de lado */
+.app.celular #conteudo-meio :is(.filtros:has(> .fchip, > button), .cal-legenda, .cli-az){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.app.celular #conteudo-meio :is(.filtros:has(> .fchip, > button), .cal-legenda, .cli-az)::-webkit-scrollbar{display:none}
+.app.celular #conteudo-meio :is(.filtros:has(> .fchip, > button), .cal-legenda, .cli-az) > *{flex:none}
+.app.celular #titulo-lista:not(:has(.md-tit-data)){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app.celular #titulo-lista.tit-longo{font-size:20px}
+.app.celular #titulo-lista .h1-txt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.app.celular #titulo-lista:has(.md-tit-data) .h1-txt{flex:none}
+.app.celular #conteudo-meio .per5 .filtros{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.app.celular #conteudo-meio .per5 .filtros > .chips{flex:none;display:flex;flex-wrap:nowrap;overflow:visible}
+html[data-tema="v10"] #conteudo-meio > h3.secao{background:var(--fundo)}
+.exig-sem-pz{font-weight:400;letter-spacing:0;text-transform:none}
+/* achado 6 da revisão de 25.12.2026 · a 330 px o ⋯ do topo do WhatsApp saía cortado à direita: coluna com 360 px a partir de 1280 px (abaixo disso a conversa precisa do espaço, zaprep e f1017) e botões mais juntos */
+@media (min-width:1280px){.app:not(.celular) .zap-lado{flex-basis:360px}}
+.app:not(.celular) .zl-topo{gap:6px}
+/* F1473 · revisão das demais telas (25.12.2026) */
+/* Vendas no celular: o nome do prospecto em linha própria; telefone e benefício lado a lado */
+.app.celular .nova:has(#nl-nome) > #nl-nome{flex:1 1 100%}
+.app.celular .nova:has(#nl-nome) > :is(#nl-tel,#nl-ben){flex:1 1 40%;max-width:none!important}
+/* Tabela no celular: o nome do cliente fica à vista ao rolar a tabela de lado */
+.app.celular .tab-casos :is(th,td):first-child{max-width:150px;white-space:normal;position:sticky;left:0;z-index:var(--z-pagina);background:var(--branco);box-shadow:1px 0 0 var(--borda)}
+/* Dashboard: os selos não cabem na coluna dos mais urgentes e saíam cortados ("P...", "B.") */
+html[data-tema="v10"] #conteudo-meio .dk-urg .ag-selos{display:none}
+/* Avisos de perícia: sem perícia escolhida, a prévia vazia não aparece */
+.per5 #prev:empty{display:none}
+/* F1476 · medida única (pedido do Paulo, 25.12.2026: "Os componentes devem manter simetria entre si"). Botão e campo com a mesma altura:
+   32 px no computador, também nas janelas, e 44 px no celular; canto 8. Avatar quadrado de 24 px nas listas e 40 px na ficha. Cartão com canto 12.
+   O !important é a garantia de que regra de tela não cria outra medida; quem confere é f1476.js. A ponta redonda segue o F1335. */
+:root{--ctl:32px;--r-ctl:8px;--r-cx:12px}
+body:has(.app.celular){--ctl:44px}
+html[data-tema] :is(.btn,.btn-mini,.btn-rap:not(.ze-enviar),.btn-sal,.adr-bt,.tl-bt:not(.tl-bt-ic),.cad-mini,.vazio-bt,.v10-cli,.v10-anotar,.nova>button,.form-linha>button:not(.eq-ini)):not(.modal-cab>*){min-height:var(--ctl)!important;padding-top:4px!important;padding-bottom:4px!important;align-content:center;align-items:center}
+/* .btn-rap é a pílula do F1335 e guarda a ponta redonda */
+html[data-tema] :is(.btn,.btn-mini,.btn-sal,.adr-bt,.tl-bt:not(.tl-bt-ic),.cad-mini,.vazio-bt,.v10-cli,.v10-anotar,.nova>button,.form-linha>button:not(.eq-ini,.btn-rap)):not(.modal-cab>*,.btn-rap){border-radius:var(--r-ctl)!important}
+html[data-tema] label:is(.btn-mini,.cad-mini,.adr-bt,.btn-rap){justify-content:center!important}
+:where(a,label,span):is(.btn,.btn-mini,.btn-rap,.btn-sal,.adr-bt,.tl-bt,.cad-mini):not([hidden]){display:inline-flex;align-items:center;gap:4px}   /* link e rótulo com cara de botão: texto no centro da altura */
+html[data-tema] :is(.modal-cx,.cfg-cx,.form-linha,.ncl-larga,.cal-topo,.cad-lb,.aq-campo,.adr-campo,.atend-docs,.org-nums,.org-caso footer,.pzj-campo,.tl-pz-f-campo,.pzx-cat,.conf-form,.tj-campo,.td-outro,.fx-rec,.ordenar,.busca) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden]),select),html[data-tema] .aq-inp{height:auto!important;min-height:var(--ctl)!important;padding-top:4px!important;padding-bottom:4px!important;border-radius:var(--r-ctl)!important}
+html[data-tema] :is(.avatar.mini,.pz-av,.tq-av,.fx-av,.v10-conta .avatar){width:24px!important;height:24px!important;border-radius:25%!important}
+html[data-tema] :is(.avatar:not(.mini,.v10-conta *),.zap-av){width:40px!important;height:40px!important;border-radius:25%!important}
+html[data-tema] :is(.card,.caso,.cfg-cx,.coluna,.pat-cx,.modelo,.aq-ligar,.dk-kpi,.dk-bloco,.dk-mini,.cx-topo,.lc-placa,.pz,.fatos,.zap-lado,.zap-dir):not(.painel[data-p="2"] .caso){border-radius:var(--r-cx)!important}
+html[data-tema="v10"] .detalhe{--r-cartao:12px;--r-bloco:12px}
+/* F1484 · Minhas Tarefas (print aprovado pelo Paulo em 26.12.2026) */
+.mtf-ch{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.mtf-ch::-webkit-scrollbar{display:none}
+.mtf-ch .fchip{flex:none}
+html[data-tema="v10"] .meio .mtf-ch .fchip.on,#pcli .pcl-dias .esp-it.sel{background:var(--azul-fundo);border-color:var(--azul);color:var(--azul-escuro);font-weight:600}
+.mtf-h,.mtf-f summary{font-size:13px;font-weight:600;color:var(--cinza)}
+.mtf-h{margin:14px 2px 6px}
+.mtf-h.venc{color:var(--venc-tinta,var(--p-vermelho-19))}
+.mtf-h em,.mtf-f summary em{font-style:normal;font-weight:400;margin-left:8px;color:var(--cinza)}
+.mtf-u{list-style:none;margin:0;padding:0;background:var(--branco);border:1px solid var(--borda);border-radius:var(--r-cx);overflow:hidden}
+html[data-tema] #conteudo-meio .mtf-l{display:flex;align-items:center;gap:12px;margin:0;padding:8px 12px 8px 16px;border:0;border-radius:0;box-shadow:none;background:var(--branco);min-height:0;cursor:pointer}
+html[data-tema] #conteudo-meio .mtf-l+.mtf-l{border-top:1px solid var(--borda)}
+html[data-tema] #conteudo-meio .mtf-l.pcli-on{background:var(--azul-fundo)}
+.mtf-o{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.mtf-o b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app.celular .mtf-o b{white-space:normal}
+.mtf-o small{font-size:12px;color:var(--cinza)}
+.mtf-l.feita b{font-weight:400;color:var(--cinza)}
+.mtf-d{font-size:13px;color:var(--texto);min-width:42px;text-align:right}
+.mtf-d.venc{color:var(--venc-tinta,var(--p-vermelho-19));font-weight:600}
+.mtf-f{margin-top:10px;background:var(--branco);border:1px solid var(--borda);border-radius:var(--r-cx);overflow:hidden}
+.mtf-f summary{padding:12px 14px;cursor:pointer}
+.mtf-f .mtf-u{border:0;border-top:1px solid var(--borda);border-radius:0}
+.mtf-mais{font-size:13px;color:var(--cinza);padding:4px 16px}
+#pcli .mtf-exc{display:block;margin:4px 0 16px 12px;min-height:var(--ctl)}
+/* F1485 · o aviso do Meu Dia aparece inteiro, com quebra de linha, no computador e no celular */
+html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha .ag-txt{white-space:normal;overflow:visible;display:block;-webkit-line-clamp:unset}
+html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400}
+/* F1494 · Dar seguimento no padrão do Anotar: Lista, Lembrar em (Hoje, Amanhã e o mês) e Prazo fatal */
+.seg-v2 .seg-lin{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin:8px 0 0}
+.seg-v2 .seg-lin .cap-perg{padding-top:6px}
+.seg-v2 .pcl-dias{flex:1 1 60%;min-width:0}
+.seg-v2 .seg-lin .mcal{flex-basis:100%;max-width:280px;margin-left:0}
+.seg-v2 .seg-atual{font-size:12px;color:var(--cinza)}
+.seg-v2 .esp-it.on .seg-atual{color:inherit}
+.seg-v2 .seg-fatal.on{background:var(--p-vermelho-2);color:var(--p-vermelho-20)}
+.lc5-lugar.lc5-lista{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+@media (hover:hover){.lc5-lugar.lc5-lista:hover b{text-decoration:underline}}
+.lc5-lugar.lc5-lista:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+.lc5-seta{font-size:12px;opacity:.7}
+#menu-mover .mm-it.atual{font-weight:600}
 </style>
 </head>

@@ -2494,9 +2494,160 @@ O Paulo escolheu o projeto B (Escala de tempo) e pediu cautela com as datas reai
 - A data que falta ou diverge recebe "!" na linha, e o quadro diz o motivo. O cadastro não é alterado.
 - Teste: f1466.js (novo); f236-etapa, f236-final-docs e trilha183 ajustados: a fase que não houve deixa de aparecer.
 
+## F1469 · Ficha: a linha do tempo do caso começa no primeiro pedido (25.12.2026, v16.94)
+
+Pedido do Paulo (25.12.2026): "devemos elencar como início do prazo o primeiro pedido e não a primeira visita do cliente no escritório".
+A linha e o total passam a contar da data do primeiro pedido ao INSS (o mais antigo entre o PAT, a DER e o caso fundido); a DER de um
+pedido seguinte aparece como ato. O Escritório sai da linha e vira botão acima do Tudo; continua na linha apenas o caso ainda sem pedido.
+Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da visita ou da ação. Código: `iniciosDasFases`,
+`modeloTempo`, `ltcAgora` e `linhaTempoCaso` em `28-casos.js`; prova `f1466.js`.
+
 ## F1468 · Ficha: a distribuição do recurso não entra mais como ajuizamento (25.12.2026, v16.91)
 - Causa das datas erradas no cadastro: a importação do PJe e do e-SAJ preenchia o ajuizamento vazio com a distribuição do processo coletado, também no
   2º grau. `ajuizamentoPje(p, grau)` em 04-portais.js aceita apenas a data no ano do número do processo e, no 2º grau, apenas a ação que nasceu no
   tribunal (origem 0000). Vale nos três caminhos: coleta, vínculo ao caso e caso novo.
 - Autorizado pelo Paulo, o cadastro foi corrigido com cópia (`_bkp_san`, lote `datas-oficiais-20261225`): 15 ajuizamentos e 2 DER.
 - Teste: esaj158.js.
+
+## F1471 · Geral: correções da revisão de usabilidade (25.12.2026, v16.96)
+- Origem: revisão design-critique de 25.12 (Claude Doc "Revisão de usabilidade do CRM"), achados 1 a 6.
+- Ficha no computador: o CPF e o "sem senha" não quebram mais; com nome longo o CPF cobria o Meu INSS (tema-v10.css, `.linha2 .id-min`).
+- Gravar o atendimento (topo da ficha e Escrever no caso) usa o ícone de ponto de gravação `IC_GRAV` (14-ficha.js); o microfone fica apenas para ditar.
+- A faixa "Trocou a atribuição no CRM?" deixa de ficar fixa: aparece por 15 s depois de um POST ou DELETE em `atribuicoes` (`atribTrocou` em `api`, 00-inicio.js), ainda limitada à transição do To Do.
+- WhatsApp no computador: coluna da lista com 360 px e topo com espaço de 6 px; o ⋯ não sai mais cortado.
+- Não alterados: a folga de 192 px das listas do celular já impede que os flutuantes cubram a última linha; os flutuantes recolhidos no ⋯ do WhatsApp e da ficha do celular seguem a auditoria de 23.11.
+- Teste: f1320.js ajustado (a faixa exige a troca gravada).
+**F1470** (25/12/2026) · v16.93 · Meu Dia no celular com o topo compacto (Paulo, 25.12: "perdemos espaço de tela na parte de cima ... 9 itens fica repetido 3 vezes")
+- A data, com o ano, vai em letra menor ao lado do título ("sexta-feira, / 25 de dezembro de 2026", quebra na vírgula); a busca permanece.
+- Saíram no celular a linha "dia. N itens." (`cabMob`) e o título "Corrigir hoje N"; o total aparece uma vez, no grupo Hoje. Computador sem mudança.
+- Código: `renderAgendaV10` (06-prazos.js), `.md-tit-data` (tema-v10.css). Testes: e3a-meudia.js, f459.js.
+
+**F1476** (25/12/2026) · v16.98 · Medida única dos componentes (Paulo, 25.12: "Os componentes devem manter simetria entre si. Devem manter uma unidade em diversas telas")
+- Antes, em 38 telas a 1440 px: 13 alturas de botão, `.btn-mini` em 6 formas, avatar em 5 tamanhos e 4 raios de cartão.
+- Botão e campo: 32 px no computador, também nas janelas, e 44 px no celular, canto 8 (`--ctl`, `--r-ctl`). Avatar 24 px nas listas e 40 px na ficha, canto 25%.
+  Cartão com canto 12 (`--r-cx`). Bloco no fim de `tema-v10.css`; ficam de fora menu, flutuantes, pílulas de filtro e opções dentro de grupo.
+- `.btn-rap` guarda a ponta redonda do F1335, com a altura única. Provas que fixavam 36 ou 40 px (integra3, escritorio178, f1348, f1373) passam à medida nova.
+- Cores e funções sem mudança. Teste: f1476.js percorre 37 telas, a ficha e uma janela, no computador e no celular, e barra a medida diferente.
+
+**F1474** (25/12/2026) · v16.98 · Tarefa a colega com 2 cliques e Enter (Paulo, 25.12: "diminuir a quantidade de cliques")
+- Causa: ao clicar na pessoa em Atribuir a, o cursor saía do campo, e o Enter desmarcava a pessoa em vez de gravar. O clique no Anotar era obrigatório.
+- Agora o cursor permanece no campo ao escolher pessoa, Hoje, Amanhã ou Prazo fatal: campo, pessoa, Enter. Vale no caso, no painel lateral, no WhatsApp e na Unidade.
+- Teste: f1402.js, itens 9 a 11.
+**F1472** (25/12/2026) · v16.94 · Listas com espaço útil no celular (Paulo, 25.12: "Todo espaço deve ser útil ... aumento do que se pode ver em uma única tela sem precisar rolar")
+- "mostrando X de Y" vai em letra menor ao lado do título (`.md-tit-data`, a mesma do Meu Dia); as pastilhas de espécie ficam numa linha só, rolada de lado.
+- Lista INSS: "Só exigências" entra à frente das espécies, na mesma linha; o aviso "N vieram do INSS sem prazo anotado" vira " · N sem prazo anotado" no título da seção (frase inteira no title).
+- O título de seção que gruda ao rolar (h3.secao direto em #conteudo-meio) ganha o fundo da tela: antes ficava transparente sobre a linha do cliente (computador também).
+- Computador sem outra mudança. Flutuantes não tocados (thread de usabilidade; decisão de 31.10). Teste: f1472.js.
+
+**F1475** (25/12/2026) · v16.96 · Demais listas no padrão do Meu Dia e da INSS, no celular (Paulo, 25.12: "Meu dia e INSS ficou correto. Agora as demais listas do crm devem seguir esse padrão")
+- Varredura das 47 telas em 390 e 440 px. Numa linha rolada de lado: letras dos Clientes (eram 3 linhas), legenda da Agenda (184 px) e as pastilhas de qualquer tela (Avisos de perícia, Planejado, Quadro).
+- Importante sem o selo fixo "Classificado por ordem alfabética" (não é controle). "mostrando X de Y" só quando o filtro esconde algum caso.
+- Título longo (mais de 16 letras) desce a 20 px (`tit-longo`, `tituloLista` em 01-prazos.js) e cabe inteiro: Aposentadorias futuras, Conselho de Recursos, Modelos de documentos, Extensões e Manuais. Pontos levantados também pela revisão de usabilidade de 25.12.
+- Computador sem mudança. Teste: f1475.js.
+## F1473 · Geral: correções da revisão das demais telas (25.12.2026, v16.97)
+- Pedido do Paulo ("Faça as correções necessárias") sobre a seção "Demais telas, uma por uma" do relatório de usabilidade.
+- Vendas no celular: nome do prospecto em linha própria; telefone e benefício lado a lado (antes comprimidos a poucas letras).
+- Tabela no celular: coluna Cliente fixa (sticky, até 150 px) ao rolar de lado.
+- Dashboard: "Os mais urgentes" sem a coluna de selos, que saía cortada ("P...", "B.").
+- Avisos de perícia: a prévia vazia (#prev) não aparece sem perícia escolhida.
+- Listas vazias: botão "Novo cliente" em vez de "Novo"; Organizacional com exemplo no title, sem corte no celular.
+- Não alterados: Tarefas com Prazo acende o Planejado (F378, f378.js); títulos, filtros e faixa do Importante no celular ficaram com a thread "To Do: enxugar Meu Dia e Importante"; contador de Atribuídas a mim aguarda o fim da ponte (04/01/2027); Entrar dos Portais segue o padrão btn-rap forte.
+
+**F1478** (25/12/2026) · v16.99 · Menu lateral: listas definidas pelo Paulo
+- Pedido do Paulo (25.12.2026): ☕ Marcos e Tarefas com Prazo à vista de todos (revoga a ACE-14, que deixava ☕ Marcos só com o Dr. Marcos); Organizacional sai do menu e fica Minhas Tarefas (nenhuma rotina no banco); Extensões e Manuais vira 📖 Manuais, com as extensões dentro; Análise de Direito sai do menu de todos (a tela e o quadro da ficha continuam); Novidades seguem apenas com o titular. Teste: f1311.js (r6).
+## F1477 · Ficha: navegação por cartões no celular (25.12.2026, v17.00)
+- Pedido do Paulo (foto do iPhone): a ficha do celular abre na grade de cartões quando se pesquisa o nome ou se toca na tela Clientes; nas listas (Meu Dia, Planejado, INSS, Escritório, CRPS, Judicial e as demais) continua o painel lateral, e o Abrir dele leva à mesma grade.
+- Grade do cliente: Próximo prazo no alto (todos os casos), Identificação, um cartão por caso em andamento e por pré-caso (fase e próxima data), Encerrados num cartão que abre a lista, a etapa (Futura/Orientação), Lembretes, Perícias e Honorários. O cartão WhatsApp saiu; Anotações, INSS, CRPS e Judicial passaram à grade do caso.
+- Grade do caso (celCasoIr): Próximo prazo do caso, Anotações do escritório (última anotação) e cartões menores de Judicial, CRPS, INSS, Perícias e Lembretes; cada um abre só a sua parte (celSo, F1382). O caso escolhido no Casos ▾ do celular também abre a grade do caso.
+- Voltar (botão ‹ e voltar do aparelho, celVoltar): parte → grade de onde veio → grade do cliente → lista.
+- Cartão compacto: ícone de traço na cor da parte, título, resumo e seta; caso e Identificação na largura toda (min. 64 px, toque inteiro).
+- Teste f1381.js refeito (19 provas: ordem, grade do caso, voltar, Clientes, pesquisa e painel lateral); f1382.js segue o caso antes do INSS.
+
+## F1479 · Ficha: no celular, o Abrir não pergunta em qual caso (25.12.2026, v17.01)
+- Pedido do Paulo (foto do iPhone): cliente com mais de um caso em aberto abria a janela "Em qual caso registrar?" ao tocar em Abrir. Com a grade do cliente (F1477), cada caso já tem o seu cartão; no celular a janela não aparece e a ficha abre na grade. O computador continua com a janela.
+- f1381.js: cliente com dois casos, prova 0 (sem a janela).
+
+## F1480 · Menu lateral: grupos iguais para todos (25.12.2026, v17.02)
+- Paulo aprovou o print (25.12, "Aplicar"): no tema v10, o menu tem os grupos Meu trabalho (Meu Dia, Importante, Atribuídas a mim, Minhas Tarefas, Menções, Novidades), Agenda e atendimento (Agenda, Planejado, WhatsApp, Clientes, Contatos), Listas do escritório (Tarefas com Prazo a Marcos e Pagamentos) e 📖 Manuais no fim.
+- O que o perfil não tem não aparece (Novidades e Pagamentos só do titular). O colaborador não tem mais "Mais": tudo à vista (revoga o limite de 8 telas da F1328 no v10). O titular segue com "Mais visões" para as telas de gestão.
+- agruparMenu() em 01-prazos.js só move os itens já montados; o tema clássico não muda. Nível 0 e 1 seguem sem as Listas do escritório (#grupo-listas-esc).
+- Provas ajustadas: f1311, harmonia138, lateral83, f236-rotina.
+
+## F1481 · Menu lateral: Minhas Tarefas para todos os colaboradores (25.12.2026, v17.03)
+- Pedido do Paulo ("Faltou o Minhas Tarefas para todos os colaboradores"): nos níveis 0 a 2 da transição a regra de CSS da F249 escondia 📋 Minhas Tarefas, e as listas de nível (_listasDoColab nos níveis 0 a 2, listasNivel2) não a traziam. Agora ela aparece em todo nível e cargo, no grupo Meu trabalho.
+- Provas f249 e f250 passam a esperar Minhas Tarefas nos níveis 0, 1 e 2.
+
+**F1482** (25/12/2026) · v17.02 · Meu Dia adota as tarefas atualizadas ao abrir o cliente (Paulo, 25.12: "Tem só uma tarefa aberta, mas aparecem duas no meu dia")
+- Causa: a tarefa de retorno ao cliente de 21/12 recebeu baixa às 18:05 em outro aparelho; o painel buscou as tarefas de novo e mostrou 1, mas o Meu Dia do celular guardava a carga do início (feriado, sem tempo real). A linha sem a anotação carregada mostrava o nome da lista ("Petições Iniciais").
+- `adotarTarefasDaFicha` (13-ficha.js): a busca da ficha substitui em `D.tarefasPorCaso` as tarefas abertas dos casos do cliente, com o filtro da carga inicial. Teste: f1482.js.
+
+**F1483** (26/12/2026) · v17.03 · Menções retiradas do CRM (Paulo, 25.12: o escritório não as usa; manter prazo fatal, perícia, possível golpe, conversa transferida, remarcação, falha da ponte e envio ao celular)
+- Banco: gatilho `mencoes_filtro_ins` (antes do insert) recusa, sem erro, a menção cujo texto não passa em `mencao_mantida()`, quando `config_app.mencoes_desligadas = 'sim'`. Cobre de uma vez os alertas automáticos (cliente sem resposta, aguardando, conversa parada, amparo, retorno, prazo vencido da IA, sugestão), o @ e os avisos feitos pela tela. Nada antigo é apagado. Religar: valor `nao`.
+- Tela: sai a caixa 📥 Menções (menu, barra do celular, contador, cartão da gestão), o botão @ do compositor, a sugestão "@ recebe o recado", o Seguir do caso e o "caso novo" das Configurações; `criarMencoes` e `mencionarNoCliente` não gravam. O link antigo `?mencoes` e a visão `mencoes` abrem o Meu Dia.
+- Os avisos mantidos aparecem no Meu Dia (seção Avisos, com Conversa e o círculo de lido; quem não tem Meu Dia, níveis 0 e 2, os vê no alto de Minhas Tarefas), no celular (push_mencao_ins) e no aviso do navegador.
+- Consumo: a busca de 20 s (`vigiarZapSom`) baixa só os avisos mantidos das últimas 24 h (antes, todas as menções não lidas com conversa, ~2.300 linhas para o Paulo); a carga inicial, só os dos últimos 30 dias; a do WhatsApp, dos últimos 7. Expressão única `MENC_MANTIDA` (00-inicio.js), igual à do banco.
+- Teste: zap_f1483.sql; provas de tela da caixa e do @ ajustadas (comentarios, clientes50, f220, f236-rotina, f236-final-docs, f249, f250, f251, f246, f292, f293, f326, f458, f1321, acertos137, harmonia138, colab-integrado, avisos, zapcel, zapgestor); f250 confere o aviso em Minhas Tarefas no nível 0.
+
+**F1484** (26/12/2026) · v17.04 · Minhas Tarefas: grupos por data, listas, repetição e Passadas a colegas (Paulo, 26.12: "Aplicar tudo", sobre o print de 25.12)
+- Tela (07-ficha.js, renderParticulares): Vencidas, Hoje, Próximos 7 dias, Mais tarde e Passadas a colegas; Sem data e Concluídas recolhidas. Pílulas com as listas da própria pessoa e + Lista; a tarefa nova entra na lista escolhida. Sem círculo de concluir; data e estrela à direita.
+- Painel (pcliTarefa, 03-casos.js): Repetir (dia útil, semana, mês), Lista, Reabrir e Excluir, todos com Desfazer. O Concluir da tarefa pessoal não tinha ação e passou a funcionar. A que se repete não fecha: passa à próxima data (somarRepetir com un "u" e `dia`).
+- Banco (f999zzzzz_f1484_minhas_tarefas.sql): `tarefas.lista`, `repetir`, `passada_por` (quem passou continua a ver, pela política), `excluida_em` (exclusão lógica) e `todo_lido`.
+- To Do: a sincronização regravava a tarefa pessoal a cada rodada e desfazia o que se fazia no CRM. O gatilho `a_do_todo` compara com a leitura anterior (`todo_lido`): vence apenas o campo que mudou no To Do. O nome da lista saiu do título (migrar.py). O CRM não escreve de volta no To Do.
+- Menu do titular: "Tarefas" voltou a ser "Minhas Tarefas". Testes: f1484.js, colab_f1484.sql, test_tarefas_pessoais.py.
+
+**F1496** (26/12/2026) · v17.08 · Casos sem tarefa no To Do: tela de decisão e três correções na origem (Paulo, 26.12, card "Aprovar tela e correções")
+- Levantamento (26.12, só leitura): 149 clientes com dois ou mais casos abertos; 77 casos sem tarefa no To Do (38 pré-casos, 24 do INSS criados pela importação do PAT, 15 judiciais criados pela importação do PJe e do eproc).
+- Tela (61-semtodo.js, menu da conta, administrador): o caso aberto sem tarefa de cliente com outro caso aberto, ou cujo To Do já foi concluído, com a ação sugerida (fundir no caso que repete o benefício ou o número; encerrar o pré-caso que virou caso e o caso concluído no INSS ou com resultado; criar no To Do). Encerrar fica desligado com prazo, tarefa aberta, perícia ou audiência marcada, honorário em aberto ou processo judicial sem resultado.
+- Fundir: o caso nascido no CRM era apagado na fusão e perdia o Desfazer. Agora vira casca encerrada, como o do To Do (35-casos.js).
+- Criar no To Do: grava `casos.criar_todo` (migração f1496); o escrever_todo.py (criar_pedidos, também no modo estreito) cria a tarefa na lista da fase com "Nome #CPF" e a marca "CRM · caso", e limpa o pedido. Desfazer e "Aguardando o To Do" cancelam antes da rodada.
+- PAT: casosParecidos passa a considerar o caso aberto do mesmo benefício em outra fase; o protocolo vai a "confira antes", e não a caso novo (02-portais.js e robo-pat/importar.js).
+- Gerar do pré-caso encerra o outro pré-caso do mesmo benefício, com o motivo "Virou caso" (39-casos.js).
+- Testes: f1496.js, importar.test.js (F1496), test_crm_fase2.py (criar_pedidos).
+**F1486** (26/12/2026) · v17.06 · Listas: uma regra de data e de vencida para todas, a do Planejado (Paulo, 25.12: "o crm indica tarefas vencidas que não seguem as datas do to do"; os vencidos da lista INSS não constavam no Planejado)
+- Causa: a linha das listas (agendaPorCaso, 01-prazos.js) tomava o primeiro item da agenda do caso, inclusive mora do INSS (DER + dias), exigência e prazo do recurso, com a data vermelha; o Planejado aceita só vencidaDoTodo. E a tarefa de retorno do CRM (andamento_tarefas, título nulo), que cobre o "Concluir em" (F1331), ficava fora do Planejado.
+- Regra (06-prazos.js, vencidaDoTodo): na transição, a data da linha em toda lista é o item mais cedo que o Planejado mostra; a tarefa de retorno conta como data do To Do; o "Concluir em" no dia da exigência ou do recurso também. Exigência, recurso, mandado de segurança e prazo fatal fora do To Do ficam escritos na linha ("Exigência venceu em 18/11"), sem aparência de vencido (avisoPorCaso). Mora do INSS não aparece como data.
+- Ordem "Data mais próxima" (dataQueCobra) segue a mesma data. Teste: f1486.js (falha se duas listas mostram data ou vencido diferentes para o mesmo caso; no código anterior, 12 divergências).
+
+**F1485** (26/12/2026) · v17.05 · Avisos do Meu Dia inteiros e sem o WhatsApp restabelecido (Paulo, 26.12)
+- O texto do aviso deixa a classe `.ag-res` (que a F303 esconde no celular e a do resumo corta em 88 caracteres) e passa a `.md-av-txt`: inteiro, com quebra de linha, no computador e no celular. As demais linhas do Meu Dia ficam como estavam.
+- `avisosDoDia()` não mostra os que começam por "✔ WhatsApp: "; os de falha ("⚠ WhatsApp: ") continuam. Nada é apagado.
+- Teste: f250 (aviso longo inteiro, celular a 390 px, restabelecido fora).
+
+## F1495 · Ficha: botão Caso no cartão do processo leva o processo a outro caso do cliente (26.12.2026)
+
+Pedido do Paulo: os cartões do e-SAJ de um cliente estavam no caso de isenção do imposto de renda e eram de outro caso dele (o processo entrou ali por uma mudança de 31/10/2026). O recurso Mover já existia, escondido no Detalhes e só para casos abertos.
+
+- Botão **Caso** em cada cartão do processo (INSS, CRPS e Judicial), ao lado de Detalhes, para administrador e gestor quando o cliente tem outro caso. Abre a lista dos outros casos, abertos primeiro e encerrados depois (sem o fundido); a escolha leva o número, os andamentos, os documentos e as tarefas (moverNumero), com Desfazer e Reverter no histórico. A marca `mov:` mantém a sincronização do To Do sem devolver o número.
+- O Mover do Detalhes aceita também caso encerrado.
+- moverNumero do protocolo passa a levar o comentário do PAT sem o protocolo no origem_id (protDoAnd, F1451).
+- Prova: `testes/cadastro/f1495.js` (8 itens).
+
+**F1494** (26/12/2026) · v17.07 · Dar seguimento no padrão do Anotar e Fase atual que troca de lista (Paulo, 26.12)
+- Janela Dar seguimento (Novidades e movimentos): linha Lista com as dez listas e a atual marcada ("atual"); escolher outra move o caso ao Registrar, pela mesma gravação do Mover (`gravarMover`, `mover_para` + fase; a ponte leva ao To Do). Trocar apenas a lista, sem anotação, também registra.
+- Lembrar em: Hoje, Amanhã (`pclTfDias`) e o calendário do mês (`miniCal`) sempre à vista; julgamento e perícia mantêm dia seguinte, véspera e 3 dias úteis antes. Só a pessoa: lembrar hoje (amanhã depois das 20h), como o Anotar. Enter registra.
+- Prazo fatal como no Anotar (F1427): botão que marca a data escolhida; carimbo ⏰ [PRAZO], tarefa de natureza fatal e `marcarTarefaComPrazo`. Saíram o campo de data fatal, o catálogo e o "intimado em"; a data sugerida pelo movimento (tribunal, texto ou catálogo contado em silêncio) vem marcada como Prazo fatal.
+- Fase atual do cartão do caso vira botão (`menuLista`) com as listas na ordem pedida: Escritório, INSS, Conselho de Recursos, Judicial, Marcos, Aposentadorias Futuras, Petições Iniciais, Contribuições, Pagamentos, Tarefas com Prazo. Contribuições não é lista do To Do: o caso vai a Aposentadorias Futuras e, sem plano, abre o plano de pagamento. Ir a Tarefas com Prazo guarda `ronda.prazo_de` (a lista de volta), sem mexer no prazo fatal nem nas anotações.
+- Dica (`#dica`) escondida volta a 0,0: não causa rolagem lateral ao estreitar a tela.
+- Testes: f1494 (novo, computador e celular); novidades, prazo159 e f190 passaram ao botão Prazo fatal; f1476 isenta a Fase atual (selo de 20 px).
+**F1487** (26/12/2026) · v17.08 · Datas exatas na linha do tempo do caso, com o documento (Paulo, 26.12)
+- Cada marco traz a data escrita e, sublinhada, abre o documento em nova aba: DER, perícias e conclusão no INSS; acórdãos e embargos da Junta e da Câmara; ajuizamento, perícias, sentença, acórdão, embargos, decisão monocrática e trânsito; início, sentença, acórdão e trânsito do cumprimento; RPV ou precatório; primeiro e último honorário recebido.
+- `marcosDoCaso` (28-casos.js) usa apenas a data que a fonte traz: PAT, e-Recursos, movimento do tribunal, DataJud, laudo e agenda. Fora: publicação, juntada, intimação, dia da coleta, dia de conferir o resultado, RPV do perito, sessão que julgou os embargos e perícia de pedido anterior. Sem fonte, o marco não aparece.
+- `atoDoTribunal` lê a redação do PJe, do e-SAJ, do eproc e do DataJud. Mais de uma ação no caso: o quadro diz o número do processo.
+- Computador: rótulos sobre a linha, com fio até o ponto, nos mesmos 76 px (`<ltc-datas>`, `ltcArruma`); sem largura, saem primeiro perícias e embargos, que voltam ao clicar na fase ou passar o cursor. Celular: fita de 36 px sob a linha, com todas as datas.
+- `concessaoDoCaso` deixa de ler a RPV da perícia médica como requisição do cliente.
+- Letra de 12px; quando as datas não cabem, 10px, exceção ordenada pelo Paulo e anotada em f834.
+- Testes: f1487 (novo, 19 itens); f1466 lê os rótulos novos.
+**F1497** (26/12/2026) · v17.10 · Botões Escritório e Tudo saem da linha do tempo no computador (Paulo, 26.12: "Isso pode tirar", "isso também pode tirar")
+- A linha ocupa a largura dos botões. O clique na fase abre os andamentos dela, e o segundo clique volta às anotações do Escritório; a dica da fase aberta diz isso.
+- O Caso Completo deixa de ter botão no computador e segue no celular (Tudo) e no tema clássico. Preferência guardada em "tudo" abre no Escritório.
+- Testes: f1466, f236-final-docs, harmonia138 e linha102 (este para na linha 137 também na main).
+**F1498** (26/12/2026) · v17.10 · Perícia do INSS deixa de constar como judicial na linha do tempo (Paulo, 26.12: "Está interpretando as perícias administrativas como perícias judicial")
+- Causa: toda perícia da agenda posterior ao ajuizamento era dada por judicial. `origemDaPericia` (01-prazos.js) passa a exigir prova, nesta ordem: PAT, texto da agenda, nota que a marcou, movimento do tribunal e notas vizinhas. Sem prova, o ponto fica cinza e o quadro diz "Não consta se é do INSS ou judicial". A etapa do caso usa a mesma regra.
+- `numPrincipal` (32-ficha.js): a ação marcada como Principal na ficha prevalece sobre o campo `processo`, e ajuizamento e trânsito deixam de vir da outra ação.
+- Testes: f1487 (4 itens novos).
+
+**F1499** (26/12/2026) · v17.11 · O "hoje" da linha do tempo informa o que se aguarda (Paulo, 26.12: "O botão hoje consegue demonstrar o próximo passo que se aguarda?", "também pode vir das anotações do escritório", "somente ao passar o mouse em cima")
+- `aguardaDoCaso` (01-prazos.js): perícia ou sessão futura (agenda ou anotação); depois, o registro mais novo entre o ato oficial da fase (`fatosDaEtapa`) e a anotação "aguardar ..." de até 180 dias (`aguardaDaNota`, lista fechada de objetos); no INSS, o benefício ativo com a DCB. Sem prova, ou com nota posterior que desfaz a espera, não há frase.
+- `ltcHoje` (28-casos.js): aparece no quadro da linha, com data e fonte, só com o cursor sobre o alfinete ou a palavra "hoje"; no celular, com o toque. Altura igual.
+- Etapa do caso: o dossiê do INSS juntado com o tipo "Laudo Pericial", o laudo dentro do cumprimento e "Recebidos os autos" no dia do ajuizamento deixam de contar como laudo do perito e como recurso.
+- Conferido em 85 casos reais. Testes: f1487 (8 itens novos).

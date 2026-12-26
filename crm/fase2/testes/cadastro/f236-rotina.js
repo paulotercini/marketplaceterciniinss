@@ -208,7 +208,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("F304 · lida a linha que ficou, a repetida escondida fica lida também", lidoJunto);
   const lat = await paulo.evaluate(() => ({ hoje: [...document.querySelectorAll("#grupo-dinamicas .lista-item")].map(e => e.dataset.v).join(","),
     imp: (document.querySelector('#grupo-visoes [data-v="patinss"] .cont') || {}).textContent || "" }));
-  conf("as Novidades saem do Mais e entram na faixa do dia do administrador", /meudia,importante,mencoes,novidades/.test(lat.hoje));
+  conf("as Novidades saem do Mais e entram na faixa do dia do administrador", /^meudia,importante,.*novidades/.test(lat.hoje));
   conf(`F420 · o Importar não mostra contagem na barra (${lat.imp})`, lat.imp === "");
   const ult = await paulo.evaluate(async () => { visao = "patinss"; render(); await new Promise(r => setTimeout(r, 500));
     return (document.querySelector(".ult-coletas") || {}).textContent || ""; });
@@ -273,9 +273,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     const ta = document.getElementById("ar-texto"); ta.value = "Ligou perguntando da aposentadoria. Pedi para aguardar o retorno do Dr. Paulo.";
     ta.dispatchEvent(new Event("input")); });
   const sug = await rita.evaluate(() => (document.getElementById("ar-sug") || {}).textContent || "");
-  conf(`o pedido de retorno sugere a menção a quem foi nomeado (${sug.trim()})`, /@Paulo recebe o recado/.test(sug));
-  await rita.evaluate(async () => { document.querySelector("#ar-sug button").click(); await salvarAnotacaoRapida(); });
-  conf("a anotação rápida com @ cria a menção, presa ao cliente", banco.t.mencoes.some(m => m.para_id === EU && m.de_id === RI && m.cliente_id === "c3" && /retorno/.test(m.texto)));
+  conf(`o pedido de retorno não sugere mais a menção (F1483) (${sug.trim()})`, !/recebe o recado/.test(sug));
+  await rita.evaluate(async () => { document.getElementById("ar-texto").value += " @Paulo"; await salvarAnotacaoRapida(); });
+  conf("a anotação rápida com @ não cria menção (F1483)", !banco.t.mencoes.some(m => m.de_id === RI && m.cliente_id === "c3"));
   await rita.context().close();
 
   conf("sem erro de página", !erros.length);

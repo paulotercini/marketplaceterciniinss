@@ -1,6 +1,6 @@
 ---
 name: base-cpc-nulidades-cerceamento
-description: "Nulidades processuais e cerceamento de defesa no processo previdenciário pelo CPC, ótica pró-segurado. Use SEMPRE que mencionar cerceamento de defesa, nulidade processual, art. 5 LV CF, contraditório e ampla defesa, decisão surpresa, art. 9 CPC, art. 10 CPC, direito à prova, art. 369 CPC, art. 370 CPC, indeferimento de prova, indeferimento de perícia, indeferimento de testemunha, julgamento antecipado indevido, art. 355 CPC, saneamento art. 357 CPC, especificação de provas, instrumentalidade das formas, prejuízo, pas de nullité sans grief, art. 282 §1º CPC, nulidade absoluta, nulidade relativa, retorno dos autos para instrução, anulação da sentença. Base para arguir nulidade e pedir anulação com retorno à instrução. Cruza com base-analise-decisao-tres-eixos, base-cpc-fundamentacao-art489, base-cpc-onus-prova-art373, base-pericia-medica-federal-telepericia, especificacao-provas, peticao-previdenciaria e revisao-peticao. NÃO use para fundamentação do art. 489 isolada nem para o mérito do benefício."
+description: "Nulidades processuais e cerceamento de defesa no processo previdenciário pelo CPC, ótica pró-segurado. Use SEMPRE que mencionar cerceamento de defesa, nulidade processual, art. 5 LV CF, contraditório e ampla defesa, decisão surpresa, art. 9 CPC, art. 10 CPC, direito à prova, art. 369 CPC, art. 370 CPC, indeferimento de prova, indeferimento de perícia, indeferimento de testemunha, julgamento antecipado indevido, art. 355 CPC, saneamento art. 357 CPC, especificação de provas, instrumentalidade das formas, prejuízo, pas de nullité sans grief, art. 282 §1º CPC, nulidade absoluta, nulidade relativa, retorno dos autos para instrução, anulação da sentença. Base para arguir nulidade e pedir anulação com retorno à instrução. NÃO use para fundamentação do art. 489 isolada nem para o mérito do benefício."
 ---
 
 # Nulidades e Cerceamento de Defesa. CPC
@@ -84,3 +84,5 @@ Fundamentação da decisão está em `base-cpc-fundamentacao-art489`. Ônus da p
 ## Cerceamento na prova pericial previdenciária (Onda 107)
 
 Hipótese específica e frequente. Quesitos indeferidos antes da perícia, laudo insuficiente, esclarecimentos indeferidos e julgamento imediato. A nulidade aqui depende de dois registros feitos NO MOMENTO CERTO, o protesto ao primeiro indeferimento e a demonstração do prejuízo concreto ao segundo. Sem eles, o tribunal responde com preclusão ou ausência de prejuízo. Escada processual de cinco degraus e seis argumentos ancorados no CPC em `auditoria-laudo-pericial/references/QUESITOS-NEGADOS-E-LAUDO-INSUFICIENTE.md`.
+
+**Skills relacionadas.** `peticao-previdenciaria`, `revisao-peticao`.

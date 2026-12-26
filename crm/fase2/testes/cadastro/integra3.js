@@ -109,11 +109,11 @@ const caso = extra => ({ ...FIX.casos[0], fase: "judicial", especie: "B42", proc
   // o honorário em aberto entra nos prazos do caso
   /* F666 · o quadro de Prazos saiu do Caso */ false && conf("o vencimento do honorário entra em Prazos e compromissos do caso", /Honorários/.test(await p.evaluate(() => (document.querySelector(".faixa-prazos") || {}).textContent || "")));
 
-  // régua de botões: seção 40px
+  // régua de botões: F1476: medida única de 32px
   await ir("abaAtiva=4");
   const alt = await p.evaluate(() => ({ adr: Math.round(document.querySelector('.painel[data-p="4"] .adr-bt').getBoundingClientRect().height),
     prox: document.querySelector(".hon-t-prox") ? "âmbar" : "neutro" }));
-  conf(`botão de seção com 40px (${alt.adr})`, alt.adr === 40);
+  conf(`botão de seção com 32px (${alt.adr})`, alt.adr === 32);
   conf("o próximo vencimento fica âmbar quando há vencimento", alt.prox === "âmbar");
 
   // celular: nenhuma parte rola de lado

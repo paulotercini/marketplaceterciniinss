@@ -1,6 +1,6 @@
 ---
 name: base-professor-regra-transicao-idade-progressiva-ec103
-description: "Regra de transição por idade progressiva para professor no RGPS (art. 16 §2º EC 103/2019), idade mínima progressiva a cada ano, tempo mínimo de magistério, funções de magistério Lei 11.301/2006, ADI 3772 STF e integração com direito adquirido. Use SEMPRE que mencionar regra de idade progressiva professor, art. 16 §2º EC 103, idade progressiva professor RGPS, 51 anos mulher 56 anos homem professor, acréscimo 6 meses por ano idade professor, ingresso até 13/11/2019 professor, comparação pontos idade progressiva professor, integração regras transição professor. Cruza com peticao-previdenciaria, precedentes-previdenciarios, revisao-peticao, aposentadoria-professor-rgps, base-professor-regra-transicao-pontos-ec103, base-professor-regra-transicao-pedagio-ec103 e base-professor-direito-adquirido-ec20."
+description: "Regra de transição por idade progressiva para professor no RGPS (art. 16 §2º EC 103/2019), idade mínima progressiva a cada ano, tempo mínimo de magistério, funções de magistério Lei 11.301/2006, ADI 3772 STF e integração com direito adquirido. Use SEMPRE que mencionar regra de idade progressiva professor, art. 16 §2º EC 103, idade progressiva professor RGPS, 51 anos mulher 56 anos homem professor, acréscimo 6 meses por ano idade professor, ingresso até 13/11/2019 professor, comparação pontos idade progressiva professor, integração regras transição professor."
 ---
 
 # Regra de Transição por Idade Progressiva para Professor
@@ -156,3 +156,5 @@ Para redação, acionar `peticao-previdenciaria`.
 ## O que NÃO está nesta skill
 
 Regra de pontos em `base-professor-regra-transicao-pontos-ec103`. Pedágio em `base-professor-regra-transicao-pedagio-ec103`. Direito adquirido em `base-professor-direito-adquirido-ec20`. Educação infantil em `base-professor-educacao-infantil-lei15326`.
+
+**Skills relacionadas.** `precedentes-previdenciarios`, `revisao-peticao`.

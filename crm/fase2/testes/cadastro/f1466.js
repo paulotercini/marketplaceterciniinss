@@ -54,6 +54,9 @@ const CASOS = {
   coleta: caso({ origem_lista: "🌻 INSS", especie: "B42", beneficio: "Aposentadoria por tempo de contribuição", fase: "inss", nb: "1234567898", nbs: ["1234567898"], der: iso(-120), protocolos: ["900000001"],
     trilha: { m: { "inss_apos:Em análise": { s: "f", d: iso(-3) } } }, pat: { "900000001": { protocolo: "900000001", status: "CONCLUIDA", nomeServico: "Aposentadoria por Tempo de Contribuição", siglaServico: "TATCMI",
       dataEntradaRequerimento: `${iso(-120)}T10:00:00`, dataUltimaAtualizacao: `${iso(-60)}T10:00:00`, comentarios: [], agendamentos: [] } } }),
+  doisPedidos: caso({ origem_lista: "🌻 INSS", especie: "B87", beneficio: "BPC/LOAS", fase: "inss", nb: "1234567899", nbs: ["1234567899"], der: iso(-90), protocolos: ["900000002", "900000003"],
+    pat: Object.fromEntries([["900000002", -150], ["900000003", -90]].map(([p, n]) => [p, { protocolo: p, status: "PENDENTE", nomeServico: "Benefício Assistencial à Pessoa com Deficiência", siglaServico: "BPC",
+      dataEntradaRequerimento: `${iso(n)}T10:00:00`, dataUltimaAtualizacao: `${iso(n + 5)}T10:00:00`, comentarios: [], agendamentos: [] }])) }),
   escritorio: caso({ origem_lista: "🏢 Escritório", especie: "B41", beneficio: "Aposentadoria por idade", fase: "analise", criado_em: ts(-20) }),
 };
 T.pagamentos.push({ id: id("d"), caso_id: CASOS.pago.id, cliente_id: CASOS.pago.cliente_id, status: "recebido", pago_em: iso(-20), valor: 100, criado_em: ts(-20) });
@@ -97,7 +100,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const ler = p => p.evaluate(() => { const P = [...document.querySelectorAll('.painel[data-p="2"] .ltc-p')].find(e => e.offsetParent), c = P.parentElement, r = e => e.getBoundingClientRect(), v = e => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden";
     const nomes = [...P.querySelectorAll(".ltc-b")].map(b => [...b.querySelectorAll(".jn-txt,.ltc-ab")].map(e => { const g = document.createRange(); g.selectNodeContents(e); const cur = r(e).width > 1.5 || e.dataset.a; if (!cur || !v(e)) return null;
       const w = e.dataset.a ? (getComputedStyle(e, "::after").display === "none" ? 0 : e.offsetWidth) : g.getBoundingClientRect().width; return w ? { n: e.dataset.a || e.textContent, x: r(e).left, f: r(e).left + w, y: 1 } : null; }).filter(Boolean)[0]);
-    const topo = [...P.querySelectorAll(".ltc-t,.ltc-h")].filter(v).map(e => ({ n: e.textContent, x: r(e).left, f: r(e).right, y: 0 }));
+    const topo = [...P.querySelectorAll(".ltc-t,.ltc-h,.ltc-d,.ltc-fx,.ltc-fh")].filter(v).map(e => ({ n: e.textContent, x: r(e).left, f: r(e).right, y: 0 }));
     const tx = [...nomes.filter(Boolean), ...topo], bate = []; tx.forEach((a, i) => tx.slice(i + 1).forEach(b => { if (a.y === b.y && a.x < b.f - 1 && b.x < a.f - 1) bate.push(a.n + "×" + b.n); }));
     const bs = [...P.querySelectorAll(".ltc-b")].map(r), vao = bs.slice(1).map((b, i) => Math.abs(b.left - bs[i].right)).reduce((a, b) => Math.max(a, b), 0);
     return { alt: Math.round(r(c.classList.contains("ltc") ? c : P).height), nomes: nomes.map(x => x && x.n).join("|"), topo: topo.map(x => x.n).join("|"), bate, vao, larg: r(P).width, soma: bs.reduce((a, b) => a + b.width, 0),
@@ -131,12 +134,20 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf(`a decisão do INSS tem a data do PAT, e não a da coleta (${z.inss.o})`, z.atos.some(a => a.f === "inss" && a.d === iso(-60)) && !z.atos.some(a => a.d === iso(-5)));
   conf("a marca feita à mão na trilha não vira data de ato", !z.atos.some(a => a.d === iso(-3)));
   z = await lerM(CASOS.completo); conf("a data que confere não recebe aviso", z.cf === 0 && z.judicial.i === iso(-100));
+  // F1469 · a linha começa no primeiro pedido, e não na visita ao escritório
+  const ini = async k => { await troca(pc.p, k); return pc.p.evaluate(() => { const m = ltcM[casoSel + ":pc"]; return { i: m.S[0].i, f: m.S[0].f, tot: ltcAgora(m).c, atos: m.atos, botoes: document.querySelectorAll(".jn-tudo,.ltc-esc").length }; }); };
+  let v = await ini(CASOS.completo);
+  conf(`a visita de 400 dias não abre a linha: ela começa na DER, e o total conta dela (${v.f} ${v.i}; ${v.tot})`, v.f === "inss" && v.i === iso(-350) && /^11 meses no total/.test(v.tot) && v.atos.every(a => a.d >= v.i && a.f !== "escritorio"));
+  conf("F1497 · sem os botões Escritório e Tudo, a linha vai até o fim do cartão", v.botoes === 0 && await pc.p.evaluate(() => { const l = document.querySelector(".ltc").getBoundingClientRect(), p = document.querySelector(".ltc .ltc-p").getBoundingClientRect(); return l.right - p.right <= 17; }));
+  v = await ini(CASOS.doisPedidos); conf(`com dois pedidos, vale o primeiro, e a DER do caso segue como ato (${v.i})`, v.i === iso(-150) && v.atos.some(a => a.d === iso(-90) && /DER/.test(a.n)));
+  v = await ini(CASOS.semData); conf(`sem a data do pedido, o quadro pede a data (${v.tot})`, /falta a data do pedido/.test(v.tot));
+  v = await ini(CASOS.escritorio); conf(`o caso ainda sem pedido mantém o Escritório (${v.f})`, v.f === "escritorio");
   // posição proporcional ao tempo
   await troca(pc.p, CASOS.completo);
-  const pr = await pc.p.evaluate(() => { const m = ltcM[casoSel + ":pc"], g = (a, b) => (m.x[b] - m.x[a]) / (m.b[b] - m.b[a]); return [g(0, 1), g(1, 2), g(2, 3), g(3, 4)]; });
-  conf(`largura da fase na proporção do tempo (${pr.map(x => x.toFixed(3))})`, pr[1] / pr[2] < 1.02 && pr[1] / pr[2] > .98 && pr[2] / pr[3] < 1.02 && pr[2] / pr[3] > .98);
+  const pr = await pc.p.evaluate(() => { const m = ltcM[casoSel + ":pc"], g = (a, b) => (m.x[b] - m.x[a]) / (m.b[b] - m.b[a]); return [g(0, 1), g(1, 2), g(2, 3)]; });
+  conf(`largura da fase na proporção do tempo (${pr.map(x => x.toFixed(3))})`, pr[0] / pr[1] < 1.02 && pr[0] / pr[1] > .98 && pr[1] / pr[2] < 1.02 && pr[1] / pr[2] > .98);
   // cursor
-  const P = await pc.p.locator(".ltc .ltc-p").boundingBox(), X = await pc.p.evaluate(() => { const m = ltcM[casoSel + ":pc"]; return { der: ltcX(m, m.b[1]), meio: (m.x[1] + m.x[2]) / 2, fut: ltcX(m, ltcDia(hoje()) + 60) }; });
+  const P = await pc.p.locator(".ltc .ltc-p").boundingBox(), X = await pc.p.evaluate(() => { const m = ltcM[casoSel + ":pc"]; return { der: ltcX(m, m.b[0]), meio: (m.x[0] + m.x[1]) / 2, fut: ltcX(m, ltcDia(hoje()) + 60) }; });
   const em = async v => { await pc.p.mouse.move(P.x + P.width * v / 100, P.y + 26); return ler(pc.p); };
   const br = s => s.split("-").reverse().join("/");
   let r = await em(X.der); conf(`o cursor no ponto da DER lê a data e o ato (${r.info})`, r.info.includes(br(iso(-350))) && /Requerimento/i.test(r.info));
@@ -148,8 +159,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // clique e teclado
   await pc.p.click('.ltc [data-f="inss"]', { position: { x: 20, y: 50 } }); await pc.p.waitForTimeout(400); await pc.p.mouse.move(5, 5); r = await ler(pc.p);
   conf(`o clique na fase abre os andamentos dela e diz a duração (${r.info})`, /^INSS: 147 dias/.test(r.info) && /habitual: 45 dias/.test(r.info) && await pc.p.evaluate(() => subAba === "inss" && document.querySelector(".ltc .jn-and .jn-txt").textContent === "INSS"));
-  await pc.p.click(".ltc .jn-tudo"); await pc.p.waitForTimeout(400); r = await ler(pc.p); conf("Tudo abre o Caso Completo e devolve o estado atual", /^Judicial há/.test(r.info) && await pc.p.evaluate(() => subAba === "tudo"));
-  await pc.p.focus(".ltc .jn-tudo"); await pc.p.keyboard.press("Shift+Tab"); r = await ler(pc.p); conf(`o teclado lê a fase (${r.info})`, /^Judicial: 100 dias/.test(r.info));
+  conf("a fase aberta diz como voltar", /Clique de novo para voltar às anotações do Escritório/.test(await pc.p.getAttribute('.ltc [data-f="inss"]', "title")));
+  await pc.p.click('.ltc [data-f="inss"]', { position: { x: 20, y: 50 } }); await pc.p.waitForTimeout(400); await pc.p.mouse.move(5, 5); r = await ler(pc.p);
+  conf("F1497 · o segundo clique na fase volta às anotações e ao estado atual", /^Judicial há/.test(r.info) && await pc.p.evaluate(() => subAba === "escritorio" && !document.querySelector(".ltc .jn-and") && !!document.querySelector("#and-texto")));
+  await pc.p.focus('.ltc [data-f="inss"]'); for (let i = 0; i < 9 && !(await pc.p.evaluate(() => document.activeElement.dataset.f === "judicial")); i++) await pc.p.keyboard.press("Tab"); r = await ler(pc.p); conf(`o teclado lê a fase (${r.info})`, /^Judicial: 100 dias/.test(r.info));
   conf("sem animação infinita", await pc.p.evaluate(() => document.querySelector(".ltc").getAnimations({ subtree: true }).every(a => a.effect.getTiming().iterations !== Infinity)));
 
   // celular

@@ -112,7 +112,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("o checklist baixa só o que chegou", T.tarefas.find(t => t.id === t1.id).concluida && T.tarefas.find(t => t.id === t3.id).concluida && !T.tarefas.find(t => t.id === t2.id).concluida);
   const ped = T.clientes.find(c => c.id === C.id).campos.docs_pedidos[0].itens;
   conf("o pedido do atendimento ganha a data da entrega (o laudo e o RG)", ped.every(i => i.entregue === iso(0)));
-  conf("o advogado responsável é avisado por menção", T.mencoes.slice(nMenc).filter(m => m.para_id === MARCOS).length >= 3);
+  conf("o advogado responsável não recebe menção (F1483)", T.mencoes.slice(nMenc).filter(m => m.para_id === MARCOS).length === 0);
   conf("o papel sem caso fica a classificar, com a pergunta", (T.clientes.find(c => c.id === C.id).campos.a_classificar || []).length === 1 && T.andamentos.some(a => /^A classificar: Papel sem nome/.test(a.texto) && a.importante));
 
   // 4 · a exigência do INSS oferece 'cumprida'

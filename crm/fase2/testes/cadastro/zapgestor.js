@@ -151,7 +151,7 @@ const PAINEL = { totais: { online: 2, novas: 1, ativos: 3, pendentes: 1, retorno
   await p.waitForTimeout(400);
   const nota = escritas.find(e => /zap_mensagens/.test(e.u) && e.b && e.b.direcao === "interna");
   const menc = escritas.find(e => /\/mencoes/.test(e.u) && e.m === "POST");
-  conf("a @menção na nota grava a nota e avisa a Amanda com o link da conversa", nota && menc && menc.b.para_id === AMANDA && menc.b.conversa_id === DA_AMANDA);
+  conf("a nota com @ grava a nota e não cria menção (F1483)", nota && !menc);
   // F357 · a nota sem @ também é menção: vai a quem atende a conversa
   await p.evaluate(() => abrirConversa(zapAberta));
   await p.waitForSelector("#zap-txt");
@@ -161,7 +161,7 @@ const PAINEL = { totais: { online: 2, novas: 1, ativos: 3, pendentes: 1, retorno
   await p.click("#zap-enviar");
   await p.waitForTimeout(400);
   const ms = escritas.filter(e => /\/mencoes/.test(e.u) && e.m === "POST");
-  conf("a nota sem @ avisa quem atende a conversa (F357)", ms.length > antes && ms.slice(antes).some(e => e.b.para_id === AMANDA && e.b.conversa_id === DA_AMANDA));
+  conf("a nota sem @ não cria menção (F1483)", ms.length === antes);
   // F369 · quem não atende pede a transferência: menção a quem atende (e aos gestores) e nota interna
   await p.evaluate(id => abrirConversa(id), DA_AMANDA);
   await p.waitForSelector(".zap-topo");
@@ -202,7 +202,7 @@ const PAINEL = { totais: { online: 2, novas: 1, ativos: 3, pendentes: 1, retorno
   conf("novo contato: Cliente abre o Novo Cliente com o telefone (F370)", (await p.inputValue("#ncl-tel")) === "(17) 98888-7777");
   await p.evaluate(() => { localStorage.removeItem("crm_ver_como"); irPara("mencoes"); });
   await p.waitForTimeout(300);
-  conf("Menções: o aviso de conversa tem o botão abrir conversa", (await p.textContent("#conteudo-meio")).includes("abrir conversa"));
+  conf("o link antigo das Menções abre o Meu Dia (F1483)", await p.evaluate(() => visao) === "meudia");
   // F493 · com quem está e se quem atende já abriu depois da última mensagem do cliente
   const vz = await p.evaluate(() => { const o = [...D.colPorId.values()].find(c => c.id !== eu.id);
     const c = { atendente_id: o.id, ultima_entrada_em: "2026-11-09T21:00:00Z", ultima_resposta_em: "2026-11-09T20:00:00Z" };

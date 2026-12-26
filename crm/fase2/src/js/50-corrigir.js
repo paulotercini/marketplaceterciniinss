@@ -107,10 +107,16 @@ async function corRetirar(id, aba, d, acao="retirar"){
   await corFeito(k, {acao, ...it}, `${fmtNum(t, d)} ${acao==="ignorar" ? "ignorado" : "retirado do caso"}`);
 }
 // Mover (outro caso do cliente) e Cliente (caso de outro cliente) usam o moverNumero da organização dos casos (F220)
+// F1495 · os outros casos do cliente a que o número pode ir: os abertos e os encerrados, sem o fundido nem o excluído
+// (o processo do e-SAJ estava num caso de isenção do imposto de renda, e o caso dele era outro; pedido do Paulo, 26.12.2026)
+const corDestinos = k => (D.casosDoCliente.get(k.cliente_id)||[]).filter(x=>x.id!==k.id && !x.excluido && !(x.arquivados||{}).fundido)
+  .sort((a,b)=>(a.fase==="encerrado")-(b.fase==="encerrado"));
+// o botão Caso de cada cartão do processo, ao lado de Detalhes: para quem pode mover e com outro caso do cliente
+const corPodeLevar = k => typeof podeExcluir==="function" && podeExcluir() && corDestinos(k).length>0;
 function corMover(id, aba, d){
   const k = corCaso(id), t = COR_TIPO[aba]; if(!k || !t) return;
-  const ks = (D.casosDoCliente.get(k.cliente_id)||[]).filter(x=>x.id!==k.id && x.fase!=="encerrado");
-  if(!ks.length) return aviso("O cliente não tem outro caso aberto. Use Cliente ou Retirar.");
+  const ks = corDestinos(k);
+  if(!ks.length) return aviso("O cliente não tem outro caso. Use Cliente ou Retirar no Detalhes.");
   caixa(`<h3 style="margin:0 0 6px">Mover ${esc(fmtNum(t, d))}</h3><p class="meio-sub">Escolha o caso de destino. Os andamentos, os documentos e as tarefas vão junto.</p>
     <div class="esp-lista">${ks.map(x=>`<button class="esp-it" onclick="corLevar('${k.id}','${aba}','${d}','${x.id}','mover')">${esc(rotCurtoCaso(x))}</button>`).join("")}</div>`);
 }
@@ -225,7 +231,7 @@ function corPainel(k, aba, x, sub){
   const t = COR_TIPO[aba], d = x.d; if(!t || !d) return "";
   const adm = typeof podeExcluir==="function" && podeExcluir(), id = k.id;
   const b = (f, rot, frase) => `<button type="button" class="db-bt" onclick="${f}" title="${esc(frase)}"><span aria-hidden="true">${rot}</span><span class="sr-only">${esc(frase)}</span></button>`;
-  const outros = (D.casosDoCliente.get(k.cliente_id)||[]).some(y=>y.id!==id && y.fase!=="encerrado");
+  const outros = corDestinos(k).length>0;
   const mesmos = processosDaFase(k, aba).filter(y=>y.d!==d).length;
   const desf = ((k.ronda||{}).subs_desfeitos||[]).filter(c=>c.startsWith(d+"|"));
   const adv = !!corMarca(k, "adv", t, d) || (t==="proc" && processosDoCaso(k).some(p=>soDig(p.numero)===d && !p.nosso));

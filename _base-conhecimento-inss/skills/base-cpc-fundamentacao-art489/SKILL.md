@@ -1,6 +1,6 @@
 ---
 name: base-cpc-fundamentacao-art489
-description: "Fundamentação das decisões pelo art. 489, §1º, do CPC, nulidade por decisão não fundamentada e negativa de prestação jurisdicional, ótica pró-segurado. Use SEMPRE que mencionar art. 489 CPC, art. 489 §1º, decisão não fundamentada, ausência de fundamentação, motivação deficiente, negativa de prestação jurisdicional, art. 93 IX CF, decisão genérica, decisão que não enfrenta argumento, art. 489 §1º IV argumentos capazes de infirmar, art. 489 §1º V precedente sem fundamentos determinantes, art. 489 §1º VI distinção ou superação, conceito jurídico indeterminado sem explicar, fundamentação per relationem, nulidade da sentença, nulidade do acórdão, omissão de fundamentação, embargos por omissão de fundamento. Base para arguir nulidade e omissão. Cruza com base-analise-decisao-tres-eixos, base-cpc-embargos-declaracao, base-cpc-nulidades-cerceamento, base-tnu-admissibilidade-manual, precedentes-previdenciarios, peticao-previdenciaria e revisao-peticao. NÃO use para ônus da prova nem para mérito do benefício."
+description: "Fundamentação das decisões pelo art. 489, §1º, do CPC, nulidade por decisão não fundamentada e negativa de prestação jurisdicional, ótica pró-segurado. Use SEMPRE que mencionar art. 489 CPC, art. 489 §1º, decisão não fundamentada, ausência de fundamentação, motivação deficiente, negativa de prestação jurisdicional, art. 93 IX CF, decisão genérica, decisão que não enfrenta argumento, art. 489 §1º IV argumentos capazes de infirmar, art. 489 §1º V precedente sem fundamentos determinantes, art. 489 §1º VI distinção ou superação, conceito jurídico indeterminado sem explicar, fundamentação per relationem, nulidade da sentença, nulidade do acórdão, omissão de fundamentação, embargos por omissão de fundamento. Base para arguir nulidade e omissão. NÃO use para ônus da prova nem para mérito do benefício."
 ---
 
 # Fundamentação das Decisões. Art. 489, §1º, do CPC
@@ -74,3 +74,5 @@ Para os precedentes indevidamente aplicados, acionar `precedentes-previdenciario
 ## Redação da peça neste tema
 
 Ao transpor esta matéria para peça, seguir o bloco "técnica 6 (demonstrar por que a omissão altera o resultado)" de `peticao-previdenciaria/references/REDACAO-POR-ESPECIE.md`, que traz os pares de redação genérica e precisa fixados pelo titular. A fórmula é afirmar o fato, localizar a prova por ID, explicar a relevância e formular a consequência, em parágrafos de três a quatro linhas e sem adjetivo de intensidade.
+
+**Skills relacionadas.** `revisao-peticao`.

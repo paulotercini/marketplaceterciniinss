@@ -63,9 +63,9 @@ FIX.casos[0] = { ...FIX.casos[0], prazo: ontem, todo_prazo: ontem };   // um cas
 
   await abrir("?tema=v10");
   const on = await ler();
-  conf("ligado: o primeiro grupo diz 'Hoje' (por CSS)", /^"Hoje"$/.test(on.antes));
-  conf("os outros dois títulos continuam", on.titulos.join("|") === "Listas do escritório|Visões");
-  conf("são três grupos", on.grupos === 3);
+  conf("F1480 · ligado: o 'Hoje' por CSS sai, os grupos têm título próprio", !/Hoje/.test(on.antes));
+  conf("F1480 · títulos: Meu trabalho, Agenda e atendimento, Listas do escritório e Visões", on.titulos.join("|") === "Meu trabalho|Agenda e atendimento|Listas do escritório|Visões", on.titulos.join("|"));
+  conf("F1480 · dois blocos: os grupos de trabalho e as Visões", on.grupos === 2);
   conf("F1190 · o caso com prazo de ontem não conta no Meu Dia (vencidas ficam no Planejado)", on.vencidos === 0);
   conf("F1190 · o contador do Meu Dia não leva a classe venc", !on.venc);
   const nItens = on.itens;

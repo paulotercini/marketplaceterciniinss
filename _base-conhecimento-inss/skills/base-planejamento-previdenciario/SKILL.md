@@ -1,6 +1,6 @@
 ---
 name: base-planejamento-previdenciario
-description: "Planejamento previdenciário do segurado do INSS, simulação da melhor DER, direito adquirido pré-EC 103/2019, regras de transição, reafirmação da DER, melhor benefício e revisão preventiva. Use SEMPRE que mencionar planejamento previdenciário, melhor DER, simulação de benefício, direito adquirido EC 103, regra de transição, reafirmação DER, Tema 995 STJ, Tema 334 STF, melhor benefício, fator previdenciário, 100 por cento salário benefício, cenários de aposentadoria, contribuição facultativa estratégica, complementação EC 103, carência futura, período de graça, teto previdenciário, simulação Meu INSS, salário-de-benefício, mês competente, revisão preventiva, checklist pré-aposentadoria, estratégia do segurado, auditoria CNIS pré-aposentadoria. Cruza com peticao-previdenciaria, cnis-acerto-indicadores, base-calculo-rmi-ec103, base-aposentadoria-direito-adquirido, base-aposentadoria-transicao-ec103, reafirmacao-der e contribuicoes-complementacao-ec103."
+description: "Planejamento previdenciário do segurado do INSS, simulação da melhor DER, direito adquirido pré-EC 103/2019, regras de transição, reafirmação da DER, melhor benefício e revisão preventiva. Use SEMPRE que mencionar planejamento previdenciário, melhor DER, simulação de benefício, direito adquirido EC 103, regra de transição, reafirmação DER, Tema 995 STJ, Tema 334 STF, melhor benefício, fator previdenciário, 100 por cento salário benefício, cenários de aposentadoria, contribuição facultativa estratégica, complementação EC 103, carência futura, período de graça, teto previdenciário, simulação Meu INSS, salário-de-benefício, mês competente, revisão preventiva, checklist pré-aposentadoria, estratégia do segurado, auditoria CNIS pré-aposentadoria."
 ---
 
 # Planejamento Previdenciário
@@ -127,3 +127,5 @@ Cálculo técnico de RMI em `base-calculo-rmi-ec103`. Direito adquirido em `base
 Nenhum cenário se projeta sobre CNIS não auditado. Despachar ao agente `analista-cnis` ANTES de simular qualquer regra, porque pendência bloqueante, competência zerada e alíquota reduzida mudam a data em que o direito se aperfeiçoa e mudam o salário-de-benefício.
 
 Regra prática. Contribuir para alcançar carência ou tempo sem antes limpar o CNIS é dinheiro parado, e recomendar espera com base em contagem errada custa meses ao cliente.
+
+**Skills relacionadas.** `peticao-previdenciaria`.

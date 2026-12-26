@@ -1,6 +1,6 @@
 ---
 name: base-pcd-did-retroativa
-description: "Data de Início da Deficiência (DID) retroativa na aposentadoria PCD da LC 142/2013, fixação por prova documental e testemunhal, ônus do INSS, presunção de continuidade, repercussão no tempo computado por grau e formação de documentação pretérita. Use SEMPRE que mencionar DID retroativa, data de início da deficiência, fixação retroativa LC 142, prova pretérita PCD, presunção de continuidade da deficiência, deficiência preexistente, agravamento progressivo, conversão tempo PCD por grau, prova documental e testemunhal DID, ônus do INSS DID, formação de documentação retroativa, prontuário pretérito, ASO antigo PCD, perícia retrospectiva PCD. Cruza com aposentadoria-deficiencia, peticao-previdenciaria, revisao-peticao, base-pcd-if-bra-metodologia, base-pcd-conversao-tempo-especial-pcd e formacao-documentacao-did-pcd."
+description: "Data de Início da Deficiência (DID) retroativa na aposentadoria PCD da LC 142/2013, fixação por prova documental e testemunhal, ônus do INSS, presunção de continuidade, repercussão no tempo computado por grau e formação de documentação pretérita. Use SEMPRE que mencionar DID retroativa, data de início da deficiência, fixação retroativa LC 142, prova pretérita PCD, presunção de continuidade da deficiência, deficiência preexistente, agravamento progressivo, conversão tempo PCD por grau, prova documental e testemunhal DID, ônus do INSS DID, formação de documentação retroativa, prontuário pretérito, ASO antigo PCD, perícia retrospectiva PCD."
 ---
 
 # DID Retroativa na Aposentadoria PCD
@@ -137,3 +137,5 @@ O conceito tem base convencional com estatura de emenda constitucional (Decreto 
 ## Redação da peça neste tema
 
 Ao transpor esta matéria para peça, seguir o bloco "Aposentadoria da pessoa com deficiência" de `peticao-previdenciaria/references/REDACAO-POR-ESPECIE.md`, que traz os pares de redação genérica e precisa fixados pelo titular. A fórmula é afirmar o fato, localizar a prova por ID, explicar a relevância e formular a consequência, em parágrafos de três a quatro linhas e sem adjetivo de intensidade.
+
+**Skills relacionadas.** `revisao-peticao`.

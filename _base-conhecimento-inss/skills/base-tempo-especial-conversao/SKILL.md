@@ -1,6 +1,6 @@
 ---
 name: base-tempo-especial-conversao
-description: "Conversão de tempo especial em comum, fator 1,4 (homem) e 1,2 (mulher), marco temporal 13/11/2019 da EC 103/2019, Tema 546 STJ (REsp 1.310.034), Tema 422 STJ, Súmula 50 TNU e regime jurídico aplicável. Use SEMPRE que mencionar conversão de tempo especial, fator de conversão, tempo especial em comum, 1,4 homem, 1,2 mulher, art. 70 Decreto 3.048/1999, art. 57 §5º Lei 8.213/91, EC 103/2019 art. 25 §2º, limite 13/11/2019, Tema 422 STJ, Tema 546 STJ, REsp 1.310.034, Súmula 50 TNU, tempus regit actum, lei vigente à prestação do serviço, regime jurídico do tempo especial, conversão antes Lei 9.032/1995, conversão de especial para comum, tempo trabalhado antes de 1998, tempo trabalhado entre 1995 e 1998, períodos especiais fracionados, direito adquirido conversão, Portaria 990/2022, Portaria 1.316/2025. Cruza com auditoria-ppp, tempo-especial-peticoes-por-rito, peticao-previdenciaria, base-especial-ruido, base-aposentadoria-especial-transicao-ec103 e precedentes-previdenciarios."
+description: "Conversão de tempo especial em comum, fator 1,4 (homem) e 1,2 (mulher), marco temporal 13/11/2019 da EC 103/2019, Tema 546 STJ (REsp 1.310.034), Tema 422 STJ, Súmula 50 TNU e regime jurídico aplicável. Use SEMPRE que mencionar conversão de tempo especial, fator de conversão, tempo especial em comum, 1,4 homem, 1,2 mulher, art. 70 Decreto 3.048/1999, art. 57 §5º Lei 8.213/91, EC 103/2019 art. 25 §2º, limite 13/11/2019, Tema 422 STJ, Tema 546 STJ, REsp 1.310.034, Súmula 50 TNU, tempus regit actum, lei vigente à prestação do serviço, regime jurídico do tempo especial, conversão antes Lei 9.032/1995, conversão de especial para comum, tempo trabalhado antes de 1998, tempo trabalhado entre 1995 e 1998, períodos especiais fracionados, direito adquirido conversão, Portaria 990/2022, Portaria 1.316/2025."
 ---
 
 ## NOTA DA ADI 6309 (inteiro teor conferido na Onda 170, 04/10/2026)
@@ -121,3 +121,5 @@ IBDP, defesa da conversão.
 ## O que NÃO está nesta skill
 
 Auditoria de PPP está em `auditoria-ppp`. Aposentadoria especial pós-reforma está em `base-aposentadoria-especial-transicao-ec103`. Agentes nocivos específicos estão em `base-especial-ruido`, `base-especial-agentes-quimicos`, `base-especial-agentes-biologicos`, `base-especial-vibracao`, `base-especial-eletricidade-periculosidade`.
+
+**Skills relacionadas.** `tempo-especial-peticoes-por-rito`.

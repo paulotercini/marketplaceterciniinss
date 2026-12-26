@@ -142,7 +142,7 @@ function concessaoDoCaso(k){
     else if(/^(pje|esaj|eproc)$/.test(a.origem||"") && /\b(?:julgad[oa]|julgo)\s+(?:parcialmente\s+)?procedente\b|\bprocedente em parte\b|\bhomologad[oa] o acordo\b/i.test(t))
       s.push({em: dataSP(dataDoMovimento(a)), rot: /acordo/i.test(t) ? "acordo homologado" : "sentença de procedência", via:"rec"});
   }
-  const reqs = docs.filter(a=>a.texto && RX_REQUISICAO.test(a.nome||"") && !/comprovante|dep[óo]sito|alvar/i.test(a.nome||"")).map(requisicaoDoDoc)
+  const reqs = docs.filter(a=>a.texto && RX_REQUISICAO.test(a.nome||"") && !/comprovante|dep[óo]sito|alvar|per[íi][ct]/i.test(a.nome||"")).map(requisicaoDoDoc)
     .concat(reqsDoCaso(k).map(reqManual));   // F832 · e a registrada à mão
   const mc = (k.datajud||{}).marcos || {};
   const exped = reqs.map(r=>r.em).filter(Boolean).sort()[0] || (mc.requisitorio||{}).data || null;
@@ -1038,6 +1038,7 @@ function menuProcessos(ev, ks){
     if(v==="__org__") return organizarCasos(clienteAberto);
     if(v==="__novo__"){ abaAtiva=7; }
     else { casoSel=v||null; abaAtiva=2; subAba="escritorio"; }   // F166
+    if(v && v!=="__novo__" && temaV10() && celular()) return celCasoIr(v);   // F1477 · no celular o caso escolhido abre a grade do caso
     repintarFicha();
   });
   setTimeout(()=>document.addEventListener("click", fecharMenuProcessos, {once:true}));

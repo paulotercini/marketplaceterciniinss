@@ -114,7 +114,10 @@ function transicaoTodoAte(){
 }
 const emTransicaoTodo = () => hoje() <= transicaoTodoAte();
 // F1320 · a faixa "repita a troca no To Do" acompanha a chave (também quando o administrador a muda na sessão)
-const avisoAtribTodo = () => { const av = document.getElementById("aviso-atrib-todo"); if(av) av.style.display = emTransicaoTodo() ? "" : "none"; };
+// achado 3 da revisão de 25.12.2026 · a faixa aparece só por 15 s depois de uma troca de atribuição gravada (não fica fixa em toda tela)
+let atribTrocouEm = 0, atribFaixaTimer;
+const avisoAtribTodo = () => { const av = document.getElementById("aviso-atrib-todo"); if(av) av.style.display = emTransicaoTodo() && Date.now() - atribTrocouEm < 15000 ? "" : "none"; };
+const atribTrocou = () => { atribTrocouEm = Date.now(); avisoAtribTodo(); clearTimeout(atribFaixaTimer); atribFaixaTimer = setTimeout(avisoAtribTodo, 15100); };
 document.addEventListener("visibilitychange", () => { if(!document.hidden) avisoAtribTodo(); });   // aba aberta na virada do dia
 // na transição, o Meu Dia e o Planejado são os do To Do (F858, F868, F872); as provas da aba ligam PZ_TODOS_TIPOS
 Object.defineProperty(window, "PZ_SO_TODO", {configurable:true, get:()=>!window.PZ_TODOS_TIPOS && emTransicaoTodo()});
@@ -278,7 +281,7 @@ let celSo = "";
 // os andamentos (botões Escritório, INSS, CRPS, Judicial), o resumo e os dados do benefício; "and" e "caso" ficam como sinônimos
 function celIr(qual, escolher, so, ev){
   const eraCasos = celAba==="casos";
-  celInicio = qual==="inicio"; celSo = so || "";
+  celInicio = qual==="inicio"; celSo = so || ""; celCasoG = false; celVolta = "";   // F1477
   if(celInicio){ repintarFicha(); const r = document.querySelector(".det-rolagem"); if(r) r.scrollTop = 0; return; }
   if(qual==="and" || qual==="caso") qual = "casos";
   if(qual==="casos" && escolher) subAba = "escritorio";   // F680 · sem o botão Escritório, o toque em Casos volta a ele
@@ -309,39 +312,80 @@ function celAbasHtml(c, ks, k, nPer, temHon){
   return `<nav class="cel-abas" role="tablist" aria-label="Partes da ficha">${it.map(([q, r])=>
     `<button role="tab" data-ca="${q}" aria-selected="${celAba===q}" class="${celAba===q?"on":""}" onclick="celIr('${q}',1,'',event)">${r}</button>`).join("")}</nav>`;
 }
-// F1381 · a grade: o próximo prazo no alto e um cartão por parte da ficha, com resumo e contagem; cartão sem dado não aparece
-function celGradeIr(q, sub){ if(sub) subAba = sub; celIr(q, 0, sub); }
+// F1477 · navegação por cartões no celular (pedido do Paulo, 25.12.2026): a grade do cliente (Prazos no alto, Identificação, um cartão por caso,
+// Lembretes, Perícias, Honorários; sem WhatsApp) e, ao tocar no caso, a grade do caso (próximo prazo do caso e cartões menores das partes).
+// O voltar desce um nível: parte → grade de onde veio → grade do cliente → lista.
+let celCasoG = false, celVolta = "";
+function celGradeIr(q, sub){ const de = celCasoG ? "caso" : "inicio"; if(sub) subAba = sub; celIr(q, 0, sub); celVolta = de; }
+function celCasoIr(id){ casoSel = id; abaAtiva = 2; subAba = "escritorio"; celInicio = false; celSo = ""; celCasoG = true; celVolta = "";
+  repintarFicha(); const r = document.querySelector(".det-rolagem"); if(r) r.scrollTop = 0; }
+function celVoltar(){
+  if(!(temaV10() && celular()) || !clienteAberto) return fecharFicha();
+  if(celCasoG){ celCasoG = false; return celIr("inicio"); }
+  if(!celInicio && celVolta==="caso" && casoSel && D.casoPorId.get(casoSel)) return celCasoIr(casoSel);
+  if(!celInicio && celVolta) return celIr("inicio");
+  return fecharFicha();
+}
+function celEncerrados(ev){ ev.stopPropagation(); menuProcessos({stopPropagation(){}, currentTarget:ev.currentTarget}, D.casosDoCliente.get(clienteAberto)||[]); }
+const CG_IC = { cad:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2"/><path d="M14 10h4M14 14h4"/>',
+  caso:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+  pz:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/>',
+  per:'<path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v3a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="12" r="2"/>',
+  hon:'<circle cx="12" cy="12" r="9"/><path d="M15 9h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9M12 6v2M12 16v2"/>',
+  esc:'<path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="M13 7l4 4"/>',
+  inss:'<path d="M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M2 10l10-6 10 6"/>',
+  crps:'<path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/>',
+  cnj:'<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0Zm14 0-3 7a3 3 0 0 0 6 0Z"/>',
+  un:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', enc:'<path d="M20 6 9 17l-5-5"/>' };
+const cgIco = q => `<span class="cg-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${CG_IC[q]||CG_IC.caso}</svg></span>`;
 function celGradeHtml(c, k, o){
   if(soIdentificacao()) return "";
-  const corta = t => esc(cortaFrase(String(t||"").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(), 70));
-  let pz = []; try{ pz = linhasDeDatas(c.id).soltas.filter(y=>y.data && (!y.casoId || !k || y.casoId===k.id) && !y.aConfirmar); }catch(e){}
-  if(k && k.fase!=="encerrado" && k.prazo && !pz.some(y=>y.data===k.prazo)) pz.push({data:k.prazo, resumo:"Prazo do caso"});   // o Concluir em do caso (To Do); F1460 · o do caso encerrado parou no dia do encerramento
+  const corta = (t, n=70) => esc(cortaFrase(String(t||"").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(), n));
+  const caso = celCasoG && k, hj = hoje();
+  const ksAll = D.casosDoCliente.get(c.id)||[], vivos = processosDe(ksAll).filter(x=>!x.pre_caso && x.fase!=="encerrado");
+  let pz = []; try{ pz = linhasDeDatas(c.id).soltas.filter(y=>y.data && (!caso || !y.casoId || y.casoId===k.id) && !y.aConfirmar); }catch(e){}
+  // o Concluir em do caso (To Do); F1460 · o do caso encerrado parou no dia do encerramento
+  (caso ? [k] : vivos).forEach(x=>{ if(x.fase!=="encerrado" && x.prazo && !pz.some(y=>y.data===x.prazo && (!y.casoId || y.casoId===x.id))) pz.push({data:x.prazo, resumo:"Prazo do caso", casoId:x.id}); });
   pz.sort((a,b)=>a.data<b.data?-1:1);
-  const hj = hoje(), prox = pz.slice(0, 2);
-  const heroi = prox.length ? `<button type="button" class="cg-heroi" onclick="celGradeIr('pz')"><span class="cg-heroi-rot">Próximo prazo</span>${prox.map(x=>
+  const prox = pz.slice(0, 2);
+  const heroi = prox.length ? `<button type="button" class="cg-heroi" onclick="celGradeIr('pz')"><span class="cg-heroi-rot">${caso ? "Próximo prazo do caso" : "Próximo prazo"}</span>${prox.map(x=>
     `<span class="cg-pzl${x.data<hj?" venc":""}"><b>${fmtBarra(x.data).slice(0,5)}</b> ${corta(x.resumo || x.rotulo || x.rot)}</span>`).join("")}</button>` : "";
-  const ands = o.andsVis||[], vis = k ? abasVisiveis(k, ands) : {};
-  const notas = ands.filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem) && !anRobo(a.autor_id, a.texto||"")).sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
-  const ult = notas[0], quem = ult && (D.colPorId.get(ult.autor_id)||{}).nome;
-  const venc = pz.filter(x=>x.data<hj).length, perF = (o.evs||[]).filter(e=>dataSP(e.data_hora)>=hj && e.status!=="cancelada").sort((a,b)=>a.data_hora<b.data_hora?-1:1);
-  const pgA = (o.pgs||[]).filter(p=>p.status==="aberto").length, zs = D.zapFicha||[], zn = zs.reduce((s,z)=>s+(z.nao_lidas||0),0);
-  const un = etapaUnidade(c.id);
-  // F1460 · com o card ativo, a última anotação é a do cliente (o card do To Do), e não a do caso encerrado que ele substituiu
+  const cartao = ([q, t, r, ac, n, largo, ic]) => `<button type="button" class="cg-c cg-${q}${largo?" cg-largo":""}" onclick="${ac}">${cgIco(ic||q)}<span class="cg-tx"><span class="cg-t">${t}</span><span class="cg-r">${r}</span></span>${n?`<span class="cg-n" aria-label="${n} pendente${n>1?"s":""}">${n}</span>`:""}<span class="cg-seta" aria-hidden="true">›</span></button>`;
+  const evsF = (o.evs||[]).filter(e=>dataSP(e.data_hora)>=hj && e.status!=="cancelada" && (!caso || e.caso_id===k.id)).sort((a,b)=>a.data_hora<b.data_hora?-1:1);
+  const perC = evsF.length && ["per", "Perícias", `${fmtBarra(dataSP(evsF[0].data_hora)).slice(0,5)}${evsF.length>1?` e mais ${evsF.length-1}`:""}`, "celGradeIr('per')"];
+  const venc = pz.filter(x=>x.data<hj).length;
+  if(caso){
+    const ands = o.andsVis||[], vis = abasVisiveis(k, ands);
+    const notas = ands.filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem) && !anRobo(a.autor_id, a.texto||"")).sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
+    const ult = notas[0], quem = ult && (D.colPorId.get(ult.autor_id)||{}).nome;
+    const cards = [
+      ["esc", "Anotações do escritório", ult ? `${quem ? esc(quem.split(" ")[0])+": " : ""}${corta(ult.texto, 110)}` : "Sem anotação", "celGradeIr('casos','escritorio')", 0, 1],
+      vis.cnj && ["cnj", "Judicial", (n=>n ? `${n} andamento${n>1?"s":""}` : "Sem andamento")(andamentosPje(ands).length), "celGradeIr('casos','cnj')"],
+      vis.crps && ["crps", "CRPS", (n=>n ? `${n} evento${n>1?"s":""}` : "Sem evento")(crpsTotalEventos(k)), "celGradeIr('casos','crps')"],
+      vis.inss && ["inss", "INSS", (n=>n ? `${n} andamento${n>1?"s":""}` : "Sem andamento")(comentariosPat(ands).length), "celGradeIr('casos','inss')"],
+      perC,
+      (pz.length || venc) && ["pz", "Lembretes", venc ? `${venc} vencido${venc>1?"s":""}` : `${pz.length} data${pz.length>1?"s":""}`, "celGradeIr('pz')", venc]
+    ].filter(Boolean);
+    return `<div class="cel-grade cg-do-caso">${heroi}<div class="cg-cartoes">${cards.map(cartao).join("")}</div></div>`;
+  }
+  // um cartão por caso em andamento (e pré-caso), com a fase e a próxima data dele; os encerrados num cartão só, que abre a lista
+  const z = pcDaFicha(c), un = etapaUnidade(c.id), enc = processosDe(ksAll).filter(x=>!x.pre_caso && x.fase==="encerrado");
+  const casoCard = x => { const d = pz.find(y=>y.casoId===x.id), v = pz.filter(y=>y.casoId===x.id && y.data<hj).length;
+    return ["caso", esc(tituloCaso(x)), esc([ehPreCaso(x) ? "Em formação" : NOME_FASE[faseEfetiva(x)]||NOME_FASE[x.fase], d && `próxima data ${fmtBarra(d.data).slice(0,5)}`].filter(Boolean).join(" · ")),
+      `celCasoIr('${x.id}')`, v, 1]; };
+  const pcCard = p => ["caso", nomePc(p.especie), p.so_lembrete ? "Futuro" : "Em formação", p.caso_id ? `celCasoIr('${esc(p.caso_id)}')` : `abrirPreCasoDe('${c.id}','${esc(p.id)}')`, 0, 1];
   const unUlt = un && un.l && notasUnidade(c, un).filter(a=>!anRobo(a.autor_id, a.texto||"")).sort((a,b)=>String(b.criado_em).localeCompare(String(a.criado_em)))[0];
+  const pgA = (o.pgs||[]).filter(p=>p.status==="aberto").length;
   const cards = [
-    k && !(unUlt && k.fase==="encerrado") && ["esc", "Anotações do escritório", ult ? `${quem ? esc(quem.split(" ")[0])+": " : ""}${corta(ult.texto)}` : "Sem anotação", "celGradeIr('casos','escritorio')"],
-    un && ["un", UN_ABA[un.etapa], unUlt ? corta(unUlt.texto) : esc(UN_ROT[un.etapa]||""), "celGradeIr('un')"],
+    ["cad", "Identificação", "CPF, Meu INSS e telefone", "celGradeIr('cad')", 0, 1],
+    ...z.lista.map(pcCard), ...vivos.map(casoCard),
+    enc.length && ["enc", "Encerrados", `${enc.length} caso${enc.length>1?"s":""}`, "celEncerrados(event)", 0, 1],
+    un && ["un", esc(UN_ABA[un.etapa]), unUlt ? corta(unUlt.texto) : esc(UN_ROT[un.etapa]||""), "celGradeIr('un')", 0, 1],
     (pz.length || venc) && ["pz", "Lembretes", venc ? `${venc} vencido${venc>1?"s":""}` : `${pz.length} data${pz.length>1?"s":""}`, "celGradeIr('pz')", venc],
-    vis.inss && ["inss", "INSS", (n=>n ? `${n} andamento${n>1?"s":""}` : "Sem andamento")(comentariosPat(ands).length), "celGradeIr('casos','inss')"],
-    vis.crps && ["crps", "CRPS", (n=>n ? `${n} evento${n>1?"s":""}` : "Sem evento")(crpsTotalEventos(k)), "celGradeIr('casos','crps')"],
-    vis.cnj && ["cnj", "Judicial", (n=>n ? `${n} andamento${n>1?"s":""}` : "Sem andamento")(andamentosPje(ands).length), "celGradeIr('casos','cnj')"],
-    perF.length && ["per", "Perícias", `${fmtBarra(dataSP(perF[0].data_hora)).slice(0,5)}${perF.length>1?` e mais ${perF.length-1}`:""}`, "celGradeIr('per')"],
-    ["cad", "Identificação", "CPF, Meu INSS e telefone", "celGradeIr('cad')"],
-    o.temHon && ["hon", "Honorários", pgA ? `${pgA} parcela${pgA>1?"s":""} em aberto` : "Sem parcela em aberto", "celGradeIr('hon')"],
-    zs.length && ["zap", "WhatsApp", zn ? `${zn} mensage${zn>1?"ns":"m"} nova${zn>1?"s":""}` : "Conversa do cliente", `verZapCliente('${c.id}')`, zn]
+    perC,
+    o.temHon && ["hon", "Honorários", pgA ? `${pgA} parcela${pgA>1?"s":""} em aberto` : "Sem parcela em aberto", "celGradeIr('hon')"]
   ].filter(Boolean);
-  return `<div class="cel-grade">${heroi}<div class="cg-cartoes">${cards.map(([q, t, r, ac, n])=>
-    `<button type="button" class="cg-c cg-${q}" onclick="${ac}"><span class="cg-t">${t}</span><span class="cg-r">${r}</span><span class="cg-ic" aria-hidden="true"></span>${n?`<span class="cg-n" aria-label="${n} pendente${n>1?"s":""}">${n}</span>`:""}</button>`).join("")}</div></div>`;
+  return `<div class="cel-grade">${heroi}<div class="cg-cartoes">${cards.map(cartao).join("")}</div></div>`;
 }
 function alertaVencidoCel(k){
   let x; try{ x = linhasDeDatas(k.cliente_id).soltas.filter(y=>(!y.casoId || y.casoId===k.id) && y.data<hoje() && !y.aConfirmar && y.lembTipo!=="aposentadoria_futura")
@@ -365,7 +409,7 @@ function celPrincipalHtml(c, creds, k){
     <p class="meio-sub cel-rodape">Advogado responsável: <button type="button" class="cli-adv-bt" onclick="escolherAdvogado('${c.id}')">${esc(adv ? adv.nome : "escolher")}</button> · ${ativos ? "Cliente ativo" : "Sem caso em andamento"}</p>
   </div>`;
 }
-let subAba = ler("crm_subaba") || "escritorio", instSel = 0;   // F166 · o caso abre nos andamentos do Escritório
+let subAba = (ler("crm_subaba")||"tudo").replace("tudo", "escritorio"), instSel = 0;   // F166 · o caso abre nos andamentos do Escritório
 let subCad = ler("crm_subcad") || "";   // divisão aberta do Cadastro
 // qual PROCESSO do caso está sendo olhado (número, "" = o principal) e de que
 // FONTE: a consulta oficial do CNJ ou a coleta do PJe. Duas listas de
@@ -540,6 +584,7 @@ async function camposSemSobrescrita(caminho, opcoes){
   return {...opcoes, body: JSON.stringify({...corpo, campos: fim}), _camposFim: [m[1], JSON.stringify(nova)]};
 }
 async function api(caminho, opcoes={}, tentativa=0){
+  if(tentativa===0 && (opcoes.method==="POST" || opcoes.method==="DELETE") && /^\/rest\/v1\/atribuicoes(?:[?/]|$)/.test(caminho)) atribTrocou();
   if(tentativa===0 && opcoes.method==="PATCH" && !opcoes._camposFim) opcoes = await camposSemSobrescrita(caminho, opcoes);
   // F660 · a versão de leitura não grava nada (o banco também recusa, pelas políticas so_leitura_*)
   if(opcoes.method && opcoes.method!=="GET" && typeof semAnotar==="function" && semAnotar() && /^\/rest\/v1\/(andamentos|andamento_tarefas|tarefas|lembretes|meu_dia)(?:[?/]|$)/  /* F1321 · o POST não leva ? */.test(caminho)){
@@ -851,7 +896,7 @@ async function iniciar(){
   const zq = new URLSearchParams(location.search).get("zap");
   const qs = new URLSearchParams(location.search);
   if(zq){ history.replaceState(null, "", location.pathname); abrirConversaDaMencao(zq, qs.get("acao"), qs.get("m")); }
-  else if(qs.get("mencoes")){ history.replaceState(null, "", location.pathname); irPara("mencoes"); }
+  else if(qs.get("mencoes")){ history.replaceState(null, "", location.pathname); irPara(visaoAvisos()); }
   else if(qs.get("portais")){ history.replaceState(null, "", location.pathname); irPara("portais"); }   // F989
   if(!presencaLigada){ presencaLigada = true;
     const ponto = () => api(`/rest/v1/rpc/zap_presenca`,{method:"POST", body:"{}"}).catch(()=>{});
@@ -862,6 +907,11 @@ let presencaLigada = false, zapSomLigado = false;
 // mensagem nova numa conversa minha ou sem dono, e transferência/@ para mim.
 // Olha a cada 20 s em qualquer tela do CRM; a primeira volta só aprende.
 let zapSomVisto = null, zapAudioCtx = null;
+// F1483 · as menções saíram (decisão do Paulo, 25.12.2026). O banco só aceita os avisos mantidos (mencao_mantida no banco,
+// a mesma expressão) e o CRM só baixa esses, dos últimos dias: prazo fatal, perícia, possível golpe, conversa
+// transferida, remarcação e falha da ponte. Eles aparecem no Meu Dia, no celular e no aviso do navegador.
+const MENC_MANTIDA = /^(⚠ URGENTE · )?(⏰ Prazo fatal|🩺|⚠ URGENTE · possível golpe|📅 O cliente pediu para remarcar|📅 Remarcação|⚠ WhatsApp: |✔ WhatsApp: |💬 Conversa com )|transferiu para você|esperando no setor|pede que a conversa com/;
+const mencMantidaQ = dias => `&texto=match.${encodeURIComponent(MENC_MANTIDA.source)}&criado_em=gte.${new Date(Date.now()-dias*864e5).toISOString()}`;
 const somZapLigado = () => ler("crm_zap_som") !== "0";
 // F360 · o aviso do navegador tem chave própria (ligado por padrão), separada do som, e sai também com a aba
 // à vista quando a pessoa não está na própria conversa
@@ -899,7 +949,7 @@ async function vigiarZapSom(){
   if(!eu) return;
   const [cs, ms] = await Promise.all([
     todas("zap_conversas","select=id,nao_lidas,atendente_id,status,nome_perfil,cliente_id,lead_id,telefone,foto_url,contato_nome&nao_lidas=gt.0").catch(()=>null),
-    todas("mencoes",`select=id,texto,conversa_id,criado_em&para_id=eq.${eu.id}&lida_em=is.null&conversa_id=not.is.null`).catch(()=>null)]);
+    todas("mencoes",`select=id,texto,conversa_id,criado_em&para_id=eq.${eu.id}&lida_em=is.null&conversa_id=not.is.null${mencMantidaQ(1)}`).catch(()=>null)]);
   if(!cs || !ms) return;
   await lerSilencioZap();
   const minhas = cs.filter(c=>c.status!=="resolvida" && (c.atendente_id===eu.id || !c.atendente_id) && !silenciadaZap(c.id));
@@ -1410,7 +1460,7 @@ const CARGA_1 = {
     eventos: ()=>todas("eventos","select=*&order=data_hora").then(l=>l.filter(e=>!eventoFalso(e))),
     pagamentos: ()=>todas("pagamentos","select=*"),
     meudia: ()=>todas("meu_dia",`select=*&dia=eq.${hoje()}`),
-    mencoes: ()=>todas("mencoes",`select=*&para_id=eq.${eu.id}&lida_em=is.null&order=criado_em.desc`),
+    mencoes: ()=>todas("mencoes",`select=*&para_id=eq.${eu.id}&lida_em=is.null${mencMantidaQ(30)}&order=criado_em.desc`),   // F1483
     apos: ()=>todas("aposentadorias","select=*&order=data").catch(()=>[]),
     qualid: ()=>todas("qualidade_planos","select=*&ativo=is.true&order=criado_em").catch(()=>null),   // F282
     listaPref: ()=>todas("lista_pref","select=*").catch(()=>[]),
@@ -1489,7 +1539,7 @@ const ordPor = campo => (a,b) => { const x=a[campo], y=b[campo];
 const INCREMENTAIS = {
   clientes:   {t:"clientes",   sel:"select=*", ord:ordPor("nome")},
   casos:      {t:"casos",      sel:"select=*"},
-  tarefas:    {t:"tarefas",    sel:"select=*"},
+  tarefas:    {t:"tarefas",    sel:"select=*", fica:t=>!t.excluida_em},
   eventos:    {t:"eventos",    sel:"select=*", ord:ordPor("data_hora"), fica:e=>!eventoFalso(e)},
   pagamentos: {t:"pagamentos", sel:"select=*"},
   // a carga completa traz só os ativos; a incremental traz também o que foi
@@ -1521,7 +1571,7 @@ function dicaEsconder(){
   clearTimeout(_dica.t);
   const a = _dica.alvo; _dica.alvo = null;
   if(a && a.dataset.dica != null){ a.setAttribute("title", a.dataset.dica); delete a.dataset.dica; a.removeAttribute("aria-describedby"); }
-  if(_dica.el) _dica.el.classList.remove("on");
+  if(_dica.el){ _dica.el.classList.remove("on"); Object.assign(_dica.el.style, {left:"0px", top:"0px"}); }   // F1494 · escondida, não fica além da borda (rolagem lateral ao girar a tela)
 }
 function dicaMostrar(a){
   const txt = (a.getAttribute("title")||"").trim();
