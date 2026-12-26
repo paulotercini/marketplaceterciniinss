@@ -100,7 +100,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const ler = p => p.evaluate(() => { const P = [...document.querySelectorAll('.painel[data-p="2"] .ltc-p')].find(e => e.offsetParent), c = P.parentElement, r = e => e.getBoundingClientRect(), v = e => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden";
     const nomes = [...P.querySelectorAll(".ltc-b")].map(b => [...b.querySelectorAll(".jn-txt,.ltc-ab")].map(e => { const g = document.createRange(); g.selectNodeContents(e); const cur = r(e).width > 1.5 || e.dataset.a; if (!cur || !v(e)) return null;
       const w = e.dataset.a ? (getComputedStyle(e, "::after").display === "none" ? 0 : e.offsetWidth) : g.getBoundingClientRect().width; return w ? { n: e.dataset.a || e.textContent, x: r(e).left, f: r(e).left + w, y: 1 } : null; }).filter(Boolean)[0]);
-    const topo = [...P.querySelectorAll(".ltc-t,.ltc-h")].filter(v).map(e => ({ n: e.textContent, x: r(e).left, f: r(e).right, y: 0 }));
+    const topo = [...P.querySelectorAll(".ltc-t,.ltc-h,.ltc-d,.ltc-fx,.ltc-fh")].filter(v).map(e => ({ n: e.textContent, x: r(e).left, f: r(e).right, y: 0 }));
     const tx = [...nomes.filter(Boolean), ...topo], bate = []; tx.forEach((a, i) => tx.slice(i + 1).forEach(b => { if (a.y === b.y && a.x < b.f - 1 && b.x < a.f - 1) bate.push(a.n + "×" + b.n); }));
     const bs = [...P.querySelectorAll(".ltc-b")].map(r), vao = bs.slice(1).map((b, i) => Math.abs(b.left - bs[i].right)).reduce((a, b) => Math.max(a, b), 0);
     return { alt: Math.round(r(c.classList.contains("ltc") ? c : P).height), nomes: nomes.map(x => x && x.n).join("|"), topo: topo.map(x => x.n).join("|"), bate, vao, larg: r(P).width, soma: bs.reduce((a, b) => a + b.width, 0),

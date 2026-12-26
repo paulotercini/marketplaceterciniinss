@@ -2621,3 +2621,10 @@ Pedido do Paulo: os cartões do e-SAJ de um cliente estavam no caso de isenção
 - Fase atual do cartão do caso vira botão (`menuLista`) com as listas na ordem pedida: Escritório, INSS, Conselho de Recursos, Judicial, Marcos, Aposentadorias Futuras, Petições Iniciais, Contribuições, Pagamentos, Tarefas com Prazo. Contribuições não é lista do To Do: o caso vai a Aposentadorias Futuras e, sem plano, abre o plano de pagamento. Ir a Tarefas com Prazo guarda `ronda.prazo_de` (a lista de volta), sem mexer no prazo fatal nem nas anotações.
 - Dica (`#dica`) escondida volta a 0,0: não causa rolagem lateral ao estreitar a tela.
 - Testes: f1494 (novo, computador e celular); novidades, prazo159 e f190 passaram ao botão Prazo fatal; f1476 isenta a Fase atual (selo de 20 px).
+**F1487** (26/12/2026) · v17.08 · Datas exatas na linha do tempo do caso, com o documento (Paulo, 26.12)
+- Cada marco traz a data escrita e, sublinhada, abre o documento em nova aba: DER, perícias e conclusão no INSS; acórdãos e embargos da Junta e da Câmara; ajuizamento, perícias, sentença, acórdão, embargos, decisão monocrática e trânsito; início, sentença, acórdão e trânsito do cumprimento; RPV ou precatório; primeiro e último honorário recebido.
+- `marcosDoCaso` (28-casos.js) usa apenas a data que a fonte traz: PAT, e-Recursos, movimento do tribunal, DataJud, laudo e agenda. Fora: publicação, juntada, intimação, dia da coleta, dia de conferir o resultado, RPV do perito, sessão que julgou os embargos e perícia de pedido anterior. Sem fonte, o marco não aparece.
+- `atoDoTribunal` lê a redação do PJe, do e-SAJ, do eproc e do DataJud. Mais de uma ação no caso: o quadro diz o número do processo.
+- Computador: rótulos sobre a linha, com fio até o ponto, nos mesmos 76 px (`<ltc-datas>`, `ltcArruma`); sem largura, saem primeiro perícias e embargos, que voltam ao clicar na fase ou passar o cursor. Celular: fita de 36 px sob a linha, com todas as datas.
+- `concessaoDoCaso` deixa de ler a RPV da perícia médica como requisição do cliente.
+- Testes: f1487 (novo, 19 itens); f1466 lê os rótulos novos.
