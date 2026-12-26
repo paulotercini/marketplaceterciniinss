@@ -1,6 +1,6 @@
 ---
 name: base-jef-previdenciario
-description: "Juizado Especial Federal previdenciário, Lei 10.259/2001, competência pelo valor da causa, teto de 60 salários-mínimos, dispensa de reexame necessário, prova técnica simplificada. Use SEMPRE que mencionar JEF, Juizado Especial Federal, Lei 10.259, competência JEF, valor da causa JEF, 60 salários-mínimos JEF, renúncia excedente, prova técnica simplificada, Enunciado FONAJEF, competência absoluta JEF, Tema 1030 STJ, art. 3º Lei 10.259, art. 17 §4º Lei 10.259, teto JEF, art. 12 Lei 10.259, petição inicial JEF, citação JEF, contestação JEF, rito sumaríssimo previdenciário, competência delegada JEF, economicidade JEF, simplicidade JEF, oralidade JEF, informalidade, TRF3. Cruza com peticao-previdenciaria, revisao-peticao, precedentes-previdenciarios, base-recursos-jef, base-cumprimento-sentenca-rpv-precatorio e defesa-probatoria-especial."
+description: "Juizado Especial Federal previdenciário, Lei 10.259/2001, competência pelo valor da causa, teto de 60 salários-mínimos, dispensa de reexame necessário, prova técnica simplificada. Use SEMPRE que mencionar JEF, Juizado Especial Federal, Lei 10.259, competência JEF, valor da causa JEF, 60 salários-mínimos JEF, renúncia excedente, prova técnica simplificada, Enunciado FONAJEF, competência absoluta JEF, Tema 1030 STJ, art. 3º Lei 10.259, art. 17 §4º Lei 10.259, teto JEF, art. 12 Lei 10.259, petição inicial JEF, citação JEF, contestação JEF, rito sumaríssimo previdenciário, competência delegada JEF, economicidade JEF, simplicidade JEF, oralidade JEF, informalidade, TRF3."
 ---
 
 # Juizado Especial Federal Previdenciário
@@ -71,7 +71,7 @@ Segundo, se couber no teto, JEF. Se ultrapassar, avaliar renúncia ao excedente.
 
 Terceiro, petição inicial enxuta, com foco nos fatos, na tese e nos documentos.
 
-Quarto, requerimento de tutela de urgência quando cabível.
+Quarto, sem requerimento de tutela de urgência (política em `peticao-previdenciaria`).
 
 Quinto, lista de documentos por ID.
 
@@ -126,3 +126,5 @@ Rito ordinário em Vara Federal está em `base-rito-ordinario-trf`. Recursos no 
 ## Juízo de Catanduva (Onda 179)
 
 O perfil do JEF de Catanduva, com as fórmulas de dispensa do relatório, de regularidade, de dispositivo e de fecho, está na skill `base-juizo-catanduva`, e o esqueleto completo da sentença em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`.
+
+**Skills relacionadas.** `precedentes-previdenciarios`, `revisao-peticao`.

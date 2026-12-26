@@ -1,6 +1,6 @@
 ---
 name: base-cpc-acao-rescisoria-previdenciaria
-description: "Ação rescisória previdenciária (art. 966 CPC), prova nova, prova falsa, violação de norma, competência no TRF, prazo decadencial bienal, cabimento contra coisa julgada previdenciária. Use SEMPRE que mencionar ação rescisória previdenciária, art. 966 CPC, art. 975 CPC, prova nova, prova falsa, PPP retificado rescisória, violação de norma jurídica, sentença com erro de fato, coisa julgada previdenciária, desconstituição de sentença, prazo decadencial rescisória, prazo bienal, Enunciado 44 FONAJEF, eficácia preclusiva, cabimento rescisória INSS, cabimento segurado, modulação de precedente. Cruza com peticao-previdenciaria, revisao-peticao, precedentes-previdenciarios, coisa-julgada-previdenciaria e decadencia-revisao-previdenciaria."
+description: "Ação rescisória previdenciária (art. 966 CPC), prova nova, prova falsa, violação de norma, competência no TRF, prazo decadencial bienal, cabimento contra coisa julgada previdenciária. Use SEMPRE que mencionar ação rescisória previdenciária, art. 966 CPC, art. 975 CPC, prova nova, prova falsa, PPP retificado rescisória, violação de norma jurídica, sentença com erro de fato, coisa julgada previdenciária, desconstituição de sentença, prazo decadencial rescisória, prazo bienal, Enunciado 44 FONAJEF, eficácia preclusiva, cabimento rescisória INSS, cabimento segurado, modulação de precedente."
 ---
 
 # Ação Rescisória Previdenciária
@@ -135,3 +135,5 @@ Para precedentes, acionar `precedentes-previdenciarios`.
 ## O que NÃO está nesta skill
 
 Repropositura em `coisa-julgada-previdenciaria`. Precedentes vinculantes em `precedentes-previdenciarios`. Decadência do benefício em `decadencia-revisao-previdenciaria`.
+
+**Skills relacionadas.** `revisao-peticao`.

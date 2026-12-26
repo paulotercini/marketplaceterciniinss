@@ -1,6 +1,6 @@
 ---
 name: base-cpc-prova-pericial-arts464-480
-description: "Prova pericial no processo previdenciário pelo CPC, quesitos, esclarecimentos e segunda perícia, ótica pró-segurado. Use SEMPRE que mencionar prova pericial, perícia judicial, nomeação de perito art. 465 CPC, quesitos, assistente técnico, art. 465 §1º, laudo pericial art. 473, prazo do laudo art. 477, esclarecimentos do perito, art. 477 §1º, art. 477 §2º, complementação do laudo, impugnação ao laudo, livre convencimento motivado art. 479, juiz não adstrito ao laudo, segunda perícia art. 480, honorários periciais, art. 95 CPC, Tema 1044 STJ, adiantamento de honorários, gratuidade perícia. Base para dirigir a perícia com quesitos, cobrar esclarecimentos e pedir nova perícia quando o laudo é insuficiente. Cruza com base-analise-decisao-tres-eixos, auditoria-laudo-pericial, base-pericia-medica-federal-telepericia, orientacao-cliente-pericia, base-cpc-nulidades-cerceamento, peticao-previdenciaria e revisao-peticao. NÃO use para prova documental nem para auditoria isolada de laudo administrativo."
+description: "Prova pericial no processo previdenciário pelo CPC, quesitos, esclarecimentos e segunda perícia, ótica pró-segurado. Use SEMPRE que mencionar prova pericial, perícia judicial, nomeação de perito art. 465 CPC, quesitos, assistente técnico, art. 465 §1º, laudo pericial art. 473, prazo do laudo art. 477, esclarecimentos do perito, art. 477 §1º, art. 477 §2º, complementação do laudo, impugnação ao laudo, livre convencimento motivado art. 479, juiz não adstrito ao laudo, segunda perícia art. 480, honorários periciais, art. 95 CPC, Tema 1044 STJ, adiantamento de honorários, gratuidade perícia. Base para dirigir a perícia com quesitos, cobrar esclarecimentos e pedir nova perícia quando o laudo é insuficiente. NÃO use para prova documental nem para auditoria isolada de laudo administrativo."
 ---
 
 # Prova Pericial. Arts. 464 a 480 do CPC
@@ -102,3 +102,5 @@ Ao transpor esta matéria para peça, seguir o bloco "técnica 5 (impugnar o lau
 ## Juízo de Catanduva (Onda 179)
 
 No juízo de Catanduva, a perícia técnica em tempo especial é deferida apenas com empresa inativa ou recusa documentada, o ofício à empregadora para juntar o LTCAT é deferido, e a impugnação ao laudo médico prospera apenas por vício formal ou omissão demonstrada. Detalhe em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 6, e em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`.
+
+**Skills relacionadas.** `revisao-peticao`.

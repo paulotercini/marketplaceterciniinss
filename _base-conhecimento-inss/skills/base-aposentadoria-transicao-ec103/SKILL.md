@@ -1,6 +1,6 @@
 ---
 name: base-aposentadoria-transicao-ec103
-description: "Regras de transição da EC 103/2019 para aposentadoria por tempo de contribuição, sob a ótica exclusiva do segurado. Use SEMPRE que mencionar regra de transição EC 103, art. 15 EC 103, art. 16 EC 103, art. 17 EC 103, art. 20 EC 103, pontos progressivos, fórmula 86/96 progressiva, pedágio 50%, pedágio 100%, idade mínima progressiva, professor transição, art. 20 §1º EC 103, escolha da regra mais vantajosa, comparativo entre regras, melhor regra de transição, mitigar impacto reforma, art. 4º EC 103, tempo de contribuição mínimo 35 30, carência 180, Tema 334 STF melhor benefício na transição, aplicação simultânea Lei 13.183/2015 na transição, direito de escolha, fator previdenciário nas transições, divisor mínimo nas transições. Portaria 991/2022 (reconhecimento), Portaria 992/2022 (manutenção). Aciona peticao-previdenciaria. Cruza com peticao-previdenciaria, base-aposentadoria-direito-adquirido, base-aposentadoria-regra-permanente-ec103, base-calculo-rmi-ec103, reafirmacao-der, precedentes-previdenciarios e revisao-peticao."
+description: "Regras de transição da EC 103/2019 para aposentadoria por tempo de contribuição, sob a ótica exclusiva do segurado. Use SEMPRE que mencionar regra de transição EC 103, art. 15 EC 103, art. 16 EC 103, art. 17 EC 103, art. 20 EC 103, pontos progressivos, fórmula 86/96 progressiva, pedágio 50%, pedágio 100%, idade mínima progressiva, professor transição, art. 20 §1º EC 103, escolha da regra mais vantajosa, comparativo entre regras, melhor regra de transição, mitigar impacto reforma, art. 4º EC 103, tempo de contribuição mínimo 35 30, carência 180, Tema 334 STF melhor benefício na transição, aplicação simultânea Lei 13.183/2015 na transição, direito de escolha, fator previdenciário nas transições, divisor mínimo nas transições. Portaria 991/2022 (reconhecimento), Portaria 992/2022 (manutenção)."
 ---
 
 # Regras de Transição da EC 103/2019 (Aposentadoria por Tempo)
@@ -107,3 +107,5 @@ Não está aqui o direito adquirido pré-reforma, objeto de `base-aposentadoria-
 ## Redação da peça neste tema
 
 Ao transpor esta matéria para peça, seguir o bloco "Aposentadoria pelas regras de transição" de `peticao-previdenciaria/references/REDACAO-POR-ESPECIE.md`, que traz os pares de redação genérica e precisa fixados pelo titular. A fórmula é afirmar o fato, localizar a prova por ID, explicar a relevância e formular a consequência, em parágrafos de três a quatro linhas e sem adjetivo de intensidade.
+
+**Skills relacionadas.** `revisao-peticao`.

@@ -75,7 +75,7 @@ Segundo, aferir sobre o arquivo gerado. Em .docx, converter em PDF e contar pág
 
 Terceiro, estourou, não sai. Volta para o corte, com lista do que saiu. Excesso justificado por múltiplas matérias é admitido se declarado no relatório, matéria por matéria. Esta terceira regra vale para parecer, relatório, anotação e mensagem, e não para peça processual ou administrativa.
 
-Quarto, na peça processual ou administrativa vale o quadro de páginas do manual. O `medir_peca.py` admite até 25% acima e reprova além disso, salvo autorização do titular. O corte retira reforço, repetição e histórico não usado, e nunca o fato, a prova ou a conta do ponto controvertido, porque a peça de outubro de 2026, cortada para caber, deixou de ser compreendida.
+Quarto, na peça processual ou administrativa vale o quadro de páginas do manual. O `medir_peca.py` admite até 25% acima e reprova além disso, salvo peça com várias teses, rodada com `--extensao-livre`, cujo excesso e motivo se informam ao titular fora da peça. O corte retira reforço, repetição e histórico não usado, e nunca o fato, a prova ou a conta do ponto controvertido, porque a peça de outubro de 2026, cortada para caber, deixou de ser compreendida.
 
 ## Os anti-padrões que geram folha
 

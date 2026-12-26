@@ -1,6 +1,6 @@
 ---
 name: base-especial-frio-camara-frigorifica
-description: "Exposição ao frio para aposentadoria especial, câmara frigorífica, frigorífico, IBUTG abaixo de 15 graus, Anexo 9 NR-15, NHO-06 e enquadramento histórico de açougueiros, balconistas de açougue e operadores de câmara fria. Use SEMPRE que mencionar frio aposentadoria especial, câmara frigorífica, câmara fria, frigorífico aposentadoria, NHO-06 frio, Anexo 9 NR-15, açougueiro especial, balconista açougue especial, operador câmara fria, abate aves frigorífico, abate suíno frigorífico, abate bovino frigorífico, frio até 1997, frio pós-1997, ar refrigerado especial, frio LTCAT, PPP campo frio, exposição habitual e permanente frio. Cruza com auditoria-ppp, tempo-especial-peticoes-por-rito, peticao-previdenciaria, base-especial-calor-nho06, base-especial-radiacao-ionizante, base-especial-penosidade-enfermagem-petroleiro, base-especial-categoria-profissional-pre1995 e defesa-probatoria-especial."
+description: "Exposição ao frio para aposentadoria especial, câmara frigorífica, frigorífico, IBUTG abaixo de 15 graus, Anexo 9 NR-15, NHO-06 e enquadramento histórico de açougueiros, balconistas de açougue e operadores de câmara fria. Use SEMPRE que mencionar frio aposentadoria especial, câmara frigorífica, câmara fria, frigorífico aposentadoria, NHO-06 frio, Anexo 9 NR-15, açougueiro especial, balconista açougue especial, operador câmara fria, abate aves frigorífico, abate suíno frigorífico, abate bovino frigorífico, frio até 1997, frio pós-1997, ar refrigerado especial, frio LTCAT, PPP campo frio, exposição habitual e permanente frio."
 ---
 
 # Frio e Aposentadoria Especial
@@ -116,3 +116,5 @@ Para categoria pré-1995, acionar `base-especial-categoria-profissional-pre1995`
 ## O que NÃO está nesta skill
 
 Calor em `base-especial-calor-nho06`. Radiação em `base-especial-radiacao-ionizante`. Penosidade em `base-especial-penosidade-enfermagem-petroleiro`. Categoria em `base-especial-categoria-profissional-pre1995`.
+
+**Skills relacionadas.** `defesa-probatoria-especial`, `peticao-previdenciaria`, `tempo-especial-peticoes-por-rito`.

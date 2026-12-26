@@ -1,6 +1,6 @@
 ---
 name: base-incapacidade-b32-permanente
-description: "Aposentadoria por incapacidade permanente B32 pós EC 103/2019, ótica pró-segurado. Use SEMPRE que mencionar B32, aposentadoria por invalidez, arts. 42 a 48 Lei 8.213, acréscimo 25% grande invalidez, art. 42 §2º doença preexistente, conversão B31 em B32, prognóstico desfavorável, laudo B32, RMI B32 60% mais 2% excedente, RMI B92 acidentária 100%, art. 26 §3º II EC 103, Tema 982 STJ, assistência permanente, insuscetibilidade reabilitação, reavaliação periódica, MP 739/2016, Programa Revisão, Portaria Conjunta 14/2026, análise documental B32, Portaria 991/2022 (reconhecimento), Portaria 992/2022 (manutenção). Cruza com auditoria-laudo-pericial, analise-documental-incapacidade, peticao-previdenciaria, base-incapacidade-b31-temporaria, base-incapacidade-acidentaria-b92, ntep-nexo-acidentario, base-calculo-rmi-ec103 e orientacao-cliente-pericia."
+description: "Aposentadoria por incapacidade permanente B32 pós EC 103/2019, ótica pró-segurado. Use SEMPRE que mencionar B32, aposentadoria por invalidez, arts. 42 a 48 Lei 8.213, acréscimo 25% grande invalidez, art. 42 §2º doença preexistente, conversão B31 em B32, prognóstico desfavorável, laudo B32, RMI B32 60% mais 2% excedente, RMI B92 acidentária 100%, art. 26 §3º II EC 103, Tema 982 STJ, assistência permanente, insuscetibilidade reabilitação, reavaliação periódica, MP 739/2016, Programa Revisão, Portaria Conjunta 14/2026, análise documental B32, Portaria 991/2022 (reconhecimento), Portaria 992/2022 (manutenção)."
 ---
 
 Nota de convenção de espécies INSS: B31 = auxílio-doença previdenciário; B91 = auxílio-doença acidentário; B32 = aposentadoria por incapacidade permanente previdenciária; B92 = acidentária; B94 = auxílio-acidente.
@@ -58,7 +58,7 @@ Quarto, segurado com grande invalidez (tetraplegia, cegueira total, demência av
 
 Quinto, segurado com cessação indevida de B32 após reavaliação. Impugnar por ausência de recuperação real da capacidade. Acionar `auditoria-laudo-pericial`.
 
-Sexto, segurado em reabilitação profissional com indicação de inviabilidade. Conversão em B32. Súmula 47/TNU para o exame das condições pessoais e sociais, e tutela de urgência para a implantação imediata (auditoria 03/10/2026).
+Sexto, segurado em reabilitação profissional com indicação de inviabilidade. Conversão em B32. Súmula 47/TNU para o exame das condições pessoais e sociais (auditoria 03/10/2026).
 
 ## Regra e estratégia
 

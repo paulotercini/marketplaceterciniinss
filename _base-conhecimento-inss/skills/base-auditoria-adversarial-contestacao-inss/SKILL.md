@@ -1,6 +1,6 @@
 ---
 name: base-auditoria-adversarial-contestacao-inss
-description: "Skill de auditoria adversarial de contestação, parecer da PFE-INSS, decisão administrativa ou acórdão do CRPS contrário ao segurado, para desconstruir a peça do adversário antes da réplica ou impugnação. Use SEMPRE que mencionar auditar contestação, analisar contestação do INSS, réplica à contestação, impugnação à contestação, parecer da Procuradoria contrário, desconstruir parecer do INSS, acórdão desfavorável do CRPS, encontrar falácia na defesa, alegação sem prova do INSS, contradição na contestação, distinguishing de acórdão colado pelo INSS, blefe argumentativo da autarquia, narrativa vazia sem lastro probatório, ou qualquer situação em que o INSS ou a autarquia apresentar defesa, parecer ou decisão a ser rebatida. NÃO use para auditoria de laudo pericial médico (skill auditoria-laudo-pericial) nem para auditoria de PPP (skill auditoria-ppp). Acionar em conjunto com precedentes-previdenciarios, base-analise-decisao-tres-eixos, base-cpc-onus-prova-art373, base-cpc-fundamentacao-art489 e peticao-previdenciaria."
+description: "Skill de auditoria adversarial de contestação, parecer da PFE-INSS, decisão administrativa ou acórdão do CRPS contrário ao segurado, para desconstruir a peça do adversário antes da réplica ou impugnação. Use SEMPRE que mencionar auditar contestação, analisar contestação do INSS, réplica à contestação, impugnação à contestação, parecer da Procuradoria contrário, desconstruir parecer do INSS, acórdão desfavorável do CRPS, encontrar falácia na defesa, alegação sem prova do INSS, contradição na contestação, distinguishing de acórdão colado pelo INSS, blefe argumentativo da autarquia, narrativa vazia sem lastro probatório, ou qualquer situação em que o INSS ou a autarquia apresentar defesa, parecer ou decisão a ser rebatida. NÃO use para auditoria de laudo pericial médico (skill auditoria-laudo-pericial) nem para auditoria de PPP (skill auditoria-ppp)."
 ---
 
 ## NOTA DE COEXISTÊNCIA (unificação de linhas, Onda 67, 12/07/2026)
@@ -140,7 +140,7 @@ Antes de finalizar a réplica ou impugnação, verificar.
 4. Cada precedente citado pelo adversário foi conferido no catálogo antes do distinguishing.
 5. O distinguishing compara base fática do precedente com o caso concreto, não apenas afirma diferença.
 6. Nenhuma falácia, contradição ou blefe foi inventado para preencher a peça.
-7. A proibição de dois-pontos, travessão e "não é X, é Y" está observada.
+7. Não há travessão, "não é X, é Y" nem dois-pontos fora da citação e da enumeração.
 8. O formato segue o padrão do escritório quando gerado como .docx.
 
 ## MCPs da casa

@@ -1,6 +1,6 @@
 ---
 name: base-bpc-aposentadoria-pcd-procedimentos
-description: "Procedimentos administrativos e judiciais para BPC/LOAS e aposentadoria PCD, ótica pró-segurado. Use SEMPRE que mencionar procedimento BPC, procedimento aposentadoria PCD, pedido administrativo BPC, requerimento BPC pelo Meu INSS, Portaria Interministerial AGU/MPS/MF/SEDH/MP nº 1, de 27/01/2014, Teleperícia PCD, Portaria DPMF/INSS 19/2026, agendamento perícia biopsicossocial, recurso CRPS BPC, recurso CRPS aposentadoria PCD, juntada documentação perícia, TCQ administrativo e judicial, fluxograma pedido BPC, prazo resposta BPC, revisão bienal procedimento, Lei 15.157/2025 dispensa reavaliação, acompanhamento PA, silêncio administrativo BPC, MS por mora BPC, competência JEF BPC, competência Federal aposentadoria PCD, tutela urgência BPC, implantação judicial BPC, agilização perícia BPC, escala perícia BPC, reabertura PA BPC. Cruza com base-bpc-loas-requisitos, base-bpc-impedimento-longo-prazo, base-aposentadoria-pcd-lc142, mandado-seguranca-previdenciario, orientacao-cliente-pericia e peticao-previdenciaria."
+description: "Procedimentos administrativos e judiciais para BPC/LOAS e aposentadoria PCD, ótica pró-segurado. Use SEMPRE que mencionar procedimento BPC, procedimento aposentadoria PCD, pedido administrativo BPC, requerimento BPC pelo Meu INSS, Portaria Interministerial AGU/MPS/MF/SEDH/MP nº 1, de 27/01/2014, Teleperícia PCD, Portaria DPMF/INSS 19/2026, agendamento perícia biopsicossocial, recurso CRPS BPC, recurso CRPS aposentadoria PCD, juntada documentação perícia, TCQ administrativo e judicial, fluxograma pedido BPC, prazo resposta BPC, revisão bienal procedimento, Lei 15.157/2025 dispensa reavaliação, acompanhamento PA, silêncio administrativo BPC, MS por mora BPC, competência JEF BPC, competência Federal aposentadoria PCD, tutela urgência BPC, implantação judicial BPC, agilização perícia BPC, escala perícia BPC, reabertura PA BPC."
 ---
 
 # Procedimentos para BPC/LOAS e Aposentadoria PCD
@@ -95,7 +95,7 @@ Autoridade coatora. Gerente Executivo do INSS no domicílio, Gerente da CEAB em 
 
 ## Tutela de urgência
 
-Em ação judicial com prova pré-constituída, cabe tutela de urgência. Implantação imediata. Prazo razoável (30 dias úteis).
+Em ação judicial, a tutela de urgência não é pedida (política em `peticao-previdenciaria`). No mandado de segurança com prova pré-constituída, entra a liminar. Implantação imediata. Prazo razoável (30 dias úteis).
 
 ## Dispensa de reavaliação
 
@@ -115,7 +115,7 @@ Quarto, recursos tempestivos.
 
 Quinto, MS em mora.
 
-Sexto, ação judicial com tutela de urgência.
+Sexto, ação judicial, sem tutela de urgência.
 
 Sétimo, dispensa de reavaliação em impedimento permanente.
 
@@ -144,7 +144,7 @@ Terceiro, Teleperícia tem limites.
 
 Quarto, MS por mora em prazo razoável inobservado.
 
-Quinto, tutela de urgência em prova pré-constituída.
+Quinto, mandado de segurança com liminar, quando a prova for pré-constituída.
 
 Sexto, dispensa de reavaliação pela Lei 15.157/2025.
 

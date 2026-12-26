@@ -1,6 +1,6 @@
 ---
 name: base-auditoria-adversarial-decisao-judicial
-description: "Skill de auditoria adversarial de decisão judicial contrária ao segurado (sentença, acórdão de Turma Recursal, acórdão de TRF, acórdão de STJ ou STF em capítulos desfavoráveis, decisão monocrática de relator, decisão interlocutória, tutela indeferida) para desconstruir o julgado antes de redigir recurso ou incidente. Use SEMPRE que mencionar auditar sentença, analisar sentença desfavorável, auditar acórdão, analisar acórdão contrário, preparar apelação, preparar recurso inominado, preparar embargos de declaração, preparar agravo interno, preparar PUIL, preparar recurso especial, encontrar falha na sentença, decisão sem fundamentação, art. 489 §1º violado, distinguishing de precedente colado pelo juiz, contradição interna do acórdão, decisão surpresa, argumento não enfrentado. NÃO use para auditoria de contestação, parecer da PFE-INSS ou acórdão do CRPS (skill base-auditoria-adversarial-contestacao-inss). NÃO use para triagem inicial de eixos processuais (skill base-analise-decisao-tres-eixos, que roda ANTES desta). NÃO use para auditoria de laudo pericial (skill auditoria-laudo-pericial) nem de PPP (skill auditoria-ppp). Acionar em conjunto com base-analise-decisao-tres-eixos (triagem prévia), base-cpc-fundamentacao-art489, base-cpc-embargos-declaracao, base-cpc-apelacao-efeitos-art1013, base-cpc-agravo-instrumento-art1015, base-recursos-jef, base-recurso-crps-peca-enxuta, base-tnu-admissibilidade-manual, base-precedentes-catalogo-vinculantes e peticao-previdenciaria."
+description: "Auditoria adversarial de decisão judicial contrária ao segurado (sentença, acórdão, monocrática, interlocutória, tutela indeferida) antes de redigir recurso ou incidente. Use SEMPRE que mencionar auditar ou analisar sentença ou acórdão desfavorável, preparar apelação, recurso inominado, embargos de declaração, agravo interno, PUIL ou recurso especial, falha na sentença, decisão sem fundamentação, art. 489 §1º violado, distinguishing de precedente citado pelo juiz, contradição interna do acórdão, decisão surpresa, argumento não enfrentado. NÃO use para contestação, parecer da PFE-INSS ou acórdão do CRPS (base-auditoria-adversarial-contestacao-inss), triagem inicial (base-analise-decisao-tres-eixos, que roda ANTES desta), laudo pericial (auditoria-laudo-pericial) nem PPP (auditoria-ppp)."
 ---
 
 ## NOTA DE COEXISTÊNCIA (unificação de linhas, Onda 67, 12/07/2026)
@@ -195,7 +195,7 @@ Antes de finalizar o recurso, verificar.
 7. Precedentes favoráveis ao segurado que foram IGNORADOS pela decisão estão arguidos como omissão do art. 489, §1º, VI do CPC.
 8. O prequestionamento foi explicitado quando o recurso for PUIL, REsp ou RE.
 9. Nenhuma falácia, contradição ou blefe foi inventado para preencher a peça.
-10. A proibição de dois-pontos, travessão e "não é X, é Y" está observada.
+10. Não há travessão, "não é X, é Y" nem dois-pontos fora da citação e da enumeração.
 11. Em REsp ao STJ, foi incluído o RESUMO ANALÍTICO obrigatório do art. 343-A do RISTJ.
 12. O padrão visual do escritório foi observado no .docx final.
 
@@ -203,3 +203,4 @@ Antes de finalizar o recurso, verificar.
 
 Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
+**Skills relacionadas.** `base-recurso-crps-peca-enxuta`.

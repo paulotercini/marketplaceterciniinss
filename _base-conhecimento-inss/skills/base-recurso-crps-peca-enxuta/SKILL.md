@@ -1,6 +1,6 @@
 ---
 name: base-recurso-crps-peca-enxuta
-description: Skill de redação enxuta, direta e clara para recursos destinados ao Conselho de Recursos da Previdência Social (CRPS), em postura exclusivamente pró-segurado. Estabelece padrão de peça com fundamentação puramente NORMATIVA (Lei 8.213/91, Lei 8.212/91, Decreto 3.048/99, IN 128/2022, Portarias DIRBEN/INSS, Portaria MPS 125/2026 RICRPS, Pareceres CONJUR/AGU vinculantes, Enunciados do CRPS, Resoluções do CRPS), com vedação ao uso de julgados judiciais (STF, STJ, TNU, TRF) como fundamento principal, pois o CRPS é órgão administrativo vinculado à norma e aos seus próprios precedentes administrativos. Use SEMPRE que redigir ou revisar recurso ordinário à Junta de Recursos (art. 126 Lei 8.213/91, prazo 30 dias), recurso especial à Câmara de Julgamento (art. 90 RICRPS), embargos de declaração ao CRPS (art. 92 RICRPS, prazo 30 dias), agravo interno ao Pleno (art. 93 RICRPS), Pedido de Uniformização de Jurisprudência (PUJ) ao Conselho Pleno (arts. 120-124 RICRPS), Reclamação ao Pleno por afronta a enunciado, contrarrazões no CRPS, sustentação oral ou memorial CRPS. Use SEMPRE que mencionar peça enxuta CRPS, recurso administrativo INSS, recurso pró-segurado CRPS, fundamentação normativa pura CRPS, sem jurisprudência judicial, Enunciado CRPS, Parecer CONJUR vinculante, Resolução CRPS, recuo 5 cm CRPS, padrão CRPS enxuto. Cruza com base-crps-panorama-geral, ponte-workflow-crps, admissibilidade-barreiras-crps, recursos-superiores-crps, incidentes-instrucao-crps, base-legislacao-fontes-primarias, base-portarias-dpmf-inss-hub, base-revisao-peticao-aprofundada, peticao-previdenciaria, base-peticao-previdenciaria-padrao-visual. NÃO use para peças destinadas ao Poder Judiciário (JEF, rito ordinário, MS, TNU, STJ, STF).
+description: "Redação enxuta de recurso ao Conselho de Recursos da Previdência Social (CRPS), com fundamentação NORMATIVA (leis, Decreto 3.048/99, IN 128/2022, Portarias, RICRPS, Pareceres CONJUR/AGU, Enunciados e Resoluções do CRPS) e sem julgado judicial como fundamento principal. Use SEMPRE que redigir ou revisar recurso ordinário à Junta de Recursos, recurso especial à Câmara de Julgamento, embargos de declaração ao CRPS, agravo interno ao Pleno, PUJ, Reclamação ao Conselho Pleno, contrarrazões, sustentação oral ou memorial no CRPS, e quando mencionar peça enxuta CRPS, recurso administrativo INSS, fundamentação normativa pura, Enunciado CRPS, Parecer CONJUR vinculante, Resolução CRPS, recuo 5 cm. NÃO use para peça dirigida ao Poder Judiciário (JEF, rito ordinário, MS, TNU, STJ, STF)."
 ---
 
 # Skill de Redação Enxuta para Recursos ao CRPS
@@ -112,15 +112,11 @@ REGRAS de redação a serem seguidas em TODA peça CRPS.
 
 ## TAMANHO DA PEÇA
 
-**Recurso ordinário típico.** 4 a 6 páginas.
-**Recurso especial.** 5 a 8 páginas (precisa demonstrar divergência ou contrariedade).
-**Embargos de declaração.** 1 a 2 páginas, máximo 3.
-**Agravo interno ao Pleno (art. 93 RICRPS).** 3 a 5 páginas (auditoria 03/10/2026).
-**PUJ (arts. 120-124).** 5 a 8 páginas.
-**Reclamação.** 3 a 5 páginas.
-**Memorial.** 2 páginas, de preferência.
+**Recurso ordinário, recurso especial, agravo interno ao Pleno (art. 93 RICRPS), PUJ (arts. 120-124) e reclamação.** Até 3 páginas. O recurso especial demonstra a divergência ou a contrariedade dentro desse limite.
+**Embargos de declaração.** Até 2 páginas.
+**Memorial.** 1 a 2 páginas.
 
-As extensões acima são referência preferencial, e não limite obrigatório (Onda 181). Peça mais longa merece busca de repetição, e só a repetição sai. Fato, prova, norma aplicada e transição ficam, porque peça enxuta é peça sem ruído, e não peça sem o dado que o conselheiro precisa para decidir.
+É o limite esperado, e a maioria das peças fica abaixo dele. Para caber, sai o que não decide, nunca o fato, a prova, o requisito e a conta do ponto controvertido. A peça com várias teses excede o limite apenas na medida que cada tese exige, e o excesso e o motivo se informam ao titular fora da peça (`peticao-previdenciaria/references/ESTILO-MODELO.md`, seção "A mesma peça em todos os ritos"). Peça enxuta é peça sem ruído, e não peça sem o dado que o conselheiro precisa para decidir.
 
 ## FORMATAÇÃO ESPECÍFICA CRPS
 

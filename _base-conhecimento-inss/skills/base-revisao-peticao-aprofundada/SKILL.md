@@ -1,6 +1,6 @@
 ---
 name: base-revisao-peticao-aprofundada
-description: Revisão aprofundada de toda peça previdenciária do escritório Paulo Roberto Tercini Filho, acionada AUTOMATICAMENTE após qualquer petição, recurso, embargos, agravo, MS, contrarrazões, memorial, réplica ou manifestação gerada, e sempre que mencionar revisar, auditar, conferir, checar ou validar petição, segunda leitura, revisão antialucinação, revisão Tercini. Substitui a revisao-peticao. Protocolo antialucinação de cinco níveis, seis camadas (formal, normativa, fática, argumentativa, integridade probatória, leitura do julgador), severidade BLOQUEANTE, CRÍTICO, IMPORTANTE, MENOR, checklist por rito e ORDEM ÚNICA DE EXECUÇÃO dos agentes, analista-cnis, dezessete juristas, doze processualistas, decisores administrativos simulados, red-team-peticao, julgador-opositor, verificador-precedentes, black-team e retirada final. Postura pró-segurado. NÃO use para PPP (auditoria-ppp), laudo (auditoria-laudo-pericial) nem decisão judicial (base-analise-decisao-tres-eixos).
+description: "Revisão aprofundada de toda peça previdenciária do escritório Paulo Roberto Tercini Filho, acionada AUTOMATICAMENTE após qualquer petição, recurso, embargos, agravo, MS, contrarrazões, memorial, réplica ou manifestação gerada, e sempre que mencionar revisar, auditar, conferir, checar ou validar petição, segunda leitura, revisão antialucinação, revisão Tercini. Substitui a revisao-peticao. Protocolo antialucinação de cinco níveis, seis camadas (formal, normativa, fática, argumentativa, integridade probatória, leitura do julgador), severidade BLOQUEANTE, CRÍTICO, IMPORTANTE, MENOR, checklist por rito e ORDEM ÚNICA DE EXECUÇÃO dos agentes, analista-cnis, dezessete juristas, doze processualistas, decisores administrativos simulados, red-team-peticao, julgador-opositor, verificador-precedentes, black-team e retirada final. NÃO use para PPP (auditoria-ppp), laudo (auditoria-laudo-pericial) nem decisão judicial (base-analise-decisao-tres-eixos)."
 ---
 
 # Skill Aprimorada de Revisão de Petições Previdenciárias
@@ -347,7 +347,7 @@ Cada pedido é conferido sozinho, pela ligação entre o pedido, os fatos, as pr
 Única camada que mede o que a peça causa em quem a lê. Roda por último, depois de recebidos os pareceres.
 
 1. **Relance.** Ler apenas a abertura de mérito, os títulos e a primeira frase de cada seção. Se não ficar claro o que se pede, o que se discute e por que procede, o achado é CRÍTICO.
-2. **Medição.** `python3 peticao-previdenciaria/scripts/medir_peca.py peca.md --tipo <tipo>`. Peça que FALHA volta à redação. O script mede densidade, extensão, frase, parágrafo, títulos, adjetivo e antecipação de defesa. A opção `--extensao-livre` depende de autorização do titular.
+2. **Medição.** `python3 peticao-previdenciaria/scripts/medir_peca.py peca.md --tipo <tipo>`. Peça que FALHA volta à redação. O script mede densidade, extensão, frase, parágrafo, títulos, adjetivo e antecipação de defesa. A opção `--extensao-livre` cabe apenas na peça com várias teses, e o excesso e o motivo se informam ao titular fora da peça.
 3. **Retirada.** Para cada parágrafo e, dentro dele, para cada data, ID, artigo e transcrição, perguntar o que o pedido perde sem o elemento. Sem resposta, sai. **Na dúvida, sai**, e volta em uma frase se a cadeia do pedido se romper. Permanecem o fato, a prova, a conta e o requisito do ponto controvertido.
 4. **Fundamento que basta.** Por ponto, um fundamento decisivo desenvolvido. O segundo entra se for independente. Reforço sai, inclusive o trazido pelos Conferentes.
 5. **Aderência à controvérsia.** Trecho de mérito que não resolve ponto do `peca.controversia.md` é IMPORTANTE de exclusão, incontroverso em mais de uma frase é MENOR de redução, e ponto sem seção é CRÍTICO.
@@ -524,7 +524,7 @@ Toda revisão DEVE executar as verificações abaixo, conforme política consoli
 
 1. **Competência territorial e material em toda petição inicial e MS.** Cruzar com domicílio do autor e foro pessoal. Acionar `ms-competencia-autoridade-coatora` para MS.
 
-2. **Política de tutela de urgência em toda petição inicial.** Verificar conformidade com a política do escritório sem necessidade de instrução expressa.
+2. **Política de tutela de urgência em toda petição inicial.** Verificar que a peça não pede tutela de urgência e que o mandado de segurança traz a liminar.
 
 3. **Tema 1124/STJ em toda petição de concessão ou revisão.** Verificar prévio requerimento administrativo. Alertar para risco de extinção sem mérito. Despachar o agente `conferente-tema-1124`.
 

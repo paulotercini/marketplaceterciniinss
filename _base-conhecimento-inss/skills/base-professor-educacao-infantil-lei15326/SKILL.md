@@ -1,6 +1,6 @@
 ---
 name: base-professor-educacao-infantil-lei15326
-description: "Cômputo de tempo de professor em educação infantil e creche pela Lei 15.326/2026, cargo híbrido auxiliar de creche, funções pedagógicas em berçário e pré-escola, integração com Lei 11.301/2006 e ADI 3772 STF para fins de aposentadoria do professor. Use SEMPRE que mencionar Lei 15.326/2026, educação infantil magistério, auxiliar de creche aposentadoria, berçário creche magistério, pré-escola magistério, cargo híbrido educação infantil, professora berçário, cômputo tempo creche, monitora pedagógica infantil, funções de magistério pré-escola, direito adquirido educação infantil. Cruza com peticao-previdenciaria, precedentes-previdenciarios, revisao-peticao, aposentadoria-professor-rgps, base-professor-regra-transicao-pontos-ec103, base-professor-regra-transicao-pedagio-ec103, base-professor-regra-transicao-idade-progressiva-ec103 e base-professor-direito-adquirido-ec20."
+description: "Cômputo de tempo de professor em educação infantil e creche pela Lei 15.326/2026, cargo híbrido auxiliar de creche, funções pedagógicas em berçário e pré-escola, integração com Lei 11.301/2006 e ADI 3772 STF para fins de aposentadoria do professor. Use SEMPRE que mencionar Lei 15.326/2026, educação infantil magistério, auxiliar de creche aposentadoria, berçário creche magistério, pré-escola magistério, cargo híbrido educação infantil, professora berçário, cômputo tempo creche, monitora pedagógica infantil, funções de magistério pré-escola, direito adquirido educação infantil."
 ---
 
 # Educação Infantil e Lei 15.326/2026
@@ -135,3 +135,5 @@ Para redação, acionar `peticao-previdenciaria`.
 ## O que NÃO está nesta skill
 
 Regras EC 103 em skills específicas. Direito adquirido em `base-professor-direito-adquirido-ec20`. Detalhes operacionais em `aposentadoria-professor-rgps`.
+
+**Skills relacionadas.** `precedentes-previdenciarios`, `revisao-peticao`.

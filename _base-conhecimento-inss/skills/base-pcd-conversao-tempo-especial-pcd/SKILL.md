@@ -1,6 +1,6 @@
 ---
 name: base-pcd-conversao-tempo-especial-pcd
-description: "Conversão de tempo de contribuição em aposentadoria PCD da LC 142/2013 por grau (leve, moderada, grave), tabelas literais dos arts. 70-E e 70-F do Decreto 3.048/99, grau preponderante, integração com tempo especial por agente nocivo, regra mais favorável e RMI de 100% do art. 70-J. Use SEMPRE que mencionar conversão tempo PCD, multiplicador deficiência, tempo PCD em comum, tempo comum em PCD, conversão grau leve moderada grave, art. 7º LC 142, art. 70-E, art. 70-F, grau preponderante, tabela multiplicadores LC 142, soma tempo especial PCD, agente nocivo segurado PCD, conversão tempo especial em PCD, regra mais favorável conversão, direito adquirido conversão LC 142. Cruza com aposentadoria-deficiencia, peticao-previdenciaria, revisao-peticao, base-pcd-if-bra-metodologia, base-pcd-did-retroativa, base-tempo-especial-conversao e precedentes-previdenciarios."
+description: "Conversão de tempo de contribuição em aposentadoria PCD da LC 142/2013 por grau (leve, moderada, grave), tabelas literais dos arts. 70-E e 70-F do Decreto 3.048/99, grau preponderante, integração com tempo especial por agente nocivo, regra mais favorável e RMI de 100% do art. 70-J. Use SEMPRE que mencionar conversão tempo PCD, multiplicador deficiência, tempo PCD em comum, tempo comum em PCD, conversão grau leve moderada grave, art. 7º LC 142, art. 70-E, art. 70-F, grau preponderante, tabela multiplicadores LC 142, soma tempo especial PCD, agente nocivo segurado PCD, conversão tempo especial em PCD, regra mais favorável conversão, direito adquirido conversão LC 142."
 ---
 
 # Conversão de Tempo na Aposentadoria PCD
@@ -132,3 +132,5 @@ O conceito tem base convencional com estatura de emenda constitucional (Decreto 
 Em TODO caso de aposentadoria PCD, por tempo de contribuição ou por idade, verificar se o Modelo Linguístico Fuzzy era aplicável e se foi aplicado. Três gatilhos, bastando um. Atividade do domínio sensível com 25 ou 50, ou todas com 75. Ausência de auxílio de terceiros sempre que necessário. Resposta positiva à pergunta emblemática do tipo de deficiência. Presente o gatilho, a menor pontuação do domínio sensível se replica para todas as atividades daquele domínio, o que muda a soma e pode mudar o GRAU (e com ele o multiplicador de conversão e o próprio direito).
 
 A omissão é erro técnico frequente e atacável. Checklist, quesitos prontos e roteiro de impugnação em `base-pcd-if-bra-metodologia/references/METODO-FUZZY-APLICACAO-OBRIGATORIA.md`.
+
+**Skills relacionadas.** `peticao-previdenciaria`, `precedentes-previdenciarios`, `revisao-peticao`.

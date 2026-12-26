@@ -1,6 +1,6 @@
 ---
 name: base-cpc-teoria-capitulos-sentenca
-description: "Teoria dos capítulos da sentença no processo previdenciário, recurso parcial, sucumbência e trânsito em julgado por capítulos, ótica pró-segurado. Use SEMPRE que mencionar teoria dos capítulos, capítulos da sentença, capítulo autônomo, decisão em capítulos, recurso parcial, impugnação parcial, trânsito em julgado parcial, coisa julgada por capítulos, capítulo não impugnado, tantum devolutum quantum appellatum, sucumbência recíproca, art. 86 CPC, sucumbência mínima art. 86 parágrafo único, vedação de compensação de honorários art. 85 §14, execução do incontroverso, cumprimento imediato de capítulo, IRDR 18 TRF4, Tema 28 STF. Base para dosar o recurso, preservar o capítulo favorável e executar desde logo a parte incontroversa. Cruza com base-analise-decisao-tres-eixos, base-cpc-coisa-julgada-progressiva, base-cpc-apelacao-efeitos-art1013, base-cpc-honorarios-sucumbencia-previdenciaria, peticao-previdenciaria e revisao-peticao. NÃO use para ação rescisória nem para o mérito do benefício isolado."
+description: "Teoria dos capítulos da sentença no processo previdenciário, recurso parcial, sucumbência e trânsito em julgado por capítulos, ótica pró-segurado. Use SEMPRE que mencionar teoria dos capítulos, capítulos da sentença, capítulo autônomo, decisão em capítulos, recurso parcial, impugnação parcial, trânsito em julgado parcial, coisa julgada por capítulos, capítulo não impugnado, tantum devolutum quantum appellatum, sucumbência recíproca, art. 86 CPC, sucumbência mínima art. 86 parágrafo único, vedação de compensação de honorários art. 85 §14, execução do incontroverso, cumprimento imediato de capítulo, IRDR 18 TRF4, Tema 28 STF. Base para dosar o recurso, preservar o capítulo favorável e executar desde logo a parte incontroversa. NÃO use para ação rescisória nem para o mérito do benefício isolado."
 ---
 
 # Teoria dos Capítulos da Sentença
@@ -60,3 +60,5 @@ Para redigir, acionar `peticao-previdenciaria`.
 ## O que NÃO está nesta skill
 
 Coisa julgada progressiva detalhada está em `base-cpc-coisa-julgada-progressiva`. Rescisória de capítulo está em `base-cpc-acao-rescisoria-previdenciaria`. O mérito do benefício está nas skills temáticas.
+
+**Skills relacionadas.** `revisao-peticao`.

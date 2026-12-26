@@ -1,6 +1,6 @@
 ---
 name: base-especial-calor-nho06
-description: "Exposição ao calor para aposentadoria especial pela NHO-06 da Fundacentro, IBUTG, Anexo 3 NR-15, taxa metabólica e enquadramento qualitativo histórico até 1997. Use SEMPRE que mencionar calor aposentadoria especial, NHO-06, IBUTG, Índice de Bulbo Úmido Termômetro de Globo, Anexo 3 NR-15, taxa metabólica calor, atividade pesada calor, atividade moderada calor, atividade leve calor, siderurgia calor, fundição calor, vidraria calor, padaria calor, cozinha industrial calor, fornos calor, caldeiraria calor, enquadramento calor pré-1997, ruído e calor, calor LTCAT, calor PPP campo 15.5, exposição habitual e permanente calor, fator de risco térmico. Cruza com auditoria-ppp, tempo-especial-peticoes-por-rito, peticao-previdenciaria, base-especial-frio-camara-frigorifica, base-especial-radiacao-ionizante, base-especial-penosidade-enfermagem-petroleiro, base-especial-categoria-profissional-pre1995 e defesa-probatoria-especial."
+description: "Exposição ao calor para aposentadoria especial pela NHO-06 da Fundacentro, IBUTG, Anexo 3 NR-15, taxa metabólica e enquadramento qualitativo histórico até 1997. Use SEMPRE que mencionar calor aposentadoria especial, NHO-06, IBUTG, Índice de Bulbo Úmido Termômetro de Globo, Anexo 3 NR-15, taxa metabólica calor, atividade pesada calor, atividade moderada calor, atividade leve calor, siderurgia calor, fundição calor, vidraria calor, padaria calor, cozinha industrial calor, fornos calor, caldeiraria calor, enquadramento calor pré-1997, ruído e calor, calor LTCAT, calor PPP campo 15.5, exposição habitual e permanente calor, fator de risco térmico."
 ---
 
 # Calor e Aposentadoria Especial
@@ -116,3 +116,5 @@ Para categoria pré-1995, acionar `base-especial-categoria-profissional-pre1995`
 ## O que NÃO está nesta skill
 
 Frio em `base-especial-frio-camara-frigorifica`. Radiação em `base-especial-radiacao-ionizante`. Penosidade em `base-especial-penosidade-enfermagem-petroleiro`. Categoria em `base-especial-categoria-profissional-pre1995`.
+
+**Skills relacionadas.** `defesa-probatoria-especial`, `peticao-previdenciaria`, `tempo-especial-peticoes-por-rito`.

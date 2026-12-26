@@ -1,6 +1,6 @@
 ---
 name: base-cpc-fato-superveniente-art493
-description: "Fato superveniente (art. 493 CPC) aplicado ao Direito Previdenciário, implementação do requisito no curso do processo, cômputo de contribuições posteriores, Tema 995 STJ sobre reafirmação da DER e integração com revisão por melhor benefício. Use SEMPRE que mencionar fato superveniente, art. 493 CPC, implementação no curso do processo, requisito durante o processo, contribuições posteriores ao ajuizamento, reafirmação da DER, Tema 995 STJ, REsp 1.727.064, REsp 1.727.069, concessão com DIB posterior, eficácia temporal do requisito, segurado que completou requisito durante a ação, documento novo, prova nova, integração fato superveniente e reafirmação. Cruza com peticao-previdenciaria, revisao-peticao, precedentes-previdenciarios, reafirmacao-der, base-planejamento-previdenciario e base-cpc-coisa-julgada-progressiva."
+description: "Fato superveniente (art. 493 CPC) aplicado ao Direito Previdenciário, implementação do requisito no curso do processo, cômputo de contribuições posteriores, Tema 995 STJ sobre reafirmação da DER e integração com revisão por melhor benefício. Use SEMPRE que mencionar fato superveniente, art. 493 CPC, implementação no curso do processo, requisito durante o processo, contribuições posteriores ao ajuizamento, reafirmação da DER, Tema 995 STJ, REsp 1.727.064, REsp 1.727.069, concessão com DIB posterior, eficácia temporal do requisito, segurado que completou requisito durante a ação, documento novo, prova nova, integração fato superveniente e reafirmação."
 ---
 
 # Fato Superveniente Art. 493 CPC no Previdenciário
@@ -115,3 +115,5 @@ Para coisa julgada progressiva, acionar `base-cpc-coisa-julgada-progressiva`.
 ## O que NÃO está nesta skill
 
 Reafirmação da DER como instituto autônomo em `reafirmacao-der`. Coisa julgada progressiva em `base-cpc-coisa-julgada-progressiva`. Direito adquirido em `base-aposentadoria-direito-adquirido`.
+
+**Skills relacionadas.** `precedentes-previdenciarios`, `revisao-peticao`.
