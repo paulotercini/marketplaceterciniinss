@@ -1425,7 +1425,7 @@ function iniciosDasFases(k){
   // só o pedido de benefício tem DER: a revisão, o acerto do CNIS e o recurso têm a data deles
   const ped = telas.filter(b=>!rec(b) && !/^CANCEL/.test(b.status||"") && !/revis|atualizar|apura|validar|encaminhamento|calcular/i.test(b.nomeServico||"")).map(b=>d10(b.dataEntradaRequerimento)).filter(Boolean).sort();
   const prot = [k.ro_protocolado_em, k.re_protocolado_em, ...telas.filter(rec).map(b=>b.dataEntradaRequerimento)].map(d10).filter(Boolean).sort();
-  const evs = crpsBlocos(k).filter(b=>!corMarca(k, "adv", "nup", soDig(b.nup))).flatMap(b=>b.eventos||[]).map(e=>d10(CRPS.dataParaISO(e.data))).filter(Boolean);
+  const evs = crpsDoCaso(k, andsDoCaso(k)).flatMap(b=>b.eventos||[]).map(e=>d10(CRPS.dataParaISO(e.data))).filter(Boolean);
   const conselho = {d:[...prot, ...evs].sort()[0]||""}, judicial = ajuizamentoDe(k), der = d10(k.der), inss = {d:der || ped[0] || ""};
   const dia = d => ltcDia(d), perto = ped.filter(d=>der && Math.abs(dia(d)-dia(der))<=120).pop();
   if(der && !ped.includes(der)){
@@ -1483,6 +1483,9 @@ function marcosDoCaso(k, ini){
   const ajz = ini.judicial.d, der0 = [ini.inss.d, ...telas.map(b=>d10(b.dataEntradaRequerimento))].filter(Boolean).sort()[0] || "9999", fInss = fim.map(x=>x.d).concat(dec ? [dec.data] : []).sort().pop() || ajz || hj;
   const per = [];   // {d, f, soc, p: 0 laudo, 1 PAT, 2 agenda, doc}
   for(const b of telas) for(const a of b.agendamentos||[]){ const m = /(\d\d)\/(\d\d)\/(\d{4})/.exec(a.data||""), s = a.situacaoAgendamento||""; if(m && !/CANCEL|N[AÃ]O|REMARC|AUSEN/i.test(s)) per.push({d:isoBR(m[1],m[2],m[3]), f:"inss", soc:/social/i.test(a.tipo||""), p:/CUMPRID|REALIZ/i.test(s) ? 1 : 2}); }
+  // F1502 · o agendamento escrito no PAT; o pedido de nova data feito antes do dia marcado substitui o anterior
+  const ags = ands.filter(a=>a.origem==="pat").map(a=>/^\S+ · Agendamento de (per[íi]cia|avalia[çc][ãa]o social) realizado com sucesso[\s\S]*?solicita[çc][ãa]o: (\d\d)\/(\d\d)\/(\d{4})[\s\S]*?agendada: (\d\d)\/(\d\d)\/(\d{4})/.exec(a.texto||"")).filter(Boolean).map(m=>({soc:/social/.test(m[1]), sol:isoBR(m[2],m[3],m[4]), d:isoBR(m[5],m[6],m[7])}));
+  for(const x of ags) if(x.d>=der0 && !ags.some(y=>y!==x && y.soc===x.soc && y.sol>x.sol && y.sol<=x.d)) per.push({d:x.d, f:"inss", soc:x.soc, p:1.5});
   for(const a of docs){ if(!a.texto) continue;
     // o laudo do INSS traz a data de cada exame; valem os que caem entre o pedido e a decisão deste caso
     for(const m of a.texto.matchAll(/RESUMO\s+Data Exame:\s*(\d\d)\/(\d\d)\/(\d{4})/g)){ const d = isoBR(m[1],m[2],m[3]); if(d>=der0 && d<=fInss) per.push({d, f:"inss", p:0, doc:a.id}); }
@@ -1493,7 +1496,7 @@ function marcosDoCaso(k, ini){
   const daNota = o => { const s = dsa(o).trim(); if(!s) return true;
     if(/verific|\bver\b|aviso|aguard|lembr|\bate\b|a partir|resultado|\bapos\b|atendimento|fixou|\bdii\b/.test(s) || /^\S+( \S+)?\. /.test(s)) return false;
     const a = ands.find(a=>dsa(a.texto).includes(s)), t = a && dsa(a.texto), antes = t ? t.slice(0, t.indexOf(s)).split(/[.\n;]/).pop() : "";
-    return !/verific|\bver\b|resultado|aguard|lembr|\bapos\b|\bate\b/.test(antes) && (!!a || /(agendad|marcad)a/.test(s)) && /^\D{0,60}\d\d?[\/.]\d/.test(s); };
+    return !/verific|\bver\b|resultado|aguard|lembr|\bapos\b|\bate\b|outro advogado/.test(antes) && (!!a || /(agendad|marcad)a/.test(s)) && /^\D{0,60}\d\d?[\/.]\d/.test(s); };
   const evs = (D.eventos||[]).filter(e=>e.caso_id===k.id && e.status!=="cancelada" && ehPericiaInss(e) && daNota(e.obs||"")).map(e=>({e, d:dataSP(e.data_hora)})).filter(x=>x.d && x.d<=hj);
   for(const {e,d} of evs){ if(der0!=="9999" && d<der0) continue;   // perícia de pedido anterior ao deste caso
     const og = origemDaPericia(k, e, ands, ajz);
@@ -1501,12 +1504,12 @@ function marcosDoCaso(k, ini){
     per.push({d, f:og || "judicial", inc:!og, soc:/social/i.test(e.tipo||""), p:2}); }
   per.sort((a,b)=>a.p-b.p);
   per.forEach((x,i)=>{ if(per.some((y,j)=>j<i && y.d===x.d && !!y.soc===!!x.soc)) return;
-    const o = x.soc ? "Avaliação social" : "Perícia"; add(x.d, x.f, x.soc ? "Av. social" : "Perícia", `${o}${x.inc ? "" : x.f==="judicial" ? " judicial" : " no INSS"}${x.p===2 ? ", pela agenda" : ""}${x.inc ? ". Não consta se é do INSS ou judicial" : ""}`, 3, x.doc, x.inc ? {inc:true} : {}); });
+    const o = x.soc ? "Avaliação social" : "Perícia"; add(x.d, x.f, x.soc ? "Av. social" : "Perícia", `${o}${x.inc ? "" : x.f==="judicial" ? " judicial" : " no INSS"}${x.p===2 ? ", pela agenda" : x.p===1.5 ? ", agendada no PAT" : ""}${x.inc ? ". Não consta se é do INSS ou judicial" : ""}`, 3, x.doc, x.inc ? {inc:true} : {}); });
   // ── CRPS: os acórdãos do e-Recursos, cada um com o seu PDF
   const esp = d10(k.re_protocolado_em) || "9999", cr = [];
-  for(const b of crpsBlocos(k).filter(b=>!corMarca(k, "adv", "nup", soDig(b.nup)))) for(const e of b.eventos||[]){ const s = dsa(`${e.bruto||""} ${e.resumo||""}`), d = isoCrps(e.data);
+  for(const b of crpsDoCaso(k, ands)) for(const e of b.eventos||[]){ const s = dsa(`${e.bruto||""} ${e.resumo||""}`), d = isoCrps(e.data);
     if(!d || !decideOCaso(e) || /cumprimento de acord|acordao cumprido|analise de acord/.test(s)) continue;
-    const cam = /\bjr\b|junta de rec/.test(s) ? false : /\bcaj\b|camara/.test(s) || d>=esp, o = cam ? "Câmara" : "Junta", q = /embargo/.test(s) ? "ED" : /monocrat/.test(s) ? "Mon." : /revis/.test(s) ? "Rev." : "Ac.", doc = ((e.arquivos||[]).find(f=>f.storage)||{}).storage;
+    const cam = /- acordao: [^/]*\bcaj\b/.test(s) ? true : /\bjr\b|junta de rec/.test(s) ? false : /\bcaj\b|camara/.test(s) || d>=esp, o = cam ? "Câmara" : "Junta", q = /embargo/.test(s) ? "ED" : /monocrat/.test(s) ? "Mon." : /revis/.test(s) ? "Rev." : "Ac.", doc = ((e.arquivos||[]).find(f=>f.storage)||{}).storage;
     const ja = cr.find(x=>x.o===o && x.q===q && dif(x.d,d)<=3); if(ja){ ja.doc = ja.doc||doc; continue; } cr.push({d, o, q, doc}); }
   const Q = {ED:"Embargos de declaração,", "Mon.":"Decisão monocrática,", "Rev.":"Revisão de acórdão,", "Ac.":"Acórdão da"};
   cr.forEach(x=>add(x.d, "conselho", `${x.q} ${x.o}`, `${Q[x.q]} ${x.o==="Junta" ? "Junta de Recursos" : "Câmara de Julgamento"}`, x.q==="Ac." ? 1 : 2, x.doc && "crps:"+x.doc));
@@ -1616,7 +1619,8 @@ function modeloTempo(k, cel){
     curtas.forEach(j=>{ w[j] = min; fixo.add(j); });
     const livre = w.filter((_,j)=>!fixo.has(j)).reduce((a,x)=>a+x, 0), cabe = Z-min*fixo.size; w.forEach((x,j)=>{ if(!fixo.has(j)) w[j] = x*cabe/livre; }); }
   const x = [0]; w.forEach(v=>x.push(x[x.length-1]+v)); fut.forEach((f,j)=>{ S.push({f, fut:true}); x.push(Z+(100-Z)*(j+1)/fut.length); });
-  const m = {id:k.id, cel, S, x, b, atos, mc, enc, ref, Z, prev: prev ? ltcIso(prev) : "", at: at ? S.indexOf(at) : -1, ag: enc ? null : aguardaDoCaso(k, andsDoCaso(k)), velha: etapaDesmentida(k), fat: (S.find(p=>p.at)||{}).f};
+  const mcD = mc.filter(x=>x.d<=ref), rq = mcD.filter(x=>/^(RPV|Precatório)$/.test(x.s)).pop(), fimC = k.fase==="pagamento" && rq && mcD.filter(x=>x.s==="Trâns. cumpr." && x.d>rq.d).pop();   // F1502 · o cumprimento extinto
+  const m = {id:k.id, cel, S, x, b, atos, mc, enc, ref, Z, prev: prev ? ltcIso(prev) : "", at: at ? S.indexOf(at) : -1, ag: enc ? null : fimC ? {t:"Cumprimento de sentença encerrado", q:`trânsito em julgado em ${fmtBarra(fimC.d)}`, por:"movimento do tribunal"} : aguardaDoCaso(k, andsDoCaso(k)), velha: etapaDesmentida(k), fat: k.fase==="pagamento" ? "judicial" : (S.find(p=>p.at)||{}).f};
   m.hj = ltcX(m, r);
   { const a = new Date(S[0].i+"T12:00Z"), h = new Date(ref+"T12:00Z"), n = (h.getUTCFullYear()-a.getUTCFullYear())*12 + h.getUTCMonth()-a.getUTCMonth() - (h.getUTCDate()<a.getUTCDate()?1:0), y = Math.floor(n/12), q = n%12;
     m.tot = [y ? `${y} ${y>1?"anos":"ano"}` : "", q ? `${q} ${q>1?"meses":"mês"}` : ""].filter(Boolean).join(" e ") || "menos de um mês"; }
