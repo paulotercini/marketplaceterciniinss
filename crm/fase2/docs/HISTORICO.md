@@ -2719,3 +2719,9 @@ Exceções: explicar por inteiro quando o titular pedir explicação; confirmar 
 - Datas: a perícia escrita na nota e ausente da agenda entra; saem a data trocada, a de pedido anterior e a do INSS posterior à ação na espécie sem incapacidade. O trânsito segue o dia escrito na certidão ou o movimento mais antigo. A prorrogação não substitui a primeira concessão. O ajuizamento de ação de outro pedido não entra na fase do INSS.
 - Sem prova, sem frase: o dado que falta no cadastro continua sem ser presumido.
 - Teste: f1487.js (56), com 18 casos fictícios, um por redação lida errado.
+
+**F1504** (26/12/2026) · Sincronização: a fusão de casos não repete mais as anotações do To Do
+- Causa: a tarefa do caso fundido segue aberta no To Do. A sincronização calculava o identificador da anotação pelo caso de destino, não reconhecia a linha que a fusão já tinha levado e a gravava de novo.
+- Correção em migrar.py: a anotação com data até o dia da fusão mantém o identificador do caso de origem; a posterior usa o do destino.
+- As repetidas de fusões anteriores permanecem no banco: a mudança impede apenas as novas.
+- Teste: test_fusao_nao_repete_anotacao_do_todo (test_crm_fase2.py).
