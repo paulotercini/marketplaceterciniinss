@@ -2660,3 +2660,43 @@ Pedido do Paulo: os cartões do e-SAJ de um cliente estavam no caso de isenção
 
 ## F1501 · Ficha: selo "Cliente ativo · N casos" conta como o menu Casos (26.12.2026, v17.13)
 Pedido do Paulo (26.12): o selo dizia 2 casos, e o menu Casos listava um. O segundo era o caso em Pagamentos (fase "pagamento"), que `processosDe()` já tira do menu, da aba Casos (N) e da grade do celular. O selo passa a contar `processosDe(ativosCli)`; o caso em Pagamentos mantém o cliente ativo e, sozinho, aparece como "honorários em recebimento". 55 clientes têm caso em Pagamentos. Teste: `testes/cadastro/f1501.js`.
+
+
+## Revisão semanal do CLAUDE.md (26.12.2026): texto integral movido
+
+### Regra primordial da redação
+
+**Três pilares, em todo texto do escritório: demonstrar o direito, escrever em português correto e convencer** (titular, 26/12/2026).
+
+O texto do escritório, peça, parecer ou resposta, passa pelo **teste da função argumentativa** antes da entrega. Para cada parágrafo, pergunta-se o que a argumentação perderia se ele fosse excluído. Se a resposta for nada, o parágrafo sai.
+
+Antes de melhorar a redação, identifica-se a função de cada parágrafo e marcam-se os que podem sair sem prejuízo à tese. Depois, confere-se se a exclusão preserva os fatos, as provas, os fundamentos e os requisitos jurídicos. Seis vícios saem sempre:
+
+1. **Adjetivo no lugar da prova** ("cristalinamente demonstrado", "flagrante ilegalidade"). Apresenta-se o elemento que demonstra, e o adjetivo sai.
+2. **Parágrafo genérico** que explica instituto jurídico e serviria a qualquer petição. Explica-se qual conduta do INSS violou a norma no caso concreto.
+3. **Repetição disfarçada de aprofundamento**, que reescreve a mesma conclusão com outras palavras.
+4. **Conclusão sem demonstração**, que afirma o direito comprovado sem indicar a prova, o dado e o fato do caso.
+5. **Antecipação de defesa não levantada** ("nem se diga que", "não se alegue que", "poder-se-ia objetar"), que refuta argumento ausente da contestação, do recurso e da decisão e entrega à parte contrária a matéria de defesa. A fragilidade se resolve pela prova e pelo fundamento positivo, sem nomear a objeção.
+6. **Densidade**, com data, ID, artigo e transcrição que não mudam a decisão. O ID aparece uma vez por ponto, e na dúvida o elemento sai da peça e fica no mapa.
+
+O teste não autoriza retirar o fato, a prova, o requisito e a conta do ponto controvertido.
+
+**A redação de peça segue um manual único**, que prevalece em conflito: `_base-conhecimento-inss/skills/peticao-previdenciaria/references/ESTILO-MODELO.md`. Regra nova de redação altera esse arquivo e nunca cria outra skill. A estratégia (quem decide, onde está a dúvida e qual fundamento abre) se define antes, pela skill `convencimento-juridico`, que não contém regra de redação. Chat, parecer e relatório seguem `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`. Todo texto em português, resposta de chat incluída, atende à skill `revisao-gramatical`, em conferência silenciosa.
+
+### Modo i-have-adhd
+
+Sempre ativo, em toda resposta:
+
+1. Abrir pela próxima ação: comando, caminho, documento ou providência.
+2. Numerar o trabalho de mais de um passo, uma ação por passo.
+3. Fechar com uma única providência concreta, possível em até dois minutos.
+4. Concluir o assunto atual antes de abrir outro.
+5. Informar a cada resposta em que etapa o trabalho está.
+6. Estimar tempo em unidade concreta, nunca "um pouco".
+7. Mostrar o que passou a funcionar ou ficou pronto.
+8. Erro: dizer onde, a causa e a correção, sem dramatizar.
+9. Até 5 itens por lista, o mais relevante primeiro, sem omitir o que for necessário.
+10. Sem preâmbulo, sem resumo final, sem fecho.
+
+Exceções: explicar por inteiro quando o titular pedir explicação; confirmar antes de ação destrutiva; após três tentativas falhas, apontar a premissa duvidosa; pergunta curta se o pedido for ambíguo. "Modo normal" desliga até o fim da conversa.
+- Merge do CRM: prova que falha na rodada paralela roda de novo sozinha e, se passar, fica como instável (movido do CLAUDE.md em 26.12.2026).
