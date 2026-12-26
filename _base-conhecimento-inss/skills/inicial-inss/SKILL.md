@@ -67,16 +67,15 @@ administrativa de 1 folha, sem lei/decreto).
 ## 6. Montar a subpasta "Documentos Protocolo INSS"
 - Crie, dentro da pasta do cliente, a subpasta **`Documentos Protocolo INSS`**.
 - Nomeie cada arquivo com **prefixo de 2 digitos pela ordem de leitura** (passo 5):
-  **`NN - <Tipo> - DDMMAAAA.pdf`**. Quando ajudar a leitura, inclua o periodo/data
-  no nome (ex.: `04 - PPP Cica (10.1995-03.2001).pdf`,
-  `06 - Relatorio Medico Dr. Silva 12.03.2019.pdf`,
-  `08 - Documento Rural NF 1999.pdf`).
+  **`NN - <Tipo> - DDMMAAAA.pdf`**, tipo com ate quatro palavras, sem parenteses
+  e sem ponto, nome com ate 50 caracteres (ex.: `04 - PPP Cica - 15032001.pdf`,
+  `06 - Relatorio Medico - 12032019.pdf`, `08 - NF Rural - 10061999.pdf`).
 - Primeiro arquivo: **`00 - Requerimento Administrativo - DDMMAAAA`** (a peticao de
   1 folha do passo 7).
-- **Fatie PDFs combinados** com `pdf_split.py` (baixar base64 -> separar por faixas
-  -> subir via `create_file`); originais ficam intactos. Respeite o **limite de
-  tamanho por arquivo do Meu INSS: 5 MB** — todo arquivo que exceder 5 MB deve ser
-  quebrado em partes que caibam (nomear `... (parte 1 de N)`). Apague os temporarios.
+- **Ordem, nome curto, renomeacao no Drive e divisao:** skill
+  `organizacao-arquivos-protocolo`, que prevalece sobre este passo. No Meu INSS
+  todo arquivo tem **menos de 5 MB**; o maior e dividido em `NNa`, `NNb`. Confira
+  com `conferir_protocolo.py <pasta> --sistema inss`. Apague os temporarios.
 
 ## 7. Peticao administrativa de 1 folha (norte para o analista)
 - **De preferencia uma folha** (limite da peticao comum no ESTILO-MODELO.md, 1 a 2 paginas). E um norte para bater o olho e entender o pedido — **sem
@@ -138,7 +137,7 @@ administrativa de 1 folha, sem lei/decreto).
 ## Dependencias (necessarias no ambiente, inclusive no cowork)
 Esta skill executa ferramentas. Para rodar, o ambiente precisa de:
 - **Scripts Python (raiz do repo):** `graph_bootstrap.py`, `graph_client.py`,
-  `todo_anexo.py`, `todo_conclusao.py`, `pdf_split.py` e `graph_tokens.json` valido.
+  `todo_anexo.py`, `todo_conclusao.py` e `graph_tokens.json` valido.
 - **MCP:** Google Drive (search_files, read_file_content, download_file_content,
   create_file, copy_file) e Microsoft To Do via Microsoft Graph.
 - **Skills de apoio (base/ponte):** `base-documentos-comprobatorios-in128`,
