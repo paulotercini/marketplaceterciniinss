@@ -2,7 +2,7 @@
 
 "O item da prova e mapa deve retornar se foi lido o começo, meio e fim. É importante a dupla verificação para evitarmos uma leitura incompleta que contaminaria todo o restante." (titular, 26/12/2026)
 
-O mapa da controvérsia se escreve apenas depois das duas verificações. A declaração de que tudo foi lido não prova a leitura.
+O mapa da controvérsia se escreve apenas depois da primeira verificação, e a redação começa apenas depois da segunda. A declaração de que tudo foi lido não prova a leitura.
 
 ## 1. Obter o arquivo inteiro
 
@@ -32,26 +32,21 @@ Cada trecho ocupa uma linha e se copia do ponto lido, e não do cabeçalho repet
 
 Depois, roda-se `python3 scripts/conferir_leitura.py peca.leitura.md --pasta <pasta dos documentos>`. O script abre cada arquivo, compara o total real de páginas com as páginas lidas, localiza os trechos na página e na posição indicadas, aponta documento da pasta fora do registro e grava a linha `CONFERÊNCIA DA LEITURA`. FALHA se corrige com a leitura que faltou, nunca com ajuste do registro.
 
-## 3. Segunda verificação, por leitor independente
+## 3. Segunda verificação, pelo auditor independente
 
-Um agente `general-purpose`, em contexto novo, recebe apenas os caminhos dos arquivos, a espécie do benefício e esta tarefa. Não recebe o registro, os achados nem a tese, para não repetir a primeira leitura. Ele:
+O agente `base-conhecimento-inss:auditor-independente` roda duas vezes por peça e abre os originais nas duas. A mensagem de despacho traz apenas os caminhos dos arquivos, a espécie do benefício e o momento da auditoria. Não traz resumo, achado, tese nem conclusão de quem executou.
 
-1. relê por inteiro os documentos que decidem o caso (CNIS, PPP, laudo pericial, decisão atacada, processo administrativo e contestação, quando houver);
-2. relê o começo, o meio e o fim dos demais;
-3. abre como imagem as páginas indicadas em `Por imagem` e em `Ilegíveis`;
-4. devolve, por documento, as páginas lidas, os fatos, as datas e os valores com a página, e o que for desfavorável ao segurado.
+1. **Etapa 0-C, leitura e mapa.** Escrito o mapa, o agente relê os documentos e apenas depois confere o mapa com eles. Recebe os originais e o `peca.controversia.md`. O `peca.leitura.md` não segue, porque contém os achados da primeira leitura.
+2. **Etapa 3-B, peça final.** Depois do conselho, o agente confere cada fato, data, valor e transcrição com o original e o cumprimento das etapas. Recebe os originais, o `peca.md` e todos os registros.
 
-O redator compara o resultado com os `Achados`. Cada divergência se resolve com a releitura da página. Persistindo a dúvida, ela volta ao titular. Ao final do registro, grava-se:
+REPROVADA se corrige no mapa ou na peça, com releitura da página indicada, e volta ao mesmo agente para conferência dos trechos alterados. A divergência que persistir volta ao titular. O achado não se descarta sem a razão registrada.
 
-```
-SEGUNDA LEITURA: CONFIRMADA
-[divergências encontradas, a página relida e a solução, ou "sem divergência"]
-```
+O parecer se grava em `peca.auditoria.md`, com as linhas `AUDITORIA DA LEITURA: APROVADA` e `AUDITORIA FINAL: APROVADA, peca.md [12 caracteres]`, na forma devolvida pelo agente. Os 12 caracteres identificam o texto auditado, e o conversor recusa a peça alterada depois da auditoria. Por isso a data do `@fecho` se define antes da etapa 3-B.
 
-Sem agente disponível, a releitura é feita na própria sessão, depois da primeira e sem consulta aos `Achados`, e o bloco informa essa condição.
+Sem o agente disponível, a sessão executa o mesmo roteiro e informa ao titular que a auditoria não foi independente.
 
 Alterado o registro ou recebido documento novo, repetem-se as duas verificações.
 
 ## 4. Retorno ao titular
 
-A mensagem de entrega informa, em uma frase, o número de documentos e de páginas e a confirmação da leitura do começo, do meio e do fim nas duas verificações. Página ilegível é informada com o nome do documento e o número. Quando ela puder conter o fato que decide, a pergunta segue antes da redação.
+A mensagem de entrega informa, em uma frase, o número de documentos e de páginas e a confirmação da leitura do começo, do meio e do fim nas duas verificações, com o resultado da auditoria final. Página ilegível é informada com o nome do documento e o número. Quando ela puder conter o fato que decide, a pergunta segue antes da redação.

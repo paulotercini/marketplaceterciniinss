@@ -88,7 +88,7 @@ def conferir_doc(bloco, base):
                 erros.append(f'{rot} (p. {n}): trecho repetido')
             vistos.add(t)
             usadas.append(n)
-            if n in imagem:              # sem texto para comparar; a segunda leitura abre a imagem
+            if n in imagem:              # sem texto para comparar; o auditor-independente abre a imagem
                 onde = [((n - 1) / total, n / total)]
             else:
                 p = pags[n - 1]
@@ -109,8 +109,7 @@ def conferir_doc(bloco, base):
 def conferir(reg, pasta=None):
     """Devolve (passou, linha de resultado, erros)."""
     txt = re.sub(rf'\n*^{LINHA}.*$', '', reg.read_text(encoding='utf-8').replace('\r', ''), flags=re.M).rstrip()
-    corpo = re.split(r'^\W*SEGUNDA LEITURA\b', txt, flags=re.M)[0]
-    blocos = re.split(r'^DOCUMENTO:', corpo, flags=re.M)[1:]
+    blocos = re.split(r'^DOCUMENTO:', txt, flags=re.M)[1:]
     erros, vistos, tot, img, ileg = [], set(), 0, 0, []
     for b in blocos:
         arq, e, n, i, g = conferir_doc(b, reg.parent)
@@ -129,8 +128,7 @@ def conferir(reg, pasta=None):
                 erros.append(f'{f.relative_to(pasta)}: documento da pasta fora do registro')
     res = f'{LINHA} {"FALHA" if erros else "PASSA"}, {len(blocos)} documentos, {tot} páginas, {img} por imagem'
     res += '. Ilegíveis, a informar ao titular: ' + '; '.join(ileg) if ileg else ', nenhuma ilegível'
-    # a linha fica antes do bloco SEGUNDA LEITURA, que é preservado
-    reg.write_text(corpo.rstrip() + '\n\n' + res + '\n' + ('\n' + txt[len(corpo):].strip() + '\n' if txt[len(corpo):].strip() else ''), encoding='utf-8')
+    reg.write_text(txt + '\n\n' + res + '\n', encoding='utf-8')
     return not erros, res, erros
 
 

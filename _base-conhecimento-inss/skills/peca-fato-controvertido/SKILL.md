@@ -13,7 +13,7 @@ A peça argumenta apenas o que está em disputa. Cada subseção de mérito reso
 
 ## O mapa da controvérsia
 
-O redator grava `peca.controversia.md` ao lado de `peca.md`, antes de redigir e depois da leitura verificada duas vezes (etapa 0-C da `peticao-previdenciaria`). O `md2docx.js` não converte a peça sem ele.
+O redator grava `peca.controversia.md` ao lado de `peca.md`, antes de redigir e depois da leitura conferida (etapa 0-C da `peticao-previdenciaria`), e o agente `auditor-independente` confere o mapa com os originais. O `md2docx.js` não converte a peça sem ele.
 
 ```
 PEDIDO

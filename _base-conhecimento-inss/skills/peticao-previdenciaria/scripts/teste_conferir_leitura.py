@@ -46,10 +46,9 @@ falha(BOM.replace(f'Meio (p. 5): {tr(5)}\n', ''), 'falta o trecho literal do mei
 falha('', 'nenhum DOCUMENTO')
 ok, res, e = roda(BOM.replace('Lidas: 1-10', 'Lidas: 1-6, 8-10').replace('Ilegíveis: nenhuma', 'Ilegíveis: 7'))
 assert ok and 'laudo.txt, p. 7' in res, (res, e)                                # ilegível é informada
-# reexecução não duplica a linha e preserva a segunda leitura
-roda(BOM + '\nSEGUNDA LEITURA: CONFIRMADA\nsem divergência\n'); c.conferir(reg)
-t = reg.read_text(encoding='utf-8')
-assert t.count(c.LINHA) == 1 and 'sem divergência' in t
+# reexecução não duplica a linha
+roda(BOM); c.conferir(reg)
+assert reg.read_text(encoding='utf-8').count(c.LINHA) == 1
 # página sem camada de texto exige leitura por imagem; documento longo exige trechos intermediários
 (d / 'longo.txt').write_text('\f'.join('' if i == 3 else pag(i) for i in range(1, 101)), encoding='utf-8')
 L = f'DOCUMENTO: longo.txt\nPáginas: 100\nLidas: 1-100\nPor imagem: 3\nComeço (p. 1): {tr(1)}\nMeio (p. 50): {tr(50)}\nFim (p. 100): {tr(100)}\n'

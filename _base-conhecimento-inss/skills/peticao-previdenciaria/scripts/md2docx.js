@@ -23,7 +23,8 @@
    Onda 219: exige no mapa o bloco CONVENCIMENTO (skill convencimento-juridico).
    Onda 220: exige peca.revisao.md (REVISÃO APROFUNDADA e MEDIÇÃO FINAL com PASSA), gravado na etapa 3.
    Onda 221: exige no peca.revisao.md o bloco VEREDITO DO CONSELHO (etapa 3-A, skill conselho-decisao).
-   Onda 222: exige peca.leitura.md com CONFERÊNCIA DA LEITURA: PASSA (conferir_leitura.py) e SEGUNDA LEITURA: CONFIRMADA (etapa 0-C).
+   Onda 222: exige peca.leitura.md com CONFERÊNCIA DA LEITURA: PASSA (conferir_leitura.py) e peca.auditoria.md, do agente auditor-independente,
+   com AUDITORIA DA LEITURA: APROVADA (0-C) e AUDITORIA FINAL: APROVADA (3-B), esta com o sha256 do peca.md auditado.
 */
 const fs=require('fs');
 const {Document,Packer,Paragraph,TextRun,ImageRun,Table,TableRow,TableCell,AlignmentType,WidthType,BorderStyle,ShadingType,Header,Footer,VerticalAlign,PageBreak}=require('docx');
@@ -81,7 +82,12 @@ if(!rest.includes('--sem-cadeia')){
   const leiFile=inFile.replace(/\.md$/i,'')+'.leitura.md';
   const lt=fs.existsSync(leiFile)?fs.readFileSync(leiFile,'utf8'):'';
   if(!/^CONFERÊNCIA DA LEITURA: PASSA\b/m.test(lt)) falta.push('a linha "CONFERÊNCIA DA LEITURA: PASSA" em '+leiFile+', gravada pelo conferir_leitura.py');
-  if(!/^\W*SEGUNDA LEITURA\W+CONFIRMADA\b/m.test(lt)) falta.push('o bloco "SEGUNDA LEITURA: CONFIRMADA" em '+leiFile+', do leitor independente');
+  const audFile=inFile.replace(/\.md$/i,'')+'.auditoria.md';
+  const au=fs.existsSync(audFile)?fs.readFileSync(audFile,'utf8'):'';
+  if(!/^\W*AUDITORIA DA LEITURA\W+APROVADA\b/m.test(au)) falta.push('a linha "AUDITORIA DA LEITURA: APROVADA" em '+audFile+', do agente auditor-independente');
+  // o hash impede que a peça alterada depois da auditoria seja convertida como auditada
+  const sha=require('crypto').createHash('sha256').update(fs.readFileSync(inFile)).digest('hex').slice(0,12);
+  if(!new RegExp('^\\W*AUDITORIA FINAL\\W+APROVADA\\b.*'+sha,'m').test(au)) falta.push('a linha "AUDITORIA FINAL: APROVADA, peca.md '+sha+'" em '+audFile+', do agente auditor-independente (peça alterada depois da auditoria volta ao agente)');
   if(!/CADEIA DOS PEDIDOS/.test(c)||!/O QUE ESCLARECER, CONECTAR OU REORGANIZAR/.test(c)) falta.push('os blocos CADEIA DOS PEDIDOS e O QUE ESCLARECER, CONECTAR OU REORGANIZAR, do agente revisor-cadeia-do-pedido');
   // Onda 205: a peça se restringe ao fato controvertido; sem o mapa e sem a conferência de aderência, não converte.
   const contFile=inFile.replace(/\.md$/i,'')+'.controversia.md';
@@ -96,7 +102,7 @@ if(!rest.includes('--sem-cadeia')){
   if(!/REVISÃO APROFUNDADA/.test(rv)) falta.push('o bloco REVISÃO APROFUNDADA em '+revFile+', da skill base-revisao-peticao-aprofundada');
   if(!/^\W*VEREDITO DO CONSELHO\b/m.test(rv)) falta.push('o bloco VEREDITO DO CONSELHO em '+revFile+', da skill conselho-decisao, seção Peça pronta');
   if(!/^\W*MEDIÇÃO FINAL\W+PASSA\b/m.test(rv)) falta.push('a linha "MEDIÇÃO FINAL: PASSA" em '+revFile+', com o resultado do medir_peca.py depois da última correção');
-  if(falta.length){console.error('Conversão bloqueada. Falta, ao lado de '+inFile+' ('+cadeiaFile+' e demais arquivos): '+falta.join('; ')+'. Rode as etapas 0-C, 2-A, 3 e 3-A da peticao-previdenciaria, aplique as correções no .md e grave os relatórios. Use --sem-cadeia apenas em documento que não seja peça.');process.exit(3);}
+  if(falta.length){console.error('Conversão bloqueada. Falta, ao lado de '+inFile+' ('+cadeiaFile+' e demais arquivos): '+falta.join('; ')+'. Rode as etapas 0-C, 2-A, 3, 3-A e 3-B da peticao-previdenciaria, aplique as correções no .md e grave os relatórios. Use --sem-cadeia apenas em documento que não seja peça.');process.exit(3);}
 }
 const blocos=md.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean);
 const children=[];
