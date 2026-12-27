@@ -11,7 +11,7 @@ Onda 179, 16/10/2026. O titular determinou que a peça dirigida a Catanduva trag
 
 O corpus tem 53 documentos do JEF e 25 da Vara. Os resultados são 26 improcedências, 14 embargos de declaração rejeitados, 9 acordos homologados, 9 procedências, 7 procedências parciais, 4 extinções e 6 decisões de instrução e de cumprimento. Nenhuma tutela de urgência foi concedida nesse corpus.
 
-Onda 226, 26/12/2026. A leitura do DJEN em 12 meses por matéria somou cerca de 2.000 sentenças e corrigiu quatro pontos do corpus do CRM. **O JEF concede tutela na sentença de procedência** em BPC e em idade rural. A Vara, no modelo A, reafirma a DER e confere o CA do EPI. O JEF extingue de forma sistemática o capítulo de tempo especial ou rural não assinalado no Meu INSS. A taxa de resultado por matéria, o fundamento decisivo e o método estão em `references/PERFIL-DJEN-2026-12.md`.
+Onda 226, 26/12/2026. A leitura do DJEN em 12 meses por matéria somou cerca de 2.000 sentenças, com repetição entre matérias, em um total de 6.461 sentenças e acordos homologados publicados pelo juízo (4.073 na fase de conhecimento contra o INSS), e corrigiu quatro pontos do corpus do CRM. **O JEF concede tutela na sentença de procedência** em BPC e em idade rural. A Vara, no modelo A, reafirma a DER e confere o CA do EPI. O JEF extingue de forma sistemática o capítulo de tempo especial ou rural não assinalado no Meu INSS. A taxa de resultado por matéria, o fundamento decisivo e o método estão em `references/PERFIL-DJEN-2026-12.md`.
 
 **Peso do juízo.** O entendimento do juízo é parâmetro. Prevalecem o TRF3, no processo da Vara, e as Turmas Recursais, no processo do JEF. A peça atende ao critério do juízo quando há prova e adota o fundamento do tribunal quando ele é mais favorável.
 

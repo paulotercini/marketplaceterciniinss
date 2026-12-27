@@ -1,6 +1,6 @@
 # Perfil do juízo de Catanduva pelo DJEN (corte de 26/12/2026)
 
-Onda 226. O DJEN publica o inteiro teor das sentenças da 1ª Vara Federal e da 1ª Vara Gabinete JEF de Catanduva. A leitura de 12 meses por matéria amplia o corpus de 78 documentos do CRM para cerca de 2.000 sentenças e corrige quatro afirmações da versão anterior desta skill.
+Onda 226. O DJEN publica o inteiro teor das sentenças da 1ª Vara Federal e da 1ª Vara Gabinete JEF de Catanduva. A leitura de 12 meses por matéria amplia o corpus de 78 documentos do CRM para cerca de 2.000 sentenças lidas por matéria, com repetição entre matérias, e corrige quatro afirmações da versão anterior desta skill.
 
 ## Método
 
