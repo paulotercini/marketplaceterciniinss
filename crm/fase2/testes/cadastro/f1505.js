@@ -15,13 +15,15 @@ for (const t of ["tarefas", "eventos", "pagamentos", "meu_dia", "andamentos", "s
   "vinculos", "anexos", "conversas", "coletas", "modelos_mensagem", "andamentos_lidos", "credencial_vis", "analises_direito", "apagados", "credenciais"]) dados[t] = [];
 Object.assign(dados, { colaboradores: FIX.colaboradores, clientes: JSON.parse(JSON.stringify(FIX.clientes)), casos: JSON.parse(JSON.stringify(FIX.casos)),
   atribuicoes: FIX.atribuicoes, documentos_beneficio: FIX.documentos_beneficio || [], modelos_documento: FIX.modelos_documento, config_app: FIX.config_app });
+const ULT = (d => `${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()}`)(new Date(Date.now() - 30*864e5));
 const banco = new Banco(dados);
 const T = banco.t;
 const B = "c0000000-0000-0000-0000-000000000b61", KB = "b0000000-0000-0000-0000-000000000b61";
 // B: pré-caso de aposentadoria por invalidez, cadastro sem profissão nem endereço
 T.clientes.push({ id: B, nome: "Cliente Teste Dois", cpf: "70010060022", dn: "01011960", telefone: "(16) 5500000002", estado_civil: "casado", criado_em: "2025-01-01T12:00:00Z", campos: { triagem: { pdf: { cnis: { vinculos: [
   { seq: 1, tipo: "Empregado", origem: "OUTRA EMPRESA TESTE", codigo: "99.888.777/0001-66", inicio: "01/01/1990", fim: "31/12/1994", indicadores: [] },
-  { seq: 2, tipo: "Empregado", origem: "EMPRESA TESTE LTDA", codigo: "11.222.333/0001-81", inicio: "01/02/2005", fim: "", indicadores: ["IEAN"], aberto: true }] } } } } });
+  { seq: 2, tipo: "Empregado", origem: "EMPRESA TESTE LTDA", codigo: "11.222.333/0001-81", inicio: "01/02/2005", fim: "", ultRemun: ULT, indicadores: ["IEAN"], aberto: true },
+  { seq: 3, tipo: "Empregado", origem: "TERCEIRA EMPRESA TESTE", codigo: "55.444.333/0001-22", inicio: "01/03/1996", fim: "", ultRemun: "05/1999", indicadores: [] }] } } } } });
 T.casos.push({ id: KB, cliente_id: B, titulo: "Cliente Teste Dois", fase: "escritorio", pre_caso: true, precaso: { id: "pc_b1", especie: "Aposentadoria por invalidez" },
   beneficio: "Aposentadoria por invalidez", origem_lista: "🙋 Escritório", criado_em: "2026-11-01T12:00:00Z", protocolos: [], processos: [], crps_nups: [], crps: [], nbs: [], arquivados: {}, marcadores: [] });
 const ok = [];
@@ -66,6 +68,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("3 · com dado faltando, a carta não sai e o aviso lista o que falta", !T.anexos.length && /Antes de gerar, preencha: razão social/.test(await p.locator("body").innerText()));
   await preenche("[data-gd=profissao]", "operador de máquinas");
   conf("2b · a escolha da empresa vem do CNIS, com o vínculo de exposição informada primeiro", (await p.locator("[data-gd=ppp_vinc] option").allInnerTexts())[1].startsWith("EMPRESA TESTE LTDA"));
+  await p.selectOption("[data-gd=ppp_vinc]", "3"); await p.waitForTimeout(700);
+  conf("2a · vínculo sem fim e sem remuneração recente deixa a saída em branco e pede conferir na CTPS", await p.inputValue("[data-gd=ppp_saida]") === ""
+    && /confira na CTPS/.test(await p.locator(".gd-campos").innerText()));
   await p.selectOption("[data-gd=ppp_vinc]", "2"); await p.waitForTimeout(700);
   await p.evaluate(() => { document.getElementById("gd-campos").scrollTop = 0; }); await p.screenshot({ path: path.join(OUT, "0-vinculo.png") });
   conf("2c · o vínculo preenche razão social, CNPJ, admissão e saída", await p.inputValue("[data-gd=ppp_razao]") === "EMPRESA TESTE LTDA" && await p.inputValue("[data-gd=ppp_cnpj]") === "11.222.333/0001-81"

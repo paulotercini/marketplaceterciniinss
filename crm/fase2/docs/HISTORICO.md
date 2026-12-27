@@ -2731,5 +2731,5 @@ Exceções: explicar por inteiro quando o titular pedir explicação; confirmar 
 - Duas abas novas no gerador (62-ficha.js): campos da empresa e do vínculo, e os oito pontos do PPP com o pedido "conforme o laudo"; tudo grava em clientes.campos.ppp, com Desfazer.
 - A folha não sai com lacuna: Imprimir, Guardar e WhatsApp listam o que falta antes de gerar. Os pontos marcados saem em tabela; a metodologia do ruído entra apenas com ponto de ruído; as seções se numeram pelo que entra.
 - Qualificação sem RG (F23), embora o modelo Word o traga. O e-mail do escritório na carta vem de advogados_dados.EMAIL_ESCRITORIO; sem ele, a resposta vai ao endereço do rodapé.
-- A empresa vem do CNIS carregado (pedido do Paulo, 27.12, 14h33): a lista mostra os vínculos de empregado com CNPJ, os de exposição informada (IEAN) primeiro, e a escolha preenche razão social, CNPJ, admissão e saída. Sem CNIS, preenche-se à mão.
-- Teste: f1505.js (13).
+- A empresa vem do CNIS carregado (pedido do Paulo, 27.12, 14h33): a lista mostra os vínculos de empregado com CNPJ, os de exposição informada (IEAN) primeiro, e a escolha preenche razão social, CNPJ, admissão e saída. Sem data de fim, "até hoje" apenas com remuneração nos últimos 3 meses; sem ela, a saída fica em branco, com aviso para conferir na CTPS. Sem CNIS, preenche-se à mão.
+- Teste: f1505.js (14).

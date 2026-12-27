@@ -117,7 +117,9 @@ function pppCampos(c, chave){
   const vinc = vs.length ? `<label class="gd-c gd-larga"><span>Vínculo do CNIS</span><select data-gd="ppp_vinc"><option value="">Escolha a empresa</option>
       ${vs.map(v=>`<option value="${v.seq}"${String(p.vinculo_seq)===String(v.seq)?" selected":""}>${esc(v.origem||"Empregador")} · ${esc(v.inicio)} a ${esc(v.fim||"hoje")}${v.iean ? " · exposição informada" : ""}</option>`).join("")}</select></label>`
     : `<p class="meio-sub">Sem CNIS carregado: preencha a empresa à mão.</p>`;
-  return `<p class="gd-esp">Empresa${chave==="ppp_carta" ? " e vínculo" : ""}</p>${vinc}${so.map(([k,r])=>inp(k,r)).join("")}${pontos}`;
+  const sv = vs.find(v=>String(v.seq)===String(p.vinculo_seq)), semFim = sv && !sv.fim && !(p.saida||"").trim()
+    ? `<p class="meio-sub gd-faltam ruim">O CNIS não traz a saída nem remuneração recente: confira na CTPS.</p>` : "";
+  return `<p class="gd-esp">Empresa${chave==="ppp_carta" ? " e vínculo" : ""}</p>${vinc}${semFim}${so.map(([k,r])=>inp(k,r)).join("")}${pontos}`;
 }
 // F1505 · os vínculos de empregado do CNIS carregado; os com exposição informada pelo empregador (IEAN) vêm primeiro
 function pppVinculos(c){
@@ -125,13 +127,19 @@ function pppVinculos(c){
   return ((g||{}).vinculos||[]).filter(v=>v.tipo!=="Benefício" && v.inicio && soDig(v.codigo||"").length===14)
     .map(v=>({...v, iean:(v.indicadores||[]).some(i=>/^IEAN/.test(String(i)))})).sort((a,b)=>b.iean - a.iean);
 }
+// sem data de fim, "até hoje" apenas com remuneração nos últimos 3 meses: a saída pode só não ter sido informada ao CNIS
+function pppAtivo(v){
+  const m = String(v.ultRemun||"").match(/^(\d{2})\/(\d{4})$/); if(!m) return false;
+  const h = new Date(hoje()+"T12:00:00"), meses = (h.getFullYear() - +m[2])*12 + (h.getMonth()+1 - +m[1]);
+  return meses <= 3;
+}
 async function pppGravar(campo, el){
   const c = D.cliPorId.get(_gd.cliId); if(!c) return;
   const antes = JSON.parse(JSON.stringify(pppDe(c))), p = JSON.parse(JSON.stringify(antes)), vic = p.vicios = p.vicios||{};
   const m = campo.match(/^ppp_([ved])_(\w+)$/), val = (el.value||"").trim();
   if(campo==="ppp_vinc"){
     const v = pppVinculos(c).find(x=>String(x.seq)===el.value); if(!v) return;
-    Object.assign(p, {vinculo_seq:v.seq, razao:v.origem||"", cnpj:soDig(v.codigo), admissao:v.inicio, saida:v.fim || "até hoje"});
+    Object.assign(p, {vinculo_seq:v.seq, razao:v.origem||"", cnpj:soDig(v.codigo), admissao:v.inicio, saida:v.fim || (pppAtivo(v) ? "até hoje" : "")});
   } else if(m){
     const [, t, k] = m, base = PPP_VICIOS.find(x=>x[0]===k);
     if(t==="v"){ if(el.checked) vic[k] = {esta:"", deve:base[3]}; else delete vic[k]; }
