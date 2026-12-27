@@ -19,7 +19,9 @@ const banco = new Banco(dados);
 const T = banco.t;
 const B = "c0000000-0000-0000-0000-000000000b61", KB = "b0000000-0000-0000-0000-000000000b61";
 // B: pré-caso de aposentadoria por invalidez, cadastro sem profissão nem endereço
-T.clientes.push({ id: B, nome: "Cliente Teste Dois", cpf: "70010060022", dn: "01011960", telefone: "(16) 5500000002", estado_civil: "casado", criado_em: "2025-01-01T12:00:00Z", campos: {} });
+T.clientes.push({ id: B, nome: "Cliente Teste Dois", cpf: "70010060022", dn: "01011960", telefone: "(16) 5500000002", estado_civil: "casado", criado_em: "2025-01-01T12:00:00Z", campos: { triagem: { pdf: { cnis: { vinculos: [
+  { seq: 1, tipo: "Empregado", origem: "OUTRA EMPRESA TESTE", codigo: "99.888.777/0001-66", inicio: "01/01/1990", fim: "31/12/1994", indicadores: [] },
+  { seq: 2, tipo: "Empregado", origem: "EMPRESA TESTE LTDA", codigo: "11.222.333/0001-81", inicio: "01/02/2005", fim: "", indicadores: ["IEAN"], aberto: true }] } } } } });
 T.casos.push({ id: KB, cliente_id: B, titulo: "Cliente Teste Dois", fase: "escritorio", pre_caso: true, precaso: { id: "pc_b1", especie: "Aposentadoria por invalidez" },
   beneficio: "Aposentadoria por invalidez", origem_lista: "🙋 Escritório", criado_em: "2026-11-01T12:00:00Z", protocolos: [], processos: [], crps_nups: [], crps: [], nbs: [], arquivados: {}, marcadores: [] });
 const ok = [];
@@ -63,15 +65,19 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.locator(".gd-bts button", { hasText: "Imprimir" }).click(); await p.waitForTimeout(500);
   conf("3 · com dado faltando, a carta não sai e o aviso lista o que falta", !T.anexos.length && /Antes de gerar, preencha: razão social/.test(await p.locator("body").innerText()));
   await preenche("[data-gd=profissao]", "operador de máquinas");
-  await preenche("[data-gd=ppp_razao]", "Empresa Teste Ltda"); await preenche("[data-gd=ppp_cnpj]", "11222333000181");
-  await preenche("[data-gd=ppp_endereco]", "Rua Teste, 100, Centro, Monte Alto/SP"); await preenche("[data-gd=ppp_admissao]", "01/02/2005");
-  await preenche("[data-gd=ppp_saida]", "até hoje"); await preenche("[data-gd=ppp_funcao]", "operador de máquinas"); await preenche("[data-gd=ppp_ppp_data]", "10/10/2026");
+  conf("2b · a escolha da empresa vem do CNIS, com o vínculo de exposição informada primeiro", (await p.locator("[data-gd=ppp_vinc] option").allInnerTexts())[1].startsWith("EMPRESA TESTE LTDA"));
+  await p.selectOption("[data-gd=ppp_vinc]", "2"); await p.waitForTimeout(700);
+  await p.evaluate(() => { document.getElementById("gd-campos").scrollTop = 0; }); await p.screenshot({ path: path.join(OUT, "0-vinculo.png") });
+  conf("2c · o vínculo preenche razão social, CNPJ, admissão e saída", await p.inputValue("[data-gd=ppp_razao]") === "EMPRESA TESTE LTDA" && await p.inputValue("[data-gd=ppp_cnpj]") === "11.222.333/0001-81"
+    && await p.inputValue("[data-gd=ppp_admissao]") === "01/02/2005" && await p.inputValue("[data-gd=ppp_saida]") === "até hoje");
+  await preenche("[data-gd=ppp_endereco]", "Rua Teste, 100, Centro, Monte Alto/SP");
+  await preenche("[data-gd=ppp_funcao]", "operador de máquinas"); await preenche("[data-gd=ppp_ppp_data]", "10/10/2026");
   await p.check("[data-gd=ppp_v_ruido_nen]"); await p.waitForTimeout(600);
   conf("4 · o ponto marcado já traz o pedido conforme o laudo e cobra o como está", await p.inputValue("[data-gd=ppp_d_ruido_nen]") === "Nível de Exposição Normalizado (NEN) apurado no laudo"
     && await p.locator(".gd-falta [data-gd=ppp_e_ruido_nen]").count() === 1);
   await preenche("[data-gd=ppp_e_ruido_nen]", "88 dB(A), sem identificar a grandeza");
   const pp = cli().campos.ppp;
-  conf("5 · a empresa, o vínculo e o ponto gravam no cadastro", pp.razao === "Empresa Teste Ltda" && pp.cnpj === "11222333000181" && pp.vicios.ruido_nen.esta.startsWith("88 dB"));
+  conf("5 · a empresa, o vínculo e o ponto gravam no cadastro", pp.razao === "EMPRESA TESTE LTDA" && pp.cnpj === "11222333000181" && pp.vicios.ruido_nen.esta.startsWith("88 dB"));
   const h = await folha(p), txt = h.replace(/<[^>]+>/g, "");
   conf("6 · a carta sai com a tabela do ponto, a metodologia do ruído e as quatro seções", /<table class="tab-doc">(<tbody>)?<tr><th>Campo do PPP<\/th>/.test(h) && txt.includes("15.4 Intensidade (ruído)")
     && txt.includes("NHO-01") === false && txt.includes("art. 292, IV") && /1\. DA RETIFICAÇÃO DO PPP.*2\. DA ENTREGA DO LTCAT.*3\. DA DECLARAÇÃO.*4\. DO PRAZO E DA RESPOSTA/.test(txt));

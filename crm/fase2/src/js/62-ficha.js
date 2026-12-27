@@ -113,13 +113,26 @@ function pppCampos(c, chave){
       ${x ? `<label class="gd-c${!(x.esta||"").trim()?" gd-falta":""}"><span>Como está</span><input data-gd="ppp_e_${k}" value="${esc(x.esta||"")}" placeholder="${esc(esta)}"></label>
       <label class="gd-c"><span>Como deve constar</span><input data-gd="ppp_d_${k}" value="${esc(x.deve||deve)}"></label>` : ""}</div>`; }).join("")}
     <p class="meio-sub">A lei não fixa prazo para a retificação: os 30 dias são o prazo que o escritório pede. Até 13/10/1996 não se exige o responsável pelos registros ambientais, salvo ruído; até 03/12/1998 não se exige a informação de EPI (IN 128/2022, art. 281, § 4º-A).</p>`;
-  return `<p class="gd-esp">Empresa${chave==="ppp_carta" ? " e vínculo" : ""}</p>${so.map(([k,r])=>inp(k,r)).join("")}${pontos}`;
+  const vs = pppVinculos(c);
+  const vinc = vs.length ? `<label class="gd-c gd-larga"><span>Vínculo do CNIS</span><select data-gd="ppp_vinc"><option value="">Escolha a empresa</option>
+      ${vs.map(v=>`<option value="${v.seq}"${String(p.vinculo_seq)===String(v.seq)?" selected":""}>${esc(v.origem||"Empregador")} · ${esc(v.inicio)} a ${esc(v.fim||"hoje")}${v.iean ? " · exposição informada" : ""}</option>`).join("")}</select></label>`
+    : `<p class="meio-sub">Sem CNIS carregado: preencha a empresa à mão.</p>`;
+  return `<p class="gd-esp">Empresa${chave==="ppp_carta" ? " e vínculo" : ""}</p>${vinc}${so.map(([k,r])=>inp(k,r)).join("")}${pontos}`;
+}
+// F1505 · os vínculos de empregado do CNIS carregado; os com exposição informada pelo empregador (IEAN) vêm primeiro
+function pppVinculos(c){
+  const g = typeof cnisDe==="function" ? cnisDe(c) : null;
+  return ((g||{}).vinculos||[]).filter(v=>v.tipo!=="Benefício" && v.inicio && soDig(v.codigo||"").length===14)
+    .map(v=>({...v, iean:(v.indicadores||[]).some(i=>/^IEAN/.test(String(i)))})).sort((a,b)=>b.iean - a.iean);
 }
 async function pppGravar(campo, el){
   const c = D.cliPorId.get(_gd.cliId); if(!c) return;
   const antes = JSON.parse(JSON.stringify(pppDe(c))), p = JSON.parse(JSON.stringify(antes)), vic = p.vicios = p.vicios||{};
   const m = campo.match(/^ppp_([ved])_(\w+)$/), val = (el.value||"").trim();
-  if(m){
+  if(campo==="ppp_vinc"){
+    const v = pppVinculos(c).find(x=>String(x.seq)===el.value); if(!v) return;
+    Object.assign(p, {vinculo_seq:v.seq, razao:v.origem||"", cnpj:soDig(v.codigo), admissao:v.inicio, saida:v.fim || "até hoje"});
+  } else if(m){
     const [, t, k] = m, base = PPP_VICIOS.find(x=>x[0]===k);
     if(t==="v"){ if(el.checked) vic[k] = {esta:"", deve:base[3]}; else delete vic[k]; }
     else if(vic[k]) vic[k][t==="e" ? "esta" : "deve"] = val;

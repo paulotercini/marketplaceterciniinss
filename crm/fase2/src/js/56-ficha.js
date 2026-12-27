@@ -44,7 +44,7 @@ function gdCampos(c){
   const outros = _gd.chave==="termo" ? `<label class="gd-c gd-larga"><span>Outros serviços (sai marcado com X)</span>
       <input data-gd="termo_outros" value="${esc((c.campos||{}).termo_outros||"")}"></label>` : "";
   return `<p class="gd-faltam ${falta.length ? "ruim" : "bom"}">${falta.length ? `Faltam: ${esc(falta.join(", "))}` : "Cadastro completo"}</p>
-    ${contrato}
+    ${contrato}${DOCS_PPP.includes(_gd.chave) ? pppCampos(c, _gd.chave) + `<p class="gd-esp">Cliente</p>` : ""}
     ${inp("nome","Nome completo",c.nome)}
     <div class="gd-par">${inp("cpf","CPF",c.cpf ? fmtCpf(c.cpf) : "", 'inputmode="numeric"')}${inp("dn","Nascimento",dnIso(c.dn)||"", 'type="date"')}</div>
     <div class="gd-par"><label class="gd-c${!v.estado_civil ? " gd-falta" : ""}"><span>Estado civil</span><select data-gd="estado_civil"><option value="">—</option>
@@ -57,7 +57,7 @@ function gdCampos(c){
     <div class="gd-par">${inp("numero","Número",v.numero, 'id="end-numero"')}${inp("complemento","Complemento",v.complemento, 'id="end-complemento"')}</div>
     <div class="gd-par">${inp("bairro","Bairro",v.bairro, 'id="end-bairro"')}${inp("cidade","Cidade",v.cidade, 'id="end-cidade"')}
       <label class="gd-c${!v.uf ? " gd-falta" : ""}"><span>UF</span><select data-gd="uf" id="end-uf"><option value="">UF</option>${UFS.map(u=>`<option${v.uf===u?" selected":""}>${u}</option>`).join("")}</select></label></div>
-    ${fase}${ajuste}${outros}${terceiro}${DOCS_PPP.includes(_gd.chave) ? pppCampos(c, _gd.chave) : ""}`;
+    ${fase}${ajuste}${outros}${terceiro}`;
 }
 // F1505 · nas abas do PPP, o que falta inclui a empresa, o vínculo e os pontos marcados
 const gdFalta = c => [...faltaParaDocs(c), ...(DOCS_PPP.includes(_gd.chave) ? pppFalta(c, _gd.chave) : [])];
