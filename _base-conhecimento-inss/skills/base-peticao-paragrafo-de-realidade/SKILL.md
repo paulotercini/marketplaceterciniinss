@@ -13,7 +13,7 @@ A pesquisa confirma a regra (Onda 160). O julgador organiza a prova em uma hist�
 
 ## Regra de acionamento
 
-Toda petição do escritório em favor de pessoa física deve conter um Parágrafo de Realidade. Vale para petição inicial, recurso inominado, apelação, embargos de declaração, mandado de segurança, réplica, memorial e recurso ao CRPS, em qualquer benefício. Só se dispensa em peças puramente processuais sem juízo de valor sobre o direito, como juntada de documentos, pedido de dilação e ciência.
+Toda petição do escritório em favor de pessoa física deve conter um Parágrafo de Realidade. Vale para petição inicial, recurso inominado, apelação, embargos de declaração, mandado de segurança, réplica, memorial e recurso ao CRPS, em qualquer benefício. Só se dispensa em peças puramente processuais sem juízo de valor sobre o direito, como juntada de documentos, pedido de dilação e ciência. No mandado de segurança que pede a reabertura do processo administrativo, a condição pessoal entra como aposto do primeiro fato (decisão do titular de 27/12/2026, `peticao-previdenciaria/references/REDACAO-POR-ESPECIE.md`).
 
 ## Posição na peça
 

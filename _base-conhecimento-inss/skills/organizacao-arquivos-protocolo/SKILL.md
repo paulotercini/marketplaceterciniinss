@@ -1,6 +1,6 @@
 ---
 name: organizacao-arquivos-protocolo
-description: "Organização dos arquivos para protocolo no PJe (JEF e Vara Federal do TRF3), no e-SAJ (TJSP) e no Meu INSS. Use SEMPRE em requerimento novo ao INSS e em ação judicial, depois da peça pronta, e sempre que o pedido for organizar, numerar, ordenar, separar, fatiar, renomear ou preparar os documentos para protocolar, distribuir ou juntar, e sempre que a skill inicial, a peticao-previdenciaria ou outra skill de peça chegar à montagem dos anexos. Define a ordem fixa dos documentos, a regra do documento assinado por terceiro, a renomeação no Google Drive, o nome curto de cada arquivo, os limites de tamanho de cada sistema, o script de conferência e o relatório de prontidão. Não redige peça e não protocola."
+description: "Organização dos arquivos para protocolo no PJe (JEF e Vara Federal do TRF3), no e-SAJ (TJSP) e no Meu INSS. Use SEMPRE em requerimento novo ao INSS, em ação judicial e em mandado de segurança, depois da peça pronta, no preenchimento do cadastro no PJe, quando o processo for distribuído, e sempre que o pedido for organizar, numerar, ordenar, separar, fatiar, renomear ou preparar os documentos para protocolar, distribuir ou juntar, e sempre que a skill inicial, a peticao-previdenciaria ou outra skill de peça chegar à montagem dos anexos. Define a ordem fixa dos documentos, a regra do documento assinado por terceiro, a renomeação no Google Drive, o nome curto de cada arquivo, os limites de tamanho de cada sistema, o script de conferência e o relatório de prontidão. Não redige peça e não protocola."
 ---
 
 # Organização dos Arquivos para Protocolo
@@ -66,7 +66,7 @@ No Meu INSS, todo arquivo de 5 MB ou mais é dividido. No PJe e no e-SAJ, o arqu
 
 ## 6. Subpasta de protocolo no Google Drive
 
-Em todo requerimento novo ao INSS e em toda ação judicial, a skill cria, na pasta do cliente, uma subpasta com **todos** os arquivos do protocolo já renomeados e na ordem da seção 2: a peça final, os documentos e o cálculo do valor da causa. Os originais permanecem na pasta do cliente, intactos, e a subpasta recebe cópias. Fora desses dois casos (petição intercorrente, recurso, cumprimento de exigência), a subpasta é criada quando o pedido for organizar os arquivos.
+Em todo requerimento novo ao INSS e em toda ação judicial, inclusive mandado de segurança, a skill cria, na pasta do cliente, uma subpasta com **todos** os arquivos do protocolo já renomeados e na ordem da seção 2: a peça final, os documentos e o cálculo do valor da causa. Os originais permanecem na pasta do cliente, intactos, e a subpasta recebe cópias. Fora desses dois casos (petição intercorrente, recurso, cumprimento de exigência), a subpasta é criada quando o pedido for organizar os arquivos.
 
 1. Localize a pasta do cliente no Drive (`search_files`) e a lista de documentos definida pela skill da peça.
 2. Crie a subpasta `Protocolo <INSS, PJe ou eSAJ> - DDMMAAAA`.
@@ -75,7 +75,8 @@ Em todo requerimento novo ao INSS e em toda ação judicial, a skill cria, na pa
 5. Grave na subpasta a peça final em PDF (`00 - ...`) e o cálculo do valor da causa, quando houver.
 6. Confira legibilidade e orientação; página em branco, girada ou ilegível é corrigida antes da subida.
 7. Rode o script da seção 7 sobre a cópia local da subpasta. Arquivo reprovado é corrigido antes da entrega.
-8. Apague os arquivos temporários locais.
+8. Arquivo que o conector do Drive recusar pelo tamanho (na prática, acima de cerca de 7,5 MB em `create_file`) é entregue como anexo da mensagem, com o nome final, e o titular é informado de que ele falta na subpasta. O original que já está no Drive se copia por `copy_file`, sem esse limite.
+9. Apague os arquivos temporários locais.
 
 ## 7. Script de conferência
 
@@ -103,11 +104,33 @@ O documento que falta é informado ao titular antes do protocolo. No chat, a ent
 
 ## 10. Regras
 
-- Todo documento juntado é citado na peça, e todo documento citado na peça está na subpasta.
+- Todo documento juntado é citado na peça, e todo documento citado na peça está na subpasta. Antes da entrega, busca-se na peça cada ocorrência de "em anexo", e cada uma corresponde a um arquivo.
 - Documento que prejudica o pedido não entra; a exclusão vai para a seção "NÃO JUNTAR" do parecer da skill da peça.
 - O original na pasta do cliente não é renomeado, movido nem apagado. A subpasta recebe cópias renomeadas.
 - Não protocolar, não distribuir e não enviar mensagem.
 - Dado de cliente (nome, CPF, número de benefício) nunca vai para o repositório.
+
+## 11. Cadastro no PJe, quando o titular pedir
+
+Feito no navegador do titular, com a sessão já iniciada por ele. O preenchimento termina no rascunho gravado, e o protocolo é ato dele.
+
+1. **Dados iniciais.** Matéria, jurisdição e classe, conforme o endereçamento da peça. No mandado de segurança, classe 120 (Mandado de Segurança Cível).
+2. **Assunto** igual ao objeto da peça.
+3. **Polo passivo.** No mandado de segurança, a autoridade coatora com o mesmo nome da peça e o INSS como pessoa jurídica interessada.
+4. **Características.** Justiça gratuita, pedido de liminar (apenas em mandado de segurança), prioridade, quando houver, e valor da causa.
+5. **Conferir** cada campo com a peça, gravar e informar o que resta ao titular: digitar o CPF da parte, anexar os arquivos na ordem da subpasta, assinar e protocolar.
+
+Claude não digita CPF, senha nem certificado, não assina, não protocola e não exclui rascunho. Campo sem opção correspondente à peça volta ao titular em pergunta.
+
+## 12. Conferência depois da distribuição
+
+Quando o titular informar a distribuição, confere-se o processo na tela no mesmo dia:
+
+1. número, vara e classe;
+2. partes, autoridade coatora, gratuidade, liminar e valor da causa, comparados com a peça;
+3. **lista de documentos protocolados, um a um, com o índice da seção 9 e com cada "em anexo" da peça**. O que faltou é informado de imediato, com o arquivo e o texto curto da petição de juntada;
+4. anotação no CRM, com número, vara, data e pendências;
+5. em mandado de segurança, consulta ao DJEN sobre como a vara sorteada decide a mesma matéria (concessão, denegação, liminar e motivo de extinção), com a indicação de que a contagem é automática quando não houver leitura integral.
 
 ## Três pilares
 

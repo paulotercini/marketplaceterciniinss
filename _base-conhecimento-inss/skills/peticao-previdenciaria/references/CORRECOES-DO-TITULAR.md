@@ -30,6 +30,18 @@ Razão: [a que o titular deu, ou "não informada"]
 
 **Nenhum dado de cliente entra no registro.** Correção igual a uma existente não se duplica: acrescenta-se a nova data à entrada. A que contraria entrada anterior a substitui, e a mais recente prevalece.
 
+## 3-A. Correções por comentário no Word
+
+O titular devolve o .docx com comentários ou os envia um a um. Todos se resolvem na mesma passada, sem novo comando.
+
+1. **Ler todos** antes de alterar o texto, porque um comentário pode atingir outro trecho. Comentário em forma de pergunta ("exigência de quem?", "para que?") aponta frase obscura: corrige-se a frase e responde-se a ele.
+2. **Aplicar no `peca.md`**, e nunca apenas no .docx. Conferem-se os trechos que dependem do alterado (fatos, liminar, requerimentos e julgados citados).
+3. **Conferir o que mudou.** Nova medição, `revisao-gramatical` e o agente `auditor-independente` sobre a peça corrigida, com atenção aos trechos alterados. O conselho não se repete, salvo mudança de tese, de pedido ou de foro.
+4. **Entregar** novo .docx e PDF, com a lista de cada comentário e o que foi feito. Se a subpasta de protocolo já existe, a peça `00` é substituída.
+5. **Registrar** na forma da seção 3 as que servem a outras peças.
+
+Mudança de tese, de foro ou de pedido que o comentário apenas insinua volta ao titular em pergunta única, com recomendação.
+
 ## 4. Limites
 
 A correção registrada prevalece sobre as skills em redação, estrutura e preferência. Não autoriza fato sem prova, precedente não conferido nem tese contrária à lei. Quando houver esse conflito, a questão volta ao titular.
