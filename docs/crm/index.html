@@ -8780,6 +8780,9 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-s
 .lc5-lugar.lc5-lista:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
 .lc5-seta{font-size:12px;opacity:.7}
 #menu-mover .mm-it.atual{font-weight:600}
+/* F1508 · ícone SVG no lugar do emoji na legenda e nos itens do Calendário */
+.cal-ic{display:inline-flex;vertical-align:-2px;margin-right:4px}
+.cal-ic:empty{display:none}
 </style>
 </head>
 <body>
@@ -8811,7 +8814,7 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-s
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.15</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.16</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -12044,6 +12047,21 @@ const SVG_MENU = {
   "⚙️":'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.7M12 18.5v2.7M2.8 12h2.7M18.5 12h2.7M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M18.5 5.5l-1.9 1.9M7.4 16.6l-1.9 1.9"/>',
   "➕":'<path d="M12 5v14M5 12h14"/>',
   "🔍":'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  // F1508 · ícone no lugar do emoji que restava no menu e no Calendário (vídeo dos 11 indícios; Paulo, 27.12): o leitor de tela
+  // lia o nome do desenho. Mesmo traço e grade de 24 dos demais.
+  "🔎":'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8.5 11h5"/>',
+  "📇":'<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.2c.5-1.7 1.7-2.6 3.2-2.6s2.7.9 3.2 2.6M14.5 10h3.5M14.5 13.5h3.5"/>',
+  "☕":'<path d="M4.5 9h11v5.5a4.5 4.5 0 0 1-4.5 4.5h-2a4.5 4.5 0 0 1-4.5-4.5V9Z"/><path d="M15.5 10.5h1.2a2.3 2.3 0 0 1 0 4.6h-1.4M8 3.5v2.5M11.5 3.5v2.5"/>',
+  "💵":'<rect x="2.5" y="6.5" width="19" height="11" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/>',
+  "📖":'<path d="M12 6.5c-1.8-1.4-4.5-2-8.5-2v13.5c4 0 6.7.6 8.5 2 1.8-1.4 4.5-2 8.5-2V4.5c-4 0-6.7.6-8.5 2Z"/><path d="M12 6.5v13.5"/>',
+  "▦":'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/>',
+  "🔑":'<circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16.5 6.5l2.5 2.5M14.5 8.5l2 2"/>',
+  "🔀":'<path d="M3.5 7h3.8c1.6 0 3 .8 3.9 2.1l2.6 3.8c.9 1.3 2.3 2.1 3.9 2.1h2.8M3.5 17h3.8c1.6 0 3-.8 3.9-2.1M13.8 9.1c.9-1.3 2.3-2.1 3.9-2.1h2.8M18 4.5 20.5 7 18 9.5M18 14.5l2.5 2.5-2.5 2.5"/>',
+  "🎂":'<path d="M4.5 20.5v-7a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v7M3 20.5h18M4.5 15.5c1.2 1 2.5 1 3.75 0s2.5-1 3.75 0 2.5 1 3.75 0 2.5-1 3.75 0M12 11.5V8M12 5.5c-.8-.8-.8-1.6 0-2.5.8.9.8 1.7 0 2.5Z"/>',
+  "⚠":'<path d="M10.3 4.2 2.9 17.5a2 2 0 0 0 1.7 3h14.8a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0Z"/><path d="M12 9.5v4.5M12 17.2h.01"/>',
+  "🧓":'<circle cx="11" cy="6.5" r="3"/><path d="M5.5 20.5c.4-4.4 2.4-7 5.5-7s5.1 2.6 5.5 7M17.5 13v7.5M17.5 13a1.8 1.8 0 0 1 3 0"/>',
+  "⏳":'<path d="M6.5 3.5h11M6.5 20.5h11M8 3.5v3.2a4 4 0 0 0 1.6 3.2L12 12l-2.4 2.1A4 4 0 0 0 8 17.3v3.2M16 3.5v3.2a4 4 0 0 1-1.6 3.2L12 12l2.4 2.1a4 4 0 0 1 1.6 3.2v3.2"/>',
+  "⏰":'<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M4 5.5 6.5 3M20 5.5 17.5 3"/>',
 };
 const svgIc = (emoji, t=17) => SVG_MENU[emoji]
   ? `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${SVG_MENU[emoji]}</svg>`
@@ -26908,6 +26926,8 @@ const TIPOS_CAL = {
   // F236 · o atendimento presencial da agenda de quarta
   atend:   {cor:"#0E5C58", fundo:"#E6F0EF", icone:"🤝", nome:"Atendimento presencial"},
 };
+// F1508 · o ícone do tipo sai em SVG e calado para o leitor de tela, que antes lia o nome do emoji antes de cada item
+const icCal = e => `<span class="cal-ic" aria-hidden="true">${svgIc(e, 13) || ""}</span>`;
 let calMes = null;                              // "AAAA-MM"; nulo = mês de hoje
 function mesAtual(){ return calMes || hoje().slice(0,7); }
 function itensDoCalendario(){
@@ -26985,7 +27005,7 @@ function itemCal(i, fixo){
   const t=TIPOS_CAL[i.tipo], arr = !fixo && calVisao==="mes" && (i.mov || i.pz) ? _calIt.push(i)-1 : -1;
   return `<div class="cal-it${arr>=0?" cal-arr":""}" style="background:${t.fundo};border-left-color:${t.cor}"
     ${i.cliId?`data-cli="${i.cliId}"`:""}${arr>=0?` draggable="true" data-ci="${arr}"`:""} title="${esc(t.nome)}: ${esc(i.texto)}${arr>=0?(i.mov?" · arraste a outro dia para mudar a data":" · arraste para abrir o prazo"):""}">
-    ${t.icone} ${i.hora?`<b>${i.hora}</b> `:""}${esc(i.texto)}</div>`;
+    ${icCal(t.icone)}${i.hora?`<b>${i.hora}</b> `:""}${esc(i.texto)}</div>`;
 }
 // F1346 · o +N abre, ancorada ao dia, a janela com todos os itens dele; clicar no item abre a ficha, como na grade
 function verDiaCal(iso, bt){
@@ -27021,7 +27041,7 @@ function renderCalendario(){
 
   const legenda=Object.entries(TIPOS_CAL).map(([id,t])=>
     `<button class="cal-leg ${calFiltro===id?"on":""}" onclick="filtrarCal('${id}')"
-      title="ver só ${esc(t.nome.toLowerCase())}"><i style="background:${t.cor}"></i>${t.icone} ${t.nome}</button>`).join("")
+      title="ver só ${esc(t.nome.toLowerCase())}"><i style="background:${t.cor}"></i>${icCal(t.icone)}${t.nome}</button>`).join("")
     + (calFiltro?`<button class="cal-leg limpar" onclick="filtrarCal('${calFiltro}')" title="✕ ver tudo"><span aria-hidden="true">✕ Tudo</span><span class="sr-only">✕ ver tudo</span></button>`:"");
   const abas=[["hoje","Hoje"],["3dias","3 dias"],["mes","Mês"]].map(([v,r])=>
     `<button type="button" role="tab" aria-selected="${calVisao===v}" class="${calVisao===v?"on":""}" onclick="irVisaoCal('${v}')">${r}</button>`).join("");

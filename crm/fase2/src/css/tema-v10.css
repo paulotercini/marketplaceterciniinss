@@ -5683,5 +5683,8 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-s
 .lc5-lugar.lc5-lista:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
 .lc5-seta{font-size:12px;opacity:.7}
 #menu-mover .mm-it.atual{font-weight:600}
+/* F1508 · ícone SVG no lugar do emoji na legenda e nos itens do Calendário */
+.cal-ic{display:inline-flex;vertical-align:-2px;margin-right:4px}
+.cal-ic:empty{display:none}
 </style>
 </head>
