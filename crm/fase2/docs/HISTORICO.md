@@ -2739,3 +2739,10 @@ Exceções: explicar por inteiro quando o titular pedir explicação; confirmar 
 - Calendário: a legenda e os itens trocam o emoji do tipo por SVG calado ao leitor (icCal, 11-whatsapp.js); a cor do tipo segue.
 - Fora do escopo, por decisão do Paulo: os demais rótulos com emoji do CRM.
 - Teste: testes/cadastro/f1508.js.
+
+## F1509 · Ficha: empresas e canais de contato para a retificação do PPP (etapa 2) (27.12.2026, v17.18)
+- Pedido do Paulo (27.12), etapa 2 da retificação do PPP. Tabelas ppp_empresas (razão social, CNPJ ou raiz, endereço, situação, sucessora ou administrador judicial), ppp_canais (tipo, contato, documentos exigidos, data da última confirmação, situação) e ppp_pedidos (caso, empresa, vícios, envio, prova, cobrança, resposta e desfecho), todas com so_colaborador_ativo.
+- No gerador, a empresa do vínculo se acha pela raiz do CNPJ (vale para as filiais) e, sem CNPJ no cadastro, pela primeira palavra da razão social. Mostra os canais, o que a empresa exige e o inválido por último; Confirmado hoje, Inválido, Adicionar canal, situação e sucessora gravam com Desfazer. Empresa sem cadastro: Cadastrar empresa.
+- Endereço e e-mail vazios da carta vêm do cadastro da empresa (o e-mail é o primeiro canal de e-mail não inválido). Empresa falida, sucedida ou encerrada mostra a quem vai o pedido.
+- Os contatos reais entram só no banco, por SQL, nunca no repositório público. ppp_pedidos recebe o registro do envio na etapa 3.
+- Teste: f1505.js (21).

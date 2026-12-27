@@ -119,7 +119,7 @@ function pppCampos(c, chave){
     : `<p class="meio-sub">Sem CNIS carregado: preencha a empresa à mão.</p>`;
   const sv = vs.find(v=>String(v.seq)===String(p.vinculo_seq)), semFim = sv && !sv.fim && !(p.saida||"").trim()
     ? `<p class="meio-sub gd-faltam ruim">O CNIS não traz a saída nem remuneração recente: confira na CTPS.</p>` : "";
-  return `<p class="gd-esp">Empresa${chave==="ppp_carta" ? " e vínculo" : ""}</p>${vinc}${semFim}${so.map(([k,r])=>inp(k,r)).join("")}${pontos}`;
+  return `<p class="gd-esp">Empresa${chave==="ppp_carta" ? " e vínculo" : ""}</p>${vinc}${semFim}${so.map(([k,r])=>inp(k,r)).join("")}${pppEmpresaHtml(c)}${pontos}`;
 }
 // F1505 · os vínculos de empregado do CNIS carregado; os com exposição informada pelo empregador (IEAN) vêm primeiro
 function pppVinculos(c){
@@ -137,6 +137,7 @@ async function pppGravar(campo, el){
   const c = D.cliPorId.get(_gd.cliId); if(!c) return;
   const antes = JSON.parse(JSON.stringify(pppDe(c))), p = JSON.parse(JSON.stringify(antes)), vic = p.vicios = p.vicios||{};
   const m = campo.match(/^ppp_([ved])_(\w+)$/), val = (el.value||"").trim();
+  if(campo.startsWith("ppp_emp_")){ const e = pppEmpresa(antes.cnpj, antes.razao); return e && pppPatch("ppp_empresas", e.id, {[campo.slice(8)]: val || null}, "Empresa atualizada"); }
   if(campo==="ppp_vinc"){
     const v = pppVinculos(c).find(x=>String(x.seq)===el.value); if(!v) return;
     Object.assign(p, {vinculo_seq:v.seq, razao:v.origem||"", cnpj:soDig(v.codigo), admissao:v.inicio, saida:v.fim || (pppAtivo(v) ? "até hoje" : "")});
@@ -149,6 +150,82 @@ async function pppGravar(campo, el){
     if(k==="cnpj" && val && soDig(val).length!==14) return aviso("O CNPJ tem 14 dígitos");
     p[k] = k==="cnpj" ? soDig(val) : val;
   }
+  const e = pppEmpresa(p.cnpj, p.razao);   // F1509 · endereço e e-mail vazios vêm do cadastro da empresa
+  if(e && !(p.endereco||"").trim() && e.endereco) p.endereco = e.endereco;
+  if(e && !(p.email||"").trim() && pppEmailDe(e)) p.email = pppEmailDe(e);
   if(JSON.stringify(p)===JSON.stringify(antes) || !await gravarCamposCli(c, {ppp:p})) return;
   gdDepois("Dado do PPP guardado", ()=>gravarCamposCli(c, {ppp:antes}));
+}
+
+// F1509 · etapa 2: empresas e canais de contato. A empresa se acha pela raiz do CNPJ (8 dígitos), que vale para as filiais.
+const PPP_TIPO = {email:"E-mail", maos:"Entrega em mãos", ar:"Correio com AR", cartorio:"Cartório", administrador:"Administrador judicial", cliente:"Pelo cliente"};
+const PPP_SIT = {ativa:"Ativa", falida:"Falida", sucedida:"Sucedida por outra", encerrada:"Encerrada"};
+let _pppEmp = null;
+async function pppCarregar(){
+  if(_pppEmp) return;
+  _pppEmp = {emp:[], can:[]};   // a busca sai uma vez; sem a tabela, a aba segue sem canais
+  try { const [emp, can] = await Promise.all([todas("ppp_empresas","select=*"), todas("ppp_canais","select=*&order=criado_em")]); Object.assign(_pppEmp, {emp, can}); }
+  catch(e){ _pppEmp.erro = true; }
+  gdRefazer();
+}
+// sem CNPJ no cadastro, a empresa se acha pela primeira palavra da razão social
+const pppPalavra = t => (semAcento(String(t||"")).toUpperCase().match(/[A-Z]{4,}/)||[""])[0];
+function pppEmpresa(cnpj, razao){
+  const r = soDig(cnpj||"").slice(0,8); if(r.length!==8 || !_pppEmp) return null;
+  const nome = ` ${semAcento(String(razao||"")).toUpperCase()} `;
+  return _pppEmp.emp.find(e=>(e.cnpj||"").slice(0,8)===r)
+    || _pppEmp.emp.find(e=>!e.cnpj && pppPalavra(e.razao) && nome.includes(` ${pppPalavra(e.razao)} `)) || null;
+}
+const pppEmailDe = e => ((_pppEmp ? _pppEmp.can : []).find(x=>x.empresa_id===e.id && x.situacao!=="invalido" && x.tipo==="email")||{}).endereco || "";
+function pppEmpresaHtml(c){
+  const p = pppDe(c);
+  if(soDig(p.cnpj||"").length!==14) return "";
+  if(!_pppEmp){ pppCarregar(); return `<p class="meio-sub">Procurando a empresa no cadastro de canais…</p>`; }
+  if(_pppEmp.erro) return "";
+  const e = pppEmpresa(p.cnpj, p.razao);
+  if(!e) return `<p class="gd-esp">Canais da empresa</p><p class="meio-sub">Empresa sem cadastro de canais.</p>
+    <button type="button" class="btn-mini" onclick="pppAcao('cadastrar')">Cadastrar empresa</button>`;
+  const cs = _pppEmp.can.filter(x=>x.empresa_id===e.id).sort((a,b)=>(a.situacao==="invalido")-(b.situacao==="invalido"));
+  const estado = x => x.situacao==="invalido" ? "Inválido: não usar" : x.situacao==="valido" ? `Confirmado em ${fmtBarra(x.confirmado_em)}`
+    : `A confirmar no próximo envio${x.confirmado_em ? ` (informado em ${fmtBarra(x.confirmado_em)})` : ""}`;
+  const aviso = e.situacao==="falida" ? `Massa falida: o pedido vai ao administrador judicial${e.sucessora ? ` (${esc(e.sucessora)})` : ""}.`
+    : e.situacao==="sucedida" ? `Empresa sucedida: o pedido vai à sucessora${e.sucessora ? ` (${esc(e.sucessora)})` : ""}.`
+    : e.situacao==="encerrada" ? "Empresa encerrada: confirme quem guarda os documentos antes do envio." : "";
+  return `<p class="gd-esp">Canais da empresa</p>${aviso ? `<p class="meio-sub gd-faltam ruim">${aviso}</p>` : ""}
+    <div class="gd-par"><label class="gd-c"><span>Situação da empresa</span><select data-gd="ppp_emp_situacao">${Object.entries(PPP_SIT).map(([k,r])=>`<option value="${k}"${e.situacao===k?" selected":""}>${r}</option>`).join("")}</select></label>
+      <label class="gd-c"><span>Sucessora ou administrador</span><input data-gd="ppp_emp_sucessora" value="${esc(e.sucessora||"")}"></label></div>
+    <ul class="ppp-canais">${cs.map(x=>`<li class="${x.situacao==="invalido" ? "ppp-inv" : ""}"><b>${esc(PPP_TIPO[x.tipo]||x.tipo)}</b>${x.endereco ? ` · ${esc(x.endereco)}` : ""}
+      ${x.documentos ? `<br><span class="meio-sub">Exige: ${esc(x.documentos)}</span>` : ""}<br><span class="meio-sub">${estado(x)}${x.obs ? ` · ${esc(x.obs)}` : ""}</span>
+      ${x.situacao!=="invalido" ? `<br><button type="button" class="btn-mini" onclick="pppAcao('confirmar','${x.id}')">Confirmado hoje</button> <button type="button" class="btn-mini" onclick="pppAcao('invalido','${x.id}')">Inválido</button>` : ""}</li>`).join("")
+      || `<li class="meio-sub">Nenhum canal cadastrado.</li>`}</ul>
+    <div class="gd-par"><label class="gd-c"><span>Novo canal</span><select id="ppp-n-tipo">${Object.entries(PPP_TIPO).map(([k,r])=>`<option value="${k}">${r}</option>`).join("")}</select></label>
+      <label class="gd-c"><span>E-mail, endereço ou contato</span><input id="ppp-n-end"></label></div>
+    <div class="gd-par"><label class="gd-c"><span>Documentos exigidos</span><input id="ppp-n-docs"></label>
+      <label class="gd-c"><span>&nbsp;</span><button type="button" class="btn-mini" onclick="pppAcao('canal')">Adicionar canal</button></label></div>`;
+}
+// grava na tabela com Desfazer; a cópia local acompanha, para a tela não esperar nova busca
+async function pppPatch(tab, id, novo, msg){
+  const x = (tab==="ppp_empresas" ? _pppEmp.emp : _pppEmp.can).find(r=>r.id===id); if(!x) return;
+  const antes = Object.fromEntries(Object.keys(novo).map(k=>[k, x[k] ?? null]));
+  const grava = async v => { await api(`/rest/v1/${tab}?id=eq.${id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify(v)}); Object.assign(x, v); };
+  try { await grava(novo); } catch(e){ return aviso("Não foi possível guardar: tente de novo"); }
+  gdDepois(msg, ()=>grava(antes));
+}
+async function pppInsere(tab, linha, msg){
+  let r;
+  try { [r] = await api(`/rest/v1/${tab}`, {method:"POST", headers:{Prefer:"return=representation"}, body:JSON.stringify(linha)}); } catch(e){ return aviso("Não foi possível guardar: tente de novo"); }
+  const lista = tab==="ppp_empresas" ? _pppEmp.emp : _pppEmp.can; lista.push(r);
+  gdDepois(msg, async()=>{ await api(`/rest/v1/${tab}?id=eq.${r.id}`, {method:"DELETE"}); lista.splice(lista.indexOf(r), 1); });
+}
+async function pppAcao(acao, id){
+  const c = D.cliPorId.get(_gd.cliId); if(!c || !_pppEmp) return;
+  const p = pppDe(c), e = pppEmpresa(p.cnpj, p.razao);
+  if(acao==="cadastrar") return pppInsere("ppp_empresas", {razao:(p.razao||"").trim() || "Empresa", cnpj:soDig(p.cnpj), endereco:(p.endereco||"").trim() || null}, "Empresa cadastrada");
+  if(acao==="confirmar") return pppPatch("ppp_canais", id, {situacao:"valido", confirmado_em:hoje()}, "Canal confirmado hoje");
+  if(acao==="invalido") return pppPatch("ppp_canais", id, {situacao:"invalido"}, "Canal marcado como inválido");
+  if(acao==="canal" && e){
+    const v = idv => (document.getElementById(idv).value||"").trim();
+    if(!v("ppp-n-end")) return aviso("Informe o e-mail, o endereço ou o contato do canal");
+    return pppInsere("ppp_canais", {empresa_id:e.id, tipo:v("ppp-n-tipo"), endereco:v("ppp-n-end"), documentos:v("ppp-n-docs") || null}, "Canal adicionado");
+  }
 }
