@@ -39,6 +39,8 @@ Quinto, decisão surpresa, sentença fundada em ponto não debatido, arts. 9º e
 
 Sexto, perícia sem oportunidade de quesitos ou de assistente técnico.
 
+Sétimo, indeferimento da perícia técnica ou do ofício à empregadora em ação de tempo especial, com PPP omisso, contestado ou ausente. A 9ª Turma do TRF3 exige, somados, a perícia cabível indeferida ou não apreciada, a falta de outro elemento de prova e o período essencial ao benefício. A concordância anterior com o julgamento antecipado enfraquece a arguição. Procedimento em `base-cpc-prova-pericial-arts464-480/references/PERICIA-TECNICA-TEMPO-ESPECIAL.md`, etapas 3 e 4.
+
 ## Nulidade absoluta e relativa
 
 A nulidade absoluta atinge norma de ordem pública, é reconhecível de ofício e a qualquer tempo. A nulidade relativa depende de alegação na primeira oportunidade, sob pena de preclusão. O cerceamento de defesa, por tocar garantia constitucional, é tratado como nulidade grave.

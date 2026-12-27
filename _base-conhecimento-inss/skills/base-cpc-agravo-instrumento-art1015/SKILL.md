@@ -33,6 +33,8 @@ Segundo, decisão sobre competência que desloca a causa e prejudica o segurado,
 
 Terceiro, decisão que indefere prova essencial cuja produção não pode aguardar a sentença, pelo Tema 988.
 
+Quando a prova indeferida for a perícia técnica de tempo especial, seguir a etapa 4 de `base-cpc-prova-pericial-arts464-480/references/PERICIA-TECNICA-TEMPO-ESPECIAL.md`. O pedido de ajuste do saneamento (CPC, art. 357, § 1º), o agravo e a preliminar de apelação se somam. O agravo não conhecido não dispensa a preliminar. No JEF não há esse agravo (Lei 10.259/2001, art. 5º).
+
 ## O que fazer com a interlocutória não agravável
 
 Não sendo caso de agravo, a questão não preclui. Registra-se o inconformismo e leva-se o ponto em preliminar de apelação ou nas contrarrazões, art. 1.009, §1º. Não há perda do direito de rediscutir.

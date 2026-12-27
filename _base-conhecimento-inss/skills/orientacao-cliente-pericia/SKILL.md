@@ -45,6 +45,17 @@ O documento trata EXCLUSIVAMENTE do ato pericial. NÃO incluir logística nem et
 
 O documento é CURTO, uma página, no máximo uma e meia. Autoexplicativo, o cliente estuda sozinho e entende sem ajuda. Linguagem simples de ponta a ponta, frases curtas, palavras do cotidiano, exemplos da vida e da profissão REAL do cliente.
 
+## Controle do comparecimento pelo escritório (Onda 226)
+
+Este controle é interno e não entra no documento do cliente.
+
+1. Confirmar com o cliente a data e o local da perícia, por escrito, e obter a resposta.
+2. Havendo impedimento, justificar nos autos com documento antes da data ou, no máximo, antes da sentença.
+3. No dia seguinte à perícia, confirmar o comparecimento e registrar no CRM.
+4. Proferida sentença por ausência, conferir se o cliente compareceu. Se compareceu, opor embargos de declaração por erro de fato, com a prova do ato. O JEF de Catanduva já anulou sentença assim, porque o laudo foi juntado depois dela.
+
+A sentença por ausência resolve o mérito e impede a repropositura do mesmo pedido, conforme o modelo do juízo em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`, "Ausência à perícia".
+
 ## Estrutura padrão do documento de orientação (Onda 94)
 
 Toda orientação segue a estrutura enxuta abaixo. É o espelho do `estudo-pre-pericia` traduzido para a linguagem do cliente, as duas peças saem do mesmo levantamento.

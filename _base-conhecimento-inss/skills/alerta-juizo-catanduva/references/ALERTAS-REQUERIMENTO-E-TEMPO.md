@@ -57,7 +57,7 @@ Uma sentença do JEF aceitou 88 dB com a menção apenas a "dosimetria", em text
 1. Notificar os sócios por carta com aviso de recebimento, com os dados da ficha da Junta Comercial.
 2. Colher declaração do autor com setor, máquinas, produtos e jornada, e nomes de colegas.
 3. Procurar laudo da mesma empresa em reclamatória de colega da mesma função, para prova emprestada.
-4. Se o juízo indeferir a prova, registrar a impugnação no primeiro ato seguinte. Há sentença anulada pelo TRF3 por falta de perícia (uma sentença).
+4. Se o juízo indeferir a prova, impugnar no primeiro ato seguinte e recorrer. Em 12 meses, 7 sentenças da Vara registram a anulação da anterior pelo TRF3 para produzir a perícia, e outras 3 registram agravo acolhido no todo ou em parte. Não concordar com o julgamento antecipado. Procedimento em `base-cpc-prova-pericial-arts464-480/references/PERICIA-TECNICA-TEMPO-ESPECIAL.md`.
 
 **Redação.** "A empresa [nome] encerrou as atividades em [data] (ID [n]). O autor pediu o PPP e o LTCAT aos sócios em [data] e não os obteve (ID [n]). As tarefas eram [descrição], no setor de [setor], com [máquinas ou produtos]. Requer a expedição de ofício a [destinatário] para a juntada do LTCAT e, sem resposta, a perícia técnica."
 
