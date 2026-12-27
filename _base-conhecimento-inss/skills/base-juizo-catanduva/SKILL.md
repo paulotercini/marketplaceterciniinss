@@ -15,7 +15,7 @@ Onda 226, 26/12/2026. A leitura do DJEN em 12 meses por matéria somou cerca de 
 
 **Peso do juízo.** O entendimento do juízo é parâmetro. Prevalecem o TRF3, no processo da Vara, e as Turmas Recursais, no processo do JEF. A peça atende ao critério do juízo quando há prova e adota o fundamento do tribunal quando ele é mais favorável.
 
-Os seis arquivos se leem nesta ordem.
+Os sete arquivos se leem nesta ordem.
 
 1. Este `SKILL.md`, com o perfil, as regras de redação e a tabela de precedentes.
 2. `references/BLOCOS-BENEFICIOS.md`, com os blocos-modelo literais e o raciocínio do juízo em incapacidade, auxílio-acidente, BPC, pensão por morte, auxílio-reclusão, idade, qualidade de segurado, carência, coisa julgada e ausência à perícia.
@@ -23,6 +23,7 @@ Os seis arquivos se leem nesta ordem.
 4. `references/PERFIL-DJEN-2026-12.md`, com a taxa de resultado por matéria em 12 meses, o fundamento que decide cada uma e a extinção pelo formulário do Meu INSS.
 5. `references/TEMAS-DJEN-2026-12.md`, com o resultado de 26 temas pela frase exata da sentença, o fundamento indicado nos trechos lidos, quando apurado, e a orientação do escritório para a peça.
 6. `references/TRF3-RECURSAIS-CRPS.md`, com a comparação por tema entre o juízo, o TRF3, as Turmas Recursais e o CRPS, e a escolha da via.
+7. `references/RECURSO-FUNDAMENTOS-ACEITOS.md`, com os fundamentos que o TRF3 e as Turmas Recursais aceitaram ou recusaram, para decidir se o recurso cabe.
 
 **Alerta prévio.** O requisito que o juízo exige em cada assunto, a providência antes de ajuizar e a redação para a peça estão na `alerta-juizo-catanduva`.
 
@@ -76,7 +77,7 @@ Os critérios abaixo se repetem no corpus. Cada um traz a frase do juízo e o qu
 3. **Incapacidade.** Confere a qualidade de segurado e a carência na DII fixada pelo perito, e não na DER. A peça demonstra os dois requisitos na DII provável e leva à perícia exames datados que permitam fixá-la. O pedido dos 25% exige quesito sobre a assistência permanente de terceiro.
 4. **Qualidade de segurado.** Conta as contribuições uma a uma ("apenas 118 recolhimentos"), não conta o benefício intercalado para as 120 e exige, do contribuinte individual, prova positiva da cessação involuntária da atividade. CadÚnico e auxílio emergencial não bastaram.
 5. **Prova testemunhal exclusiva.** Recusada em união estável, em tempo de serviço e em tempo de Prefeitura. A peça traz início de prova material contemporâneo.
-6. **PPP e LTCAT.** "A prova do enquadramento especial das atividades laborais é procedida pela apresentação dos formulários de PPP". Erro do formulário se discute "entre o trabalhador e as empresas" na Justiça do Trabalho. Perícia técnica apenas com empresa inativa ou recusa documentada. O juízo deferiu ofício à empregadora para juntar o LTCAT, e a peça o requer já na inicial.
+6. **PPP e LTCAT.** "A prova do enquadramento especial das atividades laborais é procedida pela apresentação dos formulários de PPP". Erro do formulário se discute "entre o trabalhador e as empresas" na Justiça do Trabalho. Perícia técnica apenas com empresa inativa ou recusa documentada. Mensagens antigas e genéricas à empresa não provaram a tentativa. O juízo deferiu ofício à empregadora para juntar o LTCAT, e a peça o requer já na inicial, com prazo, rol fechado de documentos e a antiga prestadora de medicina do trabalho entre os destinatários. O ofício costuma trazer PPRA ou PGR no lugar do LTCAT, e a resposta diversa do pedido se impugna.
 7. **Ruído.** Depois de 18/11/2003, exige NHO-01 ou NR-15 e nível normalizado. A menção apenas a "decibelímetro" foi recusada. O EPI não descaracteriza o ruído.
 8. **Agentes biológicos e químicos.** Depois de 05/03/1997, o biológico exige "acentuado risco de contaminação" e contato direto, e o EPI anotado como eficaz o afasta. O químico exige contato habitual e permanente, e não eventual. A peça ataca o EPI por um dos itens do Tema 1090/STJ, com prova, na inicial, porque nos embargos o argumento foi rejeitado como rediscussão.
 9. **Termo inicial.** Regra na DER. Documento ausente do processo administrativo desloca os efeitos para a citação, e o pedido de revisão fixa os efeitos da revisão. O juízo aplica essa lógica sem citar o Tema 1124/STJ. A prova vai ao INSS antes da ação.

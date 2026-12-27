@@ -1,6 +1,6 @@
 ---
 name: base-rt-ajuizamento-vinculo-previdenciario
-description: "Ajuizamento de reclamatória trabalhista para reconhecimento de vínculo com fins previdenciários. Use SEMPRE que mencionar ajuizar RT para aposentadoria ou para o INSS, vínculo sem registro em CTPS, período de 1991 a 1997 sem CTPS, imprescritibilidade do reconhecimento de vínculo, art. 11 §1º CLT, prescrição bienal e quinquenal, anotação de CTPS por sentença, contribuição previdenciária decorrente de RT, Súmula 368 TST, Súmulas Vinculantes 8 e 53 STF, art. 34 e art. 125-A da Lei 8.213, regime de caixa, regime de competência, marco de 04/03/2009, fato gerador da contribuição, liquidação de sentença trabalhista, e na consulta prévia sobre a viabilidade da RT como prova previdenciária. NÃO use para RT já ajuizada ou com sentença em uso como prova (base-reclamatoria-trabalhista-prova-previdenciaria) nem para execução de contribuições já constituídas."
+description: "Ajuizamento de reclamatória trabalhista para reconhecimento de vínculo ou retificação de PPP com fins previdenciários. Use SEMPRE que mencionar ação trabalhista para corrigir ou obter PPP, ajuizar RT para aposentadoria ou para o INSS, vínculo sem registro em CTPS, período de 1991 a 1997 sem CTPS, imprescritibilidade do reconhecimento de vínculo, art. 11 §1º CLT, prescrição bienal e quinquenal, anotação de CTPS por sentença, contribuição previdenciária decorrente de RT, Súmula 368 TST, Súmulas Vinculantes 8 e 53 STF, art. 34 e art. 125-A da Lei 8.213, regime de caixa, regime de competência, marco de 04/03/2009, fato gerador da contribuição, liquidação de sentença trabalhista, e na consulta prévia sobre a viabilidade da RT como prova previdenciária. NÃO use para RT já ajuizada ou com sentença em uso como prova (base-reclamatoria-trabalhista-prova-previdenciaria) nem para execução de contribuições já constituídas."
 ---
 
 # Ajuizamento de Reclamatória Trabalhista para Fins Previdenciários
@@ -251,6 +251,10 @@ Pedidos a acrescentar ao modelo desta skill nessa hipótese.
 Cuidados próprios. Atentar à prescrição bienal e quinquenal do art. 7º, XXIX, da CF quanto aos salários, que não se confunde com a imprescritibilidade do reconhecimento de vínculo do art. 11, §1º, da CLT. Instruir com a prova da comunicação da alta ao empregador, fato constitutivo pelo Enunciado 302/2026 do TRT7, e monitorar o IRR 302 do TST, afetado e sem tese.
 
 Acionar `base-limbo-previdenciario-tema300` para o roteiro probatório completo e a resposta às objeções do INSS já apresentadas nos autos.
+
+## AÇÃO PARA RETIFICAR O PPP (Onda 229)
+
+O vínculo está registrado, e a empresa omite ou erra dado do PPP que decide o tempo especial. A ação cabe depois da recusa ou da falta de resposta ao pedido escrito, com prova do recebimento, e a pretensão é imprescritível (Tema 132/TST). Não cabe quando a função não tem agente nocivo identificado, porque o laudo contrário passa a ser prova contra o segurado. Se falta apenas a norma do ruído, pede-se antes o LTCAT à empresa. Cabimento, documentos, pedidos, quesitos e efeito previdenciário em `references/ACAO-RETIFICACAO-PPP.md`.
 
 ## ALERTA OPERACIONAL FINAL
 

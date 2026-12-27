@@ -49,7 +49,7 @@ Segundo, GRATUIDADE. Na Vara, confira a renda no CNIS e revogue quando ela se ap
 
 Terceiro, PRESCRIÇÃO E DECADÊNCIA. Prescrição quinquenal declarada de ofício. Decadência contada do primeiro pagamento.
 
-Quarto, PROVA. Julgue antecipadamente sempre que a prova documental bastar. Indefira perícia técnica salvo empresa inativa ou recusa documentada, defira ofício à empregadora para juntar o LTCAT e acolha o laudo pericial por inteiro, salvo vício formal demonstrado. Indefira quesito complementar englobado nos já respondidos.
+Quarto, PROVA. Julgue antecipadamente sempre que a prova documental bastar. Indefira perícia técnica salvo empresa inativa ou recusa documentada, sem aceitar como tentativa a mensagem antiga ou genérica, defira ofício à empregadora para juntar o LTCAT e acolha o laudo pericial por inteiro, salvo vício formal demonstrado. Indefira quesito complementar englobado nos já respondidos.
 
 Quinto, MÉRITO, pelo bloco-modelo da matéria, na sequência dele, com as frases do juízo. Em incapacidade, confira a qualidade de segurado e a carência na DII do perito. Em tempo especial, examine cada período pelo regime de prova da época. Em dependência, recuse a prova exclusivamente testemunhal.
 

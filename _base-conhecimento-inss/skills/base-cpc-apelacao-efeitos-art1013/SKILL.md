@@ -65,6 +65,8 @@ Terceiro, delimitar bem a impugnação para não deixar transitar capítulo favo
 
 ## Alertas
 
+**Nulidade depois de sentença parcial.** Quando a sentença já concedeu o benefício, a preliminar de cerceamento se limita aos períodos negados, porque a anulação integral deixa sem efeito a concessão. Fundamentos acolhidos no TRF3 e nas Turmas Recursais em `base-juizo-catanduva/references/RECURSO-FUNDAMENTOS-ACEITOS.md`.
+
 Primeiro, o capítulo não impugnado transita em julgado, cuidar da dimensão do recurso.
 
 Segundo, a causa madura exige que a questão esteja pronta para julgamento, sem necessidade de nova prova.

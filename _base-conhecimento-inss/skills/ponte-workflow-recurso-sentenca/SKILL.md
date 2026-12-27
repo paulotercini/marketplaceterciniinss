@@ -90,7 +90,7 @@ Toda peça produzida com esta skill passa, antes da entrega, pela conferência i
 
 ## Juízo de Catanduva, tribunal e CRPS
 
-O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`. Antes de decidir se recorre, em processo de qualquer foro da região, ler `base-juizo-catanduva/references/RECURSO-FUNDAMENTOS-ACEITOS.md`, com os fundamentos acolhidos, os recusados e o cuidado de limitar a nulidade aos períodos negados.
 
 ## Três pilares
 

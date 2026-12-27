@@ -44,7 +44,7 @@ Peça o LTCAT antes de ajuizar em qualquer destas situações.
 4. PPP sem responsável técnico, sem o nível do agente ou com datas ou lotação divergentes.
 5. Contribuinte individual, que não tem empregador a emitir o PPP. O juízo reconheceu período com LTCAT e ruído medido.
 
-**Ordem das providências.** Pedir à empresa a retificação do PPP e a cópia do LTCAT, por escrito e com prova do recebimento. Levar os dois ao INSS em requerimento, novo se o anterior já terminou. Ajuizar depois. Quando a empresa se recusa, a prova da recusa acompanha a inicial, que requer o ofício à empregadora, único meio de instrução que o juízo costuma deferir. A discussão sobre o conteúdo do PPP o juízo remete à Justiça do Trabalho.
+**Ordem das providências.** Pedir à empresa a retificação do PPP e a cópia do LTCAT, por escrito, com o campo e o período de cada falha e com prova do recebimento (`retificacao-ppp/references/ENVIO-E-PROVA.md`). Mensagens antigas e genéricas não bastaram ao juízo. Levar os dois ao INSS em requerimento, novo se o anterior já terminou. Ajuizar depois. Quando a empresa se recusa, a prova da recusa acompanha a inicial, que requer o ofício à empregadora, único meio de instrução que o juízo costuma deferir. A discussão sobre o conteúdo do PPP o juízo remete à Justiça do Trabalho, pela ação de `base-rt-ajuizamento-vinculo-previdenciario/references/ACAO-RETIFICACAO-PPP.md`, proposta antes da ação previdenciária.
 
 **Efeito de ajuizar sem o documento.** O período é negado por falta de prova, ou o capítulo é extinto quando o INSS pediu o documento em exigência e ele não foi entregue. O LTCAT juntado apenas em juízo, quando admitido, leva os efeitos financeiros à citação. Em um caso, a 9ª Turma do TRF3 reformou a extinção parcial, porque "a apresentação, na via judicial, de documento de atividade especial não apresentado no procedimento administrativo não caracteriza falta de interesse de agir". O julgado serve ao recurso, e não à decisão de ajuizar sem o documento.
 
@@ -58,7 +58,7 @@ Localize o assunto e leia a seção correspondente em `references/ALERTAS-REQUER
 |---|---|---|
 | Requerimento, exigência e formulário do Meu INSS | Mesmos períodos e provas no INSS e em juízo; campos "especial" e "rural" assinalados | 1 |
 | Ruído, calor, químico, biológico, EPI e categoria | Técnica, nível, componente e eficácia do EPI conferidos no PPP | 2 |
-| Empresa encerrada e perícia técnica | Tentativa provada com os sócios e tarefas descritas | 3 |
+| Empresa encerrada e perícia técnica | Tentativa provada junto à empresa ou aos sócios, falha do PPP por período e tarefas descritas | 3 |
 | Reafirmação da DER | Pedido expresso e contribuição no valor mínimo | 4 |
 | Incapacidade, DII e falta à perícia | Relatório datado do dia da DCB; ausência à perícia faz coisa julgada | 5 |
 | Acréscimo de 25% | Requerimento próprio e espécie por incapacidade permanente | 6 |

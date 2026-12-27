@@ -39,7 +39,7 @@ Uma sentença do JEF aceitou 88 dB com a menção apenas a "dosimetria", em text
 1. Ler o PPP campo a campo pela `auditoria-ppp`, com atenção à técnica, ao nível, ao responsável técnico e ao EPI.
 2. Consultar o CA do EPI e reunir prova da falta de fornecimento, troca ou treinamento.
 3. Pedir à empresa a declaração de que o ambiente não mudou, quando o laudo for de outra data.
-4. Retificar o PPP e requerer de novo ao INSS. Em um caso, o INSS aceitou o PPP corrigido.
+4. Retificar o PPP, incluir todos os períodos e requerer de novo ao INSS. O período ausente do requerimento foi recusado também no pedido de perícia. Em um caso, o INSS aceitou o PPP corrigido.
 
 **Redação, ruído.** "No período de [datas], o autor trabalhou exposto a ruído de [n] dB(A), superior à tolerância normativa de [n] dB(A). O formulário de PPP informa a metodologia [NHO-01 ou NR-15] e indica o responsável técnico pelos registros ambientais (ID [n], p. [n]). O LTCAT confirma a medição (ID [n], p. [n])."
 
@@ -51,15 +51,17 @@ Uma sentença do JEF aceitou 88 dB com a menção apenas a "dosimetria", em text
 
 ## 3. Empresa encerrada e perícia técnica
 
-**Entendimento.** O encerramento da empresa, sozinho, não justifica a perícia. O juízo exige a tentativa de obter o documento com os sócios ou representantes, prova mínima da exposição e descrição detalhada das tarefas. A perícia por similaridade é indeferida como regra. O ofício à empregadora para juntar o LTCAT foi deferido.
+**Entendimento.** O encerramento da empresa, sozinho, não justifica a perícia. O juízo exige a tentativa de obter o documento com os sócios ou representantes, prova mínima da exposição e descrição detalhada das tarefas. A perícia por similaridade é indeferida como regra. Na empresa ativa, exige-se prova recente da tentativa, e mensagens antigas e genéricas não bastaram. O ofício à empregadora para juntar o LTCAT foi deferido, com prazo de 15 dias. As respostas lidas trouxeram PPRA ou PGR no lugar do laudo, ou o ofício voltou por mudança de endereço.
 
 **Antes de ajuizar.**
 1. Notificar os sócios por carta com aviso de recebimento, com os dados da ficha da Junta Comercial.
 2. Colher declaração do autor com setor, máquinas, produtos e jornada, e nomes de colegas.
-3. Procurar laudo da mesma empresa em reclamatória de colega da mesma função, para prova emprestada.
-4. Se o juízo indeferir a prova, impugnar no primeiro ato seguinte e recorrer. Em 12 meses, 7 sentenças da Vara registram a anulação da anterior pelo TRF3 para produzir a perícia, e outras 3 registram agravo acolhido no todo ou em parte. Não concordar com o julgamento antecipado. Procedimento em `base-cpc-prova-pericial-arts464-480/references/PERICIA-TECNICA-TEMPO-ESPECIAL.md`.
+3. Procurar laudo da mesma empresa em reclamatória de colega da mesma função, para prova emprestada. Se já houver laudo trabalhista do mesmo local e período, pedir que seja valorado, e não nova perícia.
+4. Juntar o comprovante do CNPJ, com a baixa ou a sucessora, e indicar empresa ativa similar, com endereço e contato.
+5. Conferir a gratuidade. O juízo já a concedeu apenas para as custas e deixou os honorários do perito com o autor. Não oferecer o pagamento da perícia no mesmo ato em que se pede a gratuidade integral.
+6. Se o juízo indeferir a prova, impugnar no primeiro ato seguinte e recorrer. Em 12 meses, 7 sentenças da Vara registram a anulação da anterior pelo TRF3 para produzir a perícia, e outras 3 registram agravo acolhido no todo ou em parte. Não concordar com o julgamento antecipado. Procedimento em `base-cpc-prova-pericial-arts464-480/references/PERICIA-TECNICA-TEMPO-ESPECIAL.md`.
 
-**Redação.** "A empresa [nome] encerrou as atividades em [data] (ID [n]). O autor pediu o PPP e o LTCAT aos sócios em [data] e não os obteve (ID [n]). As tarefas eram [descrição], no setor de [setor], com [máquinas ou produtos]. Requer a expedição de ofício a [destinatário] para a juntada do LTCAT e, sem resposta, a perícia técnica."
+**Redação.** "A empresa [nome] encerrou as atividades em [data] (ID [n]). O autor pediu o PPP e o LTCAT aos sócios em [data] e não os obteve (ID [n]). As tarefas eram [descrição], no setor de [setor], com [máquinas ou produtos]. Requer a expedição de ofício a [destinatário], com prazo, para a juntada do LTCAT que embasou o PPP e, sem resposta, a perícia técnica."
 
 ## 4. Reafirmação da DER
 
