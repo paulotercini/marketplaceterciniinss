@@ -317,14 +317,19 @@ function agendaPorCaso(){
     // F1486 · REGRA ÚNICA DA DATA (Paulo, 25.12.2026: a lista INSS dizia vencido o que o Planejado não tinha). Na transição a
     // data da linha é o item mais cedo que o Planejado mostra (vencidaDoTodo); o prazo real fora do To Do (exigência, recurso,
     // mandado de segurança, prazo fatal) fica em avisoPorCaso, com rótulo próprio e sem aparência de vencido
-    _avPorCaso = new Map();
+    _avPorCaso = new Map(); _donosPorCaso = new Map();
     for(const i of itensAgenda(null)){ if(!i.k) continue;
+      const dn = _donosPorCaso.get(i.k.id) || new Set(); (i.donos || [null]).forEach(d=>dn.add(d)); _donosPorCaso.set(i.k.id, dn);
       if(PZ_SO_TODO && !vencidaDoTodo(i)){ if(i.prazo || i.fatal){ const a = _avPorCaso.get(i.k.id); if(!a || i.data<a.data) _avPorCaso.set(i.k.id, i); } continue; }
       const a = _agPorCaso.get(i.k.id); if(!a || (PZ_SO_TODO && i.data<a.data)) _agPorCaso.set(i.k.id, i); }
   }
   return _agPorCaso;
 }
-let _avPorCaso = new Map();
+let _avPorCaso = new Map(), _donosPorCaso = new Map();
+// F1510 · O FILTRO POR PESSOA DAS LISTAS SEGUE O DONO DO QUE A LINHA COBRA (Paulo, 27.12.2026: passou a tarefa ao Marcos e o caso
+// continuou nas "somente as minhas" porque ele seguia atribuído ao caso). Com item na agenda, é de quem o item cobra (dono nulo = de
+// todos); sem item, vale a regra da F236 (ehDoColab)
+const ehDaListaDe = (k, col) => { agendaPorCaso(); const d = _donosPorCaso.get(k.id); return d ? d.has(null) || d.has(col) : ehDoColab(k, col); };
 const avisoPorCaso = () => (agendaPorCaso(), _avPorCaso);
 const dataQueCobra = ks => ks.map(k=>(agendaPorCaso().get(k.id)||{}).data || (!PZ_SO_TODO && k.prazo)).filter(Boolean).sort()[0] || "9999";
 // chip de prazo estilo semáforo 🚦
