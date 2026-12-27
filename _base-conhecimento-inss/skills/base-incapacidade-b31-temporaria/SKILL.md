@@ -53,6 +53,18 @@ Quinto, segurado em limbo previdenciário-trabalhista. INSS cessou o B31 mas a e
 
 Sexto, MEI, contribuinte individual ou doméstica com recolhimento regular. Direito ao B31 nas mesmas condições de carência e qualidade.
 
+## Reabilitação com análise de elegibilidade (Onda 226)
+
+**Regra.** Em toda ação de incapacidade, formule de forma sucessiva o pedido de auxílio temporário com análise de elegibilidade à reabilitação profissional. Ele atende o segurado incapaz para a profissão habitual que ainda pode exercer outra (art. 62 da Lei 8.213/91 e Tema 177 da TNU).
+
+Três cuidados definem o resultado:
+
+1. Prove a última função exercida no início da incapacidade, porque é ela a atividade habitual. Formação superior ou experiência em outra função não dispensa a análise (TNU, 2026).
+2. Peça que conste do dispositivo a manutenção do benefício até a reabilitação ou a aposentadoria (art. 62, § 1º).
+3. Se as condições pessoais forem desfavoráveis, a aposentadoria pela Súmula 47 da TNU é o pedido principal, e a elegibilidade é o sucessivo.
+
+A ordem não garante a vaga no programa, pois a análise cabe ao INSS. Quesitos, redação do pedido, prova e resposta à improcedência estão em `references/REABILITACAO-ELEGIBILIDADE.md`.
+
 ## Regra e estratégia
 
 A regra geral é que a incapacidade temporária comprovada e a qualidade de segurado geram direito ao B31. O INSS tenta rejeitar por critérios formais (ausência de documento, perícia inconclusiva, falta de carência mal apurada). Enfrentar cada negativa com documentação robusta.

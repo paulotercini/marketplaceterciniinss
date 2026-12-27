@@ -60,6 +60,8 @@ Quinto, segurado com cessação indevida de B32 após reavaliação. Impugnar po
 
 Sexto, segurado em reabilitação profissional com indicação de inviabilidade. Conversão em B32. Súmula 47/TNU para o exame das condições pessoais e sociais (auditoria 03/10/2026).
 
+Sétimo, laudo de incapacidade parcial e permanente. Pedir a aposentadoria pela Súmula 47/TNU e, de forma sucessiva, o auxílio temporário com análise de elegibilidade à reabilitação (Tema 177/TNU). A TNU não admite a condenação prévia à aposentadoria para o caso de insucesso da reabilitação. Quesitos e redação em `base-incapacidade-b31-temporaria/references/REABILITACAO-ELEGIBILIDADE.md`.
+
 ## Regra e estratégia
 
 A regra geral é a concessão ampla do B32 quando há incapacidade total e permanente com documentação médica robusta. O INSS tenta manter o segurado em B31 para postergar a aposentadoria definitiva. Enfrentar com laudos especializados e prognóstico desfavorável.

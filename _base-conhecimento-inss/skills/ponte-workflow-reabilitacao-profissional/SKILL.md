@@ -65,7 +65,7 @@ Justificativa de faltas em até 7 dias é direito do segurado pelas Portarias 1.
 
 Suspensão de até 60 dias é regra. Acima disso, INSS deve formalmente encerrar ou retomar o PRP. Limbo administrativo é ilegal.
 
-Conversão administrativa de B31 em B32 sem encaminhamento à RP viola art. 62 §2º da Lei 8.213/91. Pleitear via MS.
+Conversão administrativa de B31 em B32 sem encaminhamento à RP viola art. 62, caput e § 1º, da Lei 8.213/91. Pleitear via MS.
 
 Função compatível deve respeitar limitações funcionais comprovadas, não basta existir vaga. Recusa de retorno em função incompatível não caracteriza abandono.
 
