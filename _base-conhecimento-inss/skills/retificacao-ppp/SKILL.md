@@ -1,6 +1,6 @@
 ---
 name: retificacao-ppp
-description: "Geração de solicitação de retificação de PPP dirigida à empresa empregadora. Use SEMPRE que mencionar retificação de PPP, correção de PPP, notificação para retificar PPP, solicitar retificação de PPP, PPP com erro, PPP com vício, corrigir campo do PPP, campo 15.3, campo 15.4, campo 15.5, campo 15.7, agente omitido no PPP, grandeza NEN ausente, data de nascimento errada PPP, técnica utilizada incorreta, NR-15 no campo 15.5, campo observações PPP, art. 279 IN 128, art. 281 IN 128, laudo extemporâneo PPP, Tema 132 TST retificação PPP, ou qualquer situação em que a auditoria de PPP (skill auditoria-ppp) identificar vícios que exigem retificação pela empresa. Acionar AUTOMATICAMENTE após a skill auditoria-ppp quando houver recomendação de retificação. Complementar a auditoria-ppp, peticao-previdenciaria, documentos-comprobatorios-in128 e tema-1124-instrucao-administrativa. NÃO use para petições judiciais, recursos ao CRPS ou mandados de segurança (usar peticao-previdenciaria)."
+description: "Geração de solicitação de retificação de PPP dirigida à empresa empregadora. Use SEMPRE que mencionar retificação de PPP, correção de PPP, notificação para retificar PPP, solicitar retificação de PPP, PPP com erro, PPP com vício, corrigir campo do PPP, campo 15.3, campo 15.4, campo 15.5, campo 15.7, agente omitido no PPP, grandeza NEN ausente, data de nascimento errada PPP, técnica utilizada incorreta, NR-15 no campo 15.5, campo observações PPP, art. 279 IN 128, art. 281 IN 128, laudo extemporâneo PPP, Tema 132 TST retificação PPP, pedir LTCAT à empresa, ou qualquer situação em que a auditoria de PPP (skill auditoria-ppp) identificar vícios que exigem retificação pela empresa. Acionar AUTOMATICAMENTE após a skill auditoria-ppp quando houver recomendação de retificação. Complementar a auditoria-ppp, peticao-previdenciaria, documentos-comprobatorios-in128 e tema-1124-instrucao-administrativa. NÃO use para petições judiciais, recursos ao CRPS ou mandados de segurança (usar peticao-previdenciaria)."
 ---
 
 # Skill de Solicitação de Retificação de PPP
@@ -14,11 +14,12 @@ A solicitação de retificação é instrumento extrajudicial. Não é petição
 ## Fluxo de Trabalho
 
 1. Leia este SKILL.md completamente
-2. Leia `references/TEMPLATE.js` para obter o código-base do template
+2. Leia a seção "Implementação Técnica em docx-js" de `peticao-previdenciaria/references/MECANICA-DOCX.md` para o código-base e aplique as medidas fixadas nesta skill
 3. Identifique os vícios a corrigir a partir da auditoria do PPP (skill auditoria-ppp)
-4. Adapte o template ao caso concreto, selecionando os pedidos aplicáveis
+4. Adapte o código-base ao caso concreto, selecionando os pedidos aplicáveis
 5. Gere o .docx usando docx-js (npm package `docx`)
 6. Valide o documento gerado
+7. Envie e guarde a prova conforme `references/ENVIO-E-PROVA.md` (procuração, anexos, forma de envio, exceções da IN e desfecho)
 
 ## Regras Críticas
 
@@ -59,15 +60,15 @@ Alinhamento esquerdo, sem recuo. Nome da empresa em negrito com "A/C" antes. CNP
 "SOLICITAÇÃO DE RETIFICAÇÃO DE PPP" — centralizado, negrito, 14pt.
 
 ### 3. Qualificação e Objeto
-Parágrafo único com recuo de 2cm. Nome do segurado em NEGRITO, seguido de dados pessoais (nacionalidade, data de nascimento, RG, CPF, endereço), período do vínculo na empresa, referência ao PPP emitido (data de emissão em negrito), e fundamento legal genérico (§6º do art. 281 e art. 279 da IN 128/2022).
+Parágrafo único com recuo de 2cm. Nome do segurado em NEGRITO, seguido de dados pessoais (nacionalidade, data de nascimento, RG, CPF, endereço), período do vínculo na empresa, referência ao PPP emitido (data de emissão em negrito), e fundamento legal genérico (art. 58, §§ 3º e 4º, da Lei 8.213/91; art. 68, §§ 8º e 10, do Decreto 3.048/99; arts. 279, 281, § 6º, e 284, § 5º, II, da IN 128/2022).
 
 ### 4. Pedidos Numerados
 Cada pedido em subseção numerada (1, 2, 3...). Título do pedido em negrito com recuo de 2cm. Parágrafos de fundamentação com recuo de 2cm. Os pedidos devem ser selecionados conforme os vícios identificados na auditoria.
 
 ### 5. Fundamento Legal de Fechamento
-Dois parágrafos fixos ao final dos pedidos.
+Fundamentos fixos ao final dos pedidos, seguidos do pedido da cópia do LTCAT, ou de declaração escrita de que não há laudo, e do prazo pedido de 30 dias, que não é prazo legal. O texto do encerramento cobre a recusa e a falta de resposta.
 - O art. 279 da IN 128/2022 dispõe que serão aceitos o LTCAT e os laudos emitidos em data anterior ou posterior ao período de exercício da atividade do segurado, desde que a empresa informe expressamente que não houve alteração no ambiente de trabalho.
-- O §6º do art. 281 determina que o PPP deve ser atualizado quando solicitado pelo trabalhador.
+- O art. 281, § 6º, da IN 128/2022 e o art. 68, § 10, do Decreto 3.048/99 asseguram ao trabalhador o acesso às informações do PPP e o direito de solicitar a retificação. O fornecimento do PPP sempre que solicitado está no art. 284, § 5º, II, da IN (corrigido em 27/12/2026).
 - A pretensão de retificação e entrega do PPP é imprescritível (Tema 132/TST, IRR, j. 16/05/2025).
 
 ### 6. Local e Data
@@ -91,7 +92,7 @@ Solicitar que a retificação seja feita ainda que com base em laudo extemporân
 
 ### P2. Identificação da grandeza NEN no campo 15.4
 Usar quando o campo 15.4 registra valor de ruído em dB(A) sem identificar a grandeza (NEN, LAVG, NPS).
-Fundamentar que a ausência da grandeza NEN impede a aceitação do PPP na via administrativa (Comunicado CRPS 99/2025).
+Fundamentar com o art. 292, IV e § 1º, da IN 128/2022, que exige o NEN desde 01/01/2004 e aceita a NHO-01 sem o NEN quando a jornada medida for de 8 horas. O Comunicado CRPS 99/2025, antes citado aqui, não foi conferido na fonte e não entra na carta [NÃO CONFIRMADO].
 Solicitar que o campo 15.4 passe a indicar expressamente "NEN" antes do valor numérico, quando a medição tiver sido por dosimetria.
 Se a medição não tiver sido por dosimetria, solicitar nova avaliação ambiental com apuração do NEN pela NHO-01.
 
@@ -146,7 +147,7 @@ O pedido P1 (inclusão de agentes) é estrategicamente o mais importante, pois a
 
 A skill auditoria-ppp é pré-requisito. A retificação só é gerada após a auditoria identificar vícios que exijam correção pela empresa.
 
-Quando a empresa se recusar a retificar, acionar a skill peticao-previdenciaria para ação de obrigação de fazer ou para produção de prova pericial na ação previdenciária. O Tema 132/TST garante a imprescritibilidade da pretensão.
+Quando a empresa se recusar a retificar ou não responder, a ação trabalhista segue `base-rt-ajuizamento-vinculo-previdenciario/references/ACAO-RETIFICACAO-PPP.md`, e a perícia na ação previdenciária segue `base-cpc-prova-pericial-arts464-480/references/PERICIA-TECNICA-TEMPO-ESPECIAL.md`. O Tema 132/TST garante a imprescritibilidade da pretensão.
 
 Quando a retificação obtida alterar o cenário probatório na via administrativa, acionar a skill tema-1124-instrucao-administrativa para verificar o impacto nos efeitos financeiros.
 

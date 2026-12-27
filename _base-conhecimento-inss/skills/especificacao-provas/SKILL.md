@@ -11,6 +11,8 @@ description: "Skill de manifestação estratégica na fase de especificação de
 
 Em ação de tempo especial, abrir antes `base-cpc-prova-pericial-arts464-480/references/PERICIA-TECNICA-TEMPO-ESPECIAL.md`, etapa 3. **Não se declara suficiência nem se requer ou aceita o julgamento antecipado** enquanto houver período pedido com PPP omisso, contestado ou ausente, ou agente biológico impugnado. A manifestação reitera a perícia ou o ofício à empregadora, por período e por ponto técnico, inclusive depois de recebido o laudo da empresa, se ele trouxer ruído em faixa ou sem NEN, e declara a suficiência apenas quanto aos períodos com prova completa. Esta trava prevalece sobre as seções 3 e 5 da estrutura e sobre a Camada 3.
 
+**O pedido de perícia ou de ofício leva três provas** (Onda 229): a tentativa junto à empresa, com o recebimento (`retificacao-ppp/references/ENVIO-E-PROVA.md`); a falha específica do PPP, por campo e período; e a inclusão do período no requerimento ao INSS. A falta de uma delas fundamentou indeferimentos na Vara, um deles mantido por colegiado do TRF3.
+
 ## Objetivo
 
 Transformar a intimação para especificação de provas em oportunidade processual estratégica, substituindo o genérico "nada a requerer" por uma manifestação que fixa fatos incontroversos, vincula documentos por ID e direciona o julgamento antecipado favorável.

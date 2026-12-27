@@ -86,6 +86,17 @@ A concordância com o julgamento antecipado enfraquece a alegação posterior de
 5. Nas contrarrazões ao recurso do INSS, pedir em caráter sucessivo a conversão em diligência (CPC, art. 938, § 3º) ou a perícia, para que a falha do documento da empresa não leve à improcedência.
 6. A decisão de não recorrer cabe ao titular e fica anotada no CRM com o motivo.
 
+**O que decidiu os agravos lidos (Onda 229, 27/12/2026).** Leitura de agravos de ações de Catanduva, de outros escritórios. A amostra indica direção.
+
+| Ponto | Acolhido | Recusado |
+|---|---|---|
+| Impugnação do PPP | Por campo e período, com contradição entre PPP de funções iguais | Genérica, contra PPP com responsável técnico |
+| Laudo de comparação | Mesma função e ambiente equivalente | Outra função ou outra empresa; expressão genérica, como "serviços gerais" |
+| Empresa | Tentativa provada, ou baixa com explicação por vínculo | Sem prova do pedido |
+| Período | Incluído no requerimento ao INSS | Fora do requerimento (decisão da Vara; o agravo não foi conhecido) |
+
+As Turmas divergem sobre o cabimento. A 7ª e a 10ª conheceram do agravo contra o indeferimento de perícia, e a 9ª não o conheceu e remeteu a correção do PPP à Justiça do Trabalho. A preliminar de apelação é indispensável em qualquer caso. Pesquisar a posição atual da Turma antes de citar.
+
 ## Etapa 5. Depois do laudo
 
 1. Conferir se o laudo respondeu a cada período e se indicou a técnica (`manifestacao-laudo-pericial`).

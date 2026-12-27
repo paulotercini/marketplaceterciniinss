@@ -72,6 +72,18 @@ A Nota registra ainda, conforme as fontes consultadas, que expressões genérica
 
 Rigor de fonte (conferência de 30/07/2026). A EXISTÊNCIA e o TEOR da Nota estão confirmados por fontes secundárias especializadas convergentes, entre elas a análise publicada por Adriane Bramante, referência nacional em aposentadoria especial. A ÍNTEGRA do documento não foi localizada em repositório público da AGU nesta rodada. Em peça, citar a Nota pelo número completo com a aprovação pelo Despacho 00301/2025, e requerer, quando útil, que o INSS junte a íntegra aos autos (o documento vincula a administração e está em poder dela). Pendência de manutenção, obter a íntegra quando disponível e promover esta tese a fonte primária conferida.
 
+### Tese 7. PPP com "dosimetria" sem a norma, por instância (Onda 229)
+
+A palavra "dosimetria" sem a NHO-01 ou a NR-15 tem efeito diferente em cada via, no período posterior a 18/11/2003.
+
+| Via | Efeito | Medida |
+|---|---|---|
+| JEF e Turmas Recursais | Não basta (Tema 317/TNU) | Corrigir o PPP antes do requerimento |
+| Juízo de Catanduva | Recusou "dosimetria" e "leitura instantânea"; aceitou "NR-15, Anexo I" | Corrigir o PPP ou juntar o LTCAT |
+| TRF3 | Julgados de 2026 da 8ª, da 9ª e da 10ª Turmas aceitaram a medição sem o NEN | Recorrer, se a correção não foi possível, com pesquisa do acórdão atual |
+
+A correção extrajudicial vem primeiro (`retificacao-ppp/references/ENVIO-E-PROVA.md`). O LTCAT que indica a norma supre a omissão do PPP (Tema 174/TNU). Antes de pedir a correção, conferir o nível da época, porque a norma não resolve ruído inferior ao limite, e a omissão de outro agente da função.
+
 ## Regras rígidas de redação
 
 Primeiro, dois-pontos só antes de citação literal ou de enumeração, nunca antes de miniconclusão (Onda 163).
