@@ -2725,3 +2725,10 @@ Exceções: explicar por inteiro quando o titular pedir explicação; confirmar 
 - Correção em migrar.py: a anotação com data até o dia da fusão mantém o identificador do caso de origem; a posterior usa o do destino.
 - As repetidas de fusões anteriores permanecem no banco: a mudança impede apenas as novas.
 - Teste: test_fusao_nao_repete_anotacao_do_todo (test_crm_fase2.py).
+
+## F1508 · Geral: ícone no lugar do emoji no menu lateral e no Calendário (27.12.2026, v17.16)
+- Pedido do Paulo ("ícones", 27.12), a partir do vídeo dos 11 indícios de sistema feito por IA: emoji no lugar de ícone faz o leitor de tela ler o nome do desenho.
+- Menu lateral: Contatos, Marcos, Pagamentos, Manuais, Checagem manual, Tabela, Portais e Movidos no CRM ganham SVG em SVG_MENU (01-prazos.js); o rótulo com emoji segue como fonte de verdade.
+- Calendário: a legenda e os itens trocam o emoji do tipo por SVG calado ao leitor (icCal, 11-whatsapp.js); a cor do tipo segue.
+- Fora do escopo, por decisão do Paulo: os demais rótulos com emoji do CRM.
+- Teste: testes/cadastro/f1508.js.
