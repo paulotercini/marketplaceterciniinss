@@ -1,6 +1,6 @@
 ---
 name: organizacao-arquivos-protocolo
-description: "Organização dos arquivos para protocolo no PJe (JEF e Vara Federal do TRF3), no e-SAJ (TJSP) e no Meu INSS. Use SEMPRE em requerimento novo ao INSS, em ação judicial e em mandado de segurança, depois da peça pronta, no preenchimento do cadastro no PJe, quando o processo for distribuído, e sempre que o pedido for organizar, numerar, ordenar, separar, fatiar, renomear ou preparar os documentos para protocolar, distribuir ou juntar, e sempre que a skill inicial, a peticao-previdenciaria ou outra skill de peça chegar à montagem dos anexos. Define a ordem fixa dos documentos, a regra do documento assinado por terceiro, a renomeação no Google Drive, o nome curto de cada arquivo, os limites de tamanho de cada sistema, o script de conferência e o relatório de prontidão. Não redige peça e não protocola."
+description: "Organização dos arquivos para protocolo no PJe (JEF e Vara Federal do TRF3), no e-SAJ (TJSP) e no Meu INSS. Use SEMPRE em requerimento novo ao INSS, em ação judicial e em mandado de segurança, depois da peça pronta, e sempre que o pedido for organizar, numerar, ordenar, separar, fatiar, renomear ou preparar os documentos para protocolar, distribuir ou juntar, e sempre que a skill inicial, a peticao-previdenciaria ou outra skill de peça chegar à montagem dos anexos. Define a ordem fixa dos documentos, a regra do documento assinado por terceiro, a renomeação no Google Drive, o nome curto de cada arquivo, os limites de tamanho de cada sistema, o script de conferência e o relatório de prontidão. Não redige peça e não protocola."
 ---
 
 # Organização dos Arquivos para Protocolo
@@ -109,28 +109,6 @@ O documento que falta é informado ao titular antes do protocolo. No chat, a ent
 - O original na pasta do cliente não é renomeado, movido nem apagado. A subpasta recebe cópias renomeadas.
 - Não protocolar, não distribuir e não enviar mensagem.
 - Dado de cliente (nome, CPF, número de benefício) nunca vai para o repositório.
-
-## 11. Cadastro no PJe, quando o titular pedir
-
-Feito no navegador do titular, com a sessão já iniciada por ele. O preenchimento termina no rascunho gravado, e o protocolo é ato dele.
-
-1. **Dados iniciais.** Matéria, jurisdição e classe, conforme o endereçamento da peça. No mandado de segurança, classe 120 (Mandado de Segurança Cível).
-2. **Assunto** igual ao objeto da peça.
-3. **Polo passivo.** No mandado de segurança, a autoridade coatora com o mesmo nome da peça e o INSS como pessoa jurídica interessada.
-4. **Características.** Justiça gratuita, pedido de liminar (apenas em mandado de segurança), prioridade, quando houver, e valor da causa.
-5. **Conferir** cada campo com a peça, gravar e informar o que resta ao titular: digitar o CPF da parte, anexar os arquivos na ordem da subpasta, assinar e protocolar.
-
-Claude não digita CPF, senha nem certificado, não assina, não protocola e não exclui rascunho. Campo sem opção correspondente à peça volta ao titular em pergunta.
-
-## 12. Conferência depois da distribuição
-
-Quando o titular informar a distribuição, confere-se o processo na tela no mesmo dia:
-
-1. número, vara e classe;
-2. partes, autoridade coatora, gratuidade, liminar e valor da causa, comparados com a peça;
-3. **lista de documentos protocolados, um a um, com o índice da seção 9 e com cada "em anexo" da peça**. O que faltou é informado de imediato, com o arquivo e o texto curto da petição de juntada;
-4. anotação no CRM, com número, vara, data e pendências;
-5. em mandado de segurança, consulta ao DJEN sobre como a vara sorteada decide a mesma matéria (concessão, denegação, liminar e motivo de extinção), com a indicação de que a contagem é automática quando não houver leitura integral.
 
 ## Três pilares
 
