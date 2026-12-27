@@ -216,6 +216,10 @@ Havendo mais de uma área nos documentos, despachar até TRÊS agentes, os das �
 
 O parecer médico é instrumento INTERNO. Ele orienta a peça, alimenta quesitos e indica o que pedir ao médico assistente, e NÃO vai aos autos como prova nem substitui laudo de assistente nem assistente técnico habilitado.
 
+## Alerta do juízo de Catanduva
+
+Em 12 sentenças de 12 meses, o juízo não concedeu nenhuma aposentadoria da pessoa com deficiência. A soma das pontuações prevalece sobre o grau escrito no laudo. Medir a pontuação antes de ajuizar, conforme a `alerta-juizo-catanduva`, seção 12 das referências.
+
 ## MCPs da casa
 
 Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".

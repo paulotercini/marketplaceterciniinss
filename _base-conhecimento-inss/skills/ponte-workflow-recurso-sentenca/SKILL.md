@@ -32,7 +32,7 @@ Quando houver omissão, obscuridade ou contradição interna, opor embargos de d
 
 ### Passo 4. Preliminares e prejudiciais do recurso
 
-Montar o eixo 1. Nulidade por fundamentação inidônea, art. 489, §1º, acionar `base-cpc-fundamentacao-art489`. Cerceamento de defesa, acionar `base-cpc-nulidades-cerceamento`. Prescrição e decadência indevidas, acionar `decadencia-revisao-previdenciaria`. Em apelação, avaliar causa madura, art. 1.013, §3º, para julgamento direto do mérito, acionar `base-cpc-apelacao-efeitos-art1013`.
+Montar o eixo 1. Nulidade por fundamentação inidônea, art. 489, §1º, acionar `base-cpc-fundamentacao-art489`. Cerceamento de defesa, acionar `base-cpc-nulidades-cerceamento`. Em tempo especial julgado sem a perícia ou o ofício pedidos, seguir a etapa 4 de `base-cpc-prova-pericial-arts464-480/references/PERICIA-TECNICA-TEMPO-ESPECIAL.md`, inclusive nas contrarrazões do segurado vencedor. Prescrição e decadência indevidas, acionar `decadencia-revisao-previdenciaria`. Em apelação, avaliar causa madura, art. 1.013, §3º, para julgamento direto do mérito, acionar `base-cpc-apelacao-efeitos-art1013`.
 
 ### Passo 5. Mérito, confronto fático-probatório
 
@@ -85,6 +85,10 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 ## Cadeia de cada pedido (regra permanente, 12/10/2026)
 
 Toda peça produzida com esta skill passa, antes da entrega, pela conferência individual de cada pedido, ligando pedido, fatos, provas por ID, cálculo ou critério e conclusão jurídica, com correção pontual e sem reescrever a peça. Protocolo em `base-revisao-peticao-aprofundada/references/CADEIA-DO-PEDIDO.md` e Fase 2-A da `peticao-previdenciaria`.
+
+## Juízo de Catanduva, tribunal e CRPS
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
 
 ## Três pilares
 

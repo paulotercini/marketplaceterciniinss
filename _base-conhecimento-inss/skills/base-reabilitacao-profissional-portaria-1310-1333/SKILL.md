@@ -29,7 +29,7 @@ A conversão administrativa de B31 em B32 deve ocorrer quando comprovada a impos
 
 ## 4. Fragilidades adversárias mais comuns
 
-O INSS encerra o PRP sem encaminhar à PMF, sem avaliação social, ou apenas com base em conclusão genérica do médico perito. Isso viola o caráter multidisciplinar do art. 89 da Lei 8.213/91 e o art. 62 §2º.
+O INSS encerra o PRP sem encaminhar à PMF, sem avaliação social, ou apenas com base em conclusão genérica do médico perito. Isso viola o caráter multidisciplinar do art. 89 da Lei 8.213/91 e o art. 62, § 1º.
 
 O INSS também extingue o benefício antes do encerramento formal do PRP, gerando limbo previdenciário. Há precedente firme de que a alta deve ser precedida de certificado de reabilitação ou aposentadoria, sob pena de manutenção judicial do benefício.
 

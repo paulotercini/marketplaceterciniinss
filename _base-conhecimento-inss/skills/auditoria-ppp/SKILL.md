@@ -159,9 +159,15 @@ Ao transpor esta matéria para peça, seguir o bloco "Aposentadoria especial" de
 
 Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
+## Resultado da auditoria: período em risco (Onda 226)
+
+A auditoria termina com a lista dos períodos em risco (técnica omitida ou sem norma depois de 18/11/2003, responsável sem habilitação de engenheiro ou médico do trabalho, agente ou nível omitido, ruído em faixa sem NEN único, empresa sem PPP) e com a providência de cada um: retificação, LTCAT, ofício, laudo emprestado ou perícia. Com período em risco, a correção vem antes do requerimento ao INSS. Procedimento em `base-cpc-prova-pericial-arts464-480/references/PERICIA-TECNICA-TEMPO-ESPECIAL.md`, etapas 1 e 2.
+
 ## Juízo de Catanduva (Onda 179)
 
-Para o juízo, "a prova do enquadramento especial das atividades laborais é procedida pela apresentação dos formulários de PPP", e o erro do formulário se discute na Justiça do Trabalho. A auditoria confere a assinatura de quem tem poderes, o responsável técnico em todo o período, a técnica de medição do ruído e a eficácia do EPI anotada, porque esses quatro pontos decidiram as improcedências do corpus. Detalhe em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seções 2 a 6.
+Para o juízo, "a prova do enquadramento especial das atividades laborais é procedida pela apresentação dos formulários de PPP", e o erro do formulário se discute na Justiça do Trabalho. A auditoria confere a assinatura de quem tem poderes, o responsável técnico em todo o período, a técnica de medição do ruído e a eficácia do EPI anotada, porque esses quatro pontos decidiram as improcedências do corpus. Detalhe em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seções 2 a 6. Quando o PPP omitir a técnica, o nível, o componente químico ou o responsável, pedir o LTCAT antes de ajuizar, conforme o alerta principal da `alerta-juizo-catanduva`.
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
 
 ## Três pilares
 

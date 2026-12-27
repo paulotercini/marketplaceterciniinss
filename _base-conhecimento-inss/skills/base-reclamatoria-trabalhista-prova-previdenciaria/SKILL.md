@@ -39,6 +39,8 @@ O INSS argumenta ausência no processo trabalhista. Refute com a possibilidade d
 
 A defesa pró-segurado pivota em juntada da sentença trabalhista, contracheques, CTPS anotada, prova testemunhal complementar e ação ordinária ou JEF. Combinar com `cnis-acerto-indicadores`, `documentos-comprobatorios-in128` e `peticao-previdenciaria`.
 
+**PPP incorreto.** A reclamatória que discute o PPP pode gerar perícia e formulário novo. Em uma sentença da Vara de Catanduva, essa prova levou à aposentadoria, com efeitos a partir da juntada do laudo. A comparação com as outras provas está em `base-cpc-prova-pericial-arts464-480/references/PERICIA-TECNICA-TEMPO-ESPECIAL.md`, etapa 2.
+
 ## 6. Documentos essenciais
 
 Sentença trabalhista. Acordo homologado. CTPS com anotação. Cópia integral do processo trabalhista. Comprovantes de pagamento. CNIS.

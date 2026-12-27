@@ -43,6 +43,10 @@ Quarto, se o laudo permanece insuficiente ou contraditório, requerer segunda pe
 
 Quinto, sendo o laudo desfavorável mas frágil, sustentar o livre convencimento do art. 479 para afastá-lo com base em outras provas.
 
+## Perícia técnica em tempo especial (Onda 226)
+
+Procedimento do escritório, do PPP ao recurso, em `references/PERICIA-TECNICA-TEMPO-ESPECIAL.md`. Abrir em toda ação de tempo especial, para redigir o pedido por período e por ponto técnico, conferir a trava da especificação de provas e escolher a providência quando a perícia for indeferida.
+
 ## Auditoria do laudo
 
 A crítica técnica do laudo, quesito a quesito, é feita com `auditoria-laudo-pericial`. Quando o objetivo for impugnar, o Modo 3 daquela skill executa o roteiro de 9 blocos (`references/ROTEIRO-IMPUGNACAO-9-BLOCOS.md`, Onda 84), e o Bloco 5 traduz cada falha técnica para os dispositivos DESTA skill. A orientação do cliente para a perícia é feita com `orientacao-cliente-pericia`.
@@ -104,6 +108,8 @@ Ao transpor esta matéria para peça, seguir o bloco "técnica 5 (impugnar o lau
 No juízo de Catanduva, a perícia técnica em tempo especial é deferida apenas com empresa inativa ou recusa documentada, o ofício à empregadora para juntar o LTCAT é deferido, e a impugnação ao laudo médico prospera apenas por vício formal ou omissão demonstrada. Detalhe em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 6, e em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`.
 
 **Skills relacionadas.** `revisao-peticao`.
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
 
 ## Três pilares
 

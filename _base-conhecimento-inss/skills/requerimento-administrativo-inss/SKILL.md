@@ -163,6 +163,10 @@ Regra dura. Lançar a data limite na agenda no momento do registro da exigência
 
 Registrar também o art. 566, § 9º, que SUSPENDE os prazos do INSS enquanto o processo estiver em exigência. Isso afeta o cálculo do tempo de mora para eventual mandado de segurança.
 
+## Alerta do juízo de Catanduva
+
+Em caso com foro em Catanduva, abrir a `alerta-juizo-catanduva`, seção 1 das referências. O juízo extingue o capítulo não assinalado no Meu INSS, a exigência não atendida e o período que diverge entre o requerimento e a inicial.
+
 ## MCPs da casa
 
 Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".

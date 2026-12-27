@@ -54,6 +54,8 @@ Período de graça via `periodo-graca-qualidade-segurado`.
 
 Reafirmação da DER via `reafirmacao-der` quando houver dúvida sobre melhor DIB.
 
+Prova técnica por `base-cpc-prova-pericial-arts464-480/references/PERICIA-TECNICA-TEMPO-ESPECIAL.md`, em toda ação. O plano define, por período, a prova escolhida (PPP, LTCAT, reconhecimento anterior do INSS, ofício à empregadora, laudo emprestado ou perícia) e a providência em caso de indeferimento.
+
 ### Passo 7. Redação da peça
 
 Acionar `peticao-previdenciaria` no padrão do escritório. Quando houver demora administrativa caracterizada, acionar `mandado-seguranca-previdenciario` em alternativa.

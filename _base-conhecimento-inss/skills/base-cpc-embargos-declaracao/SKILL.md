@@ -127,6 +127,10 @@ O juízo rejeitou os 14 embargos de declaração do corpus que rediscutiam o mé
 
 Forma da peça (Onda 184). Segue ESTILO-MODELO.md, seção A mesma peça em todos os ritos.
 
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+
+**Efeitos infringentes no JEF (Onda 226).** Em 12 meses, o JEF de Catanduva anulou duas improcedências de BPC do escritório por essa via. Em uma, os embargos apontaram a falta da avaliação social (Tema 385/TNU). Na outra, o juízo corrigiu de ofício o erro de fato, porque o segurado havia comparecido à perícia dada por não realizada. Conferir os dois pontos em toda improcedência de BPC antes do recurso inominado.
+
 ## Três pilares
 
 Esta skill orienta ato a redigir. Antes da redação, o direito se demonstra no mapa da `peca-fato-controvertido` e o fundamento que abre se escolhe pela `convencimento-juridico`. Depois dela, a língua se confere pela `revisao-gramatical`. A ordem das fases está na `peticao-previdenciaria`.

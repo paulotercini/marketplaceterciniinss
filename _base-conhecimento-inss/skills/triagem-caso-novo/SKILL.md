@@ -132,6 +132,8 @@ Gerar alerta quando identificar qualquer das seguintes situações.
 
 **ALERTA — Requerimento administrativo ausente.** Tema 350/STF exige prévio requerimento. Orientar requerimento antes de ajuizar, salvo se o caso se enquadrar nas dispensas previstas no Tema 350.
 
+**ALERTA — Entendimento do juízo de Catanduva.** Se o foro for Catanduva, acionar `alerta-juizo-catanduva` e levar à Seção 5 o alerta de cada assunto do caso, com o documento a obter antes de ajuizar. O LTCAT entra quando o PPP omitir técnica, nível, componente ou responsável.
+
 **ALERTA — Tempestividade recursal.** Se o cliente trouxer carta de indeferimento, calcular o prazo de 30 dias para recurso ordinário ao CRPS. Se menos de 10 dias restantes, alertar urgência.
 
 **ALERTA — Decadência.** Se revisão de benefício, calcular prazo do art. 103 da Lei 8.213/91 a partir do primeiro pagamento. Se menos de 12 meses restantes, alertar em destaque.

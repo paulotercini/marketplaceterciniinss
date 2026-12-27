@@ -60,6 +60,8 @@ Quinto, segurado com cessação indevida de B32 após reavaliação. Impugnar po
 
 Sexto, segurado em reabilitação profissional com indicação de inviabilidade. Conversão em B32. Súmula 47/TNU para o exame das condições pessoais e sociais (auditoria 03/10/2026).
 
+Sétimo, laudo de incapacidade parcial e permanente. Pedir a aposentadoria pela Súmula 47/TNU e, de forma sucessiva, o auxílio temporário com análise de elegibilidade à reabilitação (Tema 177/TNU). A TNU não admite a condenação prévia à aposentadoria para o caso de insucesso da reabilitação. Quesitos e redação em `base-incapacidade-b31-temporaria/references/REABILITACAO-ELEGIBILIDADE.md`.
+
 ## Regra e estratégia
 
 A regra geral é a concessão ampla do B32 quando há incapacidade total e permanente com documentação médica robusta. O INSS tenta manter o segurado em B31 para postergar a aposentadoria definitiva. Enfrentar com laudos especializados e prognóstico desfavorável.
@@ -155,6 +157,8 @@ O parecer médico é instrumento INTERNO. Ele orienta a peça, alimenta quesitos
 ## Juízo de Catanduva (Onda 179)
 
 O juízo concede a incapacidade permanente apenas quando o laudo pericial a afirma e confere a qualidade de segurado na DII fixada pelo perito. O acréscimo de 25% depende de quesito específico sobre a assistência permanente de terceiro. Quando o perito separa a DII da data da incapacidade permanente, a sentença deve ser conferida, porque o corpus traz caso em que a DIB seguiu a data mais tardia. Blocos literais em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`.
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
 
 ## Três pilares
 

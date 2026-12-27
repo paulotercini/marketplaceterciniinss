@@ -31,6 +31,8 @@ Segundo, incapacidade para a atividade original, mas potencial residual.
 
 Terceiro, idade e perfil compatíveis.
 
+O pedido judicial de análise de elegibilidade, com quesitos, redação e julgados da TNU de 2026, está em `base-incapacidade-b31-temporaria/references/REABILITACAO-ELEGIBILIDADE.md`.
+
 ## Desenvolvimento do PRP
 
 Primeiro, avaliação funcional e psicossocial.

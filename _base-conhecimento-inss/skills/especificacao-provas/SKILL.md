@@ -7,6 +7,10 @@ description: "Skill de manifestação estratégica na fase de especificação de
 
 **Redação da peça.** Toda peça redigida por esta skill segue o manual único `peticao-previdenciaria/references/ESTILO-MODELO.md`, que prevalece sobre qualquer regra de redação daqui. A peça é curta e trata apenas do que está em disputa. Cada ponto traz o fato e a prova que o decide, uma vez, e nenhum ID, data, artigo ou transcrição que não mude a decisão.
 
+## Trava antes de declarar suficiência (Onda 226)
+
+Em ação de tempo especial, abrir antes `base-cpc-prova-pericial-arts464-480/references/PERICIA-TECNICA-TEMPO-ESPECIAL.md`, etapa 3. **Não se declara suficiência nem se requer ou aceita o julgamento antecipado** enquanto houver período pedido com PPP omisso, contestado ou ausente, ou agente biológico impugnado. A manifestação reitera a perícia ou o ofício à empregadora, por período e por ponto técnico, inclusive depois de recebido o laudo da empresa, se ele trouxer ruído em faixa ou sem NEN, e declara a suficiência apenas quanto aos períodos com prova completa. Esta trava prevalece sobre as seções 3 e 5 da estrutura e sobre a Camada 3.
+
 ## Objetivo
 
 Transformar a intimação para especificação de provas em oportunidade processual estratégica, substituindo o genérico "nada a requerer" por uma manifestação que fixa fatos incontroversos, vincula documentos por ID e direciona o julgamento antecipado favorável.
@@ -57,6 +61,8 @@ Exemplo de redação (adaptável ao caso concreto).
 
 ### 3. Declaração de suficiência probatória
 
+Apenas depois da trava acima, e limitada aos períodos e fatos com prova completa.
+
 Parágrafo final declarando que a parte autora considera a prova documental suficiente para o julgamento de mérito e que não tem outras provas a produzir, requerendo o julgamento antecipado nos termos do art. 355, I do CPC.
 
 ### 4. Ressalva de perícia (quando aplicável)
@@ -67,7 +73,7 @@ Se o juiz já designou perícia, a manifestação deve reforçar que os fatos do
 
 ### 5. Requerimento de julgamento antecipado (quando cabível)
 
-Se não houver necessidade de perícia ou de oitiva de testemunhas, requerer expressamente o julgamento antecipado do mérito nos termos do art. 355, I do CPC, fundamentando que a prova documental é suficiente.
+Se não houver necessidade de perícia médica, social ou técnica, de ofício à empregadora ou de oitiva de testemunhas, requerer expressamente o julgamento antecipado do mérito nos termos do art. 355, I do CPC, fundamentando que a prova documental é suficiente.
 
 ## Adaptações por Tipo de Benefício
 
@@ -155,6 +161,8 @@ Se o processo envolver documentos não apresentados na via administrativa (PPP, 
 
 **ALERTA 4.** Se o INSS já tiver apresentado contestação impugnando fatos específicos, a manifestação não pode declarar esses fatos como incontroversos. Deve, ao contrário, reforçar a prova documental que contraria a impugnação e indicar que os documentos são suficientes para afastar as alegações da autarquia.
 
+**ALERTA 5.** Se o caso for de tempo especial e houver período em risco, alertar que a concordância com o julgamento antecipado enfraquece a alegação posterior de cerceamento e aplicar a trava do início desta skill.
+
 ## Checklist de Validação
 
 Antes de finalizar a manifestação, verificar.
@@ -162,8 +170,8 @@ Antes de finalizar a manifestação, verificar.
 1. Cada fato ligado ao ponto controvertido está mencionado
 2. Cada fato está vinculado a pelo menos um documento por ID
 3. Não há referências genéricas como "conforme documentos em anexo"
-4. A declaração de suficiência probatória está presente
-5. A ressalva de perícia está incluída quando o caso exige prova técnica
+4. A declaração de suficiência está presente e se limita aos fatos com prova completa
+5. A perícia médica, social ou técnica foi reiterada por ponto quando o caso exige prova técnica
 6. O requerimento de julgamento antecipado está presente quando cabível
 7. A proibição de dois-pontos está observada
 8. O formato segue o padrão do escritório quando gerado como .docx
@@ -174,7 +182,9 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 
 ## Juízo de Catanduva (Onda 179)
 
-O juízo de Catanduva julga antecipadamente sempre que a prova documental basta, indefere perícia técnica salvo empresa inativa ou recusa documentada e defere ofício à empregadora para juntar o LTCAT. A prova documental vai com a inicial. Detalhe em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seções 6 e 13.
+O juízo de Catanduva julga antecipadamente sempre que a prova documental basta, indefere perícia técnica salvo empresa inativa ou recusa documentada e defere ofício à empregadora para juntar o LTCAT. A prova documental vai com a inicial. Detalhe em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seções 6 e 13. Empresa encerrada exige a prova da tentativa com os sócios e a descrição das tarefas, conforme a `alerta-juizo-catanduva`, seção 3 das referências.
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
 
 ## Três pilares
 

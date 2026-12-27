@@ -196,6 +196,10 @@ Ao utilizar a skill impugnacao-cumprimento-concomitantes, verificar também o re
 
 Para precedentes vinculantes complementares, consultar references/PRECEDENTES-TRIBUTARIOS.md.
 
+## Alerta do juízo de Catanduva
+
+O juízo acolheu 9 pedidos de isenção por doença grave em 21 processos de 12 meses. A ação se dirige contra a União, e os exames são recentes. Ver `alerta-juizo-catanduva`, seção 14 das referências.
+
 ## MCPs da casa
 
 Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".

@@ -226,6 +226,8 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 
 Em incapacidade, o juízo extingue a nova ação quando o perito repete a DII da ação anterior e a afasta apenas com prova de agravamento posterior ao trânsito. A peça aponta o fato novo com documento datado e formula quesito para que o perito fixe a data do agravamento. Blocos literais em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`, seção de coisa julgada.
 
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+
 ## Três pilares
 
 Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.
