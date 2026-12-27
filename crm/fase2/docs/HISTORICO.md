@@ -2726,6 +2726,13 @@ Exceções: explicar por inteiro quando o titular pedir explicação; confirmar 
 - As repetidas de fusões anteriores permanecem no banco: a mudança impede apenas as novas.
 - Teste: test_fusao_nao_repete_anotacao_do_todo (test_crm_fase2.py).
 
+## F1505 · Ficha: carta de retificação do PPP e procuração para PPP e LTCAT no gerador de documentos (etapa 1) (27.12.2026, v17.17)
+- Pedido do Paulo (27.12): na área dos documentos que o cliente assina, a solicitação de retificação do PPP com entrega do LTCAT e a procuração específica, pelos modelos Word do escritório.
+- Duas abas novas no gerador (62-ficha.js): campos da empresa e do vínculo, e os oito pontos do PPP com o pedido "conforme o laudo"; tudo grava em clientes.campos.ppp, com Desfazer.
+- A folha não sai com lacuna: Imprimir, Guardar e WhatsApp listam o que falta antes de gerar. Os pontos marcados saem em tabela; a metodologia do ruído entra apenas com ponto de ruído; as seções se numeram pelo que entra.
+- Qualificação sem RG (F23), embora o modelo Word o traga. O e-mail do escritório na carta vem de advogados_dados.EMAIL_ESCRITORIO; sem ele, a resposta vai ao endereço do rodapé.
+- A empresa vem do CNIS carregado (pedido do Paulo, 27.12, 14h33): a lista mostra os vínculos de empregado com CNPJ, os de exposição informada (IEAN) primeiro, e a escolha preenche razão social, CNPJ, admissão e saída. Sem data de fim, "até hoje" apenas com remuneração nos últimos 3 meses; sem ela, a saída fica em branco, com aviso para conferir na CTPS. Sem CNIS, preenche-se à mão.
+- Teste: f1505.js (14).
 ## F1508 · Geral: ícone no lugar do emoji no menu lateral e no Calendário (27.12.2026, v17.16)
 - Pedido do Paulo ("ícones", 27.12), a partir do vídeo dos 11 indícios de sistema feito por IA: emoji no lugar de ícone faz o leitor de tela ler o nome do desenho.
 - Menu lateral: Contatos, Marcos, Pagamentos, Manuais, Checagem manual, Tabela, Portais e Movidos no CRM ganham SVG em SVG_MENU (01-prazos.js); o rótulo com emoji segue como fonte de verdade.

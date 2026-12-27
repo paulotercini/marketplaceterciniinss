@@ -368,6 +368,8 @@ function preencherModeloDoc(txt, c, especie, marca, suprimir=true){
     // NUC-03 · CPF e NIT dos advogados vêm de config_app.advogados_dados (JSON), fora do pacote publicado
     ...Object.fromEntries(["CPF_PAULO","CPF_MARCOS","CPF_AMANDA","NIT_PAULO","NIT_MARCOS","NIT_AMANDA"]
       .map(k=>[`<${k}>`, dadosAdvogados()[k] || lac])),
+    // F1505 · a empresa, o vínculo e os pontos da carta de retificação do PPP (62-ficha.js)
+    ...(txt.includes("<PPP_") ? pppMapa(c, lac) : {}),
   };
   // F1359 · na prévia do gerador o dado do cliente vem entre marcas (\u0001 dado, \u0003 lacuna, \u0002 fim), que folhaDoc vira sublinhado
   if(marca) GD_MARCA.forEach(k=>{ const val=String(mapa[k]); mapa[k]=(val.includes(lac)?"\u0003":"\u0001")+val+"\u0002"; });
@@ -434,6 +436,8 @@ function folhaDoc(d, c){
   const linhas=d.corpo.split("\n").map(l=>{
     const t=l.trim();
     if(!t){ assin=false; return "<p class='vazio'></p>"; }
+    // F1505 · linha "| a | b | c" é linha de tabela ("|#" abre o cabeçalho), como os pontos da carta do PPP
+    if(/^\|/.test(t)){ const th=t.startsWith("|#"), tg=th?"th":"td"; return `<tr>${t.replace(/^\|#?/,"").split(" | ").map(x=>`<${tg}>${esc(x.trim())}</${tg}>`).join("")}</tr>`; }
     if(/^_{4,}/.test(t)){ assin=true; return `<p class="assin">${esc(t)}</p>`; }
     if(assin) return `<p class="quem">${esc(t)}</p>`;
     if(/^Monte Alto - SP,/.test(t)) return `<p class="data">${esc(t)}</p>`;
@@ -443,7 +447,7 @@ function folhaDoc(d, c){
     return `<p>${negritoDoc(t, c)}</p>`;
   });
   // F1368 · cada assinatura num bloco que não se parte; duas seguidas (contrato) ficam lado a lado, como no modelo Word
-  const corpo = linhas.join("").replace(/<p class="assin">.*?<\/p>(?:<p class="quem">.*?<\/p>)*/g, m=>`<div class="ab">${m}</div>`)
+  const corpo = linhas.join("").replace(/(?:<tr>.*?<\/tr>)+/g, m=>`<table class="tab-doc">${m}</table>`).replace(/<p class="assin">.*?<\/p>(?:<p class="quem">.*?<\/p>)*/g, m=>`<div class="ab">${m}</div>`)
     .replace(/<div class="ab">.*?<\/div>(?:<p class='vazio'><\/p>)*<div class="ab">.*?<\/div>/g, m=>`<div class="abs">${m.replace(/<p class='vazio'><\/p>/g,"")}</div>`);
   return `<section><div class="doc-${d.chave||""}">${DOC_TIMBRE}<h1>${esc(d.titulo)}</h1>${corpo}
     ${DOC_RODAPE}</div></section>`
@@ -490,6 +494,10 @@ function htmlImpressao(titulo, folhas){
     .doc-proc_judicial p>b:first-child{text-decoration:underline}
     .doc-contrato{font-size:10pt;line-height:1.3}.doc-contrato p{margin-bottom:4pt}
     .doc-termo,.doc-beneficiario{font-size:10.5pt;line-height:1.3}.doc-termo p,.doc-beneficiario p{margin-bottom:5pt}
+    table.tab-doc{width:100%;border-collapse:collapse;margin:4pt 0 9pt;font-size:10pt;line-height:1.3}
+    .tab-doc th,.tab-doc td{border:.75pt solid #111;padding:3pt 5pt;text-align:left;vertical-align:top}
+    .tab-doc th{background:#eee}
+    .doc-ppp_carta,.doc-ppp_proc{font-size:11pt}
     p.sub{text-align:center;text-indent:0;font-weight:bold;margin-top:12pt}
     p.assin{text-align:center;text-indent:0;margin:26pt 0 0}
     p.quem{text-align:center;text-indent:0;margin:0}
