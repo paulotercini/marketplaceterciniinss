@@ -1,6 +1,6 @@
 ---
 name: organizacao-arquivos-protocolo
-description: "Organização dos arquivos para protocolo no PJe (JEF e Vara Federal do TRF3), no e-SAJ (TJSP) e no Meu INSS. Use SEMPRE em requerimento novo ao INSS e em ação judicial, depois da peça pronta, e sempre que o pedido for organizar, numerar, ordenar, separar, fatiar, renomear ou preparar os documentos para protocolar, distribuir ou juntar, e sempre que a skill inicial, a peticao-previdenciaria ou outra skill de peça chegar à montagem dos anexos. Define a ordem fixa dos documentos, a regra do documento assinado por terceiro, a renomeação no Google Drive, o nome curto de cada arquivo, os limites de tamanho de cada sistema, o script de conferência e o relatório de prontidão. Não redige peça e não protocola."
+description: "Organização dos arquivos para protocolo no PJe (JEF e Vara Federal do TRF3), no e-SAJ (TJSP) e no Meu INSS. Use SEMPRE em requerimento novo ao INSS, em ação judicial e em mandado de segurança, depois da peça pronta, e sempre que o pedido for organizar, numerar, ordenar, separar, fatiar, renomear ou preparar os documentos para protocolar, distribuir ou juntar, e sempre que a skill inicial, a peticao-previdenciaria ou outra skill de peça chegar à montagem dos anexos. Define a ordem fixa dos documentos, a regra do documento assinado por terceiro, a renomeação no Google Drive, o nome curto de cada arquivo, os limites de tamanho de cada sistema, o script de conferência e o relatório de prontidão. Não redige peça e não protocola."
 ---
 
 # Organização dos Arquivos para Protocolo
@@ -66,7 +66,7 @@ No Meu INSS, todo arquivo de 5 MB ou mais é dividido. No PJe e no e-SAJ, o arqu
 
 ## 6. Subpasta de protocolo no Google Drive
 
-Em todo requerimento novo ao INSS e em toda ação judicial, a skill cria, na pasta do cliente, uma subpasta com **todos** os arquivos do protocolo já renomeados e na ordem da seção 2: a peça final, os documentos e o cálculo do valor da causa. Os originais permanecem na pasta do cliente, intactos, e a subpasta recebe cópias. Fora desses dois casos (petição intercorrente, recurso, cumprimento de exigência), a subpasta é criada quando o pedido for organizar os arquivos.
+Em todo requerimento novo ao INSS e em toda ação judicial, inclusive mandado de segurança, a skill cria, na pasta do cliente, uma subpasta com **todos** os arquivos do protocolo já renomeados e na ordem da seção 2: a peça final, os documentos e o cálculo do valor da causa. Os originais permanecem na pasta do cliente, intactos, e a subpasta recebe cópias. Fora desses dois casos (petição intercorrente, recurso, cumprimento de exigência), a subpasta é criada quando o pedido for organizar os arquivos.
 
 1. Localize a pasta do cliente no Drive (`search_files`) e a lista de documentos definida pela skill da peça.
 2. Crie a subpasta `Protocolo <INSS, PJe ou eSAJ> - DDMMAAAA`.
@@ -75,7 +75,8 @@ Em todo requerimento novo ao INSS e em toda ação judicial, a skill cria, na pa
 5. Grave na subpasta a peça final em PDF (`00 - ...`) e o cálculo do valor da causa, quando houver.
 6. Confira legibilidade e orientação; página em branco, girada ou ilegível é corrigida antes da subida.
 7. Rode o script da seção 7 sobre a cópia local da subpasta. Arquivo reprovado é corrigido antes da entrega.
-8. Apague os arquivos temporários locais.
+8. Arquivo que o conector do Drive recusar pelo tamanho (na prática, acima de cerca de 7,5 MB em `create_file`) é entregue como anexo da mensagem, com o nome final, e o titular é informado de que ele falta na subpasta. O original que já está no Drive se copia por `copy_file`, sem esse limite.
+9. Apague os arquivos temporários locais.
 
 ## 7. Script de conferência
 
@@ -103,7 +104,7 @@ O documento que falta é informado ao titular antes do protocolo. No chat, a ent
 
 ## 10. Regras
 
-- Todo documento juntado é citado na peça, e todo documento citado na peça está na subpasta.
+- Todo documento juntado é citado na peça, e todo documento citado na peça está na subpasta. Antes da entrega, busca-se na peça cada ocorrência de "em anexo", e cada uma corresponde a um arquivo.
 - Documento que prejudica o pedido não entra; a exclusão vai para a seção "NÃO JUNTAR" do parecer da skill da peça.
 - O original na pasta do cliente não é renomeado, movido nem apagado. A subpasta recebe cópias renomeadas.
 - Não protocolar, não distribuir e não enviar mensagem.
