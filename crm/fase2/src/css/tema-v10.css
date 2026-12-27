@@ -5683,5 +5683,9 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-s
 .lc5-lugar.lc5-lista:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
 .lc5-seta{font-size:12px;opacity:.7}
 #menu-mover .mm-it.atual{font-weight:600}
+/* F1505 · pontos do PPP no gerador: a caixa marca o ponto, e os dois campos aparecem abaixo */
+.ppp-v{display:flex;flex-direction:column;gap:4px;padding:4px 0;border-top:1px solid var(--p-cinza-2)}
+.ppp-chk{display:flex;align-items:center;gap:6px;font-size:13px}
+.gd-campos:has(.ppp-v){max-height:70vh;overflow-y:auto;padding-right:4px}
 </style>
 </head>

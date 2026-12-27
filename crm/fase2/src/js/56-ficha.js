@@ -14,7 +14,7 @@ function abrirGeradorDoc(cliId, chave){
   _gd = {cliId, chave: DOCS_ESCRITORIO[chave] ? chave : DOCS_FORMACAO[0], editado:{}};
   caixa(`<div class="gd" role="dialog" aria-labelledby="gd-t">
     <h3 id="gd-t">Documentos de ${esc(c.nome||"")}</h3>
-    <div class="gd-abas" role="tablist">${[...DOCS_FORMACAO, "ata"].map(ch=>`<button type="button" role="tab" class="gd-aba" data-gd-aba="${ch}">${esc(DOCS_ESCRITORIO[ch].rot)}</button>`).join("")}</div>
+    <div class="gd-abas" role="tablist">${[...DOCS_FORMACAO, "ata", ...DOCS_PPP].map(ch=>`<button type="button" role="tab" class="gd-aba" data-gd-aba="${ch}">${esc(DOCS_ESCRITORIO[ch].rot)}</button>`).join("")}</div>
     <div class="gd-corpo"><div class="gd-campos" id="gd-campos"></div>
       <div class="gd-folha"><p class="gd-ed" id="gd-ed" hidden>A folha tem edição manual. <button type="button" class="btn-mini" onclick="gdRefazer(true)">Refazer</button> aplica o cadastro e descarta a edição.</p>
         <iframe id="gd-if" title="Prévia do documento" sandbox="allow-same-origin" srcdoc=""></iframe></div></div>
@@ -30,7 +30,7 @@ function abrirGeradorDoc(cliId, chave){
 }
 // os campos que as peças usam, com o faltante em vermelho no alto; no contrato, a espécie e o ajuste de honorários
 function gdCampos(c){
-  const v = civilDe(c), falta = faltaParaDocs(c), ks = D.casosDoCliente.get(c.id)||[], esp = especieDoContrato(c, ks);
+  const v = civilDe(c), falta = gdFalta(c), ks = D.casosDoCliente.get(c.id)||[], esp = especieDoContrato(c, ks);
   const inp = (campo, rot, val, o="") => `<label class="gd-c${!val && CAD_PRECISA.includes(campo==="logradouro" ? "endereco" : campo) ? " gd-falta" : ""}"><span>${rot}</span><input data-gd="${campo}" value="${esc(val||"")}" ${o}></label>`;
   const ec = CAD_CAMPOS.estado_civil;
   const contrato = ["contrato","termo"].includes(_gd.chave) ? `<p class="gd-esp">Espécie: <b>${esc(esp||"a definir")}</b> <span class="meio-sub">(vem do caso)</span></p>` : "";
@@ -57,8 +57,10 @@ function gdCampos(c){
     <div class="gd-par">${inp("numero","Número",v.numero, 'id="end-numero"')}${inp("complemento","Complemento",v.complemento, 'id="end-complemento"')}</div>
     <div class="gd-par">${inp("bairro","Bairro",v.bairro, 'id="end-bairro"')}${inp("cidade","Cidade",v.cidade, 'id="end-cidade"')}
       <label class="gd-c${!v.uf ? " gd-falta" : ""}"><span>UF</span><select data-gd="uf" id="end-uf"><option value="">UF</option>${UFS.map(u=>`<option${v.uf===u?" selected":""}>${u}</option>`).join("")}</select></label></div>
-    ${fase}${ajuste}${outros}${terceiro}`;
+    ${fase}${ajuste}${outros}${terceiro}${DOCS_PPP.includes(_gd.chave) ? pppCampos(c, _gd.chave) : ""}`;
 }
+// F1505 · nas abas do PPP, o que falta inclui a empresa, o vínculo e os pontos marcados
+const gdFalta = c => [...faltaParaDocs(c), ...(DOCS_PPP.includes(_gd.chave) ? pppFalta(c, _gd.chave) : [])];
 // repinta os campos e a folha da aba; a folha editada à mão só se refaz por pedido (Refazer)
 function gdRefazer(descartar){
   if(!_gd) return;
@@ -85,6 +87,7 @@ function gdLerFolha(){
 }
 async function gdGravar(campo, el){
   const c = D.cliPorId.get(_gd.cliId); if(!c) return;
+  if(campo.startsWith("ppp_")) return pppGravar(campo, el);
   if(["cep","logradouro","numero","complemento","bairro","cidade","uf"].includes(campo)) return gdEndereco();
   let v = (el.value||"").trim();
   if(campo==="ajuste"){
@@ -148,6 +151,9 @@ async function gdSaida(modo){
   gdLerFolha();
   const d = corpoDoDoc(_gd.chave, c, especieDoContrato(c, D.casosDoCliente.get(c.id)||[]));
   const ed = _gd.editado[_gd.chave], falta = faltaParaDocs(c);
+  // F1505 · a carta e a procuração do PPP não saem com lacuna: a lista do que falta vem antes
+  const fp = DOCS_PPP.includes(_gd.chave) ? pppFalta(c, _gd.chave) : [];
+  if(fp.length) return aviso(`Antes de gerar, preencha: ${fp.join(", ")}`);
   const folha = ed ? `<section>${ed.replace(/<span class="gd-(?:dado|lac)">([^<]*)<\/span>/g, "$1")}</section>` : folhaDoc(d, c);
   const titulo = `${d.rot} — ${c.nome}`;
   if(modo==="imprimir"){ janelaImpressao(titulo, folha); registrarDocGerado(c.id, [d.rot], falta); }
