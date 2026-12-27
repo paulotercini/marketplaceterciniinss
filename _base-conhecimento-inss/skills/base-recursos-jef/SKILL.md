@@ -167,7 +167,7 @@ Toda peça produzida com esta skill passa, antes da entrega, pela conferência i
 
 O recurso contra sentença do JEF de Catanduva parte dos critérios registrados na skill `base-juizo-catanduva`, porque eles indicam o fundamento que a sentença usou e o que faltou na prova.
 
-O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`. Os cinco fundamentos que obtiveram provimento em incapacidade estão em `base-juizo-catanduva/references/RECURSO-FUNDAMENTOS-ACEITOS.md`. A discordância do laudo, sozinha, não obteve.
 
 ## Três pilares
 

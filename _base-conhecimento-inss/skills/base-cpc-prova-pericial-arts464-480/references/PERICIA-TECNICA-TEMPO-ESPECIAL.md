@@ -82,9 +82,10 @@ A concordância com o julgamento antecipado enfraquece a alegação posterior de
 1. O agravo não substitui a preliminar de apelação. Em duas ações o agravo não foi conhecido, e a apelação obteve a anulação da sentença.
 2. O cerceamento exige os três requisitos da 9ª Turma e a conta do tempo com e sem o período (`base-cpc-nulidades-cerceamento`).
 3. O pedido sucessivo de mérito acompanha a preliminar, com a conta do tempo já reconhecido.
-4. PPP regular e completo enfraquece o recurso. Em uma ação o agravo foi improvido por esse motivo. Avaliar o período antes de recorrer.
-5. Nas contrarrazões ao recurso do INSS, pedir em caráter sucessivo a conversão em diligência (CPC, art. 938, § 3º) ou a perícia, para que a falha do documento da empresa não leve à improcedência.
-6. A decisão de não recorrer cabe ao titular e fica anotada no CRM com o motivo.
+4. Se a sentença já concedeu o benefício, a nulidade se limita aos períodos negados. A anulação integral deixou sem efeito, em uma ação, a aposentadoria concedida.
+5. PPP regular e completo enfraquece o recurso. Em uma ação o agravo foi improvido por esse motivo. Avaliar o período antes de recorrer.
+6. Nas contrarrazões ao recurso do INSS, pedir em caráter sucessivo a conversão em diligência (CPC, art. 938, § 3º) ou a perícia, para que a falha do documento da empresa não leve à improcedência.
+7. A decisão de não recorrer cabe ao titular e fica anotada no CRM com o motivo.
 
 **O que decidiu os agravos lidos (Onda 229, 27/12/2026).** Leitura de agravos de ações de Catanduva, de outros escritórios. A amostra indica direção.
 
