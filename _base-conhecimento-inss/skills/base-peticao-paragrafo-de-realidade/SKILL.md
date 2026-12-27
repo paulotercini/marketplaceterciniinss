@@ -13,7 +13,7 @@ A pesquisa confirma a regra (Onda 160). O julgador organiza a prova em uma hist�
 
 ## Regra de acionamento
 
-Toda petição do escritório em favor de pessoa física deve conter um Parágrafo de Realidade. Vale para petição inicial, recurso inominado, apelação, embargos de declaração, mandado de segurança, réplica, memorial e recurso ao CRPS, em qualquer benefício. Só se dispensa em peças puramente processuais sem juízo de valor sobre o direito, como juntada de documentos, pedido de dilação e ciência.
+Toda petição do escritório em favor de pessoa física deve conter um Parágrafo de Realidade. Vale para petição inicial, recurso inominado, apelação, embargos de declaração, mandado de segurança, réplica, memorial e recurso ao CRPS, em qualquer benefício. Só se dispensa em peças puramente processuais sem juízo de valor sobre o direito, como juntada de documentos, pedido de dilação e ciência. No mandado de segurança que pede a reabertura do processo administrativo, a condição pessoal entra como aposto do primeiro fato (decisão do titular de 27/12/2026, `peticao-previdenciaria/references/REDACAO-POR-ESPECIE.md`).
 
 ## Posição na peça
 
@@ -61,7 +61,7 @@ Este componente é o complemento positivo da proibição de argumentação gené
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 

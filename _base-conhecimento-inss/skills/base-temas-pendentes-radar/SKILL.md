@@ -50,6 +50,8 @@ A cada Onda de auditoria, rodar `buscar_temas` do MCP `superiores` com `previden
 
 Consulta obrigatória aos MCPs. Nenhum tema desta lista entra em peça sem `obter_tema` no MCP `superiores` e leitura no `link_oficial`. O achado nasce [NÃO CONFIRMADO] e sobe a [CONFERIDO] apenas depois da leitura na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`. Para ver como o tribunal aplica ou sobrestá, usar `buscar_decisoes_superiores` com o filtro `tema`. Protocolo completo em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
 
+**Ferramentas do `iurisprudencia` para esta skill (Onda 227).** `buscar_precedentes_stf_stj` (com `com_tese` igual a `false` para os temas pendentes) e `obter_precedente_stf_stj` trazem a tese literal, a situação atual (cancelado, sobrestado, suspensão nacional, decisão posterior) e o endereço `conferir_em`; `buscar_acordaos_stf`, `buscar_acordaos_stj` e `obter_acordao_stj` trazem o acórdão, com relatório e voto do STJ de 2021 em diante; `buscar_informativo_stj` traz o destaque e o resumo do voto desde 1998, e a peça cita o acórdão, não o Informativo. Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
+
 ## Três pilares
 
 Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

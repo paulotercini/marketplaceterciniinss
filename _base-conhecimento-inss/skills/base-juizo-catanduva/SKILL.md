@@ -26,7 +26,7 @@ Os seis arquivos se leem nesta ordem.
 
 **Alerta prévio.** O requisito que o juízo exige em cada assunto, a providência antes de ajuizar e a redação para a peça estão na `alerta-juizo-catanduva`.
 
-**Mandado de segurança.** Esta skill não se aplica ao mandado de segurança sobre a regularidade do processo no INSS (demora, reabertura, falta de motivação). A 1ª Vara de Catanduva tem, no juízo comum, competência apenas previdenciária e declina desses casos para São José do Rio Preto (Súmula 38/TRF3 e Provimentos CJF3R 74/2023 e 158/2025). Ver `ms-competencia-autoridade-coatora`, seção 2.4.
+**Mandado de segurança.** Esta skill não se aplica ao mandado de segurança sobre a regularidade do processo no INSS (demora, reabertura, falta de motivação). A 1ª Vara de Catanduva tem, no juízo comum, competência apenas previdenciária e declina desses casos para São José do Rio Preto (Súmula 38/TRF3 e Provimentos CJF3R 74/2023 e 158/2025). O escritório impetra em São Paulo, capital. Ver `ms-competencia-autoridade-coatora`, seção 2.4.
 
 ## Quem escreve
 
@@ -139,7 +139,9 @@ select id, nome, length(texto) from c order by id;
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+
+**Ferramentas do `iurisprudencia` para esta skill (Onda 227).** `buscar_comunicacoes_djen` com `tribunal` `TRF3` e `orgao` igual a `vara federal de Catanduva` atualiza o perfil do juízo, com o resultado lido do dispositivo. Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
 
 ## Três pilares
 
