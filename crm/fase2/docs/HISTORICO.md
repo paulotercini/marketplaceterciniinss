@@ -2739,3 +2739,8 @@ Exceções: explicar por inteiro quando o titular pedir explicação; confirmar 
 - Calendário: a legenda e os itens trocam o emoji do tipo por SVG calado ao leitor (icCal, 11-whatsapp.js); a cor do tipo segue.
 - Fora do escopo, por decisão do Paulo: os demais rótulos com emoji do CRM.
 - Teste: testes/cadastro/f1508.js.
+
+**F1510** (27/12/2026) · v17.18 · Listas: o filtro por pessoa segue o dono do que a linha cobra (Paulo, 27.12: "Eu altero a atribuição e deveria sumir da tela para mim, pois está com o filtro de aparecer somente as minhas")
+- Causa: o caso continuava atribuído ao Paulo e ao Marcos (atribuicoes) e o filtro usava ehDoColab (atribuição do caso ou tarefa aberta). A linha, porém, mostrava a tarefa aberta, só do Marcos, porque a tarefa cobre o "Concluir em" (F1331).
+- Regra nova (ehDaListaDe, 01-prazos.js): com item na agenda, o caso é de quem o item cobra (dono nulo = de todos); sem item, vale a F236. Aplicada ao filtro por pessoa de todas as listas de casos (04-portais.js), no computador e no celular. WhatsApp e Novidades seguem a ehDoColab.
+- Teste: f1510.js.
