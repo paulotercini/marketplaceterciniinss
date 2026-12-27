@@ -101,20 +101,31 @@ O TRF3, no CC 5008294-33.2020.4.03.0000 (Órgão Especial, Rel. Des. Fed. André
 
 CC 5015986-83.2020.4.03.0000 (TRF3, Órgão Especial). Firmou que a faculdade do art. 109, §2º, CF se aplica ao mandado de segurança, cabendo ao impetrante a escolha entre o foro do seu domicílio e o da sede da autoridade coatora.
 
-### 2.4. Onde impetrar, conferido em 26/12/2026 (Onda 225)
+### 2.4. Onde impetrar, conferido em 27/12/2026 (Onda 228)
 
 A escolha do foro é do titular. Antes dela, define-se a matéria pela Súmula 38/TRF3 [CONFERIDO na página oficial de súmulas].
 
 > Ausente controvérsia a respeito dos requisitos para a concessão ou revisão de benefício da seguridade social, cumpre à unidade judiciária com competência cível o julgamento de demanda que verse sobre a regularidade de processo administrativo previdenciário.
 
-| Pedido | Monte Alto e região |
-|---|---|
-| Regularidade do processo no INSS (demora, reabertura, falta de motivação, documento ignorado) | Varas Federais de **São José do Rio Preto**. A 1ª Vara de Catanduva tem, no juízo comum, competência apenas previdenciária (Provimento CJF3R 74/2023, arts. 3º e 4º, e Anexo I do Provimento CJF3R 158/2025) e declina desses mandados de segurança |
-| Requisito do benefício em discussão | 1ª Vara Federal de **Catanduva** |
+| Situação | Matéria | Foro para Monte Alto e região |
+|---|---|---|
+| Demora, sem decisão do INSS | cível | vara cível de **São Paulo**, capital |
+| Reabertura, quando o INSS **negou requisito sem examinar a prova** | previdenciária (decisão do titular de 27/12/2026) | vara previdenciária de **São Paulo**, capital |
+| Reabertura por vício formal, sem requisito negado | cível, pela Súmula 38 | vara cível de **São Paulo**, com o risco descrito abaixo |
+| Requisito do benefício em discussão | previdenciária | 1ª Vara Federal de **Catanduva** ou previdenciária de São Paulo |
 
-**São Paulo, capital.** O impetrante domiciliado no interior pode impetrar na capital do Estado, qualquer que seja a sede da autoridade (art. 109, § 2º, da CF, Tema 374/STF e Súmula 689/STF). Nesse sentido, o CC 5029675-87.2026.4.03.0000 (TRF3, 3ª Seção, decisão monocrática, publicada em 17/12/2026) [CONFERIDO no DJEN], que tratou de vara previdenciária, com o prazo recursal a conferir. O risco está na divisão interna da capital, porque há varas cíveis que julgam o pedido de reabertura e outras que o remetem às previdenciárias (levantamento no DJEN de 26/12/2026, a repetir antes do ajuizamento) [NÃO CONFIRMADO por leitura integral]. Outro foro do Estado, fora do domicílio e da capital, não é opção.
+**Por que São Paulo.** O impetrante do interior pode impetrar na capital do Estado, qualquer que seja a sede da autoridade (art. 109, § 2º, da CF, Temas 374 e 1.277/STF). Nesse sentido, em vara previdenciária, o CC 5029675-87.2026.4.03.0000 (TRF3, 3ª Seção, decisão monocrática, DJEN 17/12/2026) e, em vara cível, o CC 5029668-95.2026.4.03.0000 (2ª Seção, decisão monocrática, 11/12/2026) [CONFERIDOS no DJEN]. A alternativa cível do domicílio é São José do Rio Preto, que o titular evita pela demora. A 1ª Vara de Catanduva declina dos casos cíveis (Provimentos CJF3R 74/2023, arts. 3º e 4º, e 158/2025, Anexo I). Outro foro do Estado, fora do domicílio e da capital, não é opção.
 
-Para Matão, Araraquara, Jaboticabal e Guariba, a divisão entre cível e previdenciário na subseção não foi conferida. Você deve verificar isso no provimento vigente antes de indicar a vara.
+**Reabertura, cível ou previdenciária.** O Órgão Especial do TRF3 está dividido [CONFERIDO no DJEN].
+
+- **Previdenciária.** CC 5013057-67.2026.4.03.0000 (documentos relevantes não apreciados, 08/10/2026, 11 a 5) e CC 5030451-87.2026.4.03.0000 (tempo de professor não computado, DJEN 03/12/2026, 14 a 3).
+- **Cível.** CC 5032880-32.2023.4.03.0000 (falta de decisão motivada, 20/05/2024) e CC 5012772-74.2026.4.03.0000 (14/09/2026, 12 a 5).
+
+A peça diz por que a matéria é previdenciária: o INSS negou o requisito sem examinar a prova dele, e a controvérsia que a Súmula 38 pressupõe ausente existe. Os julgados citados no mérito são da 3ª Seção ou das suas Turmas. Na escolha cível, são das Turmas cíveis.
+
+**Divisão interna da capital** (DJEN, 26/12/2026, a repetir antes do ajuizamento). Entre as varas cíveis, a 26ª e a 21ª julgam a reabertura, e a 6ª, a 10ª e a 13ª a remetem às previdenciárias. A escolha do foro não se altera depois da distribuição.
+
+Para Matão, Araraquara, Jaboticabal e Guariba, a opção pela capital é a mesma. A divisão entre cível e previdenciário na subseção local não foi conferida. Você deve verificar isso no provimento vigente antes de indicar a vara local.
 
 ## 3. Competência Material
 
@@ -126,7 +137,7 @@ Essa distinção é relevante especialmente em São Paulo, onde há varas especi
 
 ### 3.2. MS discutindo mérito do benefício
 
-Se o MS discute o mérito (ex. indeferimento ilegal de benefício, revisão de RMI), a competência é da **Vara Previdenciária**. Essa situação é distinta do MS por demora/omissão.
+Se o MS discute o mérito (ex. indeferimento ilegal de benefício, revisão de RMI), a competência é da **Vara Previdenciária**. Essa situação é distinta do MS por demora/omissão. A reabertura do processo depois de indeferimento por falta de requisito, sem exame da prova, segue a seção 2.4.
 
 ## 4. Estrutura das CEABs
 
@@ -187,21 +198,23 @@ CEAB de Manutenção é a que processa revisões e manutenção de benefícios j
 
 Antes de impetrar qualquer MS contra o INSS, verificar obrigatoriamente no Meu INSS a situação atualizada do processo administrativo.
 
-1. Identificar se o processo está na APS local, na CEAB, no CRPS (Junta de Recursos ou Câmara de Julgamento), ou retornou ao INSS para cumprimento.
+1. Identificar se o processo está na APS local, na CEAB, no CRPS (Junta de Recursos ou Câmara de Julgamento), ou retornou ao INSS para cumprimento. Confirmar que não há recurso ao CRPS interposto (`mandado-seguranca-previdenciario`, seção 3.7).
 
 2. Conforme a fase, definir a autoridade coatora nos termos das regras acima.
 
 3. Definir a competência territorial (foro do domicílio ou sede da autoridade coatora).
 
-4. Definir a competência material pela Súmula 38/TRF3 (vara cível para a regularidade do processo administrativo, vara previdenciária para o requisito do benefício) e a subseção pela seção 2.4.
+4. Definir a competência material pela Súmula 38/TRF3 e pelo quadro da seção 2.4, que também indica o foro.
 
 5. Identificar a pessoa jurídica interessada (INSS ou União Federal) e a representação judicial correspondente (PGF/PRF ou PGU/PRU).
 
 6. Incluir print do Meu INSS como prova pré-constituída demonstrando a fase atual do processo.
 
+7. Conferir se a autoridade cadastrada no PJe é a mesma da peça. Divergência entre o cadastro e a inicial já gerou ordem de emenda.
+
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Três pilares
 

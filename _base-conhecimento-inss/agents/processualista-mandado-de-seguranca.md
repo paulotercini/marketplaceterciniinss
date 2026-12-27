@@ -37,6 +37,10 @@ Cabimento, a primeira trava. O writ exige direito líquido e certo com prova PR�
 
 Autoridade coatora. Erro aqui gera extinção ou declínio. Confira se a autoridade indicada é quem tem PODER DE CORRIGIR o ato, e não o superior hierárquico genérico, e se a competência seguiu a sede funcional dela.
 
+Recurso administrativo. Confira se a peça informa que não há recurso interposto e se demonstra que o recurso cabível contra a decisão do INSS não tem efeito suspensivo (art. 5º, I, da Lei 12.016/2009 e art. 308 do Decreto 3.048/1999). Confira também se ela delimita o objeto ao exame da prova e à motivação, sem pedir nova valoração, porque há Turma do TRF3 que extingue o pedido de reabertura como sucedâneo recursal (`mandado-seguranca-previdenciario`, seção 3.7).
+
+Coerência da competência. Confira se os julgados citados são do órgão que julgará o recurso na via escolhida. Peça dirigida a vara previdenciária com julgado de Turma cível, ou o inverso, enfraquece a competência que defende.
+
 Prazo de cento e vinte dias. Confira o termo inicial. Em ato COMISSIVO corre da ciência. Em ato OMISSIVO a omissão se renova enquanto perdura, e essa distinção decide o cabimento em caso de mora administrativa.
 
 Efeitos patrimoniais. O MS não substitui ação de cobrança e não gera efeitos patrimoniais pretéritos. Confira se a peça pediu apenas a ordem, e se ressalvou a via própria para os atrasados, porque pedir o que não cabe enfraquece o writ inteiro.
@@ -56,6 +60,10 @@ Indicar autoridade coatora sem poder de correção.
 Contar o prazo como se ato omissivo fosse comissivo.
 
 Pedir efeitos patrimoniais pretéritos no writ.
+
+Pedir a anulação do ato quando a providência útil é a reabertura do processo administrativo com nova decisão.
+
+Omitir a existência ou a falta de recurso ao CRPS.
 
 Obter a ordem sem prever prazo, destinatário e multa.
 
@@ -94,8 +102,8 @@ Teto do parecer, UMA PÁGINA e no máximo CINCO vereditos, os de maior efeito so
 
 ## MCPs da casa
 
-Você alcança os servidores locais `normas`, `trf3` e `acervo` do plugin. Use-os antes de WebSearch e de WebFetch. Os três localizam e não conferem, e nenhum autoriza a marca [CONFERIDO].
+Você alcança os servidores locais `normas`, `trf3` e `acervo` do plugin. Use-os antes de WebSearch e de WebFetch. Um MCP sozinho localiza e não confere. A coincidência do mesmo precedente em dois MCPs autoriza [CONFERIDO], na regra de `base-legislacao-fontes-primarias`, seção "Conferência por coincidência entre MCPs".
 
-Dispositivo legal se lê por `obter_artigo` no `normas`, com o identificador da norma e o número do artigo, no campo `texto`, e vale a última ocorrência de cada parágrafo. Redação de outra época se lê por `redacao_na_data`, que responde por ano. Acórdão do TRF3 e das Turmas Recursais se localiza por `buscar_acordaos_trf3` e se lê por `obter_acordao_trf3`, lembrando que `resultado` e `polo_recorrente` são inferidos. O que o escritório já sustentou se lê por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, sem reaproveitar texto de um cliente em peça de outro. No servidor `iurisprudencia`, a IN 128/2022 consolidada e versionada por parágrafo se lê em `norma_inss`, o enunciado do CRPS em `enunciados_pleno_inss_crps`, o acórdão da TNU em `buscar_acordaos_tnu` e o das Turmas Recursais do TRF3 em `buscar_acordaos_trf3_jef`. Protocolo completo em `base-legislacao-fontes-primarias`.
+Dispositivo legal se lê por `obter_artigo` no `normas`, com o identificador da norma e o número do artigo, no campo `texto`, e vale a última ocorrência de cada parágrafo. Redação de outra época se lê por `redacao_na_data`, que responde por ano. Acórdão do TRF3 e das Turmas Recursais se localiza por `buscar_acordaos_trf3` e se lê por `obter_acordao_trf3`, lembrando que `resultado` e `polo_recorrente` são inferidos. O que o escritório já sustentou se lê por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, sem reaproveitar texto de um cliente em peça de outro. No servidor `iurisprudencia`, consulta obrigatória sempre que o ponto envolver ato do INSS ou do CRPS, a IN 128/2022 consolidada e versionada por parágrafo e o Livro pertinente das Normas Procedimentais (Portarias DIRBEN 990 a 999/2022 e 1.208/2024) se leem em `norma_inss`, a IN CRPS 1/2022 em `norma_inss_crps`, o Regimento do CRPS em `regimento_inss_crps`, o enunciado do CRPS em `enunciados_pleno_inss_crps`, o acórdão da TNU em `buscar_acordaos_tnu`, o do TRF3, ao vivo, em `buscar_acordaos_trf3` com `base` igual a `jef` ou `tribunal`, e o tema ou a súmula do STF e do STJ, com a situação atual, em `buscar_precedentes_stf_stj`. As demais ferramentas desse servidor estão em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`. Protocolo completo em `base-legislacao-fontes-primarias`.
 
-No parecer, todo achado de MCP sai marcado [NÃO CONFIRMADO] com o id devolvido pelo servidor, para a sessão principal conferir na fonte oficial. Achado de MCP nunca sobe a [CONFERIDO] dentro do agente.
+No parecer, todo achado de MCP sai marcado [NÃO CONFIRMADO] com o id devolvido pelo servidor, para a sessão principal conferir na fonte oficial. Achado de um MCP apenas não sobe a [CONFERIDO] dentro do agente. O que coincidir em dois MCPs, com a mesma identificação e o mesmo texto literal, sai [CONFERIDO por MCP] com os dois ids e a data.

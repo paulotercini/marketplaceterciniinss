@@ -100,7 +100,9 @@ O agente `revisor-cadeia-do-pedido` confere se a peça seguiu o plano, e o `julg
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` nos passos 1, 3 e 4. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas e a forma de uso estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` nos passos 1, 3 e 4. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas e a forma de uso estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+
+**Caso travado (Onda 227).** O caso travado, com o TRF3 e a TNU contrários, divididos ou omissos, exige a pesquisa no TRF4 (`buscar_acordaos_trf4`, bases `tribunal` e `jef`), com o acórdão citado como persuasivo de outra Região e, quando couber, como paradigma de divergência; regra em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
 
 ## Três pilares
 

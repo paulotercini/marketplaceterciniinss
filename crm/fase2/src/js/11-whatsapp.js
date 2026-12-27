@@ -1240,6 +1240,8 @@ const TIPOS_CAL = {
   // F236 · o atendimento presencial da agenda de quarta
   atend:   {cor:"#0E5C58", fundo:"#E6F0EF", icone:"🤝", nome:"Atendimento presencial"},
 };
+// F1508 · o ícone do tipo sai em SVG e calado para o leitor de tela, que antes lia o nome do emoji antes de cada item
+const icCal = e => `<span class="cal-ic" aria-hidden="true">${svgIc(e, 13) || ""}</span>`;
 let calMes = null;                              // "AAAA-MM"; nulo = mês de hoje
 function mesAtual(){ return calMes || hoje().slice(0,7); }
 function itensDoCalendario(){
@@ -1317,7 +1319,7 @@ function itemCal(i, fixo){
   const t=TIPOS_CAL[i.tipo], arr = !fixo && calVisao==="mes" && (i.mov || i.pz) ? _calIt.push(i)-1 : -1;
   return `<div class="cal-it${arr>=0?" cal-arr":""}" style="background:${t.fundo};border-left-color:${t.cor}"
     ${i.cliId?`data-cli="${i.cliId}"`:""}${arr>=0?` draggable="true" data-ci="${arr}"`:""} title="${esc(t.nome)}: ${esc(i.texto)}${arr>=0?(i.mov?" · arraste a outro dia para mudar a data":" · arraste para abrir o prazo"):""}">
-    ${t.icone} ${i.hora?`<b>${i.hora}</b> `:""}${esc(i.texto)}</div>`;
+    ${icCal(t.icone)}${i.hora?`<b>${i.hora}</b> `:""}${esc(i.texto)}</div>`;
 }
 // F1346 · o +N abre, ancorada ao dia, a janela com todos os itens dele; clicar no item abre a ficha, como na grade
 function verDiaCal(iso, bt){
@@ -1353,7 +1355,7 @@ function renderCalendario(){
 
   const legenda=Object.entries(TIPOS_CAL).map(([id,t])=>
     `<button class="cal-leg ${calFiltro===id?"on":""}" onclick="filtrarCal('${id}')"
-      title="ver só ${esc(t.nome.toLowerCase())}"><i style="background:${t.cor}"></i>${t.icone} ${t.nome}</button>`).join("")
+      title="ver só ${esc(t.nome.toLowerCase())}"><i style="background:${t.cor}"></i>${icCal(t.icone)}${t.nome}</button>`).join("")
     + (calFiltro?`<button class="cal-leg limpar" onclick="filtrarCal('${calFiltro}')" title="✕ ver tudo"><span aria-hidden="true">✕ Tudo</span><span class="sr-only">✕ ver tudo</span></button>`:"");
   const abas=[["hoje","Hoje"],["3dias","3 dias"],["mes","Mês"]].map(([v,r])=>
     `<button type="button" role="tab" aria-selected="${calVisao===v}" class="${calVisao===v?"on":""}" onclick="irVisaoCal('${v}')">${r}</button>`).join("");

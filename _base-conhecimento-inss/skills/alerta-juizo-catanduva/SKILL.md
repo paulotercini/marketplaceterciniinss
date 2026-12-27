@@ -44,7 +44,7 @@ Peça o LTCAT antes de ajuizar em qualquer destas situações.
 4. PPP sem responsável técnico, sem o nível do agente ou com datas ou lotação divergentes.
 5. Contribuinte individual, que não tem empregador a emitir o PPP. O juízo reconheceu período com LTCAT e ruído medido.
 
-**Ordem das providências.** Pedir à empresa a retificação do PPP e a cópia do LTCAT, por escrito e com prova do recebimento. Levar os dois ao INSS em requerimento, novo se o anterior já terminou. Ajuizar depois. Quando a empresa se recusa, a prova da recusa acompanha a inicial, que requer o ofício à empregadora, único meio de instrução que o juízo costuma deferir. A discussão sobre o conteúdo do PPP o juízo remete à Justiça do Trabalho.
+**Ordem das providências.** Pedir à empresa a retificação do PPP e a cópia do LTCAT, por escrito, com o campo e o período de cada falha e com prova do recebimento (`retificacao-ppp/references/ENVIO-E-PROVA.md`). Mensagens antigas e genéricas não bastaram ao juízo. Levar os dois ao INSS em requerimento, novo se o anterior já terminou. Ajuizar depois. Quando a empresa se recusa, a prova da recusa acompanha a inicial, que requer o ofício à empregadora, único meio de instrução que o juízo costuma deferir. A discussão sobre o conteúdo do PPP o juízo remete à Justiça do Trabalho, pela ação de `base-rt-ajuizamento-vinculo-previdenciario/references/ACAO-RETIFICACAO-PPP.md`, proposta antes da ação previdenciária.
 
 **Efeito de ajuizar sem o documento.** O período é negado por falta de prova, ou o capítulo é extinto quando o INSS pediu o documento em exigência e ele não foi entregue. O LTCAT juntado apenas em juízo, quando admitido, leva os efeitos financeiros à citação. Em um caso, a 9ª Turma do TRF3 reformou a extinção parcial, porque "a apresentação, na via judicial, de documento de atividade especial não apresentado no procedimento administrativo não caracteriza falta de interesse de agir". O julgado serve ao recurso, e não à decisão de ajuizar sem o documento.
 
@@ -58,7 +58,7 @@ Localize o assunto e leia a seção correspondente em `references/ALERTAS-REQUER
 |---|---|---|
 | Requerimento, exigência e formulário do Meu INSS | Mesmos períodos e provas no INSS e em juízo; campos "especial" e "rural" assinalados | 1 |
 | Ruído, calor, químico, biológico, EPI e categoria | Técnica, nível, componente e eficácia do EPI conferidos no PPP | 2 |
-| Empresa encerrada e perícia técnica | Tentativa provada com os sócios e tarefas descritas | 3 |
+| Empresa encerrada e perícia técnica | Tentativa provada junto à empresa ou aos sócios, falha do PPP por período e tarefas descritas | 3 |
 | Reafirmação da DER | Pedido expresso e contribuição no valor mínimo | 4 |
 | Incapacidade, DII e falta à perícia | Relatório datado do dia da DCB; ausência à perícia faz coisa julgada | 5 |
 | Acréscimo de 25% | Requerimento próprio e espécie por incapacidade permanente | 6 |
@@ -85,7 +85,9 @@ O levantamento reúne sentenças de 26/12/2025 a 26/12/2026. As contagens abrang
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+
+**Ferramentas do `iurisprudencia` para esta skill (Onda 227).** `buscar_comunicacoes_djen` com `tribunal` `TRF3` e `orgao` igual a `vara federal de Catanduva` confere se o alerta continua atual. Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
 
 ## Três pilares
 

@@ -2733,3 +2733,9 @@ Exceções: explicar por inteiro quando o titular pedir explicação; confirmar 
 - Qualificação sem RG (F23), embora o modelo Word o traga. O e-mail do escritório na carta vem de advogados_dados.EMAIL_ESCRITORIO; sem ele, a resposta vai ao endereço do rodapé.
 - A empresa vem do CNIS carregado (pedido do Paulo, 27.12, 14h33): a lista mostra os vínculos de empregado com CNPJ, os de exposição informada (IEAN) primeiro, e a escolha preenche razão social, CNPJ, admissão e saída. Sem data de fim, "até hoje" apenas com remuneração nos últimos 3 meses; sem ela, a saída fica em branco, com aviso para conferir na CTPS. Sem CNIS, preenche-se à mão.
 - Teste: f1505.js (14).
+## F1508 · Geral: ícone no lugar do emoji no menu lateral e no Calendário (27.12.2026, v17.16)
+- Pedido do Paulo ("ícones", 27.12), a partir do vídeo dos 11 indícios de sistema feito por IA: emoji no lugar de ícone faz o leitor de tela ler o nome do desenho.
+- Menu lateral: Contatos, Marcos, Pagamentos, Manuais, Checagem manual, Tabela, Portais e Movidos no CRM ganham SVG em SVG_MENU (01-prazos.js); o rótulo com emoji segue como fonte de verdade.
+- Calendário: a legenda e os itens trocam o emoji do tipo por SVG calado ao leitor (icCal, 11-whatsapp.js); a cor do tipo segue.
+- Fora do escopo, por decisão do Paulo: os demais rótulos com emoji do CRM.
+- Teste: testes/cadastro/f1508.js.

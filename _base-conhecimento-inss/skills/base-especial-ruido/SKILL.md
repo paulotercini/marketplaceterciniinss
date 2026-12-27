@@ -72,6 +72,18 @@ A Nota registra ainda, conforme as fontes consultadas, que expressões genérica
 
 Rigor de fonte (conferência de 30/07/2026). A EXISTÊNCIA e o TEOR da Nota estão confirmados por fontes secundárias especializadas convergentes, entre elas a análise publicada por Adriane Bramante, referência nacional em aposentadoria especial. A ÍNTEGRA do documento não foi localizada em repositório público da AGU nesta rodada. Em peça, citar a Nota pelo número completo com a aprovação pelo Despacho 00301/2025, e requerer, quando útil, que o INSS junte a íntegra aos autos (o documento vincula a administração e está em poder dela). Pendência de manutenção, obter a íntegra quando disponível e promover esta tese a fonte primária conferida.
 
+### Tese 7. PPP com "dosimetria" sem a norma, por instância (Onda 229)
+
+A palavra "dosimetria" sem a NHO-01 ou a NR-15 tem efeito diferente em cada via, no período posterior a 18/11/2003.
+
+| Via | Efeito | Medida |
+|---|---|---|
+| JEF e Turmas Recursais | Não basta (Tema 317/TNU) | Corrigir o PPP antes do requerimento |
+| Juízo de Catanduva | Recusou "dosimetria" e "leitura instantânea"; aceitou "NR-15, Anexo I" | Corrigir o PPP ou juntar o LTCAT |
+| TRF3 | Julgados de 2026 da 8ª, da 9ª e da 10ª Turmas aceitaram a medição sem o NEN | Recorrer, se a correção não foi possível, com pesquisa do acórdão atual |
+
+A correção extrajudicial vem primeiro (`retificacao-ppp/references/ENVIO-E-PROVA.md`). O LTCAT que indica a norma supre a omissão do PPP (Tema 174/TNU). Antes de pedir a correção, conferir o nível da época, porque a norma não resolve ruído inferior ao limite, e a omissão de outro agente da função.
+
 ## Regras rígidas de redação
 
 Primeiro, dois-pontos só antes de citação literal ou de enumeração, nunca antes de miniconclusão (Onda 163).
@@ -84,7 +96,9 @@ Quarto, proibido transferir para o segurado o ônus de provar que o EPI não foi
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+
+**Ferramentas do `iurisprudencia` para esta skill (Onda 227).** `enquadramento_tempo_especial_inss` traz o item do decreto pela data da atividade, com a redação daquele dia; `validade_ca_epi_mte` diz, dia a dia, se o CA do EPI anotado no PPP estava válido; `ocupacao_cbo` e `agentes_nocivos_cbo` indicam os agentes que a ocupação sugere e a categoria profissional até 28/04/1995; `localizar_prova_emprestada_djen` acha, pela empresa e pelo cargo, processos em que o LTCAT, o PPP ou a perícia dela já foram discutidos, com `TJSP` em `tribunais_estaduais`. CA vencido não prova sozinho a ineficácia do EPI, e indício de agente não prova a exposição. Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
 
 ## Integração com outras skills
 

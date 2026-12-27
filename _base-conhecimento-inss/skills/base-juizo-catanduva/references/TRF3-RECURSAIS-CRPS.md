@@ -17,8 +17,8 @@ A pesquisa foi feita por amostra, principalmente em ementas de 2026, no MCP `trf
 | Tema | Juízo | TRF3 (Vara) | Turmas Recursais (JEF) | CRPS |
 |---|---|---|---|---|
 | Formulário sem "especial" ou "rural" | Extingue | 7ª, 8ª e 10ª admitem documento novo, com efeito no termo inicial; 9ª extinguiu dois casos sem documentação mínima | 3ª, 8ª, 11ª e 14ª confirmam a extinção; a 1ª a afasta com documentos no INSS e contestação de mérito | Não se aplica |
-| Perícia técnica | Indefere em regra | **7ª a 10ª anulam por cerceamento** (empresa inativa, omissa, PPP contraditório); similaridade admitida | Não pesquisado | Não se aplica |
-| LTCAT | Exige se o PPP omite dado | Não pesquisado | Não pesquisado | **PPP basta**, salvo dúvida (Enunciado 11) |
+| Perícia técnica | Indefere em regra | **7ª a 10ª anulam por cerceamento** (empresa inativa, omissa, PPP contraditório); similaridade admitida. Exige-se prova da tentativa junto à empresa e impugnação específica do PPP. No agravo, a 7ª e a 10ª conhecem, e a 9ª não | Não pesquisado | Não se aplica |
+| LTCAT | Exige se o PPP omite dado | 7ª mandou oficiar pelos laudos quando o PPP citava químico sem especificar (um agravo); 10ª mandou oficiar por novo PPP quando havia dois valores de ruído (uma apelação) | Não pesquisado | **PPP basta**, salvo dúvida (Enunciado 11) |
 | Ruído sem NHO-01 ou NR-15 | Nega depois de 18/11/2003 | **9ª e 10ª aceitam metodologia diversa** | 2ª, 11ª e 14ª exigem a norma (Tema 317/TNU) | **Até 31/12/2003, aceita decibelímetro, dosímetro ou medição pontual** (Enunciado 13); depois, exige NEN da NHO-01 |
 | Óleos, graxas e hidrocarbonetos genéricos | Nega | **7ª, 9ª e 10ª reconhecem, sem medição** | Não pesquisado | Exige identificar o agente |
 | EPI eficaz | Afasta o direito, salvo exceções | Irrelevante para cancerígeno até 30/06/2020; 7ª, não elimina o risco biológico | Não pesquisado | **Não afasta cancerígeno nem ruído**; irrelevante antes de 03/12/1998 (Enunciado 12) |
@@ -36,9 +36,14 @@ A pesquisa foi feita por amostra, principalmente em ementas de 2026, no MCP `trf
 | Concomitantes | Aceita | 7ª a 10ª aplicam o Tema 1070/STJ; a 10ª afasta a coisa julgada da concessão | Não pesquisado | Não pesquisado |
 | Isenção de IR com doença controlada | Exige prova atual | Não pesquisado | **13ª e 14ª dispensam o sintoma atual** (Súmula 627/STJ); 11ª concede desde o diagnóstico | Não se aplica |
 | Restituição acima do teto | Aceita | Não pesquisado | 1ª, 13ª e 15ª dispensam requerimento; **4ª e 8ª exigem prova do desconto mês a mês, e o CNIS sozinho não basta** | Não se aplica |
-| Gratuidade | Revoga perto de R$ 4.000 | Julgados nos dois sentidos | 14ª nega acima de 40% do teto | Não se aplica |
+| PPP corrigido apresentado apenas em juízo | Efeitos da juntada ou da citação; extingue se o período não foi levado ao INSS | 10ª fixou os efeitos na citação (um acórdão) | 11ª recusou o documento (um acórdão) | Não se aplica |
+| Gratuidade | Revoga perto de R$ 4.000 ou sem resposta à impugnação do INSS; concede em parte e deixa os honorários do perito com o autor | Julgados nos dois sentidos | 14ª nega acima de 40% do teto | Não se aplica |
 
 A negativa por critério objetivo de renda contraria o Tema 1178/STJ.
+
+## Recurso
+
+Os fundamentos aceitos e recusados no segundo grau, com as causas das nossas derrotas, estão em `RECURSO-FUNDAMENTOS-ACEITOS.md`.
 
 ## Escolha da via
 

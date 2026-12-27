@@ -1,6 +1,6 @@
 ---
 name: base-rt-ajuizamento-vinculo-previdenciario
-description: "Ajuizamento de reclamatória trabalhista para reconhecimento de vínculo com fins previdenciários. Use SEMPRE que mencionar ajuizar RT para aposentadoria ou para o INSS, vínculo sem registro em CTPS, período de 1991 a 1997 sem CTPS, imprescritibilidade do reconhecimento de vínculo, art. 11 §1º CLT, prescrição bienal e quinquenal, anotação de CTPS por sentença, contribuição previdenciária decorrente de RT, Súmula 368 TST, Súmulas Vinculantes 8 e 53 STF, art. 34 e art. 125-A da Lei 8.213, regime de caixa, regime de competência, marco de 04/03/2009, fato gerador da contribuição, liquidação de sentença trabalhista, e na consulta prévia sobre a viabilidade da RT como prova previdenciária. NÃO use para RT já ajuizada ou com sentença em uso como prova (base-reclamatoria-trabalhista-prova-previdenciaria) nem para execução de contribuições já constituídas."
+description: "Ajuizamento de reclamatória trabalhista para reconhecimento de vínculo ou retificação de PPP com fins previdenciários. Use SEMPRE que mencionar ação trabalhista para corrigir ou obter PPP, ajuizar RT para aposentadoria ou para o INSS, vínculo sem registro em CTPS, período de 1991 a 1997 sem CTPS, imprescritibilidade do reconhecimento de vínculo, art. 11 §1º CLT, prescrição bienal e quinquenal, anotação de CTPS por sentença, contribuição previdenciária decorrente de RT, Súmula 368 TST, Súmulas Vinculantes 8 e 53 STF, art. 34 e art. 125-A da Lei 8.213, regime de caixa, regime de competência, marco de 04/03/2009, fato gerador da contribuição, liquidação de sentença trabalhista, e na consulta prévia sobre a viabilidade da RT como prova previdenciária. NÃO use para RT já ajuizada ou com sentença em uso como prova (base-reclamatoria-trabalhista-prova-previdenciaria) nem para execução de contribuições já constituídas."
 ---
 
 # Ajuizamento de Reclamatória Trabalhista para Fins Previdenciários
@@ -252,6 +252,10 @@ Cuidados próprios. Atentar à prescrição bienal e quinquenal do art. 7º, XXI
 
 Acionar `base-limbo-previdenciario-tema300` para o roteiro probatório completo e a resposta às objeções do INSS já apresentadas nos autos.
 
+## AÇÃO PARA RETIFICAR O PPP (Onda 229)
+
+O vínculo está registrado, e a empresa omite ou erra dado do PPP que decide o tempo especial. A ação cabe depois da recusa ou da falta de resposta ao pedido escrito, com prova do recebimento, e a pretensão é imprescritível (Tema 132/TST). Não cabe quando a função não tem agente nocivo identificado, porque o laudo contrário passa a ser prova contra o segurado. Se falta apenas a norma do ruído, pede-se antes o LTCAT à empresa. Cabimento, documentos, pedidos, quesitos e efeito previdenciário em `references/ACAO-RETIFICACAO-PPP.md`.
+
 ## ALERTA OPERACIONAL FINAL
 
 Esta skill é especialmente útil para clientes que descobrem tardiamente a necessidade do tempo previdenciário para aposentadoria. O ajuizamento da RT deve sempre ser cuidadosamente avaliado contra o custo-benefício, incluindo.
@@ -265,7 +269,7 @@ Postura pró-segurado exclusiva. Toda análise deve favorecer a maximização do
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Três pilares
 
