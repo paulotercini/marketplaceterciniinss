@@ -2726,7 +2726,7 @@ Exceções: explicar por inteiro quando o titular pedir explicação; confirmar 
 - As repetidas de fusões anteriores permanecem no banco: a mudança impede apenas as novas.
 - Teste: test_fusao_nao_repete_anotacao_do_todo (test_crm_fase2.py).
 
-**F1505** (27/12/2026) · Ficha: carta de retificação do PPP e procuração para PPP e LTCAT no gerador de documentos (etapa 1)
+## F1505 · Ficha: carta de retificação do PPP e procuração para PPP e LTCAT no gerador de documentos (etapa 1) (27.12.2026, v17.17)
 - Pedido do Paulo (27.12): na área dos documentos que o cliente assina, a solicitação de retificação do PPP com entrega do LTCAT e a procuração específica, pelos modelos Word do escritório.
 - Duas abas novas no gerador (62-ficha.js): campos da empresa e do vínculo, e os oito pontos do PPP com o pedido "conforme o laudo"; tudo grava em clientes.campos.ppp, com Desfazer.
 - A folha não sai com lacuna: Imprimir, Guardar e WhatsApp listam o que falta antes de gerar. Os pontos marcados saem em tabela; a metodologia do ruído entra apenas com ponto de ruído; as seções se numeram pelo que entra.
