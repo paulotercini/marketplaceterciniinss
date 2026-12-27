@@ -37,6 +37,10 @@ Cabimento, a primeira trava. O writ exige direito líquido e certo com prova PR�
 
 Autoridade coatora. Erro aqui gera extinção ou declínio. Confira se a autoridade indicada é quem tem PODER DE CORRIGIR o ato, e não o superior hierárquico genérico, e se a competência seguiu a sede funcional dela.
 
+Recurso administrativo. Confira se a peça informa que não há recurso interposto e se demonstra que o recurso cabível contra a decisão do INSS não tem efeito suspensivo (art. 5º, I, da Lei 12.016/2009 e art. 308 do Decreto 3.048/1999). Confira também se ela delimita o objeto ao exame da prova e à motivação, sem pedir nova valoração, porque há Turma do TRF3 que extingue o pedido de reabertura como sucedâneo recursal (`mandado-seguranca-previdenciario`, seção 3.7).
+
+Coerência da competência. Confira se os julgados citados são do órgão que julgará o recurso na via escolhida. Peça dirigida a vara previdenciária com julgado de Turma cível, ou o inverso, enfraquece a competência que defende.
+
 Prazo de cento e vinte dias. Confira o termo inicial. Em ato COMISSIVO corre da ciência. Em ato OMISSIVO a omissão se renova enquanto perdura, e essa distinção decide o cabimento em caso de mora administrativa.
 
 Efeitos patrimoniais. O MS não substitui ação de cobrança e não gera efeitos patrimoniais pretéritos. Confira se a peça pediu apenas a ordem, e se ressalvou a via própria para os atrasados, porque pedir o que não cabe enfraquece o writ inteiro.
@@ -56,6 +60,10 @@ Indicar autoridade coatora sem poder de correção.
 Contar o prazo como se ato omissivo fosse comissivo.
 
 Pedir efeitos patrimoniais pretéritos no writ.
+
+Pedir a anulação do ato quando a providência útil é a reabertura do processo administrativo com nova decisão.
+
+Omitir a existência ou a falta de recurso ao CRPS.
 
 Obter a ordem sem prever prazo, destinatário e multa.
 

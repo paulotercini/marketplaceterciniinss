@@ -26,7 +26,7 @@ Os seis arquivos se leem nesta ordem.
 
 **Alerta prévio.** O requisito que o juízo exige em cada assunto, a providência antes de ajuizar e a redação para a peça estão na `alerta-juizo-catanduva`.
 
-**Mandado de segurança.** Esta skill não se aplica ao mandado de segurança sobre a regularidade do processo no INSS (demora, reabertura, falta de motivação). A 1ª Vara de Catanduva tem, no juízo comum, competência apenas previdenciária e declina desses casos para São José do Rio Preto (Súmula 38/TRF3 e Provimentos CJF3R 74/2023 e 158/2025). Ver `ms-competencia-autoridade-coatora`, seção 2.4.
+**Mandado de segurança.** Esta skill não se aplica ao mandado de segurança sobre a regularidade do processo no INSS (demora, reabertura, falta de motivação). A 1ª Vara de Catanduva tem, no juízo comum, competência apenas previdenciária e declina desses casos para São José do Rio Preto (Súmula 38/TRF3 e Provimentos CJF3R 74/2023 e 158/2025). O escritório impetra em São Paulo, capital. Ver `ms-competencia-autoridade-coatora`, seção 2.4.
 
 ## Quem escreve
 
