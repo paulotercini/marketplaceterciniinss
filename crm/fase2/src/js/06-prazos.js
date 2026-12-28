@@ -688,7 +688,7 @@ function itensAgendaTodos(){
     if(rec) por({data:rec, k, cli, prazo:true, avisa:true, fatal: igual==="rec", selo:"Prazo do recurso",
       resumo:`recorrer da decisão de ${fmt(k.decisao_em)} (recurso ${k.fase==="conselho"?"especial":"ordinário"})`}, donos);
     // F236 · a descrição da exigência cortada na palavra, com reticências (cortava no meio: "Tecelagem Fictícia São Jos")
-    if(k.exigencia_prazo) por({data:k.exigencia_prazo, k, cli, prazo:true, avisa:true, fatal: igual==="exig", selo:k.fase==="conselho"?"Diligência":"Exigência",
+    if(k.exigencia_prazo && !exigenciaSuperada(k)) por({data:k.exigencia_prazo, k, cli, prazo:true, avisa:true, fatal: igual==="exig", selo:k.fase==="conselho"?"Diligência":"Exigência",
       resumo:`cumprir a ${k.fase==="conselho"?"diligência do CRPS":"exigência do INSS"}${k.exigencia_descricao?`: ${cortaFrase(String(k.exigencia_descricao).replace(/\s*·\s*prazo estimado:[\s\S]*$/i,"").replace(/\s+/g," ").trim(), 70)}`:""}`}, donos);
     // P1 · o mandado de segurança contra o indeferimento: avisa a 5, 2 e 1 dia útil
     const msd = msAte(k);

@@ -340,6 +340,9 @@ function recorrerAte(k){
   if(/deferid/i.test(k.situacao_inss||"") && !/indeferid/i.test(k.situacao_inss||"")) return null;
   const rec = [k.ro_protocolado_em, k.re_protocolado_em, k.ed_protocolado_em].filter(Boolean).sort().pop();
   if(rec && rec >= k.decisao_em) return null;
+  // F1541 · a via escolhida foi outra: ação ou mandado de segurança distribuído depois da decisão, ou a equipe anotou
+  // que não recorre ("Não irei fazer recurso, pois fiz MS", Paulo, 28.12). Sem isso o Recorrer até e o MS: 120 dias ficavam
+  if(recursoDispensado(k)) return null;
   // F236 · no Conselho, o recurso ganho não pede recurso nosso; o acórdão da Junta em matéria de alçada é definitivo
   // (art. 89, § 2º, do Regimento), e a decisão da Câmara encerra a via administrativa
   // F236 · e também quando a alçada da Junta é certa pelo próprio recurso (o parecer da Perícia Médica Federal ouvida em
@@ -351,6 +354,16 @@ function recorrerAte(k){
   if(ra && (ra.resultado==="deferido" || !ra.decidida_em)) return null;
   const d = somaDias(ra ? ra.decidida_em : k.decisao_em, 30);
   return d ? proxDiaUtilAdm(d) : null;
+}
+function recursoDispensado(k){
+  return (notasDoCaso(k.id)||[]).some(a=>!a.excluir && String(a.criado_em||"").slice(0,10) >= k.decisao_em && (
+    (a.origem==="pje" && /\bdistribu[ií]d[oa]\b/i.test(a.texto||""))
+    || (!ehOficial(a) && /\bn[aã]o (irei|vou|vamos|iremos) (fazer|interpor|apresentar|protocolar|entrar com) (o |um )?recurso\b/i.test(a.texto||""))));
+}
+// F1541 · a exigência do pedido que o INSS já decidiu (PAT "Concluído") não está mais em aberto: a data guardada no caso
+// ficava e aparecia como "Próximo prazo fatal" depois do indeferimento. A diligência do CRPS segue a sua regra
+function exigenciaSuperada(k){
+  return faseEfetiva(k)==="inss" && !!k.decisao_em && /conclu[ií]d/i.test(k.situacao_inss||"") && !/dilig[êe]ncia/i.test(k.exigencia_descricao||"");
 }
 // ══════════════════════════════════════════════════════════════════════════
 // F415 · A REANÁLISE DA ANÁLISE DOCUMENTAL (Portaria Conjunta MPS/INSS 54/2026, DOU de 06/11/2026, que altera a 13/2026).
@@ -1309,7 +1322,7 @@ function linhasDeDatas(cliId){
     const tambem = l => { l.resumo = `${l.resumo?`${l.resumo} · `:""}também no To Do`;
       l.rot += ` <small class="qd-de">É também o “Concluir em” do To Do (${fmt(x.prazo)}).</small>`;
       l.acao = `${l.acao||""}${btCumprir}`; l.cumprir = cumprir; };
-    if(x.exigencia_prazo){
+    if(x.exigencia_prazo && !exigenciaSuperada(x)){
       const desc=String(x.exigencia_descricao||""), estimado=/prazo estimado/i.test(desc);
       const dilig = fe==="conselho" || /dilig[êe]ncia/i.test(desc);
       const o=desc.replace(/\s*·\s*prazo estimado:[\s\S]*$/i,"").replace(/\s+/g," ").trim();

@@ -8852,7 +8852,7 @@ html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab .lc-cria
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.38</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.39</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -18951,7 +18951,7 @@ function itensAgendaTodos(){
     if(rec) por({data:rec, k, cli, prazo:true, avisa:true, fatal: igual==="rec", selo:"Prazo do recurso",
       resumo:`recorrer da decisão de ${fmt(k.decisao_em)} (recurso ${k.fase==="conselho"?"especial":"ordinário"})`}, donos);
     // F236 · a descrição da exigência cortada na palavra, com reticências (cortava no meio: "Tecelagem Fictícia São Jos")
-    if(k.exigencia_prazo) por({data:k.exigencia_prazo, k, cli, prazo:true, avisa:true, fatal: igual==="exig", selo:k.fase==="conselho"?"Diligência":"Exigência",
+    if(k.exigencia_prazo && !exigenciaSuperada(k)) por({data:k.exigencia_prazo, k, cli, prazo:true, avisa:true, fatal: igual==="exig", selo:k.fase==="conselho"?"Diligência":"Exigência",
       resumo:`cumprir a ${k.fase==="conselho"?"diligência do CRPS":"exigência do INSS"}${k.exigencia_descricao?`: ${cortaFrase(String(k.exigencia_descricao).replace(/\s*·\s*prazo estimado:[\s\S]*$/i,"").replace(/\s+/g," ").trim(), 70)}`:""}`}, donos);
     // P1 · o mandado de segurança contra o indeferimento: avisa a 5, 2 e 1 dia útil
     const msd = msAte(k);
@@ -27030,7 +27030,7 @@ function itensDoCalendario(){
     if(k.prazo && !igual) push(k.prazo, prazoEhRetorno(k) ? "lembre" : "prazo",
       `${c.nome}: ${k.lembrar_motivo||tituloCaso(k)} (${prazoEhRetorno(k) ? "prazo do Microsoft To Do" : "prazo fatal"})`, c.id,
       prazoEhRetorno(k) ? {mov:{k, selo: desp && desp.prazo===k.prazo ? "Volta à fila" : "Prazo do Microsoft To Do"}} : pz);
-    if(k.exigencia_prazo) push(k.exigencia_prazo,"exig",`${c.nome}: exigência vence${igual==="exig"?" (prazo fatal)":""}`,c.id,pz);
+    if(k.exigencia_prazo && !exigenciaSuperada(k)) push(k.exigencia_prazo,"exig",`${c.nome}: exigência vence${igual==="exig"?" (prazo fatal)":""}`,c.id,pz);
     if(k.dcb && !k.dcb_prorrogacao_pedida && !dcbNoutroCaso(k)){
       push(k.dcb,"dcb",`${c.nome}: benefício cessa (pedir prorrogação)`,c.id);
       // a data de PEDIR vem antes da data de cessar: é ela que salva o cliente.
@@ -47600,6 +47600,9 @@ function recorrerAte(k){
   if(/deferid/i.test(k.situacao_inss||"") && !/indeferid/i.test(k.situacao_inss||"")) return null;
   const rec = [k.ro_protocolado_em, k.re_protocolado_em, k.ed_protocolado_em].filter(Boolean).sort().pop();
   if(rec && rec >= k.decisao_em) return null;
+  // F1541 · a via escolhida foi outra: ação ou mandado de segurança distribuído depois da decisão, ou a equipe anotou
+  // que não recorre ("Não irei fazer recurso, pois fiz MS", Paulo, 28.12). Sem isso o Recorrer até e o MS: 120 dias ficavam
+  if(recursoDispensado(k)) return null;
   // F236 · no Conselho, o recurso ganho não pede recurso nosso; o acórdão da Junta em matéria de alçada é definitivo
   // (art. 89, § 2º, do Regimento), e a decisão da Câmara encerra a via administrativa
   // F236 · e também quando a alçada da Junta é certa pelo próprio recurso (o parecer da Perícia Médica Federal ouvida em
@@ -47611,6 +47614,16 @@ function recorrerAte(k){
   if(ra && (ra.resultado==="deferido" || !ra.decidida_em)) return null;
   const d = somaDias(ra ? ra.decidida_em : k.decisao_em, 30);
   return d ? proxDiaUtilAdm(d) : null;
+}
+function recursoDispensado(k){
+  return (notasDoCaso(k.id)||[]).some(a=>!a.excluir && String(a.criado_em||"").slice(0,10) >= k.decisao_em && (
+    (a.origem==="pje" && /\bdistribu[ií]d[oa]\b/i.test(a.texto||""))
+    || (!ehOficial(a) && /\bn[aã]o (irei|vou|vamos|iremos) (fazer|interpor|apresentar|protocolar|entrar com) (o |um )?recurso\b/i.test(a.texto||""))));
+}
+// F1541 · a exigência do pedido que o INSS já decidiu (PAT "Concluído") não está mais em aberto: a data guardada no caso
+// ficava e aparecia como "Próximo prazo fatal" depois do indeferimento. A diligência do CRPS segue a sua regra
+function exigenciaSuperada(k){
+  return faseEfetiva(k)==="inss" && !!k.decisao_em && /conclu[ií]d/i.test(k.situacao_inss||"") && !/dilig[êe]ncia/i.test(k.exigencia_descricao||"");
 }
 // ══════════════════════════════════════════════════════════════════════════
 // F415 · A REANÁLISE DA ANÁLISE DOCUMENTAL (Portaria Conjunta MPS/INSS 54/2026, DOU de 06/11/2026, que altera a 13/2026).
@@ -48569,7 +48582,7 @@ function linhasDeDatas(cliId){
     const tambem = l => { l.resumo = `${l.resumo?`${l.resumo} · `:""}também no To Do`;
       l.rot += ` <small class="qd-de">É também o “Concluir em” do To Do (${fmt(x.prazo)}).</small>`;
       l.acao = `${l.acao||""}${btCumprir}`; l.cumprir = cumprir; };
-    if(x.exigencia_prazo){
+    if(x.exigencia_prazo && !exigenciaSuperada(x)){
       const desc=String(x.exigencia_descricao||""), estimado=/prazo estimado/i.test(desc);
       const dilig = fe==="conselho" || /dilig[êe]ncia/i.test(desc);
       const o=desc.replace(/\s*·\s*prazo estimado:[\s\S]*$/i,"").replace(/\s+/g," ").trim();

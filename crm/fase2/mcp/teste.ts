@@ -364,9 +364,12 @@ conf("a escrita só toca andamentos, tarefas, casos, cadastro e rascunho do What
 T.colaboradores[0].papel = "assistente_ia";
 const tlr = await rpc("tools/list", {}, "tok-bom", 8);
 const nr = (tlr.corpo?.result?.tools || []).map((t: any) => t.name);
-conf("a conta do assistente fica sem concluir e reagendar, e mantém anotar, criar tarefa, atualizar e completar", nr.length === 28
+conf("a conta do assistente fica sem concluir, reagendar e criar tarefa, e mantém anotar, atualizar e completar", nr.length === 27
   && !nr.includes("concluir_tarefa") && !nr.includes("reagendar_tarefa") && nr.includes("atualizar_caso") && nr.includes("completar_cadastro")
-  && nr.includes("registrar_anotacao") && nr.includes("criar_tarefa"));
+  && nr.includes("registrar_anotacao") && !nr.includes("criar_tarefa"));
+{ const n0 = T.andamentos.length;
+  await call("registrar_anotacao", { caso_id: CASO, texto: "@Paulo (Claude): nota de rotina de teste." });
+  conf("F1541 · a nota da conta do assistente fica no CRM e não vai ao To Do", T.andamentos.length === n0 + 1 && T.andamentos.at(-1).ao_todo === false); }
 const casoR = T.casos[0], nbAntes = casoR.nb;
 const ra = await call("atualizar_caso", { caso_id: CASO, nb: "999.888.777-6", dcb: "30/11/2026", motivo: "carta de concessão" });
 conf("o assistente só preenche: NB que já existe fica, DCB vazia entra", casoR.nb === nbAntes && casoR.dcb === "2026-11-30"
