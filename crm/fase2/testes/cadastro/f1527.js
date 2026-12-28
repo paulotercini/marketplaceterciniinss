@@ -21,7 +21,7 @@ const caso = o => ({ titulo: "Cliente Teste", protocolos: [], processos: [], crp
 T.clientes.push({ id: C1, nome: "Cliente Teste Numeros", cpf: null, telefone: "5500000000020", sexo: "F", criado_em: "2025-01-01T12:00:00Z", campos: {} });
 T.casos.push(
   caso({ id: KJ, cliente_id: C1, beneficio: "Aux. Incapacidade Temporária", fase: "judicial", processo: PROC, ajuizado_em: "2026-12-07", todo_task_id: "t15d1" }),
-  caso({ id: KP, cliente_id: C1, beneficio: "Aposentadoria por Idade", fase: "inss", processo: PROC, processos: [{ numero: PROC, nosso: true, acompanhar: true }], ajuizado_em: "2026-12-07", todo_task_id: "t15d2", origem_lista: "INSS" }),
+  caso({ id: KP, cliente_id: C1, beneficio: "Aposentadoria por Idade", fase: "inss", processo: PROC, processos: [{ numero: PROC, nosso: true, acompanhar: true }], nb: "1111111111", nbs: ["2222222222"], protocolos: ["333333333"], ajuizado_em: "2026-12-07", todo_task_id: "t15d2", origem_lista: "INSS" }),
   caso({ id: "b0000000-0000-0000-0000-0000000015d3", cliente_id: C1, beneficio: "Pensão por Morte", fase: "inss", todo_task_id: "t15d3", origem_lista: "INSS" }));
 let ok = 0, tot = 0; const conf = (nome, v) => { tot++; if (v) ok++; console.log(`${v ? "✔" : "✘"} ${nome}`); };
 (async () => {
@@ -42,6 +42,9 @@ let ok = 0, tot = 0; const conf = (nome, v) => { tot++; if (v) ok++; console.log
   await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
   const abrir = () => p.evaluate(([c, k]) => { abrirFicha(c); abaAtiva = 2; casoSel = k; repintarFicha(); }, [C1, KP]);
   await abrir(); await p.waitForTimeout(700); await p.evaluate(k => lcAbrir(k, 2), KP); await p.waitForTimeout(500);
+  const extra = await p.evaluate(() => { const on = [...document.querySelectorAll(".linha-caso button")].map(x => x.getAttribute("onclick") || "");
+    return { prot: on.some(x => /^corRetirar\(.*'inss','333333333'/.test(x)), protCor: on.some(x => /^corCorrigir\(.*'inss'/.test(x)), nb: on.some(x => /^lcTirarNb\(.*'2222222222'/.test(x)), inf: document.querySelectorAll(".linha-caso .lc-informar").length }; });
+  conf(`protocolo com ✕ e ✎, NB com ✕, data a informar clicável (${JSON.stringify(extra)})`, extra.prot && extra.protCor && extra.nb && extra.inf >= 1);
   const bt = await p.evaluate(() => { const n = document.querySelector(".lc-numeros"); if (!n) return {};
     const b = [...n.querySelectorAll("button.lapis")].map(x => x.getAttribute("onclick") || "");
     return { ret: b.some(x => /^corRetirar\(.*'cnj'/.test(x)), mov: b.some(x => /^corMover\(.*'cnj'/.test(x)) }; });
@@ -51,6 +54,10 @@ let ok = 0, tot = 0; const conf = (nome, v) => { tot++; if (v) ok++; console.log
   const k = await p.evaluate(id => { const x = D.casoPorId.get(id); return { proc: x.processo, procs: (x.processos || []).length, arq: x.arquivados }; }, KP);
   conf(`processo retirado (${k.proc}, ${k.procs})`, !k.proc && !k.procs);
   conf("marca mov:proc gravada", !!(k.arq || {})["mov:proc:" + PROC.replace(/\D/g, "")]);
+  await p.evaluate(() => { window.confirmar = async () => true; });
+  await p.evaluate(k => lcTirarNb(k, "2222222222"), KP); await p.waitForTimeout(800);
+  const nb = await p.evaluate(id => { const x = D.casoPorId.get(id); return { nb: x.nb, nbs: x.nbs, m: !!(x.arquivados || {})["mov:nb:2222222222"] }; }, KP);
+  conf(`NB extra retirado com marca (${JSON.stringify(nb)})`, nb.nb === "1111111111" && !(nb.nbs || []).length && nb.m);
   const kj = await p.evaluate(id => D.casoPorId.get(id).processo, KJ);
   conf("o caso judicial mantém o processo", kj === PROC);
   conf("sem erro na página", !erros.length || (console.log(erros), false));

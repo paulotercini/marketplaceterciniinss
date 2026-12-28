@@ -1,7 +1,35 @@
 const TRAMITA = {escritorio:"Escritório", inss:"INSS", conselho:"CRPS", judicial:"Judicial",
   pagamento:"Pagamento", encerrado:"Encerrado", aposentadoria_futura:"Aposentadoria futura"};
 const lcCop = (v, rot) => `<span class="cop lc-num" data-cop="${esc(v)}" data-cop-msg="${esc(rot)} copiado" title="clique para copiar">${esc(v)}</span>`;
+// F1527/F1529 · cada número do caso se corrige (✎), se move a outro caso (⇄) ou se retira deste (✕) ali mesmo, com Desfazer
+// e a marca "mov:" que a sincronização do To Do respeita; aba "cnj" processo, "crps" recurso, "inss" protocolo, "nb" benefício
+function lcCorNum(k, aba, d, nome){
+  if(!(typeof podeExcluir==="function" && podeExcluir()) || !d) return "";
+  const nb = aba==="nb", b = (f, ic, tit) => `<button class="lapis" onclick="${f}" title="${esc(tit)}" aria-label="${esc(tit)}">${ic}</button>`;
+  return (nb ? "" : b(`corCorrigir('${k.id}','${aba}','${d}')`, "✎", `corrigir ${nome}`))
+    + (corPodeLevar(k) ? b(nb ? `lcMoverNb('${k.id}','${d}')` : `corMover('${k.id}','${aba}','${d}')`, "⇄", `levar ${nome} a outro caso deste cliente`) : "")
+    + b(nb ? `lcTirarNb('${k.id}','${d}')` : `corRetirar('${k.id}','${aba}','${d}')`, "✕", `retirar ${nome} deste caso`);
+}
+function lcMoverNb(id, d){
+  const k = D.casoPorId.get(id); if(!k) return;
+  caixa(`<h3 style="margin:0 0 6px">Levar o NB ${esc(fmtNb(d))}</h3><p class="meio-sub">Escolha o caso de destino.</p>
+    <div class="esp-lista">${corDestinos(k).map(x=>`<button class="esp-it" onclick="lcMoverNbOk('${id}','${d}','${x.id}')">${esc(rotCurtoCaso(x))}</button>`).join("")}</div>`);
+}
+async function lcMoverNbOk(id, d, paraId){
+  fecharCaixa();
+  if(!await moverNumero("nb", d, id, paraId)) return aviso("Não foi possível levar o NB");
+  repintarFicha(); avisoDesfazer(`NB levado a ${rotCurtoCaso(D.casoPorId.get(paraId)||{})}`, async ()=>{ await moverNumero("nb", d, paraId, id); repintarFicha(); });
+}
+async function lcTirarNb(id, d){
+  const k = D.casoPorId.get(id); if(!k) return;
+  if(!await confirmar(`Retirar o NB ${fmtNb(d)} deste caso?\n\nA sincronização do To Do não o devolve, e o Desfazer reverte.`)) return;
+  const antes = {nb:k.nb||null, nbs:k.nbs||[], arquivados:k.arquivados||{}}, resto = nbsDoCaso(k).filter(n=>soDig(n)!==d);
+  const mudar = {nb:resto[0]||null, nbs:resto.slice(1), arquivados:{...antes.arquivados, [`mov:nb:${d}`]:{para:null, por:eu.id, em:new Date().toISOString()}}};
+  await patchCaso(id, mudar); Object.assign(k, mudar); repintarFicha();
+  avisoDesfazer(`NB ${fmtNb(d)} retirado do caso`, async ()=>{ await patchCaso(id, antes); Object.assign(k, antes); repintarFicha(); });
+}
 function lcNumeros(k){
+  const lcCor = (aba, d, nome) => lcCorNum(k, aba, d, nome);
   const prev = ehPrev(k), nbs = prev ? nbsDoCaso(k) : [], nups = prev ? crpsNups(k) : [], procs = processosDoCaso(k);
   const par = trilhaParalela(k), j = dadosJudiciais(k);
   const linha = (rot, itens, add, tit) => `<div class="lc-linha"><span class="lc-k">${rot}</span>${itens.join("")}
@@ -15,13 +43,9 @@ function lcNumeros(k){
   (a=>a && partes.push(`<div class="lc-linha lc5-tram"><span class="lc-f lc-etapa-aviso" title="etapa do caso: ${esc(k.etapa||"a definir")}">${a}</span></div>`))(etapasDaFase(k).length ? avisoEtapa(k) : "");
   // F162 · o NB principal se troca ali mesmo (o + só acrescenta outro)
   if(nbs.length) partes.push(linha("NB", [
-      `<span id="lcnb-nb-${k.id}">${k.nb?lcCop(fmtNb(k.nb),"NB"):""}<button class="lapis" title="trocar ou apagar o NB principal" onclick="editarFato('${k.id}','nb','lcnb')">✎</button></span>`,
-      ...nbs.filter(n=>n!==String(k.nb||"").trim()).map(n=>lcCop(fmtNb(n),"NB"))],
+      `<span id="lcnb-nb-${k.id}">${k.nb?lcCop(fmtNb(k.nb),"NB"):""}<button class="lapis" title="trocar ou apagar o NB principal" onclick="editarFato('${k.id}','nb','lcnb')">✎</button>${lcCor("nb", soDig(k.nb), "o NB "+fmtNb(k.nb))}</span>`,
+      ...nbs.filter(n=>n!==String(k.nb||"").trim()).map(n=>`<span class="lc-f">${lcCop(fmtNb(n),"NB")}${lcCor("nb", soDig(n), "o NB "+fmtNb(n))}</span>`)],
     `lcNovoNb('${k.id}')`, "acrescentar outro NB"));
-  // F1527 · cada recurso e cada processo se move a outro caso ou se retira deste ali mesmo, com Desfazer e marca que a coleta respeita
-  const lcCor = (aba, d, nome) => typeof podeExcluir==="function" && podeExcluir() ? (corPodeLevar(k)
-      ? `<button class="lapis" onclick="corMover('${k.id}','${aba}','${d}')" title="levar ${esc(nome)} a outro caso deste cliente" aria-label="mover ${esc(nome)} a outro caso">⇄</button>` : "")
-    + `<button class="lapis" onclick="corRetirar('${k.id}','${aba}','${d}')" title="retirar ${esc(nome)} deste caso (não é dele)" aria-label="retirar ${esc(nome)} deste caso">✕</button>` : "";
   if(nups.length) partes.push(linha("E-SisREC", nups.map(n=>`<span class="lc-f">${lcCop(formatarNup(n),"Número do recurso")}${lcCor("crps", soDig(n), "o recurso "+formatarNup(n))}</span>`), `lcNovoNup('${k.id}')`, "acrescentar outro recurso"));
   if(procs.length) partes.push(linha("Judicial", [
       ...procs.map(p=>`<span class="lc-f">${lcCop(fmtProc(p.numero),"Número do processo")}${
@@ -138,7 +162,7 @@ function lcGestao(k){
   const fx = k.fixo || {};
   const quem = k.checado_por && D.colPorId.get(k.checado_por);
   return `<div class="lc-gestao" id="lc-gestao-${k.id}">
-    <div class="lc-linha"><span class="lc-k">Protocolos</span>${prots.length?prots.map(p=>lcCop(p,"Protocolo")).join(""):`<span class="lc-vazio">nenhum</span>`}
+    <div class="lc-linha"><span class="lc-k">Protocolos</span>${prots.length?prots.map(p=>`<span class="lc-f">${lcCop(p,"Protocolo")}${lcCorNum(k, "inss", soDig(p), "o protocolo "+p)}</span>`).join(""):`<span class="lc-vazio">nenhum</span>`}
       <button class="lc-add" onclick="novoProtocolo('${k.id}')" title="inserir protocolo do INSS" aria-label="inserir protocolo do INSS">+</button></div>
     <div class="lc-linha"><span class="lc-k">Verificação</span>
       <button class="chip-acomp ${k.acompanhamento==="manual"?"on":""}" onclick="mudarAcomp('${k.id}','manual')"
@@ -284,7 +308,7 @@ function lcCampo(k, token){
   const f = FATOS[campo]; if(!f) return "";
   const v = k[campo];
   if(so && !v) return "";              // o dado que só existe depois, como a DIB
-  const mostra = !v ? `<span class="lc-vazio">a informar</span>`
+  const mostra = !v ? `<button type="button" class="lc-vazio lc-informar" onclick="editarFato('${k.id}','${campo}','lc')" title="informar ${esc(f.rot)}">a informar</button>`
     : f.tipo==="data" ? `<span class="cop lc-num" data-cop="${fmtBarra(v)}" data-cop-msg="${esc(f.rot)} copiada" title="clique para copiar">${fmtBarra(v)}</span>`
     : `<b class="lc-manual">${esc(v)}</b>`;
   return `<span class="lc-f${campo==="dcb" && dcbEmVermelho(k) ? " lc-dcb" : ""}" title="${esc(f.dica + fonteQuadro(k, campo))}"><span class="lc-k">${esc(f.rot)}</span>
@@ -515,7 +539,7 @@ function linhaCaso(k, ia=""){
       <div class="lc-placa lc5-grade">
       ${!prev ? lcGradeArea(k) : `${k.fase==="encerrado" && !k.der ? "" : `<span class="lc-f"><span class="lc-k">DER</span>${k.der
         ? `<span class="cop lc-num" data-cop="${fmtBarra(k.der)}" data-cop-msg="DER copiada" title="clique para copiar${esc(fonteQuadro(k,"der"))}">${fmtBarra(k.der)}</span>`
-        : `<span class="lc-vazio">a informar</span>`}<button class="lapis" title="alterar a DER" onclick="editarFato('${k.id}','der')">✎</button></span>`}
+        : `<button type="button" class="lc-vazio lc-informar" onclick="editarFato('${k.id}','der')" title="informar a DER">a informar</button>`}<button class="lapis" title="alterar a DER" onclick="editarFato('${k.id}','der')">✎</button></span>`}
       ${/* F1104 · no alto, apenas as datas principais; NB, protocolo, fila, atrasados e etapa ficam na Gestão do caso (pedido do Paulo, 06.12.2026) */""}${k.ajuizado_em && !ehPreCaso(k) /* F1526 · pré-caso não foi ajuizado */ ? lcCampo(k,"?ajuizado_em").replace(">Distribuído em<",">Ajuizamento<") : ""}
       ${camposEssenciais(k).filter(c=>(FATOS[soCampo(c)]||{}).tipo==="data" && soCampo(c)!=="ajuizado_em").map(c=>lcCampo(k,c)).join("")}
       ${datasOutras(k).filter(d=>datasCartao(k).includes(d.id)).map(d=>lcCampoOutra(k,d)).join("")}
