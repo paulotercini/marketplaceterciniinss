@@ -813,7 +813,7 @@ function pintarPainelZap(c, deFundo){
       <div class="zp-kv"><span>Nome</span><button type="button" class="zl-link zp-nome" onclick="copiar(this.textContent,'Nome copiado')" title="Copiar o nome">${esc(cli.nome)}</button></div>
       <div class="zp-kv"><span>CPF</span>${cli.cpf?`<span class="mono cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="clique para copiar">${fmtCpf(cli.cpf)}</span>`:"<span>sem CPF</span>"}</div>
       <div class="zp-kv"><span>Meu INSS</span>${!ex || ex.carregando ? `<span class="zp-sub">…</span>`
-        : ex.senha ? `<span class="zp-senha" data-zp-senha="${cli.id}" title="Copiar a senha"><span class="mono" aria-hidden="true">••••••</span> <button type="button" class="btn-mini" aria-label="Copiar a senha do Meu INSS">Copiar</button></span>`
+        : ex.senha ? `<button type="button" class="zl-link zp-nome" data-zp-senha="${cli.id}" title="Copiar a senha">${esc(ex.senha)}</button>`
         : `<span class="zp-sub">sem senha</span>`}</div>
       ${adv?`<div class="zp-kv"><span>Advogado</span><span>${esc(adv.nome||"")}</span></div>`:""}
       ${nasc?`<div class="zp-kv"><span>Nascimento</span><span>${dmaZap(nasc)}${idade!=null?` · ${idade} anos`:""}</span></div>`:""}
@@ -1477,7 +1477,7 @@ document.addEventListener("keydown", ev => {
   document.querySelectorAll("details.ze-mais[open],details.ze-emo[open],details.zl-mais[open]").forEach(d => d.open = false);
 });
 
-// ZAP-07 · a senha do Meu INSS fica mascarada; F1395 · um clique a copia (pedido do Paulo, 22.12.2026) e registra a consulta em credencial_vis
+// F1395 e F1517 · a senha do Meu INSS fica à vista e um clique nela copia (pedidos do Paulo, 22 e 28.12.2026) e registra a consulta em credencial_vis
 document.addEventListener("click", ev=>{
   const b = ev.target.closest && ev.target.closest("[data-zp-senha]"); if(!b) return;
   const ex = _zpExtra.get(b.dataset.zpSenha); if(!ex || !ex.credId) return;

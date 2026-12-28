@@ -58,9 +58,9 @@ const montar = nivel => {
     await conversa(v1); await foto("1-painel");
     // 1 · nome e senha
     await toca(P.locator(".zp-nome").first()); C("o clique no nome copia o nome e não sai da conversa", (await copias()).join() === c1.nome && await p.evaluate(() => visao === "whatsapp" && !clienteAberto));
-    C("a senha nunca é exibida e não há Mostrar", !/Senha@|Mostrar/.test(await P.innerText()));
-    await toca(P.locator("[data-zp-senha] button")); await p.waitForTimeout(300);
-    C("um clique copia a senha e registra a consulta", (await copias()).join() === "Senha@Ficticia1" && T.credencial_vis.length === 1 && !/Senha@/.test(await P.innerText()));
+    C("F1517 · a senha está à vista, sem Mostrar nem Copiar", /Senha@Ficticia1/.test(await P.innerText()) && !/Mostrar|Copiar\b/.test(await P.locator(".zp-card").filter({ hasText: "Meu INSS" }).first().innerText()));
+    await toca(P.locator("[data-zp-senha]")); await p.waitForTimeout(300);
+    C("um clique copia a senha e registra a consulta", (await copias()).join() === "Senha@Ficticia1" && T.credencial_vis.length === 1);
     // 2 · botões do caso
     const rot = await cx(0).locator(".zp-acoes button").allInnerTexts(); C(`cada caso tem os quatro botões (${rot.length})`, rot.map(x => x.trim().split("\n")[0]).join() === "Abrir,Resumir,Ver anotações,Fazer anotação" && await P.locator(".zp-caso").count() === 3);
     C("botões inteiros, sem corte e sem um sobre o outro" + (cel ? ", com 44 px" : ""), await P.evaluate((r, cel) => [...r.querySelectorAll(".zp-caso .zp-acoes button")].every(b => { const R = b.getBoundingClientRect(); return b.scrollWidth <= b.clientWidth + 1 && R.right <= innerWidth && (!cel || R.height >= 43.5); }), cel));

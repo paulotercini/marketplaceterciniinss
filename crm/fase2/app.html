@@ -7169,6 +7169,9 @@ html .timeline.tl-fixos .tl-pz-pill{color:var(--dk-fatal,var(--p-vermelho-19))}
 #pcli .pcl-dados{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;margin-top:12px;border-top:1px solid var(--p-ambar-3)}
 #pcli .pcl-larga{grid-column:1/-1}
 #pcli .pcl-cop{cursor:copy}
+#pcli .pcl-senha{background:none!important;border:0;padding:0;min-height:0;font:inherit;text-align:left;cursor:copy;color:inherit!important;overflow-wrap:anywhere}
+#pcli .pcl-dados .pcl-d{align-content:start}
+@media (max-width:760px){#pcli .pcl-senha{padding:12px 0;margin:-12px 0}}
 #pcli .pcl-tipo{font-size:12px;text-transform:none;letter-spacing:0;font-weight:600;border:1px solid var(--borda,var(--p-cinza-2));border-radius:4px;padding:1px 6px;color:var(--p-cinza-35);white-space:nowrap}
 #pcli .pcl-tipo.fatal{background:var(--p-vermelho-21);color:var(--p-branco);border-color:var(--p-vermelho-21)}
 #pcli .pcl-mais{margin-left:auto;background:none;border:1px solid var(--borda,var(--p-cinza-2));border-radius:6px;width:26px;height:26px;font-size:16px;cursor:pointer;color:var(--p-petroleo-9)}
@@ -8538,8 +8541,8 @@ html[data-tema] .app.celular .esc-v12 .an-esc textarea:is(textarea,#z){max-heigh
 .zp-ver[aria-expanded="true"]{background:var(--sist-f);border-color:var(--sist);color:var(--sist)}
 .zp-caso :is(.zp-anot,.zp-notas){margin-top:10px;padding-top:10px;border-top:1px solid var(--borda)}
 .zp-notas .pa-lista{margin-top:10px}
-.zp-senha{cursor:pointer}
-.zp-kv .zp-nome{text-align:right}
+.zp-kv .zp-nome{text-align:right;overflow-wrap:anywhere}
+.zp-kv [data-zp-senha]{font-size:14px;cursor:copy}
 .tq.zp-prazos{margin:0}
 .zp-pzd{padding:10px;border-top:1px solid var(--borda);background:var(--fundo)}
 .zp-pzd > .btn-mini{margin-top:8px}
@@ -9337,7 +9340,7 @@ function celPrincipalHtml(c, creds, k){
     <div class="cel-cad-seg seg-colab" role="group" aria-label="Dados do cadastro"><button data-cc="principal" aria-pressed="${celCad==="principal"}" onclick="celCadIr('principal')">Principal</button><button data-cc="mais" aria-pressed="${celCad==="mais"}" onclick="celCadIr('mais')">Mais dados</button></div>
     <div class="cel-dados">
       <div class="cel-dado"><span class="cel-rot">CPF</span><b class="cel-val">${c.cpf ? cadCop(fmtCpf(c.cpf), c.cpf, "CPF copiado") : "não informado"}</b>${c.cpf ? `<button class="btn-mini" onclick="copiar('${escJs(c.cpf)}','CPF copiado')">Copiar</button>` : ""}</div>
-      <div class="cel-dado"><span class="cel-rot">Meu INSS</span><b class="cel-val cel-txt">${cr ? `<span class="cad-cop" onclick="copiarCred('${cr.id}')" title="clique para copiar a senha (fica registrado)">••••••</span>` : "sem senha"}</b>${cr ? `<button class="btn-mini" onclick="copiarCred('${cr.id}')" title="Copiar senha">Copiar<span class="sr-only"> senha</span></button>` : ""}${c.cpf ? `<button class="btn-mini" onclick="entrarMeuInss('${c.id}')">Abrir ↗</button>` : ""}</div>
+      <div class="cel-dado"><span class="cel-rot">Meu INSS</span><b class="cel-val cel-txt">${cr ? `<span class="cad-cop" data-cred="${cr.id}" onclick="copiarCred('${cr.id}')" title="clique para copiar a senha (fica registrado)">${(setTimeout(()=>mostrarCredFicha(cr.id)),"…")}</span>` : "sem senha"}</b>${cr ? `<button class="btn-mini" onclick="copiarCred('${cr.id}')" title="Copiar senha">Copiar<span class="sr-only"> senha</span></button>` : ""}${c.cpf ? `<button class="btn-mini" onclick="entrarMeuInss('${c.id}')">Abrir ↗</button>` : ""}</div>
       <div class="cel-dado"><span class="cel-rot">Telefone</span><b class="cel-val">${c.telefone ? cadCop(fmtTelBR(c.telefone), fmtTelBR(c.telefone), "Telefone copiado") : "não informado"}</b>${c.telefone ? `<a class="btn-mini" href="tel:${esc(soDig(c.telefone))}">Ligar</a>` : ""}</div>
       ${/* E2.1 · no celular o Principal também diz quantos dados faltam para as peças */""}${(n => n ? `<div class="cel-dado cel-falta"><span class="cel-rot">Cadastro</span><b class="cel-val cel-txt">Corrigir: ${n===1 ? "1 dado" : `${n} dados`} para as peças</b><button type="button" class="btn-mini" onclick="celCadIr('mais')">Corrigir</button></div>` : "")(cadFaltandoChaves(c).length)}
     </div>
@@ -15003,7 +15006,7 @@ async function pcliMontar(){
       <div class="pcl-tags">${k && k.especie ? `<span class="pcl-tag">${esc(k.especie)}</span>` : ""}${lista ? `<span class="pcl-tag pcl-lis">${esc(lista)}</span>` : ""}${card ? `<span class="pcl-tag pcl-lis">Aposentadoria futura</span>` : ""}</div>
       <div class="pcl-dados">
       ${dado("CPF", cli.cpf ? `<span class="pcl-cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="Copiar o CPF">${esc(fmtCpf(cli.cpf))}</span>` : "sem CPF")}
-      ${dado("Senha do Meu INSS", `<span class="pcl-senha">••••••</span>`, `<button type="button" class="btn-mini" data-pc="senha" aria-label="Copiar a senha do Meu INSS" title="Copiar a senha">Copiar</button>`)}
+      ${/* F1517 · a senha à vista; o clique nela copia (pedido do Paulo, 28.12.2026) */""}${dado("Senha do Meu INSS", `<button type="button" class="pcl-senha" data-pc="senha" title="Copiar a senha">…</button>`)}
       ${parceriaDe(cli, ks) ? dado("Parceria", esc(parceriaDe(cli, ks))) : ""}
       <div class="pcl-d pcl-larga"><span class="pcl-r">Parentesco</span><span class="pcl-v pcl-par">…</span></div></div></section>
     ${/* F1392 · sem Prazo nem Atribuição no alto: a data e quem faz estão na tarefa, dentro da anotação (pedido do Paulo, 21.12.2026) */""}${card ? unDatas(cli, etapaUnidade(cli.id)) + (p=>p ? `<section class="pcl-cx"><h3>Etapas do Microsoft To Do</h3>${p}</section>` : "")(cardPassos(card)) : ""}${(x=>x ? pclArqHtml(x) : "")(k || (it0 && it0.k))}${pclAnotHtml(k, cli)}`;
@@ -15026,6 +15029,7 @@ async function pcliMontar(){
   // F661 · a foto do WhatsApp ao lado do nome, como na ficha
   if(cli.foto_url) assinarFotosZap([cli]).then(()=>{ const u = zapFotos.get(cli.foto_url), av = _pcli && _pcli.cliId===cid && p.querySelector(".pcl-av");
     if(u && av) av.outerHTML = `<img class="avatar foto-zap pcl-av" src="${esc(u)}" alt="foto de ${esc(cli.nome)} no WhatsApp" title="clique para ampliar" onclick="verFotoGrande(this.src)">`; });
+  senhaMeuInss(cid).then(cr=>{ const s = _pcli && _pcli.cliId===cid && p.querySelector(".pcl-senha"); if(!s) return; cr ? s.textContent = cr.valor : _senhaInss.has(cid) ? s.replaceWith("sem senha") : s.textContent = "Copiar"; });
   api(`/rest/v1/vinculos?select=*&or=(cliente_id.eq.${cid},ligado_a.eq.${cid})`).catch(()=>[]).then(v=>{
     const s = _pcli && _pcli.cliId===cid && p.querySelector(".pcl-par"); if(!s) return; const t = parentesTexto(cli, v||[]); t ? s.textContent = t : s.closest(".pcl-d").remove(); }); // F665 · sem parente, o campo some
 
@@ -15246,11 +15250,11 @@ async function pcliAcao(p, b, cli){
   if(a==="ficha"){ const el = p._el; fecharPainelCli(); celInicio = temaV10() && celular(); return document.body.contains(el) ? abrirDaLinha(el) : abrirFicha(cli.id); }
   // F1395 · um clique copia a senha (pedido do Paulo, 22.12.2026). O iPhone exige que a cópia comece no próprio clique, antes da
   // leitura do banco: o ClipboardItem recebe a promessa; onde não há, copia depois de ler
-  if(a==="senha"){ const pr = senhaMeuInss(cli.id), s = p.querySelector(".pcl-senha");
+  if(a==="senha"){ const pr = senhaMeuInss(cli.id);
     const ja = typeof ClipboardItem==="function" && navigator.clipboard && navigator.clipboard.write
       ? Promise.resolve().then(()=>navigator.clipboard.write([new ClipboardItem({"text/plain": pr.then(c=>c ? new Blob([c.valor], {type:"text/plain"}) : Promise.reject(new Error("sem senha")))})])).then(()=>true, ()=>false) : false;
     const cr = await pr; if(!cr) return aviso("Sem senha do Meu INSS na ficha");
-    s.textContent = cr.valor; return await ja ? aviso("Senha copiada") : copiar(cr.valor, "Senha copiada"); }
+    return await ja ? aviso("Senha copiada") : copiar(cr.valor, "Senha copiada"); }
   if(a==="zap"){ const tel = celular() && (telefonesDe(cli).find(t=>t.zap) || telefonesDe(cli)[0]); fecharPainelCli(); return tel ? zapDoNumero(tel.numero) : fichaComZap(cli.id); }
   if(a==="outra"){ const di = p.querySelector(".pcl-tf-data"); if(di){ di.hidden = false; di.focus(); try{ di.showPicker(); }catch(e){} return; } }
   if(a==="outra"){ b.setAttribute("aria-expanded", p.classList.toggle("pcl-cal-on")); return; } // F664 · no celular o calendário só abre pelo Outra
@@ -23306,7 +23310,7 @@ function pintarPainelZap(c, deFundo){
       <div class="zp-kv"><span>Nome</span><button type="button" class="zl-link zp-nome" onclick="copiar(this.textContent,'Nome copiado')" title="Copiar o nome">${esc(cli.nome)}</button></div>
       <div class="zp-kv"><span>CPF</span>${cli.cpf?`<span class="mono cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="clique para copiar">${fmtCpf(cli.cpf)}</span>`:"<span>sem CPF</span>"}</div>
       <div class="zp-kv"><span>Meu INSS</span>${!ex || ex.carregando ? `<span class="zp-sub">…</span>`
-        : ex.senha ? `<span class="zp-senha" data-zp-senha="${cli.id}" title="Copiar a senha"><span class="mono" aria-hidden="true">••••••</span> <button type="button" class="btn-mini" aria-label="Copiar a senha do Meu INSS">Copiar</button></span>`
+        : ex.senha ? `<button type="button" class="zl-link zp-nome" data-zp-senha="${cli.id}" title="Copiar a senha">${esc(ex.senha)}</button>`
         : `<span class="zp-sub">sem senha</span>`}</div>
       ${adv?`<div class="zp-kv"><span>Advogado</span><span>${esc(adv.nome||"")}</span></div>`:""}
       ${nasc?`<div class="zp-kv"><span>Nascimento</span><span>${dmaZap(nasc)}${idade!=null?` · ${idade} anos`:""}</span></div>`:""}
@@ -23970,7 +23974,7 @@ document.addEventListener("keydown", ev => {
   document.querySelectorAll("details.ze-mais[open],details.ze-emo[open],details.zl-mais[open]").forEach(d => d.open = false);
 });
 
-// ZAP-07 · a senha do Meu INSS fica mascarada; F1395 · um clique a copia (pedido do Paulo, 22.12.2026) e registra a consulta em credencial_vis
+// F1395 e F1517 · a senha do Meu INSS fica à vista e um clique nela copia (pedidos do Paulo, 22 e 28.12.2026) e registra a consulta em credencial_vis
 document.addEventListener("click", ev=>{
   const b = ev.target.closest && ev.target.closest("[data-zp-senha]"); if(!b) return;
   const ex = _zpExtra.get(b.dataset.zpSenha); if(!ex || !ex.credId) return;
@@ -28968,7 +28972,7 @@ function pintarFicha(){
   // F243 · no v10 o CPF, a senha do Meu INSS e o telefone vão na linha do nome, e o menu do cliente sobe (pedido do Paulo, 18.10.2026)
   const resumoIn = `      <span class="id-min"><b>CPF</b> ${c.cpf?`<span class="cop" data-cop="${esc(c.cpf)}" data-cop-msg="CPF copiado" title="clique para copiar">${fmtCpf(c.cpf)}</span>
         <button class="olho" title="copiar CPF" onclick="copiar('${c.cpf}','CPF copiado')">📋</button>`:"—"}</span>
-      ${(cr=>cr?`<span class="id-min"><b>Meu INSS</b> <span class="cop" id="cred-${cr.id}" onclick="copiarCred('${cr.id}')" title="clique para copiar a senha (fica registrado)">${(setTimeout(()=>mostrarCredFicha(cr.id)),"••••••")}</span>${c.cpf?`
+      ${(cr=>cr?`<span class="id-min"><b>Meu INSS</b> <span class="cop" data-cred="${cr.id}" onclick="copiarCred('${cr.id}')" title="clique para copiar a senha (fica registrado)">${(setTimeout(()=>mostrarCredFicha(cr.id)),"••••••")}</span>${c.cpf?`
         <button class="olho entrar-inss" title="entrar no Meu INSS: copia o CPF e abre o login do gov.br" aria-label="entrar no Meu INSS" onclick="entrarMeuInss('${cliId}')">${iconeFonte("inss")}</button>`:""}</span>`
         :`<span class="id-min"><b>Meu INSS</b> <span class="meio-sub">sem senha</span>${c.cpf?`
         <button class="olho entrar-inss" title="entrar no Meu INSS: copia o CPF e abre o login do gov.br" aria-label="entrar no Meu INSS" onclick="entrarMeuInss('${cliId}')">${iconeFonte("inss")}</button>`:""}</span>`)(creds.find(x=>x.tipo==="meu_inss"))}
@@ -45997,6 +46001,7 @@ async function trocarSenha(cliId, tipo, credId){
   await api(`/rest/v1/credenciais`,{method:"POST",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({cliente_id:cliId, tipo, valor:v})});
   if(credId) await api(`/rest/v1/credenciais?id=eq.${credId}`,{method:"DELETE"}).catch(()=>{});
+  _senhaInss.delete(cliId); _zpExtra.delete(cliId);
   aviso(credId ? "Senha trocada" : "Senha guardada"); abrirFicha(cliId);
 }
 
@@ -61990,9 +61995,9 @@ function cadCampoSenha(c, tipo, rot, cr, colunas, extra){
   return `<div class="cad-campo cad-c${colunas||6}${extra?" "+extra:""}${cr?"":" vazio"}"
       ${cr?"":`onclick="trocarSenha('${c.id}','${tipo}','')" style="cursor:pointer"`}>
     <label><span class="cad-ic">${CAD_IC.cadeado}</span>${esc(rot)}</label>
-    <div class="cad-v">${cr?`<span class="cad-cop cad-segredo" id="cred-cad-${cr.id}" onclick="copiarCred('${cr.id}')" title="clique para copiar a senha (fica registrado)">••••••••</span>
+    <div class="cad-v">${cr?`${tipo==="meu_inss" ? `<span class="cad-cop" data-cred="${cr.id}" onclick="copiarCred('${cr.id}')" title="clique para copiar a senha (fica registrado)">${(setTimeout(()=>mostrarCredFicha(cr.id)),"…")}</span>` : `<span class="cad-cop cad-segredo" id="cred-cad-${cr.id}" onclick="copiarCred('${cr.id}')" title="clique para copiar a senha (fica registrado)">••••••••</span>
+      <button class="cad-mini" title="ver — fica registrado" onclick="verCred('${cr.id}')">${CAD_IC.olho}ver</button>`}
       <button class="cad-mini" title="copiar — fica registrado quem copiou" onclick="copiarCred('${cr.id}')">${CAD_IC.copiar}copiar</button>
-      <button class="cad-mini" title="ver — fica registrado" onclick="verCred('${cr.id}')">${CAD_IC.olho}ver</button>
       <button class="cad-mini" title="guardar uma senha nova no lugar desta" onclick="trocarSenha('${c.id}','${tipo}','${cr.id}')">${CAD_IC.lapis}trocar</button>`
     :'<button type="button" class="cad-preencher">preencher</button>'}${tipo==="meu_inss" && (c.campos||{}).gov ? `<span class="cad-apoio">${esc(govTxt(c.campos.gov))}</span>` : ""}</div>
   </div>`;
@@ -67634,20 +67639,20 @@ document.addEventListener("click", ev=>{
   el.classList.remove("copiado"); void el.offsetWidth; el.classList.add("copiado");
   clearTimeout(el._copT); el._copT = setTimeout(()=>el.classList.remove("copiado"), 1100);
 });
+const _credVal = new Map();   // F1517 · a senha já exibida copia sem nova leitura: o iPhone recusa a cópia que não começa no clique
 async function copiarCred(id){
-  const [cr]=await api(`/rest/v1/credenciais?id=eq.${id}&select=valor`);
-  await copiar(cr.valor,"Senha copiada 📋");
+  const v = _credVal.get(id) || (await api(`/rest/v1/credenciais?id=eq.${id}&select=valor`))[0].valor;
+  await copiar(v,"Senha copiada 📋");
   api(`/rest/v1/credencial_vis`,{method:"POST",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({credencial_id:id,colaborador_id:eu.id})});
 }
-// F672 · a senha do Meu INSS à vista no cabeçalho da ficha (pedido do Paulo, 21.11.2026); copiar continua registrado
+// F672 e F1517 · a senha do Meu INSS à vista no cabeçalho da ficha, na Identificação e na ficha do celular; copiar continua registrado
 async function mostrarCredFicha(id){
-  try{ const [cr]=await api(`/rest/v1/credenciais?id=eq.${id}&select=valor`); const el=document.getElementById("cred-"+id); if(el && cr) el.textContent=cr.valor; }catch(e){}
+  try{ const [cr]=await api(`/rest/v1/credenciais?id=eq.${id}&select=valor`); if(!cr) return; _credVal.set(id, cr.valor); document.querySelectorAll(`[data-cred="${id}"]`).forEach(el=>{ el.textContent=cr.valor; }); }catch(e){}
 }
 async function verCred(id){
   const [cr]=await api(`/rest/v1/credenciais?id=eq.${id}&select=valor`);
-  // F1154 · o cabeçalho da ficha também tem id "cred-"; o ver do Cadastro mexe só no seu campo
-  const alvo = () => document.getElementById("cred-cad-"+id) || document.getElementById("cred-"+id);
+  const alvo = () => document.getElementById("cred-cad-"+id);
   if(alvo()) alvo().textContent=cr.valor;
   api(`/rest/v1/credencial_vis`,{method:"POST",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({credencial_id:id,colaborador_id:eu.id})});

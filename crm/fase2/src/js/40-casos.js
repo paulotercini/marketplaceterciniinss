@@ -1017,20 +1017,20 @@ document.addEventListener("click", ev=>{
   el.classList.remove("copiado"); void el.offsetWidth; el.classList.add("copiado");
   clearTimeout(el._copT); el._copT = setTimeout(()=>el.classList.remove("copiado"), 1100);
 });
+const _credVal = new Map();   // F1517 · a senha já exibida copia sem nova leitura: o iPhone recusa a cópia que não começa no clique
 async function copiarCred(id){
-  const [cr]=await api(`/rest/v1/credenciais?id=eq.${id}&select=valor`);
-  await copiar(cr.valor,"Senha copiada 📋");
+  const v = _credVal.get(id) || (await api(`/rest/v1/credenciais?id=eq.${id}&select=valor`))[0].valor;
+  await copiar(v,"Senha copiada 📋");
   api(`/rest/v1/credencial_vis`,{method:"POST",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({credencial_id:id,colaborador_id:eu.id})});
 }
-// F672 · a senha do Meu INSS à vista no cabeçalho da ficha (pedido do Paulo, 21.11.2026); copiar continua registrado
+// F672 e F1517 · a senha do Meu INSS à vista no cabeçalho da ficha, na Identificação e na ficha do celular; copiar continua registrado
 async function mostrarCredFicha(id){
-  try{ const [cr]=await api(`/rest/v1/credenciais?id=eq.${id}&select=valor`); const el=document.getElementById("cred-"+id); if(el && cr) el.textContent=cr.valor; }catch(e){}
+  try{ const [cr]=await api(`/rest/v1/credenciais?id=eq.${id}&select=valor`); if(!cr) return; _credVal.set(id, cr.valor); document.querySelectorAll(`[data-cred="${id}"]`).forEach(el=>{ el.textContent=cr.valor; }); }catch(e){}
 }
 async function verCred(id){
   const [cr]=await api(`/rest/v1/credenciais?id=eq.${id}&select=valor`);
-  // F1154 · o cabeçalho da ficha também tem id "cred-"; o ver do Cadastro mexe só no seu campo
-  const alvo = () => document.getElementById("cred-cad-"+id) || document.getElementById("cred-"+id);
+  const alvo = () => document.getElementById("cred-cad-"+id);
   if(alvo()) alvo().textContent=cr.valor;
   api(`/rest/v1/credencial_vis`,{method:"POST",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({credencial_id:id,colaborador_id:eu.id})});
