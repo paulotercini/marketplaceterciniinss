@@ -154,6 +154,8 @@ O substantivo "pedido" permanece. "Alegou" fica para a afirmação da parte cont
 
 O latim de uso técnico permanece (*in dubio pro misero*, *de cujus*), em itálico.
 
+**Lista completa.** Em peça, a passada final abre também `references/VICIOS-DA-PECA.md`, com os vícios que enfraquecem a prova, trocam o sentido jurídico, usam nome previdenciário desatualizado ou adiam a afirmação, e com as fórmulas da casa que não se corrigem ("vem, respeitosamente", "em face do INSS" na qualificação).
+
 **Termo jurídico trocado.** Altera o sentido, e por isso é IMPORTANTE na revisão.
 
 | Evitar | Usar |
@@ -193,7 +195,7 @@ Antes da entrega, confere-se com o original se datas, números, nomes, pedidos e
 
 ## Fontes
 
-Manual de Redação da Presidência da República (3ª edição, 2018) e materiais indicados pelo titular (Especial CADIP do TJSP e curso da Escola Judicial do TRT5, ambos de 2022, e curso do TRE-PI). O vício forense parte de *Técnica de Redação Forense*, do Desembargador Alexandre Moreira Germano (TJSP), e do *Manual de Linguagem Acessível* do TJPR, consultados em 28/12/2026, completados pela regra da palavra comum do manual do escritório. O termo jurídico trocado segue a terminologia do CPC. A tabela da marca de conversa parte do quadro enviado pelo titular em 28/12/2026. Os exemplos são fictícios.
+Manual de Redação da Presidência da República (3ª edição, 2018) e materiais indicados pelo titular (Especial CADIP do TJSP e curso da Escola Judicial do TRT5, ambos de 2022, e curso do TRE-PI). O vício forense parte de *Técnica de Redação Forense*, do Desembargador Alexandre Moreira Germano (TJSP), do *Manual de Linguagem Acessível* do TJPR e do *Manual de Padronização de Textos do STJ*, consultados em 28/12/2026, completados pela regra da palavra comum do manual do escritório. O termo jurídico trocado segue a terminologia do CPC. A tabela da marca de conversa parte do quadro enviado pelo titular em 28/12/2026. Os exemplos são fictícios.
 
 ## Três pilares
 

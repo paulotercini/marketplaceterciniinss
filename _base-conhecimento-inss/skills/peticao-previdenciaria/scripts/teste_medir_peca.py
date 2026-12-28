@@ -98,7 +98,20 @@ for errada, certa in [('O benefício é devido à partir do requerimento.', 'O b
         ('Parou de trabalhar por conta da doença.', 'Era segurado por conta própria.'),
         ('A ação foi julgada improcedente.', 'O pedido foi julgado improcedente na ação.'),
         ('A Parte Autora entrou com a ação em 2024.', 'A Parte Autora ajuizou a ação em 2024.'),
-        ('Na verdade, o laudo é omisso.', 'O laudo é omisso.')]:
+        ('Na verdade, o laudo é omisso.', 'O laudo é omisso.'),
+        ('A segurada requereu o benefício junto ao INSS.', 'O laudo foi colocado junto ao prontuário.'),
+        ('Em sede de recurso, juntou o PPP.', 'No recurso, juntou o PPP da sede da empresa.'),
+        ('A Parte Autora ajuizou recurso.', 'A Parte Autora interpôs recurso na ação que ajuizou.'),
+        ('Trata-se de recurso em face da sentença.', 'Trata-se de ação que move em face do INSS.'),
+        ('A Autarquia Federal defende que o ruído é baixo.', 'O advogado que defende o segurado juntou o PPP.'),
+        ('Compulsando os autos, o PPP indica ruído.', 'O PPP indica ruído.'),
+        ('Insta frisar que o laudo é omisso.', 'A instância administrativa terminou.'),
+        ('Requer, com fulcro no art. 57, a concessão do benefício.', 'Requer, com fundamento no art. 57, a concessão do benefício.'),
+        ('O laudo consta no bojo dos autos.', 'O laudo consta dos autos.'),
+        ('No que tange ao ruído, o PPP é claro.', 'Quanto ao ruído, o PPP é claro.'),
+        ('A farta documentação prova o labor.', 'A documentação prova o labor.'),
+        ('O segurado é portador de deficiência.', 'O segurado é pessoa com deficiência.'),
+        ('Foi procedida a leitura do laudo.', 'Procedeu-se à leitura do laudo.')]:
     assert gram(errada), errada
     assert not gram(certa), certa
 assert not gram('O perito escreveu "houveram melhoras à partir de março" no laudo.')

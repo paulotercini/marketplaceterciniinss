@@ -69,7 +69,20 @@ GRAMATICA_TROCAR = [(r'(?i)\bà partir\b', 'a partir, sem crase'), (r'(?i)\bhouv
     (r'(?i)\bé cediço\b|\bnão há (?:que se )falar\b|\bsalta aos olhos\b', 'preâmbulo vazio; afirmar diretamente'),
     (r'(?i)\b(?:acordo amigável|outra alternativa|elo de ligação)\b', 'redundância; acordo, alternativa ou elo'),
     (r'(?i)\bpor conta d[eoa]s?\b', 'em razão de'),
-    (r'(?i)\b(?:ação|processo) (?:foi )?julgad[oa] (?:im|parcialmente )?procedente\b', 'procedente ou improcedente é o pedido, não a ação')]
+    (r'(?i)\b(?:ação|processo) (?:foi )?julgad[oa] (?:im|parcialmente )?procedente\b', 'procedente ou improcedente é o pedido, não a ação'),
+    # 28/12/2026, lista VICIOS-DA-PECA.md; "em face do INSS", "respeitosamente" e "egrégia" no endereçamento são fórmula da casa e não caem
+    (r'(?i)\bjunto (?:ao|à) (?:INSS|autarquia|tribunal|juízo|CNIS|junta|CRPS|TRF3?|STJ|STF)\b', 'requereu ao INSS, recorreu ao Tribunal, registro no CNIS'),
+    (r'(?i)\bem sede d[eoa]\b', 'em recurso, no recurso'),
+    (r'(?i)\bajuiz\w+ (?:o |um )?recurso\b', 'interpor recurso'),
+    (r'(?i)\b(?:recurso|apelação|agravo) (?:interpost[oa] )?em face d[ao]\b', 'recurso contra'),
+    (r'(?i)\bdefend(?:e|em|eu|eram) que\b', 'sustenta que'),
+    (r'(?i)\b(?:compulsando|irresignad[oa]s?|hodiernamente|por derradeiro|antes de mais nada|mister se faz)\b|\bcolhe-se dos autos\b|\b(?:impende|insta) \w+r\b', 'preâmbulo ou arcaísmo; retirar'),
+    (r'(?i)\bcom (?:fulcro|espeque|supedâneo|arrimo) (?:em|n[oa]s?)\b', 'com fundamento em'),
+    (r'(?i)\bno bojo d[eoa]s?\b', 'nos autos, no processo'),
+    (r'(?i)\b(?:no que (?:tange|pertine)|nesse diapasão|nessa toada|nesta esteira)\b', 'quanto a, ou nada'),
+    (r'(?i)\b(?:farta documentação|vasta jurisprudência|robusto conjunto probatório|sem sombra de dúvidas?)\b', 'indicar o documento ou o precedente'),
+    (r'(?i)\bportador(?:a|es|as)? de deficiência\b', 'pessoa com deficiência'),
+    (r'(?i)\bfo(?:i|ram) procedid[oa]s?\b', 'procedeu-se a')]
 # Onda 196 (11/12/2026), regra primordial da prova: conclusão sem prova e conceito sem o caso
 DOC_RX = r'(?i)(\bID\s*\d|em anexo|\bfls?\.\s*\d|laudo|\bPPP\b|perfil profissiogr|LTCAT|\bCNIS\b|CTPS|carteira de trabalho|\bCAT\b|comunicação de acidente|relatório|atestado|exame|resson[âa]ncia|tomografia|processo administrativo|comunicação de decisão|carta de|certidão|contrato|nota fiscal|autodeclaração|declaração|prontuário|receitu|documento|\bse[çc][ãa]o \d|\bitem \d)'
 CONCLUSAO_RX = r'(?i)\b(rest(?:a|am|ou|aram) (?:demonstrad|comprovad)\w*|(?:está|estão|foi|foram|ficou|ficaram) (?:demonstrad|comprovad)\w*|(?:comprovad|preenchid|satisfeit)[oa]s? (?:tod[oa]s )?(?:os|as) requisitos|faz jus a[o]?s? benefício|direito (?:está|resta) (?:demonstrado|comprovado))'
