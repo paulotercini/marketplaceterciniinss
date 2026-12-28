@@ -73,7 +73,7 @@ const SUPA = "https://ficticio.supabase.co";
   await p.waitForTimeout(200);
   conf("clique no cartão do nascimento abre o editor", await p.$('#ed-campo'));
 
-  // 3. a senha existente mostra ••••• e os três botões
+  // 3. a senha existente aparece e copia no clique (F1517); resta o botão trocar
   await abrir(CLI_CHEIO);
   const senha = await p.evaluate(() => {
     const cx = [...document.querySelectorAll('.painel[data-p="0"].ativo .cad-campo')]
@@ -81,8 +81,8 @@ const SUPA = "https://ficticio.supabase.co";
     return cx ? { txt: cx.innerText.replace(/\n/g, " "), amarelo: getComputedStyle(cx).backgroundColor,
                   tracejado: getComputedStyle(cx).borderStyle } : null;
   });
-  conf("senha existente: mascarada com copiar/ver/trocar",
-    senha && /•/.test(senha.txt) && /copiar/.test(senha.txt) && /ver/.test(senha.txt) && /trocar/.test(senha.txt));
+  conf("senha existente: à vista, apenas com trocar",
+    senha && !/•|copiar|\bver\b/.test(senha.txt) && /trocar/.test(senha.txt));
   // F127 · nunca amarelo; F180 · a linha do cartão não tem fundo próprio
   conf("F180 · senha NÃO está em fundo amarelo", senha && /rgba\(0, 0, 0, 0\)|rgb\(241, 242, 244\)/.test(senha.amarelo));
 

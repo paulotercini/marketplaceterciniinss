@@ -580,7 +580,7 @@ function pintarFicha(){
   // F243 · no v10 o CPF, a senha do Meu INSS e o telefone vão na linha do nome, e o menu do cliente sobe (pedido do Paulo, 18.10.2026)
   const resumoIn = `      <span class="id-min"><b>CPF</b> ${c.cpf?`<span class="cop" data-cop="${esc(c.cpf)}" data-cop-msg="CPF copiado" title="clique para copiar">${fmtCpf(c.cpf)}</span>
         <button class="olho" title="copiar CPF" onclick="copiar('${c.cpf}','CPF copiado')">📋</button>`:"—"}</span>
-      ${(cr=>cr?`<span class="id-min"><b>Meu INSS</b> <span class="cop" id="cred-${cr.id}" onclick="copiarCred('${cr.id}')" title="clique para copiar a senha (fica registrado)">${(setTimeout(()=>mostrarCredFicha(cr.id)),"••••••")}</span>${c.cpf?`
+      ${(cr=>cr?`<span class="id-min"><b>Meu INSS</b> <span class="cop" data-cred="${cr.id}" onclick="copiarCred('${cr.id}')" title="clique para copiar a senha (fica registrado)">${(setTimeout(()=>mostrarCredFicha(cr.id)),"••••••")}</span>${c.cpf?`
         <button class="olho entrar-inss" title="entrar no Meu INSS: copia o CPF e abre o login do gov.br" aria-label="entrar no Meu INSS" onclick="entrarMeuInss('${cliId}')">${iconeFonte("inss")}</button>`:""}</span>`
         :`<span class="id-min"><b>Meu INSS</b> <span class="meio-sub">sem senha</span>${c.cpf?`
         <button class="olho entrar-inss" title="entrar no Meu INSS: copia o CPF e abre o login do gov.br" aria-label="entrar no Meu INSS" onclick="entrarMeuInss('${cliId}')">${iconeFonte("inss")}</button>`:""}</span>`)(creds.find(x=>x.tipo==="meu_inss"))}

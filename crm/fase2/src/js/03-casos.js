@@ -1295,7 +1295,7 @@ async function pcliMontar(){
       <div class="pcl-tags">${k && k.especie ? `<span class="pcl-tag">${esc(k.especie)}</span>` : ""}${lista ? `<span class="pcl-tag pcl-lis">${esc(lista)}</span>` : ""}${card ? `<span class="pcl-tag pcl-lis">Aposentadoria futura</span>` : ""}</div>
       <div class="pcl-dados">
       ${dado("CPF", cli.cpf ? `<span class="pcl-cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="Copiar o CPF">${esc(fmtCpf(cli.cpf))}</span>` : "sem CPF")}
-      ${dado("Senha do Meu INSS", `<span class="pcl-senha">••••••</span>`, `<button type="button" class="btn-mini" data-pc="senha" aria-label="Copiar a senha do Meu INSS" title="Copiar a senha">Copiar</button>`)}
+      ${/* F1517 · a senha à vista; o clique nela copia (pedido do Paulo, 28.12.2026) */""}${dado("Senha do Meu INSS", `<button type="button" class="pcl-senha" data-pc="senha" title="Copiar a senha">…</button>`)}
       ${parceriaDe(cli, ks) ? dado("Parceria", esc(parceriaDe(cli, ks))) : ""}
       <div class="pcl-d pcl-larga"><span class="pcl-r">Parentesco</span><span class="pcl-v pcl-par">…</span></div></div></section>
     ${/* F1392 · sem Prazo nem Atribuição no alto: a data e quem faz estão na tarefa, dentro da anotação (pedido do Paulo, 21.12.2026) */""}${card ? unDatas(cli, etapaUnidade(cli.id)) + (p=>p ? `<section class="pcl-cx"><h3>Etapas do Microsoft To Do</h3>${p}</section>` : "")(cardPassos(card)) : ""}${(x=>x ? pclArqHtml(x) : "")(k || (it0 && it0.k))}${pclAnotHtml(k, cli)}`;
@@ -1318,6 +1318,7 @@ async function pcliMontar(){
   // F661 · a foto do WhatsApp ao lado do nome, como na ficha
   if(cli.foto_url) assinarFotosZap([cli]).then(()=>{ const u = zapFotos.get(cli.foto_url), av = _pcli && _pcli.cliId===cid && p.querySelector(".pcl-av");
     if(u && av) av.outerHTML = `<img class="avatar foto-zap pcl-av" src="${esc(u)}" alt="foto de ${esc(cli.nome)} no WhatsApp" title="clique para ampliar" onclick="verFotoGrande(this.src)">`; });
+  senhaMeuInss(cid).then(cr=>{ const s = _pcli && _pcli.cliId===cid && p.querySelector(".pcl-senha"); if(!s) return; cr ? s.textContent = cr.valor : _senhaInss.has(cid) ? s.replaceWith("sem senha") : s.textContent = "Copiar"; });
   api(`/rest/v1/vinculos?select=*&or=(cliente_id.eq.${cid},ligado_a.eq.${cid})`).catch(()=>[]).then(v=>{
     const s = _pcli && _pcli.cliId===cid && p.querySelector(".pcl-par"); if(!s) return; const t = parentesTexto(cli, v||[]); t ? s.textContent = t : s.closest(".pcl-d").remove(); }); // F665 · sem parente, o campo some
 
@@ -1539,11 +1540,11 @@ async function pcliAcao(p, b, cli){
   if(a==="ficha"){ const el = p._el; fecharPainelCli(); celInicio = temaV10() && celular(); return document.body.contains(el) ? abrirDaLinha(el) : abrirFicha(cli.id); }
   // F1395 · um clique copia a senha (pedido do Paulo, 22.12.2026). O iPhone exige que a cópia comece no próprio clique, antes da
   // leitura do banco: o ClipboardItem recebe a promessa; onde não há, copia depois de ler
-  if(a==="senha"){ const pr = senhaMeuInss(cli.id), s = p.querySelector(".pcl-senha");
+  if(a==="senha"){ const pr = senhaMeuInss(cli.id);
     const ja = typeof ClipboardItem==="function" && navigator.clipboard && navigator.clipboard.write
       ? Promise.resolve().then(()=>navigator.clipboard.write([new ClipboardItem({"text/plain": pr.then(c=>c ? new Blob([c.valor], {type:"text/plain"}) : Promise.reject(new Error("sem senha")))})])).then(()=>true, ()=>false) : false;
     const cr = await pr; if(!cr) return aviso("Sem senha do Meu INSS na ficha");
-    s.textContent = cr.valor; return await ja ? aviso("Senha copiada") : copiar(cr.valor, "Senha copiada"); }
+    return await ja ? aviso("Senha copiada") : copiar(cr.valor, "Senha copiada"); }
   if(a==="zap"){ const tel = celular() && (telefonesDe(cli).find(t=>t.zap) || telefonesDe(cli)[0]); fecharPainelCli(); return tel ? zapDoNumero(tel.numero) : fichaComZap(cli.id); }
   if(a==="outra"){ const di = p.querySelector(".pcl-tf-data"); if(di){ di.hidden = false; di.focus(); try{ di.showPicker(); }catch(e){} return; } }
   if(a==="outra"){ b.setAttribute("aria-expanded", p.classList.toggle("pcl-cal-on")); return; } // F664 · no celular o calendário só abre pelo Outra

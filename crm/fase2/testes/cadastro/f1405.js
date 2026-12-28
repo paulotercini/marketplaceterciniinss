@@ -39,7 +39,7 @@ const montar = () => { const d = {};
       await foto("0-principal"); const v = n => I.locator(".cel-dado", { hasText: n }).locator(".cad-cop");
       await toca(v("CPF")); C("Principal: o toque no CPF copia", (await copias()) === "00000000000");
       await toca(v("Telefone")); C("Principal: o toque no telefone copia, sem ligar", (await copias()) === "(00) 00000-0011");
-      await toca(v("Meu INSS")); await p.waitForTimeout(300); C("Principal: o toque na senha copia", (await copias()) === "Senha@Ficticia1");
+      C("F1517 · Principal: a senha está à vista", (await v("Meu INSS").innerText()).trim() === "Senha@Ficticia1"); await toca(v("Meu INSS")); await p.waitForTimeout(300); C("Principal: o toque na senha copia", (await copias()) === "Senha@Ficticia1");
       await p.evaluate(() => celCadIr("mais")); await p.waitForTimeout(400);
     }
     await I.locator("details.idf-mais").first().evaluate(d => { d.open = true; });
@@ -53,7 +53,7 @@ const montar = () => { const d = {};
     await toca(I.locator("#campo-representante .cad-cop").nth(1)); C("o CPF do representante copia", (await copias()) === "00000000000" && !(await editor()));
     const par = I.locator(".parentes-lista .cad-cop"); for(let i = 0; i < 3; i++) await toca(par.nth(i));
     C("parentes: o nome e o telefone copiam", (await copias()) === "Cliente Teste Dois|Parente Teste|00000000033");
-    await toca(I.locator(".cad-segredo")); await p.waitForTimeout(300);
+    C("F1517 · a senha está à vista, sem ver nem copiar", (await I.locator(".cad-campo [data-cred]").innerText()) === "Senha@Ficticia1" && !await I.locator(".cad-campo", { has: p.locator("[data-cred]") }).locator("button", { hasText: /ver|copiar/ }).count()); await toca(I.locator(".cad-campo [data-cred]")); await p.waitForTimeout(300);
     C("a senha copia com um clique e o acesso fica registrado", (await copias()) === "Senha@Ficticia1" && banco.t.credencial_vis.some(v => v.credencial_id === CRED));
     // editar: o lápis e o nome do campo
     for(const [n, sel, ed] of [["nome", "#campo-nome", "#ed-campo"], ["CPF", "#campo-cpf", "#ed-campo"], ["nascimento", "#campo-dn", "#ed-campo"], ["profissão", "#cad-profissao", "#cad-ed"], ["endereço", "#campo-endereco", "#end-cep"]]){

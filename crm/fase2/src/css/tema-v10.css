@@ -4072,6 +4072,9 @@ html .timeline.tl-fixos .tl-pz-pill{color:var(--dk-fatal,var(--p-vermelho-19))}
 #pcli .pcl-dados{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;margin-top:12px;border-top:1px solid var(--p-ambar-3)}
 #pcli .pcl-larga{grid-column:1/-1}
 #pcli .pcl-cop{cursor:copy}
+#pcli .pcl-senha{background:none!important;border:0;padding:0;min-height:0;font:inherit;text-align:left;cursor:copy;color:inherit!important;overflow-wrap:anywhere}
+#pcli .pcl-dados .pcl-d{align-content:start}
+@media (max-width:760px){#pcli .pcl-senha{padding:12px 0;margin:-12px 0}}
 #pcli .pcl-tipo{font-size:12px;text-transform:none;letter-spacing:0;font-weight:600;border:1px solid var(--borda,var(--p-cinza-2));border-radius:4px;padding:1px 6px;color:var(--p-cinza-35);white-space:nowrap}
 #pcli .pcl-tipo.fatal{background:var(--p-vermelho-21);color:var(--p-branco);border-color:var(--p-vermelho-21)}
 #pcli .pcl-mais{margin-left:auto;background:none;border:1px solid var(--borda,var(--p-cinza-2));border-radius:6px;width:26px;height:26px;font-size:16px;cursor:pointer;color:var(--p-petroleo-9)}
@@ -5441,8 +5444,8 @@ html[data-tema] .app.celular .esc-v12 .an-esc textarea:is(textarea,#z){max-heigh
 .zp-ver[aria-expanded="true"]{background:var(--sist-f);border-color:var(--sist);color:var(--sist)}
 .zp-caso :is(.zp-anot,.zp-notas){margin-top:10px;padding-top:10px;border-top:1px solid var(--borda)}
 .zp-notas .pa-lista{margin-top:10px}
-.zp-senha{cursor:pointer}
-.zp-kv .zp-nome{text-align:right}
+.zp-kv .zp-nome{text-align:right;overflow-wrap:anywhere}
+.zp-kv [data-zp-senha]{font-size:14px;cursor:copy}
 .tq.zp-prazos{margin:0}
 .zp-pzd{padding:10px;border-top:1px solid var(--borda);background:var(--fundo)}
 .zp-pzd > .btn-mini{margin-top:8px}
