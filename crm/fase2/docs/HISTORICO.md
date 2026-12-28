@@ -2771,6 +2771,10 @@ Exceções: explicar por inteiro quando o titular pedir explicação; confirmar 
 - Teste: f1517.js; ajustados f1395.js, f1405.js, interacao.js e zaprep.js.
 **F1516** (28/12/2026) · v17.22 · Painel da tarefa pessoal: Concluir (ou Reabrir) no canto superior direito, no cartão do título, ao lado do nome; saiu do cartão Prazo (Paulo, 28.12.2026: "O botão de concluir deve ir para o canto superior direito"). O painel da tarefa do CRM (✓ Concluir ao fim) não muda. Teste f1516.js.
 
+## F1519 · WhatsApp: a IA não responde a remetente automático (28.12.2026)
+
+A conferência semanal de 28.12 apontou três respostas da IA a remetentes automáticos: aviso de falta de energia da concessionária e propaganda de empresa de software. `semPedido` (zap_plantao) passa a reconhecer também aviso de concessionária, atendimento virtual de empresa, "deixar de receber nossas ofertas", alerta de conta, cardápio digital, chamado finalizado e anúncio (200 caracteres ou mais, com negrito e chamada de venda). Nesses casos a IA não escreve. O aviso de texto inequívoco encerra a conversa, sem marcá-la como automática, e nova mensagem a reabre. O reconhecido apenas pela forma de anúncio (`remetenteDuvidoso`) vai à equipe, sem texto ao remetente. Mensagem própria do cliente junto do aviso segue para a IA. As expressões foram conferidas em todas as mensagens recebidas da base: 18 acertos, todos de empresa, nenhum em conversa com ficha.
+
 ## F1518 · Ficha: pré-caso encerrado sai dos casos em formação (28.12.2026, v17.23)
 - Pedido do Paulo (28.12, 10h45): depois de encerrado, o pré-caso continuava como "Benefício a definir · Em formação" e a aba dizia "Casos (2)".
 - Causa: `precasosDe` excluía o pré-caso legado de `campos.precasos` apenas quando o mesmo id tinha linha VIVA em `casos`; a linha encerrada não entrava na exclusão e o legado voltava como em formação. Agora toda linha de pré-caso do cliente (qualquer fase) exclui o legado de mesmo id.
