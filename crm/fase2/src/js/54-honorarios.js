@@ -18,7 +18,10 @@ function abrirMaisHonorarios(){
     <label class="adr-campo" style="margin-bottom:0">Cliente ou quem paga<input id="mh-cli" autocomplete="off" style="width:100%" placeholder="Nome ou CPF" oninput="mhBuscar()"></label>
     <div id="mh-sug" class="mh-sug" role="listbox"></div>
     <label class="adr-campo" style="margin-top:16px">Caso<select id="mh-caso" style="width:100%" onchange="mhValor()"><option value="">Escolha o cliente</option></select></label>
-    <label class="adr-campo">Valor pago<input type="number" inputmode="decimal" step="0.01" min="0" id="mh-valor" placeholder="0,00" style="width:200px"></label>
+    <div style="display:flex;gap:16px;flex-wrap:wrap">
+      <label class="adr-campo">Valor pago<input type="number" inputmode="decimal" step="0.01" min="0" id="mh-valor" placeholder="0,00" style="width:200px"></label>
+      <label class="adr-campo">Data do pagamento<input type="date" id="mh-data" max="${hoje()}" value="${hoje()}" style="width:200px"></label>
+    </div>
     <div class="adr-campo"><span id="mh-forma-rot">Forma</span>${seg("mh-forma", FORMAS_PG.map(f=>[f,f]))}</div>
     <div class="adr-campo" id="mh-rec-campo" hidden><span id="mh-rec-rot">Repassar o dinheiro a</span>${seg("mh-rec", recs.map(c=>[c.id, c.nome.split(" ")[0]]))}</div>
     <p class="adr-nota" id="mh-direto" style="margin:0">Pix, cartão e transferência vão direto ao Dr. Paulo conferir na conta.</p>
@@ -64,12 +67,14 @@ async function lancarMaisHonorarios(){
   let cliId = _mhSel && _mhSel.id; const v = (document.getElementById("mh-caso")||{}).value||"";
   const valor = +((document.getElementById("mh-valor")||{}).value||0);
   const forma = (document.querySelector('input[name="mh-forma"]:checked')||{}).value||"";
+  const data = (document.getElementById("mh-data")||{}).value || hoje();   // F1533 · o dia em que o cliente pagou
   // F1349 · só o dinheiro em espécie passa por repasse e conferência cruzada; Pix, cartão e transferência vão direto ao Paulo
   const rec = forma==="Dinheiro" ? (document.querySelector('input[name="mh-rec"]:checked')||{}).value : (colPorNome(/paulo/)||{}).id;
   if(!_mhSel) return aviso("Escolha o nome na lista");
   if(_mhSel.novo && _mhSel.novo.length<3) return aviso("Escreva o nome de quem paga");
   if(!v) return aviso("Escolha o caso");
   if(!(valor>0)) return aviso("Informe o valor pago");
+  if(data>hoje()) return aviso("A data do pagamento não pode ser futura");
   if(!rec) return aviso(forma==="Dinheiro" ? "Marque a quem o dinheiro será repassado" : "Dr. Paulo não está na equipe");
   const alvo = v.startsWith("p:") && (D.pagamentos||[]).find(x=>x.id===v.slice(2));
   if(alvo && Math.abs(valor - +alvo.valor) > +alvo.valor*0.2 && !await confirmar(`O valor difere da parcela (${moeda(alvo.valor)}). Lançar ${moeda(valor)} mesmo assim?`)) return;
@@ -83,13 +88,13 @@ async function lancarMaisHonorarios(){
   }
   try{
     if(alvo){
-      antes = {valor:alvo.valor, recebido_por:alvo.recebido_por||null, forma:alvo.forma||null, caso_id:alvo.caso_id};
-      const muda = {valor, recebido_por:rec, forma, caso_id:casoId};
+      antes = {valor:alvo.valor, recebido_por:alvo.recebido_por||null, forma:alvo.forma||null, caso_id:alvo.caso_id, recebido_em:alvo.recebido_em||null};
+      const muda = {valor, recebido_por:rec, forma, caso_id:casoId, recebido_em:data};
       await api(`/rest/v1/pagamentos?id=eq.${alvo.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify(muda)});
       p = Object.assign(alvo, muda);
     }else{
       [p] = await api(`/rest/v1/pagamentos`,{method:"POST",headers:{Prefer:"return=representation"}, body:JSON.stringify({caso_id:casoId||null, cliente_id:cliId,
-        descricao:"Pagamento no escritório", valor, natureza:"contrato", status:"aberto", vencimento:hoje(), pago_em:null, conferencias:[], recebido_por:rec, forma})})||[];
+        descricao:"Pagamento no escritório", valor, natureza:"contrato", status:"aberto", vencimento:data, pago_em:null, conferencias:[], recebido_por:rec, forma, recebido_em:data})})||[];
       if(!p) throw new Error("sem retorno");
       (D.pagamentos=D.pagamentos||[]).push(p);
     }
@@ -97,15 +102,16 @@ async function lancarMaisHonorarios(){
   const estrela = !!k && !k.importante;
   if(estrela){ k.importante = true; patchCaso(k.id, {importante:true}).catch(()=>{}); }
   const nomeRec = ((D.colPorId.get(rec)||{}).nome||"").split(" ")[0];
+  const quando = data===hoje() ? "" : ` em ${fmt(data)}`;
   let tf = null;
-  if(!k){ tf = await tarefaSemCaso(p, `Honorários de ${moeda(valor)} pagos no escritório${forma?` (${forma})`:""}: conferir o valor recebido e clicar em Concluir`, rec); }
+  if(!k){ tf = await tarefaSemCaso(p, `Honorários de ${moeda(valor)} pagos no escritório${quando}${forma?` (${forma})`:""}: conferir o valor recebido e clicar em Concluir`, rec); }
   else try{
     const [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"}, body:JSON.stringify({caso_id:k.id, autor_id:eu.id, origem:"app", publico:false,
-      texto:`💰 Honorários de ${moeda(valor)} pagos no escritório${forma?` (${forma})`:""}: ${nomeRec} confere o valor recebido e clica em Concluir (lançado por ${((D.colPorId.get(eu.id)||{}).nome||"?").split(" ")[0]}).`})})||[];
+      texto:`💰 Honorários de ${moeda(valor)} pagos no escritório${quando}${forma?` (${forma})`:""}: ${nomeRec} confere o valor recebido e clica em Concluir (lançado por ${((D.colPorId.get(eu.id)||{}).nome||"?").split(" ")[0]}).`})})||[];
     if(and){ (D.and30=D.and30||[]).push(and); if(txtAnd.size) txtAnd.set(and.id, and.texto);   // o Concluir acha a tarefa 💰 sem reabrir a ficha
       tf = await criarTarefa({andamento_id:and.id, caso_id:k.id, colaborador_id:rec, atribuido_por:eu.id, lembrar_em:hoje()}); if(tf) tarefaNaMemoria(tf); }
   }catch(e){ aviso("Pagamento lançado, mas a tarefa não foi criada: avise quem recebeu"); }
-  histRegistrar("pagamento", p.id, alvo ? "receber_balcao" : "lancar_balcao", antes, {valor, recebido_por:rec, forma});
+  histRegistrar("pagamento", p.id, alvo ? "receber_balcao" : "lancar_balcao", antes, {valor, recebido_por:rec, forma, recebido_em:data});
   fecharCaixa(); montarSidebar && montarSidebar();
   avisoDesfazer(`Honorários de ${moeda(valor)} lançados: tarefa para ${nomeRec}`, async()=>{
     if(alvo){ await api(`/rest/v1/pagamentos?id=eq.${p.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify(antes)}).catch(()=>{}); Object.assign(p, antes); }
