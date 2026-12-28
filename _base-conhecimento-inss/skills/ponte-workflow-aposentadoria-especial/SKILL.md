@@ -44,6 +44,8 @@ Identificar regime aplicável. Antes de 13/11/2019, regra do art. 57 da Lei 8.21
 
 ### Passo 5. Definição de rito processual
 
+Montar antes a tabela do caso, com a posição de cada instância sobre cada período, conforme `auditoria-ppp/references/TABELA-DO-CASO.md`, e entregá-la ao titular com a via recomendada.
+
 Acionar `tempo-especial-peticoes-por-rito` para escolha entre JEF, rito ordinário TRF e CRPS. Considerar alçada e posicionamento do órgão julgador.
 
 ### Passo 6. Verificações obrigatórias

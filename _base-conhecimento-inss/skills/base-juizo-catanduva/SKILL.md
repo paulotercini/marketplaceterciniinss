@@ -24,6 +24,7 @@ Os sete arquivos se leem nesta ordem.
 5. `references/TEMAS-DJEN-2026-12.md`, com o resultado de 26 temas pela frase exata da sentença, o fundamento indicado nos trechos lidos, quando apurado, e a orientação do escritório para a peça.
 6. `references/TRF3-RECURSAIS-CRPS.md`, com a comparação por tema entre o juízo, o TRF3, as Turmas Recursais e o CRPS, e a escolha da via.
 7. `references/RECURSO-FUNDAMENTOS-ACEITOS.md`, com os fundamentos que o TRF3 e as Turmas Recursais aceitaram ou recusaram, para decidir se o recurso cabe.
+8. `../auditoria-ppp/references/MATRIZ-ACEITACAO-AGENTES.md`, com a aceitação de cada agente nocivo, por período e forma de prova, em cada instância.
 
 **Alerta prévio.** O requisito que o juízo exige em cada assunto, a providência antes de ajuizar e a redação para a peça estão na `alerta-juizo-catanduva`.
 
@@ -143,6 +144,10 @@ select id, nome, length(texto) from c order by id;
 Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 **Ferramentas do `iurisprudencia` para esta skill (Onda 227).** `buscar_comunicacoes_djen` com `tribunal` `TRF3` e `orgao` igual a `vara federal de Catanduva` atualiza o perfil do juízo, com o resultado lido do dispositivo. Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
+
+## Posição de cada instância (tabela do caso)
+
+Em todo caso com período especial, entregue ao titular a tabela com a posição do INSS, do CRPS, de Catanduva, das Turmas Recursais, da TNU, STJ e STF e do TRF3 sobre cada período e agente. O roteiro e o programa que a monta a partir da matriz estão em `auditoria-ppp/references/TABELA-DO-CASO.md`. A tabela é interna e não entra na peça.
 
 ## Três pilares
 

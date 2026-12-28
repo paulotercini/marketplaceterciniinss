@@ -135,7 +135,11 @@ Ao transpor esta matéria para peça, seguir o bloco "Aposentadoria especial" de
 
 Depois de 18/11/2003, o juízo exige a técnica NHO-01 ou NR-15 e o nível normalizado, e recusou o PPP que mencionava apenas "decibelímetro" (Tema 174/TNU, tese conferida no MCP Iurisprudencia) (auditoria 12/12/2026). O EPI não descaracteriza o ruído (Tema 555/STF [NÃO CONFIRMADO]). O juízo ainda cita a Súmula 32 da TNU, que está cancelada e não se cita. Blocos literais em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 2.
 
-O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`. A matriz por período e técnica de medição, instância por instância, está em `auditoria-ppp/references/MATRIZ-ACEITACAO-AGENTES.md`.
+
+## Posição de cada instância (tabela do caso)
+
+Em todo caso com período especial, entregue ao titular a tabela com a posição do INSS, do CRPS, de Catanduva, das Turmas Recursais, da TNU, STJ e STF e do TRF3 sobre cada período e agente. O roteiro e o programa que a monta a partir da matriz estão em `auditoria-ppp/references/TABELA-DO-CASO.md`. A tabela é interna e não entra na peça.
 
 ## Três pilares
 
