@@ -371,7 +371,7 @@ const casoR = T.casos[0], nbAntes = casoR.nb;
 const ra = await call("atualizar_caso", { caso_id: CASO, nb: "999.888.777-6", dcb: "30/11/2026", motivo: "carta de concessão" });
 conf("o assistente só preenche: NB que já existe fica, DCB vazia entra", casoR.nb === nbAntes && casoR.dcb === "2026-11-30"
   && ra.includes("Não alterado, porque já estava preenchido") && ra.includes("NB (no CRM: " + nbAntes));
-conf("DCB nova arma o lembrete da prorrogação 15 dias antes", casoR.dcb_prorrogar_em === "2026-11-15" && casoR.dcb_prorrogacao_pedida === false);
+conf("DCB nova arma o lembrete automático da prorrogação, em dia útil, que o app calcula", casoR.dcb_prorrogar_em === null && casoR.dcb_prorrogacao_pedida === false);
 // etapa 8 · datas por espécie, espécie, prorrogação e números
 casoR.arquivados = { "mov:prot:777888999": { de: "outro" } };
 const r8b = await call("atualizar_caso", { caso_id: CASO, dii: "02/05/2026", especie: "B42", dcb_prorrogacao_pedida: true,
@@ -405,7 +405,7 @@ T.colaboradores[0].papel = undefined;
 casoR.subespecie = "B41.RURAL";
 const r8e = await call("atualizar_caso", { caso_id: CASO, especie: "b42", dcb: "15/12/2026" });
 conf("quem é gente troca a espécie, a subespécie de outra sai e a DCB nova religa a prorrogação", casoR.especie === "B42" && casoR.subespecie === null
-  && casoR.dcb_prorrogacao_pedida === false && casoR.dcb_prorrogar_em === "2026-11-30" && r8e.includes("prorrogação pedida: sim → não (DCB nova)"));
+  && casoR.dcb_prorrogacao_pedida === false && casoR.dcb_prorrogar_em === null && r8e.includes("prorrogação pedida: sim → não (DCB nova)"));
 const nAg = pedidos.length;
 await call("agenda", { quem: "todos", dias: 0, desde: "05/01/2026" });
 conf("a agenda aceita desde para as vencidas", pedidos.slice(nAg).some((p) => p.includes("lembrar_em=gte.2026-01-05"))

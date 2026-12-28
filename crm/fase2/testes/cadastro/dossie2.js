@@ -170,7 +170,7 @@ FIX.casos[0] = { ...FIX.casos[0], titulo: "Auxílio por incapacidade temporária
   await p.click('.ad-q-dossie li[data-fato="dcb"] button.tl-bt');
   await p.waitForTimeout(400);
   const pd = escritos.find(e => e.m === "PATCH" && /\/rest\/v1\/casos\?id=eq\./.test(e.u));
-  conf("a DCB vai ao caso e rearma o lembrete da prorrogação", pd && pd.corpo.dcb === iso(dia(40)) && pd.corpo.dcb_prorrogar_em === iso(dia(25)));
+  conf("a DCB vai ao caso e rearma o lembrete da prorrogação", pd && pd.corpo.dcb === iso(dia(40)) && pd.corpo.dcb_prorrogar_em === await p.evaluate(d => proxDiaUtil(d), iso(dia(25))));
   conf("o andamento diz de onde a DCB veio", escritos.some(e => e.m === "POST" && /andamentos/.test(e.u) && /gravada no caso, lida no laudo médico de .* do dossiê/.test(e.corpo.texto || "")));
   await p.evaluate(() => { abaAtiva = 0; subCad = "direito"; repintarFicha(); });
   await p.waitForSelector(".ad-q-dossie");

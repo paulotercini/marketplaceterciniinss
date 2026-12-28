@@ -1066,7 +1066,15 @@ const DIAS_PRORROG = 15;
 // seguinte): não pede prorrogação, não acende alarme no caso, no Planejado nem no Meu Dia
 const dcbPassadaForaDoInss = k => !!k.dcb && k.dcb < hoje() && !["inss","escritorio"].includes(faseEfetiva(k));
 const prorrogarEm = k => (!k || !k.dcb || k.dcb_prorrogacao_pedida || k.fase==="encerrado" || dcbPassadaForaDoInss(k)) ? null
-  : (k.dcb_prorrogar_em || somaDias(k.dcb, -DIAS_PRORROG));
+  : (cru => {   // a data escrita à mão prevalece; a automática, inclusive a gravada antes do F1519, passa ao dia útil
+      if(k.dcb_prorrogar_em && k.dcb_prorrogar_em!==cru) return k.dcb_prorrogar_em;
+      const util = proxDiaUtil(cru); return util<k.dcb ? util : cru;
+    })(somaDias(k.dcb, -DIAS_PRORROG));
+// F1519 · o lembrete cai em dia útil (Paulo, 28.12.2026): 15 dias antes da DCB ou o dia útil SEGUINTE, porque a prorrogação só se
+// pede nos últimos 15 dias do benefício (IN 128/2022, art. 339, § 3º, redação da IN 212/2026) e o dia anterior ficaria fora deles
+const diaDoLembreteDcb = dcb => prorrogarEm({dcb, fase:"inss"});
+// a DCB em vermelho: benefício por incapacidade; no auxílio-acidente a DCB é a do auxílio que veio antes
+const dcbEmVermelho = k => !!k.dcb && ehIncap(k) && !/^B?(94|36)\b/i.test(k.especie||"") && (!!k.especie || !/aux[ií]lio[- ]acidente/i.test(k.beneficio||""));
 function chipDcb(k){
   if(!k.dcb || k.dcb_prorrogacao_pedida || k.fase==="encerrado" || dcbPassadaForaDoInss(k)) return "";
   const d = diasAte(k.dcb);
@@ -1081,9 +1089,9 @@ async function salvarDCB(casoId, data){
   k.dcb = data||null;
   // DCB nova rearma o alarme: a prorrogação pedida era da DCB antiga
   k.dcb_prorrogacao_pedida = false;
-  k.dcb_prorrogar_em = data ? somaDias(data, -DIAS_PRORROG) : null;
+  k.dcb_prorrogar_em = data ? diaDoLembreteDcb(data) : null;
   await patchCaso(casoId, {dcb:k.dcb, dcb_prorrogacao_pedida:false, dcb_prorrogar_em:k.dcb_prorrogar_em});
-  aviso(data?`DCB anotada — lembrete em ${fmt(k.dcb_prorrogar_em)}, ${DIAS_PRORROG} dias antes 🩸`:"DCB apagada", false);
+  aviso(data?`DCB anotada — lembrete em ${fmt(k.dcb_prorrogar_em)} 🩸`:"DCB apagada", false);
   if(clienteAberto) abrirFicha(clienteAberto);
 }
 async function salvarProrrog(casoId, pedida){

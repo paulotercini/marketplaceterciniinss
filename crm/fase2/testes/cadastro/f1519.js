@@ -1,0 +1,57 @@
+// F1519 · a DCB do benefício por incapacidade em vermelho e o lembrete da prorrogação, 15 dias antes, em dia útil
+const { chromium } = require("playwright");
+const http = require("http"), fs = require("fs"), path = require("path");
+const { FIX, SESSAO, CLI_CHEIO } = require("./fixturas");
+const SUPA = "https://ficticio.supabase.co", K = FIX.casos[0].id;
+const dia = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString("sv", { timeZone: "America/Sao_Paulo" }); };
+const br = iso => iso.split("-").reverse().join("/");
+let n = 20; while (new Date(dia(n - 15) + "T12:00:00").getDay() !== 6) n++;   // o 15º dia antes da DCB cai num sábado
+Object.assign(FIX.casos[0], { titulo: "Auxílio por incapacidade temporária", beneficio: "Auxílio por incapacidade temporária", especie: "B31", nb: "1112223334", dib: dia(-90), dcb: dia(n), dcb_prorrogar_em: dia(n - 15) });
+(async () => {
+  const s = http.createServer((q, r) => { const a = path.join(__dirname, q.url === "/" ? "app.html" : q.url.split("?")[0]);
+    if (!fs.existsSync(a)) { r.writeHead(404); return r.end("no"); } r.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); r.end(fs.readFileSync(a)); }).listen(0, "127.0.0.1");
+  await new Promise(r => s.on("listening", r));
+  const nav = await chromium.launch(); const ctx = await nav.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+  const ok = []; const conf = (t, v, x) => ok.push([t, !!v, x]); const erros = [], patches = [];
+  await ctx.addInitScript(([u, ss]) => { localStorage.setItem("crm_cfg", JSON.stringify({ url: u, key: "a".repeat(60) })); localStorage.setItem("crm_sessao", JSON.stringify(ss)); localStorage.setItem("crm_tema", "v10"); }, [SUPA, SESSAO]);
+  await ctx.route(SUPA + "/**", rota => { const q = rota.request(), u = q.url();
+    if (/\/auth\/v1\//.test(u)) return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(SESSAO) });
+    if (q.method() === "PATCH") patches.push(q.postData());
+    if (q.method() !== "GET") return rota.fulfill({ status: 204, body: "" });
+    const t = (u.match(/\/rest\/v1\/([a-z_]+)/) || [])[1];
+    return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(FIX[t] || []) }); });
+  const p = await ctx.newPage(); p.on("pageerror", e => erros.push(e.message));
+  await p.goto("http://127.0.0.1:" + s.address().port + "/"); await p.waitForTimeout(2500);
+  const abrir = async () => { await p.evaluate(([c, k]) => { abrirFicha(c).then(() => { casoSel = k; abaAtiva = 2; repintarFicha(); }); }, [CLI_CHEIO, K]); await p.waitForTimeout(1200); };
+  const cor = sel => p.evaluate(x => { const e = [...document.querySelectorAll(x)].find(y => y.offsetHeight); return e && getComputedStyle(e).color; }, sel);
+  const muda = c => (Object.assign(FIX.casos[0], c), p.evaluate(([k, x]) => Object.assign(D.casoPorId.get(k), x), [K, c]));
+  const linha = () => p.evaluate(k => { const e = document.querySelector(`[data-tq="dcb-${k}"]`); return e && e.offsetHeight ? e.innerText.replace(/\s+/g, " ") + (e.classList.contains("pzc-c-fatal") ? " [fatal]" : "") : null; }, K);
+  const VERM = await p.evaluate(() => { const e = document.createElement("i"); e.style.color = "var(--vermelho)"; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; });
+
+  await abrir();
+  const c1 = [await cor(".lc-dcb .lc-num"), await cor(".lc-dcb .lc-k"), await cor(".lc-dcb .lc-jan")];
+  conf("a DCB do B31 fica em vermelho: nome, data e dias", c1.every(c => c === VERM), [c1, VERM]);
+  conf("a DIB continua sem destaque", await cor(".lc-f:not(.lc-dcb) .lc-num") !== VERM);
+  const seg = await p.evaluate(k => prorrogarEm(D.casoPorId.get(k)), K);
+  conf("o 15º dia no sábado passa ao dia útil seguinte, nunca ao anterior", seg > dia(n - 15) && await p.evaluate(d => ehDiaUtil(d), seg), [dia(n - 15), seg]);
+  conf("a data escrita à mão prevalece", await p.evaluate(k => prorrogarEm({ ...D.casoPorId.get(k), dcb_prorrogar_em: hoje() }) === hoje(), K));
+  const l1 = await linha();
+  conf("o lembrete está no cartão Prazos e tarefas", l1 && l1.includes(`Pedir a prorrogação (DCB ${br(dia(n))})`) && /Lembrete/.test(l1) && l1.startsWith(seg.slice(8)), l1);
+  await p.screenshot({ path: path.join(__dirname, "f1519.png") });
+  await p.click(`[data-tq="dcb-${K}"]`); await p.waitForTimeout(500);
+  conf("o clique abre a aba com o lembrete e o ✔ Pedida", /Pedir a prorrogação/i.test(await p.locator("#pz-cli").innerText().catch(() => "")), await p.locator("#pz-cli").innerText().catch(e => e.message));
+  await p.evaluate(() => irPara("agenda")).catch(() => {});
+  const ag = await p.evaluate(k => ({ so: PZ_SO_TODO, pl: itensAgenda(null).filter(i => !PZ_SO_TODO || noPlanejado(i)).filter(i => i.k && i.k.id === k && i.lembDcb).map(i => i.data) }), K);
+  conf("o Planejado traz o lembrete uma vez, no dia útil, mesmo na transição", ag.pl.length === 1 && ag.pl[0] === seg, ag);
+  await muda({ dcb: dia(5), dcb_prorrogar_em: null }); await abrir();
+  const l2 = await linha();
+  conf("com os 15 dias em curso, vira prazo fatal até a véspera da DCB", l2 && /\[fatal\]/.test(l2) && l2.startsWith(dia(4).slice(8)), l2);
+  await muda({ dcb_prorrogacao_pedida: true }); await abrir();
+  conf("prorrogação pedida: o lembrete some e a DCB segue em vermelho", await linha() === null && await cor(".lc-dcb .lc-num") === VERM);
+  await muda({ dcb_prorrogacao_pedida: false, especie: "B94", beneficio: "Auxílio-acidente" }); await abrir();
+  conf("no auxílio-acidente a DCB não fica em vermelho", await p.locator(".lc-dcb").count() === 0);
+  conf("sem erro de página", !erros.length, erros);
+  ok.forEach(([t, v, x]) => console.log((v ? "PASSOU  " : "FALHOU  ") + t + (v || x === undefined ? "" : "  → " + JSON.stringify(x))));
+  console.log("\n" + ok.filter(x => x[1]).length + "/" + ok.length + " passaram");
+  await nav.close(); s.close(); process.exit(ok.every(x => x[1]) ? 0 : 1);
+})();
