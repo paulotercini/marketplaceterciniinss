@@ -1481,3 +1481,30 @@ console.log("F1202 ok");
   assert.equal(sai("Bom dia, Dona Maria!", "Maria"), "Bom dia, Maria!", "sem tratamento no histórico, a regra anterior");
   console.log("F1454 e F1455 ok");
 }
+{
+  // F1537 · no recesso, pergunta sobre o processo recebe a data de retorno
+  const { retornoRecesso, perguntaProcesso, respostaRecesso, guardaSaida, promete, textoDeSaida } = await import("../../zap_plantao/index.ts");
+  const fe = { desde: "2026-12-24", ate: "2027-01-03", abertaDesde: "", extra: [] };
+  const em = (d) => new Date(`${d}T23:30:00-03:00`);
+  assert.equal(retornoRecesso(em("2026-12-28"), fe), "04/01");
+  assert.equal(retornoRecesso(em("2027-01-03"), fe), "04/01");
+  assert.equal(retornoRecesso(em("2027-01-04"), fe), null);
+  assert.equal(retornoRecesso(em("2026-12-23"), fe), null);
+  assert.equal(retornoRecesso(em("2026-12-28"), null), null, "sem a leitura, o atendimento de sempre");
+  assert.equal(retornoRecesso(em("2026-12-28"), { ...fe, ate: "2027-01-01" }), "04/01", "o retorno cai em dia útil");
+  const ent = (...ts) => ts.map((texto) => ({ direcao: "entrada", por_bot: false, tipo: "texto", texto, momento: "2026-12-28T17:00:00Z" }));
+  for (const t of ["Como está o meu processo?", "Boa tarde, alguma novidade do meu caso", "Obrigada pelo aviso. E o meu processo, já saiu a sentença?",
+    "quando recebo os atrasados", "Queria falar com o Dr. Paulo sobre o meu processo", "Tem andamento da minha aposentadoria?",
+    "Oi Dr Paulo vc viu se aprovou meu benefício", "Olá, eu queria saber se o meu pedido está na mesma situação...", "Gostaria se possivel tirar algumas duvidas sobre o processo dela"]) assert.ok(perguntaProcesso(ent(t)), t);
+  assert.ok(perguntaProcesso(ent("Obrigado", "e o meu processo?")));
+  for (const t of ["Obrigado pelo aviso", "Ok", "Feliz ano novo!", "Minha perícia do processo é amanhã, que horas?", "Quero agendar para falar do processo",
+    "Meu benefício foi cortado, o que faço?", "Qual o número do meu processo?", "Recebi mensagem falando do meu processo e pedindo pix, é golpe?",
+    "Que documentos levo para o processo?", "Vocês atendem hoje?",
+    "Fiz um processo com as medicações para levar", `Meu processo? ${"conversa ".repeat(60)}`]) assert.ok(!perguntaProcesso(ent(t)), t);
+  const r = respostaRecesso("04/01");
+  assert.match(r, /está em recesso e retorna no dia 04\/01/);
+  assert.equal(guardaSaida(r), "");
+  assert.match(textoDeSaida(r, []), /está em recesso e retorna no dia 04\/01/);
+  assert.equal(respostaRecesso("04/01", [{ direcao: "saida", por_bot: true, tipo: "texto", texto: r, momento: "2026-12-28T17:01:00Z" }]), "", "não repete");
+  console.log("F1537 ok; promete:", promete(r));
+}
