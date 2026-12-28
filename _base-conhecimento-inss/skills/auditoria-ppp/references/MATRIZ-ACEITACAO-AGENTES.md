@@ -26,7 +26,7 @@ Pesquisa de 28/12/2026. Mostra, por agente, período e forma de prova, se cada i
 | RU-04 | Ruído acima de 85 dB(A) por dosímetro, decibelímetro ou medição pontual (Sem menção à NHO-01 ou à NR-15) | 19/11/2003 a 31/12/2003 | Aceita | Aceita | **Nega** | **Nega** | Aceita | **Nega** |
 | RU-05 | Ruído acima de 85 dB(A) com NEN ou dose pela NHO-01 (PPP cita a NHO-01) | desde 01/01/2004 | Aceita | Aceita | Aceita | Aceita | Aceita | Aceita |
 | RU-06 | Ruído acima de 85 dB(A) com menção à NR-15, Anexo 1, sem NHO-01 (PPP cita a NR-15) | desde 01/01/2004 | Diverge | Diverge | Aceita | Aceita | Aceita | Aceita |
-| RU-07 | Ruído acima de 85 dB(A) por 'dosimetria', 'dosímetro' ou 'dose' sem citar norma (Exemplo do titular) | desde 01/01/2004 | **Nega** | **Nega** | **Nega** | **Nega** | Aceita | **Nega** |
+| RU-07 | Ruído acima de 85 dB(A) por 'dosimetria', 'dosímetro' ou 'dose' sem citar norma (PPP não cita a NHO-01 nem a NR-15) | desde 01/01/2004 | **Nega** | **Nega** | **Nega** | **Nega** | Aceita | **Nega** |
 | RU-08 | Ruído por medição pontual ou decibelímetro (Medição instantânea) | desde 01/01/2004 | **Nega** | **Nega** | **Nega** | **Nega** | **Nega** | **Nega** |
 | RU-09 | Ruído exatamente 85,0 dB(A) (Nível igual ao limite) | desde 19/11/2003 | **Nega** | **Nega** | **Nega** | **Nega** | **Nega** | **Nega** |
 | RU-10 | Ruído sem nível ou sem técnica no PPP (PPP omisso) | qualquer período | **Nega** | Condicional | **Nega** | Condicional | Condicional | Condicional |

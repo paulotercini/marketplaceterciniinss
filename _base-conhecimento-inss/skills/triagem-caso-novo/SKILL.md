@@ -270,6 +270,10 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 
 **Ferramentas do `iurisprudencia` para esta skill (Onda 227).** `obter_processo_datajud` mostra, pelo número CNJ, por onde o processo anterior passou, o resultado e o trânsito de cada fase, para checar litispendência e coisa julgada; são metadados com semanas de atraso, e o teor se lê em `obter_processo_djen`. Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
 
+## Posição de cada instância (tabela do caso)
+
+Em todo caso com período especial, entregue ao titular a tabela com a posição do INSS, do CRPS, de Catanduva, das Turmas Recursais, da TNU, STJ e STF e do TRF3 sobre cada período e agente. O roteiro e o programa que a monta a partir da matriz estão em `auditoria-ppp/references/TABELA-DO-CASO.md`. A tabela é interna e não entra na peça.
+
 ## Três pilares
 
 O texto que sai daqui demonstra cada afirmação com a prova ou a norma. Ele convence porque começa pela conclusão e pela providência, na linguagem de quem lê, conforme o `PADRAO-DE-ESCRITA.md` da `base-protocolo-operacional-escritorio`. A língua se confere pela `revisao-gramatical`.

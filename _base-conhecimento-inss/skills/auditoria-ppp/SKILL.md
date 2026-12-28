@@ -1,6 +1,6 @@
 ---
 name: auditoria-ppp
-description: "Auditoria técnica de PPP e análise de agentes nocivos para aposentadoria especial. Use SEMPRE que enviar PPP para análise, revisão ou enquadramento especial. Use quando mencionar analisar PPP, revisar PPP, tempo especial, aposentadoria especial, ruído, agente químico, hidrocarboneto, benzeno, tolueno, xileno, etilbenzeno, óleo mineral, OLUC, Tema 298, Tema 382, PUIL 5012678, tolueno via cutânea, tolueno Anexo 13, tolueno 78 ppm, ACGIH 20 ppm, TDI, campo 15.3, qualitativa vs quantitativa, absorção cutânea, NR-15, LINACH, cancerígeno, HPA, agente biológico, calor NHO-06, frio, Tema 323, vibração NHO-09, periculosidade art. 193 CLT, EPI eficaz, LTCAT, NHO-01, NHO-08, dosimetria, Comunicado CRPS 99/2025, Tema 174, Tema 317, Tema 170, PEDILEF 0001717, PEDILEF 0005459, Tema 132 TST, categoria profissional, conversão tempo especial. Metodologia OBRIGATÓRIA em toda auditoria. NÃO use para petições, laudos periciais ou consultas sem PPP concreto."
+description: "Auditoria técnica de PPP e análise de agentes nocivos para aposentadoria especial. Use SEMPRE que enviar PPP para análise, revisão ou enquadramento especial. Use quando mencionar analisar PPP, revisar PPP, tempo especial, aposentadoria especial, ruído, agente químico, hidrocarboneto, benzeno, tolueno, xileno, etilbenzeno, óleo mineral, OLUC, Tema 298, Tema 382, PUIL 5012678, tolueno via cutânea, tolueno Anexo 13, qualitativa vs quantitativa, absorção cutânea, NR-15, LINACH, cancerígeno, HPA, agente biológico, calor NHO-06, frio, Tema 323, vibração NHO-09, periculosidade art. 193 CLT, EPI eficaz, LTCAT, NHO-01, NHO-08, dosimetria, Comunicado CRPS 99/2025, Tema 174, Tema 317, Tema 170, PEDILEF 0001717, PEDILEF 0005459, Tema 132 TST, categoria profissional, conversão tempo especial. Use também, mesmo sem PPP, para saber onde um agente ou período é aceito (tabela por instância, INSS, CRPS, Catanduva, Turmas Recursais, TNU, TRF3). NÃO use para petições ou laudos periciais."
 ---
 
 # Skill de Auditoria Técnica de PPP (Perfil Profissiográfico Previdenciário)
@@ -19,7 +19,7 @@ Esta skill realiza auditoria técnico-jurídica de Perfis Profissiográficos Pre
 6. Execute a auditoria conforme o checklist, período a período
 7. Quando identificar agente químico, leia `references/AGENTES-QUIMICOS.md`
 8. Quando identificar agente biológico, calor, frio, vibração ou periculosidade, leia `references/AGENTES-BIOLOGICOS-FISICOS.md`
-9. Para saber em que instância cada agente, período e forma de prova é aceito ou negado (INSS, CRPS, Catanduva, Turmas Recursais, TRF3, TNU e superiores), leia `references/MATRIZ-ACEITACAO-AGENTES.md`; o CRM lê o `.json` ou o `.csv` da mesma pasta
+9. Monte a tabela do caso, com a posição de cada instância sobre cada período, conforme `references/TABELA-DO-CASO.md`. Ela sai da matriz `references/MATRIZ-ACEITACAO-AGENTES.json` pelo programa `scripts/tabela_caso.py`
 10. Apresente a análise estruturada conforme a seção "Estrutura da Análise" abaixo
 
 ## Regras Críticas
@@ -80,7 +80,10 @@ Lista de todos os vícios formais identificados, com indicação de gravidade (i
 ### 6. QUADRO-RESUMO DA ESPECIALIDADE
 Tabela consolidada com todos os períodos, agente de enquadramento, resultado (especial ou não), fundamento normativo e observações.
 
-### 7. ESTRATÉGIA E RECOMENDAÇÕES
+### 7. POSIÇÃO DE CADA INSTÂNCIA
+Tabela do caso, obrigatória em toda auditoria, com uma linha por instância e uma coluna por período. Roteiro em `references/TABELA-DO-CASO.md`.
+
+### 8. ESTRATÉGIA E RECOMENDAÇÕES
 Avaliação global dos PPPs e orientações objetivas, incluindo necessidade de retificação pela empresa, solicitação de cópia do LTCAT, lacunas de tempo de contribuição que impactam a contagem, e definição do melhor caminho (aposentadoria especial integral vs. conversão de tempo especial em comum).
 
 ## Quando houver múltiplos PPPs
@@ -134,6 +137,8 @@ Quando o segurado for menor de idade no período analisado, registrar a fundamen
 **Divergência CRPS/Judiciário sobre NEN** — A divergência entre Comunicado CRPS 99/2025 (exige demonstração da grandeza NEN) e a via judicial (Tema 174/TNU, presunção relativa de regularidade da menção à NR-15) é estrutural e impacta diretamente a escolha entre via administrativa e judicial à luz do Tema 1124/STJ. Consultar a skill `tempo-especial-peticoes-por-rito` para definição da via adequada.
 
 ## Referências
+
+- `references/TABELA-DO-CASO.md`: roteiro da tabela com a posição de cada instância, para todo caso e para a pergunta sem PPP
 
 Antes de realizar a auditoria, leia obrigatoriamente os seguintes arquivos.
 

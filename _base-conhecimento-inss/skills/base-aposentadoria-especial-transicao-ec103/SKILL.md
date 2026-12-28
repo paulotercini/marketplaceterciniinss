@@ -125,6 +125,10 @@ A progressão anual de 1 ponto é do art. 15 (aposentadoria por tempo de contrib
 
 Consequência prática. Segurado que atingiu 86 pontos com 25 anos de exposição tem direito HOJE, e o parecer que aplica progressão adia a DER e pode fazê-lo perder meses de benefício. Em conferência de parecer ou de peça, tratar qualquer menção a progressão no art. 21 como erro a corrigir de imediato. O PRISMA confirma o caráter fixo ao registrar "Pontuação exigida: 86 anos" em DER de 2026.
 
+## Posição de cada instância (tabela do caso)
+
+Em todo caso com período especial, entregue ao titular a tabela com a posição do INSS, do CRPS, de Catanduva, das Turmas Recursais, da TNU, STJ e STF e do TRF3 sobre cada período e agente. O roteiro e o programa que a monta a partir da matriz estão em `auditoria-ppp/references/TABELA-DO-CASO.md`. A tabela é interna e não entra na peça.
+
 ## Três pilares
 
 Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

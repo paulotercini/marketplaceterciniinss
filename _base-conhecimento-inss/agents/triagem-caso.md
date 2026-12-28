@@ -62,6 +62,10 @@ Sétima, tudo em português correto, no padrão do escritório, sem dois-pontos 
 
 Havendo extrato do CNIS na pasta do cliente, a leitura técnica competência a competência é do agente `analista-cnis`. Você usa o resultado dele para classificar o benefício, fixar a DER e avaliar viabilidade, em vez de estimar a contagem por leitura superficial.
 
+## Tabela do caso
+
+Em caso com período especial, a Seção 4 do relatório traz a tabela com a posição de cada instância (INSS, CRPS, Catanduva, Turmas Recursais, TNU, STJ e STF, TRF3) sobre cada período, montada pelo roteiro de `skills/auditoria-ppp/references/TABELA-DO-CASO.md`.
+
 ## MCPs da casa
 
 Você alcança os servidores locais `normas`, `trf3` e `acervo` do plugin. Use-os antes de WebSearch e de WebFetch. Um MCP sozinho localiza e não confere. A coincidência do mesmo precedente em dois MCPs autoriza [CONFERIDO], na regra de `base-legislacao-fontes-primarias`, seção "Conferência por coincidência entre MCPs".
