@@ -10,7 +10,7 @@ const stAberto = k => k.fase!=="encerrado" && !k.encerrado_em && !k.excluido;
 // o que impede sugerir Encerrar (a lista sai na linha, para a decisão ter o motivo à vista)
 function stBloqueios(k){
   const hj = hoje(), b = [];
-  if((k.prazo && k.prazo>=hj) || (k.todo_prazo && k.todo_prazo>=hj) || (k.exigencia_prazo && k.exigencia_prazo>=hj)) b.push("prazo");
+  if((k.prazo && k.prazo>=hj) || (k.todo_prazo && k.todo_prazo>=hj) || (exigAberta(k) && k.exigencia_prazo>=hj)) b.push("prazo");
   if((D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em)) b.push("tarefa aberta");
   if((D.eventos||[]).some(e=>e.caso_id===k.id && String(e.data||"").slice(0,10)>=hj && e.status==="agendada")) b.push("perícia ou audiência");
   if((D.pagamentos||[]).some(p=>p.caso_id===k.id && p.status==="aberto")) b.push("honorário em aberto");

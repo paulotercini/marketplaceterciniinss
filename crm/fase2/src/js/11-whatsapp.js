@@ -1252,13 +1252,13 @@ function itensDoCalendario(){
     const c=D.cliPorId.get(k.cliente_id); if(!c || foraDoFluxo(k)) return;   // F236 · a lista pessoal do To Do não é agenda do escritório
     // F236 · o prazo fatal é prazo, e não lembrete: vai na cor dos prazos (era o azul do lembrete); no dia de um prazo que o
     // CRM já conhece (recorrer até, exigência) é um item só, como no quadro do caso e no Planejado
-    const rec = recorrerAte(k), igual = !k.prazo ? "" : rec===k.prazo ? "rec" : k.exigencia_prazo===k.prazo ? "exig" : "";
+    const rec = recorrerAte(k), igual = !k.prazo ? "" : rec===k.prazo ? "rec" : exigAberta(k) && k.exigencia_prazo===k.prazo ? "exig" : "";
     // F450 · o retorno e a volta à fila se arrastam a outro dia; o prazo fatal, arrastado, abre a janela do prazo
     const desp = (k.ronda||{}).despacho, pz = {pz:{casoId:k.id}};
     if(k.prazo && !igual) push(k.prazo, prazoEhRetorno(k) ? "lembre" : "prazo",
       `${c.nome}: ${k.lembrar_motivo||tituloCaso(k)} (${prazoEhRetorno(k) ? "prazo do Microsoft To Do" : "prazo fatal"})`, c.id,
       prazoEhRetorno(k) ? {mov:{k, selo: desp && desp.prazo===k.prazo ? "Volta à fila" : "Prazo do Microsoft To Do"}} : pz);
-    if(k.exigencia_prazo) push(k.exigencia_prazo,"exig",`${c.nome}: exigência vence${igual==="exig"?" (prazo fatal)":""}`,c.id,pz);
+    if(exigAberta(k)) push(k.exigencia_prazo,"exig",`${c.nome}: exigência vence${igual==="exig"?" (prazo fatal)":""}`,c.id,pz);
     if(k.dcb && !k.dcb_prorrogacao_pedida && !dcbNoutroCaso(k)){
       push(k.dcb,"dcb",`${c.nome}: benefício cessa (pedir prorrogação)`,c.id);
       // a data de PEDIR vem antes da data de cessar: é ela que salva o cliente.

@@ -6227,7 +6227,7 @@ html .tl-tarefa .tl-tf-abrir{border:0;background:transparent;padding:0;font:inhe
 .pzc-u-venc .pzc-falta,.pzc-u-crit .pzc-falta{color:var(--p-vermelho-19);font-weight:500}
 .pzc-u-hoje .pzc-falta,.pzc-u-perto .pzc-falta{color:var(--p-laranja-43)}
 .pzc-u-medio .pzc-falta{color:var(--cinza,var(--p-cinza-34))}.pzc-u-normal .pzc-falta{color:var(--cinza-claro,var(--p-cinza-26))}
-.pzc-abrir{height:32px;padding:0 12px;border:1px solid var(--p-petroleo-3);border-radius:8px;background:var(--p-branco);color:var(--azul,var(--p-petroleo-12));font-weight:500;cursor:pointer}
+.pzc-abrir,.pzc-ok{height:32px;padding:0 12px;border:1px solid var(--p-petroleo-3);border-radius:8px;background:var(--p-branco);color:var(--azul,var(--p-petroleo-12));font-weight:500;cursor:pointer}
 /* o mês: hoje com contorno, o dia escolhido em azul, um ponto por prazo na cor da natureza */
 .pzm{position:sticky;top:8px;padding:14px;background:var(--p-branco);border:1px solid var(--borda,var(--p-cinza-2));border-radius:12px}
 .pzm-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -6251,7 +6251,7 @@ html .tl-tarefa .tl-tf-abrir{border:0;background:transparent;padding:0;font:inhe
 .pzc-vazio b{font-size:14px;color:var(--texto,var(--p-cinza-43))}
 .pzc-nada{margin:0;color:var(--cinza,var(--p-cinza-34))}
 @media (hover:hover) and (pointer:fine){
-  .pzc-abrir:hover,.pzc-g-abrir:hover,.pzc-lk:hover{background:var(--azul-fundo,var(--p-petroleo-2))}
+  .pzc-abrir:hover,.pzc-ok:hover,.pzc-g-abrir:hover,.pzc-lk:hover{background:var(--azul-fundo,var(--p-petroleo-2))}
   .pzc-pri:hover{background:var(--azul-escuro,var(--p-petroleo-13))}
   .pzc-chip:not(.on):not(:disabled):hover{border-color:var(--p-petroleo-3)}
   .pzc-lin:hover{background:var(--p-branco)}.pzc-lin.pzc-venc:hover{background:var(--p-vermelho-2)}
@@ -6271,6 +6271,7 @@ html .tl-tarefa .tl-tf-abrir{border:0;background:transparent;padding:0;font:inhe
   .pzc-lin{position:relative;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;padding:10px 12px}
   .pzc-falta{font-size:12px}
   .pzc-abrir{position:absolute;inset:0;width:100%;height:100%;opacity:0;border-radius:0}
+  .pzc-ok{display:none}
   .pzm-d{height:40px}
 }
 /* a janela do prazo: 480 px à direita (e por cima da aba, com o véu); no celular, tela cheia */
@@ -7587,7 +7588,7 @@ html[data-tema="v10"] .chip.exig-chip{background:var(--prox-f);color:var(--prox)
 .pz-pill-lembrete{background:var(--placa);color:var(--cinza)}.pz-pill-lembrete i{background:var(--cinza-claro)}
 .pz-pill-retorno{background:var(--prox-f);color:var(--prox)}.pz-pill-retorno i{background:var(--prox)}
 .app.celular .pzc-lin{grid-template-columns:48px minmax(0,1fr) auto;grid-auto-flow:row}
-.app.celular .pzc-lin :is(.pzc-nat,.pzc-quem){display:none}
+.app.celular .pzc-lin :is(.pzc-nat,.pzc-quem,.pzc-ok){display:none}
 .app.celular .pzc-lin .pzc-abrir{position:static;width:auto;height:auto;min-height:44px;opacity:1;border-radius:8px}
 /* E1.3 · a exceção em faixa vermelha clara com o chip Prazo fatal; "Em ordem" recolhido */
 .faixa-fatal,.pzc-hero.faixa-fatal{background:var(--p-vermelho-2);border-color:var(--p-vermelho-6);border-left-color:var(--venc)}
@@ -14181,6 +14182,8 @@ async function aplicarPatDeVerdade(){
     const k = [...doProt.filter(x=>x.fase!=="encerrado"), ...doProt.filter(x=>x.fase==="encerrado")].find(x=>!x.exigencia_prazo);   // F982 · o caso aberto primeiro
     const ato = k && atoDaExigencia(det);
     if(!ato) continue;
+    // F1543 · ato anterior à decisão do pedido ou à exigência cumprida: o PAT ainda o lista, mas não há o que cumprir
+    if((k.decisao_em && ato.data<=k.decisao_em) || ((k.ronda||{}).exig_cumprida && ato.data<=k.ronda.exig_cumprida)) continue;
     const prazo = prazoDaExigencia(ato.data);
     // teste 11.88, DAD-04: o texto do PAT vem com HTML, o nome e o CPF do cliente; a placa e o conector leem esta coluna
     const nome = ((D.cliPorId.get(k.cliente_id)||{}).nome||"").trim();
@@ -14550,7 +14553,15 @@ function dataRelativa(iso){
 // e chega antes, porque vem do sistema deles. Olhar só o primeiro deixava
 // de fora justamente as exigências recém-descobertas pela importação, que
 // são as que ainda ninguém viu.
-const emExigencia = k => !!(k && (k.exigencia_prazo || k.situacao_inss === "Em exigência"));
+// F1543 · a exigência cujo ato é anterior à decisão do pedido, ou à exigência já cumprida, não cobra mais: a coleta do PAT
+// a trazia de novo e ela virava prazo fatal falso (Paulo, 28.12.2026). O ato vem da descrição; sem ele, 30 dias antes do prazo
+function exigAberta(k){
+  if(!k || !k.exigencia_prazo) return false;
+  const m = /ato de (\d{2})[./](\d{2})[./](\d{4})/.exec(k.exigencia_descricao||""), ato = m ? `${m[3]}-${m[2]}-${m[1]}` : somaDias(k.exigencia_prazo, -30);
+  const cump = (k.ronda||{}).exig_cumprida;
+  return !((k.decisao_em && ato<=k.decisao_em) || (cump && ato<=cump));
+}
+const emExigencia = k => !!(k && (exigAberta(k) || k.situacao_inss === "Em exigência"));
 let soExigencia = false;                 // o filtro da lista INSS
 
 function grupoClientes(casosSel){
@@ -14792,6 +14803,20 @@ async function extReagendar(x, data, aoDesfazer){   // F1338 · aoDesfazer: reti
   repintaExt(k);
   avisoDesfazer(`${tinha ? "Reagendado para" : "Data definida:"} ${fmtBarra(data)}`, async ()=>{ await m.undo(); if(aoDesfazer) aoDesfazer(); repintaExt(k); if(_TQ.has(k.id)) tqCarregar(k); aviso("Reagendamento desfeito", false); }, 30000);
 }
+// concluir o retorno tira a data do caso; o despacho marcado "concluido" leva a data apagada ao To Do (ponte_despacho.py).
+// F1543 · também pelo Concluir da aba Lembretes (repinta: o que redesenhar depois)
+async function concluirRetornoDoCaso(casoId, txt, andId, repinta){
+  const k = D.casoPorId.get(casoId); if(!k) return;
+  repinta = repinta || (()=>{ if(painelPz) fecharPainelPrazo(); repintarFicha(); });
+  const antes = {prazo:k.prazo||null, ronda:k.ronda||{}};
+  const muda = {prazo:null, ronda:{...(k.ronda||{}), despacho:{em:new Date().toISOString(), por:eu.id, prazo:null, concluido:true}}};
+  let undoNota = null;
+  try{ await patchCaso(k.id, muda); Object.assign(k, muda); undoNota = await notaNoCaso(k, "✔ " + (txt || "Concluído"), andId); }
+  catch(e){ aviso("⚠ Não gravou tudo: "+String(e.message||e).slice(0,80)); }
+  plim(); repinta();
+  return avisoDesfazer("Concluído · sem data", async ()=>{ await patchCaso(k.id, antes).catch(()=>{}); Object.assign(k, antes);
+    if(undoNota) await undoNota(); repinta(); if(_TQ.has(k.id)) tqCarregar(k); aviso("Conclusão desfeita", false); }, 30000);
+}
 async function extConcluir(x, andId){   // F1392 · andId: a anotação a que o ✔ responde
   const it = x._it, k = it.k, txt = x.querySelector(".ae-nota").value.trim();
   _ext = null;
@@ -14805,17 +14830,7 @@ async function extConcluir(x, andId){   // F1392 · andId: a anotação a que o 
     plim(); repintaExt(k);
     return avisoDesfazer(prox ? `Concluída. Volta em ${fmtBarra(prox)}` : "Concluída", async ()=>{ await gravarTarefaP(t, antes); repintaExt(k); aviso("Conclusão desfeita", false); }, 30000);
   }
-  if(it.selo==="Prazo do Microsoft To Do" || it.selo==="Volta à fila"){
-    // concluir o retorno tira a data do caso; o despacho marcado "concluido" leva a data apagada ao To Do (ponte_despacho.py)
-    const antes = {prazo:k.prazo||null, ronda:k.ronda||{}};
-    const muda = {prazo:null, ronda:{...(k.ronda||{}), despacho:{em:new Date().toISOString(), por:eu.id, prazo:null, concluido:true}}};
-    let undoNota = null;
-    try{ await patchCaso(k.id, muda); Object.assign(k, muda); undoNota = await notaNoCaso(k, "✔ " + (txt || "Concluído"), andId); }
-    catch(e){ aviso("⚠ Não gravou tudo: "+String(e.message||e).slice(0,80)); }
-    plim(); repintaExt(k);
-    return avisoDesfazer("Concluído · sem data", async ()=>{ await patchCaso(k.id, antes).catch(()=>{}); Object.assign(k, antes);
-      if(undoNota) await undoNota(); repintaExt(k); if(_TQ.has(k.id)) tqCarregar(k); aviso("Conclusão desfeita", false); }, 30000);
-  }
+  if(it.selo==="Prazo do Microsoft To Do" || it.selo==="Volta à fila") return concluirRetornoDoCaso(k.id, txt, andId, ()=>repintaExt(k));
   const chk = x._el.querySelector(".ag-slot .check");   // perícia, aviso, rotina: o concluir que a linha já tem
   if(chk){ fecharExt(); return chk.click(); }
   aviso("Esta linha se conclui no caso"); fecharExt(); abrirDaLinha(x._el);
@@ -18909,7 +18924,7 @@ function itensAgendaTodos(){
     // ainda não respondido) é ESSE prazo: um item só, o do prazo conhecido, com o selo de prazo fatal, como no quadro
     // do caso ("também no To Do"); antes o recurso especial da Luzia aparecia duas vezes no dia 27
     const rec = recorrerAte(k);
-    const igual = !k.prazo ? "" : rec===k.prazo ? "rec" : k.exigencia_prazo===k.prazo ? "exig"
+    const igual = !k.prazo ? "" : rec===k.prazo ? "rec" : exigAberta(k) && k.exigencia_prazo===k.prazo ? "exig"
       : (PZ_SO_TODO ? [] : k.prazos_tribunal||[]).some(p=>p.fim===k.prazo && dataDoPrazo(p) && !respostaAoPrazo(k, p)) ? "trib" : "";
     const volta = k.prazo && ((k.ronda||{}).despacho||{}).prazo===k.prazo;   // F291 · a volta à fila não é prazo fatal
     // o prazo fatal anotado com tarefa já entra pela tarefa (acima): o casos.prazo do mesmo dia não repete o item a quem a tem
@@ -18951,7 +18966,7 @@ function itensAgendaTodos(){
     if(rec) por({data:rec, k, cli, prazo:true, avisa:true, fatal: igual==="rec", selo:"Prazo do recurso",
       resumo:`recorrer da decisão de ${fmt(k.decisao_em)} (recurso ${k.fase==="conselho"?"especial":"ordinário"})`}, donos);
     // F236 · a descrição da exigência cortada na palavra, com reticências (cortava no meio: "Tecelagem Fictícia São Jos")
-    if(k.exigencia_prazo) por({data:k.exigencia_prazo, k, cli, prazo:true, avisa:true, fatal: igual==="exig", selo:k.fase==="conselho"?"Diligência":"Exigência",
+    if(exigAberta(k)) por({data:k.exigencia_prazo, k, cli, prazo:true, avisa:true, fatal: igual==="exig", selo:k.fase==="conselho"?"Diligência":"Exigência",
       resumo:`cumprir a ${k.fase==="conselho"?"diligência do CRPS":"exigência do INSS"}${k.exigencia_descricao?`: ${cortaFrase(String(k.exigencia_descricao).replace(/\s*·\s*prazo estimado:[\s\S]*$/i,"").replace(/\s+/g," ").trim(), 70)}`:""}`}, donos);
     // P1 · o mandado de segurança contra o indeferimento: avisa a 5, 2 e 1 dia útil
     const msd = msAte(k);
@@ -27024,13 +27039,13 @@ function itensDoCalendario(){
     const c=D.cliPorId.get(k.cliente_id); if(!c || foraDoFluxo(k)) return;   // F236 · a lista pessoal do To Do não é agenda do escritório
     // F236 · o prazo fatal é prazo, e não lembrete: vai na cor dos prazos (era o azul do lembrete); no dia de um prazo que o
     // CRM já conhece (recorrer até, exigência) é um item só, como no quadro do caso e no Planejado
-    const rec = recorrerAte(k), igual = !k.prazo ? "" : rec===k.prazo ? "rec" : k.exigencia_prazo===k.prazo ? "exig" : "";
+    const rec = recorrerAte(k), igual = !k.prazo ? "" : rec===k.prazo ? "rec" : exigAberta(k) && k.exigencia_prazo===k.prazo ? "exig" : "";
     // F450 · o retorno e a volta à fila se arrastam a outro dia; o prazo fatal, arrastado, abre a janela do prazo
     const desp = (k.ronda||{}).despacho, pz = {pz:{casoId:k.id}};
     if(k.prazo && !igual) push(k.prazo, prazoEhRetorno(k) ? "lembre" : "prazo",
       `${c.nome}: ${k.lembrar_motivo||tituloCaso(k)} (${prazoEhRetorno(k) ? "prazo do Microsoft To Do" : "prazo fatal"})`, c.id,
       prazoEhRetorno(k) ? {mov:{k, selo: desp && desp.prazo===k.prazo ? "Volta à fila" : "Prazo do Microsoft To Do"}} : pz);
-    if(k.exigencia_prazo) push(k.exigencia_prazo,"exig",`${c.nome}: exigência vence${igual==="exig"?" (prazo fatal)":""}`,c.id,pz);
+    if(exigAberta(k)) push(k.exigencia_prazo,"exig",`${c.nome}: exigência vence${igual==="exig"?" (prazo fatal)":""}`,c.id,pz);
     if(k.dcb && !k.dcb_prorrogacao_pedida && !dcbNoutroCaso(k)){
       push(k.dcb,"dcb",`${c.nome}: benefício cessa (pedir prorrogação)`,c.id);
       // a data de PEDIR vem antes da data de cessar: é ela que salva o cliente.
@@ -47593,7 +47608,11 @@ function ultimaDecisaoCrps(k){
 // F220 · os 30 dias são do recurso administrativo: só nas fases INSS e
 // Conselho, e o prazo sai quando o recurso foi protocolado depois da decisão
 // ou a última decisão foi favorável. No judicial vale o prazo do tribunal.
-function recorrerAte(k){
+// F1543 · "Concluir" na linha do recurso ou do mandado de segurança que não se aplica (Paulo, 28.12.2026): fica em
+// casos.ronda.pz_fora = {rec|ms: data}; a data recalculada (outra decisão) volta a aparecer
+const pzDispensado = (k, ch, d) => !!d && ((k.ronda||{}).pz_fora||{})[ch]===d;
+function recorrerAte(k){ const d = recorrerAteBruto(k); return d && !pzDispensado(k, "rec", d) ? d : null; }
+function recorrerAteBruto(k){
   const fe = faseEfetiva(k);
   if(!k || !ehPrev(k) || !k.decisao_em || !["inss","conselho"].includes(fe) || k.resultado==="deferido") return null;
   // F236 · o PAT já diz que o pedido foi deferido: não há o que recorrer
@@ -48385,9 +48404,9 @@ async function tarefasDaDiligencia(casoId){
 // O mandado de segurança: 120 dias da ciência (Lei 12.016/2009, art. 23), contados da decisão, o dia mais cedo em que a
 // ciência pode ter ocorrido; enquanto cabe o recurso e nada decidiu pelo mandado de segurança
 function msAte(k){
-  if(!k || !ehPrev(k) || faseEfetiva(k)!=="inss" || !recorrerAte(k) || msDecidido(k)) return null;
+  if(!k || !ehPrev(k) || faseEfetiva(k)!=="inss" || !recorrerAteBruto(k) || msDecidido(k)) return null;
   const d = somaDias(k.decisao_em, 120);
-  return d && d>=hoje() ? d : null;
+  return d && d>=hoje() && !pzDispensado(k, "ms", d) ? d : null;
 }
 // a qualidade de segurado pelo CNIS lido na triagem (Lei 8.213/91, art. 15); null sem CNIS, com benefício em
 // manutenção ou já perdida. Guardada por cliente enquanto o CNIS e o dia não mudam (o Meu Dia lê todos os clientes)
@@ -48557,7 +48576,7 @@ function linhasDeDatas(cliId){
       p=>({p, dt:dataDoPrazo(p), fav:atoFavoravelDoPrazo(x, p)})).filter(t=>t.dt)
       .map(t=>({...t, resp: !t.fav && respostaAoPrazo(x, t.p)}));
     // o "Concluir em" do To Do com a data de um prazo que o CRM já conhece é ESSE prazo: uma linha só
-    const igualA = !x.prazo ? "" : rec===x.prazo ? "rec" : x.exigencia_prazo===x.prazo ? "exig"
+    const igualA = !x.prazo ? "" : rec===x.prazo ? "rec" : exigAberta(x) && x.exigencia_prazo===x.prazo ? "exig"
       : tribs.some(t=>t.p.fim===x.prazo && !t.fav && !t.resp) ? "trib" : "";
     const og = x.prazo ? origemDoPrazo(x) : null;
     const cumprir = !x.prazo ? "" : temaV10() ? `janelaPrazoCumprido('${x.id}'${og ? `,'${og.id}'` : ""})` : `qdMudarPrazo('${x.id}','')`;
@@ -48569,7 +48588,7 @@ function linhasDeDatas(cliId){
     const tambem = l => { l.resumo = `${l.resumo?`${l.resumo} · `:""}também no To Do`;
       l.rot += ` <small class="qd-de">É também o “Concluir em” do To Do (${fmt(x.prazo)}).</small>`;
       l.acao = `${l.acao||""}${btCumprir}`; l.cumprir = cumprir; };
-    if(x.exigencia_prazo){
+    if(exigAberta(x)){
       const desc=String(x.exigencia_descricao||""), estimado=/prazo estimado/i.test(desc);
       const dilig = fe==="conselho" || /dilig[êe]ncia/i.test(desc);
       const o=desc.replace(/\s*·\s*prazo estimado:[\s\S]*$/i,"").replace(/\s+/g," ").trim();
@@ -49007,7 +49026,7 @@ function pzConteudo(cliId){
       <span class="pzc-dia" title="${esc(diaLongoPz(x.data))}"><b>${String(d.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(d)}</small></span>
       <span class="pzc-o"><b class="pzc-t">${esc(x._titulo)}</b><span class="pzc-sub"><span class="pzc-caso" title="${esc(k ? `${tituloCaso(k)} · ${NOME_FASE[faseEfetiva(k)]||""}` : "Do cliente")}">${esc(casoCurtoPz(k))}</span><span class="pzc-falta">${esc(f.txt)}</span></span></span>
       <span class="pzc-nat">${pillPz(x)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(qid) : ""}</span>
-      <button type="button" class="pzc-abrir" onclick="abrirPainelPrazo(${i},'cli')" aria-label="Abrir o prazo: ${esc(x._titulo)}">Abrir</button>
+      ${(js => js ? `<button type="button" class="pzc-ok" onclick="${js}" aria-label="Concluir: ${esc(x._titulo)}">Concluir</button>` : "")(pzAcaoConcluir(x))}<button type="button" class="pzc-abrir" onclick="abrirPainelPrazo(${i},'cli')" aria-label="Abrir o prazo: ${esc(x._titulo)}">Abrir</button>
     </li>`;
   };
   const lista = (_pzDia ? `<div class="pzc-gt pzc-dia-sel"><span>Dia ${fmtBarra(_pzDia)}</span><button type="button" class="pzc-lk" onclick="pzDia(null)">Limpar</button></div>` : "")
@@ -49389,6 +49408,38 @@ function textoContagemPz(n, uteis, de, data, dec, jf){
 const IC_DOC_PZ = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>`;
 const IC_OK_PZ = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>`;
 const IC_X_PZ = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+// F1543 · CONCLUIR EM TODA LINHA DOS LEMBRETES (Paulo, 28.12.2026: "não consigo concluir"). A ação que a linha já tinha
+// (prazo cumprido, exigência cumprida, a tarefa da anotação, o retorno do To Do); o recurso e o mandado de segurança que não se
+// aplicam saem com registro no caso. Tudo com Desfazer. A recepção não dispensa prazo fatal. "" = a linha não se conclui aqui
+function pzAcaoConcluir(x){
+  const k = x && x.casoId && D.casoPorId.get(x.casoId);
+  if(!k || !podeGravarCaso() || x.aConfirmar) return "";
+  if(x.cumprir) return x.cumprir;
+  if(x.rotulo==="Exigência do INSS" || x.rotulo==="Diligência do CRPS") return `cumprirExigencia('${k.id}')`;
+  const t = x.tc || (x.andId && [...(D.tarefasFicha||[]), ...(D.tarefasPorCaso.get(k.id)||[])].find(t=>t.andamento_id===x.andId && !t.concluida_em));
+  if(t) return `concluirDeVez('${t.id}','')`;
+  if((x.rotulo==="Prazo do Microsoft To Do" || x.rotulo==="Volta à fila") && k.prazo===x.data) return `concluirRetornoDoCaso('${k.id}')`;
+  const ch = x.rotulo==="Mandado de segurança até" ? "ms" : /^Recurso (ordinário|especial)$/.test(x.rotulo||"") ? "rec" : "";
+  if(ch && !(natDaLinha(x)==="fatal" && eu.cargo==="recepcao")) return `pzDispensar('${k.id}','${ch}','${x.data}')`;
+  return "";
+}
+async function pzDispensar(casoId, ch, data){
+  const k = D.casoPorId.get(casoId); if(!k) return;
+  const antes = k.ronda || {}, ronda = {...antes, pz_fora:{...(antes.pz_fora||{}), [ch]:data}};
+  try{ await patchCaso(casoId, {ronda}); }catch(e){ return aviso("Não gravou: tente de novo"); }
+  k.ronda = ronda;
+  const rot = ch==="ms" ? "Mandado de segurança" : "Recurso";
+  // o registro fica na linha do tempo do caso, sem ir ao To Do
+  const [na] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
+    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, ao_todo:false, texto:`✔ ${rot} até ${fmt(data)}: não se aplica (retirado dos lembretes).`})}).catch(()=>[]) || [];
+  if(na && Array.isArray(D._andsFicha)) D._andsFicha.unshift(na);
+  if(painelPz) fecharPainelPrazo();
+  repintarFicha();
+  avisoDesfazer(`${rot} retirado dos lembretes`, async ()=>{
+    await patchCaso(casoId, {ronda:antes}).catch(()=>{}); k.ronda = antes;
+    if(na){ await api(`/rest/v1/andamentos?id=eq.${na.id}`,{method:"DELETE"}).catch(()=>{}); if(Array.isArray(D._andsFicha)) D._andsFicha = D._andsFicha.filter(a=>a!==na); }
+    repintarFicha(); aviso("Desfeito", false); });
+}
 function abrirPainelPrazo(i, fonte){
   setTimeout(armarVoltar, 0);   // F458
   const x = linhaDoPz(i, fonte); if(!x) return;
@@ -49525,7 +49576,8 @@ function abrirPainelPrazo(i, fonte){
     </section>`;
   // O PÉ: "Cumpri o prazo" (o prazo fatal do caso) ou "Concluir a minha tarefa"; as ações da linha; "Abrir o caso"; o ⋯
   const principal = x.cumprir ? `<button type="button" class="pp-pri" onclick="${fechar};${x.cumprir}" title="Registrar que o prazo foi cumprido">${IC_OK_PZ}Concluir</button>`
-    : minha && !gq ? `<button type="button" class="pp-pri" onclick="${fechar};concluirDeVez('${minha.id}')" title="Concluir a tarefa (vale para todos os atribuídos)">${IC_OK_PZ}Concluir</button>` : "";
+    : minha && !gq ? `<button type="button" class="pp-pri" onclick="${fechar};concluirDeVez('${minha.id}')" title="Concluir a tarefa (vale para todos os atribuídos)">${IC_OK_PZ}Concluir</button>`
+    : (js => js ? `<button type="button" class="pp-pri" onclick="${fechar};${js}" title="Concluir: a linha sai dos lembretes, com Desfazer">${IC_OK_PZ}Concluir</button>` : "")(gq ? "" : pzAcaoConcluir(x));
   // o ✔ feito e o ✎ escrever da linha repetiam o "Concluir a minha tarefa": com ele, o escrever vai ao ⋯
   // os demais botões da linha (✔ cumprida da exigência, Ouvidoria) ficam
   const acaoPe = x.cumprir ? "" : String(x.acao || "").replace(principal ? /<button\b[^>]*>(?:(?!<\/button>)[\s\S])*?(?:✔ feito|✎ escrever)<\/button>/g : /$^/, "")
@@ -52780,7 +52832,10 @@ function provaForaDaFicha(e, k){
 // F236 · o mandado de segurança por mora já decidido: a tarefa aberta de redigi-lo ou a ordem de impetrar numa anotação
 function msDecidido(k){
   if((D.tarefas||[]).some(t=>t.caso_id===k.id && !t.concluida && /mandado de seguran|\bMS\b/i.test(t.titulo||""))) return true;
-  return (notasDoCaso(k.id)||[]).some(a=>!a.excluir && !ehOficial(a)
+  // F1543 · o mandado de segurança já distribuído (o PJe traz "MSCiv"; a anotação diz que foi distribuído ou impetrado)
+  return (notasDoCaso(k.id)||[]).some(a=>!a.excluir && (k.decisao_em ? dataSP(a.criado_em)>=k.decisao_em : true)
+    && /\bMSCiv\b|mandado de seguran[çc]a\b[^.]{0,120}\b(distribu[íi]d|impetrad)/i.test(a.texto||""))
+    || (notasDoCaso(k.id)||[]).some(a=>!a.excluir && !ehOficial(a)
     && /\b(pode|podemos|vamos|vou) impetrar\b|\bimpetre\b|\bimpetrar o (mandado|ms)\b|\bredigir o (mandado|ms)\b/.test(dsa(a.texto||"")));
 }
 // o laudo do PAT (ou da pasta do processo) chega como documento sem andamento: vale o que entrou depois da perícia
@@ -61155,7 +61210,7 @@ function proximosDoCaso(k){
   // F236 · a ordem ao INSS com prazo (a tutela de implantação, a liminar do MS) também é o próximo passo do benefício
   const ordI = ordemAoInss(k);
   if(ordI && ordI.data>=hj) out.push({data:ordI.data, txt: ordI.curto==="Conferir a implantação" ? `Conferir a implantação até ${fmtBarra(ordI.data)}` : `O INSS deve concluir a análise até ${fmtBarra(ordI.data)} (liminar)`});
-  if(k.exigencia_prazo) out.push({data:k.exigencia_prazo, txt:`Cumprir a exigência até ${fmtBarra(k.exigencia_prazo)}`});
+  if(exigAberta(k)) out.push({data:k.exigencia_prazo, txt:`Cumprir a exigência até ${fmtBarra(k.exigencia_prazo)}`});
   const per = (D.eventos||[]).filter(e=>e.caso_id===k.id && e.status!=="cancelada" && dataSP(e.data_hora)>=hj).sort((a,b)=>String(a.data_hora).localeCompare(String(b.data_hora)))[0];
   if(per) out.push({data:dataSP(per.data_hora), txt:`${per.tipo||"Perícia"} em ${fmtBarra(dataSP(per.data_hora))}`});
   return out.sort((a,b)=>(b.urgente?1:0)-(a.urgente?1:0) || String(a.data).localeCompare(String(b.data)));
@@ -73320,7 +73375,7 @@ const stAberto = k => k.fase!=="encerrado" && !k.encerrado_em && !k.excluido;
 // o que impede sugerir Encerrar (a lista sai na linha, para a decisão ter o motivo à vista)
 function stBloqueios(k){
   const hj = hoje(), b = [];
-  if((k.prazo && k.prazo>=hj) || (k.todo_prazo && k.todo_prazo>=hj) || (k.exigencia_prazo && k.exigencia_prazo>=hj)) b.push("prazo");
+  if((k.prazo && k.prazo>=hj) || (k.todo_prazo && k.todo_prazo>=hj) || (exigAberta(k) && k.exigencia_prazo>=hj)) b.push("prazo");
   if((D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em)) b.push("tarefa aberta");
   if((D.eventos||[]).some(e=>e.caso_id===k.id && String(e.data||"").slice(0,10)>=hj && e.status==="agendada")) b.push("perícia ou audiência");
   if((D.pagamentos||[]).some(p=>p.caso_id===k.id && p.status==="aberto")) b.push("honorário em aberto");
