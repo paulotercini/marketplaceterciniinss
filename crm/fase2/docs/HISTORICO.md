@@ -2762,3 +2762,5 @@ Exceções: explicar por inteiro quando o titular pedir explicação; confirmar 
 - Pedido do Paulo ("Coloque o botão da agenda", 27.12; cartão "Todos iguais a mim", 28.12): a barra de baixo do celular passa a Agenda, Meu Dia, WhatsApp e Listas para todos, administrador e colaboradores de qualquer nível.
 - Os níveis 0 a 2 perdem Clientes e Buscar da barra (seguem nas Listas e no campo do alto); o nível 0 ganha o WhatsApp na barra. Nenhuma outra permissão mudou.
 - Teste: testes/cadastro/f1515.js.
+
+**F1516** (28/12/2026) · v17.22 · Painel da tarefa pessoal: Concluir (ou Reabrir) no canto superior direito, no cartão do título, ao lado do nome; saiu do cartão Prazo (Paulo, 28.12.2026: "O botão de concluir deve ir para o canto superior direito"). O painel da tarefa do CRM (✓ Concluir ao fim) não muda. Teste f1516.js.
