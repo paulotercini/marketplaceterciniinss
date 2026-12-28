@@ -402,7 +402,7 @@ function celPrincipalHtml(c, creds, k){
     <div class="cel-cad-seg seg-colab" role="group" aria-label="Dados do cadastro"><button data-cc="principal" aria-pressed="${celCad==="principal"}" onclick="celCadIr('principal')">Principal</button><button data-cc="mais" aria-pressed="${celCad==="mais"}" onclick="celCadIr('mais')">Mais dados</button></div>
     <div class="cel-dados">
       <div class="cel-dado"><span class="cel-rot">CPF</span><b class="cel-val">${c.cpf ? cadCop(fmtCpf(c.cpf), c.cpf, "CPF copiado") : "não informado"}</b>${c.cpf ? `<button class="btn-mini" onclick="copiar('${escJs(c.cpf)}','CPF copiado')">Copiar</button>` : ""}</div>
-      <div class="cel-dado"><span class="cel-rot">Meu INSS</span><b class="cel-val cel-txt">${cr ? `<span class="cad-cop" onclick="copiarCred('${cr.id}')" title="clique para copiar a senha (fica registrado)">••••••</span>` : "sem senha"}</b>${cr ? `<button class="btn-mini" onclick="copiarCred('${cr.id}')" title="Copiar senha">Copiar<span class="sr-only"> senha</span></button>` : ""}${c.cpf ? `<button class="btn-mini" onclick="entrarMeuInss('${c.id}')">Abrir ↗</button>` : ""}</div>
+      <div class="cel-dado"><span class="cel-rot">Meu INSS</span><b class="cel-val cel-txt">${cr ? `<span class="cad-cop" data-cred="${cr.id}" onclick="copiarCred('${cr.id}')" title="clique para copiar a senha (fica registrado)">${(setTimeout(()=>mostrarCredFicha(cr.id)),"…")}</span>` : "sem senha"}</b>${cr ? `<button class="btn-mini" onclick="copiarCred('${cr.id}')" title="Copiar senha">Copiar<span class="sr-only"> senha</span></button>` : ""}${c.cpf ? `<button class="btn-mini" onclick="entrarMeuInss('${c.id}')">Abrir ↗</button>` : ""}</div>
       <div class="cel-dado"><span class="cel-rot">Telefone</span><b class="cel-val">${c.telefone ? cadCop(fmtTelBR(c.telefone), fmtTelBR(c.telefone), "Telefone copiado") : "não informado"}</b>${c.telefone ? `<a class="btn-mini" href="tel:${esc(soDig(c.telefone))}">Ligar</a>` : ""}</div>
       ${/* E2.1 · no celular o Principal também diz quantos dados faltam para as peças */""}${(n => n ? `<div class="cel-dado cel-falta"><span class="cel-rot">Cadastro</span><b class="cel-val cel-txt">Corrigir: ${n===1 ? "1 dado" : `${n} dados`} para as peças</b><button type="button" class="btn-mini" onclick="celCadIr('mais')">Corrigir</button></div>` : "")(cadFaltandoChaves(c).length)}
     </div>
@@ -1495,6 +1495,7 @@ const CARGA_2 = {
     frases: ()=>todas("frases_prontas","select=*&order=texto").catch(()=>[]),
     lembrarMotivos: ()=>todas("lembrar_motivos","select=*&order=ordem").catch(()=>[]),
     rotinas: ()=>todas("rotinas","select=*&ativo=is.true&order=criada_em").catch(()=>[]),
+    insumos: ()=>todas("insumos","select=*&excluido_em=is.null&order=nome").catch(()=>[]),   // F1532
     rotinasFeitas: ()=>todas("rotinas_feitas",`select=*&dia=eq.${hoje()}`).catch(()=>[]),
     zaps: ()=>todas("zap_conversas","select=id,nao_lidas,atendente_id,status,plantao,cobertura").catch(()=>[]),
     inssCal: ()=>todas("inss_calendario","select=*").catch(()=>[]),
@@ -1556,9 +1557,9 @@ function segColab(attr, atual){
 // F1354 · lista de passos (Task List da BoardUI) no aviso das rotinas longas: feito, em curso e a fazer.
 // const p = avisoPassos(["Buscar", "Ler", "Gravar"]); p.ir(1); ... p.fim("Pronto.")
 function avisoPassos(passos){
-  let el = document.getElementById("aviso");
-  if(_desfazer){ el = document.getElementById("aviso-extra") || Object.assign(document.createElement("div"), {id:"aviso-extra", className:"aviso aviso-extra"}); if(!el.isConnected) document.body.appendChild(el); }
-  const pinta = i => { clearTimeout(el._t); el.classList.remove("com-bt","erro"); el.classList.add("on");
+  const pinta = i => { let el = document.getElementById("aviso");   // F1533 · o Desfazer que surge no meio dos passos não é coberto
+    if(_desfazer){ el = document.getElementById("aviso-extra") || Object.assign(document.createElement("div"), {id:"aviso-extra", className:"aviso aviso-extra"}); if(!el.isConnected) document.body.appendChild(el); }
+    clearTimeout(el._t); el.classList.remove("com-bt","erro"); el.classList.add("on");
     el.setAttribute("role","status"); el.style.pointerEvents = "none";
     el.innerHTML = `<ol class="ps-lista">${passos.map((t,j)=>`<li class="${j<i?"ps-feito":j===i?"ps-agora":"ps-falta"}"${j===i?' aria-current="step"':""}><i aria-hidden="true"></i>${esc(t)}</li>`).join("")}</ol>`; };
   pinta(0);

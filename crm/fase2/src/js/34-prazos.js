@@ -463,9 +463,9 @@ async function novoAndamento(casoUnico){
     if(!mdcb[3] && dataDcb < hoje()) dataDcb = `${+ano+1}-${mes}-${dia}`;
     if(!isNaN(new Date(dataDcb+"T12:00:00").getTime()) && k.dcb!==dataDcb){
       k.dcb=dataDcb; k.dcb_prorrogacao_pedida=false;
-      k.dcb_prorrogar_em=somaDias(dataDcb, -DIAS_PRORROG);
+      k.dcb_prorrogar_em=diaDoLembreteDcb(dataDcb);
       await patchCaso(casoId, {dcb:dataDcb, dcb_prorrogacao_pedida:false, dcb_prorrogar_em:k.dcb_prorrogar_em});
-      aviso(`🩸 DCB anotada para ${fmt(dataDcb)} — lembrete em ${fmt(k.dcb_prorrogar_em)}, ${DIAS_PRORROG} dias antes`, false);
+      aviso(`🩸 DCB anotada para ${fmt(dataDcb)} — lembrete em ${fmt(k.dcb_prorrogar_em)}`, false);
     }
   }
   // protocolo citado entra na ficha e vira pesquisável ("protocolo 210...")

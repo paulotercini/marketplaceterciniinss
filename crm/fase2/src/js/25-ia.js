@@ -162,6 +162,7 @@ async function trocarSenha(cliId, tipo, credId){
   await api(`/rest/v1/credenciais`,{method:"POST",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({cliente_id:cliId, tipo, valor:v})});
   if(credId) await api(`/rest/v1/credenciais?id=eq.${credId}`,{method:"DELETE"}).catch(()=>{});
+  _senhaInss.delete(cliId); _zpExtra.delete(cliId);
   aviso(credId ? "Senha trocada" : "Senha guardada"); abrirFicha(cliId);
 }
 

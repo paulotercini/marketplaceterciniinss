@@ -75,7 +75,8 @@ async function pedirIaZap(cliId, acao){
   if(acao==="anotar") return iniciarAnotZap(k.id);
   if(acao==="retorno") return novoRetorno();
   indicarIaZap();
-  const t = document.getElementById("ia-indica");
+  const t = document.getElementById("ia-indica"), tp = document.getElementById("ia-indica-tipo");
+  if(acao==="documento" && tp){ tp.value = "documento"; trocarTipoIndicar(); return setTimeout(()=>document.getElementById("ia-c-doc")?.focus(), 40); }   // F1526 · abre no campo do documento
   if(t && !t.value) { t.value = PEDIR_IA_TEXTO[acao]||""; t.setSelectionRange(t.value.length, t.value.length); }
 }
 // F1114 · Corrigir a ficha: pedido em uma frase, a IA (caso_claude, corrigir) devolve ações fechadas; confirma, grava, anota e oferece Desfazer
@@ -1258,7 +1259,7 @@ function itensDoCalendario(){
       `${c.nome}: ${k.lembrar_motivo||tituloCaso(k)} (${prazoEhRetorno(k) ? "prazo do Microsoft To Do" : "prazo fatal"})`, c.id,
       prazoEhRetorno(k) ? {mov:{k, selo: desp && desp.prazo===k.prazo ? "Volta à fila" : "Prazo do Microsoft To Do"}} : pz);
     if(k.exigencia_prazo) push(k.exigencia_prazo,"exig",`${c.nome}: exigência vence${igual==="exig"?" (prazo fatal)":""}`,c.id,pz);
-    if(k.dcb && !k.dcb_prorrogacao_pedida){
+    if(k.dcb && !k.dcb_prorrogacao_pedida && !dcbNoutroCaso(k)){
       push(k.dcb,"dcb",`${c.nome}: benefício cessa (pedir prorrogação)`,c.id);
       // a data de PEDIR vem antes da data de cessar: é ela que salva o cliente.
       // F115 · existe sempre que existe DCB, preenchida ou não

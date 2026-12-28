@@ -511,6 +511,7 @@ function renderBase(){
   if(visao==="calendario") return renderCalendario();
   if(visao==="mencoes") visao = visaoAvisos();   // F1483 · a caixa Menções saiu: o link antigo abre onde estão os avisos
   if(visao==="particulares") return renderParticulares();
+  if(visao==="insumos") return renderInsumos();   // F1532
   if(visao==="meudia") return renderMeuDia();
   if(visao==="novocliente") return renderNovoCliente();
   if(visao==="claude") return renderClaude();

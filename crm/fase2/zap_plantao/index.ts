@@ -1426,6 +1426,35 @@ export const soImagem = (msgs: Msg[] = []) => {
 // F865 · fatura de operadora e robô de outra empresa (botões "Opções:", pesquisa de satisfação) também.
 // a conversa fica nova para a equipe. O guarda semNada empurrava o agente a responder o aviso automático.
 const RX_AUTOMATICA = /mensagem (?:é |e )?autom[aá]tica|n[aã]o precisa ser respondida|n[aã]o responda (?:a )?esta|esta mensagem foi gerada automaticamente|acompanhar (?:seu|o) envio|seu pedido (?:foi|est[aá]) (?:enviado|a caminho)|c[oó]digo de rastreio|sua fatura (?:est[aá]|vence|foi)|^Op[cç][oõ]es: |entendo melhor frases|me diz o que achou d|\bcupo[mn]s?\b|\d+\s?% ?off\b|gerente de neg[oó]cios|canal oficial de novidades|promo[cç][aã]o (?:imperd[ií]vel|exclusiva|rel[aâ]mpago)/im;
+// F1519 · concessionária, atendimento virtual e propaganda (conferência de 28.12.2026): frases que nenhum cliente escreveu na base inteira
+const RX_EMPRESA = /interrup[cç][aã]o de energia na sua UC|falta de energia identificada|(?:boas-vindas|bem-vind[oa]s?(?:\(a\))?) ao (?:nosso )?(?:atendimento|assistente) virtual|(?:deixar|parar) de receber (?:nossas|estas|essas) (?:ofertas|mensagens|novidades)|houve um acesso [aà] sua conta|dispon[ií]vel para contrata[cç][aã]o|card[aá]pio digital|seu chamado n.{0,20}foi finalizado/i;
+// anúncio: texto longo, com negrito e chamada de venda
+const anuncio = (t: string) => t.length >= 200 && /\*[^*\n]{3,80}\*/.test(t) &&
+  /agende agora|compre agora|garanta (?:j[aá]|agora|o seu|a sua)|aproveite agora|saiba mais|clique no (?:bot[aã]o|link)|confira (?:[ao]s|noss[ao]s)|fale com um (?:especialista|consultor)/i.test(t);
+const certa = (t: string) => RX_AUTOMATICA.test(t) || RX_EMPRESA.test(t);
+const automatica = (m: Msg) => { const t = String(m.texto || ""); return certa(t) || anuncio(t); };
+// reconhecido apenas pela forma de anúncio: há dúvida sobre o remetente, e a conversa vai à equipe em vez de ser encerrada
+export const remetenteDuvidoso = (msgs: Msg[] = []) => msgs.slice(msgs.map((m) => m.direcao).lastIndexOf("saida") + 1)
+  .some((m) => { const t = String(m.texto || ""); return m.direcao === "entrada" && anuncio(t) && !certa(t); });
+// F1535 · link de rede social, notícia ou loja, sem palavra do cliente (Paulo, 28.12.2026). Lista fechada: site desconhecido, gov.br, tribunal,
+// documento, chamada de vídeo e endereço que cita benefício, processo ou pagamento seguem para a IA (possível golpe ou documento)
+const RX_SITE_LAZER = /(?:^|\.)(?:facebook\.com|fb\.com|fb\.watch|instagram\.com|threads\.(?:net|com)|tiktok\.com|youtube\.com|youtu\.be|kwai\.com|kwai-video\.com|twitter\.com|x\.com|pinterest\.com|pin\.it|spotify\.com|deezer\.com|globo\.com|uol\.com\.br|terra\.com\.br|r7\.com|metropoles\.com|msn\.com|amazon\.com\.br|shopee\.com\.br|mercadolivre\.com(?:\.br)?|magazineluiza\.com\.br)$/i;
+const RX_URL = /(?:https?:\/\/|www\.)\S+/gi;
+const RX_URL_ESCRITORIO = /inss|gov|previd|aposent|benef|precat|process|alvara|advog|pix|banco|receita|loas|bpc|per[ií]cia/i;
+const urlLazer = (u: string) => {
+  try { return RX_SITE_LAZER.test(new URL(/^www\./i.test(u) ? `https://${u}` : u).hostname) && !RX_URL_ESCRITORIO.test(u); } catch { return false; }
+};
+const RX_DEVOCAO = /\bdeus\b|jesus|am[eé]m|nossa senhora|esp[ií]rito santo|ora[cç][aã]o|salmo|b[eê]n[cç][aã]o|aben[cç]o|(?:compartilhe|repasse) (?:est[ae]|ess[ae]) (?:mensagem|corrente)/i;
+const soSaudacao = (t: string) => cortesia(t) !== null ||
+  t.toLowerCase().replace(/[^\p{L}\s]/gu, " ").split(/\s+/).filter(Boolean).every((w) => SAUDA.has(w));
+const semAssunto = (m: Msg) => {
+  const t = String(m.texto || "");
+  if (!t.trim() || !["texto", "imagem", "video"].includes(m.tipo || "")) return false;
+  const urls = t.match(RX_URL) || [];
+  if (!urls.length && !m.encaminhada || !urls.every(urlLazer)) return false;
+  const resto = t.replace(RX_URL, " ").replace(/\[mídia não baixada\]|#[\p{L}\p{N}_]+|\*?(?:acho que você vai adorar|olha só|veja|confira|assista(?: a)?) est[ea] (?:vídeo|post|publicação|reel)[!.:]?\*?/giu, " ").trim();
+  return soSaudacao(resto) || !!m.encaminhada && (RX_DEVOCAO.test(resto) || RX_FESTA.test(resto)) && !RX_PEDIDO.test(resto);
+};
 export const semPedido = (msgs: Msg[] = []) => {
   const i = msgs.map((m) => m.direcao).lastIndexOf("entrada");
   let j = i;
@@ -1433,12 +1462,12 @@ export const semPedido = (msgs: Msg[] = []) => {
   const r = msgs.slice(j + 1, i + 1);
   const midiaEnc = (m: Msg) => m.encaminhada && m.tipo !== "texto" && !String(m.texto || "").trim();
   // F1084 · imagem de saudação encaminhada com emoji ou "bom dia" solto (05.12.2026) também não recebe resposta
-  const solto = (m: Msg) => m.tipo === "texto" && !m.encaminhada && (cortesia(m.texto) !== null ||
-    String(m.texto || "").toLowerCase().replace(/[^\p{L}\s]/gu, " ").split(/\s+/).filter(Boolean).every((w) => SAUDA.has(w)));
+  const solto = (m: Msg) => m.tipo === "texto" && !m.encaminhada && soSaudacao(String(m.texto || ""));
   // F1202 · figurinha sozinha não recebe resposta nem o aviso do golpe (11.12.2026)
   if (r.some((m) => m.tipo === "figurinha") && r.every((m) => m.tipo === "figurinha" || solto(m))) return true;
-  return r.length > 0 && r.some(midiaEnc) && r.every((m) => midiaEnc(m) || solto(m) || RX_AUTOMATICA.test(String(m.texto || "")))
-    || r.length > 0 && r.every((m) => midiaEnc(m) || RX_AUTOMATICA.test(String(m.texto || "")));
+  const alheia = (m: Msg) => midiaEnc(m) || semAssunto(m);
+  return r.length > 0 && r.some(alheia) && r.every((m) => alheia(m) || solto(m) || automatica(m))
+    || r.length > 0 && r.every(automatica);
 };
 export function blocoCancela(msgs: Msg[] = []) {
   const i = msgs.map((m) => m.direcao).lastIndexOf("saida");
@@ -2573,6 +2602,11 @@ if (typeof Deno !== "undefined") {
       }
       if (x.conversa_id) x.imagemIlegivel = await imagemIlegivel(x.conversa_id).catch((e) => { console.error("zap_plantao legível:", String(e)); return false; });
       if (!x.remarcar && semPedido(x.mensagens)) {
+        if (!x.atendente && !x.parceiro && remetenteDuvidoso(x.mensagens)) {   // F1519
+          await rpc("zap_plantao_aplicar", { p_msg: msg, p_acao: "equipe", p_resposta: "", p_advogado: "", p_urgente: false,
+            p_assunto: "provável propaganda, a conferir", p_relato: "", p_nome: "" });
+          return json({ acao: "equipe", remetenteDuvidoso: true });
+        }
         await rpc("zap_plantao_aplicar", { p_msg: msg, p_acao: "nada", p_resposta: "", p_advogado: "", p_urgente: false,
           p_assunto: "encaminhada ou mensagem automática, sem pedido", p_relato: "", p_nome: "" });
         await encerrarSemPedido(x, "mensagem encaminhada ou automática, sem pedido");

@@ -107,7 +107,7 @@ const FATOS = {
   dii:        {rot:"DII",         tipo:"data",    dica:"Data de Início da Incapacidade"},
   dat:        {rot:"DAT",         tipo:"data",    dica:"Data do Acidente de Trabalho"},
   dcb:        {rot:"DCB",         tipo:"data",    dica:"Data de Cessação do Benefício"},
-  dcb_prorrogar_em:{rot:"Prorrogar a partir de", tipo:"data", dica:"o dia do lembrete para pedir a prorrogação. Vazio, o CRM lembra 15 dias antes da DCB, que é quando a prorrogação pode ser pedida; a data que você escrever aqui prevalece"},
+  dcb_prorrogar_em:{rot:"Prorrogar a partir de", tipo:"data", dica:"o dia do lembrete para pedir a prorrogação. Vazio, o CRM lembra 15 dias antes da DCB, ou no dia útil seguinte, que é quando a prorrogação pode ser pedida; a data que você escrever aqui prevalece"},
   // F114 · as datas que cada espécie exige (schema_linha_caso.sql)
   obito_em:   {rot:"Óbito",       tipo:"data",
                dica:"data do óbito do instituidor — requerimento em até 90 dias retroage ao óbito, 180 dias para dependente menor de 16 anos (art. 74, I, da Lei 8.213/91)"},
@@ -707,7 +707,7 @@ async function adotarDcbDosAutos(cliId){
 // ══ F321 · O QUADRO DO BENEFÍCIO PELOS DOCUMENTOS (onda 1, decisão do Paulo, 31.10.2026) ══
 // O campo vazio da placa (NB, espécie, DER, DIB, DCB) se preenche sozinho pelo
 // documento oficial, com a fonte em casos.ronda.fontes; o que difere do valor já
-// gravado não troca nada e vira sugestão (ronda.sugere), com Aceitar e Manter.
+// gravado vira sugestão (ronda.sugere), com Aceitar e Manter, salvo a data de benefício anterior (F1533, trocaOficial).
 // Fontes: o NB pela evidência dos documentos do número (F221), e a carta de
 // concessão e o CNIS do dossiê, casados pelo NB do caso. A DCB da decisão segue
 // em adotarDcbDosAutos.
@@ -720,7 +720,7 @@ function especieDasNovidades(k){
   return esps.size===1 ? [...esps][0] : "";
 }
 function candidatosDoQuadro(k, ks, f){
-  const c = {}, por = (campo, v, fonte) => { if(v && !c[campo]) c[campo] = {v, fonte}; };
+  const c = {}, por = (campo, v, fonte, oficial) => { if(v && !c[campo]) c[campo] = {v, fonte, ...(oficial ? {oficial:true} : {})}; };
   // o NB: cada número do caso que aponta, com folga, o mesmo NB, e NB que não é de outro caso aberto
   const nums = numerosDoCaso(k), ev = evidenciaNbs(ks), achados = new Set();
   for(const tipo of Object.keys(nums)) for(const d of nums[tipo]){ const r = nbDoNumero(ev, tipo, d); if(r && r.conf==="alta") achados.add(r.nb); }
@@ -732,14 +732,19 @@ function candidatosDoQuadro(k, ks, f){
     const en = especieDasNovidades(k); if(en) por("especie", en, "novidades do caso");   // F982
     return c; }
   const meu = nb => nbs.has(soDig(nb));
-  const carta = (f.cartas||[]).find(x=>meu(x.nb));
-  if(carta){ por("der", isoBr(carta.der), "carta de concessão"); por("dib", isoBr(carta.dib), "carta de concessão"); }
-  const b = beneficiosDoCnis(cnisDe(D.cliPorId.get(k.cliente_id)||{})).find(x=>meu(x.nb));
-  if(b){ por("especie", espDoCnis(b.especie), "CNIS"); por("dib", b.de, "CNIS");
-    if(!b.ativo && /^(31|91)$/.test(b.especie)) por("dcb", b.ate, "CNIS"); }
+  // F1533 · o NB principal do caso vem antes dos demais; só o documento dele corrige data já gravada (trocaOficial)
+  const prin = nb => !!k.nb && soDig(nb)===soDig(k.nb), achar = l => l.find(x=>prin(x.nb)) || l.find(x=>meu(x.nb));
+  const nomes = f.cliId ? quadroPelosNomes(f.cliId) : {cartas:[], laudos:[]};
+  const carta = achar([...(f.cartas||[]), ...nomes.cartas]);
+  if(carta){ por("der", isoBr(carta.der), "carta de concessão", prin(carta.nb)); por("dib", isoBr(carta.dib), "carta de concessão", prin(carta.nb)); }
+  // a DCB já gravada acompanha a última perícia que reconheceu a incapacidade (a prorrogação); a DCB vazia segue no clique do Mapa e da Análise
+  const laudo = k.fase==="inss" && k.dcb && ehIncap(k) && [...(f.laudos||[]), ...nomes.laudos].filter(x=>prin(x.nb) && x.resultado==="incapaz" && x.dcb && x.exame)
+    .sort((x,y)=>isoBr(y.exame).localeCompare(isoBr(x.exame)))[0];
+  const b = achar(beneficiosDoCnis(cnisDe(D.cliPorId.get(k.cliente_id)||{}))), fimCnis = b && !b.ativo && /^(31|91)$/.test(b.especie) ? b.ate : "";
+  if(laudo && isoBr(laudo.dcb) > [fimCnis||"", k.dcb].sort().pop()) por("dcb", isoBr(laudo.dcb), `perícia do INSS de ${laudo.exame}`, true);
+  if(b){ por("especie", espDoCnis(b.especie), "CNIS"); por("dib", b.de, "CNIS", prin(b.nb)); por("dcb", fimCnis, "CNIS", prin(b.nb)); }
   for(const campo of ["der","dib"]) if(j[campo]) por(campo, j[campo].v, j[campo].fonte);
   const en = especieDasNovidades(k); if(en) por("especie", en, "novidades do caso");   // F982
-  // a DCB do laudo e da comunicação do dossiê fica no clique do Mapa e da Análise de Direito, que grava o andamento da origem
   return c;
 }
 // F321b (onda 2) · só a forma rotulada: "DER: 9/5/2017", "D.E.R. 22.11.2010", "em 6 de março de 2015 (DER)",
@@ -787,29 +792,39 @@ function datasDosJulgados(k){
   return out;
 }
 // F530 · os "⏳ Prazo:" do assistente deixaram de virar prazo (decisão do Paulo de 11.11.2026)
+// F1533 · o NB do caso passou ao benefício novo e a data ficou a do anterior: a carta, o CNIS e a perícia do INSS do próprio NB
+// corrigem a data mais antiga, com Desfazer. A data gravada posterior à do documento (novo pedido), a diferença de até 30 dias na
+// DER e na DIB, a que a equipe recusou e a que mudou depois de corrigida ficam como sugestão
+const trocaOficial = (k, campo, x) => !!x.oficial && k.fase==="inss" && ["der","dib","dcb"].includes(campo) && String(k[campo])<x.v
+  && (campo==="dcb" || diasEntreIso(k[campo], x.v)>30) && ((k.ronda||{}).recusou||{})[campo]!==x.v && (((k.ronda||{}).fontes||{})[campo]||{}).v!==x.v;
 async function adotarQuadro(cliId){
   const ks = (D.casosDoCliente.get(cliId)||[]).filter(k=>k.fase!=="encerrado" && !ehPreCaso(k));
   if(!ks.length) return 0;
   const f = fontesDoDossie(cliId), feitos = [];
   for(const k of ks){
-    const r = k.ronda||{}, recusou = r.recusou||{}, fontes = {...(r.fontes||{})}, sugere = {...(r.sugere||{})}, corpo = {};
+    const r = k.ronda||{}, recusou = r.recusou||{}, fontes = {...(r.fontes||{})}, sugere = {...(r.sugere||{})}, corpo = {}, trocas = {};
     for(const [campo, x] of Object.entries(candidatosDoQuadro(k, ks, f))){
-      if(!k[campo]){ corpo[campo] = x.v; fontes[campo] = {...x, em:hoje()}; delete sugere[campo]; }
+      const troca = !!k[campo] && trocaOficial(k, campo, x);
+      if(troca) trocas[campo] = {de:k[campo], ...x};
+      if(!k[campo] || troca){ corpo[campo] = x.v; fontes[campo] = {...x, em:hoje(), ...(troca ? {antes:k[campo]} : {})}; delete sugere[campo]; }
       else if(String(k[campo])!==String(x.v) && recusou[campo]!==x.v && !(sugere[campo] && sugere[campo].v===x.v)) sugere[campo] = x;
     }
     if(corpo.dcb){ corpo.dcb_prorrogacao_pedida = false; corpo.dcb_prorrogar_em = null; }
     const mudouSug = JSON.stringify(sugere)!==JSON.stringify(r.sugere||{});
     if(!Object.keys(corpo).length && !mudouSug) continue;
     const antes = Object.fromEntries([...Object.keys(corpo), "ronda"].map(c=>[c, k[c]===undefined ? null : k[c]]));
+    // desfeita a correção, o mesmo documento não corrige de novo
+    if(Object.keys(trocas).length) antes.ronda = {...r, recusou:{...recusou, ...Object.fromEntries(Object.entries(trocas).map(([c, x])=>[c, x.v]))}};
     corpo.ronda = {...r, fontes, sugere};
-    try{ await patchCaso(k.id, corpo); Object.assign(k, corpo); feitos.push({k, antes, n:Object.keys(corpo).length-1}); }
+    try{ await patchCaso(k.id, corpo); Object.assign(k, corpo); feitos.push({k, antes, trocas, n:Object.keys(corpo).length-1}); }
     catch(e){ console.warn("quadro não gravou:", e); }
   }
   const n = feitos.reduce((t, x)=>t+x.n, 0);
   if(_loteQuadro) _loteQuadro.feitos.push(...feitos);
   if(n && clienteAberto===cliId){
     repintarFicha();
-    avisoDesfazer(`${n} dado(s) do quadro do caso lido(s) dos documentos`, async ()=>{
+    const tr = feitos.flatMap(x=>Object.entries(x.trocas).map(([c, t])=>`${FATOS[c].rot} corrigida de ${fmtBarra(t.de)} para ${fmtBarra(t.v)}, pela ${t.fonte==="CNIS" ? "leitura do CNIS" : t.fonte}`));
+    avisoDesfazer(tr.length ? tr.join("; ") : `${n} dado(s) do quadro do caso lido(s) dos documentos`, async ()=>{
       for(const x of feitos){ await patchCaso(x.k.id, x.antes).catch(()=>{}); Object.assign(x.k, x.antes); }
       aviso("Desfeito"); repintarFicha();
     });
@@ -822,7 +837,7 @@ function blocoQuadrosLote(){
   const n = new Set(D.casos.filter(k=>k.fase!=="encerrado" && !ehPreCaso(k)).map(k=>k.cliente_id)).size;
   if(!n) return "";
   return `<details class="sem-acao neutro" id="acervo-quadros"><summary>Quadro do benefício pelos documentos (${n} clientes com caso aberto)</summary>
-    <p class="meio-sub" style="margin:8px 0 4px">Lê a carta de concessão, o CNIS, a sentença, o acórdão, a inicial e o NB dos documentos de cada cliente e grava a DER, a DIB, a DCB, o NB e a espécie que estiverem vazios, com a fonte. O valor diferente do gravado vira sugestão na placa do caso.</p>
+    <p class="meio-sub" style="margin:8px 0 4px">Lê a carta de concessão, o CNIS, a sentença, o acórdão, a inicial e o NB dos documentos de cada cliente e grava a DER, a DIB, a DCB, o NB e a espécie que estiverem vazios, com a fonte. O valor diferente do gravado vira sugestão na placa do caso, salvo a data de benefício anterior, que o documento do NB do caso corrige.</p>
     <div class="form-linha" style="margin:4px 0 8px"><button class="btn-mini forte" onclick="preencherQuadrosTodos()" title="Preencher os quadros pelos documentos…"><span aria-hidden="true">Preencher…</span><span class="sr-only">Preencher os quadros pelos documentos…</span></button></div></details>`;
 }
 async function preencherQuadrosTodos(){
@@ -1405,7 +1420,7 @@ function linhasDeDatas(cliId){
     const lida=(x.ronda||{}).dcb_lida, deAutos=lida && lida.dcb===x.dcb ? lida.fonte||"" : "";
     // F236 · o cartão diz que o benefício cessa ("DCB: cessa" ficou seco); no resumo do quadro, o prazo fatal dela é a
     // janela da prorrogação (dcbDe × prorrogDe), que é o que o escritório faz
-    if(x.dcb && !x.dcb_prorrogacao_pedida && !dcbPassadaForaDoInss(x)) linhas.push({data:x.dcb, ico:"🩸", ehPrazo:true, natureza:"fatal", casoId:x.id, cru:true, rotulo:"DCB, o benefício cessa", curto:"Benefício cessa (DCB)", dcbDe:x.id,
+    if(x.dcb && !x.dcb_prorrogacao_pedida && !dcbPassadaForaDoInss(x) && !dcbNoutroCaso(x)) linhas.push({data:x.dcb, ico:"🩸", ehPrazo:true, natureza:"fatal", casoId:x.id, cru:true, rotulo:"DCB, o benefício cessa", curto:"Benefício cessa (DCB)", dcbDe:x.id,
       resumo:deAutos?`fixada ${deAutos}`:"",
       rot:`<b>DCB, o benefício cessa${janela?` — peça a prorrogação até ${fmt(fimJan)}, a véspera`:""}</b>
            <small class="qd-de">Sem prorrogação pedida nos 15 dias que antecedem a DCB (IN 128/2022, art. 339, § 3º), o pagamento para${deAutos?` · DCB fixada ${esc(deAutos)}`:""} · ${tit}</small>`,
@@ -1417,7 +1432,7 @@ function linhasDeDatas(cliId){
       resumo:janela?`DCB ${fmtBarra(x.dcb).slice(0,5)}`:`de ${fmtBarra(pe).slice(0,5)} a ${fmtBarra(fimJan).slice(0,5)}`,
       avs: janela ? bolinha(D.colPorId.get(donosDoCaso(x)[0])) : "",
       rot:`<b>Pedir a prorrogação${janela?` já — até ${fmt(fimJan)}`:` a partir de ${fmt(pe)}`}</b>
-           <small class="qd-de">Cessação marcada para ${fmt(x.dcb)}${x.dcb_prorrogar_em?"":` · lembrete automático, ${DIAS_PRORROG} dias antes`}; o pedido se faz nos 15 dias que antecedem a DCB, pelo Meu INSS ou pela Central 135, com relatório médico atualizado · ${tit}</small>`,
+           <small class="qd-de">Cessação marcada para ${fmt(x.dcb)}${x.dcb_prorrogar_em?"":` · lembrete automático, ${DIAS_PRORROG} dias antes, em dia útil`}; o pedido se faz nos 15 dias que antecedem a DCB, pelo Meu INSS ou pela Central 135, com relatório médico atualizado · ${tit}</small>`,
       edita:"", acao:`${janela && !tfPr ? `<button class="btn-mini" onclick="fecharCaixa();tarefaProrrogacao('${x.id}')" title="cria para quem cuida do caso a tarefa de pedir ao cliente o relatório atualizado e protocolar até a véspera da DCB"><span aria-hidden="true">＋ Prorrogação</span><span class="sr-only">＋ tarefa da prorrogação</span></button>` : ""}${janela ? `<button class="btn-mini" onclick="fecharCaixa();msgProrrogacao('${x.id}')" title="mensagem pronta ao cliente: o relatório atualizado e o prazo"><span aria-hidden="true">Mensagem</span><span class="sr-only">msg ao cliente</span></button>` : ""}<button class="btn-mini" onclick="salvarProrrog('${x.id}',true)" title="a prorrogação já foi pedida — desliga o alarme"><span aria-hidden="true">✔ Pedida</span><span class="sr-only">✔ prorrogação pedida</span></button>`});
     // F236 · concedido o benefício, o 1º pagamento tem prazo de 45 dias (BPC: Decreto 6.214/2007, Anexo, art. 20, e LOAS,
     // art. 37; os previdenciários: Decreto 3.048/1999, art. 174); some quando o 1º pagamento é anotado no caso

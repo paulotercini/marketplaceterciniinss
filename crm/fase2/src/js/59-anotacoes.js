@@ -13,6 +13,7 @@ const _AN = new Map();      // chave da lista -> {linhas:()=>[andamento], o}
 const _anLim = new Map();   // chave -> dias à vista (o "Ver mais" soma 10)
 const _anRas = new Map();   // campo Responder aberto -> texto; sobrevive ao redesenho da tela
 const _anReag = new Set();  // tarefas com o Reagendar aberto; sobrevive ao redesenho
+const _anRq = new Map();   // F1521 · quem passa a fazer a tarefa, escolhido no Responder; sobrevive ao redesenho
 const _anQuem = new Set();  // tarefas com a troca de atribuição aberta; sobrevive ao redesenho
 const _anRows = new Map();  // id -> andamento à vista, para editar e apagar fora da ficha
 const _anAlvo = new Map();  // campo -> {id, caso}: "Responder" do ⋯ aponta o campo do bloco para uma das anotações do dia
@@ -196,9 +197,11 @@ function anConversa(ns, base, o){
   return `<div class="an-conv">${corte ? anBt("resps", `Ver ${corte} ${corte===1 ? "resposta anterior" : "respostas anteriores"}`, "an-lk") : ""}${h}</div>`;
 }
 // o campo de uma linha; o texto digitado fica guardado enquanto não é enviado
-function anCampo(ch, o, semTf){
-  const v = _anRas.get(ch), al = _anAlvo.get(ch);
-  return `<div class="an-campo" data-ras="${esc(ch)}"${al ? ` data-alvo="${esc(al.id)}" data-alvo-caso="${esc(al.caso)}"` : ""}${v===undefined ? " hidden" : ""}><input type="text" aria-label="Responder" placeholder="Responder..." value="${esc(v||"")}"><span class="an-cb">${anBt("enviar", "Enviar", "an-bt")}</span></div>`;
+// F1521 · no Responder da tarefa (Paulo, 28.12.2026): Atribuir a; o Enviar grava a resposta e passa a tarefa a quem foi marcado
+function anCampo(ch, o, semTf, tq){
+  const v = _anRas.get(ch), al = _anAlvo.get(ch), rq = _anRq.get(ch) || [];
+  return `<div class="an-campo" data-ras="${esc(ch)}"${al ? ` data-alvo="${esc(al.id)}" data-alvo-caso="${esc(al.caso)}"` : ""}${v===undefined ? " hidden" : ""}><input type="text" aria-label="Responder" placeholder="Responder..." value="${esc(v||"")}"><span class="an-cb">${anBt("enviar", "Enviar", "an-bt")}</span>${tq ? `<div class="an-rq" role="group" aria-label="Atribuir a"><span>Atribuir a:</span>${pessoasQueFazem().map(c=>{ const on = rq.includes(c.id);
+    return `<button type="button" data-a="rq" data-p="${c.id}" aria-pressed="${on}" aria-label="${esc(anPes(c.id).nome)}" title="${esc(anPes(c.id).nome)}"${on ? ` style="background:${esc(c.cor)};color:${anLum(c.cor)>.21 ? "#1b1f27" : "#fff"}"` : ""}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div>` : ""}</div>`;
 }
 function anTarefaAberta(t, n, o, comTexto){
   const k = D.casoPorId.get(t.casoId), cor = anCor(t.prazo, t.fatal), g = anPode(), so = soAnotacao();
@@ -212,15 +215,21 @@ function anTarefaAberta(t, n, o, comTexto){
   const it = (a, r) => `<button type="button" class="tl-mais-it" role="menuitem" data-a="${a}">${r}</button>`;
   const ea = comTexto && !n.row.fixa, imp = !!t.r.importante || (ea && anMarcada(n));
   const its = (fatalSolta || t.todo ? [] : [it("tq-abrir", "Abrir")]).concat(ea ? anItens(n, true) : []);
+  const quem = g && k ? `<div class="an-quem" role="group" aria-label="Atribuir a"${_anQuem.has(t.id) ? "" : " hidden"}>${pessoasQueFazem().map(c=>{ const on = t.para.includes(c.id);
+      return `<button type="button" data-a="para" data-p="${c.id}" aria-pressed="${on}" aria-label="${esc(anPes(c.id).nome)}" title="${esc(anPes(c.id).nome)}"${on ? ` style="background:${esc(c.cor)};color:${anLum(c.cor)>.21 ? "#1b1f27" : "#fff"}"` : ""}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div>` : "";
+  const reag = nd ? `<div class="an-reag" data-p="${esc(t.prazo||"")}"${_anReag.has(t.id) ? "" : " hidden"}><div class="an-reag-bts">${[["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+7 dias", maisDias(7)]].map(([r, d])=>anBt("data", r, "", ` data-d="${d}" title="${fmtBarra(d)}"`)).join("")}</div>${_anReag.has(t.id) ? miniCal(hoje(), t.prazo) : ""}</div>` : "";
+  const alterar = g && k ? anBt("quem", "Alterar", "an-lk", ` aria-expanded="${_anQuem.has(t.id)}" aria-label="Alterar a atribuição"`) : "";
+  // F1524 · To Do sem data = tarefa encerrada (Paulo, 14.12.2026): uma linha, sem cartão; o calendário abre apenas no Definir prazo (Paulo, 28.12.2026: "Está confuso")
+  if(t.sem) return `<div class="an-tq an-atr" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}" data-id="${esc(n.row.fixa ? "" : n.id)}">
+    <div class="an-m">Tarefa encerrada no To Do.</div><div class="an-m">Atribuído a: ${avs || "ninguém"}${alterar}${nd ? `<span aria-hidden="true">·</span>${anBt("reagendar", "Definir prazo", "an-lk", ` aria-expanded="${_anReag.has(t.id)}"`)}` : ""}</div>${quem}${reag}</div>`;
   return `<div class="an-tq ${cor}" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}" data-id="${esc(n.row.fixa ? "" : n.id)}">
     <div class="an-tqr"><span>${t.fatal ? "Prazo fatal" : t.sem ? "Atribuição" : cor==="venc" ? "Tarefa vencida" : "Tarefa aberta"}${t.r.papel==="revisa" ? " · Revisão" : t.todo ? " · To Do" : ""}</span>${ea ? anEst(n, imp) : anEstBt(imp, g && !fatalSolta && !t.todo ? `data-a="tq-imp"` : "")}${its.some(Boolean) ? anPontos(its, "tarefa") : ""}</div>
     ${t.todo && !t.sem && !n.row.fixa ? `<div class="an-m">Veio do To Do. Leia todas as anotações.</div>` : ""}${fs[0] ? anFala(fs[0], "an-t") : ""}
-    <div class="an-m">Atribuída a: ${avs || "ninguém"}${g && k ? anBt("quem", "Alterar", "an-lk", ` aria-expanded="${_anQuem.has(t.id)}" aria-label="Alterar a atribuição"`) : ""}<span aria-hidden="true">·</span><span class="an-pz">${esc(anPrazo(t))}</span></div>
-    ${g && k ? `<div class="an-quem" role="group" aria-label="Atribuir a"${_anQuem.has(t.id) ? "" : " hidden"}>${pessoasQueFazem().map(c=>{ const on = t.para.includes(c.id);
-      return `<button type="button" data-a="para" data-p="${c.id}" aria-pressed="${on}" aria-label="${esc(anPes(c.id).nome)}" title="${esc(anPes(c.id).nome)}"${on ? ` style="background:${esc(c.cor)};color:${anLum(c.cor)>.21 ? "#1b1f27" : "#fff"}"` : ""}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div>` : ""}
+    <div class="an-m">Atribuída a: ${avs || "ninguém"}${alterar}<span aria-hidden="true">·</span><span class="an-pz">${esc(anPrazo(t))}</span></div>
+    ${quem}
     ${anConversa(resto.concat(t.resps), n.em, o)}
-    ${nd ? `<div class="an-reag" data-p="${esc(t.prazo||"")}"${_anReag.has(t.id) ? "" : " hidden"}>${[["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+7 dias", maisDias(7)]].map(([r, d])=>anBt("data", r, "", ` data-d="${d}" title="${fmtBarra(d)}"`)).join("")}${_anReag.has(t.id) ? miniCal(hoje(), t.prazo) : ""}</div>` : ""}
-    ${g && !t.sem ? anCampo(ch, o) : ""}
+    ${reag}
+    ${g && !t.sem ? anCampo(ch, o, false, !!k) : ""}
     ${g ? `<div class="an-ac">${nd ? anBt("reagendar", t.sem ? "Definir prazo" : "Reagendar", "", ` aria-expanded="${_anReag.has(t.id)}"`) : ""}${t.sem ? "" : anBt("responder", "Responder", "", _anRas.has(ch) ? " hidden" : "")}${conclui ? anBt("concluir", t.fatal ? "Cumprido" : "Concluir", "an-bt") : ""}</div>` : ""}
   </div>`;
 }
@@ -404,7 +413,7 @@ document.addEventListener("toggle", async e=>{
 
 // ── ações ───────────────────────────────────────────────────────────────
 const anBotaoDe = c => c.nextElementSibling && c.nextElementSibling.querySelector("[data-a=responder]");   // o Responder do próprio campo
-const anLimpar = ch => { _anRas.delete(ch); _anAlvo.delete(ch); };
+const anLimpar = ch => { _anRas.delete(ch); _anAlvo.delete(ch); _anRq.delete(ch); };
 function anAbrirCampo(c){ c.hidden = false; _anRas.has(c.dataset.ras) || _anRas.set(c.dataset.ras, ""); c.querySelector("input").focus(); const b = anBotaoDe(c); if(b) b.hidden = true; }
 function anFecharCampo(c){ anLimpar(c.dataset.ras); _anFoco = null; c.hidden = true; c.querySelector("input").value = ""; const b = anBotaoDe(c); if(b){ b.hidden = false; b.focus(); } }
 const anRepintar = k => { repintaExt(k); pcliMontar(); };
@@ -468,6 +477,9 @@ async function anClique(b, raiz){
     if(!r.hidden && !r.querySelector(".mcal")) r.insertAdjacentHTML("beforeend", miniCal(hoje(), r.dataset.p)); return b.setAttribute("aria-expanded", String(!r.hidden)); }
   if(a==="data") return anReagendar(tq.dataset.caso, tq.dataset.t, b.dataset.d);
   if(a==="responder") return anAbrirCampo((tq || nota).querySelector(":scope>.an-campo"));
+  if(a==="rq"){ const ras = b.closest(".an-campo").dataset.ras, l = _anRq.get(ras) || [], id = b.dataset.p, on = !l.includes(id);
+    _anRq.set(ras, on ? [...l, id] : l.filter(x=>x!==id)); const c = D.colPorId.get(id) || {};
+    b.setAttribute("aria-pressed", String(on)); b.style.background = on ? c.cor : ""; b.style.color = on ? (anLum(c.cor)>.21 ? "#1b1f27" : "#fff") : ""; return; }
   // as ações sobre uma anotação ou tarefa
   const casoId = casa.dataset.caso, id = casa.dataset.id, k = D.casoPorId.get(casoId), row = _anRows.get(id);
   if(a==="copiar"){ const n = row || (_AN.get(ch).linhas()||[]).find(x=>x.id===id); return copiar(String((n||{}).texto||""), "Anotação copiada"); }
@@ -494,8 +506,10 @@ async function anClique(b, raiz){
     return; }
   if(a==="enviar"){
     if(!txt) return inp.focus();
-    const ras = c.dataset.ras, al = _anAlvo.get(ras); b.disabled = true; anLimpar(ras); _anFoco = null;
-    if(!await anResponder(o, alvoCaso, t && !t.todo ? t.andId : alvo, txt, t)){ b.disabled = false; _anRas.set(ras, txt); if(al) _anAlvo.set(ras, al); }
+    const ras = c.dataset.ras, al = _anAlvo.get(ras), rq = _anRq.get(ras) || []; b.disabled = true; anLimpar(ras); _anFoco = null;
+    if(!await anResponder(o, alvoCaso, t && !t.todo ? t.andId : alvo, txt, t)){ b.disabled = false; _anRas.set(ras, txt); if(al) _anAlvo.set(ras, al); if(rq.length) _anRq.set(ras, rq); return; }
+    // quem entra primeiro, depois quem sai: a tarefa nunca fica sem ninguém
+    if(t && k && rq.length){ const tt = {...t, andId:t.andId || id || null}; for(const p of rq.filter(x=>!t.para.includes(x)).concat(t.para.filter(x=>!rq.includes(x)))) await anAtribuir(k, tt, p); }
   }
 }
 document.addEventListener("click", e=>{

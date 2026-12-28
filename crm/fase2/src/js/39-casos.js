@@ -319,6 +319,20 @@ async function gerarCasoDoPre(cliId, pcId){
   if(num && pc.inicio==="judicial") Object.assign(base, {processo:fmtProc(num), processos:[{numero:fmtProc(num), nosso:true, acompanhar:true}]});
   else if(num && pc.inicio==="conselho") base.crps_nups = [...new Set([...((linha0||{}).crps_nups||[]), num])];
   else if(num) base.protocolos = [...new Set([...((linha0||{}).protocolos||[]), num])];
+  // F1526 · a data do requerimento vira a DER; o processo judicial de OUTRO caso do cliente, lido da tarefa do To Do, não passa ao caso administrativo
+  // F1530 · a data da janela vai ao campo da fase de início: DER no INSS, recurso no Conselho, ajuizamento no Judicial com número
+  if(pc.der) Object.assign(base, pc.inicio==="judicial" ? (num ? {ajuizado_em:pc.der} : {}) : pc.inicio==="conselho" ? {ro_protocolado_em:pc.der} : {der:pc.der});
+  const dono = linha0 && pc.inicio && pc.inicio!=="judicial" && linha0.processo
+    && (D.casosDoCliente.get(cliId)||[]).find(x=>x.id!==linha0.id && soDig(x.processo||"")===soDig(linha0.processo));
+  // F1527 · a marca "mov:proc" impede a sincronização do To Do de devolver o processo a este caso
+  if(dono) Object.assign(base, {processo:null, processos:[], ajuizado_em:null,
+    arquivados:{...(linha0.arquivados||{}), [`mov:proc:${soDig(linha0.processo)}`]:{para:dono.id, por:eu.id, em:new Date().toISOString()}}});
+  // F1531 · o requerimento novo começa sem o NB, a DIB, a DCB e a decisão do benefício de OUTRO caso do cliente, que a tarefa
+  // do To Do trazia à linha do pré-caso (as datas eram lidas do dossiê pelo NB herdado); a marca "mov:nb" impede a volta
+  const donoNb = linha0 && pc.inicio && pc.inicio!=="judicial" && soDig(linha0.nb||"")
+    && (D.casosDoCliente.get(cliId)||[]).find(x=>x.id!==linha0.id && nbsDoCaso(x).some(n=>soDig(n)===soDig(linha0.nb)));
+  if(donoNb) Object.assign(base, {nb:null, nbs:[], dib:null, dcb:null, dip:null, decisao_em:null, resultado:null, dcb_prorrogar_em:null, dcb_prorrogacao_pedida:false,
+    arquivados:{...(base.arquivados||linha0.arquivados||{}), [`mov:nb:${soDig(linha0.nb)}`]:{para:donoNb.id, por:eu.id, em:new Date().toISOString()}}});
   // F226 · o pré-caso que já é linha de casos VIRA o caso (a mesma linha, com o
   // que ela já tem); o que ainda morava só no cadastro nasce como antes
   const linha = pc.caso_id && D.casoPorId.get(pc.caso_id);
@@ -857,6 +871,7 @@ const AJUDA = {
   minhas: ["Atribuídas a mim", `<p>Lista os casos em que você é responsável ou tem tarefa. Abra o caso, faça o que a tarefa pede e conclua a tarefa no próprio andamento.</p>`],
   importante: ["Importante", `<p>Lista os casos e as anotações marcados com a estrela. Quem acende e apaga a estrela é a pessoa: o <b>Concluir por hoje</b> não a apaga. A estrela do canto da ficha marca todos os casos abertos do cliente, e vai junto à tarefa do Microsoft To Do.</p><p>A estrela ao lado do Anotar marca a anotação e acende a do cliente. Com o mouse sobre a estrela do cliente, aparece a anotação a que se refere; o clique abre a lista das marcadas, para retirar.</p>`],
   particulares: ["Minhas Tarefas", `<p>São as suas tarefas pessoais, que somente você vê. A tarefa com data de hoje entra também no seu Meu Dia.</p><p>Escreva a tarefa e tecle Enter; a data escrita no texto (amanhã, sexta, dia 15) vira o prazo. Clique na tarefa para concluir, mudar a data, repetir, escolher a lista, anotar, excluir ou passar a um colega. A tarefa passada a um colega fica visível para ele e continua na sua tela, em Passadas a colegas.</p>`],
+  insumos: ["Insumos", `<p>É a lista do que o escritório usa: papel, toner, café, copos, material de limpeza. Escreva o item que acabou e tecle Enter, ou toque em <b>Falta</b>: a compra vai como tarefa, com data de hoje, às Minhas Tarefas de quem compra. Quando o item chegar, toque em <b>Comprado</b> ou conclua a tarefa; o item volta ao estoque e fica no Histórico.</p>`],
   rotinas: ["Organizacional", `<p>São as rotinas do escritório que se repetem (semanal, mensal). Marque como feita quando cumprir; ela volta na próxima data.</p>`],
   acervo: ["Cuidar do acervo", `<p>Reúne as filas de arrumação: clientes com mais de um caso aberto, cadastros sem CPF, casos sem etapa. Cada fila diz o que conferir e oferece o botão que resolve.</p>`],
   calendario: ["Calendário", `<p>Mostra o mês com as perícias, audiências, prazos e tarefas. Clique no dia para ver o que há nele.</p>`],
@@ -936,7 +951,7 @@ const AJUDA = {
 };
 // os grupos da lista de assuntos, na ordem em que se aprende
 const AJUDA_GRUPOS = [
-  ["O dia", ["meudia","novidades","planejado","pessoas","agendaq","minhas","importante","particulares","calendario","agenda"]],
+  ["O dia", ["meudia","novidades","planejado","pessoas","agendaq","minhas","importante","particulares","insumos","calendario","agenda"]],
   ["As listas", ["fase:escritorio","fase:inss","fase:conselho","fase:judicial","fase:peticao_inicial","fase:aposentadoria_futura","fase:prazo","checagem","clientes","direito","rotinas","acervo"]],
   ["A ficha e o caso", ["busca","novocliente","ficha","ficha:cadastro","ficha:caso","caso:abas","caso:cartao","caso:etapas","caso:prazos","caso:escrever","caso:concluir","caso:conferir","trouxe","ficha:prazos","ficha:pericias","ficha:honorarios","ficha:novocaso"]],
   ["O atendimento", ["atend","atend:identificacao","atend:pa","atend:direito","atend:documentos"]],

@@ -1292,10 +1292,10 @@ async function pcliMontar(){
   else p.innerHTML = `${tf ? pclTarefa(tq, it, mov) : `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>`}
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><span class="pcl-quem"><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>${idadeHtml(cli.dn)}</span>
       ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${/* F1007 · a ⭐ entre o nome e o WhatsApp (pedido do Paulo, 03.12.2026) */""}${podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${estrelaCliAcesa(cli.id)?" on":""}" data-pc="estrela" title="${esc(dicaEstrela("Importante", marcadasDoCliente(cli.id)))}" aria-label="Importante" aria-pressed="${estrelaCliAcesa(cli.id)}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}${/* F875/F880 · a Pasta ao lado do WhatsApp, também no celular (pedido do Paulo, 29.11.2026) */""}<button type="button" class="pcl-ic pcl-pasta" data-pc="pasta" title="${celular() ? "Abrir a pasta do cliente no Google Drive" : "Abrir a pasta do cliente no Windows Explorer"}">${CAD_IC.pasta}<span class="sr-only">Pasta</span></button><button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
-      <div class="pcl-tags">${k && k.especie ? `<span class="pcl-tag">${esc(k.especie)}</span>` : ""}${lista ? `<span class="pcl-tag pcl-lis">${esc(lista)}</span>` : ""}${card ? `<span class="pcl-tag pcl-lis">Aposentadoria futura</span>` : ""}</div>
+      <div class="pcl-tags">${k && k.especie ? `<span class="pcl-tag">${esc(k.especie)}</span>` : ""}${/* F1525 · o selo da lista troca o caso de lista (pedido do Paulo, 28.12.2026) */""}${!lista ? "" : k.fase!=="encerrado" && podeGravarCaso() ? `<button type="button" class="pcl-tag pcl-lis pcl-lisbt" aria-haspopup="menu" title="Trocar de lista" aria-label="Lista ${esc(lista)}. Trocar de lista" onclick="menuLista(event,'${k.id}')">${esc(lista)}<span class="lc5-seta" aria-hidden="true">▾</span></button>` : `<span class="pcl-tag pcl-lis">${esc(lista)}</span>`}${card ? `<span class="pcl-tag pcl-lis">Aposentadoria futura</span>` : ""}</div>
       <div class="pcl-dados">
       ${dado("CPF", cli.cpf ? `<span class="pcl-cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="Copiar o CPF">${esc(fmtCpf(cli.cpf))}</span>` : "sem CPF")}
-      ${dado("Senha do Meu INSS", `<span class="pcl-senha">••••••</span>`, `<button type="button" class="btn-mini" data-pc="senha" aria-label="Copiar a senha do Meu INSS" title="Copiar a senha">Copiar</button>`)}
+      ${/* F1517 · a senha à vista; o clique nela copia (pedido do Paulo, 28.12.2026) */""}${dado("Senha do Meu INSS", `<button type="button" class="pcl-senha" data-pc="senha" title="Copiar a senha">…</button>`)}
       ${parceriaDe(cli, ks) ? dado("Parceria", esc(parceriaDe(cli, ks))) : ""}
       <div class="pcl-d pcl-larga"><span class="pcl-r">Parentesco</span><span class="pcl-v pcl-par">…</span></div></div></section>
     ${/* F1392 · sem Prazo nem Atribuição no alto: a data e quem faz estão na tarefa, dentro da anotação (pedido do Paulo, 21.12.2026) */""}${card ? unDatas(cli, etapaUnidade(cli.id)) + (p=>p ? `<section class="pcl-cx"><h3>Etapas do Microsoft To Do</h3>${p}</section>` : "")(cardPassos(card)) : ""}${(x=>x ? pclArqHtml(x) : "")(k || (it0 && it0.k))}${pclAnotHtml(k, cli)}`;
@@ -1318,6 +1318,7 @@ async function pcliMontar(){
   // F661 · a foto do WhatsApp ao lado do nome, como na ficha
   if(cli.foto_url) assinarFotosZap([cli]).then(()=>{ const u = zapFotos.get(cli.foto_url), av = _pcli && _pcli.cliId===cid && p.querySelector(".pcl-av");
     if(u && av) av.outerHTML = `<img class="avatar foto-zap pcl-av" src="${esc(u)}" alt="foto de ${esc(cli.nome)} no WhatsApp" title="clique para ampliar" onclick="verFotoGrande(this.src)">`; });
+  senhaMeuInss(cid).then(cr=>{ const s = _pcli && _pcli.cliId===cid && p.querySelector(".pcl-senha"); if(!s) return; cr ? s.textContent = cr.valor : _senhaInss.has(cid) ? s.replaceWith("sem senha") : s.textContent = "Copiar"; });
   api(`/rest/v1/vinculos?select=*&or=(cliente_id.eq.${cid},ligado_a.eq.${cid})`).catch(()=>[]).then(v=>{
     const s = _pcli && _pcli.cliId===cid && p.querySelector(".pcl-par"); if(!s) return; const t = parentesTexto(cli, v||[]); t ? s.textContent = t : s.closest(".pcl-d").remove(); }); // F665 · sem parente, o campo some
 
@@ -1538,11 +1539,11 @@ async function pcliAcao(p, b, cli){
   if(a==="ficha"){ const el = p._el; fecharPainelCli(); celInicio = temaV10() && celular(); return document.body.contains(el) ? abrirDaLinha(el) : abrirFicha(cli.id); }
   // F1395 · um clique copia a senha (pedido do Paulo, 22.12.2026). O iPhone exige que a cópia comece no próprio clique, antes da
   // leitura do banco: o ClipboardItem recebe a promessa; onde não há, copia depois de ler
-  if(a==="senha"){ const pr = senhaMeuInss(cli.id), s = p.querySelector(".pcl-senha");
+  if(a==="senha"){ const pr = senhaMeuInss(cli.id);
     const ja = typeof ClipboardItem==="function" && navigator.clipboard && navigator.clipboard.write
       ? Promise.resolve().then(()=>navigator.clipboard.write([new ClipboardItem({"text/plain": pr.then(c=>c ? new Blob([c.valor], {type:"text/plain"}) : Promise.reject(new Error("sem senha")))})])).then(()=>true, ()=>false) : false;
     const cr = await pr; if(!cr) return aviso("Sem senha do Meu INSS na ficha");
-    s.textContent = cr.valor; return await ja ? aviso("Senha copiada") : copiar(cr.valor, "Senha copiada"); }
+    return await ja ? aviso("Senha copiada") : copiar(cr.valor, "Senha copiada"); }
   if(a==="zap"){ const tel = celular() && (telefonesDe(cli).find(t=>t.zap) || telefonesDe(cli)[0]); fecharPainelCli(); return tel ? zapDoNumero(tel.numero) : fichaComZap(cli.id); }
   if(a==="outra"){ const di = p.querySelector(".pcl-tf-data"); if(di){ di.hidden = false; di.focus(); try{ di.showPicker(); }catch(e){} return; } }
   if(a==="outra"){ b.setAttribute("aria-expanded", p.classList.toggle("pcl-cal-on")); return; } // F664 · no celular o calendário só abre pelo Outra
@@ -1552,7 +1553,6 @@ async function pcliAcao(p, b, cli){
     repintaExt(k); pcliMontar(); return avisoDesfazer(`Atribuído a ${D.colPorId.get(para).nome.split(" ")[0]}`, async ()=>{ await u(); repintaExt(k); pcliMontar(); }, 30000); }
   if(a==="tqimp"){ const tq = _pcli.tq; await tqImportante(tq.casoId, tq.it.tc.id); return pcliMontar(); }
   if(a==="tqpara") return pcliAtribTarefa(b.dataset.id);
-  if(a==="lista"){ const k = p._it && p._it.k; if(!k || listaDe(k)===b.dataset.l) return; await moverCaso(k.id, b.dataset.l); if(clienteAberto===k.cliente_id) repintarFicha(); return pcliMontar(); }
   if(a==="resp"){ const box = p.querySelector(".pcl-rsp"); box.hidden = !box.hidden; b.setAttribute("aria-expanded", String(!box.hidden)); if(!box.hidden) box.querySelector("textarea").focus(); return; }
   if(a==="concluir") return pcliConcluir(p);
   if(a==="resp-anotar" || a==="resp-concluir") return pcliResponder(p, a==="resp-concluir");

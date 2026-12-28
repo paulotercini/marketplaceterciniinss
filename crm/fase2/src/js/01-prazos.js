@@ -86,7 +86,7 @@ const VIGIA_MS = 180000;
 let vigiaLigada = false, vigiando = false;
 const VISTAS_VIGIADAS = ["meudia","planejado","minhas","importante","recebimentos","checagem",
   "particulares","mencoes","novidades","calendario","quadro","tabela","periciasaviso","sugestoesdia","pessoas","quadro1","quadro2","quadro3","dashboard",
-  "auditoria","semtodo"];
+  "auditoria","semtodo","insumos"];
 function telaOcupada(){
   if(clienteAberto || buscaTxt) return true;
   if(!visao.startsWith("fase:") && !VISTAS_VIGIADAS.includes(visao)) return true;
@@ -115,6 +115,7 @@ function completarD(r){
   D.leads = r.leads||[]; D.docs = r.docs||[]; D.ckls = r.ckls||[]; D.docModelos = r.docModelos||[];
   D.frases = r.frases||[]; D.lembrarMotivos = r.lembrarMotivos||[]; D.rotinas = r.rotinas||[];
   D.rotinasFeitas = r.rotinasFeitas||[];
+  D.insumos = r.insumos||[];   // F1532
   D.sinalizados = r.sinal||[];
   if(D.casoPorId) retraduzirCrps(D.novid);   // F236 · na 2ª leva, com os casos já montados
   D.mencoesEnv = r.mencEnv||[];   // F236
@@ -206,6 +207,7 @@ const TEMA = {
   "minhas":            ["#00668c", "#e7f4fa"],
   "importante":        ["#d64570", "#fdeef3"],
   "particulares":      ["#5c53c9", "#f0effa"],
+  "insumos":           ["#1e6f50", "#e9f5ef"],
   "fase:prazo":        ["#5c53c9", "#eceafb"],
   "fase:escritorio":   ["#b4530a", "#fdf3e7"],
   "fase:inss":         ["#9a7b00", "#fdf9e2"],
@@ -416,21 +418,37 @@ const LISTAS_SELETOR = ["🙋 Escritório","🌻 INSS","🖥 Conselho de Recurso
 const listaReal = l => l===LISTA_CONTRIB ? "🙏 Aposentadorias Futuras" : l;
 const temPlano = k => (D.qualidade||[]).some(q=>q.cliente_id===k.cliente_id && q.ativo!==false);
 const listaNoSeletor = k => { const l = listaDe(k); return l==="🙏 Aposentadorias Futuras" && temPlano(k) ? LISTA_CONTRIB : l; };
+// F1525 · o caso em formação sai do 🙋 Escritório pelo desfecho (decisão do Paulo, 10.12.2026): a lista escolhida abre a janela do Criar ou da Futura
+const PRE_PARA = {"🌻 INSS":["caso","inss"], "🖥 Conselho de Recursos":["caso","conselho"], "👪 Judicial":["caso","judicial"], "💡 Petições Iniciais":["caso","judicial"],
+  "🙏 Aposentadorias Futuras":["futuro",""], [LISTA_CONTRIB]:["futuro","sim"]};
+function notaDaLista(k, l){   // o que a escolha faz no caso em formação; veto: o motivo de não poder
+  if(!ehPreCaso(k)) return {};
+  const d = PRE_PARA[l]; if(!d) return {veto:"depois de criar o caso"};
+  if(!podeAtender()) return {veto:"cabe ao advogado"};
+  if(d[0]==="futuro") return {nota:"encerra como Futura"};
+  const pc = precasosDe(D.cliPorId.get(k.cliente_id)||{}).find(p=>p.id===((k.precaso||{}).id||k.id));
+  return pc && pc.especie ? {nota:l==="👪 Judicial" ? "cria o caso, com número" : l==="💡 Petições Iniciais" ? "cria o caso, sem número" : "cria o caso"} : {veto:"defina a espécie antes"};
+}
+function escolherLista(k, l){
+  const d = ehPreCaso(k) && PRE_PARA[l];
+  return !d ? moverCaso(k.id, l) : d[0]==="futuro" ? futuraDoPc(k.cliente_id, k.id, d[1]) : moverPreCaso(k.cliente_id, k.id, "caso", {inicio:d[1]});
+}
 function menuLista(ev, casoId){
   ev.stopPropagation(); fecharMenuMover();
-  const k=D.casoPorId.get(casoId); if(!k) return; const atual=listaNoSeletor(k), bt=ev.currentTarget;
+  const k=D.casoPorId.get(casoId); if(!k) return; const l0=listaNoSeletor(k), atual=l0==="—" ? LISTA_DA_FASE[k.fase] : l0, bt=ev.currentTarget;
   const m=document.createElement("div"); m.id="menu-mover"; m.setAttribute("role","menu"); m.setAttribute("aria-label","Mover o caso para");
-  m.innerHTML=`<div class="mm-tit">Mover para</div>`+LISTAS_SELETOR.map(l=>`<div class="mm-it${l===atual?" atual":""}" role="menuitemradio" aria-checked="${l===atual}" tabindex="-1" data-l="${esc(l)}">${esc(l)}${l===atual?" ✓":""}</div>`).join("");
+  m.innerHTML=`<div class="mm-tit">Mover para</div>`+LISTAS_SELETOR.map(l=>{ const n = l===atual ? {} : notaDaLista(k, l), t = n.veto||n.nota;
+    return `<div class="mm-it${l===atual?" atual":""}" role="menuitemradio" aria-checked="${l===atual}"${n.veto?` aria-disabled="true"`:""} tabindex="-1" data-l="${esc(l)}">${esc(l)}${l===atual?" ✓":""}${t?`<small class="mm-nota">${esc(t)}</small>`:""}</div>`; }).join("");
   document.body.appendChild(m);
   const r=bt && bt.getBoundingClientRect ? bt.getBoundingClientRect() : {left:ev.clientX, bottom:ev.clientY};
   m.style.left=Math.max(8, Math.min(r.left, innerWidth-(m.offsetWidth||240)-8))+"px";
   m.style.top=Math.max(8, Math.min(r.bottom+4, innerHeight-(m.offsetHeight||320)-8))+"px";
   const its=[...m.querySelectorAll(".mm-it")];
-  its.forEach(it=>it.onclick=e=>{ e.stopPropagation(); fecharMenuMover(); if(it.dataset.l!==atual) moverCaso(casoId, it.dataset.l); });
+  its.forEach(it=>it.onclick=e=>{ e.stopPropagation(); if(it.getAttribute("aria-disabled")) return; fecharMenuMover(); if(it.dataset.l!==atual) escolherLista(k, it.dataset.l); });
   m.onkeydown=e=>{ const i=its.indexOf(e.target);
     if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); its[(i+(e.key==="ArrowDown"?1:-1)+its.length)%its.length].focus(); }
     else if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.target.click(); }
-    else if(e.key==="Escape"){ e.preventDefault(); fecharMenuMover(); bt && bt.focus && bt.focus(); } };
+    else if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); fecharMenuMover(); bt && bt.focus && bt.focus(); } };
   (its.find(x=>x.classList.contains("atual"))||its[0]).focus();
   setTimeout(()=>document.addEventListener("click", fecharMenuMover, {once:true}));
 }
@@ -467,8 +485,8 @@ function menuMover(ev, cliId, linha){
     // F1353 · Mover para… em submenu (Context Menu da BoardUI): o menu fica curto e a lista atual aparece ao lado
     `<div class="mm-it mm-sub" role="menuitem" aria-haspopup="menu" aria-expanded="false" tabindex="-1">${ks.length>1 ? `Mover ${esc(tituloCaso(k))}` : "Mover para…"}<span class="mm-dir" aria-hidden="true">›</span>
       <div class="mm-subm" role="menu">${LISTAS_MOVER.map(([l])=>{
-      const atual = listaDe(k)===l;
-      return `<div class="mm-it ${atual?"atual":""}" role="menuitem" tabindex="-1" data-mv="${k.id}|${l}">${l}${atual?" ✓":""}</div>`;
+      const l0 = listaDe(k), atual = (l0==="—" ? LISTA_DA_FASE[k.fase] : l0)===l, n = atual ? {} : notaDaLista(k, l), t = n.veto||n.nota;   // F1528 · a regra do selo
+      return `<div class="mm-it ${atual?"atual":""}" role="menuitem"${n.veto?` aria-disabled="true"`:""} tabindex="-1" data-mv="${k.id}|${l}">${l}${atual?" ✓":""}${t?`<small class="mm-nota">${esc(t)}</small>`:""}</div>`;
     }).join("")}</div></div>`).join("");
   m.setAttribute("role","menu");
   m.querySelectorAll(":scope > .mm-it:not(.mm-sub)").forEach(it=>{ it.setAttribute("role","menuitem"); it.tabIndex = -1; });
@@ -480,6 +498,11 @@ function menuMover(ev, cliId, linha){
     const r = sm.getBoundingClientRect();
     if(r.right > innerWidth - 8) it.classList.add("mm-esq");
     if(r.bottom > innerHeight - 8) sm.style.top = Math.max(8 - it.getBoundingClientRect().top, innerHeight - 8 - r.bottom - 6) + "px";
+    // F1528 · no celular o submenu aumenta o próprio menu, que volta para dentro da tela (a largura é medida a partir da margem)
+    if(m.getBoundingClientRect().right > innerWidth - 8) m.style.left = "8px";
+    const q = m.getBoundingClientRect();
+    if(m.style.left==="8px") m.style.left = Math.max(8, innerWidth - 8 - q.width) + "px";
+    if(q.bottom > innerHeight - 8) m.style.top = Math.max(8, innerHeight - 8 - q.height) + "px";
     return sm; };
   m.querySelectorAll(".mm-sub").forEach(it=>{
     it.onmouseenter = ()=>{ if(matchMedia("(hover:hover) and (min-width:521px)").matches) abrirSub(it); };   // no celular o submenu abre embaixo, só no toque
@@ -500,7 +523,8 @@ function menuMover(ev, cliId, linha){
   m.style.left=Math.min(ev.clientX, innerWidth-W-8)+"px";
   m.style.top =Math.min(ev.clientY, innerHeight-H-8)+"px";
   m.querySelectorAll("[data-mv]").forEach(it=>it.onclick=e=>{
-    e.stopPropagation(); fecharMenuMover(); const [kid,l]=it.dataset.mv.split("|"); moverCaso(kid,l);
+    e.stopPropagation(); if(it.getAttribute("aria-disabled")) return; fecharMenuMover();
+    const [kid,l]=it.dataset.mv.split("|"), k=D.casoPorId.get(kid); if(!it.classList.contains("atual")) escolherLista(k, l);
   });
   const bd = m.querySelector("[data-dia]");
   if(bd) bd.onclick=()=>{ fecharMenuMover(); alternarMeuDia(bd.dataset.dia); };
@@ -584,12 +608,20 @@ async function gravarMover(k, lista){
 }
 async function moverCaso(casoId, lista){
   const k=D.casoPorId.get(casoId); if(!k || listaDe(k)===listaReal(lista)) return fecharMenuMover();
+  const antes={mover_para:k.mover_para||null, fase:k.fase, etapa:k.etapa||null, ronda:k.ronda||{}}, de=listaDe(k), origem=k.origem_lista||null;
   try{ await gravarMover(k, lista); }
   catch(_){ fecharMenuMover(); return aviso("Não foi possível mover"); }
   fecharMenuMover();
   if(lista===LISTA_CONTRIB && !temPlano(k) && typeof verQualidade==="function") verQualidade(k.cliente_id);
-  aviso(`Movido para ${lista} — a sincronização do To Do não desfaz a mudança`);
-  montarSidebar(); render();
+  const pinta=()=>{ repintaExt(k); if(document.getElementById("pcli")) pcliMontar(); };
+  pinta();
+  // F1525 · Desfazer. Se a tarefa já mudou de lista no To Do nesse intervalo, a volta pede a lista antiga em vez de apenas retirar o pedido
+  avisoDesfazer(`Movido para ${lista}`, async ()=>{
+    try{ const [b] = await api(`/rest/v1/casos?select=origem_lista,todo_task_id&id=eq.${k.id}`) || [], foi = b && (b.origem_lista||null)!==origem;
+      const v = foi && de!=="—" ? {...antes, mover_para:de} : antes;
+      await patchCaso(k.id, v); Object.assign(k, foi ? b : {}, v); }
+    catch(e){ return aviso("Não desfiz: tente de novo"); }
+    pinta(); });
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -1488,6 +1520,7 @@ const SVG_MENU = {
   "👤":'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.4 3.6-5.2 7-5.2s6.2 1.8 7 5.2"/>',
   "👥":'<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3 3-4.6 6-4.6s5.3 1.6 6 4.6"/><circle cx="16.5" cy="9" r="2.6"/><path d="M15.8 14.3c2.6.1 4.6 1.6 5.2 4.2"/>',
   "⭐":'<path d="m12 3.3 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.5l5.9-.8L12 3.3Z"/>',
+  "🛒":'<path d="M3 4h2.4l2.2 10.5h10.2L20 7.5H6.4"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/>',   // F1532
   "📋":'<rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 13.5h6M9 17h4"/>',
   "🔁":'<path d="M17.5 6.5H8a4 4 0 0 0-4 4v.5M6.5 17.5H16a4 4 0 0 0 4-4V13"/><path d="m14.5 3.5 3 3-3 3M9.5 20.5l-3-3 3-3"/>',
   "🧹":'<rect x="3.5" y="4" width="17" height="4.5" rx="1"/><path d="M5.5 8.5V18a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8.5M10 12.5h4"/>',
@@ -1613,7 +1646,7 @@ const MENU_COLAB_VISTA = ["meudia","importante","clientes","novidades","planejad
 // F1480 · os mesmos quatro grupos para todos os perfis; o que o perfil não tem simplesmente não aparece.
 // Os itens já montados acima só mudam de lugar (contador, título e clique seguem os mesmos).
 const MENU_GRUPOS = [
-  ["Meu trabalho", ["meudia","importante","minhas","particulares","novidades"]],
+  ["Meu trabalho", ["meudia","importante","minhas","particulares","insumos","novidades"]],
   ["Agenda e atendimento", ["agendaq","planejado","whatsapp","clientes","contatos"]],
   ["Listas do escritório", ["fase:prazo","fase:escritorio","fase:inss","fase:conselho","fase:judicial","fase:peticao_inicial","fase:aposentadoria_futura","contribuicoes","fase:marcos","fase:pagamento"]],
   ["", ["extensoes"]],
@@ -1655,6 +1688,7 @@ function montarSidebar(){
     ["minhas","👤 Atribuídas a mim", ativos().filter(k=>(D.atrDoCaso.get(k.id)||[]).includes(eu.id)
         || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.colaborador_id===eu.id)).length],
     ["particulares","📋 Minhas Tarefas", "🔒"],
+    ["insumos","🛒 Insumos", contaInsumos()||null],   // F1532
     ["acervo","🧹 Cuidar do acervo", quantosNoAcervo()],
     ["extensoes","📖 Manuais", null],   // F1019 · downloads e manuais (docs/crm/extensoes.json); F1478 · as extensões moram dentro dos Manuais (Paulo, 25.12)
   ];
@@ -1692,13 +1726,13 @@ function montarSidebar(){
     document.getElementById("grupo-dinamicas").innerHTML = [...din, ["whatsapp","💬 WhatsApp", (D.zapResumo||0) || null],
         ["clientes","👥 Clientes", (D.clientes||[]).filter(c=>c.nome && ehClienteDaLista(c)).length],
         ["contatos","📇 Contatos", (D.clientes||[]).filter(ehContato).length||null]]   // F250 · a lista de todos os clientes (nível 0)
-      .filter(([id])=>pode.includes(id) && !["particulares","rotinas"].includes(id))
+      .filter(([id])=>pode.includes(id) && !["particulares","rotinas","insumos"].includes(id))
       // F1328 · lote G4 (NAV-07/16, VIS-31; Paulo, 15.12): até 8 telas à vista; Clientes e Importante sempre; o resto vai ao "Mais"
       .filter(([id])=>{ const v=MENU_COLAB_VISTA.includes(id); if(!v) maisColab.push(id); return v; })
       .map(([id,rot,n])=>`<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}${
         (id==="meudia"&&nVenc)?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${n||0} hoje">${n?`${nVenc} · ${n}`:nVenc}</span>`:n?`<span class="cont">${n}</span>`:""}</div>`).join("");   // F236 · vencidas · hoje, como a tela
     document.getElementById("grupo-fases").innerHTML =
-      din.filter(([id])=>["particulares","rotinas"].includes(id) && !(soLeitura() && !pode.includes(id))).map(([id,rot,n])=>
+      din.filter(([id])=>["particulares","rotinas","insumos"].includes(id) && (id!=="insumos" || pode.includes(id)) && !(soLeitura() && !pode.includes(id))).map(([id,rot,n])=>
         `<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}${n==="🔒"?`<span class="priv">só você</span>`:n?`<span class="cont">${n}</span>`:""}</div>`).join("")
       + fasesColab.map(f=>{ const rot=(FASES.find(x=>x[0]===f)||[f, f==="marcos" ? "☕ Marcos" : "🙏 Aposentadorias futuras"])[1];
           const cl = f==="aposentadoria_futura" ? {n:cardsApos().length, tit:""} : contagemDaLista(f), n = cl.n;
@@ -1770,7 +1804,8 @@ function montarSidebar(){
       + ((ns, np)=>item("novidades","📣 Novidades", ns.length, np ? `<span class="cont venc" title="${np} pede${np>1?"m":""} ação (perícia, audiência ou julgamento a agendar) · ${ns.length} ao todo">${np} · ${ns.length}</span>` : ""))(novidades(), novidades().filter(a=>novPede(a)).length)   // F236 · o que pede ação à frente do total
       + item("planejado","🗓️ Planejado",dd.planejado[2])
       + item("agendaq","📅 Agenda",dd.agendaq[2])
-      + item("minhas","👤 Atribuídas a mim",dd.minhas[2]);
+      + item("minhas","👤 Atribuídas a mim",dd.minhas[2])
+      + item("insumos","🛒 Insumos",dd.insumos[2]);   // F1532
     const visiveis = ["prazo","escritorio","inss","conselho","judicial","peticao_inicial","aposentadoria_futura"];
     const rotV = {};   // F236 · os nomes das listas são os mesmos para todos (os da barra do colaborador)
     const nFase = f => f==="aposentadoria_futura" ? cardsApos().length : contagemDaLista(f).n;   // F218, F982

@@ -1,7 +1,35 @@
 const TRAMITA = {escritorio:"Escritório", inss:"INSS", conselho:"CRPS", judicial:"Judicial",
   pagamento:"Pagamento", encerrado:"Encerrado", aposentadoria_futura:"Aposentadoria futura"};
 const lcCop = (v, rot) => `<span class="cop lc-num" data-cop="${esc(v)}" data-cop-msg="${esc(rot)} copiado" title="clique para copiar">${esc(v)}</span>`;
+// F1527/F1529 · cada número do caso se corrige (✎), se move a outro caso (⇄) ou se retira deste (✕) ali mesmo, com Desfazer
+// e a marca "mov:" que a sincronização do To Do respeita; aba "cnj" processo, "crps" recurso, "inss" protocolo, "nb" benefício
+function lcCorNum(k, aba, d, nome){
+  if(!(typeof podeExcluir==="function" && podeExcluir()) || !d) return "";
+  const nb = aba==="nb", b = (f, ic, tit) => `<button class="lapis" onclick="${f}" title="${esc(tit)}" aria-label="${esc(tit)}">${ic}</button>`;
+  return (nb ? "" : b(`corCorrigir('${k.id}','${aba}','${d}')`, "✎", `corrigir ${nome}`))
+    + (corPodeLevar(k) ? b(nb ? `lcMoverNb('${k.id}','${d}')` : `corMover('${k.id}','${aba}','${d}')`, "⇄", `levar ${nome} a outro caso deste cliente`) : "")
+    + b(nb ? `lcTirarNb('${k.id}','${d}')` : `corRetirar('${k.id}','${aba}','${d}')`, "✕", `retirar ${nome} deste caso`);
+}
+function lcMoverNb(id, d){
+  const k = D.casoPorId.get(id); if(!k) return;
+  caixa(`<h3 style="margin:0 0 6px">Levar o NB ${esc(fmtNb(d))}</h3><p class="meio-sub">Escolha o caso de destino.</p>
+    <div class="esp-lista">${corDestinos(k).map(x=>`<button class="esp-it" onclick="lcMoverNbOk('${id}','${d}','${x.id}')">${esc(rotCurtoCaso(x))}</button>`).join("")}</div>`);
+}
+async function lcMoverNbOk(id, d, paraId){
+  fecharCaixa();
+  if(!await moverNumero("nb", d, id, paraId)) return aviso("Não foi possível levar o NB");
+  repintarFicha(); avisoDesfazer(`NB levado a ${rotCurtoCaso(D.casoPorId.get(paraId)||{})}`, async ()=>{ await moverNumero("nb", d, paraId, id); repintarFicha(); });
+}
+async function lcTirarNb(id, d){
+  const k = D.casoPorId.get(id); if(!k) return;
+  if(!await confirmar(`Retirar o NB ${fmtNb(d)} deste caso?\n\nA sincronização do To Do não o devolve, e o Desfazer reverte.`)) return;
+  const antes = {nb:k.nb||null, nbs:k.nbs||[], arquivados:k.arquivados||{}}, resto = nbsDoCaso(k).filter(n=>soDig(n)!==d);
+  const mudar = {nb:resto[0]||null, nbs:resto.slice(1), arquivados:{...antes.arquivados, [`mov:nb:${d}`]:{para:null, por:eu.id, em:new Date().toISOString()}}};
+  await patchCaso(id, mudar); Object.assign(k, mudar); repintarFicha();
+  avisoDesfazer(`NB ${fmtNb(d)} retirado do caso`, async ()=>{ await patchCaso(id, antes); Object.assign(k, antes); repintarFicha(); });
+}
 function lcNumeros(k){
+  const lcCor = (aba, d, nome) => lcCorNum(k, aba, d, nome);
   const prev = ehPrev(k), nbs = prev ? nbsDoCaso(k) : [], nups = prev ? crpsNups(k) : [], procs = processosDoCaso(k);
   const par = trilhaParalela(k), j = dadosJudiciais(k);
   const linha = (rot, itens, add, tit) => `<div class="lc-linha"><span class="lc-k">${rot}</span>${itens.join("")}
@@ -15,17 +43,18 @@ function lcNumeros(k){
   (a=>a && partes.push(`<div class="lc-linha lc5-tram"><span class="lc-f lc-etapa-aviso" title="etapa do caso: ${esc(k.etapa||"a definir")}">${a}</span></div>`))(etapasDaFase(k).length ? avisoEtapa(k) : "");
   // F162 · o NB principal se troca ali mesmo (o + só acrescenta outro)
   if(nbs.length) partes.push(linha("NB", [
-      `<span id="lcnb-nb-${k.id}">${k.nb?lcCop(fmtNb(k.nb),"NB"):""}<button class="lapis" title="trocar ou apagar o NB principal" onclick="editarFato('${k.id}','nb','lcnb')">✎</button></span>`,
-      ...nbs.filter(n=>n!==String(k.nb||"").trim()).map(n=>lcCop(fmtNb(n),"NB"))],
+      `<span id="lcnb-nb-${k.id}">${k.nb?lcCop(fmtNb(k.nb),"NB"):""}<button class="lapis" title="trocar ou apagar o NB principal" onclick="editarFato('${k.id}','nb','lcnb')">✎</button>${lcCor("nb", soDig(k.nb), "o NB "+fmtNb(k.nb))}</span>`,
+      ...nbs.filter(n=>n!==String(k.nb||"").trim()).map(n=>`<span class="lc-f">${lcCop(fmtNb(n),"NB")}${lcCor("nb", soDig(n), "o NB "+fmtNb(n))}</span>`)],
     `lcNovoNb('${k.id}')`, "acrescentar outro NB"));
-  if(nups.length) partes.push(linha("E-SisREC", nups.map(n=>lcCop(formatarNup(n),"Número do recurso")), `lcNovoNup('${k.id}')`, "acrescentar outro recurso"));
+  if(nups.length) partes.push(linha("E-SisREC", nups.map(n=>`<span class="lc-f">${lcCop(formatarNup(n),"Número do recurso")}${lcCor("crps", soDig(n), "o recurso "+formatarNup(n))}</span>`), `lcNovoNup('${k.id}')`, "acrescentar outro recurso"));
   if(procs.length) partes.push(linha("Judicial", [
       ...procs.map(p=>`<span class="lc-f">${lcCop(fmtProc(p.numero),"Número do processo")}${
         (p.principal&&procs.length>1)?`<span class="lc-papel">principal</span>`:""}${
         p.nosso?"":`<span class="lc-papel">só acompanho</span>`}${
         (par&&soDig(par.numero)===soDig(p.numero))?`<span class="lc-papel ins" title="mandado de segurança que corre em paralelo, para destravar o recurso">MS · instrumental</span>`
         : p.papel==="ms"?`<span class="lc-papel ins" title="mandado de segurança">MS</span>`
-        : p.papel==="cumprimento"?`<span class="lc-papel" title="cumprimento de sentença, RPV ou precatório">Cumprimento</span>`:""}</span>`),
+        : p.papel==="cumprimento"?`<span class="lc-papel" title="cumprimento de sentença, RPV ou precatório">Cumprimento</span>`:""}${
+        lcCor("cnj", soDig(p.numero), "o processo "+fmtProc(p.numero))}</span>`),
       j&&j.rito?`<span class="lc-papel">${esc(j.rito)}</span>`:"",
       j&&j.orgao?`<span class="lc-vazio" title="${esc(tituloOrgao(j.orgao)||j.orgao)}">${esc(String(tituloOrgao(j.orgao)||j.orgao).split(" - ")[0])}</span>`:"",
       botoesPjeDoCaso(k, "btn-mini", ' style="text-decoration:none"')
@@ -100,7 +129,7 @@ async function lcGuardarData(casoId){
   } else {
     rot = FATOS[campo].rot;
     corpo = {[campo]: valor};
-    if(campo==="dcb"){ corpo.dcb_prorrogacao_pedida = false; corpo.dcb_prorrogar_em = somaDias(valor,-DIAS_PRORROG); }
+    if(campo==="dcb"){ corpo.dcb_prorrogacao_pedida = false; corpo.dcb_prorrogar_em = diaDoLembreteDcb(valor); }
     if(noCartao && !datasCartao(k).includes(campo)) corpo.trilha = {...trilhaDe(k), datas_cartao:[...datasCartao(k), campo]};
   }
   try{ await patchCaso(casoId, corpo); histCaso(k, corpo); }
@@ -133,7 +162,7 @@ function lcGestao(k){
   const fx = k.fixo || {};
   const quem = k.checado_por && D.colPorId.get(k.checado_por);
   return `<div class="lc-gestao" id="lc-gestao-${k.id}">
-    <div class="lc-linha"><span class="lc-k">Protocolos</span>${prots.length?prots.map(p=>lcCop(p,"Protocolo")).join(""):`<span class="lc-vazio">nenhum</span>`}
+    <div class="lc-linha"><span class="lc-k">Protocolos</span>${prots.length?prots.map(p=>`<span class="lc-f">${lcCop(p,"Protocolo")}${lcCorNum(k, "inss", soDig(p), "o protocolo "+p)}</span>`).join(""):`<span class="lc-vazio">nenhum</span>`}
       <button class="lc-add" onclick="novoProtocolo('${k.id}')" title="inserir protocolo do INSS" aria-label="inserir protocolo do INSS">+</button></div>
     <div class="lc-linha"><span class="lc-k">Verificação</span>
       <button class="chip-acomp ${k.acompanhamento==="manual"?"on":""}" onclick="mudarAcomp('${k.id}','manual')"
@@ -279,10 +308,10 @@ function lcCampo(k, token){
   const f = FATOS[campo]; if(!f) return "";
   const v = k[campo];
   if(so && !v) return "";              // o dado que só existe depois, como a DIB
-  const mostra = !v ? `<span class="lc-vazio">a informar</span>`
+  const mostra = !v ? `<button type="button" class="lc-vazio lc-informar" onclick="editarFato('${k.id}','${campo}','lc')" title="informar ${esc(f.rot)}">a informar</button>`
     : f.tipo==="data" ? `<span class="cop lc-num" data-cop="${fmtBarra(v)}" data-cop-msg="${esc(f.rot)} copiada" title="clique para copiar">${fmtBarra(v)}</span>`
     : `<b class="lc-manual">${esc(v)}</b>`;
-  return `<span class="lc-f" title="${esc(f.dica + fonteQuadro(k, campo))}"><span class="lc-k">${esc(f.rot)}</span>
+  return `<span class="lc-f${campo==="dcb" && dcbEmVermelho(k) ? " lc-dcb" : ""}" title="${esc(f.dica + fonteQuadro(k, campo))}"><span class="lc-k">${esc(f.rot)}</span>
     <span id="lc-${campo}-${k.id}">${mostra}</span>${lcJanela(k, campo)}
     <button class="lapis" title="alterar ${esc(f.rot)}" onclick="editarFato('${k.id}','${campo}','lc')">✎</button></span>`;
 }
@@ -398,6 +427,7 @@ const LC_FASE = {escritorio:["#0E5C58","Escritório"], inss:["#4F78B0","INSS"], 
   judicial:["#6B3FA0","Judicial"], pagamento:["#6B3FA0","Pagamento"], encerrado:["#6B7070","Encerrado"]};
 function lcLugar(k){
   if(k.fase==="encerrado") return LC_FASE.encerrado;
+  if(ehPreCaso(k)) return [LC_FASE.escritorio[0], "Em formação", "caso em formação, antes de gerar a procuração e o contrato"];   // F1522
   const fe = faseEfetiva(k), dica = k.fase==="outro" ? listaDoOutro(k) : "";
   // o caso da fase "outro" diz o lugar verdadeiro (F236) e a lista do To Do fica no title
   return LC_FASE[fe] ? [...LC_FASE[fe], dica] : [LC_FASE.escritorio[0], dica || NOME_FASE[fe] || fe || "Escritório", ""];
@@ -466,7 +496,7 @@ function cartaoDoCaso(k){
   const ia = iaNoCartao(k) ? barraPergunteIA(k) : "";
   return `<section class="cx-topo${ia ? " cx-ia" : ""}" style="--fase:${lcLugar(k)[0]}">${linhaCaso(k, ia)}${lt}${rs}</section>`;
 }
-function iaNoCartao(k){ return !celular() && !ehPreCaso(k); }   // F1464 · nos demais casos a barra segue abaixo do cartão
+function iaNoCartao(k){ return !celular(); }   // F1464 · nos demais casos a barra segue abaixo do cartão
 function linhaCaso(k, ia=""){
   const n = lcNivel(k.id), prev = ehPrev(k);
   const [cor, lugar, dica] = lcLugar(k);
@@ -487,7 +517,8 @@ function linhaCaso(k, ia=""){
         <button class="lapis" title="trocar a espécie ou o pedido deste caso" aria-label="trocar a espécie ou o pedido deste caso" onclick="escolherEspecie('${k.id}')">✎</button></div>`}
         <div class="lc-cab"><b class="lc-ben ${(k.especie||k.beneficio||tituloProprio(k))?"":"lc-vazio"}" title="${esc(k.especie?`${k.especie} · `:"")}${esc((k.especie||k.beneficio) ? tituloCaso(k) : tituloProprio(k) || tituloCaso(k))}. Clique na canetinha para trocar">${
           !prev ? esc(tituloProprio(k) || `Caso ${AREAS[areaDe(k)].toLowerCase()}`) : (k.especie||k.beneficio) ? esc(tituloCaso(k)) : tituloProprio(k) ? esc(tituloProprio(k)) : "definir o pedido"}</b></div>
-        ${k.fase!=="encerrado" && !ehPreCaso(k) ? `<button type="button" class="lc5-lugar lc5-lista" aria-haspopup="menu" onclick="menuLista(event,'${k.id}')" title="${esc(dica ? `lista: ${dica}. ` : "")}Clique para trocar de lista">${prev ? `Fase atual: <b>${esc(fasesAtivas(k, lugar))}</b>` : esc(lugar)}<span class="lc5-seta" aria-hidden="true">▾</span></button>` /* F1494 · a Fase atual troca de lista (Paulo, 26.12.2026) */
+        ${ehPreCaso(k) && podeAtender() ? `<button type="button" class="lc5-lugar lc5-lista" aria-haspopup="menu" onclick="menuLista(event,'${k.id}')" title="lista do pré-caso. Clique para trocar de lista">${esc(listaNoSeletor(k)==="—" ? "🙋 Escritório" : listaNoSeletor(k)).replace(/^\S+\s/, "")}<span class="lc5-seta" aria-hidden="true">▾</span></button><button type="button" class="lc-criar" onclick="moverPreCaso('${k.cliente_id}','${k.id}','caso')" title="criar o caso: escolher a fase de início (INSS, Conselho de Recursos ou Judicial), o número e a data">Criar caso</button>` /* F1530 · lista à vista e Criar caso em destaque (pedido do Paulo, 28.12.2026) */
+          : k.fase!=="encerrado" && !ehPreCaso(k) ? `<button type="button" class="lc5-lugar lc5-lista" aria-haspopup="menu" onclick="menuLista(event,'${k.id}')" title="${esc(dica ? `lista: ${dica}. ` : "")}Clique para trocar de lista">${prev ? `Fase atual: <b>${esc(fasesAtivas(k, lugar))}</b>` : esc(lugar)}<span class="lc5-seta" aria-hidden="true">▾</span></button>` /* F1494 · a Fase atual troca de lista (Paulo, 26.12.2026) */
           : `<span class="lc5-lugar" title="${esc(dica ? `lista: ${dica}` : "onde o caso está agora")}">${prev ? `Fase atual: <b>${esc(fasesAtivas(k, lugar))}</b>` : esc(lugar)}</span>`}
         ${/* F1099 · Gestão do caso no canto direito do cartão, abre números, gestão e ações (pedido do Paulo, 05.12.2026) */""}<button type="button" class="lc-mais lc-dobra lc-gestao-bt" onclick="lcAbrir('${k.id}',${n?0:2})" aria-expanded="${n?"true":"false"}"
           title="${n?"fechar a gestão do caso":"tramitação, números do caso (NB, e-Sisrec, processo judicial), gestão, ações e cadastro"}"><span>Gestão do caso</span>${setaAlca(!n)}</button>
@@ -508,8 +539,8 @@ function linhaCaso(k, ia=""){
       <div class="lc-placa lc5-grade">
       ${!prev ? lcGradeArea(k) : `${k.fase==="encerrado" && !k.der ? "" : `<span class="lc-f"><span class="lc-k">DER</span>${k.der
         ? `<span class="cop lc-num" data-cop="${fmtBarra(k.der)}" data-cop-msg="DER copiada" title="clique para copiar${esc(fonteQuadro(k,"der"))}">${fmtBarra(k.der)}</span>`
-        : `<span class="lc-vazio">a informar</span>`}<button class="lapis" title="alterar a DER" onclick="editarFato('${k.id}','der')">✎</button></span>`}
-      ${/* F1104 · no alto, apenas as datas principais; NB, protocolo, fila, atrasados e etapa ficam na Gestão do caso (pedido do Paulo, 06.12.2026) */""}${k.ajuizado_em ? lcCampo(k,"?ajuizado_em").replace(">Distribuído em<",">Ajuizamento<") : ""}
+        : `<button type="button" class="lc-vazio lc-informar" onclick="editarFato('${k.id}','der')" title="informar a DER">a informar</button>`}<button class="lapis" title="alterar a DER" onclick="editarFato('${k.id}','der')">✎</button></span>`}
+      ${/* F1104 · no alto, apenas as datas principais; NB, protocolo, fila, atrasados e etapa ficam na Gestão do caso (pedido do Paulo, 06.12.2026) */""}${k.ajuizado_em && !ehPreCaso(k) /* F1526 · pré-caso não foi ajuizado */ ? lcCampo(k,"?ajuizado_em").replace(">Distribuído em<",">Ajuizamento<") : ""}
       ${camposEssenciais(k).filter(c=>(FATOS[soCampo(c)]||{}).tipo==="data" && soCampo(c)!=="ajuizado_em").map(c=>lcCampo(k,c)).join("")}
       ${datasOutras(k).filter(d=>datasCartao(k).includes(d.id)).map(d=>lcCampoOutra(k,d)).join("")}
       ${n ? avisoQuadro(k) : (q=>q ? `<button type="button" class="chip lc-conferir" onclick="lcAbrir('${k.id}',2)" title="há dado do caso a conferir: abre a Gestão do caso com Aceitar, Apagar ou Manter">conferir</button>` : "")(avisoQuadro(k))}

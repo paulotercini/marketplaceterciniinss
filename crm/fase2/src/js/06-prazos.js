@@ -616,7 +616,9 @@ const SELOS_TODO = ["Prazo do Microsoft To Do", "Volta à fila"];
 // F1486 · a tarefa de anotação (título nulo) é a data de retorno do caso no CRM (F1170): conta como a do To Do, porque
 // cobre o "Concluir em" do mesmo dia (F1331) e, sem ela, a data sumia do Planejado e continuava vencida na lista
 const vencidaDoTodo = i => !!(i.t || i.l || (i.tc && !i.tc.titulo && !i.tc.concluida_em && !i.fatal) || (i.k && !i.tc && i.data===i.k.prazo && prazoDoTodo(i.k) && (!i.selo || SELOS_TODO.includes(i.selo) || i.fatal)));
-const contaNoDia = (i, hj) => !PZ_SO_TODO || vencidaDoTodo(i) || ((i.ev || i.tc) && i.data===hj);   // F972 · na transição o Meu Dia é o do To Do; ficam a tarefa da equipe e o agendamento de hoje
+// F1520 · o lembrete da DCB aparece também na transição (Paulo, 28.12.2026); a data da linha das listas segue a do To Do (agendaPorCaso)
+const noPlanejado = i => vencidaDoTodo(i) || !!i.lembDcb;
+const contaNoDia = (i, hj) => !PZ_SO_TODO || vencidaDoTodo(i) || ((i.ev || i.tc || i.lembDcb) && i.data===hj);   // F972 · na transição o Meu Dia é o do To Do; ficam a tarefa da equipe e o agendamento de hoje
 function itensAgenda(col){
   if(!_agBase){ _agBase = itensAgendaTodos(); queueMicrotask(()=>{ _agBase = null; }); }   // shortcut: vale a passada síncrona da barra e da tela; qualquer espera refaz a conta
   return col ? _agBase.filter(i=>!i.donos || i.donos.includes(col)) : _agBase.slice();
@@ -662,7 +664,7 @@ function itensAgendaTodos(){
     // diz até quando: a véspera da DCB (IN 128/2022, art. 339, § 3º). Com a janela aberta o item é de hoje (antes caía em
     // "Vencidas" no dia em que a janela abria); passada a véspera, vence na véspera
     const pr = k.dcb && k.dcb>=hj && prorrogarEm(k), vesp = k.dcb ? somaDias(k.dcb, -1) : "";
-    if(pr) por({data: pr>hj ? pr : hj<=vesp ? hj : vesp, k, cli, resumo: pr<=hj ? `pedir a prorrogação até ${fmt(vesp)}, véspera da DCB (o benefício cessa em ${fmt(k.dcb)})`
+    if(pr) por({data: pr>hj ? pr : hj<=vesp ? hj : vesp, k, cli, lembDcb:true, resumo: pr<=hj ? `pedir a prorrogação até ${fmt(vesp)}, véspera da DCB (o benefício cessa em ${fmt(k.dcb)})`
       : `pedir a prorrogação de ${fmt(pr)} a ${fmt(vesp)} (o benefício cessa em ${fmt(k.dcb)})`}, donos);
     for(const e of (evPorCaso.get(k.id)||[])){
       const d = dataSP(e.data_hora);
@@ -1000,9 +1002,9 @@ function renderAgendaV10(qual){
   let itens = planej || mdMostraVence() ? itensAgenda(col) : [];
   // F1437 · o Meu Dia mostra unicamente o que vence hoje (Paulo, 24.12.2026; revê a F1225): as vencidas ficam no Planejado
   if(!planej) itens = itens.filter(i=>i.data===hj && contaNoDia(i, hj) && !cienteHoje(i));   // F1225 · hoje no topo, como no To Do; vencidas recolhidas ao final (Paulo, 12.12.2026; revê a F1190)
-  else if(PZ_SO_TODO) itens = itens.filter(vencidaDoTodo);   // F872 · na transição o Planejado é o do To Do: sem mora, exigência, honorário e outros alertas do CRM (Paulo, 29.11.2026)
+  else if(PZ_SO_TODO) itens = itens.filter(noPlanejado);   // F872 · na transição o Planejado é o do To Do: sem mora, exigência, honorário e outros alertas do CRM (Paulo, 29.11.2026)
   let chipsNat = "";
-  if(planej) chipsNat = blocoCarga(PZ_SO_TODO ? itensAgenda(null).filter(vencidaDoTodo) : itensAgenda(null));
+  if(planej) chipsNat = blocoCarga(PZ_SO_TODO ? itensAgenda(null).filter(noPlanejado) : itensAgenda(null));
   if(planej){   // F378 · os filtros da natureza; o número de cada um conta antes do filtro
     const cont = {}; itens.forEach(i=>{ const n = natPlan(i); cont[n] = (cont[n]||0)+1; });
     chipsNat += `<div class="filtros plan-nat" role="group" aria-label="Natureza">` + [["","Tudo",itens.length,"todas as datas"], ...PLAN_NAT.map(([v,r,t])=>[v,r,cont[v]||0,t])]

@@ -65,7 +65,7 @@ function editarFato(casoId, campo, pref){
     // DCB nova rearma o alarme e sugere a data de prorrogação (15 dias antes)
     if(campo==="dcb"){
       k.dcb_prorrogacao_pedida = false; corpo.dcb_prorrogacao_pedida = false;
-      k.dcb_prorrogar_em = novo ? somaDias(novo, -DIAS_PRORROG) : null;
+      k.dcb_prorrogar_em = novo ? diaDoLembreteDcb(novo) : null;
       corpo.dcb_prorrogar_em = k.dcb_prorrogar_em;
     }
     await patchCaso(casoId, corpo);

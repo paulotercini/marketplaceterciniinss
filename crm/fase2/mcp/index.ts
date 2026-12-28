@@ -114,7 +114,6 @@ const CAMPOS: Record<string, string> = { etapa: "etapa", resultado: "resultado",
 const DATAS = new Set(["decisao_em", "exigencia_prazo", "der", "dib", "dcb", "dii", "dat", "did", "consolidacao_em", "cat_em",
   "obito_em", "prisao_em", "parto_em", "primeiro_pagamento_em", "cadunico", "ajuizado_em", "ro_protocolado_em", "ed_protocolado_em", "re_protocolado_em"]);
 const DATAS_FICHA = new Set([...DATAS, "dcb_prorrogar_em"]);
-const DIAS_PRORROG = 15;                       // o mesmo do app: o lembrete da prorrogação, 15 dias antes da DCB
 const COL_CLIENTE = "id,nome,cpf,dn,telefone,cidade,uf,profissao,estado_civil,sexo,campos,criado_em,rg,rg_orgao,nome_mae,pis_nit,logradouro,numero,complemento,bairro,cep";
 // o cadastro civil: coluna própria, com a cópia antiga em campos.civil (o mesmo que civilDe() do app)
 const CIVIS: Record<string, string> = { nome_mae: "nome da mãe", rg: "RG", rg_orgao: "órgão do RG", pis_nit: "PIS/NIT",
@@ -782,7 +781,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     }
     // DCB nova rearma o lembrete da prorrogação, como salvarDCB no app
     if ("dcb" in novo) {
-      novo.dcb_prorrogar_em = novo.dcb ? somaDias(novo.dcb as string, -DIAS_PRORROG) : null;
+      novo.dcb_prorrogar_em = null;   // F1520 · vazio é o automático: o app calcula os 15 dias antes, em dia útil
       if (!("dcb_prorrogacao_pedida" in novo)) {
         novo.dcb_prorrogacao_pedida = false;
         if (k.dcb_prorrogacao_pedida) linhas.push(`${CAMPOS.dcb_prorrogacao_pedida}: sim → não (DCB nova)`);
