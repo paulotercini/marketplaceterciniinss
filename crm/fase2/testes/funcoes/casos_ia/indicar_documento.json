@@ -26,7 +26,6 @@
     }
   ],
   "indicacao": "Pedir ao cliente o documento: carteira de trabalho antiga.",
-  "saudar": true,
   "campos": {
     "tipo": "documento",
     "caso_id": "00000000-0000-0000-0000-0000000000a2",
@@ -44,5 +43,6 @@
     "avisos": 0,
     "fato": "30d"
   },
-  "agora": "2026-12-14T15:00:00Z"
+  "agora": "2026-12-14T15:00:00Z",
+  "indicou": "Paulo"
 }

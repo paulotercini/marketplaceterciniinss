@@ -167,7 +167,7 @@ function indicarIaZap(){
   const c = zapConvs.find(x=>x.id===zapAberta); if(!c || barraAssumir(c)) return;
   const a = c.aguarda_indicar, tipo = a && IND_TIPOS[a.tipo] ? a.tipo : "outro";
   caixa(`<strong>Indicar à IA</strong>
-    <p class="meio-sub">Escreva o conteúdo da resposta. A assistente virtual redige no tom dela e envia ao cliente, sem a sua assinatura. Ela não acrescenta nada ao que você indicar.</p>
+    <p class="meio-sub">Escreva o conteúdo da resposta. A assistente virtual cumprimenta o cliente, informa qual advogado solicitou e transmite apenas o que você indicar.</p>
     ${a && a.pergunta ? `<p class="zt-pergunta">Pergunta pronta: <b>${esc(a.pergunta)}</b></p>` : ""}
     <label style="display:block">Tipo<select id="ia-indica-tipo" onchange="trocarTipoIndicar()">${Object.entries(IND_TIPOS).map(([v,r])=>`<option value="${v}"${v===tipo?" selected":""}>${esc(r)}</option>`).join("")}</select></label>
     <div id="ia-indica-campos" style="margin-top:6px">${camposIndicarHtml(tipo, a)}</div>
@@ -186,23 +186,25 @@ function camposIndicar(c){
   let base = "";
   if(tipo==="data_ato"){
     Object.assign(campos, {ato: v("ia-c-ato") || "compromisso", data: v("ia-c-data"), hora: v("ia-c-hora"), local: v("ia-c-local")});
-    if(!campos.data) return {erro: "Informe a data"};
+    if(!campos.data) return {erro: "Informe a data", campo: "ia-c-data"};
     base = `Informar a data ${/^(per|aud|ava)/i.test(campos.ato)?"da":"do"} ${campos.ato}: ${dataBR(campos.data)}${campos.hora?`, às ${campos.hora}`:""}${campos.local?`, local: ${campos.local}`:""}.`;
   } else if(tipo==="situacao"){
     Object.assign(campos, {situacao: v("ia-c-sit"), texto: livre});
-    if(!campos.situacao) return {erro: "Escolha a situação"};
+    if(!campos.situacao) return {erro: "Escolha a situação", campo: "ia-c-sit"};
     base = `Informar a situação do pedido: ${campos.situacao}.`;
   } else if(tipo==="documento"){
-    campos.documento = v("ia-c-doc");
-    if(!campos.documento) return {erro: "Informe o documento"};
-    base = `${PEDIR_IA_TEXTO.documento}${campos.documento}.`;
+    // F1523 · o documento pode vir no campo próprio ou no texto; o que está nos dois não se repete
+    const doc = v("ia-c-doc"), resto = livre.replace(/^Pedir ao cliente o documento:\s*/, "");
+    if(!doc && !resto) return {erro: "Informe o documento", campo: "ia-c-doc"};
+    campos.documento = doc || resto;
+    return {texto: PEDIR_IA_TEXTO.documento + (!doc || resto.toLowerCase().startsWith(doc.toLowerCase()) ? resto : [doc+".", resto].filter(Boolean).join(" ")), campos};
   } else if(tipo==="pagamento"){
     Object.assign(campos, {data: v("ia-c-data"), fonte: v("ia-c-fonte")});
-    if(!campos.data) return {erro: "Informe a data"};
+    if(!campos.data) return {erro: "Informe a data", campo: "ia-c-data"};
     base = `Informar a data de pagamento: ${dataBR(campos.data)}, conforme ${campos.fonte}.`;
   } else campos.texto = livre;
   const texto = [base, livre].filter(Boolean).join(" ").trim();
-  return texto ? {texto, campos} : {erro: "Escreva o que a IA deve responder"};
+  return texto ? {texto, campos} : {erro: "Escreva o que a IA deve responder", campo: "ia-indica"};
 }
 // F1258 · o fato aprendido: anotação do caso (origem indicar) só com os campos, com validade e Reverter no Histórico.
 // Grava-se no mesmo ponto nos dois caminhos (a mensagem aceita na fila ou agendada), com o dia do envio no texto e,
@@ -223,19 +225,20 @@ async function enviarIndicacaoZap(){
   const conv = zapAberta, c = zapConvs.find(x=>x.id===conv); if(!c) return;
   const ind = camposIndicar(c);
   let ver = !!document.getElementById("ia-indica-ver")?.checked;
-  if(ind.erro) return aviso(ind.erro);
   const texto = ind.texto;
   guardarRascunho("ia:"+conv, (document.getElementById("ia-indica")?.value || "").trim());
   const bt = document.getElementById("ia-indica-env"), and = document.getElementById("ia-indica-and"), t0 = Date.now();
   const andamento = m => { if(and) and.textContent = m; };
+  const falha = m => { if(bt) bt.disabled = false; andamento(m); if(and) and.classList.add("conf-erro"); aviso(m); };
+  if(and) and.classList.remove("conf-erro");
+  if(ind.erro){ falha(`${ind.erro}. Nada foi enviado.`); document.getElementById(ind.campo)?.focus(); return; }   // F1523 · o impedimento fica escrito na caixa
   if(bt) bt.disabled = true;
   const relogio = setInterval(()=>andamento(`A assistente está redigindo… ${Math.round((Date.now()-t0)/1000)} s`), 1000);
   andamento("A assistente está redigindo…");
-  let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"indicar", conversa_id:conv, texto, campos:ind.campos, ...(Object.values(PEDIR_IA_TEXTO).some(p=>texto.startsWith(p)) ? {saudar:true} : {})})}); }
+  let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"indicar", conversa_id:conv, texto, campos:ind.campos, advogado:c.cliente_id ? profDoColab(advogadoDoCliente(c.cliente_id)[0]) : ""})}); }
   catch(e){ r = {erro: msgErro(e)}; }
   clearInterval(relogio);
-  const falha = m => { if(bt) bt.disabled = false; andamento(m); aviso(m); };
-  if(!r || !r.texto) return falha("A IA não redigiu: " + ((r&&r.erro) || "sem resposta") + ". O texto continua na caixa.");
+  if(!r || !r.texto) return falha("A IA não redigiu: " + ((r&&r.erro) || "sem resposta").replace(/\.$/,"") + ". O texto continua na caixa.");
   const avisos = Array.isArray(r.avisos) ? r.avisos : [];
   if(avisos.length) ver = true;   // F1258 · divergência com o caso: ninguém envia sem ler
   if(ver){
@@ -249,7 +252,7 @@ async function enviarIndicacaoZap(){
     return;
   }
   andamento("Enviando…");
-  const dest = await destinoComAgendada(conv); if(!dest) return aviso("Envio cancelado. O texto indicado fica guardado no Indicar à IA.");
+  const dest = await destinoComAgendada(conv); if(!dest) return falha("Envio cancelado. O texto indicado fica guardado no Indicar à IA.");
   let m;
   try{ [m] = await api(`/rest/v1/zap_mensagens?select=id,status`,{method:"POST",headers:{Prefer:"return=representation"},
     body:JSON.stringify({conversa_id:conv, direcao:"saida", autor_id:eu.id, por_bot:true, texto:r.texto, ...dest})}); }

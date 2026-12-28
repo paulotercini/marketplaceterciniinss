@@ -2796,3 +2796,10 @@ Pedido do Paulo (28.12): "Quando eu vou responder não consigo atribuir a algué
 - O pré-caso passa a ter o cartão do caso (revoga F1171): espécie, "Fase atual: Em formação", Pergunte à IA dentro do cartão e Gestão do caso com ⇄ fundir (pré-caso com pré-caso ou com caso), Desfazer e Histórico da F1425.
 - Linha de pré-caso com `precaso.id = "legado"` sumia do menu Casos e da contagem (pcDaFicha descartava o id "legado"); agora o id é o da linha (`idPc`). Eram 44 pré-casos vivos no banco em 28.12.
 - O pré-caso fundido em outro também exclui o legado de `campos.precasos` com o mesmo id. Teste `f1522.js`.
+
+## F1523 · WhatsApp: Indicar à IA envia e cita o advogado que solicitou (28.12.2026, v17.28)
+
+- Falhas: com o tipo Documento e o campo vazio, o impedimento aparecia só no aviso passageiro; "levar no escritório" não era lido como pedido de presença, e o número 663 do endereço barrava a mensagem (422).
+- Tela: o impedimento fica escrito na caixa, com o cursor no campo que falta; o documento pode vir no campo ou no texto, sem repetição; a recusa do servidor aparece sem o JSON; Pedir documento, na ficha, abre no campo do documento.
+- Texto: toda mensagem do Indicar e do Pedir à IA abre com a saudação da hora de Brasília e informa o advogado que solicitou, isto é, quem indicou ou, se não for advogado, o responsável pelo cliente (lista fechada no servidor). A saudação não se repete se o escritório já a deu no mesmo período do dia; o nome não entra se quem escreve é outra pessoa.
+- Restauração do zap_assistente: main 57e06be.

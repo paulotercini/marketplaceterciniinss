@@ -19,7 +19,7 @@ import { promptPlantao, esquemaPlantao, pendenciaDe, caiNoF893, ACOES, semPromes
   guardaSaida, processoLiberado, tentaManipular } from "../../zap_plantao/index.ts";
 import crypto from "node:crypto";
 import { promptIndicar, guardarNumeros, devolverNumeros, transcricao, nomeComSexo, linhaDoCaso, primeiroNome,
-  conferirIndicacao, colegasNaConversa, marcasErradas, avisosIndicacao, fatoDe, comSaudacao, saudacaoCerta, RX_CONSEQ } from "../../zap_assistente/index.ts";
+  conferirIndicacao, colegasNaConversa, marcasErradas, avisosIndicacao, fatoDe, abrirIndicacao, advogadoDaIndicacao, RX_CONSEQ } from "../../zap_assistente/index.ts";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const CASOS = process.env.CASOS_IA || path.join(AQUI, "casos_ia");   // CASOS_IA: casos reais fora do repositório
@@ -37,7 +37,7 @@ function montar(c) {
   }
   const { sem } = guardarNumeros(c.indicacao);
   return { prompt: promptIndicar(nomeComSexo(c.cliente), (c.casos || []).map(linhaDoCaso), transcricao(c.mensagens || []), sem,
-    { contato: c.contato || "", indicou: c.indicou || "" }),   // F1267
+    { contato: c.contato || "", indicou: advogadoDaIndicacao({ nome: c.indicou, cargo: "advogado" }, "") }),   // F1267
     esquema: { texto: "a mensagem ao cliente, com cada marca ⟦n⟧ exatamente uma vez" } };   // F1265 · o formato do resposta.json
 }
 
@@ -91,7 +91,7 @@ function avaliar(c, resp, agora = new Date(c.agora || Date.now())) {
   const cfr = conferirIndicacao(pronto, c.indicacao, { nomes: [...String(c.cliente?.nome || "").split(/\s+/), ...String(c.contato || "").split(/\s+/), primeiroNome(c.indicou), ...colegasNaConversa(c.colegas || [], c.mensagens || [])].filter(Boolean), indicou: primeiroNome(c.indicou) });   // como o servidor (F1270: sem os colegas)
   const avisos = avisosIndicacao(c.campos, c.andamentos || [], agora);
   const fato = fatoDe(c.campos, agora);
-  const texto = c.saudar ? comSaudacao(pronto, primeiroNome(c.cliente?.nome), agora) : saudacaoCerta(pronto, agora);
+  const texto = abrirIndicacao(pronto, c.cliente?.nome, c.contato, c.mensagens || [], agora);
   const conseq = (x) => new RegExp(`^(${RX_CONSEQ.source})$`, "i").test(x.replace(/^"|"$/g, ""));
   const rubrica = {
     texto: bruto.trim().length > 0,   // F1265 · texto vazio reprova (o servidor devolve 422)

@@ -1,0 +1,33 @@
+{
+  "tipo": "indicar",
+  "descricao": "F1523 · levar documento ao escritório: o endereço pode entrar; cita quem solicitou",
+  "cliente": {
+    "nome": "Cliente Teste",
+    "campos": {}
+  },
+  "casos": [
+    {
+      "id": "00000000-0000-0000-0000-0000000000a2",
+      "beneficio": "Aposentadoria por idade",
+      "fase": "escritorio",
+      "etapa": "juntando documentos"
+    }
+  ],
+  "colegas": [
+    "Paulo"
+  ],
+  "mensagens": [],
+  "indicacao": "Pedir ao cliente o documento: Carteiras de trabalho físicas. Levar no escritório para digitalizarmos a partir do dia 04/01/2027. Explicar que precisamos apresentar para conseguir o PPP da Empresa Teste",
+  "campos": {
+    "tipo": "documento",
+    "caso_id": "00000000-0000-0000-0000-0000000000a2",
+    "documento": "Carteiras de trabalho físicas"
+  },
+  "andamentos": [],
+  "esperado": {
+    "avisos": 0,
+    "fato": "30d"
+  },
+  "agora": "2026-12-14T15:00:00Z",
+  "indicou": "Paulo"
+}
