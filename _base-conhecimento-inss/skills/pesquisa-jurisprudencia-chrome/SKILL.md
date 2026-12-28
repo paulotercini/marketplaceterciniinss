@@ -129,6 +129,10 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 
 STF e STJ (MCP `superiores`). O servidor local `superiores` guarda os temas de repercussão geral do STF, os temas repetitivos, IAC, PUIL, SIRDR e controvérsias do STJ, a Jurisprudência em Teses do previdenciário e as decisões e acórdãos dos dois tribunais. Antes de citar tema do STF ou do STJ, use `obter_tema` (por `tribunal` e `numero`, como STF 1102 ou STJ 1124) e confira a tese e a situação no `link_oficial` devolvido, porque situação e tese são as da data da coleta. A Jurisprudência em Teses é a fotografia da data de cada edição e pode estar superada, como a tese da desaposentação da edição 67, afastada pelo Tema 503 do STF. Antes de usá-la, confira o tema vinculante. Para ver como o STJ aplica o tema, use `buscar_decisoes_superiores` com o filtro `tema` pelo número e leia o inteiro teor em `obter_decisao_superiores`. O MCP sozinho localiza e não confere, de modo que o achado nasce [NÃO CONFIRMADO] e sobe a [CONFERIDO] depois de lido no `link_oficial` ou quando coincidir com o `obter_precedente_stf_stj` do `iurisprudencia`, na regra de `base-legislacao-fontes-primarias`, seção "Conferência por coincidência entre MCPs".
 
+## Posição de cada instância (tabela do caso)
+
+Em todo caso com período especial, entregue ao titular a tabela com a posição do INSS, do CRPS, de Catanduva, das Turmas Recursais, da TNU, STJ e STF e do TRF3 sobre cada período e agente. O roteiro e o programa que a monta a partir da matriz estão em `auditoria-ppp/references/TABELA-DO-CASO.md`. A tabela é interna e não entra na peça.
+
 ## Três pilares
 
 Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

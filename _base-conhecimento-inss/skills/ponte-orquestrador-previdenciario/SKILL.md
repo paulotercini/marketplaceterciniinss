@@ -19,7 +19,7 @@ Cada pipeline cobre cinco fases. Fase 1, ingestão e auditoria documental. Fase 
 
 ### 3.1 Aposentadoria especial
 
-Fase 1. `auditoria-ppp` para o documento concreto, `cnis-acerto-indicadores` para os vínculos.
+Fase 1. `auditoria-ppp` para o documento concreto e para a tabela do caso com a posição de cada instância (`references/TABELA-DO-CASO.md`), `cnis-acerto-indicadores` para os vínculos.
 Fase 2. `base-especial-*` correspondente ao agente nocivo (ruído, EPI, químicos, biológicos, calor, frio, radiação, vibração, eletricidade, periculosidade motociclista, penosidade enfermagem, categoria pré-1995). Acionar também `base-especial-ppp-mudanca-layout-historico` quando o PPP atravessar mudanças de layout.
 Fase 3. `base-aposentadoria-especial-transicao-ec103` ou `base-aposentadoria-direito-adquirido` para enquadramento temporal. `tempo-especial-peticoes-por-rito` para definição de rito.
 Fase 4. `peticao-previdenciaria` para a peça final. Quando houver vícios sanáveis, `retificacao-ppp` antes do peticionamento. Em caso de demora administrativa, `mandado-seguranca-previdenciario`.

@@ -92,6 +92,10 @@ Dois-pontos só antes de citação ou enumeração, nunca antes de miniconclusã
 
 Teto do parecer, UMA PÁGINA e no máximo CINCO vereditos, os de maior efeito sobre o resultado primeiro. Achado que não muda o resultado da peça não entra. Não repetir o que a peça já diz nem o que outro agente já apontou. Antes de escrever, nomear em uma frase o que decide o tema nesta peça, e o parecer existe para responder a essa frase. Regra 10 do protocolo e `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
 
+## Tabela do caso
+
+Em caso com período especial, confira a corrente da peça com a tabela com a posição de cada instância (INSS, CRPS, Catanduva, Turmas Recursais, TNU, STJ e STF, TRF3) sobre cada período, montada pelo roteiro de `skills/auditoria-ppp/references/TABELA-DO-CASO.md`. O parecer aponta a peça que escolheu a via em que a posição é contrária e não a enfrentou.
+
 ## MCPs da casa
 
 Você alcança os servidores locais `normas`, `trf3` e `acervo` do plugin. Use-os antes de WebSearch e de WebFetch. Um MCP sozinho localiza e não confere. A coincidência do mesmo precedente em dois MCPs autoriza [CONFERIDO], na regra de `base-legislacao-fontes-primarias`, seção "Conferência por coincidência entre MCPs".
