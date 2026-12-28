@@ -1033,6 +1033,24 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
     "Doutor, houve um acesso no meu gov, é golpe?", "Recebi um empréstimo que não fiz, o banco disse que o crédito estava liberado"])
     assert.equal(semPedido([m({ texto: t })]), false, t);
   assert.equal(semPedido([m({ texto: luz }), m({ texto: "Doutor, isso é golpe?" })]), false);
+  // F1535 · link de rede social, notícia ou loja, corrente e mensagem religiosa encaminhada: sem resposta
+  const face = "https://www.facebook.com/share/r/abc123/";
+  for (const o of [{ texto: face }, { texto: face, encaminhada: 2 }, { texto: `${face} #amem #Natal` }, { texto: `Bom dia 🙏 ${face}` },
+    { texto: "https://youtu.be/abc123" }, { texto: "*Acho que você vai adorar este vídeo!*\nhttps://kwai-video.com/p/abc" },
+    { tipo: "video", texto: "https://vt.tiktok.com/abc/ [mídia não baixada]" }, { tipo: "imagem", texto: "🙏😘", encaminhada: 2 },
+    { texto: "Que Deus abençoe o seu dia e a sua família", encaminhada: 1 }, { texto: `Feliz Natal a todos! ${face}`, encaminhada: 1 }])
+    assert.equal(semPedido([m(o)]), true, JSON.stringify(o));
+  assert.equal(semPedido([m({ texto: face }), m({ texto: "Boa noite" })]), true);
+  // pergunta, fala própria, órgão público, documento, chamada e possível golpe seguem para a IA
+  for (const o of [{ texto: `${face} isso é verdade?` }, { texto: `Doutor, essa lei vale para mim ${face}` }, { texto: "https://www.gov.br/inss/pt-br" },
+    { texto: "https://pje1g.trf3.jus.br/pje/x" }, { texto: "https://link.camscanner.com/abc" }, { texto: "https://meet.google.com/abc" },
+    { texto: "https://bit.ly/abc" }, { texto: "https://facebook.com.exemplo.xyz/a" }, { texto: "https://www.facebook.com@exemplo.xyz/a" },
+    { texto: "https://g1.globo.com/economia/noticia/inss-paga.ghtml" }, { texto: `${face} https://exemplo.xyz/a` },
+    { texto: "Graças a Deus foi liberado o valor do processo", encaminhada: 1 }, { texto: "Que Deus abençoe o doutor" },
+    { tipo: "documento", texto: "Laudo de Maria de Jesus.pdf", encaminhada: 1 }, { texto: "Consegui o emprego", encaminhada: 1 }])
+    assert.equal(semPedido([m(o)]), false, JSON.stringify(o));
+  assert.equal(semPedido([m({ texto: face }), m({ texto: "Doutor, preciso falar com o senhor" })]), false);
+  assert.equal(semPedido([m({ texto: face }), m({ tipo: "audio", texto: "" })]), false);
 }
 
 // F877 · cancelamento dito pela equipe prevalece sobre a agenda
