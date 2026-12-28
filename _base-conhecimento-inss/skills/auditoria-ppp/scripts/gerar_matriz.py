@@ -4,7 +4,7 @@ R = pathlib.Path(__file__).resolve().parent.parent / "references"
 INST = [("inss", "INSS"), ("crps", "CRPS"), ("catanduva", "Catanduva (Vara e JEF)"),
         ("recursais_sp", "Turmas Recursais SP"), ("trf3", "TRF3"), ("tnu_stj_stf", "TNU, STJ e STF")]
 CAMPOS = ["id", "grupo", "agente", "periodo", "caracteristica"] + [k for k, _ in INST] + ["fundamento", "confirmacao", "providencia"]
-SIGLA = {"ACEITA": "Aceita", "NEGA": "**Nega**", "DIVERGE": "Diverge", "CONDICIONAL": "Condicional", "SEM DADO": "Sem dado"}
+SIGLA = {"ACEITA": "Aceita", "NEGA": "**Nega**", "DIVERGE": "Diverge", "CONDICIONAL": "Condicional", "NÃO LOCALIZADO": "Não localizado", "NÃO PESQUISADO": "Não pesquisado"}
 
 dados = json.loads((R / "MATRIZ-ACEITACAO-AGENTES.json").read_text(encoding="utf-8"))
 linhas = dados["linhas"]
