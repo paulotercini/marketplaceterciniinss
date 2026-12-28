@@ -2770,3 +2770,9 @@ Exceções: explicar por inteiro quando o titular pedir explicação; confirmar 
 - O registro da consulta em credencial_vis permanece: ao abrir o painel lateral, uma vez por cliente na sessão; nas demais telas, ao copiar.
 - Teste: f1517.js; ajustados f1395.js, f1405.js, interacao.js e zaprep.js.
 **F1516** (28/12/2026) · v17.22 · Painel da tarefa pessoal: Concluir (ou Reabrir) no canto superior direito, no cartão do título, ao lado do nome; saiu do cartão Prazo (Paulo, 28.12.2026: "O botão de concluir deve ir para o canto superior direito"). O painel da tarefa do CRM (✓ Concluir ao fim) não muda. Teste f1516.js.
+
+## F1518 · Ficha: pré-caso encerrado sai dos casos em formação (28.12.2026, v17.23)
+- Pedido do Paulo (28.12, 10h45): depois de encerrado, o pré-caso continuava como "Benefício a definir · Em formação" e a aba dizia "Casos (2)".
+- Causa: `precasosDe` excluía o pré-caso legado de `campos.precasos` apenas quando o mesmo id tinha linha VIVA em `casos`; a linha encerrada não entrava na exclusão e o legado voltava como em formação. Agora toda linha de pré-caso do cliente (qualquer fase) exclui o legado de mesmo id.
+- Encerrar o pré-caso aberto leva a ficha ao caso ativo (`casoSel = "__auto__"`); aberto pela lista "Pré-casos encerrados", mostra apenas o quadro do desfecho, sem linha do tempo nem cartões.
+- Banco em 28.12: 1 cliente na situação; correção na leitura, sem gravação. Teste `f1518.js`.

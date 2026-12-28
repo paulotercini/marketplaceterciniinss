@@ -698,6 +698,8 @@ function pintarFicha(){
       }
       // Ordem da tela: o sub-menu decide O QUE olhar; o cartão de fatos diz
       // DE QUE processo se trata; e só então vem o trabalho (escrever/ler).
+      // F1518 · o pré-caso encerrado mostra só o quadro do desfecho, sem linha do tempo nem cartões vazios (Paulo, 28.12.2026)
+      if(k.pre_caso && k.fase==="encerrado"){ const qd = quadroEmFormacao(c, k); if(qd) return qd; }
       return `${/* F1006 · com os cartões à direita, a Formação do Caso mora lá */ ehPreCaso(k) && temaV10() && dashLigado() ? "" : quadroEmFormacao(c, k)}${(()=>{
           // ══════════════════════════════════════════════════════════════════
           // ABA SÓ APARECE COM O QUE MOSTRAR
