@@ -161,13 +161,13 @@ async function pppGravar(campo, el){
 const PPP_TIPO = {email:"E-mail", maos:"Entrega em mãos", ar:"Correio com AR", cartorio:"Cartório", administrador:"Administrador judicial", cliente:"Pelo cliente"};
 const PPP_SIT = {ativa:"Ativa", falida:"Falida", sucedida:"Sucedida por outra", encerrada:"Encerrada"};
 let _pppEmp = null;
-let _pppProm = null; const _pppRepinta = new Set();
+let _pppProm = null;
 function pppCarregar(){
   if(_pppProm) return _pppProm;
   _pppEmp = {emp:[], can:[], ped:[], carregando:true};   // a busca sai uma vez; sem a tabela, a aba segue sem canais
   return _pppProm = Promise.all([todas("ppp_empresas","select=*"), todas("ppp_canais","select=*&order=criado_em"), todas("ppp_pedidos","select=*&order=criado_em")])
     .then(([emp, can, ped])=>Object.assign(_pppEmp, {emp, can, ped}), ()=>{ _pppEmp.erro = true; })
-    .then(()=>{ _pppEmp.carregando = false; gdRefazer(); _pppRepinta.forEach(id=>{ const k = D.casoPorId.get(id); if(k) repintaExt(k); }); _pppRepinta.clear(); });
+    .then(()=>{ _pppEmp.carregando = false; gdRefazer(); document.querySelectorAll(".pcf-ppp-slot").forEach(el=>{ const k = D.casoPorId.get(el.dataset.caso); el.outerHTML = k ? pppCartaoCaso(k) : ""; }); });
 }
 // sem CNPJ no cadastro, a empresa se acha pela primeira palavra da razão social
 const pppPalavra = t => (semAcento(String(t||"")).toUpperCase().match(/[A-Z]{4,}/)||[""])[0];
@@ -336,7 +336,7 @@ function pppAbrir(cliId, casoId){ abrirGeradorDoc(cliId, "ppp_carta"); if(_gd) _
 // o cartão aparece no caso de tempo especial, com PPP no dossiê, com vínculo de exposição informada (IEAN) ou com pedido registrado
 function pppCartaoCaso(k){
   const c = D.cliPorId.get(k.cliente_id); if(!c) return "";
-  if(!_pppEmp || _pppEmp.carregando){ _pppRepinta.add(k.id); pppCarregar(); return ""; }
+  if(!_pppEmp || _pppEmp.carregando){ pppCarregar(); return `<div class="pcf-ppp-slot" data-caso="${k.id}"></div>`; }   // a busca termina e o cartão entra no lugar, sem repintar a ficha
   if(_pppEmp.erro) return "";
   const ps = _pppEmp.ped.filter(x=>x.cliente_id===k.cliente_id), nome = id => ((_pppEmp.emp.find(e=>e.id===id)||{}).razao) || "empresa";
   const especial = /especial/i.test(semAcento([k.beneficio, k.especie, k.titulo].join(" ")));
