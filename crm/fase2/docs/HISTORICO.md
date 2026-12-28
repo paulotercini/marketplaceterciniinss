@@ -2807,3 +2807,10 @@ Pedido do Paulo (28.12): "Quando eu vou responder não consigo atribuir a algué
 ## F1524 · Anotações: atribuição do To Do sem prazo em uma linha (28.12.2026, v17.29)
 
 Paulo (28.12, com imagem): "Está confuso tudo isso". O quadro cinza "Atribuição · To Do" (caso atribuído no To Do e sem data) virou duas linhas simples sob a anotação, sem cartão: "Tarefa encerrada no To Do." e "Atribuído a: [pessoa] Alterar · Definir prazo". A data retirada no To Do equivale a concluir (Paulo, 14.12.2026), por isso o texto diz que a tarefa está encerrada e não oferece Concluir; a resposta "OK, cumprido" seguida desse quadro era exatamente esse caso. O calendário segue fechado e abre apenas no Definir prazo; ao escolher a data, fecha e a tarefa aberta do To Do aparece no lugar. O painel de data (.an-reag) passou a empilhar Hoje/Amanhã/+7 dias sobre o calendário, também no Reagendar da tarefa com prazo. Componente único (59-anotacoes.js, anTarefaAberta com t.sem). Prova em f1392.js.
+
+## F1526 · Ficha: pré-caso já requerido vira caso pelo botão Requerido (28.12.2026, v17.30)
+- Pedido do Paulo (28.12, 12h25): o pré-caso estava em formação, o benefício já fora solicitado, e não havia como trocar a lista nem tirar da formação.
+- O caminho existia (Criar, no quadro de formação), mas ficava fora da tela com os cartões à direita e exigia as caixas de procuração e contrato. Agora: botão **Requerido** no cartão Formação do Caso e "Fase atual: Em formação" clicável no cartão do caso; ambos chamam `moverPreCaso(...,"caso")`, sem exigir as caixas.
+- A janela pede o início (INSS, Conselho de Recursos, Judicial; `sug.inicio` pré-seleciona, para o selo do painel lateral), o número e a data do requerimento, que vira a DER. A tarefa do To Do acompanha (`mover_para`) e o Desfazer devolve também DER, números e listas.
+- Regra única com a thread do painel lateral: o pré-caso sai da formação apenas pelo `moverPreCaso`.
+- O processo judicial de OUTRO caso do cliente, copiado da tarefa do To Do para a linha do pré-caso, não passa ao caso administrativo; o cartão do pré-caso não mostra Ajuizamento. Teste `f1526.js`.
