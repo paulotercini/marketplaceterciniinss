@@ -569,7 +569,7 @@ function renderBase(){
   // F236 · as listas abrem na pessoa (decisão do Paulo, 17.10.2026); filtradas, dizem quantas mostram de quantas
   // e segue a regra única de "de quem é" (ehDoColab), com a conta do que ficou de fora
   const nTodos = casosSel.length;
-  if(filtroColab) casosSel = casosSel.filter(k=>ehDoColab(k, filtroColab));
+  if(filtroColab) casosSel = casosSel.filter(k=>ehDaListaDe(k, filtroColab));   // F1510
   // F876 · filtro composto: espécies em pastilhas, várias ao mesmo tempo, somadas ao filtro por pessoa, com a conta ao vivo
   const espDe = k => k.especie || "Sem espécie", espConta = new Map();
   casosSel.forEach(k=>espConta.set(espDe(k), (espConta.get(espDe(k))||0)+1));

@@ -1,0 +1,40 @@
+// F1510 · o filtro por pessoa das listas segue o dono do que a linha cobra: a tarefa passada a um colega tira o caso das "minhas"
+const { chromium } = require("playwright");
+const http = require("http"), fs = require("fs"), path = require("path");
+const { FIX, SESSAO, CLI_CHEIO } = require("./fixturas");
+const SUPA = "https://ficticio.supabase.co";
+const dia = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString("sv", { timeZone: "America/Sao_Paulo" }); };
+const MARCOS = "22222222-2222-2222-2222-222222222222";
+FIX.colaboradores = [...FIX.colaboradores, { id: MARCOS, auth_id: null, nome: "Marcos Teste", inicial: "M", cor: "#3a7d44", papel: "colab", ativo: true, cargo: "advogado", setor: null }];
+FIX.atribuicoes = [{ caso_id: FIX.casos[0].id, colaborador_id: FIX.colaboradores[0].id }, { caso_id: FIX.casos[0].id, colaborador_id: MARCOS }];
+FIX.andamento_tarefas = [{ id: "e0000000-0000-0000-0000-000000000001", caso_id: FIX.casos[0].id, colaborador_id: MARCOS, atribuido_por: FIX.colaboradores[0].id,
+  lembrar_em: dia(8), natureza: "compromisso", andamento_id: null, titulo: null, todo_task_id: null, concluida_em: null, criado_em: "2026-12-27T12:00:00Z" }];
+(async () => {
+  const s = http.createServer((q, r) => { const a = path.join(__dirname, q.url === "/" ? "app.html" : q.url.split("?")[0]);
+    if (!fs.existsSync(a)) { r.writeHead(404); return r.end("no"); } r.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); r.end(fs.readFileSync(a)); }).listen(0, "127.0.0.1");
+  await new Promise(r => s.on("listening", r));
+  const nav = await chromium.launch(); const ctx = await nav.newContext({ viewport: { width: 1280, height: 900 } });
+  const ok = []; const conf = (n, v, x) => ok.push([n, !!v, x]); const erros = [], patches = [];
+  await ctx.addInitScript(([u, ss]) => { localStorage.setItem("crm_cfg", JSON.stringify({ url: u, key: "a".repeat(60) })); localStorage.setItem("crm_sessao", JSON.stringify(ss)); localStorage.setItem("crm_tema", "v10"); }, [SUPA, SESSAO]);
+  await ctx.route(SUPA + "/**", rota => { const q = rota.request(), u = q.url();
+    if (/\/auth\/v1\//.test(u)) return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(SESSAO) });
+    if (q.method() === "PATCH") patches.push([u, q.postData()]);
+    if (q.method() !== "GET") return rota.fulfill({ status: 204, body: "" });
+    const t = (u.match(/\/rest\/v1\/([a-z_]+)/) || [])[1]; let corpo = FIX[t] || [];
+    return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(corpo) }); });
+  const p = await ctx.newPage(); p.on("pageerror", e => erros.push(e.message));
+  await p.goto("http://127.0.0.1:" + s.address().port + "/"); await p.waitForTimeout(2500);
+  const r = await p.evaluate(m => { const k = ativos()[0]; return { eu: ehDaListaDe(k, eu.id), outro: ehDaListaDe(k, m), velha: ehDoColab(k, eu.id) }; }, MARCOS);
+  conf("caso atribuído aos dois, tarefa aberta só do colega: fora das minhas", r.eu === false, r);
+  conf("e nas do colega", r.outro === true, r);
+  await p.evaluate(() => { filtroColab = eu.id; irPara("fase:inss"); }); await p.waitForTimeout(400);
+  conf("a lista filtrada em mim não mostra o caso", !/Aurélia/.test(await p.locator("#conteudo-meio").innerText()));
+  await p.evaluate(() => { filtroColab = null; render(); }); await p.waitForTimeout(300);
+  conf("sem filtro o caso aparece", /Aurélia/.test(await p.locator("#conteudo-meio").innerText()));
+  const s2 = await p.evaluate(() => { const k = ativos()[0]; D.tarefasPorCaso.set(k.id, []); return ehDaListaDe(k, eu.id); });
+  conf("sem item na agenda, vale a atribuição do caso", s2 === true, s2);
+  conf("sem erro de página", !erros.length, erros);
+  ok.forEach(([t, v, x]) => console.log((v ? "PASSOU  " : "FALHOU  ") + t + (v || x === undefined ? "" : "  → " + JSON.stringify(x))));
+  console.log("\n" + ok.filter(x => x[1]).length + "/" + ok.length + " passaram");
+  await nav.close(); s.close(); process.exit(ok.every(x => x[1]) ? 0 : 1);
+})();

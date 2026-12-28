@@ -8822,7 +8822,7 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-s
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.18</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.19</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -10865,14 +10865,19 @@ function agendaPorCaso(){
     // F1486 · REGRA ÚNICA DA DATA (Paulo, 25.12.2026: a lista INSS dizia vencido o que o Planejado não tinha). Na transição a
     // data da linha é o item mais cedo que o Planejado mostra (vencidaDoTodo); o prazo real fora do To Do (exigência, recurso,
     // mandado de segurança, prazo fatal) fica em avisoPorCaso, com rótulo próprio e sem aparência de vencido
-    _avPorCaso = new Map();
+    _avPorCaso = new Map(); _donosPorCaso = new Map();
     for(const i of itensAgenda(null)){ if(!i.k) continue;
+      const dn = _donosPorCaso.get(i.k.id) || new Set(); (i.donos || [null]).forEach(d=>dn.add(d)); _donosPorCaso.set(i.k.id, dn);
       if(PZ_SO_TODO && !vencidaDoTodo(i)){ if(i.prazo || i.fatal){ const a = _avPorCaso.get(i.k.id); if(!a || i.data<a.data) _avPorCaso.set(i.k.id, i); } continue; }
       const a = _agPorCaso.get(i.k.id); if(!a || (PZ_SO_TODO && i.data<a.data)) _agPorCaso.set(i.k.id, i); }
   }
   return _agPorCaso;
 }
-let _avPorCaso = new Map();
+let _avPorCaso = new Map(), _donosPorCaso = new Map();
+// F1510 · O FILTRO POR PESSOA DAS LISTAS SEGUE O DONO DO QUE A LINHA COBRA (Paulo, 27.12.2026: passou a tarefa ao Marcos e o caso
+// continuou nas "somente as minhas" porque ele seguia atribuído ao caso). Com item na agenda, é de quem o item cobra (dono nulo = de
+// todos); sem item, vale a regra da F236 (ehDoColab)
+const ehDaListaDe = (k, col) => { agendaPorCaso(); const d = _donosPorCaso.get(k.id); return d ? d.has(null) || d.has(col) : ehDoColab(k, col); };
 const avisoPorCaso = () => (agendaPorCaso(), _avPorCaso);
 const dataQueCobra = ks => ks.map(k=>(agendaPorCaso().get(k.id)||{}).data || (!PZ_SO_TODO && k.prazo)).filter(Boolean).sort()[0] || "9999";
 // chip de prazo estilo semáforo 🚦
@@ -15981,7 +15986,7 @@ function renderBase(){
   // F236 · as listas abrem na pessoa (decisão do Paulo, 17.10.2026); filtradas, dizem quantas mostram de quantas
   // e segue a regra única de "de quem é" (ehDoColab), com a conta do que ficou de fora
   const nTodos = casosSel.length;
-  if(filtroColab) casosSel = casosSel.filter(k=>ehDoColab(k, filtroColab));
+  if(filtroColab) casosSel = casosSel.filter(k=>ehDaListaDe(k, filtroColab));   // F1510
   // F876 · filtro composto: espécies em pastilhas, várias ao mesmo tempo, somadas ao filtro por pessoa, com a conta ao vivo
   const espDe = k => k.especie || "Sem espécie", espConta = new Map();
   casosSel.forEach(k=>espConta.set(espDe(k), (espConta.get(espDe(k))||0)+1));
