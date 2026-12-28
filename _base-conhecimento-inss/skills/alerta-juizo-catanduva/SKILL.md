@@ -38,7 +38,7 @@ Sem lacuna, basta uma frase: "Catanduva: requisito de [assunto] atendido por [do
 
 Peça o LTCAT antes de ajuizar em qualquer destas situações.
 
-1. Ruído posterior a 18/11/2003 com técnica descrita como "decibelímetro" ou apenas "dosimetria", sem NHO-01 ou NR-15. Um período de 92 dB, de 2005 a 2011, foi negado por isso, "tampouco havendo LTCAT juntado aos autos que pudesse suprir essa lacuna". Período de 94 dB com NHO-01 foi reconhecido.
+1. Ruído posterior a 18/11/2003 com técnica descrita como "decibelímetro" ou apenas "dosimetria", sem NHO-01 ou NR-15. Um período de 92 dB, de 2005 a 2011, foi negado por isso, "tampouco havendo LTCAT juntado aos autos que pudesse suprir essa lacuna". Período de 94 dB com NHO-01 foi reconhecido. A Vara aceitava a "dosimetria" sem norma até o início de outubro de 2025; a recusa foi localizada desde 17/10/2025. Até 18/11/2003, a dosimetria sem norma ainda foi aceita em sentenças de 10 e 12/2026.
 2. Calor sem IBUTG ou, no período recente, sem a NHO-06 e a taxa metabólica.
 3. Agente químico descrito de forma genérica ("óleo", "graxa", "hidrocarbonetos"), sem o componente.
 4. PPP sem responsável técnico, sem o nível do agente ou com datas ou lotação divergentes.
