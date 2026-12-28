@@ -2787,3 +2787,9 @@ A conferência semanal de 28.12 apontou três respostas da IA a remetentes autom
 - Causa: `precasosDe` excluía o pré-caso legado de `campos.precasos` apenas quando o mesmo id tinha linha VIVA em `casos`; a linha encerrada não entrava na exclusão e o legado voltava como em formação. Agora toda linha de pré-caso do cliente (qualquer fase) exclui o legado de mesmo id.
 - Encerrar o pré-caso aberto leva a ficha ao caso ativo (`casoSel = "__auto__"`); aberto pela lista "Pré-casos encerrados", mostra apenas o quadro do desfecho, sem linha do tempo nem cartões.
 - Banco em 28.12: 1 cliente na situação; correção na leitura, sem gravação. Teste `f1518.js`.
+
+## F1522 · Ficha: pré-caso com o cartão da espécie e a Gestão do caso (28.12.2026, v17.26)
+- Pedido do Paulo (28.12, 11h07): o pré-caso não tinha os botões de gestão, o que impedia a fusão, nem o cartão da espécie com a indicação de que está em formação.
+- O pré-caso passa a ter o cartão do caso (revoga F1171): espécie, "Fase atual: Em formação", Pergunte à IA dentro do cartão e Gestão do caso com ⇄ fundir (pré-caso com pré-caso ou com caso), Desfazer e Histórico da F1425.
+- Linha de pré-caso com `precaso.id = "legado"` sumia do menu Casos e da contagem (pcDaFicha descartava o id "legado"); agora o id é o da linha (`idPc`). Eram 44 pré-casos vivos no banco em 28.12.
+- O pré-caso fundido em outro também exclui o legado de `campos.precasos` com o mesmo id. Teste `f1522.js`.
