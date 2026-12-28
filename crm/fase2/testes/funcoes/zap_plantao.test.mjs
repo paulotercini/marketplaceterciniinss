@@ -1465,6 +1465,10 @@ console.log("F1202 ok");
   assert.equal(nomeDaConversa([au("Seu Tese, boa tarde")], ""), "", "nome de áudio transcrito não");
   assert.equal(nomeDaConversa([s("Sr. Teste, boa tarde! Tudo bem?"), s("*Dr. Paulo:*\n\nBom dia Sr. Teste"), s("Olá, Teste!"), au("Seu Tese, bom dia")], "Teste"), "Sr. Teste");
   assert.equal(nomeDaConversa([s("Boa noite, dona Maria Helena!"), s("Senhor José, bom dia"), s("Senhor José, bom dia")], "Maria"), "Dona Maria Helena", "a pessoa da ficha");
+  // F1539 · o tratamento digitado por engano ("Sr. Maria") cede ao das demais mensagens
+  assert.equal(nomeDaConversa([s("Boa tarde Sr. Maria! Tudo bem?"), s("A senhora consegue vir ao escritório?"), s("Dona Teste, suas perícias foram agendadas")], ""), "Maria");
+  assert.equal(nomeDaConversa([s("Bom dia, Dona José"), s("O senhor recebeu?"), s("O senhor pode vir")], ""), "José");
+  assert.equal(nomeDaConversa([s("Bom dia, Sr. José"), s("A senhora sua mãe vem?")], ""), "Sr. José", "no empate, fica como está");
   assert.equal(nomeDaConversa([s("Boa tarde, Maria"), s("Boa tarde, Maria!"), s("Boa tarde, Maria!"), s("Dona Maria, bom dia")], ""), "Maria", "o uso dominante");
   for (const t of ["Bom dia! Tudo bem?", "Boa tarde, tudo bem?", "Olá, bom dia", "Obrigado, boa noite", "Bom dia, Doutor Marcos avisou"]) assert.equal(nomeDaConversa([s(t)], ""), "", t);
   assert.equal(respostaFesta("natal", "Sr. Teste"), "Feliz Natal, Sr. Teste! Muita paz, saúde e alegria para você e sua família.");

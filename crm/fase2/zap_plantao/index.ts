@@ -1571,7 +1571,16 @@ export function nomeDaConversa(msgs: Msg[] = [], ficha = ""): string {
   const pessoa = ficha && usos.some((u) => baseNome(u.n) === baseNome(ficha)) ? baseNome(ficha) : maior(usos.map((u) => baseNome(u.n)));
   const dela = usos.filter((u) => baseNome(u.n) === pessoa), com = dela.filter((u) => u.t);
   // na dúvida entre "Maria" e "Dona Maria", o tratamento respeitoso
-  return maior((com.length * 2 >= dela.length - com.length ? com : dela.filter((u) => !u.t)).map((u) => (u.t ? u.t + " " : "") + u.n));
+  const nome = maior((com.length * 2 >= dela.length - com.length ? com : dela.filter((u) => !u.t)).map((u) => (u.t ? u.t + " " : "") + u.n));
+  // F1539 · "Sr. Maria", digitado por engano, não se repete: tratamento contrário ao da maioria das mensagens sai, e fica o nome
+  // (a mensagem dirigida a outra pessoa do mesmo telefone não conta)
+  const conta = (rx: RegExp) => msgs.filter((m) => {
+    if (m.direcao !== "saida" || m.por_bot) return false;
+    const txt = String(m.texto || "").replace(/^\s*\*[^*]+:\*\s*/, ""), k = RX_VOCATIVO.map((v) => txt.match(v)).find(Boolean);
+    return rx.test(txt) && (!k || NAO_NOME.test(k[2].split(" ")[0]) || baseNome(k[2]) === pessoa);
+  }).length;
+  const ela = conta(/\b(?:[Dd]ona [A-ZÀ-Ý]|[Ss]enhora\b|[Ss]ra\b)/), ele = conta(/\b(?:Seu [A-ZÀ-Ý]|[Ss]enhor\b|[Ss]r\b)/);
+  return (ela > ele && /^(?:Sr\.|Seu) /.test(nome)) || (ele > ela && /^(?:Sra\.|Dona) /.test(nome)) ? nome.replace(/^\S+ /, "") : nome;
 }
 // o contexto da IA traz apenas o atendimento em curso; o tratamento está nos anteriores
 async function saidasDaEquipe(conversa: string): Promise<Msg[]> {
