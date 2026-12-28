@@ -89,7 +89,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForSelector(".aq-faixa", { timeout: 15000 });
   conf("no celular, a colaboradora do nível 0 entra direto na Agenda", await p.evaluate(() => meuNivel() === 0 && visao === "agendaq"));
   const barra = await p.$$eval("#barra-cel button", b => b.filter(x => x.offsetParent !== null).map(x => x.dataset.cel));
-  conf(`a barra de baixo traz Agenda, Clientes e Buscar (${barra.join(", ")})`, ["agendaq", "clientes", "busca"].every(x => barra.includes(x)));
+  conf(`a barra de baixo traz a Agenda e o WhatsApp (F1515) (${barra.join(", ")})`, ["agendaq", "whatsapp"].every(x => barra.includes(x)));
   conf("a agenda não rola de lado", await semRolarLado());
   await toque(`[data-aqdia="${W}"]`);
   const vagas = await p.$$eval(".aq-vaga", b => b.map(x => x.dataset.aqvaga));

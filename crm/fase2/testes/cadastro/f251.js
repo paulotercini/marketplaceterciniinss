@@ -267,12 +267,12 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // F1475 · no celular o índice fica numa linha que rola de lado dentro dela; a página não rola de lado
   conf("no celular o índice fica numa linha, sem a página rolar de lado", await p.evaluate(() => { const n = document.getElementById("cli-az"); return (!document.querySelector(".app.celular") || n.getBoundingClientRect().height < 50) && document.documentElement.scrollWidth <= window.innerWidth + 1; }));
   const barra = await p.$$eval("#barra-cel button", b => b.filter(x => x.offsetParent !== null).map(x => x.dataset.cel));
-  conf(`no celular a barra de baixo é Agenda, Clientes e Buscar (F1483) (${barra.join(", ")})`, barra.join() === "agendaq,clientes,busca" && !(await vis("#fab-rapida")));
+  conf(`no celular a barra de baixo é Agenda, Meu Dia, WhatsApp e Listas (F1515) (${barra.join(", ")})`, barra.join() === "agendaq,meudia,whatsapp,menu" && !(await vis("#fab-rapida")));
   conf("os ícones da barra são desenhados, não emoji", await p.evaluate(() => [...document.querySelectorAll("#barra-cel button")].filter(b => b.offsetParent !== null).every(b => !!b.querySelector("b svg"))));
   await foto("07-indice-celular");
   await p.click('#barra-cel [data-cel="agendaq"]'); await p.waitForTimeout(300);
   conf("no celular, Agenda na barra abre a agenda", await p.evaluate(() => visao === "agendaq"));
-  await p.click('#barra-cel [data-cel="clientes"]'); await p.waitForTimeout(300);
+  await p.evaluate(() => document.querySelector('#barra-cel [data-cel="clientes"]').click()); await p.waitForTimeout(300);   // F1515 · Clientes saiu da barra; o botão oculto ainda leva à tela
   await p.setViewportSize({ width: 1440, height: 900 }); await p.waitForTimeout(300);
   await p.click(".cli-todos-it"); await p.waitForTimeout(600);
   const abas = await p.evaluate(() => [...document.querySelectorAll(".menu-topo .mt")].filter(e => e.offsetParent !== null).map(e => e.textContent.trim()));
