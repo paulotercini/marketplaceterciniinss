@@ -347,7 +347,7 @@ function receberPgto(pgId){
   caixa(`<h3 style="margin:0 0 6px">Recebido · ${esc(origemPgto(p))}</h3>
     <p class="adr-nota" style="margin:0 0 10px">Confirme o dia em que o dinheiro entrou e o valor${pgEstimado(p)?" (o lançado era estimado: vale o que entrou)":pgSemValor(p)?" (estava a calcular)":""}. Você fica registrado como quem recebeu.</p>
     <div class="form-linha" style="align-items:flex-end;flex-wrap:wrap;gap:10px">
-      <label class="adr-campo">Recebido em<input type="date" id="rc-data" max="${hoje()}" value="${hoje()}"></label>
+      <label class="adr-campo">Recebido em<input type="date" id="rc-data" max="${hoje()}" value="${p.recebido_em && p.recebido_em<=hoje() ? p.recebido_em : hoje()}"></label>
       <label class="adr-campo">Valor<input type="number" step="0.01" min="0" id="rc-valor" value="${pgSemValor(p)?"":+p.valor}" style="width:140px"></label>
       ${pede?`<label class="adr-campo">De qual caso<select id="rc-caso"><option value="">— escolha —</option>${casos.map(k=>`<option value="${k.id}" ${k.id===sug?"selected":""}>${esc(tituloCaso(k))}${k.fase==="encerrado"?" (encerrado)":""}</option>`).join("")}</select></label>`:""}
       <button class="adr-bt adr-primario" onclick="confirmarRecebido('${p.id}')">Confirmar</button>
