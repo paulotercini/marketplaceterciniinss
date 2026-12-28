@@ -19,7 +19,8 @@ Esta skill realiza auditoria técnico-jurídica de Perfis Profissiográficos Pre
 6. Execute a auditoria conforme o checklist, período a período
 7. Quando identificar agente químico, leia `references/AGENTES-QUIMICOS.md`
 8. Quando identificar agente biológico, calor, frio, vibração ou periculosidade, leia `references/AGENTES-BIOLOGICOS-FISICOS.md`
-9. Apresente a análise estruturada conforme a seção "Estrutura da Análise" abaixo
+9. Para saber em que instância cada agente, período e forma de prova é aceito ou negado (INSS, CRPS, Catanduva, Turmas Recursais, TRF3, TNU e superiores), leia `references/MATRIZ-ACEITACAO-AGENTES.md`; o CRM lê o `.json` ou o `.csv` da mesma pasta
+10. Apresente a análise estruturada conforme a seção "Estrutura da Análise" abaixo
 
 ## Regras Críticas
 

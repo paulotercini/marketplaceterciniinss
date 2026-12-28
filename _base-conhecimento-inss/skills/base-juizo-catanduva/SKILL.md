@@ -24,6 +24,7 @@ Os sete arquivos se leem nesta ordem.
 5. `references/TEMAS-DJEN-2026-12.md`, com o resultado de 26 temas pela frase exata da sentença, o fundamento indicado nos trechos lidos, quando apurado, e a orientação do escritório para a peça.
 6. `references/TRF3-RECURSAIS-CRPS.md`, com a comparação por tema entre o juízo, o TRF3, as Turmas Recursais e o CRPS, e a escolha da via.
 7. `references/RECURSO-FUNDAMENTOS-ACEITOS.md`, com os fundamentos que o TRF3 e as Turmas Recursais aceitaram ou recusaram, para decidir se o recurso cabe.
+8. `../auditoria-ppp/references/MATRIZ-ACEITACAO-AGENTES.md`, com a aceitação de cada agente nocivo, por período e forma de prova, em cada instância.
 
 **Alerta prévio.** O requisito que o juízo exige em cada assunto, a providência antes de ajuizar e a redação para a peça estão na `alerta-juizo-catanduva`.
 
