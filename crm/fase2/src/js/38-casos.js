@@ -1320,7 +1320,7 @@ async function moverPreCaso(cliId, casoId, estado, sug){
     // F1180 · a Futura com contribuição é marcada aqui, no desfecho: o plano de contribuições abre em seguida. A data vem
     // da análise; sem ela, a do card que o cliente já tem
     const v = await pedirPc("Encerrar como Futura", `<label>Data provável do direito <input type="date" data-pcm="data" value="${esc((sug||{}).data||(card && (dataDireitoDoCard(card)||{}).data)||p.data_direito||"")}" required></label>
-      <label>Contribuições <select data-pcm="contrib"><option value="">sem contribuições a fazer</option><option value="sim">com contribuições a fazer (abre o plano)</option></select></label>`, "Futura");
+      <label>Contribuições <select data-pcm="contrib"><option value="">sem contribuições a fazer</option><option value="sim"${(sug||{}).contrib ? " selected" : ""}>com contribuições a fazer (abre o plano)</option></select></label>`, "Futura");
     if(!v) return;
     muda = {fase:"encerrado", pre_caso:true, encerrado_em:antes.encerrado_em||new Date().toISOString(),
       precaso:{...sem(p), so_lembrete:true, ...(lid ? {lembrete_id:lid} : {}), data_direito:v.data,

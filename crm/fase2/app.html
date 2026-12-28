@@ -7163,9 +7163,14 @@ html .timeline.tl-fixos .tl-pz-pill{color:var(--dk-fatal,var(--p-vermelho-19))}
 #pcli .pcl-nl .pcl-nome{flex:1;text-align:left}
 #pcli .pcl-acoes{flex:none;display:inline-flex;align-items:center;gap:6px} /* F676 · WhatsApp à esquerda do Abrir */
 #pcli .pcl-nome{background:none!important;border:0;padding:0;font:inherit;font-size:19px;font-weight:700;text-align:left;cursor:copy;color:var(--p-petroleo-14)!important}
-#pcli .pcl-tags{display:flex;gap:6px;margin-top:6px}
+#pcli .pcl-tags{display:flex;align-items:center;gap:6px;margin-top:6px}
 #pcli .pcl-tag{font-size:12px;font-weight:600;background:var(--p-ambar-3);border-radius:4px;padding:1px 6px}
 #pcli .pcl-lis{background:var(--p-petroleo-2);color:var(--p-petroleo-9)}
+/* F1525 · o selo da lista abre o menu de listas; no celular a área do toque passa do desenho do selo */
+#pcli .pcl-lisbt{border:0;font-family:inherit;line-height:inherit;min-height:0;cursor:pointer;display:inline-flex;align-items:center;gap:4px;position:relative}
+#pcli .pcl-lisbt:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+@media (hover:hover){#pcli .pcl-lisbt:hover{background:var(--p-petroleo-9);color:var(--branco)}}
+@media (pointer:coarse){#pcli .pcl-lisbt{padding:4px 10px}#pcli .pcl-lisbt::before{content:"";position:absolute;inset:-10px -6px}}
 #pcli .pcl-dados{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;margin-top:12px;border-top:1px solid var(--p-ambar-3)}
 #pcli .pcl-larga{grid-column:1/-1}
 #pcli .pcl-cop{cursor:copy}
@@ -8783,6 +8788,10 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-s
 .lc5-lugar.lc5-lista:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
 .lc5-seta{font-size:12px;opacity:.7}
 #menu-mover .mm-it.atual{font-weight:600}
+body:has(#pcli) #menu-mover{z-index:calc(var(--z-flutuante) + 50)}   /* F1525 · acima do painel do cliente, de onde ele abre */
+#menu-mover .mm-nota{margin-left:auto;padding-left:12px;font-size:12px;font-weight:400;color:var(--cinza)}
+#menu-mover .mm-it[aria-disabled]{color:var(--cinza);cursor:default}
+@media (pointer:coarse){html[data-tema] #menu-mover .mm-it{min-height:44px}}
 /* F1505 · pontos do PPP no gerador: a caixa marca o ponto, e os dois campos aparecem abaixo */
 .ppp-v{display:flex;flex-direction:column;gap:4px;padding:4px 0;border-top:1px solid var(--p-cinza-2)}
 .ppp-chk{display:flex;align-items:center;gap:6px;font-size:13px}
@@ -10971,21 +10980,37 @@ const LISTAS_SELETOR = ["🙋 Escritório","🌻 INSS","🖥 Conselho de Recurso
 const listaReal = l => l===LISTA_CONTRIB ? "🙏 Aposentadorias Futuras" : l;
 const temPlano = k => (D.qualidade||[]).some(q=>q.cliente_id===k.cliente_id && q.ativo!==false);
 const listaNoSeletor = k => { const l = listaDe(k); return l==="🙏 Aposentadorias Futuras" && temPlano(k) ? LISTA_CONTRIB : l; };
+// F1525 · o caso em formação sai do 🙋 Escritório pelo desfecho (decisão do Paulo, 10.12.2026): a lista escolhida abre a janela do Criar ou da Futura
+const PRE_PARA = {"🌻 INSS":["caso","inss"], "🖥 Conselho de Recursos":["caso","conselho"], "👪 Judicial":["caso","judicial"], "💡 Petições Iniciais":["caso","judicial"],
+  "🙏 Aposentadorias Futuras":["futuro",""], [LISTA_CONTRIB]:["futuro","sim"]};
+function notaDaLista(k, l){   // o que a escolha faz no caso em formação; veto: o motivo de não poder
+  if(!ehPreCaso(k)) return {};
+  const d = PRE_PARA[l]; if(!d) return {veto:"depois de criar o caso"};
+  if(!podeAtender()) return {veto:"cabe ao advogado"};
+  if(d[0]==="futuro") return {nota:"encerra como Futura"};
+  const pc = precasosDe(D.cliPorId.get(k.cliente_id)||{}).find(p=>p.id===((k.precaso||{}).id||k.id));
+  return pc && pc.especie ? {nota:l==="👪 Judicial" ? "cria o caso, com número" : l==="💡 Petições Iniciais" ? "cria o caso, sem número" : "cria o caso"} : {veto:"defina a espécie antes"};
+}
+function escolherLista(k, l){
+  const d = ehPreCaso(k) && PRE_PARA[l];
+  return !d ? moverCaso(k.id, l) : d[0]==="futuro" ? futuraDoPc(k.cliente_id, k.id, d[1]) : moverPreCaso(k.cliente_id, k.id, "caso", {inicio:d[1]});
+}
 function menuLista(ev, casoId){
   ev.stopPropagation(); fecharMenuMover();
-  const k=D.casoPorId.get(casoId); if(!k) return; const atual=listaNoSeletor(k), bt=ev.currentTarget;
+  const k=D.casoPorId.get(casoId); if(!k) return; const l0=listaNoSeletor(k), atual=l0==="—" ? LISTA_DA_FASE[k.fase] : l0, bt=ev.currentTarget;
   const m=document.createElement("div"); m.id="menu-mover"; m.setAttribute("role","menu"); m.setAttribute("aria-label","Mover o caso para");
-  m.innerHTML=`<div class="mm-tit">Mover para</div>`+LISTAS_SELETOR.map(l=>`<div class="mm-it${l===atual?" atual":""}" role="menuitemradio" aria-checked="${l===atual}" tabindex="-1" data-l="${esc(l)}">${esc(l)}${l===atual?" ✓":""}</div>`).join("");
+  m.innerHTML=`<div class="mm-tit">Mover para</div>`+LISTAS_SELETOR.map(l=>{ const n = l===atual ? {} : notaDaLista(k, l), t = n.veto||n.nota;
+    return `<div class="mm-it${l===atual?" atual":""}" role="menuitemradio" aria-checked="${l===atual}"${n.veto?` aria-disabled="true"`:""} tabindex="-1" data-l="${esc(l)}">${esc(l)}${l===atual?" ✓":""}${t?`<small class="mm-nota">${esc(t)}</small>`:""}</div>`; }).join("");
   document.body.appendChild(m);
   const r=bt && bt.getBoundingClientRect ? bt.getBoundingClientRect() : {left:ev.clientX, bottom:ev.clientY};
   m.style.left=Math.max(8, Math.min(r.left, innerWidth-(m.offsetWidth||240)-8))+"px";
   m.style.top=Math.max(8, Math.min(r.bottom+4, innerHeight-(m.offsetHeight||320)-8))+"px";
   const its=[...m.querySelectorAll(".mm-it")];
-  its.forEach(it=>it.onclick=e=>{ e.stopPropagation(); fecharMenuMover(); if(it.dataset.l!==atual) moverCaso(casoId, it.dataset.l); });
+  its.forEach(it=>it.onclick=e=>{ e.stopPropagation(); if(it.getAttribute("aria-disabled")) return; fecharMenuMover(); if(it.dataset.l!==atual) escolherLista(k, it.dataset.l); });
   m.onkeydown=e=>{ const i=its.indexOf(e.target);
     if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); its[(i+(e.key==="ArrowDown"?1:-1)+its.length)%its.length].focus(); }
     else if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.target.click(); }
-    else if(e.key==="Escape"){ e.preventDefault(); fecharMenuMover(); bt && bt.focus && bt.focus(); } };
+    else if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); fecharMenuMover(); bt && bt.focus && bt.focus(); } };
   (its.find(x=>x.classList.contains("atual"))||its[0]).focus();
   setTimeout(()=>document.addEventListener("click", fecharMenuMover, {once:true}));
 }
@@ -11139,12 +11164,20 @@ async function gravarMover(k, lista){
 }
 async function moverCaso(casoId, lista){
   const k=D.casoPorId.get(casoId); if(!k || listaDe(k)===listaReal(lista)) return fecharMenuMover();
+  const antes={mover_para:k.mover_para||null, fase:k.fase, etapa:k.etapa||null, ronda:k.ronda||{}}, de=listaDe(k), origem=k.origem_lista||null;
   try{ await gravarMover(k, lista); }
   catch(_){ fecharMenuMover(); return aviso("Não foi possível mover"); }
   fecharMenuMover();
   if(lista===LISTA_CONTRIB && !temPlano(k) && typeof verQualidade==="function") verQualidade(k.cliente_id);
-  aviso(`Movido para ${lista} — a sincronização do To Do não desfaz a mudança`);
-  montarSidebar(); render();
+  const pinta=()=>{ repintaExt(k); if(document.getElementById("pcli")) pcliMontar(); };
+  pinta();
+  // F1525 · Desfazer. Se a tarefa já mudou de lista no To Do nesse intervalo, a volta pede a lista antiga em vez de apenas retirar o pedido
+  avisoDesfazer(`Movido para ${lista}`, async ()=>{
+    try{ const [b] = await api(`/rest/v1/casos?select=origem_lista,todo_task_id&id=eq.${k.id}`) || [], foi = b && (b.origem_lista||null)!==origem;
+      const v = foi && de!=="—" ? {...antes, mover_para:de} : antes;
+      await patchCaso(k.id, v); Object.assign(k, foi ? b : {}, v); }
+    catch(e){ return aviso("Não desfiz: tente de novo"); }
+    pinta(); });
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -15005,7 +15038,7 @@ async function pcliMontar(){
   else p.innerHTML = `${tf ? pclTarefa(tq, it, mov) : `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>`}
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><span class="pcl-quem"><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>${idadeHtml(cli.dn)}</span>
       ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${/* F1007 · a ⭐ entre o nome e o WhatsApp (pedido do Paulo, 03.12.2026) */""}${podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${estrelaCliAcesa(cli.id)?" on":""}" data-pc="estrela" title="${esc(dicaEstrela("Importante", marcadasDoCliente(cli.id)))}" aria-label="Importante" aria-pressed="${estrelaCliAcesa(cli.id)}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}${/* F875/F880 · a Pasta ao lado do WhatsApp, também no celular (pedido do Paulo, 29.11.2026) */""}<button type="button" class="pcl-ic pcl-pasta" data-pc="pasta" title="${celular() ? "Abrir a pasta do cliente no Google Drive" : "Abrir a pasta do cliente no Windows Explorer"}">${CAD_IC.pasta}<span class="sr-only">Pasta</span></button><button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
-      <div class="pcl-tags">${k && k.especie ? `<span class="pcl-tag">${esc(k.especie)}</span>` : ""}${lista ? `<span class="pcl-tag pcl-lis">${esc(lista)}</span>` : ""}${card ? `<span class="pcl-tag pcl-lis">Aposentadoria futura</span>` : ""}</div>
+      <div class="pcl-tags">${k && k.especie ? `<span class="pcl-tag">${esc(k.especie)}</span>` : ""}${/* F1525 · o selo da lista troca o caso de lista (pedido do Paulo, 28.12.2026) */""}${!lista ? "" : k.fase!=="encerrado" && podeGravarCaso() ? `<button type="button" class="pcl-tag pcl-lis pcl-lisbt" aria-haspopup="menu" title="Trocar de lista" aria-label="Lista ${esc(lista)}. Trocar de lista" onclick="menuLista(event,'${k.id}')">${esc(lista)}<span class="lc5-seta" aria-hidden="true">▾</span></button>` : `<span class="pcl-tag pcl-lis">${esc(lista)}</span>`}${card ? `<span class="pcl-tag pcl-lis">Aposentadoria futura</span>` : ""}</div>
       <div class="pcl-dados">
       ${dado("CPF", cli.cpf ? `<span class="pcl-cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="Copiar o CPF">${esc(fmtCpf(cli.cpf))}</span>` : "sem CPF")}
       ${/* F1517 · a senha à vista; o clique nela copia (pedido do Paulo, 28.12.2026) */""}${dado("Senha do Meu INSS", `<button type="button" class="pcl-senha" data-pc="senha" title="Copiar a senha">…</button>`)}
@@ -15266,7 +15299,6 @@ async function pcliAcao(p, b, cli){
     repintaExt(k); pcliMontar(); return avisoDesfazer(`Atribuído a ${D.colPorId.get(para).nome.split(" ")[0]}`, async ()=>{ await u(); repintaExt(k); pcliMontar(); }, 30000); }
   if(a==="tqimp"){ const tq = _pcli.tq; await tqImportante(tq.casoId, tq.it.tc.id); return pcliMontar(); }
   if(a==="tqpara") return pcliAtribTarefa(b.dataset.id);
-  if(a==="lista"){ const k = p._it && p._it.k; if(!k || listaDe(k)===b.dataset.l) return; await moverCaso(k.id, b.dataset.l); if(clienteAberto===k.cliente_id) repintarFicha(); return pcliMontar(); }
   if(a==="resp"){ const box = p.querySelector(".pcl-rsp"); box.hidden = !box.hidden; b.setAttribute("aria-expanded", String(!box.hidden)); if(!box.hidden) box.querySelector("textarea").focus(); return; }
   if(a==="concluir") return pcliConcluir(p);
   if(a==="resp-anotar" || a==="resp-concluir") return pcliResponder(p, a==="resp-concluir");
@@ -65252,7 +65284,7 @@ async function moverPreCaso(cliId, casoId, estado, sug){
     // F1180 · a Futura com contribuição é marcada aqui, no desfecho: o plano de contribuições abre em seguida. A data vem
     // da análise; sem ela, a do card que o cliente já tem
     const v = await pedirPc("Encerrar como Futura", `<label>Data provável do direito <input type="date" data-pcm="data" value="${esc((sug||{}).data||(card && (dataDireitoDoCard(card)||{}).data)||p.data_direito||"")}" required></label>
-      <label>Contribuições <select data-pcm="contrib"><option value="">sem contribuições a fazer</option><option value="sim">com contribuições a fazer (abre o plano)</option></select></label>`, "Futura");
+      <label>Contribuições <select data-pcm="contrib"><option value="">sem contribuições a fazer</option><option value="sim"${(sug||{}).contrib ? " selected" : ""}>com contribuições a fazer (abre o plano)</option></select></label>`, "Futura");
     if(!v) return;
     muda = {fase:"encerrado", pre_caso:true, encerrado_em:antes.encerrado_em||new Date().toISOString(),
       precaso:{...sem(p), so_lembrete:true, ...(lid ? {lembrete_id:lid} : {}), data_direito:v.data,
@@ -70992,11 +71024,11 @@ async function arquivarFuturaPendente(cliId, casoId, motivo){
 // preenchida) e, marcada a contribuição, o plano abre em seguida. O card nasce quando a tarefa chega a 🙏 Aposentadorias
 // Futuras (até 31/12/2026, movida à mão no To Do; F602b) e mostra a data e a análise do pré-caso (pcDoCard); o
 // pré-caso que já veio de um card atualiza o card com a análise.
-async function futuraDoPc(cliId, casoId){
+async function futuraDoPc(cliId, casoId, contrib){
   const c = D.cliPorId.get(cliId), k = D.casoPorId.get(casoId); if(!c || !k) return;
   const a = analisesDaVez(c)[0] || null, b = baseDesfecho(c, a);
   // a análise vai ao card dentro do moverPreCaso, antes do aviso com o Desfazer (que ela não pode apagar)
-  const v = await moverPreCaso(cliId, casoId, "futuro", {data: b.data && b.data > hoje() ? b.data : "", analise_id: a ? a.id : null,
+  const v = await moverPreCaso(cliId, casoId, "futuro", {data: b.data && b.data > hoje() ? b.data : "", contrib, analise_id: a ? a.id : null,
     analise: a ? {id:a.id, especie:b.especie, data:b.data, fonte:b.fonte} : null});
   if(!v) return;
   const lid = (k.precaso||{}).lembrete_id;

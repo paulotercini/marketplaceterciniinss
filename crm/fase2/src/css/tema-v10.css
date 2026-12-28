@@ -4066,9 +4066,14 @@ html .timeline.tl-fixos .tl-pz-pill{color:var(--dk-fatal,var(--p-vermelho-19))}
 #pcli .pcl-nl .pcl-nome{flex:1;text-align:left}
 #pcli .pcl-acoes{flex:none;display:inline-flex;align-items:center;gap:6px} /* F676 · WhatsApp à esquerda do Abrir */
 #pcli .pcl-nome{background:none!important;border:0;padding:0;font:inherit;font-size:19px;font-weight:700;text-align:left;cursor:copy;color:var(--p-petroleo-14)!important}
-#pcli .pcl-tags{display:flex;gap:6px;margin-top:6px}
+#pcli .pcl-tags{display:flex;align-items:center;gap:6px;margin-top:6px}
 #pcli .pcl-tag{font-size:12px;font-weight:600;background:var(--p-ambar-3);border-radius:4px;padding:1px 6px}
 #pcli .pcl-lis{background:var(--p-petroleo-2);color:var(--p-petroleo-9)}
+/* F1525 · o selo da lista abre o menu de listas; no celular a área do toque passa do desenho do selo */
+#pcli .pcl-lisbt{border:0;font-family:inherit;line-height:inherit;min-height:0;cursor:pointer;display:inline-flex;align-items:center;gap:4px;position:relative}
+#pcli .pcl-lisbt:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+@media (hover:hover){#pcli .pcl-lisbt:hover{background:var(--p-petroleo-9);color:var(--branco)}}
+@media (pointer:coarse){#pcli .pcl-lisbt{padding:4px 10px}#pcli .pcl-lisbt::before{content:"";position:absolute;inset:-10px -6px}}
 #pcli .pcl-dados{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;margin-top:12px;border-top:1px solid var(--p-ambar-3)}
 #pcli .pcl-larga{grid-column:1/-1}
 #pcli .pcl-cop{cursor:copy}
@@ -5686,6 +5691,10 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-s
 .lc5-lugar.lc5-lista:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
 .lc5-seta{font-size:12px;opacity:.7}
 #menu-mover .mm-it.atual{font-weight:600}
+body:has(#pcli) #menu-mover{z-index:calc(var(--z-flutuante) + 50)}   /* F1525 · acima do painel do cliente, de onde ele abre */
+#menu-mover .mm-nota{margin-left:auto;padding-left:12px;font-size:12px;font-weight:400;color:var(--cinza)}
+#menu-mover .mm-it[aria-disabled]{color:var(--cinza);cursor:default}
+@media (pointer:coarse){html[data-tema] #menu-mover .mm-it{min-height:44px}}
 /* F1505 · pontos do PPP no gerador: a caixa marca o ponto, e os dois campos aparecem abaixo */
 .ppp-v{display:flex;flex-direction:column;gap:4px;padding:4px 0;border-top:1px solid var(--p-cinza-2)}
 .ppp-chk{display:flex;align-items:center;gap:6px;font-size:13px}
