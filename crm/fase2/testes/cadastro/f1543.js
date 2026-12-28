@@ -56,25 +56,25 @@ let ok = 0, tot = 0; const conf = (nome, v) => { tot++; if (v) ok++; console.log
   conf(`a exigência anterior à decisão não vira prazo (${r.join(" | ")})`, !r.includes("1:Exigência do INSS"));
   conf("a exigência em aberto continua", r.includes("3:Exigência do INSS"));
   conf("o MS já distribuído tira a linha do mandado de segurança", !r.includes("1:Mandado de segurança até") && r.includes("2:Mandado de segurança até"));
-  conf("o recurso do caso decidido continua (prazo real)", r.includes("1:Recurso ordinário") && r.includes("2:Recurso ordinário"));
+  conf("o MS distribuído tira também o recurso (F1541); o do caso 2 continua (prazo real)", !r.includes("1:Recurso ordinário") && r.includes("2:Recurso ordinário"));
   const ls = await linhas();
-  conf(`toda linha tem Concluir (${ls.filter(l => !l.ok).map(l => l.t).join(", ")})`, ls.length >= 4 && ls.every(l => l.ok));
-  // Concluir no recurso do caso 1
-  const rec = await p.evaluate(i => recorrerAte(D.casoPorId.get(i)), id(1));
+  conf(`toda linha tem Concluir (${ls.filter(l => !l.ok).map(l => l.t).join(", ")})`, ls.length >= 3 && ls.every(l => l.ok));
+  // Concluir no recurso do caso 2
+  const rec = await p.evaluate(i => recorrerAte(D.casoPorId.get(i)), id(2));
   await p.evaluate(i => { const j = _pzCli.findIndex(x => x.casoId === i && x.rotulo === "Recurso ordinário");
-    const li = [...document.querySelectorAll("#pz-cli .pzc-lin")].find(li => li.querySelector(".pzc-ok") && li.querySelector(".pzc-ok").getAttribute("onclick").includes(`pzDispensar('${i}','rec'`)); li.querySelector(".pzc-ok").click(); }, id(1));
+    const li = [...document.querySelectorAll("#pz-cli .pzc-lin")].find(li => li.querySelector(".pzc-ok") && li.querySelector(".pzc-ok").getAttribute("onclick").includes(`pzDispensar('${i}','rec'`)); li.querySelector(".pzc-ok").click(); }, id(2));
   await p.waitForTimeout(600);
-  const k1 = () => T.casos.find(x => x.id === id(1));
+  const k1 = () => T.casos.find(x => x.id === id(2));
   conf("o Concluir grava a dispensa no caso, com a data", ((k1().ronda || {}).pz_fora || {}).rec === rec);
   r = await rotulos();
-  conf("a linha do recurso sai dos lembretes", !r.includes("1:Recurso ordinário") && r.includes("2:Recurso ordinário"));
-  const nota = T.andamentos.find(a => a.caso_id === id(1) && /não se aplica/.test(a.texto || ""));
+  conf("a linha do recurso sai dos lembretes", !r.includes("2:Recurso ordinário") && r.includes("3:Exigência do INSS"));
+  const nota = T.andamentos.find(a => a.caso_id === id(2) && /não se aplica/.test(a.texto || ""));
   conf("o registro fica no caso, sem ir ao To Do", !!nota && nota.ao_todo === false);
   conf("o aviso tem Desfazer", /Desfazer/.test(await p.textContent("#aviso")));
   await p.evaluate(() => desfazerAgora());
   await p.waitForTimeout(600);
   r = await rotulos();
-  conf("Desfazer devolve a linha e apaga o registro", r.includes("1:Recurso ordinário") && !T.andamentos.some(a => a.caso_id === id(1) && /não se aplica/.test(a.texto || "")));
+  conf("Desfazer devolve a linha e apaga o registro", r.includes("2:Recurso ordinário") && !T.andamentos.some(a => a.caso_id === id(2) && /não se aplica/.test(a.texto || "")));
   // o painel do prazo tem Concluir também na linha do MS
   await p.evaluate(i => abrirPainelPrazo(_pzCli.findIndex(x => x.casoId === i && x.rotulo === "Mandado de segurança até"), "cli"), id(2));
   await p.waitForTimeout(300);

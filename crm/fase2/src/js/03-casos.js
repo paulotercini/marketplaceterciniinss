@@ -783,7 +783,7 @@ function dataRelativa(iso){
 // F1543 · a exigência cujo ato é anterior à decisão do pedido, ou à exigência já cumprida, não cobra mais: a coleta do PAT
 // a trazia de novo e ela virava prazo fatal falso (Paulo, 28.12.2026). O ato vem da descrição; sem ele, 30 dias antes do prazo
 function exigAberta(k){
-  if(!k || !k.exigencia_prazo) return false;
+  if(!k || !k.exigencia_prazo || exigenciaSuperada(k)) return false;
   const m = /ato de (\d{2})[./](\d{2})[./](\d{4})/.exec(k.exigencia_descricao||""), ato = m ? `${m[3]}-${m[2]}-${m[1]}` : somaDias(k.exigencia_prazo, -30);
   const cump = (k.ronda||{}).exig_cumprida;
   return !((k.decisao_em && ato<=k.decisao_em) || (cump && ato<=cump));
