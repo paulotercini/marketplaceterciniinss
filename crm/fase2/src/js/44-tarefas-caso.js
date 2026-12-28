@@ -136,7 +136,7 @@ function tqLinha(casoId, r, feita, pw){
   </div>`;
 }
 
-// F1519 · o lembrete automático da DCB no cartão (Paulo, 28.12.2026): calculado de casos.dcb, acompanha a data se ela mudar e some
+// F1520 · o lembrete automático da DCB no cartão (Paulo, 28.12.2026): calculado de casos.dcb, acompanha a data se ela mudar e some
 // com a prorrogação pedida. Com os 15 dias em curso vira prazo fatal, com fim na véspera da DCB. O clique leva à aba Lembretes
 function tqLembreteDcb(k){
   const pr = k && k.dcb && k.dcb>hoje() && prorrogarEm(k); if(!pr) return null;

@@ -5699,7 +5699,7 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-s
 .cal-ic:empty{display:none}
 /* F1511 · retificação do PPP: a conferência automática e o pedido no cartão do caso */
 .ppp-caso li.ruim{border-color:var(--p-vermelho-7);background:var(--p-vermelho-2)}
-/* F1519 · a DCB do benefício por incapacidade em vermelho (Paulo, 28.12.2026) */
+/* F1520 · a DCB do benefício por incapacidade em vermelho (Paulo, 28.12.2026) */
 html[data-tema] .linha-caso.linha-caso.linha-caso.linha-caso.linha-caso .lc-f.lc-dcb :is(.lc-k,.lc-num,.lc-jan){color:var(--vermelho);font-weight:600}
 </style>
 </head>

@@ -1066,11 +1066,11 @@ const DIAS_PRORROG = 15;
 // seguinte): não pede prorrogação, não acende alarme no caso, no Planejado nem no Meu Dia
 const dcbPassadaForaDoInss = k => !!k.dcb && k.dcb < hoje() && !["inss","escritorio"].includes(faseEfetiva(k));
 const prorrogarEm = k => (!k || !k.dcb || k.dcb_prorrogacao_pedida || k.fase==="encerrado" || dcbPassadaForaDoInss(k)) ? null
-  : (cru => {   // a data escrita à mão prevalece; a automática, inclusive a gravada antes do F1519, passa ao dia útil
+  : (cru => {   // a data escrita à mão prevalece; a automática, inclusive a gravada antes do F1520, passa ao dia útil
       if(k.dcb_prorrogar_em && k.dcb_prorrogar_em!==cru) return k.dcb_prorrogar_em;
       const util = proxDiaUtil(cru); return util<k.dcb ? util : cru;
     })(somaDias(k.dcb, -DIAS_PRORROG));
-// F1519 · o lembrete cai em dia útil (Paulo, 28.12.2026): 15 dias antes da DCB ou o dia útil SEGUINTE, porque a prorrogação só se
+// F1520 · o lembrete cai em dia útil (Paulo, 28.12.2026): 15 dias antes da DCB ou o dia útil SEGUINTE, porque a prorrogação só se
 // pede nos últimos 15 dias do benefício (IN 128/2022, art. 339, § 3º, redação da IN 212/2026) e o dia anterior ficaria fora deles
 const diaDoLembreteDcb = dcb => prorrogarEm({dcb, fase:"inss"});
 // a DCB em vermelho: benefício por incapacidade; no auxílio-acidente a DCB é a do auxílio que veio antes

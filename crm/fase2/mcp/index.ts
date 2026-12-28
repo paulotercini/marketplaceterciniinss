@@ -781,7 +781,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     }
     // DCB nova rearma o lembrete da prorrogação, como salvarDCB no app
     if ("dcb" in novo) {
-      novo.dcb_prorrogar_em = null;   // F1519 · vazio é o automático: o app calcula os 15 dias antes, em dia útil
+      novo.dcb_prorrogar_em = null;   // F1520 · vazio é o automático: o app calcula os 15 dias antes, em dia útil
       if (!("dcb_prorrogacao_pedida" in novo)) {
         novo.dcb_prorrogacao_pedida = false;
         if (k.dcb_prorrogacao_pedida) linhas.push(`${CAMPOS.dcb_prorrogacao_pedida}: sim → não (DCB nova)`);

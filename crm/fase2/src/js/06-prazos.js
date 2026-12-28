@@ -616,7 +616,7 @@ const SELOS_TODO = ["Prazo do Microsoft To Do", "Volta à fila"];
 // F1486 · a tarefa de anotação (título nulo) é a data de retorno do caso no CRM (F1170): conta como a do To Do, porque
 // cobre o "Concluir em" do mesmo dia (F1331) e, sem ela, a data sumia do Planejado e continuava vencida na lista
 const vencidaDoTodo = i => !!(i.t || i.l || (i.tc && !i.tc.titulo && !i.tc.concluida_em && !i.fatal) || (i.k && !i.tc && i.data===i.k.prazo && prazoDoTodo(i.k) && (!i.selo || SELOS_TODO.includes(i.selo) || i.fatal)));
-// F1519 · o lembrete da DCB aparece também na transição (Paulo, 28.12.2026); a data da linha das listas segue a do To Do (agendaPorCaso)
+// F1520 · o lembrete da DCB aparece também na transição (Paulo, 28.12.2026); a data da linha das listas segue a do To Do (agendaPorCaso)
 const noPlanejado = i => vencidaDoTodo(i) || !!i.lembDcb;
 const contaNoDia = (i, hj) => !PZ_SO_TODO || vencidaDoTodo(i) || ((i.ev || i.tc || i.lembDcb) && i.data===hj);   // F972 · na transição o Meu Dia é o do To Do; ficam a tarefa da equipe e o agendamento de hoje
 function itensAgenda(col){

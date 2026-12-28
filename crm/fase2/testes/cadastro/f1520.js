@@ -1,4 +1,4 @@
-// F1519 · a DCB do benefício por incapacidade em vermelho e o lembrete da prorrogação, 15 dias antes, em dia útil
+// F1520 · a DCB do benefício por incapacidade em vermelho e o lembrete da prorrogação, 15 dias antes, em dia útil
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const { FIX, SESSAO, CLI_CHEIO } = require("./fixturas");
@@ -37,7 +37,7 @@ Object.assign(FIX.casos[0], { titulo: "Auxílio por incapacidade temporária", b
   conf("a data escrita à mão prevalece", await p.evaluate(k => prorrogarEm({ ...D.casoPorId.get(k), dcb_prorrogar_em: hoje() }) === hoje(), K));
   const l1 = await linha();
   conf("o lembrete está no cartão Prazos e tarefas", l1 && l1.includes(`Pedir a prorrogação (DCB ${br(dia(n))})`) && /Lembrete/.test(l1) && l1.startsWith(seg.slice(8)), l1);
-  await p.screenshot({ path: path.join(__dirname, "f1519.png") });
+  await p.screenshot({ path: path.join(__dirname, "f1520.png") });
   await p.click(`[data-tq="dcb-${K}"]`); await p.waitForTimeout(500);
   conf("o clique abre a aba com o lembrete e o ✔ Pedida", /Pedir a prorrogação/i.test(await p.locator("#pz-cli").innerText().catch(() => "")), await p.locator("#pz-cli").innerText().catch(e => e.message));
   await p.evaluate(() => irPara("agenda")).catch(() => {});

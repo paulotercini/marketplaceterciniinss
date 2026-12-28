@@ -8796,7 +8796,7 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-s
 .cal-ic:empty{display:none}
 /* F1511 · retificação do PPP: a conferência automática e o pedido no cartão do caso */
 .ppp-caso li.ruim{border-color:var(--p-vermelho-7);background:var(--p-vermelho-2)}
-/* F1519 · a DCB do benefício por incapacidade em vermelho (Paulo, 28.12.2026) */
+/* F1520 · a DCB do benefício por incapacidade em vermelho (Paulo, 28.12.2026) */
 html[data-tema] .linha-caso.linha-caso.linha-caso.linha-caso.linha-caso .lc-f.lc-dcb :is(.lc-k,.lc-num,.lc-jan){color:var(--vermelho);font-weight:600}
 </style>
 </head>
@@ -18820,7 +18820,7 @@ const SELOS_TODO = ["Prazo do Microsoft To Do", "Volta à fila"];
 // F1486 · a tarefa de anotação (título nulo) é a data de retorno do caso no CRM (F1170): conta como a do To Do, porque
 // cobre o "Concluir em" do mesmo dia (F1331) e, sem ela, a data sumia do Planejado e continuava vencida na lista
 const vencidaDoTodo = i => !!(i.t || i.l || (i.tc && !i.tc.titulo && !i.tc.concluida_em && !i.fatal) || (i.k && !i.tc && i.data===i.k.prazo && prazoDoTodo(i.k) && (!i.selo || SELOS_TODO.includes(i.selo) || i.fatal)));
-// F1519 · o lembrete da DCB aparece também na transição (Paulo, 28.12.2026); a data da linha das listas segue a do To Do (agendaPorCaso)
+// F1520 · o lembrete da DCB aparece também na transição (Paulo, 28.12.2026); a data da linha das listas segue a do To Do (agendaPorCaso)
 const noPlanejado = i => vencidaDoTodo(i) || !!i.lembDcb;
 const contaNoDia = (i, hj) => !PZ_SO_TODO || vencidaDoTodo(i) || ((i.ev || i.tc || i.lembDcb) && i.data===hj);   // F972 · na transição o Meu Dia é o do To Do; ficam a tarefa da equipe e o agendamento de hoje
 function itensAgenda(col){
@@ -58067,11 +58067,11 @@ const DIAS_PRORROG = 15;
 // seguinte): não pede prorrogação, não acende alarme no caso, no Planejado nem no Meu Dia
 const dcbPassadaForaDoInss = k => !!k.dcb && k.dcb < hoje() && !["inss","escritorio"].includes(faseEfetiva(k));
 const prorrogarEm = k => (!k || !k.dcb || k.dcb_prorrogacao_pedida || k.fase==="encerrado" || dcbPassadaForaDoInss(k)) ? null
-  : (cru => {   // a data escrita à mão prevalece; a automática, inclusive a gravada antes do F1519, passa ao dia útil
+  : (cru => {   // a data escrita à mão prevalece; a automática, inclusive a gravada antes do F1520, passa ao dia útil
       if(k.dcb_prorrogar_em && k.dcb_prorrogar_em!==cru) return k.dcb_prorrogar_em;
       const util = proxDiaUtil(cru); return util<k.dcb ? util : cru;
     })(somaDias(k.dcb, -DIAS_PRORROG));
-// F1519 · o lembrete cai em dia útil (Paulo, 28.12.2026): 15 dias antes da DCB ou o dia útil SEGUINTE, porque a prorrogação só se
+// F1520 · o lembrete cai em dia útil (Paulo, 28.12.2026): 15 dias antes da DCB ou o dia útil SEGUINTE, porque a prorrogação só se
 // pede nos últimos 15 dias do benefício (IN 128/2022, art. 339, § 3º, redação da IN 212/2026) e o dia anterior ficaria fora deles
 const diaDoLembreteDcb = dcb => prorrogarEm({dcb, fase:"inss"});
 // a DCB em vermelho: benefício por incapacidade; no auxílio-acidente a DCB é a do auxílio que veio antes
@@ -70053,7 +70053,7 @@ function tqLinha(casoId, r, feita, pw){
   </div>`;
 }
 
-// F1519 · o lembrete automático da DCB no cartão (Paulo, 28.12.2026): calculado de casos.dcb, acompanha a data se ela mudar e some
+// F1520 · o lembrete automático da DCB no cartão (Paulo, 28.12.2026): calculado de casos.dcb, acompanha a data se ela mudar e some
 // com a prorrogação pedida. Com os 15 dias em curso vira prazo fatal, com fim na véspera da DCB. O clique leva à aba Lembretes
 function tqLembreteDcb(k){
   const pr = k && k.dcb && k.dcb>hoje() && prorrogarEm(k); if(!pr) return null;
