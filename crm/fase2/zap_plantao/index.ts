@@ -695,6 +695,30 @@ export function respostaFalarAdvogado(texto: string, advogado: string | null, ad
     `Se for urgente, ligue para o telefone fixo do escritório, (16) 3242-2908, ou, se preferir, posso transferir a conversa para a equipe do escritório.` };
 }
 
+// F1537 · no recesso, o cliente que pergunta sobre o processo recebe a data de retorno do escritório (Paulo, 28.12.2026)
+export function retornoRecesso(agora: Date, f: Fechamento | null): string | null {
+  const hoje = agora.toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+  if (!f?.desde || !f.ate || hoje < f.desde || hoje > f.ate) return null;
+  let d = f.ate;
+  do d = new Date(Date.parse(d + "T00:00:00Z") + 864e5).toISOString().slice(0, 10); while (!diaUtil(d, f));
+  return `${d.slice(8)}/${d.slice(5, 7)}`;
+}
+const RX_PROC_ASSUNTO = /\bprocesso|\ba[cç][aã]o\b|\brecurso|senten[cç]a|\batrasados\b|precat[oó]rio|\brpv\b|\bandamento|\bmeu (caso|pedido|benef[ií]cio|aux[ií]lio|loas|bpc)|\bminha (causa|aposentadoria|pens[aã]o)|justi[cç]a|\bjuiz|\bnovidade/i;
+const RX_PROC_PERGUNTA = /\?|\bcomo (est[aá]|anda|vai|ficou|t[aá])|novidade|not[ií]cia|andamento|\bquando\b|\b(quer(o|ia)|gostaria|preciso|pode\w*)\b.{0,30}\b(saber|falar|conversar|ver|tirar|informa)|viu se|d[uú]vida|j[aá] (saiu|foi|tem)/i;
+// perícia, agenda, documentos, benefício cortado, número do processo, golpe e caso novo seguem o atendimento de sempre
+const RX_PROC_FORA = /per[ií]cia|audi[eê]ncia|agend|\bmarcar|hor[aá]rio|atendimento|\bconsulta\b|golpe|falso advogado|\bpix\b|cort(ad|ou|aram)|cess(ad|ou)|suspens|suspend|bloque|senha|document|n[uú]mero d|entrar com|dar entrada|urgente|urg[eê]ncia/i;
+export function perguntaProcesso(msgs: Msg[] = []): boolean {
+  const bloco: string[] = [];
+  for (const m of [...msgs].reverse()) { if (m.direcao !== "entrada") break; if (!m.encaminhada && m.texto) bloco.unshift(String(m.texto)); }
+  const t = bloco.join("\n");
+  // relato longo (áudio transcrito) traz outros assuntos: segue o atendimento de sempre
+  return t.length <= 400 && RX_PROC_ASSUNTO.test(t) && RX_PROC_PERGUNTA.test(t) && !RX_PROC_FORA.test(t);
+}
+// a resposta sai uma vez na conversa; a pergunta seguinte vai à equipe sem repetir o texto
+export const respostaRecesso = (dia: string, msgs: Msg[] = []) =>
+  msgs.some((m) => m.direcao === "saida" && /está em recesso e retorna/.test(m.texto || "")) ? ""
+    : `O escritório está em recesso e retorna no dia ${dia}. A sua pergunta sobre o processo foi registrada e será respondida a partir dessa data.`;
+
 // W1 (auditoria 14.12.2026): no máximo 3 respostas da IA em 10 minutos na conversa; a 4ª vai à equipe sem texto
 export const iaNoLimite = (ms: Msg[], agora = Date.now()) =>
   (ms || []).filter((m) => m.direcao === "saida" && m.por_bot && agora - Date.parse(m.momento) < 10 * 60e3).length >= 3;
@@ -1209,7 +1233,9 @@ function base64(u: Uint8Array) {
 // na dúvida (sem imagem legível, falha do modelo), vale a imagem relacionada e a conversa segue como antes
 async function temAgendada(conversa: string) {
   const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
-  const r = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&status=eq.agendada&select=id&limit=1`, { headers: h })).json();
+  const r = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&status=eq.agendada` +
+    // F1537 · o alerta do golpe programado em lote não cala a IA
+    `&or=(texto.is.null,texto.not.ilike.*falso%20advogado*)&select=id&limit=1`, { headers: h })).json();
   return Array.isArray(r) && r.length > 0;
 }
 // F891 · a última mensagem da conversa (lida agora, não do contexto) é do escritório
@@ -2717,7 +2743,12 @@ if (typeof Deno !== "undefined") {
       if (x.parceiro) r = { ...r, resposta: semCanalDecidido(String(r.resposta || "")) };
       if (caiNoF893(acao, r, x)) r = { ...r, resposta: "" };
       // F1020 · pedido de falar com o advogado: resposta fixa conforme o expediente e aviso ao advogado (nunca o silêncio do F893)
-      const fa = ultimaEnt?.tipo === "texto" && pedeAdvogado(ultimaEnt.texto) && !ehGolpe({ ...r, acao }, x.mensagens)
+      const golpeAgora = ehGolpe({ ...r, acao }, x.mensagens);
+      // F1537 · só a cliente do escritório e sem urgência; vale antes do pedido de falar com o advogado
+      const recesso = x.cliente && !x.remarcar && !golpeAgora && r.urgente !== true && perguntaProcesso(x.mensagens)
+        ? retornoRecesso(new Date(), await lerFechamento()) : null;
+      if (recesso) { acao = "equipe"; r = { ...r, resposta: respostaRecesso(recesso, x.mensagens), assunto: "pergunta sobre o processo no recesso" }; }
+      const fa = !recesso && ultimaEnt?.tipo === "texto" && pedeAdvogado(ultimaEnt.texto) && !golpeAgora
         ? respostaFalarAdvogado(String(ultimaEnt.texto), x.advogado, x.advogados || [], new Date(), await lerFechamento()) : null;
       if (fa) { acao = "equipe"; r = { ...r, resposta: fa.resposta, advogado: fa.assinatura, assunto: r.assunto || "pediu para falar com o advogado" }; }
       // F521 · o golpe sempre recebe resposta, também na conversa assumida e com o atendente Offline
