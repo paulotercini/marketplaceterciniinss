@@ -8507,7 +8507,7 @@ html[data-tema] .anots .an-imp:is(button,span,#z):has(+.an-mais){margin-right:0}
 .anots .an-campo input{flex:1;min-width:0;height:32px;margin:0;padding:0;border:0;outline:0;background:none;box-shadow:none;font:inherit;font-size:13px;color:var(--texto)}
 .an-cb{display:flex;gap:4px}
 .an-ac{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:12px}.an-ac button{padding:0 10px}.an-ac .an-bt{margin-left:auto}
-.an-reag{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:8px}#pcli .an-reag .mcal,.an-reag .mcal{display:block;flex:1 0 100%;max-width:320px}.anots .an-reag .mcal-g button{min-width:0}
+.an-reag{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:8px}.an-reag-bts{display:flex;gap:4px;flex-wrap:wrap}.an-tq.an-atr{margin:4px 0;padding:0;border:0;background:none}.an-atr .an-m{flex-wrap:wrap}#pcli .an-reag .mcal,.an-reag .mcal{display:block;flex:1 0 100%;max-width:320px}.anots .an-reag .mcal-g button{min-width:0}
 .an-quem{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.an-campo:has(.an-rq){flex-wrap:wrap}.an-rq{flex:1 1 100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0;font-size:12px;color:var(--cinza)}:is(.an-quem,.an-rq) button{width:32px;height:32px;border:0;border-radius:8px;background:var(--p-cinza-2);color:var(--p-cinza-23);font-size:13px;font-weight:600;cursor:pointer}
 /* tarefa concluída e registro automático: uma linha cinza que abre no clique */
 .anots :is(.an-hist,.an-auto,.an-autos)>summary{display:flex;align-items:center;gap:8px;min-height:32px;list-style:none;cursor:pointer;font-size:12px;color:var(--cinza)}
@@ -8829,7 +8829,7 @@ html[data-tema] .linha-caso.linha-caso.linha-caso.linha-caso.linha-caso .lc-f.lc
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.28</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.29</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -72677,14 +72677,20 @@ function anTarefaAberta(t, n, o, comTexto){
   const it = (a, r) => `<button type="button" class="tl-mais-it" role="menuitem" data-a="${a}">${r}</button>`;
   const ea = comTexto && !n.row.fixa, imp = !!t.r.importante || (ea && anMarcada(n));
   const its = (fatalSolta || t.todo ? [] : [it("tq-abrir", "Abrir")]).concat(ea ? anItens(n, true) : []);
+  const quem = g && k ? `<div class="an-quem" role="group" aria-label="Atribuir a"${_anQuem.has(t.id) ? "" : " hidden"}>${pessoasQueFazem().map(c=>{ const on = t.para.includes(c.id);
+      return `<button type="button" data-a="para" data-p="${c.id}" aria-pressed="${on}" aria-label="${esc(anPes(c.id).nome)}" title="${esc(anPes(c.id).nome)}"${on ? ` style="background:${esc(c.cor)};color:${anLum(c.cor)>.21 ? "#1b1f27" : "#fff"}"` : ""}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div>` : "";
+  const reag = nd ? `<div class="an-reag" data-p="${esc(t.prazo||"")}"${_anReag.has(t.id) ? "" : " hidden"}><div class="an-reag-bts">${[["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+7 dias", maisDias(7)]].map(([r, d])=>anBt("data", r, "", ` data-d="${d}" title="${fmtBarra(d)}"`)).join("")}</div>${_anReag.has(t.id) ? miniCal(hoje(), t.prazo) : ""}</div>` : "";
+  const alterar = g && k ? anBt("quem", "Alterar", "an-lk", ` aria-expanded="${_anQuem.has(t.id)}" aria-label="Alterar a atribuição"`) : "";
+  // F1524 · To Do sem data = tarefa encerrada (Paulo, 14.12.2026): uma linha, sem cartão; o calendário abre apenas no Definir prazo (Paulo, 28.12.2026: "Está confuso")
+  if(t.sem) return `<div class="an-tq an-atr" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}" data-id="${esc(n.row.fixa ? "" : n.id)}">
+    <div class="an-m">Tarefa encerrada no To Do.</div><div class="an-m">Atribuído a: ${avs || "ninguém"}${alterar}${nd ? `<span aria-hidden="true">·</span>${anBt("reagendar", "Definir prazo", "an-lk", ` aria-expanded="${_anReag.has(t.id)}"`)}` : ""}</div>${quem}${reag}</div>`;
   return `<div class="an-tq ${cor}" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}" data-id="${esc(n.row.fixa ? "" : n.id)}">
     <div class="an-tqr"><span>${t.fatal ? "Prazo fatal" : t.sem ? "Atribuição" : cor==="venc" ? "Tarefa vencida" : "Tarefa aberta"}${t.r.papel==="revisa" ? " · Revisão" : t.todo ? " · To Do" : ""}</span>${ea ? anEst(n, imp) : anEstBt(imp, g && !fatalSolta && !t.todo ? `data-a="tq-imp"` : "")}${its.some(Boolean) ? anPontos(its, "tarefa") : ""}</div>
     ${t.todo && !t.sem && !n.row.fixa ? `<div class="an-m">Veio do To Do. Leia todas as anotações.</div>` : ""}${fs[0] ? anFala(fs[0], "an-t") : ""}
-    <div class="an-m">Atribuída a: ${avs || "ninguém"}${g && k ? anBt("quem", "Alterar", "an-lk", ` aria-expanded="${_anQuem.has(t.id)}" aria-label="Alterar a atribuição"`) : ""}<span aria-hidden="true">·</span><span class="an-pz">${esc(anPrazo(t))}</span></div>
-    ${g && k ? `<div class="an-quem" role="group" aria-label="Atribuir a"${_anQuem.has(t.id) ? "" : " hidden"}>${pessoasQueFazem().map(c=>{ const on = t.para.includes(c.id);
-      return `<button type="button" data-a="para" data-p="${c.id}" aria-pressed="${on}" aria-label="${esc(anPes(c.id).nome)}" title="${esc(anPes(c.id).nome)}"${on ? ` style="background:${esc(c.cor)};color:${anLum(c.cor)>.21 ? "#1b1f27" : "#fff"}"` : ""}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div>` : ""}
+    <div class="an-m">Atribuída a: ${avs || "ninguém"}${alterar}<span aria-hidden="true">·</span><span class="an-pz">${esc(anPrazo(t))}</span></div>
+    ${quem}
     ${anConversa(resto.concat(t.resps), n.em, o)}
-    ${nd ? `<div class="an-reag" data-p="${esc(t.prazo||"")}"${_anReag.has(t.id) ? "" : " hidden"}>${[["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+7 dias", maisDias(7)]].map(([r, d])=>anBt("data", r, "", ` data-d="${d}" title="${fmtBarra(d)}"`)).join("")}${_anReag.has(t.id) ? miniCal(hoje(), t.prazo) : ""}</div>` : ""}
+    ${reag}
     ${g && !t.sem ? anCampo(ch, o, false, !!k) : ""}
     ${g ? `<div class="an-ac">${nd ? anBt("reagendar", t.sem ? "Definir prazo" : "Reagendar", "", ` aria-expanded="${_anReag.has(t.id)}"`) : ""}${t.sem ? "" : anBt("responder", "Responder", "", _anRas.has(ch) ? " hidden" : "")}${conclui ? anBt("concluir", t.fatal ? "Cumprido" : "Concluir", "an-bt") : ""}</div>` : ""}
   </div>`;
