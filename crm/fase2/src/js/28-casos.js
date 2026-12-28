@@ -18,14 +18,19 @@ function lcNumeros(k){
       `<span id="lcnb-nb-${k.id}">${k.nb?lcCop(fmtNb(k.nb),"NB"):""}<button class="lapis" title="trocar ou apagar o NB principal" onclick="editarFato('${k.id}','nb','lcnb')">✎</button></span>`,
       ...nbs.filter(n=>n!==String(k.nb||"").trim()).map(n=>lcCop(fmtNb(n),"NB"))],
     `lcNovoNb('${k.id}')`, "acrescentar outro NB"));
-  if(nups.length) partes.push(linha("E-SisREC", nups.map(n=>lcCop(formatarNup(n),"Número do recurso")), `lcNovoNup('${k.id}')`, "acrescentar outro recurso"));
+  // F1527 · cada recurso e cada processo se move a outro caso ou se retira deste ali mesmo, com Desfazer e marca que a coleta respeita
+  const lcCor = (aba, d, nome) => typeof podeExcluir==="function" && podeExcluir() ? (corPodeLevar(k)
+      ? `<button class="lapis" onclick="corMover('${k.id}','${aba}','${d}')" title="levar ${esc(nome)} a outro caso deste cliente" aria-label="mover ${esc(nome)} a outro caso">⇄</button>` : "")
+    + `<button class="lapis" onclick="corRetirar('${k.id}','${aba}','${d}')" title="retirar ${esc(nome)} deste caso (não é dele)" aria-label="retirar ${esc(nome)} deste caso">✕</button>` : "";
+  if(nups.length) partes.push(linha("E-SisREC", nups.map(n=>`<span class="lc-f">${lcCop(formatarNup(n),"Número do recurso")}${lcCor("crps", soDig(n), "o recurso "+formatarNup(n))}</span>`), `lcNovoNup('${k.id}')`, "acrescentar outro recurso"));
   if(procs.length) partes.push(linha("Judicial", [
       ...procs.map(p=>`<span class="lc-f">${lcCop(fmtProc(p.numero),"Número do processo")}${
         (p.principal&&procs.length>1)?`<span class="lc-papel">principal</span>`:""}${
         p.nosso?"":`<span class="lc-papel">só acompanho</span>`}${
         (par&&soDig(par.numero)===soDig(p.numero))?`<span class="lc-papel ins" title="mandado de segurança que corre em paralelo, para destravar o recurso">MS · instrumental</span>`
         : p.papel==="ms"?`<span class="lc-papel ins" title="mandado de segurança">MS</span>`
-        : p.papel==="cumprimento"?`<span class="lc-papel" title="cumprimento de sentença, RPV ou precatório">Cumprimento</span>`:""}</span>`),
+        : p.papel==="cumprimento"?`<span class="lc-papel" title="cumprimento de sentença, RPV ou precatório">Cumprimento</span>`:""}${
+        lcCor("cnj", soDig(p.numero), "o processo "+fmtProc(p.numero))}</span>`),
       j&&j.rito?`<span class="lc-papel">${esc(j.rito)}</span>`:"",
       j&&j.orgao?`<span class="lc-vazio" title="${esc(tituloOrgao(j.orgao)||j.orgao)}">${esc(String(tituloOrgao(j.orgao)||j.orgao).split(" - ")[0])}</span>`:"",
       botoesPjeDoCaso(k, "btn-mini", ' style="text-decoration:none"')
@@ -488,7 +493,8 @@ function linhaCaso(k, ia=""){
         <button class="lapis" title="trocar a espécie ou o pedido deste caso" aria-label="trocar a espécie ou o pedido deste caso" onclick="escolherEspecie('${k.id}')">✎</button></div>`}
         <div class="lc-cab"><b class="lc-ben ${(k.especie||k.beneficio||tituloProprio(k))?"":"lc-vazio"}" title="${esc(k.especie?`${k.especie} · `:"")}${esc((k.especie||k.beneficio) ? tituloCaso(k) : tituloProprio(k) || tituloCaso(k))}. Clique na canetinha para trocar">${
           !prev ? esc(tituloProprio(k) || `Caso ${AREAS[areaDe(k)].toLowerCase()}`) : (k.especie||k.beneficio) ? esc(tituloCaso(k)) : tituloProprio(k) ? esc(tituloProprio(k)) : "definir o pedido"}</b></div>
-        ${k.fase!=="encerrado" && !ehPreCaso(k) ? `<button type="button" class="lc5-lugar lc5-lista" aria-haspopup="menu" onclick="menuLista(event,'${k.id}')" title="${esc(dica ? `lista: ${dica}. ` : "")}Clique para trocar de lista">${prev ? `Fase atual: <b>${esc(fasesAtivas(k, lugar))}</b>` : esc(lugar)}<span class="lc5-seta" aria-hidden="true">▾</span></button>` /* F1494 · a Fase atual troca de lista (Paulo, 26.12.2026) */
+        ${ehPreCaso(k) && podeAtender() ? `<button type="button" class="lc5-lugar lc5-lista" onclick="moverPreCaso('${k.cliente_id}','${k.id}','caso')" title="Requerido: o benefício foi requerido e o pré-caso vira caso na fase escolhida (INSS, Conselho de Recursos ou Judicial)">Fase atual: <b>Em formação</b><span class="lc5-seta" aria-hidden="true">▾</span></button>` /* F1526 */
+          : k.fase!=="encerrado" && !ehPreCaso(k) ? `<button type="button" class="lc5-lugar lc5-lista" aria-haspopup="menu" onclick="menuLista(event,'${k.id}')" title="${esc(dica ? `lista: ${dica}. ` : "")}Clique para trocar de lista">${prev ? `Fase atual: <b>${esc(fasesAtivas(k, lugar))}</b>` : esc(lugar)}<span class="lc5-seta" aria-hidden="true">▾</span></button>` /* F1494 · a Fase atual troca de lista (Paulo, 26.12.2026) */
           : `<span class="lc5-lugar" title="${esc(dica ? `lista: ${dica}` : "onde o caso está agora")}">${prev ? `Fase atual: <b>${esc(fasesAtivas(k, lugar))}</b>` : esc(lugar)}</span>`}
         ${/* F1099 · Gestão do caso no canto direito do cartão, abre números, gestão e ações (pedido do Paulo, 05.12.2026) */""}<button type="button" class="lc-mais lc-dobra lc-gestao-bt" onclick="lcAbrir('${k.id}',${n?0:2})" aria-expanded="${n?"true":"false"}"
           title="${n?"fechar a gestão do caso":"tramitação, números do caso (NB, e-Sisrec, processo judicial), gestão, ações e cadastro"}"><span>Gestão do caso</span>${setaAlca(!n)}</button>
@@ -510,7 +516,7 @@ function linhaCaso(k, ia=""){
       ${!prev ? lcGradeArea(k) : `${k.fase==="encerrado" && !k.der ? "" : `<span class="lc-f"><span class="lc-k">DER</span>${k.der
         ? `<span class="cop lc-num" data-cop="${fmtBarra(k.der)}" data-cop-msg="DER copiada" title="clique para copiar${esc(fonteQuadro(k,"der"))}">${fmtBarra(k.der)}</span>`
         : `<span class="lc-vazio">a informar</span>`}<button class="lapis" title="alterar a DER" onclick="editarFato('${k.id}','der')">✎</button></span>`}
-      ${/* F1104 · no alto, apenas as datas principais; NB, protocolo, fila, atrasados e etapa ficam na Gestão do caso (pedido do Paulo, 06.12.2026) */""}${k.ajuizado_em ? lcCampo(k,"?ajuizado_em").replace(">Distribuído em<",">Ajuizamento<") : ""}
+      ${/* F1104 · no alto, apenas as datas principais; NB, protocolo, fila, atrasados e etapa ficam na Gestão do caso (pedido do Paulo, 06.12.2026) */""}${k.ajuizado_em && !ehPreCaso(k) /* F1526 · pré-caso não foi ajuizado */ ? lcCampo(k,"?ajuizado_em").replace(">Distribuído em<",">Ajuizamento<") : ""}
       ${camposEssenciais(k).filter(c=>(FATOS[soCampo(c)]||{}).tipo==="data" && soCampo(c)!=="ajuizado_em").map(c=>lcCampo(k,c)).join("")}
       ${datasOutras(k).filter(d=>datasCartao(k).includes(d.id)).map(d=>lcCampoOutra(k,d)).join("")}
       ${n ? avisoQuadro(k) : (q=>q ? `<button type="button" class="chip lc-conferir" onclick="lcAbrir('${k.id}',2)" title="há dado do caso a conferir: abre a Gestão do caso com Aceitar, Apagar ou Manter">conferir</button>` : "")(avisoQuadro(k))}

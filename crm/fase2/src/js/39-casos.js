@@ -319,6 +319,13 @@ async function gerarCasoDoPre(cliId, pcId){
   if(num && pc.inicio==="judicial") Object.assign(base, {processo:fmtProc(num), processos:[{numero:fmtProc(num), nosso:true, acompanhar:true}]});
   else if(num && pc.inicio==="conselho") base.crps_nups = [...new Set([...((linha0||{}).crps_nups||[]), num])];
   else if(num) base.protocolos = [...new Set([...((linha0||{}).protocolos||[]), num])];
+  // F1526 · a data do requerimento vira a DER; o processo judicial de OUTRO caso do cliente, lido da tarefa do To Do, não passa ao caso administrativo
+  if(pc.der && pc.inicio!=="judicial") base.der = pc.der;
+  const dono = linha0 && pc.inicio && pc.inicio!=="judicial" && linha0.processo
+    && (D.casosDoCliente.get(cliId)||[]).find(x=>x.id!==linha0.id && soDig(x.processo||"")===soDig(linha0.processo));
+  // F1527 · a marca "mov:proc" impede a sincronização do To Do de devolver o processo a este caso
+  if(dono) Object.assign(base, {processo:null, processos:[], ajuizado_em:null,
+    arquivados:{...(linha0.arquivados||{}), [`mov:proc:${soDig(linha0.processo)}`]:{para:dono.id, por:eu.id, em:new Date().toISOString()}}});
   // F226 · o pré-caso que já é linha de casos VIRA o caso (a mesma linha, com o
   // que ela já tem); o que ainda morava só no cadastro nasce como antes
   const linha = pc.caso_id && D.casoPorId.get(pc.caso_id);

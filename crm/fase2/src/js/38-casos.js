@@ -1074,6 +1074,9 @@ async function marcarAssinadoPc(casoId, qual, on){
   try { await patchCaso(casoId, {precaso}); k.precaso = precaso; } catch(e){ aviso("Não gravei: " + (e.message||e)); }
   repintarFicha();
 }
+// F1526 · o benefício já foi requerido (no INSS, no Conselho de Recursos ou na Justiça): o pré-caso vira caso na fase escolhida,
+// com a data e o número do pedido, sem exigir as caixas de procuração e contrato, que o requerimento já pressupõe (Paulo, 28.12.2026)
+const btRequerido = k => ehPreCaso(k) && podeAtender() ? `<button type="button" class="btn-mini" onclick="moverPreCaso('${k.cliente_id}','${k.id}','caso')" title="o benefício já foi requerido: o pré-caso vira caso na fase escolhida (INSS, Conselho de Recursos ou Judicial), com a data e o número do pedido; a tarefa do To Do acompanha e há Desfazer">Requerido<span class="sr-only">: o pré-caso vira caso</span></button>` : "";
 function gerarCasoDoQuadro(cliId, casoId){
   const as = ((D.casoPorId.get(casoId)||{}).precaso||{}).assinados||{};
   if(!(as.proc && as.contr)) return aviso("Marque a procuração e o contrato assinados antes de gerar o caso");
@@ -1293,7 +1296,8 @@ function pedirPc(titulo, corpo, ok, cls){
 // F1180 · sug: a data do direito e a análise que o desfecho Futura já conhece; devolve o que foi escolhido (falso se cancelou)
 async function moverPreCaso(cliId, casoId, estado, sug){
   const k = D.casoPorId.get(casoId); if(!k || !podeAtender()) return;
-  const antes = {fase:k.fase, pre_caso:k.pre_caso, precaso:k.precaso||{}, mover_para:k.mover_para||null, encerrado_em:k.encerrado_em||null};
+  const antes = {fase:k.fase, pre_caso:k.pre_caso, precaso:k.precaso||{}, mover_para:k.mover_para||null, encerrado_em:k.encerrado_em||null,
+    ...(estado==="caso" ? {der:k.der||null, protocolos:k.protocolos||[], processo:k.processo||null, processos:k.processos||[], ajuizado_em:k.ajuizado_em||null, crps_nups:k.crps_nups||[], etapa:k.etapa||null, origem_lista:k.origem_lista||null, arquivados:k.arquivados||{}} : {})};   // F1526
   const p = {...antes.precaso}, sem = o => { const n = {...o}; delete n.so_lembrete; delete n.lembrete_id; delete n.arquivo; return n; };
   // o Desfazer que devolve a Orientação ou a Futura volta à aba da etapa
   let voltar = async () => { try{ await patchCaso(casoId, antes); }catch(e){ aviso("Não desfiz — tente de novo"); return false; }
@@ -1394,14 +1398,15 @@ async function moverPreCaso(cliId, casoId, estado, sug){
   } else if(estado==="caso"){
     const v = await pedirPc("Criar o caso", `<label>Início <select data-pcm="inicio">${Object.keys(INICIO_FASE).map(x=>
         `<option value="${x}"${x===(sug||{}).inicio ? " selected" : ""}>${{inss:"INSS",conselho:"Conselho de Recursos",judicial:"Judicial"}[x]}</option>`).join("")}</select></label>
-      <label>Número <input type="text" data-pcm="numero" placeholder="${esc(ROT_NUM_INICIO[(sug||{}).inicio]||ROT_NUM_INICIO.inss)}"></label>`, "Criar");
+      <label>Número <input type="text" data-pcm="numero" placeholder="${esc(ROT_NUM_INICIO[(sug||{}).inicio] || ROT_NUM_INICIO.inss)}"></label>
+      <label>Data do requerimento <input type="date" data-pcm="der" value="${hoje()}"></label>`, "Criar");   // F1526
     if(!v) return;
     if(p.so_lembrete || p.arquivo || k.fase!=="escritorio"){
       const ativo = {fase:"escritorio", pre_caso:true, encerrado_em:null, precaso:sem(p)};
       await patchCaso(casoId, ativo); Object.assign(k, ativo);
     }
     const pcId = (k.precaso||{}).id || k.id;
-    await mudarPreCasoCampos(cliId, pcId, x=>{ x.inicio = v.inicio; x.numero = v.numero; x.via = v.inicio==="judicial" ? "jud" : "adm"; });
+    await mudarPreCasoCampos(cliId, pcId, x=>{ x.inicio = v.inicio; x.numero = v.numero; x.via = v.inicio==="judicial" ? "jud" : "adm"; x.der = v.der || null; });
     await gerarCasoDoPre(cliId, pcId);
     if(k.pre_caso) return;   // o gerarCasoDoPre recusou (espécie ou via a definir) e já avisou
     avisoDesfazer("Caso gerado do pré-caso", voltar, 30000);

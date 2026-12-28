@@ -193,7 +193,7 @@ function camposIndicar(c){
     if(!campos.situacao) return {erro: "Escolha a situação", campo: "ia-c-sit"};
     base = `Informar a situação do pedido: ${campos.situacao}.`;
   } else if(tipo==="documento"){
-    // F1523 · o documento pode vir no campo próprio ou no texto; o que está nos dois não se repete
+    // F1526 · o documento pode vir no campo próprio ou no texto; o que está nos dois não se repete
     const doc = v("ia-c-doc"), resto = livre.replace(/^Pedir ao cliente o documento:\s*/, "");
     if(!doc && !resto) return {erro: "Informe o documento", campo: "ia-c-doc"};
     campos.documento = doc || resto;
@@ -231,7 +231,7 @@ async function enviarIndicacaoZap(){
   const andamento = m => { if(and) and.textContent = m; };
   const falha = m => { if(bt) bt.disabled = false; andamento(m); if(and) and.classList.add("conf-erro"); aviso(m); };
   if(and) and.classList.remove("conf-erro");
-  if(ind.erro){ falha(`${ind.erro}. Nada foi enviado.`); document.getElementById(ind.campo)?.focus(); return; }   // F1523 · o impedimento fica escrito na caixa
+  if(ind.erro){ falha(`${ind.erro}. Nada foi enviado.`); document.getElementById(ind.campo)?.focus(); return; }   // F1526 · o impedimento fica escrito na caixa
   if(bt) bt.disabled = true;
   const relogio = setInterval(()=>andamento(`A assistente está redigindo… ${Math.round((Date.now()-t0)/1000)} s`), 1000);
   andamento("A assistente está redigindo…");
