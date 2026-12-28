@@ -53,7 +53,7 @@ const montar = () => { const d = {};
     await toca(I.locator("#campo-representante .cad-cop").nth(1)); C("o CPF do representante copia", (await copias()) === "00000000000" && !(await editor()));
     const par = I.locator(".parentes-lista .cad-cop"); for(let i = 0; i < 3; i++) await toca(par.nth(i));
     C("parentes: o nome e o telefone copiam", (await copias()) === "Cliente Teste Dois|Parente Teste|00000000033");
-    C("F1517 · a senha está à vista, sem ver nem copiar", (await I.locator(".cad-campo [data-cred]").innerText()) === "Senha@Ficticia1" && !await I.locator(".cad-campo", { has: p.locator("[data-cred]") }).locator("button", { hasText: /ver|copiar/ }).count()); await toca(I.locator(".cad-campo [data-cred]")); await p.waitForTimeout(300);
+    C("F1517 · a senha está à vista, sem o ver", (await I.locator(".cad-campo [data-cred]").innerText()) === "Senha@Ficticia1" && !await I.locator(".cad-campo", { has: p.locator("[data-cred]") }).locator("button", { hasText: /ver/ }).count()); await toca(I.locator(".cad-campo [data-cred]")); await p.waitForTimeout(300);
     C("a senha copia com um clique e o acesso fica registrado", (await copias()) === "Senha@Ficticia1" && banco.t.credencial_vis.some(v => v.credencial_id === CRED));
     // editar: o lápis e o nome do campo
     for(const [n, sel, ed] of [["nome", "#campo-nome", "#ed-campo"], ["CPF", "#campo-cpf", "#ed-campo"], ["nascimento", "#campo-dn", "#ed-campo"], ["profissão", "#cad-profissao", "#cad-ed"], ["endereço", "#campo-endereco", "#end-cep"]]){

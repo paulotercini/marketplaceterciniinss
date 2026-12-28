@@ -929,8 +929,8 @@ function cadCampoSenha(c, tipo, rot, cr, colunas, extra){
       ${cr?"":`onclick="trocarSenha('${c.id}','${tipo}','')" style="cursor:pointer"`}>
     <label><span class="cad-ic">${CAD_IC.cadeado}</span>${esc(rot)}</label>
     <div class="cad-v">${cr?`${tipo==="meu_inss" ? `<span class="cad-cop" data-cred="${cr.id}" onclick="copiarCred('${cr.id}')" title="clique para copiar a senha (fica registrado)">${(setTimeout(()=>mostrarCredFicha(cr.id)),"…")}</span>` : `<span class="cad-cop cad-segredo" id="cred-cad-${cr.id}" onclick="copiarCred('${cr.id}')" title="clique para copiar a senha (fica registrado)">••••••••</span>
-      <button class="cad-mini" title="copiar — fica registrado quem copiou" onclick="copiarCred('${cr.id}')">${CAD_IC.copiar}copiar</button>
       <button class="cad-mini" title="ver — fica registrado" onclick="verCred('${cr.id}')">${CAD_IC.olho}ver</button>`}
+      <button class="cad-mini" title="copiar — fica registrado quem copiou" onclick="copiarCred('${cr.id}')">${CAD_IC.copiar}copiar</button>
       <button class="cad-mini" title="guardar uma senha nova no lugar desta" onclick="trocarSenha('${c.id}','${tipo}','${cr.id}')">${CAD_IC.lapis}trocar</button>`
     :'<button type="button" class="cad-preencher">preencher</button>'}${tipo==="meu_inss" && (c.campos||{}).gov ? `<span class="cad-apoio">${esc(govTxt(c.campos.gov))}</span>` : ""}</div>
   </div>`;

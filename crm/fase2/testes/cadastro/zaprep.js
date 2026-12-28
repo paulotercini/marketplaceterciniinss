@@ -80,13 +80,13 @@ const PAINEL = { totais: {}, setores: [], atendentes: [] };
   const cards = await p.$$eval("#zap-painel .zp-card:not(.zp-conv-cel)", es => es.map(e => e.textContent));
   conf("o clique no nome abre a ficha na tela de 1100 px", await p.$eval("#zap-painel", e => getComputedStyle(e).display !== "none"));
   conf("a primeira ficha é a de quem fala", /Ficha do cliente/.test(cards[0]) && cards[0].includes("Rosa Fictícia Lima"));
-  // F354 · CPF inteiro; ZAP-07 · senha mascarada; F1395 · um clique copia e registra a consulta
-  conf("a senha começa mascarada", !(await p.$eval("#zap-painel", e => e.textContent)).includes("Senha@Ficticia1") && !escritas.some(e => /credencial_vis/.test(e.u)));
+  // F354 · CPF inteiro; F1517 · senha à vista (Paulo, 28.12.2026); um clique copia e registra a consulta
+  conf("a senha está à vista, e ver não registra", (await p.$eval("#zap-painel", e => e.textContent)).includes("Senha@Ficticia1") && !escritas.some(e => /credencial_vis/.test(e.u)));
   await p.click("[data-zp-senha]").catch(() => {});
   await p.waitForFunction(() => window._copiado, null, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300);
   const painel = await p.$eval("#zap-painel", e => e.textContent);
   conf("o CPF aparece inteiro", painel.includes("111.222.333-96"));
-  conf("um clique copia a senha do Meu INSS, sem exibi-la, e a consulta fica registrada", !painel.includes("Senha@Ficticia1") && await p.evaluate(() => window._copiado === "Senha@Ficticia1") && escritas.some(e => /credencial_vis/.test(e.u)));
+  conf("um clique copia a senha do Meu INSS, e a consulta fica registrada", await p.evaluate(() => window._copiado === "Senha@Ficticia1") && escritas.some(e => /credencial_vis/.test(e.u)));
   // F358 · leitura rápida: casos numerados com Abrir, prazos só com a data, sem o andamento nem o aguardando
   conf("os casos vêm numerados, com o título e o Abrir", /Caso 1/.test(painel) && /Caso 2/.test(painel)
     && await p.$$eval("#zap-painel .zp-caso button", es => es.filter(b => /Abrir/.test(b.textContent)).length >= 2));

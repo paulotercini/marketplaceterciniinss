@@ -2765,7 +2765,7 @@ Exceções: explicar por inteiro quando o titular pedir explicação; confirmar 
 
 ## F1517 · Ficha: senha do Meu INSS à vista, um clique nela copia (28.12.2026, v17.21)
 - Pedido do Paulo (28.12): "Quero que a senha do MEUINSS já apareça e que só de clicar em cima possa copiar". No painel lateral a senha aparece ao abrir, sem os pontos e sem o botão Copiar; o clique (ou Enter) no valor copia. Sem senha, o painel diz "sem senha".
-- O mesmo no painel do WhatsApp, na Identificação (resta o botão trocar) e na ficha do celular; o cabeçalho da ficha já era assim (F672). Senha de outro tipo continua mascarada.
+- O mesmo no painel do WhatsApp, na Identificação (sai o botão ver; copiar e trocar permanecem) e na ficha do celular; o cabeçalho da ficha já era assim (F672). Senha de outro tipo continua mascarada.
 - mostrarCredFicha preenche todo [data-cred]; copiarCred usa o valor já exibido, sem nova leitura, porque o iPhone recusa a cópia que não começa no clique. A senha trocada aparece na hora (trocarSenha limpa o que estava guardado na sessão).
 - O registro da consulta em credencial_vis permanece: ao abrir o painel lateral, uma vez por cliente na sessão; nas demais telas, ao copiar.
-- Teste: f1517.js; ajustados f1395.js, f1405.js e interacao.js.
+- Teste: f1517.js; ajustados f1395.js, f1405.js, interacao.js e zaprep.js.
