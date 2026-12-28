@@ -391,7 +391,7 @@ const r8d = await call("atualizar_caso", { caso_id: CASO, especie: "B99" });
 conf("NUP com dígitos errados e espécie fora do catálogo não gravam nada", r8c.includes("dígitos inválido") && r8d.includes("não está no catálogo")
   && !casoR.dat && !pedidos.slice(nPed).some((p) => p.startsWith("PATCH")) && JSON.stringify(casoR.protocolos) === JSON.stringify(protAntes));
 const fichaR = await call("ficha_cliente", { cliente_id: CLI });
-conf("a ficha pede as datas por espécie e as mostra no formato do Brasil", fichaR.includes("02/05/2026") && fichaR.includes("15/11/2026")
+conf("a ficha pede as datas por espécie e as mostra no formato do Brasil", fichaR.includes("02/05/2026") && fichaR.includes("30/11/2026")
   && pedidos.some((p) => p.includes("select=") && p.includes("dii") && p.includes("crps_nups") && p.includes("dcb_prorrogacao_pedida")));
 const r8f = await call("atualizar_caso", { caso_id: CASO, etapa: "aguardando análise", motivo: "andamento do PAT de 10/10/2026" });
 conf("o assistente avança a etapa na ordem da fase e anota a anterior", casoR.etapa === "aguardando análise"
