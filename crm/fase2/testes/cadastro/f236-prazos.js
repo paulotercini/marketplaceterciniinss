@@ -184,7 +184,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const kE2 = T.casos.find(k => k.id === kE.id);
   conf("E · a DCB que o acórdão fixou vira a DCB do caso, com a fonte, e religa o lembrete da prorrogação",
     kE2.dcb === iso(60) && kE2.dcb_prorrogacao_pedida === false && /acórdão/.test(((kE2.ronda || {}).dcb_lida || {}).fonte || "")
-    && await p.evaluate(kid => prorrogarEm(D.casoPorId.get(kid)), kE.id) === iso(45));
+    && await p.evaluate(([kid, d]) => prorrogarEm(D.casoPorId.get(kid)) === proxDiaUtil(d), [kE.id, iso(45)]));
   await p.evaluate(kid => { const k = D.casoPorId.get(kid); k.prazo = recorrerAte(k); }, kF.id);
   await abrir(cF, kF);
   const lF = await linhas(kF);
@@ -204,8 +204,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     lG.some(x => x.rotulo === "Ciência (decisão favorável)" && x.nat === "lembrete" && !/prazo do caso/.test(x.acao)));
   const implantar = await p.evaluate(([d, kid]) => contarPrazo(cienciaTacita(d), { n: 30, uteis: true }, D.casoPorId.get(kid)), [iso(-6), kG.id]); // F384: caso da JF conta os feriados do art. 62 da Lei 5.010/66
   conf("G · a tutela vira data: conferir a implantação em 30 dias úteis da ciência tácita do INSS", lG.some(x => x.rotulo === "Implantação (tutela)" && x.data === implantar));
+  const util222 = await p.evaluate(d => proxDiaUtil(d), iso(222));
   conf("G · a DCB da sentença vira a DCB do caso e nasce o pedido da prorrogação",
-    T.casos.find(k => k.id === kG.id).dcb === iso(237) && lG.some(x => x.rotulo === "Pedir a prorrogação" && x.data === iso(222)));
+    T.casos.find(k => k.id === kG.id).dcb === iso(237) && lG.some(x => x.rotulo === "Pedir a prorrogação" && x.data === util222));
   conf("G · vigia do recurso do INSS (lembrete)", lG.some(x => x.rotulo === "Recurso do INSS" && x.nat === "lembrete"));
   await abrir(cH, kH);
   const h = await p.evaluate(aid => prazoSugeridoHtml(D._andsFicha.find(x => x.id === aid), 0), aSentH.id);

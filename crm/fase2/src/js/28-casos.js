@@ -100,7 +100,7 @@ async function lcGuardarData(casoId){
   } else {
     rot = FATOS[campo].rot;
     corpo = {[campo]: valor};
-    if(campo==="dcb"){ corpo.dcb_prorrogacao_pedida = false; corpo.dcb_prorrogar_em = somaDias(valor,-DIAS_PRORROG); }
+    if(campo==="dcb"){ corpo.dcb_prorrogacao_pedida = false; corpo.dcb_prorrogar_em = diaDoLembreteDcb(valor); }
     if(noCartao && !datasCartao(k).includes(campo)) corpo.trilha = {...trilhaDe(k), datas_cartao:[...datasCartao(k), campo]};
   }
   try{ await patchCaso(casoId, corpo); histCaso(k, corpo); }
@@ -282,7 +282,7 @@ function lcCampo(k, token){
   const mostra = !v ? `<span class="lc-vazio">a informar</span>`
     : f.tipo==="data" ? `<span class="cop lc-num" data-cop="${fmtBarra(v)}" data-cop-msg="${esc(f.rot)} copiada" title="clique para copiar">${fmtBarra(v)}</span>`
     : `<b class="lc-manual">${esc(v)}</b>`;
-  return `<span class="lc-f" title="${esc(f.dica + fonteQuadro(k, campo))}"><span class="lc-k">${esc(f.rot)}</span>
+  return `<span class="lc-f${campo==="dcb" && dcbEmVermelho(k) ? " lc-dcb" : ""}" title="${esc(f.dica + fonteQuadro(k, campo))}"><span class="lc-k">${esc(f.rot)}</span>
     <span id="lc-${campo}-${k.id}">${mostra}</span>${lcJanela(k, campo)}
     <button class="lapis" title="alterar ${esc(f.rot)}" onclick="editarFato('${k.id}','${campo}','lc')">✎</button></span>`;
 }

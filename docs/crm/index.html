@@ -8796,6 +8796,8 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-s
 .cal-ic:empty{display:none}
 /* F1511 · retificação do PPP: a conferência automática e o pedido no cartão do caso */
 .ppp-caso li.ruim{border-color:var(--p-vermelho-7);background:var(--p-vermelho-2)}
+/* F1520 · a DCB do benefício por incapacidade em vermelho (Paulo, 28.12.2026) */
+html[data-tema] .linha-caso.linha-caso.linha-caso.linha-caso.linha-caso .lc-f.lc-dcb :is(.lc-k,.lc-num,.lc-jan){color:var(--vermelho);font-weight:600}
 </style>
 </head>
 <body>
@@ -8827,7 +8829,7 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-s
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.23</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.24</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -18818,7 +18820,9 @@ const SELOS_TODO = ["Prazo do Microsoft To Do", "Volta à fila"];
 // F1486 · a tarefa de anotação (título nulo) é a data de retorno do caso no CRM (F1170): conta como a do To Do, porque
 // cobre o "Concluir em" do mesmo dia (F1331) e, sem ela, a data sumia do Planejado e continuava vencida na lista
 const vencidaDoTodo = i => !!(i.t || i.l || (i.tc && !i.tc.titulo && !i.tc.concluida_em && !i.fatal) || (i.k && !i.tc && i.data===i.k.prazo && prazoDoTodo(i.k) && (!i.selo || SELOS_TODO.includes(i.selo) || i.fatal)));
-const contaNoDia = (i, hj) => !PZ_SO_TODO || vencidaDoTodo(i) || ((i.ev || i.tc) && i.data===hj);   // F972 · na transição o Meu Dia é o do To Do; ficam a tarefa da equipe e o agendamento de hoje
+// F1520 · o lembrete da DCB aparece também na transição (Paulo, 28.12.2026); a data da linha das listas segue a do To Do (agendaPorCaso)
+const noPlanejado = i => vencidaDoTodo(i) || !!i.lembDcb;
+const contaNoDia = (i, hj) => !PZ_SO_TODO || vencidaDoTodo(i) || ((i.ev || i.tc || i.lembDcb) && i.data===hj);   // F972 · na transição o Meu Dia é o do To Do; ficam a tarefa da equipe e o agendamento de hoje
 function itensAgenda(col){
   if(!_agBase){ _agBase = itensAgendaTodos(); queueMicrotask(()=>{ _agBase = null; }); }   // shortcut: vale a passada síncrona da barra e da tela; qualquer espera refaz a conta
   return col ? _agBase.filter(i=>!i.donos || i.donos.includes(col)) : _agBase.slice();
@@ -18864,7 +18868,7 @@ function itensAgendaTodos(){
     // diz até quando: a véspera da DCB (IN 128/2022, art. 339, § 3º). Com a janela aberta o item é de hoje (antes caía em
     // "Vencidas" no dia em que a janela abria); passada a véspera, vence na véspera
     const pr = k.dcb && k.dcb>=hj && prorrogarEm(k), vesp = k.dcb ? somaDias(k.dcb, -1) : "";
-    if(pr) por({data: pr>hj ? pr : hj<=vesp ? hj : vesp, k, cli, resumo: pr<=hj ? `pedir a prorrogação até ${fmt(vesp)}, véspera da DCB (o benefício cessa em ${fmt(k.dcb)})`
+    if(pr) por({data: pr>hj ? pr : hj<=vesp ? hj : vesp, k, cli, lembDcb:true, resumo: pr<=hj ? `pedir a prorrogação até ${fmt(vesp)}, véspera da DCB (o benefício cessa em ${fmt(k.dcb)})`
       : `pedir a prorrogação de ${fmt(pr)} a ${fmt(vesp)} (o benefício cessa em ${fmt(k.dcb)})`}, donos);
     for(const e of (evPorCaso.get(k.id)||[])){
       const d = dataSP(e.data_hora);
@@ -19202,9 +19206,9 @@ function renderAgendaV10(qual){
   let itens = planej || mdMostraVence() ? itensAgenda(col) : [];
   // F1437 · o Meu Dia mostra unicamente o que vence hoje (Paulo, 24.12.2026; revê a F1225): as vencidas ficam no Planejado
   if(!planej) itens = itens.filter(i=>i.data===hj && contaNoDia(i, hj) && !cienteHoje(i));   // F1225 · hoje no topo, como no To Do; vencidas recolhidas ao final (Paulo, 12.12.2026; revê a F1190)
-  else if(PZ_SO_TODO) itens = itens.filter(vencidaDoTodo);   // F872 · na transição o Planejado é o do To Do: sem mora, exigência, honorário e outros alertas do CRM (Paulo, 29.11.2026)
+  else if(PZ_SO_TODO) itens = itens.filter(noPlanejado);   // F872 · na transição o Planejado é o do To Do: sem mora, exigência, honorário e outros alertas do CRM (Paulo, 29.11.2026)
   let chipsNat = "";
-  if(planej) chipsNat = blocoCarga(PZ_SO_TODO ? itensAgenda(null).filter(vencidaDoTodo) : itensAgenda(null));
+  if(planej) chipsNat = blocoCarga(PZ_SO_TODO ? itensAgenda(null).filter(noPlanejado) : itensAgenda(null));
   if(planej){   // F378 · os filtros da natureza; o número de cada um conta antes do filtro
     const cont = {}; itens.forEach(i=>{ const n = natPlan(i); cont[n] = (cont[n]||0)+1; });
     chipsNat += `<div class="filtros plan-nat" role="group" aria-label="Natureza">` + [["","Tudo",itens.length,"todas as datas"], ...PLAN_NAT.map(([v,r,t])=>[v,r,cont[v]||0,t])]
@@ -20025,7 +20029,7 @@ let filtroPlan="todas", filtroPlanColab=null;   // Planejado abre mostrando tudo
 // o número da barra lateral tem de ser o mesmo que a tela conta, senão o menu
 // promete uma agenda e a tela entrega outra
 function quantosNoPlanejado(){
-  if(temaV10()) return itensAgenda(null).filter(i=>!PZ_SO_TODO || vencidaDoTodo(i)).length;   // F982 · a mesma regra da tela (F872)
+  if(temaV10()) return itensAgenda(null).filter(i=>!PZ_SO_TODO || noPlanejado(i)).length;   // F982 · a mesma regra da tela (F872)
   return ativos().filter(k=>k.prazo || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.lembrar_em)
                               || prorrogarEm(k)).length
     + D.tarefas.filter(t=>!t.concluida && t.prazo).length
@@ -47280,7 +47284,7 @@ const FATOS = {
   dii:        {rot:"DII",         tipo:"data",    dica:"Data de Início da Incapacidade"},
   dat:        {rot:"DAT",         tipo:"data",    dica:"Data do Acidente de Trabalho"},
   dcb:        {rot:"DCB",         tipo:"data",    dica:"Data de Cessação do Benefício"},
-  dcb_prorrogar_em:{rot:"Prorrogar a partir de", tipo:"data", dica:"o dia do lembrete para pedir a prorrogação. Vazio, o CRM lembra 15 dias antes da DCB, que é quando a prorrogação pode ser pedida; a data que você escrever aqui prevalece"},
+  dcb_prorrogar_em:{rot:"Prorrogar a partir de", tipo:"data", dica:"o dia do lembrete para pedir a prorrogação. Vazio, o CRM lembra 15 dias antes da DCB, ou no dia útil seguinte, que é quando a prorrogação pode ser pedida; a data que você escrever aqui prevalece"},
   // F114 · as datas que cada espécie exige (schema_linha_caso.sql)
   obito_em:   {rot:"Óbito",       tipo:"data",
                dica:"data do óbito do instituidor — requerimento em até 90 dias retroage ao óbito, 180 dias para dependente menor de 16 anos (art. 74, I, da Lei 8.213/91)"},
@@ -48590,7 +48594,7 @@ function linhasDeDatas(cliId){
       resumo:janela?`DCB ${fmtBarra(x.dcb).slice(0,5)}`:`de ${fmtBarra(pe).slice(0,5)} a ${fmtBarra(fimJan).slice(0,5)}`,
       avs: janela ? bolinha(D.colPorId.get(donosDoCaso(x)[0])) : "",
       rot:`<b>Pedir a prorrogação${janela?` já — até ${fmt(fimJan)}`:` a partir de ${fmt(pe)}`}</b>
-           <small class="qd-de">Cessação marcada para ${fmt(x.dcb)}${x.dcb_prorrogar_em?"":` · lembrete automático, ${DIAS_PRORROG} dias antes`}; o pedido se faz nos 15 dias que antecedem a DCB, pelo Meu INSS ou pela Central 135, com relatório médico atualizado · ${tit}</small>`,
+           <small class="qd-de">Cessação marcada para ${fmt(x.dcb)}${x.dcb_prorrogar_em?"":` · lembrete automático, ${DIAS_PRORROG} dias antes, em dia útil`}; o pedido se faz nos 15 dias que antecedem a DCB, pelo Meu INSS ou pela Central 135, com relatório médico atualizado · ${tit}</small>`,
       edita:"", acao:`${janela && !tfPr ? `<button class="btn-mini" onclick="fecharCaixa();tarefaProrrogacao('${x.id}')" title="cria para quem cuida do caso a tarefa de pedir ao cliente o relatório atualizado e protocolar até a véspera da DCB"><span aria-hidden="true">＋ Prorrogação</span><span class="sr-only">＋ tarefa da prorrogação</span></button>` : ""}${janela ? `<button class="btn-mini" onclick="fecharCaixa();msgProrrogacao('${x.id}')" title="mensagem pronta ao cliente: o relatório atualizado e o prazo"><span aria-hidden="true">Mensagem</span><span class="sr-only">msg ao cliente</span></button>` : ""}<button class="btn-mini" onclick="salvarProrrog('${x.id}',true)" title="a prorrogação já foi pedida — desliga o alarme"><span aria-hidden="true">✔ Pedida</span><span class="sr-only">✔ prorrogação pedida</span></button>`});
     // F236 · concedido o benefício, o 1º pagamento tem prazo de 45 dias (BPC: Decreto 6.214/2007, Anexo, art. 20, e LOAS,
     // art. 37; os previdenciários: Decreto 3.048/1999, art. 174); some quando o 1º pagamento é anotado no caso
@@ -49604,7 +49608,7 @@ function campoFato(k, campo){
   const f = FATOS[campo], v = k[campo];
   // F115 · o lembrete da prorrogação existe mesmo sem ninguém ter preenchido
   const mostra = !v ? (campo==="dcb_prorrogar_em" && prorrogarEm(k)
-      ? `<span class="fx-vazio" title="lembrete automático, ${DIAS_PRORROG} dias antes da DCB">${fmt(prorrogarEm(k))} · automático</span>`
+      ? `<span class="fx-vazio" title="lembrete automático, ${DIAS_PRORROG} dias antes da DCB, em dia útil">${fmt(prorrogarEm(k))} · automático</span>`
       : `<span class="fx-vazio">—</span>`)
     : f.tipo==="data" ? fmt(v)
     : f.tipo==="especie" ? `${esc(v)}${(e=>e?` <small>${esc(e[1])}</small>`:"")(ESPECIES.find(e=>e[0]===String(v).toUpperCase()))}`
@@ -50041,7 +50045,7 @@ function maMes(n){
 function maDia(iso){ _pzDia = iso; _pzMes = iso.slice(0,7); abaAtiva = 5; repintarFicha(); }
 function maConteudo(cliId){
   const hj = hoje(), m = _pzMes || hj.slice(0,7), [y, mm] = m.split("-").map(Number), off = new Date(y, mm-1, 1, 12).getDay(), nDias = new Date(y, mm, 0).getDate();
-  const its = prazosDoCliente(cliId).lista.filter(x=>!x.aConfirmar && (!PZ_SO_TODO || doTodoPz(x)) && x.data.slice(0,7)===m);
+  const its = prazosDoCliente(cliId).lista.filter(x=>!x.aConfirmar && (!PZ_SO_TODO || doTodoPz(x) || x.prorrogDe) && x.data.slice(0,7)===m);
   its.forEach((x, i)=>prepPz(x, i));
   const por = new Map(); for(const x of its){ if(!por.has(x.data)) por.set(x.data, []); por.get(x.data).push(x); }
   const tipo = x => ehRetornoPz(x) ? x.rotulo : NAT_ROT[x._nat] || "Lembrete";
@@ -50158,7 +50162,7 @@ async function lcGuardarData(casoId){
   } else {
     rot = FATOS[campo].rot;
     corpo = {[campo]: valor};
-    if(campo==="dcb"){ corpo.dcb_prorrogacao_pedida = false; corpo.dcb_prorrogar_em = somaDias(valor,-DIAS_PRORROG); }
+    if(campo==="dcb"){ corpo.dcb_prorrogacao_pedida = false; corpo.dcb_prorrogar_em = diaDoLembreteDcb(valor); }
     if(noCartao && !datasCartao(k).includes(campo)) corpo.trilha = {...trilhaDe(k), datas_cartao:[...datasCartao(k), campo]};
   }
   try{ await patchCaso(casoId, corpo); histCaso(k, corpo); }
@@ -50340,7 +50344,7 @@ function lcCampo(k, token){
   const mostra = !v ? `<span class="lc-vazio">a informar</span>`
     : f.tipo==="data" ? `<span class="cop lc-num" data-cop="${fmtBarra(v)}" data-cop-msg="${esc(f.rot)} copiada" title="clique para copiar">${fmtBarra(v)}</span>`
     : `<b class="lc-manual">${esc(v)}</b>`;
-  return `<span class="lc-f" title="${esc(f.dica + fonteQuadro(k, campo))}"><span class="lc-k">${esc(f.rot)}</span>
+  return `<span class="lc-f${campo==="dcb" && dcbEmVermelho(k) ? " lc-dcb" : ""}" title="${esc(f.dica + fonteQuadro(k, campo))}"><span class="lc-k">${esc(f.rot)}</span>
     <span id="lc-${campo}-${k.id}">${mostra}</span>${lcJanela(k, campo)}
     <button class="lapis" title="alterar ${esc(f.rot)}" onclick="editarFato('${k.id}','${campo}','lc')">✎</button></span>`;
 }
@@ -51915,7 +51919,7 @@ function editarFato(casoId, campo, pref){
     // DCB nova rearma o alarme e sugere a data de prorrogação (15 dias antes)
     if(campo==="dcb"){
       k.dcb_prorrogacao_pedida = false; corpo.dcb_prorrogacao_pedida = false;
-      k.dcb_prorrogar_em = novo ? somaDias(novo, -DIAS_PRORROG) : null;
+      k.dcb_prorrogar_em = novo ? diaDoLembreteDcb(novo) : null;
       corpo.dcb_prorrogar_em = k.dcb_prorrogar_em;
     }
     await patchCaso(casoId, corpo);
@@ -58063,7 +58067,15 @@ const DIAS_PRORROG = 15;
 // seguinte): não pede prorrogação, não acende alarme no caso, no Planejado nem no Meu Dia
 const dcbPassadaForaDoInss = k => !!k.dcb && k.dcb < hoje() && !["inss","escritorio"].includes(faseEfetiva(k));
 const prorrogarEm = k => (!k || !k.dcb || k.dcb_prorrogacao_pedida || k.fase==="encerrado" || dcbPassadaForaDoInss(k)) ? null
-  : (k.dcb_prorrogar_em || somaDias(k.dcb, -DIAS_PRORROG));
+  : (cru => {   // a data escrita à mão prevalece; a automática, inclusive a gravada antes do F1520, passa ao dia útil
+      if(k.dcb_prorrogar_em && k.dcb_prorrogar_em!==cru) return k.dcb_prorrogar_em;
+      const util = proxDiaUtil(cru); return util<k.dcb ? util : cru;
+    })(somaDias(k.dcb, -DIAS_PRORROG));
+// F1520 · o lembrete cai em dia útil (Paulo, 28.12.2026): 15 dias antes da DCB ou o dia útil SEGUINTE, porque a prorrogação só se
+// pede nos últimos 15 dias do benefício (IN 128/2022, art. 339, § 3º, redação da IN 212/2026) e o dia anterior ficaria fora deles
+const diaDoLembreteDcb = dcb => prorrogarEm({dcb, fase:"inss"});
+// a DCB em vermelho: benefício por incapacidade; no auxílio-acidente a DCB é a do auxílio que veio antes
+const dcbEmVermelho = k => !!k.dcb && ehIncap(k) && !/^B?(94|36)\b/i.test(k.especie||"") && (!!k.especie || !/aux[ií]lio[- ]acidente/i.test(k.beneficio||""));
 function chipDcb(k){
   if(!k.dcb || k.dcb_prorrogacao_pedida || k.fase==="encerrado" || dcbPassadaForaDoInss(k)) return "";
   const d = diasAte(k.dcb);
@@ -58078,9 +58090,9 @@ async function salvarDCB(casoId, data){
   k.dcb = data||null;
   // DCB nova rearma o alarme: a prorrogação pedida era da DCB antiga
   k.dcb_prorrogacao_pedida = false;
-  k.dcb_prorrogar_em = data ? somaDias(data, -DIAS_PRORROG) : null;
+  k.dcb_prorrogar_em = data ? diaDoLembreteDcb(data) : null;
   await patchCaso(casoId, {dcb:k.dcb, dcb_prorrogacao_pedida:false, dcb_prorrogar_em:k.dcb_prorrogar_em});
-  aviso(data?`DCB anotada — lembrete em ${fmt(k.dcb_prorrogar_em)}, ${DIAS_PRORROG} dias antes 🩸`:"DCB apagada", false);
+  aviso(data?`DCB anotada — lembrete em ${fmt(k.dcb_prorrogar_em)} 🩸`:"DCB apagada", false);
   if(clienteAberto) abrirFicha(clienteAberto);
 }
 async function salvarProrrog(casoId, pedida){
@@ -58788,9 +58800,9 @@ async function novoAndamento(casoUnico){
     if(!mdcb[3] && dataDcb < hoje()) dataDcb = `${+ano+1}-${mes}-${dia}`;
     if(!isNaN(new Date(dataDcb+"T12:00:00").getTime()) && k.dcb!==dataDcb){
       k.dcb=dataDcb; k.dcb_prorrogacao_pedida=false;
-      k.dcb_prorrogar_em=somaDias(dataDcb, -DIAS_PRORROG);
+      k.dcb_prorrogar_em=diaDoLembreteDcb(dataDcb);
       await patchCaso(casoId, {dcb:dataDcb, dcb_prorrogacao_pedida:false, dcb_prorrogar_em:k.dcb_prorrogar_em});
-      aviso(`🩸 DCB anotada para ${fmt(dataDcb)} — lembrete em ${fmt(k.dcb_prorrogar_em)}, ${DIAS_PRORROG} dias antes`, false);
+      aviso(`🩸 DCB anotada para ${fmt(dataDcb)} — lembrete em ${fmt(k.dcb_prorrogar_em)}`, false);
     }
   }
   // protocolo citado entra na ficha e vira pesquisável ("protocolo 210...")
@@ -70041,14 +70053,24 @@ function tqLinha(casoId, r, feita, pw){
   </div>`;
 }
 
+// F1520 · o lembrete automático da DCB no cartão (Paulo, 28.12.2026): calculado de casos.dcb, acompanha a data se ela mudar e some
+// com a prorrogação pedida. Com os 15 dias em curso vira prazo fatal, com fim na véspera da DCB. O clique leva à aba Lembretes
+function tqLembreteDcb(k){
+  const pr = k && k.dcb && k.dcb>hoje() && prorrogarEm(k); if(!pr) return null;
+  const aberta = pr<=hoje();
+  return {id:`dcb-${k.id}`, natureza:aberta ? "fatal" : "lembrete", tipo:aberta ? "Prazo fatal" : "Lembrete", lembrar_em:aberta ? somaDias(k.dcb, -1) : pr, ids:[],
+    desc:`Pedir a prorrogação (DCB ${fmtBarra(k.dcb)})`, quem:[...((D.atrDoCaso && D.atrDoCaso.get(k.id))||[])]};
+}
 function tqDesenhar(casoId){
   const el = document.getElementById(`tq-${casoId}`), q = _TQ.get(casoId);
   if(!el || !q) return;
+  const lembDcb = tqLembreteDcb(D.casoPorId.get(casoId));
+  const abertas = lembDcb ? [...q.abertas, lembDcb].sort((x,y)=>x.lembrar_em.localeCompare(y.lembrar_em)) : q.abertas;
   const pc = ehPreCaso(D.casoPorId.get(casoId));   // F1171 · no caso em formação o cartão fica à vista, mesmo vazio
-  el.hidden = !q.abertas.length && !pc && !podeGravarCaso();   // F1254 · com o + Tarefa, o cartão fica à vista em todo caso para quem grava
+  el.hidden = !abertas.length && !pc && !podeGravarCaso();   // F1254 · com o + Tarefa, o cartão fica à vista em todo caso para quem grava
   if(el.hidden) return;
-  el.innerHTML = `<div class="tq-cab">Prazos e tarefas <span class="tq-n">${q.abertas.length}</span></div>
-    ${q.abertas.map(r=>tqLinha(casoId, r)).join("") || `<p class="meio-sub tq-vazio">Nenhum prazo ou tarefa em aberto.</p>`}
+  el.innerHTML = `<div class="tq-cab">Prazos e tarefas <span class="tq-n">${abertas.length}</span></div>
+    ${abertas.map(r=>tqLinha(casoId, r, false, r===lembDcb ? {abre:"abaAtiva=5;repintarFicha()"} : null)).join("") || `<p class="meio-sub tq-vazio">Nenhum prazo ou tarefa em aberto.</p>`}
     ${q.verFeitas ? q.feitas.map(r=>tqLinha(casoId, r, true)).join("") : ""}
     ${q.feitas.length ? `<div class="tq-rod"><button type="button" class="tq-link" onclick="tqFeitas('${casoId}')">${q.verFeitas ? "ocultar concluídas" : `ver concluídas (${q.feitas.length})`}</button></div>` : ""}`;
 }
