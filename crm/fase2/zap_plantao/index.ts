@@ -1436,6 +1436,25 @@ const automatica = (m: Msg) => { const t = String(m.texto || ""); return certa(t
 // reconhecido apenas pela forma de anúncio: há dúvida sobre o remetente, e a conversa vai à equipe em vez de ser encerrada
 export const remetenteDuvidoso = (msgs: Msg[] = []) => msgs.slice(msgs.map((m) => m.direcao).lastIndexOf("saida") + 1)
   .some((m) => { const t = String(m.texto || ""); return m.direcao === "entrada" && anuncio(t) && !certa(t); });
+// F1535 · link de rede social, notícia ou loja, sem palavra do cliente (Paulo, 28.12.2026). Lista fechada: site desconhecido, gov.br, tribunal,
+// documento, chamada de vídeo e endereço que cita benefício, processo ou pagamento seguem para a IA (possível golpe ou documento)
+const RX_SITE_LAZER = /(?:^|\.)(?:facebook\.com|fb\.com|fb\.watch|instagram\.com|threads\.(?:net|com)|tiktok\.com|youtube\.com|youtu\.be|kwai\.com|kwai-video\.com|twitter\.com|x\.com|pinterest\.com|pin\.it|spotify\.com|deezer\.com|globo\.com|uol\.com\.br|terra\.com\.br|r7\.com|metropoles\.com|msn\.com|amazon\.com\.br|shopee\.com\.br|mercadolivre\.com(?:\.br)?|magazineluiza\.com\.br)$/i;
+const RX_URL = /(?:https?:\/\/|www\.)\S+/gi;
+const RX_URL_ESCRITORIO = /inss|gov|previd|aposent|benef|precat|process|alvara|advog|pix|banco|receita|loas|bpc|per[ií]cia/i;
+const urlLazer = (u: string) => {
+  try { return RX_SITE_LAZER.test(new URL(/^www\./i.test(u) ? `https://${u}` : u).hostname) && !RX_URL_ESCRITORIO.test(u); } catch { return false; }
+};
+const RX_DEVOCAO = /\bdeus\b|jesus|am[eé]m|nossa senhora|esp[ií]rito santo|ora[cç][aã]o|salmo|b[eê]n[cç][aã]o|aben[cç]o|(?:compartilhe|repasse) (?:est[ae]|ess[ae]) (?:mensagem|corrente)/i;
+const soSaudacao = (t: string) => cortesia(t) !== null ||
+  t.toLowerCase().replace(/[^\p{L}\s]/gu, " ").split(/\s+/).filter(Boolean).every((w) => SAUDA.has(w));
+const semAssunto = (m: Msg) => {
+  const t = String(m.texto || "");
+  if (!t.trim() || !["texto", "imagem", "video"].includes(m.tipo || "")) return false;
+  const urls = t.match(RX_URL) || [];
+  if (!urls.length && !m.encaminhada || !urls.every(urlLazer)) return false;
+  const resto = t.replace(RX_URL, " ").replace(/\[mídia não baixada\]|#[\p{L}\p{N}_]+|\*?(?:acho que você vai adorar|olha só|veja|confira|assista(?: a)?) est[ea] (?:vídeo|post|publicação|reel)[!.:]?\*?/giu, " ").trim();
+  return soSaudacao(resto) || !!m.encaminhada && (RX_DEVOCAO.test(resto) || RX_FESTA.test(resto)) && !RX_PEDIDO.test(resto);
+};
 export const semPedido = (msgs: Msg[] = []) => {
   const i = msgs.map((m) => m.direcao).lastIndexOf("entrada");
   let j = i;
@@ -1443,12 +1462,12 @@ export const semPedido = (msgs: Msg[] = []) => {
   const r = msgs.slice(j + 1, i + 1);
   const midiaEnc = (m: Msg) => m.encaminhada && m.tipo !== "texto" && !String(m.texto || "").trim();
   // F1084 · imagem de saudação encaminhada com emoji ou "bom dia" solto (05.12.2026) também não recebe resposta
-  const solto = (m: Msg) => m.tipo === "texto" && !m.encaminhada && (cortesia(m.texto) !== null ||
-    String(m.texto || "").toLowerCase().replace(/[^\p{L}\s]/gu, " ").split(/\s+/).filter(Boolean).every((w) => SAUDA.has(w)));
+  const solto = (m: Msg) => m.tipo === "texto" && !m.encaminhada && soSaudacao(String(m.texto || ""));
   // F1202 · figurinha sozinha não recebe resposta nem o aviso do golpe (11.12.2026)
   if (r.some((m) => m.tipo === "figurinha") && r.every((m) => m.tipo === "figurinha" || solto(m))) return true;
-  return r.length > 0 && r.some(midiaEnc) && r.every((m) => midiaEnc(m) || solto(m) || automatica(m))
-    || r.length > 0 && r.every((m) => midiaEnc(m) || automatica(m));
+  const alheia = (m: Msg) => midiaEnc(m) || semAssunto(m);
+  return r.length > 0 && r.some(alheia) && r.every((m) => alheia(m) || solto(m) || automatica(m))
+    || r.length > 0 && r.every(automatica);
 };
 export function blocoCancela(msgs: Msg[] = []) {
   const i = msgs.map((m) => m.direcao).lastIndexOf("saida");
