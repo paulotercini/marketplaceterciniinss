@@ -119,6 +119,7 @@ Registro formal com palavras comuns. A parte é "a Parte Autora" (Recorrente no 
 | só; ficou nos motivos; mostra | apenas; constou apenas dos motivos; indica |
 | chega a 85 pontos; está fora do rol | alcança 85 pontos; não integra o rol |
 | levou ao INSS; deu entrada; o recurso chegou | apresentou ao INSS; requereu; o recurso foi interposto |
+| pediu; falou; achou; entrou com a ação | requereu, pleiteou ou solicitou; afirmou; concluiu; ajuizou a ação (verbo de cada ato na `revisao-gramatical`) |
 | o artigo manda; começou na roça | o artigo determina; iniciou o trabalho rural |
 | a exigência; emitiu exigência (na primeira menção de cada tópico) | a exigência do INSS; o INSS emitiu carta de exigência |
 | o requerimento; o pedido (na primeira menção) | o requerimento administrativo |

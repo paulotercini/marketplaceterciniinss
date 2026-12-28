@@ -54,7 +54,12 @@ GRAMATICA_TROCAR = [(r'(?i)\bà partir\b', 'a partir, sem crase'), (r'(?i)\bhouv
     (r'(?i)\b(?:vai|vão|irá|irão) estar \w+ndo\b', 'gerundismo; futuro simples'), (r'(?i)\ba nível d[eoa]s?\b', 'em nível de, no âmbito de ou nada'),
     (r'(?i)\bhá (?:[\w/]+ ){1,3}(?:anos?|m[eê]s(?:es)?|dias?|semanas?) atrás\b', 'pleonasmo; há dois anos'), (r'(?i)\beis que\b', 'porque ou uma vez que'),
     (r'(?i)\bà medida em que\b|\bna medida que\b', 'à medida que (proporção) ou na medida em que (causa)'),
-    (r'(?i)\bhaja visto\b', 'haja vista'), (r'(?i)\btratam-se de\b', 'trata-se de')]
+    (r'(?i)\bhaja visto\b', 'haja vista'), (r'(?i)\btratam-se de\b', 'trata-se de'),
+    # Onda 231 (28/12/2026), verbo da fala e marca de conversa; "pedido" e "fala" (substantivo) não caem
+    (r'(?i)\b(?:ped(?:e|em|iu|iram|ia|iam|ir|indo)|peço)\b', 'requereu (INSS ou juízo), pleiteou (ação), solicitou (documento), exigiu (INSS) ou determinou (juiz)'),
+    (r'(?i)\b(?:fal(?:ou|aram)|ach(?:a|am|ou|aram|o)) que\b', 'afirmou, declarou, consignou ou concluiu, conforme quem fala'),
+    (r'(?i)\bentr(?:a|am|ou|aram|ar) com (?:(?:a|o|os|um|uma) )?(?:ação|recurso|pedido|requerimento|mandado|processo|embargos)\b', 'ajuizou, interpôs, impetrou, opôs ou requereu'),
+    (r'(?i)\b(?:tipo assim|basicamente|na verdade|né)\b', 'marca de conversa; retirar')]
 # Onda 196 (11/12/2026), regra primordial da prova: conclusão sem prova e conceito sem o caso
 DOC_RX = r'(?i)(\bID\s*\d|em anexo|\bfls?\.\s*\d|laudo|\bPPP\b|perfil profissiogr|LTCAT|\bCNIS\b|CTPS|carteira de trabalho|\bCAT\b|comunicação de acidente|relatório|atestado|exame|resson[âa]ncia|tomografia|processo administrativo|comunicação de decisão|carta de|certidão|contrato|nota fiscal|autodeclaração|declaração|prontuário|receitu|documento|\bse[çc][ãa]o \d|\bitem \d)'
 CONCLUSAO_RX = r'(?i)\b(rest(?:a|am|ou|aram) (?:demonstrad|comprovad)\w*|(?:está|estão|foi|foram|ficou|ficaram) (?:demonstrad|comprovad)\w*|(?:comprovad|preenchid|satisfeit)[oa]s? (?:tod[oa]s )?(?:os|as) requisitos|faz jus a[o]?s? benefício|direito (?:está|resta) (?:demonstrado|comprovado))'

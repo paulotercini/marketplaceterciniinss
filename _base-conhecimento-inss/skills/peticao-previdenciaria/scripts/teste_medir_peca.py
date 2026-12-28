@@ -83,7 +83,12 @@ for errada, certa in [('O benefício é devido à partir do requerimento.', 'O b
         ('O pedido procede, eis que há prova.', 'O pedido procede, uma vez que há prova.'),
         ('A dor aumenta à medida em que o esforço cresce.', 'A dor aumenta à medida que o esforço cresce.'),
         ('O pedido procede, haja visto o laudo.', 'O pedido procede, haja vista o laudo.'),
-        ('Tratam-se de períodos especiais.', 'Trata-se de períodos especiais.')]:
+        ('Tratam-se de períodos especiais.', 'Trata-se de períodos especiais.'),
+        # Onda 231 (28/12/2026), verbo da fala e marca de conversa
+        ('A Parte Autora pediu o benefício ao INSS.', 'A Parte Autora requereu o benefício, e o pedido foi negado.'),
+        ('A testemunha falou que ele trabalhava na lavoura.', 'A segurada tem perda da fala que impede o trabalho.'),
+        ('A Parte Autora entrou com a ação em 2024.', 'A Parte Autora ajuizou a ação em 2024.'),
+        ('Na verdade, o laudo é omisso.', 'O laudo é omisso.')]:
     assert gram(errada), errada
     assert not gram(certa), certa
 assert not gram('O perito escreveu "houveram melhoras à partir de março" no laudo.')

@@ -5,7 +5,7 @@ description: "Revisão gramatical e de sentido do texto em português do escrit�
 
 # Revisão gramatical e de sentido
 
-O manual `peticao-previdenciaria/references/ESTILO-MODELO.md` decide o que dizer e em que estilo. Esta skill confere **se a língua está correta e se o texto faz sentido**. Em conflito, prevalece o manual. Coloquialismo e vocabulário estão na seção 10 do manual, e o complemento do substantivo ("cessação do benefício"), na seção 6.
+O manual `peticao-previdenciaria/references/ESTILO-MODELO.md` decide o que dizer e em que estilo. Esta skill confere **se a língua está correta e se o texto faz sentido**. Em conflito, prevalece o manual. O vocabulário da peça está na seção 10 do manual, o verbo adequado a cada ato, no Nível 3 desta skill, e o complemento do substantivo ("cessação do benefício"), na seção 6.
 
 ## Limites
 
@@ -102,6 +102,38 @@ O manual `peticao-previdenciaria/references/ESTILO-MODELO.md` decide o que dizer
 | à medida em que; ao meu ver | à medida que (proporção); a meu ver |
 | inacolher; inocorrência | rejeitar; não ocorrência |
 
+**Verbo da fala.** O verbo comum da conversa cede ao verbo que nomeia o ato. Os verbos da coluna da direita não são sinônimos, e a escolha depende de quem pratica o ato e de quem o recebe.
+
+| Quem e o quê | Evitar | Usar |
+|---|---|---|
+| Segurado ao INSS, benefício ou revisão | pediu o benefício | requereu o benefício |
+| Parte ao juízo, o objeto da ação | pediu a aposentadoria na ação | pleiteou a aposentadoria |
+| Parte ao juízo, uma providência | pediu a perícia | requereu a perícia |
+| Documento ou informação a empresa, médico ou órgão | pediu o PPP à empresa | solicitou o PPP à empresa |
+| INSS ao segurado | pediu documentos | exigiu documentos, por carta de exigência |
+| Juiz | pediu, mandou, falou | determinou (ordem); consignou, decidiu (fundamento) |
+| Perito | pediu exame; achou que | solicitou exame; concluiu que, constatou |
+| Parte e testemunha | falou, disse | afirmou, informou; declarou (em depoimento) |
+| Lei e norma | fala, diz, pede | dispõe, estabelece, exige |
+| Ação e recurso | entrou com | ajuizou a ação; interpôs o recurso; opôs os embargos; impetrou o mandado de segurança |
+| Documento nos autos | colocou no processo | juntou aos autos |
+| Benefício | deu, cortou | concedeu, cessou |
+| Resultado | ganhou ou perdeu a ação | o pedido foi julgado procedente ou improcedente |
+
+O substantivo "pedido" permanece. "Alegou" fica para a afirmação da parte contrária, porque enfraquece a do segurado. Na mensagem a cliente, usa-se o verbo formal mais simples ("solicitar", "informar"), sem "pleitear" nem "impetrar".
+
+**Marca de conversa.** Não entra em texto algum, chat incluído.
+
+| Evitar | Usar |
+|---|---|
+| tipo, tipo assim | por exemplo, dessa forma |
+| aí; então, na abertura da frase | em seguida (tempo); portanto (conclusão) |
+| basicamente | em resumo, ou nada |
+| na verdade | de fato, para confirmar; para corrigir, apenas a informação certa |
+| assim, como pausa | dessa maneira, ou nada |
+| eu acho | considero, entendo |
+| né?, certo?, entendeu?, ééé | nada |
+
 Conferem-se ainda a cacofonia ("por cada"), a ortografia do Acordo de 1990 e os pares a/há, a princípio/em princípio, ao encontro de/de encontro a, sessão/seção/cessão e porque/por que.
 
 **Não é erro.** "Uma vez que" causal, "em anexo" na inicial e no mandado de segurança, a crase facultativa antes de possessivo ("a sua" ou "à sua") e a variante que os gramáticos admitem.
@@ -126,7 +158,7 @@ Antes da entrega, confere-se com o original se datas, números, nomes, pedidos e
 
 ## Fontes
 
-Manual de Redação da Presidência da República (3ª edição, 2018) e materiais indicados pelo titular (Especial CADIP do TJSP e curso da Escola Judicial do TRT5, ambos de 2022, e curso do TRE-PI). Os exemplos são fictícios.
+Manual de Redação da Presidência da República (3ª edição, 2018) e materiais indicados pelo titular (Especial CADIP do TJSP e curso da Escola Judicial do TRT5, ambos de 2022, e curso do TRE-PI). A tabela da marca de conversa parte do quadro enviado pelo titular em 28/12/2026. Os exemplos são fictícios.
 
 ## Três pilares
 
