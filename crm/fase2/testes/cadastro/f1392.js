@@ -71,7 +71,7 @@ const FOTOS = process.env.FOTOS;
     const quem = pn.locator(`.pa-sec .pcl-seg [data-id="${AMANDA}"]`); if(!/\bon\b/.test(await quem.getAttribute("class") || "")) await quem.click();
     const btAm = pn.locator('.pa-sec [data-pc="pa-dia"]', { hasText: "Amanhã" }), dAm = await btAm.getAttribute("data-data"); await btAm.click(); await pn.locator('.pa-sec [data-pc="anotar"]').click(); await p.waitForTimeout(1000);
     const t = T.andamento_tarefas.filter(t => t.caso_id === C.k.id);
-    conf(`${nome} · no caso sem data, o + Tarefa grava a data e a pessoa, e a anotação as exibe`, t.some(x => x.lembrar_em === dAm && x.colaborador_id === AMANDA) && (await pn.locator(".anots").innerText()).includes(`Prazo até ${dAm.slice(8,10)}/${dAm.slice(5,7)}`));
+    conf(`${nome} · no caso sem data, o + Tarefa grava a data e a pessoa, e a anotação as exibe`, t.some(x => x.lembrar_em === dAm && x.colaborador_id === AMANDA) && new RegExp(`Prazo até (amanhã, )?${dAm.slice(8,10)}/${dAm.slice(5,7)}`).test(await pn.locator(".anots").innerText()));
     // a tarefa do To Do
     const cartao = pn.locator(".an-tq"), kB = () => T.casos.find(x => x.id === B.k.id), quemB = () => T.atribuicoes.filter(x => x.caso_id === B.k.id).map(x => x.colaborador_id).sort().join();
     const toca = async (l, ms = 900) => { await l.click(); await p.waitForTimeout(ms); };
