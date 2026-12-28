@@ -8773,6 +8773,14 @@ html[data-tema] #conteudo-meio .mtf-l.pcli-on{background:var(--azul-fundo)}
 .mtf-f .mtf-u{border:0;border-top:1px solid var(--borda);border-radius:0}
 .mtf-mais{font-size:13px;color:var(--cinza);padding:4px 16px}
 #pcli .mtf-exc{display:block;margin:4px 0 16px 12px;min-height:var(--ctl)}
+/* F1532 · Insumos: quem compra ao lado do campo; Histórico em três colunas */
+.ins-nova select{border:1px solid var(--borda);border-radius:6px;padding:4px 8px;font:inherit;font-size:13px;color:var(--texto);background:var(--branco);min-height:var(--ctl)}
+.ins-h{display:flex;gap:12px;align-items:baseline;padding:8px 16px;font-size:13px}
+.ins-h+.ins-h{border-top:1px solid var(--borda)}
+.ins-h span{color:var(--cinza);min-width:42px}
+.ins-h b{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ins-h em{font-style:normal;color:var(--cinza)}
+.ins-ex{flex-direction:row;align-items:center;gap:8px}
 /* F1485 · o aviso do Meu Dia aparece inteiro, com quebra de linha, no computador e no celular */
 html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha .ag-txt{white-space:normal;overflow:visible;display:block;-webkit-line-clamp:unset}
 html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400}
@@ -10450,6 +10458,7 @@ const CARGA_2 = {
     frases: ()=>todas("frases_prontas","select=*&order=texto").catch(()=>[]),
     lembrarMotivos: ()=>todas("lembrar_motivos","select=*&order=ordem").catch(()=>[]),
     rotinas: ()=>todas("rotinas","select=*&ativo=is.true&order=criada_em").catch(()=>[]),
+    insumos: ()=>todas("insumos","select=*&excluido_em=is.null&order=nome").catch(()=>[]),   // F1532
     rotinasFeitas: ()=>todas("rotinas_feitas",`select=*&dia=eq.${hoje()}`).catch(()=>[]),
     zaps: ()=>todas("zap_conversas","select=id,nao_lidas,atendente_id,status,plantao,cobertura").catch(()=>[]),
     inssCal: ()=>todas("inss_calendario","select=*").catch(()=>[]),
@@ -10656,7 +10665,7 @@ const VIGIA_MS = 180000;
 let vigiaLigada = false, vigiando = false;
 const VISTAS_VIGIADAS = ["meudia","planejado","minhas","importante","recebimentos","checagem",
   "particulares","mencoes","novidades","calendario","quadro","tabela","periciasaviso","sugestoesdia","pessoas","quadro1","quadro2","quadro3","dashboard",
-  "auditoria","semtodo"];
+  "auditoria","semtodo","insumos"];
 function telaOcupada(){
   if(clienteAberto || buscaTxt) return true;
   if(!visao.startsWith("fase:") && !VISTAS_VIGIADAS.includes(visao)) return true;
@@ -10685,6 +10694,7 @@ function completarD(r){
   D.leads = r.leads||[]; D.docs = r.docs||[]; D.ckls = r.ckls||[]; D.docModelos = r.docModelos||[];
   D.frases = r.frases||[]; D.lembrarMotivos = r.lembrarMotivos||[]; D.rotinas = r.rotinas||[];
   D.rotinasFeitas = r.rotinasFeitas||[];
+  D.insumos = r.insumos||[];   // F1532
   D.sinalizados = r.sinal||[];
   if(D.casoPorId) retraduzirCrps(D.novid);   // F236 · na 2ª leva, com os casos já montados
   D.mencoesEnv = r.mencEnv||[];   // F236
@@ -10776,6 +10786,7 @@ const TEMA = {
   "minhas":            ["#00668c", "#e7f4fa"],
   "importante":        ["#d64570", "#fdeef3"],
   "particulares":      ["#5c53c9", "#f0effa"],
+  "insumos":           ["#1e6f50", "#e9f5ef"],
   "fase:prazo":        ["#5c53c9", "#eceafb"],
   "fase:escritorio":   ["#b4530a", "#fdf3e7"],
   "fase:inss":         ["#9a7b00", "#fdf9e2"],
@@ -12088,6 +12099,7 @@ const SVG_MENU = {
   "👤":'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.4 3.6-5.2 7-5.2s6.2 1.8 7 5.2"/>',
   "👥":'<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3 3-4.6 6-4.6s5.3 1.6 6 4.6"/><circle cx="16.5" cy="9" r="2.6"/><path d="M15.8 14.3c2.6.1 4.6 1.6 5.2 4.2"/>',
   "⭐":'<path d="m12 3.3 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.5l5.9-.8L12 3.3Z"/>',
+  "🛒":'<path d="M3 4h2.4l2.2 10.5h10.2L20 7.5H6.4"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/>',   // F1532
   "📋":'<rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 13.5h6M9 17h4"/>',
   "🔁":'<path d="M17.5 6.5H8a4 4 0 0 0-4 4v.5M6.5 17.5H16a4 4 0 0 0 4-4V13"/><path d="m14.5 3.5 3 3-3 3M9.5 20.5l-3-3 3-3"/>',
   "🧹":'<rect x="3.5" y="4" width="17" height="4.5" rx="1"/><path d="M5.5 8.5V18a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8.5M10 12.5h4"/>',
@@ -12213,7 +12225,7 @@ const MENU_COLAB_VISTA = ["meudia","importante","clientes","novidades","planejad
 // F1480 · os mesmos quatro grupos para todos os perfis; o que o perfil não tem simplesmente não aparece.
 // Os itens já montados acima só mudam de lugar (contador, título e clique seguem os mesmos).
 const MENU_GRUPOS = [
-  ["Meu trabalho", ["meudia","importante","minhas","particulares","novidades"]],
+  ["Meu trabalho", ["meudia","importante","minhas","particulares","insumos","novidades"]],
   ["Agenda e atendimento", ["agendaq","planejado","whatsapp","clientes","contatos"]],
   ["Listas do escritório", ["fase:prazo","fase:escritorio","fase:inss","fase:conselho","fase:judicial","fase:peticao_inicial","fase:aposentadoria_futura","contribuicoes","fase:marcos","fase:pagamento"]],
   ["", ["extensoes"]],
@@ -12255,6 +12267,7 @@ function montarSidebar(){
     ["minhas","👤 Atribuídas a mim", ativos().filter(k=>(D.atrDoCaso.get(k.id)||[]).includes(eu.id)
         || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.colaborador_id===eu.id)).length],
     ["particulares","📋 Minhas Tarefas", "🔒"],
+    ["insumos","🛒 Insumos", contaInsumos()||null],   // F1532
     ["acervo","🧹 Cuidar do acervo", quantosNoAcervo()],
     ["extensoes","📖 Manuais", null],   // F1019 · downloads e manuais (docs/crm/extensoes.json); F1478 · as extensões moram dentro dos Manuais (Paulo, 25.12)
   ];
@@ -12292,13 +12305,13 @@ function montarSidebar(){
     document.getElementById("grupo-dinamicas").innerHTML = [...din, ["whatsapp","💬 WhatsApp", (D.zapResumo||0) || null],
         ["clientes","👥 Clientes", (D.clientes||[]).filter(c=>c.nome && ehClienteDaLista(c)).length],
         ["contatos","📇 Contatos", (D.clientes||[]).filter(ehContato).length||null]]   // F250 · a lista de todos os clientes (nível 0)
-      .filter(([id])=>pode.includes(id) && !["particulares","rotinas"].includes(id))
+      .filter(([id])=>pode.includes(id) && !["particulares","rotinas","insumos"].includes(id))
       // F1328 · lote G4 (NAV-07/16, VIS-31; Paulo, 15.12): até 8 telas à vista; Clientes e Importante sempre; o resto vai ao "Mais"
       .filter(([id])=>{ const v=MENU_COLAB_VISTA.includes(id); if(!v) maisColab.push(id); return v; })
       .map(([id,rot,n])=>`<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}${
         (id==="meudia"&&nVenc)?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${n||0} hoje">${n?`${nVenc} · ${n}`:nVenc}</span>`:n?`<span class="cont">${n}</span>`:""}</div>`).join("");   // F236 · vencidas · hoje, como a tela
     document.getElementById("grupo-fases").innerHTML =
-      din.filter(([id])=>["particulares","rotinas"].includes(id) && !(soLeitura() && !pode.includes(id))).map(([id,rot,n])=>
+      din.filter(([id])=>["particulares","rotinas","insumos"].includes(id) && (id!=="insumos" || pode.includes(id)) && !(soLeitura() && !pode.includes(id))).map(([id,rot,n])=>
         `<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}${n==="🔒"?`<span class="priv">só você</span>`:n?`<span class="cont">${n}</span>`:""}</div>`).join("")
       + fasesColab.map(f=>{ const rot=(FASES.find(x=>x[0]===f)||[f, f==="marcos" ? "☕ Marcos" : "🙏 Aposentadorias futuras"])[1];
           const cl = f==="aposentadoria_futura" ? {n:cardsApos().length, tit:""} : contagemDaLista(f), n = cl.n;
@@ -12370,7 +12383,8 @@ function montarSidebar(){
       + ((ns, np)=>item("novidades","📣 Novidades", ns.length, np ? `<span class="cont venc" title="${np} pede${np>1?"m":""} ação (perícia, audiência ou julgamento a agendar) · ${ns.length} ao todo">${np} · ${ns.length}</span>` : ""))(novidades(), novidades().filter(a=>novPede(a)).length)   // F236 · o que pede ação à frente do total
       + item("planejado","🗓️ Planejado",dd.planejado[2])
       + item("agendaq","📅 Agenda",dd.agendaq[2])
-      + item("minhas","👤 Atribuídas a mim",dd.minhas[2]);
+      + item("minhas","👤 Atribuídas a mim",dd.minhas[2])
+      + item("insumos","🛒 Insumos",dd.insumos[2]);   // F1532
     const visiveis = ["prazo","escritorio","inss","conselho","judicial","peticao_inicial","aposentadoria_futura"];
     const rotV = {};   // F236 · os nomes das listas são os mesmos para todos (os da barra do colaborador)
     const nFase = f => f==="aposentadoria_futura" ? cardsApos().length : contagemDaLista(f).n;   // F218, F982
@@ -15979,6 +15993,7 @@ function renderBase(){
   if(visao==="calendario") return renderCalendario();
   if(visao==="mencoes") visao = visaoAvisos();   // F1483 · a caixa Menções saiu: o link antigo abre onde estão os avisos
   if(visao==="particulares") return renderParticulares();
+  if(visao==="insumos") return renderInsumos();   // F1532
   if(visao==="meudia") return renderMeuDia();
   if(visao==="novocliente") return renderNovoCliente();
   if(visao==="claude") return renderClaude();
@@ -18098,7 +18113,7 @@ const souAdmin = () => !!eu && eu.papel==="admin";
 // conhece. O admin vê a mesma barra ligando "ver como colaborador".
 const visaoColab = () => !souAdmin() || ler("crm_ver_como")==="colab" || soIdentificacao();   // F249 · os níveis 0 e 1 também
 // F187 · o atendente precisa do WhatsApp; F1483 · as Menções saíram (os avisos mantidos ficam no Meu Dia)
-const LISTAS_COLAB = ["meudia","whatsapp","calendario","planejado","pessoas","agendaq","importante","particulares",
+const LISTAS_COLAB = ["meudia","whatsapp","calendario","planejado","pessoas","agendaq","importante","particulares","insumos",
   "fase:prazo","fase:escritorio","fase:inss","fase:conselho","fase:judicial","fase:peticao_inicial",
   "novocliente","contatos","extensoes"];
 // F220 · a barra por CARGO: o "Atribuídas a mim" é de todos (é por ele que a
@@ -18107,7 +18122,7 @@ const LISTAS_COLAB = ["meudia","whatsapp","calendario","planejado","pessoas","ag
 // (cadastro, Escritório, agenda, perícias), sem as listas de processo
 const LISTAS_POR_CARGO = {
   advogado: [...LISTAS_COLAB, "minhas", "fase:aposentadoria_futura", "contribuicoes", "agenda"],
-  recepcao: ["meudia","whatsapp","planejado","calendario","pessoas","agendaq","minhas","particulares","fase:escritorio","fase:prazo","agenda","novocliente","contatos","extensoes"],
+  recepcao: ["meudia","whatsapp","planejado","calendario","pessoas","agendaq","minhas","particulares","insumos","fase:escritorio","fase:prazo","agenda","novocliente","contatos","extensoes"],
 };
 // F660 · versão de leitura do colaborador: só as listas fixas, sem anotar nem mexer em prazo (o banco também recusa)
 const soLeitura = () => !!eu && eu.papel==="colaborador" && eu.so_leitura===true;
@@ -18120,9 +18135,9 @@ const semAnotar = () => soLeitura() || (!!eu && eu.papel==="colaborador" && meuN
 const visaoInicialColab = () => soIdentificacao() ? "agendaq" : soLeitura() ? "fase:escritorio" : "meudia";
 // F660 · na leitura, o que o colaborador já tinha continua (WhatsApp, Agenda), sem Meu Dia, Importante e Planejado, e com as listas fixas
 const listasFixasLigadas = () => soLeitura() || meuNivel()===2;   // F660b · o nível 2 (e o admin que o olha) também vê as listas fixas
-const listasNivel2 = () => ["agendaq","whatsapp","clientes","importante","particulares",...LISTAS_FIXAS, ...(podeCadastrar()?["novocliente"]:[])];
+const listasNivel2 = () => ["agendaq","whatsapp","clientes","importante","particulares","insumos",...LISTAS_FIXAS, ...(podeCadastrar()?["novocliente"]:[])];
 const listasDoColab = () => listasFixasLigadas() ? listasNivel2() : _listasDoColab();   // F660b · lista fechada pelo Paulo (19.11.2026)
-const _listasDoColab = () => soIdentificacao() ? ["agendaq", "clientes", "particulares", ...(meuNivel()>=1||(eu&&eu.gestor_zap)?["whatsapp"]:[]), ...(podeCadastrar()?["novocliente"]:[])]   // F249 · primeiro acesso: só a 📅 Agenda do Google (e o Novo Cliente); 11.91 · REC-09: as 📥 Menções em todos os níveis; F355 · o nível 1 também o 💬 WhatsApp
+const _listasDoColab = () => soIdentificacao() ? ["agendaq", "clientes", "particulares", "insumos", ...(meuNivel()>=1||(eu&&eu.gestor_zap)?["whatsapp"]:[]), ...(podeCadastrar()?["novocliente"]:[])]   // F249 · primeiro acesso: só a 📅 Agenda do Google (e o Novo Cliente); 11.91 · REC-09: as 📥 Menções em todos os níveis; F355 · o nível 1 também o 💬 WhatsApp
   : [...new Set([...(LISTAS_POR_CARGO[(eu&&eu.cargo)||""] || [...LISTAS_COLAB, "minhas"]), "fase:marcos",
       ...listasNivel2()])];   // F1481 · 📋 Minhas Tarefas em todo nível e cargo (Paulo, 25.12.2026) · F1478 · ☕ Marcos à vista de todos (Paulo, 25.12.2026), revoga a ACE-14   // F1322 · subir ao nível 3 não tira o que o nível 2 tinha (Clientes, Importante, listas dos processos; ☕ Marcos segue a ACE-14); pedido do Paulo, 15.12
 // T2 (ACE-14) · a lista ☕ Marcos é a lista pessoal do Dr. Marcos no To Do: no nível 3 ela continua só com ele no CRM
@@ -66354,6 +66369,7 @@ const AJUDA = {
   minhas: ["Atribuídas a mim", `<p>Lista os casos em que você é responsável ou tem tarefa. Abra o caso, faça o que a tarefa pede e conclua a tarefa no próprio andamento.</p>`],
   importante: ["Importante", `<p>Lista os casos e as anotações marcados com a estrela. Quem acende e apaga a estrela é a pessoa: o <b>Concluir por hoje</b> não a apaga. A estrela do canto da ficha marca todos os casos abertos do cliente, e vai junto à tarefa do Microsoft To Do.</p><p>A estrela ao lado do Anotar marca a anotação e acende a do cliente. Com o mouse sobre a estrela do cliente, aparece a anotação a que se refere; o clique abre a lista das marcadas, para retirar.</p>`],
   particulares: ["Minhas Tarefas", `<p>São as suas tarefas pessoais, que somente você vê. A tarefa com data de hoje entra também no seu Meu Dia.</p><p>Escreva a tarefa e tecle Enter; a data escrita no texto (amanhã, sexta, dia 15) vira o prazo. Clique na tarefa para concluir, mudar a data, repetir, escolher a lista, anotar, excluir ou passar a um colega. A tarefa passada a um colega fica visível para ele e continua na sua tela, em Passadas a colegas.</p>`],
+  insumos: ["Insumos", `<p>É a lista do que o escritório usa: papel, toner, café, copos, material de limpeza. Escreva o item que acabou e tecle Enter, ou toque em <b>Falta</b>: a compra vai como tarefa, com data de hoje, às Minhas Tarefas de quem compra. Quando o item chegar, toque em <b>Comprado</b> ou conclua a tarefa; o item volta ao estoque e fica no Histórico.</p>`],
   rotinas: ["Organizacional", `<p>São as rotinas do escritório que se repetem (semanal, mensal). Marque como feita quando cumprir; ela volta na próxima data.</p>`],
   acervo: ["Cuidar do acervo", `<p>Reúne as filas de arrumação: clientes com mais de um caso aberto, cadastros sem CPF, casos sem etapa. Cada fila diz o que conferir e oferece o botão que resolve.</p>`],
   calendario: ["Calendário", `<p>Mostra o mês com as perícias, audiências, prazos e tarefas. Clique no dia para ver o que há nele.</p>`],
@@ -66433,7 +66449,7 @@ const AJUDA = {
 };
 // os grupos da lista de assuntos, na ordem em que se aprende
 const AJUDA_GRUPOS = [
-  ["O dia", ["meudia","novidades","planejado","pessoas","agendaq","minhas","importante","particulares","calendario","agenda"]],
+  ["O dia", ["meudia","novidades","planejado","pessoas","agendaq","minhas","importante","particulares","insumos","calendario","agenda"]],
   ["As listas", ["fase:escritorio","fase:inss","fase:conselho","fase:judicial","fase:peticao_inicial","fase:aposentadoria_futura","fase:prazo","checagem","clientes","direito","rotinas","acervo"]],
   ["A ficha e o caso", ["busca","novocliente","ficha","ficha:cadastro","ficha:caso","caso:abas","caso:cartao","caso:etapas","caso:prazos","caso:escrever","caso:concluir","caso:conferir","trouxe","ficha:prazos","ficha:pericias","ficha:honorarios","ficha:novocaso"]],
   ["O atendimento", ["atend","atend:identificacao","atend:pa","atend:direito","atend:documentos"]],
@@ -73700,6 +73716,133 @@ async function pppSituacao(id, sit, casoId, desfecho){
   const grava = async v => { await api(`/rest/v1/ppp_pedidos?id=eq.${id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify(v)}); Object.assign(x, v); if(k) repintaExt(k); };
   try{ await grava(novo); }catch(e){ return aviso("Não foi possível guardar: tente de novo"); }
   avisoDesfazer(desfecho ? `Desfecho: ${PPP_FIM[desfecho][0]}` : `Pedido: ${PPP_PED[sit]}`, ()=>grava(antes), 30000);
+}
+// F1532 · INSUMOS DO ESCRITÓRIO (pedido do Paulo, 28.12.2026, com o aplicativo de compras como exemplo): a lista do que o
+// escritório usa (papel, toner, café, copos, material de limpeza). Escrever um item, ou tocar em Falta, marca o que acabou
+// e cria a compra como tarefa em Minhas Tarefas de quem compra, na lista "🛒 Insumos", com data de hoje. Concluir a tarefa,
+// aqui no Comprado ou em Minhas Tarefas, devolve o item ao estoque (gatilho insumo_da_tarefa no banco) e fica no Histórico.
+const INS_LISTA = "🛒 Insumos";
+let insBusca = "", insQuem = ler("crm_ins_quem") || "";
+const insAtivos = () => (D.insumos||[]).filter(i=>!i.excluido_em);
+// a tarefa concluída em Minhas Tarefas vale na hora, antes de a tela reler o banco
+const insFalta = i => i.situacao==="falta" && !(i.tarefa_id && (D.tarefas||[]).some(t=>t.id===i.tarefa_id && t.concluida));
+const contaInsumos = () => insAtivos().filter(insFalta).length;
+async function insRecarregar(){
+  try{
+    const [is, ms] = await Promise.all([todas("insumos","select=*&order=nome"), todas("insumos_mov","select=*&order=em.desc&limit=60")]);
+    D.insumos = is||[]; D.insumosMov = ms||[];
+  }catch(e){}
+}
+function insLinha(i){
+  const f = insFalta(i), quem = D.colPorId.get(f ? (D.tarefas||[]).find(t=>t.id===i.tarefa_id)?.particular_de || i.responsavel_id : i.responsavel_id);
+  const sub = [i.local, i.quantidade, f && i.faltou_em && "desde "+fmtBarra(dataSP(i.faltou_em)).slice(0,5), quem && (f ? "com " : "compra: ")+quem.nome.split(" ")[0]].filter(Boolean).join(" · ");
+  return `<li class="cartao mtf-l ins-l" data-ins="${i.id}"><button type="button" class="mtf-o" data-ins-ed="${i.id}"><b>${esc(i.nome)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</button>
+    ${f && quem ? avPz(quem.id) : ""}<button type="button" class="${f ? "btn-rap" : "btn-mini"}" data-ins-${f ? "ok" : "falta"}="${i.id}">${f ? "Comprado" : "Falta"}</button></li>`;
+}
+async function renderInsumos(primeira=true){
+  tituloLista(INS_LISTA);
+  const eq = equipeAtiva();
+  if(!eq.some(c=>c.id===insQuem)) insQuem = eu.id;
+  const todos = insAtivos(), b = dsa(insBusca.trim()), vis = todos.filter(i=>!b || dsa(i.nome).includes(b) || dsa(i.local||"").includes(b));
+  const faltam = vis.filter(insFalta), resto = vis.filter(i=>!insFalta(i));
+  const nF = todos.filter(insFalta).length;
+  document.getElementById("sub-lista").textContent = nF ? `${nF} item(ns) em falta. A compra vai como tarefa a quem compra.` : "Nada em falta.";
+  const ul = is => `<ul class="mtf-u">${is.map(insLinha).join("")}</ul>`;
+  const nome = id => (D.colPorId.get(id)||{nome:"—"}).nome.split(" ")[0];
+  const hist = (D.insumosMov||[]).slice(0,60).map(m=>{ const i = (D.insumos||[]).find(x=>x.id===m.insumo_id);
+    return `<li class="ins-h"><span>${fmtBarra(dataSP(m.em)).slice(0,5)}</span><b>${esc(i ? i.nome : "item excluído")}</b><em>${m.tipo==="falta" ? "faltou" : "comprado"}${m.por ? " · "+esc(nome(m.por)) : ""}</em></li>`; }).join("");
+  document.getElementById("conteudo-meio").innerHTML =
+    `<div class="nova ins-nova"><input id="ins-novo" aria-label="Adicionar ou buscar item" placeholder="${celular() ? "O que está faltando?" : "O que está faltando? Escreva o item e tecle Enter"}" value="${esc(insBusca)}" autocomplete="off">
+       <select id="ins-quem" aria-label="Quem compra" title="quem compra o item novo; o item já cadastrado vai a quem compra ele (clique no nome do item para trocar)">${eq.map(c=>`<option value="${c.id}"${c.id===insQuem ? " selected" : ""}>${esc(c.nome.split(" ")[0])}</option>`).join("")}</select>
+       <button id="ins-add">Faltando</button></div>`
+    + (faltam.length ? `<h3 class="mtf-h venc">Faltam<em>${faltam.length}</em></h3>${ul(faltam)}` : "")
+    + (resto.length ? `<h3 class="mtf-h">Em estoque<em>${resto.length}</em></h3>${ul(resto)}` : "")
+    + (!vis.length ? `<p class="mtf-mais">${b ? "Nenhum item com esse nome. Tecle Enter para incluir como faltando." : "Nenhum insumo cadastrado. Escreva o primeiro item acima."}</p>` : "")
+    + (hist ? `<details class="mtf-f" data-ins-hist><summary>Histórico<em>${(D.insumosMov||[]).length}</em></summary><ul class="mtf-u ins-hu">${hist}</ul></details>` : "");
+  const inp = document.getElementById("ins-novo");
+  inp.oninput = ()=>{ insBusca = inp.value; const p = inp.selectionStart; renderInsumos(false); const n = document.getElementById("ins-novo"); n.focus(); n.setSelectionRange(p, p); };
+  inp.onkeydown = e=>{ if(e.key==="Enter" && !e.isComposing) insIncluir(); if(e.key==="Escape"){ insBusca=""; renderInsumos(false); } };
+  document.getElementById("ins-add").onclick = insIncluir;
+  document.getElementById("ins-quem").onchange = e=>{ insQuem = e.target.value; guardar("crm_ins_quem", insQuem); };
+  document.querySelectorAll("[data-ins-falta]").forEach(x=>x.onclick=()=>insMarcarFalta(x.dataset.insFalta));
+  document.querySelectorAll("[data-ins-ok]").forEach(x=>x.onclick=()=>insComprado(x.dataset.insOk));
+  document.querySelectorAll("[data-ins-ed]").forEach(x=>x.onclick=()=>insEditar(x.dataset.insEd));
+  if(primeira){ await insRecarregar(); if(visao==="insumos" && !document.querySelector("#modal .adr-modal")) renderInsumos(false); }
+}
+async function insIncluir(){
+  const tx = (document.getElementById("ins-novo")||{}).value?.trim(); if(!tx) return;
+  const ja = insAtivos().find(i=>dsa(i.nome)===dsa(tx));
+  insBusca = "";
+  if(ja){ if(!insFalta(ja)) await insMarcarFalta(ja.id, ja.responsavel_id || insQuem); else { aviso(`${ja.nome} já está em falta`); renderInsumos(false); } return; }
+  try{
+    const [i] = await api(`/rest/v1/insumos`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({nome:tx, responsavel_id:insQuem||eu.id})});
+    (D.insumos = D.insumos||[]).push(i);
+    await insMarcarFalta(i.id, insQuem || eu.id);
+  }catch(e){ insBusca = tx; aviso("Não gravou: tente de novo"); renderInsumos(false); }
+}
+// Falta: a tarefa da compra nasce para quem compra o item (o novo, para o escolhido ao lado do campo) (passada por quem marcou, que continua a vê-la em Passadas a colegas)
+async function insMarcarFalta(id, quem){
+  const i = insAtivos().find(x=>x.id===id); if(!i) return;
+  quem = quem || i.responsavel_id || insQuem || eu.id;
+  try{
+    const [t] = await api(`/rest/v1/tarefas`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({
+      titulo:`Comprar ${i.nome}${i.quantidade ? ` (${i.quantidade})` : ""}`, prazo:hoje(), particular_de:quem, lista:INS_LISTA,
+      passada_por: quem===eu.id ? [] : [eu.id]})});
+    D.tarefas.push(t);
+    const c = {situacao:"falta", tarefa_id:t.id, faltou_em:new Date().toISOString(), faltou_por:eu.id};
+    await api(`/rest/v1/insumos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(c)});
+    Object.assign(i, c);
+    await api(`/rest/v1/insumos_mov`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({insumo_id:id, tipo:"falta", por:eu.id, tarefa_id:t.id})});
+    (D.insumosMov = D.insumosMov||[]).unshift({insumo_id:id, tipo:"falta", por:eu.id, em:c.faltou_em});
+    avisoDesfazer(`${i.nome}: compra com ${(D.colPorId.get(quem)||{nome:"você"}).nome.split(" ")[0]}`, ()=>insDesfazerFalta(i, t));
+  }catch(e){ aviso("Não gravou: tente de novo"); }
+  montarSidebar(); renderInsumos(false);
+}
+async function insDesfazerFalta(i, t){
+  try{
+    await api(`/rest/v1/tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluida_em:new Date().toISOString()})});
+    D.tarefas = D.tarefas.filter(x=>x.id!==t.id);
+    await api(`/rest/v1/insumos?id=eq.${i.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({situacao:"ok", tarefa_id:null})});
+    Object.assign(i, {situacao:"ok", tarefa_id:null});
+    await api(`/rest/v1/insumos_mov?insumo_id=eq.${i.id}&tarefa_id=eq.${t.id}&tipo=eq.falta`,{method:"DELETE",headers:{Prefer:"return=minimal"}});
+    D.insumosMov = (D.insumosMov||[]).filter(m=>!(m.insumo_id===i.id && m.tipo==="falta" && m.em===i.faltou_em));
+  }catch(e){ aviso("Não desfez: tente de novo"); }
+  montarSidebar(); render();
+}
+// Comprado: conclui a tarefa; o gatilho do banco devolve o item ao estoque e grava o Histórico
+async function insComprado(id){
+  const i = insAtivos().find(x=>x.id===id); if(!i) return;
+  const t = (D.tarefas||[]).find(x=>x.id===i.tarefa_id);
+  try{
+    if(t){
+      await api(`/rest/v1/tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida:true, concluida_em:new Date().toISOString()})});
+      Object.assign(t, {concluida:true, concluida_em:new Date().toISOString()});
+    } else {   // tarefa já apagada ou fora da vista: o item volta direto
+      await api(`/rest/v1/insumos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({situacao:"ok", tarefa_id:null})});
+      await api(`/rest/v1/insumos_mov`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({insumo_id:id, tipo:"comprado", por:eu.id})});
+    }
+    Object.assign(i, {situacao:"ok", tarefa_id:null});
+    (D.insumosMov = D.insumosMov||[]).unshift({insumo_id:id, tipo:"comprado", por:eu.id, em:new Date().toISOString()});
+    plim(); aviso(`${i.nome} de volta ao estoque`, false);
+  }catch(e){ aviso("Não gravou: tente de novo"); }
+  montarSidebar(); renderInsumos(false);
+}
+async function insEditar(id){
+  const i = insAtivos().find(x=>x.id===id); if(!i) return;
+  const eq = equipeAtiva();
+  const v = await pedirPc(i.nome, `<label class="adr-campo"><span>Nome</span><input data-pcm="nome" required maxlength="60" value="${esc(i.nome)}"></label>
+    <label class="adr-campo"><span>Onde fica</span><input data-pcm="local" maxlength="40" placeholder="Copa, limpeza, papelaria" value="${esc(i.local||"")}"></label>
+    <label class="adr-campo"><span>Quanto comprar</span><input data-pcm="quantidade" maxlength="40" placeholder="2 pacotes" value="${esc(i.quantidade||"")}"></label>
+    <label class="adr-campo"><span>Quem compra</span><select data-pcm="responsavel_id">${eq.map(c=>`<option value="${c.id}"${c.id===i.responsavel_id ? " selected" : ""}>${esc(c.nome)}</option>`).join("")}</select></label>
+    <label class="adr-campo ins-ex"><input type="checkbox" data-pcm="excluir" value="1"> <span>Excluir o item da lista</span></label>`, "Salvar");
+  if(!v) return;
+  const c = v.excluir ? {excluido_em:new Date().toISOString()} : {nome:v.nome, local:v.local||null, quantidade:v.quantidade||null, responsavel_id:v.responsavel_id||null};
+  try{
+    await api(`/rest/v1/insumos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(c)});
+    Object.assign(i, c);
+    if(v.excluir) avisoDesfazer(`${i.nome} excluído`, async ()=>{ await api(`/rest/v1/insumos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluido_em:null})}); i.excluido_em = null; montarSidebar(); render(); });
+  }catch(e){ aviso("Não gravou: tente de novo"); }
+  montarSidebar(); renderInsumos(false);
 }
 </script>
 </body>

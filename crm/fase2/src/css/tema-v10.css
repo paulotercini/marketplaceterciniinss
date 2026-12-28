@@ -5676,6 +5676,14 @@ html[data-tema] #conteudo-meio .mtf-l.pcli-on{background:var(--azul-fundo)}
 .mtf-f .mtf-u{border:0;border-top:1px solid var(--borda);border-radius:0}
 .mtf-mais{font-size:13px;color:var(--cinza);padding:4px 16px}
 #pcli .mtf-exc{display:block;margin:4px 0 16px 12px;min-height:var(--ctl)}
+/* F1532 · Insumos: quem compra ao lado do campo; Histórico em três colunas */
+.ins-nova select{border:1px solid var(--borda);border-radius:6px;padding:4px 8px;font:inherit;font-size:13px;color:var(--texto);background:var(--branco);min-height:var(--ctl)}
+.ins-h{display:flex;gap:12px;align-items:baseline;padding:8px 16px;font-size:13px}
+.ins-h+.ins-h{border-top:1px solid var(--borda)}
+.ins-h span{color:var(--cinza);min-width:42px}
+.ins-h b{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ins-h em{font-style:normal;color:var(--cinza)}
+.ins-ex{flex-direction:row;align-items:center;gap:8px}
 /* F1485 · o aviso do Meu Dia aparece inteiro, com quebra de linha, no computador e no celular */
 html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha .ag-txt{white-space:normal;overflow:visible;display:block;-webkit-line-clamp:unset}
 html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400}

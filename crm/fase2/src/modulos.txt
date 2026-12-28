@@ -65,4 +65,5 @@ js/59-anotacoes.js
 js/60-estrela.js
 js/61-semtodo.js
 js/62-ficha.js
+js/63-insumos.js
 html/fim.html
