@@ -4695,16 +4695,16 @@ html[data-tema="v10"] .cx-topo.cx-topo .lc-placa.lc5-grade{padding-bottom:12px}
 /* sugestão A: com a Gestão fechada, apenas os campos preenchidos */
 html[data-tema="v10"] .cx-topo .linha-caso[data-n="0"] .lc5-grade>.lc-f:has(.lc-vazio){display:none}
 /* Gestão do caso no canto direito do cabeçalho da espécie */
-html[data-tema="v10"] .cx-topo.cx-topo .lc5-cab .lc-gestao-bt{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid color-mix(in srgb,var(--lc-cor) 35%,var(--p-branco));border-radius:8px;background:var(--p-branco);color:color-mix(in srgb,var(--lc-cor) 80%,var(--p-cinza-44));font:600 13px/1 var(--f-ui);white-space:nowrap;cursor:pointer}
+html[data-tema="v10"] .cx-topo.cx-topo .lc5-cab .lc-gestao-bt,html[data-tema="v10"] .cx-topo.cx-topo .lc5-cab .lc-criar{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid color-mix(in srgb,var(--lc-cor) 35%,var(--p-branco));border-radius:8px;background:var(--p-branco);color:color-mix(in srgb,var(--lc-cor) 80%,var(--p-cinza-44));font:600 13px/1 var(--f-ui);white-space:nowrap;cursor:pointer}
 html[data-tema="v10"] .cx-topo.cx-topo .lc5-cab .lc-gestao-bt[aria-expanded="true"]{background:color-mix(in srgb,var(--lc-cor) 12%,var(--p-branco))}
-html[data-tema="v10"] .cx-topo.cx-topo .lc5-cab .lc-gestao-bt:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+html[data-tema="v10"] .cx-topo.cx-topo .lc5-cab .lc-gestao-bt:focus-visible,html[data-tema="v10"] .cx-topo.cx-topo .lc5-cab .lc-criar:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){html[data-tema="v10"] .cx-topo.cx-topo .lc5-cab .lc-gestao-bt:hover{border-color:var(--lc-cor)}}
 /* sugestão B: o aviso de dado a conferir vira chip; Aceitar, Apagar e Manter ficam na Gestão */
 html[data-tema="v10"] .cx-topo .lc5-grade>.lc-conferir{align-self:center;justify-self:start;width:auto;min-height:28px;padding:0 10px;border:1px solid var(--p-ambar-10);border-radius:999px;background:var(--p-ambar-4);color:var(--p-ambar-12);font:600 12px/1 var(--f-ui);cursor:pointer}
 /* no celular o cabeçalho quebra a linha e a fase já está no topo da ficha */
 html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab{flex-wrap:wrap;row-gap:6px}
 html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-lugar{display:none}
-html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab .lc-gestao-bt{min-height:44px}
+html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab .lc-gestao-bt,html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab .lc-criar{min-height:44px}
 /* Prazos e tarefas na coluna estreita: o selo sobe para a linha de cima */
 html[data-tema="v10"] .caso-esq .tq-it{grid-template-columns:minmax(0,1fr) auto auto auto}
 html[data-tema="v10"] .caso-esq .tq-selo{grid-column:1/-1;justify-self:start}
@@ -5499,8 +5499,8 @@ html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab .lc-cab{
 html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab .lc-sobre-l .lapis{opacity:1;color:var(--p-branco)}
 html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab .lc5-esp:not(.lc5-area-esc){background:var(--p-branco);color:var(--p-vermelho-28)}
 html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-lugar{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 calc(8px + 20px * var(--ponta-k));border-radius:999px;background:var(--p-branco);color:color-mix(in srgb,var(--lc-cor) 80%,var(--p-cinza-44))}
-html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab :is(.lc-gestao-bt,.lc-menu > summary){border-color:transparent;background:var(--p-branco);color:var(--p-cinza-43)}
-html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab :is(.lc-gestao-bt,.lc-menu > summary,.lapis,.ia-barra .tl-bt):focus-visible{outline:2px solid var(--p-branco);outline-offset:2px;box-shadow:0 0 0 2px var(--p-cinza-43)}
+html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab :is(.lc-gestao-bt,.lc-menu > summary),html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab :is(.lc-criar,.lc-menu > summary){border-color:transparent;background:var(--p-branco);color:var(--p-cinza-43)}
+html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab :is(.lc-gestao-bt,.lc-menu > summary,.lapis,.ia-barra .tl-bt):focus-visible,html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab :is(.lc-criar,.lc-menu > summary,.lapis,.ia-barra .tl-bt):focus-visible{outline:2px solid var(--p-branco);outline-offset:2px;box-shadow:0 0 0 2px var(--p-cinza-43)}
 .cx-ia .ia-barra.ia-barra{flex:0 0 100%;box-sizing:border-box;margin:4px 0 0;border-color:transparent;background:var(--p-branco);color:var(--p-cinza-43)}
 .cx-ia .ia-barra.ia-barra:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--p-branco) 55%,transparent)}
 .cx-ia .ia-barra :is(.ia-ic,.ia-ic svg){color:var(--p-roxo-14)}
@@ -5714,5 +5714,7 @@ html[data-tema] .linha-caso.linha-caso.linha-caso.linha-caso.linha-caso .lc-f.lc
 /* F1529 · a data "a informar" abre o editor ao clique (o lápis só aparecia ao passar o mouse) */
 html .lc-informar{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
 html .lc-informar:is(:hover,:focus-visible){text-decoration:underline}
+/* F1530 · Criar caso em destaque no cabeçalho do pré-caso */
+html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab .lc-criar.lc-criar{font-weight:700;color:var(--lc-cor);border-color:var(--p-branco);box-shadow:0 0 0 2px color-mix(in srgb,var(--p-branco) 60%,transparent)}
 </style>
 </head>

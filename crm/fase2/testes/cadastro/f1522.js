@@ -44,7 +44,7 @@ let ok = 0, tot = 0; const conf = (nome, v) => { tot++; if (v) ok++; console.log
   conf(`os dois pré-casos no menu (${st.lista.length})`, st.lista.length === 2 && st.lista.includes(KB));
   conf(`a aba diz Casos (2) (${st.aba.trim()})`, /Casos \(2\)/.test(st.aba));
   const cab = await p.evaluate(() => { const l = document.querySelector(".linha-caso"); return l ? l.innerText : ""; });
-  conf("o pré-caso tem o cartão da espécie com Em formação", /Acerto de CNIS/.test(cab) && /Em formação/.test(cab));
+  conf("o pré-caso tem o cartão da espécie com a lista e o Criar caso (F1530)", /Acerto de CNIS/.test(cab) && /Escritório/.test(cab) && /Criar caso/.test(cab));
   conf("o cartão traz a Gestão do caso e o Pergunte à IA", /Gestão do caso/.test(cab) && !!(await p.$(".cx-topo.cx-ia")));
   await p.click(".lc-gestao-bt"); await p.waitForTimeout(500);
   const fb = await p.$("#lc-gestao-" + KA + " button[onclick^=\"janelaFundir\"]");

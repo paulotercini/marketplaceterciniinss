@@ -235,6 +235,19 @@ async function desfechoCaso(cliId, forcar, ciente, espOk){
 const INICIO_FASE = {inss:"inss", conselho:"conselho", judicial:"judicial"};
 // teste 11.88, TRI-05: o Conselho pede o NUP do recurso; o número é opcional (TRI-04)
 const ROT_NUM_INICIO = {inss:"Número do protocolo (opcional)", conselho:"NUP do recurso (opcional)", judicial:"Número do processo (vazio: ação a ajuizar)"};
+// F1530 · na janela Criar o caso, o número diz o início pelo formato (20 dígitos processo, 17 NUP, até 10 protocolo), e o rótulo
+// da data acompanha: requerimento (DER), recurso (Recurso Ordinário protocolado em) ou ajuizamento (Distribuído em)
+const ROT_DATA_INICIO = {inss:"Data do requerimento", conselho:"Data do recurso", judicial:"Data do ajuizamento"};
+const inicioDoNumero = n => { const d = soDig(n); return d.length===20 ? "judicial" : d.length===17 ? "conselho" : d.length>=9 && d.length<=10 ? "inss" : ""; };
+function pcmInicio(sel){
+  const cx = sel.closest("form, .caixa, div") || document, num = cx.querySelector('[data-pcm="numero"]'), rot = document.getElementById("pcm-der-rot");
+  if(num) num.placeholder = ROT_NUM_INICIO[sel.value] || ROT_NUM_INICIO.inss;
+  if(rot) rot.textContent = ROT_DATA_INICIO[sel.value] || ROT_DATA_INICIO.inss;
+}
+function pcmNumero(inp){
+  const ini = inicioDoNumero(inp.value), sel = document.querySelector('[data-pcm="inicio"]');
+  if(ini && sel && sel.value!==ini){ sel.value = ini; pcmInicio(sel); }
+}
 async function criarCasoDoAtend(cliId){
   const c = D.cliPorId.get(cliId), pc = c && preCasoAberto(c); if(!pc) return;
   const ini = (document.getElementById("cc-inicio")||{}).value||"", num = ((document.getElementById("cc-num")||{}).value||"").trim();
@@ -1076,7 +1089,6 @@ async function marcarAssinadoPc(casoId, qual, on){
 }
 // F1526 · o benefício já foi requerido (no INSS, no Conselho de Recursos ou na Justiça): o pré-caso vira caso na fase escolhida,
 // com a data e o número do pedido, sem exigir as caixas de procuração e contrato, que o requerimento já pressupõe (Paulo, 28.12.2026)
-const btRequerido = k => ehPreCaso(k) && podeAtender() ? `<button type="button" class="btn-mini" onclick="moverPreCaso('${k.cliente_id}','${k.id}','caso')" title="o benefício já foi requerido: o pré-caso vira caso na fase escolhida (INSS, Conselho de Recursos ou Judicial), com a data e o número do pedido; a tarefa do To Do acompanha e há Desfazer">Requerido<span class="sr-only">: o pré-caso vira caso</span></button>` : "";
 function gerarCasoDoQuadro(cliId, casoId){
   const as = ((D.casoPorId.get(casoId)||{}).precaso||{}).assinados||{};
   if(!(as.proc && as.contr)) return aviso("Marque a procuração e o contrato assinados antes de gerar o caso");
@@ -1297,7 +1309,7 @@ function pedirPc(titulo, corpo, ok, cls){
 async function moverPreCaso(cliId, casoId, estado, sug){
   const k = D.casoPorId.get(casoId); if(!k || !podeAtender()) return;
   const antes = {fase:k.fase, pre_caso:k.pre_caso, precaso:k.precaso||{}, mover_para:k.mover_para||null, encerrado_em:k.encerrado_em||null,
-    ...(estado==="caso" ? {der:k.der||null, protocolos:k.protocolos||[], processo:k.processo||null, processos:k.processos||[], ajuizado_em:k.ajuizado_em||null, crps_nups:k.crps_nups||[], etapa:k.etapa||null, origem_lista:k.origem_lista||null, arquivados:k.arquivados||{}} : {})};   // F1526
+    ...(estado==="caso" ? {der:k.der||null, protocolos:k.protocolos||[], processo:k.processo||null, processos:k.processos||[], ajuizado_em:k.ajuizado_em||null, crps_nups:k.crps_nups||[], etapa:k.etapa||null, origem_lista:k.origem_lista||null, arquivados:k.arquivados||{}, ro_protocolado_em:k.ro_protocolado_em||null, nb:k.nb||null, nbs:k.nbs||[], dib:k.dib||null, dcb:k.dcb||null, dip:k.dip||null, decisao_em:k.decisao_em||null, resultado:k.resultado||null, dcb_prorrogar_em:k.dcb_prorrogar_em||null, dcb_prorrogacao_pedida:!!k.dcb_prorrogacao_pedida} : {})};   // F1526
   const p = {...antes.precaso}, sem = o => { const n = {...o}; delete n.so_lembrete; delete n.lembrete_id; delete n.arquivo; return n; };
   // o Desfazer que devolve a Orientação ou a Futura volta à aba da etapa
   let voltar = async () => { try{ await patchCaso(casoId, antes); }catch(e){ aviso("Não desfiz — tente de novo"); return false; }
@@ -1396,10 +1408,10 @@ async function moverPreCaso(cliId, casoId, estado, sug){
     msg = (temTf && !PC_MOVER_LIGADO ? "Orientação registrada: conclua a tarefa da lista 🙋 Escritório no Microsoft To Do" : "Orientação registrada: o cliente sai da lista Escritório")
       + (tf ? `; o retorno de ${fmtBarra(v.retomar)} fica como tarefa do CRM` : "");
   } else if(estado==="caso"){
-    const v = await pedirPc("Criar o caso", `<label>Início <select data-pcm="inicio">${Object.keys(INICIO_FASE).map(x=>
+    const v = await pedirPc("Criar o caso", `<label>Início <select data-pcm="inicio" onchange="pcmInicio(this)">${Object.keys(INICIO_FASE).map(x=>
         `<option value="${x}"${x===(sug||{}).inicio ? " selected" : ""}>${{inss:"INSS",conselho:"Conselho de Recursos",judicial:"Judicial"}[x]}</option>`).join("")}</select></label>
-      <label>Número <input type="text" data-pcm="numero" placeholder="${esc(ROT_NUM_INICIO[(sug||{}).inicio] || ROT_NUM_INICIO.inss)}"></label>
-      <label>Data do requerimento <input type="date" data-pcm="der" value="${hoje()}"></label>`, "Criar");   // F1526
+      <label>Número <input type="text" data-pcm="numero" oninput="pcmNumero(this)" placeholder="${esc(ROT_NUM_INICIO[(sug||{}).inicio] || ROT_NUM_INICIO.inss)}"></label>
+      <label><span id="pcm-der-rot">${ROT_DATA_INICIO[(sug||{}).inicio] || ROT_DATA_INICIO.inss}</span> <input type="date" data-pcm="der" value="${hoje()}"></label>`, "Criar");   // F1526 · F1530
     if(!v) return;
     if(p.so_lembrete || p.arquivo || k.fase!=="escritorio"){
       const ativo = {fase:"escritorio", pre_caso:true, encerrado_em:null, precaso:sem(p)};
