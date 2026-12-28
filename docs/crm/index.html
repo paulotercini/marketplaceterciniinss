@@ -7792,16 +7792,16 @@ html[data-tema="v10"] .cx-topo.cx-topo .lc-placa.lc5-grade{padding-bottom:12px}
 /* sugestão A: com a Gestão fechada, apenas os campos preenchidos */
 html[data-tema="v10"] .cx-topo .linha-caso[data-n="0"] .lc5-grade>.lc-f:has(.lc-vazio){display:none}
 /* Gestão do caso no canto direito do cabeçalho da espécie */
-html[data-tema="v10"] .cx-topo.cx-topo .lc5-cab .lc-gestao-bt{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid color-mix(in srgb,var(--lc-cor) 35%,var(--p-branco));border-radius:8px;background:var(--p-branco);color:color-mix(in srgb,var(--lc-cor) 80%,var(--p-cinza-44));font:600 13px/1 var(--f-ui);white-space:nowrap;cursor:pointer}
+html[data-tema="v10"] .cx-topo.cx-topo .lc5-cab .lc-gestao-bt,html[data-tema="v10"] .cx-topo.cx-topo .lc5-cab .lc-criar{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid color-mix(in srgb,var(--lc-cor) 35%,var(--p-branco));border-radius:8px;background:var(--p-branco);color:color-mix(in srgb,var(--lc-cor) 80%,var(--p-cinza-44));font:600 13px/1 var(--f-ui);white-space:nowrap;cursor:pointer}
 html[data-tema="v10"] .cx-topo.cx-topo .lc5-cab .lc-gestao-bt[aria-expanded="true"]{background:color-mix(in srgb,var(--lc-cor) 12%,var(--p-branco))}
-html[data-tema="v10"] .cx-topo.cx-topo .lc5-cab .lc-gestao-bt:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+html[data-tema="v10"] .cx-topo.cx-topo .lc5-cab .lc-gestao-bt:focus-visible,html[data-tema="v10"] .cx-topo.cx-topo .lc5-cab .lc-criar:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){html[data-tema="v10"] .cx-topo.cx-topo .lc5-cab .lc-gestao-bt:hover{border-color:var(--lc-cor)}}
 /* sugestão B: o aviso de dado a conferir vira chip; Aceitar, Apagar e Manter ficam na Gestão */
 html[data-tema="v10"] .cx-topo .lc5-grade>.lc-conferir{align-self:center;justify-self:start;width:auto;min-height:28px;padding:0 10px;border:1px solid var(--p-ambar-10);border-radius:999px;background:var(--p-ambar-4);color:var(--p-ambar-12);font:600 12px/1 var(--f-ui);cursor:pointer}
 /* no celular o cabeçalho quebra a linha e a fase já está no topo da ficha */
 html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab{flex-wrap:wrap;row-gap:6px}
 html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-lugar{display:none}
-html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab .lc-gestao-bt{min-height:44px}
+html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab .lc-gestao-bt,html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab .lc-criar{min-height:44px}
 /* Prazos e tarefas na coluna estreita: o selo sobe para a linha de cima */
 html[data-tema="v10"] .caso-esq .tq-it{grid-template-columns:minmax(0,1fr) auto auto auto}
 html[data-tema="v10"] .caso-esq .tq-selo{grid-column:1/-1;justify-self:start}
@@ -8596,8 +8596,8 @@ html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab .lc-cab{
 html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab .lc-sobre-l .lapis{opacity:1;color:var(--p-branco)}
 html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab .lc5-esp:not(.lc5-area-esc){background:var(--p-branco);color:var(--p-vermelho-28)}
 html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-lugar{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 calc(8px + 20px * var(--ponta-k));border-radius:999px;background:var(--p-branco);color:color-mix(in srgb,var(--lc-cor) 80%,var(--p-cinza-44))}
-html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab :is(.lc-gestao-bt,.lc-menu > summary){border-color:transparent;background:var(--p-branco);color:var(--p-cinza-43)}
-html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab :is(.lc-gestao-bt,.lc-menu > summary,.lapis,.ia-barra .tl-bt):focus-visible{outline:2px solid var(--p-branco);outline-offset:2px;box-shadow:0 0 0 2px var(--p-cinza-43)}
+html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab :is(.lc-gestao-bt,.lc-menu > summary),html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab :is(.lc-criar,.lc-menu > summary){border-color:transparent;background:var(--p-branco);color:var(--p-cinza-43)}
+html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab :is(.lc-gestao-bt,.lc-menu > summary,.lapis,.ia-barra .tl-bt):focus-visible,html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab :is(.lc-criar,.lc-menu > summary,.lapis,.ia-barra .tl-bt):focus-visible{outline:2px solid var(--p-branco);outline-offset:2px;box-shadow:0 0 0 2px var(--p-cinza-43)}
 .cx-ia .ia-barra.ia-barra{flex:0 0 100%;box-sizing:border-box;margin:4px 0 0;border-color:transparent;background:var(--p-branco);color:var(--p-cinza-43)}
 .cx-ia .ia-barra.ia-barra:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--p-branco) 55%,transparent)}
 .cx-ia .ia-barra :is(.ia-ic,.ia-ic svg){color:var(--p-roxo-14)}
@@ -8811,6 +8811,8 @@ html[data-tema] .linha-caso.linha-caso.linha-caso.linha-caso.linha-caso .lc-f.lc
 /* F1529 · a data "a informar" abre o editor ao clique (o lápis só aparecia ao passar o mouse) */
 html .lc-informar{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
 html .lc-informar:is(:hover,:focus-visible){text-decoration:underline}
+/* F1530 · Criar caso em destaque no cabeçalho do pré-caso */
+html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab .lc-criar.lc-criar{font-weight:700;color:var(--lc-cor);border-color:var(--p-branco);box-shadow:0 0 0 2px color-mix(in srgb,var(--p-branco) 60%,transparent)}
 </style>
 </head>
 <body>
@@ -8842,7 +8844,7 @@ html .lc-informar:is(:hover,:focus-visible){text-decoration:underline}
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.34</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.35</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -15740,7 +15742,7 @@ function cartoesDoCaso(k, ands){
 function dashboardPe(k, ands){
   // F1169 · o caso em formação mostra apenas os andamentos do escritório; o Atender abre a tela de formação (pedido do Paulo, 10.12)
   if(ehPreCaso(k)) return `<div class="db-dash db-pe"><section class="db pcf pcf-atender" aria-label="Formação do Caso"><div class="db-cab"><h3>Formação do Caso</h3></div><p class="meio-sub">${nomePc(k.especie||k.beneficio)} · Em formação</p>
-    <button class="btn-mini forte" title="Abrir a tela de formação do caso" onclick="abrirAtendimentoDe('${k.cliente_id}', (precasosDe(D.cliPorId.get('${k.cliente_id}'))||[]).find(p=>p.caso_id==='${k.id}')?.id)">Atender</button>${btRequerido(k)}</section>${(c=>c ? `<section class="db pcf pcf-atendidos" aria-label="Atendimentos do cliente"><div class="db-cab"><h3>Atendimentos do cliente</h3></div>${caixaAtendimentos(c)}${cartaoAnotPc(c, k)}${checklistDocsPc(c)}</section>` : "")(D.cliPorId.get(k.cliente_id))}</div>`;   // F1171 · o que já foi atendido e o que os atendimentos geraram
+    <button class="btn-mini forte" title="Abrir a tela de formação do caso" onclick="abrirAtendimentoDe('${k.cliente_id}', (precasosDe(D.cliPorId.get('${k.cliente_id}'))||[]).find(p=>p.caso_id==='${k.id}')?.id)">Atender</button></section>${(c=>c ? `<section class="db pcf pcf-atendidos" aria-label="Atendimentos do cliente"><div class="db-cab"><h3>Atendimentos do cliente</h3></div>${caixaAtendimentos(c)}${cartaoAnotPc(c, k)}${checklistDocsPc(c)}</section>` : "")(D.cliPorId.get(k.cliente_id))}</div>`;   // F1171 · o que já foi atendido e o que os atendimentos geraram
   const {fase, auto, liga} = cartoesDoCaso(k, ands);
   let and = CARTOES_CASO.filter(([f])=>liga(f)).map(([f])=>dbAndGrupos(k, ands, f, f!==fase && auto[f]==="par")).join("");
   if(!CARTOES_CASO.some(([f])=>f===fase)) and = dbAndGrupos(k, ands, fase, false) + and;
@@ -50625,7 +50627,7 @@ function linhaCaso(k, ia=""){
         <button class="lapis" title="trocar a espécie ou o pedido deste caso" aria-label="trocar a espécie ou o pedido deste caso" onclick="escolherEspecie('${k.id}')">✎</button></div>`}
         <div class="lc-cab"><b class="lc-ben ${(k.especie||k.beneficio||tituloProprio(k))?"":"lc-vazio"}" title="${esc(k.especie?`${k.especie} · `:"")}${esc((k.especie||k.beneficio) ? tituloCaso(k) : tituloProprio(k) || tituloCaso(k))}. Clique na canetinha para trocar">${
           !prev ? esc(tituloProprio(k) || `Caso ${AREAS[areaDe(k)].toLowerCase()}`) : (k.especie||k.beneficio) ? esc(tituloCaso(k)) : tituloProprio(k) ? esc(tituloProprio(k)) : "definir o pedido"}</b></div>
-        ${ehPreCaso(k) && podeAtender() ? `<button type="button" class="lc5-lugar lc5-lista" onclick="moverPreCaso('${k.cliente_id}','${k.id}','caso')" title="Requerido: o benefício foi requerido e o pré-caso vira caso na fase escolhida (INSS, Conselho de Recursos ou Judicial)">Fase atual: <b>Em formação</b><span class="lc5-seta" aria-hidden="true">▾</span></button>` /* F1526 */
+        ${ehPreCaso(k) && podeAtender() ? `<button type="button" class="lc5-lugar lc5-lista" aria-haspopup="menu" onclick="menuLista(event,'${k.id}')" title="lista do pré-caso. Clique para trocar de lista">${esc(listaNoSeletor(k)==="—" ? "🙋 Escritório" : listaNoSeletor(k)).replace(/^\S+\s/, "")}<span class="lc5-seta" aria-hidden="true">▾</span></button><button type="button" class="lc-criar" onclick="moverPreCaso('${k.cliente_id}','${k.id}','caso')" title="criar o caso: escolher a fase de início (INSS, Conselho de Recursos ou Judicial), o número e a data">Criar caso</button>` /* F1530 · lista à vista e Criar caso em destaque (pedido do Paulo, 28.12.2026) */
           : k.fase!=="encerrado" && !ehPreCaso(k) ? `<button type="button" class="lc5-lugar lc5-lista" aria-haspopup="menu" onclick="menuLista(event,'${k.id}')" title="${esc(dica ? `lista: ${dica}. ` : "")}Clique para trocar de lista">${prev ? `Fase atual: <b>${esc(fasesAtivas(k, lugar))}</b>` : esc(lugar)}<span class="lc5-seta" aria-hidden="true">▾</span></button>` /* F1494 · a Fase atual troca de lista (Paulo, 26.12.2026) */
           : `<span class="lc5-lugar" title="${esc(dica ? `lista: ${dica}` : "onde o caso está agora")}">${prev ? `Fase atual: <b>${esc(fasesAtivas(k, lugar))}</b>` : esc(lugar)}</span>`}
         ${/* F1099 · Gestão do caso no canto direito do cartão, abre números, gestão e ações (pedido do Paulo, 05.12.2026) */""}<button type="button" class="lc-mais lc-dobra lc-gestao-bt" onclick="lcAbrir('${k.id}',${n?0:2})" aria-expanded="${n?"true":"false"}"
@@ -64238,6 +64240,19 @@ async function desfechoCaso(cliId, forcar, ciente, espOk){
 const INICIO_FASE = {inss:"inss", conselho:"conselho", judicial:"judicial"};
 // teste 11.88, TRI-05: o Conselho pede o NUP do recurso; o número é opcional (TRI-04)
 const ROT_NUM_INICIO = {inss:"Número do protocolo (opcional)", conselho:"NUP do recurso (opcional)", judicial:"Número do processo (vazio: ação a ajuizar)"};
+// F1530 · na janela Criar o caso, o número diz o início pelo formato (20 dígitos processo, 17 NUP, até 10 protocolo), e o rótulo
+// da data acompanha: requerimento (DER), recurso (Recurso Ordinário protocolado em) ou ajuizamento (Distribuído em)
+const ROT_DATA_INICIO = {inss:"Data do requerimento", conselho:"Data do recurso", judicial:"Data do ajuizamento"};
+const inicioDoNumero = n => { const d = soDig(n); return d.length===20 ? "judicial" : d.length===17 ? "conselho" : d.length>=9 && d.length<=10 ? "inss" : ""; };
+function pcmInicio(sel){
+  const cx = sel.closest("form, .caixa, div") || document, num = cx.querySelector('[data-pcm="numero"]'), rot = document.getElementById("pcm-der-rot");
+  if(num) num.placeholder = ROT_NUM_INICIO[sel.value] || ROT_NUM_INICIO.inss;
+  if(rot) rot.textContent = ROT_DATA_INICIO[sel.value] || ROT_DATA_INICIO.inss;
+}
+function pcmNumero(inp){
+  const ini = inicioDoNumero(inp.value), sel = document.querySelector('[data-pcm="inicio"]');
+  if(ini && sel && sel.value!==ini){ sel.value = ini; pcmInicio(sel); }
+}
 async function criarCasoDoAtend(cliId){
   const c = D.cliPorId.get(cliId), pc = c && preCasoAberto(c); if(!pc) return;
   const ini = (document.getElementById("cc-inicio")||{}).value||"", num = ((document.getElementById("cc-num")||{}).value||"").trim();
@@ -65079,7 +65094,6 @@ async function marcarAssinadoPc(casoId, qual, on){
 }
 // F1526 · o benefício já foi requerido (no INSS, no Conselho de Recursos ou na Justiça): o pré-caso vira caso na fase escolhida,
 // com a data e o número do pedido, sem exigir as caixas de procuração e contrato, que o requerimento já pressupõe (Paulo, 28.12.2026)
-const btRequerido = k => ehPreCaso(k) && podeAtender() ? `<button type="button" class="btn-mini" onclick="moverPreCaso('${k.cliente_id}','${k.id}','caso')" title="o benefício já foi requerido: o pré-caso vira caso na fase escolhida (INSS, Conselho de Recursos ou Judicial), com a data e o número do pedido; a tarefa do To Do acompanha e há Desfazer">Requerido<span class="sr-only">: o pré-caso vira caso</span></button>` : "";
 function gerarCasoDoQuadro(cliId, casoId){
   const as = ((D.casoPorId.get(casoId)||{}).precaso||{}).assinados||{};
   if(!(as.proc && as.contr)) return aviso("Marque a procuração e o contrato assinados antes de gerar o caso");
@@ -65300,7 +65314,7 @@ function pedirPc(titulo, corpo, ok, cls){
 async function moverPreCaso(cliId, casoId, estado, sug){
   const k = D.casoPorId.get(casoId); if(!k || !podeAtender()) return;
   const antes = {fase:k.fase, pre_caso:k.pre_caso, precaso:k.precaso||{}, mover_para:k.mover_para||null, encerrado_em:k.encerrado_em||null,
-    ...(estado==="caso" ? {der:k.der||null, protocolos:k.protocolos||[], processo:k.processo||null, processos:k.processos||[], ajuizado_em:k.ajuizado_em||null, crps_nups:k.crps_nups||[], etapa:k.etapa||null, origem_lista:k.origem_lista||null, arquivados:k.arquivados||{}} : {})};   // F1526
+    ...(estado==="caso" ? {der:k.der||null, protocolos:k.protocolos||[], processo:k.processo||null, processos:k.processos||[], ajuizado_em:k.ajuizado_em||null, crps_nups:k.crps_nups||[], etapa:k.etapa||null, origem_lista:k.origem_lista||null, arquivados:k.arquivados||{}, ro_protocolado_em:k.ro_protocolado_em||null, nb:k.nb||null, nbs:k.nbs||[], dib:k.dib||null, dcb:k.dcb||null, dip:k.dip||null, decisao_em:k.decisao_em||null, resultado:k.resultado||null, dcb_prorrogar_em:k.dcb_prorrogar_em||null, dcb_prorrogacao_pedida:!!k.dcb_prorrogacao_pedida} : {})};   // F1526
   const p = {...antes.precaso}, sem = o => { const n = {...o}; delete n.so_lembrete; delete n.lembrete_id; delete n.arquivo; return n; };
   // o Desfazer que devolve a Orientação ou a Futura volta à aba da etapa
   let voltar = async () => { try{ await patchCaso(casoId, antes); }catch(e){ aviso("Não desfiz — tente de novo"); return false; }
@@ -65399,10 +65413,10 @@ async function moverPreCaso(cliId, casoId, estado, sug){
     msg = (temTf && !PC_MOVER_LIGADO ? "Orientação registrada: conclua a tarefa da lista 🙋 Escritório no Microsoft To Do" : "Orientação registrada: o cliente sai da lista Escritório")
       + (tf ? `; o retorno de ${fmtBarra(v.retomar)} fica como tarefa do CRM` : "");
   } else if(estado==="caso"){
-    const v = await pedirPc("Criar o caso", `<label>Início <select data-pcm="inicio">${Object.keys(INICIO_FASE).map(x=>
+    const v = await pedirPc("Criar o caso", `<label>Início <select data-pcm="inicio" onchange="pcmInicio(this)">${Object.keys(INICIO_FASE).map(x=>
         `<option value="${x}"${x===(sug||{}).inicio ? " selected" : ""}>${{inss:"INSS",conselho:"Conselho de Recursos",judicial:"Judicial"}[x]}</option>`).join("")}</select></label>
-      <label>Número <input type="text" data-pcm="numero" placeholder="${esc(ROT_NUM_INICIO[(sug||{}).inicio] || ROT_NUM_INICIO.inss)}"></label>
-      <label>Data do requerimento <input type="date" data-pcm="der" value="${hoje()}"></label>`, "Criar");   // F1526
+      <label>Número <input type="text" data-pcm="numero" oninput="pcmNumero(this)" placeholder="${esc(ROT_NUM_INICIO[(sug||{}).inicio] || ROT_NUM_INICIO.inss)}"></label>
+      <label><span id="pcm-der-rot">${ROT_DATA_INICIO[(sug||{}).inicio] || ROT_DATA_INICIO.inss}</span> <input type="date" data-pcm="der" value="${hoje()}"></label>`, "Criar");   // F1526 · F1530
     if(!v) return;
     if(p.so_lembrete || p.arquivo || k.fase!=="escritorio"){
       const ativo = {fase:"escritorio", pre_caso:true, encerrado_em:null, precaso:sem(p)};
@@ -65789,12 +65803,19 @@ async function gerarCasoDoPre(cliId, pcId){
   else if(num && pc.inicio==="conselho") base.crps_nups = [...new Set([...((linha0||{}).crps_nups||[]), num])];
   else if(num) base.protocolos = [...new Set([...((linha0||{}).protocolos||[]), num])];
   // F1526 · a data do requerimento vira a DER; o processo judicial de OUTRO caso do cliente, lido da tarefa do To Do, não passa ao caso administrativo
-  if(pc.der && pc.inicio!=="judicial") base.der = pc.der;
+  // F1530 · a data da janela vai ao campo da fase de início: DER no INSS, recurso no Conselho, ajuizamento no Judicial com número
+  if(pc.der) Object.assign(base, pc.inicio==="judicial" ? (num ? {ajuizado_em:pc.der} : {}) : pc.inicio==="conselho" ? {ro_protocolado_em:pc.der} : {der:pc.der});
   const dono = linha0 && pc.inicio && pc.inicio!=="judicial" && linha0.processo
     && (D.casosDoCliente.get(cliId)||[]).find(x=>x.id!==linha0.id && soDig(x.processo||"")===soDig(linha0.processo));
   // F1527 · a marca "mov:proc" impede a sincronização do To Do de devolver o processo a este caso
   if(dono) Object.assign(base, {processo:null, processos:[], ajuizado_em:null,
     arquivados:{...(linha0.arquivados||{}), [`mov:proc:${soDig(linha0.processo)}`]:{para:dono.id, por:eu.id, em:new Date().toISOString()}}});
+  // F1531 · o requerimento novo começa sem o NB, a DIB, a DCB e a decisão do benefício de OUTRO caso do cliente, que a tarefa
+  // do To Do trazia à linha do pré-caso (as datas eram lidas do dossiê pelo NB herdado); a marca "mov:nb" impede a volta
+  const donoNb = linha0 && pc.inicio && pc.inicio!=="judicial" && soDig(linha0.nb||"")
+    && (D.casosDoCliente.get(cliId)||[]).find(x=>x.id!==linha0.id && nbsDoCaso(x).some(n=>soDig(n)===soDig(linha0.nb)));
+  if(donoNb) Object.assign(base, {nb:null, nbs:[], dib:null, dcb:null, dip:null, decisao_em:null, resultado:null, dcb_prorrogar_em:null, dcb_prorrogacao_pedida:false,
+    arquivados:{...(base.arquivados||linha0.arquivados||{}), [`mov:nb:${soDig(linha0.nb)}`]:{para:donoNb.id, por:eu.id, em:new Date().toISOString()}}});
   // F226 · o pré-caso que já é linha de casos VIRA o caso (a mesma linha, com o
   // que ela já tem); o que ainda morava só no cadastro nasce como antes
   const linha = pc.caso_id && D.casoPorId.get(pc.caso_id);

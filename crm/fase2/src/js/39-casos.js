@@ -320,12 +320,19 @@ async function gerarCasoDoPre(cliId, pcId){
   else if(num && pc.inicio==="conselho") base.crps_nups = [...new Set([...((linha0||{}).crps_nups||[]), num])];
   else if(num) base.protocolos = [...new Set([...((linha0||{}).protocolos||[]), num])];
   // F1526 · a data do requerimento vira a DER; o processo judicial de OUTRO caso do cliente, lido da tarefa do To Do, não passa ao caso administrativo
-  if(pc.der && pc.inicio!=="judicial") base.der = pc.der;
+  // F1530 · a data da janela vai ao campo da fase de início: DER no INSS, recurso no Conselho, ajuizamento no Judicial com número
+  if(pc.der) Object.assign(base, pc.inicio==="judicial" ? (num ? {ajuizado_em:pc.der} : {}) : pc.inicio==="conselho" ? {ro_protocolado_em:pc.der} : {der:pc.der});
   const dono = linha0 && pc.inicio && pc.inicio!=="judicial" && linha0.processo
     && (D.casosDoCliente.get(cliId)||[]).find(x=>x.id!==linha0.id && soDig(x.processo||"")===soDig(linha0.processo));
   // F1527 · a marca "mov:proc" impede a sincronização do To Do de devolver o processo a este caso
   if(dono) Object.assign(base, {processo:null, processos:[], ajuizado_em:null,
     arquivados:{...(linha0.arquivados||{}), [`mov:proc:${soDig(linha0.processo)}`]:{para:dono.id, por:eu.id, em:new Date().toISOString()}}});
+  // F1531 · o requerimento novo começa sem o NB, a DIB, a DCB e a decisão do benefício de OUTRO caso do cliente, que a tarefa
+  // do To Do trazia à linha do pré-caso (as datas eram lidas do dossiê pelo NB herdado); a marca "mov:nb" impede a volta
+  const donoNb = linha0 && pc.inicio && pc.inicio!=="judicial" && soDig(linha0.nb||"")
+    && (D.casosDoCliente.get(cliId)||[]).find(x=>x.id!==linha0.id && nbsDoCaso(x).some(n=>soDig(n)===soDig(linha0.nb)));
+  if(donoNb) Object.assign(base, {nb:null, nbs:[], dib:null, dcb:null, dip:null, decisao_em:null, resultado:null, dcb_prorrogar_em:null, dcb_prorrogacao_pedida:false,
+    arquivados:{...(base.arquivados||linha0.arquivados||{}), [`mov:nb:${soDig(linha0.nb)}`]:{para:donoNb.id, por:eu.id, em:new Date().toISOString()}}});
   // F226 · o pré-caso que já é linha de casos VIRA o caso (a mesma linha, com o
   // que ela já tem); o que ainda morava só no cadastro nasce como antes
   const linha = pc.caso_id && D.casoPorId.get(pc.caso_id);
