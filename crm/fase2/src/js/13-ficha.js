@@ -338,6 +338,7 @@ async function atualizarDossie(cliId){
   const ps = avisoPassos(["Buscar o dossiê deste CPF", "Ler a pasta do cliente no Drive", "Completar o cadastro"]);
   for(const a of docsDoDossie(cliId)){ _leitoresTentados.delete(a.id); _dossieFalhou.delete(a.id); }
   preFicha.delete(cliId);
+  _dossieTudo.add(cliId);   // F1533 · a carta de concessão, o laudo e o extrato também são lidos, e as datas do caso, conferidas (adotarQuadro)
   await abrirFicha(cliId);
   const cad = ((c.dossie||{}).meuinss||{}).cadastro || {}, novo = {};
   for(const k of CAD_DO_DOSSIE) if(!c[k] && cad[k]) novo[k] = cad[k];

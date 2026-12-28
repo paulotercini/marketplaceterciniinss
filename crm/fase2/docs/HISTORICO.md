@@ -2836,6 +2836,15 @@ Paulo (28.12, com imagem): "Onde está escrito Escritório deve ter a opção pa
 
 Continuação do F1525. O Mover para… do botão direito movia o caso em formação direto (`moverCaso`), sem criar o caso nem registrar a Futura. Agora usa `notaDaLista` e `escolherLista`, como o selo do painel lateral: abre o Criar o caso ou a Futura, e a lista que não cabe aparece desativada, com o motivo. Caso já criado: sem mudança. No celular o submenu passa a abrir abaixo do item, em toda a largura, e o menu volta para dentro da tela. Prova: f1525.js.
 
+## F1533 · Ficha: datas do dossiê corrigem o caso, e o cartão de honorários deixa de contar como segundo caso (28.12.2026, v17.37)
+
+Paulo (28.12, com imagens): "Os dados estão incorretos de DER, DIB, etc. Cliquei em atualizar o dossiê, mas estão incorretos. Veja no dossiê o que é o correto" e "aqui aparece como se a cliente tivesse dois casos". O caso havia recebido o NB do benefício novo e mantido a DER do anterior.
+
+- Causa: Atualizar dossiê lia apenas os documentos de identificação, e a data divergente ficava como sugestão. Agora lê também cartas, laudos e extratos. No caso do INSS, a data da carta, do extrato ou do laudo do mesmo NB substitui a mais antiga (`trocaOficial`, `adotarQuadro`), com aviso do que mudou, a fonte e Desfazer. Valor recusado no Desfazer não volta. DCB vazia continua como sugestão.
+- Painel do WhatsApp: o caso de Pagamentos aparece como "Honorários", sem número de caso (`zpRotCaso`), igual à contagem da ficha.
+- Lembrete da prorrogação: um só quando o cartão de honorários tem o mesmo NB e a mesma DCB do caso em andamento (`dcbNoutroCaso`), na tela e na mensagem ao cliente (migração f1533).
+- O Desfazer que surge durante a lista de passos não é mais coberto por ela. Teste f1533.js.
+
 ## F1532 · Geral: Insumos do escritório, com a compra como tarefa de quem compra (28.12.2026, v17.36)
 
 Paulo (28.12, com imagens de um aplicativo de lista de compras): "precisamos desenvolver a estrutura para verificarmos o que falta de insumos e direcionar a cada colaborador uma tarefa". Tela 🛒 Insumos em Meu trabalho, para todos os perfis e níveis. O campo "O que está faltando?" busca e, no Enter, inclui o item já em falta. O botão Falta cria a tarefa "Comprar …" com data de hoje nas Minhas Tarefas de quem compra o item, na lista 🛒 Insumos (passada por quem marcou, que a acompanha em Passadas a colegas). O item novo vai a quem está escolhido ao lado do campo. Comprado conclui a tarefa; concluir a tarefa em Minhas Tarefas faz o mesmo, pelo gatilho `insumo_da_tarefa`, que devolve o item ao estoque e grava o Histórico. O clique no nome edita onde fica, quanto comprar, quem compra e exclui (lógico, com Desfazer). Nada vai ao Microsoft To Do. Tabelas `insumos` e `insumos_mov` com `so_colaborador_ativo`. Provas: f1532.js e colab_f1532.sql.

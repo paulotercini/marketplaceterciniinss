@@ -10520,9 +10520,9 @@ function segColab(attr, atual){
 // F1354 · lista de passos (Task List da BoardUI) no aviso das rotinas longas: feito, em curso e a fazer.
 // const p = avisoPassos(["Buscar", "Ler", "Gravar"]); p.ir(1); ... p.fim("Pronto.")
 function avisoPassos(passos){
-  let el = document.getElementById("aviso");
-  if(_desfazer){ el = document.getElementById("aviso-extra") || Object.assign(document.createElement("div"), {id:"aviso-extra", className:"aviso aviso-extra"}); if(!el.isConnected) document.body.appendChild(el); }
-  const pinta = i => { clearTimeout(el._t); el.classList.remove("com-bt","erro"); el.classList.add("on");
+  const pinta = i => { let el = document.getElementById("aviso");   // F1533 · o Desfazer que surge no meio dos passos não é coberto
+    if(_desfazer){ el = document.getElementById("aviso-extra") || Object.assign(document.createElement("div"), {id:"aviso-extra", className:"aviso aviso-extra"}); if(!el.isConnected) document.body.appendChild(el); }
+    clearTimeout(el._t); el.classList.remove("com-bt","erro"); el.classList.add("on");
     el.setAttribute("role","status"); el.style.pointerEvents = "none";
     el.innerHTML = `<ol class="ps-lista">${passos.map((t,j)=>`<li class="${j<i?"ps-feito":j===i?"ps-agora":"ps-falta"}"${j===i?' aria-current="step"':""}><i aria-hidden="true"></i>${esc(t)}</li>`).join("")}</ol>`; };
   pinta(0);
@@ -23223,7 +23223,9 @@ const _zpNotas = new Map();   // caso -> nó .zp-notas (nó.pa = + Tarefa, Quem 
 const _zpLin = new Map();     // caso -> {r: andamentos, mais, qtd, v: vez da leitura}
 let _zpConv = null, _zpPz = null, _zpPzTudo = false;   // conversa do painel, linha aberta e lista inteira em Prazos e tarefas
 const zpConvAberta = () => (zapConvs||[]).find(x=>x.id===zapAberta);
-const zpCasos = cliId => (D.casosDoCliente.get(cliId)||[]).filter(k=>k.fase!=="encerrado");
+// F1533 · conta como a ficha (F1501): o caso em Pagamentos vem por último, como Honorários, e não entra na numeração
+const zpCasos = cliId => { const ks = (D.casosDoCliente.get(cliId)||[]).filter(k=>k.fase!=="encerrado"), pr = processosDe(ks); return [...pr, ...ks.filter(k=>!pr.includes(k))]; };
+const zpRotCaso = (k, ks) => k.fase==="pagamento" ? "Honorários" : `Caso ${ks.indexOf(k)+1}`;
 function zpNotasNo(k){
   let el = _zpNotas.get(k.id); if(el) return el;
   el = document.createElement("div"); el.className = "zp-notas pa-sec"; el.id = "zp-notas-"+k.id; el.hidden = true; el.dataset.caso = k.id;
@@ -23271,7 +23273,7 @@ document.addEventListener("click", async e=>{
 // Prazos e tarefas de todos os casos do cliente: as tarefas abertas de cada caso (_TQ, as mesmas do cartão do caso) e as demais datas
 // do cliente; a data que já está na tarefa não se repete. O clique abre, logo abaixo, do que se trata e a atribuição
 function zpItens(cliId){
-  const ks = zpCasos(cliId), n = id => ks.length>1 && id ? `Caso ${ks.findIndex(k=>k.id===id)+1}` : "";
+  const ks = zpCasos(cliId), n = id => { const k = ks.length>1 && ks.find(k=>k.id===id); return k ? zpRotCaso(k, ks) : ""; };
   _zpPrazos = (()=>{ try{ return prazosDoCliente(cliId).lista; }catch{ return []; } })();
   const tfs = ks.flatMap(k=>((_TQ.get(k.id)||{}).abertas||[]).map(r=>({r, casoId:k.id, caso:n(k.id)})));
   const pzs = _zpPrazos.map((x, i)=>({x, i})).filter(({x})=>{
@@ -23337,7 +23339,7 @@ function pintarPainelZap(c, deFundo){
         <button class="zt-btn" style="margin-top:8px" onclick="vincularConversa()" title="Vincular a um ou mais clientes">Vincular<span class="sr-only"> a um ou mais clientes</span></button></section>${transf}${hist}`;
     return;
   }
-  const ks = (D.casosDoCliente.get(cli.id)||[]).filter(k=>k.fase!=="encerrado");
+  const ks = zpCasos(cli.id);
   const chave = String(c.telefone||"").replace(/\D/g,"").slice(-8);
   const outros = telefonesDe(cli).filter(t=>String(t.numero||"").replace(/\D/g,"").slice(-8)!==chave);
   const nasc = cli.dn ? dnIso(cli.dn) : null, idade = nasc ? idadeDe(cli.dn) : null;
@@ -23349,8 +23351,8 @@ function pintarPainelZap(c, deFundo){
   }
   const adv = D.colPorId.get((advogadoDoCliente(cli.id)||[])[0]);
   // F358 · leitura rápida (pedido do Paulo, 01.11.2026): a ficha, os casos numerados com Abrir e as datas dos prazos
-  const caso = (k, n) => `<section class="zp-card zp-caso" data-caso="${k.id}"><h4>Caso ${n}</h4>
-      <div class="zp-tit">${esc(k.beneficio||k.titulo||"Caso")}${ehPreCaso(k)?` <span class="zp-sub">(pré-caso)</span>`:""}</div>
+  const caso = k => `<section class="zp-card zp-caso" data-caso="${k.id}"><h4>${zpRotCaso(k, ks)}</h4>
+      <div class="zp-tit">${esc(tituloCaso(k)||"Caso")}${ehPreCaso(k)?` <span class="zp-sub">(pré-caso)</span>`:""}</div>
       <div class="zp-acoes"><button class="btn-mini" onclick="casoComZap('${cli.id}','${k.id}')" title="Abrir o caso com o WhatsApp ao lado"><span aria-hidden="true">Abrir</span><span class="sr-only">Abrir o caso com o WhatsApp ao lado</span></button>
       ${botaoAnotZap(c, k)}
       ${meuNivel()>=2 ? `<button type="button" class="btn-mini zp-ver" aria-expanded="${!(_zpNotas.get(k.id)||{hidden:true}).hidden}" aria-controls="zp-notas-${k.id}" onclick="zpNotasVer('${k.id}')" title="Últimas anotações do escritório neste caso">Ver anotações</button>` : ""}
@@ -23379,7 +23381,7 @@ function pintarPainelZap(c, deFundo){
       ${nasc?`<div class="zp-kv"><span>Nascimento</span><span>${dmaZap(nasc)}${idade!=null?` · ${idade} anos`:""}</span></div>`:""}
       ${outros.length?`<div class="zp-kv"><span>Outros números</span><span>${outros.map(t=>esc(foneZap(t.numero))+(t.obs&&t.obs!=="principal"?` · ${esc(t.obs)}`:"")).join("<br>")}</span></div>`:""}
     </section>
-    ${ks.map((k, n)=>caso(k, n+1)).join("")}
+    ${ks.map(caso).join("")}
     ${reps.length ? `<h4 class="zp-rep-tit">Clientes que ${esc(String(cli.nome||"").split(" ")[0])} representa (${reps.length})</h4>${reps.map(repCard).join("")}` : ""}
     <div id="zp-pz" data-cli="${cli.id}"></div>`;
   for(const k of ks){ const nd = zpNotasNo(k); el.querySelector(`[data-zpn="${k.id}"]`).replaceWith(nd); if(!nd.hidden && !_zpLin.has(k.id)){ zpNotasPintar(k.id); zpCarregar(k.id); } }
@@ -27029,7 +27031,7 @@ function itensDoCalendario(){
       `${c.nome}: ${k.lembrar_motivo||tituloCaso(k)} (${prazoEhRetorno(k) ? "prazo do Microsoft To Do" : "prazo fatal"})`, c.id,
       prazoEhRetorno(k) ? {mov:{k, selo: desp && desp.prazo===k.prazo ? "Volta à fila" : "Prazo do Microsoft To Do"}} : pz);
     if(k.exigencia_prazo) push(k.exigencia_prazo,"exig",`${c.nome}: exigência vence${igual==="exig"?" (prazo fatal)":""}`,c.id,pz);
-    if(k.dcb && !k.dcb_prorrogacao_pedida){
+    if(k.dcb && !k.dcb_prorrogacao_pedida && !dcbNoutroCaso(k)){
       push(k.dcb,"dcb",`${c.nome}: benefício cessa (pedir prorrogação)`,c.id);
       // a data de PEDIR vem antes da data de cessar: é ela que salva o cliente.
       // F115 · existe sempre que existe DCB, preenchida ou não
@@ -28797,6 +28799,7 @@ async function atualizarDossie(cliId){
   const ps = avisoPassos(["Buscar o dossiê deste CPF", "Ler a pasta do cliente no Drive", "Completar o cadastro"]);
   for(const a of docsDoDossie(cliId)){ _leitoresTentados.delete(a.id); _dossieFalhou.delete(a.id); }
   preFicha.delete(cliId);
+  _dossieTudo.add(cliId);   // F1533 · a carta de concessão, o laudo e o extrato também são lidos, e as datas do caso, conferidas (adotarQuadro)
   await abrirFicha(cliId);
   const cad = ((c.dossie||{}).meuinss||{}).cadastro || {}, novo = {};
   for(const k of CAD_DO_DOSSIE) if(!c[k] && cad[k]) novo[k] = cad[k];
@@ -37857,6 +37860,14 @@ function lidoDoAnexo(a, leitor, chave){
   const k = `${chave}:${a.id}:${(a.texto||"").length}`;
   if(!_leituraCache.has(k)) _leituraCache.set(k, leitor(a.texto));
   return _leituraCache.get(k);
+}
+// F1533 · a extensão escreve no nome do arquivo o que a carta e o laudo dizem ("Carta B31 NB … DER … DIB …", "Laudo B31 NB … INCAPAZ
+// DCB …"): o quadro do caso confere as datas antes mesmo de o PDF ser lido. Mesma forma dos leitores do texto (datas DD/MM/AAAA)
+function quadroPelosNomes(cliId){
+  const d = (n, rot) => fmtBarra((n.match(new RegExp(rot + "(\\d{4}-\\d\\d-\\d\\d)"))||[])[1]);
+  const lidos = docsDoDossie(cliId).map(a=>String(a.nome||"")).map(n=>({n, nb:(n.match(/ NB (\d{10})\b/)||[])[1]})).filter(x=>x.nb);
+  return {cartas:lidos.filter(x=>/ Carta /.test(x.n) && / DER \d/.test(x.n)).map(({n, nb})=>({nb, der:d(n, " DER "), dib:d(n, " DIB ")})),
+    laudos:lidos.filter(x=>/ Laudo .* INCAPAZ DCB \d/.test(x.n)).map(({n, nb})=>({nb, exame:d(n, "· "), dcb:d(n, " DCB "), resultado:"incapaz"}))};
 }
 function fontesDoDossie(cliId){
   const f = {cliId, caged:[], rais:[], laudos:[], cartas:[], extratos:[], processos:[], resumos:[], cats:[], ppps:[], seguros:[], cnpjs:[], redesim:null};
@@ -47947,7 +47958,7 @@ async function adotarDcbDosAutos(cliId){
 // ══ F321 · O QUADRO DO BENEFÍCIO PELOS DOCUMENTOS (onda 1, decisão do Paulo, 31.10.2026) ══
 // O campo vazio da placa (NB, espécie, DER, DIB, DCB) se preenche sozinho pelo
 // documento oficial, com a fonte em casos.ronda.fontes; o que difere do valor já
-// gravado não troca nada e vira sugestão (ronda.sugere), com Aceitar e Manter.
+// gravado vira sugestão (ronda.sugere), com Aceitar e Manter, salvo a data de benefício anterior (F1533, trocaOficial).
 // Fontes: o NB pela evidência dos documentos do número (F221), e a carta de
 // concessão e o CNIS do dossiê, casados pelo NB do caso. A DCB da decisão segue
 // em adotarDcbDosAutos.
@@ -47960,7 +47971,7 @@ function especieDasNovidades(k){
   return esps.size===1 ? [...esps][0] : "";
 }
 function candidatosDoQuadro(k, ks, f){
-  const c = {}, por = (campo, v, fonte) => { if(v && !c[campo]) c[campo] = {v, fonte}; };
+  const c = {}, por = (campo, v, fonte, oficial) => { if(v && !c[campo]) c[campo] = {v, fonte, ...(oficial ? {oficial:true} : {})}; };
   // o NB: cada número do caso que aponta, com folga, o mesmo NB, e NB que não é de outro caso aberto
   const nums = numerosDoCaso(k), ev = evidenciaNbs(ks), achados = new Set();
   for(const tipo of Object.keys(nums)) for(const d of nums[tipo]){ const r = nbDoNumero(ev, tipo, d); if(r && r.conf==="alta") achados.add(r.nb); }
@@ -47972,14 +47983,19 @@ function candidatosDoQuadro(k, ks, f){
     const en = especieDasNovidades(k); if(en) por("especie", en, "novidades do caso");   // F982
     return c; }
   const meu = nb => nbs.has(soDig(nb));
-  const carta = (f.cartas||[]).find(x=>meu(x.nb));
-  if(carta){ por("der", isoBr(carta.der), "carta de concessão"); por("dib", isoBr(carta.dib), "carta de concessão"); }
-  const b = beneficiosDoCnis(cnisDe(D.cliPorId.get(k.cliente_id)||{})).find(x=>meu(x.nb));
-  if(b){ por("especie", espDoCnis(b.especie), "CNIS"); por("dib", b.de, "CNIS");
-    if(!b.ativo && /^(31|91)$/.test(b.especie)) por("dcb", b.ate, "CNIS"); }
+  // F1533 · o NB principal do caso vem antes dos demais; só o documento dele corrige data já gravada (trocaOficial)
+  const prin = nb => !!k.nb && soDig(nb)===soDig(k.nb), achar = l => l.find(x=>prin(x.nb)) || l.find(x=>meu(x.nb));
+  const nomes = f.cliId ? quadroPelosNomes(f.cliId) : {cartas:[], laudos:[]};
+  const carta = achar([...(f.cartas||[]), ...nomes.cartas]);
+  if(carta){ por("der", isoBr(carta.der), "carta de concessão", prin(carta.nb)); por("dib", isoBr(carta.dib), "carta de concessão", prin(carta.nb)); }
+  // a DCB já gravada acompanha a última perícia que reconheceu a incapacidade (a prorrogação); a DCB vazia segue no clique do Mapa e da Análise
+  const laudo = k.fase==="inss" && k.dcb && ehIncap(k) && [...(f.laudos||[]), ...nomes.laudos].filter(x=>prin(x.nb) && x.resultado==="incapaz" && x.dcb && x.exame)
+    .sort((x,y)=>isoBr(y.exame).localeCompare(isoBr(x.exame)))[0];
+  const b = achar(beneficiosDoCnis(cnisDe(D.cliPorId.get(k.cliente_id)||{}))), fimCnis = b && !b.ativo && /^(31|91)$/.test(b.especie) ? b.ate : "";
+  if(laudo && isoBr(laudo.dcb) > [fimCnis||"", k.dcb].sort().pop()) por("dcb", isoBr(laudo.dcb), `perícia do INSS de ${laudo.exame}`, true);
+  if(b){ por("especie", espDoCnis(b.especie), "CNIS"); por("dib", b.de, "CNIS", prin(b.nb)); por("dcb", fimCnis, "CNIS", prin(b.nb)); }
   for(const campo of ["der","dib"]) if(j[campo]) por(campo, j[campo].v, j[campo].fonte);
   const en = especieDasNovidades(k); if(en) por("especie", en, "novidades do caso");   // F982
-  // a DCB do laudo e da comunicação do dossiê fica no clique do Mapa e da Análise de Direito, que grava o andamento da origem
   return c;
 }
 // F321b (onda 2) · só a forma rotulada: "DER: 9/5/2017", "D.E.R. 22.11.2010", "em 6 de março de 2015 (DER)",
@@ -48027,29 +48043,39 @@ function datasDosJulgados(k){
   return out;
 }
 // F530 · os "⏳ Prazo:" do assistente deixaram de virar prazo (decisão do Paulo de 11.11.2026)
+// F1533 · o NB do caso passou ao benefício novo e a data ficou a do anterior: a carta, o CNIS e a perícia do INSS do próprio NB
+// corrigem a data mais antiga, com Desfazer. A data gravada posterior à do documento (novo pedido), a diferença de até 30 dias na
+// DER e na DIB, a que a equipe recusou e a que mudou depois de corrigida ficam como sugestão
+const trocaOficial = (k, campo, x) => !!x.oficial && k.fase==="inss" && ["der","dib","dcb"].includes(campo) && String(k[campo])<x.v
+  && (campo==="dcb" || diasEntreIso(k[campo], x.v)>30) && ((k.ronda||{}).recusou||{})[campo]!==x.v && (((k.ronda||{}).fontes||{})[campo]||{}).v!==x.v;
 async function adotarQuadro(cliId){
   const ks = (D.casosDoCliente.get(cliId)||[]).filter(k=>k.fase!=="encerrado" && !ehPreCaso(k));
   if(!ks.length) return 0;
   const f = fontesDoDossie(cliId), feitos = [];
   for(const k of ks){
-    const r = k.ronda||{}, recusou = r.recusou||{}, fontes = {...(r.fontes||{})}, sugere = {...(r.sugere||{})}, corpo = {};
+    const r = k.ronda||{}, recusou = r.recusou||{}, fontes = {...(r.fontes||{})}, sugere = {...(r.sugere||{})}, corpo = {}, trocas = {};
     for(const [campo, x] of Object.entries(candidatosDoQuadro(k, ks, f))){
-      if(!k[campo]){ corpo[campo] = x.v; fontes[campo] = {...x, em:hoje()}; delete sugere[campo]; }
+      const troca = !!k[campo] && trocaOficial(k, campo, x);
+      if(troca) trocas[campo] = {de:k[campo], ...x};
+      if(!k[campo] || troca){ corpo[campo] = x.v; fontes[campo] = {...x, em:hoje(), ...(troca ? {antes:k[campo]} : {})}; delete sugere[campo]; }
       else if(String(k[campo])!==String(x.v) && recusou[campo]!==x.v && !(sugere[campo] && sugere[campo].v===x.v)) sugere[campo] = x;
     }
     if(corpo.dcb){ corpo.dcb_prorrogacao_pedida = false; corpo.dcb_prorrogar_em = null; }
     const mudouSug = JSON.stringify(sugere)!==JSON.stringify(r.sugere||{});
     if(!Object.keys(corpo).length && !mudouSug) continue;
     const antes = Object.fromEntries([...Object.keys(corpo), "ronda"].map(c=>[c, k[c]===undefined ? null : k[c]]));
+    // desfeita a correção, o mesmo documento não corrige de novo
+    if(Object.keys(trocas).length) antes.ronda = {...r, recusou:{...recusou, ...Object.fromEntries(Object.entries(trocas).map(([c, x])=>[c, x.v]))}};
     corpo.ronda = {...r, fontes, sugere};
-    try{ await patchCaso(k.id, corpo); Object.assign(k, corpo); feitos.push({k, antes, n:Object.keys(corpo).length-1}); }
+    try{ await patchCaso(k.id, corpo); Object.assign(k, corpo); feitos.push({k, antes, trocas, n:Object.keys(corpo).length-1}); }
     catch(e){ console.warn("quadro não gravou:", e); }
   }
   const n = feitos.reduce((t, x)=>t+x.n, 0);
   if(_loteQuadro) _loteQuadro.feitos.push(...feitos);
   if(n && clienteAberto===cliId){
     repintarFicha();
-    avisoDesfazer(`${n} dado(s) do quadro do caso lido(s) dos documentos`, async ()=>{
+    const tr = feitos.flatMap(x=>Object.entries(x.trocas).map(([c, t])=>`${FATOS[c].rot} corrigida de ${fmtBarra(t.de)} para ${fmtBarra(t.v)}, pela ${t.fonte==="CNIS" ? "leitura do CNIS" : t.fonte}`));
+    avisoDesfazer(tr.length ? tr.join("; ") : `${n} dado(s) do quadro do caso lido(s) dos documentos`, async ()=>{
       for(const x of feitos){ await patchCaso(x.k.id, x.antes).catch(()=>{}); Object.assign(x.k, x.antes); }
       aviso("Desfeito"); repintarFicha();
     });
@@ -48062,7 +48088,7 @@ function blocoQuadrosLote(){
   const n = new Set(D.casos.filter(k=>k.fase!=="encerrado" && !ehPreCaso(k)).map(k=>k.cliente_id)).size;
   if(!n) return "";
   return `<details class="sem-acao neutro" id="acervo-quadros"><summary>Quadro do benefício pelos documentos (${n} clientes com caso aberto)</summary>
-    <p class="meio-sub" style="margin:8px 0 4px">Lê a carta de concessão, o CNIS, a sentença, o acórdão, a inicial e o NB dos documentos de cada cliente e grava a DER, a DIB, a DCB, o NB e a espécie que estiverem vazios, com a fonte. O valor diferente do gravado vira sugestão na placa do caso.</p>
+    <p class="meio-sub" style="margin:8px 0 4px">Lê a carta de concessão, o CNIS, a sentença, o acórdão, a inicial e o NB dos documentos de cada cliente e grava a DER, a DIB, a DCB, o NB e a espécie que estiverem vazios, com a fonte. O valor diferente do gravado vira sugestão na placa do caso, salvo a data de benefício anterior, que o documento do NB do caso corrige.</p>
     <div class="form-linha" style="margin:4px 0 8px"><button class="btn-mini forte" onclick="preencherQuadrosTodos()" title="Preencher os quadros pelos documentos…"><span aria-hidden="true">Preencher…</span><span class="sr-only">Preencher os quadros pelos documentos…</span></button></div></details>`;
 }
 async function preencherQuadrosTodos(){
@@ -48645,7 +48671,7 @@ function linhasDeDatas(cliId){
     const lida=(x.ronda||{}).dcb_lida, deAutos=lida && lida.dcb===x.dcb ? lida.fonte||"" : "";
     // F236 · o cartão diz que o benefício cessa ("DCB: cessa" ficou seco); no resumo do quadro, o prazo fatal dela é a
     // janela da prorrogação (dcbDe × prorrogDe), que é o que o escritório faz
-    if(x.dcb && !x.dcb_prorrogacao_pedida && !dcbPassadaForaDoInss(x)) linhas.push({data:x.dcb, ico:"🩸", ehPrazo:true, natureza:"fatal", casoId:x.id, cru:true, rotulo:"DCB, o benefício cessa", curto:"Benefício cessa (DCB)", dcbDe:x.id,
+    if(x.dcb && !x.dcb_prorrogacao_pedida && !dcbPassadaForaDoInss(x) && !dcbNoutroCaso(x)) linhas.push({data:x.dcb, ico:"🩸", ehPrazo:true, natureza:"fatal", casoId:x.id, cru:true, rotulo:"DCB, o benefício cessa", curto:"Benefício cessa (DCB)", dcbDe:x.id,
       resumo:deAutos?`fixada ${deAutos}`:"",
       rot:`<b>DCB, o benefício cessa${janela?` — peça a prorrogação até ${fmt(fimJan)}, a véspera`:""}</b>
            <small class="qd-de">Sem prorrogação pedida nos 15 dias que antecedem a DCB (IN 128/2022, art. 339, § 3º), o pagamento para${deAutos?` · DCB fixada ${esc(deAutos)}`:""} · ${tit}</small>`,
@@ -58160,7 +58186,10 @@ const DIAS_PRORROG = 15;
 // F236 · no recurso e na ação, a DCB que já passou é a cessação discutida (o restabelecimento corre desde o dia
 // seguinte): não pede prorrogação, não acende alarme no caso, no Planejado nem no Meu Dia
 const dcbPassadaForaDoInss = k => !!k.dcb && k.dcb < hoje() && !["inss","escritorio"].includes(faseEfetiva(k));
-const prorrogarEm = k => (!k || !k.dcb || k.dcb_prorrogacao_pedida || k.fase==="encerrado" || dcbPassadaForaDoInss(k)) ? null
+// F1533 · o cartão de honorários (Pagamentos) do mesmo NB e da mesma DCB de um caso em andamento não repete o lembrete: vale o do caso
+const dcbNoutroCaso = k => k.fase==="pagamento" && !!k.nb && (D.casosDoCliente.get(k.cliente_id)||[]).some(x=>x.id!==k.id
+  && x.fase!=="pagamento" && x.fase!=="encerrado" && x.dcb===k.dcb && soDig(x.nb||"")===soDig(k.nb));
+const prorrogarEm = k => (!k || !k.dcb || k.dcb_prorrogacao_pedida || k.fase==="encerrado" || dcbPassadaForaDoInss(k) || dcbNoutroCaso(k)) ? null
   : (cru => {   // a data escrita à mão prevalece; a automática, inclusive a gravada antes do F1520, passa ao dia útil
       if(k.dcb_prorrogar_em && k.dcb_prorrogar_em!==cru) return k.dcb_prorrogar_em;
       const util = proxDiaUtil(cru); return util<k.dcb ? util : cru;
@@ -58171,7 +58200,7 @@ const diaDoLembreteDcb = dcb => prorrogarEm({dcb, fase:"inss"});
 // a DCB em vermelho: benefício por incapacidade; no auxílio-acidente a DCB é a do auxílio que veio antes
 const dcbEmVermelho = k => !!k.dcb && ehIncap(k) && !/^B?(94|36)\b/i.test(k.especie||"") && (!!k.especie || !/aux[ií]lio[- ]acidente/i.test(k.beneficio||""));
 function chipDcb(k){
-  if(!k.dcb || k.dcb_prorrogacao_pedida || k.fase==="encerrado" || dcbPassadaForaDoInss(k)) return "";
+  if(!k.dcb || k.dcb_prorrogacao_pedida || k.fase==="encerrado" || dcbPassadaForaDoInss(k) || dcbNoutroCaso(k)) return "";
   const d = diasAte(k.dcb);
   return `<span class="chip prazo ${d<=15?"venc":"ok"}"
     title="cessação programada do benefício${d<0?" — JÁ CESSOU e a prorrogação não foi pedida":

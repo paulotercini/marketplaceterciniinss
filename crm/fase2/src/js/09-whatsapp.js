@@ -663,7 +663,9 @@ const _zpNotas = new Map();   // caso -> nó .zp-notas (nó.pa = + Tarefa, Quem 
 const _zpLin = new Map();     // caso -> {r: andamentos, mais, qtd, v: vez da leitura}
 let _zpConv = null, _zpPz = null, _zpPzTudo = false;   // conversa do painel, linha aberta e lista inteira em Prazos e tarefas
 const zpConvAberta = () => (zapConvs||[]).find(x=>x.id===zapAberta);
-const zpCasos = cliId => (D.casosDoCliente.get(cliId)||[]).filter(k=>k.fase!=="encerrado");
+// F1533 · conta como a ficha (F1501): o caso em Pagamentos vem por último, como Honorários, e não entra na numeração
+const zpCasos = cliId => { const ks = (D.casosDoCliente.get(cliId)||[]).filter(k=>k.fase!=="encerrado"), pr = processosDe(ks); return [...pr, ...ks.filter(k=>!pr.includes(k))]; };
+const zpRotCaso = (k, ks) => k.fase==="pagamento" ? "Honorários" : `Caso ${ks.indexOf(k)+1}`;
 function zpNotasNo(k){
   let el = _zpNotas.get(k.id); if(el) return el;
   el = document.createElement("div"); el.className = "zp-notas pa-sec"; el.id = "zp-notas-"+k.id; el.hidden = true; el.dataset.caso = k.id;
@@ -711,7 +713,7 @@ document.addEventListener("click", async e=>{
 // Prazos e tarefas de todos os casos do cliente: as tarefas abertas de cada caso (_TQ, as mesmas do cartão do caso) e as demais datas
 // do cliente; a data que já está na tarefa não se repete. O clique abre, logo abaixo, do que se trata e a atribuição
 function zpItens(cliId){
-  const ks = zpCasos(cliId), n = id => ks.length>1 && id ? `Caso ${ks.findIndex(k=>k.id===id)+1}` : "";
+  const ks = zpCasos(cliId), n = id => { const k = ks.length>1 && ks.find(k=>k.id===id); return k ? zpRotCaso(k, ks) : ""; };
   _zpPrazos = (()=>{ try{ return prazosDoCliente(cliId).lista; }catch{ return []; } })();
   const tfs = ks.flatMap(k=>((_TQ.get(k.id)||{}).abertas||[]).map(r=>({r, casoId:k.id, caso:n(k.id)})));
   const pzs = _zpPrazos.map((x, i)=>({x, i})).filter(({x})=>{
@@ -777,7 +779,7 @@ function pintarPainelZap(c, deFundo){
         <button class="zt-btn" style="margin-top:8px" onclick="vincularConversa()" title="Vincular a um ou mais clientes">Vincular<span class="sr-only"> a um ou mais clientes</span></button></section>${transf}${hist}`;
     return;
   }
-  const ks = (D.casosDoCliente.get(cli.id)||[]).filter(k=>k.fase!=="encerrado");
+  const ks = zpCasos(cli.id);
   const chave = String(c.telefone||"").replace(/\D/g,"").slice(-8);
   const outros = telefonesDe(cli).filter(t=>String(t.numero||"").replace(/\D/g,"").slice(-8)!==chave);
   const nasc = cli.dn ? dnIso(cli.dn) : null, idade = nasc ? idadeDe(cli.dn) : null;
@@ -789,8 +791,8 @@ function pintarPainelZap(c, deFundo){
   }
   const adv = D.colPorId.get((advogadoDoCliente(cli.id)||[])[0]);
   // F358 · leitura rápida (pedido do Paulo, 01.11.2026): a ficha, os casos numerados com Abrir e as datas dos prazos
-  const caso = (k, n) => `<section class="zp-card zp-caso" data-caso="${k.id}"><h4>Caso ${n}</h4>
-      <div class="zp-tit">${esc(k.beneficio||k.titulo||"Caso")}${ehPreCaso(k)?` <span class="zp-sub">(pré-caso)</span>`:""}</div>
+  const caso = k => `<section class="zp-card zp-caso" data-caso="${k.id}"><h4>${zpRotCaso(k, ks)}</h4>
+      <div class="zp-tit">${esc(tituloCaso(k)||"Caso")}${ehPreCaso(k)?` <span class="zp-sub">(pré-caso)</span>`:""}</div>
       <div class="zp-acoes"><button class="btn-mini" onclick="casoComZap('${cli.id}','${k.id}')" title="Abrir o caso com o WhatsApp ao lado"><span aria-hidden="true">Abrir</span><span class="sr-only">Abrir o caso com o WhatsApp ao lado</span></button>
       ${botaoAnotZap(c, k)}
       ${meuNivel()>=2 ? `<button type="button" class="btn-mini zp-ver" aria-expanded="${!(_zpNotas.get(k.id)||{hidden:true}).hidden}" aria-controls="zp-notas-${k.id}" onclick="zpNotasVer('${k.id}')" title="Últimas anotações do escritório neste caso">Ver anotações</button>` : ""}
@@ -819,7 +821,7 @@ function pintarPainelZap(c, deFundo){
       ${nasc?`<div class="zp-kv"><span>Nascimento</span><span>${dmaZap(nasc)}${idade!=null?` · ${idade} anos`:""}</span></div>`:""}
       ${outros.length?`<div class="zp-kv"><span>Outros números</span><span>${outros.map(t=>esc(foneZap(t.numero))+(t.obs&&t.obs!=="principal"?` · ${esc(t.obs)}`:"")).join("<br>")}</span></div>`:""}
     </section>
-    ${ks.map((k, n)=>caso(k, n+1)).join("")}
+    ${ks.map(caso).join("")}
     ${reps.length ? `<h4 class="zp-rep-tit">Clientes que ${esc(String(cli.nome||"").split(" ")[0])} representa (${reps.length})</h4>${reps.map(repCard).join("")}` : ""}
     <div id="zp-pz" data-cli="${cli.id}"></div>`;
   for(const k of ks){ const nd = zpNotasNo(k); el.querySelector(`[data-zpn="${k.id}"]`).replaceWith(nd); if(!nd.hidden && !_zpLin.has(k.id)){ zpNotasPintar(k.id); zpCarregar(k.id); } }
