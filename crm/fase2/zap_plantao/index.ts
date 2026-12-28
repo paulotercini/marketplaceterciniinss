@@ -703,6 +703,9 @@ export function retornoRecesso(agora: Date, f: Fechamento | null): string | null
   do d = new Date(Date.parse(d + "T00:00:00Z") + 864e5).toISOString().slice(0, 10); while (!diaUtil(d, f));
   return `${d.slice(8)}/${d.slice(5, 7)}`;
 }
+// F1538 · fecho de conversa, sem pergunta: "Qualquer novidade você me fala", "Boas festas, tá bom?" (28.12.2026)
+const semFecho = (t: string) => t.replace(/\b(?:qualquer|(?:se|quando|assim que) (?:tiver|houver)(?: alguma)?) (?:coisa|novidade|not[ií]cia)s?\b[^.?!\n]{0,40}\b(?:fal|avis|cham|lig|mand|inform)\w*/gi, " ")
+  .replace(/,?\s*\b(?:t[aá]|est[aá]|tudo) (?:bom|certo|ok|bem)\s*\?/gi, " ");
 const RX_PROC_ASSUNTO = /\bprocesso|\ba[cç][aã]o\b|\brecurso|senten[cç]a|\batrasados\b|precat[oó]rio|\brpv\b|\bandamento|\bmeu (caso|pedido|benef[ií]cio|aux[ií]lio|loas|bpc)|\bminha (causa|aposentadoria|pens[aã]o)|justi[cç]a|\bjuiz|\bnovidade/i;
 const RX_PROC_PERGUNTA = /\?|\bcomo (est[aá]|anda|vai|ficou|t[aá])|novidade|not[ií]cia|andamento|\bquando\b|\b(quer(o|ia)|gostaria|preciso|pode\w*)\b.{0,30}\b(saber|falar|conversar|ver|tirar|informa)|viu se|d[uú]vida|j[aá] (saiu|foi|tem)/i;
 // perícia, agenda, documentos, benefício cortado, número do processo, golpe e caso novo seguem o atendimento de sempre
@@ -710,7 +713,7 @@ const RX_PROC_FORA = /per[ií]cia|audi[eê]ncia|agend|\bmarcar|hor[aá]rio|atend
 export function perguntaProcesso(msgs: Msg[] = []): boolean {
   const bloco: string[] = [];
   for (const m of [...msgs].reverse()) { if (m.direcao !== "entrada") break; if (!m.encaminhada && m.texto) bloco.unshift(String(m.texto)); }
-  const t = bloco.join("\n");
+  const t = semFecho(bloco.join("\n"));
   // relato longo (áudio transcrito) traz outros assuntos: segue o atendimento de sempre
   return t.length <= 400 && RX_PROC_ASSUNTO.test(t) && RX_PROC_PERGUNTA.test(t) && !RX_PROC_FORA.test(t);
 }
@@ -1539,7 +1542,7 @@ export function soFelicitacao(msgs: Msg[] = []): "natal" | "ano" | "festas" | nu
   for (const m of [...msgs].reverse()) { if (m.direcao !== "entrada") break; bloco.unshift(m); }
   const textos = bloco.map((m) => String(m.texto || "").trim()).filter(Boolean);
   if (!textos.length || !textos.some((t) => RX_FESTA.test(t))) return null;
-  if (bloco.some((m) => m.encaminhada) || textos.some((t) => t.length > 700 || RX_PEDIDO.test(t))) return null;
+  if (bloco.some((m) => m.encaminhada) || textos.some((t) => t.length > 700 || RX_PEDIDO.test(semFecho(t)))) return null;
   const tudo = textos.join(" ");
   const natal = /natal|boas\s+festas/i.test(tudo), ano = /ano\s+novo|pr[oó]spero|feliz\s+20\d\d/i.test(tudo);
   return natal && ano ? "festas" : ano ? "ano" : "natal";
@@ -1585,6 +1588,11 @@ const FESTA_TXT: Record<string, string[]> = {
   festas: ["Feliz Natal e Feliz Ano Novo{n}! Muita paz e saúde para você e sua família.",
     "Boas festas{n}! Que o Natal e o Ano Novo sejam abençoados para você e toda a sua família."],
 };
+// F1538 · passado o Natal, "Boas festas" e "Feliz Natal" recebem o voto de Ano Novo
+export const festaDoDia = (tipo: "natal" | "ano" | "festas", agora = new Date()): "natal" | "ano" | "festas" => {
+  const d = agora.toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }).slice(5);
+  return d >= "12-26" || d < "02-01" ? "ano" : tipo;
+};
 export function respostaFesta(tipo: "natal" | "ano" | "festas", nome: string, semente = ""): string {
   const v = FESTA_TXT[tipo], i = [...semente].reduce((a, c) => (a + c.charCodeAt(0)) % 997, 0) % v.length;
   return v[i].replace("{n}", nome ? `, ${nome}` : "");
@@ -1592,7 +1600,8 @@ export function respostaFesta(tipo: "natal" | "ano" | "festas", nome: string, se
 // F1459 · só a resposta da IA conta: o voto que a equipe deu antes, por iniciativa própria, não deixa a felicitação do cliente sem resposta
 export function festaJaRespondida(msgs: Msg[] = [], agora = new Date()): boolean {
   const dia = (d: string | Date) => new Date(d).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
-  return msgs.some((m) => m.direcao === "saida" && m.por_bot && dia(m.momento) === dia(agora) && RX_FESTA.test(m.texto || ""));
+  return msgs.some((m) => m.direcao === "saida" && m.por_bot && dia(m.momento) === dia(agora) && RX_FESTA.test(m.texto || "")
+    && !/golpe do falso advogado/i.test(m.texto || ""));   // F1538 · os votos ao fim do alerta em lote não respondem ao cliente
 }
 // o texto fica pronto na conversa (enviar, editar, descartar): o tom é o da pessoa, por isso só sai com o clique dela
 async function rascunhoFesta(conversa: string, texto: string) {
@@ -2687,7 +2696,8 @@ if (typeof Deno !== "undefined") {
       const cancela = blocoCancela(x.mensagens);
       const cort = !x.remarcar && !cancela && ultimaEnt?.tipo === "texto" ? (x.parceiro ? cortesiaParceiro(x.mensagens) : cortesia(ultimaEnt.texto)) : null;
       // F1454 · felicitação de fim de ano: sem a chave zap_felicitacao_auto, a IA não envia; deixa a resposta pronta para um clique
-      const festa = !x.remarcar && !cancela && x.conversa_id ? soFelicitacao(x.mensagens) : null;
+      const tipoFesta = !x.remarcar && !cancela && x.conversa_id ? soFelicitacao(x.mensagens) : null;
+      const festa = tipoFesta && festaDoDia(tipoFesta);
       if (festa) {
         const antes = await saidasDaEquipe(x.conversa_id!).catch((e) => { console.error("zap_plantao tratamento:", String(e)); return x.mensagens; });
         const nome = nomeDaConversa(antes, tratamentoDe(x)), ja = festaJaRespondida(x.mensagens);
