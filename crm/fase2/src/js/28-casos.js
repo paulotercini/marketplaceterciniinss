@@ -18,14 +18,19 @@ function lcNumeros(k){
       `<span id="lcnb-nb-${k.id}">${k.nb?lcCop(fmtNb(k.nb),"NB"):""}<button class="lapis" title="trocar ou apagar o NB principal" onclick="editarFato('${k.id}','nb','lcnb')">✎</button></span>`,
       ...nbs.filter(n=>n!==String(k.nb||"").trim()).map(n=>lcCop(fmtNb(n),"NB"))],
     `lcNovoNb('${k.id}')`, "acrescentar outro NB"));
-  if(nups.length) partes.push(linha("E-SisREC", nups.map(n=>lcCop(formatarNup(n),"Número do recurso")), `lcNovoNup('${k.id}')`, "acrescentar outro recurso"));
+  // F1527 · cada recurso e cada processo se move a outro caso ou se retira deste ali mesmo, com Desfazer e marca que a coleta respeita
+  const lcCor = (aba, d, nome) => typeof podeExcluir==="function" && podeExcluir() ? (corPodeLevar(k)
+      ? `<button class="lapis" onclick="corMover('${k.id}','${aba}','${d}')" title="levar ${esc(nome)} a outro caso deste cliente" aria-label="mover ${esc(nome)} a outro caso">⇄</button>` : "")
+    + `<button class="lapis" onclick="corRetirar('${k.id}','${aba}','${d}')" title="retirar ${esc(nome)} deste caso (não é dele)" aria-label="retirar ${esc(nome)} deste caso">✕</button>` : "";
+  if(nups.length) partes.push(linha("E-SisREC", nups.map(n=>`<span class="lc-f">${lcCop(formatarNup(n),"Número do recurso")}${lcCor("crps", soDig(n), "o recurso "+formatarNup(n))}</span>`), `lcNovoNup('${k.id}')`, "acrescentar outro recurso"));
   if(procs.length) partes.push(linha("Judicial", [
       ...procs.map(p=>`<span class="lc-f">${lcCop(fmtProc(p.numero),"Número do processo")}${
         (p.principal&&procs.length>1)?`<span class="lc-papel">principal</span>`:""}${
         p.nosso?"":`<span class="lc-papel">só acompanho</span>`}${
         (par&&soDig(par.numero)===soDig(p.numero))?`<span class="lc-papel ins" title="mandado de segurança que corre em paralelo, para destravar o recurso">MS · instrumental</span>`
         : p.papel==="ms"?`<span class="lc-papel ins" title="mandado de segurança">MS</span>`
-        : p.papel==="cumprimento"?`<span class="lc-papel" title="cumprimento de sentença, RPV ou precatório">Cumprimento</span>`:""}</span>`),
+        : p.papel==="cumprimento"?`<span class="lc-papel" title="cumprimento de sentença, RPV ou precatório">Cumprimento</span>`:""}${
+        lcCor("cnj", soDig(p.numero), "o processo "+fmtProc(p.numero))}</span>`),
       j&&j.rito?`<span class="lc-papel">${esc(j.rito)}</span>`:"",
       j&&j.orgao?`<span class="lc-vazio" title="${esc(tituloOrgao(j.orgao)||j.orgao)}">${esc(String(tituloOrgao(j.orgao)||j.orgao).split(" - ")[0])}</span>`:"",
       botoesPjeDoCaso(k, "btn-mini", ' style="text-decoration:none"')

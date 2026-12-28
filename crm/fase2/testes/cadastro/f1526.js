@@ -49,11 +49,12 @@ let ok = 0, tot = 0; const conf = (nome, v) => { tot++; if (v) ok++; console.log
   await p.fill('[data-pcm="numero"]', "123456789");
   await p.fill('[data-pcm="der"]', "2026-12-28");
   await p.click("#pcm-ok"); await p.waitForTimeout(1500);
-  const k = await p.evaluate(id => { const x = D.casoPorId.get(id); return { pre: x.pre_caso, fase: x.fase, der: x.der, prot: x.protocolos, proc: x.processo, aj: x.ajuizado_em, mp: x.mover_para }; }, KP);
+  const k = await p.evaluate(id => { const x = D.casoPorId.get(id); return { pre: x.pre_caso, fase: x.fase, der: x.der, prot: x.protocolos, proc: x.processo, aj: x.ajuizado_em, mp: x.mover_para, arq: x.arquivados }; }, KP);
   conf(`virou caso no INSS (${k.pre}, ${k.fase})`, k.pre === false && k.fase === "inss");
   conf(`DER e número do pedido (${k.der}, ${k.prot})`, k.der === "2026-12-28" && (k.prot || []).includes("123456789"));
   conf(`sem o processo do outro caso (${k.proc}, ${k.aj})`, !k.proc && !k.aj);
   conf(`a tarefa do To Do acompanha (${k.mp})`, !!k.mp);
+  conf("marca mov:proc contra a volta pela sincronização (F1527)", !!(k.arq || {})["mov:proc:" + PROC.replace(/\D/g, "")]);
   const proc = await p.evaluate(id => D.casoPorId.get(id).processo, KJ);
   conf("o caso judicial mantém o processo", proc === PROC);
   conf("sem erro na página", !erros.length || (console.log(erros), false));

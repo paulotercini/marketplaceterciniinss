@@ -1297,7 +1297,7 @@ function pedirPc(titulo, corpo, ok, cls){
 async function moverPreCaso(cliId, casoId, estado, sug){
   const k = D.casoPorId.get(casoId); if(!k || !podeAtender()) return;
   const antes = {fase:k.fase, pre_caso:k.pre_caso, precaso:k.precaso||{}, mover_para:k.mover_para||null, encerrado_em:k.encerrado_em||null,
-    ...(estado==="caso" ? {der:k.der||null, protocolos:k.protocolos||[], processo:k.processo||null, processos:k.processos||[], ajuizado_em:k.ajuizado_em||null, crps_nups:k.crps_nups||[], etapa:k.etapa||null, origem_lista:k.origem_lista||null} : {})};   // F1526
+    ...(estado==="caso" ? {der:k.der||null, protocolos:k.protocolos||[], processo:k.processo||null, processos:k.processos||[], ajuizado_em:k.ajuizado_em||null, crps_nups:k.crps_nups||[], etapa:k.etapa||null, origem_lista:k.origem_lista||null, arquivados:k.arquivados||{}} : {})};   // F1526
   const p = {...antes.precaso}, sem = o => { const n = {...o}; delete n.so_lembrete; delete n.lembrete_id; delete n.arquivo; return n; };
   // o Desfazer que devolve a Orientação ou a Futura volta à aba da etapa
   let voltar = async () => { try{ await patchCaso(casoId, antes); }catch(e){ aviso("Não desfiz — tente de novo"); return false; }
