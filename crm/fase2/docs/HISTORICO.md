@@ -2811,3 +2811,7 @@ Paulo (28.12, com imagem): "Está confuso tudo isso". O quadro cinza "Atribuiç�
 ## F1525 · Ficha: o selo da lista no painel lateral troca o caso de lista (28.12.2026, v17.30)
 
 Paulo (28.12, com imagem): "Onde está escrito Escritório deve ter a opção para eu trocar de lista". O selo da lista, sob o nome no painel do cliente, passou a botão com ▾ e abre o `menuLista` (F1494), com a lista atual marcada. Caso comum: `moverCaso`, agora com Desfazer (vale também para a Fase atual e o botão direito) e redesenho do painel e da ficha. Se a ponte já moveu a tarefa no To Do, o Desfazer pede a lista antiga. Caso em formação: as regras do desfecho não mudaram. INSS, Conselho, Judicial e Petições Iniciais abrem o Criar o caso com o Início marcado; Aposentadorias Futuras e Contribuições abrem a Futura; as demais aparecem desativadas, com o motivo (depois de criar o caso, defina a espécie antes, cabe ao advogado). Caso encerrado ou nível sem gravação: selo sem botão. Prova: f1525.js.
+
+## F1528 · Listas: o botão direito segue a regra do selo no caso em formação (28.12.2026, v17.32)
+
+Continuação do F1525. O Mover para… do botão direito movia o caso em formação direto (`moverCaso`), sem criar o caso nem registrar a Futura. Agora usa `notaDaLista` e `escolherLista`, como o selo do painel lateral: abre o Criar o caso ou a Futura, e a lista que não cabe aparece desativada, com o motivo. Caso já criado: sem mudança. No celular o submenu passa a abrir abaixo do item, em toda a largura, e o menu volta para dentro da tela. Prova: f1525.js.
