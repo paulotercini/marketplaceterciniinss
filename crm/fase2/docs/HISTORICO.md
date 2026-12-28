@@ -2771,6 +2771,13 @@ Exceções: explicar por inteiro quando o titular pedir explicação; confirmar 
 - Teste: f1517.js; ajustados f1395.js, f1405.js, interacao.js e zaprep.js.
 **F1516** (28/12/2026) · v17.22 · Painel da tarefa pessoal: Concluir (ou Reabrir) no canto superior direito, no cartão do título, ao lado do nome; saiu do cartão Prazo (Paulo, 28.12.2026: "O botão de concluir deve ir para o canto superior direito"). O painel da tarefa do CRM (✓ Concluir ao fim) não muda. Teste f1516.js.
 
+## F1520 · Ficha: DCB em vermelho e lembrete da prorrogação em dia útil (28.12.2026, v17.24)
+- Pedido do Paulo (28.12): "Quando for benefício por incapacidade e tiver DCB quero que fique em vermelho para dar destaque. Deve também já ser criado um lembrete com 15 dias de antecedência desde que em dia útil".
+- A DCB do cartão do caso (nome, data e dias que faltam) fica em vermelho nos benefícios por incapacidade; no auxílio-acidente não, porque a DCB ali é a do auxílio anterior (dcbEmVermelho).
+- O lembrete automático (F115) passa ao dia útil: 15 dias antes da DCB ou o dia útil SEGUINTE, porque a prorrogação só se pede nos últimos 15 dias do benefício (IN 128/2022, art. 339, § 3º, redação da IN PRES/INSS 212/2026). É calculado da DCB, acompanha a data nova e some com ✔ Pedida. A data escrita à mão prevalece.
+- Ele estava oculto na transição do To Do; agora aparece no cartão Prazos e tarefas, no Planejado, no Meu Dia do dia e na agenda do cliente. A data da linha das listas continua a do To Do.
+- O conector (mcp) deixa dcb_prorrogar_em vazio, que é o automático. Sem gravação em lote nem migração.
+- Teste: f1520.js; ajustados f236-prazos.js, dossie2.js e mcp/teste.ts.
 ## F1519 · WhatsApp: a IA não responde a remetente automático (28.12.2026)
 
 A conferência semanal de 28.12 apontou três respostas da IA a remetentes automáticos: aviso de falta de energia da concessionária e propaganda de empresa de software. `semPedido` (zap_plantao) passa a reconhecer também aviso de concessionária, atendimento virtual de empresa, "deixar de receber nossas ofertas", alerta de conta, cardápio digital, chamado finalizado e anúncio (200 caracteres ou mais, com negrito e chamada de venda). Nesses casos a IA não escreve. O aviso de texto inequívoco encerra a conversa, sem marcá-la como automática, e nova mensagem a reabre. O reconhecido apenas pela forma de anúncio (`remetenteDuvidoso`) vai à equipe, sem texto ao remetente. Mensagem própria do cliente junto do aviso segue para a IA. As expressões foram conferidas em todas as mensagens recebidas da base: 18 acertos, todos de empresa, nenhum em conversa com ficha.
