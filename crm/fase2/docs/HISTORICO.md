@@ -2746,7 +2746,7 @@ Exceções: explicar por inteiro quando o titular pedir explicação; confirmar 
 - Endereço e e-mail vazios da carta vêm do cadastro da empresa (o e-mail é o primeiro canal de e-mail não inválido). Empresa falida, sucedida ou encerrada mostra a quem vai o pedido.
 - Os contatos reais entram só no banco, por SQL, nunca no repositório público. ppp_pedidos recebe o registro do envio na etapa 3.
 - Teste: f1505.js (21).
-## F1511 · Ficha: conferência do PPP, envio com prova, cobranças e desfecho da retificação (etapa 3) (28.12.2026, v17.20)
+## F1511 · Ficha: conferência do PPP, envio com prova, cobranças e desfecho da retificação (etapa 3) (28.12.2026, v17.21)
 - Pedido do Paulo (27.12), etapa 3 da retificação do PPP. Conferência automática do PPP do dossiê da mesma empresa (raiz do CNPJ): ruído sem NEN depois de 01/01/2004, seção 16 vazia depois de 13/10/1996 ou com ruído, e períodos IEAN do CNIS sem fator de risco (lacunasPpp). Cada achado tem Marcar, que grava o ponto com o "como está" e o pedido conforme o laudo. Sem PPP no dossiê, nada se aponta. CNIS com empresa falida pede marcar a situação.
 - E-mail com botões Copiar destinatário, assunto e texto (texto do Paulo). O CRM não envia e não monta link de e-mail.
 - Envio do pedido: forma (e-mail, entrega em mãos, AR, cartório, administrador judicial; falida começa no administrador), data e prova obrigatória. Registrar grava ppp_pedidos (resposta em 30 dias), uma anotação no caso e as tarefas de 10 e 30 dias para os atribuídos do caso, pelo mesmo caminho do Anotar; o canal usado passa a confirmado. Desfazer apaga tudo.
@@ -2757,3 +2757,8 @@ Exceções: explicar por inteiro quando o titular pedir explicação; confirmar 
 - Causa: o caso continuava atribuído ao Paulo e ao Marcos (atribuicoes) e o filtro usava ehDoColab (atribuição do caso ou tarefa aberta). A linha, porém, mostrava a tarefa aberta, só do Marcos, porque a tarefa cobre o "Concluir em" (F1331).
 - Regra nova (ehDaListaDe, 01-prazos.js): com item na agenda, o caso é de quem o item cobra (dono nulo = de todos); sem item, vale a F236. Aplicada ao filtro por pessoa de todas as listas de casos (04-portais.js), no computador e no celular. WhatsApp e Novidades seguem a ehDoColab.
 - Teste: f1510.js.
+
+## F1515 · Geral: barra do celular igual para todos, com a Agenda (28.12.2026, v17.20)
+- Pedido do Paulo ("Coloque o botão da agenda", 27.12; cartão "Todos iguais a mim", 28.12): a barra de baixo do celular passa a Agenda, Meu Dia, WhatsApp e Listas para todos, administrador e colaboradores de qualquer nível.
+- Os níveis 0 a 2 perdem Clientes e Buscar da barra (seguem nas Listas e no campo do alto); o nível 0 ganha o WhatsApp na barra. Nenhuma outra permissão mudou.
+- Teste: testes/cadastro/f1515.js.
