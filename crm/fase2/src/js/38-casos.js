@@ -1023,7 +1023,8 @@ function linhasPreCaso(cliId){
 function precasosDe(c){
   const cp = c.campos||{};
   const linhas = linhasPreCaso(c.id).map(k=>({...(k.precaso||{}), id:(k.precaso||{}).id||k.id, especie:k.beneficio||"", caso_id:k.id}));
-  const ids = new Set(linhas.map(p=>p.id));
+  // F1518 · o pré-caso legado em campos.precasos que já tem linha de casos (encerrada ou arquivada) não volta como "Em formação" (Paulo, 28.12.2026)
+  const ids = new Set([...linhas.map(p=>p.id), ...(D.casosDoCliente.get(c.id)||[]).filter(k=>k.pre_caso).flatMap(k=>[k.id, (k.precaso||{}).id])]);
   const pcs = [...linhas, ...(cp.precasos||[]).filter(p=>!ids.has(p.id))];
   // legado: a espécie única de antes vira o primeiro pré-caso, na leitura
   if(!pcs.length && cp.especie && cp.especie!==ESPECIE_PAGAMENTOS)
@@ -1409,6 +1410,7 @@ async function moverPreCaso(cliId, casoId, estado, sug){
   if(depois) await depois();   // o card só muda depois de o pré-caso gravar
   // F1180 · a ficha mostra a etapa: a Orientação, ou a Futura (o pintarFicha volta ao Cadastro se não houver etapa)
   if(estado==="orientacao" || estado==="futuro"){ _atendAberto.delete(cliId); abaAtiva = ABA_UNIDADE; casoSel = null; }
+  else if(estado==="arquivo" && casoSel===casoId) casoSel = "__auto__";   // F1518 · encerrado o pré-caso, a ficha abre no caso ativo
   avisoDesfazer(msg, voltar, 30000);
   montarSidebar(); render(); abrirFicha(cliId);
   // quem chama e mostra outro aviso depois (o plano da Futura) repõe o Desfazer com o mesmo texto e a mesma volta
