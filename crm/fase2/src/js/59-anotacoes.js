@@ -215,14 +215,20 @@ function anTarefaAberta(t, n, o, comTexto){
   const it = (a, r) => `<button type="button" class="tl-mais-it" role="menuitem" data-a="${a}">${r}</button>`;
   const ea = comTexto && !n.row.fixa, imp = !!t.r.importante || (ea && anMarcada(n));
   const its = (fatalSolta || t.todo ? [] : [it("tq-abrir", "Abrir")]).concat(ea ? anItens(n, true) : []);
+  const quem = g && k ? `<div class="an-quem" role="group" aria-label="Atribuir a"${_anQuem.has(t.id) ? "" : " hidden"}>${pessoasQueFazem().map(c=>{ const on = t.para.includes(c.id);
+      return `<button type="button" data-a="para" data-p="${c.id}" aria-pressed="${on}" aria-label="${esc(anPes(c.id).nome)}" title="${esc(anPes(c.id).nome)}"${on ? ` style="background:${esc(c.cor)};color:${anLum(c.cor)>.21 ? "#1b1f27" : "#fff"}"` : ""}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div>` : "";
+  const reag = nd ? `<div class="an-reag" data-p="${esc(t.prazo||"")}"${_anReag.has(t.id) ? "" : " hidden"}><div class="an-reag-bts">${[["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+7 dias", maisDias(7)]].map(([r, d])=>anBt("data", r, "", ` data-d="${d}" title="${fmtBarra(d)}"`)).join("")}</div>${_anReag.has(t.id) ? miniCal(hoje(), t.prazo) : ""}</div>` : "";
+  const alterar = g && k ? anBt("quem", "Alterar", "an-lk", ` aria-expanded="${_anQuem.has(t.id)}" aria-label="Alterar a atribuição"`) : "";
+  // F1524 · To Do sem data = tarefa encerrada (Paulo, 14.12.2026): uma linha, sem cartão; o calendário abre apenas no Definir prazo (Paulo, 28.12.2026: "Está confuso")
+  if(t.sem) return `<div class="an-tq an-atr" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}" data-id="${esc(n.row.fixa ? "" : n.id)}">
+    <div class="an-m">Tarefa encerrada no To Do.</div><div class="an-m">Atribuído a: ${avs || "ninguém"}${alterar}${nd ? `<span aria-hidden="true">·</span>${anBt("reagendar", "Definir prazo", "an-lk", ` aria-expanded="${_anReag.has(t.id)}"`)}` : ""}</div>${quem}${reag}</div>`;
   return `<div class="an-tq ${cor}" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}" data-id="${esc(n.row.fixa ? "" : n.id)}">
     <div class="an-tqr"><span>${t.fatal ? "Prazo fatal" : t.sem ? "Atribuição" : cor==="venc" ? "Tarefa vencida" : "Tarefa aberta"}${t.r.papel==="revisa" ? " · Revisão" : t.todo ? " · To Do" : ""}</span>${ea ? anEst(n, imp) : anEstBt(imp, g && !fatalSolta && !t.todo ? `data-a="tq-imp"` : "")}${its.some(Boolean) ? anPontos(its, "tarefa") : ""}</div>
     ${t.todo && !t.sem && !n.row.fixa ? `<div class="an-m">Veio do To Do. Leia todas as anotações.</div>` : ""}${fs[0] ? anFala(fs[0], "an-t") : ""}
-    <div class="an-m">Atribuída a: ${avs || "ninguém"}${g && k ? anBt("quem", "Alterar", "an-lk", ` aria-expanded="${_anQuem.has(t.id)}" aria-label="Alterar a atribuição"`) : ""}<span aria-hidden="true">·</span><span class="an-pz">${esc(anPrazo(t))}</span></div>
-    ${g && k ? `<div class="an-quem" role="group" aria-label="Atribuir a"${_anQuem.has(t.id) ? "" : " hidden"}>${pessoasQueFazem().map(c=>{ const on = t.para.includes(c.id);
-      return `<button type="button" data-a="para" data-p="${c.id}" aria-pressed="${on}" aria-label="${esc(anPes(c.id).nome)}" title="${esc(anPes(c.id).nome)}"${on ? ` style="background:${esc(c.cor)};color:${anLum(c.cor)>.21 ? "#1b1f27" : "#fff"}"` : ""}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div>` : ""}
+    <div class="an-m">Atribuída a: ${avs || "ninguém"}${alterar}<span aria-hidden="true">·</span><span class="an-pz">${esc(anPrazo(t))}</span></div>
+    ${quem}
     ${anConversa(resto.concat(t.resps), n.em, o)}
-    ${nd ? `<div class="an-reag" data-p="${esc(t.prazo||"")}"${_anReag.has(t.id) ? "" : " hidden"}>${[["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+7 dias", maisDias(7)]].map(([r, d])=>anBt("data", r, "", ` data-d="${d}" title="${fmtBarra(d)}"`)).join("")}${_anReag.has(t.id) ? miniCal(hoje(), t.prazo) : ""}</div>` : ""}
+    ${reag}
     ${g && !t.sem ? anCampo(ch, o, false, !!k) : ""}
     ${g ? `<div class="an-ac">${nd ? anBt("reagendar", t.sem ? "Definir prazo" : "Reagendar", "", ` aria-expanded="${_anReag.has(t.id)}"`) : ""}${t.sem ? "" : anBt("responder", "Responder", "", _anRas.has(ch) ? " hidden" : "")}${conclui ? anBt("concluir", t.fatal ? "Cumprido" : "Concluir", "an-bt") : ""}</div>` : ""}
   </div>`;

@@ -109,12 +109,12 @@ const FOTOS = process.env.FOTOS;
     // F1393 · atribuído no To Do e sem data: alterável, sem contar como tarefa aberta
     const kS = T.casos.find(x => x.id === S.k.id), quemS = () => T.atribuicoes.filter(x => x.caso_id === S.k.id).map(x => x.colaborador_id).sort().join();
     await painel(S); tx = await cartao.first().innerText();
-    conf(`${nome} · atribuição sem data: cartão sob a anotação, sem aviso, Concluir nem conta de tarefa aberta`, await cartao.count() === 1 && /Atribuição · To Do/.test(tx) && tx.includes("Sem prazo") && !/Veio do To Do|Concluir|Responder/.test(tx) && !/tarefa aberta/i.test(await pn.locator(".pa-sec").innerText()) && await pn.locator('.an-lks [data-a="responder"]').count() === 1);
+    conf(`${nome} · atribuição sem data: cartão sob a anotação, sem aviso, Concluir nem conta de tarefa aberta`, await cartao.count() === 1 && /Tarefa encerrada no To Do\.\s+Atribuído a/.test(tx) && !/Veio do To Do|Concluir|Responder/.test(tx) && !/tarefa aberta/i.test(await pn.locator(".pa-sec").innerText()) && await pn.locator('.an-lks [data-a="responder"]').count() === 1);
     await toca(cartao.locator('[data-a="quem"]'), 100); await toca(cartao.locator(`[data-a="para"][data-p="${PAULO}"]`)); await toca(cartao.locator(`[data-a="para"][data-p="${AMANDA}"]`));
     conf(`${nome} · Alterar troca a pessoa no caso sem data`, quemS() === PAULO);
     await toca(cartao.locator('[data-a="reagendar"]'), 100); await toca(cartao.locator('[data-a="data"]', { hasText: "+7 dias" }));
     conf(`${nome} · Definir prazo grava a data do caso e abre a tarefa do To Do`, kS.prazo > iso(5) && /Tarefa aberta · To Do/.test(await cartao.first().innerText()) && T.andamento_tarefas.length === nada);
-    await toca(p.locator("#aviso button, .aviso button", { hasText: "Desfazer" }).first()); conf(`${nome} · Desfazer retira a data, no banco e no cartão`, !kS.prazo && (await cartao.allInnerTexts()).join().includes("Sem prazo"));
+    await toca(p.locator("#aviso button, .aviso button", { hasText: "Desfazer" }).first()); conf(`${nome} · Desfazer retira a data, no banco e no cartão`, !kS.prazo && (await cartao.allInnerTexts()).join().includes("Tarefa encerrada no To Do"));
     // tarefa do CRM: o mesmo Alterar
     await painel(A); conf(`${nome} · o aviso do To Do não aparece na tarefa do CRM`, !/Veio do To Do/.test(await pn.innerText())); await toca(cartao.locator('[data-a="quem"]'), 100); await toca(cartao.locator(`[data-a="para"][data-p="${PAULO}"]`));
     conf(`${nome} · Alterar vale também para a tarefa do CRM`, T.andamento_tarefas.filter(x => x.caso_id === A.k.id).map(x => x.colaborador_id).sort().join() === [PAULO, AMANDA].sort().join());
