@@ -2867,3 +2867,6 @@ Pedido do Paulo: "Se perguntar sobre o processo devemos dizer que estamos no rec
 
 ## F1538 · IA do WhatsApp: agradecimento e votos depois do alerta em lote (28.12.2026)
 Conferência do lote 1 do alerta do golpe, a pedido do Paulo: o cliente que agradeceu e desejou boas festas, com "tá bom?" e "Qualquer novidade você me fala", recebeu a resposta do recesso, como se tivesse perguntado sobre o processo. O fecho de conversa (`semFecho`) deixa de contar como pergunta em `perguntaProcesso` e em `soFelicitacao`. Os votos ao fim do alerta em lote não contam mais como felicitação já respondida (`festaJaRespondida`), o que deixaria o cliente sem resposta. De 26/12 a 31/01, a resposta à felicitação é a de Ano Novo (`festaDoDia`), com o texto já aprovado. Restauração do zap_plantao: main b173b04.
+
+## F1539 · IA do WhatsApp: tratamento digitado por engano não se repete (28.12.2026)
+Uma cliente recebeu "Feliz Ano Novo, Sr. Maria!", porque uma única mensagem da equipe trazia "Sr. Maria" e a IA repete o tratamento do histórico (F1462). Agora `nomeDaConversa` confere o tratamento com as demais mensagens da equipe ("Dona", "senhora", "senhor"): quando a maioria indica o contrário, o tratamento sai e fica apenas o nome; no empate, nada muda. Testes F1539 em `zap_plantao.test.mjs`. Restauração: main 7f82c59.
