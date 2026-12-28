@@ -1508,3 +1508,20 @@ console.log("F1202 ok");
   assert.equal(respostaRecesso("04/01", [{ direcao: "saida", por_bot: true, tipo: "texto", texto: r, momento: "2026-12-28T17:01:00Z" }]), "", "não repete");
   console.log("F1537 ok; promete:", promete(r));
 }
+{
+  // F1538 · agradecimento e votos depois do alerta em lote não são pergunta sobre o processo
+  const { perguntaProcesso, soFelicitacao, festaDoDia, festaJaRespondida } = await import("../../zap_plantao/index.ts");
+  const ent = (...ts) => ts.map((t) => ({ direcao: "entrada", por_bot: false, tipo: "texto", texto: t, momento: "2026-12-28T18:33:00Z" }));
+  const voto = "Beleza. Obrigado pela atenção aí. Boas festas para você, tá bom? Obrigado. Qualquer novidade você me fala.";
+  assert.ok(!perguntaProcesso(ent(voto)));
+  assert.equal(soFelicitacao(ent(voto)), "natal");
+  for (const t of ["Obrigado, quando tiver novidade me avisa", "Ok, qualquer coisa me liga, tá bom?"]) assert.ok(!perguntaProcesso(ent(t)), t);
+  for (const t of ["Boas festas! Alguma novidade do meu processo?", "Obrigado. Tem novidade do processo?", "Qualquer novidade me avisa. E o meu processo, como está?"]) {
+    assert.ok(perguntaProcesso(ent(t)), t); assert.equal(soFelicitacao(ent(t)), null, t); }
+  assert.equal(festaDoDia("natal", new Date("2026-12-25T23:00:00-03:00")), "natal");
+  for (const k of ["natal", "festas", "ano"]) for (const d of ["2026-12-28", "2027-01-05"]) assert.equal(festaDoDia(k, new Date(`${d}T12:00:00-03:00`)), "ano");
+  const sai = (texto) => [{ direcao: "saida", por_bot: true, tipo: "texto", texto, momento: "2026-12-28T18:29:00Z" }], ag = new Date("2026-12-28T19:00:00Z");
+  assert.equal(festaJaRespondida(sai("Atenção ao *golpe do falso advogado*. Desejamos boas festas!"), ag), false);
+  assert.equal(festaJaRespondida(sai("Feliz Ano Novo! Muita paz e saúde para você e sua família."), ag), true);
+  console.log("F1538 ok");
+}
