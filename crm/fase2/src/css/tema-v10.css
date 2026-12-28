@@ -5687,6 +5687,10 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-s
 .ppp-v{display:flex;flex-direction:column;gap:4px;padding:4px 0;border-top:1px solid var(--p-cinza-2)}
 .ppp-chk{display:flex;align-items:center;gap:6px;font-size:13px}
 .gd-campos:has(.ppp-v){max-height:70vh;overflow-y:auto;padding-right:4px}
+/* F1509 · canais de contato da empresa no gerador do PPP */
+.ppp-canais{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.ppp-canais li{padding:6px 8px;border:1px solid var(--p-cinza-2);border-radius:6px}
+.ppp-canais li.ppp-inv{opacity:.6}
 /* F1508 · ícone SVG no lugar do emoji na legenda e nos itens do Calendário */
 .cal-ic{display:inline-flex;vertical-align:-2px;margin-right:4px}
 .cal-ic:empty{display:none}

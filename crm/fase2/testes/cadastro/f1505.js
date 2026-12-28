@@ -16,6 +16,12 @@ for (const t of ["tarefas", "eventos", "pagamentos", "meu_dia", "andamentos", "s
 Object.assign(dados, { colaboradores: FIX.colaboradores, clientes: JSON.parse(JSON.stringify(FIX.clientes)), casos: JSON.parse(JSON.stringify(FIX.casos)),
   atribuicoes: FIX.atribuicoes, documentos_beneficio: FIX.documentos_beneficio || [], modelos_documento: FIX.modelos_documento, config_app: FIX.config_app });
 const ULT = (d => `${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()}`)(new Date(Date.now() - 30*864e5));
+// F1509 · a empresa do vínculo 2 tem cadastro de canais por outra filial (mesma raiz do CNPJ)
+const EMP = "e0000000-0000-0000-0000-000000000b61";
+Object.assign(dados, { ppp_empresas: [{ id: EMP, cnpj: "11222333000299", razao: "EMPRESA TESTE LTDA", endereco: "Av. Teste, 1, Centro, Matão/SP", situacao: "ativa" },
+    { id: "e3000000-0000-0000-0000-000000000b61", cnpj: null, razao: "Outra (grupo teste)", situacao: "ativa" }],
+  ppp_canais: [{ id: "e1000000-0000-0000-0000-000000000b61", empresa_id: EMP, tipo: "email", endereco: "rh@empresa-teste.invalid", documentos: "identidade, CTPS e procuração específica", situacao: "a_confirmar", confirmado_em: "2026-12-22", criado_em: "2026-12-22T12:00:00Z" },
+    { id: "e2000000-0000-0000-0000-000000000b61", empresa_id: EMP, tipo: "email", endereco: "antigo@empresa-teste.invalid", situacao: "invalido", criado_em: "2026-12-01T12:00:00Z" }], ppp_pedidos: [] });
 const banco = new Banco(dados);
 const T = banco.t;
 const B = "c0000000-0000-0000-0000-000000000b61", KB = "b0000000-0000-0000-0000-000000000b61";
@@ -71,10 +77,27 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.selectOption("[data-gd=ppp_vinc]", "3"); await p.waitForTimeout(700);
   conf("2a · vínculo sem fim e sem remuneração recente deixa a saída em branco e pede conferir na CTPS", await p.inputValue("[data-gd=ppp_saida]") === ""
     && /confira na CTPS/.test(await p.locator(".gd-campos").innerText()));
+  await p.locator(".gd-campos button", { hasText: "Cadastrar empresa" }).click(); await p.waitForTimeout(600);
+  conf("17 · empresa sem cadastro: Cadastrar empresa grava razão social e CNPJ", T.ppp_empresas.some(e => e.cnpj === "55444333000122" && e.razao === "TERCEIRA EMPRESA TESTE"));
   await p.selectOption("[data-gd=ppp_vinc]", "2"); await p.waitForTimeout(700);
   await p.evaluate(() => { document.getElementById("gd-campos").scrollTop = 0; }); await p.screenshot({ path: path.join(OUT, "0-vinculo.png") });
+  await p.locator(".ppp-canais").scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(OUT, "3-canais.png") });
   conf("2c · o vínculo preenche razão social, CNPJ, admissão e saída", await p.inputValue("[data-gd=ppp_razao]") === "EMPRESA TESTE LTDA" && await p.inputValue("[data-gd=ppp_cnpj]") === "11.222.333/0001-81"
     && await p.inputValue("[data-gd=ppp_admissao]") === "01/02/2005" && await p.inputValue("[data-gd=ppp_saida]") === "até hoje");
+  { const t = await p.locator(".gd-campos").innerText();
+    conf("12 · pela raiz do CNPJ, o endereço e o e-mail válido vêm do cadastro da empresa", await p.inputValue("[data-gd=ppp_endereco]") === "Av. Teste, 1, Centro, Matão/SP"
+      && await p.inputValue("[data-gd=ppp_email]") === "rh@empresa-teste.invalid");
+    conf("13 · os canais aparecem com o que a empresa exige e o inválido marcado", await p.locator(".ppp-canais li").count() === 2
+      && t.includes("Exige: identidade, CTPS e procuração específica") && t.includes("Inválido: não usar") && t.includes("A confirmar no próximo envio (informado em 22/12/2026)")); }
+  await p.locator(".ppp-canais button", { hasText: "Confirmado hoje" }).click(); await p.waitForTimeout(600);
+  conf("14 · Confirmado hoje grava a situação e a data", T.ppp_canais[0].situacao === "valido" && /^\d{4}-\d{2}-\d{2}$/.test(T.ppp_canais[0].confirmado_em));
+  await p.fill("#ppp-n-end", "Portaria, falar com o RH"); await p.selectOption("#ppp-n-tipo", "maos");
+  await p.locator(".gd-campos button", { hasText: "Adicionar canal" }).click(); await p.waitForTimeout(600);
+  conf("15 · Adicionar canal grava o canal na empresa", T.ppp_canais.length === 3 && T.ppp_canais[2].tipo === "maos" && T.ppp_canais[2].empresa_id === EMP
+    && /Entrega em mãos/.test(await p.locator(".ppp-canais").innerText()));
+  await p.selectOption("[data-gd=ppp_emp_situacao]", "falida"); await p.waitForTimeout(600);
+  conf("16 · empresa falida avisa que o pedido vai ao administrador judicial", T.ppp_empresas[0].situacao === "falida" && /administrador judicial/.test(await p.locator(".gd-campos").innerText()));
+  await p.selectOption("[data-gd=ppp_emp_situacao]", "ativa"); await p.waitForTimeout(500);
   await preenche("[data-gd=ppp_endereco]", "Rua Teste, 100, Centro, Monte Alto/SP");
   await preenche("[data-gd=ppp_funcao]", "operador de máquinas"); await preenche("[data-gd=ppp_ppp_data]", "10/10/2026");
   await p.check("[data-gd=ppp_v_ruido_nen]"); await p.waitForTimeout(600);
@@ -96,6 +119,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   { const t = (await folha(p)).replace(/<[^>]+>/g, "");
     conf("10 · a procuração traz a empresa e o CNPJ da carta, sem colchete", /perante EMPRESA TESTE LTDA, CNPJ 11\.222\.333\/0001-81, suas filiais/.test(t) && !/[\[\]]/.test(t) && /SOLICITAÇÃO E RETIFICAÇÃO DE PPP E LTCAT/.test(t)); }
   await p.screenshot({ path: path.join(OUT, "2-procuracao.png") });
+  conf("18 · sem CNPJ no cadastro, a empresa se acha pela primeira palavra da razão social", await p.evaluate(() => (pppEmpresa("99888777000166", "OUTRA EMPRESA TESTE")||{}).razao) === "Outra (grupo teste)"
+    && await p.evaluate(() => pppEmpresa("12345678000199", "EMPRESA QUALQUER")) === null);
   conf("11 · sem erro de página", !erros.length);
   if (erros.length) console.log(erros);
   await nav.close(); s.close();

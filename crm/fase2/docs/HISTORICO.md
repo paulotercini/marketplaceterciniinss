@@ -2740,12 +2740,18 @@ Exceções: explicar por inteiro quando o titular pedir explicação; confirmar 
 - Fora do escopo, por decisão do Paulo: os demais rótulos com emoji do CRM.
 - Teste: testes/cadastro/f1508.js.
 
+## F1509 · Ficha: empresas e canais de contato para a retificação do PPP (etapa 2) (27.12.2026, v17.19)
+- Pedido do Paulo (27.12), etapa 2 da retificação do PPP. Tabelas ppp_empresas (razão social, CNPJ ou raiz, endereço, situação, sucessora ou administrador judicial), ppp_canais (tipo, contato, documentos exigidos, data da última confirmação, situação) e ppp_pedidos (caso, empresa, vícios, envio, prova, cobrança, resposta e desfecho), todas com so_colaborador_ativo.
+- No gerador, a empresa do vínculo se acha pela raiz do CNPJ (vale para as filiais) e, sem CNPJ no cadastro, pela primeira palavra da razão social. Mostra os canais, o que a empresa exige e o inválido por último; Confirmado hoje, Inválido, Adicionar canal, situação e sucessora gravam com Desfazer. Empresa sem cadastro: Cadastrar empresa.
+- Endereço e e-mail vazios da carta vêm do cadastro da empresa (o e-mail é o primeiro canal de e-mail não inválido). Empresa falida, sucedida ou encerrada mostra a quem vai o pedido.
+- Os contatos reais entram só no banco, por SQL, nunca no repositório público. ppp_pedidos recebe o registro do envio na etapa 3.
+- Teste: f1505.js (21).
 **F1510** (27/12/2026) · v17.18 · Listas: o filtro por pessoa segue o dono do que a linha cobra (Paulo, 27.12: "Eu altero a atribuição e deveria sumir da tela para mim, pois está com o filtro de aparecer somente as minhas")
 - Causa: o caso continuava atribuído ao Paulo e ao Marcos (atribuicoes) e o filtro usava ehDoColab (atribuição do caso ou tarefa aberta). A linha, porém, mostrava a tarefa aberta, só do Marcos, porque a tarefa cobre o "Concluir em" (F1331).
 - Regra nova (ehDaListaDe, 01-prazos.js): com item na agenda, o caso é de quem o item cobra (dono nulo = de todos); sem item, vale a F236. Aplicada ao filtro por pessoa de todas as listas de casos (04-portais.js), no computador e no celular. WhatsApp e Novidades seguem a ehDoColab.
 - Teste: f1510.js.
 
-## F1515 · Geral: barra do celular igual para todos, com a Agenda (28.12.2026, v17.19)
+## F1515 · Geral: barra do celular igual para todos, com a Agenda (28.12.2026, v17.20)
 - Pedido do Paulo ("Coloque o botão da agenda", 27.12; cartão "Todos iguais a mim", 28.12): a barra de baixo do celular passa a Agenda, Meu Dia, WhatsApp e Listas para todos, administrador e colaboradores de qualquer nível.
 - Os níveis 0 a 2 perdem Clientes e Buscar da barra (seguem nas Listas e no campo do alto); o nível 0 ganha o WhatsApp na barra. Nenhuma outra permissão mudou.
 - Teste: testes/cadastro/f1515.js.
