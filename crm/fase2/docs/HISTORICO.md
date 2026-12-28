@@ -2858,3 +2858,6 @@ Paulo (28.12, com imagem): "IA continua respondendo links que não tem ligação
 - link de rede social, vídeo, música, portal de notícia ou loja (lista fechada `RX_SITE_LAZER`), sozinho ou com saudação, emoji, hashtag ou frase automática de compartilhamento;
 - corrente, mensagem religiosa ou festiva ENCAMINHADA, com ou sem link, e a imagem encaminhada com legenda de emoji.
 Seguem para a IA: link com texto próprio ou áudio do cliente, gov.br, INSS, tribunal, documento (CamScanner, Drive, fatura), chamada de vídeo, encurtador e site desconhecido (possível golpe), e endereço que cita benefício, processo ou pagamento. Conferido sobre as 85 mensagens com link dos últimos 150 dias: as 6 com apenas link de rede social que a IA havia respondido passam a ficar sem resposta. Restauração do `zap_plantao`: main 1744cce.
+
+## F1536 · To Do: cópia dos telefones do checklist para conferência (28.12.2026)
+Pedido do Paulo: conferir os telefones da ficha com os do checklist do Microsoft To Do. A sincronização lê o telefone do checklist, mas o descarta quando a ficha já tem um. `telefones_todo.py --espelho` copia todos para `todo_telefones` (número, recado, data da anotação, lista, tarefa concluída), sem alterar a ficha. Roda apenas a pedido: `crm-sync.yml` com `telefones=sim`. O log tem somente contagens.

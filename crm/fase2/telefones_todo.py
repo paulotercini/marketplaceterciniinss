@@ -3,6 +3,7 @@
     python graph_refresh.py                          # token da Microsoft (a partir do banco)
     python crm/fase2/telefones_todo.py               # só mostra o que faria
     python crm/fase2/telefones_todo.py --aplicar     # grava no CRM
+    python crm/fase2/telefones_todo.py --espelho     # copia o checklist para a tabela todo_telefones, sem mexer na ficha
     python crm/fase2/telefones_todo.py --teste       # prova das regras, sem rede
 
 Por que existe: o vínculo do WhatsApp com a ficha é pelo telefone do cadastro,
@@ -135,6 +136,28 @@ def _todas(tabela, select):
             return saida
 
 
+def linhas_espelho(pares, caso_cli):
+    """F1536 · cada telefone do checklist, com a data em que foi anotado e a lista da tarefa."""
+    return [{"tarefa_id": t["id"], "cliente_id": caso_cli.get(t["id"]), "lista": lista, "numero": n, "obs": obs or None,
+             "anotado_em": i.get("createdDateTime"), "concluida": t.get("status") == "completed"}
+            for lista, ts in pares for t in ts for i in (t.get("checklistItems") or [])
+            for n, obs in telefones_do_texto(i.get("displayName", ""))]
+
+
+def espelhar():
+    sys.path.insert(0, str(RAIZ)); sys.path.insert(0, str(RAIZ / "crm"))
+    os.chdir(RAIZ)
+    from sync_todo import carregar_graph
+    caso_cli = {k["todo_task_id"]: k["cliente_id"] for k in _todas("casos", "id,todo_task_id,cliente_id") if k.get("todo_task_id")}
+    linhas = linhas_espelho(carregar_graph(), caso_cli)
+    if not linhas:
+        sys.exit("nenhum telefone lido no To Do: a cópia anterior foi mantida")
+    _sb("todo_telefones?id=gt.0", "DELETE")
+    for i in range(0, len(linhas), 500):
+        _sb("todo_telefones", "POST", linhas[i:i + 500])
+    print(f"telefones do checklist copiados: {len(linhas)} · sem cliente no CRM: {sum(not l['cliente_id'] for l in linhas)}")
+
+
 def principal(aplicar):
     sys.path.insert(0, str(RAIZ)); sys.path.insert(0, str(RAIZ / "crm"))
     os.chdir(RAIZ)                       # graph_client lê graph_tokens.json da raiz
@@ -219,11 +242,17 @@ def teste():
     # principal antigo com DDD inexistente: sai, fica na lista para conferir
     p, l = montar_lista("1012345689", [], [("16997112233", "")])
     assert p == "16997112233" and l[0]["obs"] == "conferir" and not l[0]["zap"] and l[1]["zap"]
+    l = linhas_espelho([("Lista", [{"id": "t1", "status": "completed", "checklistItems": [
+        {"displayName": "16 99711-2233 filha", "createdDateTime": "2026-01-02"}, {"displayName": "Padrão"}]}, {"id": "t2"}])], {"t1": "c1"})
+    assert l == [{"tarefa_id": "t1", "cliente_id": "c1", "lista": "Lista", "numero": "16997112233", "obs": "filha",
+                  "anotado_em": "2026-01-02", "concluida": True}]
     print("telefones_todo.py: regras ok")
 
 
 if __name__ == "__main__":
     if "--teste" in sys.argv:
         teste()
+    elif "--espelho" in sys.argv:
+        espelhar()
     else:
         principal("--aplicar" in sys.argv)

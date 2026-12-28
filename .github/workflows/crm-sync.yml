@@ -26,6 +26,10 @@ on:
         description: 'sim = tira as subtarefas que eram dado da ficha (F296, decisão do Paulo de 29.10.2026)'
         required: false
         default: 'nao'
+      telefones:
+        description: 'sim = copia os telefones do checklist do To Do para a tabela todo_telefones (F1536)'
+        required: false
+        default: 'nao'
 
 concurrency:
   group: crm-sync
@@ -174,6 +178,15 @@ jobs:
       - name: To Do -> espelho (crawl completo das listas)
         if: steps.seg.outputs.tem == 'true'
         run: python crm/sync_todo.py
+
+      # F1536 · o repositório é público: o log só tem contagens, os números ficam no banco
+      - name: Telefones do checklist -> banco
+        if: steps.seg.outputs.tem == 'true' && inputs.telefones == 'sim'
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python crm/fase2/telefones_todo.py --espelho
 
       # Disk IO (auditoria de 10.11.2026): a memória do que a rodada anterior enviou (só assinaturas,
       # sem dado legível) deixa de fora a linha que não mudou; vence em 24 horas e então vai tudo.
