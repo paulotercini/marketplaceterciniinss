@@ -87,6 +87,16 @@ for errada, certa in [('O benefício é devido à partir do requerimento.', 'O b
         # Onda 231 (28/12/2026), verbo da fala e marca de conversa
         ('A Parte Autora pediu o benefício ao INSS.', 'A Parte Autora requereu o benefício, e o pedido foi negado.'),
         ('A testemunha falou que ele trabalhava na lavoura.', 'A segurada tem perda da fala que impede o trabalho.'),
+        ('Outrossim, o laudo é claro.', 'Além disso, o laudo é claro.'),
+        ('O vínculo é válido, vez que consta da CTPS.', 'O vínculo é válido, uma vez que consta da CTPS.'),
+        ('A exordial descreve o período.', 'A petição inicial descreve o período.'),
+        ('O laudo supracitado descreve a lesão.', 'Esse laudo descreve a lesão.'),
+        ('Restou comprovado o vínculo.', 'A CTPS comprova o vínculo que resta computar.'),
+        ('Trabalhou em duas empresas, sendo que a última faliu.', 'Trabalhou em duas empresas, e a última faliu.'),
+        ('Não há que se falar em prescrição.', 'Não há prescrição.'),
+        ('Não há outra alternativa terapêutica.', 'Não há alternativa terapêutica.'),
+        ('Parou de trabalhar por conta da doença.', 'Era segurado por conta própria.'),
+        ('A ação foi julgada improcedente.', 'O pedido foi julgado improcedente na ação.'),
         ('A Parte Autora entrou com a ação em 2024.', 'A Parte Autora ajuizou a ação em 2024.'),
         ('Na verdade, o laudo é omisso.', 'O laudo é omisso.')]:
     assert gram(errada), errada

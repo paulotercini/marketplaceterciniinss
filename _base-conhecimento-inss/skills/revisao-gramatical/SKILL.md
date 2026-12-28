@@ -134,6 +134,41 @@ O substantivo "pedido" permanece. "Alegou" fica para a afirmação da parte cont
 | eu acho | considero, entendo |
 | né?, certo?, entendeu?, ééé | nada |
 
+**Vício forense.** Expressão que o hábito mantém e que nada acrescenta ao direito.
+
+| Vício | Evitar | Usar |
+|---|---|---|
+| Conectivo arcaico | outrossim; destarte; inobstante; mormente; vez que | além disso; assim; apesar de; sobretudo; uma vez que |
+| Nome enfeitado | exordial, peça vestibular; Carta Magna; Pretório Excelso; o *expert* | petição inicial; Constituição Federal; Supremo Tribunal Federal; o perito |
+| Remissão de cartório | supracitado, supramencionado, em epígrafe, acostado | esse laudo, essa decisão; juntado aos autos |
+| "Restar" como verbo de ligação | restou comprovado o vínculo | a CTPS comprova o vínculo |
+| Frase esticada | sendo que; sendo certo que; até porque; no sentido de que | ponto, "e" ou "porque" |
+| Preâmbulo vazio | é cediço que; como é sabido; cumpre ressaltar que; não há que se falar em | a afirmação, sem preâmbulo; não há, não se aplica |
+| Ênfase no lugar da prova | totalmente ilegal; é evidente que; salta aos olhos; grande maioria | o fato e o documento que o provam; a maioria |
+| Redundância | acordo amigável; outra alternativa; elo de ligação; prova pericial realizada; no mês de maio | acordo; alternativa; elo; prova pericial; em maio |
+| Dois verbos para um ato | peticionou requerendo; proferiu decisão determinando | requereu; determinou |
+| Causa mal indicada | por conta da doença; em função da doença | em razão da doença |
+| Verbo impróprio | o juiz acatou o pedido; adentrar o mérito; oportunizar a defesa | acolheu o pedido; examinar o mérito; dar oportunidade de defesa |
+| Latim dispensável | *in casu*; *data venia*; *ex positis* | neste caso; nada; diante do exposto |
+| Tratamento excessivo | o ilustre e douto magistrado | o juízo, o magistrado |
+
+O latim de uso técnico permanece (*in dubio pro misero*, *de cujus*), em itálico.
+
+**Termo jurídico trocado.** Altera o sentido, e por isso é IMPORTANTE na revisão.
+
+| Evitar | Usar |
+|---|---|
+| a ação (ou o processo) foi julgada procedente | o pedido foi julgado procedente |
+| o recurso foi deferido, ou julgado procedente | o recurso foi conhecido e provido |
+| o INSS indeferiu o benefício | o INSS indeferiu o requerimento do benefício |
+| o INSS julgou improcedente | o INSS indeferiu (quem julga é o juízo ou o CRPS) |
+| a sentença do Tribunal; o acórdão do juiz | o acórdão do Tribunal; a sentença do juízo |
+| suspensão por cessação, e o inverso | suspensão interrompe o pagamento; cessação extingue o benefício |
+
+Pares que se confundem: mandado (ordem) e mandato (procuração), deferir (conceder) e diferir (adiar), ratificar (confirmar) e retificar (corrigir), iminente (próximo) e eminente (ilustre), infligir (aplicar) e infringir (violar), prescrição e decadência, tempestivo e intempestivo.
+
+A transcrição da decisão conserva o vocabulário do julgador, ainda que ele escreva "restou comprovado" ou "vez que".
+
 Conferem-se ainda a cacofonia ("por cada"), a ortografia do Acordo de 1990 e os pares a/há, a princípio/em princípio, ao encontro de/de encontro a, sessão/seção/cessão e porque/por que.
 
 **Não é erro.** "Uma vez que" causal, "em anexo" na inicial e no mandado de segurança, a crase facultativa antes de possessivo ("a sua" ou "à sua") e a variante que os gramáticos admitem.
@@ -158,7 +193,7 @@ Antes da entrega, confere-se com o original se datas, números, nomes, pedidos e
 
 ## Fontes
 
-Manual de Redação da Presidência da República (3ª edição, 2018) e materiais indicados pelo titular (Especial CADIP do TJSP e curso da Escola Judicial do TRT5, ambos de 2022, e curso do TRE-PI). A tabela da marca de conversa parte do quadro enviado pelo titular em 28/12/2026. Os exemplos são fictícios.
+Manual de Redação da Presidência da República (3ª edição, 2018) e materiais indicados pelo titular (Especial CADIP do TJSP e curso da Escola Judicial do TRT5, ambos de 2022, e curso do TRE-PI). O vício forense parte de *Técnica de Redação Forense*, do Desembargador Alexandre Moreira Germano (TJSP), e do *Manual de Linguagem Acessível* do TJPR, consultados em 28/12/2026, completados pela regra da palavra comum do manual do escritório. O termo jurídico trocado segue a terminologia do CPC. A tabela da marca de conversa parte do quadro enviado pelo titular em 28/12/2026. Os exemplos são fictícios.
 
 ## Três pilares
 

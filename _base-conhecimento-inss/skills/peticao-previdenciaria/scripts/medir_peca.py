@@ -59,7 +59,17 @@ GRAMATICA_TROCAR = [(r'(?i)\bà partir\b', 'a partir, sem crase'), (r'(?i)\bhouv
     (r'(?i)\b(?:ped(?:e|em|iu|iram|ia|iam|ir|indo)|peço)\b', 'requereu (INSS ou juízo), pleiteou (ação), solicitou (documento), exigiu (INSS) ou determinou (juiz)'),
     (r'(?i)\b(?:fal(?:ou|aram)|ach(?:a|am|ou|aram|o)) que\b', 'afirmou, declarou, consignou ou concluiu, conforme quem fala'),
     (r'(?i)\bentr(?:a|am|ou|aram|ar) com (?:(?:a|o|os|um|uma) )?(?:ação|recurso|pedido|requerimento|mandado|processo|embargos)\b', 'ajuizou, interpôs, impetrou, opôs ou requereu'),
-    (r'(?i)\b(?:tipo assim|basicamente|na verdade|né)\b', 'marca de conversa; retirar')]
+    (r'(?i)\b(?:tipo assim|basicamente|na verdade|né)\b', 'marca de conversa; retirar'),
+    # vício forense de forma fixa; ênfase, latim e termo jurídico trocado dependem de leitura
+    (r'(?i)\b(?:outrossim|destarte|inobstante|mormente)\b|(?<!\buma )\bvez que\b', 'conectivo arcaico; além disso, assim, apesar de, sobretudo ou uma vez que'),
+    (r'(?i)\b(?:exordial|peça (?:vestibular|inaugural)|Carta Magna|Pretório Excelso)\b', 'nome enfeitado; petição inicial, Constituição Federal ou Supremo Tribunal Federal'),
+    (r'(?i)\b(?:supra ?citad|supramencionad|retromencionad)[oa]s?\b', 'remissão de cartório; esse, essa'),
+    (r'(?i)\brest(?:a|am|ou|aram) (?:comprovad|demonstrad|evidenciad|provad|clar|evidente|incontrovers)\w*', 'restar não é verbo de ligação; o documento comprova'),
+    (r'(?i)\bsendo (?:certo )?que\b|\b(?:até|mesmo) porque\b', 'frase esticada; ponto, "e" ou "porque"'),
+    (r'(?i)\bé cediço\b|\bnão há (?:que se )falar\b|\bsalta aos olhos\b', 'preâmbulo vazio; afirmar diretamente'),
+    (r'(?i)\b(?:acordo amigável|outra alternativa|elo de ligação)\b', 'redundância; acordo, alternativa ou elo'),
+    (r'(?i)\bpor conta d[eoa]s?\b', 'em razão de'),
+    (r'(?i)\b(?:ação|processo) (?:foi )?julgad[oa] (?:im|parcialmente )?procedente\b', 'procedente ou improcedente é o pedido, não a ação')]
 # Onda 196 (11/12/2026), regra primordial da prova: conclusão sem prova e conceito sem o caso
 DOC_RX = r'(?i)(\bID\s*\d|em anexo|\bfls?\.\s*\d|laudo|\bPPP\b|perfil profissiogr|LTCAT|\bCNIS\b|CTPS|carteira de trabalho|\bCAT\b|comunicação de acidente|relatório|atestado|exame|resson[âa]ncia|tomografia|processo administrativo|comunicação de decisão|carta de|certidão|contrato|nota fiscal|autodeclaração|declaração|prontuário|receitu|documento|\bse[çc][ãa]o \d|\bitem \d)'
 CONCLUSAO_RX = r'(?i)\b(rest(?:a|am|ou|aram) (?:demonstrad|comprovad)\w*|(?:está|estão|foi|foram|ficou|ficaram) (?:demonstrad|comprovad)\w*|(?:comprovad|preenchid|satisfeit)[oa]s? (?:tod[oa]s )?(?:os|as) requisitos|faz jus a[o]?s? benefício|direito (?:está|resta) (?:demonstrado|comprovado))'
