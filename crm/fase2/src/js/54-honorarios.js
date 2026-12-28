@@ -67,7 +67,7 @@ async function lancarMaisHonorarios(){
   let cliId = _mhSel && _mhSel.id; const v = (document.getElementById("mh-caso")||{}).value||"";
   const valor = +((document.getElementById("mh-valor")||{}).value||0);
   const forma = (document.querySelector('input[name="mh-forma"]:checked')||{}).value||"";
-  const data = (document.getElementById("mh-data")||{}).value || hoje();   // F1533 · o dia em que o cliente pagou
+  const data = (document.getElementById("mh-data")||{}).value || hoje();   // F1534 · o dia em que o cliente pagou
   // F1349 · só o dinheiro em espécie passa por repasse e conferência cruzada; Pix, cartão e transferência vão direto ao Paulo
   const rec = forma==="Dinheiro" ? (document.querySelector('input[name="mh-rec"]:checked')||{}).value : (colPorNome(/paulo/)||{}).id;
   if(!_mhSel) return aviso("Escolha o nome na lista");

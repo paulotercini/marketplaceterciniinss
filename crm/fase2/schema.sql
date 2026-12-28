@@ -1811,6 +1811,10 @@ begin
       join casos k on a.sobre='dcb' and k.dcb is not null
                   and not k.dcb_prorrogacao_pedida and k.fase <> 'encerrado'
                   and k.dcb = v_hoje + a.dias_antes
+                  -- F1533 · honorários do mesmo NB e da mesma DCB de caso em andamento: um aviso só
+                  and not (k.fase = 'pagamento' and exists (select 1 from casos x where x.cliente_id = k.cliente_id and x.id <> k.id
+                    and x.fase not in ('pagamento','encerrado') and x.dcb = k.dcb
+                    and regexp_replace(x.nb,'\D','','g') = regexp_replace(k.nb,'\D','','g')))
       join clientes c on c.id = k.cliente_id
      where a.ativo and coalesce(c.telefone,'') <> ''
     union all
