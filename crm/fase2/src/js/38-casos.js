@@ -1020,11 +1020,13 @@ function linhasPreCaso(cliId){
   return (D.casosDoCliente.get(cliId)||[]).filter(k=>k.pre_caso && (k.fase==="escritorio" || (k.precaso||{}).so_lembrete))
     .sort((a,b)=>String((a.precaso||{}).em||a.criado_em||"").localeCompare(String((b.precaso||{}).em||b.criado_em||"")));
 }
+// F1522 · linha de pré-caso com precaso.id "legado" (nascida da espécie única) é linha real: o id dela é o da linha, senão some do menu Casos
+const idPc = k => (v=>v && v!=="legado" ? v : k.id)((k.precaso||{}).id);
 function precasosDe(c){
   const cp = c.campos||{};
-  const linhas = linhasPreCaso(c.id).map(k=>({...(k.precaso||{}), id:(k.precaso||{}).id||k.id, especie:k.beneficio||"", caso_id:k.id}));
+  const linhas = linhasPreCaso(c.id).map(k=>({...(k.precaso||{}), id:idPc(k), especie:k.beneficio||"", caso_id:k.id}));
   // F1518 · o pré-caso legado em campos.precasos que já tem linha de casos (encerrada ou arquivada) não volta como "Em formação" (Paulo, 28.12.2026)
-  const ids = new Set([...linhas.map(p=>p.id), ...(D.casosDoCliente.get(c.id)||[]).filter(k=>k.pre_caso).flatMap(k=>[k.id, (k.precaso||{}).id])]);
+  const ids = new Set([...linhas.map(p=>p.id), ...(D.casosDoCliente.get(c.id)||[]).concat((D.fundidos||[]).filter(k=>k.cliente_id===c.id)).filter(k=>k.pre_caso).flatMap(k=>[k.id, (k.precaso||{}).id])]);   // F1522 · também o pré-caso fundido em outro
   const pcs = [...linhas, ...(cp.precasos||[]).filter(p=>!ids.has(p.id))];
   // legado: a espécie única de antes vira o primeiro pré-caso, na leitura
   if(!pcs.length && cp.especie && cp.especie!==ESPECIE_PAGAMENTOS)
@@ -1037,7 +1039,7 @@ function pcDaFicha(c){
   const vivos = precasosDe(c).filter(p=>p.id!=="legado" && !p.arquivo);
   const linhasArq = (D.casosDoCliente.get(c.id)||[]).filter(k=>k.pre_caso && k.fase==="encerrado" && (k.precaso||{}).arquivo)
     .map(k=>{ const p = k.precaso||{}, a = p.arquivo||{};
-      return {...p, id:p.id||k.id, especie:k.beneficio||"", caso_id:k.id,
+      return {...p, id:idPc(k), especie:k.beneficio||"", caso_id:k.id,
         desfecho:{motivo:a.motivo || (a.origem==="todo" ? "concluída no To Do" : ""), em:a.em, quem:a.por}}; });
   const ids = new Set([...vivos, ...linhasArq].map(p=>p.id));
   const arq = [...linhasArq, ...((c.campos||{}).pc_arquivados||[]).filter(p=>!ids.has(p.id))];

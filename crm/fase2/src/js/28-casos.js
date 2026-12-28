@@ -398,6 +398,7 @@ const LC_FASE = {escritorio:["#0E5C58","Escritório"], inss:["#4F78B0","INSS"], 
   judicial:["#6B3FA0","Judicial"], pagamento:["#6B3FA0","Pagamento"], encerrado:["#6B7070","Encerrado"]};
 function lcLugar(k){
   if(k.fase==="encerrado") return LC_FASE.encerrado;
+  if(ehPreCaso(k)) return [LC_FASE.escritorio[0], "Em formação", "caso em formação, antes de gerar a procuração e o contrato"];   // F1522
   const fe = faseEfetiva(k), dica = k.fase==="outro" ? listaDoOutro(k) : "";
   // o caso da fase "outro" diz o lugar verdadeiro (F236) e a lista do To Do fica no title
   return LC_FASE[fe] ? [...LC_FASE[fe], dica] : [LC_FASE.escritorio[0], dica || NOME_FASE[fe] || fe || "Escritório", ""];
@@ -466,7 +467,7 @@ function cartaoDoCaso(k){
   const ia = iaNoCartao(k) ? barraPergunteIA(k) : "";
   return `<section class="cx-topo${ia ? " cx-ia" : ""}" style="--fase:${lcLugar(k)[0]}">${linhaCaso(k, ia)}${lt}${rs}</section>`;
 }
-function iaNoCartao(k){ return !celular() && !ehPreCaso(k); }   // F1464 · nos demais casos a barra segue abaixo do cartão
+function iaNoCartao(k){ return !celular(); }   // F1464 · nos demais casos a barra segue abaixo do cartão
 function linhaCaso(k, ia=""){
   const n = lcNivel(k.id), prev = ehPrev(k);
   const [cor, lugar, dica] = lcLugar(k);

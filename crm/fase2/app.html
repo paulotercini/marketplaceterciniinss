@@ -8827,7 +8827,7 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-s
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.23</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.26</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -29139,7 +29139,7 @@ function pintarFicha(){
         // de escrever em cima e os andamentos embaixo
         // F155 · o comentário fixo atravessa as duas colunas, em itálico, logo
         // acima delas: é a primeira coisa que se lê ao abrir o caso
-        ? `${faixaFixo(k) /* F1249 · o comentário fixo no alto do caso, em destaque (pedido do Paulo, 13.12.2026) */}${ehPreCaso(k) ? "" /* F1171 · o caso em formação dispensa o cartão da espécie */ : cartaoDoCaso(k)}${iaNoCartao(k) ? "" : barraPergunteIA(k) /* F1248 · abaixo do cartão da espécie (pedido do Paulo, 13.12) */}<div class="caso-2col caso-3col${!celular() && dirOculta() ? " dir-oculta" : !celular() && esqOculta() ? " esq-oculta" : ""}">${semMenu && !esqOculta() ? `<button type="button" class="caso-dir-alca" aria-expanded="${!dirOculta()}" title="${dirOculta() ? "mostrar os andamentos" : "recolher os andamentos"}" onclick="dirAlternar()"><span aria-hidden="true">${dirOculta() ? "‹" : "›"}</span><span class="sr-only">${dirOculta() ? "Mostrar os andamentos" : "Recolher os andamentos"}</span></button>` : ""}<aside class="caso-esq" aria-label="O caso">${/* F278 · três colunas (pedido do Paulo, 25.10.2026): o caso à esquerda, os andamentos no meio e os prazos à direita; com o WhatsApp aberto, os prazos descem para baixo do caso */""}${/* F1099 · Prazos e tarefas no lugar da espécie; o Próximo passo saiu (pedido do Paulo, 05.12.2026) */""}${quadroTarefas(k)}${caixaArquivos(k) /* F1249 · cartão Arquivos abaixo de Prazos e tarefas */}${pppCartaoCaso(k) /* F1511 · retificação do PPP */}${quadroAnalises(k)}${ehPreCaso(k) ? cartaoDocsImprimir(k) : botaoEncerrarEsq(k) /* F1411 · no caso, o Encerrar fecha a coluna */}${(h=>h && !lcNivel(k.id) ? h.replace('<section class="outras-abas"', '<section class="outras-abas" hidden') : h)(painelOutrasAbas(k))}${quadroDoAtendimento(k)}</aside>
+        ? `${faixaFixo(k) /* F1249 · o comentário fixo no alto do caso, em destaque (pedido do Paulo, 13.12.2026) */}${cartaoDoCaso(k) /* F1522 · o caso em formação tem o mesmo cartão da espécie, com "Em formação" e a Gestão do caso (Paulo, 28.12.2026; revoga F1171) */}${iaNoCartao(k) ? "" : barraPergunteIA(k) /* F1248 · abaixo do cartão da espécie (pedido do Paulo, 13.12) */}<div class="caso-2col caso-3col${!celular() && dirOculta() ? " dir-oculta" : !celular() && esqOculta() ? " esq-oculta" : ""}">${semMenu && !esqOculta() ? `<button type="button" class="caso-dir-alca" aria-expanded="${!dirOculta()}" title="${dirOculta() ? "mostrar os andamentos" : "recolher os andamentos"}" onclick="dirAlternar()"><span aria-hidden="true">${dirOculta() ? "‹" : "›"}</span><span class="sr-only">${dirOculta() ? "Mostrar os andamentos" : "Recolher os andamentos"}</span></button>` : ""}<aside class="caso-esq" aria-label="O caso">${/* F278 · três colunas (pedido do Paulo, 25.10.2026): o caso à esquerda, os andamentos no meio e os prazos à direita; com o WhatsApp aberto, os prazos descem para baixo do caso */""}${/* F1099 · Prazos e tarefas no lugar da espécie; o Próximo passo saiu (pedido do Paulo, 05.12.2026) */""}${quadroTarefas(k)}${caixaArquivos(k) /* F1249 · cartão Arquivos abaixo de Prazos e tarefas */}${pppCartaoCaso(k) /* F1511 · retificação do PPP */}${quadroAnalises(k)}${ehPreCaso(k) ? cartaoDocsImprimir(k) : botaoEncerrarEsq(k) /* F1411 · no caso, o Encerrar fecha a coluna */}${(h=>h && !lcNivel(k.id) ? h.replace('<section class="outras-abas"', '<section class="outras-abas" hidden') : h)(painelOutrasAbas(k))}${quadroDoAtendimento(k)}</aside>
            <div class="caso-dir${v10 && aba==="escritorio" && dashLigado() ? " db-recolhido" : ""}">${semMenu && !dirOculta() ? `<button type="button" class="caso-esq-alca" aria-expanded="${!esqOculta()}" title="${esqOculta() ? "mostrar os prazos e o cartão do caso" : "recolher os prazos e o cartão do caso"}" onclick="esqAlternar()"><span aria-hidden="true">${esqOculta() ? "›" : "‹"}</span><span class="sr-only">${esqOculta() ? "Mostrar os prazos e o cartão do caso" : "Recolher os prazos e o cartão do caso"}</span></button>` : ""}${bannerAClassificar(k)}${semMenu ? "" : v10Cel ? linhaTempoCel(k, menu) : menu}${v10Cel ? alertaVencidoCel(k) : ""}${/* F242 · as abas vêm antes do campo de escrever, e nas abas dos portais (INSS, Recurso, Judicial) o campo some: lá não se escreve andamento (pedido do Paulo, 18.10.2026) */""}${/^(inss|crps|cnj)$/.test(aba) || (v10 && aba==="escritorio" && dashLigado()) ? "" : composerCaso(k)}${/* F486 · o cartão do Escritório fica abaixo do campo de escrever (pedido do Paulo, 09.11.2026) */""}${v10 && aba==="escritorio" && dashLigado() ? dashboardLado(k, andsVis, painelDaAba()) : painelDaAba()}</div>${(faixaPrazos(k), "")/* F666 · o quadro saiu do Caso (fica no menu Prazos); a lista segue montada para a janela lateral do prazo */}</div>`
         : `${menu}${blocoFatos(k)}${/* F236 · o que o atendimento decidiu vale também no clássico, o visual padrão da equipe */""}${quadroDoAtendimento(k, true)}${painelDaAba()}`);
           function painelDaAba(){ return aba==="cnj" ? abaComProcessos(k, "cnj", ()=>painelCNJ(k, andsVis)) : aba==="crps" ? abaComProcessos(k, "crps", ()=>painelCRPS(k))
@@ -50456,6 +50456,7 @@ const LC_FASE = {escritorio:["#0E5C58","Escritório"], inss:["#4F78B0","INSS"], 
   judicial:["#6B3FA0","Judicial"], pagamento:["#6B3FA0","Pagamento"], encerrado:["#6B7070","Encerrado"]};
 function lcLugar(k){
   if(k.fase==="encerrado") return LC_FASE.encerrado;
+  if(ehPreCaso(k)) return [LC_FASE.escritorio[0], "Em formação", "caso em formação, antes de gerar a procuração e o contrato"];   // F1522
   const fe = faseEfetiva(k), dica = k.fase==="outro" ? listaDoOutro(k) : "";
   // o caso da fase "outro" diz o lugar verdadeiro (F236) e a lista do To Do fica no title
   return LC_FASE[fe] ? [...LC_FASE[fe], dica] : [LC_FASE.escritorio[0], dica || NOME_FASE[fe] || fe || "Escritório", ""];
@@ -50524,7 +50525,7 @@ function cartaoDoCaso(k){
   const ia = iaNoCartao(k) ? barraPergunteIA(k) : "";
   return `<section class="cx-topo${ia ? " cx-ia" : ""}" style="--fase:${lcLugar(k)[0]}">${linhaCaso(k, ia)}${lt}${rs}</section>`;
 }
-function iaNoCartao(k){ return !celular() && !ehPreCaso(k); }   // F1464 · nos demais casos a barra segue abaixo do cartão
+function iaNoCartao(k){ return !celular(); }   // F1464 · nos demais casos a barra segue abaixo do cartão
 function linhaCaso(k, ia=""){
   const n = lcNivel(k.id), prev = ehPrev(k);
   const [cor, lugar, dica] = lcLugar(k);
@@ -64934,11 +64935,13 @@ function linhasPreCaso(cliId){
   return (D.casosDoCliente.get(cliId)||[]).filter(k=>k.pre_caso && (k.fase==="escritorio" || (k.precaso||{}).so_lembrete))
     .sort((a,b)=>String((a.precaso||{}).em||a.criado_em||"").localeCompare(String((b.precaso||{}).em||b.criado_em||"")));
 }
+// F1522 · linha de pré-caso com precaso.id "legado" (nascida da espécie única) é linha real: o id dela é o da linha, senão some do menu Casos
+const idPc = k => (v=>v && v!=="legado" ? v : k.id)((k.precaso||{}).id);
 function precasosDe(c){
   const cp = c.campos||{};
-  const linhas = linhasPreCaso(c.id).map(k=>({...(k.precaso||{}), id:(k.precaso||{}).id||k.id, especie:k.beneficio||"", caso_id:k.id}));
+  const linhas = linhasPreCaso(c.id).map(k=>({...(k.precaso||{}), id:idPc(k), especie:k.beneficio||"", caso_id:k.id}));
   // F1518 · o pré-caso legado em campos.precasos que já tem linha de casos (encerrada ou arquivada) não volta como "Em formação" (Paulo, 28.12.2026)
-  const ids = new Set([...linhas.map(p=>p.id), ...(D.casosDoCliente.get(c.id)||[]).filter(k=>k.pre_caso).flatMap(k=>[k.id, (k.precaso||{}).id])]);
+  const ids = new Set([...linhas.map(p=>p.id), ...(D.casosDoCliente.get(c.id)||[]).concat((D.fundidos||[]).filter(k=>k.cliente_id===c.id)).filter(k=>k.pre_caso).flatMap(k=>[k.id, (k.precaso||{}).id])]);   // F1522 · também o pré-caso fundido em outro
   const pcs = [...linhas, ...(cp.precasos||[]).filter(p=>!ids.has(p.id))];
   // legado: a espécie única de antes vira o primeiro pré-caso, na leitura
   if(!pcs.length && cp.especie && cp.especie!==ESPECIE_PAGAMENTOS)
@@ -64951,7 +64954,7 @@ function pcDaFicha(c){
   const vivos = precasosDe(c).filter(p=>p.id!=="legado" && !p.arquivo);
   const linhasArq = (D.casosDoCliente.get(c.id)||[]).filter(k=>k.pre_caso && k.fase==="encerrado" && (k.precaso||{}).arquivo)
     .map(k=>{ const p = k.precaso||{}, a = p.arquivo||{};
-      return {...p, id:p.id||k.id, especie:k.beneficio||"", caso_id:k.id,
+      return {...p, id:idPc(k), especie:k.beneficio||"", caso_id:k.id,
         desfecho:{motivo:a.motivo || (a.origem==="todo" ? "concluída no To Do" : ""), em:a.em, quem:a.por}}; });
   const ids = new Set([...vivos, ...linhasArq].map(p=>p.id));
   const arq = [...linhasArq, ...((c.campos||{}).pc_arquivados||[]).filter(p=>!ids.has(p.id))];
