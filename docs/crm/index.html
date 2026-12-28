@@ -5057,12 +5057,11 @@ html[data-nivel="0"] .menu-topo .mt:not([data-vv="0"]),html[data-nivel="1"] .men
 html[data-nivel="0"] .lista-item:not([data-v="particulares"]):not([data-v="agendaq"]):not([data-v="clientes"]):not([data-v="mencoes"]),
 html[data-nivel="1"] .lista-item:not([data-v="particulares"]):not([data-v="agendaq"]):not([data-v="clientes"]):not([data-v="mencoes"]):not([data-v="whatsapp"]),
 html[data-nivel="2"] .lista-item:not([data-v="particulares"]):not([data-v="agendaq"]):not([data-v="clientes"]):not([data-v="mencoes"]):not([data-v="whatsapp"]):not([data-v="novocliente"]):not([data-v^="fase:"]),
-:is(html[data-nivel="0"],html[data-nivel="1"],html[data-nivel="2"]) :is(.cel-tudo,#btn-v10-anotar,.rapida-caixa,#fab-rapida,
-.barra-cel [data-cel="meudia"],.barra-cel [data-cel="menu"]){display:none!important}
+:is(html[data-nivel="0"],html[data-nivel="1"],html[data-nivel="2"]) :is(.cel-tudo,#btn-v10-anotar,.rapida-caixa,#fab-rapida){display:none!important}
 /* F660b · o nível 2 vê as listas fixas (Escritório, INSS, ... Marcos) */
 :is(html[data-nivel="0"],html[data-nivel="1"]) .grupo:has(#grupo-fases){display:none!important}
 :is(html[data-nivel="0"],html[data-nivel="1"]) #grupo-listas-esc{display:none!important}   /* F1480 · as listas agrupadas seguem a mesma regra */
-html[data-nivel="0"] .barra-cel [data-cel="whatsapp"]{display:none!important}
+/* F1515 · nível 0 também tem o WhatsApp na barra do celular (Paulo, 28.12: barra igual para todos) */
 /* F355 · o nível 1 é o WhatsApp: conversa, agenda e Identificação; o que grava no caso fica para o nível 2. Na barra do celular, o WhatsApp no lugar do Buscar */
 html[data-nivel="1"] :is(.zp-tarefas,[onclick^="levarRobo"]),html[data-nivel="1"] .barra-cel .so-n0[data-cel="busca"]{display:none!important}
 html[data-nivel="2"] :is(.zp-tarefas,[onclick^="levarRobo"]),html[data-nivel="2"] .barra-cel .so-n0[data-cel="busca"]{display:none!important}
@@ -5073,7 +5072,8 @@ html[data-sem-cad] .cad-campo{cursor:default!important}
 #ver-nivel-faixa{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:var(--z-flutuante);display:flex;align-items:center;gap:12px;padding:8px 10px 8px 16px;border-radius:999px;background:var(--p-cinza-42);color:var(--p-branco);font-size:13px;box-shadow:var(--sombra-janela);max-width:calc(100vw - 32px)}
 #ver-nivel-faixa button{border:none;border-radius:999px;padding:6px 12px;background:var(--p-branco);color:var(--p-cinza-42);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
 /* F252 · no celular do nível 0, a barra de baixo é Agenda, Clientes e Buscar; F306 · nos demais, o WhatsApp no lugar do Buscar (a busca fica no alto) */
-.barra-cel .so-n0{display:none!important}:is(html[data-nivel="0"],html[data-nivel="1"],html[data-nivel="2"]) .barra-cel .so-n0{display:block!important}
+/* F1515 · a barra do celular é a mesma para todos: Agenda, Meu Dia, WhatsApp e Listas (Paulo, 28.12); Clientes e Buscar saem (Listas e o campo do alto) */
+.barra-cel .so-n0:not([data-cel="agendaq"]){display:none!important}
 .fp-nv{display:none}
 .nv-simples{background:var(--branco,var(--p-branco));border:1px solid var(--borda);border-radius:12px;padding:16px;margin:10px 0}
 .nv-simples h3{margin:0 0 6px}.nv-simples .nv-completo{margin-top:12px}
@@ -8784,9 +8784,15 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-s
 .ppp-v{display:flex;flex-direction:column;gap:4px;padding:4px 0;border-top:1px solid var(--p-cinza-2)}
 .ppp-chk{display:flex;align-items:center;gap:6px;font-size:13px}
 .gd-campos:has(.ppp-v){max-height:70vh;overflow-y:auto;padding-right:4px}
+/* F1509 · canais de contato da empresa no gerador do PPP */
+.ppp-canais{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.ppp-canais li{padding:6px 8px;border:1px solid var(--p-cinza-2);border-radius:6px}
+.ppp-canais li.ppp-inv{opacity:.6}
 /* F1508 · ícone SVG no lugar do emoji na legenda e nos itens do Calendário */
 .cal-ic{display:inline-flex;vertical-align:-2px;margin-right:4px}
 .cal-ic:empty{display:none}
+/* F1511 · retificação do PPP: a conferência automática e o pedido no cartão do caso */
+.ppp-caso li.ruim{border-color:var(--p-vermelho-7);background:var(--p-vermelho-2)}
 </style>
 </head>
 <body>
@@ -8818,7 +8824,7 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-s
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.18</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.22</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -15186,13 +15192,12 @@ function pcliTarefa(el){
   const minha = t.particular_de===eu.id || passadaPorMim(t), cliT = D.cliPorId.get(t.cliente_id), rep = t.repetir||{};
   const pil = (pc, val, rot, on) => `<button type="button" class="esp-it${on ? " sel" : ""}" data-pc="${pc}" data-val="${esc(val)}" aria-pressed="${!!on}">${esc(rot)}</button>`;
   p.innerHTML = `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
-    <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:var(--sist)">P</span><span class="pcl-nome">${esc(t.titulo||"Tarefa")}</span></div>
+    <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:var(--sist)">P</span><span class="pcl-nome">${esc(t.titulo||"Tarefa")}</span>${t.concluida ? `<button type="button" class="btn-mini forte pcl-concluir" data-pc="reabrir" title="Voltar a tarefa à lista">Reabrir</button>`
+        : podeGravarCaso() || minha ? `<button type="button" class="btn-mini forte pcl-concluir" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">Concluir</button>` : ""}</div>
       <div class="pcl-tags"><span class="pcl-tag">Tarefa pessoal</span>${cliT ? `<button type="button" class="pa-lk" data-pc="ficha" title="Abrir a ficha">${esc(cliT.nome)}</button>` : ""}</div></section>
     ${podeGravarCaso() ? `<section class="pcl-cx"><h3>Atribuição</h3><div class="pcl-dias">${equipeAtiva().map(c=>`<button type="button" class="esp-it${c.id===t.particular_de?" sel":""}" data-pc="tpara" data-id="${c.id}" aria-pressed="${c.id===t.particular_de}" title="${c.id===t.particular_de?"Tirar a atribuição":"Atribuir a "+esc(c.nome.split(" ")[0])}">${esc(c.nome.split(" ")[0])}</button>`).join("")}</div></section>` : ""}
     <section class="pcl-cx"><h3>Prazo${minha ? "" : `<span class="pcl-tipo">Tarefa do escritório</span>`}</h3>
       <p class="pcl-venc${venc ? " venc" : ""}">${it.data ? esc(fmtBarra(it.data)) : "Sem data"}</p>
-      ${t.concluida ? `<button type="button" class="btn-mini forte pcl-concluir" style="margin:0 0 8px" data-pc="reabrir" title="Voltar a tarefa à lista">Reabrir</button>`
-        : podeGravarCaso() || minha ? `<button type="button" class="btn-mini forte pcl-concluir" style="margin:0 0 8px" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">Concluir</button>` : ""}
       ${mov && !t.concluida ? `<div class="pcl-dias"><span class="pcl-rot">Reagendar para:</span>${op.map(([r,d])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button></div>${miniCal(hoje(), it.data)}` : ""}</section>
     ${minha && !t.concluida ? `<section class="pcl-cx"><h3>Repetir</h3><div class="pcl-dias">${[["","Não"],["u","Dia útil"],["d","Semana"],["m","Mês"]].map(([v,r])=>pil("repetir", v, r, (rep.un||"")===v)).join("")}</div></section>
     <section class="pcl-cx"><h3>Lista</h3><div class="pcl-dias">${listasPessoais().map(l=>pil("lista", l, semEmoji(l), t.lista===l)).join("")}${pil("lista", "+", "Outra")}</div></section>` : ""}
@@ -29128,7 +29133,7 @@ function pintarFicha(){
         // de escrever em cima e os andamentos embaixo
         // F155 · o comentário fixo atravessa as duas colunas, em itálico, logo
         // acima delas: é a primeira coisa que se lê ao abrir o caso
-        ? `${faixaFixo(k) /* F1249 · o comentário fixo no alto do caso, em destaque (pedido do Paulo, 13.12.2026) */}${ehPreCaso(k) ? "" /* F1171 · o caso em formação dispensa o cartão da espécie */ : cartaoDoCaso(k)}${iaNoCartao(k) ? "" : barraPergunteIA(k) /* F1248 · abaixo do cartão da espécie (pedido do Paulo, 13.12) */}<div class="caso-2col caso-3col${!celular() && dirOculta() ? " dir-oculta" : !celular() && esqOculta() ? " esq-oculta" : ""}">${semMenu && !esqOculta() ? `<button type="button" class="caso-dir-alca" aria-expanded="${!dirOculta()}" title="${dirOculta() ? "mostrar os andamentos" : "recolher os andamentos"}" onclick="dirAlternar()"><span aria-hidden="true">${dirOculta() ? "‹" : "›"}</span><span class="sr-only">${dirOculta() ? "Mostrar os andamentos" : "Recolher os andamentos"}</span></button>` : ""}<aside class="caso-esq" aria-label="O caso">${/* F278 · três colunas (pedido do Paulo, 25.10.2026): o caso à esquerda, os andamentos no meio e os prazos à direita; com o WhatsApp aberto, os prazos descem para baixo do caso */""}${/* F1099 · Prazos e tarefas no lugar da espécie; o Próximo passo saiu (pedido do Paulo, 05.12.2026) */""}${quadroTarefas(k)}${caixaArquivos(k) /* F1249 · cartão Arquivos abaixo de Prazos e tarefas */}${quadroAnalises(k)}${ehPreCaso(k) ? cartaoDocsImprimir(k) : botaoEncerrarEsq(k) /* F1411 · no caso, o Encerrar fecha a coluna */}${(h=>h && !lcNivel(k.id) ? h.replace('<section class="outras-abas"', '<section class="outras-abas" hidden') : h)(painelOutrasAbas(k))}${quadroDoAtendimento(k)}</aside>
+        ? `${faixaFixo(k) /* F1249 · o comentário fixo no alto do caso, em destaque (pedido do Paulo, 13.12.2026) */}${ehPreCaso(k) ? "" /* F1171 · o caso em formação dispensa o cartão da espécie */ : cartaoDoCaso(k)}${iaNoCartao(k) ? "" : barraPergunteIA(k) /* F1248 · abaixo do cartão da espécie (pedido do Paulo, 13.12) */}<div class="caso-2col caso-3col${!celular() && dirOculta() ? " dir-oculta" : !celular() && esqOculta() ? " esq-oculta" : ""}">${semMenu && !esqOculta() ? `<button type="button" class="caso-dir-alca" aria-expanded="${!dirOculta()}" title="${dirOculta() ? "mostrar os andamentos" : "recolher os andamentos"}" onclick="dirAlternar()"><span aria-hidden="true">${dirOculta() ? "‹" : "›"}</span><span class="sr-only">${dirOculta() ? "Mostrar os andamentos" : "Recolher os andamentos"}</span></button>` : ""}<aside class="caso-esq" aria-label="O caso">${/* F278 · três colunas (pedido do Paulo, 25.10.2026): o caso à esquerda, os andamentos no meio e os prazos à direita; com o WhatsApp aberto, os prazos descem para baixo do caso */""}${/* F1099 · Prazos e tarefas no lugar da espécie; o Próximo passo saiu (pedido do Paulo, 05.12.2026) */""}${quadroTarefas(k)}${caixaArquivos(k) /* F1249 · cartão Arquivos abaixo de Prazos e tarefas */}${pppCartaoCaso(k) /* F1511 · retificação do PPP */}${quadroAnalises(k)}${ehPreCaso(k) ? cartaoDocsImprimir(k) : botaoEncerrarEsq(k) /* F1411 · no caso, o Encerrar fecha a coluna */}${(h=>h && !lcNivel(k.id) ? h.replace('<section class="outras-abas"', '<section class="outras-abas" hidden') : h)(painelOutrasAbas(k))}${quadroDoAtendimento(k)}</aside>
            <div class="caso-dir${v10 && aba==="escritorio" && dashLigado() ? " db-recolhido" : ""}">${semMenu && !dirOculta() ? `<button type="button" class="caso-esq-alca" aria-expanded="${!esqOculta()}" title="${esqOculta() ? "mostrar os prazos e o cartão do caso" : "recolher os prazos e o cartão do caso"}" onclick="esqAlternar()"><span aria-hidden="true">${esqOculta() ? "›" : "‹"}</span><span class="sr-only">${esqOculta() ? "Mostrar os prazos e o cartão do caso" : "Recolher os prazos e o cartão do caso"}</span></button>` : ""}${bannerAClassificar(k)}${semMenu ? "" : v10Cel ? linhaTempoCel(k, menu) : menu}${v10Cel ? alertaVencidoCel(k) : ""}${/* F242 · as abas vêm antes do campo de escrever, e nas abas dos portais (INSS, Recurso, Judicial) o campo some: lá não se escreve andamento (pedido do Paulo, 18.10.2026) */""}${/^(inss|crps|cnj)$/.test(aba) || (v10 && aba==="escritorio" && dashLigado()) ? "" : composerCaso(k)}${/* F486 · o cartão do Escritório fica abaixo do campo de escrever (pedido do Paulo, 09.11.2026) */""}${v10 && aba==="escritorio" && dashLigado() ? dashboardLado(k, andsVis, painelDaAba()) : painelDaAba()}</div>${(faixaPrazos(k), "")/* F666 · o quadro saiu do Caso (fica no menu Prazos); a lista segue montada para a janela lateral do prazo */}</div>`
         : `${menu}${blocoFatos(k)}${/* F236 · o que o atendimento decidiu vale também no clássico, o visual padrão da equipe */""}${quadroDoAtendimento(k, true)}${painelDaAba()}`);
           function painelDaAba(){ return aba==="cnj" ? abaComProcessos(k, "cnj", ()=>painelCNJ(k, andsVis)) : aba==="crps" ? abaComProcessos(k, "crps", ()=>painelCRPS(k))
@@ -73301,7 +73306,7 @@ function pppCampos(c, chave){
     : `<p class="meio-sub">Sem CNIS carregado: preencha a empresa à mão.</p>`;
   const sv = vs.find(v=>String(v.seq)===String(p.vinculo_seq)), semFim = sv && !sv.fim && !(p.saida||"").trim()
     ? `<p class="meio-sub gd-faltam ruim">O CNIS não traz a saída nem remuneração recente: confira na CTPS.</p>` : "";
-  return `<p class="gd-esp">Empresa${chave==="ppp_carta" ? " e vínculo" : ""}</p>${vinc}${semFim}${so.map(([k,r])=>inp(k,r)).join("")}${pontos}`;
+  return `<p class="gd-esp">Empresa${chave==="ppp_carta" ? " e vínculo" : ""}</p>${vinc}${semFim}${so.map(([k,r])=>inp(k,r)).join("")}${pppEmpresaHtml(c)}${chave==="ppp_carta" ? pppConfHtml(c) + pontos + (_pppEmp && !_pppEmp.erro && !_pppEmp.carregando ? pppEnvioHtml(c) : "") : ""}`;
 }
 // F1505 · os vínculos de empregado do CNIS carregado; os com exposição informada pelo empregador (IEAN) vêm primeiro
 function pppVinculos(c){
@@ -73319,6 +73324,7 @@ async function pppGravar(campo, el){
   const c = D.cliPorId.get(_gd.cliId); if(!c) return;
   const antes = JSON.parse(JSON.stringify(pppDe(c))), p = JSON.parse(JSON.stringify(antes)), vic = p.vicios = p.vicios||{};
   const m = campo.match(/^ppp_([ved])_(\w+)$/), val = (el.value||"").trim();
+  if(campo.startsWith("ppp_emp_")){ const e = pppEmpresa(antes.cnpj, antes.razao); return e && pppPatch("ppp_empresas", e.id, {[campo.slice(8)]: val || null}, "Empresa atualizada"); }
   if(campo==="ppp_vinc"){
     const v = pppVinculos(c).find(x=>String(x.seq)===el.value); if(!v) return;
     Object.assign(p, {vinculo_seq:v.seq, razao:v.origem||"", cnpj:soDig(v.codigo), admissao:v.inicio, saida:v.fim || (pppAtivo(v) ? "até hoje" : "")});
@@ -73331,8 +73337,212 @@ async function pppGravar(campo, el){
     if(k==="cnpj" && val && soDig(val).length!==14) return aviso("O CNPJ tem 14 dígitos");
     p[k] = k==="cnpj" ? soDig(val) : val;
   }
+  const e = pppEmpresa(p.cnpj, p.razao);   // F1509 · endereço e e-mail vazios vêm do cadastro da empresa
+  if(e && !(p.endereco||"").trim() && e.endereco) p.endereco = e.endereco;
+  if(e && !(p.email||"").trim() && pppEmailDe(e)) p.email = pppEmailDe(e);
   if(JSON.stringify(p)===JSON.stringify(antes) || !await gravarCamposCli(c, {ppp:p})) return;
   gdDepois("Dado do PPP guardado", ()=>gravarCamposCli(c, {ppp:antes}));
+}
+
+// F1509 · etapa 2: empresas e canais de contato. A empresa se acha pela raiz do CNPJ (8 dígitos), que vale para as filiais.
+const PPP_TIPO = {email:"E-mail", maos:"Entrega em mãos", ar:"Correio com AR", cartorio:"Cartório", administrador:"Administrador judicial", cliente:"Pelo cliente"};
+const PPP_SIT = {ativa:"Ativa", falida:"Falida", sucedida:"Sucedida por outra", encerrada:"Encerrada"};
+let _pppEmp = null;
+let _pppProm = null;
+function pppCarregar(){
+  if(_pppProm) return _pppProm;
+  _pppEmp = {emp:[], can:[], ped:[], carregando:true};   // a busca sai uma vez; sem a tabela, a aba segue sem canais
+  return _pppProm = Promise.all([todas("ppp_empresas","select=*"), todas("ppp_canais","select=*&order=criado_em"), todas("ppp_pedidos","select=*&order=criado_em")])
+    .then(([emp, can, ped])=>Object.assign(_pppEmp, {emp, can, ped}), ()=>{ _pppEmp.erro = true; })
+    .then(()=>{ _pppEmp.carregando = false; gdRefazer(); document.querySelectorAll(".pcf-ppp-slot").forEach(el=>{ const k = D.casoPorId.get(el.dataset.caso); el.outerHTML = k ? pppCartaoCaso(k) : ""; }); });
+}
+// sem CNPJ no cadastro, a empresa se acha pela primeira palavra da razão social
+const pppPalavra = t => (semAcento(String(t||"")).toUpperCase().match(/[A-Z]{4,}/)||[""])[0];
+function pppEmpresa(cnpj, razao){
+  const r = soDig(cnpj||"").slice(0,8); if(r.length!==8 || !_pppEmp) return null;
+  const nome = ` ${semAcento(String(razao||"")).toUpperCase()} `;
+  return _pppEmp.emp.find(e=>(e.cnpj||"").slice(0,8)===r)
+    || _pppEmp.emp.find(e=>!e.cnpj && pppPalavra(e.razao) && nome.includes(` ${pppPalavra(e.razao)} `)) || null;
+}
+const pppEmailDe = e => ((_pppEmp ? _pppEmp.can : []).find(x=>x.empresa_id===e.id && x.situacao!=="invalido" && x.tipo==="email")||{}).endereco || "";
+function pppEmpresaHtml(c){
+  const p = pppDe(c);
+  if(soDig(p.cnpj||"").length!==14) return "";
+  if(!_pppEmp || _pppEmp.carregando){ pppCarregar(); return `<p class="meio-sub">Procurando a empresa no cadastro de canais…</p>`; }
+  if(_pppEmp.erro) return "";
+  const e = pppEmpresa(p.cnpj, p.razao);
+  if(!e) return `<p class="gd-esp">Canais da empresa</p><p class="meio-sub">Empresa sem cadastro de canais.</p>
+    <button type="button" class="btn-mini" onclick="pppAcao('cadastrar')">Cadastrar empresa</button>`;
+  const cs = _pppEmp.can.filter(x=>x.empresa_id===e.id).sort((a,b)=>(a.situacao==="invalido")-(b.situacao==="invalido"));
+  const estado = x => x.situacao==="invalido" ? "Inválido: não usar" : x.situacao==="valido" ? `Confirmado em ${fmtBarra(x.confirmado_em)}`
+    : `A confirmar no próximo envio${x.confirmado_em ? ` (informado em ${fmtBarra(x.confirmado_em)})` : ""}`;
+  const aviso = e.situacao==="falida" ? `Massa falida: o pedido vai ao administrador judicial${e.sucessora ? ` (${esc(e.sucessora)})` : ""}.`
+    : e.situacao==="sucedida" ? `Empresa sucedida: o pedido vai à sucessora${e.sucessora ? ` (${esc(e.sucessora)})` : ""}.`
+    : e.situacao==="encerrada" ? "Empresa encerrada: confirme quem guarda os documentos antes do envio." : "";
+  return `<p class="gd-esp">Canais da empresa</p>${aviso ? `<p class="meio-sub gd-faltam ruim">${aviso}</p>` : ""}
+    <div class="gd-par"><label class="gd-c"><span>Situação da empresa</span><select data-gd="ppp_emp_situacao">${Object.entries(PPP_SIT).map(([k,r])=>`<option value="${k}"${e.situacao===k?" selected":""}>${r}</option>`).join("")}</select></label>
+      <label class="gd-c"><span>Sucessora ou administrador</span><input data-gd="ppp_emp_sucessora" value="${esc(e.sucessora||"")}"></label></div>
+    <ul class="ppp-canais">${cs.map(x=>`<li class="${x.situacao==="invalido" ? "ppp-inv" : ""}"><b>${esc(PPP_TIPO[x.tipo]||x.tipo)}</b>${x.endereco ? ` · ${esc(x.endereco)}` : ""}
+      ${x.documentos ? `<br><span class="meio-sub">Exige: ${esc(x.documentos)}</span>` : ""}<br><span class="meio-sub">${estado(x)}${x.obs ? ` · ${esc(x.obs)}` : ""}</span>
+      ${x.situacao!=="invalido" ? `<br><button type="button" class="btn-mini" onclick="pppAcao('confirmar','${x.id}')">Confirmado hoje</button> <button type="button" class="btn-mini" onclick="pppAcao('invalido','${x.id}')">Inválido</button>` : ""}</li>`).join("")
+      || `<li class="meio-sub">Nenhum canal cadastrado.</li>`}</ul>
+    <div class="gd-par"><label class="gd-c"><span>Novo canal</span><select id="ppp-n-tipo">${Object.entries(PPP_TIPO).map(([k,r])=>`<option value="${k}">${r}</option>`).join("")}</select></label>
+      <label class="gd-c"><span>E-mail, endereço ou contato</span><input id="ppp-n-end"></label></div>
+    <div class="gd-par"><label class="gd-c"><span>Documentos exigidos</span><input id="ppp-n-docs"></label>
+      <label class="gd-c"><span>&nbsp;</span><button type="button" class="btn-mini" onclick="pppAcao('canal')">Adicionar canal</button></label></div>`;
+}
+// grava na tabela com Desfazer; a cópia local acompanha, para a tela não esperar nova busca
+async function pppPatch(tab, id, novo, msg){
+  const x = (tab==="ppp_empresas" ? _pppEmp.emp : _pppEmp.can).find(r=>r.id===id); if(!x) return;
+  const antes = Object.fromEntries(Object.keys(novo).map(k=>[k, x[k] ?? null]));
+  const grava = async v => { await api(`/rest/v1/${tab}?id=eq.${id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify(v)}); Object.assign(x, v); };
+  try { await grava(novo); } catch(e){ return aviso("Não foi possível guardar: tente de novo"); }
+  gdDepois(msg, ()=>grava(antes));
+}
+async function pppInsere(tab, linha, msg){
+  let r;
+  try { [r] = await api(`/rest/v1/${tab}`, {method:"POST", headers:{Prefer:"return=representation"}, body:JSON.stringify(linha)}); } catch(e){ return aviso("Não foi possível guardar: tente de novo"); }
+  const lista = tab==="ppp_empresas" ? _pppEmp.emp : _pppEmp.can; lista.push(r);
+  gdDepois(msg, async()=>{ await api(`/rest/v1/${tab}?id=eq.${r.id}`, {method:"DELETE"}); lista.splice(lista.indexOf(r), 1); });
+}
+async function pppAcao(acao, id){
+  const c = D.cliPorId.get(_gd.cliId); if(!c || !_pppEmp) return;
+  const p = pppDe(c), e = pppEmpresa(p.cnpj, p.razao);
+  if(acao==="cadastrar") return pppInsere("ppp_empresas", {razao:(p.razao||"").trim() || "Empresa", cnpj:soDig(p.cnpj), endereco:(p.endereco||"").trim() || null}, "Empresa cadastrada");
+  if(acao==="confirmar") return pppPatch("ppp_canais", id, {situacao:"valido", confirmado_em:hoje()}, "Canal confirmado hoje");
+  if(acao==="invalido") return pppPatch("ppp_canais", id, {situacao:"invalido"}, "Canal marcado como inválido");
+  if(acao==="canal" && e){
+    const v = idv => (document.getElementById(idv).value||"").trim();
+    if(!v("ppp-n-end")) return aviso("Informe o e-mail, o endereço ou o contato do canal");
+    return pppInsere("ppp_canais", {empresa_id:e.id, tipo:v("ppp-n-tipo"), endereco:v("ppp-n-end"), documentos:v("ppp-n-docs") || null}, "Canal adicionado");
+  }
+}
+
+// F1511 · etapa 3: conferência automática do PPP do dossiê, e-mail com botões de copiar, envio com prova, cobranças e desfecho.
+// O CRM nunca envia: o advogado copia assunto, destinatário e texto para o próprio e-mail e registra aqui o envio.
+const PPP_FORMA = ["email","maos","ar","cartorio","administrador"];
+const PPP_PED = {rascunho:"Rascunho", enviado:"Enviado", recebido:"Recebido", respondido:"Respondido", recusado:"Recusado", sem_resposta:"Sem resposta"};
+const PPP_FIM = {corrigido:["PPP corrigido","Confira o PPP novo antes de usar. Leve-o ao INSS antes da ação: o PPP juntado apenas em juízo pode deslocar os efeitos financeiros para a citação (Tema 1124/STJ)."],
+  sem_laudo:["Sem laudo","Mantenha a declaração da empresa sobre a falta de laudo no requerimento e nos autos."],
+  recusa:["Recusa","Cabe ação na Justiça do Trabalho para a entrega e a retificação do PPP (Tema 132/TST)."],
+  silencio:["Sem resposta","Cabe ação na Justiça do Trabalho para a entrega e a retificação do PPP (Tema 132/TST)."]};
+let _pppSug = [];
+// o PPP do dossiê da mesma empresa (raiz do CNPJ): ruído sem NEN depois de 2004, responsável ausente e períodos sem PPP
+function pppConferir(c){
+  const p = pppDe(c), raiz = soDig(p.cnpj||"").slice(0,8), out = [];
+  if(raiz.length!==8 || typeof fontesDoDossie!=="function") return out;
+  const ppps = fontesDoDossie(c.id).ppps.filter(x=>soDig(x.cnpj||"").slice(0,8)===raiz); if(!ppps.length) return out;   // sem PPP no dossiê, nada a conferir
+  const rs = ppps.flatMap(x=>x.riscos||[]), depois = (r, iso) => (isoBr(r.fim||"") || hoje()) > iso;
+  const semNen = rs.filter(r=>r.db!=null && r.nen===false && depois(r, "2004-01-01"));
+  if(semNen.length) out.push(["ruido_nen", `Ruído de ${semNen.map(r=>`${String(r.db).replace(".", ",")} dB(A) de ${r.ini||"?"} a ${r.fim||"hoje"}`).join("; ")}, sem NEN`]);
+  if(ppps.some(x=>x.resp==="nao") && rs.some(r=>depois(r, "1996-10-13") || r.db!=null)) out.push(["responsavel", "Sem responsável pelos registros ambientais no período"]);
+  const g = typeof cnisDe==="function" ? cnisDe(c) : null;
+  (typeof lacunasPpp==="function" ? lacunasPpp(g, ppps) : []).filter(l=>l.raiz===raiz)
+    .forEach(l=>out.push(["agente", `Sem fator de risco de ${ivsTxt(l.falta)}, período com exposição informada ao CNIS`]));
+  return out;
+}
+const pppTemPpp = c => { const r = soDig(pppDe(c).cnpj||"").slice(0,8); return r.length===8 && typeof fontesDoDossie==="function" && fontesDoDossie(c.id).ppps.some(x=>soDig(x.cnpj||"").slice(0,8)===r); };
+function pppConfHtml(c){
+  _pppSug = pppConferir(c); const vic = pppDe(c).vicios||{};
+  const v = pppVinculos(c).find(x=>String(x.seq)===String(pppDe(c).vinculo_seq)), falida = v && /FALID/i.test(semAcento(v.origem||"").toUpperCase());
+  if(!_pppSug.length && !falida) return `<p class="meio-sub">Conferência automática: ${pppTemPpp(c) ? "nenhum vício encontrado no PPP do dossiê desta empresa" : "sem PPP desta empresa no dossiê; marque os pontos à mão"}.</p>`;
+  return `<p class="gd-esp">Conferência automática <span class="meio-sub">(PPP do dossiê)</span></p><ul class="ppp-canais ppp-conf">
+    ${_pppSug.map(([k,t],i)=>`<li>${esc(t)}${vic[k] ? ` <span class="meio-sub">· marcado</span>` : ` <button type="button" class="btn-mini" onclick="pppMarcar(${i})">Marcar</button>`}</li>`).join("")}
+    ${falida ? `<li>O CNIS indica empresa falida: marque a situação “Falida” e envie ao administrador judicial.</li>` : ""}</ul>`;
+}
+async function pppMarcar(i){
+  const c = D.cliPorId.get(_gd.cliId), s = _pppSug[i]; if(!c || !s) return;
+  const antes = JSON.parse(JSON.stringify(pppDe(c))), p = JSON.parse(JSON.stringify(antes)), base = PPP_VICIOS.find(x=>x[0]===s[0]);
+  (p.vicios = p.vicios||{})[s[0]] = {esta:s[1], deve:base[3]};
+  if(!await gravarCamposCli(c, {ppp:p})) return;
+  gdDepois("Ponto marcado", ()=>gravarCamposCli(c, {ppp:antes}));
+}
+// assunto e texto do e-mail, como o Paulo redigiu (27.12.2026)
+function pppEmail(c){
+  const p = pppDe(c), nome = (c.nome||"").toLocaleUpperCase("pt-BR"), sai = (p.saida||"").trim();
+  return {assunto:`Solicitação de retificação de PPP e cópia do LTCAT: ${nome}`,
+    texto:`Prezados,\n\nRepresento ${nome}, que trabalhou nessa empresa de ${p.admissao||"[data]"} ${/^até/i.test(sai) ? sai : `a ${sai||"[data]"}`}, na função de ${p.funcao||"[função]"}.\n\nEncaminho a solicitação de retificação do Perfil Profissiográfico Previdenciário (PPP) e de entrega da cópia do Laudo Técnico das Condições Ambientais do Trabalho (LTCAT), com a procuração e os documentos do segurado.\n\nPeço a confirmação do recebimento desta mensagem e a resposta por escrito em 30 dias. Se outro setor for o responsável, peço a indicação do contato.\n\nAtenciosamente,\nPaulo Roberto Tercini Filho\nOAB/SP 331.110`};
+}
+function pppCopiar(qual){
+  const c = D.cliPorId.get(_gd.cliId); if(!c) return;
+  const p = pppDe(c), e = pppEmpresa(p.cnpj, p.razao), m = pppEmail(c);
+  const t = qual==="para" ? ((p.email||"").trim() || (e && pppEmailDe(e)) || "") : m[qual];
+  if(!t) return aviso("Sem e-mail da empresa: cadastre um canal");
+  navigator.clipboard.writeText(t).then(()=>aviso("Copiado", false), ()=>aviso("Não foi possível copiar", true));
+}
+// o bloco do envio, na aba da carta: e-mail para copiar e o registro do envio com a prova
+function pppEnvioHtml(c){
+  const p = pppDe(c), e = pppEmpresa(p.cnpj, p.razao); if(!e) return "";
+  const forma = e.situacao==="falida" ? "administrador" : "email";
+  return `<p class="gd-esp">E-mail à empresa <span class="meio-sub">(o CRM não envia: copie e envie do seu e-mail, com a carta e a procuração em anexo)</span></p>
+    <div class="gd-par"><button type="button" class="btn-mini" onclick="pppCopiar('para')">Copiar destinatário</button>
+      <button type="button" class="btn-mini" onclick="pppCopiar('assunto')">Copiar assunto</button>
+      <button type="button" class="btn-mini" onclick="pppCopiar('texto')">Copiar texto</button></div>
+    <p class="gd-esp">Envio do pedido</p>
+    <div class="gd-par"><label class="gd-c"><span>Forma</span><select id="ppp-f-forma">${PPP_FORMA.map(k=>`<option value="${k}"${k===forma?" selected":""}>${PPP_TIPO[k]}</option>`).join("")}</select></label>
+      <label class="gd-c"><span>Data do envio</span><input id="ppp-f-data" type="date" value="${hoje()}"></label></div>
+    <label class="gd-c gd-larga"><span>Prova do envio (obrigatória)</span><input id="ppp-f-prova" placeholder="E-mail enviado, recibo assinado, código do AR ou protocolo do cartório"></label>
+    <p class="meio-sub">A lei não fixa prazo: o escritório pede resposta em 30 dias. O registro cria as cobranças de 10 e 30 dias para o responsável pelo caso.</p>
+    <button type="button" class="btn-mini forte" onclick="pppRegistrar()">Registrar envio</button>`;
+}
+async function pppRegistrar(){
+  const c = D.cliPorId.get(_gd.cliId); if(!c || !_pppEmp) return;
+  const p = pppDe(c), e = pppEmpresa(p.cnpj, p.razao), v = id => (document.getElementById(id).value||"").trim();
+  const forma = v("ppp-f-forma"), data = v("ppp-f-data"), prova = v("ppp-f-prova");
+  if(!e) return aviso("Cadastre a empresa antes do envio");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(data)) return aviso("Informe a data do envio");
+  if(!prova) return aviso("Informe a prova do envio");
+  const k = (D.casosDoCliente.get(c.id)||[]).find(x=>x.id===_gd.casoId) || (D.casosDoCliente.get(c.id)||[]).find(x=>x.fase!=="encerrado" && !ehPreCaso(x));
+  const canal = _pppEmp.can.find(x=>x.empresa_id===e.id && x.tipo===forma && x.situacao!=="invalido");
+  let ped, and;
+  try{
+    [ped] = await api(`/rest/v1/ppp_pedidos`, {method:"POST", headers:{Prefer:"return=representation"}, body:JSON.stringify({cliente_id:c.id, caso_id:k ? k.id : null,
+      empresa_id:e.id, vicios:p.vicios||{}, situacao:"enviado", enviado_em:data, forma, canal_id:canal ? canal.id : null, prova, cobrar_em:somaDias(data, 30), criado_por:eu.id})});
+    if(k){
+      const quem = ((D.atrDoCaso && D.atrDoCaso.get(k.id)) || []).filter(Boolean); if(!quem.length) quem.push(eu.id);
+      [and] = await api(`/rest/v1/andamentos`, {method:"POST", headers:{Prefer:"return=representation"}, body:JSON.stringify({caso_id:k.id, autor_id:eu.id, ao_todo:true,
+        texto:`Pedido de retificação do PPP e entrega do LTCAT enviado a ${e.razao} em ${fmtBarra(data)} (${PPP_TIPO[forma]}). Prova: ${prova}. Cobrar a confirmação do recebimento em 10 dias e a resposta em 30 dias.`})});
+      const ds = [somaDias(data, 10), somaDias(data, 30)].map(d=>d < hoje() ? hoje() : d);
+      (await postTarefas(ds.flatMap(d=>quem.map(id=>({andamento_id:and.id, caso_id:k.id, colaborador_id:id, atribuido_por:eu.id, lembrar_em:d, natureza:"compromisso", caminho:"escrever"}))))).forEach(tarefaNaMemoria);
+    }
+  }catch(err){
+    if(and) await api(`/rest/v1/andamentos?id=eq.${and.id}`, {method:"DELETE"}).catch(()=>{});
+    if(ped) await api(`/rest/v1/ppp_pedidos?id=eq.${ped.id}`, {method:"DELETE"}).catch(()=>{});
+    return aviso("Não foi possível registrar o envio: tente de novo");
+  }
+  (_pppEmp.ped = _pppEmp.ped||[]).push(ped);
+  if(canal && canal.situacao!=="valido") api(`/rest/v1/ppp_canais?id=eq.${canal.id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({situacao:"valido", confirmado_em:data})}).then(()=>Object.assign(canal, {situacao:"valido", confirmado_em:data}), ()=>{});
+  if(k) repintaExt(k);
+  gdDepois(k ? "Envio registrado, com as cobranças de 10 e 30 dias" : "Envio registrado. Sem caso aberto: as cobranças ficam por conta do Anotar", async ()=>{
+    if(and){ await api(`/rest/v1/andamentos?id=eq.${and.id}`, {method:"DELETE"}); D.tarefasPorCaso.set(k.id, (D.tarefasPorCaso.get(k.id)||[]).filter(t=>t.andamento_id!==and.id)); }
+    await api(`/rest/v1/ppp_pedidos?id=eq.${ped.id}`, {method:"DELETE"}); _pppEmp.ped = _pppEmp.ped.filter(x=>x!==ped); if(k) repintaExt(k);
+  });
+}
+// a linha do pedido no cartão Documentos do caso: situação, cobrança e desfecho; o botão abre a carta no gerador
+function pppAbrir(cliId, casoId){ abrirGeradorDoc(cliId, "ppp_carta"); if(_gd) _gd.casoId = casoId; }
+// o cartão aparece no caso de tempo especial, com PPP no dossiê, com vínculo de exposição informada (IEAN) ou com pedido registrado
+function pppCartaoCaso(k){
+  const c = D.cliPorId.get(k.cliente_id); if(!c) return "";
+  if(!_pppEmp || _pppEmp.carregando){ pppCarregar(); return `<div class="pcf-ppp-slot" data-caso="${k.id}"></div>`; }   // a busca termina e o cartão entra no lugar, sem repintar a ficha
+  if(_pppEmp.erro) return "";
+  const ps = _pppEmp.ped.filter(x=>x.cliente_id===k.cliente_id), nome = id => ((_pppEmp.emp.find(e=>e.id===id)||{}).razao) || "empresa";
+  const especial = /especial/i.test(semAcento([k.beneficio, k.especie, k.titulo].join(" ")));
+  const dossie = typeof fontesDoDossie==="function" && fontesDoDossie(c.id).ppps.length;
+  if(!ps.length && !especial && !dossie && !pppVinculos(c).some(v=>v.iean)) return "";
+  const linha = x => { const fim = x.desfecho && PPP_FIM[x.desfecho];
+    return `<li><b>${esc(nome(x.empresa_id))}</b>: ${x.enviado_em ? `Enviado em ${fmtBarra(x.enviado_em)} (${esc(PPP_TIPO[x.forma]||"")})` : "Rascunho"}${x.situacao!=="enviado" && x.situacao!=="rascunho" ? ` · ${PPP_PED[x.situacao]||x.situacao}` : ""}${["enviado","recebido"].includes(x.situacao) && x.cobrar_em ? ` · resposta até ${fmtBarra(x.cobrar_em)}` : ""}
+      ${fim ? `<br><span class="meio-sub">${esc(fim[0])}: ${esc(fim[1])}</span>` : `<br>${["recebido","respondido","recusado","sem_resposta"].filter(s=>s!==x.situacao).map(s=>`<button type="button" class="btn-mini" onclick="pppSituacao('${x.id}','${s}','${k.id}')">${PPP_PED[s]}</button>`).join(" ")}
+        ${x.situacao!=="enviado" ? `<select aria-label="Desfecho do pedido" onchange="pppSituacao('${x.id}','','${k.id}',this.value)"><option value="">Desfecho</option>${Object.entries(PPP_FIM).map(([v,[r]])=>`<option value="${v}">${r}</option>`).join("")}</select>` : ""}`}</li>`; };
+  const vicio = !ps.length && especial && pppConferir(c).length;
+  return `<section class="db pcf pcf-ppp" aria-label="Retificação do PPP"><div class="db-cab"><h3>Retificação do PPP</h3><button type="button" class="btn-mini" onclick="pppAbrir('${k.cliente_id}','${k.id}')" title="Pedir retificação do PPP e entrega do LTCAT">Pedir</button></div>
+    ${ps.length || vicio ? `<ul class="ppp-canais ppp-caso">${ps.map(linha).join("")}${vicio ? `<li class="ruim">PPP com vício e sem pedido de retificação registrado: peça a retificação antes da ação de tempo especial.</li>` : ""}</ul>` : `<p class="meio-sub">Nenhum pedido registrado.</p>`}</section>`;
+}
+async function pppSituacao(id, sit, casoId, desfecho){
+  const x = ((_pppEmp||{}).ped||[]).find(r=>r.id===id), k = D.casoPorId.get(casoId); if(!x) return;
+  const novo = desfecho ? {desfecho} : {situacao:sit}, antes = Object.fromEntries(Object.keys(novo).map(c=>[c, x[c] ?? null]));
+  const grava = async v => { await api(`/rest/v1/ppp_pedidos?id=eq.${id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify(v)}); Object.assign(x, v); if(k) repintaExt(k); };
+  try{ await grava(novo); }catch(e){ return aviso("Não foi possível guardar: tente de novo"); }
+  avisoDesfazer(desfecho ? `Desfecho: ${PPP_FIM[desfecho][0]}` : `Pedido: ${PPP_PED[sit]}`, ()=>grava(antes), 30000);
 }
 </script>
 </body>

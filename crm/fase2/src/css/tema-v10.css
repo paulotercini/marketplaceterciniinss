@@ -1960,12 +1960,11 @@ html[data-nivel="0"] .menu-topo .mt:not([data-vv="0"]),html[data-nivel="1"] .men
 html[data-nivel="0"] .lista-item:not([data-v="particulares"]):not([data-v="agendaq"]):not([data-v="clientes"]):not([data-v="mencoes"]),
 html[data-nivel="1"] .lista-item:not([data-v="particulares"]):not([data-v="agendaq"]):not([data-v="clientes"]):not([data-v="mencoes"]):not([data-v="whatsapp"]),
 html[data-nivel="2"] .lista-item:not([data-v="particulares"]):not([data-v="agendaq"]):not([data-v="clientes"]):not([data-v="mencoes"]):not([data-v="whatsapp"]):not([data-v="novocliente"]):not([data-v^="fase:"]),
-:is(html[data-nivel="0"],html[data-nivel="1"],html[data-nivel="2"]) :is(.cel-tudo,#btn-v10-anotar,.rapida-caixa,#fab-rapida,
-.barra-cel [data-cel="meudia"],.barra-cel [data-cel="menu"]){display:none!important}
+:is(html[data-nivel="0"],html[data-nivel="1"],html[data-nivel="2"]) :is(.cel-tudo,#btn-v10-anotar,.rapida-caixa,#fab-rapida){display:none!important}
 /* F660b · o nível 2 vê as listas fixas (Escritório, INSS, ... Marcos) */
 :is(html[data-nivel="0"],html[data-nivel="1"]) .grupo:has(#grupo-fases){display:none!important}
 :is(html[data-nivel="0"],html[data-nivel="1"]) #grupo-listas-esc{display:none!important}   /* F1480 · as listas agrupadas seguem a mesma regra */
-html[data-nivel="0"] .barra-cel [data-cel="whatsapp"]{display:none!important}
+/* F1515 · nível 0 também tem o WhatsApp na barra do celular (Paulo, 28.12: barra igual para todos) */
 /* F355 · o nível 1 é o WhatsApp: conversa, agenda e Identificação; o que grava no caso fica para o nível 2. Na barra do celular, o WhatsApp no lugar do Buscar */
 html[data-nivel="1"] :is(.zp-tarefas,[onclick^="levarRobo"]),html[data-nivel="1"] .barra-cel .so-n0[data-cel="busca"]{display:none!important}
 html[data-nivel="2"] :is(.zp-tarefas,[onclick^="levarRobo"]),html[data-nivel="2"] .barra-cel .so-n0[data-cel="busca"]{display:none!important}
@@ -1976,7 +1975,8 @@ html[data-sem-cad] .cad-campo{cursor:default!important}
 #ver-nivel-faixa{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:var(--z-flutuante);display:flex;align-items:center;gap:12px;padding:8px 10px 8px 16px;border-radius:999px;background:var(--p-cinza-42);color:var(--p-branco);font-size:13px;box-shadow:var(--sombra-janela);max-width:calc(100vw - 32px)}
 #ver-nivel-faixa button{border:none;border-radius:999px;padding:6px 12px;background:var(--p-branco);color:var(--p-cinza-42);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
 /* F252 · no celular do nível 0, a barra de baixo é Agenda, Clientes e Buscar; F306 · nos demais, o WhatsApp no lugar do Buscar (a busca fica no alto) */
-.barra-cel .so-n0{display:none!important}:is(html[data-nivel="0"],html[data-nivel="1"],html[data-nivel="2"]) .barra-cel .so-n0{display:block!important}
+/* F1515 · a barra do celular é a mesma para todos: Agenda, Meu Dia, WhatsApp e Listas (Paulo, 28.12); Clientes e Buscar saem (Listas e o campo do alto) */
+.barra-cel .so-n0:not([data-cel="agendaq"]){display:none!important}
 .fp-nv{display:none}
 .nv-simples{background:var(--branco,var(--p-branco));border:1px solid var(--borda);border-radius:12px;padding:16px;margin:10px 0}
 .nv-simples h3{margin:0 0 6px}.nv-simples .nv-completo{margin-top:12px}
@@ -5687,8 +5687,14 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-s
 .ppp-v{display:flex;flex-direction:column;gap:4px;padding:4px 0;border-top:1px solid var(--p-cinza-2)}
 .ppp-chk{display:flex;align-items:center;gap:6px;font-size:13px}
 .gd-campos:has(.ppp-v){max-height:70vh;overflow-y:auto;padding-right:4px}
+/* F1509 · canais de contato da empresa no gerador do PPP */
+.ppp-canais{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.ppp-canais li{padding:6px 8px;border:1px solid var(--p-cinza-2);border-radius:6px}
+.ppp-canais li.ppp-inv{opacity:.6}
 /* F1508 · ícone SVG no lugar do emoji na legenda e nos itens do Calendário */
 .cal-ic{display:inline-flex;vertical-align:-2px;margin-right:4px}
 .cal-ic:empty{display:none}
+/* F1511 · retificação do PPP: a conferência automática e o pedido no cartão do caso */
+.ppp-caso li.ruim{border-color:var(--p-vermelho-7);background:var(--p-vermelho-2)}
 </style>
 </head>
