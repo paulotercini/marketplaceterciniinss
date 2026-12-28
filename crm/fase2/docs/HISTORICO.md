@@ -2771,10 +2771,15 @@ Exceções: explicar por inteiro quando o titular pedir explicação; confirmar 
 - Teste: f1517.js; ajustados f1395.js, f1405.js, interacao.js e zaprep.js.
 **F1516** (28/12/2026) · v17.22 · Painel da tarefa pessoal: Concluir (ou Reabrir) no canto superior direito, no cartão do título, ao lado do nome; saiu do cartão Prazo (Paulo, 28.12.2026: "O botão de concluir deve ir para o canto superior direito"). O painel da tarefa do CRM (✓ Concluir ao fim) não muda. Teste f1516.js.
 
-## F1519 · Ficha: DCB em vermelho e lembrete da prorrogação em dia útil (28.12.2026, v17.23)
+## F1519 · Ficha: DCB em vermelho e lembrete da prorrogação em dia útil (28.12.2026, v17.24)
 - Pedido do Paulo (28.12): "Quando for benefício por incapacidade e tiver DCB quero que fique em vermelho para dar destaque. Deve também já ser criado um lembrete com 15 dias de antecedência desde que em dia útil".
 - A DCB do cartão do caso (nome, data e dias que faltam) fica em vermelho nos benefícios por incapacidade; no auxílio-acidente não, porque a DCB ali é a do auxílio anterior (dcbEmVermelho).
 - O lembrete automático (F115) passa ao dia útil: 15 dias antes da DCB ou o dia útil SEGUINTE, porque a prorrogação só se pede nos últimos 15 dias do benefício (IN 128/2022, art. 339, § 3º, redação da IN PRES/INSS 212/2026). É calculado da DCB, acompanha a data nova e some com ✔ Pedida. A data escrita à mão prevalece.
 - Ele estava oculto na transição do To Do; agora aparece no cartão Prazos e tarefas, no Planejado, no Meu Dia do dia e na agenda do cliente. A data da linha das listas continua a do To Do.
 - O conector (mcp) deixa dcb_prorrogar_em vazio, que é o automático. Sem gravação em lote nem migração.
 - Teste: f1519.js; ajustados f236-prazos.js, dossie2.js e mcp/teste.ts.
+## F1518 · Ficha: pré-caso encerrado sai dos casos em formação (28.12.2026, v17.23)
+- Pedido do Paulo (28.12, 10h45): depois de encerrado, o pré-caso continuava como "Benefício a definir · Em formação" e a aba dizia "Casos (2)".
+- Causa: `precasosDe` excluía o pré-caso legado de `campos.precasos` apenas quando o mesmo id tinha linha VIVA em `casos`; a linha encerrada não entrava na exclusão e o legado voltava como em formação. Agora toda linha de pré-caso do cliente (qualquer fase) exclui o legado de mesmo id.
+- Encerrar o pré-caso aberto leva a ficha ao caso ativo (`casoSel = "__auto__"`); aberto pela lista "Pré-casos encerrados", mostra apenas o quadro do desfecho, sem linha do tempo nem cartões.
+- Banco em 28.12: 1 cliente na situação; correção na leitura, sem gravação. Teste `f1518.js`.
