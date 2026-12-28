@@ -2788,6 +2788,9 @@ A conferência semanal de 28.12 apontou três respostas da IA a remetentes autom
 - Encerrar o pré-caso aberto leva a ficha ao caso ativo (`casoSel = "__auto__"`); aberto pela lista "Pré-casos encerrados", mostra apenas o quadro do desfecho, sem linha do tempo nem cartões.
 - Banco em 28.12: 1 cliente na situação; correção na leitura, sem gravação. Teste `f1518.js`.
 
+## F1521 · Anotações: Atribuir a no Responder da tarefa (28.12.2026, v17.27)
+
+Pedido do Paulo (28.12): "Quando eu vou responder não consigo atribuir a alguém". O campo Responder do cartão da tarefa ganhou a linha "Atribuir a:", com os mesmos quadrados de pessoa do card do Anotar (pessoasQueFazem, cor de cada um quando marcado). O Enviar grava a resposta e, se houver pessoa marcada, passa a MESMA tarefa a quem foi marcado: entra primeiro quem foi incluído e depois sai quem não foi marcado, por anAtribuir, para a tarefa nunca ficar sem ninguém. Sem marcação, a atribuição permanece. Nenhuma tarefa nova nasce da resposta (só o Anotar cria tarefa, F1429). Componente único (59-anotacoes.js, anCampo com o quarto parâmetro tq; seleção em _anRq por canal, apagada em anLimpar), vale para caso, pré-caso, painel lateral e celular. Até 03/01/2027 a ponte F859 ainda soma a atribuição do To Do: numa tarefa do To Do, quem consta lá pode voltar na rodada seguinte. Prova em f1386.js.
 ## F1522 · Ficha: pré-caso com o cartão da espécie e a Gestão do caso (28.12.2026, v17.26)
 - Pedido do Paulo (28.12, 11h07): o pré-caso não tinha os botões de gestão, o que impedia a fusão, nem o cartão da espécie com a indicação de que está em formação.
 - O pré-caso passa a ter o cartão do caso (revoga F1171): espécie, "Fase atual: Em formação", Pergunte à IA dentro do cartão e Gestão do caso com ⇄ fundir (pré-caso com pré-caso ou com caso), Desfazer e Histórico da F1425.
