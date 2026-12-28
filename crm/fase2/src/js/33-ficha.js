@@ -1065,7 +1065,10 @@ const DIAS_PRORROG = 15;
 // F236 · no recurso e na ação, a DCB que já passou é a cessação discutida (o restabelecimento corre desde o dia
 // seguinte): não pede prorrogação, não acende alarme no caso, no Planejado nem no Meu Dia
 const dcbPassadaForaDoInss = k => !!k.dcb && k.dcb < hoje() && !["inss","escritorio"].includes(faseEfetiva(k));
-const prorrogarEm = k => (!k || !k.dcb || k.dcb_prorrogacao_pedida || k.fase==="encerrado" || dcbPassadaForaDoInss(k)) ? null
+// F1533 · o cartão de honorários (Pagamentos) do mesmo NB e da mesma DCB de um caso em andamento não repete o lembrete: vale o do caso
+const dcbNoutroCaso = k => k.fase==="pagamento" && !!k.nb && (D.casosDoCliente.get(k.cliente_id)||[]).some(x=>x.id!==k.id
+  && x.fase!=="pagamento" && x.fase!=="encerrado" && x.dcb===k.dcb && soDig(x.nb||"")===soDig(k.nb));
+const prorrogarEm = k => (!k || !k.dcb || k.dcb_prorrogacao_pedida || k.fase==="encerrado" || dcbPassadaForaDoInss(k) || dcbNoutroCaso(k)) ? null
   : (cru => {   // a data escrita à mão prevalece; a automática, inclusive a gravada antes do F1520, passa ao dia útil
       if(k.dcb_prorrogar_em && k.dcb_prorrogar_em!==cru) return k.dcb_prorrogar_em;
       const util = proxDiaUtil(cru); return util<k.dcb ? util : cru;
@@ -1076,7 +1079,7 @@ const diaDoLembreteDcb = dcb => prorrogarEm({dcb, fase:"inss"});
 // a DCB em vermelho: benefício por incapacidade; no auxílio-acidente a DCB é a do auxílio que veio antes
 const dcbEmVermelho = k => !!k.dcb && ehIncap(k) && !/^B?(94|36)\b/i.test(k.especie||"") && (!!k.especie || !/aux[ií]lio[- ]acidente/i.test(k.beneficio||""));
 function chipDcb(k){
-  if(!k.dcb || k.dcb_prorrogacao_pedida || k.fase==="encerrado" || dcbPassadaForaDoInss(k)) return "";
+  if(!k.dcb || k.dcb_prorrogacao_pedida || k.fase==="encerrado" || dcbPassadaForaDoInss(k) || dcbNoutroCaso(k)) return "";
   const d = diasAte(k.dcb);
   return `<span class="chip prazo ${d<=15?"venc":"ok"}"
     title="cessação programada do benefício${d<0?" — JÁ CESSOU e a prorrogação não foi pedida":

@@ -407,6 +407,14 @@ function lidoDoAnexo(a, leitor, chave){
   if(!_leituraCache.has(k)) _leituraCache.set(k, leitor(a.texto));
   return _leituraCache.get(k);
 }
+// F1533 · a extensão escreve no nome do arquivo o que a carta e o laudo dizem ("Carta B31 NB … DER … DIB …", "Laudo B31 NB … INCAPAZ
+// DCB …"): o quadro do caso confere as datas antes mesmo de o PDF ser lido. Mesma forma dos leitores do texto (datas DD/MM/AAAA)
+function quadroPelosNomes(cliId){
+  const d = (n, rot) => fmtBarra((n.match(new RegExp(rot + "(\\d{4}-\\d\\d-\\d\\d)"))||[])[1]);
+  const lidos = docsDoDossie(cliId).map(a=>String(a.nome||"")).map(n=>({n, nb:(n.match(/ NB (\d{10})\b/)||[])[1]})).filter(x=>x.nb);
+  return {cartas:lidos.filter(x=>/ Carta /.test(x.n) && / DER \d/.test(x.n)).map(({n, nb})=>({nb, der:d(n, " DER "), dib:d(n, " DIB ")})),
+    laudos:lidos.filter(x=>/ Laudo .* INCAPAZ DCB \d/.test(x.n)).map(({n, nb})=>({nb, exame:d(n, "· "), dcb:d(n, " DCB "), resultado:"incapaz"}))};
+}
 function fontesDoDossie(cliId){
   const f = {cliId, caged:[], rais:[], laudos:[], cartas:[], extratos:[], processos:[], resumos:[], cats:[], ppps:[], seguros:[], cnpjs:[], redesim:null};
   // o mesmo laudo vem sozinho e dentro da cópia do processo; a mesma carta, em dois PDFs
