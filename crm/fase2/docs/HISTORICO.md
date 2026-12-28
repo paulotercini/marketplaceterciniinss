@@ -2769,3 +2769,4 @@ Exceções: explicar por inteiro quando o titular pedir explicação; confirmar 
 - mostrarCredFicha preenche todo [data-cred]; copiarCred usa o valor já exibido, sem nova leitura, porque o iPhone recusa a cópia que não começa no clique. A senha trocada aparece na hora (trocarSenha limpa o que estava guardado na sessão).
 - O registro da consulta em credencial_vis permanece: ao abrir o painel lateral, uma vez por cliente na sessão; nas demais telas, ao copiar.
 - Teste: f1517.js; ajustados f1395.js, f1405.js, interacao.js e zaprep.js.
+**F1516** (28/12/2026) · v17.22 · Painel da tarefa pessoal: Concluir (ou Reabrir) no canto superior direito, no cartão do título, ao lado do nome; saiu do cartão Prazo (Paulo, 28.12.2026: "O botão de concluir deve ir para o canto superior direito"). O painel da tarefa do CRM (✓ Concluir ao fim) não muda. Teste f1516.js.
