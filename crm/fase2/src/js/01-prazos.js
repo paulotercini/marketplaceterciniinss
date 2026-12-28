@@ -483,8 +483,8 @@ function menuMover(ev, cliId, linha){
     // F1353 · Mover para… em submenu (Context Menu da BoardUI): o menu fica curto e a lista atual aparece ao lado
     `<div class="mm-it mm-sub" role="menuitem" aria-haspopup="menu" aria-expanded="false" tabindex="-1">${ks.length>1 ? `Mover ${esc(tituloCaso(k))}` : "Mover para…"}<span class="mm-dir" aria-hidden="true">›</span>
       <div class="mm-subm" role="menu">${LISTAS_MOVER.map(([l])=>{
-      const atual = listaDe(k)===l;
-      return `<div class="mm-it ${atual?"atual":""}" role="menuitem" tabindex="-1" data-mv="${k.id}|${l}">${l}${atual?" ✓":""}</div>`;
+      const l0 = listaDe(k), atual = (l0==="—" ? LISTA_DA_FASE[k.fase] : l0)===l, n = atual ? {} : notaDaLista(k, l), t = n.veto||n.nota;   // F1528 · a regra do selo
+      return `<div class="mm-it ${atual?"atual":""}" role="menuitem"${n.veto?` aria-disabled="true"`:""} tabindex="-1" data-mv="${k.id}|${l}">${l}${atual?" ✓":""}${t?`<small class="mm-nota">${esc(t)}</small>`:""}</div>`;
     }).join("")}</div></div>`).join("");
   m.setAttribute("role","menu");
   m.querySelectorAll(":scope > .mm-it:not(.mm-sub)").forEach(it=>{ it.setAttribute("role","menuitem"); it.tabIndex = -1; });
@@ -496,6 +496,11 @@ function menuMover(ev, cliId, linha){
     const r = sm.getBoundingClientRect();
     if(r.right > innerWidth - 8) it.classList.add("mm-esq");
     if(r.bottom > innerHeight - 8) sm.style.top = Math.max(8 - it.getBoundingClientRect().top, innerHeight - 8 - r.bottom - 6) + "px";
+    // F1528 · no celular o submenu aumenta o próprio menu, que volta para dentro da tela (a largura é medida a partir da margem)
+    if(m.getBoundingClientRect().right > innerWidth - 8) m.style.left = "8px";
+    const q = m.getBoundingClientRect();
+    if(m.style.left==="8px") m.style.left = Math.max(8, innerWidth - 8 - q.width) + "px";
+    if(q.bottom > innerHeight - 8) m.style.top = Math.max(8, innerHeight - 8 - q.height) + "px";
     return sm; };
   m.querySelectorAll(".mm-sub").forEach(it=>{
     it.onmouseenter = ()=>{ if(matchMedia("(hover:hover) and (min-width:521px)").matches) abrirSub(it); };   // no celular o submenu abre embaixo, só no toque
@@ -516,7 +521,8 @@ function menuMover(ev, cliId, linha){
   m.style.left=Math.min(ev.clientX, innerWidth-W-8)+"px";
   m.style.top =Math.min(ev.clientY, innerHeight-H-8)+"px";
   m.querySelectorAll("[data-mv]").forEach(it=>it.onclick=e=>{
-    e.stopPropagation(); fecharMenuMover(); const [kid,l]=it.dataset.mv.split("|"); moverCaso(kid,l);
+    e.stopPropagation(); if(it.getAttribute("aria-disabled")) return; fecharMenuMover();
+    const [kid,l]=it.dataset.mv.split("|"), k=D.casoPorId.get(kid); if(!it.classList.contains("atual")) escolherLista(k, l);
   });
   const bd = m.querySelector("[data-dia]");
   if(bd) bd.onclick=()=>{ fecharMenuMover(); alternarMeuDia(bd.dataset.dia); };
