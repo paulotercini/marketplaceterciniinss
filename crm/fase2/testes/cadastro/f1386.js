@@ -150,6 +150,13 @@ const FOTOS = process.env.FOTOS;
   await minhaN.locator(".an-mais summary").click(); await p.waitForTimeout(300); await foto(p.locator(".db-desp"), "menu");
   conf("caso · o menu ⋯ abre inteiro à vista", await minhaN.locator(".tl-mais-menu").evaluate(e => { const r = e.getBoundingClientRect(), x = document.elementFromPoint(r.left + 20, r.top + 20), y = document.elementFromPoint(r.left + 20, r.bottom - 20); return e.contains(x) && e.contains(y); }));
   await p.keyboard.press("Escape"); await p.mouse.click(5, 5);
+  // F1521 · Responder com Atribuir a: a resposta grava e a tarefa passa também a quem foi marcado (Paulo segue marcado)
+  await cor(p, tV).locator("[data-a=responder]").click(); await cor(p, tV).locator(".an-campo input").fill("Trazer a CTPS física");
+  conf("caso · o Responder da tarefa tem Atribuir a (F1521)", await cor(p, tV).locator(".an-rq [data-a=rq]").count() >= 3);
+  for(const q of [PAULO, AMANDA]) await cor(p, tV).locator(`.an-rq [data-p="${q}"]`).click();
+  await cor(p, tV).locator("[data-a=enviar]").click(); await p.waitForTimeout(1500);
+  conf("caso · Enviar grava a resposta e atribui a Amanda a mesma tarefa, sem tarefa nova", T.andamentos.some(a => a.texto === "Trazer a CTPS física" && a.responde_a === nV.id)
+    && T.andamento_tarefas.filter(t => t.andamento_id === nV.id && !t.concluida_em).map(t => t.colaborador_id).sort().join() === [PAULO, AMANDA].sort().join());
   // concluir
   await cor(p, tV).locator("[data-a=concluir]").click(); await p.waitForTimeout(500);
   if(await p.locator("#modal .adr-primario, #modal .forte").count()) await p.locator("#modal button", { hasText: /^Concluir$/ }).click(); await p.waitForTimeout(1200);

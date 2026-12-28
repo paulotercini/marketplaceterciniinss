@@ -8508,7 +8508,7 @@ html[data-tema] .anots .an-imp:is(button,span,#z):has(+.an-mais){margin-right:0}
 .an-cb{display:flex;gap:4px}
 .an-ac{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:12px}.an-ac button{padding:0 10px}.an-ac .an-bt{margin-left:auto}
 .an-reag{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:8px}#pcli .an-reag .mcal,.an-reag .mcal{display:block;flex:1 0 100%;max-width:320px}.anots .an-reag .mcal-g button{min-width:0}
-.an-quem{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.an-quem button{width:32px;height:32px;border:0;border-radius:8px;background:var(--p-cinza-2);color:var(--p-cinza-23);font-size:13px;font-weight:600;cursor:pointer}
+.an-quem{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.an-campo:has(.an-rq){flex-wrap:wrap}.an-rq{flex:1 1 100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0;font-size:12px;color:var(--cinza)}:is(.an-quem,.an-rq) button{width:32px;height:32px;border:0;border-radius:8px;background:var(--p-cinza-2);color:var(--p-cinza-23);font-size:13px;font-weight:600;cursor:pointer}
 /* tarefa concluída e registro automático: uma linha cinza que abre no clique */
 .anots :is(.an-hist,.an-auto,.an-autos)>summary{display:flex;align-items:center;gap:8px;min-height:32px;list-style:none;cursor:pointer;font-size:12px;color:var(--cinza)}
 .anots summary::-webkit-details-marker{display:none}
@@ -8516,7 +8516,7 @@ html[data-tema] .anots .an-imp:is(button,span,#z):has(+.an-mais){margin-right:0}
 .an-hl{margin:0 0 4px 20px;padding-left:12px;border-left:2px solid var(--borda);font-size:12px;line-height:1.6;color:var(--cinza);overflow-wrap:anywhere}.an-ht{font-size:13px;color:var(--texto)}
 .anots>:is(.an-auto,.an-autos){border-top:1px solid var(--borda)}.an-autos>.an-auto{padding-left:12px}
 .an-au1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.an-auto[open] .an-au1{display:none}
-body:has(.app.celular) :is(.an-gb,.an-bt,.an-lk,.an-vt,.an-quem button){min-width:44px;height:44px;min-height:44px}
+body:has(.app.celular) :is(.an-gb,.an-bt,.an-lk,.an-vt,.an-quem button,.an-rq button){min-width:44px;height:44px;min-height:44px}
 body:has(.app.celular) .anots .an-campo input{min-height:44px;font-size:16px}
 body:has(.app.celular) .anots :is(.an-hist,.an-auto,.an-autos)>summary{min-height:44px}
 html[data-tema] body:has(.app.celular) .an-esc textarea:is(textarea,#z){min-height:44px;font-size:16px;padding:12px 8px}
@@ -8829,7 +8829,7 @@ html[data-tema] .linha-caso.linha-caso.linha-caso.linha-caso.linha-caso .lc-f.lc
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.27</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.28</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -72475,6 +72475,7 @@ const _AN = new Map();      // chave da lista -> {linhas:()=>[andamento], o}
 const _anLim = new Map();   // chave -> dias à vista (o "Ver mais" soma 10)
 const _anRas = new Map();   // campo Responder aberto -> texto; sobrevive ao redesenho da tela
 const _anReag = new Set();  // tarefas com o Reagendar aberto; sobrevive ao redesenho
+const _anRq = new Map();   // F1521 · quem passa a fazer a tarefa, escolhido no Responder; sobrevive ao redesenho
 const _anQuem = new Set();  // tarefas com a troca de atribuição aberta; sobrevive ao redesenho
 const _anRows = new Map();  // id -> andamento à vista, para editar e apagar fora da ficha
 const _anAlvo = new Map();  // campo -> {id, caso}: "Responder" do ⋯ aponta o campo do bloco para uma das anotações do dia
@@ -72658,9 +72659,11 @@ function anConversa(ns, base, o){
   return `<div class="an-conv">${corte ? anBt("resps", `Ver ${corte} ${corte===1 ? "resposta anterior" : "respostas anteriores"}`, "an-lk") : ""}${h}</div>`;
 }
 // o campo de uma linha; o texto digitado fica guardado enquanto não é enviado
-function anCampo(ch, o, semTf){
-  const v = _anRas.get(ch), al = _anAlvo.get(ch);
-  return `<div class="an-campo" data-ras="${esc(ch)}"${al ? ` data-alvo="${esc(al.id)}" data-alvo-caso="${esc(al.caso)}"` : ""}${v===undefined ? " hidden" : ""}><input type="text" aria-label="Responder" placeholder="Responder..." value="${esc(v||"")}"><span class="an-cb">${anBt("enviar", "Enviar", "an-bt")}</span></div>`;
+// F1521 · no Responder da tarefa (Paulo, 28.12.2026): Atribuir a; o Enviar grava a resposta e passa a tarefa a quem foi marcado
+function anCampo(ch, o, semTf, tq){
+  const v = _anRas.get(ch), al = _anAlvo.get(ch), rq = _anRq.get(ch) || [];
+  return `<div class="an-campo" data-ras="${esc(ch)}"${al ? ` data-alvo="${esc(al.id)}" data-alvo-caso="${esc(al.caso)}"` : ""}${v===undefined ? " hidden" : ""}><input type="text" aria-label="Responder" placeholder="Responder..." value="${esc(v||"")}"><span class="an-cb">${anBt("enviar", "Enviar", "an-bt")}</span>${tq ? `<div class="an-rq" role="group" aria-label="Atribuir a"><span>Atribuir a:</span>${pessoasQueFazem().map(c=>{ const on = rq.includes(c.id);
+    return `<button type="button" data-a="rq" data-p="${c.id}" aria-pressed="${on}" aria-label="${esc(anPes(c.id).nome)}" title="${esc(anPes(c.id).nome)}"${on ? ` style="background:${esc(c.cor)};color:${anLum(c.cor)>.21 ? "#1b1f27" : "#fff"}"` : ""}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div>` : ""}</div>`;
 }
 function anTarefaAberta(t, n, o, comTexto){
   const k = D.casoPorId.get(t.casoId), cor = anCor(t.prazo, t.fatal), g = anPode(), so = soAnotacao();
@@ -72682,7 +72685,7 @@ function anTarefaAberta(t, n, o, comTexto){
       return `<button type="button" data-a="para" data-p="${c.id}" aria-pressed="${on}" aria-label="${esc(anPes(c.id).nome)}" title="${esc(anPes(c.id).nome)}"${on ? ` style="background:${esc(c.cor)};color:${anLum(c.cor)>.21 ? "#1b1f27" : "#fff"}"` : ""}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div>` : ""}
     ${anConversa(resto.concat(t.resps), n.em, o)}
     ${nd ? `<div class="an-reag" data-p="${esc(t.prazo||"")}"${_anReag.has(t.id) ? "" : " hidden"}>${[["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+7 dias", maisDias(7)]].map(([r, d])=>anBt("data", r, "", ` data-d="${d}" title="${fmtBarra(d)}"`)).join("")}${_anReag.has(t.id) ? miniCal(hoje(), t.prazo) : ""}</div>` : ""}
-    ${g && !t.sem ? anCampo(ch, o) : ""}
+    ${g && !t.sem ? anCampo(ch, o, false, !!k) : ""}
     ${g ? `<div class="an-ac">${nd ? anBt("reagendar", t.sem ? "Definir prazo" : "Reagendar", "", ` aria-expanded="${_anReag.has(t.id)}"`) : ""}${t.sem ? "" : anBt("responder", "Responder", "", _anRas.has(ch) ? " hidden" : "")}${conclui ? anBt("concluir", t.fatal ? "Cumprido" : "Concluir", "an-bt") : ""}</div>` : ""}
   </div>`;
 }
@@ -72866,7 +72869,7 @@ document.addEventListener("toggle", async e=>{
 
 // ── ações ───────────────────────────────────────────────────────────────
 const anBotaoDe = c => c.nextElementSibling && c.nextElementSibling.querySelector("[data-a=responder]");   // o Responder do próprio campo
-const anLimpar = ch => { _anRas.delete(ch); _anAlvo.delete(ch); };
+const anLimpar = ch => { _anRas.delete(ch); _anAlvo.delete(ch); _anRq.delete(ch); };
 function anAbrirCampo(c){ c.hidden = false; _anRas.has(c.dataset.ras) || _anRas.set(c.dataset.ras, ""); c.querySelector("input").focus(); const b = anBotaoDe(c); if(b) b.hidden = true; }
 function anFecharCampo(c){ anLimpar(c.dataset.ras); _anFoco = null; c.hidden = true; c.querySelector("input").value = ""; const b = anBotaoDe(c); if(b){ b.hidden = false; b.focus(); } }
 const anRepintar = k => { repintaExt(k); pcliMontar(); };
@@ -72930,6 +72933,9 @@ async function anClique(b, raiz){
     if(!r.hidden && !r.querySelector(".mcal")) r.insertAdjacentHTML("beforeend", miniCal(hoje(), r.dataset.p)); return b.setAttribute("aria-expanded", String(!r.hidden)); }
   if(a==="data") return anReagendar(tq.dataset.caso, tq.dataset.t, b.dataset.d);
   if(a==="responder") return anAbrirCampo((tq || nota).querySelector(":scope>.an-campo"));
+  if(a==="rq"){ const ras = b.closest(".an-campo").dataset.ras, l = _anRq.get(ras) || [], id = b.dataset.p, on = !l.includes(id);
+    _anRq.set(ras, on ? [...l, id] : l.filter(x=>x!==id)); const c = D.colPorId.get(id) || {};
+    b.setAttribute("aria-pressed", String(on)); b.style.background = on ? c.cor : ""; b.style.color = on ? (anLum(c.cor)>.21 ? "#1b1f27" : "#fff") : ""; return; }
   // as ações sobre uma anotação ou tarefa
   const casoId = casa.dataset.caso, id = casa.dataset.id, k = D.casoPorId.get(casoId), row = _anRows.get(id);
   if(a==="copiar"){ const n = row || (_AN.get(ch).linhas()||[]).find(x=>x.id===id); return copiar(String((n||{}).texto||""), "Anotação copiada"); }
@@ -72956,8 +72962,10 @@ async function anClique(b, raiz){
     return; }
   if(a==="enviar"){
     if(!txt) return inp.focus();
-    const ras = c.dataset.ras, al = _anAlvo.get(ras); b.disabled = true; anLimpar(ras); _anFoco = null;
-    if(!await anResponder(o, alvoCaso, t && !t.todo ? t.andId : alvo, txt, t)){ b.disabled = false; _anRas.set(ras, txt); if(al) _anAlvo.set(ras, al); }
+    const ras = c.dataset.ras, al = _anAlvo.get(ras), rq = _anRq.get(ras) || []; b.disabled = true; anLimpar(ras); _anFoco = null;
+    if(!await anResponder(o, alvoCaso, t && !t.todo ? t.andId : alvo, txt, t)){ b.disabled = false; _anRas.set(ras, txt); if(al) _anAlvo.set(ras, al); if(rq.length) _anRq.set(ras, rq); return; }
+    // quem entra primeiro, depois quem sai: a tarefa nunca fica sem ninguém
+    if(t && k && rq.length){ const tt = {...t, andId:t.andId || id || null}; for(const p of rq.filter(x=>!t.para.includes(x)).concat(t.para.filter(x=>!rq.includes(x)))) await anAtribuir(k, tt, p); }
   }
 }
 document.addEventListener("click", e=>{
