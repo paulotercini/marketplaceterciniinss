@@ -356,11 +356,11 @@ async function arquivarFuturaPendente(cliId, casoId, motivo){
 // preenchida) e, marcada a contribuição, o plano abre em seguida. O card nasce quando a tarefa chega a 🙏 Aposentadorias
 // Futuras (até 31/12/2026, movida à mão no To Do; F602b) e mostra a data e a análise do pré-caso (pcDoCard); o
 // pré-caso que já veio de um card atualiza o card com a análise.
-async function futuraDoPc(cliId, casoId){
+async function futuraDoPc(cliId, casoId, contrib){
   const c = D.cliPorId.get(cliId), k = D.casoPorId.get(casoId); if(!c || !k) return;
   const a = analisesDaVez(c)[0] || null, b = baseDesfecho(c, a);
   // a análise vai ao card dentro do moverPreCaso, antes do aviso com o Desfazer (que ela não pode apagar)
-  const v = await moverPreCaso(cliId, casoId, "futuro", {data: b.data && b.data > hoje() ? b.data : "", analise_id: a ? a.id : null,
+  const v = await moverPreCaso(cliId, casoId, "futuro", {data: b.data && b.data > hoje() ? b.data : "", contrib, analise_id: a ? a.id : null,
     analise: a ? {id:a.id, especie:b.especie, data:b.data, fonte:b.fonte} : null});
   if(!v) return;
   const lid = (k.precaso||{}).lembrete_id;
