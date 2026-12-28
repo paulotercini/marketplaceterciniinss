@@ -4000,7 +4000,7 @@ html .linha-caso.lc5.lc5.lc5 .lc5-grade > .lc-f > .lc-k{width:auto;flex:none;fon
 html .linha-caso.lc5.lc5.lc5 .lc5-grade > .lc-f .lc-num{font-family:var(--f-ui);font-size:15px;font-weight:600;color:var(--p-cinza-42);font-variant-numeric:tabular-nums;white-space:nowrap;text-decoration:none;border:0;cursor:copy}
 html .linha-caso.lc5.lc5.lc5 .lc5-grade > :is(.lc-nb,.lc-prot) .lc-num{font-family:var(--f-mono);font-weight:500}
 html .linha-caso.lc5.lc5.lc5 .lc5-grade > .lc-f .lc-vazio{font-size:13px;color:var(--p-cinza-26)}
-html .linha-caso.lc5.lc5.lc5 .lc5-grade > .lc-f .lapis{position:absolute;opacity:0;margin-left:0}
+html .linha-caso.lc5.lc5.lc5 .lc5-grade > .lc-f .lapis{position:absolute;opacity:.35;margin-left:0}
 html .linha-caso.lc5.lc5.lc5 .lc5-grade > .lc-f{position:relative}
 /* a Fila (F325) ocupa a linha inteira da grade, com o rótulo em cima e os valores em texto corrido */
 html[data-tema] .linha-caso.lc5.lc5.lc5 .lc5-grade > .lc-f:has(.lc-fila){grid-column:1/-1;display:flex;flex-direction:row;flex-wrap:wrap;column-gap:6px;padding-left:0;line-height:1.45}
@@ -5711,5 +5711,8 @@ body:has(#pcli) #menu-mover{z-index:calc(var(--z-flutuante) + 50)}   /* F1525 ·
 .ppp-caso li.ruim{border-color:var(--p-vermelho-7);background:var(--p-vermelho-2)}
 /* F1520 · a DCB do benefício por incapacidade em vermelho (Paulo, 28.12.2026) */
 html[data-tema] .linha-caso.linha-caso.linha-caso.linha-caso.linha-caso .lc-f.lc-dcb :is(.lc-k,.lc-num,.lc-jan){color:var(--vermelho);font-weight:600}
+/* F1529 · a data "a informar" abre o editor ao clique (o lápis só aparecia ao passar o mouse) */
+html .lc-informar{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+html .lc-informar:is(:hover,:focus-visible){text-decoration:underline}
 </style>
 </head>
