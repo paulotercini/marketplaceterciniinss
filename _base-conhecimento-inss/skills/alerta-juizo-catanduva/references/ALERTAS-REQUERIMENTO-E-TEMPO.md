@@ -29,7 +29,7 @@ O alerta do LTCAT está no `SKILL.md`.
 | Calor | IBUTG e, no período recente, NHO-06 com taxa metabólica | Calor do sol em trabalho a céu aberto |
 | Químico | Componente identificado e contato habitual e permanente | Descrição genérica, contato intermitente e EPI eficaz |
 | Biológico | Contato direto e acentuado risco de contaminação | Contato restrito a uma tarefa, como a higienização de banheiros |
-| Categoria até 28/04/1995 | Estampador e laminador | Torneiro mecânico; ajudante geral, serralheiro e montador apenas pela CTPS; rurícola da cana |
+| Categoria até 28/04/1995 | Estampador e laminador; tratorista, por equiparação ao motorista de caminhão, com o cargo na CTPS | Torneiro mecânico; ajudante geral, serralheiro e montador apenas pela CTPS; rurícola da cana; tratorista registrado como "trabalhador rural" ou sem o trator como função principal |
 | EPI | Tempo anterior a 03/12/1998, ruído e cancerígeno até 30/06/2020 | EPI eficaz no PPP sem prova contrária, também para biológico e perigoso (Tema 1090/STJ, ônus do autor); para profissional de saúde em hospital, invocar o Tema 383/TNU |
 | Laudo | Extemporâneo, com ambiente inalterado; laudo trabalhista como prova emprestada | Laudo de terceiro sem relação com o autor |
 
