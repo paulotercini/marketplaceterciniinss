@@ -5215,7 +5215,8 @@ html[data-tema] #menu-mover .mm-it.atual{color:var(--sist);font-weight:600}
 .mm-subm{display:none;position:absolute;left:calc(100% + 4px);top:-4px;min-width:230px;padding:4px;background:var(--p-branco);border:1px solid var(--borda);border-radius:10px;box-shadow:var(--sombra-janela);cursor:default}
 .mm-sub.on > .mm-subm{display:block}
 .mm-sub.mm-esq > .mm-subm{left:auto;right:calc(100% + 4px)}
-@media (max-width:520px){.mm-subm{position:static;box-shadow:none;border:0;padding:0 0 0 8px;min-width:0}.mm-dir{transform:rotate(90deg)}}
+@media (max-width:520px){.mm-subm{position:static;box-shadow:none;border:0;padding:0;min-width:0;width:100%}#menu-mover{max-width:calc(100vw - 16px)}html[data-tema] #menu-mover .mm-sub.on{flex-wrap:wrap;row-gap:12px;padding-top:12px;padding-bottom:4px}.mm-dir{transform:rotate(90deg)}}
+.mm-subm .mm-it{white-space:nowrap}   /* F1528 · a lista e a nota na mesma linha */
 /* F1352 · o segmentado de pessoa também no tema antigo mantém o alvo de clique de 24 px (contraste.js) */
 .seg-colab button{min-height:24px}
 /* F1355 · linha sem círculo de concluir: a caixa do dia abre a linha */

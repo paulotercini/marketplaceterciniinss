@@ -33,7 +33,7 @@ const montar = () => {
   await new Promise(r => s.on("listening", r));
   const nav = await chromium.launch(), erros = [];
   for(const [nome, vp, cel] of [["pc", { width: 1440, height: 1000 }, false], ["cel", { width: 390, height: 844 }, true]].filter(x => !process.env.VP || x[0] === process.env.VP)){
-    const { banco, T, c1, k1, c2, k2, c3, c4 } = montar(), C = (n, v) => conf(`${nome}: ${n}`, v);
+    const { banco, T, c1, k1, c2, k2, c3, k3, c4 } = montar(), C = (n, v) => conf(`${nome}: ${n}`, v);
     const ctx = await nav.newContext({ viewport: vp, isMobile: cel, hasTouch: cel, deviceScaleFactor: FOTOS ? 2 : 1 });
     await ctx.addInitScript(([u, ss]) => { window._copias = []; Object.defineProperty(navigator, "clipboard", { value: { writeText: async t => { _copias.push(t); } } }); localStorage.setItem("crm_cfg", JSON.stringify({ url: u, key: "a".repeat(60) })); localStorage.setItem("crm_sessao", JSON.stringify(ss)); localStorage.setItem("crm_tema", "v10"); localStorage.setItem("crm_painel_cli", "1"); }, [SUPA, SESSAO]);
     await instalarBanco(ctx, { SUPA, SESSAO, banco }); await ctx.route(/fonts\.(googleapis|gstatic)\.com|google\.com\/s2/, r => r.abort());
@@ -70,6 +70,16 @@ const montar = () => {
     C("confirmado, o caso nasce na lista escolhida", linha(k2.id).pre_caso === false && linha(k2.id).fase === "inss");
     await painel(c3); await toca(S); C("sem espécie, o menu informa o que falta", /defina a espécie antes/.test(await nota("INSS")) && await item("INSS").getAttribute("aria-disabled") === "true"); await p.keyboard.press("Escape");
     await p.evaluate(() => { podeAtender = () => false; }); await painel(c2); await painel(c3); await toca(S); C("quem não atende lê que cabe ao advogado", /cabe ao advogado/.test(await nota("INSS"))); await p.keyboard.press("Escape");
+    // F1528 · o botão direito segue a mesma regra no caso em formação
+    await p.evaluate(() => { podeAtender = () => true; fecharPainelCli(); }); linha(k3.id).beneficio = "Aposentadoria por idade";
+    const direito = async () => { await p.evaluate(async id => { const k = D.casoPorId.get(id); k.beneficio = "Aposentadoria por idade"; menuMover({ preventDefault() {}, clientX: innerWidth - 60, clientY: innerHeight - 60 }, k.cliente_id, null); }, k3.id);
+      await toca(M.locator(".mm-sub")); await p.waitForTimeout(150); }, mv = l => M.locator(`[data-mv$="${l}"]`);
+    await direito(); await foto("7-direito"); C("botão direito: o menu guarda a margem da tela", await M.evaluate(e => { const r = e.getBoundingClientRect(); return r.left >= 7 && r.right <= innerWidth - 7 && r.bottom <= innerHeight - 7; }));
+    C("botão direito: a mesma nota e o mesmo motivo", /cria o caso/.test(await mv("INSS").innerText()) && /depois de criar o caso/.test(await mv("Pagamentos").innerText()) && /✓/.test(await mv("Escritório").innerText()));
+    C("botão direito: o submenu cabe na tela", await M.locator(".mm-subm").evaluate(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight + 1 && [...e.children].every(i => i.scrollWidth <= i.clientWidth + 1 && i.offsetHeight <= 45); }));
+    await mv("Pagamentos").click({ force: true }); C("botão direito: a lista desativada não move", await M.count() === 1 && !linha(k3.id).mover_para);
+    await toca(mv("Judicial")); await p.waitForTimeout(400);
+    C("botão direito: a lista abre o Criar o caso", await p.locator('#modal [data-pcm="inicio"]').inputValue() === "judicial" && linha(k3.id).pre_caso === true); await toca(p.locator("#pcm-nao")); await p.waitForTimeout(300);
     await painel(c4); C("caso encerrado: selo sem botão", !await S.count());
     await ctx.close();
   }

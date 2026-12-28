@@ -2808,11 +2808,11 @@ Pedido do Paulo (28.12): "Quando eu vou responder não consigo atribuir a algué
 
 Paulo (28.12, com imagem): "Está confuso tudo isso". O quadro cinza "Atribuição · To Do" (caso atribuído no To Do e sem data) virou duas linhas simples sob a anotação, sem cartão: "Tarefa encerrada no To Do." e "Atribuído a: [pessoa] Alterar · Definir prazo". A data retirada no To Do equivale a concluir (Paulo, 14.12.2026), por isso o texto diz que a tarefa está encerrada e não oferece Concluir; a resposta "OK, cumprido" seguida desse quadro era exatamente esse caso. O calendário segue fechado e abre apenas no Definir prazo; ao escolher a data, fecha e a tarefa aberta do To Do aparece no lugar. O painel de data (.an-reag) passou a empilhar Hoje/Amanhã/+7 dias sobre o calendário, também no Reagendar da tarefa com prazo. Componente único (59-anotacoes.js, anTarefaAberta com t.sem). Prova em f1392.js.
 
-## F1527 · Ficha: retirar ou mover o processo e o recurso pelos Números do caso (28.12.2026, v17.31)
+## F1527 · Ficha: retirar ou mover o processo e o recurso pelos Números do caso (28.12.2026, v17.33)
 - Pedido do Paulo (28.12, 12h34): "não consigo excluir o processo cadastrado. Esse processo está cadastrado no caso errado".
 - As ações já existiam no painel Detalhes do cartão Judicial e CRPS (F1231), que o pré-caso e o caso sem o cartão não mostram. Agora cada processo e cada recurso da linha "Números do caso" tem ✕ (`corRetirar`: confirma, leva os andamentos e oferece Desfazer) e ⇄ (`corMover`, quando há outro caso do cliente), para administrador e gestor.
 - O número retirado ganha a marca `mov:proc|nup:<dígitos>` em `casos.arquivados`, que o `migrar.py` respeita; o processo de outro caso que o Requerido descarta (F1526) passa a ganhar a mesma marca, e o Desfazer do Requerido restaura `arquivados`. Teste `f1527.js`.
-## F1526 · Ficha: pré-caso já requerido vira caso pelo botão Requerido (28.12.2026, v17.31)
+## F1526 · Ficha: pré-caso já requerido vira caso pelo botão Requerido (28.12.2026, v17.33)
 - Pedido do Paulo (28.12, 12h25): o pré-caso estava em formação, o benefício já fora solicitado, e não havia como trocar a lista nem tirar da formação.
 - O caminho existia (Criar, no quadro de formação), mas ficava fora da tela com os cartões à direita e exigia as caixas de procuração e contrato. Agora: botão **Requerido** no cartão Formação do Caso e "Fase atual: Em formação" clicável no cartão do caso; ambos chamam `moverPreCaso(...,"caso")`, sem exigir as caixas.
 - A janela pede o início (INSS, Conselho de Recursos, Judicial; `sug.inicio` pré-seleciona, para o selo do painel lateral), o número e a data do requerimento, que vira a DER. A tarefa do To Do acompanha (`mover_para`) e o Desfazer devolve também DER, números e listas.
@@ -2821,3 +2821,7 @@ Paulo (28.12, com imagem): "Está confuso tudo isso". O quadro cinza "Atribuiç�
 ## F1525 · Ficha: o selo da lista no painel lateral troca o caso de lista (28.12.2026, v17.30)
 
 Paulo (28.12, com imagem): "Onde está escrito Escritório deve ter a opção para eu trocar de lista". O selo da lista, sob o nome no painel do cliente, passou a botão com ▾ e abre o `menuLista` (F1494), com a lista atual marcada. Caso comum: `moverCaso`, agora com Desfazer (vale também para a Fase atual e o botão direito) e redesenho do painel e da ficha. Se a ponte já moveu a tarefa no To Do, o Desfazer pede a lista antiga. Caso em formação: as regras do desfecho não mudaram. INSS, Conselho, Judicial e Petições Iniciais abrem o Criar o caso com o Início marcado; Aposentadorias Futuras e Contribuições abrem a Futura; as demais aparecem desativadas, com o motivo (depois de criar o caso, defina a espécie antes, cabe ao advogado). Caso encerrado ou nível sem gravação: selo sem botão. Prova: f1525.js.
+
+## F1528 · Listas: o botão direito segue a regra do selo no caso em formação (28.12.2026, v17.32)
+
+Continuação do F1525. O Mover para… do botão direito movia o caso em formação direto (`moverCaso`), sem criar o caso nem registrar a Futura. Agora usa `notaDaLista` e `escolherLista`, como o selo do painel lateral: abre o Criar o caso ou a Futura, e a lista que não cabe aparece desativada, com o motivo. Caso já criado: sem mudança. No celular o submenu passa a abrir abaixo do item, em toda a largura, e o menu volta para dentro da tela. Prova: f1525.js.
