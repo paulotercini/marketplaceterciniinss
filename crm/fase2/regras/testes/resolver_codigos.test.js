@@ -88,7 +88,10 @@ const LOTE = [
 
 // ── 1. a fronteira ─────────────────────────────────────────────────────────
 test("o resumo não carrega nome, advogado nem CPF", () => {
-  const s = JSON.stringify(montarResumo(180, LOTE));
+  // "quando" fica fora: o milésimo .258 da hora acusava vazamento que não existe
+  const { quando, ...resto } = montarResumo(180, LOTE);
+  assert.match(quando, /^\d{4}-\d\d-\d\dT[\d:.]+Z$/);
+  const s = JSON.stringify(resto);
   for (const proibido of [NOME, ADVOGADO, CPF, "Conceição", "Tercini", "258"])
     assert.ok(!s.includes(proibido), `vazou "${proibido}" no resumo`);
 });
