@@ -453,6 +453,7 @@ async function abrirFicha(cliId){
     D._ficha = { cliId, creds, vincs };
     retraduzirCrps(ands);   // F236 · o movimento do e-Recursos gravado com a regra velha se lê pelo bloco relido   // o que a pintura usa além do D global
     pintarFicha();
+    if(!trocouCliente) listaAoLado();   // F1540
     adotarDcbDosAutos(cliId).then(()=>adotarQuadro(cliId)).then(()=>adotarSuspensao(cliId)).catch(e=>console.warn("DCB dos autos / quadro:", e));   // F236, F321, F406
     repararCardsDoCliente(cliId).catch(e=>console.warn("cards:", e));   // F236
     repararCasosDoAtendimento(cliId).catch(e=>console.warn("natureza:", e));   // F236
@@ -473,6 +474,13 @@ async function abrirFicha(cliId){
     </div>`;
   }
 }
+// F1540 · A LISTA AO LADO ACOMPANHA A FICHA (Paulo, 28.12.2026: "concluí a tarefa da cliente. O problema é que a aba da esquerda
+// não atualiza"). Quem grava com a ficha aberta repinta só a ficha (if(clienteAberto) abrirFicha/repintarFicha; else render());
+// a lista do computador repinta junto, na mesma rolagem. No celular a lista está escondida e se pinta ao voltar.
+function listaAoLado(){
+  const m = document.querySelector(".meio"); if(!m || !m.offsetParent || buscaTxt) return;
+  const y = m.scrollTop; try{ render(); }catch(e){ console.warn("[lista ao lado]", e); } m.scrollTop = y;
+}
 // REPINTAR SEM REBUSCAR. Trocar de aba, sub-aba ou instância não é motivo
 // para voltar à rede: as 6 consultas já foram feitas quando a ficha abriu, e
 // no 4G cada clique de aba custava segundos. A navegação chama isto; quem
@@ -492,6 +500,7 @@ function repintarFicha(){
     const rasc = mesmoCli && (document.getElementById("atend-nota")||{}).value;   // F283 · a anotação ainda não gravada fica (F1367: também ao trocar de tela)
     pintarFicha();
     { const ta = document.getElementById("atend-nota"); if(rasc && ta && !ta.value) ta.value = rasc; }
+    if(mesma) listaAoLado();   // F1540 · repintar na mesma tela é gravação: a lista ao lado acompanha
     for(const id of abertos){ const e = document.getElementById(id); if(e) e.open = true; }
     { const novo = document.getElementById("ad-novo"); if(form && novo && form.dataset.pc===novo.dataset.pc) novo.replaceWith(form); }
     if(mesma){ _rolPend = y; requestAnimationFrame(()=>{ const d = document.getElementById("detalhe"), r = document.querySelector(".det-rolagem");
