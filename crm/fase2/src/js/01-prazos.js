@@ -416,21 +416,37 @@ const LISTAS_SELETOR = ["🙋 Escritório","🌻 INSS","🖥 Conselho de Recurso
 const listaReal = l => l===LISTA_CONTRIB ? "🙏 Aposentadorias Futuras" : l;
 const temPlano = k => (D.qualidade||[]).some(q=>q.cliente_id===k.cliente_id && q.ativo!==false);
 const listaNoSeletor = k => { const l = listaDe(k); return l==="🙏 Aposentadorias Futuras" && temPlano(k) ? LISTA_CONTRIB : l; };
+// F1525 · o caso em formação sai do 🙋 Escritório pelo desfecho (decisão do Paulo, 10.12.2026): a lista escolhida abre a janela do Criar ou da Futura
+const PRE_PARA = {"🌻 INSS":["caso","inss"], "🖥 Conselho de Recursos":["caso","conselho"], "👪 Judicial":["caso","judicial"], "💡 Petições Iniciais":["caso","judicial"],
+  "🙏 Aposentadorias Futuras":["futuro",""], [LISTA_CONTRIB]:["futuro","sim"]};
+function notaDaLista(k, l){   // o que a escolha faz no caso em formação; veto: o motivo de não poder
+  if(!ehPreCaso(k)) return {};
+  const d = PRE_PARA[l]; if(!d) return {veto:"depois de criar o caso"};
+  if(!podeAtender()) return {veto:"cabe ao advogado"};
+  if(d[0]==="futuro") return {nota:"encerra como Futura"};
+  const pc = precasosDe(D.cliPorId.get(k.cliente_id)||{}).find(p=>p.id===((k.precaso||{}).id||k.id));
+  return pc && pc.especie ? {nota:l==="👪 Judicial" ? "cria o caso, com número" : l==="💡 Petições Iniciais" ? "cria o caso, sem número" : "cria o caso"} : {veto:"defina a espécie antes"};
+}
+function escolherLista(k, l){
+  const d = ehPreCaso(k) && PRE_PARA[l];
+  return !d ? moverCaso(k.id, l) : d[0]==="futuro" ? futuraDoPc(k.cliente_id, k.id, d[1]) : moverPreCaso(k.cliente_id, k.id, "caso", {inicio:d[1]});
+}
 function menuLista(ev, casoId){
   ev.stopPropagation(); fecharMenuMover();
-  const k=D.casoPorId.get(casoId); if(!k) return; const atual=listaNoSeletor(k), bt=ev.currentTarget;
+  const k=D.casoPorId.get(casoId); if(!k) return; const l0=listaNoSeletor(k), atual=l0==="—" ? LISTA_DA_FASE[k.fase] : l0, bt=ev.currentTarget;
   const m=document.createElement("div"); m.id="menu-mover"; m.setAttribute("role","menu"); m.setAttribute("aria-label","Mover o caso para");
-  m.innerHTML=`<div class="mm-tit">Mover para</div>`+LISTAS_SELETOR.map(l=>`<div class="mm-it${l===atual?" atual":""}" role="menuitemradio" aria-checked="${l===atual}" tabindex="-1" data-l="${esc(l)}">${esc(l)}${l===atual?" ✓":""}</div>`).join("");
+  m.innerHTML=`<div class="mm-tit">Mover para</div>`+LISTAS_SELETOR.map(l=>{ const n = l===atual ? {} : notaDaLista(k, l), t = n.veto||n.nota;
+    return `<div class="mm-it${l===atual?" atual":""}" role="menuitemradio" aria-checked="${l===atual}"${n.veto?` aria-disabled="true"`:""} tabindex="-1" data-l="${esc(l)}">${esc(l)}${l===atual?" ✓":""}${t?`<small class="mm-nota">${esc(t)}</small>`:""}</div>`; }).join("");
   document.body.appendChild(m);
   const r=bt && bt.getBoundingClientRect ? bt.getBoundingClientRect() : {left:ev.clientX, bottom:ev.clientY};
   m.style.left=Math.max(8, Math.min(r.left, innerWidth-(m.offsetWidth||240)-8))+"px";
   m.style.top=Math.max(8, Math.min(r.bottom+4, innerHeight-(m.offsetHeight||320)-8))+"px";
   const its=[...m.querySelectorAll(".mm-it")];
-  its.forEach(it=>it.onclick=e=>{ e.stopPropagation(); fecharMenuMover(); if(it.dataset.l!==atual) moverCaso(casoId, it.dataset.l); });
+  its.forEach(it=>it.onclick=e=>{ e.stopPropagation(); if(it.getAttribute("aria-disabled")) return; fecharMenuMover(); if(it.dataset.l!==atual) escolherLista(k, it.dataset.l); });
   m.onkeydown=e=>{ const i=its.indexOf(e.target);
     if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); its[(i+(e.key==="ArrowDown"?1:-1)+its.length)%its.length].focus(); }
     else if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.target.click(); }
-    else if(e.key==="Escape"){ e.preventDefault(); fecharMenuMover(); bt && bt.focus && bt.focus(); } };
+    else if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); fecharMenuMover(); bt && bt.focus && bt.focus(); } };
   (its.find(x=>x.classList.contains("atual"))||its[0]).focus();
   setTimeout(()=>document.addEventListener("click", fecharMenuMover, {once:true}));
 }
@@ -584,12 +600,20 @@ async function gravarMover(k, lista){
 }
 async function moverCaso(casoId, lista){
   const k=D.casoPorId.get(casoId); if(!k || listaDe(k)===listaReal(lista)) return fecharMenuMover();
+  const antes={mover_para:k.mover_para||null, fase:k.fase, etapa:k.etapa||null, ronda:k.ronda||{}}, de=listaDe(k), origem=k.origem_lista||null;
   try{ await gravarMover(k, lista); }
   catch(_){ fecharMenuMover(); return aviso("Não foi possível mover"); }
   fecharMenuMover();
   if(lista===LISTA_CONTRIB && !temPlano(k) && typeof verQualidade==="function") verQualidade(k.cliente_id);
-  aviso(`Movido para ${lista} — a sincronização do To Do não desfaz a mudança`);
-  montarSidebar(); render();
+  const pinta=()=>{ repintaExt(k); if(document.getElementById("pcli")) pcliMontar(); };
+  pinta();
+  // F1525 · Desfazer. Se a tarefa já mudou de lista no To Do nesse intervalo, a volta pede a lista antiga em vez de apenas retirar o pedido
+  avisoDesfazer(`Movido para ${lista}`, async ()=>{
+    try{ const [b] = await api(`/rest/v1/casos?select=origem_lista,todo_task_id&id=eq.${k.id}`) || [], foi = b && (b.origem_lista||null)!==origem;
+      const v = foi && de!=="—" ? {...antes, mover_para:de} : antes;
+      await patchCaso(k.id, v); Object.assign(k, foi ? b : {}, v); }
+    catch(e){ return aviso("Não desfiz: tente de novo"); }
+    pinta(); });
 }
 
 // ══════════════════════════════════════════════════════════════════════════
