@@ -148,7 +148,7 @@ function pzConteudo(cliId){
       <span class="pzc-dia" title="${esc(diaLongoPz(x.data))}"><b>${String(d.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(d)}</small></span>
       <span class="pzc-o"><b class="pzc-t">${esc(x._titulo)}</b><span class="pzc-sub"><span class="pzc-caso" title="${esc(k ? `${tituloCaso(k)} · ${NOME_FASE[faseEfetiva(k)]||""}` : "Do cliente")}">${esc(casoCurtoPz(k))}</span><span class="pzc-falta">${esc(f.txt)}</span></span></span>
       <span class="pzc-nat">${pillPz(x)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(qid) : ""}</span>
-      <button type="button" class="pzc-abrir" onclick="abrirPainelPrazo(${i},'cli')" aria-label="Abrir o prazo: ${esc(x._titulo)}">Abrir</button>
+      ${(js => js ? `<button type="button" class="pzc-ok" onclick="${js}" aria-label="Concluir: ${esc(x._titulo)}">Concluir</button>` : "")(pzAcaoConcluir(x))}<button type="button" class="pzc-abrir" onclick="abrirPainelPrazo(${i},'cli')" aria-label="Abrir o prazo: ${esc(x._titulo)}">Abrir</button>
     </li>`;
   };
   const lista = (_pzDia ? `<div class="pzc-gt pzc-dia-sel"><span>Dia ${fmtBarra(_pzDia)}</span><button type="button" class="pzc-lk" onclick="pzDia(null)">Limpar</button></div>` : "")
@@ -530,6 +530,38 @@ function textoContagemPz(n, uteis, de, data, dec, jf){
 const IC_DOC_PZ = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>`;
 const IC_OK_PZ = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>`;
 const IC_X_PZ = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+// F1543 · CONCLUIR EM TODA LINHA DOS LEMBRETES (Paulo, 28.12.2026: "não consigo concluir"). A ação que a linha já tinha
+// (prazo cumprido, exigência cumprida, a tarefa da anotação, o retorno do To Do); o recurso e o mandado de segurança que não se
+// aplicam saem com registro no caso. Tudo com Desfazer. A recepção não dispensa prazo fatal. "" = a linha não se conclui aqui
+function pzAcaoConcluir(x){
+  const k = x && x.casoId && D.casoPorId.get(x.casoId);
+  if(!k || !podeGravarCaso() || x.aConfirmar) return "";
+  if(x.cumprir) return x.cumprir;
+  if(x.rotulo==="Exigência do INSS" || x.rotulo==="Diligência do CRPS") return `cumprirExigencia('${k.id}')`;
+  const t = x.tc || (x.andId && [...(D.tarefasFicha||[]), ...(D.tarefasPorCaso.get(k.id)||[])].find(t=>t.andamento_id===x.andId && !t.concluida_em));
+  if(t) return `concluirDeVez('${t.id}','')`;
+  if((x.rotulo==="Prazo do Microsoft To Do" || x.rotulo==="Volta à fila") && k.prazo===x.data) return `concluirRetornoDoCaso('${k.id}')`;
+  const ch = x.rotulo==="Mandado de segurança até" ? "ms" : /^Recurso (ordinário|especial)$/.test(x.rotulo||"") ? "rec" : "";
+  if(ch && !(natDaLinha(x)==="fatal" && eu.cargo==="recepcao")) return `pzDispensar('${k.id}','${ch}','${x.data}')`;
+  return "";
+}
+async function pzDispensar(casoId, ch, data){
+  const k = D.casoPorId.get(casoId); if(!k) return;
+  const antes = k.ronda || {}, ronda = {...antes, pz_fora:{...(antes.pz_fora||{}), [ch]:data}};
+  try{ await patchCaso(casoId, {ronda}); }catch(e){ return aviso("Não gravou: tente de novo"); }
+  k.ronda = ronda;
+  const rot = ch==="ms" ? "Mandado de segurança" : "Recurso";
+  // o registro fica na linha do tempo do caso, sem ir ao To Do
+  const [na] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
+    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, ao_todo:false, texto:`✔ ${rot} até ${fmt(data)}: não se aplica (retirado dos lembretes).`})}).catch(()=>[]) || [];
+  if(na && Array.isArray(D._andsFicha)) D._andsFicha.unshift(na);
+  if(painelPz) fecharPainelPrazo();
+  repintarFicha();
+  avisoDesfazer(`${rot} retirado dos lembretes`, async ()=>{
+    await patchCaso(casoId, {ronda:antes}).catch(()=>{}); k.ronda = antes;
+    if(na){ await api(`/rest/v1/andamentos?id=eq.${na.id}`,{method:"DELETE"}).catch(()=>{}); if(Array.isArray(D._andsFicha)) D._andsFicha = D._andsFicha.filter(a=>a!==na); }
+    repintarFicha(); aviso("Desfeito", false); });
+}
 function abrirPainelPrazo(i, fonte){
   setTimeout(armarVoltar, 0);   // F458
   const x = linhaDoPz(i, fonte); if(!x) return;
@@ -666,7 +698,8 @@ function abrirPainelPrazo(i, fonte){
     </section>`;
   // O PÉ: "Cumpri o prazo" (o prazo fatal do caso) ou "Concluir a minha tarefa"; as ações da linha; "Abrir o caso"; o ⋯
   const principal = x.cumprir ? `<button type="button" class="pp-pri" onclick="${fechar};${x.cumprir}" title="Registrar que o prazo foi cumprido">${IC_OK_PZ}Concluir</button>`
-    : minha && !gq ? `<button type="button" class="pp-pri" onclick="${fechar};concluirDeVez('${minha.id}')" title="Concluir a tarefa (vale para todos os atribuídos)">${IC_OK_PZ}Concluir</button>` : "";
+    : minha && !gq ? `<button type="button" class="pp-pri" onclick="${fechar};concluirDeVez('${minha.id}')" title="Concluir a tarefa (vale para todos os atribuídos)">${IC_OK_PZ}Concluir</button>`
+    : (js => js ? `<button type="button" class="pp-pri" onclick="${fechar};${js}" title="Concluir: a linha sai dos lembretes, com Desfazer">${IC_OK_PZ}Concluir</button>` : "")(gq ? "" : pzAcaoConcluir(x));
   // o ✔ feito e o ✎ escrever da linha repetiam o "Concluir a minha tarefa": com ele, o escrever vai ao ⋯
   // os demais botões da linha (✔ cumprida da exigência, Ouvidoria) ficam
   const acaoPe = x.cumprir ? "" : String(x.acao || "").replace(principal ? /<button\b[^>]*>(?:(?!<\/button>)[\s\S])*?(?:✔ feito|✎ escrever)<\/button>/g : /$^/, "")

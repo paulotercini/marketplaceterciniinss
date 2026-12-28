@@ -797,7 +797,10 @@ function provaForaDaFicha(e, k){
 // F236 · o mandado de segurança por mora já decidido: a tarefa aberta de redigi-lo ou a ordem de impetrar numa anotação
 function msDecidido(k){
   if((D.tarefas||[]).some(t=>t.caso_id===k.id && !t.concluida && /mandado de seguran|\bMS\b/i.test(t.titulo||""))) return true;
-  return (notasDoCaso(k.id)||[]).some(a=>!a.excluir && !ehOficial(a)
+  // F1543 · o mandado de segurança já distribuído (o PJe traz "MSCiv"; a anotação diz que foi distribuído ou impetrado)
+  return (notasDoCaso(k.id)||[]).some(a=>!a.excluir && (k.decisao_em ? dataSP(a.criado_em)>=k.decisao_em : true)
+    && /\bMSCiv\b|mandado de seguran[çc]a\b[^.]{0,120}\b(distribu[íi]d|impetrad)/i.test(a.texto||""))
+    || (notasDoCaso(k.id)||[]).some(a=>!a.excluir && !ehOficial(a)
     && /\b(pode|podemos|vamos|vou) impetrar\b|\bimpetre\b|\bimpetrar o (mandado|ms)\b|\bredigir o (mandado|ms)\b/.test(dsa(a.texto||"")));
 }
 // o laudo do PAT (ou da pasta do processo) chega como documento sem andamento: vale o que entrou depois da perícia
