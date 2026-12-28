@@ -1019,6 +1019,20 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
   assert.equal(semPedido([m({ texto: "Eu entendo melhor frases mais curtas. Para conseguir te ajudar, tente utilizar menos caracteres." }),
     m({ texto: "Antes de você ir, me diz o que achou das informações aqui no WhatsApp?\n\nOpções: Não me ajudou · Adorei" })]), true);
   assert.equal(semPedido([m({ texto: "Doutor, a fatura da luz serve como comprovante de endereço?" })]), false);
+  // F1519 · concessionária, atendimento virtual de empresa e propaganda; cliente com assunto parecido segue para a IA
+  const luz = "*Falta de energia identificada*\n\nIdentificamos uma interrupção de energia na sua UC 0000 e nossas equipes já estão atuando.";
+  assert.equal(semPedido([m({ texto: luz }), m({ texto: luz })]), true);
+  assert.equal(semPedido([m({ texto: "Olá! Boas-vindas ao atendimento virtual da Empresa 😊" }), m({ texto: "Como podemos te ajudar hoje?\nOpções: Parceria · Falar com Vendas" })]), true);
+  const propaganda = "Oi! A meta sobe, mas o tempo do time continua o mesmo, né?\r\n\r\nOs *agentes* da Empresa assumem o que hoje fica parado:\r\n👉 *Vendas:* atualizam a negociação e criam o retorno\r\n👉 *Atendimento:* respondem na hora, a qualquer dia\r\n\r\nAgende agora →";
+  assert.equal(semPedido([m({ texto: propaganda })]), true);
+  const { remetenteDuvidoso } = await import("../../zap_plantao/index.ts");
+  assert.equal(remetenteDuvidoso([m({ texto: propaganda })]), true);
+  assert.equal(remetenteDuvidoso([m({ texto: luz })]), false);
+  assert.equal(remetenteDuvidoso([m({ texto: propaganda }), m({ direcao: "saida", texto: "Bom dia" }), m({ texto: luz })]), false);
+  for (const t of ["Quero agendar um horário com o doutor", "Vou parar de receber o benefício?", "Acabou a energia aqui, posso remarcar?",
+    "Doutor, houve um acesso no meu gov, é golpe?", "Recebi um empréstimo que não fiz, o banco disse que o crédito estava liberado"])
+    assert.equal(semPedido([m({ texto: t })]), false, t);
+  assert.equal(semPedido([m({ texto: luz }), m({ texto: "Doutor, isso é golpe?" })]), false);
 }
 
 // F877 · cancelamento dito pela equipe prevalece sobre a agenda
