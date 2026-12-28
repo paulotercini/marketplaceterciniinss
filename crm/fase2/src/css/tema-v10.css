@@ -5694,5 +5694,7 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .md-av-txt{display:block;white-s
 /* F1508 · ícone SVG no lugar do emoji na legenda e nos itens do Calendário */
 .cal-ic{display:inline-flex;vertical-align:-2px;margin-right:4px}
 .cal-ic:empty{display:none}
+/* F1511 · retificação do PPP: a conferência automática e o pedido no cartão do caso */
+.ppp-caso li.ruim{border-color:var(--p-vermelho-7);background:var(--p-vermelho-2)}
 </style>
 </head>
