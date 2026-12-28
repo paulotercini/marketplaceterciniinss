@@ -1,0 +1,32 @@
+{
+  "tipo": "indicar",
+  "descricao": "F1523 · lembrar honorários pelo Pedir à IA",
+  "cliente": {
+    "nome": "Cliente Teste",
+    "campos": {}
+  },
+  "casos": [
+    {
+      "id": "00000000-0000-0000-0000-0000000000a2",
+      "beneficio": "Aposentadoria por idade",
+      "fase": "escritorio",
+      "etapa": "juntando documentos"
+    }
+  ],
+  "colegas": [
+    "Amanda"
+  ],
+  "mensagens": [],
+  "indicacao": "Lembrar o cliente do pagamento dos honorários: parcela de R$ 300,00 com vencimento em 05/01/2027",
+  "campos": {
+    "tipo": "outro",
+    "caso_id": "00000000-0000-0000-0000-0000000000a2",
+    "texto": "Lembrar o cliente do pagamento dos honorários: parcela de R$ 300,00 com vencimento em 05/01/2027"
+  },
+  "andamentos": [],
+  "esperado": {
+    "avisos": 0
+  },
+  "agora": "2026-12-14T15:00:00Z",
+  "indicou": "Amanda"
+}

@@ -971,7 +971,7 @@ function barraAssumir(c){
 }
 // o banco explica a recusa em "message": é isso que vai para o aviso
 function msgErro(e){
-  try{ const j = JSON.parse(String(e.message).replace(/^\d+:\s*/,"")); return j.message || e.message; }
+  try{ const j = JSON.parse(String(e.message).replace(/^\d+:\s*/,"")); return j.message || j.erro || e.message; }
   catch(_){ return e.message; }
 }
 const setorDe = c => c && c.setor_id && zapAux.setores.find(s=>s.id===c.setor_id);

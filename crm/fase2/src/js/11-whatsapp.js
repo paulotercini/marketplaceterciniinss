@@ -75,7 +75,8 @@ async function pedirIaZap(cliId, acao){
   if(acao==="anotar") return iniciarAnotZap(k.id);
   if(acao==="retorno") return novoRetorno();
   indicarIaZap();
-  const t = document.getElementById("ia-indica");
+  const t = document.getElementById("ia-indica"), tp = document.getElementById("ia-indica-tipo");
+  if(acao==="documento" && tp){ tp.value = "documento"; trocarTipoIndicar(); return setTimeout(()=>document.getElementById("ia-c-doc")?.focus(), 40); }   // F1523 · abre no campo do documento
   if(t && !t.value) { t.value = PEDIR_IA_TEXTO[acao]||""; t.setSelectionRange(t.value.length, t.value.length); }
 }
 // F1114 · Corrigir a ficha: pedido em uma frase, a IA (caso_claude, corrigir) devolve ações fechadas; confirma, grava, anota e oferece Desfazer

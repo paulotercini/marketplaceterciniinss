@@ -88,7 +88,8 @@ const SUPA = "https://ficticio.supabase.co";
     };
     indicarIaZap();
     await enviarIndicacaoZap();
-    out.semData = !chamadas.some(x => /zap_assistente/.test(x)) && /Informe a data/.test(document.getElementById("aviso").textContent);
+    out.semData = !chamadas.some(x => /zap_assistente/.test(x)) && /Informe a data/.test(document.getElementById("aviso").textContent) && /Informe a data/.test(document.getElementById("ia-indica-and").textContent)
+      && !document.getElementById("ia-indica-env").disabled && document.activeElement.id === "ia-c-data";
     document.getElementById("ia-c-data").value = "2027-01-12";
     document.getElementById("ia-c-hora").value = "09:30";
     document.getElementById("ia-c-local").value = "agência do INSS";
@@ -98,6 +99,17 @@ const SUPA = "https://ficticio.supabase.co";
     out.campos = pedido.campos && pedido.campos.tipo === "data_ato" && pedido.campos.data === "2027-01-12" && pedido.campos.caso_id === k.id;
     out.direto = chamadas.some(x => /POST \/rest\/v1\/zap_mensagens .*"por_bot":true/.test(x));
     out.semFatoComChaveDesligada = !chamadas.some(x => /POST \/rest\/v1\/andamentos/.test(x));
+    out.advogado = pedido.advogado === profDoColab(advogadoDoCliente(c.id)[0]);
+    // F1523 · documento no texto, no campo ou nos dois: um pedido só, sem repetir; nada preenchido, o impedimento fica na caixa
+    const docs = async (doc, livre) => { chamadas.length = 0; indicarIaZap(); document.getElementById("ia-indica-tipo").value = "documento"; trocarTipoIndicar();
+      document.getElementById("ia-c-doc").value = doc; document.getElementById("ia-indica").value = livre; await enviarIndicacaoZap();
+      return JSON.parse((chamadas.find(x => /zap_assistente/.test(x)) || "x {}").replace(/^[^{]*/, "")).texto || document.getElementById("ia-indica-and").textContent; };
+    out.docs = [await docs("", "Pedir ao cliente o documento: RG. Levar no escritório"), await docs("RG", "Pedir ao cliente o documento: RG. Levar no escritório"),
+      await docs("RG", "Levar no escritório"), await docs("RG", ""), await docs("", "")]; fecharCaixa();
+    // a recusa do servidor aparece em português, sem o JSON
+    const antes = window.api; window.api = async () => { throw new Error('422: {"erro":"a IA acrescentou 663, que a indicação não traz; nada foi enviado","sobram":["663"]}'); };
+    indicarIaZap(); document.getElementById("ia-indica-tipo").value = "outro"; trocarTipoIndicar(); document.getElementById("ia-indica").value = "texto de teste"; await enviarIndicacaoZap();
+    out.recusa = document.getElementById("ia-indica-and").textContent; limparRascunho("ia:" + conv.id); fecharCaixa(); window.api = antes;
     // chave ligada: o fato vai ao caso, com origem indicar e validade, e entra no Histórico
     D.config.set("zap_fato_aprendido", "sim"); chamadas.length = 0;
     indicarIaZap(); document.getElementById("ia-c-data").value = "2027-01-12";
@@ -136,6 +148,10 @@ const SUPA = "https://ficticio.supabase.co";
   conf("Ver antes desmarcado para advogado e administrador", !r.verAdvogado && !r.verAdmin);
   conf("administrador vendo como recepção: Ver antes marcado", r.verAdminComoRecepcao);
   conf("sem a data, nada vai à IA", r.semData);
+  const pd = "Pedir ao cliente o documento: RG.";
+  conf("documento no campo, no texto ou nos dois vira um pedido só", JSON.stringify(r.docs) === JSON.stringify([pd + " Levar no escritório", pd + " Levar no escritório", pd + " Levar no escritório", pd, "Informe o documento. Nada foi enviado."]));
+  conf("recusa do servidor em português, sem JSON", r.recusa === "A IA não redigiu: a IA acrescentou 663, que a indicação não traz; nada foi enviado. O texto continua na caixa.");
+  conf("o advogado responsável vai ao servidor", r.advogado);
   conf("os campos montam o texto indicado", /^Informar a data da perícia: 12\/01\/2027, às 09:30, local: agência do INSS\.$/.test(r.texto || ""));
   conf("os campos vão ao servidor com o caso", r.campos);
   conf("envio direto sem fato com a chave desligada", r.direto && r.semFatoComChaveDesligada);

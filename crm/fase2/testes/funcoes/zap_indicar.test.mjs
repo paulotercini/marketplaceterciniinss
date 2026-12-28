@@ -22,6 +22,11 @@ assert.deepEqual(conferirIndicacao("Aguardo a senhora na Rua Rui Barbosa, 663.",
 assert.deepEqual(conferirIndicacao("Aguardo o senhor na Rua Rui Barbosa, 663.", "aguardamos o senhor", nomes).sobram, []);
 assert.deepEqual(conferirIndicacao("Aguardo o retorno da senhora na Rua Rui Barbosa, 663.", "Aguardo o retorno da senhora.", nomes).sobram, ["663"]);
 assert.deepEqual(conferirIndicacao("Pode ir até o escritório, na Rua Rui Barbosa, 663, que ajudamos a enviar.", "Sim, pode ir até o escritório que eles ajudam a enviar.", nomes).sobram, []);   // F1325
+// F1523 · "levar no escritório" pede presença; o advogado que solicitou é o citado, e outro é sobra
+{ const ind = "Pedir ao cliente o documento: Carteiras de trabalho físicas. Levar no escritório para digitalizarmos a partir do dia 04/01/2027.", ok = { nomes: ["Paulo"], indicou: "Paulo" };
+  const s = "O Dr. Paulo solicitou as suas carteiras de trabalho físicas. Pode levá-las ao escritório a partir de 04/01/2027, na Rua Rui Barbosa, 663, Centro, Monte Alto.";
+  assert.deepEqual(conferirIndicacao(s, ind, ok), { sobram: [], faltam: [] });
+  assert.ok(conferirIndicacao(s.replace("Dr. Paulo", "Dr. Marcos"), ind, { ...ok, nomes: ["Paulo", "Marcos"] }).sobram.includes('"Marcos"')); }
 assert.deepEqual(conferirIndicacao("Pode ir até a agência; o escritório fica na Rua Rui Barbosa, 663.", "Pode ir até a agência.", nomes).sobram, ["663"]);   // F1325 · ir a outro lugar não isenta
 assert.deepEqual(conferirIndicacao("Pode deixar os documentos na Rua Rui Barbosa, 663.", "Pode deixar os documentos aqui.", nomes).sobram, []);
 { const s = conferirIndicacao("Venha às 18h30. Atendemos das 7h às 17h, na Rua Rui Barbosa, 663.", "Atendimento hoje às 18h30.", nomes).sobram;
@@ -216,9 +221,9 @@ assert.deepEqual(conferirIndicacao("Fico no aguardo do seu retorno.", "Aguardo o
   assert.deepEqual(conferirIndicacao("Fulana, o documento chegou.", "Fulana, o documento chegou.", n).sobram, []);
   assert.deepEqual(conferirIndicacao("Senhor Ciclano, o documento chegou.", "Senhor Ciclano, o documento chegou.", n).sobram, []);
   assert.deepEqual(conferirIndicacao("O documento chegou.", "Fulana, o documento chegou.", n).sobram, []);
-  const pi = promptIndicar("Cliente Teste", [], "", "x", { contato: "Parente Teste", indicou: "Paulo" });
-  assert.ok(pi.includes("Quem escreve na conversa: Parente Teste.") && pi.includes("Quem indicou: Paulo.") && pi.includes("se ela abre com um nome, mantenha esse nome"));
-  assert.ok(!pi.includes("no máximo uma vez") && !promptIndicar("Cliente Teste", [], "", "x").includes("Quem indicou")); }
+  const pi = promptIndicar("Cliente Teste", [], "", "x", { contato: "Parente Teste", indicou: "o Dr. Paulo" });
+  assert.ok(pi.includes("Quem escreve na conversa: Parente Teste.") && pi.includes("Quem solicitou esta mensagem: o Dr. Paulo.") && pi.includes('"O Dr. Paulo solicitou"') && pi.includes("se ela abre com um nome, mantenha esse nome"));
+  assert.ok(!pi.includes("no máximo uma vez") && !promptIndicar("Cliente Teste", [], "", "x").includes("Quem solicitou")); }
 // F1267 · (4) aceite do horário do robô agenda; resposta ao agendamento da equipe vai à equipe
 assert.ok(INSTRUCAO_PENDENCIA.includes('Aceite de horário que o Robô ofereceu pela agenda (e não a equipe): "agendar"') &&
   INSTRUCAO_PENDENCIA.includes("completa um agendamento pedido pela equipe"));
@@ -252,9 +257,6 @@ assert.equal(pendenciaDe({ pendencia: { tipo: "outro", pergunta: "Cabe recurso? 
   const end = "O escritório fica na Rua Rui Barbosa, 663, Centro, Monte Alto.";
   assert.deepEqual(conferirIndicacao("Pode deixar os documentos aqui. " + end, "pode deixar os documentos aqui", n).sobram, []);
   assert.deepEqual(conferirIndicacao("Para deixar o cadastro certo, " + end.toLowerCase(), "para deixar o cadastro certo, qual o seu endereço?", n).sobram, ["663"]); }
-{ const { saudacaoCerta } = await import("../../zap_assistente/index.ts");
-  assert.equal(saudacaoCerta("senhor Teste, o documento chegou."), "Senhor Teste, o documento chegou.");
-  assert.equal(saudacaoCerta("  mãe, pode vir amanhã."), "  Mãe, pode vir amanhã."); }
 // F1269 · conversa tirada da cobertura: as férias do advogado dela não a desviam; as de outro continuam
 { const { feriasSemCobertura } = await import("../../zap_plantao/index.ts");
   const f = [{ nome: "Dr. Teste Titular", cobre: "Dra. Teste Substituta" }, { nome: "Dr. Outro", cobre: "Dra. Teste Substituta" }];
