@@ -40,6 +40,13 @@ update casos set todo_prazo = pg_temp.dia(9) where id = pg_temp.i('k2');
 insert into t_res select 'a data que o CRM já trocou e o To Do ainda não recebeu não conta', (select count(*) = 0 from todo_vira_tarefa(pg_temp.i('k2'), pg_temp.dia(9)));
 update casos set prazo = null, ronda = jsonb_build_object('despacho', jsonb_build_object('prazo', null, 'concluido', true)) where id = pg_temp.i('k2');
 insert into t_res select 'nem a que o CRM já concluiu', (select count(*) = 0 from todo_vira_tarefa(pg_temp.i('k2'), pg_temp.dia(9)));
+update casos set prazo = pg_temp.dia(-1), ronda = jsonb_build_object('despacho', jsonb_build_object('prazo', pg_temp.dia(-1), 'todo', pg_temp.dia(-2))) where id = pg_temp.i('k2');
+create or replace function public.sou_ativo() returns boolean language sql stable as 'select false';
+insert into t_res select 'despacho já levado: a data própria do To Do vira tarefa, também pela ponte', (select count(*) = 1 from todo_vira_tarefa(pg_temp.i('k2'), pg_temp.dia(9)));
+create or replace function auth.role() returns text language sql as 'select ''authenticated''::text';
+insert into t_res select 'quem não é da equipe não cria nada', (select count(*) = 0 from todo_vira_tarefa(pg_temp.i('k3'), pg_temp.dia(5)));
+create or replace function auth.role() returns text language sql as 'select ''service_role''::text';
+create or replace function public.sou_ativo() returns boolean language sql stable as 'select true';
 insert into t_res select 'o encerrado não ganha tarefa', (select count(*) = 0 from todo_vira_tarefa(pg_temp.i('k4'), pg_temp.dia(5)));
 
 -- a mudança da data: gatilho ligado à função, como em produção

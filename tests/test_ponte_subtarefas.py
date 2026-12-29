@@ -64,6 +64,25 @@ def test_remarcadas_leva_data_do_crm_ao_todo(monkeypatch):
     assert origens == [("/rest/v1/casos?id=eq.c1", "ponte")]   # F1338 · apenas a data calculada leva o cabeçalho
 
 
+def test_guardar_data_do_todo(monkeypatch):
+    # F1564 · a data que está apenas no To Do vira tarefa antes de dar lugar à de outra
+    chamadas, est = [], {"tarefas": [], "chave": "1"}
+
+    def rest(metodo, caminho, corpo=None, prefer=None, origem=None):
+        chamadas.append((metodo, caminho, corpo))
+        return [{"id": "t"}] if metodo == "POST" else [{"valor": est["chave"]}] if "config_app" in caminho else est["tarefas"]
+    monkeypatch.setattr(p, "_rest", rest)
+    k = {"id": "c1", "prazo": "2027-01-10", "todo_prazo": "2027-01-10"}
+    assert p.guardar_data_do_todo(k, "2026-12-30") is True
+    assert chamadas[-1] == ("POST", "/rest/v1/rpc/todo_vira_tarefa", {"p_caso": "c1", "p_data": "2027-01-10"})
+    assert not p.guardar_data_do_todo({**k, "prazo": "2027-01-05"}, "2026-12-30")   # trocada no CRM
+    assert not p.guardar_data_do_todo(k, "2027-01-11")                               # vencida
+    est["chave"] = "0"
+    assert not p.guardar_data_do_todo(k, "2026-12-30")
+    est.update(chave="1", tarefas=[{"id": "t"}])                                     # já é, ou já foi, tarefa
+    assert not p.guardar_data_do_todo(k, "2026-12-30")
+
+
 def test_prazos_do_crm(monkeypatch):
     chamadas = []
     casos = [{"id": "c1", "prazo": "2026-12-17", "todo_prazo": "2026-12-14", "todo_task_id": "T", "origem_lista": "L"},

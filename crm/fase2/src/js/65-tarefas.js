@@ -83,12 +83,12 @@ async function tmVira(k, data){
   const ls = await api(`/rest/v1/rpc/todo_vira_tarefa`, {method:"POST", body:JSON.stringify({p_caso:k.id, p_data:data})}) || [], ids = new Set(ls.map(x=>x.id));
   D.tarefasPorCaso.set(k.id, (D.tarefasPorCaso.get(k.id)||[]).filter(x=>!ids.has(x.id))); ls.forEach(tarefaNaMemoria);
 }
-// guarda = antes de outra tarefa: a data que já foi concluída como tarefa não volta
+// guarda = antes de outra tarefa: a data que já foi concluída como tarefa não volta, salvo se o caso está nela de novo
 async function tmDoTodo(k, guarda){
   const [c] = await api(`/rest/v1/casos?id=eq.${k.id}&select=prazo,todo_prazo,ronda`) || [];   // a ponte pode ter mudado a data com a tela aberta
   const mudou = c && ["prazo", "todo_prazo"].some(x=>(c[x]||null)!==(k[x]||null)); if(c) Object.assign(k, c); if(mudou || !_TQ.has(k.id)) await tqCarregar(k);
   const ts = anTarefas(k), t = ts.find(x=>x.todo && !x.feita && x.prazo); if(!t) return null;
-  if(guarda && ts.some(x=>x.feita && x.r.caminho==="virada_todo" && x.r.todo_lembrar===t.prazo)) return null;
+  if(guarda && k.prazo!==t.prazo && ts.some(x=>x.feita && x.r.caminho==="virada_todo" && x.r.todo_lembrar===t.prazo)) return null;
   await tmVira(k, t.prazo); await tqCarregar(k);
   const n = anTarefas(k).find(x=>!x.feita && !x.todo && !x.fatal && x.prazo===t.prazo) || null; if(n) tmIdTroca(t.id, n.id);
   return n;
@@ -112,7 +112,8 @@ async function tmSegueTodo(k, velhas, fatal){
   const [c] = await api(`/rest/v1/casos?id=eq.${k.id}&select=prazo,todo_prazo,ronda`) || []; if(!c) return null;   // a ponte pode ter mudado a data com a tela aberta
   Object.assign(k, c);
   if(velhas ? !k.prazo || !velhas.includes(k.prazo) || !prazoEhRetorno(k) : !!k.prazo) return null;
-  if(fatal && k.todo_prazo && k.todo_prazo>=hoje() && k.todo_prazo!==fatal) await tmVira(k, k.todo_prazo);   // ao lado do prazo fatal, o To Do tinha a própria data
+  if(fatal && k.todo_prazo && k.todo_prazo>=hoje() && k.todo_prazo!==fatal   // ao lado do prazo fatal, o To Do tinha a própria data; a que já foi tarefa (concluída ou com outra data) não volta
+    && !(await api(`/rest/v1/andamento_tarefas?caso_id=eq.${k.id}&titulo=is.null&or=(lembrar_em.eq.${k.todo_prazo},todo_lembrar.eq.${k.todo_prazo})&select=id&limit=1`) || []).length) await tmVira(k, k.todo_prazo);
   const p = await tmProxima(k); if(p===k.prazo || (!p && !velhas)) return null;
   const antes = {prazo:k.prazo||null, ronda:k.ronda||{}}, eraT = k.todo_prazo, vai = tmDespacho(k, p);
   await patchCaso(k.id, vai); Object.assign(k, vai, {todo_prazo:p});

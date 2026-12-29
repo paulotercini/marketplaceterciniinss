@@ -2992,8 +2992,10 @@ o cartão da tarefa, as várias tarefas por caso, a contagem do painel e a ajuda
 - Também passam a levar a tarefa que veio do To Do, ainda na transição: passar o caso a outra pessoa, Concluir por hoje, Nada de novo, Reabrir,
   Dar seguimento com prazo fatal e a rodada nova da tarefa que se repete. Reagendar em lote e as telas antigas seguem a regra de antes (F1222).
 - Ponte (`migrar.py`, `datas_mudadas_no_todo`): com a chave ligada, a data que o próprio CRM levou ao To Do não conclui nem move outras tarefas.
-- Limite até 03/01: o To Do, o Meu Dia e o Planejado apresentam uma data por caso, a mais próxima; as demais ficam na ficha e no painel.
-- Testes: `f1564.js` (tela, com e sem a chave), `colab_f1564_anotar_novo.sql` (banco) e `test_datas_mudadas_no_todo` (ponte).
+- Data apagada no To Do: conclui a tarefa daquela data, e a próxima aberta do caso passa a ser a do To Do. O prazo fatal só sai pela própria data.
+- `ponte_subtarefas.py` (`guardar_data_do_todo`): a tarefa criada fora do Anotar (perícia, desfecho, conector) também não apaga a data do To Do.
+- Limite até 03/01: o To Do apresenta uma data por caso, a mais próxima. O Planejado, o Meu Dia, a ficha e o painel trazem cada tarefa na sua data.
+- Testes: `f1564.js` (tela, com e sem a chave), `colab_f1564_anotar_novo.sql` (banco) `test_datas_mudadas_no_todo`, `test_levar_datas_do_todo` e `test_guardar_data_do_todo` (ponte).
 
 ## F1563 · Lista de espera exige o nome completo (29.12.2026) · v17.58
 

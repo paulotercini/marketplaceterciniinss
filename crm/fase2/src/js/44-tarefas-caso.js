@@ -238,7 +238,8 @@ async function tqConcluir(casoId, id, feita, jaAnotou, pronto){
         await concluirDeVez(alvo, pronto && pronto.dito || ""); if(k) await tqCarregar(k); }finally{ _tqConcluindo.delete(r.id); }   // a trava fica até a linha ser redesenhada
       if(clienteAberto) repintarFicha(); else if(document.querySelector(".md-lista")) render(); return; }
     await grava(feita ? new Date().toISOString() : null);
-    if(volta) await tmSegueTodo(k, k.prazo ? [k.prazo] : null).catch(()=>null);
+    // a data que não é de tarefa nenhuma (o Adiar) permanece
+    if(volta && (!k.prazo || anTarefas(k).some(x=>!x.feita && !x.todo && x.prazo===k.prazo))) await tmSegueTodo(k, k.prazo ? [k.prazo] : null).catch(()=>null);
     const extra = passo ? await tqGravarPasso(k, r, passo) : {desfaz:[], msg:""};
     if(passo && passo.desfaz) extra.desfaz.push(...passo.desfaz);   // F1557 · a resposta gravada antes de concluir sai no mesmo Desfazer
     // F1347 · o núcleo que o círculo do Meu Dia tinha (concluirDeVez): sem resultado escrito, o ✔ do que foi feito vai ao To Do;

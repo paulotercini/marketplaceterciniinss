@@ -47791,7 +47791,8 @@ const prazoEhRetorno = k => !!(k && k.prazo && (k.todo_prazo===k.prazo || listaD
 // para quem cuida do caso. Quem recebeu a tarefa sem cuidar do caso continua a vê-la
 const igualDoPrazo = (k, d) => !d ? "" : recorrerAte(k)===d ? "rec" : exigAberta(k) && k.exigencia_prazo===d ? "exig"
   : (PZ_SO_TODO ? [] : k.prazos_tribunal||[]).some(p=>p.fim===d && dataDoPrazo(p) && !atoFavoravelDoPrazo(k, p) && !respostaAoPrazo(k, p)) ? "trib" : "";
-const viradaIgual = (k, t) => (emTransicaoTodo() && !modeloTf()) || t.caminho!=="virada_todo" || t.natureza==="fatal" || !donosDoCaso(k).includes(t.colaborador_id) ? "" : igualDoPrazo(k, t.lembrar_em);
+// F1564 · com o To Do em uso, as listas só trazem o prazo que é a data do To Do: fora dela, a tarefa não se esconde
+const viradaIgual = (k, t) => (emTransicaoTodo() && !(modeloTf() && t.lembrar_em===k.prazo && prazoDoTodo(k))) || t.caminho!=="virada_todo" || t.natureza==="fatal" || !donosDoCaso(k).includes(t.colaborador_id) ? "" : igualDoPrazo(k, t.lembrar_em);
 // F1560 · depois da chave, a data do caso é a mais próxima entre a dele e as das tarefas abertas
 const dataDoCaso = k => emTransicaoTodo() ? k.prazo : [k.prazo, ...(D.tarefasPorCaso.get(k.id)||[]).map(t=>t.concluida_em ? "" : t.lembrar_em)].filter(Boolean).sort()[0] || null;
 const pedidoDecidido = k => !!(k.resultado || (k.decisao_em && (!k.der || k.decisao_em >= k.der)) || k.dib
@@ -70875,7 +70876,8 @@ async function tqConcluir(casoId, id, feita, jaAnotou, pronto){
         await concluirDeVez(alvo, pronto && pronto.dito || ""); if(k) await tqCarregar(k); }finally{ _tqConcluindo.delete(r.id); }   // a trava fica até a linha ser redesenhada
       if(clienteAberto) repintarFicha(); else if(document.querySelector(".md-lista")) render(); return; }
     await grava(feita ? new Date().toISOString() : null);
-    if(volta) await tmSegueTodo(k, k.prazo ? [k.prazo] : null).catch(()=>null);
+    // a data que não é de tarefa nenhuma (o Adiar) permanece
+    if(volta && (!k.prazo || anTarefas(k).some(x=>!x.feita && !x.todo && x.prazo===k.prazo))) await tmSegueTodo(k, k.prazo ? [k.prazo] : null).catch(()=>null);
     const extra = passo ? await tqGravarPasso(k, r, passo) : {desfaz:[], msg:""};
     if(passo && passo.desfaz) extra.desfaz.push(...passo.desfaz);   // F1557 · a resposta gravada antes de concluir sai no mesmo Desfazer
     // F1347 · o núcleo que o círculo do Meu Dia tinha (concluirDeVez): sem resultado escrito, o ✔ do que foi feito vai ao To Do;
@@ -74825,12 +74827,12 @@ async function tmVira(k, data){
   const ls = await api(`/rest/v1/rpc/todo_vira_tarefa`, {method:"POST", body:JSON.stringify({p_caso:k.id, p_data:data})}) || [], ids = new Set(ls.map(x=>x.id));
   D.tarefasPorCaso.set(k.id, (D.tarefasPorCaso.get(k.id)||[]).filter(x=>!ids.has(x.id))); ls.forEach(tarefaNaMemoria);
 }
-// guarda = antes de outra tarefa: a data que já foi concluída como tarefa não volta
+// guarda = antes de outra tarefa: a data que já foi concluída como tarefa não volta, salvo se o caso está nela de novo
 async function tmDoTodo(k, guarda){
   const [c] = await api(`/rest/v1/casos?id=eq.${k.id}&select=prazo,todo_prazo,ronda`) || [];   // a ponte pode ter mudado a data com a tela aberta
   const mudou = c && ["prazo", "todo_prazo"].some(x=>(c[x]||null)!==(k[x]||null)); if(c) Object.assign(k, c); if(mudou || !_TQ.has(k.id)) await tqCarregar(k);
   const ts = anTarefas(k), t = ts.find(x=>x.todo && !x.feita && x.prazo); if(!t) return null;
-  if(guarda && ts.some(x=>x.feita && x.r.caminho==="virada_todo" && x.r.todo_lembrar===t.prazo)) return null;
+  if(guarda && k.prazo!==t.prazo && ts.some(x=>x.feita && x.r.caminho==="virada_todo" && x.r.todo_lembrar===t.prazo)) return null;
   await tmVira(k, t.prazo); await tqCarregar(k);
   const n = anTarefas(k).find(x=>!x.feita && !x.todo && !x.fatal && x.prazo===t.prazo) || null; if(n) tmIdTroca(t.id, n.id);
   return n;
@@ -74854,7 +74856,8 @@ async function tmSegueTodo(k, velhas, fatal){
   const [c] = await api(`/rest/v1/casos?id=eq.${k.id}&select=prazo,todo_prazo,ronda`) || []; if(!c) return null;   // a ponte pode ter mudado a data com a tela aberta
   Object.assign(k, c);
   if(velhas ? !k.prazo || !velhas.includes(k.prazo) || !prazoEhRetorno(k) : !!k.prazo) return null;
-  if(fatal && k.todo_prazo && k.todo_prazo>=hoje() && k.todo_prazo!==fatal) await tmVira(k, k.todo_prazo);   // ao lado do prazo fatal, o To Do tinha a própria data
+  if(fatal && k.todo_prazo && k.todo_prazo>=hoje() && k.todo_prazo!==fatal   // ao lado do prazo fatal, o To Do tinha a própria data; a que já foi tarefa (concluída ou com outra data) não volta
+    && !(await api(`/rest/v1/andamento_tarefas?caso_id=eq.${k.id}&titulo=is.null&or=(lembrar_em.eq.${k.todo_prazo},todo_lembrar.eq.${k.todo_prazo})&select=id&limit=1`) || []).length) await tmVira(k, k.todo_prazo);
   const p = await tmProxima(k); if(p===k.prazo || (!p && !velhas)) return null;
   const antes = {prazo:k.prazo||null, ronda:k.ronda||{}}, eraT = k.todo_prazo, vai = tmDespacho(k, p);
   await patchCaso(k.id, vai); Object.assign(k, vai, {todo_prazo:p});

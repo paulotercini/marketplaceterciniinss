@@ -57,11 +57,12 @@ language plpgsql security invoker set search_path to 'public' as $$
 declare
   k casos%rowtype; v_quem uuid[]; v_lista text; v_and uuid; v_raiz uuid; v_pai uuid; q uuid;
 begin
-  if not sou_ativo() or p_data is null then return; end if;
+  if not (sou_ativo() or auth.role() = 'service_role') or p_data is null then return; end if;   -- a ponte também chama
   select * into k from casos where id = p_caso and fase <> 'encerrado' and excluido is null for update;   -- dois cliques ao mesmo tempo: um por vez
   -- a data do To Do que o CRM já trocou ou concluiu, e a ponte ainda não levou, não conta
   if k.id is null or (k.prazo is distinct from p_data and (k.todo_prazo is distinct from p_data
-    or (jsonb_typeof(k.ronda->'despacho') = 'object' and k.ronda->'despacho'->>'prazo' is not distinct from k.prazo::text))) then return; end if;
+    or (jsonb_typeof(k.ronda->'despacho') = 'object' and k.ronda->'despacho'->>'prazo' is not distinct from k.prazo::text
+      and (k.prazo is null or k.ronda->'despacho'->>'todo' is null)))) then return; end if;
   if exists (select 1 from andamento_tarefas t where t.caso_id = k.id and t.concluida_em is null and t.natureza <> 'fatal' and t.lembrar_em = p_data) then return; end if;
 
   select coalesce(array_agg(a.colaborador_id order by a.colaborador_id), '{}') into v_quem
@@ -94,4 +95,4 @@ begin
   end loop;
 end $$;
 revoke all on function public.todo_vira_tarefa(uuid, date) from public, anon;
-grant execute on function public.todo_vira_tarefa(uuid, date) to authenticated;
+grant execute on function public.todo_vira_tarefa(uuid, date) to authenticated, service_role;
