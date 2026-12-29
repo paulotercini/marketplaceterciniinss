@@ -629,13 +629,15 @@ async function api(caminho, opcoes={}, tentativa=0){
 // montarSidebar()/render() por conta própria, e as que esqueciam deixavam o contador e a lista com o valor velho até a
 // troca de tela (ex.: concluir a tarefa solta pelo painel). Depois de qualquer gravação, uma passada só, 400 ms depois
 // (quem gravou já atualizou o D): o menu se refaz e, sem ficha nem janela aberta e sem campo em edição na lista, a lista
-// se repinta na mesma rolagem. Com a ficha aberta, a ficha já repinta a lista ao lado (F1540).
+// se repinta na mesma rolagem. Com a ficha aberta, a ficha já repinta a lista ao lado (F1540). Vale para as listas que se
+// montam do D; WhatsApp, sugestões, agenda e configurações leem o banco e repintam sozinhos (repintar por cima perdia o que se fazia ali).
+const VISAO_DO_D = /^(fase:|meudia$|importante$|minhas$|particulares$|planejado$|clientes$|vendas$|insumos$|semtodo$|recebimentos$)/;
 let _aposGravarT = 0;
 function aposGravar(){
   clearTimeout(_aposGravarT);
   _aposGravarT = setTimeout(()=>{
     try{ if(eu && typeof montarSidebar==="function") montarSidebar(); }catch(e){ console.warn("[após gravar] menu", e); }
-    if(clienteAberto || (typeof modalAberto==="function" && modalAberto()) || typeof listaAoLado!=="function") return;
+    if(clienteAberto || !VISAO_DO_D.test(visao) || (typeof modalAberto==="function" && modalAberto()) || typeof listaAoLado!=="function") return;
     const a = document.activeElement;
     if(a && a.closest && a.closest(".meio") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;   // quem está escrevendo não perde o campo
     listaAoLado();
