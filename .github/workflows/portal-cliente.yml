@@ -10,7 +10,7 @@ on:
         type: boolean
         default: false
       escritorio:
-        description: Gravar também as fichas dos clientes da lista Escritório (cria fichas novas)
+        description: Criar também a ficha dos clientes da lista Escritório que não têm uma
         type: boolean
         default: false
 
@@ -42,7 +42,8 @@ jobs:
       - name: Fichas das listas processuais
         run: python build_portal_listas.py $MODO
       - name: Fichas do Escritório
-        if: inputs.escritorio || !inputs.publicar
+        env:
+          ESCRITORIO_NOVAS: ${{ inputs.escritorio }}
         run: python build_portal_escritorio.py $MODO
       - name: Publica
         if: inputs.publicar

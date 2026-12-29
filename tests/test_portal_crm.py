@@ -176,6 +176,17 @@ def test_caso_que_voltou_ao_escritorio_nao_deixa_o_inss_na_ficha(banco, pasta, m
     assert "processo que sai da ficha: 1" in fora and "(não tocadas): 0" in fora
 
 
+def test_ficha_nova_do_escritorio_depende_de_autorizacao(banco, pasta, monkeypatch, capsys):
+    """Sem ESCRITORIO_NOVAS a ficha existente é completada (teste acima), e nenhuma é criada."""
+    banco([_cli("c1")], [_caso("k1", fase="escritorio")])
+    monkeypatch.setattr(sys, "argv", ["x"])
+    bl.main(); esc.main()
+    assert _ficha(pasta) is None and "1 fichas novas (não criadas)" in capsys.readouterr().out
+    monkeypatch.setenv("ESCRITORIO_NOVAS", "true")
+    esc.main()
+    assert [p["lista"] for p in _ficha(pasta)["processos"]] == ["🙋 Escritório"]
+
+
 def test_escritorio_atualiza_a_etapa_ja_publicada(banco, pasta, monkeypatch):
     h, chave = pc.derivar(CPF, "01021960", "00" * 16, 1000)
     velho = {"lista": "🙋 Escritório", "status": "Em atendimento", "etapa": "Em atendimento", "origem": "auto"}

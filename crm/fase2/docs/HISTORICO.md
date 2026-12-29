@@ -2974,6 +2974,7 @@ As fichas do portal eram montadas à mão, a partir do To Do, que deixa de alime
 - "Aguardando decisão" sai apenas com etapa declarada anterior a ela ou com o pedido ou recurso na nota mais recente (`localizacao_for`).
 - Data e hora de perícia vêm apenas do evento ligado, agendado e não remarcado, e vão no quadro do alto da ficha (`proximo_evento`).
 - Processo automático de lista sem caso aberto sai da ficha; o curado permanece. Ficha de quem não tem caso aberto não é tocada.
+- Workflow manual `portal-cliente.yml`: desmarcado, apenas confere e conta; com `publicar`, grava e publica o site. O cliente da lista Escritório que ainda não tem ficha só a recebe com `escritorio`; a etapa do Escritório roda sempre, porque completa a ficha do caso que voltou a essa lista.
 - Workflow manual `portal-cliente.yml`: desmarcado, apenas confere e conta; com `publicar`, grava e publica o site.
 
 ## F1562 · O botão Oferecer da lista de espera envia a mensagem (29.12.2026) · v17.57
@@ -2985,4 +2986,3 @@ O botão registrava a oferta e abria a conversa com o texto pronto; quem não o 
 - `vagaLivre` (zap_plantao) procura no dia da vaga, e não nos próximos 15 dias: o aceite de data mais distante recebia "horário preenchido".
 - Celular: texto na linha inteira e botões abaixo, na Lista de espera e em Atendimento 2027; os botões flutuantes se recolhem no ⋯ também na Agenda.
 - Provas: `testes/zap_f1562.sql`, `testes/cadastro/f456.js`.
-- Workflow manual `portal-cliente.yml`: desmarcado, apenas confere e conta; com `publicar`, grava e publica o site. As fichas da lista Escritório, que podem ser novas, dependem também de `escritorio`.
