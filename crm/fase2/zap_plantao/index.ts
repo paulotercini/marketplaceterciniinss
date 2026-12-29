@@ -2056,7 +2056,7 @@ export function promptRespostaEspera(rotuloVaga: string, texto: string) {
 }
 
 async function vagaLivre(chamar: typeof agenda, prof: string, data: string, eventoId: string): Promise<VagaEspera | null> {
-  const d = await chamar("disponibilidade", { profissional: prof, dias: 15 });
+  const d = await chamar("disponibilidade", { profissional: prof, desde: data, dias: 1 });   // F1562: a vaga pode estar além dos 15 dias
   const dia = (d.dias || []).find((z: any) => z.data === data && !z.bloqueado);
   for (const t of ["001", "002"]) for (const v of dia?.livres?.[t] || [])
     if (v.eventoId === eventoId) return { prof, data, inicio: v.inicio, tipo: t, tipoFixo: v.tipoFixo, eventoId };
