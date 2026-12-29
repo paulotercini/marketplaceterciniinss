@@ -940,3 +940,18 @@ def test_a_conferencia_diz_por_que_o_marco_sai():
     assert motivo("Benefício concedido. Era engano") == "outra oração da nota é desconhecida"
     assert motivo("Verificar se o benefício foi concedido") == "a nota não abre pelo fato"
     assert motivo("Benefício concedido", dia="2026-12-01") == "sem nota do dia no CRM"
+
+
+def test_a_copia_do_e_recursos_da_a_data_da_distribuicao():
+    def linha(nota):
+        return [(e["tipo"], e["data"]) for e in build_timeline(f"28.12.2026: {nota}", C)]
+    certo = [("Processo distribuído ao relator", "2026-12-22")]
+    assert linha("Distribuído ao Conselheiro Relator - Conselheiro: Fulano de Tal 22/12/2026 10:15:00") == certo
+    assert linha("Distribuído ao Conselheiro Relator - Fulano de Tal 22/12/2026 10:15:00") == certo
+    assert linha("Distribuído ao Conselheiro Relator - depois foi retirado de pauta") == []
+
+
+def test_a_nova_acao_e_o_passo_seguinte_da_negativa():
+    assert build_timeline("28.12.2026: Benefício indeferido. Iremos ajuizar novo processo.", I)
+    assert build_timeline("28.12.2026: Benefício indeferido. Fazer recurso administrativo ou MS.", I)
+    assert not build_timeline("28.12.2026: Benefício concedido. Iremos ajuizar novo processo.", I)

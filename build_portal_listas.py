@@ -83,6 +83,8 @@ def _oracoes(texto):
     t = re.sub(r"\((b ?#)\)", r"\1", t)       # "Auxílio-doença (B31) concedido"
     t = re.sub(r"[-_]{3,}(?:\s*historico:)?", ". ", t)
     t = re.sub(r"^(?:protocolo|nb) #\s*[-–—.,:]\s*(?=\w)", "", t)
+    # cópia do e-Recursos: "Distribuído ao Conselheiro Relator - Conselheiro: <nome> <data> <hora>"
+    t = re.sub(r"(?<=conselheiro relator) - (?:conselheir[oa]: )?[a-z' ]{5,80}(?= # #)", ".", t)
     partes = re.split(r"[.;,:()!]|\s[-–—]\s", t)
     return [o.strip() for o in partes if o.strip()] or [""]
 
@@ -134,8 +136,8 @@ _DADO = re.compile(r"(?:com )?(?:a )?(?:data (?:de|da) )?(?:cessacao|dcb|dib|dip
                    r"(?:rmi|valor|renda mensal)(?: (?:de|e))? ?(?:r\$ ?)?#|r\$ ?#|dib(?: em)? # e dcb(?: em)? #|de # a #|(?:(?:beneficio )?(?:concedid|mantid|prorrogad)[oa] )?ate(?: o)?(?: dia)? #|"
                    r"previsao de pagamento(?: (?:em|dia|e|#|de|ate|[a-z]+(?=$)))+|(?:podera|pode) ser solicitado novo beneficio (?:em|a partir de) #")
 # depois da negativa, o recurso ou a ação é o passo seguinte, e não o desmentido
-_RECORRER = re.compile(r"(?:vamos )?(?:protocolar|interpor|ajuizar|entrar com|fazer|preparar) (?:o |a )?(?:recurso(?: administrativo| ordinario|"
-                       r" especial| inominado| a junta)?|acao(?: judicial)?|ms|mandado de seguranca|(?:peticao )?inicial(?: no jef)?)|judicializar|"
+_RECORRER = re.compile(r"(?:(?:vamos|iremos) )?(?:protocolar|interpor|ajuizar|entrar com|fazer|preparar) (?:o |a )?(?:recurso(?: administrativo| ordinario|"
+                       r" especial| inominado| a junta)?(?: ou ms)?|acao(?: judicial)?|novo processo|ms|mandado de seguranca|(?:peticao )?inicial(?: no jef)?)|judicializar|"
                        r"(?:ver|verificar|analisar) (?:o )?(?:motivo|caso|se cabe (?:recurso|acao))")
 _NEGOU = re.compile(r"\b(?:indeferi[du]|negad|negou|improvid|desprovid|nao (?:foi )?provid)")
 # decidido o pedido, esperar a decisão ou fazer o pedido mostra que ela não veio; nem há concessão depois da negativa
