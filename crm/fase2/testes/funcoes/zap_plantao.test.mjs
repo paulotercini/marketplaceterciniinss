@@ -1529,3 +1529,29 @@ console.log("F1202 ok");
   assert.equal(festaJaRespondida(sai("Feliz Ano Novo! Muita paz e saúde para você e sua família."), ag), true);
   console.log("F1538 ok");
 }
+
+// F1554 · agradecimento pelo aviso do escritório (29.12.2026): sem "Em que posso ajudar?" e sem repetir o aviso do golpe
+{
+  const { cortesia, cortesiaDoBloco: b, golpeJaAvisado: g, AVISO_GOLPE } = await import("../../zap_plantao/index.ts");
+  const s = (texto) => ({ direcao: "saida", por_bot: true, tipo: "texto", texto, momento: "2026-12-29T11:30:00Z" });
+  const e = (texto, tipo = "texto") => ({ direcao: "entrada", tipo, texto, momento: "2026-12-29T13:15:00Z" });
+  const aviso = s("Bom dia. Lembramos que a sua perícia médica foi agendada para segunda-feira.");
+  for (const t of ["Bom dia \nObrigada por avisar", "Bom dia obrigada.", "Ok eu agradeço por avisar", "Obrigada pelo alerta", "Bom dia!\nObrigada por lembrar.",
+    "Obrigada por avisar. Uma boa tarde!", "Ok, obga."]) assert.equal(b([aviso, e(t)]), "fim", t);
+  assert.equal(b([aviso, e("Bom dia"), e("Obrigada")]), "fim");
+  assert.equal(b([e("Ok gratidão Bom dia")]), "ola", "sem mensagem do escritório");
+  for (const t of ["informação", "aviso por mensagem", "Obrigada, e o processo?", "Obrigada por avisar, mas não vou conseguir ir", "Obrigado, preciso remarcar", "Bom dia"])
+    assert.equal(b([aviso, e(t)]), null, t);
+  assert.equal(b([aviso, e("Preciso falar do meu benefício"), e("obrigada")]), null, "pedido no bloco");
+  assert.equal(b([aviso, e("quero remarcar", "audio"), e("obrigada")]), null, "áudio no bloco");
+  assert.equal(cortesia("gratuito por mensagem"), null);
+  const ini = "2026-12-28T20:00:00+00:00", antes = "2026-12-28T16:56:00+00:00";
+  assert.equal(g([{ texto: "O recesso exige cuidado com o *golpe do falso advogado*.", criado_em: antes }], ini), true, "alerta do lote");
+  assert.equal(g([{ texto: "Olá.\n\n" + AVISO_GOLPE, criado_em: antes }], ini), false, "aviso da conversa anterior");
+  assert.equal(g([{ texto: "Olá.\n\n" + AVISO_GOLPE, criado_em: ini }], ini), true);
+  assert.equal(g([], ini), false);
+  // a data do banco traz "+00:00": sem codificar, o "+" vira espaço na URL
+  const { readFileSync } = await import("node:fs");
+  assert.ok(!/gte\.\$\{ini\}/.test(readFileSync(new URL("../../zap_plantao/index.ts", import.meta.url), "utf8")));
+  console.log("F1554 ok");
+}
