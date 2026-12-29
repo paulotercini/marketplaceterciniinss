@@ -287,4 +287,12 @@ module.exports = [
   livre({ nome: "Feriado e recesso", abrir: T => T.tela("config"), ler: T => ["feriados_extra", "escritorio_fechado_desde", "escritorio_fechado_ate"].map(c => cfgDe(T, c)), acoes: {
     "gravar feriado": { faz: async T => { await T.por("#cf-feriados", "15/08/2027"); await T.p.locator("#cf-feriados").blur(); await T.espera(700); }, apos: false },
     "gravar recesso": { faz: async T => { await T.por("#cf-recesso-de", "2027-12-20"); await T.p.locator("#cf-recesso-de").blur(); await T.espera(700); }, apos: false } } }),
+  // ── o que faltava do plano de autonomia: textos fixos, férias, Reenviar ao To Do
+  livre({ nome: "Instruções da IA", abrir: T => T.tela("config"), ler: T => cfgDe(T, "zap_ia_txt_plantao"), acoes: {
+    gravar: { faz: async T => { await T.js(() => { const e = document.getElementById("cf-ia-txt-plantao"); for (let d = e; d; d = d.parentElement) if (d.tagName === "DETAILS") d.open = true; }); await T.por("#cf-ia-txt-plantao", "Texto fictício"); await T.p.locator("#cf-ia-txt-plantao").blur(); await T.espera(700); }, apos: false } } }),
+  livre({ nome: "Férias no WhatsApp", abrir: T => T.tela("whatsapp"), ler: T => T.banco.escritas.filter(x => /^rpc:zap_(minhas_ferias|meu_offline)$/.test(x.t)).map(x => x.t), acoes: {
+    "sair e voltar": { des: false, faz: async T => { await T.clicar(oc("estadoZap")); await T.js(() => { document.getElementById("zof-fer").click(); }); await T.por("#zof-ate", T.dia(15)); await T.clicar("#zof-off"); await T.espera(500);
+      if (!process.env.FALHAR && !await T.js(() => !!eu.zap_ferias_ate)) throw new Error("as férias não ficaram gravadas"); if (process.env.FALHAR) return; await T.clicar(oc("estadoZap")); await T.clicar("#zof-on"); await T.espera(500); if (await T.js(() => !!eu.zap_offline_desde)) throw new Error("não voltou ao Online"); }, apos: false } } }),
+  livre({ nome: "Anotação no To Do", abrir: async T => { for (const a of T.tab("andamentos")) a.todo_sync = true; for (const k of T.tab("casos")) k.todo_task_id = k.todo_task_id || "tarefa-ficticia"; await T.js(() => D.casoPorId.forEach(k => { k.todo_task_id = k.todo_task_id || "tarefa-ficticia"; })); await noCaso(3)(T); }, ler: T => T.tab("andamentos").map(a => [a.id, !!a.ao_todo, !!a.todo_sync]), acoes: {
+    reenviar: { des: false, faz: async T => { await pelo3p(T, '[onclick*="reenviarTodo"]'); await T.confirma(); await T.espera(400); }, ok: T => T.tab("andamentos").some(a => a.ao_todo && !a.todo_sync) } } }),
 ];
