@@ -9,7 +9,7 @@ import sys, pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
-from portal_common import (split_blocks, cpf_from_task, dn_from_items, derivar_hash, derivar,
+from portal_common import (_um_bloco, split_blocks, cpf_from_task, dn_from_items, derivar_hash, derivar,
                            gravar_ficha, ler_ficha)
 from build_portal_listas import (
     classify, headline, is_internal, build_timeline, pericia_evento,
@@ -943,9 +943,12 @@ def test_a_conferencia_diz_por_que_o_marco_sai():
 
 
 def test_a_copia_do_e_recursos_da_a_data_da_distribuicao():
+    # pelo mesmo caminho da coleta: _um_bloco marca a data que abre linha
     def linha(nota):
-        return [(e["tipo"], e["data"]) for e in build_timeline(f"28.12.2026: {nota}", C)]
+        return [(e["tipo"], e["data"]) for e in build_timeline(f"28.12.2026: {_um_bloco(nota)}", C)]
     certo = [("Processo distribuído ao relator", "2026-12-22")]
+    assert linha("Houve alteração no recurso: (P): Ok.\nDistribuído ao Conselheiro Relator - Conselheiro: FULANO DE TAL\n"
+                 "22/12/2026 10:15:00\n_________________\nEncaminhamento - (CRPS para 1ªCA 2ª JR)\n21/12/2026 10:15:00") == certo
     assert linha("Distribuído ao Conselheiro Relator - Conselheiro: Fulano de Tal 22/12/2026 10:15:00") == certo
     assert linha("Distribuído ao Conselheiro Relator - Fulano de Tal 22/12/2026 10:15:00") == certo
     # no CRM, a data vem na linha de baixo
