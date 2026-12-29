@@ -14,9 +14,10 @@ function abrirGeradorDoc(cliId, chave){
   _gd = {cliId, chave: DOCS_ESCRITORIO[chave] ? chave : DOCS_FORMACAO[0], editado:{}};
   caixa(`<div class="gd" role="dialog" aria-labelledby="gd-t">
     <h3 id="gd-t">Documentos de ${esc(c.nome||"")}</h3>
-    <div class="gd-abas" role="tablist">${[...DOCS_FORMACAO, "ata", ...DOCS_PPP].map(ch=>`<button type="button" role="tab" class="gd-aba" data-gd-aba="${ch}">${esc(DOCS_ESCRITORIO[ch].rot)}</button>`).join("")}</div>
+    <div class="gd-abas" role="tablist">${[...DOCS_FORMACAO, "ata", "guia", ...DOCS_PPP].map(ch=>`<button type="button" role="tab" class="gd-aba" data-gd-aba="${ch}">${esc(DOCS_ESCRITORIO[ch].rot)}</button>`).join("")}</div>
     <div class="gd-corpo"><div class="gd-campos" id="gd-campos"></div>
       <div class="gd-folha"><p class="gd-ed" id="gd-ed" hidden>A folha tem edição manual. <button type="button" class="btn-mini" onclick="gdRefazer(true)">Refazer</button> aplica o cadastro e descarta a edição.</p>
+        <p class="meio-sub" id="gd-guia" hidden></p>
         <iframe id="gd-if" title="Prévia do documento" sandbox="allow-same-origin" srcdoc=""></iframe></div></div>
     <div class="gd-bts"><span class="gd-mais"><button type="button" class="btn-mini" onclick="baixarTodosFormacao('${c.id}')" title="Imprimir todos os documentos">Todos</button>
       ${modelosFormacao().map(m=>`<button type="button" class="btn-mini" onclick="gerarDocumento('${m.id}','${c.id}')" title="Modelo incluído">${esc(m.titulo)}</button>`).join("")}
@@ -71,6 +72,10 @@ function gdRefazer(descartar){
   box.querySelectorAll("[data-gd]").forEach(el=>el.onchange=()=>gdGravar(el.dataset.gd, el));
   const ed = _gd.editado[_gd.chave];
   document.getElementById("gd-ed").hidden = !ed;
+  // nas abas de procuração, o Guia do Cliente fica a um clique; já gerado, a linha diz quando
+  const guia = (D.anexos||[]).find(a=>a.cliente_id===c.id && a.origem==="gerado" && /Guia do Cliente/.test(a.nome||"")), lg = document.getElementById("gd-guia");
+  lg.hidden = !["proc_judicial","proc_adm"].includes(_gd.chave);
+  lg.innerHTML = `Guia do Cliente ${guia ? `gerado${guia.criado_em ? ` em ${esc(fmt(dataSP(guia.criado_em)))}` : ""}` : "ainda não gerado"}. <button type="button" class="btn-mini" onclick="gdEnviarGuia()" title="Conferir o destinatário e enviar o Guia do Cliente pelo WhatsApp">Enviar</button>`;
   const ifr = document.getElementById("gd-if"), d = corpoDoDoc(_gd.chave, c, especieDoContrato(c, D.casosDoCliente.get(c.id)||[]), true);
   ifr.onload = () => {
     const doc = ifr.contentDocument, sec = doc && doc.querySelector("section"); if(!sec) return;
@@ -150,7 +155,7 @@ async function gdSaida(modo){
   const c = D.cliPorId.get(_gd.cliId); if(!c) return;
   gdLerFolha();
   const d = corpoDoDoc(_gd.chave, c, especieDoContrato(c, D.casosDoCliente.get(c.id)||[]));
-  const ed = _gd.editado[_gd.chave], falta = faltaParaDocs(c);
+  const ed = _gd.editado[_gd.chave], falta = _gd.chave==="guia" ? [] : faltaParaDocs(c);   // o guia não usa a qualificação
   // F1505 · a carta e a procuração do PPP não saem com lacuna: a lista do que falta vem antes
   const fp = DOCS_PPP.includes(_gd.chave) ? pppFalta(c, _gd.chave) : [];
   if(fp.length) return aviso(`Antes de gerar, preencha: ${fp.join(", ")}`);
@@ -162,3 +167,4 @@ async function gdSaida(modo){
   if(modo==="guardar") aviso(`${d.rot} guardado em Documentos`, false);
   if(modo==="zap") docAoZap(an.id);
 }
+function gdEnviarGuia(){ gdLerFolha(); _gd.chave = "guia"; gdRefazer(); return gdSaida("zap"); }

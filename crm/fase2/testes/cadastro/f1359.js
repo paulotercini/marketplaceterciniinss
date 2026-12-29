@@ -134,6 +134,19 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.locator("#gd-ed button", { hasText: "Refazer" }).click(); await p.waitForTimeout(600);
   conf("12 · Refazer descarta a edição e volta ao cadastro", !(await folha(p)).includes("escrito à mão") && await p.locator("#gd-ed[hidden]").count() === 1);
   await p.screenshot({ path: path.join(OUT, "3-contrato.png") });
+  // 21-24 · Guia do Cliente: a um clique nas abas de procuração, sem sair no Todos nem ser enviado sozinho
+  conf("21 · a procuração oferece o Guia do Cliente; o contrato não", /ainda não gerado/.test(await p.locator("#gd-guia").innerText())
+    && await p.evaluate(() => { _gd.chave = "contrato"; gdRefazer(); const h = document.getElementById("gd-guia").hidden; _gd.chave = "proc_adm"; gdRefazer(); return h && !DOCS_FORMACAO.includes("guia") && !DOCS_PADRAO.includes("guia"); }));
+  const nMsg = (T.zap_mensagens || []).length;
+  await p.locator("#gd-guia button").click(); await p.waitForSelector("#dz-ok");
+  const guia = [...banco.arquivos.values()].pop().corpo;
+  conf("22 · o clique guarda o guia sem marcador pendente e abre a conferência, sem enviar", /GUIA DO CLIENTE/.test(guia) && /golpe do falso advogado/i.test(guia)
+    && /responsável pelo seu caso/.test(guia) && !/&lt;[A-Z_]+&gt;|undefined/.test(guia) && (T.zap_mensagens || []).length === nMsg);
+  conf("23 · o guia não leva a marca de lacunas do cadastro", T.anexos.some(a => a.nome === "Gerado · Guia do Cliente"));
+  fs.writeFileSync(path.join(OUT, "guia.html"), guia);
+  await p.evaluate(i => { fecharCaixa(); abrirGeradorDoc(i, "proc_judicial"); }, B); await p.waitForTimeout(700);
+  conf("24 · gerado, a linha traz a situação e ainda permite enviar", /Guia do Cliente gerado/.test(await p.locator("#gd-guia").innerText()) && await p.locator("#gd-guia button").count() === 1);
+  await p.screenshot({ path: path.join(OUT, "5-guia-oferta.png") });
   await ctx.close();
   // 13 · celular: campos em cima, folha embaixo, sem rolar de lado
   ({ p, ctx } = await pagina({ viewport: { width: 390, height: 844 }, isMobile: true }));

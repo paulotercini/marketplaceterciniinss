@@ -220,6 +220,58 @@ ______________________________________
 ______________________________________
 Escritório Paulo Roberto Tercini Filho`},
 
+  // guia entregue ao cliente com a procuração (pedido do Paulo, 29.12.2026); fica fora do "Todos" da formação do caso
+  guia: {rot:"Guia do Cliente", titulo:"GUIA DO CLIENTE", texto:
+`Cliente: <NOMESEGURADO>.<GUIA_RESPONSAVEL>
+
+A partir de hoje, o escritório acompanha o seu caso. Este guia explica como falamos com você, quem cuida do seu processo e por quais fases ele pode passar. Guarde-o, porque ele responde às dúvidas mais comuns.
+
+ATENÇÃO AO GOLPE DO FALSO ADVOGADO
+
+Criminosos copiam a foto do escritório ou dos nossos advogados, enviam cópias verdadeiras do processo e solicitam um Pix com urgência, para liberar atrasados ou para uma audiência.
+- O nosso único WhatsApp é o (16) 98140-9271.
+- O escritório nunca solicita pagamento para liberar valores do seu processo.
+- Recebeu contato de outro número em nosso nome? Não pague e avise-nos imediatamente.
+
+QUEM CUIDA DO SEU CASO
+
+- Dr. Paulo Roberto Tercini Filho, OAB/SP 331.110.
+- Dr. Marcos Henrique de Pádua Amorim, OAB/SP 464.306.
+- Dra. Amanda Cristiane Carneiro Garcez, OAB/SP 511.528.
+- Recepção: Ingrid e Meissa, que recebem documentos, agendam atendimentos e levam as suas dúvidas ao advogado.
+
+COMO FALAR CONOSCO
+
+- WhatsApp: canal principal. Uma assistente virtual pode responder primeiro e encaminhar a sua mensagem à equipe. Ela não dá parecer jurídico.
+- Atendimento presencial ou por vídeo: somente com horário agendado.
+- Horário de funcionamento: de segunda a sexta-feira, das 7h às 17h.
+- Endereço: Rua Rui Barbosa, 663, Centro, Monte Alto/SP, em frente à agência do INSS.
+
+POR QUAIS FASES O SEU PROCESSO PODE PASSAR
+
+Cada caso tem um caminho próprio. Nem todo processo passa por todas as fases, e a duração de cada uma depende do INSS ou do Judiciário, e não do escritório.
+1. Pedido ao INSS. O escritório protocola o requerimento pelo Meu INSS. O INSS pode solicitar documentos, marcar perícia médica ou avaliação social e, ao final, decide.
+2. Recurso ao Conselho de Recursos da Previdência Social. Se o INSS negar o pedido e houver fundamento, o escritório recorre à Junta de Recursos e, quando cabível, à Câmara de Julgamento.
+3. Ação na Justiça. Quando a via administrativa não resolve e há fundamento, o escritório ajuíza a ação, em regra na Justiça Federal. A causa de acidente do trabalho tramita na Justiça Estadual. O juiz pode determinar perícia ou audiência e depois profere a sentença, da qual cabe recurso.
+4. Implantação e pagamento. Concedido o benefício, o INSS o implanta, e os atrasados reconhecidos na Justiça são pagos por requisição do Tribunal (RPV ou precatório). Os honorários seguem o contrato que você assinou.
+
+Em caso de dúvida sobre o andamento, pergunte pelo WhatsApp.
+
+O QUE VOCÊ PRECISA FAZER
+
+- Manter telefone e endereço atualizados conosco.
+- Avisar-nos de qualquer carta, SMS ou ligação do INSS.
+- Não fazer pedidos no Meu INSS sem falar antes com o escritório.
+- Não interromper contribuições ao INSS sem nos consultar.
+- Comparecer à perícia ou à audiência no dia e na hora marcados, com documento com foto e todos os laudos, exames e receitas.
+- Enviar-nos todo documento médico novo.
+
+SIGILO
+
+Os seus dados e documentos são usados para cuidar do seu caso e estão protegidos pelo sigilo profissional do advogado.
+
+<DATAEXTENSO>`},
+
   termo: {rot:"Termo de Representação", titulo:"TERMO DE REPRESENTAÇÃO E AUTORIZAÇÃO DE ACESSO A INFORMAÇÕES PREVIDENCIÁRIAS", texto:
 `Eu, <NOMESEGURADO>, inscrito (a) no CPF nº <CPF>, residente e domiciliado (a) <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>, representado pelos advogados DR. PAULO ROBERTO TERCINI FILHO, CPF nº <CPF_PAULO>, inscrito na OAB/SP Nº 331.110, NIT nº <NIT_PAULO> e DR. MARCOS HENRIQUE DE PÁDUA AMORIM, brasileiro, solteiro, advogado, inscrito no CPF nº. <CPF_MARCOS>, inscrito na OAB/SP sob o nº. 464.306 e portador do NIT nº. <NIT_MARCOS>; DRA. AMANDA CRISTIANE CARNEIRO GARCEZ, brasileira, solteira, advogada, inscrita no CPF nº. <CPF_AMANDA>, inscrita na OAB/SP sob o nº. 511.528 e portador do NIT nº. <NIT_AMANDA>, CONFIRO PODERES ESPECÍFICOS para me representar perante o INSS na solicitação do serviço ou benefício abaixo indicado e AUTORIZO o (a) referido (a) profissional a ter acesso apenas às informações pessoais necessárias a subsidiar o requerimento eletrônico do serviço ou benefício abaixo elencado:
 
@@ -335,6 +387,11 @@ const DOC_SEM = "\u0004";
 function suprimirSemDado(t){
   return t.replace(/,[^,;:\n\u0004]*\u0004[^,;.\n]*(?=[,;.]|$)/g, "").replace(/\u0001?\u0004\u0002?/g, "");
 }
+// o advogado do caso, com o nome completo das procurações; sem nome que case, a linha não sai
+function guiaResponsavel(c){
+  const n = ((D.colPorId.get(advogadoDoCliente(c.id)[0])||{}).nome||"").split(" ")[0], cheio = n && DOC_ADVOGADOS.find(x=>x.split(" ")[0]===n);
+  return cheio ? `\nAdvogado(a) responsável pelo seu caso: ${cheio}.` : "";
+}
 function preencherModeloDoc(txt, c, especie, marca, suprimir=true){
   const v=civilDe(c), lac="____________________", sem = x => suprimir ? DOC_SEM : x;
   const ender = c.endereco || enderecoMontado(v), decl = (c.campos||{}).declarante || {};
@@ -359,6 +416,7 @@ function preencherModeloDoc(txt, c, especie, marca, suprimir=true){
     // F1368 · a declaração de endereço é assinada por terceiro (o declarante), em campos.declarante
     "<DECL_NOME>": decl.nome ? decl.nome.toLocaleUpperCase("pt-BR") : lac, "<DECL_CPF>": decl.cpf ? fmtCpf(decl.cpf) : lac,
     // F1365 · o corpo da ata sai do roteiro e de Documentos a pedir (57-atendimento.js)
+    "<GUIA_RESPONSAVEL>": txt.includes("<GUIA_RESPONSAVEL>") ? guiaResponsavel(c) : "",
     "<ATA_CORPO>": txt.includes("<ATA_CORPO>") ? ataCorpo(c) : "",
     "<DATAEXTENSO>": `Monte Alto - SP, ${dataExt}.`,
     // F160 · o representante legal entra logo depois do CEP da qualificação,
