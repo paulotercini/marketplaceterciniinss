@@ -68,7 +68,7 @@ def main():
             by_cpf.setdefault(e["cpf"], e)
 
     agora = datetime.datetime.now().strftime("%d/%m/%Y às %H:%M")
-    gerados = 0
+    gerados = novas = com_escritorio_novo = mudou = 0
     for cpf, e in by_cpf.items():
         dn = cpf2dn[cpf]
         loc = infer_status(e["body"])
@@ -110,6 +110,7 @@ def main():
                 if p.get("origem") == "curado":
                     processos.append(p)            # curado à mão: não toca
                 else:
+                    mudou += any(p.get(c) != esc_proc[c] for c in ("localizacao", "status"))
                     p.update({c: esc_proc[c] for c in ("localizacao", "status", "etapa", "proximo_evento")})
                     p.setdefault("origem", "auto")
                     processos.append(p)
@@ -118,6 +119,8 @@ def main():
         if not achou:
             processos.append(esc_proc)
 
+        novas += not d0
+        com_escritorio_novo += bool(d0) and not achou
         ficha = {
             "nome": nome_existente or e["nome"],
             "atualizado_em": agora,
@@ -135,6 +138,8 @@ def main():
         gravar_json(DATA_DIR / "_meta.json", meta)
 
     print(f"Escritorio: {gerados} fichas {'conferidas, nada foi gravado' if conferir else 'gravadas'}. Total no portal: {total}.")
+    # na conferência, a ficha que o gerador das listas criaria também conta aqui como nova
+    print(f"Escritorio: {novas} fichas novas, {com_escritorio_novo} passam a ter o Escritório, {mudou} com situação diferente.")
 
 
 if __name__ == "__main__":
