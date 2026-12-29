@@ -7,7 +7,7 @@ de login hash(CPF|DN) e da chave que cifra a ficha — que TÊM de bater bit a
 bit com docs/portal/app.js (PBKDF2-SHA256 + SHA-256, 16 bytes hex, salt/iter
 de data/_meta.json; AES-256-GCM, ver F122).
 """
-import re, os, json, hmac, base64, hashlib, pathlib, datetime, urllib.request
+import re, os, sys, json, hmac, base64, hashlib, pathlib, datetime, urllib.request
 
 DATA_DIR = pathlib.Path("docs/portal/data")
 HOJE = datetime.date.today()
@@ -329,6 +329,19 @@ def coletar_crm():
                       "body": "\n".join(f"{_brasilia(a['criado_em']):%d.%m.%Y}: {_um_bloco(a.get('texto'))}" for a in ns)})
     saida.sort(key=lambda x: x["recente"], reverse=True)
     return cpf2dn, saida
+
+
+def prioridade_do_caso(c):
+    """Um processo por lista na ficha: o caso da perícia mais próxima e, sem ela, o de anotação mais
+    recente (a ordem de coletar_crm). Etapa, andamentos e perícia saem do mesmo caso."""
+    return (0, c["pericia"][0]) if c["pericia"] else (1,)
+
+
+def so_conferir():
+    """--conferir na linha de comando. Outra palavra para: digitada errado, gravaria."""
+    if set(sys.argv[1:]) - {"--conferir"}:
+        raise SystemExit("Uso: python3 build_portal_*.py [--conferir]")
+    return "--conferir" in sys.argv
 
 
 def _brasilia(ts):

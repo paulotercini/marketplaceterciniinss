@@ -26,8 +26,8 @@ Uso (com SUPABASE_URL e SUPABASE_SERVICE_KEY; no GitHub, workflow "Portal do cli
   python3 build_portal_listas.py              # grava as fichas
 O log é público: apenas contagens, nunca nome nem CPF.
 """
-import re, json, datetime, sys, collections, itertools, unicodedata
-from portal_common import (gravar_json, DATA_DIR, HOJE, coletar_crm, frase_da_etapa, ETAPAS_POR_FASE,
+import re, json, datetime, collections, itertools, unicodedata
+from portal_common import (gravar_json, DATA_DIR, HOJE, coletar_crm, frase_da_etapa, ETAPAS_POR_FASE, prioridade_do_caso, so_conferir,
                            split_blocks, derivar, ler_ficha, gravar_ficha)
 
 LINKS = {
@@ -83,17 +83,19 @@ def _oracoes(texto):
 
 _CIDADE = (r"(?:monte alto|matao|araraquara|jaboticabal|catanduva|ribeirao preto|taquaritinga|pirangi|guariba|"
            r"vista alegre do alto|bebedouro|sertaozinho|barretos|sao carlos|sao jose do rio preto|sao paulo)")
-_LOCAL = rf"(?:(?:no|na|em|pelo|pela) (?:(?:aps|agencia)(?: do inss)?|inss|justica federal|juiz[o]?|juizado)(?: (?:de|em) {_CIDADE})?|em {_CIDADE})"
+_LOCAL = rf"(?:(?:no|na|em|pelo|pela) (?:(?:aps|agencia)(?: do inss)?|inss|jef|justica federal|juiz[o]?|juizado)(?: (?:de|em) {_CIDADE})?|em {_CIDADE})"
 # o que pode vir depois do fato sem mudá-lo: número, visto da equipe e a próxima providência
 _RESTO = re.compile(
     r"[a-z]|ok|ciente|(?:(?:em|no|o|dia|as|a|e|#) ?)*#|"
-    r"(?:numero |n[o.]? ?)?(?:do |de )?(?:processo|protocolo|nb|beneficio) ?#|(?:cnis/beneficios)|"
+    r"(?:numero |n[o.º°]? ?)?(?:do |de )?(?:processo|protocolo|nb|beneficio)(?: n[o.º°]?)? ?#|(?:cnis/beneficios)|"
     r"(?:comunicado|comprovante)(?: em anexo| anexado| no drive)?|em analise|"
     r"(?:ver|verificar|conferir|relembrar|lembrar|acompanhar|aguardar|retornar)(?: hiscre)?(?: (?:em|ate|dia|no dia) #)*|"
-    r"aguardando(?: (?:julgamento|decisao|analise|resultado|data))?|"
+    r"aguardando|(?:aguardando|aguardar) (?:o |a )?(?:julgamento|decisao|analise|resultado|data)|"
+    r"(?:o |a )?cliente (?:foi )?(?:avisad[oa]|informad[oa]|ciente)|avisad[oa]|avisei (?:o |a )?cliente|"
     r"(?:apresentar|fazer|preparar|elaborar|montar) (?:o |a )?(?:ms|mandado de seguranca|(?:peticao )?inicial|"
     r"recurso(?: administrativo| ordinario| especial| inominado)?)(?: ate #)?|"
     r"prazo(?: fatal)?(?: de| ate| em)? #(?: dias)?(?: uteis)?(?: para (?:o )?(?:recurso|recorrer))?|"
+    r"prazo para (?:o )?(?:recurso|recorrer)(?: ate| em| de)? #(?: dias)?|"
     r"carta de concessao(?: em anexo| anexada| no drive)?|(?:falta|perda|ausencia) d[ae] (?:carencia|qualidade(?: de segurado)?|incapacidade)|"
     r"nao cabe outro(?: recurso)?|(?:falta )?(?:calcular|cobrar) honorarios|chegar antes|nao esquecer (?:os )?documentos|"
     rf"(?:vai|sera) ser julgado em #|avaliacao social agendada(?: para)?(?: (?:o )?dia)?(?: #)*|# {_LOCAL}|{_LOCAL}")
@@ -102,7 +104,7 @@ _RESTO = re.compile(
 _QUANDO = r"(?: (?:em|no|na|o|dia|as|a|de|#|hoje|ontem))*"
 _MARCADO = (r"(?: (?:para|em|no|na|o|dia|as|a|de|#|"
             r"janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro))*")
-_ONDE = (r"(?: (?:no prazo(?: legal)?|dentro do prazo|nos autos|no processo|no (?:meu )?inss|junto ao inss|"
+_ONDE = (rf"(?: no jef(?: de {_CIDADE})?)?" r"(?: (?:no prazo(?: legal)?|dentro do prazo|nos autos|no processo|no (?:meu )?inss|junto ao inss|"
          r"(?:a|para a) (?:caj|tnu|junta de recursos|camara de julgamento|turma recursal)))?" + _QUANDO)
 _FEITO = r"(?:foi |foram )?(?:protocola|protocoliza|apresenta|interpos|opos|ajuiza|distribui)[dt][oa]s?"
 _FIZ = (r"(?:protocolei|protocolamos|protocolizei|protocolizamos|apresentei|apresentamos|interpus|interpusemos|"
@@ -145,7 +147,7 @@ REGRAS = [(tipo, desc, re.compile(padrao)) for tipo, desc, padrao in [
         rf"(?:(?:o )?(?:processo|recurso) )?(?:foi )?(?:pautado para julgamento|incluido em pauta(?: de julgamento)?){_MARCADO}|"
         rf"julgamento agendado{_MARCADO}"),
     ("Laudo pericial juntado", "Laudo pericial juntado aos autos.",
-        rf"(?:o )?laudo(?: pericial| da pericia) (?:foi )?(?:juntado|anexado)(?: aos autos| ao processo){_QUANDO}"),
+        rf"(?:o )?laudo(?: pericial| da pericia) (?:foi )?(?:juntado|anexado)(?: aos autos| ao processo)?{_QUANDO}"),
     ("Ação judicial protocolada", "Ação judicial protocolada.",
         _peca("(?:acao(?: judicial| previdenciaria)?|processo judicial)")),
     ("Cessação programada (DCB)", "Cessação programada do benefício (DCB).",
@@ -158,7 +160,7 @@ REGRAS = [(tipo, desc, re.compile(padrao)) for tipo, desc, padrao in [
         rf"(?: {_MOTIVO})?"),
     ("Benefício deferido pelo INSS", "Benefício deferido pelo INSS.",
         rf"{_BENEF} (?:foi )?(?:deferid|concedid)[oa](?: pelo inss)?"
-        r"(?: ate(?: o dia)? #| de # (?:a|ate) #| com dcb(?: em| para)? #)?"),
+        rf"(?: ate(?: o dia)? #| de # (?:a|ate) #| com dcb(?: em| para)? #|{_QUANDO})"),
     ("Pedido protocolado no INSS", "Pedido de benefício protocolado junto ao INSS.",
         rf"{_BENEF} (?:foi )?(?:solicitad|requerid)[oa]{_ONDE}|"
         rf"(?:solicitei|requeri|solicitamos|requeremos|(?:foi )?(?:solicitad|requerid)[oa])(?: novamente)? {_BENEF}{_ONDE}|"
@@ -184,7 +186,7 @@ REGRAS = [(tipo, desc, re.compile(padrao)) for tipo, desc, padrao in [
 # a decisão escrita sozinha só tem um sentido no caso que está no INSS
 _SO_NO_INSS = [
     ("Indeferimento do INSS", re.compile(rf"(?:foi )?indeferid[oa]{_QUANDO}(?: {_MOTIVO})?")),
-    ("Benefício deferido pelo INSS", re.compile(r"(?:foi )?(?:deferid|concedid)[oa](?: ate(?: o dia)? #| de # (?:a|ate) #)?")),
+    ("Benefício deferido pelo INSS", re.compile(r"(?:foi )?(?:deferid|concedid)[oa](?: ate(?: o dia)? #| de # (?:a|ate) #|" + _QUANDO + ")")),
     ("Pedido protocolado no INSS", re.compile(rf"(?:pedido|requerimento) protocolad[oa]{_QUANDO}|"
                                               rf"(?:protocolei|protocolad[oa]) o (?:pedido|requerimento){_QUANDO}")),
 ]
@@ -224,8 +226,8 @@ ALTA_CONFIANCA = {
 
 
 # sem o INSS na frase, a decisão ou o pedido pode ser do juiz, do tribunal ou de prazo processual
-_SO_INSS_OU_DITO = {"Benefício deferido pelo INSS": r"inss", "Prorrogação": r"inss|beneficio",
-                    "Indeferimento do INSS": rf"inss|{_BENEF}"}
+_SO_INSS_OU_DITO = {"Benefício deferido pelo INSS": "inss", "Prorrogação": "inss|beneficio",
+                    "Indeferimento do INSS": rf"inss|{_BENEF}.* indeferid"}
 
 
 def _frase(texto):
@@ -244,6 +246,9 @@ def classify(texto, lista=None):
         if padrao.fullmatch(o):
             if lista not in (None, "🌻 INSS") and not re.search(_SO_INSS_OU_DITO.get(tipo, ""), o):
                 break
+            # no processo judicial, quem indeferiu pode ter sido o juiz ou o perito dele
+            if tipo == "Indeferimento do INSS" and lista == "👪 Judicial" and "inss" not in o:
+                break
             # figura do CRPS: no tribunal, o relator é desembargador ou juiz
             if tipo == "Processo distribuído ao relator" and lista == "👪 Judicial":
                 break
@@ -258,32 +263,47 @@ def classify(texto, lista=None):
 _FUTURO = {"Sessão de julgamento agendada", "Cessação programada (DCB)", "Perícia médica agendada", "Avaliação social agendada"}
 
 
-def _data_cabe(tipo, texto, dt):
-    """A data citada no fato tem de casar com a da anotação: "indeferido em 2018", escrito hoje, é
-    história, e "protocolada em 10/01", escrito em dezembro, é plano."""
-    citados = [m.group() for m in _NUMERO.finditer(texto)][:_oracoes(texto)[0].count("#")]
-    datas = []
-    for c in citados:
-        m = re.match(r"(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{4}|\d{2}))?$", c)
-        try:
-            if m:
-                ano = int(m[3]) + (2000 if len(m[3]) == 2 else 0) if m[3] else dt.year
-                d = datetime.date(ano, int(m[2]), int(m[1]))
-                if not m[3] and tipo in _FUTURO and d < dt:
-                    d = d.replace(year=ano + 1)
-                datas.append(d)
-            elif re.fullmatch(r"(19|20)\d\d", c):
-                datas.append(dt if int(c) == dt.year else datetime.date(int(c), 12, 31))
-        except ValueError:
-            return False
+def _dia(citado, dt, futuro):
+    """O dia de "10/01/2027", "10/01", "05/2019" ou "2018"; None se for hora ou protocolo.
+    Levanta ValueError no que tem barra e não é data."""
+    m = re.fullmatch(r"(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{4}|\d{2}))?", citado)
+    if m:
+        ano = int(m[3]) + (2000 if len(m[3]) == 2 else 0) if m[3] else dt.year
+        d = datetime.date(ano, int(m[2]), int(m[1]))
+        return d.replace(year=ano + 1) if futuro and not m[3] and d < dt else d
+    m = re.fullmatch(r"(?:(\d{1,2})/)?((?:19|20)\d\d)", citado)
+    if m:
+        mes, ano = int(m[1] or dt.month), int(m[2])
+        return dt if (ano, mes) == (dt.year, dt.month) else datetime.date(ano, mes, 28)
+    if "/" in citado:
+        raise ValueError(citado)
+    return None
+
+
+def _data_do_fato(tipo, texto, dt):
+    """A data a publicar: a do fato, quando a anotação a traz, ou a da anotação. None se as duas não
+    casam: "indeferido em 2018", escrito hoje, é história, e "protocolada em 10/01", escrito em
+    dezembro, é plano."""
+    primeira, *resto = _oracoes(texto)
+    citados, datas = (m.group() for m in _NUMERO.finditer(texto)), []
+    futuro = tipo in _FUTURO
+    for i, o in enumerate([primeira, *resto]):
+        daqui = [next(citados, "") for _ in range(o.count("#"))]
+        if i == 0 or re.fullmatch(r"(?:em |no dia |dia |o dia )?#(?: (?:as )?#)*", o):
+            try:
+                datas += [d for d in (_dia(c, dt, futuro) for c in daqui) if d]
+            except ValueError:
+                return None
     if not datas:
-        return True
+        return dt
     antigo = dt - datetime.timedelta(days=60)
-    if tipo in _FUTURO:
-        return min(datas) >= dt
-    if tipo == "Benefício deferido pelo INSS":      # "concedido até <data>"
-        return max(datas) >= antigo
-    return antigo <= min(datas) and max(datas) <= dt
+    if futuro:
+        return dt if min(datas) >= dt else None
+    if re.search(r"\bate\b|\bde # a\b|\bdcb\b", primeira):      # "concedido até <data>": a data é o fim
+        return dt if max(datas) >= antigo else None
+    if min(datas) < antigo or max(datas) > dt:
+        return None
+    return datas[0] if len(set(datas)) == 1 else dt
 
 
 # ---- proteção contra vazamento de notas internas / itens sem relevância ----
@@ -325,7 +345,7 @@ def is_internal(h):
     if _INSTRUCAO.match(low) or _TERCEIRO.search(low):
         return True
     # nota endereçada a um membro da equipe: "Amanda, ...", "Marcão, ..."
-    if re.match(r"^[A-ZÀ-Ú][a-zà-úA-ZÀ-Ú']+,\s", h.strip()):
+    if re.match(r"^(?!(?i:(in)?deferid|concedid|negad|protocolad|exig|agendad))[A-ZÀ-Ú][a-zà-úA-ZÀ-Ú']+,\s", h.strip()):
         return True
     return False
 
@@ -357,14 +377,43 @@ def pericia_evento(h):
     return None
 
 
-# a nota que derruba o que foi publicado antes dela: (o que ela cita, o tipo que deixa de valer)
-_CAIU = re.compile(r"\b(desmarc|cancel|suspens|adiad|remarc|redesign|transferi|retirad|retirou|faltou|perdeu|ausen|"
-                   r"errata|engano|erro|corrig|correcao|cessad|cessou|cortad|"
-                   r"nao (compareceu|foi|passou|houve|sera|vai|ocorreu|aconteceu|existe))")
-_DERRUBA = [(re.compile(r"\b(pericia|agendamento)"), "Perícia médica agendada"),
-            (re.compile(r"avaliacao social|\bagendamento"), "Avaliação social agendada"),
-            (re.compile(r"\b(pauta|sessao|julgamento)"), "Sessão de julgamento agendada"),
-            (re.compile(r"\b(beneficio|concess|concedid|deferid)"), "Benefício deferido pelo INSS")]
+# ---- o que uma nota posterior retira do que já estava anotado ----
+# do que está marcado, qualquer notícia nova: a data que vale é a do evento ligado
+_AGENDADO = [(re.compile(r"pericia|agendamento"), "Perícia médica agendada"),
+             (re.compile(r"avaliacao social|agendamento"), "Avaliação social agendada"),
+             (re.compile(r"\b(pauta|sessao|julgamento)\b"), "Sessão de julgamento agendada")]
+_ROTINA = re.compile(r"(ainda |segue |continua )*(sem (alteracao|movimentacao|novidade)|nao houve (alteracao|movimentacao)|em analise)")
+# do fato consumado, o desmentido expresso
+_ERRATA = re.compile(r"(errata|correcao|retificando|corrigindo|desconsider\w+)\b(?! (monetaria|do cnis|do ppp|de))|"
+                     r".*\b((lancei|anotei|lancad[oa]|anotad[oa]) (errad[oa]|por engano)|desconsider\w+ (a |o )?(anotacao|nota|anterior))")
+_NAO = r"nao (?:foi |foram |tinha sido |havia sido )?(?:ainda )?"
+_NEGADO = [
+    (r"recurso|embargos|inicial|acao|replica|peticao|documentos|prorrogacao|pedido|beneficio|requerimento",
+     _NAO + r"(?:protocolad|interpost|apresentad|distribuid|ajuizad|enviad|juntad|solicitad|requerid|opost)",
+     re.compile(r"interpost|protocolad|Juntada|Prorrogação")),
+    (r"exigencia", _NAO + r"cumpri", re.compile("Exigência")),
+    (r"pericia|avaliacao", _NAO + r"(?:realizad|compareceu|passou|houve|ocorreu|aconteceu)", re.compile(r"(?:Perícia|Avaliação).* realizada")),
+    (r"beneficio|aposentadoria|auxilio|pensao|bpc|loas|concess", rf"{_NAO}(?:conced|deferi)|\b(?:cancelou|cancelad|cessou|cessad|suspendeu|"
+     r"suspens|cortou|cortad|revogad|anulad)", re.compile("deferido pelo INSS")),
+]
+_EVITAR = re.compile(r"\bnao (?:ser|seja)\b|\bevitar\b|\bse for\b|\bpara nao\b")
+# o recurso julgado pode ser o do INSS: o cliente leria a vitória como derrota
+_INSS_RECORREU = re.compile(r"\b(inss|autarquia|reu|uniao|procuradoria)\b[^.;]{0,30}\b(recorr|interpo|interpus|apresent|opos|apel|embarg)|"
+                            r"\b(recurso|embargos|apelacao)\b[^.;]{0,25} (do|da|pelo|pela) (inss|autarquia|reu|uniao|parte re)\b|contrarrazo")
+
+
+def _retira(nota, vale):
+    """Os tipos que a nota derruba: conjunto de nomes e a palavra "tudo" na errata."""
+    r = _simples(nota[:2000])
+    if _ERRATA.match(r):
+        return {"tudo"}
+    fora = set() if _ROTINA.match(r) else {tipo for assunto, tipo in _AGENDADO if assunto.search(r)}
+    for frase in re.split(r"[.;!]\s|\n", nota[:2000]):
+        f = _simples(frase)
+        for assunto, sinal, tipos in _NEGADO:
+            if re.search(rf"\b(?:{assunto})", f) and re.search(sinal, f) and not _EVITAR.search(f):
+                fora |= {t for t in vale if tipos.search(t)}
+    return fora
 
 
 # rótulos cujo conteúdo real está na linha seguinte
@@ -381,7 +430,7 @@ def anotacao(texto):
     recurso:'), o evento real está na linha seguinte."""
     linhas = []
     for line in (texto or "").splitlines():
-        s = re.sub(r"^\s*\(?[A-Za-zÀ-ú]{0,3}\)\s*:?\s*", "", line.strip())
+        s = re.sub(r"^\s*\(?[A-Z]{0,2}\)\s*:?\s*", "", line.strip())
         if s:
             linhas.append(s)
     corpo = list(itertools.dropwhile(lambda x: x.lower().rstrip(": ").strip() in _LABELS, linhas))
@@ -393,35 +442,39 @@ def headline(texto):
     return anotacao(texto).partition("\n")[0]
 
 
+def _fato(nota, lista):
+    if is_internal(nota.partition("\n")[0]):
+        return None, None      # ruído / nota interna do escritório — não expõe
+    return pericia_evento(nota) or classify(nota, lista)
+
+
 def build_timeline(body, lista=None):
     """Retorna lista de eventos canonicos (mais novo primeiro)."""
-    eventos = []
-    vistos = set()
-    blocos = [(dt, anotacao(texto)) for dt, texto in split_blocks(body)]
+    blocos = [(dt, nota, *_fato(nota, lista)) for dt, nota in ((d, anotacao(t)) for d, t in split_blocks(body))]
+    do_inss = any(_INSS_RECORREU.search(_simples(nota[:2000])) for _, nota, *_ in blocos)
     # vale a data, e não a posição: as notas do To Do do mesmo dia têm todas a mesma hora
     caiu = {}
-    for dt, nota in reversed(blocos):
-        for frase in re.split(r"[.;!]\s|\n", nota[:2000]):
-            r = _simples(frase)
-            if _CAIU.search(r):
-                caiu.update({tipo: dt for assunto, tipo in _DERRUBA if assunto.search(r)})
-    for dt, nota in blocos:
-        if is_internal(nota.partition("\n")[0]):
-            continue  # ruído / nota interna do escritório — não expõe
-        tipo, desc = pericia_evento(nota) or classify(nota, lista)
-        if not tipo or dt <= caiu.get(tipo, datetime.date.min) or not _data_cabe(tipo, nota, dt):
+    for dt, nota, tipo, _ in reversed(blocos):
+        for t in _retira(nota, ALTA_CONFIANCA):
+            # a remarcação derruba as anteriores, e não a si mesma
+            caiu[t] = max(caiu.get(t, datetime.date.min), dt - datetime.timedelta(days=t == tipo))
+    eventos, vistos = [], set()
+    for dt, nota, tipo, desc in blocos:
+        if not tipo or dt <= max(caiu.get(t, datetime.date.min) for t in (tipo, "tudo")):
             continue
-        chave = (dt.isoformat(), tipo)
-        if chave in vistos:
+        if do_inss and tipo.startswith("Acórdão") and "nosso recurso" not in _simples(nota):
             continue
-        vistos.add(chave)
+        quando = _data_do_fato(tipo, nota, dt)
+        if not quando or (quando, tipo) in vistos:
+            continue
+        vistos.add((quando, tipo))
         eventos.append({
-            "data": dt.isoformat(),
-            "data_br": dt.strftime("%d/%m/%Y"),
+            "data": quando.isoformat(),
+            "data_br": quando.strftime("%d/%m/%Y"),
             "tipo": tipo,
             "descricao": desc,
         })
-    return eventos
+    return sorted(eventos, key=lambda e: e["data"], reverse=True)
 
 
 def proximo_evento(pericia):
@@ -445,16 +498,30 @@ def status_line(timeline, pericia):
     return "Em andamento"
 
 
-_DECIDIU = {"Indeferimento do INSS", "Benefício deferido pelo INSS"}
+# "Aguardando decisão" só quando o escritório declarou etapa anterior a ela, ou quando a nota mais
+# recente é o próprio pedido ou recurso; na dúvida, o lugar, sem dizer o que falta
+_LOCAL_NEUTRO = {"🌻 INSS": "No INSS", "👪 Judicial": "Na Justiça", "🖥 Conselho de Recursos": "No Conselho de Recursos",
+                 "🗓 Tarefas com Prazo": "Com o escritório"}
 _ETAPA_DECIDIDA = {"decidido", "julgado", "sentença publicada"} | ETAPAS_POR_FASE["pagamento"]
-_LOCAL_NEUTRO = {"🌻 INSS": "No INSS", "👪 Judicial": "Na Justiça", "🖥 Conselho de Recursos": "No Conselho de Recursos"}
+_DECISAO = re.compile(r"Acórdão|Indeferimento|deferido")
+_PEDIDO = {"🌻 INSS": re.compile(r"Pedido protocolado|Exigência cumprida|Prorrogação"),
+           "🖥 Conselho de Recursos": re.compile(r"^Recurso (Ordinário|Especial|administrativo|protocolado)|Processo distribuído"),
+           "👪 Judicial": re.compile(r"^(Petição|Réplica|Ação|Recurso (inominado|protocolado)|Embargos|Laudo)"),
+           "🗓 Tarefas com Prazo": re.compile(r"(?!)")}
 
 
-def localizacao_for(lista, timeline, etapa=None):
-    ultimo = timeline[0]["tipo"] if timeline else ""
-    # "Aguardando decisão" ao lado de "Decidido" seria falso
-    if lista in _LOCAL_NEUTRO and (etapa in _ETAPA_DECIDIDA or (
-            not etapa and (ultimo in _DECIDIU or ultimo.startswith("Acórdão")))):
+def localizacao_for(lista, timeline, etapa=None, body=""):
+    decidiu = any(_DECISAO.search(e["tipo"]) for e in timeline)
+    topo = split_blocks(body)[:1]
+    if topo:
+        pediu = _PEDIDO[lista].search(_fato(anotacao(topo[0][1]), lista)[0] or "")
+    else:
+        pediu = None
+    if lista == "🗓 Tarefas com Prazo":
+        aguarda = not (timeline and re.search(r"interpost|protocolad", timeline[0]["tipo"]))
+    else:
+        aguarda = etapa not in _ETAPA_DECIDIDA and (pediu or (etapa and not decidiu))
+    if not aguarda:
         return _LOCAL_NEUTRO[lista]
     if lista == "🖥 Conselho de Recursos" and any(e["tipo"] == "Recurso Especial interposto" for e in timeline):
         return "Aguardando decisão da Câmara de Julgamento"
@@ -479,6 +546,8 @@ def montar_processo_safe(item):
     etapa = crm.get("etapa")
     lista, pericia = item["lista"], item.get("pericia")
     timeline = [e for e in build_timeline(item["body"], lista) if e["tipo"] in ALTA_CONFIANCA]
+    # a posição na fila é da espera: com o julgamento, deixa de valer
+    na_fila = etapa not in _ETAPA_DECIDIDA and not any(e["tipo"].startswith("Acórdão") for e in timeline)
     if pericia:
         status = status_line(timeline, pericia)
     elif etapa:
@@ -492,15 +561,15 @@ def montar_processo_safe(item):
     return {
         "nome": item["nome"],
         "lista": lista,
-        "localizacao": localizacao_for(lista, timeline, etapa),
+        "localizacao": localizacao_for(lista, timeline, etapa, item["body"]),
         "titulo_tarefa": item["nome"],
         "status": status,
         # F120 · campo próprio, para o portal mostrar a SITUAÇÃO ATUAL sempre,
         # e não só quando falta andamento
         "etapa": frase_da_etapa(etapa) or None,
         # F121 · a posição na fila de julgamento do TRF3, com a data da consulta
-        "fila": crm.get("fila"),
-        "fila_em": crm.get("fila_em"),
+        "fila": crm.get("fila") if na_fila else None,
+        "fila_em": crm.get("fila_em") if na_fila else None,
         "proximo_evento": proximo_evento(pericia),
         "timeline": timeline,
         "notas_publicas": [],
@@ -512,7 +581,7 @@ def montar_processo_safe(item):
 def main():
     meta = json.loads((DATA_DIR / "_meta.json").read_text(encoding="utf-8"))
     salt, iters = meta["salt"], meta["iter"]
-    conferir = "--conferir" in sys.argv
+    conferir = so_conferir()
     cpf2dn, casos = coletar_crm()
     by_cpf = {}
     for c in casos:
@@ -526,6 +595,7 @@ def main():
     alcancadas = set()
     usadas = collections.Counter()
     dif = collections.Counter()
+    tipos = collections.Counter()
     agora = datetime.datetime.now().strftime("%d/%m/%Y às %H:%M")
 
     def ordem(p):
@@ -533,12 +603,9 @@ def main():
         return PRIORIDADE.index(L) if L in PRIORIDADE else 99
 
     for cpf, procs in by_cpf.items():
-        # um processo por lista: o caso de anotação mais recente
         por_lista = {}
-        for item in procs:
-            mostrado = por_lista.setdefault(item["lista"], dict(item))
-            # a perícia ligada em outro caso da mesma lista também é do cliente
-            mostrado["pericia"] = min((p for p in (mostrado["pericia"], item["pericia"]) if p), default=None)
+        for item in sorted(procs, key=prioridade_do_caso):
+            por_lista.setdefault(item["lista"], item)
         dn = cpf2dn.get(cpf)
         if not dn:
             sem_dn += bool(ALVO & set(por_lista))
@@ -573,6 +640,8 @@ def main():
         for p in autos:
             usadas["etapa"] += bool(p["etapa"])
             usadas["fila"] += bool(p["fila"])
+            usadas["sem andamento"] += not p["timeline"]
+            tipos.update(e["tipo"] for e in p["timeline"])
             usadas["pericia"] += bool(por_lista[p["lista"]].get("pericia"))
             a = antes.get(p["lista"])
             if not a:
@@ -614,6 +683,9 @@ def main():
     print(f"Sem DN resolvivel (NAO publicados): {sem_dn}")
     for rotulo, n in sorted(dif.items()):
         print(f"{rotulo}: {n}")
+    print(f"processo automático sem andamento reconhecido: {usadas['sem andamento']}")
+    for rotulo, n in tipos.most_common():
+        print(f"   andamento {rotulo}: {n}")
     print(f"Fichas ilegiveis (NAO regravadas): {len(ilegiveis)}")
     for erro in ilegiveis:
         print(f"   - {erro}")

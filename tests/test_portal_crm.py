@@ -192,12 +192,15 @@ def test_pericia_ligada_aparece_no_alto_mesmo_com_andamento_e_em_outro_caso(banc
     def aviso(caso):
         return {"data_aprovada": ts, "evento": {"caso_id": caso, "tipo": "Perícia", "data_hora": ts, "status": "agendada"}}
     banco([_cli("c1")], [_caso("k1"), _caso("k2"), _caso("k3", fase="escritorio")],
-          [_nota("k1", "2026-12-20T15:00:00+00:00", "Benefício solicitado")], [aviso("k2"), aviso("k3")])
+          [_nota("k1", "2026-12-20T15:00:00+00:00", "Benefício indeferido"),
+           _nota("k2", "2026-12-01T15:00:00+00:00", "Benefício solicitado")], [aviso("k2"), aviso("k3")])
     monkeypatch.setattr(sys, "argv", ["x"])
     bl.main(); esc.main()
     esperado = {"tipo": "Perícia médica", "data_br": f"{pc.HOJE + datetime.timedelta(days=30):%d/%m/%Y}", "hora": "09:20"}
     processos = _ficha(pasta)["processos"]
-    assert processos[0]["timeline"] and [p["proximo_evento"] for p in processos] == [esperado, esperado]
+    # o caso mostrado é o da perícia, para o cliente não a ler como do pedido já negado
+    assert [e["tipo"] for e in processos[0]["timeline"]] == ["Pedido protocolado no INSS"]
+    assert [p["proximo_evento"] for p in processos] == [esperado, esperado]
 
 
 @pytest.mark.parametrize("lista,etapa,nota,local", [
@@ -206,7 +209,29 @@ def test_pericia_ligada_aparece_no_alto_mesmo_com_andamento_e_em_outro_caso(banc
     ("🖥 Conselho de Recursos", "julgado", "Idem", "No Conselho de Recursos"),
     ("👪 Judicial", "sentença publicada", "Idem", "Na Justiça"),
     ("🌻 INSS", None, "Benefício solicitado", "Aguardando decisão do INSS"),
+    ("🌻 INSS", "aguardando perícia", "Idem", "Aguardando decisão do INSS"),
+    ("🌻 INSS", None, "Benefício implantado", "No INSS"),
+    ("🌻 INSS", "aguardando análise", "Benefício concedido", "No INSS"),
+    ("🌻 INSS", None, "DCB 10/03/2027\n20.12.2026: Benefício concedido até 10/03/2027", "No INSS"),
+    ("👪 Judicial", None, "Sentença procedente, trânsito em julgado", "Na Justiça"),
+    ("🗓 Tarefas com Prazo", None, "Recurso ordinário protocolado", "Com o escritório"),
+    ("🗓 Tarefas com Prazo", None, "Idem", "Para apresentação de petição pelo advogado"),
 ])
 def test_localizacao_nao_contradiz_a_decisao(lista, etapa, nota, local):
     p = bl.montar_processo_safe({"nome": "Cliente Teste", "lista": lista, "body": f"28.12.2026: {nota}", "crm": {"etapa": etapa}})
     assert p["localizacao"] == local
+
+
+def test_fila_de_julgamento_sai_depois_do_julgamento():
+    for etapa, fila in (("aguardando sentença", "60º de 944"), ("sentença publicada", None), ("aguardando RPV", None)):
+        p = bl.montar_processo_safe({"nome": "Cliente Teste", "lista": "👪 Judicial", "body": "",
+                                     "crm": {"etapa": etapa, "fila": "60º de 944", "fila_em": "18/09/2026"}})
+        assert p["fila"] == fila
+
+
+def test_argumento_errado_para_sem_gravar(pasta, monkeypatch):
+    for argumento in ("--conferi", "--validate"):
+        monkeypatch.setattr(sys, "argv", ["x", argumento])
+        for programa in (bl, esc):
+            with pytest.raises(SystemExit):
+                programa.main()

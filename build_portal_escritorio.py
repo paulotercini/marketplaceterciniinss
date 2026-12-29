@@ -16,9 +16,10 @@ como o app.js faz (PBKDF2-SHA256 200k + SHA-256, 16 bytes).
 
 Rode depois do build_portal_listas.py. Com --conferir, conta sem gravar.
 """
-import json, datetime, re, sys
+import json, datetime, re
 from portal_common import (gravar_json, DATA_DIR, coletar_crm, split_blocks,
-                           derivar, ler_ficha, gravar_ficha, frase_da_etapa)
+                           derivar, ler_ficha, gravar_ficha, frase_da_etapa,
+                           prioridade_do_caso, so_conferir)
 from build_portal_listas import _RESTO, _oracoes, anotacao, proximo_evento
 
 LISTA_ESCRITORIO = "🙋 Escritório"
@@ -29,19 +30,16 @@ LISTA_ESCRITORIO = "🙋 Escritório"
 # trouxe", "aguardando documentos do sindicato", "verificar se falta documento").
 _COISA = r"(?:(?:o|a|os|as|com|e|de|do|da) |documentos?|relatorios?|laudos?|exames?|comprovantes?|endereco|residencia|medicos?|rg|cpf|ctps|cnis|ppp|carteira|trabalho|procuracao|assinad[oa]s?| )+"
 _AGUARDA_CLIENTE = re.compile(
-    rf"aguardando (?:os )?documentos?(?: d[oa] cliente)?|aguardando (?:o |a )?cliente(?: (?:trazer|enviar|providenciar|retornar) {_COISA})?|"
-    rf"(?:o |a )?cliente (?:vai|ira|precisa|ficou de) (?:trazer|enviar|providenciar) {_COISA}|falta(?:m)? (?:o |os )?documentos?(?: d[oa] cliente)?")
+    rf"aguardando (?:os )?documentos? d[oa] cliente|aguardando (?:o |a )?cliente(?: (?:trazer|enviar|providenciar|retornar) {_COISA})?|"
+    rf"(?:o |a )?cliente (?:vai|ira|precisa|ficou de) (?:trazer|enviar|providenciar) {_COISA}|falta(?:m)? (?:o |os )?documentos? d[oa] cliente")
 _ELABORACAO = re.compile(
     r"(?:montar|fazer|redigir|minutar|elaborar|preparar) (?:a )?(?:peticao )?inicial|"
     r"(?:peticao )?inicial (?:pronta|concluida|em elaboracao)(?: para (?:distribuir|protocolar))?")
 _RESTO_ELABORACAO = re.compile(r"pront[oa] para (?:distribuir|protocolar)|falta (?:so |somente |apenas )?(?:a )?revisao/assinatura(?: do paulo)?")
 
 
-def infer_status(body):
-    """A situação pela nota mais recente que não seja mensagem do WhatsApp."""
-    notas = (anotacao(t) for _, t in split_blocks(body))
-    nota = next((n for n in notas if n and not re.match(r"\W*(mensagem|whatsapp)", n, re.I)), "")[:400]
-    primeira, *resto = _oracoes(nota)
+def _situacao(nota):
+    primeira, *resto = _oracoes(nota[:400])
     if "?" not in nota and all(_RESTO.fullmatch(x) or _RESTO_ELABORACAO.fullmatch(x) for x in resto):
         if _AGUARDA_CLIENTE.fullmatch(primeira):
             return "Aguardando documento/providência do cliente"
@@ -50,18 +48,24 @@ def infer_status(body):
     return "Em análise pelo escritório"
 
 
+def infer_status(body):
+    """A situação pelas notas do dia mais recente. Se elas divergem (o To Do grava todas com a mesma
+    hora), a neutra."""
+    blocos = split_blocks(body)
+    ditas = {_situacao(anotacao(t)) for d, t in blocos if d == blocos[0][0]}
+    return ditas.pop() if len(ditas) == 1 else "Em análise pelo escritório"
+
+
 def main():
     meta = json.loads((DATA_DIR / "_meta.json").read_text(encoding="utf-8"))
     salt, iters = meta["salt"], meta["iter"]
 
-    conferir = "--conferir" in sys.argv
-    # uma ficha por CPF: o caso de anotação mais recente vem primeiro
+    conferir = so_conferir()
     cpf2dn, casos = coletar_crm()
     by_cpf = {}
-    for e in casos:
+    for e in sorted(casos, key=prioridade_do_caso):
         if e["lista"] == LISTA_ESCRITORIO and e["cpf"] in cpf2dn:
-            mostrado = by_cpf.setdefault(e["cpf"], dict(e))
-            mostrado["pericia"] = min((p for p in (mostrado["pericia"], e["pericia"]) if p), default=None)
+            by_cpf.setdefault(e["cpf"], e)
 
     agora = datetime.datetime.now().strftime("%d/%m/%Y às %H:%M")
     gerados = 0

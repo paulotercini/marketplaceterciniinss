@@ -104,7 +104,10 @@ function renderProcesso(p) {
   wrap.appendChild(el("span", "lista-origem", esc(p.lista)));
   wrap.appendChild(el("h3", null, esc(p.titulo_tarefa)));
 
-  if (p.proximo_evento) {
+  // F1561 · a ficha é estática: perícia que já passou não se anuncia
+  const dia = ((p.proximo_evento || {}).data_br || "").split("/").reverse().join("-");
+  const passou = !!dia && new Date(dia + "T23:59:59") < new Date();
+  if (p.proximo_evento && !passou) {
     const ev = p.proximo_evento;
     const box = el("div", "proximo");
     const icone = el("div", "icone", iconePorTipo(ev.tipo));
@@ -156,7 +159,7 @@ function renderProcesso(p) {
       box.appendChild(el("div", "ua-desc", esc(ult.descricao)));
     }
     wrap.appendChild(box);
-  } else if (p.status) {
+  } else if (p.status && !passou) {
     const status = el("div", "status-box",
       "<strong>Situação:</strong> " + esc(p.status));
     wrap.appendChild(status);

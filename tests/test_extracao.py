@@ -392,6 +392,17 @@ def test_pericia_desmarcada_retira_a_agendada_anterior():
     ("Processo retirado de pauta", "Incluído em pauta de julgamento 10/01/2027"),
     ("Errata: o benefício não foi concedido", "Benefício concedido"),
     ("O INSS cancelou o benefício", "Benefício concedido"),
+    ("Não haverá perícia", "Perícia médica agendada para 10/01/2027"),
+    ("INSS dispensou a perícia", "Perícia médica agendada para 10/01/2027"),
+    ("Não haverá sessão de julgamento", "Sessão de julgamento agendada para 20/01/2027"),
+    ("Benefício foi indeferido, lancei errado", "Benefício concedido"),
+    ("Conferi: não concedeu o benefício", "Benefício concedido"),
+    ("Concessão anulada", "Benefício concedido"),
+    ("Errata: o recurso não foi protocolado", "Recurso ordinário protocolado"),
+    ("O recurso ainda não foi protocolado", "Recurso ordinário protocolado"),
+    ("Exigência não foi cumprida, faltou documento", "Exigência cumprida"),
+    ("Cliente não compareceu à perícia", "Perícia médica realizada"),
+    ("Errata: o benefício foi concedido, não indeferido", "Benefício indeferido"),
 ])
 def test_nota_posterior_derruba_o_fato_superado(nova, velha):
     repetida = f"20.12.2026: {velha}\n15.12.2026: {velha}"
@@ -399,6 +410,62 @@ def test_nota_posterior_derruba_o_fato_superado(nova, velha):
     assert build_timeline(f"28.12.2026: {nova}\n{repetida}", "🌻 INSS") == []
     # as notas do To Do do mesmo dia têm a mesma hora: a ordem entre elas não decide
     assert build_timeline(f"20.12.2026: {velha}\n20.12.2026: {nova}", "🌻 INSS") == []
+
+
+@pytest.mark.parametrize("rotina,fato", [
+    ("O benefício ainda não foi implantado, aguardar", "Benefício concedido até 10/03/2027"),
+    ("Pedir prorrogação para o benefício não ser cessado", "Benefício concedido até 10/03/2027"),
+    ("Não houve alteração no recurso, aguardando julgamento", "Sessão de julgamento agendada para 20/01/2027"),
+    ("Correção monetária a calcular", "Benefício concedido até 10/03/2027"),
+])
+def test_nota_de_rotina_nao_derruba_o_fato(rotina, fato):
+    assert len(build_timeline(f"28.12.2026: {rotina}\n10.12.2026: {fato}", "🌻 INSS")) == 1
+
+
+def test_remarcacao_vale_e_retira_a_anterior():
+    corpo = "28.12.2026: Perícia remarcada para 10/02/2027\n20.12.2026: Perícia médica agendada para 10/01/2027"
+    assert [e["data_br"] for e in build_timeline(corpo)] == ["28/12/2026"]
+
+
+@pytest.mark.parametrize("nota,data", [
+    ("Benefício indeferido (10/03/2019)", None), ("Benefício indeferido - 10/03/2019", None),
+    ("Benefício concedido (2018)", None), ("Benefício indeferido em 05/2019", None),
+    ("Perícia médica realizada em 08/2023", None), ("Recurso ordinário protocolado: 10/01/2027", None),
+    ("Protocolamos a inicial em 01/2027", None), ("Perícia médica agendada: 10/03/2024", None),
+    ("Benefício indeferido em 10/11/2026", "10/11/2026"), ("Aposentadoria deferida em 15/12/2026", "15/12/2026"),
+    ("Benefício concedido de 01/12/2026 até 10/03/2027", "28/12/2026"),
+    ("Benefício indeferido. Prazo para recurso até 27/01/2027", "28/12/2026"),
+    ("Exigência cumprida. Protocolo nº 123456789", "28/12/2026"),
+])
+def test_a_data_publicada_e_a_do_fato(nota, data):
+    assert [e["data_br"] for e in build_timeline(f"28.12.2026: {nota}", "🌻 INSS")] == ([data] if data else [])
+
+
+def test_recurso_do_inss_julgado_nao_se_mostra_como_do_cliente():
+    antes = "\n01.10.2026: INSS interpôs recurso inominado"
+    assert build_timeline("28.12.2026: Negou provimento ao recurso" + antes, "👪 Judicial") == []
+    assert build_timeline("28.12.2026: Negou provimento ao nosso recurso" + antes, "👪 Judicial")
+    assert build_timeline("28.12.2026: Negou provimento ao recurso\n01.10.2026: Recurso protocolado no INSS", "👪 Judicial")
+
+
+@pytest.mark.parametrize("nota", ["(mãe) Benefício concedido", "Benefício indeferido\n(mãe)", "Recurso ordinário protocolado\n(não)",
+                                  "Negou provimento ao recurso\n(réu)"])
+def test_parentese_que_nao_e_inicial_da_equipe_conta(nota):
+    assert build_timeline(f"28.12.2026: {nota}", "🌻 INSS") == []
+
+
+@pytest.mark.parametrize("nota", ["Benefício concedido. Cliente avisado", "Indeferido, fazer recurso administrativo",
+                                  "Deferido, carta de concessão em anexo", "Recurso ordinário protocolado, aguardar julgamento",
+                                  "Laudo pericial juntado", "Ação distribuída no JEF de Catanduva",
+                                  "Inicial distribuída. Processo nº 5001234-00.2026.4.03.6314"])
+def test_frase_comum_do_escritorio_nao_se_perde(nota):
+    assert len(build_timeline(f"28.12.2026: {nota}", "🌻 INSS")) == 1
+
+
+def test_no_judicial_a_negativa_precisa_dizer_que_e_do_inss():
+    assert build_timeline("28.12.2026: Aposentadoria negada", "👪 Judicial") == []
+    assert build_timeline("28.12.2026: Benefício negado", "🖥 Conselho de Recursos") == []
+    assert build_timeline("28.12.2026: Benefício indeferido pelo INSS", "👪 Judicial")
 
 
 def test_fora_do_inss_a_concessao_precisa_dizer_que_e_do_inss():
@@ -459,6 +526,9 @@ def test_pendencia_real_do_cliente_e_detectada():
     "Não vou fazer petição inicial, caso sem direito",
     "Cliente desistiu da petição inicial",
     "Petição inicial distribuída em 2023, extinta",
+    "WhatsApp: cliente enviou os documentos\n20.12.2026: Aguardando documentos do cliente",
+    "Aguardando documentos do cliente\n28.12.2026: Cliente trouxe os documentos",
+    "Aguardando documentos",
     "Cliente ficou de trazer o PPP e já trouxe",
     "Cliente ficou de trazer o RG, trouxe hoje",
     "Aguardando documento chegou, seguir",
