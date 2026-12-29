@@ -1213,7 +1213,10 @@ function abrirPainelCli(el){
   // F685 · o painel não abre sobre a ficha de outro cliente: a ficha aberta fecha e a lista volta à largura inteira
   if(clienteAberto) fecharFicha(false);
   fecharExt(); _ext = null; clearTimeout(el._ult); esconderUltAnot();
-  _pcli = {el, cliId:el.dataset.cli||"", casos:el.dataset.casos||(D.casosDoCliente.get(el.dataset.cli)||[]).map(k=>k.id).join(","), sel:el.dataset.sel||"", abriu:true, volta:document.activeElement};
+  // F1542 · a linha de uma tarefa solta do caso (tarefas, como a do Gerar do pré-caso) abre essa tarefa, e não a tarefa do caso de outra data
+  // (Paulo, 28.12.2026: "a tarefa já está agendada para o dia 04/01 e ainda está aparecendo para o dia de hoje")
+  const itL = el.dataset.sel && _agIt.get(el.dataset.sel), soltaL = itL && itL.t && !itL.t.virtual && el.dataset.tarefa;
+  _pcli = {el, cliId:soltaL ? "" : el.dataset.cli||"", casos:el.dataset.casos||(D.casosDoCliente.get(el.dataset.cli)||[]).map(k=>k.id).join(","), sel:el.dataset.sel||"", abriu:true, volta:document.activeElement};
   pcliMontar(); setTimeout(armarVoltar, 0);   // F828 · o voltar fecha o painel
 }
 function fecharPainelCli(){ if(_pcli) setTimeout(armarVoltar, 0);
@@ -1482,12 +1485,12 @@ function pcliTarefa(el){
     avisoDesfazer("Anotado", async ()=>{ await grava(antes, impA); aviso("Anotação desfeita", false); }, 30000); };
   const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))]];
   // F1484 · Repetir, Lista e Excluir são da tarefa pessoal: a minha e a que passei a um colega
-  const minha = t.particular_de===eu.id || passadaPorMim(t), cliT = D.cliPorId.get(t.cliente_id), rep = t.repetir||{};
+  const minha = t.particular_de===eu.id || passadaPorMim(t), kT = t.caso_id && D.casoPorId.get(t.caso_id), cliT = D.cliPorId.get(t.cliente_id || (kT && kT.cliente_id)), rep = t.repetir||{};
   const pil = (pc, val, rot, on) => `<button type="button" class="esp-it${on ? " sel" : ""}" data-pc="${pc}" data-val="${esc(val)}" aria-pressed="${!!on}">${esc(rot)}</button>`;
   p.innerHTML = `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:var(--sist)">P</span><span class="pcl-nome">${esc(t.titulo||"Tarefa")}</span>${t.concluida ? `<button type="button" class="btn-mini forte pcl-concluir" data-pc="reabrir" title="Voltar a tarefa à lista">Reabrir</button>`
         : podeGravarCaso() || minha ? `<button type="button" class="btn-mini forte pcl-concluir" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">Concluir</button>` : ""}</div>
-      <div class="pcl-tags"><span class="pcl-tag">Tarefa pessoal</span>${cliT ? `<button type="button" class="pa-lk" data-pc="ficha" title="Abrir a ficha">${esc(cliT.nome)}</button>` : ""}</div></section>
+      <div class="pcl-tags"><span class="pcl-tag">${kT ? esc(tituloCaso(kT)) : "Tarefa pessoal"}</span>${cliT ? `<button type="button" class="pa-lk" data-pc="ficha" title="Abrir a ficha">${esc(cliT.nome)}</button>` : ""}</div></section>
     ${podeGravarCaso() ? `<section class="pcl-cx"><h3>Atribuição</h3><div class="pcl-dias">${equipeAtiva().map(c=>`<button type="button" class="esp-it${c.id===t.particular_de?" sel":""}" data-pc="tpara" data-id="${c.id}" aria-pressed="${c.id===t.particular_de}" title="${c.id===t.particular_de?"Tirar a atribuição":"Atribuir a "+esc(c.nome.split(" ")[0])}">${esc(c.nome.split(" ")[0])}</button>`).join("")}</div></section>` : ""}
     <section class="pcl-cx"><h3>Prazo${minha ? "" : `<span class="pcl-tipo">Tarefa do escritório</span>`}</h3>
       <p class="pcl-venc${venc ? " venc" : ""}">${it.data ? esc(fmtBarra(it.data)) : "Sem data"}</p>
@@ -1508,7 +1511,7 @@ function pcliTarefa(el){
     if(a==="fechar") return fecharPainelCli();
     if(a==="outra") return p.classList.toggle("pcl-cal-on");
     if(a==="dia") return pcliReagendar(p, b.dataset.data);
-    if(a==="ficha"){ fecharPainelCli(); return abrirFicha(t.cliente_id); }
+    if(a==="ficha"){ fecharPainelCli(); return abrirFicha(cliT ? cliT.id : t.cliente_id); }
     if(a==="concluir") return pcliConcluir(p);   // F1484 · o botão existia sem ação
     if(a==="reabrir") return mudar({concluida:false, concluida_em:null}, "Reaberta");
     if(a==="repetir"){ const un = b.dataset.val; if(un===(rep.un||"")) return;
