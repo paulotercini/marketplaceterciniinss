@@ -1310,15 +1310,15 @@
   .app.celular.zap-conv-aberta ~ .fab-sug{bottom:calc(132px + env(safe-area-inset-bottom))}
   /* F422 · no WhatsApp do celular os flutuantes se juntam num botão só, e o aviso sobe acima do campo de escrever */
   .fab-juntos{display:none}
-  .app.celular:has(.meio.zap-v) ~ .fab-juntos{display:flex;align-items:center;justify-content:center;position:fixed;right:16px;
+  .app.celular:has(:is(.meio.zap-v,.aq-esp)) ~ .fab-juntos{display:flex;align-items:center;justify-content:center;position:fixed;right:16px;
     bottom:calc(64px + env(safe-area-inset-bottom));z-index:calc(var(--z-painel) + 33);width:40px;height:40px;border-radius:50%;border:0;background:var(--p-azul-28);color:var(--p-branco);
     font-size:22px;line-height:1;cursor:pointer;box-shadow:var(--sombra-janela)}
   .app.celular.zap-conv-aberta:has(.meio.zap-v) ~ .fab-juntos{bottom:calc(132px + env(safe-area-inset-bottom))}
-  .app.celular.fabs-on:has(.meio.zap-v) ~ .fab-juntos{background:var(--p-petroleo-14)}
-  .app.celular:not(.fabs-on):has(.meio.zap-v) ~ :is(#fab-sug,#fab-ajuda,#fab-rapida,#zap-ag:has(>.zag-pilula)){display:none}
-  .app.celular.fabs-on:has(.meio.zap-v) ~ #fab-rapida{bottom:calc(112px + env(safe-area-inset-bottom))}
-  .app.celular.fabs-on:has(.meio.zap-v) ~ #fab-sug,.app.celular.fabs-on:has(.meio.zap-v) ~ #fab-ajuda{bottom:calc(168px + env(safe-area-inset-bottom))}
-  .app.celular.fabs-on:has(.meio.zap-v) ~ #zap-ag{bottom:calc(216px + env(safe-area-inset-bottom))}
+  .app.celular.fabs-on:has(:is(.meio.zap-v,.aq-esp)) ~ .fab-juntos{background:var(--p-petroleo-14)}
+  .app.celular:not(.fabs-on):has(:is(.meio.zap-v,.aq-esp)) ~ :is(#fab-sug,#fab-ajuda,#fab-rapida,#zap-ag:has(>.zag-pilula)){display:none}
+  .app.celular.fabs-on:has(:is(.meio.zap-v,.aq-esp)) ~ #fab-rapida{bottom:calc(112px + env(safe-area-inset-bottom))}
+  .app.celular.fabs-on:has(:is(.meio.zap-v,.aq-esp)) ~ #fab-sug,.app.celular.fabs-on:has(:is(.meio.zap-v,.aq-esp)) ~ #fab-ajuda{bottom:calc(168px + env(safe-area-inset-bottom))}
+  .app.celular.fabs-on:has(:is(.meio.zap-v,.aq-esp)) ~ #zap-ag{bottom:calc(216px + env(safe-area-inset-bottom))}
   .app.celular.zap-conv-aberta.fabs-on:has(.meio.zap-v) ~ #fab-sug,.app.celular.zap-conv-aberta.fabs-on:has(.meio.zap-v) ~ #fab-ajuda{display:flex;bottom:calc(180px + env(safe-area-inset-bottom))}
   .app.celular.zap-conv-aberta.fabs-on:has(.meio.zap-v) ~ #zap-ag{bottom:calc(228px + env(safe-area-inset-bottom))}
   /* auditoria 23.11 · no WhatsApp do computador Sugestões e ⚡ se recolhem no ⋯ e a agenda desce para o canto, para não cobrir a coluna da ficha */

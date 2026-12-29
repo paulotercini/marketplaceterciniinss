@@ -1851,6 +1851,8 @@ html[data-tema="v10"] .tl-cab-fim .tl-barra-fim{margin-left:2px}
 .aq-esp-bts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .aq-esp-pill{font-size:12px;padding:1px 8px;border-radius:999px;background:var(--p-petroleo-2);color:var(--p-verde-39);white-space:nowrap}
 .aq-esp-pill.of{background:var(--p-vermelho-2);color:var(--p-vermelho-24)}
+/* F1562 · no celular o texto ocupa a linha inteira e os botões descem */
+@media (max-width:760px){.aq-esp-it{grid-template-columns:22px minmax(0,1fr)}.aq-esp-bts{grid-column:2;justify-content:flex-start;align-items:center;gap:8px}.aq-esp-bts .aq-esp-pill{margin-right:100%}}
 .aq-esp-vazio{padding:10px 12px;margin:0;color:var(--p-cinza-27);font-size:13px}
 .aq-lib{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--p-vermelho-2);color:var(--p-vermelho-30);border-radius:8px;padding:10px 12px;margin:10px 0}
 .aq-lib .t{flex:1;min-width:200px}

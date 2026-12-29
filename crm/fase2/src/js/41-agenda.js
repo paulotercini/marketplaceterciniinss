@@ -178,6 +178,7 @@ function renderAgendaQuarta(){
     if(visao!=="agendaq"){ clearInterval(agq.timer); return; }
     if(document.visibilityState!=="visible") return;
     await carregarAgenda(); if(agq.prof!=="paulo") await carregarAgenda("paulo");
+    await carregarEspera(true);
     if(agq.mes) await carregarMes(agq.mes).catch(()=>{});
     if(visao==="agendaq"){ montarSidebar(); pintarAgenda(); }
   }, 60000);
@@ -480,8 +481,13 @@ function periciasDaAgenda(data){
 const ESP_PROF = {paulo:"o Dr. Paulo", marcos:"o Dr. Marcos", amanda:"a Dra. Amanda"};
 async function carregarEspera(forcar){
   if(agq.espera && !forcar) return agq.espera;
-  try{ agq.espera = await api(`/rest/v1/agenda_espera?estado=in.(aguardando,oferta)&order=criado_em.asc`); agq.esperaErro = null; }
-  catch(e){ agq.espera = []; agq.esperaErro = msgErro(e); }
+  try{
+    agq.espera = await api(`/rest/v1/agenda_espera?estado=in.(aguardando,oferta)&order=criado_em.asc`); agq.esperaErro = null;
+    // F1562 · "em oferta" somente com a mensagem fora da fila: a situação vem da própria mensagem
+    const ids = agq.espera.filter(e=>e.estado==="oferta").map(e=>(ultOferta(e)||{}).msg).filter(Boolean);
+    agq.esperaMsgs = new Map(ids.length ? (await api(`/rest/v1/zap_mensagens?id=in.(${ids})&select=id,status`)).map(m=>[m.id, m.status]) : []);
+  }
+  catch(e){ agq.espera = agq.espera||[]; agq.esperaErro = msgErro(e); }
   return agq.espera;
 }
 const periodoDe = h => hmMin(h) < 750 ? "manha" : "tarde";
@@ -498,6 +504,9 @@ const ofertavel = (data, s) => data > hoje() || (data===hoje() && hmMin(s.inicio
 // ordem de entrada pelo dia; no mesmo dia, quem está sem horário vem antes de quem quer antecipar
 const ordemEspera = l => [...l].sort((a, b)=>(a.criado_em||"").slice(0,10).localeCompare((b.criado_em||"").slice(0,10)) || (!!a.marcado - !!b.marcado) || (a.criado_em||"").localeCompare(b.criado_em||""));
 const ultOferta = e => (e.ofertas||[]).slice(-1)[0] || null;
+// a oferta sem mensagem (anterior à F1562) ou com erro no envio não chegou à pessoa
+const envioOferta = o => { const st = o.msg && (agq.esperaMsgs||new Map()).get(o.msg);
+  return (!o.msg && o.origem!=="ia") || st==="erro" ? "falhou" : st==="fila" ? "enviando" : "ok"; };
 const emOferta = () => new Set((agq.espera||[]).filter(e=>e.estado==="oferta").map(e=>(ultOferta(e)||{}).eventoId));
 function quemCabe(dia, s){ return ordemEspera(agq.espera||[]).filter(e=>e.estado==="aguardando" && esperaCabe(e, s, dia.data)); }
 // F527 · com a IA da lista de espera ligada, a vaga liberada vai ao banco e a assistente a oferece pelo WhatsApp
@@ -525,13 +534,14 @@ function quadroEspera(dia){
     const venc = e.ate && e.ate < hoje(), o = e.estado==="oferta" ? ultOferta(e) : null;
     const s = !o && !venc && e.estado==="aguardando" ? vs.find(x=>esperaCabe(e, x, dia.data)) : null;
     const desc = `${e.tipo} · ${(e.profs||[]).map(nomeProf).join(" ou ")} · ${(e.periodos||[]).length===2?"qualquer período":(e.periodos||[]).map(p=>p==="manha"?"manhã":"tarde").join("")} · desde ${dataBR((e.criado_em||"").slice(0,10))}${e.ate?` · até ${dataBR(e.ate)}`:""}`;
-    const extra = o ? `oferecida ${siglaData(o.data)} às ${hmTxt(o.inicio)}; responde até ${new Date(o.ate).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}${new Date(o.ate) < new Date()?" (prazo vencido)":""}`
+    const envio = o && envioOferta(o);
+    const extra = envio==="falhou" ? `o CRM não enviou a oferta de ${siglaData(o.data)} às ${hmTxt(o.inicio)}` : o ? `oferecida ${siglaData(o.data)} às ${hmTxt(o.inicio)}; responde até ${new Date(o.ate).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}${new Date(o.ate) < new Date()?" (prazo vencido)":""}`
       : e.marcado ? `tem atendimento em ${dataBR(e.marcado)}, quer antecipar` : "sem horário marcado";
-    const bts = o ? `<button class="btn-mini" onclick="aceitouEspera('${e.id}')" title="aceitou: agendar neste horário">Aceitou</button><button class="btn-mini" onclick="recusouEspera('${e.id}')" title="recusou ou não respondeu no prazo: volta à lista">Recusou</button>`
+    const bts = o ? `${envio==="falhou"?`<button class="btn-mini" onclick="reenviarOferta('${e.id}')" title="enviar a oferta pelo WhatsApp, com novo prazo de resposta">Enviar</button>`:""}<button class="btn-mini" onclick="aceitouEspera('${e.id}')" title="aceitou: agendar neste horário">Aceitou</button><button class="btn-mini" onclick="recusouEspera('${e.id}')" title="recusou ou não respondeu no prazo: volta à lista">Recusou</button>`
       : s ? `<button class="btn-mini" onclick="oferecerEspera('${e.id}','${esc(s.eventoId)}','${dia.data}')" title="oferecer ${hmTxt(s.inicio)} a ${esc(e.nome)}">Oferecer<span class="sr-only"> ${hmTxt(s.inicio)}</span></button>` : "";
     return `<div class="aq-esp-it${s?" cabe":""}${venc?" venc":""}"><span class="aq-esp-o">${i+1}</span>
       <span><b>${esc(e.nome)}</b>${e.telefone?` · ${esc(fmtTelBR(e.telefone))}`:""}<small>${esc(desc)}</small><small>${esc(extra)}${e.obs?` · ${esc(e.obs)}`:""}</small></span>
-      <span class="aq-esp-bts">${o?`<span class="aq-esp-pill of">em oferta</span>`:s?`<span class="aq-esp-pill">cabe às ${hmTxt(s.inicio)}</span>`:venc?`<span class="aq-esp-pill of">vencida</span>`:""}${bts}
+      <span class="aq-esp-bts">${o?`<span class="aq-esp-pill of">${{falhou:"não enviada", enviando:"enviando"}[envio]||"em oferta"}</span>`:s?`<span class="aq-esp-pill">cabe às ${hmTxt(s.inicio)}</span>`:venc?`<span class="aq-esp-pill of">vencida</span>`:""}${bts}
         <button class="btn-mini" onclick="editarNaLista('agenda_espera','${e.id}')" aria-label="Editar ${esc(e.nome)}">Editar</button>
         <button class="btn-mini" onclick="retirarEspera('${e.id}')" title="tirar ${esc(e.nome)} da lista de espera" aria-label="Retirar ${esc(e.nome)} da lista">✕</button></span></div>`;
   };
@@ -574,26 +584,37 @@ async function mudarEspera(id, corpo){
   await api(`/rest/v1/agenda_espera?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify({...corpo, atualizado_em:new Date().toISOString()})});
   await carregarEspera(true); if(visao==="agendaq") pintarAgenda();
 }
-function msgOferta(e, s, data, ate){
+function msgOferta(e, s, data){
   const h = new Date().getHours(), pn = (e.nome||"").split(" ")[0];
-  return `${h<12?"Bom dia":h<18?"Boa tarde":"Boa noite"}, ${pn}. Surgiu um horário com ${ESP_PROF[profDaVaga(s)]||nomeProf(profDaVaga(s))} na ${diaExt(data)}, dia ${dataBR(data).slice(0,5)}, às ${hmTxt(s.inicio)}, no escritório. Podemos agendar o seu atendimento nesse horário?.`;
+  return `${h<12?"Bom dia":h<18?"Boa tarde":"Boa noite"}, ${pn}. Surgiu um horário com ${ESP_PROF[profDaVaga(s)]||nomeProf(profDaVaga(s))} na ${diaExt(data)}, dia ${dataBR(data).slice(0,5)}, às ${hmTxt(s.inicio)}, no escritório.\n\nPodemos agendar o seu atendimento nesse horário?${e.marcado?` Com a sua resposta positiva, o atendimento já agendado para ${dataBR(e.marcado).slice(0,5)} fica liberado para outra pessoa.`:""}`;
 }
 async function oferecerEspera(id, eventoId, data){
   const e = (agq.espera||[]).find(x=>x.id===id), dia = agq.disp && agq.disp.dias.find(d=>d.data===data);
   const s = dia && vagasDoDia(dia).find(x=>x.eventoId===eventoId);
   if(!e || !s) return aviso("A vaga ou a pessoa não está mais disponível. Atualize a agenda.");
-  const amanha = new Date(Date.now()+864e5).toISOString().slice(0,10);
+  if(!e.telefone) return aviso("A pessoa não tem telefone na lista. Inclua o número em Editar.");
+  return enviarOferta(e, s, data, s.tipoFixo===false?e.tipo:s.tipo);
+}
+function reenviarOferta(id){
+  const e = (agq.espera||[]).find(x=>x.id===id), o = e && ultOferta(e); if(!o) return;
+  if(!ofertavel(o.data, o)) return aviso("Este horário já passou ou começa em menos de 2 horas. Clique em Recusou para devolver a pessoa à lista.");
+  return enviarOferta(e, {eventoId:o.eventoId, inicio:o.inicio, profissional:o.prof}, o.data, o.tipo);
+}
+// F1562 · o clique envia: o banco grava a oferta e a mensagem juntas, e a assistente trata a resposta
+async function enviarOferta(e, s, data, tipo){
+  if(agq.ofertando) return; agq.ofertando = true;
+  const amanha = new Date(Date.now()+864e5).toLocaleDateString("sv"), prof = profDaVaga(s);
   const ate = new Date(Date.now() + (data<=amanha ? 15 : 30)*60000);
-  const msg = msgOferta(e, s, data, ate);
-  const oferta = {eventoId, data, inicio:s.inicio, prof:profDaVaga(s), tipo:s.tipoFixo===false?e.tipo:s.tipo, em:new Date().toISOString(), ate:ate.toISOString(), por:eu.id};
-  try{ await mudarEspera(id, {estado:"oferta", ofertas:[...(e.ofertas||[]), oferta]}); }catch(err){ return aviso("Não registrei a oferta: "+msgErro(err)); }
-  if(agq.liberada && agq.liberada.id===eventoId) agq.liberada = null;
-  let copiou = false; try{ await navigator.clipboard.writeText(msg); copiou = true; }catch(err){}
-  if(!e.telefone) return aviso(copiou ? "Oferta registrada e mensagem copiada. A pessoa não tem telefone na lista." : msg);
-  await zapDoNumero(e.telefone);
-  setTimeout(()=>{ const t = document.getElementById("zap-txt");
-    if(t && !t.value){ t.value = msg; t.dispatchEvent(new Event("input", {bubbles:true})); }
-    else aviso(copiou ? "Mensagem da oferta copiada: cole na conversa." : msg, false); }, 700);
+  const oferta = {eventoId:s.eventoId, data, inicio:s.inicio, prof, tipo, ate:ate.toISOString(), por:eu.id,
+    rotulo:`${diaExt(data)}, ${dataBR(data).slice(0,5)}, às ${hmTxt(s.inicio)}, com ${ESP_PROF[prof]||nomeProf(prof)}`};
+  try{ await api(`/rest/v1/rpc/agenda_espera_enviar`,{method:"POST", body:JSON.stringify({p_espera:e.id, p_oferta:oferta, p_texto:msgOferta(e, s, data)})}); }
+  catch(err){ return aviso("A oferta não foi enviada: "+msgErro(err)); }
+  finally{ agq.ofertando = false; }
+  if(agq.liberada && agq.liberada.id===s.eventoId) agq.liberada = null;
+  aviso(`Oferta enviada a ${e.nome}. A assistente virtual trata a resposta até as ${ate.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}.`, false);
+  const reler = async ()=>{ await carregarEspera(true); if(visao==="agendaq") pintarAgenda(); };
+  setTimeout(reler, 20000);   // a ponte leva alguns segundos para enviar; a tela relê a situação da mensagem
+  await reler();
 }
 function aceitouEspera(id){
   const e = (agq.espera||[]).find(x=>x.id===id), o = e && ultOferta(e); if(!o) return;
@@ -606,7 +627,7 @@ async function recusouEspera(id){
   const of = [...(e.ofertas||[])]; if(of.length) of[of.length-1] = {...of[of.length-1], resposta:"recusou", resp_em:new Date().toISOString()};
   const o = ultOferta(e);
   try{ await mudarEspera(id, {estado:"aguardando", ofertas:of}); }catch(err){ return aviso(msgErro(err)); }
-  if(o) agq.liberada = {id:o.eventoId, data:o.data};   // o horário passa ao próximo da lista
+  if(o){ agq.liberada = {id:o.eventoId, data:o.data}; registrarLiberada({id:o.eventoId, profissional:o.prof, data:o.data}); }   // o horário passa ao próximo da lista
   if(visao==="agendaq") pintarAgenda();
 }
 // F1061 · LISTA "ATENDIMENTO 2027" (pedido do Paulo, 04.12.2026): a agenda de 2027 continua fechada; quem precisa de
