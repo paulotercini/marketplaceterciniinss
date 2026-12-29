@@ -1125,10 +1125,71 @@ async function salvarDCB(casoId, data){
 }
 async function salvarProrrog(casoId, pedida){
   const k=D.casoPorId.get(casoId); if(!k) return;
-  k.dcb_prorrogacao_pedida = pedida;
-  await patchCaso(casoId, {dcb_prorrogacao_pedida:pedida});
+  const corpo = {dcb_prorrogacao_pedida:pedida, trilha:{...trilhaDe(k), prorrog: pedida ? {dcb:k.dcb, pedida_em:hoje()} : null}};
+  await patchCaso(casoId, corpo); histCaso(k, corpo); Object.assign(k, corpo);
   aviso(pedida?"Prorrogação pedida — alarme desligado ✔":"Alarme da DCB religado", false);
   if(clienteAberto) abrirFicha(clienteAberto);
+}
+
+// F1550 · A PRORROGAÇÃO É UMA FRENTE DO INSS (pedido do Paulo, 29.12.2026): o benefício implantado no acordo ou na sentença segue no
+// INSS (pedido, perícia, resultado) enquanto o processo segue pelos atrasados. O caso é um só; a frente nasce da DCB e tem cartão próprio.
+// trilha.prorrog = {dcb, pedida_em, negada_em}, válido apenas para a DCB em que foi gravado: a DCB nova começa outra prorrogação
+function frenteProrrog(k){
+  if(!dcbEmVermelho(k) || k.fase==="encerrado" || ehPreCaso(k) || dcbNoutroCaso(k) || (!k.dcb_prorrogacao_pedida && k.dcb<hoje())) return null;
+  const g = trilhaDe(k).prorrog, r = g && g.dcb===k.dcb ? g : {}, pedida = !!k.dcb_prorrogacao_pedida, abre = somaDias(k.dcb, -DIAS_PRORROG), fim = somaDias(k.dcb, -1);
+  const ands = andsDoCaso(k).filter(a=>!a.excluir), per = pedida && (D.eventos||[]).filter(e=>e.caso_id===k.id && e.status!=="cancelada" && ehPericiaEv(e) && dataSP(e.data_hora)>=(r.pedida_em||abre) && origemDaPericia(k, e, ands, "")==="inss")
+    .sort((a,b)=>a.data_hora<b.data_hora?1:-1)[0] || null, dp = per && dataSP(per.data_hora), feita = per && (per.status==="realizada" || dp<hoje());
+  const c = d => fmtBarra(d).slice(0,5);
+  const [st, t, curto] = r.negada_em ? ["negada", `Prorrogação negada em ${fmtBarra(r.negada_em)}. Recurso ao CRPS até ${fmtBarra(somaDias(r.negada_em, 30))}.`, "Prorrogação negada"]
+    : feita ? ["feita", `Perícia em ${fmtBarra(dp)}. Falta registrar o resultado.`, "Prorrogação: resultado"]
+    : per ? ["pericia", `Perícia em ${fmtBarra(dp)}, às ${horaSP(per.data_hora)}${per.local ? `, ${per.local}` : ""}.`, `Perícia INSS ${c(dp)}`]
+    : pedida ? ["pedida", `Prorrogação requerida${r.pedida_em ? ` em ${fmtBarra(r.pedida_em)}` : ""}. Falta agendar a perícia ou registrar o resultado.`, "Prorrogação requerida"]
+    : hoje()>=abre ? ["abrir", `Requerer a prorrogação até ${fmtBarra(fim)}.`, `Prorrogar até ${c(fim)}`]
+    : ["espera", `O pedido se faz de ${fmtBarra(abre)} a ${fmtBarra(fim)}.`, ""];
+  return {st, t, curto, dcb:k.dcb, abre, pedida:pedida ? r.pedida_em||"" : "", per:dp||"", negada:r.negada_em||""};
+}
+function cartaoProrrog(k){
+  const p = frenteProrrog(k); if(!p) return "";
+  const b = (r, f, t, pri) => `<button type="button" class="db-bt${pri ? " pri" : ""}" onclick="${f}('${k.id}')" title="${t}">${r}</button>`, res = b("Prorrogado", "janelaProrrogado", "Registrar a nova DCB: o lembrete recomeça", p.st==="feita") + b("Negado", "janelaProrrogNegada", "Registrar a negativa e criar a tarefa do recurso");
+  const bts = p.st==="abrir" || p.st==="espera" ? b("Requerida", "prorrogPedida", "Registrar que a prorrogação já foi requerida", p.st==="abrir") + b("Mensagem", "msgProrrogacao", "Mensagem ao cliente, pedindo o relatório médico atualizado")
+    : p.st==="negada" ? b("Prorrogado", "janelaProrrogado", "A negativa foi revista: registrar a nova DCB")
+    : (p.st==="feita" ? "" : b(p.per ? "Remarcar" : "Perícia", "janelaPericiaProrrog", "Agendar a perícia da prorrogação no INSS", !p.per)) + res;
+  return `<section class="db db-and db-prorrog" aria-label="Prorrogação no INSS"><div class="db-cab"><span class="db-logo" aria-hidden="true">${iconeFonte("inss")}</span><h3>Prorrogação no INSS</h3><span class="db-when">DCB <b class="pr-dcb">${fmtBarra(p.dcb)}</b></span></div>
+    <p class="db-mov">${esc(p.t)}</p><div class="db-bts">${bts}${p.st==="abrir" || p.st==="espera" ? "" : b("Desfazer", "prorrogDesfazer", "Voltar ao estado anterior ao requerimento")}</div></section>`;
+}
+const prorrogPedida = id => salvarProrrog(id, true), prorrogDesfazer = id => salvarProrrog(id, false);
+function janelaPericiaProrrog(id){
+  caixa(`<h3>Perícia da prorrogação no INSS</h3><p class="meio-sub">Entra na agenda, com os avisos de perícia ao cliente. A perícia anterior ainda não realizada é cancelada.</p>
+    <div class="form-linha"><input type="date" id="pp-data" min="${hoje()}" aria-label="Data"><input type="time" id="pp-hora" value="09:00" aria-label="Hora"></div>
+    <div class="form-linha"><input id="pp-local" list="per-locais-pp" aria-label="Endereço" placeholder="endereço: rua, número e cidade"><datalist id="per-locais-pp">${Object.values(PER_LOCAIS).map(v=>`<option value="${esc(v)}">`).join("")}</datalist><button type="button" class="btn-mini forte" onclick="salvarPericiaProrrog('${id}')">Agendar</button></div>`);
+}
+async function salvarPericiaProrrog(id){
+  const v = x => (document.getElementById(x)||{}).value||"", data = v("pp-data"); if(!data) return aviso("Escolha a data");
+  const velhas = D.eventos.filter(e=>e.caso_id===id && e.status==="agendada" && ehPericiaEv(e) && dataSP(e.data_hora)>=hoje() && /prorroga/i.test(e.obs||""));
+  const [ev] = await api(`/rest/v1/eventos`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({caso_id:id, tipo:"Perícia", data_hora:`${data}T${v("pp-hora")||"09:00"}:00-03:00`, local:v("pp-local")||null, obs:"Perícia da prorrogação no INSS, agendada"})});
+  D.eventos.push(ev);
+  for(const e of velhas){ await api(`/rest/v1/eventos?id=eq.${e.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"cancelada"})}); e.status = "cancelada"; }
+  fecharCaixa(); aviso("Perícia da prorrogação agendada", false); montarSidebar(); repintarFicha();
+}
+function janelaProrrogado(id){
+  const k = D.casoPorId.get(id);
+  caixa(`<h3>Benefício prorrogado</h3><p class="meio-sub">Informe a nova DCB. O lembrete da próxima prorrogação recomeça a partir dela.</p>
+    <div class="form-linha"><input type="date" id="pp-dcb" min="${somaDias(k.dcb, 1)}" aria-label="Nova DCB"><button type="button" class="btn-mini forte" onclick="salvarProrrogado('${id}')">Gravar</button></div>`);
+}
+async function salvarProrrogado(id){
+  const k = D.casoPorId.get(id), d = (document.getElementById("pp-dcb")||{}).value||""; if(!d || d<=k.dcb) return aviso("Informe uma data posterior à DCB atual");
+  fecharCaixa(); await salvarDCB(id, d);
+}
+function janelaProrrogNegada(id){
+  caixa(`<h3>Prorrogação negada</h3><p class="meio-sub">O recurso ao CRPS se interpõe em 30 dias da ciência (Decreto 3.048/1999, art. 305, § 1º). A tarefa da decisão entra para quem cuida do caso.</p>
+    <div class="form-linha"><input type="date" id="pp-neg" max="${hoje()}" value="${hoje()}" aria-label="Data da ciência"><button type="button" class="btn-mini forte" onclick="salvarProrrogNegada('${id}')">Gravar</button></div>`);
+}
+async function salvarProrrogNegada(id){
+  const k = D.casoPorId.get(id), d = (document.getElementById("pp-neg")||{}).value||""; if(!d || d>hoje()) return aviso("Informe a data da ciência");
+  const g = trilhaDe(k).prorrog, corpo = {trilha:{...trilhaDe(k), prorrog:{...(g && g.dcb===k.dcb ? g : {}), dcb:k.dcb, negada_em:d}}};
+  await patchCaso(id, corpo); histCaso(k, corpo); Object.assign(k, corpo); fecharCaixa();
+  await registrarDoEvento({caso_id:id}, `Prorrogação negada pelo INSS, com ciência em ${fmtBarra(d)}. Decidir entre o recurso ao CRPS, até ${fmtBarra(somaDias(d, 30))}, e a ação judicial.`, proxDiaUtil(somaDias(hoje(), 1)));
+  aviso("Negativa registrada, com a tarefa do recurso", false); abrirFicha(clienteAberto);
 }
 
 // ── a escolha obrigatória do comentário ───────────────────────────────────
