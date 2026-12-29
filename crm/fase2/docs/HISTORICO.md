@@ -2975,3 +2975,13 @@ As fichas do portal eram montadas à mão, a partir do To Do, que deixa de alime
 - Data e hora de perícia vêm apenas do evento ligado, agendado e não remarcado, e vão no quadro do alto da ficha (`proximo_evento`).
 - Processo automático de lista sem caso aberto sai da ficha; o curado permanece. Ficha de quem não tem caso aberto não é tocada.
 - Workflow manual `portal-cliente.yml`: desmarcado, apenas confere e conta; com `publicar`, grava e publica o site.
+
+## F1562 · O botão Oferecer da lista de espera envia a mensagem (29.12.2026) · v17.57
+
+O botão registrava a oferta e abria a conversa com o texto pronto; quem não o enviasse à mão deixava a pessoa "em oferta" sem mensagem.
+- `agenda_espera_enviar(p_espera, p_oferta, p_texto)`: grava a mensagem na fila e a oferta juntas, pelo caminho da assistente (F527), que trata a resposta e o prazo. Recusa horário já em oferta a outra pessoa, pessoa sem telefone e oferta repetida.
+- A oferta guarda o id da mensagem (`msg`); a linha diz "enviando", "em oferta" ou "não enviada", e esta última traz Enviar, com novo prazo. A tela relê a lista a cada minuto.
+- Recusou devolve a vaga à fila da assistente (`agenda_liberada_registrar`).
+- `vagaLivre` (zap_plantao) procura no dia da vaga, e não nos próximos 15 dias: o aceite de data mais distante recebia "horário preenchido".
+- Celular: texto na linha inteira e botões abaixo, na Lista de espera e em Atendimento 2027; os botões flutuantes se recolhem no ⋯ também na Agenda.
+- Provas: `testes/zap_f1562.sql`, `testes/cadastro/f456.js`.
