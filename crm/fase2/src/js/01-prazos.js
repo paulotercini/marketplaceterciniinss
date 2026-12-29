@@ -1864,7 +1864,8 @@ function montarSidebar(){
   const bVer=document.getElementById("btn-vercomo");
   if(bVer){ bVer.style.display = souAdmin() ? "" : "none"; bVer.classList.toggle("on", visaoColab());
     bVer.textContent = visaoColab() ? "Voltar" : "Ver como colaborador"; }
-  const bNv=document.getElementById("btn-niveis"); if(bNv) bNv.style.display = souAdmin() ? "" : "none";   // F249
+  const bNv=document.getElementById("btn-niveis"); if(bNv){ bNv.style.display = souAdmin() ? "" : "none";   // F249
+    if(!emTransicaoTodo()) bNv.title = "o nível de cada colaborador e a onda dos recursos"; }
   aplicarNivel();
   document.getElementById("u-papel").textContent = visaoColab() && souAdmin() ? "visão do colaborador"
     : (eu.papel === "admin" ? "administrador" : eu.setor || "equipe");

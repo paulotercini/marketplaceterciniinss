@@ -636,14 +636,17 @@ function itensAgendaTodos(){
   const evPorCaso = new Map();
   for(const e of (D.eventos||[])) if(e.status==="agendada"){ if(!evPorCaso.has(e.caso_id)) evPorCaso.set(e.caso_id,[]); evPorCaso.get(e.caso_id).push(e); }
   for(const k of ativos()){
-    const cli=D.cliPorId.get(k.cliente_id); if(!cli || (foraDoFluxo(k) && !(PZ_SO_TODO && prazoDoTodo(k)))) continue;   // F870 · a tarefa com data no To Do entra, venha da lista que vier
+    const cli=D.cliPorId.get(k.cliente_id), fora = foraDoFluxo(k) && !(PZ_SO_TODO && prazoDoTodo(k)); if(!cli) continue;   // F870 · a tarefa com data no To Do entra, venha da lista que vier
+    const iguais = new Set();
     for(const t of (D.tarefasPorCaso.get(k.id)||[])){
-      if(!t.lembrar_em) continue;
+      if(!t.lembrar_em || (fora && (emTransicaoTodo() || t.caminho!=="virada_todo"))) continue;   // F1560 · da lista pessoal, depois da chave, a data que virou tarefa
+      const vi = fora ? "" : viradaIgual(k, t); if(vi){ iguais.add(vi); continue; }
       // a tarefa do CRM no mesmo dia do "Concluir em" do To Do mostra a atribuição do caso, a mesma do To Do e do painel
       // (Paulo, 10.12.2026: a linha dizia P e o To Do, Ingrid); quem a vê na lista continua sendo o atribuído da tarefa
       const doTodo = t.natureza!=="fatal" && k.prazo===t.lembrar_em && prazoEhRetorno(k) && (D.atrDoCaso.get(k.id)||[]).length;
       por({data:t.lembrar_em, k, cli, tc:t, andId:t.andamento_id, fatal:t.natureza==="fatal", ...(doTodo ? {quem:cols(D.atrDoCaso.get(k.id))} : {})}, [t.colaborador_id]);
     }
+    if(fora) continue;
     const donos = donosDoCaso(k);
     // F606 · o retorno do pré-caso, gravado só no CRM (casos.precaso.retorno), entra no Meu Dia de quem cuida do pré-caso
     const rpc = ehPreCaso(k) && ((k.precaso||{}).retorno||{}).data;
@@ -692,10 +695,10 @@ function itensAgendaTodos(){
     // F832 · a RPV registrada e ainda não paga: o tribunal paga em até 60 dias da entrega da requisição (Lei 10.259/2001, art. 17)
     for(const r of reqsDoCaso(k)){ const pz = !r.pago_em && prazoRpv(r);
       if(pz) por({data:pz, k, cli, selo:"RPV", resumo:`${pz<hj ? "cobrar o pagamento" : "conferir o pagamento"} da RPV de ${moedaTxt(r.valor)}: 60 dias da ${r.entrega ? "entrega da requisição" : "expedição"} (Lei 10.259/2001, art. 17)`}, donos); }
-    if(rec) por({data:rec, k, cli, prazo:true, avisa:true, fatal: igual==="rec", selo:"Prazo do recurso",
+    if(rec) por({data:rec, k, cli, prazo:true, avisa:true, fatal: igual==="rec" || iguais.has("rec"), selo:"Prazo do recurso",
       resumo:`recorrer da decisão de ${fmt(k.decisao_em)} (recurso ${k.fase==="conselho"?"especial":"ordinário"})`}, donos);
     // F236 · a descrição da exigência cortada na palavra, com reticências (cortava no meio: "Tecelagem Fictícia São Jos")
-    if(exigAberta(k)) por({data:k.exigencia_prazo, k, cli, prazo:true, avisa:true, fatal: igual==="exig", selo:k.fase==="conselho"?"Diligência":"Exigência",
+    if(exigAberta(k)) por({data:k.exigencia_prazo, k, cli, prazo:true, avisa:true, fatal: igual==="exig" || iguais.has("exig"), selo:k.fase==="conselho"?"Diligência":"Exigência",
       resumo:`cumprir a ${k.fase==="conselho"?"diligência do CRPS":"exigência do INSS"}${k.exigencia_descricao?`: ${cortaFrase(String(k.exigencia_descricao).replace(/\s*·\s*prazo estimado:[\s\S]*$/i,"").replace(/\s+/g," ").trim(), 70)}`:""}`}, donos);
     // P1 · o mandado de segurança contra o indeferimento: avisa a 5, 2 e 1 dia útil
     const msd = msAte(k);

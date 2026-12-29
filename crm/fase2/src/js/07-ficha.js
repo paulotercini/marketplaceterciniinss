@@ -1522,7 +1522,7 @@ function kcardCaso(k){
   return `<div class="kcard${dp!==null?" parado":""}" draggable="true" data-caso="${k.id}" data-casos="${k.id}" data-cli="${c?c.id:""}">
     <div class="nome">${esc(c?c.nome:k.titulo)}</div>
     <div class="meta">${k.beneficio?`<span class="chip ben">${esc(k.beneficio)}</span>`:""}${seloParado(k)}${k.trilha&&k.trilha.velha?`<span class="chip" title="um fato oficial mais novo contradiz a etapa">etapa desatualizada</span>`:""}
-      ${chipExig(k)}${chipPrazo(k.prazo)}${quem.map(q=>`<span class="avatar mini" style="background:${q.cor}" title="${esc(q.nome)}">${esc(q.inicial)}</span>`).join("")}</div></div>`;
+      ${chipExig(k)}${chipPrazo(dataDoCaso(k))}${quem.map(q=>`<span class="avatar mini" style="background:${q.cor}" title="${esc(q.nome)}">${esc(q.inicial)}</span>`).join("")}</div></div>`;
 }
 // O "Agrupar por" do Planner: o mesmo quadro, em colunas por fase, por responsável ou pelo prazo fatal, numa tela só.
 // Por fase e por responsável o cartão se arrasta (muda a fase, ou passa o caso de uma pessoa para outra); pelo prazo,

@@ -515,8 +515,8 @@ function renderDash(){
   document.getElementById("conteudo-meio").innerHTML=`<div class="dash">
     <div class="card"><h4>Clientes</h4><div class="num">${D.clientes.length}</div></div>
     <div class="card"><h4>Casos ativos</h4><div class="num">${at.length}</div></div>
-    <div class="card"><h4>Prazos próximos 7 dias</h4><div class="num" style="color:var(--laranja)">${at.filter(k=>k.prazo&&k.prazo>=hoje()&&k.prazo<=lim).length}</div></div>
-    <div class="card"><h4>Prazos vencidos</h4><div class="num" style="color:var(--vermelho)">${at.filter(k=>k.prazo&&k.prazo<hoje()).length}</div></div>
+    <div class="card"><h4>Prazos próximos 7 dias</h4><div class="num" style="color:var(--laranja)">${at.filter(k=>{ const d = dataDoCaso(k); return d && d>=hoje() && d<=lim; }).length}</div></div>
+    <div class="card"><h4>Prazos vencidos</h4><div class="num" style="color:var(--vermelho)">${at.filter(k=>{ const d = dataDoCaso(k); return d && d<hoje(); }).length}</div></div>
     <div class="card"><h4>Perícias/audiências futuras</h4><div class="num" style="color:var(--roxo)">${D.eventos.filter(e=>e.status==="agendada"&&dataSP(e.data_hora)>=hoje()).length}</div></div>
     <div class="card"><h4>Exigências INSS em aberto</h4><div class="num" style="color:var(--vermelho)">${at.filter(k=>k.exigencia_prazo).length}</div></div>
     <div class="card"><h4>Vendas em andamento</h4><div class="num">${D.leads.filter(l=>!["fechado","perdido"].includes(l.etapa)).length}</div></div>

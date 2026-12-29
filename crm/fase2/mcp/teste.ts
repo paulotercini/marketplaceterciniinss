@@ -89,7 +89,7 @@ const fake = Deno.serve({ port: 0, onListen() {} }, async (req) => {
   for (const [k, v] of u.searchParams) {
     const m = /^eq\.(.*)$/.exec(v); if (m && k in (rows[0] || {})) rows = rows.filter((r) => String(r[k]) === m[1]);
     if (v === "is.null" && rows.some((r) => k in r)) rows = rows.filter((r) => r[k] == null);
-    const lk = /^like\.(.*)\*$/.exec(v); if (lk) rows = rows.filter((r) => String(r[k] ?? "").startsWith(lk[1]));
+    const lk = /^like\.(\*?)(.*)\*$/.exec(v); if (lk) rows = rows.filter((r) => String(r[k] ?? "")[lk[1] ? "includes" : "startsWith"](lk[2]));
     const n = /^in\.\((.*)\)$/.exec(v); if (n && k in (rows[0] || {})) rows = rows.filter((r) => n[1].split(",").includes(String(r[k])));
   }
   return Response.json(rows);
@@ -146,6 +146,16 @@ conf("o Planejado do conector conta só a data confirmada pelo To Do, como a tel
 T.config_app[0].valor = "2000-01-01";   // F1320: depois do último dia da transição vale a data do caso
 const agDepois = JSON.parse(await call("agenda", {}));
 conf("depois da transição o Planejado do conector conta a data do caso", agDepois.planejado.total > agj.planejado.total);
+// F1560 · a tarefa sem anotação sai com o nome; o carimbo faz da data do caso prazo fatal; mais de 200 tarefas no período não cortam a lista
+{ const kc = T.casos.find((k: any) => k.id === CASO), n0 = T.andamento_tarefas.length, a0 = T.andamentos.length, p0 = kc.prazo; kc.prazo = hj;
+  const fichaR = JSON.parse(await call("ficha_cliente", { cliente_id: CLI })), kr = fichaR.casos.find((k: any) => k.id === CASO || k.caso_id === CASO) || fichaR.casos[0];
+  conf("sem carimbo, a data do caso é retorno", (await call("agenda", {})).includes("Retorno ao caso (não é prazo fatal)") && "data_do_caso" in kr && !("data_do_todo" in kr) && !kr.prazo_fatal);
+  T.andamentos.push({ id: "carimbo", caso_id: CASO, texto: `[PRAZO ${hj.split("-").reverse().join(".")}] Recorrer`, excluir: false, criado_em: `${hj}T12:00:00Z`, origem: "app" });
+  for (let i = 0; i < 230; i++) T.andamento_tarefas.push({ id: `v${i}`, caso_id: CASO, andamento_id: null, colaborador_id: EU, lembrar_em: hj, natureza: "compromisso", papel: "faz", oque: `Verificar o caso ${i}`, concluida_em: null });
+  const ag2 = await call("agenda", {}), dia2 = await call("tarefas_do_dia", {}), f2 = JSON.parse(await call("ficha_cliente", { cliente_id: CLI }));
+  conf("com carimbo, a data do caso é PRAZO FATAL na agenda e na ficha", ag2.includes('"PRAZO FATAL"') && f2.casos.some((k: any) => k.prazo_fatal === hj.split("-").reverse().join("/")));
+  conf("a tarefa sem anotação sai com o nome, e nenhuma é cortada", ag2.includes("Verificar o caso 229") && dia2.includes("Verificar o caso 229"));
+  T.andamento_tarefas.length = n0; T.andamentos.length = a0; kc.prazo = p0; }
 T.config_app[0].valor = "2099-12-31";
 const nov = await call("novidades", { dias: 3 });
 conf("novidades traz o movimento do PAT", nov.includes("exigência emitida") && !nov.includes("notas de produtor"));

@@ -57,6 +57,11 @@ const c4 = cli("Cliente Teste Quatro"), k4 = caso(c4, { fase: "escritorio", pre_
 const c5 = cli("Cliente Teste Cinco"); T.lembretes.push({ id: id("d"), cliente_id: c5.id, tipo: "aposentadoria_futura", titulo: "Aposentadoria por idade", ativo: true, proximo_em: iso(40), todo_prazo: iso(40), detalhes: { todo_task_id: "t-5", anotacoes: [] }, crm: {} });
 // k6: prazo fatal do 🗓 Tarefas com Prazo, com a data igual à do To Do: continua retorno, e não prazo fatal
 const c6 = cli("Cliente Teste Seis"), k6 = caso(c6, { fase: "judicial", origem_lista: "🗓 Tarefas com Prazo", todo_task_id: "t-6", todo_prazo: iso(5), prazo: iso(5) });
+// k7: exigência no mesmo dia da tarefa convertida; k8: lista pessoal do To Do; k9: convertido vencido, para o Sem novidade; k10: convertido, para o Adiar; k11: adiado dentro do 🗓
+const extra = (n, d, kO, tO) => { const c = cli("Cliente Teste " + n), k = caso(c, kO); T.atribuicoes.push({ id: id("a"), caso_id: k.id, colaborador_id: PAULO });
+  const a = and(k, -2, "Tarefa " + n), t = LIG && d != null && tarefa(a, PAULO, iso(d), { caminho: "virada_todo", ...tO }); return { c, k, t }; };
+const x7 = extra("Sete", 4, { exigencia_em: iso(-3), exigencia_prazo: iso(4) }), x8 = extra("Oito", 6, { fase: "outro", origem_lista: "Mercado" }),
+  x9 = extra("Nove", -1, {}), x10 = extra("Dez", 0, {}), x11 = extra("Onze", null, { fase: "judicial", origem_lista: "🗓 Tarefas com Prazo", todo_prazo: iso(30), prazo: iso(2), ronda: { despacho: { em: ts(0), por: PAULO, prazo: iso(2) } } });
 
 const ok = [], conf = (nome, v, x) => { ok.push(!!v); console.log((v ? "PASSOU  " : "FALHOU  ") + nome + (v || !x ? "" : ` [${x}]`)); };
 const FOTOS = process.env.FOTOS;
@@ -103,6 +108,18 @@ const FOTOS = process.env.FOTOS;
     conf("Planejado: convertida, espelhada e adiado", /Pedir o laudo/.test(pl) && /Conferir o CNIS/.test(pl) && /Cliente Teste Três[^|]*Volta à fila/.test(pl), pl.slice(0, 900));
     conf("Movido sai: não há lista antiga", (await p.evaluate(k => movidoNoCrm(D.casoPorId.get(k)), k3.id)) === false);
     conf("a data do To Do não vira prazo fatal", await p.evaluate(k => prazoEhRetorno(D.casoPorId.get(k)), k6.id));
+    const ag = await p.evaluate(ks => ks.map(k => itensAgendaTodos().filter(i => i.k && i.k.id === k).map(i => `${i.data} ${i.selo || ""}${i.tc ? " tarefa" : ""}${i.fatal ? " fatal" : ""}`)), [x7.k.id, x8.k.id, x11.k.id]);
+    conf("a exigência e a tarefa do mesmo dia são um item", ag[0].filter(x => x.startsWith(iso(4))).length === 1 && !ag[0].some(x => /tarefa/.test(x)), JSON.stringify(ag));
+    conf("a data da lista pessoal do To Do não some", ag[1].length === 1 && ag[1][0].startsWith(iso(6)), JSON.stringify(ag));
+    conf("o adiado em Tarefas com Prazo não vira prazo fatal", ag[2].length === 1 && !/fatal/.test(ag[2][0]) && await p.evaluate(k => prazoEhRetorno(D.casoPorId.get(k)), x11.k.id), JSON.stringify(ag));
+    conf("a ficha da exigência também mostra o dia uma vez", (await linhas(x7.c)).filter(x => x.startsWith(iso(4))).length === 1, (await linhas(x7.c)).join(" | "));
+    conf("Quadro e Tabela seguem a tarefa", await p.evaluate(([k, d]) => { const c = D.casoPorId.get(k); return dataDoCaso(c) === d && linhaTabela(c).includes(fmt(d)); }, [k1.id, iso(3)]));
+    await p.evaluate(k => semNovidade(k, 7), x9.k.id); const nove = () => T.andamento_tarefas.filter(t => t.caso_id === x9.k.id && !t.concluida_em);
+    conf("Sem novidade muda a data da tarefa convertida, sem criar outra", nove().length === 1 && nove()[0].lembrar_em > iso(5), JSON.stringify(nove()));
+    await p.locator("button:visible", { hasText: /^Desfazer$/ }).last().click(); await p.waitForTimeout(700); conf("e o Desfazer a devolve", nove().length === 1 && nove()[0].lembrar_em === iso(-1), JSON.stringify(nove()));
+    await p.evaluate(([k, d]) => aplicarDespacho(D.casoPorId.get(k), { data: d }, ""), [x10.k.id, iso(9)]); const dez = () => [T.andamento_tarefas.find(t => t.id === x10.t.id).lembrar_em, T.casos.find(k => k.id === x10.k.id).prazo];
+    conf("Adiar leva a tarefa convertida, sem segunda data", dez()[0] === iso(9) && !dez()[1], JSON.stringify(dez()));
+    await p.locator("button:visible", { hasText: /^Desfazer$/ }).last().click(); await p.waitForTimeout(700); conf("e o Desfazer a devolve ao dia", dez()[0] === iso(0) && !dez()[1], JSON.stringify(dez()));
     await p.evaluate(([c, k]) => { moverPreCaso(c, k, "futuro", {}); }, [c4.id, k4.id]); await p.locator('[data-pcm="data"]').fill(iso(300)); await p.getByRole("button", { name: "Futura", exact: true }).last().click();
     await p.waitForFunction(() => /Pré-caso em Futuro/.test(document.body.innerText)); await p.waitForTimeout(400);
     const nv = T.lembretes.filter(l => l.cliente_id === c4.id), pc = T.casos.find(k => k.id === k4.id);

@@ -128,6 +128,7 @@ function cfgTransicaoTodo(){
 }
 async function gravarTransicaoTodo(v){
   const el = document.getElementById("cfg-trans-ate");
+  if(!emTransicaoTodo()){ if(el) el.value = transicaoTodoAte(); return aviso("A transição já terminou, e as datas já são tarefas do CRM: o último dia não muda mais."); }   // F1560
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v||"")){ if(el) el.value = transicaoTodoAte(); return aviso("Data inválida."); }
   if(!(await confirmar(`Alterar o último dia da transição do To Do para ${fmt(v)}?`))){ if(el) el.value = transicaoTodoAte(); return; }
   try{ await guardarCfgApp("todo_transicao_ate", v); }

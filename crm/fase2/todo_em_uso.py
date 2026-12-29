@@ -13,23 +13,31 @@ def em_uso(ultimo, hoje):
     return hoje <= ultimo
 
 
-def ultimo_dia():
+def rest(caminho, corpo=None, cab=None):
     k = os.environ["SUPABASE_SERVICE_KEY"].strip()
-    h = {"apikey": k, "Content-Type": "application/json"}
+    h = {"apikey": k, "Content-Type": "application/json", **(cab or {})}
     if k.startswith("eyJ"):   # a chave nova (sb_) vai apenas em apikey
         h["Authorization"] = "Bearer " + k
-    req = urllib.request.Request(os.environ["SUPABASE_URL"].strip().rstrip("/") + "/rest/v1/rpc/todo_transicao_ate", b"{}", h)
+    req = urllib.request.Request(os.environ["SUPABASE_URL"].strip().rstrip("/") + "/rest/v1/" + caminho, None if corpo is None else json.dumps(corpo).encode(), h)
     with urllib.request.urlopen(req, timeout=30) as r:
-        return date.fromisoformat(json.load(r))
+        return json.loads(r.read() or b"null")
 
 
-if __name__ == "__main__":
+def ultimo_dia():
+    return date.fromisoformat(rest("rpc/todo_transicao_ate", {}))
+
+
+def vale_hoje():
     try:
         ate = ultimo_dia()
     except Exception as e:   # sem resposta do banco, vale a data combinada
         print(f"::warning::último dia do To Do ilegível ({type(e).__name__}); vale {PADRAO}", file=sys.stderr)
         ate = PADRAO
-    uso = em_uso(ate, datetime.now(timezone(timedelta(hours=-3))).date())
+    return em_uso(ate, datetime.now(timezone(timedelta(hours=-3))).date())
+
+
+if __name__ == "__main__":
+    uso = vale_hoje()
     print(f"todo={'true' if uso else 'false'}")
     if not uso:
         print("::notice::O To Do deixou de alimentar o CRM (F1560).", file=sys.stderr)

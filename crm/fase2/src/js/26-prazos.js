@@ -249,9 +249,17 @@ function todoDatasCliente(cliId){
 // F429 · decisão do Paulo (07.11.2026): o prazo fatal nasceu no CRM e é a anotação de prazo fatal do CRM que o faz; o
 // "Concluir em" do To Do é retorno também no 🗓 Tarefas com Prazo, salvo com a tarefa fatal ou o carimbo da mesma data.
 // F530 (11.11.2026): o carimbo só vem de quem registra o prazo fatal no CRM; o do assistente deixou de existir
-const prazoEhRetorno = k => !!(k && k.prazo && (k.todo_prazo===k.prazo || listaDe(k)!=="🗓 Tarefas com Prazo")
+const prazoEhRetorno = k => !!(k && k.prazo && (k.todo_prazo===k.prazo || listaDe(k)!=="🗓 Tarefas com Prazo"
+    || (!emTransicaoTodo() && ((k.ronda||{}).despacho||{}).prazo===k.prazo))   // F1560 · o adiado também não é prazo fatal
   && !(D.tarefasPorCaso.get(k.id)||[]).some(t=>t.natureza==="fatal" && !t.concluida_em && t.lembrar_em===k.prazo)
   && !prazoCarimbado(k));
+// F1560 · a tarefa que a virada criou no dia de um prazo que o CRM já conhece é ESSE prazo (a regra da F236): um item só,
+// para quem cuida do caso. Quem recebeu a tarefa sem cuidar do caso continua a vê-la
+const igualDoPrazo = (k, d) => !d ? "" : recorrerAte(k)===d ? "rec" : exigAberta(k) && k.exigencia_prazo===d ? "exig"
+  : (PZ_SO_TODO ? [] : k.prazos_tribunal||[]).some(p=>p.fim===d && dataDoPrazo(p) && !atoFavoravelDoPrazo(k, p) && !respostaAoPrazo(k, p)) ? "trib" : "";
+const viradaIgual = (k, t) => emTransicaoTodo() || t.caminho!=="virada_todo" || t.natureza==="fatal" || !donosDoCaso(k).includes(t.colaborador_id) ? "" : igualDoPrazo(k, t.lembrar_em);
+// F1560 · depois da chave, a data do caso é a mais próxima entre a dele e as das tarefas abertas
+const dataDoCaso = k => emTransicaoTodo() ? k.prazo : [k.prazo, ...(D.tarefasPorCaso.get(k.id)||[]).map(t=>t.concluida_em ? "" : t.lembrar_em)].filter(Boolean).sort()[0] || null;
 const pedidoDecidido = k => !!(k.resultado || (k.decisao_em && (!k.der || k.decisao_em >= k.der)) || k.dib
   || (k.dcb && k.dcb >= hoje()) || /^(conclu|cancel|encerr)/i.test(String(k.situacao_inss||"").trim()));
 // F236 · o que abre a contagem é a perícia médica ou a avaliação social do INSS; o atendimento de preparação do
@@ -1256,7 +1264,7 @@ function linhasDeDatas(cliId){
   // bolinha e o clique levando ao PRÓPRIO andamento que a criou
   const idsCasos=new Set(((D.casosDoCliente.get(cliId))||[]).map(x=>x.id));
   ((D.tarefasFicha)||[]).forEach(t=>{
-    if(t.concluida_em || !t.lembrar_em || !idsCasos.has(t.caso_id)) return;
+    if(t.concluida_em || !t.lembrar_em || !idsCasos.has(t.caso_id) || viradaIgual(D.casoPorId.get(t.caso_id), t)) return;
     const a=(D._andsFicha||[]).find(x=>x.id===t.andamento_id);
     const texto=noModelo(t.oque||t.titulo, "")||(a?(a.texto||"").replace(/<[^>]*>/g,""):"");   // F1560 · o nome da tarefa antes do texto da anotação
     const co=D.colPorId.get(t.colaborador_id);
@@ -1274,7 +1282,7 @@ function linhasDeDatas(cliId){
           ? (D.colPorId.get(((D.tarefasFicha||[]).find(y=>y.andamento_id===t.andamento_id && y.papel!=="revisa")||{}).colaborador_id) || co) : co)||""))||"tarefa do andamento"}`,
       textoCru:texto, casoId:t.caso_id, andId:t.andamento_id,
       avs:bolinha(co),
-      clique:t.andamento_id ? `onclick="qdIrParaAndamento('${t.caso_id}','${t.andamento_id}')"` : "",
+      clique:t.andamento_id || emTransicaoTodo() ? `onclick="qdIrParaAndamento('${t.caso_id}','${t.andamento_id}')"` : "",
       edita:`onchange="mudarLembrar('${t.id}',this.value)"`,
       // F62 · dois jeitos de concluir, como no próprio andamento: o ✔ rápido
       // (com desfazer) e o ✎ que abre a janela de escrever o que foi feito

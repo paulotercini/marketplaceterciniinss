@@ -9,6 +9,7 @@ import pathlib
 import re
 import urllib.parse
 import urllib.request
+import uuid
 
 import graph_client as gc
 
@@ -249,7 +250,8 @@ def classificar_por_regras(items: list[dict], data: datetime.date) -> dict:
 # Criação da tarefa no To Do
 # ---------------------------------------------------------------------------
 
-def criar_tarefa_todo(analise: dict, data: datetime.date, list_id: str):
+def montar_tarefa(analise: dict, data: datetime.date):
+    """Título, texto e se há matéria relevante."""
     n_alertas = len(analise.get("alertas_urgentes", []))
     n_importantes = len(analise.get("importantes", []))
     data_fmt = data.strftime("%d/%m/%Y")
@@ -261,13 +263,7 @@ def criar_tarefa_todo(analise: dict, data: datetime.date, list_id: str):
             f"Resultado: nenhum alerta urgente ou matéria importante identificada.\n"
             f"Informativos: {len(analise.get('informativos', []))} item(s). Veja o relatório completo nos artefatos do GitHub Actions."
         )
-        return gc.create_task(
-            list_id=list_id,
-            title=titulo,
-            body_content=body,
-            content_type="text",
-            importance="low",
-        )
+        return titulo, body, False
 
     titulo = f"DOU {data_fmt} - {n_alertas} alerta(s) urgente(s) e {n_importantes} importante(s)"
 
@@ -287,7 +283,19 @@ def criar_tarefa_todo(analise: dict, data: datetime.date, list_id: str):
         linhas.append(f"Síntese: {i.get('sintese', '')}")
         linhas.append("")
 
-    body = "\n".join(linhas)
+    return titulo, "\n".join(linhas), True
+
+
+def criar_tarefa_todo(analise: dict, data: datetime.date, list_id: str):
+    titulo, body, relevante = montar_tarefa(analise, data)
+    if not relevante:
+        return gc.create_task(
+            list_id=list_id,
+            title=titulo,
+            body_content=body,
+            content_type="text",
+            importance="low",
+        )
 
     hoje = data.strftime("%Y-%m-%dT23:59:00")
     lembrete = data.strftime("%Y-%m-%dT09:00:00")
@@ -357,6 +365,13 @@ def gerar_relatorio(analise: dict, data: datetime.date, data_alvo: datetime.date
 # Ponto de entrada
 # ---------------------------------------------------------------------------
 
+def tarefa_crm(analise: dict, data: datetime.date, admin: str):
+    """F1560 · a mesma tarefa em Minhas Tarefas do administrador; o id sai da data, e a segunda rodada do dia regrava a mesma linha."""
+    titulo, body, relevante = montar_tarefa(analise, data)
+    return {"id": str(uuid.uuid5(uuid.NAMESPACE_URL, f"dou-{data}")), "titulo": titulo, "lista": "DOU", "particular_de": admin,
+            "prazo": data.isoformat() if relevante else None, "anotacoes_todo": [{"data": data.isoformat(), "inicial": None, "texto": body}]}
+
+
 def main():
     # Determina data alvo
     data_env = os.environ.get("DATA_ALVO", "").strip()
@@ -396,6 +411,14 @@ def main():
     n_i = len(analise.get("importantes", []))
     print(f"Resultado: {n_a} alerta(s) urgente(s), {n_i} importante(s)")
 
+    # F1560 · depois do último dia do To Do, a tarefa nasce no CRM
+    from crm.fase2 import todo_em_uso as tu
+    if not tu.vale_hoje():
+        admin = tu.rest("colaboradores?select=id&papel=eq.admin&ativo=is.true&limit=1")[0]["id"]
+        tu.rest("tarefas?on_conflict=id", tarefa_crm(analise, data, admin), {"Prefer": "resolution=merge-duplicates,return=minimal"})
+        print("Tarefa criada em Minhas Tarefas, no CRM.")
+        return salvar_relatorio(analise, data, data_alvo)
+
     # Cria tarefa no To Do
     print("Criando tarefa no Microsoft To Do...")
     listas = gc.list_lists()
@@ -408,7 +431,10 @@ def main():
     tarefa = criar_tarefa_todo(analise, data, dou_list["id"])
     print(f"Tarefa criada: {tarefa.get('title', '')} (ID: {tarefa.get('id', '')[:30]}...)")
 
-    # Gera relatório em arquivo
+    salvar_relatorio(analise, data, data_alvo)
+
+
+def salvar_relatorio(analise, data, data_alvo):
     relatorio = gerar_relatorio(analise, data, data_alvo)
     nome_arquivo = f"relatorio_dou_{data.strftime('%Y%m%d')}.txt"
     pathlib.Path(nome_arquivo).write_text(relatorio, encoding="utf-8")

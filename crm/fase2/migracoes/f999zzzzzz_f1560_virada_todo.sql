@@ -2,12 +2,15 @@
 -- caso com data no To Do vira uma tarefa do CRM; o caso com pessoa e sem data mantém a pessoa. Nada roda antes da chave.
 -- A tarefa se prende à última anotação da equipe, como a tela já mostrava a data do To Do; atribuido_por fica nulo, que é o que
 -- cala a menção e o WhatsApp; todo_lembrar igual à data a deixa fora da ponte. O prazo fatal (tarefa fatal ou carimbo) não muda.
--- Desfazer (sem apagar nada):
---   update casos k set prazo = c.prazo from todo_virada_copia c where c.caso_id = k.id and c.situacao in ('convertido', 'coberto') and k.prazo is null;
+-- Desfazer (sem apagar nada): adiar a chave, repetir os dois cron.schedule do schema_disparo.sql e o desta migração, e rodar, nesta ordem
+-- (volta a data atual da tarefa, se ela mudou depois da virada; o que a equipe já concluiu ou encerrou não volta):
+--   update casos k set prazo = x.dia from todo_virada_copia c cross join lateral (select min(t.lembrar_em) dia from andamento_tarefas t where t.caso_id = c.caso_id
+--     and t.concluida_em is null and case when c.situacao = 'coberto' then t.lembrar_em = coalesce(c.prazo, c.todo_prazo) else t.id = any(c.tarefas) end) x
+--     where c.caso_id = k.id and c.situacao in ('convertido', 'coberto') and x.dia is not null and k.prazo is null and k.fase <> 'encerrado';
 --   update andamento_tarefas t set concluida_em = now() from todo_virada_copia c where t.id = any(c.tarefas) and t.concluida_em is null;
 create table if not exists public.todo_virada_copia (
   caso_id      uuid primary key,
-  situacao     text not null check (situacao in ('convertido', 'coberto', 'fatal', 'conferir')),
+  situacao     text not null check (situacao in ('convertido', 'coberto', 'fatal')),
   prazo        date,
   todo_prazo   date,
   todo_task_id text,
@@ -41,8 +44,6 @@ begin
     select c.id into v_dono from colaboradores c
       where c.ativo and lower(split_part(c.nome, ' ', 1)) = lower(coalesce(substring(v_lista from '^☕\s*(\S+)'), case when v_lista ~* '^\W*marcos\W*$' then 'marcos' end))
       order by c.nome limit 1;
-    -- a lista pessoal do To Do não é serviço do escritório (foraDoFluxo, na tela)
-    continue when r.fase = 'outro' and v_lista <> '🗓 Tarefas com Prazo' and v_dono is null;
     -- concluído no CRM, com a data do To Do ainda por sair
     continue when r.prazo is null and coalesce(r.ronda->'despacho'->>'concluido', '') = 'true';
 
@@ -51,10 +52,8 @@ begin
       or exists (select 1 from andamentos a where a.caso_id = r.id and a.excluir is not true and position('[PRAZO ' || to_char(r.prazo, 'DD.MM.YYYY') || ']' in a.texto) > 0));
     if v_fatal then
       v_data := nullif(r.todo_prazo, r.prazo); v_sit := 'fatal';   -- o fatal fica onde está; a outra data, a do To Do, vira tarefa
-    elsif r.prazo is distinct from r.todo_prazo and r.prazo is not null and v_lista = '🗓 Tarefas com Prazo' then
-      v_data := null; v_sit := 'conferir';                          -- a tela a trata como prazo fatal: não muda sozinha
-    else
-      v_data := coalesce(r.prazo, r.todo_prazo); v_sit := 'convertido';
+    else   -- vencida no CRM e por vir no To Do: vale a do To Do
+      v_data := case when r.prazo < v_hoje and r.todo_prazo >= v_hoje then r.todo_prazo else coalesce(r.prazo, r.todo_prazo) end; v_sit := 'convertido';
     end if;
 
     select coalesce(array_agg(a.colaborador_id order by a.colaborador_id), '{}') into v_quem
@@ -62,9 +61,8 @@ begin
     if v_quem = '{}' then v_quem := array[coalesce(v_dono, v_admin)]; end if;   -- donosDoCaso, na tela
 
     v_ids := '{}';
-    -- a regra da tela (tqCobreTodo): a tarefa aberta na mesma data, ou a de anotação de hoje em diante, já é a do To Do
-    if v_data is not null and exists (select 1 from andamento_tarefas t where t.caso_id = r.id and t.concluida_em is null
-         and (t.lembrar_em = v_data or (t.titulo is null and t.natureza <> 'fatal' and t.lembrar_em >= v_hoje))) then
+    -- a tarefa aberta na mesma data já é a do To Do; a de outra data é outra tarefa, e a do To Do não se perde
+    if v_data is not null and exists (select 1 from andamento_tarefas t where t.caso_id = r.id and t.concluida_em is null and t.lembrar_em = v_data) then
       if v_sit = 'convertido' then v_sit := 'coberto'; end if;
     elsif v_data is not null then
       select a.id into v_and from andamentos a left join colaboradores c on c.id = a.autor_id
