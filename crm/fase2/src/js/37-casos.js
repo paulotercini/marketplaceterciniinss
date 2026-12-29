@@ -222,16 +222,52 @@ Escritório Paulo Roberto Tercini Filho`},
 
   // guia entregue ao cliente com a procuração (pedido do Paulo, 29.12.2026); fica fora do "Todos" da formação do caso
   guia: {rot:"Guia do Cliente", titulo:"GUIA DO CLIENTE", texto:
-`Cliente: <NOMESEGURADO>.<GUIA_RESPONSAVEL>
+`Cliente: <NOMESEGURADO>.<GUIA_CASO>
 
-A partir de hoje, o escritório acompanha o seu caso. Este guia explica como falamos com você, quem cuida do seu processo e por quais fases ele pode passar. Guarde-o, porque ele responde às dúvidas mais comuns.
+Seja bem-vindo(a). Este guia mostra o caminho do seu processo, quem decide em cada fase, o que nós fazemos por você, quanto tempo costuma levar e quanto custa. Guarde-o para consultar sempre que tiver dúvida.
 
-ATENÇÃO AO GOLPE DO FALSO ADVOGADO
+¤B Cuidado com o golpe do falso advogado | Criminosos usam a foto do escritório ou dos nossos advogados, enviam cópias verdadeiras do processo e exigem um Pix com urgência, para "liberar" dinheiro ou para uma audiência. | O nosso único WhatsApp é o (16) 98140-9271, e o telefone fixo é o (16) 3242-2908. Ninguém precisa pagar para liberar dinheiro do INSS ou da Justiça. | Recebeu contato de outro número em nosso nome? Não pague, não envie documentos e avise-nos.
 
-Criminosos copiam a foto do escritório ou dos nossos advogados, enviam cópias verdadeiras do processo e solicitam um Pix com urgência, para liberar atrasados ou para uma audiência.
-- O nosso único WhatsApp é o (16) 98140-9271.
-- O escritório nunca solicita pagamento para liberar valores do seu processo.
-- Recebeu contato de outro número em nosso nome? Não pague e avise-nos imediatamente.
+NÓS DEFENDEMOS O SEU DIREITO, E OUTRA PESSOA DECIDE
+
+A advocacia é uma profissão de meio. Isso quer dizer que o nosso compromisso é com o trabalho: estudar o caso, reunir as provas, cumprir os prazos, pleitear o seu direito e recorrer quando houver fundamento.
+
+<GUIA_DECIDE> Por isso, nenhum advogado sério garante o resultado nem a data. Desconfie de quem promete.
+
+O CAMINHO DO SEU PROCESSO
+
+<GUIA_FASES>
+
+<GUIA_TEMPOS>
+
+QUEM É QUEM NESSE CAMINHO
+
+<GUIA_ORGAOS>
+
+VOCÊ NÃO ESTÁ SOZINHO
+
+<GUIA_ACOMPANHA>
+
+VOU PASSAR POR PERÍCIA?
+
+<GUIA_PERICIA>
+
+VOU TER AUDIÊNCIA?
+
+<GUIA_AUDIENCIA>
+
+QUANTO CUSTA O NOSSO TRABALHO
+
+<GUIA_HONORARIOS>
+
+COMO FALAR CONOSCO
+
+- WhatsApp (16) 98140-9271: respondemos em até 1 dia útil. Mensagem enviada à noite, no fim de semana ou em feriado conta a partir do dia útil seguinte.
+- A primeira resposta pode vir da nossa assistente virtual, que encaminha a sua dúvida à equipe. Ela não dá parecer jurídico.
+- Assunto urgente, como perícia ou audiência próxima: ligue para (16) 3242-2908.
+- Conversa com o advogado: com horário agendado, no escritório ou por vídeo.
+- Horário: de segunda a sexta-feira, das 7h às 17h.
+- Endereço: Rua Rui Barbosa, 663, Centro, Monte Alto/SP, em frente à agência do INSS.
 
 QUEM CUIDA DO SEU CASO
 
@@ -240,33 +276,23 @@ QUEM CUIDA DO SEU CASO
 - Dra. Amanda Cristiane Carneiro Garcez, OAB/SP 511.528.
 - Recepção: Ingrid e Meissa, que recebem documentos, agendam atendimentos e levam as suas dúvidas ao advogado.
 
-COMO FALAR CONOSCO
+O QUE DEPENDE DE VOCÊ
 
-- WhatsApp: canal principal. Uma assistente virtual pode responder primeiro e encaminhar a sua mensagem à equipe. Ela não dá parecer jurídico.
-- Atendimento presencial ou por vídeo: somente com horário agendado.
-- Horário de funcionamento: de segunda a sexta-feira, das 7h às 17h.
-- Endereço: Rua Rui Barbosa, 663, Centro, Monte Alto/SP, em frente à agência do INSS.
+- Avise-nos se mudar de telefone ou de endereço.
+- Avise-nos de toda carta, SMS, ligação ou mensagem do INSS.
+- Não faça pedidos no Meu INSS sem falar antes com o escritório.
+- Não deixe de pagar o INSS sem nos consultar.
+- Não falte à perícia nem à audiência. A falta pode encerrar o processo. Se tiver um impedimento, avise-nos antes.
+- Continue o tratamento médico e envie-nos os laudos, exames e receitas novos.
 
-POR QUAIS FASES O SEU PROCESSO PODE PASSAR
+PALAVRAS QUE VOCÊ VAI OUVIR
 
-Cada caso tem um caminho próprio. Nem todo processo passa por todas as fases, e a duração de cada uma depende do INSS ou do Judiciário, e não do escritório.
-1. Pedido ao INSS. O escritório protocola o requerimento pelo Meu INSS. O INSS pode solicitar documentos, marcar perícia médica ou avaliação social e, ao final, decide.
-2. Recurso ao Conselho de Recursos da Previdência Social. Se o INSS negar o pedido e houver fundamento, o escritório recorre à Junta de Recursos e, quando cabível, à Câmara de Julgamento.
-3. Ação na Justiça. Quando a via administrativa não resolve e há fundamento, o escritório ajuíza a ação, em regra na Justiça Federal. A causa de acidente do trabalho tramita na Justiça Estadual. O juiz pode determinar perícia ou audiência e depois profere a sentença, da qual cabe recurso.
-4. Implantação e pagamento. Concedido o benefício, o INSS o implanta, e os atrasados reconhecidos na Justiça são pagos por requisição do Tribunal (RPV ou precatório). Os honorários seguem o contrato que você assinou.
-
-Em caso de dúvida sobre o andamento, pergunte pelo WhatsApp.
-
-O QUE VOCÊ PRECISA FAZER
-
-- Manter telefone e endereço atualizados conosco.
-- Avisar-nos de qualquer carta, SMS ou ligação do INSS.
-- Não fazer pedidos no Meu INSS sem falar antes com o escritório.
-- Não interromper contribuições ao INSS sem nos consultar.
-- Comparecer à perícia ou à audiência no dia e na hora marcados, com documento com foto e todos os laudos, exames e receitas.
-- Enviar-nos todo documento médico novo.
-
-SIGILO
+- Indeferido: pedido negado. Deferido: pedido aceito.
+- Exigência: documento ou informação que o INSS solicita, com prazo para entregar.
+- Atrasados: dinheiro acumulado entre a data em que o benefício deveria começar e o início do pagamento.
+- Sentença: decisão do juiz. Acórdão: decisão de um grupo de julgadores, no recurso.
+- Trânsito em julgado: momento em que não cabe mais recurso.
+- RPV e precatório: formas de a Justiça pagar os atrasados. A RPV é para valores de até 60 salários mínimos. O precatório é para valores maiores e demora mais.
 
 Os seus dados e documentos são usados para cuidar do seu caso e estão protegidos pelo sigilo profissional do advogado.
 
@@ -392,6 +418,178 @@ function guiaResponsavel(c){
   const n = ((D.colPorId.get(advogadoDoCliente(c.id)[0])||{}).nome||"").split(" ")[0], cheio = n && DOC_ADVOGADOS.find(x=>x.split(" ")[0]===n);
   return cheio ? `\nAdvogado(a) responsável pelo seu caso: ${cheio}.` : "";
 }
+// F1547 · as partes do guia que mudam com o benefício: caminho e tempos, perícia, audiência e honorários.
+// Tempos: medianas dos casos do escritório (PAT, e-Recursos, PJe e DataJud, 2026); ao medir de novo, trocar também TEMPOS_MEDIDOS (zap_plantao)
+function guiaPerfil(especie){
+  const b = dsa((ESPECIES.find(e=>e[0]===especie)||[])[1] || especie || ""), v = variantePorEspecie(especie);
+  const p = v==="servico" ? "servico" : v==="revisao" ? "revisao"
+    : /deficien/.test(b) && /aposentadoria/.test(b) ? "pcd"
+    : /\b(loas|bpc)\b|assistencial/.test(b) ? (/idos/.test(b) ? "bpc_idoso" : /deficien|autis|fibro|crianca/.test(b) ? "bpc" : "bpc_geral")
+    : v==="acidente" || /especie (36|94)/.test(b) ? "acidente"
+    : v==="incapacidade" ? "incapacidade"
+    : /pensao|reclusao/.test(b) ? "dependente"
+    : /maternidade/.test(b) ? "maternidade"
+    : /apos/.test(b) ? "aposentadoria" : "geral";
+  return {p, permanente:p==="incapacidade" && /aposentadoria|apos\.|invalidez|permanente/.test(b), rural:/rura|hibrid|pescador/.test(b), especial:/especia(l|is)\b/.test(b.replace(/segurado especial/g, "")),
+    trabalho:["acidente","incapacidade"].includes(p) && /acidentari|acidente de trabalho|ocupacional|especie 9[124]/.test(b)};
+}
+const GUIA_INSS = {incapacidade:"2 a 3 semanas, quando o INSS decide pelos laudos; com perícia marcada, depende da vaga", acidente:"de 3 a 7 meses", pcd:"cerca de 5 meses",
+  bpc:"cerca de 1 mês", bpc_idoso:"cerca de 1 mês", bpc_geral:"cerca de 1 mês", aposentadoria:"cerca de 1 mês e meio", revisao:"cerca de 2 anos"};
+// a via mostrada no guia: a escolhida no gerador ou a da fase do caso ("so_inss" é o contrato restrito ao INSS)
+const GUIA_VIAS = {inss:"Começa no INSS", so_inss:"Somente o pedido ao INSS", crps:"Recurso ao CRPS", judicial:"Ação na Justiça"};
+function guiaVia(c, especie){
+  if(typeof _gd!=="undefined" && _gd && _gd.cliId===c.id && _gd.via) return _gd.via;
+  if(contratoSoInss(c, especie)) return "so_inss";
+  const sel = casoSel && D.casoPorId.get(casoSel), ks = D.casosDoCliente.get(c.id)||[];
+  const k = (sel && sel.cliente_id===c.id ? sel : null) || ks.find(x=>x.fase!=="encerrado") || {};
+  return k.fase==="conselho" ? "crps" : ["judicial","pagamento"].includes(k.fase) ? "judicial" : "inss";
+}
+// linhas próprias da folha: ¤L fase da linha do tempo, ¤F bifurcação, ¤E órgãos em sequência, ¤B quadro de alerta (guiaLinha)
+function guiaFases({p, trabalho, permanente, via}){
+  if(p==="servico") return "O seu pedido é um serviço, e não um benefício. O escritório faz o pedido, acompanha a resposta e avisa você. O tempo depende do órgão que responde, e não temos uma média segura para informar.";
+  const varia = "Varia muito; sem média segura", per = ["incapacidade","acidente","pcd","bpc","bpc_geral"].includes(p), soc = ["pcd","bpc","bpc_geral"].includes(p);
+  let n = 0;
+  const L = (cor, tit, quem, oque, nos, tempo) => `¤L ${cor} | ${++n} | ${tit} | ${quem} | ${oque} | ${nos} | ${tempo}`;
+  const juiz = trabalho ? "Um juiz da Justiça Estadual, porque o caso é de acidente do trabalho" : "Um juiz federal, no Juizado (causas de até 60 salários mínimos) ou na Vara Federal (causas maiores)";
+  const tSent = trabalho ? "Cerca de 8 meses" : "Juizado: cerca de 9 meses. Vara Federal: cerca de 2 anos e meio";
+  const inss = () => L("inss", "Pedido ao INSS", "Um servidor do INSS", `O INSS confere os documentos${per ? `, marca a ${soc ? "perícia médica e a avaliação social" : "perícia médica, quando necessária,"}` : ""} e aceita ou nega o pedido.`,
+    "Analisamos o caso, fazemos o pedido, entregamos os documentos e respondemos às exigências.", (!permanente && GUIA_INSS[p])||varia);
+  const junta = () => L("crps", "Recurso à Junta de Recursos", "Em regra, três julgadores do Conselho de Recursos", "O caso é examinado de novo por um órgão que não é a agência que negou.",
+    "Escrevemos o recurso, mostramos o erro da decisão e acompanhamos o julgamento.", "Cerca de 14 meses");
+  const camara = () => L("crps", "Recurso à Câmara de Julgamento", "Em regra, três julgadores da segunda instância do Conselho", "Segundo recurso, quando a Junta nega o pedido ou quando o INSS recorre.",
+    "Recorremos, se houver fundamento, ou respondemos ao recurso do INSS.", "Cerca de 11 meses");
+  const recurso = () => L("just", "Recurso contra a sentença", trabalho ? "O Tribunal de Justiça de São Paulo" : "A Turma Recursal, se o processo é do Juizado, ou o Tribunal Regional Federal, se é da Vara Federal", "Você ou o INSS pode recorrer. Um grupo de juízes revê a sentença.",
+    "Recorremos, se houver fundamento, ou defendemos a sentença que lhe foi favorável.", trabalho ? varia : "Turma Recursal: cerca de 4 meses. Tribunal: cerca de 7 meses");
+  const paga = () => L("pago", "Implantação e pagamento dos atrasados", "A Justiça determina, e o INSS cumpre", "O benefício passa a ser pago todo mês. Os valores acumulados são depositados por RPV ou precatório.",
+    "Conferimos os cálculos, cobramos o cumprimento e avisamos você da data do depósito.", "RPV: cerca de 7 meses. O precatório demora mais");
+  const so = {
+    so_inss: () => [inss()],
+    crps: () => [junta(), camara(), L("pago", "Cumprimento da decisão", "O INSS cumpre o que o Conselho decidiu", "O benefício é implantado, e o próprio INSS paga os atrasados.", "Cobramos o cumprimento e conferimos o valor.", "Cerca de 10 meses"),
+      "¤F Se o Conselho também negar, ainda se pode avaliar a ação na Justiça. Nesse caso, explicamos a você o novo caminho."],
+    judicial: () => [L("just", "Início da ação", juiz, "O processo é distribuído, e o INSS apresenta a defesa.", "Escrevemos a petição inicial, juntamos as provas e respondemos à defesa do INSS.", "Começa quando os documentos estão completos"),
+      L("just", per ? (soc ? "Perícia médica e avaliação social" : "Perícia médica") : "Provas", per ? "O juiz, com o laudo de um profissional da confiança dele" : "O juiz, que define quais provas ainda faltam", per ? "O laudo é juntado ao processo, e as duas partes se manifestam." : "Documentos são conferidos e, se for preciso, testemunhas são ouvidas.",
+        per ? "Preparamos você antes, enviamos perguntas ao perito e contestamos o laudo, se houver erro." : "Reunimos os documentos e preparamos você e as testemunhas.", per ? (trabalho ? varia : "Cerca de 4 meses depois do início, no Juizado") : varia),
+      L("just", "Sentença", juiz, "O juiz decide se você tem o direito. Às vezes, o INSS propõe acordo antes.", "Explicamos a decisão a você e, se houver acordo, mostramos o que se ganha e o que se perde.", `${tSent}, contados do início da ação`),
+      recurso(), paga()],
+    inss: () => [inss(), "¤F Se o INSS aceitar, o benefício começa a ser pago. Se negar, há dois caminhos: recorrer ao Conselho ou ir à Justiça. Nós indicamos o melhor para o seu caso, e nem todos passam pelas fases abaixo.",
+      junta(), camara(), L("just", "Ação na Justiça", juiz, `O INSS se defende, ${per ? "há perícia" : "as provas são produzidas"} e o juiz dá a sentença.`, per ? "Escrevemos a petição inicial, respondemos à defesa do INSS e preparamos você para a perícia." : "Escrevemos a petição inicial e respondemos à defesa do INSS.", `${tSent}, até a sentença`),
+      recurso(), paga()],
+  };
+  return (so[via]||so.inss)().join("\n");
+}
+const guiaTempos = ({p}) => p==="servico" ? "" : "Os tempos foram medidos em 2026 nos processos do próprio escritório: metade andou mais depressa, e metade, mais devagar. Eles servem de referência, e não de promessa, porque quem define a data é quem decide.";
+const guiaDecide = ({p, via}) => p==="servico" || via==="so_inss" ? "Quem decide é o INSS ou o órgão que recebe o pedido." : via==="crps" ? "Quem decide é o Conselho de Recursos, por meio dos seus julgadores."
+  : via==="judicial" ? "Quem decide é o juiz e, no recurso, o Tribunal ou a Turma." : "Quem decide é o INSS, o Conselho de Recursos ou o juiz.";
+function guiaOrgaos({p, trabalho, via}){
+  const e = [];
+  if(["inss","so_inss"].includes(via) || p==="servico") e.push("O INSS é o órgão público que recebe o pedido, decide em primeiro lugar e paga o benefício.",
+    "¤E inss | INSS | Servidor: confere documentos e " + (p.startsWith("bpc") ? "renda da família" : "contribuições") + (["incapacidade","acidente","pcd","bpc","bpc_geral","geral"].includes(p) ? " | Perito médico: avalia doença, sequela ou deficiência" : "") + (["pcd","bpc","bpc_geral"].includes(p) ? " | Assistente social: avalia a vida e as barreiras" : "") + " | Decisão: aceita ou nega o pedido");
+  if(["inss","crps"].includes(via) && p!=="servico") e.push("O Conselho de Recursos da Previdência Social (CRPS) julga os recursos contra o INSS. Ele não faz parte da agência, e cada caso é votado por mais de um julgador.",
+    "¤E crps | CRPS | Junta de Recursos: primeiro julgamento | Câmara de Julgamento: segundo julgamento, em Brasília | Conselho Pleno: resolve divergências, em casos raros");
+  if(["inss","judicial"].includes(via) && p!=="servico") e.push(trabalho ? "O acidente do trabalho é julgado pela Justiça Estadual, que não depende do INSS nem do Conselho." : "A Justiça Federal julga as ações contra o INSS e não depende dele nem do Conselho.",
+    trabalho ? "¤E just | Justiça Estadual | Juiz: ouve as partes e dá a sentença | Tribunal de Justiça: julga o recurso | Tribunais de Brasília: apenas questões de lei, em poucos casos"
+      : "¤E just | Justiça Federal | Juiz: ouve as partes e dá a sentença | Turma Recursal ou Tribunal Regional Federal: julga o recurso | Tribunais de Brasília: apenas questões de lei, em poucos casos");
+  return e.join("\n");
+}
+const guiaAcompanha = ({p, via}) => `${via==="so_inss" || p==="servico" ? "O escritório acompanha o seu pedido até a decisão." : via==="crps" ? "O escritório acompanha o seu recurso até a decisão final do Conselho." : "O escritório acompanha o seu processo até a decisão final e o pagamento."} Você tem advogados que conhecem o seu caso e respondem por ele.
+- Consultamos o andamento nos sistemas ${via==="so_inss" || p==="servico" ? "do INSS" : via==="crps" ? "do INSS e do Conselho" : via==="judicial" ? "da Justiça" : "do INSS, do Conselho e da Justiça"} e controlamos os prazos.
+- Avisamos você de cada decisão, perícia, audiência ou documento que faltar.
+- Explicamos toda decisão com palavras simples e dizemos qual é o próximo passo.
+- Se o pedido for negado, analisamos o motivo e dizemos, com franqueza, se vale a pena continuar.
+- Haverá meses sem novidade. Isso é comum e não quer dizer que o processo foi esquecido. Se quiser saber como ele está, pergunte.`;
+const GUIA_PERICIA = {
+  incapacidade:`Sim, na maior parte dos casos. O médico perito avalia se a doença impede você de trabalhar.
+- No INSS: o pedido pode ser decidido apenas pelos laudos, sem você sair de casa. Se isso não bastar, há perícia médica, na agência ou por vídeo.
+- Na Justiça: há perícia com um médico escolhido pelo juiz.`,
+  acidente:`Sim. O médico perito avalia a sequela que ficou do acidente e se ela dificulta o seu trabalho.
+- No INSS: perícia médica.
+- Na Justiça: nova perícia, com um médico escolhido pelo juiz.`,
+  pcd:`Sim, são duas avaliações. Elas definem se há deficiência, o grau (leve, moderado ou grave) e desde quando ela existe.
+- Perícia médica: o médico examina você, os laudos e os exames.
+- Avaliação social: o assistente social conversa com você sobre a rotina, o trabalho e as dificuldades do dia a dia.
+- Na Justiça: as duas avaliações podem ser refeitas por profissionais escolhidos pelo juiz.`,
+  bpc:`Sim, são duas avaliações, e o INSS também confere a renda da família pelo CadÚnico, que precisa estar atualizado.
+- Avaliação social: o assistente social pergunta sobre a casa, a família, a renda e as dificuldades do dia a dia.
+- Perícia médica: o médico avalia a deficiência e se ela dura 2 anos ou mais.
+- Na Justiça: há perícia médica e estudo social, em que o assistente social pode visitar a sua casa.`,
+  bpc_idoso:`Não há perícia médica, porque o que se confere é a idade (65 anos ou mais) e a renda da família.
+- No INSS: a renda é conferida pelo CadÚnico, que precisa estar atualizado.
+- Na Justiça: pode haver estudo social, em que o assistente social visita a sua casa.`,
+  dependente:`Em regra, não. A exceção é o dependente com deficiência ou que não pode trabalhar por doença: nesse caso, há perícia médica.`,
+  maternidade:`Em regra, não. O que se confere são os documentos do parto, da adoção ou da guarda e as contribuições ou o trabalho.`,
+  revisao:`Depende do motivo da revisão. Se ela tratar de doença, deficiência ou agente nocivo no trabalho, pode haver perícia. Nos demais casos, a análise é por documentos e cálculos.`,
+  servico:`Em regra, não. Se o seu pedido depender de prova de doença, como na isenção de imposto de renda, o órgão pode exigir perícia ou laudo médico.`,
+  geral:`Depende do benefício. Há perícia médica nos pedidos por doença, sequela ou deficiência. Nos pedidos da pessoa com deficiência, há também avaliação social. Em aposentadoria comum e pensão, em regra não há.`,
+};
+GUIA_PERICIA.bpc_geral = `${GUIA_PERICIA.bpc}\n- Se o pedido for do idoso (65 anos ou mais), não há perícia médica: confere-se a idade e a renda.`;
+function guiaPericia({p, especial, permanente, via}){
+  const tudo = permanente ? `Sim. O médico perito avalia se a doença impede você de trabalhar, em definitivo, em qualquer profissão.
+- No INSS: perícia médica.
+- Na Justiça: nova perícia, com um médico escolhido pelo juiz.` : GUIA_PERICIA[p] || `Perícia médica, não. O que se confere são os documentos e o tempo de trabalho.${especial ? `
+- Tempo especial (trabalho com ruído, produtos químicos, vírus e outros riscos): a prova é o PPP, documento que a empresa fornece. Na Justiça, o juiz pode mandar um engenheiro ao local de trabalho.` : ""}`;
+  // cada via mostra apenas a avaliação que ela tem
+  const t = tudo.split("\n").filter(l => !(/^- No INSS/.test(l) && ["crps","judicial"].includes(via)) && !(/^- Na Justiça/.test(l) && ["crps","so_inss"].includes(via))).join("\n")
+    + (via==="crps" && ["incapacidade","acidente","pcd","bpc","bpc_geral"].includes(p) ? "\n- No recurso, em regra, vale a avaliação já feita pelo INSS. O Conselho pode determinar outra, se faltar prova." : "");
+  // o preparo vale para quem tem ou pode ter avaliação
+  return !GUIA_PERICIA[p] || ["maternidade","servico"].includes(p) ? t : `${t}
+
+COMO O ESCRITÓRIO AJUDA NA PERÍCIA
+
+- Os nossos advogados não entram com você na perícia nem na avaliação social. A avaliação é feita entre você e o profissional.
+- Antes da data, nós preparamos você, no escritório ou por telefone: o que será avaliado, o que levar e como explicar as suas dificuldades com a verdade.
+- Assim que souber da data, avise-nos para marcarmos esse atendimento.
+- No dia, leve documento com foto e todos os laudos, exames e receitas. Depois, conte-nos como foi.`;
+}
+function guiaAudiencia({p, rural, via}){
+  if(["so_inss","crps"].includes(via) && p!=="servico") return `Não há audiência com juiz nesta fase. ${via==="crps" ? "O recurso é julgado pelos documentos, e você não precisa comparecer." : "O INSS decide pelos documentos e pelas avaliações."}`;
+  let t = p==="servico" ? "Em regra, não. A justificação administrativa é a exceção: nela, o INSS ouve testemunhas."
+    : rural ? "É provável, se o caso for à Justiça. O trabalho rural costuma ser confirmado por testemunhas, em audiência ou em depoimento gravado, conforme o juiz. No INSS, em regra, basta a autodeclaração com os documentos."
+    : p==="dependente" ? "Pode haver, se o caso for à Justiça e for preciso provar união estável ou dependência econômica com testemunhas. Com casamento ou filho menor provado por certidão, em regra não há."
+    : ["incapacidade","acidente","pcd","bpc","bpc_idoso","bpc_geral"].includes(p) ? "Em regra, não. O juiz decide com base na perícia e nos documentos. Se for preciso provar algum fato com testemunhas, a audiência pode ser marcada."
+    : "Em regra, não. Pode haver, se o caso for à Justiça e for preciso provar trabalho rural ou emprego sem registro com testemunhas.";
+  if(via==="judicial") t = t.replace(", se o caso for à Justiça e for preciso", ", se for preciso").replace(", se o caso for à Justiça", "").replace(/ No INSS, em regra, basta[^.]*\./, "");
+  return `${t}${via==="judicial" ? "" : `
+- No INSS e nos recursos ao Conselho, você não precisa comparecer a nenhum julgamento.`}
+- Se houver audiência, o advogado participa com você e prepara antes você e as testemunhas.`;
+}
+const GUIA_HONOR = {
+  padrao:`- Se o INSS conceder o benefício no pedido: os 3 primeiros benefícios, no valor integral.
+- Se a concessão vier em recurso ou na Justiça: os 3 primeiros benefícios, no valor integral, mais 30% dos atrasados.`,
+  acidente:`- Em qualquer fase (INSS, recurso ou Justiça): os 3 primeiros benefícios, no valor integral, mais 30% dos atrasados.`,
+  incapacidade:`- Se o INSS conceder o benefício no pedido: 20% de cada um dos 6 primeiros benefícios.
+- Se a concessão vier em recurso ou na Justiça: 30% de cada um dos 6 primeiros benefícios, mais 30% dos atrasados. Se o benefício durar menos de 6 meses, a conta é feita sobre os meses pagos.`,
+  inss:`- 20% de cada um dos 6 primeiros benefícios, ou dos meses pagos, se durar menos, mais 20% dos atrasados pagos pelo INSS.
+- O seu contrato vale apenas para o pedido ao INSS. Recurso ou ação na Justiça exige novo contrato.`,
+  revisao:`- Em qualquer fase (INSS, recurso ou Justiça): as 3 primeiras diferenças mensais obtidas com a revisão, mais 30% dos atrasados.`,
+  servico:`- O valor e a forma de pagamento são os combinados no atendimento e escritos no seu contrato.`,
+};
+GUIA_HONOR.pcd = GUIA_HONOR.acidente;
+// os honorários do guia vêm da mesma regra do contrato: a variante, o combinado em campos e o ajuste escrito
+function guiaHonorarios(c, especie){
+  const v = variantePorEspecie(especie), so = contratoSoInss(c, especie), aj = honorAjusteDe(c, especie);
+  const base = !so && honorEstrutDe(c, especie) ? clausulaHonorarios(c, especie).split("\n\n").map(x=>`- ${x}`).join("\n") : GUIA_HONOR[so ? "inss" : v] || GUIA_HONOR.padrao;
+  return `Os honorários são os do contrato que você assinou:
+${base}${aj ? `\n- Combinado especial do seu caso, que prevalece sobre o que está acima: ${aj}` : ""}
+- O pagamento vence quando você recebe cada valor. As porcentagens são calculadas sobre o valor bruto, sem descontos.${so || v==="servico" ? "" : `
+- Na Justiça, a parte do escritório nos atrasados pode ser separada antes do depósito. Por isso, você pode receber o valor já descontado.`}${!so && (CONTRATO_VARIANTES[v]||{}).novoBen ? `
+- Se outro benefício for concedido durante o processo: 30% de cada parcela dele, até a decisão final do pedido anterior.` : ""}${so || v==="servico" ? "" : `
+- Desistir do processo ou trocar de advogado não afasta os honorários combinados.`}
+- Despesas do processo, como cópias, certidões e viagens, são reembolsadas por você, com comprovante.
+
+Este é um resumo. Em caso de dúvida, vale o que está escrito no contrato, que você pode nos solicitar a qualquer momento.`;
+}
+const guiaMapa = (c, especie) => { const via = guiaVia(c, especie), g = {...guiaPerfil(especie), via}, nome = String((ESPECIES.find(e=>e[0]===especie)||[])[1] || especie || "").replace(" — ", ", ");
+  return {"<GUIA_CASO>": `${nome ? `\nSeu caso: ${nome}${g.p==="servico" || via==="inss" ? "" : `. ${GUIA_VIAS[via]}`}.` : ""}${guiaResponsavel(c)}`, "<GUIA_DECIDE>": guiaDecide(g), "<GUIA_FASES>": guiaFases(g), "<GUIA_TEMPOS>": guiaTempos(g),
+    "<GUIA_ORGAOS>": guiaOrgaos(g), "<GUIA_ACOMPANHA>": guiaAcompanha(g), "<GUIA_PERICIA>": guiaPericia(g), "<GUIA_AUDIENCIA>": guiaAudiencia(g), "<GUIA_HONORARIOS>": guiaHonorarios(c, especie)}; };
+// a linha do tempo, a sequência de órgãos e o quadro de alerta, em blocos que o PDF não parte ao meio
+function guiaLinha(t){
+  const [tipo, x] = [t[1], t.slice(2).split(" | ").map(y=>esc(y.trim()))];
+  if(tipo==="F") return `<div class="gl gl-f"><i></i>${x[0]}</div>`;
+  if(tipo==="B") return `<div class="gl-b"><b>${x[0]}</b>${x.slice(1).map(y=>`<div>${y}</div>`).join("")}</div>`;
+  if(tipo==="E") return `<div class="gl-e gl-${x[0]}"><b>${x[1]}</b><div class="gl-es">${x.slice(2).map(y=>{ const i=y.indexOf(": "); return `<div><b>${y.slice(0,i)}</b><span>${y.slice(i+2)}</span></div>`; }).join('<em>▸</em>')}</div></div>`;
+  const [cor, n, tit, quem, oque, nos, tempo] = x;
+  return `<div class="gl gl-${cor}"><i>${n}</i><div class="gl-c"><div class="gl-t"><b>${tit}</b></div><div><b>Quem decide:</b> ${quem}.</div><div>${oque}</div><div class="gl-n"><b>O que nós fazemos:</b> ${nos}</div></div><div class="gl-q"><span>Tempo</span>${tempo.slice(0,1).toUpperCase()+tempo.slice(1)}</div></div>`;
+}
 function preencherModeloDoc(txt, c, especie, marca, suprimir=true){
   const v=civilDe(c), lac="____________________", sem = x => suprimir ? DOC_SEM : x;
   const ender = c.endereco || enderecoMontado(v), decl = (c.campos||{}).declarante || {};
@@ -416,7 +614,7 @@ function preencherModeloDoc(txt, c, especie, marca, suprimir=true){
     // F1368 · a declaração de endereço é assinada por terceiro (o declarante), em campos.declarante
     "<DECL_NOME>": decl.nome ? decl.nome.toLocaleUpperCase("pt-BR") : lac, "<DECL_CPF>": decl.cpf ? fmtCpf(decl.cpf) : lac,
     // F1365 · o corpo da ata sai do roteiro e de Documentos a pedir (57-atendimento.js)
-    "<GUIA_RESPONSAVEL>": txt.includes("<GUIA_RESPONSAVEL>") ? guiaResponsavel(c) : "",
+    ...(txt.includes("<GUIA_") ? guiaMapa(c, especie) : {}),
     "<ATA_CORPO>": txt.includes("<ATA_CORPO>") ? ataCorpo(c) : "",
     "<DATAEXTENSO>": `Monte Alto - SP, ${dataExt}.`,
     // F160 · o representante legal entra logo depois do CEP da qualificação,
@@ -494,6 +692,7 @@ function folhaDoc(d, c){
   const linhas=d.corpo.split("\n").map(l=>{
     const t=l.trim();
     if(!t){ assin=false; return "<p class='vazio'></p>"; }
+    if(t[0]==="¤") return guiaLinha(t);
     // F1505 · linha "| a | b | c" é linha de tabela ("|#" abre o cabeçalho), como os pontos da carta do PPP
     if(/^\|/.test(t)){ const th=t.startsWith("|#"), tg=th?"th":"td"; return `<tr>${t.replace(/^\|#?/,"").split(" | ").map(x=>`<${tg}>${esc(x.trim())}</${tg}>`).join("")}</tr>`; }
     if(/^_{4,}/.test(t)){ assin=true; return `<p class="assin">${esc(t)}</p>`; }
@@ -556,6 +755,19 @@ function htmlImpressao(titulo, folhas){
     .tab-doc th,.tab-doc td{border:.75pt solid #111;padding:3pt 5pt;text-align:left;vertical-align:top}
     .tab-doc th{background:#eee}
     .doc-ppp_carta,.doc-ppp_proc{font-size:11pt}
+    /* F1547 · o guia é para leitura do cliente: letra sem serifa, texto à esquerda, linha do tempo e órgãos em cores */
+    .doc-guia{font-family:Arial,"Arial Unicode MS",sans-serif;font-size:10.5pt;line-height:1.35}.doc-guia h1{font-size:19pt;letter-spacing:0;margin-bottom:9pt;color:#7a1518}
+    .doc-guia p{text-align:left;text-indent:0;margin-bottom:4pt}.doc-guia p.vazio{margin:0}.doc-guia p.sub{text-align:left;font-size:12.5pt;margin-top:9pt;color:#7a1518}
+    .gl-inss{--c:#1f5c99;--f:#e8f0f8}.gl-crps{--c:#96500b;--f:#faeedd}.gl-just{--c:#5b3a8c;--f:#efe9f7}.gl-pago{--c:#1e6f50;--f:#e4f1ea}
+    .gl{position:relative;display:flex;gap:5mm;margin-left:4mm;padding:3pt 0 7pt 8mm;border-left:2.5pt solid var(--c);font-size:10.5pt;line-height:1.3}
+    .gl>i{position:absolute;left:-4.4mm;top:3pt;width:8mm;height:8mm;border-radius:50%;background:var(--c);color:#fff;font:bold 11pt/8mm Arial,sans-serif;text-align:center}
+    .gl-c{flex:1}.gl-t{font-size:12.5pt;color:var(--c);padding-top:1mm}.gl-c>div{margin-bottom:2pt}
+    .gl-q{flex:none;width:40mm;align-self:flex-start;background:var(--f);color:#111;border-radius:2mm;padding:2mm 2.5mm;font-weight:bold;font-size:10pt}.gl-q span{display:block;font-weight:normal;font-size:9pt}
+    .gl-f{border-left:2.5pt dashed #888;display:block;font-weight:bold}.gl-f>i{background:#fff;border:2pt solid #888;width:4mm;height:4mm;left:-2.6mm;top:3pt}
+    .gl-b{border:1.5pt solid #b3261e;background:#fdf1f0;border-radius:2mm;padding:3mm 4mm;margin:8pt 0;font-size:10.5pt}.gl-b>b{color:#b3261e;font-size:12pt}.gl-b>div{margin-top:2pt}
+    .gl-e{margin:3pt 0 9pt}.gl-e>b{color:var(--c);font-size:10.5pt}.gl-es{display:flex;align-items:stretch;gap:1.5mm;margin-top:2pt}.gl-es>div{flex:1;background:var(--f);border-top:2.5pt solid var(--c);padding:2mm;font-size:9.5pt;line-height:1.3}
+    .gl-es>div>b{display:block}.gl-es>em{align-self:center;font-style:normal;color:var(--c)}
+    .gl,.gl-b,.gl-e{break-inside:avoid;page-break-inside:avoid}
     p.sub{text-align:center;text-indent:0;font-weight:bold;margin-top:12pt}
     p.assin{text-align:center;text-indent:0;margin:26pt 0 0}
     p.quem{text-align:center;text-indent:0;margin:0}
@@ -719,7 +931,7 @@ async function pdfDoGerado(html){
       sec.style.margin="0"; sec.style.boxShadow="none";
       const cv=await window.html2canvas(sec, {scale:2, backgroundColor:"#fff"});
       const r=sec.getBoundingClientRect(), k=cv.width/r.width, mm=cv.width/210, folha=297*mm, margem=16*mm;
-      const fins=[...sec.querySelectorAll("p,h1,div")].map(e=>(e.getBoundingClientRect().bottom-r.top)*k).sort((x,y)=>x-y);
+      const fins=[...sec.querySelectorAll("p:not(.sub):not(.sub+.vazio),h1,div:not(.gl *):not(.gl-b *):not(.gl-e *),tr")].map(e=>(e.getBoundingClientRect().bottom-r.top)*k).sort((x,y)=>x-y);
       for(let y=0; y < cv.height-1; ){
         const topo = y ? margem : 0;
         let fim = y + folha - topo;

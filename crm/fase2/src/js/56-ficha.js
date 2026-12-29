@@ -34,7 +34,7 @@ function gdCampos(c){
   const v = civilDe(c), falta = gdFalta(c), ks = D.casosDoCliente.get(c.id)||[], esp = especieDoContrato(c, ks);
   const inp = (campo, rot, val, o="") => `<label class="gd-c${!val && CAD_PRECISA.includes(campo==="logradouro" ? "endereco" : campo) ? " gd-falta" : ""}"><span>${rot}</span><input data-gd="${campo}" value="${esc(val||"")}" ${o}></label>`;
   const ec = CAD_CAMPOS.estado_civil;
-  const contrato = ["contrato","termo"].includes(_gd.chave) ? `<p class="gd-esp">Espécie: <b>${esc(esp||"a definir")}</b> <span class="meio-sub">(vem do caso)</span></p>` : "";
+  const contrato = ["contrato","termo","guia"].includes(_gd.chave) ? `<p class="gd-esp">Espécie: <b>${esc(esp||"a definir")}</b> <span class="meio-sub">(vem do caso)</span></p>` : "";
   const fase = _gd.chave==="contrato" && variantePorEspecie(esp)==="incapacidade" ? `<label class="gd-c gd-larga"><span>Fase do contrato</span><select data-gd="contrato_fase">
       <option value="">INSS, recurso administrativo e judicial</option><option value="inss"${(c.campos||{}).contrato_fase==="inss"?" selected":""}>Só a fase do INSS (B31)</option></select></label>` : "";
   const ajuste = _gd.chave==="contrato" ? `<label class="gd-c gd-larga"><span>Ajuste de honorários (disposição expressa em contrário)</span>
@@ -42,10 +42,11 @@ function gdCampos(c){
   const decl = (c.campos||{}).declarante || {};
   const terceiro = _gd.chave==="endereco" ? `<p class="gd-esp">Declarante: quem assina a declaração</p>
       <div class="gd-par">${inp("decl_nome","Nome do declarante",decl.nome)}${inp("decl_cpf","CPF do declarante",decl.cpf ? fmtCpf(decl.cpf) : "", 'inputmode="numeric"')}</div>` : "";
+  const via = _gd.chave==="guia" ? `<label class="gd-c gd-larga"><span>Caminho mostrado no guia</span><select data-gd="guia_via">${Object.entries(GUIA_VIAS).map(([k,r])=>`<option value="${k}"${guiaVia(c, esp)===k?" selected":""}>${r}</option>`).join("")}</select></label>` : "";
   const outros = _gd.chave==="termo" ? `<label class="gd-c gd-larga"><span>Outros serviços (sai marcado com X)</span>
       <input data-gd="termo_outros" value="${esc((c.campos||{}).termo_outros||"")}"></label>` : "";
   return `<p class="gd-faltam ${falta.length ? "ruim" : "bom"}">${falta.length ? `Faltam: ${esc(falta.join(", "))}` : "Cadastro completo"}</p>
-    ${contrato}${DOCS_PPP.includes(_gd.chave) ? pppCampos(c, _gd.chave) + `<p class="gd-esp">Cliente</p>` : ""}
+    ${contrato}${via}${DOCS_PPP.includes(_gd.chave) ? pppCampos(c, _gd.chave) + `<p class="gd-esp">Cliente</p>` : ""}
     ${inp("nome","Nome completo",c.nome)}
     <div class="gd-par">${inp("cpf","CPF",c.cpf ? fmtCpf(c.cpf) : "", 'inputmode="numeric"')}${inp("dn","Nascimento",dnIso(c.dn)||"", 'type="date"')}</div>
     <div class="gd-par"><label class="gd-c${!v.estado_civil ? " gd-falta" : ""}"><span>Estado civil</span><select data-gd="estado_civil"><option value="">—</option>
@@ -95,6 +96,7 @@ async function gdGravar(campo, el){
   if(campo.startsWith("ppp_")) return pppGravar(campo, el);
   if(["cep","logradouro","numero","complemento","bairro","cidade","uf"].includes(campo)) return gdEndereco();
   let v = (el.value||"").trim();
+  if(campo==="guia_via"){ _gd.via = v; return gdRefazer(true); }   // muda apenas a folha, sem gravar no cadastro
   if(campo==="ajuste"){
     const esp = especieDoContrato(c, D.casosDoCliente.get(c.id)||[]), aj = {...(((c.campos||{}).honor_ajuste)||{})}, antes = {...aj};
     aj[variantePorEspecie(esp)] = v;

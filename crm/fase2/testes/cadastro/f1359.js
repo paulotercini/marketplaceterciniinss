@@ -144,6 +144,28 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     && /responsável pelo seu caso/.test(guia) && !/&lt;[A-Z_]+&gt;|undefined/.test(guia) && (T.zap_mensagens || []).length === nMsg);
   conf("23 · o guia não leva a marca de lacunas do cadastro", T.anexos.some(a => a.nome === "Gerado · Guia do Cliente"));
   fs.writeFileSync(path.join(OUT, "guia.html"), guia);
+  // 25-27 · o guia muda com o benefício, e os honorários dele não divergem dos do contrato
+  const gs = await p.evaluate(i => { const c = D.cliPorId.get(i); delete (c.campos||{}).contrato_fase; const t = e => corpoDoDoc("guia", c, e).corpo, o = {}; _gd.via = "inss";
+    for(const e of ["B31","B32","B91","B94","Aposentadoria por tempo de contribuição da pessoa com deficiência","B42","Aposentadoria especial","Aposentadoria por idade rural (segurado especial)","B87","B88","B21","B80","REV","IIR",""]) o[e] = t(e);
+    const num = x => [...new Set(x.match(/\d+%/g)||[])].sort().join(), cort = x => x.split("QUANTO CUSTA")[1].split("COMO FALAR")[0];
+    const dif = Object.keys(CONTRATO_VARIANTES).filter(v => v!=="servico" && num(GUIA_HONOR[v]) !== num(CONTRATO_VARIANTES[v].honor));
+    c.campos = {...(c.campos||{}), honor_ajuste:{padrao:"entrada de teste"}, honor_estrut:{padrao:{nben:2, pct:25}}};
+    const comb = cort(t("B42")); delete c.campos.honor_ajuste; delete c.campos.honor_estrut;
+    c.campos.contrato_fase = "inss"; delete _gd.via; const so = cort(t("B31")); delete c.campos.contrato_fase;
+    const vias = {}; for(const v of Object.keys(GUIA_VIAS)){ _gd = {..._gd, cliId:i, via:v}; vias[v] = folhaDoc(corpoDoDoc("guia", c, "B87"), c); } delete _gd.via;
+    return {o, dif, comb, so, vias}; }, B);
+  conf("28 · a linha do tempo muda com a via, com quem decide e o que o escritório faz em cada fase", /gl-inss.*gl-crps.*gl-just.*gl-pago/s.test(gs.vias.inss)
+    && !/gl-inss|gl-just/.test(gs.vias.crps) && !/gl-crps|gl-inss/.test(gs.vias.judicial) && !/gl-crps|gl-just/.test(gs.vias.so_inss) && Object.values(gs.vias).every(x => /profissão de meio/.test(x) && /O que nós fazemos:/.test(x) && !/¤/.test(x)));
+  if(process.env.GUIAS) fs.writeFileSync(path.join(OUT, "guias.json"), JSON.stringify(await p.evaluate(i => { const c = D.cliPorId.get(i), o = {};
+    for(const e of ["B31","B32","B94","B36","Aposentadoria por tempo de contribuição da pessoa com deficiência","B42","Aposentadoria especial","Aposentadoria por idade rural (segurado especial)","B87","B88","B21","B80","REV"]) for(const v of ["inss","so_inss","crps","judicial"]){ c.campos = {...c.campos, contrato_fase: e==="B31" && v==="so_inss" ? "inss" : undefined}; _gd = {..._gd, cliId:i, via:v}; o[e+"|"+v] = htmlImpressao("Guia", folhaDoc(corpoDoDoc("guia", c, e), c)); }
+    delete _gd.via; return o; }, B)));
+  const g = (e, rx) => rx.test(gs.o[e]);
+  conf("25 · perícia, avaliação social, audiência e foro conforme o benefício, com o preparo e a ausência na perícia", Object.values(gs.o).every(x => !/<GUIA|undefined/.test(x) && /até 1 dia útil/.test(x))
+    && g("Aposentadoria por tempo de contribuição da pessoa com deficiência", /Avaliação social: [\s\S]*não entram com você na perícia[\s\S]*no escritório ou por telefone/)
+    && g("B88", /Não há perícia médica/) && g("B42", /Perícia médica, não/) && !g("B42", /não entram com você/) && g("B94", /Justiça Estadual/) && g("B31", /Justiça Federal/)
+    && g("Aposentadoria por idade rural (segurado especial)", /É provável/) && g("Aposentadoria especial", /PPP/) && !g("Aposentadoria por idade rural (segurado especial)", /PPP/));
+  conf("26 · as porcentagens do guia são as do contrato, em cada variante", gs.dif.length === 0);
+  conf("27 · o combinado do atendimento e o contrato só do INSS prevalecem no guia", /25%/.test(gs.comb) && !/30% dos atrasados/.test(gs.comb) && /entrada de teste/.test(gs.comb) && /novo contrato/.test(gs.so) && !/Justiça, a parte/.test(gs.so));
   await p.evaluate(i => { fecharCaixa(); abrirGeradorDoc(i, "proc_judicial"); }, B); await p.waitForTimeout(700);
   conf("24 · gerado, a linha traz a situação e ainda permite enviar", /Guia do Cliente gerado/.test(await p.locator("#gd-guia").innerText()) && await p.locator("#gd-guia button").count() === 1);
   await p.screenshot({ path: path.join(OUT, "5-guia-oferta.png") });
