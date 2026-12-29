@@ -845,6 +845,7 @@ function renderVendas(){
           <div class="meta">${l.beneficio_interesse?`<span class="chip ben">${esc(l.beneficio_interesse)}</span>`:""}
             ${l.origem?`<span class="chip neutro">${esc(l.origem)}</span>`:""}
             ${l.ultimo_contato?`<span class="chip per" title="quem chega pelo SMBot vem sem o texto: a conversa se lê no painel deles">${quandoFalou(l.ultimo_contato)}${l.contatos>1?` · ${l.contatos}×`:""}</span>`:""}</div>
+          <div class="acao"><button class="btn-mini" onclick="editarLead('${l.id}')" title="Editar o prospecto">Editar</button></div>
           ${l.telefone?`<div class="acao"><a class="btn-mini" target="_blank" rel="noopener" style="text-decoration:none" href="https://wa.me/55${l.telefone.replace(/\D/g,"")}">chamar</a></div>`:""}
           ${e==="fechado"&&!l.cliente_id?`<div class="acao"><button class="btn-mini" onclick="leadParaCliente('${l.id}')" title="→ virar cliente"><span aria-hidden="true">→ Cadastrar</span><span class="sr-only">→ virar cliente</span></button></div>`:""}
           ${e==="fechado"&&l.cliente_id?`<div class="acao"><button class="btn-mini" onclick="abrirFicha('${l.cliente_id}')" title="ficha do cliente"><span aria-hidden="true">Ficha</span><span class="sr-only">ficha do cliente</span></button></div>`:""}
@@ -869,6 +870,19 @@ function renderVendas(){
       montarSidebar(); renderVendas();
     };
   });
+}
+// F1546 · o prospecto entrava e não se corrigia: nome, telefone e benefício se editam, com Desfazer; sai da lista pela coluna Perdido
+async function editarLead(id){
+  const l = D.leads.find(x=>x.id===id); if(!l) return;
+  const v = await pedirPc("Editar o prospecto", `<label>Nome <input type="text" data-pcm="nome" required value="${esc(l.nome||"")}"></label>
+    <label>Telefone <input type="tel" data-pcm="telefone" value="${esc(l.telefone||"")}"></label>
+    <label>Benefício de interesse <input type="text" data-pcm="beneficio_interesse" value="${esc(l.beneficio_interesse||"")}"></label>`, "Gravar");
+  if(!v) return; if(!(v.nome||"").trim()) return aviso("O nome não pode ficar vazio");
+  const novo = {nome:v.nome.trim(), telefone:(v.telefone||"").trim()||null, beneficio_interesse:(v.beneficio_interesse||"").trim()||null};
+  const antes = {nome:l.nome, telefone:l.telefone||null, beneficio_interesse:l.beneficio_interesse||null};
+  const grava = async c => { await api(`/rest/v1/leads?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(c)}); Object.assign(l, c); renderVendas(); };
+  try{ await grava(novo); }catch(e){ return aviso("Não gravou: tente de novo"); }
+  avisoDesfazer("Prospecto alterado", ()=>grava(antes));
 }
 async function novoLead(){
   const nome=document.getElementById("nl-nome").value.trim();

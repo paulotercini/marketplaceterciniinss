@@ -48,6 +48,13 @@ FIX.frases_prontas = [{ id: "f1546000-0000-4000-8000-000000000001", texto: "Fras
   // 6 · a frase pronta tem Excluir, com Desfazer
   const f = await p.evaluate(async () => { const h = lbFormHtml(D.casos[0].id); await excluirFrase("f1546000-0000-4000-8000-000000000001", D.casos[0].id); return { h: /excluirFrase\('f1546/.test(h), n: D.frases.length, a: document.getElementById("aviso").innerText }; });
   conf("frase pronta: botão Excluir e Desfazer", f.h && f.n === 0 && /Frase excluída/.test(f.a), f);
+  // 7 · prospecto de Vendas e tarefa pessoal se editam, com Desfazer
+  const e7 = await p.evaluate(async () => { D.leads = [{ id: "l1546", nome: "Prospecto Teste", telefone: null, etapa: "novo" }];
+    const pp = window.pedirPc; window.pedirPc = async () => ({ nome: "Prospecto Corrigido", telefone: "5500000000046", beneficio_interesse: "" });
+    irPara("vendas"); await new Promise(r => setTimeout(r, 300)); const tem = !!document.querySelector('[onclick="editarLead(\'l1546\')"]');
+    await editarLead("l1546"); window.pedirPc = pp; return { tem, nome: D.leads[0].nome, a: document.getElementById("aviso").innerText }; });
+  conf("Vendas: Editar no cartão grava e oferece Desfazer", e7.tem && e7.nome === "Prospecto Corrigido" && /Prospecto alterado/.test(e7.a), e7);
+  conf("tarefa pessoal tem Editar no painel", fs.readFileSync(path.join(__dirname, "app.html"), "utf8").includes('data-pc="renomear"'));
   conf("sem erro de página", !erros.length, erros);
   ok.forEach(([t, v, x]) => console.log((v ? "PASSOU  " : "FALHOU  ") + t + (v || x === undefined ? "" : "  → " + JSON.stringify(x))));
   console.log("\n" + ok.filter(x => x[1]).length + "/" + ok.length + " passaram");
