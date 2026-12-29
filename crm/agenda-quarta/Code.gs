@@ -22,7 +22,7 @@ const CONFIG = {
   // F250f · o Marcos e a Amanda deixam o horário livre como "LIVRE 10:30-11:00" ou "LIVRE 09h30-10h00", sem o código:
   // é vaga sem tipo; o tipo vem do cliente na hora de agendar (001 primeiro atendimento, 002 cliente do escritório)
   REGEX_VAGA_LIVRE: /^\s*livre\b(?:(?!\d{4}[\s.-]?\d{4}).)*$/i,
-  VERSAO: 'F1565 · dia fechado no CRM aparece fechado no Google',
+  VERSAO: 'F1567 · dia fechado no CRM aparece fechado no Google',
   // Os três atendem na MESMA agenda (a do Paulo); a cor do evento diz de
   // quem ele é (colorId do Google: 9 = mirtilo/azul, 2 = sálvia/verde, o das vagas do Marcos,
   // 5 = banana/amarelo). Evento sem essas cores bloqueia todos.
@@ -102,7 +102,7 @@ function doPost(e) {
       default: throw erro_('ACAO_INVALIDA', 'Ação desconhecida.');
     }
     if (out && out.ok && ROTULO_AJUSTE_[req.acao]) registrarAjuste_(user, req);
-    // F1565 · troca de dia de atendimento muda o que abre e fecha: o Google acompanha
+    // F1567 · troca de dia de atendimento muda o que abre e fecha: o Google acompanha
     if (out && out.ok && ['definirDias', 'trocarDia', 'desfazerAjuste'].indexOf(req.acao) >= 0) { try { espelharTodos_(prof_(req.profissional)); } catch (e) {} }
   } catch (err) {
     out = { ok: false, codigo: err.codigo || 'ERRO', erro: String(err.message || err) };
@@ -300,7 +300,7 @@ function eventosDoPeriodo_(datas) {
       if (ev.status === 'cancelled' || !ev.start || !ev.start.dateTime) return;
       if (ev.transparency === 'transparent' && !ehVaga_(ev)) return;
       if (recusado_(ev)) return;
-      if ((((ev.extendedProperties || {}).private) || {}).fechada === '1') return;   // F1565 · vaga do dia fechado
+      if ((((ev.extendedProperties || {}).private) || {}).fechada === '1') return;   // F1567 · vaga do dia fechado
       const d = ymd_(new Date(ev.start.dateTime)); if (porDia[d]) porDia[d].push(ev);
     });
     token = r.nextPageToken || null;
@@ -437,7 +437,7 @@ function disponibilidade_(user, r) {
       alerta = 'A primeira vaga de ' + prof.nome + ' está a ' + dd + ' dias, acima do prazo de ' + CONFIG.PRAZO_ALERTA_DIAS + ' dias. Avise o Paulo.';
     }
   }
-  // F1566 · atendimento lançado no Google sem a cor do advogado, em dia em que o Paulo não atende, ia para a coluna do Paulo
+  // F1568 · atendimento lançado no Google sem a cor do advogado, em dia em que o Paulo não atende, ia para a coluna do Paulo
   // e sumia da agenda de quem atende: o aviso sai em toda agenda, só com data e hora, até alguém escolher o advogado (Remarcar)
   const paulo = prof_(CONFIG.PADRAO), atendePaulo = d => paulo.extras.indexOf(d) >= 0 || paulo.dias.indexOf(diaSemana_(d)) >= 0;
   const semCor = todas.filter(d => !atendePaulo(d)).reduce((l, d) => l.concat((doPeriodo[d] || [])
@@ -845,7 +845,7 @@ function gerarVagas_(prof, max) {
   return abrirVagas_(GERADOR_, { profissional: prof.id, vagas: alvo.slice(0, max || MAX_VAGAS_POR_RODADA), gerador: true });
 }
 /** Uma vez por dia, na primeira chamada, completa a janela de cada profissional que tem semana padrão. */
-// F1565 · o dia fechado no CRM continuava "Livre" no Google e a equipe agendava por lá: a vaga do dia em que o CRM não atende
+// F1567 · o dia fechado no CRM continuava "Livre" no Google e a equipe agendava por lá: a vaga do dia em que o CRM não atende
 // vira "Fechado · ..." (marca fechada=1, título guardado) e volta a "Livre" quando o dia reabre. Nada é apagado.
 const PREFIXO_FECHADO_ = 'Fechado · ', JANELA_ESPELHO_DIAS = 90;
 function espelharFechados_(prof, datas) {
