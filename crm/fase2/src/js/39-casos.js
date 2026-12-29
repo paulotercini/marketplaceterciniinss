@@ -82,7 +82,7 @@ async function naoEhCaso(casoId){
   const nums = [(k.protocolos||[])[0] && `protocolo ${(k.protocolos||[])[0]}`, k.der && `DER ${fmtBarra(k.der)}`, k.nb && `NB ${k.nb}`,
     k.processo && `processo ${k.processo}`, (k.crps_nups||[])[0] && `recurso ${(k.crps_nups||[])[0]}`].filter(Boolean);
   if(!await confirmar(`${nums.length ? `ATENÇÃO: este caso já tem ${nums.join(", ")}. Pedido feito é caso: para fechá-lo, use "Encerrar caso".\n\n` : ""}"${tituloCaso(k)}" NÃO é caso?\n\nEle volta a PRÉ-CASO na lista 🙋 Escritório, com as anotações, os documentos, as tarefas e a agenda.\n`
-    +`O caso de verdade nasce no "Gerar caso" do atendimento. A tarefa no To Do não muda.`)) return;
+    +`O caso de verdade nasce no "Gerar caso" do atendimento.${noModelo("", " A tarefa no To Do não muda.")}`)) return;
   try{ await converterCasoEmAtendimento(k, c); }
   catch(e){ return aviso("Não foi possível voltar a pré-caso — tente de novo"); }
   plim(); aviso("Voltou a pré-caso, com tudo o que tinha ✔");

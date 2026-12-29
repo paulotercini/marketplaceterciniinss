@@ -666,7 +666,7 @@ async function moverFase(casoId, fase){
   histCaso(k, {fase, ...(limpa?{etapa:null}:{})});
   k.fase=fase; if(lista) k.mover_para=lista; if(limpa) k.etapa=null;
   await patchCaso(casoId, {fase, ...(lista?{mover_para:lista}:{}), ...(limpa?{etapa:null}:{})});
-  aviso(`Movido para ${lista||NOME_FASE[fase]} — a sincronização do To Do não desfaz a mudança${limpa?"; a etapa da fase anterior saiu":""}`);
+  aviso(`Movido para ${lista||NOME_FASE[fase]}${noModelo("", " — a sincronização do To Do não desfaz a mudança")}${limpa?"; a etapa da fase anterior saiu":""}`);
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto);
 }
 async function salvarBeneficio(casoId){

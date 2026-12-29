@@ -280,7 +280,7 @@ function pedidoDoResumo(k){
     .map(a=>`${fmtBarra(dia(a))} · ${a.origem==="app" || !a.origem ? "escritório" : a.origem} · ${String(a.texto||"").replace(/\s+/g, " ").slice(0, 1500)}`);
   // shortcut: acima de 60 mil caracteres ficam os andamentos mais recentes; o resumo anterior cobre os antigos
   while(ands.join("\n").length > 60000) ands.shift();
-  const tq = _TQ.get(k.id), prazos = tq ? tq.abertas.map(t=>`${fmtBarra(t.lembrar_em)} · ${t.natureza==="fatal" ? "prazo fatal" : t.natureza==="todo" ? "To Do" : "tarefa"} · ${t.desc||""}`) : [];
+  const tq = _TQ.get(k.id), prazos = tq ? tq.abertas.map(t=>`${fmtBarra(t.lembrar_em)} · ${t.natureza==="fatal" ? "prazo fatal" : t.natureza==="todo" ? noModelo("retorno ao caso", "To Do") : "tarefa"} · ${t.desc||""}`) : [];
   return `Caso ${k.id} (cliente_id ${k.cliente_id}). Hoje é ${fmtBarra(hoje())}.
 Resumo anterior: ${anterior || "nenhum"}
 Dados do caso no CRM: ${ficha}

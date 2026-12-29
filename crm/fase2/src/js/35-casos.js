@@ -45,7 +45,7 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
   await casoInteiro(a, d);   // F379
   if(!opts.quieto && !await confirmar(`Fundir "${tituloCaso(a)}" para dentro de "${tituloCaso(d)}"?\n\n`
     +`Todo o histórico passa para o destino. `
-    +"O caso incorporado fica como casca encerrada, com Desfazer, e a sincronização do To Do não o reabre.")) return null;
+    +"O caso incorporado fica como casca encerrada, com Desfazer"+noModelo(".", ", e a sincronização do To Do não o reabre."))) return null;
   const falhas=[];
   const t=async(rotulo,f)=>{ try{ await f(); }catch(e){ falhas.push(rotulo); } };
   const registro = {de:a.id, para:d.id, fase:a.fase, ids:{}};
@@ -156,7 +156,7 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
     histRegistrar("caso", d.id, "fundir", {de:a.id, titulo:tituloCaso(a)}, {reg:registro}, tituloCaso(a));   // F1425 · Reverter no Histórico do destino
     await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({caso_id:a.id, autor_id:eu.id,
-        texto:`⇄ Caso fundido com "${tituloCaso(d)}" — o histórico foi movido para lá. A sincronização mantém esta casca encerrada; a tarefa do To Do pode ser concluída quando convier.`})}).catch(()=>{});
+        texto:`⇄ Caso fundido com "${tituloCaso(d)}"${noModelo(": o histórico foi movido para lá.", " — o histórico foi movido para lá. A sincronização mantém esta casca encerrada; a tarefa do To Do pode ser concluída quando convier.")}`})}).catch(()=>{});
   }
 
   if(opts.quieto){
@@ -439,7 +439,7 @@ function organizarCasos(cliId){
   caixa(`<div class="org-casos" role="dialog" aria-labelledby="org-t">
     <h3 id="org-t">Organizar os casos de ${esc(c.nome)}</h3>
     <p class="meio-sub">Cada caso junta o pedido no INSS (protocolo e NB), o recurso no CRPS e o processo judicial do mesmo benefício.
-      Leve cada número ao caso certo: ele leva junto os andamentos dele, e a sincronização do To Do não desfaz a mudança.
+      Leve cada número ao caso certo: ele leva junto os andamentos dele${noModelo("", ", e a sincronização do To Do não desfaz a mudança")}.
       Casos que são o mesmo benefício se juntam num só.</p>
     ${(kInc=>kInc ? faixaIncapacidade(kInc) : "")(ks.find(ehIncap))}
     ${planoHtml(cliId)}
@@ -1165,7 +1165,7 @@ function blocoEtapasLote(){
 // ── o repasse em um clique: número e anotação vão ao caso certo ─────────
 async function levarNumero(tipo, d, deId, paraId){
   const para = D.casoPorId.get(paraId), de = D.casoPorId.get(deId); if(!para || !de || !TIPO_NUM[tipo]) return;
-  if(!await confirmar(`Levar ${TIPO_NUM[tipo]} ${fmtNum(tipo, d)} ao caso ${rotCurtoCaso(para)}?\n\nVão junto os andamentos, os documentos e as tarefas dele, e a sincronização do To Do não desfaz a mudança.`)) return;
+  if(!await confirmar(`Levar ${TIPO_NUM[tipo]} ${fmtNum(tipo, d)} ao caso ${rotCurtoCaso(para)}?\n\nVão junto os andamentos, os documentos e as tarefas dele${noModelo("", ", e a sincronização do To Do não desfaz a mudança")}.`)) return;
   // o caso de origem que guarda outros números pode ter perícia de qualquer um deles: a pessoa decide
   const evs = eventosFuturos(deId), outros = Object.entries(numerosDoCaso(de)).some(([t, xs])=>xs.some(x=>!(t===tipo && x===d)));
   let eventos = "auto";

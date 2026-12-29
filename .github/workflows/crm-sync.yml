@@ -86,6 +86,16 @@ jobs:
             echo "tem=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # F1560 (decisão do Paulo de 29.12.2026): depois do último dia do To Do (config_app.todo_transicao_ate) nada mais vai nem vem dele;
+      # seguem o crachá da Microsoft, que o monitor do DOU usa, e o rito pelos dados. Data ilegível = 03/01/2027.
+      - name: To Do ainda em uso
+        id: virada
+        if: steps.seg.outputs.tem == 'true'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python crm/fase2/todo_em_uso.py >> "$GITHUB_OUTPUT"
+
       - name: Cria graph_tokens.json a partir do secret
         if: steps.seg.outputs.tem == 'true'
         env:
@@ -117,7 +127,7 @@ jobs:
       # F1040 (ordem do Paulo de 03.12.2026, "Ligar apenas o mover"): o "Mover para…" do CRM também roda aqui e
       # leva a tarefa à lista nova; desliga só o mover com a variável MOVER_TODO = 0. Criar tarefa segue no modo completo.
       - name: Anotações do CRM -> To Do
-        if: steps.seg.outputs.tem == 'true' && (vars.ESCRITA_TODO || '1') != '0'
+        if: steps.virada.outputs.todo == 'true' && (vars.ESCRITA_TODO || '1') != '0'
         continue-on-error: true
         env:
           ESCREVER_TODO: ${{ vars.ESCREVER_TODO == '1' && '1' || 'anotacoes' }}
@@ -134,7 +144,7 @@ jobs:
       # [BUG 30.10.2026] a variável não criada vale nulo, e nulo != '0' dá falso no
       # GitHub (os dois viram o número 0): as duas pontes nunca rodaram. Daí o || '1'.
       - name: Cards decididos no CRM -> concluir no To Do
-        if: steps.seg.outputs.tem == 'true' && (vars.PONTE_CARDS || '0') == '1'
+        if: steps.virada.outputs.todo == 'true' && (vars.PONTE_CARDS || '0') == '1'
         continue-on-error: true
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -146,7 +156,7 @@ jobs:
       # F862 · LIGADA (ordem do Paulo de 29.11.2026): a data mudada no CRM vai ao "Concluir em" da tarefa. Desliga com
       # ESCRITA_TODO = 0 (a antiga PONTE_DESPACHO não manda mais). Falha aqui não derruba a sincronização (o migrar.py segura a ⭐).
       - name: Concluir por hoje no CRM -> To Do
-        if: steps.seg.outputs.tem == 'true' && (vars.ESCRITA_TODO || '1') != '0'
+        if: steps.virada.outputs.todo == 'true' && (vars.ESCRITA_TODO || '1') != '0'
         continue-on-error: true
         env:
           PONTE_DESPACHO: '1'
@@ -157,7 +167,7 @@ jobs:
       # F881 · tarefas e subtarefas do quadro do caso <-> To Do (criar, data e conclusão nos dois sentidos),
       # ANTES do crawl. Desliga com ESCRITA_TODO = 0.
       - name: Tarefas do caso CRM <-> To Do
-        if: steps.seg.outputs.tem == 'true' && (vars.ESCRITA_TODO || '1') != '0'
+        if: steps.virada.outputs.todo == 'true' && (vars.ESCRITA_TODO || '1') != '0'
         continue-on-error: true
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -168,7 +178,7 @@ jobs:
       # à lista nova do To Do ANTES do crawl. Desligada até 31/12/2026 (ordem do Paulo de
       # 15.11.2026: o To Do determina, o CRM só repete); liga com PONTE_PRECASO = 1.
       - name: Pré-caso movido no CRM -> To Do
-        if: steps.seg.outputs.tem == 'true' && (vars.PONTE_PRECASO || '0') == '1'
+        if: steps.virada.outputs.todo == 'true' && (vars.PONTE_PRECASO || '0') == '1'
         continue-on-error: true
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -176,12 +186,12 @@ jobs:
         run: python crm/fase2/ponte_precaso.py
 
       - name: To Do -> espelho (crawl completo das listas)
-        if: steps.seg.outputs.tem == 'true'
+        if: steps.virada.outputs.todo == 'true'
         run: python crm/sync_todo.py
 
       # F1536 · o repositório é público: o log só tem contagens, os números ficam no banco
       - name: Telefones do checklist -> banco
-        if: steps.seg.outputs.tem == 'true' && inputs.telefones == 'sim'
+        if: steps.virada.outputs.todo == 'true' && inputs.telefones == 'sim'
         continue-on-error: true
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -191,7 +201,7 @@ jobs:
       # Disk IO (auditoria de 10.11.2026): a memória do que a rodada anterior enviou (só assinaturas,
       # sem dado legível) deixa de fora a linha que não mudou; vence em 24 horas e então vai tudo.
       - name: Memória da sincronização (restaura)
-        if: steps.seg.outputs.tem == 'true'
+        if: steps.virada.outputs.todo == 'true'
         uses: actions/cache/restore@v4
         with:
           path: crm_sync_hashes.json
@@ -199,7 +209,7 @@ jobs:
           restore-keys: crm-sync-hashes-
 
       - name: Espelho -> banco (idempotente)
-        if: steps.seg.outputs.tem == 'true'
+        if: steps.virada.outputs.todo == 'true'
         env:
           SYNC_HASHES: crm_sync_hashes.json
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -211,7 +221,7 @@ jobs:
         run: python crm/fase2/migrar.py
 
       - name: Memória da sincronização (guarda)
-        if: always() && steps.seg.outputs.tem == 'true' && hashFiles('crm_sync_hashes.json') != ''
+        if: always() && steps.virada.outputs.todo == 'true' && hashFiles('crm_sync_hashes.json') != ''
         uses: actions/cache/save@v4
         with:
           path: crm_sync_hashes.json
@@ -232,7 +242,7 @@ jobs:
       # todo_auditoria. O repositório é público, então o log só tem números;
       # nomes e datas ficam no banco, que só a equipe lê.
       - name: Auditoria To Do × CRM
-        if: steps.seg.outputs.tem == 'true' && inputs.auditar == 'sim'
+        if: steps.virada.outputs.todo == 'true' && inputs.auditar == 'sim'
         continue-on-error: true
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

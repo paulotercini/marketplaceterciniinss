@@ -32,7 +32,7 @@ async function lcMoverNbOk(id, d, paraId){
 }
 async function lcTirarNb(id, d){
   const k = D.casoPorId.get(id); if(!k) return;
-  if(!await confirmar(`Retirar o NB ${fmtNb(d)} deste caso?\n\nA sincronização do To Do não o devolve, e o Desfazer reverte.`)) return;
+  if(!await confirmar(`Retirar o NB ${fmtNb(d)} deste caso?\n\n${noModelo("O", "A sincronização do To Do não o devolve, e o")} Desfazer reverte.`)) return;
   const resto = nbsDoCaso(k).filter(n=>soDig(n)!==d);
   await casoGravar(k, {nb:resto[0]||null, nbs:resto.slice(1), arquivados:{...(k.arquivados||{}), [`mov:nb:${d}`]:{para:null, por:eu.id, em:new Date().toISOString()}}}, `NB ${fmtNb(d)} retirado do caso`);
 }
@@ -1394,7 +1394,7 @@ function blocoFatos(k){
         onclick="editarFato('${k.id}','especie')">✎</button></span>
       ${k.natureza?`<span class="chip nat-chip" title="natureza do pedido">${esc(rotNatureza(k.natureza))}</span>`:""}
       ${chipRevisao(k, D.cliPorId.get(k.cliente_id))}
-      <span class="chip ben" title="a lista deste caso (a mesma do To Do)">${
+      <span class="chip ben" title="a lista deste caso${noModelo("", " (a mesma do To Do)")}">${
         esc(listaDe(k)!=="—"?listaDe(k):(NOME_FASE[k.fase]||""))}</span>
       ${(j=>!j?"":`${j.ms?`<span class="chip per" title="classe: ${esc(j.classe||"")}">Mandado de Segurança</span>`:""}${
         j.rito?`<span class="chip neutro" title="classe: ${esc(j.classe||"")} — a localização atual">${j.rito==="JEF"?"🏛 JEF":"📜 Rito comum"}</span>`:""}${

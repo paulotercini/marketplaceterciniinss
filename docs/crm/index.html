@@ -8959,7 +8959,7 @@ button.an-cnt{border:0;cursor:pointer;font-family:inherit}
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.55</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.56</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -8994,7 +8994,7 @@ button.an-cnt{border:0;cursor:pointer;font-family:inherit}
       <button id="btn-vercomo" class="sair" onclick="alternarVerComo()" style="display:none"
         title="mostra a barra exatamente como o colaborador a vê; clique de novo para voltar"><span aria-hidden="true">Ver como colaborador</span></button>
       <button id="btn-niveis" class="sair" onclick="abrirTransicao()" style="display:none"
-        title="a transição do To Do: o nível de cada colaborador e a onda dos recursos">níveis</button>
+        title="o nível de cada colaborador e a onda dos recursos">níveis</button>
       <button class="sair" onclick="sair()">sair</button></div>
     <div class="sep"></div>
     <!-- F52 · a anotação rápida tem porta FIXA na barra; F65 · ela subiu para
@@ -9184,6 +9184,9 @@ function transicaoTodoAte(){
 }
 const emTransicaoTodo = () => hoje() <= transicaoTodoAte();
 const noModelo = (novo, antigo) => emTransicaoTodo() ? antigo : novo;   // F1558 · o texto muda com o modelo de várias tarefas
+// as linhas espelhadas do To Do (com titulo ou todo_task_id) ficam fora das listas enquanto ele vale: a data dele está no caso
+const tfsDaLista = ts => emTransicaoTodo() ? ts.filter(t=>!t.titulo && !t.todo_task_id) : ts;
+const rotTodo = () => noModelo("Retorno ao caso", "Prazo do Microsoft To Do");   // F1560 · a data do caso (casos.prazo): depois da chave, é o dia de voltar a ele, dado no CRM
 // F1320 · a faixa "repita a troca no To Do" acompanha a chave (também quando o administrador a muda na sessão)
 // achado 3 da revisão de 25.12.2026 · a faixa aparece só por 15 s depois de uma troca de atribuição gravada (não fica fixa em toda tela)
 let atribTrocouEm = 0, atribFaixaTimer;
@@ -10563,7 +10566,7 @@ const CARGA_1 = {
     cfgs: ()=>todas("config_app","select=*").catch(()=>[]),
     atrTodo: ()=>todas("todo_atribuicoes","select=todo_task_id,colaborador_id").catch(()=>null),   // F1070 · Atribuído a mim do To Do; F1460 · de todos: quem faz o card da aposentadoria futura
     seguidores: ()=>todas("caso_seguidores",`select=caso_id,colaborador_id&colaborador_id=eq.${eu.id}`).catch(()=>[]),   // F441
-    tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null&titulo=is.null&todo_task_id=is.null").catch(()=>[]),
+    tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null").catch(()=>[]),
       // 🔔 lembretes do cliente, com o histórico de avisos embutido — a
       // tabela pode nem existir num banco atrasado, daí o catch,
     lembs: ()=>todas("lembretes","select=*,lembrete_avisos(colaborador_id,em,canal)&ativo=is.true&order=proximo_em")
@@ -10878,7 +10881,7 @@ function montarD(r){
     if(!/^#[0-9a-fA-F]{3,8}$/.test(co.cor||"")) co.cor="#8A9099";
   // tarefas por comentário, indexadas por caso: é o que pinta as listas
   D.tarefasPorCaso = new Map();
-  (tarefasAnd||[]).forEach(t=>{ if(!D.tarefasPorCaso.has(t.caso_id)) D.tarefasPorCaso.set(t.caso_id,[]);
+  tfsDaLista(tarefasAnd||[]).forEach(t=>{ if(!D.tarefasPorCaso.has(t.caso_id)) D.tarefasPorCaso.set(t.caso_id,[]);
                                 D.tarefasPorCaso.get(t.caso_id).push(t); });
   // F130 · o "#CPF" do título é coisa do To Do; no CRM não aparece nunca
   // F236 · o bloco do e-Recursos gravado com as regras velhas se relê, e o caso acompanha a decisão (normalizarCrps)
@@ -11093,7 +11096,7 @@ function gcal(titulo, dataIso, horaIni, minutos, detalhes, local){
 // mesmo antes de o To Do acompanhar (escrever_todo faz o mover físico)
 function listaDe(k){ return k.mover_para || k.origem_lista || "—"; }
 // F857 · movido no CRM e ainda na lista antiga do To Do (a sincronização limpa o mover_para quando o To Do alcança)
-const movidoNoCrm = k => !!k.mover_para && k.mover_para!==k.origem_lista;
+const movidoNoCrm = k => emTransicaoTodo() && !!k.mover_para && k.mover_para!==k.origem_lista;
 // F615 · a matéria é do CASO (casos.area): fora da previdenciária o caso é genérico, só anotações,
 // sem DER, NB, espécie, CRPS, Meu INSS, Resumo do Caso, prazos do INSS nem trilha (decisão do Paulo, 15.11.2026)
 const AREAS = {previdenciaria:"Previdenciária", civil:"Cível", trabalhista:"Trabalhista", familia:"Família", criminal:"Criminal", tributaria:"Tributária"};
@@ -11181,7 +11184,7 @@ const LISTA_DA_FASE = Object.fromEntries(LISTAS_MOVER.filter(([,f])=>f!=="outro"
 const casosNaListaDoTodo = lista => ativos().filter(k=>k.todo_task_id && listaDe(k)===lista);
 function contagemDaLista(f){
   const ks = casosDaFase(f), at = f==="escritorio" ? clientesEmAtendimento().length : 0, lista = LISTA_DA_FASE[f];
-  if(!lista) return {n: ks.length + at, tit: ""};
+  if(!lista || !emTransicaoTodo()) return {n: ks.length + at, tit: ""};   // F1560 · sem o To Do, a lista conta o que mostra
   const n = casosNaListaDoTodo(lista).length;
   const pre = ks.filter(ehPreCaso).length, sem = ks.filter(k=>!ehPreCaso(k) && !k.todo_task_id).length,
         outra = ks.filter(k=>k.todo_task_id && listaDe(k)!==lista).length;
@@ -12612,7 +12615,8 @@ function montarSidebar(){
   // 07h00 às 20h50: nesse horário, mais de 25 min sem carimbo é âmbar (o
   // disparo parou, a rodada falhou ou o token do Graph venceu).
   const st = document.getElementById("sync-todo");
-  if(st){
+  if(st && !emTransicaoTodo()) st.innerHTML = "";   // F1560 · a sincronização parou de propósito
+  else if(st){
     const t = cfgApp("todo_sync_em");
     // F47 · disparo manual ao lado do carimbo — some enquanto roda
     // F130 · o disparo e o 🩺 usam o gh_token, que só o admin lê
@@ -12654,11 +12658,11 @@ function montarConta(){
   const quando = !t ? "" : (min => min<1?"agora":min<60?`há ${min} min`:min<1440?`há ${Math.round(min/60)} h`:`em ${fmt(dataSP(t))}`)(
     Math.max(0, Math.round((Date.now()-new Date(t))/60000)));
   const op = (acao, rot, sub="") => `<button role="menuitem" data-conta="${acao}">${rot}${sub?`<small>${sub}</small>`:""}</button>`;
-  m.innerHTML = (souAdmin() ? op("sync", syncRodando?"Sincronizando…":"Sincronizar", quando?`To Do ${quando}`:"To Do")
+  m.innerHTML = (souAdmin() ? (!emTransicaoTodo() ? "" : op("sync", syncRodando?"Sincronizando…":"Sincronizar", quando?`To Do ${quando}`:"To Do")
       + op("auditoria","Auditoria To Do", (r=>r?`${r.total} diferença(s) em ${fmtTS(r.em)}`:"")(resumoAuditoria()))
       + op("semtodo","Casos sem tarefa no To Do", (n=>n?`${n} caso(s) a decidir`:"nenhum")(contaSemTodo()))   // F1496
       + (d=>d && !d.desfeito && (d.itens||[]).length ? op("desfazeraud", "Desfazer a correção da auditoria", `${d.itens.length} item(ns) em ${fmtTS(d.rodada)}`) : "")(audDesfazer())   // F1072
-      + op("trava", "Liberar a criação de casos hoje", travaResumo())   // T2 · TDO-02: a trava da sincronização se libera aqui
+      + op("trava", "Liberar a criação de casos hoje", travaResumo()))   // T2 · TDO-02: a trava da sincronização se libera aqui; F1560 · as opções do To Do saem com ele
       + op("config","Configurações") + `<hr>` : "")
     + op("push", "Aviso no celular", pushZapLigado()?"ligado neste aparelho":"desligado neste aparelho")   // F1293 (ACE-01)
     + op("saude", "Saúde das integrações", resumoSaude())
@@ -14794,7 +14798,7 @@ function montarExt(el, it){
   const atr = D.atrDoCaso.get(k.id)||[], resp = atr.map(id=>D.colPorId.get(id)).filter(Boolean);
   x.className = "ag-ext"; x._it = it; x._el = el; x._atual = atr[0] || "";
   x.innerHTML = `<div class="ae-topo"><span class="ae-quem"><span class="ae-resp">${resp.length ? "Com "+esc(resp.map(c=>c.nome.split(" ")[0]).join(", ")) : "Sem responsável"}</span>${
-      it.selo==="Prazo do Microsoft To Do" && prazoDoTodo(k) ? `<span class="ae-todo">Prazo do Microsoft To Do · última anotação do caso</span>` : ""}</span>
+      it.selo===rotTodo() && prazoDoTodo(k) ? `<span class="ae-todo">${rotTodo()} · última anotação do caso</span>` : ""}</span>
     <span class="ae-cop">${cli && cli.cpf ? `<span class="cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="Copiar o CPF">CPF ${esc(fmtCpf(cli.cpf))}</span>` : ""}
       <button type="button" class="ae-mini" data-ae="senha" title="Copiar a senha do Meu INSS"><span class="ae-rot">Meu </span>INSS <span class="ae-senha">…</span></button>
       <button type="button" class="ae-mini ae-zap" data-ae="zap" title="Abrir a conversa do WhatsApp ao lado">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button></span></div>
@@ -14976,7 +14980,7 @@ async function extConcluir(x, andId){   // F1392 · andId: a anotação a que o 
     plim(); repintaExt(k);
     return avisoDesfazer(prox ? `Concluída. Volta em ${fmtBarra(prox)}` : "Concluída", async ()=>{ await gravarTarefaP(t, antes); repintaExt(k); aviso("Conclusão desfeita", false); }, 30000);
   }
-  if(it.selo==="Prazo do Microsoft To Do" || it.selo==="Volta à fila") return concluirRetornoDoCaso(k.id, txt, andId, ()=>repintaExt(k));
+  if(it.selo===rotTodo() || it.selo==="Volta à fila") return concluirRetornoDoCaso(k.id, txt, andId, ()=>repintaExt(k));
   const chk = x._el.querySelector(".ag-slot .check");   // perícia, aviso, rotina: o concluir que a linha já tem
   if(chk){ fecharExt(); return chk.click(); }
   aviso("Esta linha se conclui no caso"); fecharExt(); abrirDaLinha(x._el);
@@ -14991,7 +14995,7 @@ function itemDoCaso(k){
   if(!k) return null;
   const fatal = !!k.prazo && fatalAbertoDe(k)===k.prazo;
   return {k, cli:D.cliPorId.get(k.cliente_id), data:k.prazo||"", fatal, quem:[],
-    selo: fatal ? "" : k.prazo && (k.ronda||{}).despacho?.prazo===k.prazo ? "Volta à fila" : "Prazo do Microsoft To Do"};
+    selo: fatal ? "" : k.prazo && (k.ronda||{}).despacho?.prazo===k.prazo ? "Volta à fila" : rotTodo()};
 }
 // no navegador automatizado as provas antigas esperam a linha do tempo à vista; a nova liga com crm_dash_caso=1
 const dashLigado = () => temaV10() && (!navigator.webdriver || (()=>{ try{ return localStorage.getItem("crm_dash_caso")==="1"; }catch(e){ return false; } })());
@@ -15205,7 +15209,7 @@ async function pcliMontar(){
   const venc = it && it.data && it.data < hoje(), mov = it && reagendavel(it);
   const lista = k ? (listaDe(k)!=="—" ? listaDe(k).replace(/^\S+\s/,"") : NOME_FASE[k.fase]||"") : "";
   const dado = (rot, val, extra="") => `<div class="pcl-d"><span class="pcl-r">${rot}</span><span class="pcl-v">${val}</span>${extra}</div>`;
-  const tipo = !it ? "" : it.fatal ? "Prazo fatal" : it.selo==="Volta à fila" ? "Prazo do Microsoft To Do" : it.selo || "Prazo do Microsoft To Do";
+  const tipo = !it ? "" : it.fatal ? "Prazo fatal" : it.selo==="Volta à fila" ? rotTodo() : it.selo || rotTodo();
   const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))], ["+7 dias", maisDias(7)]];   // F1338 · +7 dias
   // F1342 · a tarefa do CRM abre o painel próprio do protótipo aprovado: Tarefa no topo, com Concluir, Data e Responder;
   // o cliente, quem faz, a lista e as anotações seguem abaixo. A tarefa de prazo fatal traz o selo Prazo fatal no topo; a linha
@@ -16208,7 +16212,7 @@ function renderBase(){
     (D.atrDoCaso.get(k.id)||[]).includes(eu.id)
     || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.colaborador_id===eu.id)); }
   else if(visao==="importante"){ titulo="⭐ Importante"; casosSel=ativos().filter(k=>k.importante || tarefaImportante(k));   // F1107 · também o caso com tarefa marcada
-    subt="Tudo o que foi marcado com ⭐, em ordem alfabética, como no Importante do Microsoft To Do."; }
+    subt="Tudo o que foi marcado com ⭐, em ordem alfabética" + noModelo("", ", como no Importante do Microsoft To Do") + "."; }
   else if(visao.startsWith("fase:")){ const f=visao.slice(5);
     titulo=(FASES.find(x=>x[0]===f)||[])[1] || NOME_FASE[f] || (f==="marcos" ? "☕ Marcos" : f==="movidos" ? "🔀 Movidos no CRM" : f); casosSel=casosDaFase(f);
     // F38 · Tarefas com Prazo ordena pela DATA FATAL: o mais urgente no topo,
@@ -16223,7 +16227,7 @@ function renderBase(){
   else { titulo=visao; casosSel=[]; }
   tituloLista(titulo); sub.textContent=subt;
   // F1070 · filtro por origem: o que está no To Do (mesma lista ou ⭐ do To Do) e o que existe apenas no CRM
-  if(visao==="importante" || visao.startsWith("fase:")){
+  if(emTransicaoTodo() && (visao==="importante" || visao.startsWith("fase:"))){
     const f = visao.slice(5), l = f==="prazo" ? "🗓 Tarefas com Prazo" : f==="marcos" ? null : LISTA_DA_FASE[f];
     const doTodo = k => !!k.todo_task_id && (visao==="importante" ? !!k.todo_importante : !l || listaDe(k)===l);
     const o = ler("crm_origem") || "";
@@ -19069,7 +19073,7 @@ function resumoAgenda(txt, quem){
 let _agBase = null;
 // F858 · prazo único (decisão do Paulo, 28.11.2026): no Meu Dia, vencido é só o que vence no To Do
 // (o "Concluir em" do caso, a tarefa e o card); os alertas do CRM ficam nas listas próprias
-const SELOS_TODO = ["Prazo do Microsoft To Do", "Volta à fila"];
+const SELOS_TODO = ["Prazo do Microsoft To Do", "Retorno ao caso", "Volta à fila"];
 // F868 · o "Concluir em" que o To Do não tem mais (todo_prazo vazio ou outro) não vence no Meu Dia
 // F1486 · a tarefa de anotação (título nulo) é a data de retorno do caso no CRM (F1170): conta como a do To Do, porque
 // cobre o "Concluir em" do mesmo dia (F1331) e, sem ela, a data sumia do Planejado e continuava vencida na lista
@@ -19111,9 +19115,9 @@ function itensAgendaTodos(){
     const comTf = k.prazo && !volta ? (D.tarefasPorCaso.get(k.id)||[]).filter(t=>t.natureza==="fatal" && !t.concluida_em && t.lembrar_em===k.prazo).map(t=>t.colaborador_id) : [];
     const donosPz = comTf.length ? (donos||[]).filter(d=>!comTf.includes(d)) : donos;
     // F1331 · com tarefa aberta do caso nessa data, ou de hoje em diante, a data do To Do é a dela: uma linha só (tqCobreTodo, como na F1230)
-    const cobre = (volta || prazoEhRetorno(k)) && (D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===k.prazo || (!t.titulo && t.lembrar_em>=hj)));   // a regra da tqCobreTodo (44), escrita aqui: a const de lá ainda não existe na primeira carga
+    const cobre = (volta || prazoEhRetorno(k)) && (D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===k.prazo || (emTransicaoTodo() && !t.titulo && t.lembrar_em>=hj)));   // a regra da tqCobreTodo (44), escrita aqui: a const de lá ainda não existe na primeira carga
     if(k.prazo && !igual && !cobre && (!comTf.length || donosPz.length)) por(volta ? {data:k.prazo, k, cli, selo:"Volta à fila", resumo:k.lembrar_motivo||tituloCaso(k)}
-      : prazoEhRetorno(k) ? {data:k.prazo, k, cli, selo:"Prazo do Microsoft To Do", resumo:k.lembrar_motivo||ultPz.get(k.id)||tituloCaso(k), todoSemMotivo:!k.lembrar_motivo}
+      : prazoEhRetorno(k) ? {data:k.prazo, k, cli, selo:rotTodo(), resumo:k.lembrar_motivo||ultPz.get(k.id)||tituloCaso(k), todoSemMotivo:!k.lembrar_motivo}
       : {data:k.prazo, k, cli, fatal:true, resumo:motivoDoPrazo(k)||tituloCaso(k), motivo:motivoDoPrazo(k)}, donosPz);
     // a data de início do Planner: o prazo fatal entra na agenda também no dia de começar
     if(k.prazo && k.prazo_inicio && k.prazo_inicio<k.prazo) por({data:k.prazo_inicio<hj ? hj : k.prazo_inicio, k, cli, selo:"Começar",
@@ -19583,7 +19587,7 @@ function reagendavel(i){
   if(i.fatal || i.prazo || i.ev || i.evPassado || i.pg) return false;
   if(i.tc) return i.tc.natureza!=="fatal" && !i.tc.concluida_em;   // F1386 · a recepção também reagenda (Paulo, 21.12.2026)
   if(i.t) return !i.t.virtual && !!i.t.id;
-  return !!i.k && (i.selo==="Volta à fila" || i.selo==="Prazo do Microsoft To Do");
+  return !!i.k && (i.selo==="Volta à fila" || i.selo===rotTodo());
 }
 function reagendarVencidas(lote){
   const ms = _reagVenc.filter(reagendavel), fica = _reagVenc.length - ms.length;
@@ -19628,7 +19632,7 @@ async function aplicarReagendar(data){
     const ant = i.tc && i.tc.lembrar_em;
     if(i.tc) nota(i.tc.caso_id || (i.k||{}).id, i.tc.natureza==="lembrete" ? "Lembrete" : "Tarefa", i.tc.lembrar_em);
     else if(i.t) nota(i.t.caso_id, "Tarefa", i.t.prazo);
-    else nota(i.k.id, i.selo==="Volta à fila" ? "Volta à fila" : "Prazo do Microsoft To Do", i.k.prazo);
+    else nota(i.k.id, i.selo==="Volta à fila" ? "Volta à fila" : rotTodo(), i.k.prazo);
     const m = moverData(i, data); grava.push(m.p); volta.push(m.undo);
     if(i.tc) avTc.push([i.tc, i.tc.caso_id ? D.casoPorId.get(i.tc.caso_id) : i.k, ant]);
   }
@@ -19774,7 +19778,7 @@ async function loteEstrela(){
 function loteData(){
   // a linha do Meu Dia e do Planejado leva o próprio item; a das listas, a volta à fila ou o retorno do To Do do caso
   _reagVenc = [..._sel.values()].flatMap(x=>x.it ? [x.it] : x.casos.map(id=>D.casoPorId.get(id)).filter(k=>k && k.prazo).map(k=>({k, data:k.prazo,
-    selo:((k.ronda||{}).despacho||{}).prazo===k.prazo ? "Volta à fila" : prazoEhRetorno(k) ? "Prazo do Microsoft To Do" : null})));
+    selo:((k.ronda||{}).despacho||{}).prazo===k.prazo ? "Volta à fila" : prazoEhRetorno(k) ? rotTodo() : null})));
   reagendarVencidas(true);
 }
 // F382 (12.40) · a carga de prazos por pessoa nos próximos 7 dias, no alto do Planejado (ideia do Lovable aprovada pelo
@@ -20176,7 +20180,7 @@ function emOrdemDoDia(quem){
   const n = feitosHoje(quem); if(!n) return "";
   const hj = hoje(), ls = [], nomeK = k => esc(((k && D.cliPorId.get(k.cliente_id)) || {}).nome || "Cliente");
   for(const [kid, ts] of D.tarefasPorCaso) ts.forEach(t=>{ if(t.colaborador_id===quem && t.concluida_em && dataSP(t.concluida_em)===hj){
-    const k = D.casoPorId.get(t.caso_id || kid); ls.push(`<li><b>${nomeK(k)}</b> · ${esc(resumoAgenda(textoDoAndamento(t.andamento_id)) || (k ? tituloCaso(k) : "tarefa"))}</li>`); } });
+    const k = D.casoPorId.get(t.caso_id || kid); ls.push(`<li><b>${nomeK(k)}</b> · ${esc(t.oque || resumoAgenda(textoDoAndamento(t.andamento_id)) || (k ? tituloCaso(k) : "tarefa"))}</li>`); } });
   ativos().forEach(k=>{ const d = (k.ronda||{}).despacho; if(d && d.por===quem && d.em && dataSP(d.em)===hj) ls.push(`<li><b>${nomeK(k)}</b> · caso ${noModelo("adiado", "concluído por hoje")}</li>`); });
   const fora = n - ls.length;
   return emOrdem(n, n===1 ? "concluído hoje" : "concluídos hoje", `<ul class="pz-feitos">${ls.join("")}${fora>0 ? `<li>e ${fora} em outro aparelho</li>` : ""}</ul>`);
@@ -20235,7 +20239,7 @@ function barraPlanejado(){
 // a natureza de cada item da Lista, para os filtros do alto
 const PLAN_NAT = [["prazos","Prazos","prazos fatais, recursos, exigências e prazos dos tribunais"],["pericias","Perícias","perícias, audiências e julgamentos"],
   ["tarefas","Tarefas","tarefas das anotações e tarefas soltas"],["fila","Retornos","casos que voltam à fila"],["lembretes","Lembretes","lembretes, cards, honorários e o resto"]];
-const natPlan = i => i.ev||i.evPassado||i.avisar||i.novEv||i.selo==="Pauta" ? "pericias" : i.selo==="Volta à fila"||i.selo==="Prazo do Microsoft To Do" ? "fila"
+const natPlan = i => i.ev||i.evPassado||i.avisar||i.novEv||i.selo==="Pauta" ? "pericias" : i.selo==="Volta à fila"||i.selo===rotTodo() ? "fila"
   : i.fatal||i.prazo ? "prazos" : i.tc||i.t||i.rotina ? "tarefas" : "lembretes";
 let filtroPlanNat = "";
 function alternarFabs(){ const a=document.getElementById("app"), on=a.classList.toggle("fabs-on"), b=document.getElementById("fab-juntos"); if(b){ b.textContent=on?"✕":"⋯"; b.setAttribute("aria-expanded", on); } if(!on && visao==="whatsapp" && zagAberta()) zagAlternar(); }
@@ -21395,7 +21399,7 @@ function renderQuadro(){
   const modo = ler("crm_quadro_agrupar") || "fase";
   document.getElementById("sub-lista").innerHTML = `<span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">Agrupar por: ${AGRUPAR_QUADRO.map(([v,r])=>
     `<button class="fchip ${v===modo?"on":""}" data-agrupar="${v}" style="display:inline-flex">${r}</button>`).join("")} <span class="meio-sub">${
-    modo==="fase" ? "arraste o cartão para mudar a fase do caso (o To Do acompanha)."
+    modo==="fase" ? `arraste o cartão para mudar a fase do caso${noModelo("", " (o To Do acompanha)")}.`
     : modo==="etapa" ? "arraste o cartão para declarar a etapa do caso."
     : modo==="responsavel" ? "arraste o cartão para passar o caso a outra pessoa." : "o prazo fatal muda na ficha, não aqui."}</span>${
     modo==="etapa" ? `<span style="display:flex;gap:6px;flex-wrap:wrap;width:100%">Fase: ${FASES_QUADRO_ETAPA.map(f=>`<button class="fchip ${f===quadroFase()?"on":""}" data-qfase="${f}" style="display:inline-flex">${esc(NOME_FASE[f]||f)}</button>`).join("")}</span>` : ""}${
@@ -22089,7 +22093,7 @@ function providenciasComData(){
   const donos = k => (D.atrDoCaso.get(k.id)||[]);
   ativos().forEach(k=>{
     if(k.prazo){ const og = origemDoPrazo(k);
-      out.push({data:k.prazo, ico:prazoEhRetorno(k)?"↩":"⏰", tipo:prazoEhRetorno(k)?"Prazo do Microsoft To Do":"Prazo fatal", txt: og?og.texto:tituloCaso(k), nome:nomeC(k), cli:k.cliente_id, donos:donos(k)}); }
+      out.push({data:k.prazo, ico:prazoEhRetorno(k)?"↩":"⏰", tipo:prazoEhRetorno(k)?rotTodo():"Prazo fatal", txt: og?og.texto:tituloCaso(k), nome:nomeC(k), cli:k.cliente_id, donos:donos(k)}); }
     const pe = prorrogarEm(k);
     if(pe) out.push({data:pe, ico:"🩹", tipo:"Pedir prorrogação", txt:`DCB ${fmt(k.dcb)}`, nome:nomeC(k), cli:k.cliente_id, donos:donos(k)});
     (D.tarefasPorCaso.get(k.id)||[]).filter(t=>t.lembrar_em && !t.concluida_em).forEach(t=>
@@ -23496,7 +23500,7 @@ function zpItens(cliId){
   const pzs = _zpPrazos.map((x, i)=>({x, i})).filter(({x})=>{
     const q = x.casoId && _TQ.get(x.casoId); if(!q) return true;
     if(x.ico==="🗓") return false;
-    if(x.rotulo==="Prazo do Microsoft To Do" || x.rotulo==="Volta à fila") return !(D.casoPorId.get(x.casoId)||{}).todo_task_id && !q.abertas.some(r=>r.lembrar_em===x.data);
+    if(x.rotulo===rotTodo() || x.rotulo==="Volta à fila") return !(emTransicaoTodo() && (D.casoPorId.get(x.casoId)||{}).todo_task_id) && !q.abertas.some(r=>r.lembrar_em===x.data);
     return x.rotulo!=="Prazo fatal" || !q.abertas.some(r=>r.lembrar_em===x.data);
   });
   return tfs.filter(({r, casoId})=>r.natureza!=="todo" || !pzs.some(({x})=>x.casoId===casoId && x.data===r.lembrar_em && natDaLinha(x)==="fatal"))
@@ -27149,7 +27153,7 @@ function itemContrib(rotu){
 }
 function renderContribuicoes(){
   tituloLista(temaV10() ? "Contribuições" : "💰 Contribuições");
-  document.getElementById("sub-lista").textContent = "Quem paga o INSS por plano. No Microsoft To Do, continuam em Aposentadorias Futuras.";
+  document.getElementById("sub-lista").textContent = "Quem paga o INSS por plano." + noModelo("", " No Microsoft To Do, continuam em Aposentadorias Futuras.");
   const meio = document.getElementById("conteudo-meio");
   if(D.qualidade===null){ meio.innerHTML = `<p class="meio-sub">A tabela dos planos não existe no banco: rode crm/fase2/schema_qualidade.sql.</p>`; return; }
   const l = clientesContrib(), h = hoje();
@@ -27274,8 +27278,8 @@ function itensDoCalendario(){
     // F450 · o retorno e a volta à fila se arrastam a outro dia; o prazo fatal, arrastado, abre a janela do prazo
     const desp = (k.ronda||{}).despacho, pz = {pz:{casoId:k.id}};
     if(k.prazo && !igual) push(k.prazo, prazoEhRetorno(k) ? "lembre" : "prazo",
-      `${c.nome}: ${k.lembrar_motivo||tituloCaso(k)} (${prazoEhRetorno(k) ? "prazo do Microsoft To Do" : "prazo fatal"})`, c.id,
-      prazoEhRetorno(k) ? {mov:{k, selo: desp && desp.prazo===k.prazo ? "Volta à fila" : "Prazo do Microsoft To Do"}} : pz);
+      `${c.nome}: ${k.lembrar_motivo||tituloCaso(k)} (${prazoEhRetorno(k) ? rotTodo().replace(/^./, x=>x.toLowerCase()) : "prazo fatal"})`, c.id,
+      prazoEhRetorno(k) ? {mov:{k, selo: desp && desp.prazo===k.prazo ? "Volta à fila" : rotTodo()}} : pz);
     if(exigAberta(k)) push(k.exigencia_prazo,"exig",`${c.nome}: exigência vence${igual==="exig"?" (prazo fatal)":""}`,c.id,pz);
     if(k.dcb && !k.dcb_prorrogacao_pedida && !dcbNoutroCaso(k)){
       push(k.dcb,"dcb",`${c.nome}: benefício cessa (pedir prorrogação)`,c.id);
@@ -27304,7 +27308,7 @@ function itensDoCalendario(){
     const k=D.casoPorId.get(t.caso_id); if(!k||k.fase==="encerrado"||foraDoFluxo(k)) return;
     const c=D.cliPorId.get(k.cliente_id), co=D.colPorId.get(t.colaborador_id);
     // F236 · o que a pessoa tem de fazer, e não só "(tarefa)"
-    push(t.lembrar_em,"lembre",`${co?co.inicial+": ":""}${c?c.nome:"?"}: ${resumoAgenda(textoDoAndamento(t.andamento_id), co)||"tarefa"}`,c?c.id:null,
+    push(t.lembrar_em,"lembre",`${co?co.inicial+": ":""}${c?c.nome:"?"}: ${t.oque||t.titulo||resumoAgenda(textoDoAndamento(t.andamento_id), co)||"tarefa"}`,c?c.id:null,
       t.natureza==="fatal" ? {pz:{casoId:k.id}} : t.concluida_em ? {} : {mov:{tc:t}});
   });
   // CadÚnico: percorre TODOS os casos, encerrados inclusive
@@ -27667,7 +27671,7 @@ async function reordenarListas(origem, destino){
 function renderParcerias(){
   tituloLista("🤝 Parcerias");
   document.getElementById("sub-lista").textContent=
-    "Casos em parceria com advogados externos — vêm das etiquetas #Nome no título do To Do (ex.: #Laís).";
+    noModelo("Casos em parceria com advogados externos, definida na ficha.", "Casos em parceria com advogados externos — vêm das etiquetas #Nome no título do To Do (ex.: #Laís).");
   const com = D.casos.filter(k=>k.parceria && k.fase!=="encerrado");
   const porParceiro = {};
   com.forEach(k=>k.parceria.split(",").map(p=>p.trim()).filter(Boolean)
@@ -27676,7 +27680,7 @@ function renderParcerias(){
   document.getElementById("conteudo-meio").innerHTML =
     nomes.map(n=>`<h3 class="secao">${esc(n)} (${porParceiro[n].length})</h3>`
       + grupoClientes(porParceiro[n]).map(([c,ks])=>cartaoCliente(c,ks)).join("")).join("")
-    || "<p class='meio-sub'>Nenhum caso com parceria. Marque com #Nome no título do To Do (ex.: #Laís) ou defina na ficha.</p>";
+    || `<p class='meio-sub'>Nenhum caso com parceria. ${noModelo("Defina", "Marque com #Nome no título do To Do (ex.: #Laís) ou defina")} na ficha.</p>`;
   ligarCartoes();
 }
 
@@ -28449,7 +28453,7 @@ function lembretesNaHora(tarefas, hojeIso, horaAgora, avisados){
 // rodada de 10 em 10 minutos, o atraso de syncAtrasada são duas rodadas seguidas sem entrar
 function avisoSyncParada(agora = Date.now()){
   const t = cfgApp("todo_sync_em");
-  if(!souAdmin() || !t || ler("crm_aviso_sync")===t) return null;
+  if(!souAdmin() || !t || !emTransicaoTodo() || ler("crm_aviso_sync")===t) return null;
   const min = Math.round((agora - new Date(t))/60000);
   if(!syncAtrasada(min)) return null;
   guardar("crm_aviso_sync", t);
@@ -28764,7 +28768,7 @@ function cartaoEscolha(cliId, k, i, meu, destaque, nb){
   const volta = k.prazo && ((k.ronda||{}).despacho||{}).prazo===k.prazo;
   const venc = k.prazo && k.prazo<hj;
   const selo = !k.prazo ? "" : volta || prazoEhRetorno(k)
-    ? `<span class="esc-prz fila">${volta ? "volta à fila" : "prazo do Microsoft To Do"} ${fmtBarra(k.prazo)}${venc?(volta?" · vencida":" · vencido"):""}</span>`
+    ? `<span class="esc-prz fila">${volta ? "volta à fila" : rotTodo().replace(/^./, x=>x.toLowerCase())} ${fmtBarra(k.prazo)}${venc?(volta?" · vencida":" · vencido"):""}</span>`
     : `<span class="esc-prz fatal${venc?" venc":""}" title="${esc(k.lembrar_motivo||"")}">prazo ${fmtBarra(k.prazo)}${venc?" · vencido":""}</span>`;
   const a = (D._andsFicha||[]).filter(x=>x.caso_id===k.id).sort((x,y)=>String(y.criado_em).localeCompare(String(x.criado_em)))[0];
   const quemAnd = a && (a.autor_id ? ((D.colPorId.get(a.autor_id)||{}).nome||"").split(" ")[0]
@@ -29002,7 +29006,7 @@ async function adotarDossie(cliId, cpf){
 // F1482 · a ficha traz as tarefas frescas dos casos do cliente e as listas (Meu Dia) adotam as mesmas: a baixa dada em outro
 // aparelho saía do painel e a linha continuava no Meu Dia (Paulo, 25.12, feriado sem tempo real). O filtro é o da carga inicial
 function adotarTarefasDaFicha(ids, ts){
-  for(const id of ids.split(",")) D.tarefasPorCaso.set(id, ts.filter(t=>t.caso_id===id && !t.concluida_em && !t.titulo && !t.todo_task_id));
+  for(const id of ids.split(",")) D.tarefasPorCaso.set(id, tfsDaLista(ts).filter(t=>t.caso_id===id && !t.concluida_em));
 }
 function buscarFicha(cliId, ids){
   const adot = adotarDossie(cliId, (D.cliPorId.get(cliId)||{}).cpf).catch(()=>0);
@@ -29504,7 +29508,7 @@ function pintarFicha(){
       <input type="date" id="nk-prazo" title="Concluir em (opcional)" aria-label="Concluir em (opcional)">
       <button onclick="novoCaso('${c.id}')" title="Criar caso">Criar<span class="sr-only"> caso</span></button>
     </div>
-    <p class="meio-sub">O caso nasce aqui e a sincronização cria a tarefa correspondente no To Do, na lista da fase.</p>
+    <p class="meio-sub">${noModelo("O caso nasce na lista da fase.", "O caso nasce aqui e a sincronização cria a tarefa correspondente no To Do, na lista da fase.")}</p>
   </div>
 
 
@@ -29631,7 +29635,7 @@ function pintarFicha(){
     const lista=(LISTAS_MOVER.find(([,f])=>f===s.value)||[])[0];
     k.fase=s.value; if(lista) k.mover_para=lista;
     await patchCaso(k.id, {fase:k.fase, ...(lista?{mover_para:lista}:{})});
-    aviso(lista?`Movido para ${lista} — o To Do acompanha na próxima sincronização`:"Fase atualizada");
+    aviso(lista?`Movido para ${lista}${noModelo("", " — o To Do acompanha na próxima sincronização")}`:"Fase atualizada");
     montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto);
   });
   document.querySelectorAll("[data-resultado]").forEach(s=>s.onchange=async()=>{
@@ -34488,7 +34492,7 @@ function blocoSemAcao(){
   if(!ks.length) return "";
   const grupos = grupoClientes(ks);
   return `<details class="sem-acao" id="sem-passo"><summary>Sem próximo passo (${ks.length} caso${ks.length>1?"s":""}, ${grupos.length} cliente${grupos.length>1?"s":""}):
-      Escritório, INSS e Conselho de Recursos sem data do To Do e sem tarefa aberta</summary>
+      Escritório, INSS e Conselho de Recursos sem data${noModelo("", " do To Do")} e sem tarefa aberta</summary>
     ${grupos.slice(0,10).map(([c,kk])=>cartaoCliente(c,kk)).join("")}
     ${grupos.length>10?`<p class="meio-sub">…e mais ${grupos.length-10}. Abra cada um e marque o próximo passo no Escrever.</p>`:""}
   </details>`;
@@ -35339,7 +35343,7 @@ function renderCardsApos(){
   const todos = cardsApos(), hs = [["vencido","Vencidos"],["90","Até 90 dias"],["ano","Até um ano"],["depois","Depois"],["sem","Sem data"],["todos","Todos"]];
   const n = Object.fromEntries(hs.map(([h])=>[h, h==="todos" ? todos.length : todos.filter(l=>horizonteDoCard(l)===h).length]));
   const sel = _cardsFiltro || (n.vencido ? "vencido" : "90"), lista = (sel==="todos" ? todos : todos.filter(l=>horizonteDoCard(l)===sel)).slice().sort((a, b)=>String(a.proximo_em||"9999").localeCompare(String(b.proximo_em||"9999")));
-  document.getElementById("sub-lista").textContent = `${todos.length} cards ativos, mantidos pela sincronização com o To Do; o card abre a ficha com a aposentadoria futura`;
+  document.getElementById("sub-lista").textContent = `${todos.length} cards ativos${noModelo("", ", mantidos pela sincronização com o To Do")}; o card abre a ficha com a aposentadoria futura`;
   const porEtapa = APOS_ETAPAS.map(([e, rot])=>[e, rot, lista.filter(l=>etapaDoCard(l)===e)]).filter(x=>x[2].length);
   document.getElementById("conteudo-meio").innerHTML = `<div class="filtros">${hs.map(([h, rot])=>`<button class="fchip${sel===h?" on":""}" data-horiz="${h}" onclick="_cardsFiltro='${h}';render()">${rot} (${n[h]})</button>`).join("")}</div>`
     + (porEtapa.map(([e, rot, ls])=>`<h3 class="secao">${esc(rot)} (${ls.length})</h3>${ls.map(cartaoApos).join("")}`).join("") || "<p class='meio-sub'>Nenhum card neste horizonte.</p>");
@@ -35513,10 +35517,10 @@ async function adiarLembrete(id, data){
   const al = alarmeDireito(l, D.cliPorId.get(l.cliente_id)||{});
   if(al && !await confirmar(`O direito já foi alcançado em ${fmtBarra(al.desde)}. A aposentadoria só começa no dia do pedido (Lei 8.213/91, art. 49): adiar para ${fmtBarra(data)} custa cerca de ${moedaBR(al.porDia*Math.max(1, diasAte(data)))}.\n\nAdiar mesmo assim?`)) return repintarFicha();
   await api(`/rest/v1/lembretes?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({proximo_em:data})});
+    body:JSON.stringify({proximo_em:data, ...(!emTransicaoTodo() && l.todo_prazo ? {todo_prazo:data} : {})})});   // F1560 · sem a ponte, as duas datas andam juntas aqui
   l.proximo_em=data;
   if(l.todo_prazo) l.todo_prazo=data;   // F1461 · Prazos e tarefas exibe a data nova na hora; a ponte a grava no To Do em até 10 minutos (F1220)
-  aviso(`🗓 Adiado para ${fmt(data)}${(l.detalhes||{}).todo_task_id ? ". O To Do recebe a data em até 10 minutos" : ""}`, false);
+  aviso(`🗓 Adiado para ${fmt(data)}${emTransicaoTodo() && (l.detalhes||{}).todo_task_id ? ". O To Do recebe a data em até 10 minutos" : ""}`, false);
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
 }
 // ── anotação do To Do (🙏 Aposentadorias Futuras) -> andamento de um caso ──
@@ -46435,7 +46439,7 @@ function pedidoDoResumo(k){
     .map(a=>`${fmtBarra(dia(a))} · ${a.origem==="app" || !a.origem ? "escritório" : a.origem} · ${String(a.texto||"").replace(/\s+/g, " ").slice(0, 1500)}`);
   // shortcut: acima de 60 mil caracteres ficam os andamentos mais recentes; o resumo anterior cobre os antigos
   while(ands.join("\n").length > 60000) ands.shift();
-  const tq = _TQ.get(k.id), prazos = tq ? tq.abertas.map(t=>`${fmtBarra(t.lembrar_em)} · ${t.natureza==="fatal" ? "prazo fatal" : t.natureza==="todo" ? "To Do" : "tarefa"} · ${t.desc||""}`) : [];
+  const tq = _TQ.get(k.id), prazos = tq ? tq.abertas.map(t=>`${fmtBarra(t.lembrar_em)} · ${t.natureza==="fatal" ? "prazo fatal" : t.natureza==="todo" ? noModelo("retorno ao caso", "To Do") : "tarefa"} · ${t.desc||""}`) : [];
   return `Caso ${k.id} (cliente_id ${k.cliente_id}). Hoje é ${fmtBarra(hoje())}.
 Resumo anterior: ${anterior || "nenhum"}
 Dados do caso no CRM: ${ficha}
@@ -47717,7 +47721,7 @@ const prazoCarimbado = k => { const c = `[PRAZO ${fmt(k.prazo)}]`;
   return [D._andsFicha, D.and30].some(l=>(l||[]).some(a=>a.caso_id===k.id && !a.excluir && (a.texto||"").includes(c))); };
 // F408 · a data é o "Concluir em" da tarefa do Microsoft To Do (a sincronização grava os dois iguais); a data que
 // sai do To Do sai do CRM pela mesma sincronização (casos.todo_prazo, 31.10.2026)
-const prazoDoTodo = k => !!(k && k.prazo && k.todo_prazo===k.prazo);
+const prazoDoTodo = k => !!(emTransicaoTodo() && k && k.prazo && k.todo_prazo===k.prazo);
 // 27.11.2026 · ordem do Paulo: até 31/12/2026 a data do Microsoft To Do é só leitura (o Corrigir gravava casos.prazo por cima)
 const editaPzTodo = (todo, ed) => todo && emTransicaoTodo() ? "" : ed;   // AGD-04 · a data do To Do volta a ser editável no fim da transição
 // 27.11.2026 · ordem do Paulo (auditoria, item 7): a data do To Do (casos.todo_prazo) ao lado da do CRM (casos.prazo),
@@ -47726,21 +47730,21 @@ const editaPzTodo = (todo, ed) => todo && emTransicaoTodo() ? "" : ed;   // AGD-
 const linkTodo = k => k && k.todo_task_id ? `https://to-do.live.com/tasks/id/${encodeURIComponent(k.todo_task_id)}/details` : "";
 const todoDiverge = k => !!(k && k.todo_prazo && k.prazo && k.todo_prazo!==k.prazo);
 function datasTodoHtml(k){
-  if(!k || !k.todo_task_id || !k.todo_prazo) return "";
+  if(!k || !k.todo_task_id || !k.todo_prazo || !emTransicaoTodo()) return "";
   const dv = todoDiverge(k);
   return `<div class="todo-dt${dv ? " diverge" : ""}"><span>Microsoft To Do: <b>${fmtBarra(k.todo_prazo)}</b></span>${k.prazo ? `<span>CRM: <b>${fmtBarra(k.prazo)}</b></span>` : ""}`
     + `${dv ? `<span class="todo-alerta" role="note">As datas divergem: vale a do To Do</span>` : ""}`
     + `<a class="btn-mini" href="${linkTodo(k)}" target="_blank" rel="noopener" title="Abrir a tarefa no Microsoft To Do">Abrir</a></div>`;
 }
 function todoDatasCliente(cliId){
-  const ks = (D.casosDoCliente.get(cliId)||[]).filter(k=>k.fase!=="encerrado" && k.todo_task_id && k.todo_prazo);
+  const ks = !emTransicaoTodo() ? [] : (D.casosDoCliente.get(cliId)||[]).filter(k=>k.fase!=="encerrado" && k.todo_task_id && k.todo_prazo);
   return ks.length ? `<section class="todo-dts" aria-label="Datas do Microsoft To Do"><h3 class="pzc-gt"><span>Datas do Microsoft To Do</span></h3>`
     + ks.map(k=>`<div class="todo-dt-l"><span class="todo-dt-c">${esc(tituloCaso(k))}</span>${datasTodoHtml(k)}</div>`).join("") + `</section>` : "";
 }
 // F429 · decisão do Paulo (07.11.2026): o prazo fatal nasceu no CRM e é a anotação de prazo fatal do CRM que o faz; o
 // "Concluir em" do To Do é retorno também no 🗓 Tarefas com Prazo, salvo com a tarefa fatal ou o carimbo da mesma data.
 // F530 (11.11.2026): o carimbo só vem de quem registra o prazo fatal no CRM; o do assistente deixou de existir
-const prazoEhRetorno = k => !!(k && k.prazo && (prazoDoTodo(k) || listaDe(k)!=="🗓 Tarefas com Prazo")
+const prazoEhRetorno = k => !!(k && k.prazo && (k.todo_prazo===k.prazo || listaDe(k)!=="🗓 Tarefas com Prazo")
   && !(D.tarefasPorCaso.get(k.id)||[]).some(t=>t.natureza==="fatal" && !t.concluida_em && t.lembrar_em===k.prazo)
   && !prazoCarimbado(k));
 const pedidoDecidido = k => !!(k.resultado || (k.decisao_em && (!k.der || k.decisao_em >= k.der)) || k.dib
@@ -48749,7 +48753,7 @@ function linhasDeDatas(cliId){
   ((D.tarefasFicha)||[]).forEach(t=>{
     if(t.concluida_em || !t.lembrar_em || !idsCasos.has(t.caso_id)) return;
     const a=(D._andsFicha||[]).find(x=>x.id===t.andamento_id);
-    const texto=a?(a.texto||"").replace(/<[^>]*>/g,""):"";
+    const texto=noModelo(t.oque||t.titulo, "")||(a?(a.texto||"").replace(/<[^>]*>/g,""):"");   // F1560 · o nome da tarefa antes do texto da anotação
     const co=D.colPorId.get(t.colaborador_id);
     // F326 · a revisão que fica depois do prazo registrado (cumprido ou não) já não é prazo fatal: é compromisso
     const pzFim = t.papel==="revisa" && a && ["cumprido","nao","nsa"].includes((estadoPrazoNota(a)||{}).est);
@@ -48765,7 +48769,7 @@ function linhasDeDatas(cliId){
           ? (D.colPorId.get(((D.tarefasFicha||[]).find(y=>y.andamento_id===t.andamento_id && y.papel!=="revisa")||{}).colaborador_id) || co) : co)||""))||"tarefa do andamento"}`,
       textoCru:texto, casoId:t.caso_id, andId:t.andamento_id,
       avs:bolinha(co),
-      clique:`onclick="qdIrParaAndamento('${t.caso_id}','${t.andamento_id}')"`,
+      clique:t.andamento_id ? `onclick="qdIrParaAndamento('${t.caso_id}','${t.andamento_id}')"` : "",
       edita:`onchange="mudarLembrar('${t.id}',this.value)"`,
       // F62 · dois jeitos de concluir, como no próprio andamento: o ✔ rápido
       // (com desfazer) e o ✎ que abre a janela de escrever o que foi feito
@@ -49017,10 +49021,10 @@ function linhasDeDatas(cliId){
     else if(x.prazo && !igualA && prazoEhRetorno(x)){
       // F1230 · com tarefa aberta do caso nessa data, ou de hoje em diante, a data do To Do é a dela: uma linha só (tqCobreTodo)
       if(!tqCobreTodo(clienteAberto===cliId ? (D.tarefasFicha||[]).filter(t=>t.caso_id===x.id) : (D.tarefasPorCaso.get(x.id)||[]), x.prazo))
-      linhas.push({data:x.prazo, ico:"↩", natureza:"lembrete", casoId:x.id, cru:true, rotulo:"Prazo do Microsoft To Do", todo:prazoDoTodo(x),
+      linhas.push({data:x.prazo, ico:"↩", natureza:"lembrete", casoId:x.id, cru:true, rotulo:rotTodo(), todo:prazoDoTodo(x),
         resumo:og?cortaFrase(fraseDaData(og.texto, x.prazo), 70):"", andId:og?og.id:null,
-        rot:`<b>Prazo do Microsoft To Do: ${og ? esc(og.texto.slice(0,110))+(og.texto.length>110?"…":"") : tit}</b>
-                  <small class="qd-de">Data de voltar ao caso, o “Concluir em” do To Do${og?` · anotado por ${esc(og.quem)} em ${fmt(og.em)}`:""}</small>`,
+        rot:`<b>${rotTodo()}: ${og ? esc(og.texto.slice(0,110))+(og.texto.length>110?"…":"") : tit}</b>
+                  <small class="qd-de">Data de voltar ao caso${noModelo("", ", o “Concluir em” do To Do")}${og?` · anotado por ${esc(og.quem)} em ${fmt(og.em)}`:""}</small>`,
         clique:og?`onclick="qdIrParaAndamento('${x.id}','${og.id}')"`:"",
         edita:editaPzTodo(true, `onchange="qdMudarPrazo('${x.id}',this.value)"`)});
     }
@@ -49159,11 +49163,11 @@ function pzNat(v){ _pzNat = v; pzPintar(); }
 function pzDia(d){ _pzDia = _pzDia===d ? null : d; pzPintar(); }
 function pzMes(n){ const m = _pzMes || hoje().slice(0,7), d = new Date(m+"-15T12:00:00"); d.setMonth(d.getMonth()+n); _pzMes = d.toISOString().slice(0,7); pzPintar(); }
 // o retorno do To Do e a volta à fila têm chip próprio (Retorno), embora a natureza seja lembrete
-const ehRetornoPz = x => x.rotulo==="Prazo do Microsoft To Do" || x.rotulo==="Volta à fila" || x.rotulo==="Retorno do pré-caso";   // F666 · o retorno do pré-caso aparece na aba Prazos (antes só no quadro do Caso)
+const ehRetornoPz = x => x.rotulo===rotTodo() || x.rotulo==="Volta à fila" || x.rotulo==="Retorno do pré-caso";   // F666 · o retorno do pré-caso aparece na aba Prazos (antes só no quadro do Caso)
 // 19.11.2026 · na transição (pedido do Paulo; último dia na chave todo_transicao_ate, F1320) a aba mostra só as datas do Microsoft To Do
 // PZ_SO_TODO é lido a cada desenho (window, em 00-inicio.js): vale até o último dia da transição (AGD-04)
 // 27.11.2026 · só o que vem do To Do: a Volta à fila e o Retorno do pré-caso são do CRM e saem nesse modo
-const doTodoPz = x => !!x.todo || x.rotulo==="Prazo do Microsoft To Do";
+const doTodoPz = x => !!x.todo || x.rotulo===rotTodo();
 const natFiltroPz = x => ehRetornoPz(x) ? "retorno" : x._nat;
 const corPz = x => ehRetornoPz(x) ? "ret" : x._nat==="fatal" ? "fatal" : x._nat==="compromisso" ? "comp" : "lemb";
 const pillPz = x => ehRetornoPz(x) || x.rotulo==="Documento pedido" ? `<span class="pz-pill pz-pill-retorno"><i aria-hidden="true"></i>${esc(x.rotulo==="Documento pedido" ? "Documento" : x.rotulo)}</span>${pillTodo(x)}` : pillNat(x._nat) + pillTodo(x);   // E1.2 · o documento pedido é âmbar
@@ -49214,7 +49218,7 @@ function calendarioPz(){
   }
   return `<aside class="pzm" aria-label="Mês"><div class="pzm-cab"><button type="button" class="pzm-nav" onclick="pzMes(-1)" aria-label="Mês anterior">‹</button><b>${MES_LONGO[mm-1][0].toUpperCase()+MES_LONGO[mm-1].slice(1)} de ${y}</b><button type="button" class="pzm-nav" onclick="pzMes(1)" aria-label="Mês seguinte">›</button></div>
     <div class="pzm-g">${h}</div>
-    <div class="pzm-leg"><span><i class="pzm-fatal"></i>Prazo fatal</span>${PZ_SO_TODO ? "" : `<span><i class="pzm-comp"></i>Compromisso</span><span><i class="pzm-lemb"></i>Lembrete</span>`}<span><i class="pzm-ret"></i>Prazo do Microsoft To Do</span></div></aside>`;
+    <div class="pzm-leg"><span><i class="pzm-fatal"></i>Prazo fatal</span>${PZ_SO_TODO ? "" : `<span><i class="pzm-comp"></i>Compromisso</span><span><i class="pzm-lemb"></i>Lembrete</span>`}<span><i class="pzm-ret"></i>${rotTodo()}</span></div></aside>`;
 }
 function pzConteudo(cliId){
   const hj = hoje(), em = n => somaDias(hj, n);
@@ -49230,7 +49234,7 @@ function pzConteudo(cliId){
   const fatais = _pzCli.filter(x=>x._nat==="fatal" && !x.aConfirmar);
   const heroX = fatais.find(x=>x.data>=hj) || fatais.find(pend) || null;
   const ferr = `<div class="pzc-ferr">
-    <div class="pzc-chips" role="group" aria-label="Filtrar pela natureza">${([["todos","Todos"],["fatal","Prazo fatal"],["compromisso","Compromisso"],["lembrete","Lembrete"],["retorno","Prazo do Microsoft To Do"]]).map(([v, r])=>
+    <div class="pzc-chips" role="group" aria-label="Filtrar pela natureza">${([["todos","Todos"],["fatal","Prazo fatal"],["compromisso","Compromisso"],["lembrete","Lembrete"],["retorno",rotTodo()]]).map(([v, r])=>
       `<button type="button" aria-pressed="${_pzNat===v}" class="pzc-chip${_pzNat===v?" on":""}" onclick="pzNat('${v}')"${!nNat(v) && v!=="todos" ? " disabled" : ""}>${r} <span>${nNat(v)}</span></button>`).join("")}</div>
     <div class="pzc-seg" role="group" aria-label="Agrupar os prazos">${[["data","Por data"],["caso","Por caso"]].map(([v, r])=>
       `<button type="button" aria-pressed="${_pzVer===v}" class="${_pzVer===v?"on":""}" onclick="pzVer('${v}')">${r}</button>`).join("")}</div>
@@ -49302,7 +49306,7 @@ function tituloDaLinha(x){
   const t = (RX_TIPO_GENERICO.test(resumo || vis) && motivo)
     || (RX_TIPO_GENERICO.test(tipo) ? (resumo || vis) : resumo && resumo!==vis ? junta(vis, resumo) : vis);
   // o prazo que veio do "Concluir em" do To Do sem descrição pede a descrição, em vez de repetir "Prazo fatal"
-  return {titulo: x.semMotivo && !motivo && RX_TIPO_GENERICO.test(t) ? (x.todo ? "Prazo do Microsoft To Do" : "Prazo sem descrição") : t, motivo};
+  return {titulo: x.semMotivo && !motivo && RX_TIPO_GENERICO.test(t) ? (x.todo ? rotTodo() : "Prazo sem descrição") : t, motivo};
 }
 const DIA_EXT = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
 const diaCurtoPz = iso => `${SIGLA_DIA[new Date(iso+"T12:00:00").getDay()]}., ${fmtBarra(iso).slice(0,5)}`;
@@ -49379,7 +49383,7 @@ function casoCurtoPz(k){
 }
 // F504 · o nome curto da linha: a natureza, e não o título (pedido do Paulo, 10.11.2026)
 function natRotPz(x){
-  if(ehRetornoPz(x)) return "Prazo do Microsoft To Do";
+  if(ehRetornoPz(x)) return rotTodo();
   const nat = natDaLinha(x);
   if(nat==="fatal" || x.prorrogDe) return "Prazo fatal";
   if(x.ico==="🩺" && !/prorroga/i.test(x.rotulo||"")){
@@ -49648,7 +49652,7 @@ function pzAcaoConcluir(x){
   if(x.rotulo==="Exigência do INSS" || x.rotulo==="Diligência do CRPS") return `cumprirExigencia('${k.id}')`;
   const t = x.tc || (x.andId && [...(D.tarefasFicha||[]), ...(D.tarefasPorCaso.get(k.id)||[])].find(t=>t.andamento_id===x.andId && !t.concluida_em));
   if(t) return `concluirDeVez('${t.id}','')`;
-  if((x.rotulo==="Prazo do Microsoft To Do" || x.rotulo==="Volta à fila") && k.prazo===x.data) return `concluirRetornoDoCaso('${k.id}')`;
+  if((x.rotulo===rotTodo() || x.rotulo==="Volta à fila") && k.prazo===x.data) return `concluirRetornoDoCaso('${k.id}')`;
   const ch = x.rotulo==="Mandado de segurança até" ? "ms" : /^Recurso (ordinário|especial)$/.test(x.rotulo||"") ? "rec" : "";
   if(ch && !(natDaLinha(x)==="fatal" && eu.cargo==="recepcao")) return `pzDispensar('${k.id}','${ch}','${x.data}')`;
   return "";
@@ -50471,7 +50475,7 @@ async function lcMoverNbOk(id, d, paraId){
 }
 async function lcTirarNb(id, d){
   const k = D.casoPorId.get(id); if(!k) return;
-  if(!await confirmar(`Retirar o NB ${fmtNb(d)} deste caso?\n\nA sincronização do To Do não o devolve, e o Desfazer reverte.`)) return;
+  if(!await confirmar(`Retirar o NB ${fmtNb(d)} deste caso?\n\n${noModelo("O", "A sincronização do To Do não o devolve, e o")} Desfazer reverte.`)) return;
   const resto = nbsDoCaso(k).filter(n=>soDig(n)!==d);
   await casoGravar(k, {nb:resto[0]||null, nbs:resto.slice(1), arquivados:{...(k.arquivados||{}), [`mov:nb:${d}`]:{para:null, por:eu.id, em:new Date().toISOString()}}}, `NB ${fmtNb(d)} retirado do caso`);
 }
@@ -51833,7 +51837,7 @@ function blocoFatos(k){
         onclick="editarFato('${k.id}','especie')">✎</button></span>
       ${k.natureza?`<span class="chip nat-chip" title="natureza do pedido">${esc(rotNatureza(k.natureza))}</span>`:""}
       ${chipRevisao(k, D.cliPorId.get(k.cliente_id))}
-      <span class="chip ben" title="a lista deste caso (a mesma do To Do)">${
+      <span class="chip ben" title="a lista deste caso${noModelo("", " (a mesma do To Do)")}">${
         esc(listaDe(k)!=="—"?listaDe(k):(NOME_FASE[k.fase]||""))}</span>
       ${(j=>!j?"":`${j.ms?`<span class="chip per" title="classe: ${esc(j.classe||"")}">Mandado de Segurança</span>`:""}${
         j.rito?`<span class="chip neutro" title="classe: ${esc(j.classe||"")} — a localização atual">${j.rito==="JEF"?"🏛 JEF":"📜 Rito comum"}</span>`:""}${
@@ -52289,7 +52293,7 @@ function acoesDoCaso(k){
           title="pedido → recurso → judicial é uma sequência só: incorpora outro caso a este, com todo o histórico">⇄ fundir</button>`:""}
     ${k.fase!=="encerrado" && !ehPreCaso(k)
       ?`<button class="btn-mini" onclick="naoEhCaso('${k.id}')"
-          title="cliente em negociação, ainda sem processo? Isto NÃO é caso: ele volta a pré-caso na lista 🙋 Escritório, com anotações, documentos e agenda — a tarefa no To Do não muda">↩ não é caso</button>`:""}
+          title="cliente em negociação, ainda sem processo? Isto NÃO é caso: ele volta a pré-caso na lista 🙋 Escritório, com anotações, documentos e agenda${noModelo("", " — a tarefa no To Do não muda")}">↩ não é caso</button>`:""}
     ${k.fase==="encerrado"
     ? (co=>`<span class="chip fase" title="quem encerrou e quando">✔ encerrado${
         co?` por ${esc(co.nome.split(" ")[0])}`:""}${
@@ -58094,7 +58098,7 @@ async function moverFase(casoId, fase){
   histCaso(k, {fase, ...(limpa?{etapa:null}:{})});
   k.fase=fase; if(lista) k.mover_para=lista; if(limpa) k.etapa=null;
   await patchCaso(casoId, {fase, ...(lista?{mover_para:lista}:{}), ...(limpa?{etapa:null}:{})});
-  aviso(`Movido para ${lista||NOME_FASE[fase]} — a sincronização do To Do não desfaz a mudança${limpa?"; a etapa da fase anterior saiu":""}`);
+  aviso(`Movido para ${lista||NOME_FASE[fase]}${noModelo("", " — a sincronização do To Do não desfaz a mudança")}${limpa?"; a etapa da fase anterior saiu":""}`);
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto);
 }
 async function salvarBeneficio(casoId){
@@ -59414,7 +59418,7 @@ async function apagarAndamento(id, jaNoTodo){
     for(const l of [D._andsFicha, D.and30, [_anRows.get(id)].filter(Boolean)]) for(const b of (l||[])) if(b.id===id) b.excluir = true;
     if(cliId) await impSaiu(cliId, id);
     if(a) histRegistrar("anotacao", a.caso_id, "excluir", {marcada:true, and:{id}}, null, trechoAnot(a.texto));
-    avisoDesfazer("Apagado: o texto sai do To Do na próxima sincronização e fica no histórico do caso", async ()=>{
+    avisoDesfazer(noModelo("Apagado: o texto fica no histórico do caso", "Apagado: o texto sai do To Do na próxima sincronização e fica no histórico do caso"), async ()=>{
       await api(`/rest/v1/andamentos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluir:false})}).catch(()=>{});
       for(const l of [D._andsFicha, D.and30, [_anRows.get(id)].filter(Boolean)]) for(const b of (l||[])) if(b.id===id) b.excluir = false;
       if(marca){ impNaLista({...marca, excluir:false}); if(cliId) await estrelaSincronizar(cliId); }
@@ -59717,7 +59721,7 @@ async function novoCaso(cliId){
   if(!D.casosDoCliente.has(cliId)) D.casosDoCliente.set(cliId,[]);
   D.casosDoCliente.get(cliId).push(k);
   await avisarCasoNovo(k.id, cliId, "aberto na ficha do cliente");
-  plim(); aviso("Caso criado — a sincronização cria a tarefa no To Do 📋");
+  plim(); aviso(noModelo("Caso criado", "Caso criado — a sincronização cria a tarefa no To Do 📋"));
   montarSidebar(); casoSel=k.id; abaAtiva=2; abrirFicha(cliId, k.id);
 }
 async function novaFrase(){
@@ -60328,7 +60332,7 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
   await casoInteiro(a, d);   // F379
   if(!opts.quieto && !await confirmar(`Fundir "${tituloCaso(a)}" para dentro de "${tituloCaso(d)}"?\n\n`
     +`Todo o histórico passa para o destino. `
-    +"O caso incorporado fica como casca encerrada, com Desfazer, e a sincronização do To Do não o reabre.")) return null;
+    +"O caso incorporado fica como casca encerrada, com Desfazer"+noModelo(".", ", e a sincronização do To Do não o reabre."))) return null;
   const falhas=[];
   const t=async(rotulo,f)=>{ try{ await f(); }catch(e){ falhas.push(rotulo); } };
   const registro = {de:a.id, para:d.id, fase:a.fase, ids:{}};
@@ -60439,7 +60443,7 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
     histRegistrar("caso", d.id, "fundir", {de:a.id, titulo:tituloCaso(a)}, {reg:registro}, tituloCaso(a));   // F1425 · Reverter no Histórico do destino
     await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({caso_id:a.id, autor_id:eu.id,
-        texto:`⇄ Caso fundido com "${tituloCaso(d)}" — o histórico foi movido para lá. A sincronização mantém esta casca encerrada; a tarefa do To Do pode ser concluída quando convier.`})}).catch(()=>{});
+        texto:`⇄ Caso fundido com "${tituloCaso(d)}"${noModelo(": o histórico foi movido para lá.", " — o histórico foi movido para lá. A sincronização mantém esta casca encerrada; a tarefa do To Do pode ser concluída quando convier.")}`})}).catch(()=>{});
   }
 
   if(opts.quieto){
@@ -60722,7 +60726,7 @@ function organizarCasos(cliId){
   caixa(`<div class="org-casos" role="dialog" aria-labelledby="org-t">
     <h3 id="org-t">Organizar os casos de ${esc(c.nome)}</h3>
     <p class="meio-sub">Cada caso junta o pedido no INSS (protocolo e NB), o recurso no CRPS e o processo judicial do mesmo benefício.
-      Leve cada número ao caso certo: ele leva junto os andamentos dele, e a sincronização do To Do não desfaz a mudança.
+      Leve cada número ao caso certo: ele leva junto os andamentos dele${noModelo("", ", e a sincronização do To Do não desfaz a mudança")}.
       Casos que são o mesmo benefício se juntam num só.</p>
     ${(kInc=>kInc ? faixaIncapacidade(kInc) : "")(ks.find(ehIncap))}
     ${planoHtml(cliId)}
@@ -61448,7 +61452,7 @@ function blocoEtapasLote(){
 // ── o repasse em um clique: número e anotação vão ao caso certo ─────────
 async function levarNumero(tipo, d, deId, paraId){
   const para = D.casoPorId.get(paraId), de = D.casoPorId.get(deId); if(!para || !de || !TIPO_NUM[tipo]) return;
-  if(!await confirmar(`Levar ${TIPO_NUM[tipo]} ${fmtNum(tipo, d)} ao caso ${rotCurtoCaso(para)}?\n\nVão junto os andamentos, os documentos e as tarefas dele, e a sincronização do To Do não desfaz a mudança.`)) return;
+  if(!await confirmar(`Levar ${TIPO_NUM[tipo]} ${fmtNum(tipo, d)} ao caso ${rotCurtoCaso(para)}?\n\nVão junto os andamentos, os documentos e as tarefas dele${noModelo("", ", e a sincronização do To Do não desfaz a mudança")}.`)) return;
   // o caso de origem que guarda outros números pode ter perícia de qualquer um deles: a pessoa decide
   const evs = eventosFuturos(deId), outros = Object.entries(numerosDoCaso(de)).some(([t, xs])=>xs.some(x=>!(t===tipo && x===d)));
   let eventos = "auto";
@@ -65505,6 +65509,7 @@ function pcDaFicha(c){
   return {lista:vivos, arq, vivos:vivos.filter(p=>!p.so_lembrete).length, n:vivos.length+arq.length};
 }
 const PC_MOVER_LIGADO = false;
+const pcNaMao = () => !PC_MOVER_LIGADO && emTransicaoTodo();   // F1560 · depois da chave não há tarefa do To Do a mover ou concluir
 const PC_ESTADOS = [["ativo","Ativo"],["futuro","Futuro"],["arquivo","Arquivo"],["caso","Criar caso"]];
 function estadoPc(p, fora){ return fora ? "arquivo" : p.so_lembrete ? "futuro" : "ativo"; }
 // F668 · onda 1 do caso em formação (aprovada pelo Paulo em 21.11.2026): a aba Pré-caso saiu do menu; o pré-caso
@@ -65519,10 +65524,10 @@ function gerarPcHtml(k){
   const as = (k.precaso||{}).assinados||{}, ok = as.proc && as.contr;
   const caixa = (q, r) => `<label class="pcq-ass"><input type="checkbox" data-pc-ass="${esc(k.id)}|${q}"${as[q]?" checked":""}> ${r}${as[q]?` <span class="meio-sub">${esc(quemQuandoPc(as[q]))}</span>`:""}</label>`;
   return `<div class="pcq-gerar">${caixa("proc", "Procuração assinada")}${caixa("contr", "Contrato assinado")}
-    <button class="btn-mini forte" data-pc-gerar="${esc(k.id)}" data-falta="Marque procuração e contrato"${ok?"":" disabled"} title="${ok ? "o pré-caso vira caso no CRM; nada vai ao Microsoft To Do" : "marque a procuração e o contrato assinados"}">Criar<span class="sr-only"> o caso</span></button>
+    <button class="btn-mini forte" data-pc-gerar="${esc(k.id)}" data-falta="Marque procuração e contrato"${ok?"":" disabled"} title="${ok ? noModelo("o pré-caso vira caso no CRM", "o pré-caso vira caso no CRM; nada vai ao Microsoft To Do") : "marque a procuração e o contrato assinados"}">Criar<span class="sr-only"> o caso</span></button>
     ${/* F1180 · os outros desfechos do atendimento (pedido do Paulo, 10.12.2026): a etapa decorre do desfecho, e a lista do To Do é consequência */""}
-    <button class="btn-mini" data-pc-futura="${esc(k.id)}" title="${PC_MOVER_LIGADO ? "enviar a Aposentadorias Futuras" : "registrar a futura (a tarefa vai a 🙏 Aposentadorias Futuras à mão, no To Do)"}, com a data provável do direito e, havendo contribuições a fazer, o plano de pagamentos">Futura<span class="sr-only">: aposentadoria futura</span></button>
-    <button class="btn-mini" data-pc-orientar="${esc(k.id)}" title="registrar a orientação prestada; o cliente sai da lista Escritório${PC_MOVER_LIGADO ? "" : " (a tarefa do To Do se conclui à mão)"} e, havendo retorno combinado, nasce a tarefa">Orientar<span class="sr-only">: encerrar como orientação</span></button>
+    <button class="btn-mini" data-pc-futura="${esc(k.id)}" title="${!pcNaMao() ? "enviar a Aposentadorias Futuras" : "registrar a futura (a tarefa vai a 🙏 Aposentadorias Futuras à mão, no To Do)"}, com a data provável do direito e, havendo contribuições a fazer, o plano de pagamentos">Futura<span class="sr-only">: aposentadoria futura</span></button>
+    <button class="btn-mini" data-pc-orientar="${esc(k.id)}" title="registrar a orientação prestada; o cliente sai da lista Escritório${!pcNaMao() ? "" : " (a tarefa do To Do se conclui à mão)"} e, havendo retorno combinado, nasce a tarefa">Orientar<span class="sr-only">: encerrar como orientação</span></button>
     <button class="btn-mini" data-pc-encerrar="${esc(k.id)}" title="encerrar o pré-caso sem gerar caso, com o motivo">Encerrar<span class="sr-only"> o pré-caso</span></button></div>`;
 }
 async function marcarAssinadoPc(casoId, qual, on){
@@ -65564,7 +65569,7 @@ function quadroEmFormacao(c, k){
     <div class="pcq-cab"><b>${est}</b> · ${nomePc(q.especie)}<span class="selo-form">${fora ? "Encerrado" : q.so_lembrete ? "Futuro" : "Em formação"}</span></div>
     <div class="pcq-corpo">${passos}
       ${fora ? `<div>${esc(d.motivo||"sem motivo registrado")}${d.em||d.quem?` · ${esc(quemQuandoPc(d))}`:""}</div>${/* F1545 · o pré-caso encerrado volta ao atendimento (pedido do Paulo, 28.12.2026) */""}${podeAtender() && k.fase==="encerrado" ? `<div><button type="button" class="btn-mini" data-pc-mover="${esc(k.id)}|ativo" title="reabrir: o pré-caso volta ao atendimento, com o motivo do encerramento guardado no histórico">Reabrir<span class="sr-only"> o pré-caso</span></button></div>` : ""}`
-        : `<div>Lista no To Do: <b>${esc(listaDe(k)!=="—" ? listaDe(k) : q.so_lembrete ? "🙏 Aposentadorias Futuras" : "🙋 Escritório")}</b>${q.data_direito?` · direito provável em ${fmt(q.data_direito)}`:""}</div>`}
+        : `<div>${noModelo("Lista", "Lista no To Do")}: <b>${esc(listaDe(k)!=="—" ? listaDe(k) : q.so_lembrete ? "🙏 Aposentadorias Futuras" : "🙋 Escritório")}</b>${q.data_direito?` · direito provável em ${fmt(q.data_direito)}`:""}</div>`}
       ${!fora && !q.so_lembrete && podeAtender() ? `<div><button class="btn-mini pcq-cont" data-pc-abrir="${esc(q.id)}">Abrir atendimento</button></div>${gerarPcHtml(k)}` : ""}
       ${botoesMoverPc(q, fora)}</div>
     ${retornoPcHtml(q, k, fora)}
@@ -65761,7 +65766,7 @@ async function moverPreCaso(cliId, casoId, estado, sug){
   let voltar = async () => { try{ await patchCaso(casoId, antes); }catch(e){ aviso("Não desfiz — tente de novo"); return false; }
     Object.assign(k, antes); if(etapaUnidade(cliId)){ abaAtiva = ABA_UNIDADE; casoSel = null; } montarSidebar(); render(); abrirFicha(cliId); return true; };
   // F602b · a tarefa do To Do só existe na linha que veio dele: o pré-caso aberto no CRM não tem o que mover ou concluir
-  const temTf = !!k.todo_task_id;
+  const temTf = !!k.todo_task_id && emTransicaoTodo();
   let muda, msg, res = true, desfazTf = null, depois = null;
   if(estado==="ativo"){
     muda = {fase:"escritorio", pre_caso:true, encerrado_em:null, precaso:sem(p), mover_para:temTf ? PC_MOVER_PARA.ativo : null};
@@ -65774,12 +65779,26 @@ async function moverPreCaso(cliId, casoId, estado, sug){
     const meu = p.lembrete_id && vivos.find(l=>l.id===p.lembrete_id);
     const livres = meu ? [] : vivos.filter(l=>l.cliente_id===cliId && !pcs.some(x=>x.lembrete_id===l.id && x.id!==pcId)
       && (!cardCrm(l).precaso_id || cardCrm(l).precaso_id===pcId));
-    const card = meu || (livres.length===1 ? livres[0] : null), lid = card ? card.id : null, deCard = !!meu;
+    let card = meu || (livres.length===1 ? livres[0] : null), lid = card ? card.id : null;
+    const deCard = !!meu;
     // F1180 · a Futura com contribuição é marcada aqui, no desfecho: o plano de contribuições abre em seguida. A data vem
     // da análise; sem ela, a do card que o cliente já tem
     const v = await pedirPc("Encerrar como Futura", `<label>Data provável do direito <input type="date" data-pcm="data" value="${esc((sug||{}).data||(card && (dataDireitoDoCard(card)||{}).data)||p.data_direito||"")}" required></label>
       <label>Contribuições <select data-pcm="contrib"><option value="">sem contribuições a fazer</option><option value="sim"${(sug||{}).contrib ? " selected" : ""}>com contribuições a fazer (abre o plano)</option></select></label>`, "Futura");
     if(!v) return;
+    // F1560 · sem o To Do, o card nasce aqui (antes vinha da tarefa da lista 🙏 Aposentadorias Futuras)
+    let novoCard = null;
+    if(!lid && !emTransicaoTodo()){
+      try{ [novoCard] = await api(`/rest/v1/lembretes`,{method:"POST",headers:{Prefer:"return=representation"},
+        body:JSON.stringify({cliente_id:cliId, tipo:"aposentadoria_futura", titulo:k.beneficio||"Aposentadoria futura", criado_por:eu.id, ativo:true,
+          detalhes:{origem:"precaso", precaso_id:pcId, beneficio:k.beneficio||null, anotacoes:[]}, proximo_em:v.data > hoje() ? avisoDocs(v.data) : v.data, crm:{}})}) || []; }catch(e){}
+      if(!novoCard) return aviso("Não gravou o card da aposentadoria futura. Tente de novo");
+      (D.lembretes = D.lembretes||[]).push(novoCard); card = novoCard; lid = card.id;
+      const tirar = async () => { await api(`/rest/v1/lembretes?id=eq.${lid}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({ativo:false})}).catch(()=>{});
+        novoCard.ativo = false; D.lembretes = (D.lembretes||[]).filter(x=>x!==novoCard); };
+      desfazTf = tirar;
+      const v0 = voltar; voltar = async () => { if(!await v0()) return false; await tirar(); repintarFicha(); return true; };
+    }
     muda = {fase:"encerrado", pre_caso:true, encerrado_em:antes.encerrado_em||new Date().toISOString(),
       precaso:{...sem(p), so_lembrete:true, ...(lid ? {lembrete_id:lid} : {}), data_direito:v.data,
         ...((sug||{}).analise_id ? {analise_id:sug.analise_id} : {})},
@@ -65801,13 +65820,13 @@ async function moverPreCaso(cliId, casoId, estado, sug){
             if(novoApos) (D.apos = D.apos||[]).push(novoApos); }catch(e){ novoApos = null; }
         } };
       const v0 = voltar; voltar = async () => { if(!await v0()) return false;
-        const ok = await cardGravar(lid, cc=>{ Object.keys(cc).forEach(x=>delete cc[x]); Object.assign(cc, crm0); }, {proximo_em:prox0});
+        const ok = novoCard ? true : await cardGravar(lid, cc=>{ Object.keys(cc).forEach(x=>delete cc[x]); Object.assign(cc, crm0); }, {proximo_em:prox0});
         if(novoApos){ try{ await api(`/rest/v1/aposentadorias?id=eq.${novoApos.id}`,{method:"DELETE"}); D.apos = (D.apos||[]).filter(x=>x.id!==novoApos.id); novoApos = null; }catch(e){} }
         if(!ok) aviso("O pré-caso voltou, mas o card ficou com a data da Futura: corrija no Abrir do card");
         else repintarFicha();
         return true; }; }
     // F602b · até a ponte voltar, a tarefa vai a 🙏 Aposentadorias Futuras pela mão do colaborador, no To Do
-    msg = deCard ? "Pré-caso em Futuro, no card das Aposentadorias Futuras"
+    msg = deCard || novoCard ? "Pré-caso em Futuro, no card das Aposentadorias Futuras"
       : lid ? `Pré-caso em Futuro, no card que o cliente já tem nas Aposentadorias Futuras${temTf && !PC_MOVER_LIGADO ? ": conclua a tarefa da lista 🙋 Escritório no Microsoft To Do" : ""}`
       : PC_MOVER_LIGADO ? "Pré-caso em Futuro (🙏 Aposentadorias Futuras)"
       : temTf ? "Pré-caso em Futuro: mova a tarefa para 🙏 Aposentadorias Futuras no Microsoft To Do"
@@ -66006,7 +66025,7 @@ async function naoEhCaso(casoId){
   const nums = [(k.protocolos||[])[0] && `protocolo ${(k.protocolos||[])[0]}`, k.der && `DER ${fmtBarra(k.der)}`, k.nb && `NB ${k.nb}`,
     k.processo && `processo ${k.processo}`, (k.crps_nups||[])[0] && `recurso ${(k.crps_nups||[])[0]}`].filter(Boolean);
   if(!await confirmar(`${nums.length ? `ATENÇÃO: este caso já tem ${nums.join(", ")}. Pedido feito é caso: para fechá-lo, use "Encerrar caso".\n\n` : ""}"${tituloCaso(k)}" NÃO é caso?\n\nEle volta a PRÉ-CASO na lista 🙋 Escritório, com as anotações, os documentos, as tarefas e a agenda.\n`
-    +`O caso de verdade nasce no "Gerar caso" do atendimento. A tarefa no To Do não muda.`)) return;
+    +`O caso de verdade nasce no "Gerar caso" do atendimento.${noModelo("", " A tarefa no To Do não muda.")}`)) return;
   try{ await converterCasoEmAtendimento(k, c); }
   catch(e){ return aviso("Não foi possível voltar a pré-caso — tente de novo"); }
   plim(); aviso("Voltou a pré-caso, com tudo o que tinha ✔");
@@ -70564,11 +70583,11 @@ async function tqCarregar(k){
   // F1230 · a data reagendada no CRM (casos.prazo de hoje em diante, a caminho do To Do pela ponte) vale na hora; com prazo fatal
   // do CRM em casos.prazo, a data do To Do é outra e muda apenas no To Do (soTodo)
   const pzFatal = fatal || rows.some(r=>r.natureza==="fatal" && !r.concluida_em && r.lembrar_em===k.prazo);
-  const dTodo = !pzFatal && k.prazo && k.prazo>=hoje() ? k.prazo : k.todo_prazo;
+  const dTodo = !pzFatal && k.prazo && (k.prazo>=hoje() || !emTransicaoTodo()) ? k.prazo : emTransicaoTodo() ? k.todo_prazo : null;   // F1560 · depois da chave, a data do To Do não conta
   // F1392 · concluída no CRM: a data já saiu do caso e a do To Do sai na próxima rodada da ponte
   const baixou = !k.prazo && !!((k.ronda||{}).despacho||{}).concluido;
-  const todo = k.todo_task_id && dTodo && !baixou && k.fase!=="encerrado" && !tqCobreTodo(rows, dTodo) && !(fatal && fatal.lembrar_em===dTodo)
-    ? {id:`todo-${k.id}`, natureza:"todo", lembrar_em:dTodo, soTodo:!!pzFatal, quem:[...(D.atrDoCaso && D.atrDoCaso.get(k.id)||[])], titulo:"Concluir em do Microsoft To Do"} : null;
+  const todo = (k.todo_task_id || !emTransicaoTodo()) && dTodo && !baixou && k.fase!=="encerrado" && !tqCobreTodo(rows, dTodo) && !(fatal && fatal.lembrar_em===dTodo)
+    ? {id:`todo-${k.id}`, natureza:"todo", lembrar_em:dTodo, soTodo:!!pzFatal, quem:[...(D.atrDoCaso && D.atrDoCaso.get(k.id)||[])], titulo:noModelo("Retorno ao caso", "Concluir em do Microsoft To Do")} : null;
   const abertas = rows.filter(r=>!r.concluida_em && r.lembrar_em).concat(fatal ? [fatal] : [], todo ? [todo] : []).map(lin)
     .sort((x,y)=>x.lembrar_em.localeCompare(y.lembrar_em) || (y.natureza==="fatal") - (x.natureza==="fatal"));
   const feitas = rows.filter(r=>r.concluida_em).map(lin).sort((x,y)=>y.concluida_em.localeCompare(x.concluida_em)).slice(0, 10);
@@ -70584,12 +70603,12 @@ async function tqCarregar(k){
 
 // F1230 · a data do Microsoft To Do é a da tarefa aberta do caso: com tarefa aberta nessa data, ou com tarefa de anotação de hoje em
 // diante (a ponte leva o To Do à mais próxima, F1222), a linha do To Do não se repete nem mostra a data da tarefa que já recebeu baixa
-const tqCobreTodo = (ts, data) => ts.some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===data || (!t.titulo && t.lembrar_em>=hoje())));
+const tqCobreTodo = (ts, data) => ts.some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===data || (emTransicaoTodo() && !t.titulo && t.lembrar_em>=hoje())));
 // o item que o painel e o Reagendar usam: a tarefa do CRM, o prazo fatal ou a data do caso (a linha do To Do)
 function tqItem(k, r){
   const base = {k, cli:D.cliPorId.get(k.cliente_id), data:r.lembrar_em, quem:[]};
   return String(r.id).startsWith("fatal-") ? {...base, fatal:true, andId:r.andamentos && r.andamentos.id}
-    : r.natureza==="todo" ? {...base, selo:k.prazo && (k.ronda||{}).despacho?.prazo===k.prazo ? "Volta à fila" : "Prazo do Microsoft To Do"}
+    : r.natureza==="todo" ? {...base, selo:k.prazo && (k.ronda||{}).despacho?.prazo===k.prazo ? "Volta à fila" : rotTodo()}
     : {...base, tc:r, fatal:r.natureza==="fatal", selo:"Tarefa"};
 }
 // F1107 · uma tarefa, vários atribuídos (pedido do Paulo, 06.12.2026): cada pessoa tem a sua linha em andamento_tarefas
@@ -70650,7 +70669,7 @@ function tqLinha(casoId, r, feita, pw){
   // as notas do sistema (✔ resultado, ↳) e o próximo passo, que é anotação de outra tarefa, não contam como resposta
   const tfsK = D.tarefasPorCaso.get(casoId) || [];
   const resp = r.andamento_id ? (D._andsFicha||[]).filter(x=>x.responde_a===r.andamento_id && !/^(↳|✔) /.test(x.texto||"") && !tfsK.some(t=>t.andamento_id===x.id)).length : 0;
-  const tipo = r.tipo || (fat ? "Prazo fatal" : todo ? "Microsoft To Do" : "Tarefa");
+  const tipo = r.tipo || (fat ? "Prazo fatal" : todo ? noModelo("Retorno ao caso", "Microsoft To Do") : "Tarefa");
   const conta = r.conta || (feita ? "concluída" : n===null ? "sem data" : n<0 ? `vencida há ${-n} dia${n<-1?"s":""}` : n===0 ? "hoje" : `em ${n} dia${n>1?"s":""}`);
   const dica = `${tipo} · ${iso ? tqDataLinha(iso)+" · " : ""}${conta}`;
   const sub = [pw && pw.caso, venc ? `<b class="tq-venc">${conta}</b>` : !feita && n===0 ? `<b class="tq-hj">hoje</b>` : "", (fat || todo || r.tipo) && !String(r.desc||"").includes(tipo) ? `<b class="tq-tipo">${tipo}</b>` : "",
@@ -71201,7 +71220,7 @@ async function gravarExcluidoCli(c, valor){
 }
 async function excluirCaso(casoId){
   const k = D.casoPorId.get(casoId); if(!k || !podeExcluir()) return;
-  if(!await confirmar(`Excluir o caso "${tituloCaso(k)}"?\n\nEle sai das listas e da pesquisa e fica em Excluídos, com seu nome e a data. A tarefa no To Do, o WhatsApp e a agenda não mudam.`)) return;
+  if(!await confirmar(`Excluir o caso "${tituloCaso(k)}"?\n\nEle sai das listas e da pesquisa e fica em Excluídos, com seu nome e a data. ${noModelo("O", "A tarefa no To Do, o")} WhatsApp e a agenda não mudam.`)) return;
   const m = marcaExclusao();
   try{ await gravarExcluidoCaso(k.id, m); histRegistrar("caso", k.id, "excluir", null, m); }
   catch(e){ return aviso("Não foi possível excluir o caso. Tente de novo."); }
@@ -71211,7 +71230,7 @@ async function excluirCaso(casoId){
 async function excluirCliente(cliId){
   const c = D.cliPorId.get(cliId); if(!c || !podeExcluir()) return;
   const n = (D.casosDoCliente.get(cliId)||[]).length;
-  if(!await confirmar(`Excluir o cadastro de ${c.nome||"cliente"}${n?` e os ${n} caso(s) dele`:""}?\n\nEle sai das listas e da pesquisa e fica em Excluídos, com seu nome e a data. A tarefa no To Do, o WhatsApp e a agenda não mudam.`)) return;
+  if(!await confirmar(`Excluir o cadastro de ${c.nome||"cliente"}${n?` e os ${n} caso(s) dele`:""}?\n\nEle sai das listas e da pesquisa e fica em Excluídos, com seu nome e a data. ${noModelo("O", "A tarefa no To Do, o")} WhatsApp e a agenda não mudam.`)) return;
   const m = marcaExclusao();
   try{ await gravarExcluidoCli(c, m); histRegistrar("cliente", c.id, "excluir", null, m); }
   catch(e){ return aviso("Não foi possível excluir o cadastro. Tente de novo."); }
@@ -71332,7 +71351,7 @@ function unItens(c, u){
       it.push({data:String(t.lembrar_em).slice(0, 10), selo:"Tarefa", tq:[k.id, t.id], txt:t.titulo || tqDaAnotacao({andamentos:{texto:andTxt(t.andamento_id)}})});
     }
   const l = u.l, kf = u.kf;
-  if(l && l.todo_prazo) it.push({data:l.todo_prazo, selo:"To Do", txt:"Prazo no To Do", quem:quemDoCard(l)});
+  if(l && l.todo_prazo) it.push({data:l.todo_prazo, selo:noModelo("Retorno", "To Do"), txt:noModelo("Acompanhar a aposentadoria futura", "Prazo no To Do"), quem:quemDoCard(l)});
   if(l && l.proximo_em && l.proximo_em!==l.todo_prazo) it.push({data:l.proximo_em, selo:"Documentos", txt:"Juntar os documentos da aposentadoria"});
   const dd = l ? dataDireitoDoCard(l) : kf && (kf.precaso||{}).data_direito ? {data:kf.precaso.data_direito} : null;
   if(dd) it.push({data:dd.data, selo:"Direito", txt:"Direito provável", forte:true});
@@ -71428,7 +71447,7 @@ function unOrientacao(c, k){
   // o retorno segue a tarefa: remarcada no Prazos e tarefas, a data é a dela; feita, o retorno aconteceu
   const tf = unRetorno(o), ret = tf ? (tf.concluida ? "retorno feito" : tf.prazo ? fmtBarra(tf.prazo) : "sem data") : o.retomar_em ? fmtBarra(o.retomar_em) : "sem retorno combinado";
   // F602b · até a ponte voltar, a tarefa do Escritório se conclui à mão no To Do; o mover_para sai quando ela se conclui
-  const todo = !PC_MOVER_LIGADO && k.mover_para===PC_MOVER_PARA.arquivo;
+  const todo = pcNaMao() && k.mover_para===PC_MOVER_PARA.arquivo;
   return unCartao("un-etapa un-orient", "Orientação prestada",
     `<dl class="un-dl"><dt>Assunto</dt><dd>${esc(o.assunto||"—")}</dd><dt>Orientação</dt><dd>${esc(o.texto||"—")}</dd>
       <dt>Retomar em</dt><dd>${esc(ret)}</dd>${quem ? `<dt>Registrada</dt><dd>${esc(quem)}</dd>` : ""}</dl>
@@ -71471,13 +71490,14 @@ function planejarUnidade(cliId, lid, depois){
 }
 // o que falta para o card nascer: até 31/12/2026 (F602b) o colaborador move a tarefa no To Do; com a ponte, ela move
 function unPendente(p, k){
+  if(!emTransicaoTodo()) return "O card não foi criado: use o Atender e registre a Futura de novo.";   // F1560 · o card nasce no moverPreCaso
   if(!PC_MOVER_LIGADO) return `${(k||{}).todo_task_id ? "Falta mover a tarefa do Microsoft To Do para a lista 🙏 Aposentadorias Futuras"
     : "Falta criar a tarefa do cliente na lista 🙏 Aposentadorias Futuras do Microsoft To Do"}: o card aparece na sincronização seguinte (de 30 em 30 minutos, das 10h às 23h).`;
   return p.ponte_falha ? "A tarefa não chegou ao Microsoft To Do: avise o Paulo." : "A tarefa está a caminho da lista 🙏 Aposentadorias Futuras do Microsoft To Do (até 30 minutos).";
 }
 // a Futura no card que o cliente já tinha: até a ponte voltar (F602b), a tarefa da 🙋 Escritório se conclui à mão;
 // a nota sai quando o migrar.py vê a tarefa concluída e limpa a marca
-const unConcluirTf = (c, l) => !PC_MOVER_LIGADO && (D.casosDoCliente.get(c.id)||[]).some(k=>k.todo_task_id && k.mover_para===PC_MOVER_PARA.arquivo
+const unConcluirTf = (c, l) => pcNaMao() && (D.casosDoCliente.get(c.id)||[]).some(k=>k.todo_task_id && k.mover_para===PC_MOVER_PARA.arquivo
   && (k.precaso||{}).so_lembrete && (k.precaso||{}).lembrete_id===l.id)
   ? `<p class="meio-sub un-nota" data-un-todo>Falta concluir a tarefa da lista 🙋 Escritório do Microsoft To Do: o card já é a tarefa do cliente</p>` : "";
 function unFuturo(c, l, kf){
@@ -72229,7 +72249,7 @@ async function restaurarApagada(i){
 // Reenviar ao To Do: a anotação que não chegou (ou saiu) da tarefa do To Do volta à fila da sincronização
 function itemReenviarTodo(a){
   const k = a && D.casoPorId.get(a.caso_id);
-  if(!a || !a.todo_sync || a.excluir || !k || !k.todo_task_id || !["app","whatsapp","zap_resumo"].includes(a.origem)) return "";
+  if(!a || !a.todo_sync || !emTransicaoTodo() || a.excluir || !k || !k.todo_task_id || !["app","whatsapp","zap_resumo"].includes(a.origem)) return "";
   return `<button class="tl-mais-it" role="menuitem" onclick="reenviarTodo('${a.id}')" title="Grava de novo este texto no topo da tarefa do To Do">Reenviar<span class="sr-only"> ao To Do</span></button>`;
 }
 async function reenviarTodo(id){
@@ -73167,7 +73187,7 @@ function anTarefas(k){
   const q = _TQ.get(k.id), rs = q ? q.abertas.concat(q.feitas)
     : tqJuntar(D.tarefasPorCaso.get(k.id)||[]).filter(r=>r.lembrar_em || r.titulo);
   // F1393 · atribuído no To Do e sem data: não é tarefa aberta (data retirada = concluída, Paulo, 14.12.2026), mas a atribuição segue alterável
-  const atr = q && k.todo_task_id && !k.prazo && !k.todo_prazo && k.fase!=="encerrado" && !rs.some(r=>!r.concluida_em) ? D.atrDoCaso.get(k.id)||[] : [];
+  const atr = q && (k.todo_task_id ? !k.todo_prazo || !emTransicaoTodo() : !emTransicaoTodo()) && !k.prazo && k.fase!=="encerrado" && !rs.some(r=>!r.concluida_em) ? D.atrDoCaso.get(k.id)||[] : [];
   if(atr.length) rs.push({id:`todo-${k.id}`, natureza:"todo", lembrar_em:"", quem:atr});
   // F1392 · a data e a atribuição do To Do são uma tarefa como as outras (Paulo, 21.12.2026): a anotação dela é a última da equipe (anNotas)
   return rs.map(r=>{ const fat = String(r.id).startsWith("fatal-"), todo = r.natureza==="todo";   // o prazo fatal anotado sem tarefa: quem responde é o atribuído do caso
@@ -73188,7 +73208,7 @@ function anNotas(linhas, ks){
       a = [...R.values()].filter(x=>x.caso_id===t.casoId && !x.fixa && !x.parcial && !anSeta(x) && !/^✔ /.test(x.texto||"") && !anRobo(x.autor_id, x.texto||""))
         .sort((x, y)=>String(y.criado_em).localeCompare(String(x.criado_em)))[0];
       for(let i=0; i<20 && a && R.has(a.responde_a); i++) a = R.get(a.responde_a);   // a resposta fica dentro da tarefa
-      if(a) t.andId = a.id; else t.r = {...t.r, desc:t.sem ? "Atribuição do Microsoft To Do" : "Prazo do Microsoft To Do"};
+      if(a) t.andId = a.id; else t.r = {...t.r, desc:t.sem ? noModelo("Atribuição", "Atribuição do Microsoft To Do") : rotTodo()};
       if(t.sem && a){ nota(a).atr = t; continue; }
     }
     if(!a){ if(t.feita) continue;   // a anotação não veio nesta página: a aberta aparece do mesmo jeito
@@ -73319,10 +73339,10 @@ function anTarefaAberta(t, n, o, comTexto){
   const alterar = g && k ? anBt("quem", "Alterar", "an-lk", ` aria-expanded="${_anQuem.has(t.id)}" aria-label="Alterar a atribuição"`) : "";
   // F1524 · To Do sem data = tarefa encerrada (Paulo, 14.12.2026): uma linha, sem cartão; o calendário abre apenas no Definir data (Paulo, 28.12.2026: "Está confuso")
   if(t.sem) return `<div class="an-tq an-atr" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}" data-id="${esc(n.row.fixa ? "" : n.id)}">
-    <div class="an-m">Tarefa encerrada no To Do.</div><div class="an-m">Atribuído a: ${avs || "ninguém"}${alterar}${nd ? `<span aria-hidden="true">·</span>${anBt("reagendar", "Definir data", "an-lk", ` aria-expanded="${_anReag.has(t.id)}"`)}` : ""}</div>${quem}${reag}</div>`;
+    <div class="an-m">${noModelo("Sem tarefa aberta.", "Tarefa encerrada no To Do.")}</div><div class="an-m">Atribuído a: ${avs || "ninguém"}${alterar}${nd ? `<span aria-hidden="true">·</span>${anBt("reagendar", "Definir data", "an-lk", ` aria-expanded="${_anReag.has(t.id)}"`)}` : ""}</div>${quem}${reag}</div>`;
   return `<div class="an-tq ${cor}" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}" data-id="${esc(n.row.fixa ? "" : n.id)}">
-    <div class="an-tqr"><span>${t.fatal ? "Prazo fatal" : t.sem ? "Atribuição" : cor==="venc" ? "Tarefa vencida" : "Tarefa aberta"}${t.r.papel==="revisa" ? " · Revisão" : t.todo ? " · To Do" : ""}</span>${ea ? anEst(n, imp) : anEstBt(imp, g && !fatalSolta && !t.todo ? `data-a="tq-imp"` : "")}${its.some(Boolean) ? anPontos(its, "tarefa") : ""}</div>
-    ${t.todo && !t.sem && !n.row.fixa ? `<div class="an-m">Veio do To Do. Leia todas as anotações.</div>` : ""}${fs[0] ? anFala(fs[0], "an-t") : ""}
+    <div class="an-tqr"><span>${t.fatal ? "Prazo fatal" : t.sem ? "Atribuição" : cor==="venc" ? "Tarefa vencida" : "Tarefa aberta"}${t.r.papel==="revisa" ? " · Revisão" : t.todo && emTransicaoTodo() ? " · To Do" : ""}</span>${ea ? anEst(n, imp) : anEstBt(imp, g && !fatalSolta && !t.todo ? `data-a="tq-imp"` : "")}${its.some(Boolean) ? anPontos(its, "tarefa") : ""}</div>
+    ${t.todo && emTransicaoTodo() && !t.sem && !n.row.fixa ? `<div class="an-m">Veio do To Do. Leia todas as anotações.</div>` : ""}${fs[0] ? anFala(fs[0], "an-t") : ""}
     <div class="an-m">Atribuído a: ${avs || "ninguém"}${alterar}<span aria-hidden="true">·</span>${nd ? anBt("reagendar", esc(anPrazo(t)), "an-lk an-pz", ` title="Alterar a data" aria-expanded="${_anReag.has(t.id)}"`) : `<span class="an-pz">${esc(anPrazo(t))}</span>`}</div>
     ${reag}
     ${quem}
@@ -73544,7 +73564,7 @@ async function anAtribuir(k, t, id){
 }
 // F1392 · Concluir a tarefa do To Do: o próximo passo é a data nova da mesma tarefa; sem ele, a data sai do caso e do To Do
 async function anConcluirTodo(k, t, andId){
-  const v = await tqPedirPasso({...t.r, desc:"Prazo do Microsoft To Do", quem:t.para}); if(!v) return;
+  const v = await tqPedirPasso({...t.r, desc:rotTodo(), quem:t.para}); if(!v) return;
   const it = tqItem(k, t.r);
   if(v.data){
     let undo; try{ undo = await notaNoCaso(k, "✔ "+(v.resultado || "Concluído"), andId); }catch(e){ return aviso("Não gravou: tente de novo"); }

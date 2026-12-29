@@ -226,7 +226,7 @@ const prazoCarimbado = k => { const c = `[PRAZO ${fmt(k.prazo)}]`;
   return [D._andsFicha, D.and30].some(l=>(l||[]).some(a=>a.caso_id===k.id && !a.excluir && (a.texto||"").includes(c))); };
 // F408 · a data é o "Concluir em" da tarefa do Microsoft To Do (a sincronização grava os dois iguais); a data que
 // sai do To Do sai do CRM pela mesma sincronização (casos.todo_prazo, 31.10.2026)
-const prazoDoTodo = k => !!(k && k.prazo && k.todo_prazo===k.prazo);
+const prazoDoTodo = k => !!(emTransicaoTodo() && k && k.prazo && k.todo_prazo===k.prazo);
 // 27.11.2026 · ordem do Paulo: até 31/12/2026 a data do Microsoft To Do é só leitura (o Corrigir gravava casos.prazo por cima)
 const editaPzTodo = (todo, ed) => todo && emTransicaoTodo() ? "" : ed;   // AGD-04 · a data do To Do volta a ser editável no fim da transição
 // 27.11.2026 · ordem do Paulo (auditoria, item 7): a data do To Do (casos.todo_prazo) ao lado da do CRM (casos.prazo),
@@ -235,21 +235,21 @@ const editaPzTodo = (todo, ed) => todo && emTransicaoTodo() ? "" : ed;   // AGD-
 const linkTodo = k => k && k.todo_task_id ? `https://to-do.live.com/tasks/id/${encodeURIComponent(k.todo_task_id)}/details` : "";
 const todoDiverge = k => !!(k && k.todo_prazo && k.prazo && k.todo_prazo!==k.prazo);
 function datasTodoHtml(k){
-  if(!k || !k.todo_task_id || !k.todo_prazo) return "";
+  if(!k || !k.todo_task_id || !k.todo_prazo || !emTransicaoTodo()) return "";
   const dv = todoDiverge(k);
   return `<div class="todo-dt${dv ? " diverge" : ""}"><span>Microsoft To Do: <b>${fmtBarra(k.todo_prazo)}</b></span>${k.prazo ? `<span>CRM: <b>${fmtBarra(k.prazo)}</b></span>` : ""}`
     + `${dv ? `<span class="todo-alerta" role="note">As datas divergem: vale a do To Do</span>` : ""}`
     + `<a class="btn-mini" href="${linkTodo(k)}" target="_blank" rel="noopener" title="Abrir a tarefa no Microsoft To Do">Abrir</a></div>`;
 }
 function todoDatasCliente(cliId){
-  const ks = (D.casosDoCliente.get(cliId)||[]).filter(k=>k.fase!=="encerrado" && k.todo_task_id && k.todo_prazo);
+  const ks = !emTransicaoTodo() ? [] : (D.casosDoCliente.get(cliId)||[]).filter(k=>k.fase!=="encerrado" && k.todo_task_id && k.todo_prazo);
   return ks.length ? `<section class="todo-dts" aria-label="Datas do Microsoft To Do"><h3 class="pzc-gt"><span>Datas do Microsoft To Do</span></h3>`
     + ks.map(k=>`<div class="todo-dt-l"><span class="todo-dt-c">${esc(tituloCaso(k))}</span>${datasTodoHtml(k)}</div>`).join("") + `</section>` : "";
 }
 // F429 · decisão do Paulo (07.11.2026): o prazo fatal nasceu no CRM e é a anotação de prazo fatal do CRM que o faz; o
 // "Concluir em" do To Do é retorno também no 🗓 Tarefas com Prazo, salvo com a tarefa fatal ou o carimbo da mesma data.
 // F530 (11.11.2026): o carimbo só vem de quem registra o prazo fatal no CRM; o do assistente deixou de existir
-const prazoEhRetorno = k => !!(k && k.prazo && (prazoDoTodo(k) || listaDe(k)!=="🗓 Tarefas com Prazo")
+const prazoEhRetorno = k => !!(k && k.prazo && (k.todo_prazo===k.prazo || listaDe(k)!=="🗓 Tarefas com Prazo")
   && !(D.tarefasPorCaso.get(k.id)||[]).some(t=>t.natureza==="fatal" && !t.concluida_em && t.lembrar_em===k.prazo)
   && !prazoCarimbado(k));
 const pedidoDecidido = k => !!(k.resultado || (k.decisao_em && (!k.der || k.decisao_em >= k.der)) || k.dib
@@ -1258,7 +1258,7 @@ function linhasDeDatas(cliId){
   ((D.tarefasFicha)||[]).forEach(t=>{
     if(t.concluida_em || !t.lembrar_em || !idsCasos.has(t.caso_id)) return;
     const a=(D._andsFicha||[]).find(x=>x.id===t.andamento_id);
-    const texto=a?(a.texto||"").replace(/<[^>]*>/g,""):"";
+    const texto=noModelo(t.oque||t.titulo, "")||(a?(a.texto||"").replace(/<[^>]*>/g,""):"");   // F1560 · o nome da tarefa antes do texto da anotação
     const co=D.colPorId.get(t.colaborador_id);
     // F326 · a revisão que fica depois do prazo registrado (cumprido ou não) já não é prazo fatal: é compromisso
     const pzFim = t.papel==="revisa" && a && ["cumprido","nao","nsa"].includes((estadoPrazoNota(a)||{}).est);
@@ -1274,7 +1274,7 @@ function linhasDeDatas(cliId){
           ? (D.colPorId.get(((D.tarefasFicha||[]).find(y=>y.andamento_id===t.andamento_id && y.papel!=="revisa")||{}).colaborador_id) || co) : co)||""))||"tarefa do andamento"}`,
       textoCru:texto, casoId:t.caso_id, andId:t.andamento_id,
       avs:bolinha(co),
-      clique:`onclick="qdIrParaAndamento('${t.caso_id}','${t.andamento_id}')"`,
+      clique:t.andamento_id ? `onclick="qdIrParaAndamento('${t.caso_id}','${t.andamento_id}')"` : "",
       edita:`onchange="mudarLembrar('${t.id}',this.value)"`,
       // F62 · dois jeitos de concluir, como no próprio andamento: o ✔ rápido
       // (com desfazer) e o ✎ que abre a janela de escrever o que foi feito
@@ -1526,10 +1526,10 @@ function linhasDeDatas(cliId){
     else if(x.prazo && !igualA && prazoEhRetorno(x)){
       // F1230 · com tarefa aberta do caso nessa data, ou de hoje em diante, a data do To Do é a dela: uma linha só (tqCobreTodo)
       if(!tqCobreTodo(clienteAberto===cliId ? (D.tarefasFicha||[]).filter(t=>t.caso_id===x.id) : (D.tarefasPorCaso.get(x.id)||[]), x.prazo))
-      linhas.push({data:x.prazo, ico:"↩", natureza:"lembrete", casoId:x.id, cru:true, rotulo:"Prazo do Microsoft To Do", todo:prazoDoTodo(x),
+      linhas.push({data:x.prazo, ico:"↩", natureza:"lembrete", casoId:x.id, cru:true, rotulo:rotTodo(), todo:prazoDoTodo(x),
         resumo:og?cortaFrase(fraseDaData(og.texto, x.prazo), 70):"", andId:og?og.id:null,
-        rot:`<b>Prazo do Microsoft To Do: ${og ? esc(og.texto.slice(0,110))+(og.texto.length>110?"…":"") : tit}</b>
-                  <small class="qd-de">Data de voltar ao caso, o “Concluir em” do To Do${og?` · anotado por ${esc(og.quem)} em ${fmt(og.em)}`:""}</small>`,
+        rot:`<b>${rotTodo()}: ${og ? esc(og.texto.slice(0,110))+(og.texto.length>110?"…":"") : tit}</b>
+                  <small class="qd-de">Data de voltar ao caso${noModelo("", ", o “Concluir em” do To Do")}${og?` · anotado por ${esc(og.quem)} em ${fmt(og.em)}`:""}</small>`,
         clique:og?`onclick="qdIrParaAndamento('${x.id}','${og.id}')"`:"",
         edita:editaPzTodo(true, `onchange="qdMudarPrazo('${x.id}',this.value)"`)});
     }
