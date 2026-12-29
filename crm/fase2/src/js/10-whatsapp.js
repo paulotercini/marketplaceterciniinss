@@ -549,15 +549,18 @@ function msgDocumentos(d){
     + `\n\nPode mandar por aqui mesmo — foto pelo celular serve, desde que dê para ler. 🙏`;
 }
 
-async function mudarConversa(campos){
-  if(!zapAberta) return;
+async function mudarConversa(campos, msg, id=zapAberta){   // F1549 · com msg, a troca leva Desfazer; devolve true quando gravou
+  if(!id) return;
+  const c = zapConvs.find(x=>x.id===id) || {}, antes = Object.fromEntries(Object.keys(campos).map(k=>[k, c[k] ?? null]));
   try{
-    await api(`/rest/v1/zap_conversas?id=eq.${zapAberta}`,{method:"PATCH",
+    await api(`/rest/v1/zap_conversas?id=eq.${id}`,{method:"PATCH",
       headers:{Prefer:"return=minimal"}, body:JSON.stringify(campos)});
   }catch(e){ return aviso(msgErro(e)); }
-  Object.assign(zapConvs.find(x=>x.id===zapAberta)||{}, campos);
+  Object.assign(c, campos);
+  if(msg) avisoDesfazer(msg, ()=>mudarConversa(antes, "", id));
   // F575 · repinta depois do clique, e não dentro dele
   requestAnimationFrame(()=>{ pintarConversa(); pintarListaZap(); });
+  return true;
 }
 // F551 · quem cobre a conversa no Offline (plantão), à vista de todos na lista e no topo
 function plantaoZap(c){ if(!c||!c.cobertura||!c.cobertura.cobre||c.status==="resolvida") return null; return (D.colaboradores||[]).find(k=>k.id===c.cobertura.cobre)||null; }

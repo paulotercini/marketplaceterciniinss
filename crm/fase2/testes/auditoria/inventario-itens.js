@@ -241,6 +241,11 @@ module.exports = [
     criar: { des: false, faz: async T => { await T.js(() => { if (!zapNota) alternarNota(); }); await T.por("#zap-txt", "Nota fictícia"); await T.p.press("#zap-txt", "Enter"); await T.espera(900); }, ve: "Nota fictícia" } } }),
   livre({ nome: "Conversa silenciada", abrir: abreZap(), ler: T => T.tab("zap_silencio").map(x => x.ate), acoes: {
     silenciar: { des: false, faz: async T => { await T.js(() => silenciarZap()); await T.clicar("#modal [data-ate]"); await T.espera(400); } } } }),
+  livre({ nome: "Cliente da conversa", abrir: abreZap(), ler: T => T.tab("zap_conversas").map(x => x.cliente_id || null), acoes: {
+    trocar: { faz: async T => { await T.js(() => document.querySelector('.zap-topo [onclick*="vincularConversa"]').click()); await T.clicar("#modal .zv-item.on"); await T.por("#zv-busca", "Cliente Teste 7"); await T.clicar("#zv-res .zv-item"); await T.clicar("#zv-ok"); await T.espera(800); } },
+    desvincular: { faz: async T => { await T.js(() => vincularConversa()); await T.clicar("#modal .zv-item.on"); await T.clicar("#zv-ok"); await T.espera(800); } } } }),
+  livre({ nome: "Quem fala na conversa", abrir: abreZap(), ler: T => T.tab("zap_conversas").map(x => [x.contato_nome || null, x.contato_relacao || null]), acoes: {
+    editar: { faz: async T => { await T.js(() => quemConversa()); await T.por("#zq-nome", "Filha Fictícia"); await T.clicar("#zq-ok"); await T.espera(600); } } } }),
   livre({ nome: "Conversa fixada", abrir: abreZap(), ler: T => T.tab("zap_conversas").map(x => !!x.fixada), acoes: {
     fixar: { des: false, faz: async T => { await T.js(() => alternarFixar()); await T.espera(600); } } } }),
   // ── parceria, sugestão, visão

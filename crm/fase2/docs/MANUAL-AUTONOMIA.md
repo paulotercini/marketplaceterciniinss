@@ -54,7 +54,7 @@ Este manual reúne os botões criados pelo plano de autonomia (dezembro de 2026)
 
 | Correção | Onde |
 | --- | --- |
-| Vincular conversa a cliente | Conversa do WhatsApp, Vincular |
+| Vincular conversa a cliente | Conversa do WhatsApp, menu, Vincular; se o vínculo estiver errado, menu, Cliente: trocar ou desmarcar |
 | Etiqueta e retorno da conversa | Conversa do WhatsApp, Etiquetas e Retorno: editar, excluir, encerrar |
 | Frase pronta | Sugestões do campo Escrever, ✎ Editar |
 | Instruções da IA (textos fixos) | Configurações, Horário e interruptores |

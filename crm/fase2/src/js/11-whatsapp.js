@@ -400,14 +400,15 @@ function vincularConversa(preId){
   const sug = sugestoesVinculo(c);
   caixa(`<h3>Vincular a conversa a cliente(s)</h3>
     <p class="meio-sub">Marque um ou mais. O primeiro fica como dono da conversa; nos outros, o número
-       ${esc(foneZap(c.telefone))} entra na lista de telefones da ficha, com a observação abaixo.</p>
+       ${esc(foneZap(c.telefone))} entra na lista de telefones da ficha, com a observação abaixo.${c.cliente_id?" Vínculo errado: desmarque o cliente e grave.":""}</p>
+    ${c.cliente_id&&D.cliPorId.get(c.cliente_id)?`<p class="zx-rot">Cliente atual</p><div class="zv-lista">${item(D.cliPorId.get(c.cliente_id))}</div>`:""}
     ${sug.length?`<p class="zx-rot">Sugestões pelo nome do contato (${esc(c.nome_perfil||"")})</p><div class="zv-lista">${sug.map(item).join("")}</div>`:""}
     <p class="zx-rot">Buscar</p>
     <input id="zv-busca" placeholder="nome ou CPF" style="width:100%" autocomplete="off">
     <div id="zv-res" class="zv-lista"></div>
     <p class="zx-rot">Marcados</p><div id="zv-sel" class="meio-sub"></div>
     <input id="zv-obs" placeholder="observação do número nas outras fichas (ex.: é a namorada, cuida do benefício)" style="width:100%;margin-top:6px">
-    <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="zv-ok">Vincular</button></div>`);
+    <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="zv-ok">${c.cliente_id?"Gravar":"Vincular"}</button></div>`);
   const inp = document.getElementById("zv-busca"), res = document.getElementById("zv-res");
   const pintaSel = () => {
     document.getElementById("zv-sel").innerHTML = sel.length
@@ -424,23 +425,25 @@ function vincularConversa(preId){
   };
   ligar(); pintaSel(); inp.focus();
   document.getElementById("zv-ok").onclick = async ()=>{
-    if(!sel.length) return aviso("Marque ao menos um cliente");
+    if(!sel.length && !c.cliente_id) return aviso("Marque ao menos um cliente");
     const obs = (document.getElementById("zv-obs").value||"").trim() || `WhatsApp de ${c.nome_perfil||"outra pessoa"}`;
     fecharCaixa();
+    // F1549 · troca ou desfaz o vínculo errado; o Desfazer devolve o dono da conversa e os telefones das outras fichas
+    const id = c.id, dono = {cliente_id:c.cliente_id||null, lead_id:c.lead_id||null}, fones = [];
+    const liga = v => api(`/rest/v1/zap_conversas?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify(v)});
     try{
-      if(c.cliente_id!==sel[0])
-        await api(`/rest/v1/zap_conversas?id=eq.${zapAberta}`,{method:"PATCH",
-          headers:{Prefer:"return=minimal"}, body:JSON.stringify({cliente_id:sel[0], lead_id:null})});
+      if(dono.cliente_id!==(sel[0]||null)) await liga({cliente_id:sel[0]||null, lead_id:null});
       const chave = String(c.telefone||"").replace(/\D/g,"").slice(-8);
       for(const id of sel.slice(1)){
         const cli = D.cliPorId.get(id); if(!cli) continue;
         const lista = telefonesDe(cli);
         if(lista.some(t=>String(t.numero||"").replace(/\D/g,"").slice(-8)===chave)) continue;
-        await salvarTelefones(id, [...lista, {numero:foneZap(c.telefone), obs, zap:false}]);
+        await salvarTelefones(id, [...lista, {numero:foneZap(c.telefone), obs, zap:false}], ""); fones.push([id, lista]);
       }
     }catch(e){ return aviso(msgErro(e)); }
-    aviso(sel.length>1 ? `Conversa ligada a ${sel.length} clientes ✔` : `Conversa vinculada a ${D.cliPorId.get(sel[0])?.nome||"cliente"} ✔`);
     await recarregarZap();
+    avisoDesfazer(!sel.length ? "Conversa sem cliente" : sel.length>1 ? `Conversa ligada a ${sel.length} clientes` : `Conversa vinculada a ${D.cliPorId.get(sel[0])?.nome||"cliente"}`,
+      async ()=>{ await liga(dono); for(const [cid, l] of fones) await salvarTelefones(cid, l, ""); await recarregarZap(); });
   };
 }
 

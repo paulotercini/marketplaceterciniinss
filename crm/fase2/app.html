@@ -22782,8 +22782,8 @@ function quemConversa(){
     const rel = document.getElementById("zq-rel").value || null;
     fecharCaixa();
     await mudarConversa(outro ? {contato_nome:nome, contato_relacao:rel}
-                              : {contato_nome:null, contato_relacao:null});
-    aviso(outro ? `Anotado: quem conversa é ${nome} ✔` : "Anotado: quem conversa é o próprio cliente ✔", false);
+                              : {contato_nome:null, contato_relacao:null},
+      outro ? `Anotado: quem conversa é ${nome}` : "Anotado: quem conversa é o próprio cliente");
   };
 }
 
@@ -22796,8 +22796,7 @@ function nomearConversa(){
     <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="zn-ok">Guardar</button></div>`);
   const i = document.getElementById("zn-nome"); i.focus();
   const ok = async () => { const nome = i.value.trim(); fecharCaixa();
-    await mudarConversa({contato_nome:nome||null});
-    aviso(nome ? `Nome do contato: ${nome} ✔` : "Nome do WhatsApp restaurado ✔", false); };
+    await mudarConversa({contato_nome:nome||null}, nome ? `Nome do contato: ${nome}` : "Nome do WhatsApp restaurado"); };
   document.getElementById("zn-ok").onclick = ok;
   i.onkeydown = e => { if(e.key==="Enter") ok(); };
 }
@@ -23079,7 +23078,8 @@ ${dz.sub}             <button class="zt-curto zt-cli${cli?"":" zt-cli-sem"}" onc
                ${fim||!pode?"":`<button class="zt-cel zt-trans" onclick="this.closest('details').open=false;transferirConversa()">Transferir</button>`}
                ${fim||pode||!deOutro?"":`<button class="zt-cel zt-trans" onclick="this.closest('details').open=false;pedirTransferencia()">Pedir<span class="sr-only"> transferência</span></button>`}
                ${pode?`<button class="zt-cel zt-fim" onclick="this.closest('details').open=false;${fim?"reabrirConversa()":"encerrarConversa()"}">${fim?"Reabrir":"Encerrar"}</button>`:""}
-               ${cli?`<button onclick="quemConversa()" title="dizer se quem escreve é o próprio cliente ou outra pessoa por ele">Identificar quem escreve</button>`:`<button onclick="vincularConversa()" title="Vincular a um cliente">Vincular<span class="sr-only"> a um cliente</span></button>
+               ${cli?`<button onclick="quemConversa()" title="dizer se quem escreve é o próprio cliente ou outra pessoa por ele">Identificar quem escreve</button>
+               <button onclick="this.closest('details').open=false;vincularConversa()" title="Trocar o cliente desta conversa ou desfazer o vínculo">Cliente<span class="sr-only"> da conversa: trocar ou desvincular</span></button>`:`<button onclick="vincularConversa()" title="Vincular a um cliente">Vincular<span class="sr-only"> a um cliente</span></button>
                <button onclick="this.closest('details').open=false;nomearConversa()" title="Alterar o nome do contato"><span aria-hidden="true">Renomear</span><span class="sr-only">Alterar o nome do contato</span></button>
                <button onclick="this.closest('details').open=false;contatoDaConversa()" title="Salvar este número como contato que não é cliente"><span aria-hidden="true">Contato</span><span class="sr-only">Salvar como contato que não é cliente</span></button>`}
                <button onclick="this.closest('details').open=false;verFavoritasZap()">Mensagens favoritas${zapMsgs.some(m=>m.favorita_em)?` (${zapMsgs.filter(m=>m.favorita_em).length})`:""}</button>
@@ -24731,15 +24731,18 @@ function msgDocumentos(d){
     + `\n\nPode mandar por aqui mesmo — foto pelo celular serve, desde que dê para ler. 🙏`;
 }
 
-async function mudarConversa(campos){
-  if(!zapAberta) return;
+async function mudarConversa(campos, msg, id=zapAberta){   // F1549 · com msg, a troca leva Desfazer; devolve true quando gravou
+  if(!id) return;
+  const c = zapConvs.find(x=>x.id===id) || {}, antes = Object.fromEntries(Object.keys(campos).map(k=>[k, c[k] ?? null]));
   try{
-    await api(`/rest/v1/zap_conversas?id=eq.${zapAberta}`,{method:"PATCH",
+    await api(`/rest/v1/zap_conversas?id=eq.${id}`,{method:"PATCH",
       headers:{Prefer:"return=minimal"}, body:JSON.stringify(campos)});
   }catch(e){ return aviso(msgErro(e)); }
-  Object.assign(zapConvs.find(x=>x.id===zapAberta)||{}, campos);
+  Object.assign(c, campos);
+  if(msg) avisoDesfazer(msg, ()=>mudarConversa(antes, "", id));
   // F575 · repinta depois do clique, e não dentro dele
   requestAnimationFrame(()=>{ pintarConversa(); pintarListaZap(); });
+  return true;
 }
 // F551 · quem cobre a conversa no Offline (plantão), à vista de todos na lista e no topo
 function plantaoZap(c){ if(!c||!c.cobertura||!c.cobertura.cobre||c.status==="resolvida") return null; return (D.colaboradores||[]).find(k=>k.id===c.cobertura.cobre)||null; }
@@ -26266,14 +26269,15 @@ function vincularConversa(preId){
   const sug = sugestoesVinculo(c);
   caixa(`<h3>Vincular a conversa a cliente(s)</h3>
     <p class="meio-sub">Marque um ou mais. O primeiro fica como dono da conversa; nos outros, o número
-       ${esc(foneZap(c.telefone))} entra na lista de telefones da ficha, com a observação abaixo.</p>
+       ${esc(foneZap(c.telefone))} entra na lista de telefones da ficha, com a observação abaixo.${c.cliente_id?" Vínculo errado: desmarque o cliente e grave.":""}</p>
+    ${c.cliente_id&&D.cliPorId.get(c.cliente_id)?`<p class="zx-rot">Cliente atual</p><div class="zv-lista">${item(D.cliPorId.get(c.cliente_id))}</div>`:""}
     ${sug.length?`<p class="zx-rot">Sugestões pelo nome do contato (${esc(c.nome_perfil||"")})</p><div class="zv-lista">${sug.map(item).join("")}</div>`:""}
     <p class="zx-rot">Buscar</p>
     <input id="zv-busca" placeholder="nome ou CPF" style="width:100%" autocomplete="off">
     <div id="zv-res" class="zv-lista"></div>
     <p class="zx-rot">Marcados</p><div id="zv-sel" class="meio-sub"></div>
     <input id="zv-obs" placeholder="observação do número nas outras fichas (ex.: é a namorada, cuida do benefício)" style="width:100%;margin-top:6px">
-    <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="zv-ok">Vincular</button></div>`);
+    <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="zv-ok">${c.cliente_id?"Gravar":"Vincular"}</button></div>`);
   const inp = document.getElementById("zv-busca"), res = document.getElementById("zv-res");
   const pintaSel = () => {
     document.getElementById("zv-sel").innerHTML = sel.length
@@ -26290,23 +26294,25 @@ function vincularConversa(preId){
   };
   ligar(); pintaSel(); inp.focus();
   document.getElementById("zv-ok").onclick = async ()=>{
-    if(!sel.length) return aviso("Marque ao menos um cliente");
+    if(!sel.length && !c.cliente_id) return aviso("Marque ao menos um cliente");
     const obs = (document.getElementById("zv-obs").value||"").trim() || `WhatsApp de ${c.nome_perfil||"outra pessoa"}`;
     fecharCaixa();
+    // F1549 · troca ou desfaz o vínculo errado; o Desfazer devolve o dono da conversa e os telefones das outras fichas
+    const id = c.id, dono = {cliente_id:c.cliente_id||null, lead_id:c.lead_id||null}, fones = [];
+    const liga = v => api(`/rest/v1/zap_conversas?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify(v)});
     try{
-      if(c.cliente_id!==sel[0])
-        await api(`/rest/v1/zap_conversas?id=eq.${zapAberta}`,{method:"PATCH",
-          headers:{Prefer:"return=minimal"}, body:JSON.stringify({cliente_id:sel[0], lead_id:null})});
+      if(dono.cliente_id!==(sel[0]||null)) await liga({cliente_id:sel[0]||null, lead_id:null});
       const chave = String(c.telefone||"").replace(/\D/g,"").slice(-8);
       for(const id of sel.slice(1)){
         const cli = D.cliPorId.get(id); if(!cli) continue;
         const lista = telefonesDe(cli);
         if(lista.some(t=>String(t.numero||"").replace(/\D/g,"").slice(-8)===chave)) continue;
-        await salvarTelefones(id, [...lista, {numero:foneZap(c.telefone), obs, zap:false}]);
+        await salvarTelefones(id, [...lista, {numero:foneZap(c.telefone), obs, zap:false}], ""); fones.push([id, lista]);
       }
     }catch(e){ return aviso(msgErro(e)); }
-    aviso(sel.length>1 ? `Conversa ligada a ${sel.length} clientes ✔` : `Conversa vinculada a ${D.cliPorId.get(sel[0])?.nome||"cliente"} ✔`);
     await recarregarZap();
+    avisoDesfazer(!sel.length ? "Conversa sem cliente" : sel.length>1 ? `Conversa ligada a ${sel.length} clientes` : `Conversa vinculada a ${D.cliPorId.get(sel[0])?.nome||"cliente"}`,
+      async ()=>{ await liga(dono); for(const [cid, l] of fones) await salvarTelefones(cid, l, ""); await recarregarZap(); });
   };
 }
 
