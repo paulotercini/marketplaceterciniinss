@@ -23,7 +23,8 @@ with esperado(n, gatilho, funcao) as (values
   (13, 'zap_w_plantao_ins',      'zap_plantao_gatilho'),
   (14, 'zap_x_push_ins',         'zap_push_gatilho'),
   (15, 'zap_y_offline_ins',      'zap_offline_gatilho'),
-  (16, 'zap_zbot_ins',           'zap_bot')
+  (16, 'zap_z_equipe_ins',       'equipe_orienta'),              -- F1556 · orienta uma vez o colaborador que responde o aviso
+  (17, 'zap_zbot_ins',           'zap_bot')
 ), atual as (
   select row_number() over (order by t.tgname collate "C") as n, t.tgname::text as gatilho, p.proname::text as funcao
     from pg_trigger t join pg_proc p on p.oid = t.tgfoid

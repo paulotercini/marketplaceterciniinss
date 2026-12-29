@@ -1186,7 +1186,8 @@ function estadoZap(){
 // F399 · o horário dos avisos no aparelho, de cada pessoa (colaboradores.push_de e push_ate; vazio = a qualquer hora)
 const hhmm = t => (t||"").slice(0,5);
 function horaAvisosTxt(){ return eu && eu.push_de && eu.push_ate ? `${hhmm(eu.push_de)} às ${hhmm(eu.push_ate)}` : "a qualquer hora"; }
-function horarioAvisos(){
+async function horarioAvisos(){
+  const meu = ((await api(`/rest/v1/equipe_fones?colaborador_id=eq.${eu.id}&select=fone,ativo`).catch(()=>null))||[])[0] || null;   // F1556
   const tem = !!(eu.push_de && eu.push_ate);
   caixa(`<h3>Horário dos avisos</h3>
     <p class="meio-sub">Fora do horário, mensagem e menção não avisam no aparelho; quando ele abre, chega o resumo do que veio. Com horário, só de segunda a sexta, sem feriado. A perícia, a audiência e a tarefa com hora avisam na véspera às 8h, 2 horas antes e 30 minutos antes, também só dentro do horário.</p>
@@ -1195,13 +1196,20 @@ function horarioAvisos(){
       <label>Das <input type="time" id="zh-de" value="${hhmm(eu.push_de)||"08:00"}"${tem?"":" disabled"}></label>
       <label>às <input type="time" id="zh-ate" value="${hhmm(eu.push_ate)||"18:00"}"${tem?"":" disabled"}></label>
     </div>
+    <h3 class="secao">Aviso de tarefa no WhatsApp</h3>
+    <p class="meio-sub">O WhatsApp do escritório avisa a tarefa atribuída a você e a resposta à tarefa que você solicitou, em dia útil, das 8h às 19h.</p>
+    <div class="form-linha"><label>Meu celular <input type="tel" id="zh-fone" value="${esc(meu?fmtTelBR(meu.fone):"")}" placeholder="com DDD"></label>
+      <label><input type="checkbox" id="zh-avisa"${!meu||meu.ativo?" checked":""}> Avisar</label></div>
     <div class="form-linha" style="margin-top:10px"><button class="btn-sal" id="zh-ok" title="Salvar o horário dos avisos">Salvar</button></div>`);
   const b = id => document.getElementById(id);
   b("zh-livre").onchange = () => { b("zh-de").disabled = b("zh-ate").disabled = b("zh-livre").checked; };
   b("zh-ok").onclick = async () => {
     const livre = b("zh-livre").checked, de = b("zh-de").value, ate = b("zh-ate").value;
     if(!livre && !(de && ate && de < ate)) return aviso("O início precisa vir antes do fim", true);
-    try{ await api(`/rest/v1/rpc/push_meu_horario`,{method:"POST", body:JSON.stringify({p_de: livre?null:de, p_ate: livre?null:ate})}); }
+    const d = foneDigitos(b("zh-fone").value), novo = d ? {fone:d, ativo:b("zh-avisa").checked} : null;
+    if(d && d.length!==10 && d.length!==11) return aviso("Escreva o celular com DDD", true);
+    try{ await api(`/rest/v1/rpc/push_meu_horario`,{method:"POST", body:JSON.stringify({p_de: livre?null:de, p_ate: livre?null:ate})});
+      if(JSON.stringify(novo)!==JSON.stringify(meu)) await gravarFoneEquipe(eu.id)(novo); }
     catch(e){ return aviso("Não gravou: tente de novo"); }
     eu.push_de = livre ? null : de; eu.push_ate = livre ? null : ate;
     fecharCaixa(); pintarListaZap();
