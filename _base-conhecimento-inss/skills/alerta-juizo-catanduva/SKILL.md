@@ -30,7 +30,9 @@ O alerta tem até cinco linhas por assunto e entra fora da peça.
 > Antes de ajuizar: [providência, com quem a cumpre].
 > Em recurso ou no CRPS: [posição mais favorável, se houver].
 
-Sem lacuna, basta uma frase: "Catanduva: requisito de [assunto] atendido por [documento]". Não se dispara alerta de assunto alheio ao caso.
+Sem lacuna, basta uma frase: "Catanduva: requisito de [assunto] atendido por [documento]". Assunto fora do índice recebe "Catanduva: [assunto] sem registro no levantamento". Não se dispara alerta de assunto alheio ao caso.
+
+**Registro obrigatório na peça (Onda 234).** Em peça endereçada a Catanduva, os alertas se gravam no mapa `peca.controversia.md`, sob o título ALERTA DE CATANDUVA, antes da redação. O `md2docx.js` não gera o .docx sem esse bloco. A trava confere que o alerta foi feito, e não que o requisito esteja atendido: o requisito em aberto fica registrado, e o titular decide se ajuíza.
 
 ## Alerta principal: LTCAT
 
