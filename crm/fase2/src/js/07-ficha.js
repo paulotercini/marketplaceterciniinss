@@ -637,7 +637,7 @@ function renderParticulares(){
   document.getElementById("mtf-mais").onclick = async ()=>{ const l = await pedirLista(); if(l){ mtfLista = l; render(); document.getElementById("nt-titulo")?.focus(); } };
 }
 async function novaTarefa(){
-  const ti=document.getElementById("nt-titulo"), tx=ti.value.trim(); if(!tx) return;
+  const ti=document.getElementById("nt-titulo"), tx=ti.value.trim(); if(!tx){ ti.focus(); return aviso("Escreva a tarefa antes de adicionar"); }   // F1546 · o clique vazio não ficava sem resposta
   // "renovar OAB amanhã" / "ligar dia 15" -> data extraída do texto (estilo Todoist)
   const nat=dataNatural(tx); ti.value="";
   try{

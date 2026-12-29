@@ -4266,7 +4266,7 @@ html[data-tema="v10"] .dk-kpis{display:grid;grid-template-columns:repeat(4,minma
 html[data-tema="v10"] .dk-kpi,html[data-tema="v10"] .dk-mini{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:118px;padding:16px;
   background:var(--p-branco);border:1px solid var(--borda);border-radius:16px;font:inherit;color:var(--texto);text-align:left;cursor:pointer}
 html[data-tema="v10"] .dk-mini{min-height:112px}
-@media (hover:hover) and (pointer:fine){html[data-tema="v10"] .dk-kpi:hover,html[data-tema="v10"] button.dk-mini:hover{border-color:var(--azul)}}
+@media (hover:hover) and (pointer:fine){html[data-tema="v10"] button.dk-kpi:hover,html[data-tema="v10"] button.dk-mini:hover{border-color:var(--azul)}}
 html[data-tema="v10"] .dk-rot{font-size:12px;font-weight:600;color:var(--cinza)}
 html[data-tema="v10"] .dk-rot small{text-transform:none;letter-spacing:0;font-weight:500;color:var(--cinza-claro)}
 html[data-tema="v10"] .dk-num{font:500 30px/1.1 var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
@@ -9595,9 +9595,28 @@ async function api(caminho, opcoes={}, tentativa=0){
     throw e;
   }
   if(opcoes._camposFim) camposBase.set(opcoes._camposFim[0], opcoes._camposFim[1]);
+  if(opcoes.method && opcoes.method!=="GET" && /^\/rest\/v1\/(?!rpc\/zap_|historico_|zap_)/.test(caminho)) aposGravar();   // F1546
   const texto = await r.text();
   iaSemCredito(caminho, texto);
   return texto ? JSON.parse(texto) : null;
+}
+// F1546 · TODA GRAVAÇÃO ATUALIZA OS NÚMEROS DO MENU E A LISTA À VISTA (auditoria de 29.12.2026). Cada tela chamava
+// montarSidebar()/render() por conta própria, e as que esqueciam deixavam o contador e a lista com o valor velho até a
+// troca de tela (ex.: concluir a tarefa solta pelo painel). Depois de qualquer gravação, uma passada só, 400 ms depois
+// (quem gravou já atualizou o D): o menu se refaz e, sem ficha nem janela aberta e sem campo em edição na lista, a lista
+// se repinta na mesma rolagem. Com a ficha aberta, a ficha já repinta a lista ao lado (F1540). Vale para as listas que se
+// montam do D; WhatsApp, sugestões, agenda e configurações leem o banco e repintam sozinhos (repintar por cima perdia o que se fazia ali).
+const VISAO_DO_D = /^(fase:|meudia$|importante$|minhas$|particulares$|planejado$|clientes$|vendas$|insumos$|semtodo$|recebimentos$)/;
+let _aposGravarT = 0;
+function aposGravar(){
+  clearTimeout(_aposGravarT);
+  _aposGravarT = setTimeout(()=>{
+    try{ if(eu && typeof montarSidebar==="function") montarSidebar(); }catch(e){ console.warn("[após gravar] menu", e); }
+    if(clienteAberto || !VISAO_DO_D.test(visao) || (typeof modalAberto==="function" && modalAberto()) || typeof listaAoLado!=="function") return;
+    const a = document.activeElement;
+    if(a && a.closest && a.closest(".meio") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;   // quem está escrevendo não perde o campo
+    listaAoLado();
+  }, 400);
 }
 // F1219 · saldo da API da Anthropic esgotado (12.12.2026): a tela dizia "Nada encontrado"; agora avisa a causa
 const IA_SEM_CREDITO = "IA sem crédito: o saldo da API da Anthropic acabou. As funções de IA voltam após a recarga em console.anthropic.com.";
@@ -12010,6 +12029,7 @@ async function aplicarDecisaoNaEtapa(k, p){
 }
 function avisarDecisoesNaEtapa(feitos, tit = "Etapa atualizada pela decisão"){
   if(!feitos.length) return;
+  if(_desfazer) return setTimeout(()=>avisarDecisoesNaEtapa(feitos, tit), 3000);   // F1546 · a etapa automática espera: não toma o Desfazer de quem acabou de agir
   montarSidebar(); render(); if(clienteAberto) repintarFicha();
   const quem = feitos.length===1 ? `“${feitos[0].k.etapa}”` : `${feitos.length} casos`;
   avisoDesfazer(`${tit}: ${quem}`, async () => {
@@ -15305,7 +15325,7 @@ function pcliTarefa(el){
     <section class="pcl-cx"><h3>Lista</h3><div class="pcl-dias">${listasPessoais().map(l=>pil("lista", l, semEmoji(l), t.lista===l)).join("")}${pil("lista", "+", "Outra")}</div></section>` : ""}
     <section class="pcl-cx pa-sec"><h3>Anotações</h3>${pclEscrever("Escrever na tarefa", "Anotar", "", "tf-"+t.id)}
       <div class="pa-lista">${anHtml("tarefa-"+t.id, ()=>anDeLista(notas), {casos:[], dias:AN_DIAS, vazio:"Sem anotação.", grava:(txt, ref)=>anotar(txt, ref)})}</div></section>
-    ${minha ? `<button type="button" class="pa-lk mtf-exc" data-pc="excluir" title="Excluir a tarefa">Excluir</button>` : ""}`;
+    ${minha ? `<button type="button" class="pa-lk" data-pc="renomear" title="Mudar o texto da tarefa">Editar</button><button type="button" class="pa-lk mtf-exc" data-pc="excluir" title="Excluir a tarefa">Excluir</button>` : ""}`;
   Object.assign(p, {_it:it, _el:el});
   // F1484 · grava a mudança, repinta e oferece o Desfazer
   const mudar = async (c, msg) => { const antes = Object.fromEntries(Object.keys(c).map(x=>[x, t[x]??null]));
@@ -15320,6 +15340,8 @@ function pcliTarefa(el){
     if(a==="ficha"){ fecharPainelCli(); return abrirFicha(cliT ? cliT.id : t.cliente_id); }
     if(a==="concluir") return pcliConcluir(p);   // F1484 · o botão existia sem ação
     if(a==="reabrir") return mudar({concluida:false, concluida_em:null}, "Reaberta");
+    if(a==="renomear"){ const v = (((await pedirPc("Editar a tarefa", `<label>Texto <input type="text" data-pcm="t" required value="${esc(t.titulo||"")}"></label>`, "Gravar"))||{}).t||"").trim();   // F1546 · a tarefa pessoal só tinha Excluir
+      if(!v || v===t.titulo) return; return mudar({titulo:v}, "Tarefa alterada"); }
     if(a==="repetir"){ const un = b.dataset.val; if(un===(rep.un||"")) return;
       if(!un) return mudar({repetir:null}, "Não repete mais");
       const d = t.prazo || (un==="u" ? proxDiaUtil(hoje()) : hoje());
@@ -19006,7 +19028,7 @@ function itensAgendaTodos(){
     const cli=D.cliPorId.get(t.cliente_id||(k&&k.cliente_id))||null;
     // F236 · a tarefa solta é de quem ela nomeia; sem nome, de quem responde pelo caso (ou pelo
     // cliente); só a tarefa sem caso nem cliente continua sendo de todos
-    por({data:t.prazo, k, cli, t, resumo:t.titulo, ...(k && !t.virtual ? {selo:"Tarefa"} : {})}, t.particular_de ? [t.particular_de] : k ? donosDoCaso(k) : cli ? donosDoCliente(cli.id) : null);
+    por({data:t.prazo, k, cli, t, resumo:t.titulo, ...(!t.virtual ? {selo:"Tarefa"} : {})}, t.particular_de ? [t.particular_de] : k ? donosDoCaso(k) : cli ? donosDoCliente(cli.id) : null);
   });
   // F236 · o honorário vencido vai a quem cobra: o advogado do caso da parcela (ou do cliente). O de
   // caso encerrado fica no 💰 Recebimentos, para a lista do dia não virar o arquivo morto
@@ -20309,7 +20331,7 @@ function renderParticulares(){
   document.getElementById("mtf-mais").onclick = async ()=>{ const l = await pedirLista(); if(l){ mtfLista = l; render(); document.getElementById("nt-titulo")?.focus(); } };
 }
 async function novaTarefa(){
-  const ti=document.getElementById("nt-titulo"), tx=ti.value.trim(); if(!tx) return;
+  const ti=document.getElementById("nt-titulo"), tx=ti.value.trim(); if(!tx){ ti.focus(); return aviso("Escreva a tarefa antes de adicionar"); }   // F1546 · o clique vazio não ficava sem resposta
   // "renovar OAB amanhã" / "ligar dia 15" -> data extraída do texto (estilo Todoist)
   const nat=dataNatural(tx); ti.value="";
   try{
@@ -22049,6 +22071,7 @@ function renderVendas(){
           <div class="meta">${l.beneficio_interesse?`<span class="chip ben">${esc(l.beneficio_interesse)}</span>`:""}
             ${l.origem?`<span class="chip neutro">${esc(l.origem)}</span>`:""}
             ${l.ultimo_contato?`<span class="chip per" title="quem chega pelo SMBot vem sem o texto: a conversa se lê no painel deles">${quandoFalou(l.ultimo_contato)}${l.contatos>1?` · ${l.contatos}×`:""}</span>`:""}</div>
+          <div class="acao"><button class="btn-mini" onclick="editarLead('${l.id}')" title="Editar o prospecto">Editar</button></div>
           ${l.telefone?`<div class="acao"><a class="btn-mini" target="_blank" rel="noopener" style="text-decoration:none" href="https://wa.me/55${l.telefone.replace(/\D/g,"")}">chamar</a></div>`:""}
           ${e==="fechado"&&!l.cliente_id?`<div class="acao"><button class="btn-mini" onclick="leadParaCliente('${l.id}')" title="→ virar cliente"><span aria-hidden="true">→ Cadastrar</span><span class="sr-only">→ virar cliente</span></button></div>`:""}
           ${e==="fechado"&&l.cliente_id?`<div class="acao"><button class="btn-mini" onclick="abrirFicha('${l.cliente_id}')" title="ficha do cliente"><span aria-hidden="true">Ficha</span><span class="sr-only">ficha do cliente</span></button></div>`:""}
@@ -22074,9 +22097,22 @@ function renderVendas(){
     };
   });
 }
+// F1546 · o prospecto entrava e não se corrigia: nome, telefone e benefício se editam, com Desfazer; sai da lista pela coluna Perdido
+async function editarLead(id){
+  const l = D.leads.find(x=>x.id===id); if(!l) return;
+  const v = await pedirPc("Editar o prospecto", `<label>Nome <input type="text" data-pcm="nome" required value="${esc(l.nome||"")}"></label>
+    <label>Telefone <input type="tel" data-pcm="telefone" value="${esc(l.telefone||"")}"></label>
+    <label>Benefício de interesse <input type="text" data-pcm="beneficio_interesse" value="${esc(l.beneficio_interesse||"")}"></label>`, "Gravar");
+  if(!v) return; if(!(v.nome||"").trim()) return aviso("O nome não pode ficar vazio");
+  const novo = {nome:v.nome.trim(), telefone:(v.telefone||"").trim()||null, beneficio_interesse:(v.beneficio_interesse||"").trim()||null};
+  const antes = {nome:l.nome, telefone:l.telefone||null, beneficio_interesse:l.beneficio_interesse||null};
+  const grava = async c => { await api(`/rest/v1/leads?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(c)}); Object.assign(l, c); renderVendas(); };
+  try{ await grava(novo); }catch(e){ return aviso("Não gravou: tente de novo"); }
+  avisoDesfazer("Prospecto alterado", ()=>grava(antes));
+}
 async function novoLead(){
   const nome=document.getElementById("nl-nome").value.trim();
-  if(!nome) return;
+  if(!nome){ document.getElementById("nl-nome").focus(); return aviso("Escreva o nome do contato antes de adicionar"); }   // F1546
   const [l]=await api(`/rest/v1/leads`,{method:"POST",headers:{Prefer:"return=representation"},
     body:JSON.stringify({nome, telefone:document.getElementById("nl-tel").value.trim()||null,
       beneficio_interesse:document.getElementById("nl-ben").value.trim()||null,
@@ -27597,9 +27633,11 @@ function variacao(atual, antes){
   return `<span class="dk-var ${p>0?"sobe":p<0?"desce":""}">${p>0?"+":""}${p}% sobre ${rotMes(mesesAtras(1))}</span>`;
 }
 function cartaoKpi(rot, valor, sub, trilha, ir, tom){
-  return `<button class="dk-kpi dk-entra${tom?" "+tom:""}" data-ir="${ir}" title="abrir a lista">
+  // F1546 · cartão sem lista de destino não se passa por botão (o "Concessões no mês" dizia "abrir a lista" e não abria nada)
+  const tag = ir ? "button" : "div";
+  return `<${tag} class="dk-kpi dk-entra${tom?" "+tom:""}"${ir ? ` data-ir="${ir}" title="abrir a lista"` : ""}>
     <span class="dk-rot">${rot}</span><b class="dk-num">${valor}</b>
-    <span class="dk-kpi-pe">${sub}${trilha}</span></button>`;
+    <span class="dk-kpi-pe">${sub}${trilha}</span></${tag}>`;
 }
 function blocoKpis(m){
   return cartaoKpi("Prazos vencidos", m.kpi.vencidos, `<span class="dk-var">${m.kpi.vencFatal} ${m.kpi.vencFatal===1?"prazo fatal":"prazos fatais"}</span>`, "", "planejado", m.kpi.vencidos?"dk-alerta":"")
@@ -59270,7 +59308,20 @@ function lbFormHtml(casoId){
     <div class="form-linha">
       <button onclick="lbSalvarMotivo('${casoId}')" title="Salvar motivo">Salvar<span class="sr-only"> motivo</span></button>
       <button class="btn-mini" onclick="lbMotivoEdit=null;lbRender('${casoId}')">limpar</button>
-    </div></div>`;
+    </div>${(D.frases||[]).length ? `
+    <strong style="font-size:13px;display:block;margin-top:8px">Frases prontas da equipe</strong>
+    ${D.frases.map(f=>`<div class="form-linha" style="align-items:center;font-size:13px"><span style="flex:1">${esc(f.texto)}</span>
+      <button class="btn-mini" onclick="excluirFrase('${f.id}','${casoId}')" title="Excluir a frase pronta">Excluir</button></div>`).join("")}` : ""}</div>`;
+}
+// F1546 · a frase pronta criada pelo "+ nova frase" tinha como entrar e não tinha como sair (auditoria de 29.12.2026)
+async function excluirFrase(id, casoId){
+  const f = (D.frases||[]).find(x=>x.id===id); if(!f) return;
+  try{ await api(`/rest/v1/frases_prontas?id=eq.${id}`,{method:"DELETE"}); }catch(e){ return aviso("Não foi possível excluir a frase. Tente de novo."); }
+  D.frases = D.frases.filter(x=>x.id!==id); lbRender(casoId);
+  avisoDesfazer("Frase excluída", async()=>{
+    const [n] = await api(`/rest/v1/frases_prontas`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify({texto:f.texto, categoria:f.categoria||null})}).catch(()=>[]) || [];
+    if(n){ D.frases.push(n); D.frases.sort((a,b)=>a.texto<b.texto?-1:1); } lbRender(casoId); });
 }
 function lbCarregarForm(id){
   const m=lbMotivos().find(x=>x.id===id); if(!m) return;
@@ -73914,7 +73965,7 @@ async function renderInsumos(primeira=true){
   if(primeira){ await insRecarregar(); if(visao==="insumos" && !document.querySelector("#modal .adr-modal")) renderInsumos(false); }
 }
 async function insIncluir(){
-  const tx = (document.getElementById("ins-novo")||{}).value?.trim(); if(!tx) return;
+  const tx = (document.getElementById("ins-novo")||{}).value?.trim(); if(!tx){ document.getElementById("ins-novo")?.focus(); return aviso("Escreva o item que está faltando"); }   // F1546
   const ja = insAtivos().find(i=>dsa(i.nome)===dsa(tx));
   insBusca = "";
   if(ja){ if(!insFalta(ja)) await insMarcarFalta(ja.id, ja.responsavel_id || insQuem); else { aviso(`${ja.nome} já está em falta`); renderInsumos(false); } return; }
