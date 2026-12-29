@@ -1,6 +1,6 @@
 ---
 name: base-rito-ordinario-trf
-description: "Rito ordinário previdenciário em Vara Federal comum, apelação ao TRF, reexame necessário, recursos especial e extraordinário, repercussão geral e repetitivos. Use SEMPRE que mencionar rito ordinário previdenciário, ação ordinária INSS, Vara Federal comum, apelação TRF, reexame necessário art. 496 CPC, Súmula 490 STJ, valor da causa superior a 60 SM, recurso especial, recurso extraordinário, repercussão geral, recurso repetitivo art. 1.036 CPC, embargos de divergência, agravo interno, agravo de instrumento, ação rescisória, tutela provisória, acordo judicial, sentença TRF3, TRF4, apelação 1.009 CPC, prequestionamento, fundamentação vinculante, Tema STF STJ. Cruza com peticao-previdenciaria, revisao-peticao, precedentes-previdenciarios, base-cumprimento-sentenca-rpv-precatorio e execucao-cumprimento-previdenciario."
+description: "Rito ordinário previdenciário em Vara Federal comum, apelação ao TRF, reexame necessário, recursos especial e extraordinário, repercussão geral e repetitivos. Use SEMPRE que mencionar rito ordinário previdenciário, ação ordinária INSS, Vara Federal comum, apelação TRF, reexame necessário art. 496 CPC, Súmula 490 STJ, valor da causa superior a 60 SM, recurso especial, recurso extraordinário, repercussão geral, recurso repetitivo art. 1.036 CPC, embargos de divergência, agravo interno, agravo de instrumento, ação rescisória, tutela provisória, acordo judicial, sentença TRF3, TRF4, apelação 1.009 CPC, prequestionamento, fundamentação vinculante, Tema STF STJ."
 ---
 
 # Rito Ordinário Previdenciário em Vara Federal
@@ -103,7 +103,7 @@ Quinto, prequestionamento para recursos superiores.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -164,3 +164,9 @@ JEF está em `base-jef-previdenciario` e `base-recursos-jef`. CRPS está em `bas
 ## Juízo de Catanduva (Onda 179)
 
 O perfil da 1ª Vara Federal de Catanduva, com relatório completo, julgamento antecipado, análise do PPP período a período e fecho "Custas ex lege. PRI.", está na skill `base-juizo-catanduva`, e o esqueleto completo da sentença em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`.
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

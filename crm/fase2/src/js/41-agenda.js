@@ -532,6 +532,7 @@ function quadroEspera(dia){
     return `<div class="aq-esp-it${s?" cabe":""}${venc?" venc":""}"><span class="aq-esp-o">${i+1}</span>
       <span><b>${esc(e.nome)}</b>${e.telefone?` · ${esc(fmtTelBR(e.telefone))}`:""}<small>${esc(desc)}</small><small>${esc(extra)}${e.obs?` · ${esc(e.obs)}`:""}</small></span>
       <span class="aq-esp-bts">${o?`<span class="aq-esp-pill of">em oferta</span>`:s?`<span class="aq-esp-pill">cabe às ${hmTxt(s.inicio)}</span>`:venc?`<span class="aq-esp-pill of">vencida</span>`:""}${bts}
+        <button class="btn-mini" onclick="editarNaLista('agenda_espera','${e.id}')" aria-label="Editar ${esc(e.nome)}">Editar</button>
         <button class="btn-mini" onclick="retirarEspera('${e.id}')" title="tirar ${esc(e.nome)} da lista de espera" aria-label="Retirar ${esc(e.nome)} da lista">✕</button></span></div>`;
   };
   return `<section class="aq-esp" aria-label="Lista de espera"><div class="aq-esp-cab"><h4>Lista de espera · ${l.length}</h4>
@@ -608,11 +609,6 @@ async function recusouEspera(id){
   if(o) agq.liberada = {id:o.eventoId, data:o.data};   // o horário passa ao próximo da lista
   if(visao==="agendaq") pintarAgenda();
 }
-async function retirarEspera(id){
-  const e = (agq.espera||[]).find(x=>x.id===id); if(!e) return;
-  if(!await confirmar(`Tirar ${e.nome} da lista de espera?`)) return;
-  try{ await mudarEspera(id, {estado:"retirado"}); aviso("Retirado da lista", false); }catch(err){ aviso(msgErro(err)); }
-}
 // F1061 · LISTA "ATENDIMENTO 2027" (pedido do Paulo, 04.12.2026): a agenda de 2027 continua fechada; quem precisa de
 // atendimento apenas em 2027 entra aqui, e no início de 2027 o escritório entra em contato para agendar.
 const EST2027 = {aguardando:"aguarda contato", contatado:"contatado", agendado:"agendado"};
@@ -629,6 +625,7 @@ function quadro2027(){
         ${e.telefone?`<button class="btn-mini" onclick="zapDoNumero('${esc(e.telefone)}')" title="abrir a conversa de ${esc(e.nome)} no WhatsApp">WhatsApp</button>`:""}
         ${e.estado==="aguardando"?`<button class="btn-mini" onclick="mudar2027('${e.id}','contatado')" title="o escritório já entrou em contato">Contatado</button>`:""}
         ${e.estado!=="agendado"?`<button class="btn-mini" onclick="mudar2027('${e.id}','agendado')" title="o atendimento já foi agendado">Agendado</button>`:""}
+        <button class="btn-mini" onclick="editarNaLista('agenda_2027','${e.id}')" aria-label="Editar ${esc(e.nome)}">Editar</button>
         <button class="btn-mini" onclick="mudar2027('${e.id}','retirado')" title="tirar ${esc(e.nome)} da lista" aria-label="Retirar ${esc(e.nome)} da lista">✕</button></span></div>`;
   return `<section class="aq-esp" aria-label="Atendimento 2027"><div class="aq-esp-cab"><h4>Atendimento 2027 · ${falta} aguardam contato</h4>
     <button class="btn-rap" onclick="incluir2027()" title="incluir quem precisa de atendimento apenas em 2027">Incluir<span class="sr-only"> na lista Atendimento 2027</span></button></div>
@@ -651,13 +648,6 @@ function incluir2027(){
     fecharCaixa(); aviso(`${nome} entrou na lista Atendimento 2027`, false);
     await carregar2027(); if(visao==="agendaq") pintarAgenda();
   };
-}
-async function mudar2027(id, estado){
-  const e = (agq.l2027||[]).find(x=>x.id===id); if(!e) return;
-  if(estado==="retirado" && !await confirmar(`Tirar ${e.nome} da lista Atendimento 2027?`)) return;
-  try{ await api(`/rest/v1/agenda_2027?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify({estado, atualizado_em:new Date().toISOString()})}); }
-  catch(err){ return aviso(msgErro(err)); }
-  await carregar2027(); if(visao==="agendaq") pintarAgenda();
 }
 function agendarNaVaga(dia, eventoId){
   const s = vagasDoDia(dia).find(x=>x.eventoId===eventoId); if(!s) return;
@@ -904,8 +894,8 @@ function editarEventoAgenda(ev){
     if(nome.length<3) return aviso("Informe o nome do cliente.");
     try{ await agendaApi("editar", {eventId:ev.id, nome, telefone:tel}); }
     catch(e){ return aviso(e.codigo==="ACAO_INVALIDA" ? "O Apps Script da agenda ainda está na versão antiga: implante a F250e para poder editar." : e.message); }
-    fecharCaixa(); aviso("Atendimento atualizado", false);
-    await carregarAgenda(); montarSidebar(); if(visao==="agendaq") pintarAgenda();
+    fecharCaixa(); await agRecarrega();
+    avisoDesfazer("Atendimento atualizado", async ()=>{ try{ await agendaApi("editar", {eventId:ev.id, nome:nomeDoEvento(ev), telefone:String(ev.telefone||"").replace(/\D/g,"")}); }catch(e){ return aviso(e.message); } await agRecarrega(); });
   };
   // F253 · o cursor vai ao nome só se ninguém já começou a digitar em outro campo da janela
   setTimeout(()=>{ const i = document.getElementById("aq-ed-nome"), a = document.activeElement; if(i && !(a && a.matches && a.matches("input,textarea,select"))){ i.focus(); i.select(); } }, 30);
@@ -922,7 +912,25 @@ function clienteDoEvento(ev){
   const porTel = ev.telefone ? clientesDoTelefone(ev.telefone) : [];
   return porTel.length===1 ? porTel[0] : null;
 }
+const agRecarrega = async () => { await carregarAgenda(); if(agq.prof!=="paulo") await carregarAgenda("paulo"); montarSidebar(); if(visao==="agendaq") pintarAgenda(); };
+// F1549 · Desfazer do cancelar e do remarcar: o atendimento volta ao horário de antes, na mesma vaga se ele nasceu de uma
+function desfazAtendimento(ev, novoId, c, marca){
+  return async () => {
+    const e = [agq.disp, ...Object.values(agq.cache)].filter(Boolean).flatMap(r=>r.dias||[]).flatMap(d=>d.eventos||[]).find(x=>x.id===ev.id);
+    const vaga = !!(e && e.vaga), dado = {profissional:ev.profissional, data:ev.data, inicio:ev.inicio, eventoId:vaga ? ev.id : "", foraDaVaga:!vaga};
+    try{
+      const r = await (novoId ? agendaApi("remarcar", {...dado, eventId:novoId})
+        : agendaApi("agendar", {...dado, tipo:ev.tipo, nome:nomeDoEvento(ev), telefone:ev.telefone||"", clienteId:(c||{}).id||ev.clienteId||"", modalidade:ev.modalidade, orientacoesConfirmadas:true}));
+      if(ev.confirmado) await agendaApi("confirmar", {eventId:r.evento.id});
+      if(agq.liberada && agq.liberada.id===ev.id) agq.liberada = null;
+      if(c) await registrarAgendaNoCliente(c, `Atendimento com ${nomeProf(ev.profissional)} mantido em ${dataBR(ev.data)} às ${hmTxt(ev.inicio)} (${ev.tipo}): ${novoId ? "remarcação" : "cancelamento"} ${novoId ? "desfeita" : "desfeito"}, por ${(eu.nome||"").split(" ")[0]}.`, marca ? {...marca, eventId:r.evento.id} : null);
+    }catch(x){ return aviso(x.message); }
+    if(document.querySelector("#modal .aq-fluxo")) fecharCaixa();
+    await agRecarrega();
+  };
+}
 async function acaoEventoAgenda(acao, ev){
+  let volta = null;
   try{
     if(acao==="confirmar"){ await agendaApi("confirmar",{eventId:ev.id}); aviso("Atendimento confirmado", false); }
     else if(acao==="cancelar"){
@@ -931,8 +939,8 @@ async function acaoEventoAgenda(acao, ev){
       agq.liberada = {id:ev.id, data:ev.data};   // F456 · a vaga volta e é oferecida à lista de espera
       registrarLiberada(ev);
       const c = clienteDoEvento(ev);
+      volta = desfazAtendimento(ev, null, c, c && (c.campos||{}).agenda_quarta);
       if(c) await registrarAgendaNoCliente(c, `Atendimento presencial com ${nomeProf(ev.profissional)} de ${dataBR(ev.data)} às ${hmTxt(ev.inicio)} (${ev.tipo}) cancelado, por ${(eu.nome||"").split(" ")[0]}.`, null);
-      aviso("Atendimento cancelado", false);
     }
     else if(acao==="remarcar"){ return abrirFluxoAgenda({remarcar:ev}); }
     else if(acao==="editar"){ return editarEventoAgenda(ev); }
@@ -944,7 +952,8 @@ async function acaoEventoAgenda(acao, ev){
     else if(acao==="abrir"){ const c = clienteDoEvento(ev); return c ? abrirFicha(c.id) : aviso("Não achei este cliente no CRM pelo nome do evento."); }
     else if(acao==="whats"){ try{ await navigator.clipboard.writeText(msgAgendaWhats(ev.nome, ev.data, ev.inicio, ev.tipo, ev.profissional, ev.modalidade)); }catch(e){} aviso("Mensagem copiada", false); return; }
   }catch(e){ aviso(e.message); }
-  await carregarAgenda(); if(agq.prof!=="paulo") await carregarAgenda("paulo"); montarSidebar(); if(visao==="agendaq") pintarAgenda();
+  await agRecarrega();
+  if(volta) avisoDesfazer("Atendimento cancelado", volta);
 }
 // F1431 · cada advogado abre e fecha a própria agenda; o administrador, as três (decisão do Paulo, 24.12.2026)
 function agDono(){ const r = agq.disp || agq.cache.paulo || {}, admin = r.papel==="admin", meu = r.meu || null;
@@ -1133,27 +1142,30 @@ function abrirVagasAgenda(prof){
   const depois = async () => { delete agq.cache[prof]; await carregarAgenda(prof).catch(()=>{}); if(prof===agq.prof) agq.disp = agq.cache[prof];
     montarSidebar(); if(visao==="agendaq") pintarAgenda(); };
   const rodar = async (acao, dados, msg, volta) => { try{ const x = await agendaApi(acao, dados); fecharCaixa(); await depois();
-      const t = msg(x); if(volta) avisoDesfazer(t, async ()=>{ try{ await agendaApi(volta[0], volta[1](x)); await depois(); aviso("Desfeito", false); }catch(e){ aviso(e.message); } }); else aviso(t, false); }
+      const t = msg(x), passos = volta ? volta(x) : [];   // F1549 · sem nada mudado não há o que desfazer
+      if(passos.length) avisoDesfazer(t, async ()=>{ try{ for(const [a, d] of passos) await agendaApi(a, d); await depois(); aviso("Desfeito", false); }catch(e){ aviso(e.message); } }); else aviso(t, false); }
     catch(e){ aviso(e.message); } };
   document.querySelectorAll("[data-vgprof]").forEach(b=>b.onclick=()=>abrirVagasAgenda(b.dataset.vgprof));
   document.getElementById("vg-abrir").onclick = () => { const p = per(), horarios = (document.getElementById("vg-hs").value.match(/\d{1,2}[:h]\d{2}/g)||[]).map(h=>h.replace("h",":").padStart(5,"0"));
     if(!horarios.length) return aviso("Informe os horários, como 09:00, 09:45");
     rodar("abrirVagas", {...p, tipo:document.getElementById("vg-tipo").value, horarios},
-      x => `${x.criadas} vaga(s) aberta(s)${x.ocupadas?`; ${x.ocupadas} horário(s) já ocupado(s)`:""}${x.bloqueadas?`; ${x.bloqueadas} em dia bloqueado`:""}`,
-      ["fecharVagas", x => ({...p, ids:x.ids})]); };
+      x => `${x.criadas ? `${x.criadas} vaga(s) aberta(s)` : `Nenhuma vaga aberta: confira se ${nomeProf(prof)} atende nesse período`}${x.ocupadas?`; ${x.ocupadas} horário(s) já ocupado(s)`:""}${x.bloqueadas?`; ${x.bloqueadas} em dia bloqueado`:""}`,
+      x => x.criadas ? [["fecharVagas", {...p, ids:x.ids}]] : []); };
   document.getElementById("vg-fechar").onclick = async () => { const p = per();
     if(!await confirmar(`Retirar as vagas livres de ${nomeProf(prof)} de ${dataBR(p.de)} a ${dataBR(p.ate)}? Os atendimentos marcados continuam.`)) return;
-    rodar("fecharVagas", p, x => `${x.fechadas} vaga(s) retirada(s)`, ["abrirVagas", x => ({profissional:prof, vagas:x.vagas})]); };
+    rodar("fecharVagas", p, x => x.fechadas ? `${x.fechadas} vaga(s) retirada(s)` : "Não há vaga livre no período", x => x.fechadas ? [["abrirVagas", {profissional:prof, vagas:x.vagas}]] : []); };
   document.getElementById("vg-bloq").onclick = async () => { const p = {...per(), motivo:document.getElementById("vg-mot").value};
     if(!await confirmar(`Fechar a agenda de ${nomeProf(prof)} de ${dataBR(p.de)} a ${dataBR(p.ate)} (${p.motivo})?`)) return;
     await rodar("bloquearPeriodo", p, x => { if((x.afetados||[]).length) setTimeout(()=>afetadosAgenda(x.afetados, prof), 0);
-        return `${x.bloqueados.length} dia(s) fechado(s)${x.atendimentos?`. Há ${x.atendimentos} atendimento(s) marcado(s) nesses dias`:""}`; },
-      ["desbloquearPeriodo", x => ({profissional:prof, datas:x.bloqueados})]); };
-  document.getElementById("vg-desbloq").onclick = () => rodar("desbloquearPeriodo", per(), () => "Período reaberto");
+        return `${x.bloqueados.length ? `${x.bloqueados.length} dia(s) fechado(s)` : `Nenhum dia fechado: ${nomeProf(prof)} não atende nesse período`}${x.atendimentos?`. Há ${x.atendimentos} atendimento(s) marcado(s) nesses dias`:""}`; },
+      x => x.bloqueados.length ? [["desbloquearPeriodo", {profissional:prof, datas:x.bloqueados}]] : []); };
+  document.getElementById("vg-desbloq").onclick = () => { const p = per(), fec = (aj.folgas||[]).filter(d=>d>=p.de && d<=p.ate);
+    rodar("desbloquearPeriodo", p, () => fec.length ? `${fec.length} dia(s) reaberto(s)` : "Não há dia fechado no período",
+      () => fec.map(d=>["bloquearPeriodo", {profissional:prof, de:d, ate:d, motivo:(aj.motivos||{})[d]||""}])); };
   const rb = document.getElementById("vg-reabrir");
   if(rb) rb.onclick = () => { const d = document.getElementById("vg-reabre").value;
     rodar("reabrir", {profissional:prof, data:d}, () => d ? `Agenda de ${nomeProf(prof)} reaberta a partir de ${dataBR(d)}` : `Agenda de ${nomeProf(prof)} sem data de reabertura`,
-      ["reabrir", x => ({profissional:prof, data:x.antes||""})]); };
+      x => [["reabrir", {profissional:prof, data:x.antes||""}]]); };
 }
 // F1431 · o atendimento marcado no período fechado nunca sai: o advogado escolhe Manter ou Remarcar, um a um
 function afetadosAgenda(lista, prof){
@@ -1359,16 +1371,18 @@ function pintarFluxo(){
     const lista = ((dispP||agq.disp||{}).profissionais) || [];
     const dias = (dispP&&dispP.dias||[]).filter(d=>!d.bloqueado);
     // dia sem vaga (hoje depois do expediente, ou lotado) não serve de ponto de
+    // F1549 · a remarcação conserva o tipo: a vaga do outro tipo era recusada como "acabou de ser preenchida"
+    const livresAqui = d => livresDoDia(d, f.tipo).filter(s=>!f.remarcar || !s.vaga || s.tipoFixo===false || s.tipo===f.remarcar.tipo);
     // partida: o fluxo abre no primeiro dia que tem horário livre
-    if(!f.livre && dias.length && (!f.data || !dias.some(d=>d.data===f.data && livresDoDia(d, f.tipo).length)))
-      f.data = (dias.find(d=>livresDoDia(d, f.tipo).length)||dias[0]||{}).data;
+    if(!f.livre && dias.length && (!f.data || !dias.some(d=>d.data===f.data && livresAqui(d).length)))
+      f.data = (dias.find(d=>livresAqui(d).length)||dias[0]||{}).data;
     const dia = dias.find(d=>d.data===f.data);
-    const livres = dia ? livresDoDia(dia, f.tipo) : [], soVagas = livres.some(s=>s.vaga);
+    const livres = dia ? livresAqui(dia) : [], soVagas = livres.some(s=>s.vaga);
     const grupo = (tit, l) => l.length ? `<h4>${tit}</h4><div class="aq-horarios">${l.map(s=>`<button class="${s.inicio===f.inicio&&(!s.vaga||s.eventoId===f.eventoId)?"on":""}${f.sugerir&&s.inicio===f.sugerir.depoisDe?" sugerido":""}" data-aqhora="${s.inicio}"${s.vaga?` data-aqvev="${esc(s.eventoId)}"${s.tipoFixo===false?"":` data-aqtipo="${s.tipo}"`}`:""}>${s.inicio}${s.vaga?` <small>${rotVaga(s)}</small>`:""}</button>`).join("")}</div>` : "";
     corpo = `<h3>${f.remarcar?"Novo horário para "+esc(f.nome):"Escolha o horário"} <span class="aq-tipo">${f.tipo} · ${f.tipo==="001"?45:30} minutos</span></h3>
       <div class="aq-profsel" role="group" aria-label="Com quem">${lista.map(x=>`<button class="${f.prof===x.id?"on":""}" data-aqfprof="${x.id}" ${f.remarcar?"disabled":""}><i class="aq-bola p-${x.id}"></i>${esc(x.nome)}</button>`).join("")}</div>
       ${!dispP?`<p class="meio-sub">carregando a agenda de ${esc(nomeProf(f.prof))}…</p>`:""}
-      <div class="aq-diasel">${dias.map(d=>`<button class="${d.data===f.data?"on":""}" data-aqdata="${d.data}" ${livresDoDia(d, f.tipo).length?"":"disabled"}>${siglaData(d.data)}<small>${(n=>`${n} livre${n===1?"":"s"}`)(livresDoDia(d, f.tipo).length)}</small></button>`).join("")}</div>
+      <div class="aq-diasel">${dias.map(d=>`<button class="${d.data===f.data?"on":""}" data-aqdata="${d.data}" ${livresAqui(d).length?"":"disabled"}>${siglaData(d.data)}<small>${(n=>`${n} livre${n===1?"":"s"}`)(livresAqui(d).length)}</small></button>`).join("")}</div>
       ${soVagas ? grupo("Vagas livres no Google Agenda", livres) : grupo("Horários recomendados", livres.filter(s=>s.encaixado && !s.reserva))}
       ${soVagas ? "" : grupo("Outros horários", livres.filter(s=>!s.encaixado && !s.reserva))}
       ${grupo("Encaixe urgente", livres.filter(s=>s.reserva))}
@@ -1470,7 +1484,7 @@ function ligarFluxo(){
   on("aq-segunda", ()=>{ const e=f.feito; fecharCaixa(); abrirFluxoAgenda({data:e.data, prof:f.prof, sugerir:{depoisDe:e.fim}}); });
 }
 async function gravarFluxo(){
-  const f = fluxo, bt = document.getElementById(f.remarcar?"aq-seg5":"aq-gravar");
+  const f = fluxo, bt = document.getElementById(f.remarcar?"aq-seg5":"aq-gravar"); let volta = null;
   if(bt){ bt.disabled = true; bt.textContent = "Gravando…"; }
   try{
     let r;
@@ -1497,6 +1511,7 @@ async function gravarFluxo(){
       if(o.length) o[o.length-1] = {...o[o.length-1], resposta:"aceitou", resp_em:new Date().toISOString()};
       await mudarEspera(f.espera, {estado:"agendado", ofertas:o}).catch(()=>{}); }
     const c = f.cli || f.preCli || clienteDoEvento(ev);
+    if(f.remarcar) volta = desfazAtendimento(f.remarcar, ev.id, c, c && (c.campos||{}).agenda_quarta);
     if(c) await registrarAgendaNoCliente(c, `Atendimento ${(ev.modalidade||f.mod)==="remoto"?"por vídeo":"presencial"} com ${nomeProf(f.prof)} ${f.remarcar?"remarcado para":"agendado para"} ${dataBR(ev.data)} às ${hmTxt(ev.inicio)} (${f.tipo}), por ${(eu.nome||"").split(" ")[0]}.`,
       {eventId:ev.id, data:ev.data, inicio:ev.inicio, tipo:f.tipo, profissional:f.prof});
     if(agq.prof===f.prof) agq.sel = ev.data;
@@ -1510,6 +1525,7 @@ async function gravarFluxo(){
   pintarFluxo();
   await carregarAgenda(f.prof); if(f.prof!==agq.prof) await carregarAgenda(); if(f.prof!=="paulo") await carregarAgenda("paulo");
   montarSidebar(); if(visao==="agendaq") pintarAgenda();
+  if(volta) avisoDesfazer("Atendimento remarcado", volta);
   juntarCompleta(); if(zag.desde) zagBuscar(zag.desde); else pintarAgendaZap();
 }
 

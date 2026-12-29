@@ -1,6 +1,6 @@
 ---
 name: base-ms-competencia-autoridade-coatora-inss-crps
-description: "Competência territorial, material e autoridade coatora em mandado de segurança previdenciário contra INSS, CEAB, CEAB-DJ, gerência executiva e CRPS (JR, CAJ, Conselho Pleno). Use SEMPRE que mencionar autoridade coatora INSS, CEAB, Central de Análise de Benefícios, gerente executivo INSS, CRPS autoridade coatora, Junta de Recursos autoridade coatora, Câmara de Julgamento autoridade coatora, Conselho Pleno autoridade coatora, sede funcional, foro do domicílio do impetrante, competência em MS previdenciário, art. 109 §2º CF, Tema 374 STF, Vara Federal Cível, Vara Previdenciária, deslocamento de competência, ato complexo. Cruza com mandado-seguranca-previdenciario, ms-competencia-autoridade-coatora, peticao-previdenciaria e base-ms-cabimento-direito-liquido-certo."
+description: "Competência territorial, material e autoridade coatora em mandado de segurança previdenciário contra INSS, CEAB, CEAB-DJ, gerência executiva e CRPS (JR, CAJ, Conselho Pleno). Use SEMPRE que mencionar autoridade coatora INSS, CEAB, Central de Análise de Benefícios, gerente executivo INSS, CRPS autoridade coatora, Junta de Recursos autoridade coatora, Câmara de Julgamento autoridade coatora, Conselho Pleno autoridade coatora, sede funcional, foro do domicílio do impetrante, competência em MS previdenciário, art. 109 §2º CF, Tema 374 STF, Vara Federal Cível, Vara Previdenciária, deslocamento de competência, ato complexo."
 ---
 
 # Competência e Autoridade Coatora em MS Previdenciário
@@ -39,7 +39,7 @@ Enunciado real: a existência de vara privativa, instituída por lei estadual, n
 
 Primeiro, art. 109 §2º CF. Ações contra autarquia federal podem ser ajuizadas no domicílio do autor, local do fato, local da sede funcional da autoridade ou DF.
 
-Segundo, em MS, prevalece o local da sede funcional da autoridade coatora.
+Segundo, em MS contra autarquia federal, a sede funcional da autoridade é uma das opções, e não a única. O impetrante pode escolher o foro do domicílio ou o da capital do Estado (`ms-competencia-autoridade-coatora`, seção 2.4).
 
 Terceiro, Tema 374 STF. Nas ações contra autarquias federais, o autor pode optar pelo foro do seu domicílio (art. 109, §2º, CF). A extensão ao MS é argumento [NÃO CONFIRMADO] (auditoria 03/10/2026).
 
@@ -117,7 +117,7 @@ IBDP.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -137,8 +137,10 @@ O TRF3 tem jurisprudência firme do **Órgão Especial** no sentido de que o MS 
 - CC 5006551-85.2020.4.03.0000, Órgão Especial, Rel. Baptista Pereira, j. 24/06/2020.
 - CC 5014493-71.2020.4.03.0000, Órgão Especial, Rel. Nekatschalow, j. 08/07/2020.
 
+**Súmula 38/TRF3** [CONFERIDO, 26/12/2026]. Sem controvérsia sobre os requisitos do benefício, a demanda sobre a regularidade do processo administrativo previdenciário é da unidade com competência cível. O texto literal e o foro de Monte Alto e região estão em `ms-competencia-autoridade-coatora`, seção 2.4.
+
 **Distinção decisiva.**
-- Pedido APENAS de mora (impulsionar procedimento) → Vara CÍVEL Federal.
+- Pedido APENAS de mora, reabertura ou nova decisão motivada (regularidade do procedimento) → Vara CÍVEL Federal.
 - Pedido de mora CUMULADO com concessão/revisão do benefício → Vara PREVIDENCIÁRIA.
 - Distribuição da inicial deve refletir a estratégia.
 
@@ -151,3 +153,7 @@ Detalhamento integral, com fundamentação verificada em fonte primária (PDF do
 ## O que NÃO está nesta skill
 
 Cabimento em `base-ms-cabimento-direito-liquido-certo`. Liminar em `base-ms-liminar-art7-iii`. Cumprimento em `base-ms-cumprimento-inss`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

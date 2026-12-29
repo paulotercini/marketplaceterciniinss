@@ -1,6 +1,6 @@
 ---
 name: base-professor-educacao-infantil-lei15326
-description: "Cômputo de tempo de professor em educação infantil e creche pela Lei 15.326/2026, cargo híbrido auxiliar de creche, funções pedagógicas em berçário e pré-escola, integração com Lei 11.301/2006 e ADI 3772 STF para fins de aposentadoria do professor. Use SEMPRE que mencionar Lei 15.326/2026, educação infantil magistério, auxiliar de creche aposentadoria, berçário creche magistério, pré-escola magistério, cargo híbrido educação infantil, professora berçário, cômputo tempo creche, monitora pedagógica infantil, funções de magistério pré-escola, direito adquirido educação infantil. Cruza com peticao-previdenciaria, precedentes-previdenciarios, revisao-peticao, aposentadoria-professor-rgps, base-professor-regra-transicao-pontos-ec103, base-professor-regra-transicao-pedagio-ec103, base-professor-regra-transicao-idade-progressiva-ec103 e base-professor-direito-adquirido-ec20."
+description: "Cômputo de tempo de professor em educação infantil e creche pela Lei 15.326/2026, cargo híbrido auxiliar de creche, funções pedagógicas em berçário e pré-escola, integração com Lei 11.301/2006 e ADI 3772 STF para fins de aposentadoria do professor. Use SEMPRE que mencionar Lei 15.326/2026, educação infantil magistério, auxiliar de creche aposentadoria, berçário creche magistério, pré-escola magistério, cargo híbrido educação infantil, professora berçário, cômputo tempo creche, monitora pedagógica infantil, funções de magistério pré-escola, direito adquirido educação infantil."
 ---
 
 # Educação Infantil e Lei 15.326/2026
@@ -121,7 +121,7 @@ IBDP.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -135,3 +135,9 @@ Para redação, acionar `peticao-previdenciaria`.
 ## O que NÃO está nesta skill
 
 Regras EC 103 em skills específicas. Direito adquirido em `base-professor-direito-adquirido-ec20`. Detalhes operacionais em `aposentadoria-professor-rgps`.
+
+**Skills relacionadas.** `precedentes-previdenciarios`, `revisao-peticao`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

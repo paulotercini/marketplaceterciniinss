@@ -1,6 +1,6 @@
 ---
 name: base-recursos-jef
-description: "Recursos no Juizado Especial Federal previdenciário, recurso inominado, embargos de declaração, IUJEF, PUIL, TNU, habeas data e mandado de segurança contra ato de Turma Recursal. Use SEMPRE que mencionar recurso inominado, art. 41 Lei 9.099, art. 4º Lei 10.259, IUJEF, PUIL, TNU, pedido de uniformização, divergência entre Turmas Recursais, Súmula 203 STJ, Questão de Ordem TNU, art. 14 Lei 10.259, art. 15 Lei 10.259, embargos declaratórios, efeito modificativo, juízo de admissibilidade TNU, Tema TNU, representativo de controvérsia, PEDILEF, Súmula TNU, prequestionamento JEF, recurso extraordinário JEF, Súmula 640 STF, MS contra Turma Recursal, recurso no cumprimento de sentença do JEF, decisão interlocutória na execução do JEF, Resolução CJF 347/2015, Resolução CJF 1.010/2026, TRF3. Cruza com peticao-previdenciaria, revisao-peticao, precedentes-previdenciarios e base-jef-previdenciario."
+description: "Recursos no Juizado Especial Federal previdenciário, recurso inominado, embargos de declaração, IUJEF, PUIL, TNU, habeas data e mandado de segurança contra ato de Turma Recursal. Use SEMPRE que mencionar recurso inominado, art. 41 Lei 9.099, art. 4º Lei 10.259, IUJEF, PUIL, TNU, pedido de uniformização, divergência entre Turmas Recursais, Súmula 203 STJ, Questão de Ordem TNU, art. 14 Lei 10.259, art. 15 Lei 10.259, embargos declaratórios, efeito modificativo, juízo de admissibilidade TNU, Tema TNU, representativo de controvérsia, PEDILEF, Súmula TNU, prequestionamento JEF, recurso extraordinário JEF, Súmula 640 STF, MS contra Turma Recursal, recurso no cumprimento de sentença do JEF, decisão interlocutória na execução do JEF, Resolução CJF 347/2015, Resolução CJF 1.010/2026, TRF3."
 ---
 
 # Recursos no JEF Previdenciário
@@ -97,7 +97,7 @@ Quinto, tese clara e concisa, evitando excessos.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -166,3 +166,9 @@ Toda peça produzida com esta skill passa, antes da entrega, pela conferência i
 ## Juízo de Catanduva (Onda 179)
 
 O recurso contra sentença do JEF de Catanduva parte dos critérios registrados na skill `base-juizo-catanduva`, porque eles indicam o fundamento que a sentença usou e o que faltou na prova.
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`. Os cinco fundamentos que obtiveram provimento em incapacidade estão em `base-juizo-catanduva/references/RECURSO-FUNDAMENTOS-ACEITOS.md`. A discordância do laudo, sozinha, não obteve.
+
+## Três pilares
+
+Esta skill orienta ato a redigir. Antes da redação, o direito se demonstra no mapa da `peca-fato-controvertido` e o fundamento que abre se escolhe pela `convencimento-juridico`. Depois dela, a língua se confere pela `revisao-gramatical`. A ordem das fases está na `peticao-previdenciaria`.

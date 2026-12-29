@@ -1,6 +1,6 @@
 ---
 name: base-cpc-teoria-capitulos-sentenca
-description: "Teoria dos capítulos da sentença no processo previdenciário, recurso parcial, sucumbência e trânsito em julgado por capítulos, ótica pró-segurado. Use SEMPRE que mencionar teoria dos capítulos, capítulos da sentença, capítulo autônomo, decisão em capítulos, recurso parcial, impugnação parcial, trânsito em julgado parcial, coisa julgada por capítulos, capítulo não impugnado, tantum devolutum quantum appellatum, sucumbência recíproca, art. 86 CPC, sucumbência mínima art. 86 parágrafo único, vedação de compensação de honorários art. 85 §14, execução do incontroverso, cumprimento imediato de capítulo, IRDR 18 TRF4, Tema 28 STF. Base para dosar o recurso, preservar o capítulo favorável e executar desde logo a parte incontroversa. Cruza com base-analise-decisao-tres-eixos, base-cpc-coisa-julgada-progressiva, base-cpc-apelacao-efeitos-art1013, base-cpc-honorarios-sucumbencia-previdenciaria, peticao-previdenciaria e revisao-peticao. NÃO use para ação rescisória nem para o mérito do benefício isolado."
+description: "Teoria dos capítulos da sentença no processo previdenciário, recurso parcial, sucumbência e trânsito em julgado por capítulos, ótica pró-segurado. Use SEMPRE que mencionar teoria dos capítulos, capítulos da sentença, capítulo autônomo, decisão em capítulos, recurso parcial, impugnação parcial, trânsito em julgado parcial, coisa julgada por capítulos, capítulo não impugnado, tantum devolutum quantum appellatum, sucumbência recíproca, art. 86 CPC, sucumbência mínima art. 86 parágrafo único, vedação de compensação de honorários art. 85 §14, execução do incontroverso, cumprimento imediato de capítulo, IRDR 18 TRF4, Tema 28 STF. Base para dosar o recurso, preservar o capítulo favorável e executar desde logo a parte incontroversa. NÃO use para ação rescisória nem para o mérito do benefício isolado."
 ---
 
 # Teoria dos Capítulos da Sentença
@@ -47,7 +47,7 @@ Terceiro, a execução do incontroverso depende de capítulo líquido e certo.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -60,3 +60,9 @@ Para redigir, acionar `peticao-previdenciaria`.
 ## O que NÃO está nesta skill
 
 Coisa julgada progressiva detalhada está em `base-cpc-coisa-julgada-progressiva`. Rescisória de capítulo está em `base-cpc-acao-rescisoria-previdenciaria`. O mérito do benefício está nas skills temáticas.
+
+**Skills relacionadas.** `revisao-peticao`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

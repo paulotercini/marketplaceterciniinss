@@ -1,6 +1,6 @@
 ---
 name: base-bpc-impedimento-longo-prazo
-description: "BPC/LOAS, impedimento de longo prazo, avaliação biopsicossocial, TCQ e IFBrM, ótica pró-segurado. Use SEMPRE que mencionar impedimento de longo prazo BPC, avaliação biopsicossocial, IFBrM, TCQ Tabela Conclusiva de Qualificadores, Portaria Conjunta MDS/INSS nº 2, de 30/03/2015, Portaria 34/2025, Portaria 37/2026, Lei 15.157/2025 dispensa reavaliação, avaliação social, avaliação médica, domínios funcionais BPC, gatilho elevação funções corpo, agravante estrutura, prognóstico desfavorável BPC, Teleperícia BPC, Portaria 19/2026, impedimento mínimo 2 anos, impedimento físico mental intelectual sensorial, barreiras CIF Classificação Internacional de Funcionalidade, deficiência biopsicossocial, fibromialgia BPC Lei 15.176/2025, autismo BPC, transtorno mental BPC, esquizofrenia BPC, HIV BPC, menor 16 anos BPC IFBrM, qualificador N L, supressão incisos art 8. Cruza com base-bpc-loas-requisitos, analise-bpc-loas, peticao-previdenciaria, precedentes-previdenciarios e orientacao-cliente-pericia."
+description: "BPC/LOAS, impedimento de longo prazo, avaliação biopsicossocial, TCQ e IFBrM, ótica pró-segurado. Use SEMPRE que mencionar impedimento de longo prazo BPC, avaliação biopsicossocial, IFBrM, TCQ Tabela Conclusiva de Qualificadores, Portaria Conjunta MDS/INSS nº 2, de 30/03/2015, Portaria 34/2025, Portaria 37/2026, Lei 15.157/2025 dispensa reavaliação, avaliação social, avaliação médica, domínios funcionais BPC, gatilho elevação funções corpo, agravante estrutura, prognóstico desfavorável BPC, Teleperícia BPC, Portaria 19/2026, impedimento mínimo 2 anos, impedimento físico mental intelectual sensorial, barreiras CIF Classificação Internacional de Funcionalidade, deficiência biopsicossocial, fibromialgia BPC Lei 15.176/2025, autismo BPC, transtorno mental BPC, esquizofrenia BPC, HIV BPC, menor 16 anos BPC IFBrM, qualificador N L, supressão incisos art 8."
 ---
 
 # BPC/LOAS. Impedimento de Longo Prazo e Avaliação Biopsicossocial
@@ -105,7 +105,7 @@ Em MS por mora, competência da Vara Federal comum (MS não tramita no JEF — a
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -185,3 +185,7 @@ CORREÇÃO DE RIGOR. A portaria NÃO tem dispositivo revogatório expresso. Os a
 Ganho pró-segurado. O § 1º do art. 7º incorpora a lógica da LBI à norma administrativa que rege a perícia do BPC, e a definição de irreversível do inciso II admite que a irreversibilidade decorra da limitação de acesso a tratamentos e tecnologias ou do contexto ambiental. Cautela com o parágrafo único do art. 8º, que autoriza indeferimento quando as alterações puderem ser resolvidas em menos de dois anos.
 
 Redação literal de todos os dispositivos, do quesito acrescido aos Anexos I e II e a leitura pró-segurado em cinco pontos em `references/PORTARIA-CONJUNTA-37-2026-CONFERIDA-DOU.md`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

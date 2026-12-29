@@ -1,6 +1,6 @@
 ---
 name: formato-resposta-tercini
-description: "Formato de apresentação da resposta no chat quando o titular pergunta sobre caso, processo, decisão, documento, cálculo ou prazo. Use SEMPRE que a pergunta disser analise o processo, analise o recurso, analise a decisão, analise a sentença, o que pedimos, o que foi decidido, a favor e contra, faça uma tabela, resuma o caso, o que falta, o que já temos, quais os andamentos, compare, qual a melhor opção, quando vence, ou equivalente. Define apenas COMO apresentar. O conteúdo da análise de decisão vem da base-analise-decisao-tres-eixos e das skills do benefício, e esta skill dá a forma da resposta. Não se aplica à redação de peça, regida pela peticao-previdenciaria."
+description: "Formato de apresentação da resposta no chat quando o titular pergunta sobre caso, processo, decisão, documento, cálculo ou prazo. Use SEMPRE que a pergunta disser analise o processo, analise o recurso, analise a decisão, analise a sentença, o que pedimos, o que foi decidido, a favor e contra, faça uma tabela, resuma o caso, o que falta, o que já temos, quais os andamentos, compare, qual a melhor opção, quando vence, qual instância aceita o tempo especial, ou equivalente. Define apenas COMO apresentar. O conteúdo da análise de decisão vem da base-analise-decisao-tres-eixos e das skills do benefício, e esta skill dá a forma da resposta. Não se aplica à redação de peça, regida pela peticao-previdenciaria."
 ---
 
 # Formato da Resposta
@@ -25,6 +25,7 @@ Antes de responder, identifique o tipo da pergunta e aplique o formato correspon
 | 4. Comparação | "compare", "qual a melhor", "quanto dá em cada regra" | Tabela comparativa |
 | 5. Andamentos | "quais os andamentos", "o que aconteceu no processo" | Tabela cronológica |
 | 6. Objetiva | "quando vence", "qual a DER", "quanto é a RMI" | Item 2.1 das preferências, sem tabela e sem título |
+| 7. Tempo especial | "ruído em 2005, quem aceita?", caso com período especial, "posição de cada instância" | Tabela instância por período |
 
 Pergunta sobre cálculo cai no tipo 4 quando há duas ou mais opções e no tipo 6 quando pede um único valor. Pergunta sobre prazo cai no tipo 6, com a data-limite e o termo inicial.
 
@@ -54,6 +55,10 @@ Uma linha por opção e uma coluna por grandeza. A unidade vai no cabeçalho, co
 ## Tipo 5, andamentos
 
 Três colunas, "Data", "Ato" e "Resultado", do mais antigo ao mais recente. Data no formato dd/mm/aaaa. Ato de mero expediente sem efeito no caso fica fora da tabela.
+
+## Tipo 7, tempo especial por instância
+
+Uma linha por instância (INSS, CRPS, Catanduva, Turmas Recursais, TNU, STJ e STF, TRF3) e uma coluna por período, com até quatro períodos por tabela. O conteúdo sai da matriz pelo roteiro de `auditoria-ppp/references/TABELA-DO-CASO.md`. A tabela acompanha toda análise de caso com período especial, ainda que a pergunta seja de outro tipo.
 
 ## Regras da tabela
 
@@ -91,3 +96,9 @@ Esta skill não consulta fonte nova. Cada dado da tabela vem dos autos, do CNIS,
 3. Toda tabela tem duas ou mais linhas e duas ou mais colunas, até cinco colunas e quinze palavras por célula.
 4. Nenhuma célula traz dado deduzido, e o ausente está como "Não localizado".
 5. Após a tabela há no máximo três frases, sem rótulo com dois-pontos.
+6. Nenhum substantivo aparece sem o complemento que lhe dá sentido ("cessação do benefício", e não "cessação"), também na célula e no título.
+7. A resposta atende à `revisao-gramatical` (frase completa, vírgula, ambiguidade, crase, concordância e regência), sem mencionar a conferência.
+
+## Três pilares
+
+O texto que sai daqui demonstra cada afirmação com a prova ou a norma. Ele convence porque começa pela conclusão e pela providência, na linguagem de quem lê, conforme o `PADRAO-DE-ESCRITA.md` da `base-protocolo-operacional-escritorio`. A língua se confere pela `revisao-gramatical`.

@@ -1,6 +1,6 @@
 ---
 name: base-analise-decisao-tres-eixos
-description: "Roteiro obrigatório de análise de toda decisão previdenciária, com auditoria forense da decisão contra os autos antes da triagem em três eixos, orquestrador pró-segurado que dispara ao receber decisão. Use SEMPRE que receber ou mencionar sentença, acórdão, decisão administrativa, decisão do CRPS, decisão do INSS, indeferimento, analisar decisão, auditar decisão, mapa de omissões, confronto fático-probatório, erro de valoração da prova, ratio decidendi do juiz, contra-precedente, cerceamento, qual peça cabe, próximo passo após decisão. Conduz a Fase 0 de auditoria em cinco passos e os eixos 1 de preliminares e prejudiciais, 2 de vícios de integração e 3 de mérito. Cruza com base-cpc-embargos-declaracao, base-cpc-nulidades-cerceamento, base-cpc-fundamentacao-art489, decadencia-revisao-previdenciaria, base-precedentes-catalogo-vinculantes, ponte-workflow-recurso-sentenca, peticao-previdenciaria e revisao-peticao. NÃO use para redigir a peça final, apenas para triar e mapear o ataque à decisão."
+description: "Roteiro obrigatório de análise de toda decisão previdenciária, com auditoria forense da decisão contra os autos antes da triagem em três eixos, orquestrador pró-segurado que dispara ao receber decisão. Use SEMPRE que receber ou mencionar sentença, acórdão, decisão administrativa, decisão do CRPS, decisão do INSS, indeferimento, analisar decisão, auditar decisão, mapa de omissões, confronto fático-probatório, erro de valoração da prova, ratio decidendi do juiz, contra-precedente, cerceamento, qual peça cabe, próximo passo após decisão. Conduz a Fase 0 de auditoria em cinco passos e os eixos 1 de preliminares e prejudiciais, 2 de vícios de integração e 3 de mérito. NÃO use para redigir a peça final, apenas para triar e mapear o ataque à decisão."
 ---
 
 # Análise de Decisão em Três Eixos
@@ -97,7 +97,9 @@ Nenhum precedente entra na peça sem conferência na fonte primária, na ordem d
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+
+**Ferramentas do `iurisprudencia` para esta skill (Onda 227).** `buscar_precedentes_stf_stj` e `obter_precedente_stf_stj` trazem a tese literal, a situação atual (cancelado, sobrestado, suspensão nacional, decisão posterior) e o endereço `conferir_em`; `buscar_acordaos_stf`, `buscar_acordaos_stj` e `obter_acordao_stj` trazem o acórdão, com relatório e voto do STJ de 2021 em diante; `buscar_informativo_stj` traz o destaque e o resumo do voto desde 1998, e a peça cita o acórdão, não o Informativo. Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
 
 ## Integração com outras skills
 
@@ -110,3 +112,11 @@ A redação da peça final está nas skills de cada via e na `peticao-previdenci
 ## Redação da peça neste tema
 
 Ao transpor esta matéria para peça, seguir o bloco "técnica 6 (demonstrar por que a omissão altera o resultado)" de `peticao-previdenciaria/references/REDACAO-POR-ESPECIE.md`, que traz os pares de redação genérica e precisa fixados pelo titular. A fórmula é afirmar o fato, localizar a prova por ID, explicar a relevância e formular a consequência, em parágrafos de três a quatro linhas e sem adjetivo de intensidade.
+
+## Posição de cada instância (tabela do caso)
+
+Em todo caso com período especial, entregue ao titular a tabela com a posição do INSS, do CRPS, de Catanduva, das Turmas Recursais, da TNU, STJ e STF e do TRF3 sobre cada período e agente. O roteiro e o programa que a monta a partir da matriz estão em `auditoria-ppp/references/TABELA-DO-CASO.md`. A tabela é interna e não entra na peça.
+
+## Três pilares
+
+O texto que sai daqui demonstra cada afirmação com a prova ou a norma. Ele convence porque começa pela conclusão e pela providência, na linguagem de quem lê, conforme o `PADRAO-DE-ESCRITA.md` da `base-protocolo-operacional-escritorio`. A língua se confere pela `revisao-gramatical`.

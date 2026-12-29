@@ -67,19 +67,18 @@ administrativa de 1 folha, sem lei/decreto).
 ## 6. Montar a subpasta "Documentos Protocolo INSS"
 - Crie, dentro da pasta do cliente, a subpasta **`Documentos Protocolo INSS`**.
 - Nomeie cada arquivo com **prefixo de 2 digitos pela ordem de leitura** (passo 5):
-  **`NN - <Tipo> - DDMMAAAA.pdf`**. Quando ajudar a leitura, inclua o periodo/data
-  no nome (ex.: `04 - PPP Cica (10.1995-03.2001).pdf`,
-  `06 - Relatorio Medico Dr. Silva 12.03.2019.pdf`,
-  `08 - Documento Rural NF 1999.pdf`).
+  **`NN - <Tipo> - DDMMAAAA.pdf`**, tipo com ate quatro palavras, sem parenteses
+  e sem ponto, nome com ate 50 caracteres (ex.: `04 - PPP Cica - 15032001.pdf`,
+  `06 - Relatorio Medico - 12032019.pdf`, `08 - NF Rural - 10061999.pdf`).
 - Primeiro arquivo: **`00 - Requerimento Administrativo - DDMMAAAA`** (a peticao de
   1 folha do passo 7).
-- **Fatie PDFs combinados** com `pdf_split.py` (baixar base64 -> separar por faixas
-  -> subir via `create_file`); originais ficam intactos. Respeite o **limite de
-  tamanho por arquivo do Meu INSS: 5 MB** — todo arquivo que exceder 5 MB deve ser
-  quebrado em partes que caibam (nomear `... (parte 1 de N)`). Apague os temporarios.
+- **Ordem, nome curto, renomeacao no Drive e divisao:** skill
+  `organizacao-arquivos-protocolo`, que prevalece sobre este passo. No Meu INSS
+  todo arquivo tem **menos de 5 MB**; o maior e dividido em `NNa`, `NNb`. Confira
+  com `conferir_protocolo.py <pasta> --sistema inss`. Apague os temporarios.
 
 ## 7. Peticao administrativa de 1 folha (norte para o analista)
-- **De preferencia uma folha** (referencia, nao limite obrigatorio, Onda 181). E um norte para bater o olho e entender o pedido — **sem
+- **De preferencia uma folha** (limite da peticao comum no ESTILO-MODELO.md, 1 a 2 paginas). E um norte para bater o olho e entender o pedido — **sem
   explicacoes, sem fundamentacao**. Conteudo enxuto:
   - qualificacao minima do segurado e do procurador (OAB/SP 331.110);
   - **o que se requer** (beneficio + especie/B, DER pretendida);
@@ -138,7 +137,7 @@ administrativa de 1 folha, sem lei/decreto).
 ## Dependencias (necessarias no ambiente, inclusive no cowork)
 Esta skill executa ferramentas. Para rodar, o ambiente precisa de:
 - **Scripts Python (raiz do repo):** `graph_bootstrap.py`, `graph_client.py`,
-  `todo_anexo.py`, `todo_conclusao.py`, `pdf_split.py` e `graph_tokens.json` valido.
+  `todo_anexo.py`, `todo_conclusao.py` e `graph_tokens.json` valido.
 - **MCP:** Google Drive (search_files, read_file_content, download_file_content,
   create_file, copy_file) e Microsoft To Do via Microsoft Graph.
 - **Skills de apoio (base/ponte):** `base-documentos-comprobatorios-in128`,
@@ -156,10 +155,22 @@ Antes de montar o protocolo, despachar ao agente `analista-cnis`. Pendência blo
 
 Ordem correta. Analista do CNIS, depois curadoria dos documentos, depois o decisor simulado `servidor-chefe-inss`, e só então o protocolo.
 
+## Alerta do juízo de Catanduva
+
+Em caso com foro em Catanduva, abrir a `alerta-juizo-catanduva`, seções 1 e 2 das referências, antes de montar o protocolo. Os campos "especial" e "rural" se assinalam, os períodos coincidem com os da futura inicial, e o PPP omisso segue com o LTCAT. O que falta no INSS leva o juízo a extinguir a ação.
+
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Cadeia de cada pedido (regra permanente, 12/10/2026)
 
 Toda peça produzida com esta skill passa, antes da entrega, pela conferência individual de cada pedido, ligando pedido, fatos, provas por ID, cálculo ou critério e conclusão jurídica, com correção pontual e sem reescrever a peça. Protocolo em `base-revisao-peticao-aprofundada/references/CADEIA-DO-PEDIDO.md` e Fase 2-A da `peticao-previdenciaria`.
+
+## Posição de cada instância (tabela do caso)
+
+Em todo caso com período especial, entregue ao titular a tabela com a posição do INSS, do CRPS, de Catanduva, das Turmas Recursais, da TNU, STJ e STF e do TRF3 sobre cada período e agente. O roteiro e o programa que a monta a partir da matriz estão em `auditoria-ppp/references/TABELA-DO-CASO.md`. A tabela é interna e não entra na peça.
+
+## Três pilares
+
+Esta skill orienta ato a redigir. Antes da redação, o direito se demonstra no mapa da `peca-fato-controvertido` e o fundamento que abre se escolhe pela `convencimento-juridico`. Depois dela, a língua se confere pela `revisao-gramatical`. A ordem das fases está na `peticao-previdenciaria`.

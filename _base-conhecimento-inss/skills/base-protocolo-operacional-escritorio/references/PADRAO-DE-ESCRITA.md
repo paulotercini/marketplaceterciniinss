@@ -4,6 +4,10 @@ Onda 133 (09/09/2026). Extraído da varredura de 343 mensagens do titular (173 d
 
 **Peça processual ou administrativa.** A redação segue um único arquivo, `peticao-previdenciaria/references/ESTILO-MODELO.md` (Manual único de redação da peça). Este padrão rege o chat, o parecer, o relatório, a anotação e a mensagem.
 
+## Os três pilares
+
+Parecer, relatório, mensagem a cliente e resposta de chat atendem aos mesmos três pilares da peça (titular, 26/12/2026). O direito se demonstra com o fato, a prova e a norma. O português se confere pela `revisao-gramatical`. O convencimento vem da ordem, com a conclusão e a providência primeiro, na linguagem de quem lê, e das técnicas da seção "Persuasão com base empírica". Na peça, vale a tabela do `ESTILO-MODELO.md`.
+
 ## Regra primordial, o teste da função argumentativa
 
 Fixada pelo titular em 10/12/2026 e reforçada em 24/12/2026. Vale para peça, parecer e resposta.
@@ -16,6 +20,8 @@ Para cada parágrafo e, dentro dele, para cada data, documento, artigo e transcr
 4. **Conclusão sem demonstração**, sem o fato que a sustenta.
 5. **Antecipação de defesa não apresentada** ("nem se diga que", "o INSS sustentará"). A fragilidade se resolve com prova, sem nomear a objeção.
 6. **Densidade**, o acúmulo de IDs, datas, artigos e citações que obriga a ler duas vezes.
+
+**Complemento nominal completo.** Concisão corta palavra que nada acrescenta, nunca o complemento que dá sentido ao substantivo. "Cessação" vira "cessação do benefício"; "recuperação", "recuperação da capacidade laborativa"; "critério idôneo", "critério idôneo para afastar a incapacidade". A regra vale no chat, no parecer, no título e na peça, e a peça segue o item 6 do `ESTILO-MODELO.md`.
 
 ## Os oito padrões de correção, com a evidência
 
@@ -75,7 +81,7 @@ Segundo, aferir sobre o arquivo gerado. Em .docx, converter em PDF e contar pág
 
 Terceiro, estourou, não sai. Volta para o corte, com lista do que saiu. Excesso justificado por múltiplas matérias é admitido se declarado no relatório, matéria por matéria. Esta terceira regra vale para parecer, relatório, anotação e mensagem, e não para peça processual ou administrativa.
 
-Quarto, na peça processual ou administrativa vale o quadro de páginas do manual. O `medir_peca.py` admite até 25% acima e reprova além disso, salvo autorização do titular. O corte retira reforço, repetição e histórico não usado, e nunca o fato, a prova ou a conta do ponto controvertido, porque a peça de outubro de 2026, cortada para caber, deixou de ser compreendida.
+Quarto, na peça processual ou administrativa vale o quadro de páginas do manual. O `medir_peca.py` admite até 25% acima e reprova além disso, salvo peça com várias teses, rodada com `--extensao-livre`, cujo excesso e motivo se informam ao titular fora da peça. O corte retira reforço, repetição e histórico não usado, e nunca o fato, a prova ou a conta do ponto controvertido, porque a peça de outubro de 2026, cortada para caber, deixou de ser compreendida.
 
 ## Os anti-padrões que geram folha
 
@@ -151,7 +157,7 @@ A regra vale para o chat, para o Cowork e para o relatório dos agentes ao titul
 `base-revisao-peticao-aprofundada`, Camada 6, para a aferição em peça judicial.
 `base-peticao-previdenciaria-padrao-visual` para a síntese e o Visual Law.
 `transcricao-atendimento` para o teste dos quatro elementos.
-`humanizador-tedson` para a passada final em todo texto em português.
+`humanizador-tedson` para a passada final em todo texto em português, seguida da `revisao-gramatical`, que confere a língua e o sentido em parecer, relatório, mensagem a cliente e resposta de chat. No chat, a conferência é silenciosa.
 
 ## Redação da peça
 

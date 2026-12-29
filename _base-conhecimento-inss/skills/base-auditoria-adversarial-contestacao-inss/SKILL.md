@@ -1,6 +1,6 @@
 ---
 name: base-auditoria-adversarial-contestacao-inss
-description: "Skill de auditoria adversarial de contestação, parecer da PFE-INSS, decisão administrativa ou acórdão do CRPS contrário ao segurado, para desconstruir a peça do adversário antes da réplica ou impugnação. Use SEMPRE que mencionar auditar contestação, analisar contestação do INSS, réplica à contestação, impugnação à contestação, parecer da Procuradoria contrário, desconstruir parecer do INSS, acórdão desfavorável do CRPS, encontrar falácia na defesa, alegação sem prova do INSS, contradição na contestação, distinguishing de acórdão colado pelo INSS, blefe argumentativo da autarquia, narrativa vazia sem lastro probatório, ou qualquer situação em que o INSS ou a autarquia apresentar defesa, parecer ou decisão a ser rebatida. NÃO use para auditoria de laudo pericial médico (skill auditoria-laudo-pericial) nem para auditoria de PPP (skill auditoria-ppp). Acionar em conjunto com precedentes-previdenciarios, base-analise-decisao-tres-eixos, base-cpc-onus-prova-art373, base-cpc-fundamentacao-art489 e peticao-previdenciaria."
+description: "Skill de auditoria adversarial de contestação, parecer da PFE-INSS, decisão administrativa ou acórdão do CRPS contrário ao segurado, para desconstruir a peça do adversário antes da réplica ou impugnação. Use SEMPRE que mencionar auditar contestação, analisar contestação do INSS, réplica à contestação, impugnação à contestação, parecer da Procuradoria contrário, desconstruir parecer do INSS, acórdão desfavorável do CRPS, encontrar falácia na defesa, alegação sem prova do INSS, contradição na contestação, distinguishing de acórdão colado pelo INSS, blefe argumentativo da autarquia, narrativa vazia sem lastro probatório, ou qualquer situação em que o INSS ou a autarquia apresentar defesa, parecer ou decisão a ser rebatida. NÃO use para auditoria de laudo pericial médico (skill auditoria-laudo-pericial) nem para auditoria de PPP (skill auditoria-ppp)."
 ---
 
 ## NOTA DE COEXISTÊNCIA (unificação de linhas, Onda 67, 12/07/2026)
@@ -140,10 +140,13 @@ Antes de finalizar a réplica ou impugnação, verificar.
 4. Cada precedente citado pelo adversário foi conferido no catálogo antes do distinguishing.
 5. O distinguishing compara base fática do precedente com o caso concreto, não apenas afirma diferença.
 6. Nenhuma falácia, contradição ou blefe foi inventado para preencher a peça.
-7. A proibição de dois-pontos, travessão e "não é X, é Y" está observada.
+7. Não há travessão, "não é X, é Y" nem dois-pontos fora da citação e da enumeração.
 8. O formato segue o padrão do escritório quando gerado como .docx.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

@@ -11,7 +11,11 @@ const _TQ = new Map();   // caso_id -> {abertas, feitas}
 function quadroTarefas(k){
   if(!k || !k.id) return "";
   setTimeout(()=>tqCarregar(k), 0);
-  return `<section class="tq" id="tq-${k.id}" aria-label="Prazos e tarefas" hidden></section>`;
+  // F1551 · o cartão já nasce no lugar: com o que estava à vista, se o caso já foi aberto, ou com a linha vazia. Antes ele nascia
+  // oculto a cada redesenho da ficha, e o que vinha abaixo subia e descia a cada clique, até o banco responder
+  const html = _TQ.has(k.id) ? tqHtml(k.id) : ehPreCaso(k) || podeGravarCaso()
+    ? `<div class="tq-cab">Prazos e tarefas</div><p class="meio-sub tq-vazio" aria-busy="true">&nbsp;</p>` : "";
+  return `<section class="tq" id="tq-${k.id}" aria-label="Prazos e tarefas"${html ? "" : " hidden"}>${html}</section>`;
 }
 
 async function tqCarregar(k){
@@ -136,14 +140,29 @@ function tqLinha(casoId, r, feita, pw){
   </div>`;
 }
 
+// F1520 · o lembrete automático da DCB no cartão (Paulo, 28.12.2026): calculado de casos.dcb, acompanha a data se ela mudar e some
+// com a prorrogação pedida. Com os 15 dias em curso vira prazo fatal, com fim na véspera da DCB. O clique leva à aba Lembretes
+function tqLembreteDcb(k){
+  const pr = k && k.dcb && k.dcb>hoje() && prorrogarEm(k); if(!pr) return null;
+  const aberta = pr<hoje();   // F1548 · no dia em que a janela abre, o lembrete é de hoje, como no Meu Dia e nos Lembretes
+  return {id:`dcb-${k.id}`, natureza:aberta ? "fatal" : "lembrete", tipo:aberta ? "Prazo fatal" : "Lembrete", lembrar_em:aberta ? somaDias(k.dcb, -1) : pr, ids:[],
+    desc:`Pedir a prorrogação (DCB ${fmtBarra(k.dcb)})`, quem:[...((D.atrDoCaso && D.atrDoCaso.get(k.id))||[])]};
+}
 function tqDesenhar(casoId){
-  const el = document.getElementById(`tq-${casoId}`), q = _TQ.get(casoId);
-  if(!el || !q) return;
+  const el = document.getElementById(`tq-${casoId}`);
+  if(!el || !_TQ.has(casoId)) return;
+  const html = tqHtml(casoId);
+  el.hidden = !html;
+  if(html) el.innerHTML = html;
+}
+function tqHtml(casoId){
+  const q = _TQ.get(casoId);
+  const lembDcb = tqLembreteDcb(D.casoPorId.get(casoId));
+  const abertas = lembDcb ? [...q.abertas, lembDcb].sort((x,y)=>x.lembrar_em.localeCompare(y.lembrar_em)) : q.abertas;
   const pc = ehPreCaso(D.casoPorId.get(casoId));   // F1171 · no caso em formação o cartão fica à vista, mesmo vazio
-  el.hidden = !q.abertas.length && !pc && !podeGravarCaso();   // F1254 · com o + Tarefa, o cartão fica à vista em todo caso para quem grava
-  if(el.hidden) return;
-  el.innerHTML = `<div class="tq-cab">Prazos e tarefas <span class="tq-n">${q.abertas.length}</span></div>
-    ${q.abertas.map(r=>tqLinha(casoId, r)).join("") || `<p class="meio-sub tq-vazio">Nenhum prazo ou tarefa em aberto.</p>`}
+  if(!abertas.length && !pc && !podeGravarCaso()) return "";   // F1254 · com o + Tarefa, o cartão fica à vista em todo caso para quem grava
+  return `<div class="tq-cab">Prazos e tarefas <span class="tq-n">${abertas.length}</span></div>
+    ${abertas.map(r=>tqLinha(casoId, r, false, r===lembDcb ? {abre:"abaAtiva=5;repintarFicha()"} : null)).join("") || `<p class="meio-sub tq-vazio">Nenhum prazo ou tarefa em aberto.</p>`}
     ${q.verFeitas ? q.feitas.map(r=>tqLinha(casoId, r, true)).join("") : ""}
     ${q.feitas.length ? `<div class="tq-rod"><button type="button" class="tq-link" onclick="tqFeitas('${casoId}')">${q.verFeitas ? "ocultar concluídas" : `ver concluídas (${q.feitas.length})`}</button></div>` : ""}`;
 }

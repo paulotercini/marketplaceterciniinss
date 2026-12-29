@@ -1,6 +1,6 @@
 ---
 name: base-salario-contribuicao-limites
-description: "Salário-de-contribuição, limites mínimo e máximo (teto), verbas integrantes e não integrantes, base de cálculo da contribuição previdenciária e reflexo no salário-de-benefício. Use SEMPRE que mencionar salário-de-contribuição, teto previdenciário, limite mínimo, art. 28 Lei 8.212, verbas integrantes, verbas não integrantes, adicional noturno, horas extras, comissões, gratificações, PLR, vale-transporte, vale-alimentação, abono, ajuda de custo, diárias, aviso prévio indenizado, férias indenizadas, terço de férias, licença-prêmio, adicional de insalubridade, adicional de periculosidade, base cálculo contribuição, limite 1/12 sobre 13º, Súmula 688 STF, Tema 20 STF ganhos habituais, incidência RPPS, natureza remuneratória, indenizatória, Portaria 990/2022, Portaria 1.316/2025. Cruza com peticao-previdenciaria, cnis-acerto-indicadores, base-calculo-rmi-ec103, base-aposentadoria-direito-adquirido, base-planejamento-previdenciario e contribuicoes-complementacao-ec103."
+description: "Salário-de-contribuição, limites mínimo e máximo (teto), verbas integrantes e não integrantes, base de cálculo da contribuição previdenciária e reflexo no salário-de-benefício. Use SEMPRE que mencionar salário-de-contribuição, teto previdenciário, limite mínimo, art. 28 Lei 8.212, verbas integrantes, verbas não integrantes, adicional noturno, horas extras, comissões, gratificações, PLR, vale-transporte, vale-alimentação, abono, ajuda de custo, diárias, aviso prévio indenizado, férias indenizadas, terço de férias, licença-prêmio, adicional de insalubridade, adicional de periculosidade, base cálculo contribuição, limite 1/12 sobre 13º, Súmula 688 STF, Tema 20 STF ganhos habituais, incidência RPPS, natureza remuneratória, indenizatória, Portaria 990/2022, Portaria 1.316/2025."
 ---
 
 # Salário-de-Contribuição e Limites
@@ -81,9 +81,13 @@ Quarto, cálculo do SB correto.
 
 Quinto, se necessário, ação de cômputo.
 
+## Alerta do juízo de Catanduva
+
+A restituição da contribuição acima do teto teve 5 procedências e 1 parcial em 6 sentenças. Ver `alerta-juizo-catanduva`, seção 14 das referências, com os documentos e a memória mês a mês.
+
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -124,3 +128,9 @@ IBDP, advocacia previdenciária.
 ## O que NÃO está nesta skill
 
 Cálculo da RMI em `base-calculo-rmi-ec103`. Complementação EC 103 em `contribuicoes-complementacao-ec103`. CNIS em `cnis-acerto-indicadores`.
+
+**Skills relacionadas.** `peticao-previdenciaria`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

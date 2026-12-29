@@ -1,6 +1,6 @@
 ---
 name: ponte-workflow-recurso-sentenca
-description: "Workflow pró-segurado para atacar decisão contrária ao segurado, do diagnóstico à arquitetura do recurso por rito, costurando embargos, preliminares, mérito e precedentes conferidos até a peça. Use SEMPRE que mencionar workflow recurso, arquitetura da apelação, arquitetura do recurso, atacar sentença, destruir a fundamentação do juiz, recurso inominado, apelação, recurso ordinário ao CRPS, embargos de declaração, estrutura de tópicos de mérito, tom de inconformismo técnico, próximo passo após sentença contrária. Encadeia base-analise-decisao-tres-eixos, os eixos do CPC e a redação da peça. Cruza com base-analise-decisao-tres-eixos, base-cpc-embargos-declaracao, base-cpc-fundamentacao-art489, base-cpc-apelacao-efeitos-art1013, base-cpc-teoria-capitulos-sentenca, base-recursos-jef, base-rito-ordinario-trf, base-precedentes-catalogo-vinculantes, peticao-previdenciaria e revisao-peticao. NÃO use para contestação (use ponte-workflow-replica-contestacao) nem para mandado de segurança."
+description: "Workflow pró-segurado para atacar decisão contrária ao segurado, do diagnóstico à arquitetura do recurso por rito, costurando embargos, preliminares, mérito e precedentes conferidos até a peça. Use SEMPRE que mencionar workflow recurso, arquitetura da apelação, arquitetura do recurso, atacar sentença, destruir a fundamentação do juiz, recurso inominado, apelação, recurso ordinário ao CRPS, embargos de declaração, estrutura de tópicos de mérito, tom de inconformismo técnico, próximo passo após sentença contrária. Encadeia base-analise-decisao-tres-eixos, os eixos do CPC e a redação da peça. NÃO use para contestação (use ponte-workflow-replica-contestacao) nem para mandado de segurança."
 ---
 
 ## NOTA DE COEXISTÊNCIA (unificação de linhas, Onda 67, 12/07/2026)
@@ -32,7 +32,7 @@ Quando houver omissão, obscuridade ou contradição interna, opor embargos de d
 
 ### Passo 4. Preliminares e prejudiciais do recurso
 
-Montar o eixo 1. Nulidade por fundamentação inidônea, art. 489, §1º, acionar `base-cpc-fundamentacao-art489`. Cerceamento de defesa, acionar `base-cpc-nulidades-cerceamento`. Prescrição e decadência indevidas, acionar `decadencia-revisao-previdenciaria`. Em apelação, avaliar causa madura, art. 1.013, §3º, para julgamento direto do mérito, acionar `base-cpc-apelacao-efeitos-art1013`.
+Montar o eixo 1. Nulidade por fundamentação inidônea, art. 489, §1º, acionar `base-cpc-fundamentacao-art489`. Cerceamento de defesa, acionar `base-cpc-nulidades-cerceamento`. Em tempo especial julgado sem a perícia ou o ofício pedidos, seguir a etapa 4 de `base-cpc-prova-pericial-arts464-480/references/PERICIA-TECNICA-TEMPO-ESPECIAL.md`, inclusive nas contrarrazões do segurado vencedor. Prescrição e decadência indevidas, acionar `decadencia-revisao-previdenciaria`. Em apelação, avaliar causa madura, art. 1.013, §3º, para julgamento direto do mérito, acionar `base-cpc-apelacao-efeitos-art1013`.
 
 ### Passo 5. Mérito, confronto fático-probatório
 
@@ -58,11 +58,11 @@ Acionar `peticao-previdenciaria` para a peça e `base-peticao-previdenciaria-pad
 
 ## 3. Documentos essenciais
 
-Decisão recorrida. Comprovante de ciência e cálculo do prazo. Peças e documentos dos autos citados por ID no mapa de ataque. Acórdão paradigma quando o recurso for especial ou de uniformização.
+Decisão recorrida. Peças e documentos dos autos citados por ID no mapa de ataque. Acórdão paradigma quando o recurso for especial ou de uniformização.
 
 ## 4. Pontos críticos pró-segurado
 
-Prazo é a primeira barreira. Embargos tempestivos interrompem o prazo do recurso seguinte.
+O prazo é controlado pelo titular. Embargos tempestivos interrompem o prazo do recurso seguinte.
 
 Dialeticidade. Recurso que não enfrenta a fundamentação específica da decisão não é conhecido. Cada tópico ataca um fundamento nominado.
 
@@ -80,8 +80,22 @@ Hub das Portarias DPMF/DIRBEN/INSS aplicáveis. Acionar `base-portarias-dpmf-ins
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+
+**Ferramentas do `iurisprudencia` para esta skill (Onda 227).** O TRF3 ao vivo está em `buscar_acordaos_trf3` com `base` igual a `jef` para recurso inominado ou `tribunal` para apelação, e a TRU uniformiza para o JEF, não para as Turmas do tribunal. `buscar_precedentes_stf_stj` e `obter_precedente_stf_stj` trazem a tese literal, a situação atual (cancelado, sobrestado, suspensão nacional, decisão posterior) e o endereço `conferir_em`; `buscar_acordaos_stf`, `buscar_acordaos_stj` e `obter_acordao_stj` trazem o acórdão, com relatório e voto do STJ de 2021 em diante; `buscar_informativo_stj` traz o destaque e o resumo do voto desde 1998, e a peça cita o acórdão, não o Informativo. Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`. O caso travado, com o TRF3 e a TNU contrários, divididos ou omissos, exige a pesquisa no TRF4 (`buscar_acordaos_trf4`, bases `tribunal` e `jef`), com o acórdão citado como persuasivo de outra Região e, quando couber, como paradigma de divergência; regra em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
 
 ## Cadeia de cada pedido (regra permanente, 12/10/2026)
 
 Toda peça produzida com esta skill passa, antes da entrega, pela conferência individual de cada pedido, ligando pedido, fatos, provas por ID, cálculo ou critério e conclusão jurídica, com correção pontual e sem reescrever a peça. Protocolo em `base-revisao-peticao-aprofundada/references/CADEIA-DO-PEDIDO.md` e Fase 2-A da `peticao-previdenciaria`.
+
+## Juízo de Catanduva, tribunal e CRPS
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`. Antes de decidir se recorre, em processo de qualquer foro da região, ler `base-juizo-catanduva/references/RECURSO-FUNDAMENTOS-ACEITOS.md`, com os fundamentos acolhidos, os recusados e o cuidado de limitar a nulidade aos períodos negados.
+
+## Posição de cada instância (tabela do caso)
+
+Em todo caso com período especial, entregue ao titular a tabela com a posição do INSS, do CRPS, de Catanduva, das Turmas Recursais, da TNU, STJ e STF e do TRF3 sobre cada período e agente. O roteiro e o programa que a monta a partir da matriz estão em `auditoria-ppp/references/TABELA-DO-CASO.md`. A tabela é interna e não entra na peça.
+
+## Três pilares
+
+Esta skill orienta ato a redigir. Antes da redação, o direito se demonstra no mapa da `peca-fato-controvertido` e o fundamento que abre se escolhe pela `convencimento-juridico`. Depois dela, a língua se confere pela `revisao-gramatical`. A ordem das fases está na `peticao-previdenciaria`.

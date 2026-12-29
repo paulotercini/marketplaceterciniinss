@@ -1,6 +1,6 @@
 ---
 name: base-incapacidade-b32-permanente
-description: "Aposentadoria por incapacidade permanente B32 pós EC 103/2019, ótica pró-segurado. Use SEMPRE que mencionar B32, aposentadoria por invalidez, arts. 42 a 48 Lei 8.213, acréscimo 25% grande invalidez, art. 42 §2º doença preexistente, conversão B31 em B32, prognóstico desfavorável, laudo B32, RMI B32 60% mais 2% excedente, RMI B92 acidentária 100%, art. 26 §3º II EC 103, Tema 982 STJ, assistência permanente, insuscetibilidade reabilitação, reavaliação periódica, MP 739/2016, Programa Revisão, Portaria Conjunta 14/2026, análise documental B32, Portaria 991/2022 (reconhecimento), Portaria 992/2022 (manutenção). Cruza com auditoria-laudo-pericial, analise-documental-incapacidade, peticao-previdenciaria, base-incapacidade-b31-temporaria, base-incapacidade-acidentaria-b92, ntep-nexo-acidentario, base-calculo-rmi-ec103 e orientacao-cliente-pericia."
+description: "Aposentadoria por incapacidade permanente B32 pós EC 103/2019, ótica pró-segurado. Use SEMPRE que mencionar B32, aposentadoria por invalidez, arts. 42 a 48 Lei 8.213, acréscimo 25% grande invalidez, art. 42 §2º doença preexistente, conversão B31 em B32, prognóstico desfavorável, laudo B32, RMI B32 60% mais 2% excedente, RMI B92 acidentária 100%, art. 26 §3º II EC 103, Tema 982 STJ, assistência permanente, insuscetibilidade reabilitação, reavaliação periódica, MP 739/2016, Programa Revisão, Portaria Conjunta 14/2026, análise documental B32, Portaria 991/2022 (reconhecimento), Portaria 992/2022 (manutenção)."
 ---
 
 Nota de convenção de espécies INSS: B31 = auxílio-doença previdenciário; B91 = auxílio-doença acidentário; B32 = aposentadoria por incapacidade permanente previdenciária; B92 = acidentária; B94 = auxílio-acidente.
@@ -58,7 +58,9 @@ Quarto, segurado com grande invalidez (tetraplegia, cegueira total, demência av
 
 Quinto, segurado com cessação indevida de B32 após reavaliação. Impugnar por ausência de recuperação real da capacidade. Acionar `auditoria-laudo-pericial`.
 
-Sexto, segurado em reabilitação profissional com indicação de inviabilidade. Conversão em B32. Súmula 47/TNU para o exame das condições pessoais e sociais, e tutela de urgência para a implantação imediata (auditoria 03/10/2026).
+Sexto, segurado em reabilitação profissional com indicação de inviabilidade. Conversão em B32. Súmula 47/TNU para o exame das condições pessoais e sociais (auditoria 03/10/2026).
+
+Sétimo, laudo de incapacidade parcial e permanente. Pedir a aposentadoria pela Súmula 47/TNU e, de forma sucessiva, o auxílio temporário com análise de elegibilidade à reabilitação (Tema 177/TNU). A TNU não admite a condenação prévia à aposentadoria para o caso de insucesso da reabilitação. Quesitos e redação em `base-incapacidade-b31-temporaria/references/REABILITACAO-ELEGIBILIDADE.md`.
 
 ## Regra e estratégia
 
@@ -74,7 +76,7 @@ Sempre verificar direito ao acréscimo de 25% (grande invalidez), com avaliaçã
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -155,3 +157,9 @@ O parecer médico é instrumento INTERNO. Ele orienta a peça, alimenta quesitos
 ## Juízo de Catanduva (Onda 179)
 
 O juízo concede a incapacidade permanente apenas quando o laudo pericial a afirma e confere a qualidade de segurado na DII fixada pelo perito. O acréscimo de 25% depende de quesito específico sobre a assistência permanente de terceiro. Quando o perito separa a DII da data da incapacidade permanente, a sentença deve ser conferida, porque o corpus traz caso em que a DIB seguiu a data mais tardia. Blocos literais em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`.
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

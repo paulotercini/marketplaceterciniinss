@@ -148,7 +148,7 @@ function pzConteudo(cliId){
       <span class="pzc-dia" title="${esc(diaLongoPz(x.data))}"><b>${String(d.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(d)}</small></span>
       <span class="pzc-o"><b class="pzc-t">${esc(x._titulo)}</b><span class="pzc-sub"><span class="pzc-caso" title="${esc(k ? `${tituloCaso(k)} · ${NOME_FASE[faseEfetiva(k)]||""}` : "Do cliente")}">${esc(casoCurtoPz(k))}</span><span class="pzc-falta">${esc(f.txt)}</span></span></span>
       <span class="pzc-nat">${pillPz(x)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(qid) : ""}</span>
-      <button type="button" class="pzc-abrir" onclick="abrirPainelPrazo(${i},'cli')" aria-label="Abrir o prazo: ${esc(x._titulo)}">Abrir</button>
+      ${(js => js ? `<button type="button" class="pzc-ok" onclick="${js}" aria-label="Concluir: ${esc(x._titulo)}">Concluir</button>` : "")(pzAcaoConcluir(x))}<button type="button" class="pzc-abrir" onclick="abrirPainelPrazo(${i},'cli')" aria-label="Abrir o prazo: ${esc(x._titulo)}">Abrir</button>
     </li>`;
   };
   const lista = (_pzDia ? `<div class="pzc-gt pzc-dia-sel"><span>Dia ${fmtBarra(_pzDia)}</span><button type="button" class="pzc-lk" onclick="pzDia(null)">Limpar</button></div>` : "")
@@ -435,7 +435,7 @@ async function gravarInicioPrazo(casoId, data){
   histCaso(k, {prazo_inicio: data || null});
   try{ await patchCaso(casoId, {prazo_inicio: data || null}); }
   catch(e){ return aviso(/prazo_inicio/.test(String(e.message||e))
-    ? "⚠ O banco ainda não guarda o início: execute o schema_funcoes_todo.sql no Supabase" : "Não foi possível gravar o início"); }
+    ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador." : "Não foi possível gravar o início"); }
   k.prazo_inicio = data || null;
   aviso(data ? `Começar em ${fmtBarra(data)}` : "Prazo sem data de início", false);
   if(clienteAberto) abrirFicha(clienteAberto); else render();
@@ -530,6 +530,38 @@ function textoContagemPz(n, uteis, de, data, dec, jf){
 const IC_DOC_PZ = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>`;
 const IC_OK_PZ = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>`;
 const IC_X_PZ = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+// F1543 · CONCLUIR EM TODA LINHA DOS LEMBRETES (Paulo, 28.12.2026: "não consigo concluir"). A ação que a linha já tinha
+// (prazo cumprido, exigência cumprida, a tarefa da anotação, o retorno do To Do); o recurso e o mandado de segurança que não se
+// aplicam saem com registro no caso. Tudo com Desfazer. A recepção não dispensa prazo fatal. "" = a linha não se conclui aqui
+function pzAcaoConcluir(x){
+  const k = x && x.casoId && D.casoPorId.get(x.casoId);
+  if(!k || !podeGravarCaso() || x.aConfirmar) return "";
+  if(x.cumprir) return x.cumprir;
+  if(x.rotulo==="Exigência do INSS" || x.rotulo==="Diligência do CRPS") return `cumprirExigencia('${k.id}')`;
+  const t = x.tc || (x.andId && [...(D.tarefasFicha||[]), ...(D.tarefasPorCaso.get(k.id)||[])].find(t=>t.andamento_id===x.andId && !t.concluida_em));
+  if(t) return `concluirDeVez('${t.id}','')`;
+  if((x.rotulo==="Prazo do Microsoft To Do" || x.rotulo==="Volta à fila") && k.prazo===x.data) return `concluirRetornoDoCaso('${k.id}')`;
+  const ch = x.rotulo==="Mandado de segurança até" ? "ms" : /^Recurso (ordinário|especial)$/.test(x.rotulo||"") ? "rec" : "";
+  if(ch && !(natDaLinha(x)==="fatal" && eu.cargo==="recepcao")) return `pzDispensar('${k.id}','${ch}','${x.data}')`;
+  return "";
+}
+async function pzDispensar(casoId, ch, data){
+  const k = D.casoPorId.get(casoId); if(!k) return;
+  const antes = k.ronda || {}, ronda = {...antes, pz_fora:{...(antes.pz_fora||{}), [ch]:data}};
+  try{ await patchCaso(casoId, {ronda}); }catch(e){ return aviso("Não gravou: tente de novo"); }
+  k.ronda = ronda;
+  const rot = ch==="ms" ? "Mandado de segurança" : "Recurso";
+  // o registro fica na linha do tempo do caso, sem ir ao To Do
+  const [na] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
+    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, ao_todo:false, texto:`✔ ${rot} até ${fmt(data)}: não se aplica (retirado dos lembretes).`})}).catch(()=>[]) || [];
+  if(na && Array.isArray(D._andsFicha)) D._andsFicha.unshift(na);
+  if(painelPz) fecharPainelPrazo();
+  repintarFicha();
+  avisoDesfazer(`${rot} retirado dos lembretes`, async ()=>{
+    await patchCaso(casoId, {ronda:antes}).catch(()=>{}); k.ronda = antes;
+    if(na){ await api(`/rest/v1/andamentos?id=eq.${na.id}`,{method:"DELETE"}).catch(()=>{}); if(Array.isArray(D._andsFicha)) D._andsFicha = D._andsFicha.filter(a=>a!==na); }
+    repintarFicha(); aviso("Desfeito", false); });
+}
 function abrirPainelPrazo(i, fonte){
   setTimeout(armarVoltar, 0);   // F458
   const x = linhaDoPz(i, fonte); if(!x) return;
@@ -666,7 +698,8 @@ function abrirPainelPrazo(i, fonte){
     </section>`;
   // O PÉ: "Cumpri o prazo" (o prazo fatal do caso) ou "Concluir a minha tarefa"; as ações da linha; "Abrir o caso"; o ⋯
   const principal = x.cumprir ? `<button type="button" class="pp-pri" onclick="${fechar};${x.cumprir}" title="Registrar que o prazo foi cumprido">${IC_OK_PZ}Concluir</button>`
-    : minha && !gq ? `<button type="button" class="pp-pri" onclick="${fechar};concluirDeVez('${minha.id}')" title="Concluir a tarefa (vale para todos os atribuídos)">${IC_OK_PZ}Concluir</button>` : "";
+    : minha && !gq ? `<button type="button" class="pp-pri" onclick="${fechar};concluirDeVez('${minha.id}')" title="Concluir a tarefa (vale para todos os atribuídos)">${IC_OK_PZ}Concluir</button>`
+    : (js => js ? `<button type="button" class="pp-pri" onclick="${fechar};${js}" title="Concluir: a linha sai dos lembretes, com Desfazer">${IC_OK_PZ}Concluir</button>` : "")(gq ? "" : pzAcaoConcluir(x));
   // o ✔ feito e o ✎ escrever da linha repetiam o "Concluir a minha tarefa": com ele, o escrever vai ao ⋯
   // os demais botões da linha (✔ cumprida da exigência, Ouvidoria) ficam
   const acaoPe = x.cumprir ? "" : String(x.acao || "").replace(principal ? /<button\b[^>]*>(?:(?!<\/button>)[\s\S])*?(?:✔ feito|✎ escrever)<\/button>/g : /$^/, "")
@@ -847,7 +880,7 @@ function campoFato(k, campo){
   const f = FATOS[campo], v = k[campo];
   // F115 · o lembrete da prorrogação existe mesmo sem ninguém ter preenchido
   const mostra = !v ? (campo==="dcb_prorrogar_em" && prorrogarEm(k)
-      ? `<span class="fx-vazio" title="lembrete automático, ${DIAS_PRORROG} dias antes da DCB">${fmt(prorrogarEm(k))} · automático</span>`
+      ? `<span class="fx-vazio" title="lembrete automático, ${DIAS_PRORROG} dias antes da DCB, em dia útil">${fmt(prorrogarEm(k))} · automático</span>`
       : `<span class="fx-vazio">—</span>`)
     : f.tipo==="data" ? fmt(v)
     : f.tipo==="especie" ? `${esc(v)}${(e=>e?` <small>${esc(e[1])}</small>`:"")(ESPECIES.find(e=>e[0]===String(v).toUpperCase()))}`
@@ -1030,7 +1063,7 @@ async function definirNatureza(casoId, slug){
   catch(e){
     k.natureza=antes; abrirFicha(clienteAberto);
     return aviso(/42703|natureza/.test(String(e.message||e))
-      ? "A coluna natureza ainda n\u00e3o existe no banco \u2014 rode crm/fase2/schema_natureza.sql no Supabase"
+      ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador."
       : "N\u00e3o gravou: "+String(e.message||e).slice(0,90));
   }
   aviso(nova?`Natureza: ${rotNatureza(nova)}`:"Natureza retirada", false);
@@ -1089,7 +1122,7 @@ async function alternarMarcador(casoId, slug){
     // 42703 é o "column does not exist" do PostgreSQL: dizer isso com todas as
     // letras poupa a caçada, porque a correção não está no app, está no banco
     aviso(/42703|marcadores/.test(e.message)
-      ? "O banco ainda não tem a coluna dos marcadores — rode o schema.sql no Supabase."
+      ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador."
       : "Não foi possível gravar o marcador. Tente de novo.");
     return;
   }
@@ -1128,7 +1161,7 @@ function alternarAcompanhar(casoId, numero){
   const k=D.casoPorId.get(casoId); if(!k) return;
   const lista=processosDoCaso(k).map(p=>
     soDig(p.numero)===soDig(numero) ? {...p, acompanhar:!p.acompanhar} : p);
-  salvarProcessos(casoId, lista);
+  return numComDesfazer(k, CAMPOS_PROC, ()=>salvarProcessos(casoId, lista), "Acompanhamento do processo alterado");
 }
 function ramoRecurso(k, nup, i){
   const b=(crpsBlocos(k)||[]).find(x=>soDig(x.nup)===soDig(nup)) || {};
@@ -1184,19 +1217,12 @@ function trilhaProcessual(k){
 // quando. Os manuais ganham a lista própria 🔎 Checagem manual na barra.
 async function mudarAcomp(casoId, modo){
   const k=D.casoPorId.get(casoId); if(!k) return;
-  try{ await patchCaso(casoId, {acompanhamento:modo}); }
-  catch(e){ return aviso("Não gravou — rode o schema_acompanhamento.sql no Supabase"); }
-  k.acompanhamento=modo;
-  montarSidebar(); repintarFicha();
+  const novo = k.acompanhamento===modo ? null : modo;   // F1551 · clicar de novo no que está marcado limpa
+  await casoGravar(k, {acompanhamento:novo}, novo ? `Verificação ${novo==="manual" ? "manual" : "automática"}` : "Verificação sem modo definido");
 }
 async function checarAcomp(casoId){
   const k=D.casoPorId.get(casoId); if(!k) return;
-  const corpo={checado_em:new Date().toISOString(), checado_por:eu.id};
-  try{ await patchCaso(casoId, corpo); }
-  catch(e){ return aviso("Não gravou — rode o schema_acompanhamento.sql no Supabase"); }
-  Object.assign(k, corpo);
-  aviso("✔ Checagem registrada", false);
-  repintarFicha();
+  await casoGravar(k, {checado_em:new Date().toISOString(), checado_por:eu.id}, "Checagem registrada");
 }
 function linhaAcomp(k){
   const quem = k.checado_por && D.colPorId.get(k.checado_por);
@@ -1284,7 +1310,7 @@ function maMes(n){
 function maDia(iso){ _pzDia = iso; _pzMes = iso.slice(0,7); abaAtiva = 5; repintarFicha(); }
 function maConteudo(cliId){
   const hj = hoje(), m = _pzMes || hj.slice(0,7), [y, mm] = m.split("-").map(Number), off = new Date(y, mm-1, 1, 12).getDay(), nDias = new Date(y, mm, 0).getDate();
-  const its = prazosDoCliente(cliId).lista.filter(x=>!x.aConfirmar && (!PZ_SO_TODO || doTodoPz(x)) && x.data.slice(0,7)===m);
+  const its = prazosDoCliente(cliId).lista.filter(x=>!x.aConfirmar && (!PZ_SO_TODO || doTodoPz(x) || x.prorrogDe) && x.data.slice(0,7)===m);
   its.forEach((x, i)=>prepPz(x, i));
   const por = new Map(); for(const x of its){ if(!por.has(x.data)) por.set(x.data, []); por.get(x.data).push(x); }
   const tipo = x => ehRetornoPz(x) ? x.rotulo : NAT_ROT[x._nat] || "Lembrete";

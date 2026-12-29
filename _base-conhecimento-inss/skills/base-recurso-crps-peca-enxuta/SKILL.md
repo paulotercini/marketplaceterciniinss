@@ -1,6 +1,6 @@
 ---
 name: base-recurso-crps-peca-enxuta
-description: Skill de redação enxuta, direta e clara para recursos destinados ao Conselho de Recursos da Previdência Social (CRPS), em postura exclusivamente pró-segurado. Estabelece padrão de peça com fundamentação puramente NORMATIVA (Lei 8.213/91, Lei 8.212/91, Decreto 3.048/99, IN 128/2022, Portarias DIRBEN/INSS, Portaria MPS 125/2026 RICRPS, Pareceres CONJUR/AGU vinculantes, Enunciados do CRPS, Resoluções do CRPS), com vedação ao uso de julgados judiciais (STF, STJ, TNU, TRF) como fundamento principal, pois o CRPS é órgão administrativo vinculado à norma e aos seus próprios precedentes administrativos. Use SEMPRE que redigir ou revisar recurso ordinário à Junta de Recursos (art. 126 Lei 8.213/91, prazo 30 dias), recurso especial à Câmara de Julgamento (art. 90 RICRPS), embargos de declaração ao CRPS (art. 92 RICRPS, prazo 30 dias), agravo interno ao Pleno (art. 93 RICRPS), Pedido de Uniformização de Jurisprudência (PUJ) ao Conselho Pleno (arts. 120-124 RICRPS), Reclamação ao Pleno por afronta a enunciado, contrarrazões no CRPS, sustentação oral ou memorial CRPS. Use SEMPRE que mencionar peça enxuta CRPS, recurso administrativo INSS, recurso pró-segurado CRPS, fundamentação normativa pura CRPS, sem jurisprudência judicial, Enunciado CRPS, Parecer CONJUR vinculante, Resolução CRPS, recuo 5 cm CRPS, padrão CRPS enxuto. Cruza com base-crps-panorama-geral, ponte-workflow-crps, admissibilidade-barreiras-crps, recursos-superiores-crps, incidentes-instrucao-crps, base-legislacao-fontes-primarias, base-portarias-dpmf-inss-hub, base-revisao-peticao-aprofundada, peticao-previdenciaria, base-peticao-previdenciaria-padrao-visual. NÃO use para peças destinadas ao Poder Judiciário (JEF, rito ordinário, MS, TNU, STJ, STF).
+description: "Redação enxuta de recurso ao Conselho de Recursos da Previdência Social (CRPS), com fundamentação NORMATIVA (leis, Decreto 3.048/99, IN 128/2022, Portarias, RICRPS, Pareceres CONJUR/AGU, Enunciados e Resoluções do CRPS) e sem julgado judicial como fundamento principal. Use SEMPRE que redigir ou revisar recurso ordinário à Junta de Recursos, recurso especial à Câmara de Julgamento, embargos de declaração ao CRPS, agravo interno ao Pleno, PUJ, Reclamação ao Conselho Pleno, contrarrazões, sustentação oral ou memorial no CRPS, e quando mencionar peça enxuta CRPS, recurso administrativo INSS, fundamentação normativa pura, Enunciado CRPS, Parecer CONJUR vinculante, Resolução CRPS, recuo 5 cm. NÃO use para peça dirigida ao Poder Judiciário (JEF, rito ordinário, MS, TNU, STJ, STF)."
 ---
 
 # Skill de Redação Enxuta para Recursos ao CRPS
@@ -50,28 +50,24 @@ A citação deve preservar redação LITERAL conforme protocolo de 5 níveis da 
 
 ## ESTRUTURA PADRÃO DA PEÇA ENXUTA
 
-Petição recursal CRPS pró-segurado segue estrutura mínima de 4 seções, cada uma direta ao ponto.
+Petição recursal CRPS pró-segurado segue estrutura mínima de 3 seções, cada uma direta ao ponto.
 
-### Seção 1 - Da Tempestividade e Admissibilidade (1 parágrafo curto)
+A tempestividade não entra (`ESTILO-MODELO.md`, seção 5). A inexistência de ação judicial sobre a mesma matéria consta em uma frase dos fatos.
 
-Indicar data de ciência, prazo recursal (30 dias para ordinário, etc.), data de protocolo. Confirmar legitimidade e interesse.
-
-Modelo. "A decisão impugnada foi cientificada em DD/MM/AAAA conforme [protocolo/extrato/aviso]. O presente recurso é apresentado em DD/MM/AAAA, dentro do prazo de 30 dias (art. 77 do Regimento Interno do CRPS)." (auditoria 03/10/2026)
-
-### Seção 2 - Dos Fatos Relevantes (1 ou 2 parágrafos cronológicos)
+### Seção 1 - Dos Fatos Relevantes (1 ou 2 parágrafos cronológicos)
 
 Apenas fatos verificáveis vinculados a documento. Sem adjetivação, sem narrativa emocional, sem repetições.
 
 Modelo. "Em DD/MM/AAAA o segurado requereu [benefício] no NB XXXX (protocolo Y). A perícia médica realizada em DD/MM/AAAA constatou [achado objetivo do laudo Z]. A APS proferiu decisão de [indeferimento/cessação] em DD/MM/AAAA fundamentada em [motivo declarado]."
 
-### Seção 3 - Do Mérito (núcleo da peça)
+### Seção 2 - Do Mérito (núcleo da peça)
 
 Subdividida em tópicos, um por requisito ou por erro da decisão. Cada tópico abre pelo fato e pelo erro da decisão, e a norma entra depois, por remissão curta (Onda 184).
 
 Estrutura recomendada por tópico.
 
 ```
-3.1. DA QUALIDADE DE SEGURADO
+2.1. DA QUALIDADE DE SEGURADO
 
 [O que a decisão disse, com o trecho literal e a folha ou o protocolo.]
 
@@ -84,7 +80,7 @@ Estrutura recomendada por tópico.
 
 Por bloco temático, em geral dois a quatro parágrafos, no máximo seis. Cada parágrafo com três linhas, no máximo quatro, desenvolvendo uma ideia em frases completas, e não em frases soltas.
 
-### Seção 4 - Dos Pedidos (1 ou 2 parágrafos finais)
+### Seção 3 - Dos Pedidos (1 ou 2 parágrafos finais)
 
 Direto e específico. Sem rodeios.
 
@@ -112,15 +108,11 @@ REGRAS de redação a serem seguidas em TODA peça CRPS.
 
 ## TAMANHO DA PEÇA
 
-**Recurso ordinário típico.** 4 a 6 páginas.
-**Recurso especial.** 5 a 8 páginas (precisa demonstrar divergência ou contrariedade).
-**Embargos de declaração.** 1 a 2 páginas, máximo 3.
-**Agravo interno ao Pleno (art. 93 RICRPS).** 3 a 5 páginas (auditoria 03/10/2026).
-**PUJ (arts. 120-124).** 5 a 8 páginas.
-**Reclamação.** 3 a 5 páginas.
-**Memorial.** 2 páginas, de preferência.
+**Recurso ordinário, recurso especial, agravo interno ao Pleno (art. 93 RICRPS), PUJ (arts. 120-124) e reclamação.** Até 3 páginas. O recurso especial demonstra a divergência ou a contrariedade dentro desse limite.
+**Embargos de declaração.** Até 2 páginas.
+**Memorial.** 1 a 2 páginas.
 
-As extensões acima são referência preferencial, e não limite obrigatório (Onda 181). Peça mais longa merece busca de repetição, e só a repetição sai. Fato, prova, norma aplicada e transição ficam, porque peça enxuta é peça sem ruído, e não peça sem o dado que o conselheiro precisa para decidir.
+É o limite esperado, e a maioria das peças fica abaixo dele. Para caber, sai o que não decide, nunca o fato, a prova, o requisito e a conta do ponto controvertido. A peça com várias teses excede o limite apenas na medida que cada tese exige, e o excesso e o motivo se informam ao titular fora da peça (`peticao-previdenciaria/references/ESTILO-MODELO.md`, seção "A mesma peça em todos os ritos"). Peça enxuta é peça sem ruído, e não peça sem o dado que o conselheiro precisa para decidir.
 
 ## FORMATAÇÃO ESPECÍFICA CRPS
 
@@ -222,8 +214,14 @@ O que eles confirmam sobre o padrão desta skill. A fundamentação no CRPS é N
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+
+**Ferramentas do `iurisprudencia` para esta skill (Onda 227).** `regimento_inss_crps` diz a unidade competente, o recurso cabível e o prazo; `norma_inss_crps` traz a IN CRPS 1/2022 (diligência, novos elementos, distinguishing); `pareceres_vinculantes_inss_crps` e `obter_parecer_inss_crps` trazem o parecer vinculante item a item; `perfil_unidade_inss_crps` e `perfil_relator_inss_crps` mostram como a Junta ou a Câmara decide; `citar_acordaos_inss_crps` devolve a ementa literal; o procedimento recursal do INSS está em `norma_inss` com `portaria-996`. Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
 
 ## Cadeia de cada pedido (regra permanente, 12/10/2026)
 
 Toda peça produzida com esta skill passa, antes da entrega, pela conferência individual de cada pedido, ligando pedido, fatos, provas por ID, cálculo ou critério e conclusão jurídica, com correção pontual e sem reescrever a peça. Protocolo em `base-revisao-peticao-aprofundada/references/CADEIA-DO-PEDIDO.md` e Fase 2-A da `peticao-previdenciaria`.
+
+## Três pilares
+
+Esta skill orienta ato a redigir. Antes da redação, o direito se demonstra no mapa da `peca-fato-controvertido` e o fundamento que abre se escolhe pela `convencimento-juridico`. Depois dela, a língua se confere pela `revisao-gramatical`. A ordem das fases está na `peticao-previdenciaria`.

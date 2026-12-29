@@ -52,10 +52,13 @@ function indexar(D) {
 // dizer, quase sempre, "o caso existe e ninguém anotou o número". Antes de
 // criar, procura no mesmo cliente um caso ativo na mesma lista e, quando as
 // duas têm espécie, com a mesma espécie.
-function casosParecidos(D, clienteId, lista, especie) {
-  return (D.casos || []).filter(k =>
-    k.cliente_id === clienteId && k.fase !== 'encerrado' && k.fase === lista &&
-    (!especie || !k.especie || String(k.especie).toUpperCase() === String(especie).toUpperCase()));
+function casosParecidos(D, clienteId, lista, especie, beneficio) {
+  const vivos = (D.casos || []).filter(k => k.cliente_id === clienteId && k.fase !== 'encerrado');
+  const mesmaEsp = k => especie && k.especie && String(k.especie).toUpperCase() === String(especie).toUpperCase();
+  // F1496 · o caso do mesmo benefício aberto em OUTRA fase (Judicial, Conselho, Pagamentos) também recebe o protocolo,
+  // depois de conferido: abrir outro deixava o cliente com dois casos e um deles sem tarefa no To Do
+  return [...vivos.filter(k => k.fase === lista && (!especie || !k.especie || mesmaEsp(k))),
+          ...vivos.filter(k => k.fase !== lista && !k.pre_caso && (mesmaEsp(k) || mesmoBeneficio(beneficio, k.beneficio)))];
 }
 const casoParecido = (D, clienteId, lista, especie) =>
   casosParecidos(D, clienteId, lista, especie)[0];
@@ -269,7 +272,7 @@ function planoDeImportacao(pat, D, hoje) {
     // O PROTOCOLO CASOU EM POUCOS PORQUE O CAMPO QUASE NUNCA FOI PREENCHIDO,
     // não porque o caso não existe. Criar sem olhar duplicaria a ficha de
     // quem já está no CRM — e ninguém desfaz setenta duplicatas na mão.
-    const candidatos = casosParecidos(D, cli.id, lista, det.especie);
+    const candidatos = casosParecidos(D, cli.id, lista, det.especie, det.beneficio);
     const parecido = candidatos[0];
     if (parecido) {
       const j = porQueParecido(item, parecido, candidatos.length);

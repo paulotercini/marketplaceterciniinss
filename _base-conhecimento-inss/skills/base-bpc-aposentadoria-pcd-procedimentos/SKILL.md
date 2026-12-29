@@ -1,6 +1,6 @@
 ---
 name: base-bpc-aposentadoria-pcd-procedimentos
-description: "Procedimentos administrativos e judiciais para BPC/LOAS e aposentadoria PCD, ótica pró-segurado. Use SEMPRE que mencionar procedimento BPC, procedimento aposentadoria PCD, pedido administrativo BPC, requerimento BPC pelo Meu INSS, Portaria Interministerial AGU/MPS/MF/SEDH/MP nº 1, de 27/01/2014, Teleperícia PCD, Portaria DPMF/INSS 19/2026, agendamento perícia biopsicossocial, recurso CRPS BPC, recurso CRPS aposentadoria PCD, juntada documentação perícia, TCQ administrativo e judicial, fluxograma pedido BPC, prazo resposta BPC, revisão bienal procedimento, Lei 15.157/2025 dispensa reavaliação, acompanhamento PA, silêncio administrativo BPC, MS por mora BPC, competência JEF BPC, competência Federal aposentadoria PCD, tutela urgência BPC, implantação judicial BPC, agilização perícia BPC, escala perícia BPC, reabertura PA BPC. Cruza com base-bpc-loas-requisitos, base-bpc-impedimento-longo-prazo, base-aposentadoria-pcd-lc142, mandado-seguranca-previdenciario, orientacao-cliente-pericia e peticao-previdenciaria."
+description: "Procedimentos administrativos e judiciais para BPC/LOAS e aposentadoria PCD, ótica pró-segurado. Use SEMPRE que mencionar procedimento BPC, procedimento aposentadoria PCD, pedido administrativo BPC, requerimento BPC pelo Meu INSS, Portaria Interministerial AGU/MPS/MF/SEDH/MP nº 1, de 27/01/2014, Teleperícia PCD, Portaria DPMF/INSS 19/2026, agendamento perícia biopsicossocial, recurso CRPS BPC, recurso CRPS aposentadoria PCD, juntada documentação perícia, TCQ administrativo e judicial, fluxograma pedido BPC, prazo resposta BPC, revisão bienal procedimento, Lei 15.157/2025 dispensa reavaliação, acompanhamento PA, silêncio administrativo BPC, MS por mora BPC, competência JEF BPC, competência Federal aposentadoria PCD, tutela urgência BPC, implantação judicial BPC, agilização perícia BPC, escala perícia BPC, reabertura PA BPC."
 ---
 
 # Procedimentos para BPC/LOAS e Aposentadoria PCD
@@ -95,7 +95,7 @@ Autoridade coatora. Gerente Executivo do INSS no domicílio, Gerente da CEAB em 
 
 ## Tutela de urgência
 
-Em ação judicial com prova pré-constituída, cabe tutela de urgência. Implantação imediata. Prazo razoável (30 dias úteis).
+Em ação judicial, a tutela de urgência não é pedida (política em `peticao-previdenciaria`). No mandado de segurança com prova pré-constituída, entra a liminar. Implantação imediata. Prazo razoável (30 dias úteis).
 
 ## Dispensa de reavaliação
 
@@ -115,13 +115,13 @@ Quarto, recursos tempestivos.
 
 Quinto, MS em mora.
 
-Sexto, ação judicial com tutela de urgência.
+Sexto, ação judicial, sem tutela de urgência.
 
 Sétimo, dispensa de reavaliação em impedimento permanente.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -144,7 +144,7 @@ Terceiro, Teleperícia tem limites.
 
 Quarto, MS por mora em prazo razoável inobservado.
 
-Quinto, tutela de urgência em prova pré-constituída.
+Quinto, mandado de segurança com liminar, quando a prova for pré-constituída.
 
 Sexto, dispensa de reavaliação pela Lei 15.157/2025.
 
@@ -189,3 +189,7 @@ Percorrer as SEIS barreiras do art. 3º, IV, uma a uma, registrando a que existi
 Cobrar os quatro incisos do art. 2º, § 1º, na avaliação e no relatório. Impedimentos nas funções e estruturas do corpo, fatores socioambientais, psicológicos e pessoais, limitação no desempenho de atividades e restrição de participação. Laudo que só descreve o corpo deixa de avaliar três quartos do que a lei manda avaliar.
 
 O conceito tem base convencional com estatura de emenda constitucional (Decreto Legislativo 186/2008 e Decreto 6.949/2009), o que impede portaria, instrução normativa ou instrumento de avaliação de restringi-lo.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

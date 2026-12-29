@@ -1,6 +1,6 @@
 ---
 name: base-revisao-irsm-fevereiro-1994
-description: "Revisão pelo IRSM de fevereiro/1994 (39,67%) sobre os salários de contribuição anteriores à conversão em URV, com fundamento no art. 21, §1º, da Lei 8.880/1994. Use SEMPRE que mencionar revisão do IRSM, revisão pelo IRSM de fevereiro de 1994, IRSM 39,67%, Índice de Reajuste do Salário Mínimo, Plano Real, conversão para URV, Lei 8.880/1994, art. 21 Lei 8.880, Lei 10.999/2004, salários de contribuição anteriores a março de 1994, recomposição de salários de contribuição, correção inflacionária SC, RMI com IRSM, benefícios com DIB entre março de 1994 e fevereiro de 1998, decadência IRSM, prescrição quinquenal parcelas IRSM, revisão reflexa em pensão por morte. Cruza com decadencia-revisao-previdenciaria, peticao-previdenciaria, revisao-peticao, base-calculo-rmi-ec103, base-revisao-teto-buraco-negro-verde e precedentes-previdenciarios."
+description: "Revisão pelo IRSM de fevereiro/1994 (39,67%) sobre os salários de contribuição anteriores à conversão em URV, com fundamento no art. 21, §1º, da Lei 8.880/1994. Use SEMPRE que mencionar revisão do IRSM, revisão pelo IRSM de fevereiro de 1994, IRSM 39,67%, Índice de Reajuste do Salário Mínimo, Plano Real, conversão para URV, Lei 8.880/1994, art. 21 Lei 8.880, Lei 10.999/2004, salários de contribuição anteriores a março de 1994, recomposição de salários de contribuição, correção inflacionária SC, RMI com IRSM, benefícios com DIB entre março de 1994 e fevereiro de 1998, decadência IRSM, prescrição quinquenal parcelas IRSM, revisão reflexa em pensão por morte."
 ---
 
 # Revisão pelo IRSM de Fevereiro/1994
@@ -63,7 +63,7 @@ Sexto, ação judicial com pedido de readequação e pagamento de diferenças.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -107,3 +107,7 @@ IBDP, defesa do IRSM.
 ## O que NÃO está nesta skill
 
 RVT está em `base-revisao-vida-toda-rvt`. Revisão do teto está em `base-revisao-teto-buraco-negro-verde`. Melhor benefício do art. 29 II está em `base-revisao-art29-melhor-beneficio`. Reajustes ORTN/OTN estão em `base-revisao-reajuste-ortn-otn`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

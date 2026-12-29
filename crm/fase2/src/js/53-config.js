@@ -26,7 +26,9 @@ async function gravarModeloMsg(id){
   catch(e){ return aviso("Não foi possível guardar o modelo"); }
   Object.assign(m, novo);
   await histRegistrar("config", "modelos", "editar", antes, {id, ...novo}, novo.titulo);
-  aviso("Modelo guardado", false);
+  avisoDesfazer("Modelo guardado", async ()=>{ const {id:_, ...v} = antes;
+    await api(`/rest/v1/modelos_mensagem?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(v)}); Object.assign(m, v);
+    await histRegistrar("config", "modelos", "editar", {id, ...novo}, antes, m.titulo); if(visao==="config") renderConfig(); });
 }
 async function excluirModeloMsg(id){
   const m = (D.modelos||[]).find(x=>x.id===id); if(!m) return;
@@ -66,9 +68,8 @@ async function gravarExpediente(k){
   const antes = cfgApp("expedientes") || "{}";
   let o = {}; try{ o = JSON.parse(antes)||{}; }catch(e){}
   o[k] = [ini, fim];
-  try{ await guardarCfgApp("expedientes", JSON.stringify(o)); }catch(e){ return aviso("Não foi possível guardar"); }
+  if(!await cfgGrava(v=>guardarCfgApp("expedientes", v), JSON.stringify(o), cfgApp("expedientes") ?? null, "Expediente guardado", true)) return;
   await histRegistrar("config", "expedientes", "editar", {valor:antes}, {valor:JSON.stringify(o)}, k);
-  aviso("Expediente guardado", false);
 }
 HIST_REVERTER["config:editar"] = async h => {
   if(h.registro_id==="expedientes"){ await guardarCfgApp("expedientes", (h.antes||{}).valor||"{}"); }

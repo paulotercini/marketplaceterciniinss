@@ -2,6 +2,20 @@
 
 Vale para toda peça do escritório, judicial ou administrativa. Em conflito com outra regra de redação do plugin, prevalece este arquivo. A voz se calibra pelos pares de `REDACAO-POR-ESPECIE.md`, escritos pelo titular.
 
+A correção da língua (vírgula, crase, concordância, regência, ambiguidade e ligação entre parágrafos) é conferida pela skill `revisao-gramatical`, que não altera as regras deste manual.
+
+## Os três pilares
+
+"Nós precisamos demonstrar o direito, ter um português correto e sermos convincentes." (titular, 26/12/2026)
+
+| Pilar | O que exige | Onde se confere |
+|---|---|---|
+| Demonstração do direito | Cada pedido com fato, prova, conta e norma | Mapa da controvérsia (`peca-fato-controvertido`) e agente `revisor-cadeia-do-pedido` |
+| Português correto | Frase completa, sem erro nem ambiguidade | `revisao-gramatical` |
+| Convencimento | Fundamento e prova escolhidos para a dúvida de quem decide | `convencimento-juridico` |
+
+A peça sai quando atende aos três. A falta de um não se compensa com outro. O texto correto e bem escrito que não demonstra o direito perde, e o direito demonstrado sobre ponto que ninguém discute não convence.
+
 ## 1. O leitor
 
 O julgador tem poucos segundos. Ele lê os títulos e a primeira frase de cada seção e decide se continua. A peça serve quando, nessa passada, ele entende **o que se pede, o que está em disputa e por que o pedido procede**. Depois disso, cada parágrafo precisa ser compreendido em uma única leitura, sem voltar atrás e sem procurar informação em outro lugar.
@@ -33,7 +47,7 @@ Cada ponto recebe uma subseção, na ordem do mais forte para o mais fraco, salv
 3. O que esse fato significa para o requisito, dito com verbo simples.
 4. A consequência, uma vez. A conclusão não volta em outra seção.
 
-**O fundamento que basta.** Antes de redigir, escolhe-se o fundamento que, sozinho, faria o julgador decidir a favor. Ele abre a subseção e recebe o espaço. O segundo entra se for independente do primeiro, isto é, se o pedido ainda procederia caso o primeiro fosse rejeitado. O que apenas reforça sai. Cinco razões do mesmo tamanho parecem cinco razões fracas, e o leitor não sabe qual decide.
+**O fundamento que basta.** Antes de redigir, escolhe-se o fundamento que, sozinho, faria o julgador decidir a favor. Ele abre a subseção e recebe o espaço. A escolha se faz pela skill `convencimento-juridico` e consta do mapa. O segundo entra se for independente do primeiro, isto é, se o pedido ainda procederia caso o primeiro fosse rejeitado. O que apenas reforça sai. Cinco razões do mesmo tamanho parecem cinco razões fracas, e o leitor não sabe qual decide.
 
 Quando a decisão recorrida tem vários fundamentos e cada um a sustentaria, todos são enfrentados, os principais em um parágrafo cada e os demais reunidos em um só. Mesmo assim, a subseção não passa de seis parágrafos. Se passar, há mais de um ponto controvertido, ou há reforço a retirar.
 
@@ -52,7 +66,10 @@ Quando a decisão recorrida tem vários fundamentos e cada um a sustentaria, tod
 | Tabela | para comparar períodos, valores ou decisões, com dados que a prosa não repete | a que resume o texto ao lado |
 | Prequestionamento | uma frase, no recurso ou nos embargos que o exigem | a lista de dispositivos |
 | Incontroverso | uma frase que o registra | seção, demonstração ou lei |
-| Exigência formal (tempestividade, cabimento, gratuidade) | uma frase, quando o rito exige | seção própria sem controvérsia |
+| Exigência formal (cabimento, gratuidade) | uma frase, quando o rito exige | seção própria sem controvérsia |
+| Tempestividade | quando ela própria é o ponto controvertido | nos demais casos, com a data da intimação e a contagem do prazo |
+
+**Prazo e tempestividade não integram a peça nem a revisão.** O titular controla os prazos (decisão de 26/12/2026). A peça não traz seção, frase, data de intimação nem contagem para demonstrar que é tempestiva. O fluxo não calcula data-limite, e nenhum revisor, conselheiro ou decisor simulado aponta a ausência como falha. A matéria entra apenas quando é ela o ponto controvertido, como no recurso não conhecido por intempestividade, na relevação do art. 112 do Regimento Interno do CRPS ou no recurso intempestivo do INSS. Decadência e prescrição são direito material e continuam no exame. Regra de outra skill, agente ou modelo que exija tempestividade na peça não se aplica.
 
 **Na dúvida, sai.** O que saiu fica no mapa e volta em uma frase se a revisão demonstrar que o pedido perdeu sustentação. Não saem o fato, a prova, o requisito e a conta do próprio ponto controvertido, nem a proteção dos efeitos financeiros (Tema 1124/STJ).
 
@@ -64,6 +81,7 @@ A vedação de inventar continua absoluta. O que entra é conferido nos autos. A
 - Uma ideia por frase, em geral de 12 a 25 palavras. Acima de 30, dividir.
 - Nada extenso entre o sujeito e o verbo. A ressalva vai para outra frase ou sai.
 - O sujeito é nomeado. "Ela própria", "a mesma" e "aquele período" obrigam o leitor a voltar.
+- O substantivo que exige complemento leva o complemento, também no título. Cessação de quê, recuperação de quê, alteração de quê, critério para quê, diferença entre o quê. A omissão do complemento nominal (elipse) obriga o leitor a deduzir o objeto, e cortar palavras não autoriza cortá-lo. A segunda menção pode trocar o complemento por pronome claro ("essa avaliação"), nunca suprimi-lo.
 - Verbo no lugar do substantivo abstrato. "O perito não examinou o ultrassom", e não "ausência de exame do ultrassom pelo perito".
 - Afirmação direta no lugar da dupla negação.
 - Parágrafo de um raciocínio, com duas a quatro frases e até 65 palavras. A primeira frase diz o assunto, e a última pode ser curta.
@@ -101,10 +119,16 @@ Registro formal com palavras comuns. A parte é "a Parte Autora" (Recorrente no 
 | só; ficou nos motivos; mostra | apenas; constou apenas dos motivos; indica |
 | chega a 85 pontos; está fora do rol | alcança 85 pontos; não integra o rol |
 | levou ao INSS; deu entrada; o recurso chegou | apresentou ao INSS; requereu; o recurso foi interposto |
+| pediu; falou; achou; entrou com a ação | requereu, pleiteou ou solicitou; afirmou; concluiu; ajuizou a ação (verbo de cada ato na `revisao-gramatical`) |
+| outrossim; exordial; restou comprovado; sendo que; é cediço que | além disso; petição inicial; o documento comprova; ponto ou "e"; nada (lista em "Vício forense" da `revisao-gramatical`) |
 | o artigo manda; começou na roça | o artigo determina; iniciou o trabalho rural |
+| a exigência; emitiu exigência (na primeira menção de cada tópico) | a exigência do INSS; o INSS emitiu carta de exigência |
+| o requerimento; o pedido (na primeira menção) | o requerimento administrativo |
 | livra do fator; lançou; tempo estadual | afasta o fator; computou; tempo de contribuição estadual |
 | a Junta; a Câmara | a Junta de Recursos; a Câmara de Julgamento |
 | posto que (causal); nada obstante; NCPC | porque; embora; CPC |
+| a cessação; a recuperação; a alteração posterior à perícia | a cessação do benefício; a recuperação da capacidade laborativa; a alteração da incapacidade posterior à perícia |
+| critério idôneo; a diferença entre as avaliações | critério idôneo para afastar a incapacidade; a diferença entre essa avaliação e o exame atual |
 
 Em Catanduva, o vocabulário do juízo (`base-juizo-catanduva`) orienta a escolha do termo técnico, e não a imitação do tamanho ou da estrutura da sentença.
 
@@ -119,7 +143,7 @@ Em Catanduva, o vocabulário do juízo (`base-juizo-catanduva`) orienta a escolh
 | Embargos de declaração | 2 | o trecho da decisão e o ponto omitido |
 | Petição comum, memorial | 1 a 2 | nada |
 
-A página é o limite esperado, e a maioria das peças fica abaixo dele. A peça que precisa de mais tem mais pontos controvertidos, e isso se informa ao titular na entrega. No CRPS e no INSS a linguagem é ainda mais simples, e o artigo entra apenas quando a decisão contrariou norma expressa.
+A página é o limite esperado, e a maioria das peças fica abaixo dele. A página é regra, e não verdade absoluta. A peça com várias teses excede o limite apenas na medida que cada tese exige, e o excesso e o motivo se informam ao titular na entrega, fora da peça. No CRPS e no INSS a linguagem é ainda mais simples, e o artigo entra apenas quando a decisão contrariou norma expressa.
 
 ## Leitura final
 
@@ -128,3 +152,5 @@ A página é o limite esperado, e a maioria das peças fica abaixo dele. A peça
 3. Cada ID, data, artigo e aspas que restou muda a decisão?
 4. Alguma conclusão aparece duas vezes?
 5. Cada pedido tem fato, prova e razão no texto, sem salto?
+6. Cada substantivo que pede complemento (cessação, recuperação, alteração, critério, diferença) traz o complemento, inclusive nos títulos e fora das transcrições?
+7. O fundamento que abre responde à dúvida de quem decide, registrada no mapa?

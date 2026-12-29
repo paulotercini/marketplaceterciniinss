@@ -1,6 +1,6 @@
 ---
 name: base-cpc-fundamentacao-art489
-description: "Fundamentação das decisões pelo art. 489, §1º, do CPC, nulidade por decisão não fundamentada e negativa de prestação jurisdicional, ótica pró-segurado. Use SEMPRE que mencionar art. 489 CPC, art. 489 §1º, decisão não fundamentada, ausência de fundamentação, motivação deficiente, negativa de prestação jurisdicional, art. 93 IX CF, decisão genérica, decisão que não enfrenta argumento, art. 489 §1º IV argumentos capazes de infirmar, art. 489 §1º V precedente sem fundamentos determinantes, art. 489 §1º VI distinção ou superação, conceito jurídico indeterminado sem explicar, fundamentação per relationem, nulidade da sentença, nulidade do acórdão, omissão de fundamentação, embargos por omissão de fundamento. Base para arguir nulidade e omissão. Cruza com base-analise-decisao-tres-eixos, base-cpc-embargos-declaracao, base-cpc-nulidades-cerceamento, base-tnu-admissibilidade-manual, precedentes-previdenciarios, peticao-previdenciaria e revisao-peticao. NÃO use para ônus da prova nem para mérito do benefício."
+description: "Fundamentação das decisões pelo art. 489, §1º, do CPC, nulidade por decisão não fundamentada e negativa de prestação jurisdicional, ótica pró-segurado. Use SEMPRE que mencionar art. 489 CPC, art. 489 §1º, decisão não fundamentada, ausência de fundamentação, motivação deficiente, negativa de prestação jurisdicional, art. 93 IX CF, decisão genérica, decisão que não enfrenta argumento, art. 489 §1º IV argumentos capazes de infirmar, art. 489 §1º V precedente sem fundamentos determinantes, art. 489 §1º VI distinção ou superação, conceito jurídico indeterminado sem explicar, fundamentação per relationem, nulidade da sentença, nulidade do acórdão, omissão de fundamentação, embargos por omissão de fundamento. Base para arguir nulidade e omissão. NÃO use para ônus da prova nem para mérito do benefício."
 ---
 
 # Fundamentação das Decisões. Art. 489, §1º, do CPC
@@ -57,7 +57,7 @@ Terceiro, no CRPS, a fundamentação deficiente da decisão administrativa tamb�
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -74,3 +74,9 @@ Para os precedentes indevidamente aplicados, acionar `precedentes-previdenciario
 ## Redação da peça neste tema
 
 Ao transpor esta matéria para peça, seguir o bloco "técnica 6 (demonstrar por que a omissão altera o resultado)" de `peticao-previdenciaria/references/REDACAO-POR-ESPECIE.md`, que traz os pares de redação genérica e precisa fixados pelo titular. A fórmula é afirmar o fato, localizar a prova por ID, explicar a relevância e formular a consequência, em parágrafos de três a quatro linhas e sem adjetivo de intensidade.
+
+**Skills relacionadas.** `revisao-peticao`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

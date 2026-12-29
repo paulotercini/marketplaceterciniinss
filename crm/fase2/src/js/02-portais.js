@@ -12,6 +12,7 @@ function montarConta(){
   const op = (acao, rot, sub="") => `<button role="menuitem" data-conta="${acao}">${rot}${sub?`<small>${sub}</small>`:""}</button>`;
   m.innerHTML = (souAdmin() ? op("sync", syncRodando?"Sincronizando…":"Sincronizar", quando?`To Do ${quando}`:"To Do")
       + op("auditoria","Auditoria To Do", (r=>r?`${r.total} diferença(s) em ${fmtTS(r.em)}`:"")(resumoAuditoria()))
+      + op("semtodo","Casos sem tarefa no To Do", (n=>n?`${n} caso(s) a decidir`:"nenhum")(contaSemTodo()))   // F1496
       + (d=>d && !d.desfeito && (d.itens||[]).length ? op("desfazeraud", "Desfazer a correção da auditoria", `${d.itens.length} item(ns) em ${fmtTS(d.rodada)}`) : "")(audDesfazer())   // F1072
       + op("trava", "Liberar a criação de casos hoje", travaResumo())   // T2 · TDO-02: a trava da sincronização se libera aqui
       + op("config","Configurações") + `<hr>` : "")
@@ -31,6 +32,7 @@ function montarConta(){
        desfazeraud: ()=>desfazerCorrecaoAuditoria(),
        trava: ()=>liberarTravaHoje(),
        auditoria: ()=>{ audLista=null; audLinhas=null; irPara("auditoria"); },
+       semtodo: ()=>irPara("semtodo"),
        som: ()=>document.getElementById("btn-som").click(),
        push: ()=>alternarPushZap().then(montarConta),
        saude: ()=>janelaSaude(),
@@ -770,10 +772,13 @@ function indexar(D) {
   return { porProtocolo, porCpf };
 }
 
-function casosParecidos(D, clienteId, lista, especie) {
-  return (D.casos || []).filter(k =>
-    k.cliente_id === clienteId && k.fase !== 'encerrado' && k.fase === lista &&
-    (!especie || !k.especie || String(k.especie).toUpperCase() === String(especie).toUpperCase()));
+function casosParecidos(D, clienteId, lista, especie, beneficio) {
+  const vivos = (D.casos || []).filter(k => k.cliente_id === clienteId && k.fase !== 'encerrado');
+  const mesmaEsp = k => especie && k.especie && String(k.especie).toUpperCase() === String(especie).toUpperCase();
+  // F1496 · o caso do mesmo benefício aberto em OUTRA fase (Judicial, Conselho, Pagamentos) também recebe o protocolo,
+  // depois de conferido: abrir outro deixava o cliente com dois casos e um deles sem tarefa no To Do
+  return [...vivos.filter(k => k.fase === lista && (!especie || !k.especie || mesmaEsp(k))),
+          ...vivos.filter(k => k.fase !== lista && !k.pre_caso && (mesmaEsp(k) || mesmoBeneficio(beneficio, k.beneficio)))];
 }
 const casoParecido = (D, clienteId, lista, especie) =>
   casosParecidos(D, clienteId, lista, especie)[0];
@@ -978,7 +983,7 @@ function planoDeImportacao(pat, D, hoje) {
     // O PROTOCOLO CASOU EM POUCOS PORQUE O CAMPO QUASE NUNCA FOI PREENCHIDO,
     // não porque o caso não existe. Criar sem olhar duplicaria a ficha de
     // quem já está no CRM — e ninguém desfaz setenta duplicatas na mão.
-    const candidatos = casosParecidos(D, cli.id, lista, det.especie);
+    const candidatos = casosParecidos(D, cli.id, lista, det.especie, det.beneficio);
     const parecido = candidatos[0];
     if (parecido) {
       const j = porQueParecido(item, parecido, candidatos.length);

@@ -54,7 +54,7 @@ Refutação. Os arts. 14 e 29 §2º A e B das Portarias garantem suspensão de 6
 
 Argumento adversário. Conclusão de não necessidade afasta conversão em aposentadoria.
 
-Refutação. A conclusão exige fundamentação multidisciplinar do art. 89 da Lei 8.213/91. Em ato exclusivamente médico, há nulidade. Sem reabilitação, deve haver conversão em B32 (art. 62 §2º Lei 8.213/91).
+Refutação. A conclusão exige fundamentação multidisciplinar do art. 89 da Lei 8.213/91. Em ato exclusivamente médico, há nulidade. Sem reabilitação, deve haver conversão em B32 (art. 62, § 1º, da Lei 8.213/91).
 
 ### Argumento 5 — Cessação antes do PRP concluído
 

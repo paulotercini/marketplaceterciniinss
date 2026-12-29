@@ -1,6 +1,6 @@
 ---
 name: base-lbi-inclusao-barreiras-lei13146
-description: Lei Brasileira de Inclusão (Lei 13.146/2015, Estatuto da Pessoa com Deficiência) como fundamento TRANSVERSAL em todo caso previdenciário com deficiência, limitação funcional ou barreira. Use SEMPRE que mencionar LBI, Lei 13.146, Estatuto da Pessoa com Deficiência, barreiras, barreira urbanística, arquitetônica, nos transportes, nas comunicações e na informação, atitudinal, tecnológica, art. 2º LBI, art. 3º IV LBI, impedimento de longo prazo em interação com barreiras, avaliação biopsicossocial multiprofissional, adaptações razoáveis, tecnologia assistiva, acessibilidade, discriminação por deficiência, vedação de exigência de aptidão plena (art. 34 §3º), acesso à justiça da PCD (art. 79), capacidade legal e curatela (art. 84), Convenção de Nova York, Decreto 6.949/2009, deficiências ocultas. Acionar junto de BPC, aposentadoria PCD, IF-BrA, IFBrM, fibromialgia, surdez, cegueira, autismo, incapacidade com limitação e reabilitação. Cruza com base-bpc-impedimento-longo-prazo, base-aposentadoria-pcd-lc142, base-pcd-if-bra-metodologia, analise-bpc-loas e peticao-previdenciaria.
+description: "Lei Brasileira de Inclusão (Lei 13.146/2015, Estatuto da Pessoa com Deficiência) como fundamento TRANSVERSAL em todo caso previdenciário com deficiência, limitação funcional ou barreira. Use SEMPRE que mencionar LBI, Lei 13.146, Estatuto da Pessoa com Deficiência, barreiras, barreira urbanística, arquitetônica, nos transportes, nas comunicações e na informação, atitudinal, tecnológica, art. 2º LBI, art. 3º IV LBI, impedimento de longo prazo em interação com barreiras, avaliação biopsicossocial multiprofissional, adaptações razoáveis, tecnologia assistiva, acessibilidade, discriminação por deficiência, vedação de exigência de aptidão plena (art. 34 §3º), acesso à justiça da PCD (art. 79), capacidade legal e curatela (art. 84), Convenção de Nova York, Decreto 6.949/2009, deficiências ocultas. Acionar junto de BPC, aposentadoria PCD, IF-BrA, IFBrM, fibromialgia, surdez, cegueira, autismo, incapacidade com limitação e reabilitação."
 ---
 
 # Lei Brasileira de Inclusão (Lei 13.146/2015) — Fundamento Transversal
@@ -85,7 +85,7 @@ Quarto, deficiências ocultas têm reconhecimento legal expresso (art. 2º-A), �
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -101,3 +101,7 @@ Dispositivos literais completos, as seis barreiras transcritas, matriz de prova 
 ## O que NÃO está nesta skill
 
 Metodologia de pontuação do IF-BrA está em `base-pcd-if-bra-metodologia`. Renda e grupo familiar do BPC estão em `bpc-renda-grupo-familiar`. Conversão de tempo PCD está em `base-pcd-conversao-tempo-especial-pcd`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

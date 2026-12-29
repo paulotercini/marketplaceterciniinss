@@ -1,6 +1,6 @@
 ---
 name: base-especial-agentes-quimicos
-description: "Base de teses pró-segurado sobre agentes químicos em aposentadoria especial. Use SEMPRE que mencionar agentes químicos, hidrocarboneto, benzeno, tolueno, óleo mineral, OLUC, fumos metálicos de solda, poeiras minerais, sílica, frentista, químico de laboratório, Tema 298 TNU, Tema 157 TNU, Tema 629 STJ, Anexo 11 NR-15, Anexo 12 NR-15, Anexo 13 NR-15, Anexo 14 NR-15, absorção cutânea, exposição qualitativa, exposição quantitativa, LINACH, cancerígeno, HPA, PEDILEF 0136882, PEDILEF 5001032, Decreto 3.048/99 Anexo IV químicos, campo 15.3 PPP químicos, campo 15.4 limites de tolerância, rol exemplificativo, NR-15 versus Anexo IV, exposição habitual, acondicionamento em recipiente, Frederico Amado, Hugo Goes, Fábio Zambitte, IBDP, Wladimir Novaes Martinez. Traz enquadramento qualitativo, refutação da exigência quantitativa indevida, cenários por agente e roteiro pró-segurado. NÃO use para ruído, biológicos ou físicos. Cruza com auditoria-ppp, base-especial-epi e peticao-previdenciaria."
+description: "Base de teses pró-segurado sobre agentes químicos em aposentadoria especial. Use SEMPRE que mencionar agentes químicos, hidrocarboneto, benzeno, tolueno, óleo mineral, OLUC, fumos metálicos de solda, poeiras minerais, sílica, frentista, químico de laboratório, Tema 298 TNU, Tema 157 TNU, Tema 629 STJ, Anexo 11 NR-15, Anexo 12 NR-15, Anexo 13 NR-15, Anexo 14 NR-15, absorção cutânea, exposição qualitativa, exposição quantitativa, LINACH, cancerígeno, HPA, PEDILEF 0136882, PEDILEF 5001032, Decreto 3.048/99 Anexo IV químicos, campo 15.3 PPP químicos, campo 15.4 limites de tolerância, rol exemplificativo, NR-15 versus Anexo IV, exposição habitual, acondicionamento em recipiente, Frederico Amado, Hugo Goes, Fábio Zambitte, IBDP, Wladimir Novaes Martinez. Traz enquadramento qualitativo, refutação da exigência quantitativa indevida, cenários por agente e roteiro pró-segurado. NÃO use para ruído, biológicos ou físicos."
 ---
 
 # Base Temática. Agentes Químicos em Aposentadoria Especial
@@ -48,7 +48,9 @@ Frederico Amado, em Direito Previdenciário, sustenta a prevalência do enquadra
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+
+**Ferramentas do `iurisprudencia` para esta skill (Onda 227).** `enquadramento_tempo_especial_inss` traz o item do decreto pela data da atividade, com a redação daquele dia; `validade_ca_epi_mte` diz, dia a dia, se o CA do EPI anotado no PPP estava válido; `ocupacao_cbo` e `agentes_nocivos_cbo` indicam os agentes que a ocupação sugere e a categoria profissional até 28/04/1995; `localizar_prova_emprestada_djen` acha, pela empresa e pelo cargo, processos em que o LTCAT, o PPP ou a perícia dela já foram discutidos, com `TJSP` em `tribunais_estaduais`. CA vencido não prova sozinho a ineficácia do EPI, e indício de agente não prova a exposição. Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
 
 ## Integração com outras skills
 
@@ -80,3 +82,13 @@ Ao transpor esta matéria para peça, seguir o bloco "Aposentadoria especial" de
 ## Juízo de Catanduva (Onda 179)
 
 O juízo exige o agente pelo nome, o código do decreto da época e contato habitual e permanente, e não eventual. A medida de proteção eficaz afastou o agente, e o documento ausente do requerimento administrativo levou os efeitos financeiros para a citação. Blocos literais em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 4.
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+
+## Posição de cada instância (tabela do caso)
+
+Em todo caso com período especial, entregue ao titular a tabela com a posição do INSS, do CRPS, de Catanduva, das Turmas Recursais, da TNU, STJ e STF e do TRF3 sobre cada período e agente. O roteiro e o programa que a monta a partir da matriz estão em `auditoria-ppp/references/TABELA-DO-CASO.md`. A tabela é interna e não entra na peça.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

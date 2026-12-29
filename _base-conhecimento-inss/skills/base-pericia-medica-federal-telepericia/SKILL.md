@@ -1,6 +1,6 @@
 ---
 name: base-pericia-medica-federal-telepericia
-description: "Perícia Médica Federal e Teleperícia para benefícios por incapacidade e BPC, ótica pró-segurado. Use SEMPRE que mencionar perícia médica INSS, PMF, perito INSS, Teleperícia, Portaria DPMF/INSS 19/2026, videoconferência, telemedicina perícia, SAT Remoto, análise documental incapacidade, Portarias Conjuntas 13/2026, 14/2026 e 15/2026, parecer de verossimilhança, perícia presencial, perícia judicial, quesitos, assistente técnico, cerceamento Teleperícia, recusa Teleperícia, acessibilidade, acompanhante, impugnar laudo PMF, recurso CRPS laudo PMF, art. 60 §11-A. Cruza com auditoria-laudo-pericial, orientacao-cliente-pericia, peticao-previdenciaria, analise-documental-incapacidade, base-incapacidade-b31-temporaria, base-incapacidade-b32-permanente, base-incapacidade-acidentaria-b92, base-auxilio-acidente-b94-pos-reforma e analise-bpc-loas."
+description: "Perícia Médica Federal e Teleperícia para benefícios por incapacidade e BPC, ótica pró-segurado. Use SEMPRE que mencionar perícia médica INSS, PMF, perito INSS, Teleperícia, Portaria DPMF/INSS 19/2026, videoconferência, telemedicina perícia, SAT Remoto, análise documental incapacidade, Portarias Conjuntas 13/2026, 14/2026 e 15/2026, parecer de verossimilhança, perícia presencial, perícia judicial, quesitos, assistente técnico, cerceamento Teleperícia, recusa Teleperícia, acessibilidade, acompanhante, impugnar laudo PMF, recurso CRPS laudo PMF, art. 60 §11-A."
 ---
 
 ## ATUALIZAÇÃO NORMATIVA (Etapa 5 da auditoria, 12/07/2026)
@@ -98,7 +98,7 @@ Sétimo, direito a recorrer em caso de cerceamento ou erro técnico.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -147,3 +147,7 @@ O IBDP sustenta institucionalmente o direito à perícia adequada e ao laudo fun
 ## O que NÃO está nesta skill
 
 Não está aqui a auditoria de laudos específicos, objeto de `auditoria-laudo-pericial`. Não estão aqui as regras específicas de cada benefício (B31/B32/B91/B92/B94), objeto de skills temáticas próprias. Não está aqui a avaliação biopsicossocial do BPC em detalhe, objeto de `analise-bpc-loas`. Não está aqui a orientação direta ao segurado, objeto de `orientacao-cliente-pericia`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

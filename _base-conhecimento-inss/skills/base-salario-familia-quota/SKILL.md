@@ -1,6 +1,6 @@
 ---
 name: base-salario-familia-quota
-description: "Salário-família (quota por filho menor de 14 anos ou inválido) pós EC 103/2019, ótica pró-segurado. Use SEMPRE que mencionar salário-família, quota por filho, art. 65 Lei 8.213, art. 66, art. 67, art. 68, art. 69, art. 70, dependentes filhos, filho inválido, baixa renda salário-família, EC 20/1998 limite baixa renda, Lei 14.442/2022, valor quota salário-família, Decreto 3.048/99 arts. 81 a 92, isenção carência salário-família, prestação mensal filho, empregado salário-família, doméstica salário-família, avulso salário-família, aposentado invalidez salário-família, aposentado idade rural salário-família, pagamento pelo empregador compensação, eSocial salário-família, comprovação anual filhos, caderneta vacinação, frequência escolar, Portaria anual teto salário-família, art. 26 VI isenção carência, Portaria 991/2022. Cruza com peticao-previdenciaria, documentos-comprobatorios-in128, periodo-graca-qualidade-segurado e precedentes-previdenciarios."
+description: "Salário-família (quota por filho menor de 14 anos ou inválido) pós EC 103/2019, ótica pró-segurado. Use SEMPRE que mencionar salário-família, quota por filho, art. 65 Lei 8.213, art. 66, art. 67, art. 68, art. 69, art. 70, dependentes filhos, filho inválido, baixa renda salário-família, EC 20/1998 limite baixa renda, Lei 14.442/2022, valor quota salário-família, Decreto 3.048/99 arts. 81 a 92, isenção carência salário-família, prestação mensal filho, empregado salário-família, doméstica salário-família, avulso salário-família, aposentado invalidez salário-família, aposentado idade rural salário-família, pagamento pelo empregador compensação, eSocial salário-família, comprovação anual filhos, caderneta vacinação, frequência escolar, Portaria anual teto salário-família, art. 26 VI isenção carência, Portaria 991/2022."
 ---
 
 # Salário-Família (Quota por Filho) Pós EC 103/2019
@@ -91,7 +91,7 @@ Quinto, em supressão por falta de comprovação, restabelecer retroativamente.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -131,3 +131,7 @@ O IBDP sustenta institucionalmente a manutenção do benefício.
 ## O que NÃO está nesta skill
 
 Não está aqui o auxílio-reclusão, objeto de `base-auxilio-reclusao-pos-reforma`. Não está aqui o salário-maternidade, objeto de `base-salario-maternidade-pos-reforma`. Não está aqui a pensão por morte, objeto de `base-pensao-por-morte-pos-reforma`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

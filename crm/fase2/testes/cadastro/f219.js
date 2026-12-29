@@ -182,7 +182,7 @@ FIX.documentos_beneficio = [
     up && /PROCURAÇÃO/.test(upCorpo) && /Aurélia Ficta/.test(upCorpo) && an.origem === "gerado" && an.tipo === "text/html" && /lacunas: CEP/.test(an.nome) && gerados.some(t => /reimprimir/.test(t)));
   await p.evaluate(() => { abaAtiva = 0; irSubCad("anotacoes"); });
   await p.waitForSelector(".caixa-atend");
-  const mesa = await p.evaluate(() => ({ novo: !!document.querySelector(".mesa-novo"), b2: !!document.querySelector(".caixa-atend .mesa-b2 #at-docs"), dec: [...document.querySelectorAll(".caixa-atend .rotulo-caso")].some(e => /E agora\?/.test(e.textContent)), b3: !!document.querySelector(".caixa-atend .mesa-b3") }));
+  const mesa = await p.evaluate(() => ({ novo: !!document.querySelector(".mesa-novo"), b2: !!document.querySelector(".caixa-atend .mesa-b2 #at-docs"), dec: [...document.querySelectorAll(".caixa-atend .rotulo-caso")].some(e => /E agora\?/.test(e.textContent)), b3: !!document.querySelector(".caixa-atend #at-nota") }));
   conf(4, "C6 com etapas, a mesa antiga recolhe documentos, análise e decisão, e as anotações ficam", mesa.novo && !mesa.b2 && !mesa.dec && mesa.b3);
 
   // ── D · onda 5, desenho e erros ────────────────────────────────────────

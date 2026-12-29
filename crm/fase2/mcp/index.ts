@@ -114,7 +114,6 @@ const CAMPOS: Record<string, string> = { etapa: "etapa", resultado: "resultado",
 const DATAS = new Set(["decisao_em", "exigencia_prazo", "der", "dib", "dcb", "dii", "dat", "did", "consolidacao_em", "cat_em",
   "obito_em", "prisao_em", "parto_em", "primeiro_pagamento_em", "cadunico", "ajuizado_em", "ro_protocolado_em", "ed_protocolado_em", "re_protocolado_em"]);
 const DATAS_FICHA = new Set([...DATAS, "dcb_prorrogar_em"]);
-const DIAS_PRORROG = 15;                       // o mesmo do app: o lembrete da prorrogação, 15 dias antes da DCB
 const COL_CLIENTE = "id,nome,cpf,dn,telefone,cidade,uf,profissao,estado_civil,sexo,campos,criado_em,rg,rg_orgao,nome_mae,pis_nit,logradouro,numero,complemento,bairro,cep";
 // o cadastro civil: coluna própria, com a cópia antiga em campos.civil (o mesmo que civilDe() do app)
 const CIVIS: Record<string, string> = { nome_mae: "nome da mãe", rg: "RG", rg_orgao: "órgão do RG", pis_nit: "PIS/NIT",
@@ -472,7 +471,9 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     if (!k) return texto("Caso não encontrado; nada foi gravado.");
     if (cliente_id && cliente_id !== k.cliente_id) return texto("O caso não é desse cliente; nada foi gravado.");
     // F1205 · nota ditada pelo colaborador ao conector vai ao To Do como a do Escrever (F1032); registros automáticos não
-    await anotar(caso_id, txt, { importante, urgente, ao_todo });   // F1372 · registro de rotina não vai ao To Do
+    // F1541 · a conta do assistente (rotinas agendadas) não escreve no To Do: as notas dela viravam o texto da tarefa do
+    // cliente ("Paulo (Claude): ...") e confundiam as listas (Paulo, 28.12: "mais está criando confusão do que ajudando")
+    await anotar(caso_id, txt, { importante, urgente, ao_todo: robo ? false : ao_todo });   // F1372 · registro de rotina não vai ao To Do
     return texto(`Anotação gravada no caso "${k.titulo}" de ${k.cliente}, em nome de ${eu.nome}.`);
   });
 
@@ -538,7 +539,9 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     return texto(out.length ? out : "Nenhuma análise da IA gravada para este cliente.");
   });
 
-  server.registerTool("criar_tarefa", {
+  // F1541 · a conta do assistente não cria tarefa (Paulo, 25.12: "criar tarefas só quando eu pedir"; 28.12: as tarefas
+  // do Claude confundem). Tarefa pedida pelo Paulo nasce na conversa dele, pelo conector da conta dele
+  if (!robo) server.registerTool("criar_tarefa", {
     title: "Criar tarefa no caso ou na ficha",
     description: "Cria uma tarefa num caso: grava o texto como anotação e põe na agenda de cada responsável na data indicada, com um revisor opcional. Quem cria fica registrado como autor e como quem atribuiu. Responsáveis e revisor pelo nome, pela inicial ou 'eu'. Se a tarefa nova substitui outra aberta do caso (nova versão, novo pedido sobre o mesmo assunto), informe substitui com o tarefa_id da antiga (tarefas_caso): a antiga recebe baixa e não fica ao lado da nova. Para a tarefa que nasce de uma anotação (o + Tarefa do CRM), informe anotacao_id (de anotacoes_caso): a tarefa fica como resposta '↳' sob ela.",
     inputSchema: z.object({
@@ -782,7 +785,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     }
     // DCB nova rearma o lembrete da prorrogação, como salvarDCB no app
     if ("dcb" in novo) {
-      novo.dcb_prorrogar_em = novo.dcb ? somaDias(novo.dcb as string, -DIAS_PRORROG) : null;
+      novo.dcb_prorrogar_em = null;   // F1520 · vazio é o automático: o app calcula os 15 dias antes, em dia útil
       if (!("dcb_prorrogacao_pedida" in novo)) {
         novo.dcb_prorrogacao_pedida = false;
         if (k.dcb_prorrogacao_pedida) linhas.push(`${CAMPOS.dcb_prorrogacao_pedida}: sim → não (DCB nova)`);

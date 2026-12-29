@@ -1,6 +1,6 @@
 ---
 name: base-b94-cessacao-acumulacao-vedacao
-description: "Cessação do auxílio-acidente B94 pela aposentadoria, vedação de acumulação após MP 1.596-14/1997, direito adquirido da Súmula 507 STJ, art. 86 §2º Lei 8.213/91 e estratégias contra cessação automática indevida. Use SEMPRE que mencionar cessação B94, B94 cessou pela aposentadoria, vedação acumulação B94 aposentadoria, art. 86 §2º Lei 8.213, MP 1.596-14/1997 vedação, marco temporal 11/11/1997, acumulação só com lesão e aposentadoria anteriores a 11/11/1997, Súmula 507 STJ direito adquirido, B94 cessado indevidamente, restabelecimento B94 cessado, retroatividade vedação acumulação, B94 concedido antes 1997, lei velha B94, tempus regit actum B94, Portaria 991/2022, TJSP. Cruza com auxilio-acidente-b94, auditoria-laudo-pericial, peticao-previdenciaria, base-b94-integracao-salario-beneficio-art31, base-b94-anexo-iii-quadros, base-b94-sequela-minima-sumula88-tnu e decadencia-revisao-previdenciaria."
+description: "Cessação do auxílio-acidente B94 pela aposentadoria, vedação de acumulação após MP 1.596-14/1997, direito adquirido da Súmula 507 STJ, art. 86 §2º Lei 8.213/91 e estratégias contra cessação automática indevida. Use SEMPRE que mencionar cessação B94, B94 cessou pela aposentadoria, vedação acumulação B94 aposentadoria, art. 86 §2º Lei 8.213, MP 1.596-14/1997 vedação, marco temporal 11/11/1997, acumulação só com lesão e aposentadoria anteriores a 11/11/1997, Súmula 507 STJ direito adquirido, B94 cessado indevidamente, restabelecimento B94 cessado, retroatividade vedação acumulação, B94 concedido antes 1997, lei velha B94, tempus regit actum B94, Portaria 991/2022, TJSP."
 ---
 
 # Cessação e Vedação de Acumulação do B94
@@ -125,7 +125,7 @@ IBDP.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -138,3 +138,9 @@ Para decadência, acionar `decadencia-revisao-previdenciaria`.
 ## O que NÃO está nesta skill
 
 Integração ao SB em `base-b94-integracao-salario-beneficio-art31`. Anexo III em `base-b94-anexo-iii-quadros`. Sequela mínima em `base-b94-sequela-minima-sumula88-tnu`.
+
+**Skills relacionadas.** `auditoria-laudo-pericial`, `peticao-previdenciaria`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

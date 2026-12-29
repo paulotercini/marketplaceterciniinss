@@ -1,6 +1,6 @@
 ---
 name: base-especial-categoria-profissional-pre1995
-description: "Enquadramento por categoria profissional até 28/04/1995 pelos Decretos 53.831/64 e 83.080/79, presunção de exposição, Súmula 198 TFR, fim da categoria pela Lei 9.032/95 e estratégias para períodos antigos sem PPP. Use SEMPRE que mencionar categoria profissional pré-1995, enquadramento por categoria, Decreto 53.831/64, Decreto 83.080/79, Súmula 198 TFR, Súmula 555 STJ, Lei 9.032/95, atividade até 28/04/1995, presunção exposição até 1995, fim da categoria profissional, transição enquadramento, motorista categoria, frentista categoria, telefonista categoria, metalúrgico categoria, atividade sem PPP pré-1995, código 1.1.6 53.831, código 2.5.7 83.080, anotação CTPS especial, declaração empresa atividade. Cruza com auditoria-ppp, peticao-previdenciaria, base-especial-calor-nho06, base-especial-frio-camara-frigorifica, base-especial-radiacao-ionizante, base-especial-penosidade-enfermagem-petroleiro e defesa-probatoria-especial."
+description: "Enquadramento por categoria profissional até 28/04/1995 pelos Decretos 53.831/64 e 83.080/79, presunção de exposição, Súmula 198 TFR, fim da categoria pela Lei 9.032/95 e estratégias para períodos antigos sem PPP. Use SEMPRE que mencionar categoria profissional pré-1995, enquadramento por categoria, Decreto 53.831/64, Decreto 83.080/79, Súmula 198 TFR, Súmula 555 STJ, Lei 9.032/95, atividade até 28/04/1995, presunção exposição até 1995, fim da categoria profissional, transição enquadramento, motorista categoria, frentista categoria, telefonista categoria, metalúrgico categoria, atividade sem PPP pré-1995, código 1.1.6 53.831, código 2.5.7 83.080, anotação CTPS especial, declaração empresa atividade."
 ---
 
 # Categoria Profissional pré-1995
@@ -119,7 +119,9 @@ IBDP.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+
+**Ferramentas do `iurisprudencia` para esta skill (Onda 227).** `enquadramento_tempo_especial_inss` traz o item do decreto pela data da atividade, com a redação daquele dia; `validade_ca_epi_mte` diz, dia a dia, se o CA do EPI anotado no PPP estava válido; `ocupacao_cbo` e `agentes_nocivos_cbo` indicam os agentes que a ocupação sugere e a categoria profissional até 28/04/1995; `localizar_prova_emprestada_djen` acha, pela empresa e pelo cargo, processos em que o LTCAT, o PPP ou a perícia dela já foram discutidos, com `TJSP` em `tribunais_estaduais`. CA vencido não prova sozinho a ineficácia do EPI, e indício de agente não prova a exposição. Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
 
 ## Integração com outras skills
 
@@ -132,3 +134,17 @@ Para penosidade, acionar `base-especial-penosidade-enfermagem-petroleiro`.
 ## O que NÃO está nesta skill
 
 Calor em `base-especial-calor-nho06`. Frio em `base-especial-frio-camara-frigorifica`. Radiação em `base-especial-radiacao-ionizante`. Penosidade em `base-especial-penosidade-enfermagem-petroleiro`.
+
+**Skills relacionadas.** `defesa-probatoria-especial`, `peticao-previdenciaria`.
+
+## Juízo de Catanduva, tribunal e CRPS
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+
+## Posição de cada instância (tabela do caso)
+
+Em todo caso com período especial, entregue ao titular a tabela com a posição do INSS, do CRPS, de Catanduva, das Turmas Recursais, da TNU, STJ e STF e do TRF3 sobre cada período e agente. O roteiro e o programa que a monta a partir da matriz estão em `auditoria-ppp/references/TABELA-DO-CASO.md`. A tabela é interna e não entra na peça.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

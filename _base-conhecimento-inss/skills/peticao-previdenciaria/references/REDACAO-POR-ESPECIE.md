@@ -186,6 +186,42 @@ Para evitar uma conclusão baseada apenas na idade. "A idade do autor deve ser a
 
 O ganho é substituir a afirmação genérica de que o segurado "não pode mais trabalhar" por uma demonstração individualizada das limitações e das perspectivas de reabilitação.
 
+## Mandado de segurança
+
+O centro da peça é o ato, e não o benefício. A redação compara o que a autoridade fez, na página do processo administrativo, com o que a norma determinava. Quando a prova do direito ao benefício depender de instrução, pede-se a **reabertura do processo administrativo com nova decisão**, e não a concessão nem a anulação do ato. Regras confirmadas pelo titular em 27/12/2026.
+
+**Ordem da peça.** Competência, autoridade coatora e cabimento; fatos; direito líquido e certo; liminar; requerimentos.
+
+**Ato coator e autoridade.** "O [unidade indicada no despacho] indeferiu o requerimento em [data] (processo administrativo, p. [X]). O seu chefe responde pelo ato e pode corrigi-lo." A autoridade e o foro seguem a `ms-competencia-autoridade-coatora`, seções 1 e 2.4. O julgado citado é do órgão que julgará o recurso na via escolhida, em coerência com a competência defendida na peça.
+
+**Recurso administrativo.** A peça informa que não há recurso interposto e que a possibilidade de recorrer não impede o mandado de segurança (`mandado-seguranca-previdenciario`, seção 3.7).
+
+**Fatos.** Ordem cronológica, um parágrafo por ato, com a página.
+
+1. O requerimento administrativo, com data, espécie, protocolo e número do benefício, e os documentos apresentados.
+2. A carta de exigência do INSS e o seu cumprimento.
+3. O encerramento e o indeferimento.
+4. O que o INSS não apresentou, como o cálculo do tempo de contribuição e a análise do direito, com a consequência de não se saber quais períodos foram computados.
+
+A condição pessoal entra como aposto do primeiro parágrafo ("a Impetrante, professora de educação infantil (p. [X]), requereu"). Parágrafo de Realidade que antecipa os atos torna a narrativa confusa e não se usa aqui.
+
+**Direito líquido e certo.** O documento apresentado e ignorado é o núcleo da peça e se demonstra em quadro, uma linha por documento:
+
+| Documento apresentado | O que o documento informa | O que o INSS considerou |
+|---|---|---|
+| Carteira de trabalho (pp. [Y] a [Z]) | Contratos e funções, com os períodos | Nada. Declarou que não foi apresentada (p. [X]) |
+| Certidão de tempo de contribuição (pp. [Y] a [Z]) | Tempo certificado e função | Nada. O despacho não a menciona |
+
+Depois do quadro, uma frase diz qual requisito dependia desses documentos. A falta de motivação vem em subseção própria e conclui que, sem o cálculo e sem a análise do direito, a parte não pode conferir a contagem nem apresentar recurso administrativo fundamentado.
+
+Não se alega que o INSS encerrou o requerimento antes do fim do prazo da exigência, salvo pedido do titular.
+
+**Liminar.** Sempre incluída. Pede-se que a reabertura seja determinada de plano, e o fundamento relevante se demonstra pelas omissões, uma por alínea, cada uma com a página: a) os documentos não analisados; b) o cálculo do tempo de contribuição não apresentado; c) a motivação ausente. Entram apenas as que o processo comprova. O risco se demonstra com o efeito concreto da demora sobre o requerimento ou a subsistência. "A liminar é reversível, porque determina apenas nova análise e não impõe pagamento."
+
+**Requerimentos.** A ordem pedida diz o que a autoridade deve fazer, em que prazo e sobre qual requerimento, mantida a data de entrada: reabrir, examinar os documentos indicados, juntar o cálculo e a análise do direito, indicar o requisito não cumprido e, se faltar documento, emitir exigência que o especifique. Pedido de "análise justa" não se cumpre nem se executa. Pedem-se também a notificação da autoridade, a ciência do órgão de representação judicial e a vista ao Ministério Público Federal.
+
+Ressalva. Havendo ação em curso sobre o benefício, a peça a informa e delimita o objeto do mandado de segurança, sem renúncia. A inicial dessa ação, se citada como anexa, integra os arquivos do protocolo.
+
 ## Nas demais modalidades
 
 Mantém-se a mesma estrutura, ajustando o centro da argumentação. Qual requisito está em discussão, qual prova permite reconhecê-lo e como isso altera o direito ao benefício.

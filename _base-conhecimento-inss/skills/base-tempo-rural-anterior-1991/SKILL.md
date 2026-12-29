@@ -1,6 +1,6 @@
 ---
 name: base-tempo-rural-anterior-1991
-description: "Cômputo do tempo de atividade rural anterior a novembro/1991 como tempo de contribuição, vedação de carência sem indenização (art. 55 §2º Lei 8.213/91), Súmula 272 STJ contribuição facultativa do segurado especial, Súmula 149 STJ, Súmula 577 STJ, Tema 629 STJ. Use SEMPRE que mencionar tempo rural anterior a 1991, segurado especial pré-1991, boia-fria pré-1991, diarista rural pré-1991, art. 55 §2º Lei 8.213/91, carência tempo rural, Súmula 272 STJ, Súmula 149 STJ, Súmula 577 STJ, Tema 629 STJ, Tema 642 STJ, prova material rural, prova testemunhal rural, início de prova documental, economia familiar pré-1991, contagem recíproca rural, indenização para carência rural, averbação tempo rural RGPS, Tema 327 TNU documento do cônjuge empregado rural, certidão rural, Portaria 990/2022, Portaria 1.316/2025. Cruza com segurado-especial-rural, documentos-comprobatorios-in128, peticao-previdenciaria, perspectiva-genero-previdenciario, base-contagem-reciproca-rgps-rpps e indenizacao-contribuicoes-atraso."
+description: "Cômputo do tempo de atividade rural anterior a novembro/1991 como tempo de contribuição, vedação de carência sem indenização (art. 55 §2º Lei 8.213/91), Súmula 272 STJ contribuição facultativa do segurado especial, Súmula 149 STJ, Súmula 577 STJ, Tema 629 STJ. Use SEMPRE que mencionar tempo rural anterior a 1991, segurado especial pré-1991, boia-fria pré-1991, diarista rural pré-1991, art. 55 §2º Lei 8.213/91, carência tempo rural, Súmula 272 STJ, Súmula 149 STJ, Súmula 577 STJ, Tema 629 STJ, Tema 642 STJ, prova material rural, prova testemunhal rural, início de prova documental, economia familiar pré-1991, contagem recíproca rural, indenização para carência rural, averbação tempo rural RGPS, Tema 327 TNU documento do cônjuge empregado rural, certidão rural, Portaria 990/2022, Portaria 1.316/2025."
 ---
 
 > Nota da auditoria de citações (25/07/2026). Súmula 272 STJ (enunciado oficial, tese adversa): "O trabalhador rural, na condição de segurado especial, sujeito à contribuição obrigatória sobre a produção rural comercializada, somente faz jus à aposentadoria por tempo de serviço, se recolher contribuições facultativas" (auditoria 03/10/2026). O cômputo do tempo rural sem recolhimento, vedada a carência, é regra do art. 55, §2º, da Lei 8.213/91.
@@ -77,7 +77,9 @@ Sexto, requerimento administrativo antes da ação judicial.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+
+**Ferramentas do `iurisprudencia` para esta skill (Onda 227).** O Parecer CONJUR 3.136/2003 se lê item a item em `obter_parecer_inss_crps`, e o procedimento do tempo rural em `norma_inss` com `norma` igual a `portaria-990`. Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
 
 ## Integração com outras skills
 
@@ -131,3 +133,7 @@ Segurado especial pós-1991 está em `segurado-especial-rural`. Contagem recípr
 ## Redação da peça neste tema
 
 Ao transpor esta matéria para peça, seguir o bloco "Aposentadoria rural" de `peticao-previdenciaria/references/REDACAO-POR-ESPECIE.md`, que traz os pares de redação genérica e precisa fixados pelo titular. A fórmula é afirmar o fato, localizar a prova por ID, explicar a relevância e formular a consequência, em parágrafos de três a quatro linhas e sem adjetivo de intensidade.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

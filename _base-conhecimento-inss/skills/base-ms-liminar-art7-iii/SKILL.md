@@ -1,6 +1,6 @@
 ---
 name: base-ms-liminar-art7-iii
-description: "Liminar em mandado de segurança previdenciário (art. 7º III Lei 12.016/2009), fumus boni iuris, periculum in mora, requisitos pró-segurado, vedações, impedimentos e rito do agravo contra decisão liminar. Use SEMPRE que mencionar liminar em MS previdenciário, art. 7º III Lei 12.016, fumus boni iuris MS, periculum in mora MS, concessão de liminar INSS, suspensão de liminar, agravo de instrumento MS, revogação de liminar, implantação liminar de benefício, restabelecimento liminar, liminar contra CEAB, liminar contra CRPS, liminar pericial, Súmula 212 STJ cancelada, vedação de compensação tributária, caráter irreversível. Cruza com mandado-seguranca-previdenciario, ms-competencia-autoridade-coatora, base-ms-cabimento-direito-liquido-certo, base-ms-competencia-autoridade-coatora-inss-crps e peticao-previdenciaria."
+description: "Liminar em mandado de segurança previdenciário (art. 7º III Lei 12.016/2009), fumus boni iuris, periculum in mora, requisitos pró-segurado, vedações, impedimentos e rito do agravo contra decisão liminar. Use SEMPRE que mencionar liminar em MS previdenciário, art. 7º III Lei 12.016, fumus boni iuris MS, periculum in mora MS, concessão de liminar INSS, suspensão de liminar, agravo de instrumento MS, revogação de liminar, implantação liminar de benefício, restabelecimento liminar, liminar contra CEAB, liminar contra CRPS, liminar pericial, Súmula 212 STJ cancelada, vedação de compensação tributária, caráter irreversível."
 ---
 
 > Nota da auditoria de citações (25/07/2026). A Súmula 212 STJ foi CANCELADA pela 1ª Seção em 14/09/2022 (PS 375, DJe 19/09/2022). A nota oficial do STJ não registra a ADI 4.296 como causa [NÃO CONFIRMADO] (auditoria 03/10/2026).
@@ -121,7 +121,7 @@ José Antonio Savaris.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -133,3 +133,9 @@ Para tutela em ação ordinária, acionar `base-cpc-tutela-provisoria-previdenci
 ## O que NÃO está nesta skill
 
 Cabimento geral em `base-ms-cabimento-direito-liquido-certo`. Cumprimento em `base-ms-cumprimento-inss`. Decadência em `base-ms-decadencia-omissao-demora`.
+
+**Skills relacionadas.** `mandado-seguranca-previdenciario`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

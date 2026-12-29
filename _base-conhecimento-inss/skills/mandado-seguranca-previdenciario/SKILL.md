@@ -55,7 +55,7 @@ No âmbito previdenciário, o MS é a via preferencial sempre que a questão for
 
 **Por que MS.** A perícia biopsicossocial é diligência imprescindível, prevista na LC 142/2013 e regulamentada pela Portaria Interministerial 1/2014. O INSS não pode dispensar essa avaliação. A omissão configura ato ilegal atacável por MS.
 
-**Pedido no MS.** Anulação da decisão indeferitória, reabertura do PA com realização de perícia médica e biopsicossocial, e averbação no CNIS dos períodos e graus de deficiência apurados, independentemente da concessão da aposentadoria.
+**Pedido no MS.** Reabertura do PA e nova decisão, com realização de perícia médica e biopsicossocial, e averbação no CNIS dos períodos e graus de deficiência apurados, independentemente da concessão da aposentadoria.
 
 **Precedente verificado.** TRF4, 6ª Turma, ApRemNec 5008662-92.2024.4.04.7107, Relatora Ana Paula de Bortoli, j. 08/05/2025.
 
@@ -67,7 +67,7 @@ No âmbito previdenciário, o MS é a via preferencial sempre que a questão for
 
 **Por que MS.** O indeferimento sem oportunidade de manifestação viola o contraditório e a ampla defesa (art. 5º, LV, CF; arts. 2º e 3º da Lei 9.784/99; art. 566 da IN 128/2022). O ato administrativo carece de validade por ofender o devido processo legal.
 
-**Pedido no MS.** Anulação da decisão administrativa e reabertura do PA com formulação de nova exigência e oportunização do contraditório. Prazo de cumprimento de 40 dias (Ofício Circular 37/2025/SEP/CNJ) ou 45 dias (art. 174, Decreto 3.048/99).
+**Pedido no MS.** Reabertura do processo administrativo, mantida a data de entrada, com exame dos documentos ignorados, juntada do cálculo e da análise do direito, exigência específica se faltar documento e nova decisão motivada. Não se pede a anulação do ato (decisão do titular de 27/12/2026). A estrutura da peça, com o quadro de documentos, está em `peticao-previdenciaria/references/REDACAO-POR-ESPECIE.md`. Prazo de cumprimento de 40 dias (Ofício Circular 37/2025/SEP/CNJ) ou 45 dias (art. 174, Decreto 3.048/99).
 
 **Precedentes verificados.** TRF1, 1ª Turma, AMS 1004475-66.2022.4.01.3000, Des. Fed. Eduardo Morais da Rocha, PJe 24/07/2024 (BPC indeferido por vínculo em aberto sem carta de exigência). Sentença em mandado de segurança da 2ª Vara Federal de Mogi das Cruzes (primeiro grau, sem acórdão do TRF3), Proc. 5001807-05.2025.4.03.6133 [NÃO CONFIRMADO] (reabertura PA por não análise de documentos rurais) (auditoria 03/10/2026).
 
@@ -93,7 +93,7 @@ No âmbito previdenciário, o MS é a via preferencial sempre que a questão for
 
 **Por que MS.** O acordo homologado no RE 1.171.152/STF (ex-Tema 1066, cancelado; auditoria 25/07/2026) fixa prazos máximos por espécie, de 30 a 90 dias. O direito líquido e certo é à análise conclusiva do pedido, não ao benefício em si. Não é necessário aguardar indeferimento formal para impetrar.
 
-**Competência material.** Vara Cível Federal (não Previdenciária) quando o MS visar apenas compelir o INSS a concluir análise. Se discutir mérito do benefício, competência da Vara Previdenciária. CC 5014490-19.2020.4.03.0000 (TRF3, Órgão Especial).
+**Competência material.** Vara Cível Federal (não Previdenciária) quando o MS visar apenas a conclusão da análise (Súmula 38/TRF3). A reabertura depois de indeferimento por falta de requisito segue regra própria, e o foro está na `ms-competencia-autoridade-coatora`, seção 2.4. Se discutir mérito do benefício, competência da Vara Previdenciária. CC 5014490-19.2020.4.03.0000 (TRF3, Órgão Especial).
 
 **Skills complementares.** Acionar `inss-canais-atendimento` para verificar protocolos e prazos.
 
@@ -131,7 +131,7 @@ Súmula 376/STJ. Compete à Turma Recursal processar e julgar mandado de seguran
 
 ### 3.4. Liminar (medida liminar em MS)
 
-Conforme política do escritório, SEMPRE incluir pedido de liminar em MS (diferentemente das ações de concessão no JEF/rito ordinário, onde a regra geral é NÃO pedir tutela de urgência). A natureza alimentar do benefício previdenciário e o risco de dano irreparável justificam a concessão de liminar na maioria dos cenários de MS previdenciário.
+Conforme política do escritório, SEMPRE incluir pedido de liminar em MS (diferentemente das ações de concessão no JEF/rito ordinário, onde a regra geral é NÃO pedir tutela de urgência). A natureza alimentar do benefício previdenciário e o risco de dano irreparável justificam a concessão de liminar na maioria dos cenários de MS previdenciário. Na reabertura, o pedido demonstra cada omissão do INSS com a página (`peticao-previdenciaria/references/REDACAO-POR-ESPECIE.md`).
 
 ### 3.5. Crime de desobediência e instrumentos de coerção
 
@@ -140,6 +140,17 @@ O art. 26 da Lei 12.016/2009 tipifica como crime de desobediência (art. 330 do 
 ### 3.6. Foro do domicílio do impetrante
 
 Tema 374 da Repercussão Geral (RE 627.709/DF, STF). O art. 109, §2º, CF, que faculta a propositura no foro do domicílio, aplica-se ao MS contra a União e suas autarquias. O segurado pode impetrar no foro de seu domicílio mesmo que a autoridade coatora tenha sede funcional em outro local. A regra detalhada está na skill `ms-competencia-autoridade-coatora`.
+
+### 3.7. Recurso administrativo cabível ou pendente
+
+Há varas e Turmas que extinguem ou denegam o pedido de reabertura por esse motivo. A peça enfrenta o ponto na seção do cabimento.
+
+1. **Antes de impetrar**, confere-se no Meu INSS que não há recurso ao CRPS interposto. Com recurso pendente, a impetração volta ao titular.
+2. **Na peça**, informa-se que não há recurso. O art. 5º, I, da Lei 12.016/2009 exige, para impedir o mandado de segurança, recurso com efeito suspensivo. O art. 308 do Decreto 3.048/1999 confere esse efeito ao recurso contra decisão das Juntas de Recursos e das Câmaras de Julgamento, e não contra decisão do INSS.
+3. **Delimita-se o objeto.** Não se pede nova valoração da prova nem a concessão do benefício. Pede-se que o INSS examine o que recebeu e motive a decisão.
+4. **Durante o processo**, não se interpõe recurso ao CRPS sobre o mesmo indeferimento sem decisão do titular.
+
+**Risco no TRF3**, lido em 27/12/2026 e a repetir antes de cada impetração. A 8ª Turma extingue o pedido de reabertura como sucedâneo recursal, até sem recurso interposto (RemNecCiv 5001980-44.2025.4.03.6128 e ApCiv 5016701-30.2025.4.03.6183). A 10ª Turma tem julgado contrário (5000618-83.2024). A 9ª Turma admite a reabertura (RemNecCiv 5010662-66.2025.4.03.6102 e ApCiv 5001402-35.2025.4.03.6111). O titular é informado do risco fora da peça.
 
 ## 4. Critérios de Escolha entre MS e Ação Ordinária/JEF
 
@@ -159,12 +170,16 @@ Trava de honestidade. O mesmo STJ reafirma que o MS contra ato judicial é excep
 
 ## Extensão
 
-Extensão de referência do mandado de segurança, 5 páginas e 4 seções, de preferência (personalização do titular, Onda 158). É referência preferencial, e não limite obrigatório (Onda 181): a peça tem a extensão que a compreensão de cada pedido exige, e dela sai apenas a repetição, nunca fato, prova, cálculo, explicação de norma ou transição. Antes de escrever, nomear em uma frase o ponto que decide, e o dado que o prova acompanha cada pedido. Regra 10 do protocolo e `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Extensão de referência do mandado de segurança, 5 páginas e 4 seções, de preferência (personalização do titular, Onda 158). É o limite esperado, e a maioria das peças fica abaixo dele. Para caber, sai o que não decide, nunca o fato, a prova, o requisito e a conta do ponto controvertido. A peça com várias teses excede o limite apenas na medida que cada tese exige, e o excesso e o motivo se informam ao titular fora da peça (`peticao-previdenciaria/references/ESTILO-MODELO.md`, seção "A mesma peça em todos os ritos"). Antes de escrever, nomear em uma frase o ponto que decide, e o dado que o prova acompanha cada pedido. Regra 10 do protocolo e `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Cadeia de cada pedido (regra permanente, 12/10/2026)
 
 Toda peça produzida com esta skill passa, antes da entrega, pela conferência individual de cada pedido, ligando pedido, fatos, provas por ID, cálculo ou critério e conclusão jurídica, com correção pontual e sem reescrever a peça. Protocolo em `base-revisao-peticao-aprofundada/references/CADEIA-DO-PEDIDO.md` e Fase 2-A da `peticao-previdenciaria`.
+
+## Três pilares
+
+Esta skill orienta ato a redigir. Antes da redação, o direito se demonstra no mapa da `peca-fato-controvertido` e o fundamento que abre se escolhe pela `convencimento-juridico`. Depois dela, a língua se confere pela `revisao-gramatical`. A ordem das fases está na `peticao-previdenciaria`.

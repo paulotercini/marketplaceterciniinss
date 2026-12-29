@@ -1,6 +1,6 @@
 ---
 name: base-cpc-instrucao-poderes-do-juiz
-description: "Instrução processual e poderes instrutórios do juiz no processo previdenciário pelo CPC, ótica pró-segurado. Use SEMPRE que mencionar produção de prova, instrução processual, direito à prova, art. 369 CPC, poderes instrutórios, prova de ofício, art. 370 CPC, juiz determina prova, apreciação da prova, livre convencimento motivado, art. 371 CPC, prova emprestada, art. 372 CPC, condução do processo, art. 139 CPC, saneamento e organização, art. 357 CPC, pontos controvertidos, delimitação das questões, audiência de saneamento, inspeção judicial, arts. 481 a 484 CPC, ordem de produção de provas. Base para provocar o juiz a determinar a prova decisiva de ofício e organizar a instrução em favor do segurado hipossuficiente. Cruza com base-analise-decisao-tres-eixos, base-cpc-onus-prova-art373, base-cpc-prova-documental-juntada, base-cpc-prova-pericial-arts464-480, base-cpc-nulidades-cerceamento, especificacao-provas, peticao-previdenciaria e revisao-peticao. NÃO use para o mérito do benefício isolado."
+description: "Instrução processual e poderes instrutórios do juiz no processo previdenciário pelo CPC, ótica pró-segurado. Use SEMPRE que mencionar produção de prova, instrução processual, direito à prova, art. 369 CPC, poderes instrutórios, prova de ofício, art. 370 CPC, juiz determina prova, apreciação da prova, livre convencimento motivado, art. 371 CPC, prova emprestada, art. 372 CPC, condução do processo, art. 139 CPC, saneamento e organização, art. 357 CPC, pontos controvertidos, delimitação das questões, audiência de saneamento, inspeção judicial, arts. 481 a 484 CPC, ordem de produção de provas. Base para provocar o juiz a determinar a prova decisiva de ofício e organizar a instrução em favor do segurado hipossuficiente. NÃO use para o mérito do benefício isolado."
 ---
 
 # Instrução e Poderes Instrutórios do Juiz. CPC
@@ -57,7 +57,7 @@ Terceiro, o indeferimento de prova deve ser fundamentado, o indeferimento genér
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -71,3 +71,9 @@ Para requerer provas, acionar `especificacao-provas`.
 ## O que NÃO está nesta skill
 
 O ônus da prova está em `base-cpc-onus-prova-art373`. Documentos e perícia têm skills próprias. O mérito do benefício está nas skills temáticas.
+
+**Skills relacionadas.** `peticao-previdenciaria`, `revisao-peticao`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

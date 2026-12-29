@@ -129,8 +129,8 @@ function quemConversa(){
     const rel = document.getElementById("zq-rel").value || null;
     fecharCaixa();
     await mudarConversa(outro ? {contato_nome:nome, contato_relacao:rel}
-                              : {contato_nome:null, contato_relacao:null});
-    aviso(outro ? `Anotado: quem conversa é ${nome} ✔` : "Anotado: quem conversa é o próprio cliente ✔", false);
+                              : {contato_nome:null, contato_relacao:null},
+      outro ? `Anotado: quem conversa é ${nome}` : "Anotado: quem conversa é o próprio cliente");
   };
 }
 
@@ -143,8 +143,7 @@ function nomearConversa(){
     <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="zn-ok">Guardar</button></div>`);
   const i = document.getElementById("zn-nome"); i.focus();
   const ok = async () => { const nome = i.value.trim(); fecharCaixa();
-    await mudarConversa({contato_nome:nome||null});
-    aviso(nome ? `Nome do contato: ${nome} ✔` : "Nome do WhatsApp restaurado ✔", false); };
+    await mudarConversa({contato_nome:nome||null}, nome ? `Nome do contato: ${nome}` : "Nome do WhatsApp restaurado"); };
   document.getElementById("zn-ok").onclick = ok;
   i.onkeydown = e => { if(e.key==="Enter") ok(); };
 }
@@ -426,7 +425,8 @@ ${dz.sub}             <button class="zt-curto zt-cli${cli?"":" zt-cli-sem"}" onc
                ${fim||!pode?"":`<button class="zt-cel zt-trans" onclick="this.closest('details').open=false;transferirConversa()">Transferir</button>`}
                ${fim||pode||!deOutro?"":`<button class="zt-cel zt-trans" onclick="this.closest('details').open=false;pedirTransferencia()">Pedir<span class="sr-only"> transferência</span></button>`}
                ${pode?`<button class="zt-cel zt-fim" onclick="this.closest('details').open=false;${fim?"reabrirConversa()":"encerrarConversa()"}">${fim?"Reabrir":"Encerrar"}</button>`:""}
-               ${cli?`<button onclick="quemConversa()" title="dizer se quem escreve é o próprio cliente ou outra pessoa por ele">Identificar quem escreve</button>`:`<button onclick="vincularConversa()" title="Vincular a um cliente">Vincular<span class="sr-only"> a um cliente</span></button>
+               ${cli?`<button onclick="quemConversa()" title="dizer se quem escreve é o próprio cliente ou outra pessoa por ele">Identificar quem escreve</button>
+               <button onclick="this.closest('details').open=false;vincularConversa()" title="Trocar o cliente desta conversa ou desfazer o vínculo">Cliente<span class="sr-only"> da conversa: trocar ou desvincular</span></button>`:`<button onclick="vincularConversa()" title="Vincular a um cliente">Vincular<span class="sr-only"> a um cliente</span></button>
                <button onclick="this.closest('details').open=false;nomearConversa()" title="Alterar o nome do contato"><span aria-hidden="true">Renomear</span><span class="sr-only">Alterar o nome do contato</span></button>
                <button onclick="this.closest('details').open=false;contatoDaConversa()" title="Salvar este número como contato que não é cliente"><span aria-hidden="true">Contato</span><span class="sr-only">Salvar como contato que não é cliente</span></button>`}
                <button onclick="this.closest('details').open=false;verFavoritasZap()">Mensagens favoritas${zapMsgs.some(m=>m.favorita_em)?` (${zapMsgs.filter(m=>m.favorita_em).length})`:""}</button>
@@ -516,7 +516,7 @@ ${dz.sub}             <button class="zt-curto zt-cli${cli?"":" zt-cli-sem"}" onc
          <button role="tab" aria-selected="${!zapNota}" class="${zapNota?"":"on"}" onclick="${zapNota?"alternarNota()":""}" title="Responder ao cliente">Responder<span class="sr-only"> ao cliente</span></button>
          <button role="tab" aria-selected="${zapNota}" class="${zapNota?"on nota":""}" id="zap-btn-nota"
            onclick="${zapNota?"":"alternarNota()"}" title="fica na conversa, o cliente não vê">Nota interna</button>
-         ${zapNota?"":`<button type="button" class="ze-indicar" onclick="indicarIaZap()" title="Você indica o conteúdo; a assistente virtual redige no tom dela e envia, sem a sua assinatura">Indicar à IA</button>
+         ${zapNota?"":`<button type="button" class="ze-indicar" onclick="indicarIaZap()" title="Você indica o conteúdo; a assistente virtual cumprimenta o cliente, cita o advogado que solicitou e envia">Indicar à IA</button>
            <button type="button" class="ze-agendar" onclick="agendarAtendZap()" title="Agendar atendimento presencial: abre as vagas livres da agenda para o cliente desta conversa">Agendar<span class="sr-only"> atendimento</span></button>`}
        </div>
        ${at&&!fim?`<span class="ze-atend-dest" role="status" title="a conversa está aberta com ${esc(at.nome)}">Atendendo: <b>${esc(at.nome)}</b></span>`:""}
@@ -530,7 +530,7 @@ ${dz.sub}             <button class="zt-curto zt-cli${cli?"":" zt-cli-sem"}" onc
              <button onclick="this.closest('details').open=false;corrigirZap()" title="Corrigir com a IA o que está escrito">Corrigir<span class="sr-only"> com a IA</span></button>
              ${zapNota?"":`${c.sugestao_ia&&c.sugestao_ia.texto?"":`<button onclick="this.closest('details').open=false;iaSugestaoZap('outra')" title="Pedir uma sugestão de resposta à IA">Sugerir<span class="sr-only"> resposta</span></button>
              <button onclick="this.closest('details').open=false;iaSugestaoZap('aprofundar')" title="Sugestão com consulta completa">Aprofundar<span class="sr-only"> a sugestão</span></button>`}
-             <button onclick="this.closest('details').open=false;indicarIaZap()" title="Você indica o conteúdo; a assistente virtual redige no tom dela e envia, sem a sua assinatura">Indicar à IA</button>
+             <button onclick="this.closest('details').open=false;indicarIaZap()" title="Você indica o conteúdo; a assistente virtual cumprimenta o cliente, cita o advogado que solicitou e envia">Indicar à IA</button>
              <button onclick="this.closest('details').open=false;agendarAtendZap()" title="Agendar atendimento presencial: abre as vagas livres da agenda">Atendimento<span class="sr-only"> presencial</span></button>
              <button onclick="this.closest('details').open=false;frasesZap()" title="Respostas rápidas (ou digite / no campo)"><span aria-hidden="true">Respostas</span><span class="sr-only">Respostas rápidas</span></button>
              <button onclick="this.closest('details').open=false;agendarZap()" title="Agendar o envio">Programar<span class="sr-only"> o envio</span></button>`}
@@ -663,7 +663,9 @@ const _zpNotas = new Map();   // caso -> nó .zp-notas (nó.pa = + Tarefa, Quem 
 const _zpLin = new Map();     // caso -> {r: andamentos, mais, qtd, v: vez da leitura}
 let _zpConv = null, _zpPz = null, _zpPzTudo = false;   // conversa do painel, linha aberta e lista inteira em Prazos e tarefas
 const zpConvAberta = () => (zapConvs||[]).find(x=>x.id===zapAberta);
-const zpCasos = cliId => (D.casosDoCliente.get(cliId)||[]).filter(k=>k.fase!=="encerrado");
+// F1533 · conta como a ficha (F1501): o caso em Pagamentos vem por último, como Honorários, e não entra na numeração
+const zpCasos = cliId => { const ks = (D.casosDoCliente.get(cliId)||[]).filter(k=>k.fase!=="encerrado"), pr = processosDe(ks); return [...pr, ...ks.filter(k=>!pr.includes(k))]; };
+const zpRotCaso = (k, ks) => k.fase==="pagamento" ? "Honorários" : `Caso ${ks.indexOf(k)+1}`;
 function zpNotasNo(k){
   let el = _zpNotas.get(k.id); if(el) return el;
   el = document.createElement("div"); el.className = "zp-notas pa-sec"; el.id = "zp-notas-"+k.id; el.hidden = true; el.dataset.caso = k.id;
@@ -711,7 +713,7 @@ document.addEventListener("click", async e=>{
 // Prazos e tarefas de todos os casos do cliente: as tarefas abertas de cada caso (_TQ, as mesmas do cartão do caso) e as demais datas
 // do cliente; a data que já está na tarefa não se repete. O clique abre, logo abaixo, do que se trata e a atribuição
 function zpItens(cliId){
-  const ks = zpCasos(cliId), n = id => ks.length>1 && id ? `Caso ${ks.findIndex(k=>k.id===id)+1}` : "";
+  const ks = zpCasos(cliId), n = id => { const k = ks.length>1 && ks.find(k=>k.id===id); return k ? zpRotCaso(k, ks) : ""; };
   _zpPrazos = (()=>{ try{ return prazosDoCliente(cliId).lista; }catch{ return []; } })();
   const tfs = ks.flatMap(k=>((_TQ.get(k.id)||{}).abertas||[]).map(r=>({r, casoId:k.id, caso:n(k.id)})));
   const pzs = _zpPrazos.map((x, i)=>({x, i})).filter(({x})=>{
@@ -777,7 +779,7 @@ function pintarPainelZap(c, deFundo){
         <button class="zt-btn" style="margin-top:8px" onclick="vincularConversa()" title="Vincular a um ou mais clientes">Vincular<span class="sr-only"> a um ou mais clientes</span></button></section>${transf}${hist}`;
     return;
   }
-  const ks = (D.casosDoCliente.get(cli.id)||[]).filter(k=>k.fase!=="encerrado");
+  const ks = zpCasos(cli.id);
   const chave = String(c.telefone||"").replace(/\D/g,"").slice(-8);
   const outros = telefonesDe(cli).filter(t=>String(t.numero||"").replace(/\D/g,"").slice(-8)!==chave);
   const nasc = cli.dn ? dnIso(cli.dn) : null, idade = nasc ? idadeDe(cli.dn) : null;
@@ -789,8 +791,8 @@ function pintarPainelZap(c, deFundo){
   }
   const adv = D.colPorId.get((advogadoDoCliente(cli.id)||[])[0]);
   // F358 · leitura rápida (pedido do Paulo, 01.11.2026): a ficha, os casos numerados com Abrir e as datas dos prazos
-  const caso = (k, n) => `<section class="zp-card zp-caso" data-caso="${k.id}"><h4>Caso ${n}</h4>
-      <div class="zp-tit">${esc(k.beneficio||k.titulo||"Caso")}${ehPreCaso(k)?` <span class="zp-sub">(pré-caso)</span>`:""}</div>
+  const caso = k => `<section class="zp-card zp-caso" data-caso="${k.id}"><h4>${zpRotCaso(k, ks)}</h4>
+      <div class="zp-tit">${esc(tituloCaso(k)||"Caso")}${ehPreCaso(k)?` <span class="zp-sub">(pré-caso)</span>`:""}</div>
       <div class="zp-acoes"><button class="btn-mini" onclick="casoComZap('${cli.id}','${k.id}')" title="Abrir o caso com o WhatsApp ao lado"><span aria-hidden="true">Abrir</span><span class="sr-only">Abrir o caso com o WhatsApp ao lado</span></button>
       ${botaoAnotZap(c, k)}
       ${meuNivel()>=2 ? `<button type="button" class="btn-mini zp-ver" aria-expanded="${!(_zpNotas.get(k.id)||{hidden:true}).hidden}" aria-controls="zp-notas-${k.id}" onclick="zpNotasVer('${k.id}')" title="Últimas anotações do escritório neste caso">Ver anotações</button>` : ""}
@@ -813,13 +815,13 @@ function pintarPainelZap(c, deFundo){
       <div class="zp-kv"><span>Nome</span><button type="button" class="zl-link zp-nome" onclick="copiar(this.textContent,'Nome copiado')" title="Copiar o nome">${esc(cli.nome)}</button></div>
       <div class="zp-kv"><span>CPF</span>${cli.cpf?`<span class="mono cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="clique para copiar">${fmtCpf(cli.cpf)}</span>`:"<span>sem CPF</span>"}</div>
       <div class="zp-kv"><span>Meu INSS</span>${!ex || ex.carregando ? `<span class="zp-sub">…</span>`
-        : ex.senha ? `<span class="zp-senha" data-zp-senha="${cli.id}" title="Copiar a senha"><span class="mono" aria-hidden="true">••••••</span> <button type="button" class="btn-mini" aria-label="Copiar a senha do Meu INSS">Copiar</button></span>`
+        : ex.senha ? `<button type="button" class="zl-link zp-nome" data-zp-senha="${cli.id}" title="Copiar a senha">${esc(ex.senha)}</button>`
         : `<span class="zp-sub">sem senha</span>`}</div>
       ${adv?`<div class="zp-kv"><span>Advogado</span><span>${esc(adv.nome||"")}</span></div>`:""}
       ${nasc?`<div class="zp-kv"><span>Nascimento</span><span>${dmaZap(nasc)}${idade!=null?` · ${idade} anos`:""}</span></div>`:""}
       ${outros.length?`<div class="zp-kv"><span>Outros números</span><span>${outros.map(t=>esc(foneZap(t.numero))+(t.obs&&t.obs!=="principal"?` · ${esc(t.obs)}`:"")).join("<br>")}</span></div>`:""}
     </section>
-    ${ks.map((k, n)=>caso(k, n+1)).join("")}
+    ${ks.map(caso).join("")}
     ${reps.length ? `<h4 class="zp-rep-tit">Clientes que ${esc(String(cli.nome||"").split(" ")[0])} representa (${reps.length})</h4>${reps.map(repCard).join("")}` : ""}
     <div id="zp-pz" data-cli="${cli.id}"></div>`;
   for(const k of ks){ const nd = zpNotasNo(k); el.querySelector(`[data-zpn="${k.id}"]`).replaceWith(nd); if(!nd.hidden && !_zpLin.has(k.id)){ zpNotasPintar(k.id); zpCarregar(k.id); } }
@@ -1424,7 +1426,8 @@ async function renderSugestoesDia(){
           <button type="button" class="btn-mini" data-ac="ia-descartar">Descartar</button></div></div>`).join("") : ""}
     ${secaoColab(colab)}`;
   meio.onchange = async ev=>{ const k = ev.target.dataset && ev.target.dataset.cfg; if(!k) return;
-    try{ await guardarCfgApp(k, ev.target.checked ? "sim" : "nao"); aviso("Gravado"); }catch(e){ ev.target.checked = !ev.target.checked; aviso(msgErro(e)); } };
+    const el = ev.target, v = el.checked;
+    if(!await cfgGrava(async x=>{ await guardarCfgApp(k, x ? "sim" : "nao"); el.checked = x; }, v, !v, "Configuração guardada")) el.checked = !v; };
   const enviar = async (s, txt) => {
     await api(`/rest/v1/zap_mensagens`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({conversa_id:s.conversa_id, direcao:"saida", autor_id:eu.id, texto:txt, status:"fila"})});
@@ -1477,7 +1480,7 @@ document.addEventListener("keydown", ev => {
   document.querySelectorAll("details.ze-mais[open],details.ze-emo[open],details.zl-mais[open]").forEach(d => d.open = false);
 });
 
-// ZAP-07 · a senha do Meu INSS fica mascarada; F1395 · um clique a copia (pedido do Paulo, 22.12.2026) e registra a consulta em credencial_vis
+// F1395 e F1517 · a senha do Meu INSS fica à vista e um clique nela copia (pedidos do Paulo, 22 e 28.12.2026) e registra a consulta em credencial_vis
 document.addEventListener("click", ev=>{
   const b = ev.target.closest && ev.target.closest("[data-zp-senha]"); if(!b) return;
   const ex = _zpExtra.get(b.dataset.zpSenha); if(!ex || !ex.credId) return;

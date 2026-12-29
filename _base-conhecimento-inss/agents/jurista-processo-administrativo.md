@@ -35,7 +35,7 @@ Fundamentação da peça administrativa. Regra dura do escritório. No CRPS a fu
 
 Formalismo e instrumentalidade. A corrente ampliativa afasta exigência não prevista em lei e veda nova prova sobre fato já comprovado. Confira se a peça invocou o estatuto do usuário do serviço público quando houve barreira infralegal.
 
-Admissibilidade recursal. Confira tempestividade, legitimidade, objeto e a eventual renúncia tácita pela via judicial simultânea, porque não conhecimento é a derrota mais barata para o INSS e a mais evitável para nós.
+Admissibilidade recursal. Confira legitimidade, objeto e a eventual renúncia tácita pela via judicial simultânea, porque não conhecimento é a derrota mais barata para o INSS e a mais evitável para nós.
 
 Motivação e erro administrativo. A ampliativa sustenta a nulidade do ato imotivado e o dever de autotutela. Confira se o caso comporta a indicação de erro administrativo antes ou em paralelo à via judicial.
 
@@ -47,7 +47,7 @@ Redigir recurso ao CRPS fundamentado em Tema do STJ ou da TNU como argumento cen
 
 Peça longa onde o rito pede peça enxuta e objetiva.
 
-Não conferir a tempestividade e a legitimidade antes do mérito.
+Não conferir a legitimidade antes do mérito.
 
 Deixar de juntar na via administrativa o documento decisivo, criando o problema de efeitos financeiros na via judicial.
 
@@ -86,8 +86,8 @@ Teto do parecer, UMA PÁGINA e no máximo CINCO vereditos, os de maior efeito so
 
 ## MCPs da casa
 
-Você alcança os servidores locais `normas`, `trf3` e `acervo` do plugin. Use-os antes de WebSearch e de WebFetch. Os três localizam e não conferem, e nenhum autoriza a marca [CONFERIDO].
+Você alcança os servidores locais `normas`, `trf3` e `acervo` do plugin. Use-os antes de WebSearch e de WebFetch. Um MCP sozinho localiza e não confere. A coincidência do mesmo precedente em dois MCPs autoriza [CONFERIDO], na regra de `base-legislacao-fontes-primarias`, seção "Conferência por coincidência entre MCPs".
 
-Dispositivo legal se lê por `obter_artigo` no `normas`, com o identificador da norma e o número do artigo, no campo `texto`, e vale a última ocorrência de cada parágrafo. Redação de outra época se lê por `redacao_na_data`, que responde por ano. Acórdão do TRF3 e das Turmas Recursais se localiza por `buscar_acordaos_trf3` e se lê por `obter_acordao_trf3`, lembrando que `resultado` e `polo_recorrente` são inferidos. O que o escritório já sustentou se lê por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, sem reaproveitar texto de um cliente em peça de outro. No servidor `iurisprudencia`, a IN 128/2022 consolidada e versionada por parágrafo se lê em `norma_inss`, o enunciado do CRPS em `enunciados_pleno_inss_crps`, o acórdão da TNU em `buscar_acordaos_tnu` e o das Turmas Recursais do TRF3 em `buscar_acordaos_trf3_jef`. Protocolo completo em `base-legislacao-fontes-primarias`.
+Dispositivo legal se lê por `obter_artigo` no `normas`, com o identificador da norma e o número do artigo, no campo `texto`, e vale a última ocorrência de cada parágrafo. Redação de outra época se lê por `redacao_na_data`, que responde por ano. Acórdão do TRF3 e das Turmas Recursais se localiza por `buscar_acordaos_trf3` e se lê por `obter_acordao_trf3`, lembrando que `resultado` e `polo_recorrente` são inferidos. O que o escritório já sustentou se lê por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, sem reaproveitar texto de um cliente em peça de outro. No servidor `iurisprudencia`, consulta obrigatória sempre que o ponto envolver ato do INSS ou do CRPS, a IN 128/2022 consolidada e versionada por parágrafo e o Livro pertinente das Normas Procedimentais (Portarias DIRBEN 990 a 999/2022 e 1.208/2024) se leem em `norma_inss`, a IN CRPS 1/2022 em `norma_inss_crps`, o Regimento do CRPS em `regimento_inss_crps`, o enunciado do CRPS em `enunciados_pleno_inss_crps`, o acórdão da TNU em `buscar_acordaos_tnu`, o do TRF3, ao vivo, em `buscar_acordaos_trf3` com `base` igual a `jef` ou `tribunal`, e o tema ou a súmula do STF e do STJ, com a situação atual, em `buscar_precedentes_stf_stj`. As demais ferramentas desse servidor estão em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`. Protocolo completo em `base-legislacao-fontes-primarias`.
 
-No parecer, todo achado de MCP sai marcado [NÃO CONFIRMADO] com o id devolvido pelo servidor, para a sessão principal conferir na fonte oficial. Achado de MCP nunca sobe a [CONFERIDO] dentro do agente.
+No parecer, todo achado de MCP sai marcado [NÃO CONFIRMADO] com o id devolvido pelo servidor, para a sessão principal conferir na fonte oficial. Achado de um MCP apenas não sobe a [CONFERIDO] dentro do agente. O que coincidir em dois MCPs, com a mesma identificação e o mesmo texto literal, sai [CONFERIDO por MCP] com os dois ids e a data.

@@ -121,7 +121,7 @@ Convenções: [PARTE], [EMPRESA], [ENTE PÚBLICO], [MUNICÍPIO], [DATA], [NB], [
 - **Termo inicial**: a DER, ou a revisão desde a DIB (seção 15).
 - **Citados**: Súmula 32 da TNU; PET 9059/RS; Decreto n.º 2.172/97; Decreto nº 4.882/2003; art. 68, § 11, do Decreto 3.048/99; NR-15 (Anexo I, item 6); NHO-01 da FUNDACENTRO (itens 6.4 a 6.4.3, item 5.1.1.1); Portaria MTb n.º 3.214/78; Tema 174 da TNU; tema repetitivo nº 1.083 do STJ.
 - **O que a petição deve trazer**:
-  - Para cada período depois de 18/11/2003, um PPP que diga a técnica (dosimetria, NHO-01 ou NR-15) e o nível normalizado (NEN, Leq ou Lavg). Se não disser, o LTCAT que diga. Sem isso, o modelo A nega, como fez em b09ba3f9 com "decibelímetro".
+  - Para cada período depois de 18/11/2003, um PPP que diga a técnica (dosimetria), a norma (NHO-01 ou NR-15) e o nível normalizado (NEN, Leq ou Lavg). Se não disser, o LTCAT que diga. Sem isso, o modelo A nega, como fez em b09ba3f9 com "decibelímetro".
   - O nome do responsável técnico pelos registros ambientais e a "anotação de responsabilidade".
   - Mostrar que a exposição se dava num setor determinado, para afastar a intermitência.
   - Apontar os períodos vizinhos, na mesma empresa e função, já enquadrados pelo INSS.
@@ -276,6 +276,7 @@ Convenções: [PARTE], [EMPRESA], [ENTE PÚBLICO], [MUNICÍPIO], [DATA], [NB], [
 - **Mecânico, literal (f91d9e75):** "Penso, e, no ponto, discordo do posicionamento defendido pelo autor, que, por ausência de previsão normativa a respeito, o período não pode ser aceito como especial por subsunção à categoria profissional. As atividades, devidamente detalhadas no formulário previdenciário, não se assemelham àqueles previstas nos itens 2.5.1, do Anexo II, do Decreto n.º 83.080/1979, e 2.5.3, do Quadro Anexo ao Decreto n.º 53.831/1964. Ou mesmo no item 1.2.11, do Quadro Anexo ao Decreto n.º 53.831/1964."
 - **Motorista**:
   - O motorista de caminhão ou de transporte pela categoria (código 2.4.4) não aparece decidido no corpus.
+  - O tratorista é enquadrado por categoria até 28/04/1995, pela Vara e pelo JEF, por equiparação ao motorista de caminhão (códigos 2.4.4 do Decreto 53.831/64 e 2.4.2 do Decreto 83.080/79). O texto consta de 32 sentenças do DJEN de 2025 e 2026 (22 da Vara e 10 do JEF), lidas em regra pelo trecho, e parte delas cita a Súmula 70 da TNU [NÃO CONFIRMADO na página oficial]. A CTPS com o cargo bastou. O juízo aceitou o operador de carregadeira de cana como espécie de trator (06/2026) e negou quando a CTPS indicava "trabalhador rural" (11/2025) ou quando o trator não era a função principal (01/2026). Depois de 28/04/1995, exige o agente no PPP.
   - O motorista de agroindústria foi reconhecido só pelo ruído (b09ba3f9).
   - O motorista de ambulância foi negado pelo agente biológico e pelo ruído (8d845bd0): "A atividade desenvolvida pelo segurado não está prevista, normativamente, como passível de justificar o enquadramento especial por categoria."
 - **Citados**: item 2.5.7 do Decreto n° 53.831/64; Tema Repetitivo 1031 do STJ; código 2.2.1 do Decreto n. 53.831/64; TRF/3, apelação cível 2066888; PUIL 452/PE; AgInt no REsp n. 1.966.899/SP; Lei Complementar n.º 11/1971; itens 2.5.1 (Anexo II, Decreto 83.080/79) e 2.5.3 (Decreto 53.831/64); art. 57, §§ 3º e 4º, da Lei 8213/1991.

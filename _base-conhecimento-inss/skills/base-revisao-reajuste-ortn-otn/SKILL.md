@@ -1,6 +1,6 @@
 ---
 name: base-revisao-reajuste-ortn-otn
-description: "Revisão por reajustes antigos, ORTN e OTN, Súmula 260 ex-TFR, revisões de planos econômicos anteriores à Lei 6.423/1977, Plano Bresser, Plano Verão, URP, com postura pró-segurado e honestidade radical sobre decadência. Use SEMPRE que mencionar revisão por ORTN, revisão por OTN, Súmula 260 ex-TFR, maior variação salarial, Lei 6.423/1977, reajuste pela média dos 36 meses, Plano Bresser, Plano Verão URP, reajuste de benefícios antigos, benefício concedido antes de 1977, benefício concedido entre 1977 e 1991, distorções inflacionárias anteriores a 1994, índices expurgados, correção monetária de benefícios antigos, revisão de benefícios extintos por óbito, pensões derivadas antigas, decadência absoluta, prescrição Fazenda Pública, prescrição dos quinquênios. Cruza com decadencia-revisao-previdenciaria, peticao-previdenciaria, revisao-peticao, base-revisao-teto-buraco-negro-verde e precedentes-previdenciarios."
+description: "Revisão por reajustes antigos, ORTN e OTN, Súmula 260 ex-TFR, revisões de planos econômicos anteriores à Lei 6.423/1977, Plano Bresser, Plano Verão, URP, com postura pró-segurado e honestidade radical sobre decadência. Use SEMPRE que mencionar revisão por ORTN, revisão por OTN, Súmula 260 ex-TFR, maior variação salarial, Lei 6.423/1977, reajuste pela média dos 36 meses, Plano Bresser, Plano Verão URP, reajuste de benefícios antigos, benefício concedido antes de 1977, benefício concedido entre 1977 e 1991, distorções inflacionárias anteriores a 1994, índices expurgados, correção monetária de benefícios antigos, revisão de benefícios extintos por óbito, pensões derivadas antigas, decadência absoluta, prescrição Fazenda Pública, prescrição dos quinquênios."
 ---
 
 # Revisão por Reajustes ORTN e OTN
@@ -75,7 +75,7 @@ Sétimo, se houver pensão derivada, verificar prazo autônomo.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -118,3 +118,7 @@ IBDP, defesa da correção integral.
 ## O que NÃO está nesta skill
 
 RVT está em `base-revisao-vida-toda-rvt`. Revisão do teto está em `base-revisao-teto-buraco-negro-verde`. Revisão do IRSM está em `base-revisao-irsm-fevereiro-1994`. Revisão do art. 29 II e melhor benefício está em `base-revisao-art29-melhor-beneficio`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

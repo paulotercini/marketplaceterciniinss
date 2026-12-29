@@ -1,6 +1,6 @@
 ---
 name: ponte-workflow-crps
-description: "Workflow pró-segurado de recurso ao CRPS (Junta de Recursos e Câmara de Julgamento), costurando admissibilidade, instrução, mérito vinculante e produção da peça recursal no padrão CRPS. Use SEMPRE que mencionar workflow CRPS, pipeline CRPS, recurso ordinário CRPS, recurso especial CRPS, JR Junta de Recursos, CAJ Câmara de Julgamento, embargos CRPS, agravo CRPS, sustentação oral Fala.BR, PUJ Conselho Pleno, art. 89 art. 90 art. 91, Portaria 462/2026 admissibilidade. Cruza com admissibilidade-barreiras-crps, incidentes-instrucao-crps, recursos-superiores-crps, peticao-previdenciaria. NÃO use para mandado de segurança, ação judicial originária ou recursos no JEF."
+description: "Workflow pró-segurado de recurso ao CRPS (Junta de Recursos e Câmara de Julgamento), costurando admissibilidade, instrução, mérito vinculante e produção da peça recursal no padrão CRPS. Use SEMPRE que mencionar workflow CRPS, pipeline CRPS, recurso ordinário CRPS, recurso especial CRPS, JR Junta de Recursos, CAJ Câmara de Julgamento, embargos CRPS, agravo CRPS, sustentação oral Fala.BR, PUJ Conselho Pleno, art. 89 art. 90 art. 91, Portaria 462/2026 admissibilidade. NÃO use para mandado de segurança, ação judicial originária ou recursos no JEF."
 ---
 
 # Workflow CRPS
@@ -21,7 +21,7 @@ Localizar protocolo, data de ciência, prazo recursal.
 
 ### Passo 2. Admissibilidade primeiro
 
-Acionar `admissibilidade-barreiras-crps` antes de qualquer mérito. Verificar tempestividade, legitimidade, interesse recursal, perda de objeto, renúncia tácita art. 86, ação judicial simultânea (art. 87), tríplice identidade.
+Acionar `admissibilidade-barreiras-crps` antes de qualquer mérito. Verificar legitimidade, interesse recursal, perda de objeto, renúncia tácita art. 86, ação judicial simultânea (art. 87), tríplice identidade.
 
 Quando houver risco de não conhecimento, planejar relevação de intempestividade ou fungibilidade entre recursos.
 
@@ -82,10 +82,10 @@ Acionar `base-recurso-crps-peca-enxuta` (Onda 34) para diretrizes de redação e
 
 Acionar `peticao-previdenciaria` ou `base-peticao-previdenciaria-padrao-visual` no padrão CRPS (recuo 5cm, fonte Bookman Old Style 12pt, espaçamento 1,5).
 
-Tamanho típico esperado.
-- Recurso ordinário. 3 a 6 páginas.
-- Recurso especial. 5 a 8 páginas.
-- Embargos. 1 a 2 páginas, máximo 3.
+Tamanho esperado, pelo manual único (`peticao-previdenciaria/references/ESTILO-MODELO.md`, seção "A mesma peça em todos os ritos").
+- Recurso ordinário, recurso especial, agravo ao Pleno, PUJ e reclamação. Até 3 páginas.
+- Embargos. Até 2 páginas.
+- Memorial. 1 a 2 páginas.
 
 Acionar `base-revisao-peticao-aprofundada` (Onda 33) para auditoria pós-redação. Atenção especial aos anti-patterns 5 (argumentação genérica), 6 (excesso de jurisprudência judicial transcrita) e 11 (excesso de destaques).
 
@@ -95,7 +95,7 @@ Decisão recorrida (cópia). Comprovante de ciência. Procuração com poderes e
 
 ## 4. Pontos críticos pró-segurado
 
-Tempestividade é a primeira barreira. Recurso intempestivo não conhecido pode ser superado por relevação fundamentada (dispositivo próprio do RICRPS (Portaria MPS 125/2026) e jurisprudência do CRPS — atenção: o art. 112 da Lei 8.213/91 trata de valores não recebidos em vida pelo segurado).
+O prazo é controlado pelo titular. Recurso não conhecido por intempestividade pode ser superado por relevação fundamentada (dispositivo próprio do RICRPS (Portaria MPS 125/2026) e jurisprudência do CRPS — atenção: o art. 112 da Lei 8.213/91 trata de valores não recebidos em vida pelo segurado).
 
 Renúncia tácita por ação judicial simultânea pode ser evitada com desistência da ação ou esclarecimento da diversidade de causas de pedir.
 
@@ -119,10 +119,24 @@ Hub das Portarias DPMF/DIRBEN/INSS aplicáveis a este benefício. Acionar `base-
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+
+**Ferramentas do `iurisprudencia` para esta skill (Onda 227).** `regimento_inss_crps` diz a unidade competente, o recurso cabível e o prazo; `norma_inss_crps` traz a IN CRPS 1/2022 (diligência, novos elementos, distinguishing); `pareceres_vinculantes_inss_crps` e `obter_parecer_inss_crps` trazem o parecer vinculante item a item; `perfil_unidade_inss_crps` e `perfil_relator_inss_crps` mostram como a Junta ou a Câmara decide; `citar_acordaos_inss_crps` devolve a ementa literal; o procedimento recursal do INSS está em `norma_inss` com `portaria-996`. Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
 
 ## Cadeia de cada pedido (regra permanente, 12/10/2026)
 
 Toda peça produzida com esta skill passa, antes da entrega, pela conferência individual de cada pedido, ligando pedido, fatos, provas por ID, cálculo ou critério e conclusão jurídica, com correção pontual e sem reescrever a peça. Protocolo em `base-revisao-peticao-aprofundada/references/CADEIA-DO-PEDIDO.md` e Fase 2-A da `peticao-previdenciaria`.
 
 Forma da peça (Onda 184). Segue ESTILO-MODELO.md, seção A mesma peça em todos os ritos.
+
+## Juízo de Catanduva, tribunal e CRPS
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+
+## Posição de cada instância (tabela do caso)
+
+Em todo caso com período especial, entregue ao titular a tabela com a posição do INSS, do CRPS, de Catanduva, das Turmas Recursais, da TNU, STJ e STF e do TRF3 sobre cada período e agente. O roteiro e o programa que a monta a partir da matriz estão em `auditoria-ppp/references/TABELA-DO-CASO.md`. A tabela é interna e não entra na peça.
+
+## Três pilares
+
+Esta skill orienta ato a redigir. Antes da redação, o direito se demonstra no mapa da `peca-fato-controvertido` e o fundamento que abre se escolhe pela `convencimento-juridico`. Depois dela, a língua se confere pela `revisao-gramatical`. A ordem das fases está na `peticao-previdenciaria`.

@@ -942,8 +942,10 @@
   .acao-rapida{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
   .acao-rapida .rotulo-rap{font-size:12px;color:var(--cinza);font-weight:700;letter-spacing:.05em}
   /* ⭐/🔥 bem visíveis mesmo desligados: contorno colorido; ligado = preenchido ✓ */
-  .btn-rap{border:2px solid;background:var(--branco);border-radius:999px;
-    padding:4px 14px;font-size:13px;font-weight:700;cursor:pointer}
+  /* F1551 · contorno fino como os demais botões (era 2px preto, a cor do texto), e a ação principal da janela preenchida */
+  .btn-rap{border:1px solid var(--borda);background:var(--branco);border-radius:999px;
+    padding:4px 14px;font-size:13px;font-weight:600;cursor:pointer}
+  .btn-rap.forte{background:var(--azul);border-color:var(--azul);color:var(--p-branco)}
   .btn-rap.imp{border-color:var(--p-laranja-24);color:var(--p-ambar-12)}
   .btn-rap.imp.on{background:var(--p-laranja-23);border-color:var(--p-ambar-10);color:var(--p-ambar-13)}
   .btn-rap.urg{border-color:var(--p-vermelho-11);color:var(--vermelho)}
@@ -2474,7 +2476,7 @@
   .cl .box{display:inline-block;width:15px;height:15px;border:2px solid var(--cinza);border-radius:4px;flex:none}
   .cl.feito .box{background:var(--verde);border-color:var(--verde)}
   .cl.feito span:last-child{text-decoration:line-through;color:var(--cinza)}
-  .kanban{display:flex;gap:10px;overflow-x:auto;align-items:flex-start;padding-bottom:10px}
+  .kanban{position:relative;display:flex;gap:10px;overflow-x:auto;align-items:flex-start;padding-bottom:10px}
   .coluna{background:var(--lateral);border:1px solid var(--borda);border-radius:10px;padding:10px;min-width:225px;flex:1}
   .coluna h4{font-size:12px;color:var(--p-azul-15);margin-bottom:8px;display:flex;justify-content:space-between}
   .coluna.solta{outline:2px dashed var(--azul);outline-offset:-2px}
@@ -2573,7 +2575,8 @@
   .aviso.com-bt{display:flex;align-items:center;gap:12px}
   .aviso.com-bt{overflow:hidden}
   .aviso.com-bt .aviso-bt{pointer-events:auto}
-  body:has(#modal .modal-fundo) .aviso.com-bt{visibility:hidden}   /* VIS-03 · a caixa aberta não fica coberta pelo Desfazer; ele volta ao fechar */
+  body:has(#modal .modal-fundo) .aviso.com-bt:not(.na-caixa){visibility:hidden}   /* VIS-03 · a caixa aberta não fica coberta pelo Desfazer; ele volta ao fechar */
+  body:has(#modal .modal-fundo) .aviso.na-caixa ~ .aviso-extra{top:64px}
   .aviso-tempo{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--p-azul-17);
     transform-origin:left;animation:aviso-esvazia linear forwards}
   .aviso.pausa .aviso-tempo{animation-play-state:paused}

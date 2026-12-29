@@ -1,6 +1,6 @@
 ---
 name: base-pensao-por-morte-pos-reforma
-description: "Pensão por morte B21/B93 pós EC 103/2019, ótica pró-segurado. Use SEMPRE que mencionar pensão por morte, B21, B93, dependentes, cônjuge, companheiro, união estável INSS, filho inválido, menor sob guarda, equiparado, arts. 74 a 80 Lei 8.213, art. 16 dependentes, art. 77 quotas, art. 77 §2º duração, EC 103 art. 23, cota familiar 50% mais 10% por dependente, pensão acidentária B93, acumulação pensões, Lei 13.135/2015, Lei 13.846/2019, Tema 7 TNU, Tema 15 TNU, Tema 81 TNU, Tema 32 TNU, Tema 45 TNU, Tema 148 TNU, Súmula 37 TNU, Súmula 63 TNU, IRDR 35 TRF4, pensão pós-morte qualidade, complementação post mortem, Lei 15.108/2025, Portaria DIRBEN 4/2025, concubinato, ex-cônjuge pensão alimentícia, filho universitário, cessação pensão, rateio entre dependentes, Portaria 991/2022 (reconhecimento), Portaria 992/2022 (manutenção). Cruza com pensao-por-morte, documentos-comprobatorios-in128, peticao-previdenciaria, periodo-graca-qualidade-segurado, ms-competencia-autoridade-coatora e precedentes-previdenciarios."
+description: "Pensão por morte B21/B93 pós EC 103/2019, ótica pró-segurado. Use SEMPRE que mencionar pensão por morte, B21, B93, dependentes, cônjuge, companheiro, união estável INSS, filho inválido, menor sob guarda, equiparado, arts. 74 a 80 Lei 8.213, art. 16 dependentes, art. 77 quotas, art. 77 §2º duração, EC 103 art. 23, cota familiar 50% mais 10% por dependente, pensão acidentária B93, acumulação pensões, Lei 13.135/2015, Lei 13.846/2019, Tema 7 TNU, Tema 15 TNU, Tema 81 TNU, Tema 32 TNU, Tema 45 TNU, Tema 148 TNU, Súmula 37 TNU, Súmula 63 TNU, IRDR 35 TRF4, pensão pós-morte qualidade, complementação post mortem, Lei 15.108/2025, Portaria DIRBEN 4/2025, concubinato, ex-cônjuge pensão alimentícia, filho universitário, cessação pensão, rateio entre dependentes, Portaria 991/2022 (reconhecimento), Portaria 992/2022 (manutenção)."
 ---
 
 # Pensão por Morte (B21/B93) Pós EC 103/2019
@@ -79,7 +79,7 @@ Quinto, em filho maior com deficiência, reunir prova médica e eventualmente la
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -140,3 +140,7 @@ O art. 369-A da IN 128/2022, acrescido pela IN PRES/INSS 212, de 06/08/2026, dis
 Leitura combinada. O direito nasce com o nascimento, e o efeito financeiro segue o art. 369, que fixa a DIP na DATA DO ÓBITO para o dependente menor de dezesseis anos quando o requerimento ocorre em até cento e oitenta dias do óbito. Como o filho póstumo é menor de dezesseis, a janela aplicável é a de cento e oitenta dias contados do ÓBITO, e não do nascimento.
 
 Regra prática. Requerer dentro da janela e pedir expressamente o efeito financeiro desde o óbito, sob pena de o INSS fixar a DIP na data do requerimento. Detalhamento em `base-portarias-dpmf-inss-hub/references/IN-212-2026-ALTERACOES-IN-128.md`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

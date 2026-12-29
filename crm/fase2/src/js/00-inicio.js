@@ -402,14 +402,14 @@ function celPrincipalHtml(c, creds, k){
     <div class="cel-cad-seg seg-colab" role="group" aria-label="Dados do cadastro"><button data-cc="principal" aria-pressed="${celCad==="principal"}" onclick="celCadIr('principal')">Principal</button><button data-cc="mais" aria-pressed="${celCad==="mais"}" onclick="celCadIr('mais')">Mais dados</button></div>
     <div class="cel-dados">
       <div class="cel-dado"><span class="cel-rot">CPF</span><b class="cel-val">${c.cpf ? cadCop(fmtCpf(c.cpf), c.cpf, "CPF copiado") : "não informado"}</b>${c.cpf ? `<button class="btn-mini" onclick="copiar('${escJs(c.cpf)}','CPF copiado')">Copiar</button>` : ""}</div>
-      <div class="cel-dado"><span class="cel-rot">Meu INSS</span><b class="cel-val cel-txt">${cr ? `<span class="cad-cop" onclick="copiarCred('${cr.id}')" title="clique para copiar a senha (fica registrado)">••••••</span>` : "sem senha"}</b>${cr ? `<button class="btn-mini" onclick="copiarCred('${cr.id}')" title="Copiar senha">Copiar<span class="sr-only"> senha</span></button>` : ""}${c.cpf ? `<button class="btn-mini" onclick="entrarMeuInss('${c.id}')">Abrir ↗</button>` : ""}</div>
+      <div class="cel-dado"><span class="cel-rot">Meu INSS</span><b class="cel-val cel-txt">${cr ? `<span class="cad-cop" data-cred="${cr.id}" onclick="copiarCred('${cr.id}')" title="clique para copiar a senha (fica registrado)">${(setTimeout(()=>mostrarCredFicha(cr.id)),"…")}</span>` : "sem senha"}</b>${cr ? `<button class="btn-mini" onclick="copiarCred('${cr.id}')" title="Copiar senha">Copiar<span class="sr-only"> senha</span></button>` : ""}${c.cpf ? `<button class="btn-mini" onclick="entrarMeuInss('${c.id}')">Abrir ↗</button>` : ""}</div>
       <div class="cel-dado"><span class="cel-rot">Telefone</span><b class="cel-val">${c.telefone ? cadCop(fmtTelBR(c.telefone), fmtTelBR(c.telefone), "Telefone copiado") : "não informado"}</b>${c.telefone ? `<a class="btn-mini" href="tel:${esc(soDig(c.telefone))}">Ligar</a>` : ""}</div>
       ${/* E2.1 · no celular o Principal também diz quantos dados faltam para as peças */""}${(n => n ? `<div class="cel-dado cel-falta"><span class="cel-rot">Cadastro</span><b class="cel-val cel-txt">Corrigir: ${n===1 ? "1 dado" : `${n} dados`} para as peças</b><button type="button" class="btn-mini" onclick="celCadIr('mais')">Corrigir</button></div>` : "")(cadFaltandoChaves(c).length)}
     </div>
     <p class="meio-sub cel-rodape">Advogado responsável: <button type="button" class="cli-adv-bt" onclick="escolherAdvogado('${c.id}')">${esc(adv ? adv.nome : "escolher")}</button> · ${ativos ? "Cliente ativo" : "Sem caso em andamento"}</p>
   </div>`;
 }
-let subAba = ler("crm_subaba") || "escritorio", instSel = 0;   // F166 · o caso abre nos andamentos do Escritório
+let subAba = (ler("crm_subaba")||"tudo").replace("tudo", "escritorio"), instSel = 0;   // F166 · o caso abre nos andamentos do Escritório
 let subCad = ler("crm_subcad") || "";   // divisão aberta do Cadastro
 // qual PROCESSO do caso está sendo olhado (número, "" = o principal) e de que
 // FONTE: a consulta oficial do CNJ ou a coleta do PJe. Duas listas de
@@ -521,6 +521,7 @@ function avisoDesfazer(msg, voltar){
   // F876 · barra que esvazia mostra o tempo restante; mouse ou foco no aviso pausa a contagem
   el.innerHTML = `${htmlAviso(msg)}<button class="aviso-bt" onclick="desfazerAgora()">Desfazer</button><span class="aviso-tempo" style="animation-duration:${ms}ms"></span>`;
   el.classList.add("on","com-bt"); el.classList.remove("erro"); el.setAttribute("role","status");
+  el.classList.toggle("na-caixa", !!document.querySelector("#modal .modal-fundo"));   // F1549 · o ato feito dentro da janela oferece ali mesmo o Desfazer
   el.style.pointerEvents = "none";   // VIS-03 · o Desfazer fica na tela por 30 s: só o botão recebe clique, o resto não tapa a tela
   let resta = ms, ini = Date.now();
   const pausa = ()=>{ if(!_desfazer) return; clearTimeout(_desfazerTimer); resta -= Date.now()-ini; el.classList.add("pausa"); };
@@ -620,9 +621,28 @@ async function api(caminho, opcoes={}, tentativa=0){
     throw e;
   }
   if(opcoes._camposFim) camposBase.set(opcoes._camposFim[0], opcoes._camposFim[1]);
+  if(opcoes.method && opcoes.method!=="GET" && /^\/rest\/v1\/(?!rpc\/zap_|historico_|zap_)/.test(caminho)) aposGravar();   // F1546
   const texto = await r.text();
   iaSemCredito(caminho, texto);
   return texto ? JSON.parse(texto) : null;
+}
+// F1546 · TODA GRAVAÇÃO ATUALIZA OS NÚMEROS DO MENU E A LISTA À VISTA (auditoria de 29.12.2026). Cada tela chamava
+// montarSidebar()/render() por conta própria, e as que esqueciam deixavam o contador e a lista com o valor velho até a
+// troca de tela (ex.: concluir a tarefa solta pelo painel). Depois de qualquer gravação, uma passada só, 400 ms depois
+// (quem gravou já atualizou o D): o menu se refaz e, sem ficha nem janela aberta e sem campo em edição na lista, a lista
+// se repinta na mesma rolagem. Com a ficha aberta, a ficha já repinta a lista ao lado (F1540). Vale para as listas que se
+// montam do D; WhatsApp, sugestões, agenda e configurações leem o banco e repintam sozinhos (repintar por cima perdia o que se fazia ali).
+const VISAO_DO_D = /^(fase:|meudia$|importante$|minhas$|particulares$|planejado$|clientes$|vendas$|insumos$|semtodo$|recebimentos$)/;
+let _aposGravarT = 0;
+function aposGravar(){
+  clearTimeout(_aposGravarT);
+  _aposGravarT = setTimeout(()=>{
+    try{ if(eu && typeof montarSidebar==="function") montarSidebar(); }catch(e){ console.warn("[após gravar] menu", e); }
+    if(clienteAberto || !VISAO_DO_D.test(visao) || (typeof modalAberto==="function" && modalAberto()) || typeof listaAoLado!=="function") return;
+    const a = document.activeElement;
+    if(a && a.closest && a.closest(".meio") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;   // quem está escrevendo não perde o campo
+    listaAoLado();
+  }, 400);
 }
 // F1219 · saldo da API da Anthropic esgotado (12.12.2026): a tela dizia "Nada encontrado"; agora avisa a causa
 const IA_SEM_CREDITO = "IA sem crédito: o saldo da API da Anthropic acabou. As funções de IA voltam após a recarga em console.anthropic.com.";
@@ -1092,7 +1112,7 @@ async function criarTarefa(corpo){
     if(!corpo.papel || !/PGRST204|42703|does not exist|schema cache/i.test(String((e&&e.message)||e))) throw e;
     const {papel, ...sem} = corpo;
     const [tf]=await post(sem);
-    if(papel==="revisa") aviso("A tarefa gravou sem o papel de revisor — rode schema_papel_tarefa.sql no Supabase", false);
+    if(papel==="revisa") aviso("A tarefa gravou sem o papel de revisor; tente de novo", false);
     return tf;
   }
 }
@@ -1123,6 +1143,8 @@ function seletorRevisor(id, atual){
 }
 function cfgApp(chave){ return (D.config||new Map()).get(chave); }
 async function guardarCfgApp(chave, valor){
+  // F1549 · null devolve a configuração ao padrão: a linha sai (o Desfazer da primeira gravação)
+  if(valor===null){ await api(`/rest/v1/config_app?chave=eq.${encodeURIComponent(chave)}`,{method:"DELETE",headers:{Prefer:"return=minimal"}}); if(D.config) D.config.delete(chave); return; }
   await api(`/rest/v1/config_app`,{method:"POST",
     headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
     body:JSON.stringify({chave, valor})});
@@ -1495,6 +1517,7 @@ const CARGA_2 = {
     frases: ()=>todas("frases_prontas","select=*&order=texto").catch(()=>[]),
     lembrarMotivos: ()=>todas("lembrar_motivos","select=*&order=ordem").catch(()=>[]),
     rotinas: ()=>todas("rotinas","select=*&ativo=is.true&order=criada_em").catch(()=>[]),
+    insumos: ()=>todas("insumos","select=*&excluido_em=is.null&order=nome").catch(()=>[]),   // F1532
     rotinasFeitas: ()=>todas("rotinas_feitas",`select=*&dia=eq.${hoje()}`).catch(()=>[]),
     zaps: ()=>todas("zap_conversas","select=id,nao_lidas,atendente_id,status,plantao,cobertura").catch(()=>[]),
     inssCal: ()=>todas("inss_calendario","select=*").catch(()=>[]),
@@ -1556,9 +1579,9 @@ function segColab(attr, atual){
 // F1354 · lista de passos (Task List da BoardUI) no aviso das rotinas longas: feito, em curso e a fazer.
 // const p = avisoPassos(["Buscar", "Ler", "Gravar"]); p.ir(1); ... p.fim("Pronto.")
 function avisoPassos(passos){
-  let el = document.getElementById("aviso");
-  if(_desfazer){ el = document.getElementById("aviso-extra") || Object.assign(document.createElement("div"), {id:"aviso-extra", className:"aviso aviso-extra"}); if(!el.isConnected) document.body.appendChild(el); }
-  const pinta = i => { clearTimeout(el._t); el.classList.remove("com-bt","erro"); el.classList.add("on");
+  const pinta = i => { let el = document.getElementById("aviso");   // F1533 · o Desfazer que surge no meio dos passos não é coberto
+    if(_desfazer){ el = document.getElementById("aviso-extra") || Object.assign(document.createElement("div"), {id:"aviso-extra", className:"aviso aviso-extra"}); if(!el.isConnected) document.body.appendChild(el); }
+    clearTimeout(el._t); el.classList.remove("com-bt","erro"); el.classList.add("on");
     el.setAttribute("role","status"); el.style.pointerEvents = "none";
     el.innerHTML = `<ol class="ps-lista">${passos.map((t,j)=>`<li class="${j<i?"ps-feito":j===i?"ps-agora":"ps-falta"}"${j===i?' aria-current="step"':""}><i aria-hidden="true"></i>${esc(t)}</li>`).join("")}</ol>`; };
   pinta(0);

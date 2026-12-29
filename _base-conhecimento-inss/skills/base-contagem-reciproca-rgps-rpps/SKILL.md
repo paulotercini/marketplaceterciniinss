@@ -1,6 +1,6 @@
 ---
 name: base-contagem-reciproca-rgps-rpps
-description: "Contagem recíproca entre RGPS e RPPS, emissão e aceitação de CTC, compensação financeira entre regimes e vedações. Procedimento operacional pela Portaria DIRBEN/INSS 998/2022 - Livro IX (Compensação Previdenciária), atualizada pela Portaria DIRBEN/INSS 1.250/2024. Use SEMPRE que mencionar contagem recíproca, RGPS e RPPS, CTC, Certidão de Tempo de Contribuição, compensação financeira entre regimes, servidor público tempo privado, tempo celetista no serviço público, Lei 9.796/1999, art. 201 §9º CF, arts. 94 a 99 Lei 8.213/91, Decreto 10.188/2019, Portaria MPS 1.400/2024, Portaria MTP 1.467/2022, Portaria DIRBEN/INSS 998/2022, Portaria DIRBEN/INSS 1.054/2022, Portaria DIRBEN/INSS 1.250/2024, Livro IX Compensação Previdenciária, Comprev, CADPREV, regime instituidor RI, regime de origem RO, estoque RGPS estoque RPPS, fluxo acumulado compensação, pró-rata mensal compensação, glosa compensação, revisão de ofício compensação financeira, Súmula 24 AGU, IN 128/2022 CTC, indenização de contribuições contagem recíproca, Enunciado 6 CRPS, desaverbação, cômputo de tempo rural CTC, cômputo especial CTC, conversão em RPPS vedada, averbação de tempo, migração de regime, RJU estatutário, EC 103/2019 contagem recíproca, art. 195 §14 CF compensação, Portaria 990/2022, Portaria 1.316/2025, contagem recíproca aluno aprendiz art. 43-A, decisão judicial compensação implantação. Cruza com cnis-acerto-indicadores, documentos-comprobatorios-in128, peticao-previdenciaria, base-aluno-aprendiz, base-servico-militar-obrigatorio, base-tempo-rural-anterior-1991, indenizacao-contribuicoes-atraso, base-rpps-na-otica-do-rgps, base-portarias-dpmf-inss-hub e precedentes-previdenciarios."
+description: "Contagem recíproca entre RGPS e RPPS, emissão e aceitação de CTC, compensação financeira entre regimes e vedações. Use SEMPRE que mencionar contagem recíproca, CTC, Certidão de Tempo de Contribuição, servidor público com tempo privado, tempo celetista no serviço público, averbação, desaverbação, migração de regime, RJU, tempo rural ou especial em CTC, conversão em RPPS vedada, indenização para contagem recíproca, art. 201 §9º e art. 195 §14 CF, arts. 94 a 99 da Lei 8.213/91, Lei 9.796/1999, Decreto 10.188/2019, Portarias DIRBEN/INSS 998/2022, 1.054/2022 e 1.250/2024, Portaria MPS 1.400/2024, Portaria MTP 1.467/2022, Livro IX, Comprev, CADPREV, regime instituidor, regime de origem, estoque, fluxo acumulado, pró-rata, glosa, revisão de ofício da compensação, Súmula 24 AGU, Enunciado 6 CRPS, aluno-aprendiz art. 43-A."
 ---
 
 # Contagem Recíproca RGPS e RPPS
@@ -77,7 +77,9 @@ Sexto, em servidor federal, seguir a sistemática SIPEC e a EC 103/2019.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+
+**Ferramentas do `iurisprudencia` para esta skill (Onda 227).** A CTC está em `norma_inss` com `norma` igual a `portaria-991` (Livro II) e a compensação previdenciária em `norma_inss` com `norma` igual a `portaria-998` (Livro IX). Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
 
 ## Integração com outras skills
 
@@ -132,3 +134,9 @@ ALERTA DE SINAL CONTRÁRIO. Este enunciado é DESFAVORÁVEL ao segurado e o INSS
 Fundamento invocado na justificativa. Art. 12 da Portaria MPS 154/2008 e art. 96, IV, da Lei 8.213/91, na redação da MP 871/2019 convertida na Lei 13.846/2019.
 
 Defesa possível. Primeiro, o enunciado tem caráter meramente doutrinário por declaração do próprio TRF4 e não vincula. Segundo, ele pressupõe vínculo ATIVO, de modo que a exoneração ou o encerramento do vínculo antes da DER afasta a hipótese, e a data do encerramento passa a ser o fato decisivo a provar. Terceiro, o marco da Lei 13.846/2019 abre discussão de direito adquirido para quem reuniu os requisitos antes dela.
+
+**Skills relacionadas.** `base-cnis-acerto-indicadores`, `base-documentos-comprobatorios-in128`, `base-rpps-na-otica-do-rgps`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

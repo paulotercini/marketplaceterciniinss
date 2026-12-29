@@ -1,6 +1,6 @@
 ---
 name: base-boletins-tnu
-description: Acervo dos Boletins oficiais da TNU como fonte confiável de teses, com índice de 241 temas e 104 boletins (sessões de 18/02/2016 a 24/06/2026). Use SEMPRE que mencionar boletim da TNU, tese da TNU, tema TNU, PUIL, PEDILEF, representativo de controvérsia, questão de ordem da TNU, súmula da TNU, tese alterada em embargos, revisão de tese, sobrestamento de tema, e SEMPRE que a peça for para Turma Recursal ou TNU. Localiza em que boletim está cada tema, com data de sessão e processo, para leitura do inteiro teor na fonte. Traz a trava de homônimo de corte (Tema alto costuma ser do STF, não da TNU) e o alerta de tese alterada quando o mesmo tema aparece em mais de um boletim. Cruza com base-precedentes-catalogo-vinculantes, pesquisa-jurisprudencia-chrome, base-tnu-admissibilidade-manual, pedilef-cotejo-analitico-tnu e base-recursos-jef.
+description: "Acervo dos Boletins oficiais da TNU como fonte confiável de teses, com índice de 241 temas e 104 boletins (sessões de 18/02/2016 a 24/06/2026). Use SEMPRE que mencionar boletim da TNU, tese da TNU, tema TNU, PUIL, PEDILEF, representativo de controvérsia, questão de ordem da TNU, súmula da TNU, tese alterada em embargos, revisão de tese, sobrestamento de tema, e SEMPRE que a peça for para Turma Recursal ou TNU. Localiza em que boletim está cada tema, com data de sessão e processo, para leitura do inteiro teor na fonte. Traz a trava de homônimo de corte (Tema alto costuma ser do STF, não da TNU) e o alerta de tese alterada quando o mesmo tema aparece em mais de um boletim."
 ---
 
 # Boletins da TNU — Fonte Confiável Organizada
@@ -57,8 +57,14 @@ Tema novo com tese relevante para o escritório deve ser promovido ao `base-prec
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+
+**Ferramentas do `iurisprudencia` para esta skill (Onda 227).** `citar_acordaos_tnu` devolve a ementa literal e a referência de até 20 julgados, e `perfil_relator_tnu` e `perfil_classe_tnu` mostram como o relator e a classe decidem. Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
 
 ## Integração com outras skills
 
 `base-precedentes-catalogo-vinculantes` é o destino das teses promovidas. `pesquisa-jurisprudencia-chrome` dá o protocolo de conferência e a base oficial do CJF para julgados recentes. `base-tnu-admissibilidade-manual` e `pedilef-cotejo-analitico-tnu` cuidam da admissibilidade e do cotejo quando o caso for de PUIL. `base-recursos-jef` e `base-tru-trf3-sumulas-jurisprudencia` completam o quadro do microssistema dos Juizados. O agente `verificador-precedentes` pode usar este acervo como fonte local antes de sair para a rede.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

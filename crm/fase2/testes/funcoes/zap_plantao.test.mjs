@@ -1019,6 +1019,38 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
   assert.equal(semPedido([m({ texto: "Eu entendo melhor frases mais curtas. Para conseguir te ajudar, tente utilizar menos caracteres." }),
     m({ texto: "Antes de você ir, me diz o que achou das informações aqui no WhatsApp?\n\nOpções: Não me ajudou · Adorei" })]), true);
   assert.equal(semPedido([m({ texto: "Doutor, a fatura da luz serve como comprovante de endereço?" })]), false);
+  // F1519 · concessionária, atendimento virtual de empresa e propaganda; cliente com assunto parecido segue para a IA
+  const luz = "*Falta de energia identificada*\n\nIdentificamos uma interrupção de energia na sua UC 0000 e nossas equipes já estão atuando.";
+  assert.equal(semPedido([m({ texto: luz }), m({ texto: luz })]), true);
+  assert.equal(semPedido([m({ texto: "Olá! Boas-vindas ao atendimento virtual da Empresa 😊" }), m({ texto: "Como podemos te ajudar hoje?\nOpções: Parceria · Falar com Vendas" })]), true);
+  const propaganda = "Oi! A meta sobe, mas o tempo do time continua o mesmo, né?\r\n\r\nOs *agentes* da Empresa assumem o que hoje fica parado:\r\n👉 *Vendas:* atualizam a negociação e criam o retorno\r\n👉 *Atendimento:* respondem na hora, a qualquer dia\r\n\r\nAgende agora →";
+  assert.equal(semPedido([m({ texto: propaganda })]), true);
+  const { remetenteDuvidoso } = await import("../../zap_plantao/index.ts");
+  assert.equal(remetenteDuvidoso([m({ texto: propaganda })]), true);
+  assert.equal(remetenteDuvidoso([m({ texto: luz })]), false);
+  assert.equal(remetenteDuvidoso([m({ texto: propaganda }), m({ direcao: "saida", texto: "Bom dia" }), m({ texto: luz })]), false);
+  for (const t of ["Quero agendar um horário com o doutor", "Vou parar de receber o benefício?", "Acabou a energia aqui, posso remarcar?",
+    "Doutor, houve um acesso no meu gov, é golpe?", "Recebi um empréstimo que não fiz, o banco disse que o crédito estava liberado"])
+    assert.equal(semPedido([m({ texto: t })]), false, t);
+  assert.equal(semPedido([m({ texto: luz }), m({ texto: "Doutor, isso é golpe?" })]), false);
+  // F1535 · link de rede social, notícia ou loja, corrente e mensagem religiosa encaminhada: sem resposta
+  const face = "https://www.facebook.com/share/r/abc123/";
+  for (const o of [{ texto: face }, { texto: face, encaminhada: 2 }, { texto: `${face} #amem #Natal` }, { texto: `Bom dia 🙏 ${face}` },
+    { texto: "https://youtu.be/abc123" }, { texto: "*Acho que você vai adorar este vídeo!*\nhttps://kwai-video.com/p/abc" },
+    { tipo: "video", texto: "https://vt.tiktok.com/abc/ [mídia não baixada]" }, { tipo: "imagem", texto: "🙏😘", encaminhada: 2 },
+    { texto: "Que Deus abençoe o seu dia e a sua família", encaminhada: 1 }, { texto: `Feliz Natal a todos! ${face}`, encaminhada: 1 }])
+    assert.equal(semPedido([m(o)]), true, JSON.stringify(o));
+  assert.equal(semPedido([m({ texto: face }), m({ texto: "Boa noite" })]), true);
+  // pergunta, fala própria, órgão público, documento, chamada e possível golpe seguem para a IA
+  for (const o of [{ texto: `${face} isso é verdade?` }, { texto: `Doutor, essa lei vale para mim ${face}` }, { texto: "https://www.gov.br/inss/pt-br" },
+    { texto: "https://pje1g.trf3.jus.br/pje/x" }, { texto: "https://link.camscanner.com/abc" }, { texto: "https://meet.google.com/abc" },
+    { texto: "https://bit.ly/abc" }, { texto: "https://facebook.com.exemplo.xyz/a" }, { texto: "https://www.facebook.com@exemplo.xyz/a" },
+    { texto: "https://g1.globo.com/economia/noticia/inss-paga.ghtml" }, { texto: `${face} https://exemplo.xyz/a` },
+    { texto: "Graças a Deus foi liberado o valor do processo", encaminhada: 1 }, { texto: "Que Deus abençoe o doutor" },
+    { tipo: "documento", texto: "Laudo de Maria de Jesus.pdf", encaminhada: 1 }, { texto: "Consegui o emprego", encaminhada: 1 }])
+    assert.equal(semPedido([m(o)]), false, JSON.stringify(o));
+  assert.equal(semPedido([m({ texto: face }), m({ texto: "Doutor, preciso falar com o senhor" })]), false);
+  assert.equal(semPedido([m({ texto: face }), m({ tipo: "audio", texto: "" })]), false);
 }
 
 // F877 · cancelamento dito pela equipe prevalece sobre a agenda
@@ -1433,6 +1465,10 @@ console.log("F1202 ok");
   assert.equal(nomeDaConversa([au("Seu Tese, boa tarde")], ""), "", "nome de áudio transcrito não");
   assert.equal(nomeDaConversa([s("Sr. Teste, boa tarde! Tudo bem?"), s("*Dr. Paulo:*\n\nBom dia Sr. Teste"), s("Olá, Teste!"), au("Seu Tese, bom dia")], "Teste"), "Sr. Teste");
   assert.equal(nomeDaConversa([s("Boa noite, dona Maria Helena!"), s("Senhor José, bom dia"), s("Senhor José, bom dia")], "Maria"), "Dona Maria Helena", "a pessoa da ficha");
+  // F1539 · o tratamento digitado por engano ("Sr. Maria") cede ao das demais mensagens
+  assert.equal(nomeDaConversa([s("Boa tarde Sr. Maria! Tudo bem?"), s("A senhora consegue vir ao escritório?"), s("Dona Teste, suas perícias foram agendadas")], ""), "Maria");
+  assert.equal(nomeDaConversa([s("Bom dia, Dona José"), s("O senhor recebeu?"), s("O senhor pode vir")], ""), "José");
+  assert.equal(nomeDaConversa([s("Bom dia, Sr. José"), s("A senhora sua mãe vem?")], ""), "Sr. José", "no empate, fica como está");
   assert.equal(nomeDaConversa([s("Boa tarde, Maria"), s("Boa tarde, Maria!"), s("Boa tarde, Maria!"), s("Dona Maria, bom dia")], ""), "Maria", "o uso dominante");
   for (const t of ["Bom dia! Tudo bem?", "Boa tarde, tudo bem?", "Olá, bom dia", "Obrigado, boa noite", "Bom dia, Doutor Marcos avisou"]) assert.equal(nomeDaConversa([s(t)], ""), "", t);
   assert.equal(respostaFesta("natal", "Sr. Teste"), "Feliz Natal, Sr. Teste! Muita paz, saúde e alegria para você e sua família.");
@@ -1448,4 +1484,48 @@ console.log("F1202 ok");
   assert.equal(sai("Bom dia, José! O Dr. Marcos responderá.", "Sr. Marcos"), "Bom dia, José! O Dr. Marcos responderá.", "outra pessoa não muda");
   assert.equal(sai("Bom dia, Dona Maria!", "Maria"), "Bom dia, Maria!", "sem tratamento no histórico, a regra anterior");
   console.log("F1454 e F1455 ok");
+}
+{
+  // F1537 · no recesso, pergunta sobre o processo recebe a data de retorno
+  const { retornoRecesso, perguntaProcesso, respostaRecesso, guardaSaida, promete, textoDeSaida } = await import("../../zap_plantao/index.ts");
+  const fe = { desde: "2026-12-24", ate: "2027-01-03", abertaDesde: "", extra: [] };
+  const em = (d) => new Date(`${d}T23:30:00-03:00`);
+  assert.equal(retornoRecesso(em("2026-12-28"), fe), "04/01");
+  assert.equal(retornoRecesso(em("2027-01-03"), fe), "04/01");
+  assert.equal(retornoRecesso(em("2027-01-04"), fe), null);
+  assert.equal(retornoRecesso(em("2026-12-23"), fe), null);
+  assert.equal(retornoRecesso(em("2026-12-28"), null), null, "sem a leitura, o atendimento de sempre");
+  assert.equal(retornoRecesso(em("2026-12-28"), { ...fe, ate: "2027-01-01" }), "04/01", "o retorno cai em dia útil");
+  const ent = (...ts) => ts.map((texto) => ({ direcao: "entrada", por_bot: false, tipo: "texto", texto, momento: "2026-12-28T17:00:00Z" }));
+  for (const t of ["Como está o meu processo?", "Boa tarde, alguma novidade do meu caso", "Obrigada pelo aviso. E o meu processo, já saiu a sentença?",
+    "quando recebo os atrasados", "Queria falar com o Dr. Paulo sobre o meu processo", "Tem andamento da minha aposentadoria?",
+    "Oi Dr Paulo vc viu se aprovou meu benefício", "Olá, eu queria saber se o meu pedido está na mesma situação...", "Gostaria se possivel tirar algumas duvidas sobre o processo dela"]) assert.ok(perguntaProcesso(ent(t)), t);
+  assert.ok(perguntaProcesso(ent("Obrigado", "e o meu processo?")));
+  for (const t of ["Obrigado pelo aviso", "Ok", "Feliz ano novo!", "Minha perícia do processo é amanhã, que horas?", "Quero agendar para falar do processo",
+    "Meu benefício foi cortado, o que faço?", "Qual o número do meu processo?", "Recebi mensagem falando do meu processo e pedindo pix, é golpe?",
+    "Que documentos levo para o processo?", "Vocês atendem hoje?",
+    "Fiz um processo com as medicações para levar", `Meu processo? ${"conversa ".repeat(60)}`]) assert.ok(!perguntaProcesso(ent(t)), t);
+  const r = respostaRecesso("04/01");
+  assert.match(r, /está em recesso e retorna no dia 04\/01/);
+  assert.equal(guardaSaida(r), "");
+  assert.match(textoDeSaida(r, []), /está em recesso e retorna no dia 04\/01/);
+  assert.equal(respostaRecesso("04/01", [{ direcao: "saida", por_bot: true, tipo: "texto", texto: r, momento: "2026-12-28T17:01:00Z" }]), "", "não repete");
+  console.log("F1537 ok; promete:", promete(r));
+}
+{
+  // F1538 · agradecimento e votos depois do alerta em lote não são pergunta sobre o processo
+  const { perguntaProcesso, soFelicitacao, festaDoDia, festaJaRespondida } = await import("../../zap_plantao/index.ts");
+  const ent = (...ts) => ts.map((t) => ({ direcao: "entrada", por_bot: false, tipo: "texto", texto: t, momento: "2026-12-28T18:33:00Z" }));
+  const voto = "Beleza. Obrigado pela atenção aí. Boas festas para você, tá bom? Obrigado. Qualquer novidade você me fala.";
+  assert.ok(!perguntaProcesso(ent(voto)));
+  assert.equal(soFelicitacao(ent(voto)), "natal");
+  for (const t of ["Obrigado, quando tiver novidade me avisa", "Ok, qualquer coisa me liga, tá bom?"]) assert.ok(!perguntaProcesso(ent(t)), t);
+  for (const t of ["Boas festas! Alguma novidade do meu processo?", "Obrigado. Tem novidade do processo?", "Qualquer novidade me avisa. E o meu processo, como está?"]) {
+    assert.ok(perguntaProcesso(ent(t)), t); assert.equal(soFelicitacao(ent(t)), null, t); }
+  assert.equal(festaDoDia("natal", new Date("2026-12-25T23:00:00-03:00")), "natal");
+  for (const k of ["natal", "festas", "ano"]) for (const d of ["2026-12-28", "2027-01-05"]) assert.equal(festaDoDia(k, new Date(`${d}T12:00:00-03:00`)), "ano");
+  const sai = (texto) => [{ direcao: "saida", por_bot: true, tipo: "texto", texto, momento: "2026-12-28T18:29:00Z" }], ag = new Date("2026-12-28T19:00:00Z");
+  assert.equal(festaJaRespondida(sai("Atenção ao *golpe do falso advogado*. Desejamos boas festas!"), ag), false);
+  assert.equal(festaJaRespondida(sai("Feliz Ano Novo! Muita paz e saúde para você e sua família."), ag), true);
+  console.log("F1538 ok");
 }

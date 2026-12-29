@@ -1,6 +1,6 @@
 ---
 name: base-ms-cumprimento-inss
-description: "Cumprimento da ordem em mandado de segurança previdenciário, implantação de benefício, restabelecimento, obrigação de fazer, multa diária art. 497 CPC, crime de desobediência art. 26 Lei 12.016/2009, ofício requisitório e efeitos patrimoniais limitados pelas Súmulas 269 e 271 STF. Use SEMPRE que mencionar cumprimento de MS previdenciário, implantação por MS, ordem judicial INSS, multa diária em MS, astreintes em MS, art. 26 Lei 12.016, crime de desobediência INSS, ofício requisitório MS, Súmula 269 STF, Súmula 271 STF, efeitos patrimoniais MS, MS para cumprimento de acórdão do CRPS, INSS não implanta decisão do CRPS, demora no cumprimento de acórdão administrativo, revisão de acórdão sem efeito suspensivo, recurso intempestivo do INSS, art. 308 Decreto 3.048/99, art. 581 IN 128/2022, art. 581 §4º exceções, TRF4 RemNec 5000463-92.2026.4.04.7113, cumprimento de decisão MS, limbo pós-sentença, demora de cumprimento INSS. Cruza com mandado-seguranca-previdenciario, ms-competencia-autoridade-coatora, base-ms-cabimento-direito-liquido-certo, base-ms-competencia-autoridade-coatora-inss-crps e execucao-cumprimento-previdenciario."
+description: "Cumprimento da ordem em mandado de segurança previdenciário, implantação de benefício, restabelecimento, obrigação de fazer, multa diária art. 497 CPC, crime de desobediência art. 26 Lei 12.016/2009, ofício requisitório e efeitos patrimoniais limitados pelas Súmulas 269 e 271 STF. Use SEMPRE que mencionar cumprimento de MS previdenciário, implantação por MS, ordem judicial INSS, multa diária em MS, astreintes em MS, art. 26 Lei 12.016, crime de desobediência INSS, ofício requisitório MS, Súmula 269 STF, Súmula 271 STF, efeitos patrimoniais MS, MS para cumprimento de acórdão do CRPS, INSS não implanta decisão do CRPS, demora no cumprimento de acórdão administrativo, revisão de acórdão sem efeito suspensivo, recurso intempestivo do INSS, art. 308 Decreto 3.048/99, art. 581 IN 128/2022, art. 581 §4º exceções, TRF4 RemNec 5000463-92.2026.4.04.7113, cumprimento de decisão MS, limbo pós-sentença, demora de cumprimento INSS."
 ---
 
 # Cumprimento da Ordem em MS Previdenciário
@@ -144,7 +144,7 @@ José Antonio Savaris.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -156,3 +156,7 @@ Para cumprimento em ação ordinária, acionar `execucao-cumprimento-previdencia
 ## O que NÃO está nesta skill
 
 Cabimento em `base-ms-cabimento-direito-liquido-certo`. Liminar em `base-ms-liminar-art7-iii`. Competência em `base-ms-competencia-autoridade-coatora-inss-crps`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

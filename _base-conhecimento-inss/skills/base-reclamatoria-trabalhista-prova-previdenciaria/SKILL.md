@@ -1,6 +1,6 @@
 ---
 name: base-reclamatoria-trabalhista-prova-previdenciaria
-description: "Skill base sobre uso de sentenças, acordos e provas de reclamatória trabalhista como prova previdenciária, à luz do Tema 1188/STJ e da Súmula 149/STJ (a Súmula 31/TNU foi revogada em 22/11/2023). Use SEMPRE que mencionar reclamatória trabalhista previdenciária, sentença trabalhista CNIS, vínculo reconhecido na justiça do trabalho, RT como prova, acordo trabalhista RGPS, anotação CTPS por sentença, INSS revisão por RT, Súmula 31 TNU, Tema 1188 STJ, Súmula 149 STJ, valor probatório sentença trabalhista, presunção relativa, INSS terceiro processo trabalhista, ampla defesa contraditório, art. 442 CPC, art. 506 CPC, eficácia perante terceiros sentença, salário-de-contribuição reconhecido em RT. Hub para defesa do segurado quando o INSS recusa cômputo de tempo ou salário-de-contribuição reconhecidos em sentença ou acordo trabalhista. NÃO use para revisão por atividades concomitantes (skill própria) nem para reclamatória ainda em curso. Cruza com documentos-comprobatorios-in128 e peticao-previdenciaria."
+description: "Skill base sobre uso de sentenças, acordos e provas de reclamatória trabalhista como prova previdenciária, à luz do Tema 1188/STJ e da Súmula 149/STJ (a Súmula 31/TNU foi revogada em 22/11/2023). Use SEMPRE que mencionar reclamatória trabalhista previdenciária, sentença trabalhista CNIS, vínculo reconhecido na justiça do trabalho, RT como prova, acordo trabalhista RGPS, anotação CTPS por sentença, INSS revisão por RT, Súmula 31 TNU, Tema 1188 STJ, Súmula 149 STJ, valor probatório sentença trabalhista, presunção relativa, INSS terceiro processo trabalhista, ampla defesa contraditório, art. 442 CPC, art. 506 CPC, eficácia perante terceiros sentença, salário-de-contribuição reconhecido em RT. Hub para defesa do segurado quando o INSS recusa cômputo de tempo ou salário-de-contribuição reconhecidos em sentença ou acordo trabalhista. NÃO use para revisão por atividades concomitantes (skill própria) nem para reclamatória ainda em curso."
 ---
 
 # Reclamatória Trabalhista como Prova Previdenciária
@@ -39,6 +39,8 @@ O INSS argumenta ausência no processo trabalhista. Refute com a possibilidade d
 
 A defesa pró-segurado pivota em juntada da sentença trabalhista, contracheques, CTPS anotada, prova testemunhal complementar e ação ordinária ou JEF. Combinar com `cnis-acerto-indicadores`, `documentos-comprobatorios-in128` e `peticao-previdenciaria`.
 
+**PPP incorreto.** A reclamatória que discute o PPP pode gerar perícia e formulário novo. Em uma sentença da Vara de Catanduva, essa prova levou à aposentadoria, com efeitos a partir da juntada do laudo. A comparação com as outras provas está em `base-cpc-prova-pericial-arts464-480/references/PERICIA-TECNICA-TEMPO-ESPECIAL.md`, etapa 2.
+
 ## 6. Documentos essenciais
 
 Sentença trabalhista. Acordo homologado. CTPS com anotação. Cópia integral do processo trabalhista. Comprovantes de pagamento. CNIS.
@@ -63,5 +65,8 @@ Hub das Portarias DPMF/DIRBEN/INSS aplicáveis a este benefício. Acionar `base-
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

@@ -25,14 +25,7 @@ DD/MM/AAAA, pelas razões a seguir.
 O corpo foi revisto na auditoria de 03/10/2026 e na Onda 184, que alinhou a forma ao quadro "A mesma peça em todos os ritos" do `ESTILO-MODELO.md`.
 
 ```
-1. DA TEMPESTIVIDADE
-
-O Embargante tomou ciência do acórdão embargado em DD/MM/AAAA e opõe
-estes embargos em DD/MM/AAAA, dentro do prazo de 30 dias (art. 92, § 2º,
-do Regimento Interno do CRPS).
-
-
-2. DO VÍCIO
+1. DO VÍCIO
 
 [Escolher UM dos 4 vícios. Embargos com mais de um vício indicam cada
 um em tópico separado, sem inflar a peça. Cada ponto diz onde foi
@@ -76,7 +69,7 @@ enquanto o documento da folha [__] indica [dado correto]. O erro decorre
 de [origem do equívoco] e deve ser corrigido para [correção pretendida].
 
 
-3. DO PEDIDO
+2. DO PEDIDO
 
 Pelo exposto, requer o conhecimento e provimento dos presentes
 embargos para [sanar o vício específico] e, se cabível, emprestar

@@ -1,6 +1,6 @@
 ---
 name: base-professor-regra-transicao-idade-progressiva-ec103
-description: "Regra de transição por idade progressiva para professor no RGPS (art. 16 §2º EC 103/2019), idade mínima progressiva a cada ano, tempo mínimo de magistério, funções de magistério Lei 11.301/2006, ADI 3772 STF e integração com direito adquirido. Use SEMPRE que mencionar regra de idade progressiva professor, art. 16 §2º EC 103, idade progressiva professor RGPS, 51 anos mulher 56 anos homem professor, acréscimo 6 meses por ano idade professor, ingresso até 13/11/2019 professor, comparação pontos idade progressiva professor, integração regras transição professor. Cruza com peticao-previdenciaria, precedentes-previdenciarios, revisao-peticao, aposentadoria-professor-rgps, base-professor-regra-transicao-pontos-ec103, base-professor-regra-transicao-pedagio-ec103 e base-professor-direito-adquirido-ec20."
+description: "Regra de transição por idade progressiva para professor no RGPS (art. 16 §2º EC 103/2019), idade mínima progressiva a cada ano, tempo mínimo de magistério, funções de magistério Lei 11.301/2006, ADI 3772 STF e integração com direito adquirido. Use SEMPRE que mencionar regra de idade progressiva professor, art. 16 §2º EC 103, idade progressiva professor RGPS, 51 anos mulher 56 anos homem professor, acréscimo 6 meses por ano idade professor, ingresso até 13/11/2019 professor, comparação pontos idade progressiva professor, integração regras transição professor."
 ---
 
 # Regra de Transição por Idade Progressiva para Professor
@@ -143,7 +143,7 @@ IBDP.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -156,3 +156,9 @@ Para redação, acionar `peticao-previdenciaria`.
 ## O que NÃO está nesta skill
 
 Regra de pontos em `base-professor-regra-transicao-pontos-ec103`. Pedágio em `base-professor-regra-transicao-pedagio-ec103`. Direito adquirido em `base-professor-direito-adquirido-ec20`. Educação infantil em `base-professor-educacao-infantil-lei15326`.
+
+**Skills relacionadas.** `precedentes-previdenciarios`, `revisao-peticao`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

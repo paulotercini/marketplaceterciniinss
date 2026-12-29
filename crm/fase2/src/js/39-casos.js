@@ -192,7 +192,12 @@ async function tirarPreCaso(cliId, pcId){
   // F35 · a regra da volta: o removido vai para a lixeira do cadastro, e a
   // mesa oferece restaurar — por erro ou por vontade
   if(tirado) c.campos = {...(c.campos||{}), pc_lixeira:{pc:tirado, em:hoje(), quem:eu.id}};
-  if(await gravarPrecasos(cliId, pcs)) repintarFicha();
+  if(!await gravarPrecasos(cliId, pcs)) return;
+  montarSidebar(); repintarFicha();
+  // F1549 · a mesma linha reabre: não nasce outro pré-caso
+  const k = tirado && D.casoPorId.get(tirado.caso_id);
+  if(k) avisoDesfazer("Pré-caso retirado", async ()=>{ const v = {fase:"escritorio", encerrado_em:null}; await patchCaso(k.id, v); Object.assign(k, v);
+    await gravarCamposBalcao(c, x=>{ delete x.pc_lixeira; return x; }); montarSidebar(); repintarFicha(); });
 }
 async function restaurarPreCaso(cliId){
   const c = D.cliPorId.get(cliId);
@@ -245,7 +250,7 @@ async function preCasoParaLembrete(cliId, pcId){
         detalhes:{origem:"precaso", precaso_id:pcId},
         proximo_em:data, responsavel_id:resp, criado_por:eu.id, ativo:true})});
     if(l) (D.lembretes=D.lembretes||[]).push(l);
-  }catch(e){ return aviso("Rode o schema_por_em_dia.sql no Supabase — falta a tabela 'lembretes'"); }
+  }catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   const pcs = precasosDe(D.cliPorId.get(cliId)).map(p=>p.id===pcId?{...p, so_lembrete:true}:p);
   await gravarPrecasos(cliId, pcs);
   // F30 · o atendimento se encerra: as Anotações se recolhem e as anotações
@@ -273,6 +278,16 @@ async function gerarCasoDoLembrete(cliId, pcId){
     if(!await gravarPrecasos(cliId, pcs2)) return;
   }
   await gerarCasoDoPre(cliId, pcId);
+}
+// F1496 · o Gerar encerra também o pré-caso repetido do mesmo benefício (outra linha do 🙋 Escritório do cliente), com o
+// motivo "Virou caso": ele ficava aberto ao lado do caso, sem tarefa. O Reabrir do pré-caso arquivado é a volta
+async function encerrarPreCasosRepetidos(cliId, k, especie){
+  const agora = new Date().toISOString();
+  for(const x of (D.casosDoCliente.get(cliId)||[]).filter(x=>x.id!==k.id && x.pre_caso && x.fase==="escritorio" && mesmoBeneficio(especie, x.beneficio))){
+    const muda = {fase:"encerrado", pre_caso:true, encerrado_em:agora, mover_para:x.todo_task_id ? PC_MOVER_PARA.arquivo : null,
+      precaso:{...(x.precaso||{}), arquivo:{em:agora, origem:"crm", motivo:"Virou caso", por:(eu||{}).id||null, caso_id:k.id}}};
+    try{ await patchCaso(x.id, muda); Object.assign(x, muda); }catch(e){}
+  }
 }
 async function gerarCasoDoPre(cliId, pcId){
   const c = D.cliPorId.get(cliId); if(!c) return;
@@ -309,6 +324,20 @@ async function gerarCasoDoPre(cliId, pcId){
   if(num && pc.inicio==="judicial") Object.assign(base, {processo:fmtProc(num), processos:[{numero:fmtProc(num), nosso:true, acompanhar:true}]});
   else if(num && pc.inicio==="conselho") base.crps_nups = [...new Set([...((linha0||{}).crps_nups||[]), num])];
   else if(num) base.protocolos = [...new Set([...((linha0||{}).protocolos||[]), num])];
+  // F1526 · a data do requerimento vira a DER; o processo judicial de OUTRO caso do cliente, lido da tarefa do To Do, não passa ao caso administrativo
+  // F1530 · a data da janela vai ao campo da fase de início: DER no INSS, recurso no Conselho, ajuizamento no Judicial com número
+  if(pc.der) Object.assign(base, pc.inicio==="judicial" ? (num ? {ajuizado_em:pc.der} : {}) : pc.inicio==="conselho" ? {ro_protocolado_em:pc.der} : {der:pc.der});
+  const dono = linha0 && pc.inicio && pc.inicio!=="judicial" && linha0.processo
+    && (D.casosDoCliente.get(cliId)||[]).find(x=>x.id!==linha0.id && soDig(x.processo||"")===soDig(linha0.processo));
+  // F1527 · a marca "mov:proc" impede a sincronização do To Do de devolver o processo a este caso
+  if(dono) Object.assign(base, {processo:null, processos:[], ajuizado_em:null,
+    arquivados:{...(linha0.arquivados||{}), [`mov:proc:${soDig(linha0.processo)}`]:{para:dono.id, por:eu.id, em:new Date().toISOString()}}});
+  // F1531 · o requerimento novo começa sem o NB, a DIB, a DCB e a decisão do benefício de OUTRO caso do cliente, que a tarefa
+  // do To Do trazia à linha do pré-caso (as datas eram lidas do dossiê pelo NB herdado); a marca "mov:nb" impede a volta
+  const donoNb = linha0 && pc.inicio && pc.inicio!=="judicial" && soDig(linha0.nb||"")
+    && (D.casosDoCliente.get(cliId)||[]).find(x=>x.id!==linha0.id && nbsDoCaso(x).some(n=>soDig(n)===soDig(linha0.nb)));
+  if(donoNb) Object.assign(base, {nb:null, nbs:[], dib:null, dcb:null, dip:null, decisao_em:null, resultado:null, dcb_prorrogar_em:null, dcb_prorrogacao_pedida:false,
+    arquivados:{...(base.arquivados||linha0.arquivados||{}), [`mov:nb:${soDig(linha0.nb)}`]:{para:donoNb.id, por:eu.id, em:new Date().toISOString()}}});
   // F226 · o pré-caso que já é linha de casos VIRA o caso (a mesma linha, com o
   // que ela já tem); o que ainda morava só no cadastro nasce como antes
   const linha = pc.caso_id && D.casoPorId.get(pc.caso_id);
@@ -334,6 +363,7 @@ async function gerarCasoDoPre(cliId, pcId){
     if(!D.casosDoCliente.has(cliId)) D.casosDoCliente.set(cliId,[]);
     D.casosDoCliente.get(cliId).push(k);
   }
+  await encerrarPreCasosRepetidos(cliId, k, pc.especie);   // F1496
   const marcas = Object.entries(pc.marc||{}).filter(([,v])=>v).map(([m])=>m);
   await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({caso_id:k.id, autor_id:eu.id,
@@ -578,7 +608,7 @@ async function criarCasoEscritorio(cliId){
   }
   await avisarCasoNovo(k.id, cliId, "criado a partir do Escritório");
   aviso(`Caso criado — ${nome}`, false);
-  montarSidebar(); casoSel=k.id; abaAtiva=2; abrirFicha(cliId);
+  montarSidebar(); casoSel=k.id; abaAtiva=2; abrirFicha(cliId, k.id);
 }
 // anexo do pré-caso: o arquivo do cliente que ainda não tem caso
 async function anexarPreCaso(cliId, inpId){
@@ -599,7 +629,7 @@ async function anexarPreCaso(cliId, inpId){
     repintarFicha();
   }catch(e){
     aviso(/40[34]|bucket/i.test(e.message)
-      ? "Rode o schema.sql mais novo no Supabase para usar os anexos"
+      ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador."
       : "Não foi possível enviar o arquivo — tente de novo");
   }
 }
@@ -678,7 +708,7 @@ async function salvarNotaAtendimento2(cliId){
             titulo:`Anotação: ${t.slice(0,60)}`, detalhes:{origem:"anotacao"},
             proximo_em:lembrar, responsavel_id:dono, criado_por:eu.id, ativo:true})});
         if(l) (D.lembretes=D.lembretes||[]).push(l);
-      }catch(e){ aviso("A anotação vale, mas o lembrete não gravou (rode o schema_por_em_dia.sql)"); break; }
+      }catch(e){ aviso("A anotação vale, mas o lembrete não gravou"); break; }
     }
   }
   const notas=[...((c.campos||{}).atendimento||[]), nota];
@@ -846,6 +876,7 @@ const AJUDA = {
   minhas: ["Atribuídas a mim", `<p>Lista os casos em que você é responsável ou tem tarefa. Abra o caso, faça o que a tarefa pede e conclua a tarefa no próprio andamento.</p>`],
   importante: ["Importante", `<p>Lista os casos e as anotações marcados com a estrela. Quem acende e apaga a estrela é a pessoa: o <b>Concluir por hoje</b> não a apaga. A estrela do canto da ficha marca todos os casos abertos do cliente, e vai junto à tarefa do Microsoft To Do.</p><p>A estrela ao lado do Anotar marca a anotação e acende a do cliente. Com o mouse sobre a estrela do cliente, aparece a anotação a que se refere; o clique abre a lista das marcadas, para retirar.</p>`],
   particulares: ["Minhas Tarefas", `<p>São as suas tarefas pessoais, que somente você vê. A tarefa com data de hoje entra também no seu Meu Dia.</p><p>Escreva a tarefa e tecle Enter; a data escrita no texto (amanhã, sexta, dia 15) vira o prazo. Clique na tarefa para concluir, mudar a data, repetir, escolher a lista, anotar, excluir ou passar a um colega. A tarefa passada a um colega fica visível para ele e continua na sua tela, em Passadas a colegas.</p>`],
+  insumos: ["Insumos", `<p>É a lista do que o escritório usa: papel, toner, café, copos, material de limpeza. Escreva o item que acabou e tecle Enter, ou toque em <b>Falta</b>: a compra vai como tarefa, com data de hoje, às Minhas Tarefas de quem compra. Quando o item chegar, toque em <b>Comprado</b> ou conclua a tarefa; o item volta ao estoque e fica no Histórico.</p>`],
   rotinas: ["Organizacional", `<p>São as rotinas do escritório que se repetem (semanal, mensal). Marque como feita quando cumprir; ela volta na próxima data.</p>`],
   acervo: ["Cuidar do acervo", `<p>Reúne as filas de arrumação: clientes com mais de um caso aberto, cadastros sem CPF, casos sem etapa. Cada fila diz o que conferir e oferece o botão que resolve.</p>`],
   calendario: ["Calendário", `<p>Mostra o mês com as perícias, audiências, prazos e tarefas. Clique no dia para ver o que há nele.</p>`],
@@ -886,7 +917,7 @@ const AJUDA = {
   "ficha:cadastro": ["Cadastro", `<p>Mostra a identificação do cliente. <b>Atualizar dossiê</b> busca de novo o que a extensão baixou e preenche os campos vazios, sem apagar o que foi digitado.</p>
     <p>Para atender o cliente, use <b>+ atendimento</b> (somente o advogado).</p>`],
   "ficha:caso": ["Caso", `<p>À esquerda fica o cartão do caso (espécie, números e tramitação); no meio, os andamentos; à direita, os prazos.</p>
-    <p>Nas abas, <b>Escritório</b> traz as anotações da equipe; <b>INSS</b>, <b>Recurso</b> e <b>Judicial</b>, o que veio dos portais; <b>Caso Completo</b>, tudo junto.</p>
+    <p>Nas abas, <b>Escritório</b> traz as anotações da equipe; <b>INSS</b>, <b>Recurso</b> e <b>Judicial</b>, o que veio dos portais. No computador, clique na fase da linha do tempo para abrir os andamentos dela e clique de novo para voltar às anotações.</p>
     <p>Escreva a anotação no campo do alto. Ao terminar o que havia a fazer hoje, use <b>Concluir por hoje</b> e escolha quando o cliente volta à fila.</p>`],
   "ficha:prazos": ["Prazos do cliente", `<p>Junta numa tela as datas de todos os casos do cliente e as que são do cliente: qualidade de segurado, decadência da revisão, contribuições a pagar e o card das Aposentadorias futuras. Cada caso continua com o seu quadro Prazos.</p>`],
   "ficha:pericias": ["Perícias", `<p>Lista as perícias e audiências do cliente. Agende com aviso para o cliente ser avisado; depois da data, responda se compareceu.</p>`],
@@ -895,7 +926,7 @@ const AJUDA = {
   "caso:abas": ["Abas do caso", `<ul>
     <li><b>Escritório</b>: as anotações da equipe e o campo de escrever.</li>
     <li><b>INSS</b>, <b>Recurso</b> e <b>Judicial</b>: somente o que veio dos portais, sem campo de escrever.</li>
-    <li><b>Caso Completo</b>: tudo junto, por fase e por mês.</li></ul>`],
+    <li><b>Tudo</b>, no celular: as fontes juntas, por fase e por mês.</li></ul>`],
   "caso:prazos": ["Prazos", `<p>Lista as datas do caso: prazo fatal, perícia, volta à fila e o que vence em sete dias. O prazo fatal mostra quanto falta. "Ver mais datas" abre as que ficam mais adiante.</p>
 <p>Anotação com ⏰ cria o prazo fatal; anotação com data cria o lembrete; Concluir por hoje marca a volta à fila.</p>
     <p>No caso do INSS, do Conselho e do Judicial, <b>Em análise</b> registra que o portal não mudou e <b>Movimentou</b> registra o que aconteceu.</p>`],
@@ -925,7 +956,7 @@ const AJUDA = {
 };
 // os grupos da lista de assuntos, na ordem em que se aprende
 const AJUDA_GRUPOS = [
-  ["O dia", ["meudia","novidades","planejado","pessoas","agendaq","minhas","importante","particulares","calendario","agenda"]],
+  ["O dia", ["meudia","novidades","planejado","pessoas","agendaq","minhas","importante","particulares","insumos","calendario","agenda"]],
   ["As listas", ["fase:escritorio","fase:inss","fase:conselho","fase:judicial","fase:peticao_inicial","fase:aposentadoria_futura","fase:prazo","checagem","clientes","direito","rotinas","acervo"]],
   ["A ficha e o caso", ["busca","novocliente","ficha","ficha:cadastro","ficha:caso","caso:abas","caso:cartao","caso:etapas","caso:prazos","caso:escrever","caso:concluir","caso:conferir","trouxe","ficha:prazos","ficha:pericias","ficha:honorarios","ficha:novocaso"]],
   ["O atendimento", ["atend","atend:identificacao","atend:pa","atend:direito","atend:documentos"]],
@@ -1015,7 +1046,7 @@ async function salvarSugestao(){
     await api(`/rest/v1/sugestoes_equipe`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({tipo, texto:t, tela:telaAtual().slice(0,300), autor:eu.id, arquivos})});
     fecharCaixa(); aviso("Sugestão enviada ao Paulo");
-  }catch(e){ aviso(e.status===404 ? "Falta rodar o schema_sugestoes.sql no Supabase" : "Não foi possível enviar: "+e.message); }
+  }catch(e){ aviso(e.status===404 ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador." : "Não foi possível enviar: "+e.message); }
 }
 async function carregarSugestoes(){
   const div = document.getElementById("sug-lista"); if(!div) return;
@@ -1027,6 +1058,7 @@ async function carregarSugestoes(){
     const a = D.colPorId && D.colPorId.get(x.autor);
     return `<div class="sug-it${x.lida_em?"":" nova"}"><b>${esc(rot[x.tipo]||x.tipo)}</b> · ${esc(a?a.nome:"?")} · ${esc(new Date(x.criado_em).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"}))}
       ${x.lida_em?"":`<button class="btn-mini" onclick="lerSugestao('${x.id}')" title="marcar como lida"><span aria-hidden="true">Lida</span><span class="sr-only">marcar como lida</span></button>`}
+      <button class="btn-mini" onclick="excluirSugestao('${x.id}')" title="Excluir a sugestão">Excluir</button>
       <div style="white-space:pre-wrap">${esc(x.texto)}</div>
       ${(x.arquivos||[]).map(a=>`<button class="btn-mini" onclick="abrirAnexoSug('${esc(a.caminho)}')">📎 ${esc(a.nome)}</button>`).join(" ")}
       <div class="meio-sub">${esc(x.tela||"")}</div></div>`;

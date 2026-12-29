@@ -45,9 +45,12 @@ final. NAO protocole, NAO envie nada, NAO sobrescreva arquivos. So prepare.
 
 ## 4. Leitura adversaria (red-team)
 - Despache a leitura adversaria ao agente do plugin
-  `base-conhecimento-inss:red-team-peticao` (Onda 79), entregando a peca, o
-  inventario de provas com IDs, o CNIS e o historico administrativo. O agente
-  simula a contestacao do INSS e o voto contrario, devolve relatorio de
+  `base-conhecimento-inss:red-team-peticao` (Onda 79), entregando a peca e o
+  dossie do caso (`peticao-previdenciaria/references/DOSSIE-DO-CASO.md`),
+  com processo, pasta do Drive, anotacoes, analises, tarefas e conversas de
+  WhatsApp do CRM, separados em prova e informacao interna, e a lista das
+  fontes nao lidas. O agente
+  confronta a peca com o dossie e simula a contestacao do INSS, devolve relatorio de
   fragilidades por severidade (FATAL, GRAVE, MEDIA, MENOR) com blindagem
   recomendada e veredito de protocolo. Ele so critica, nunca edita - o reforco
   da peca e feito aqui, na sessao principal, pela prova e pelo fundamento
@@ -83,6 +86,9 @@ final. NAO protocole, NAO envie nada, NAO sobrescreva arquivos. So prepare.
   CTC) e o que falta solicitar antes de distribuir.
 
 ## 7. Ajuste da peca (sem sobrescrever)
+- Antes do ajuste, grave ou confira o mapa `peca.controversia.md` com o bloco
+  CONVENCIMENTO (skill `convencimento-juridico`). Se o plano mudar o fundamento que
+  abre ou a prova a juntar, a peca se ajusta ao plano.
 - Aplique as correcoes (citacoes, red-team, coerencia, padrao ouro/visual) e salve
   a versao ajustada como **NOVO** arquivo na subpasta `Claude`:
   `Peticao Inicial - <Cliente> - DDMMAAAA (revisada)`. Preserve o original.
@@ -114,16 +120,17 @@ final. NAO protocole, NAO envie nada, NAO sobrescreva arquivos. So prepare.
 ## 9. Montar a subpasta "Documentos da Peticao Inicial"
 - Crie, dentro da pasta do cliente, a subpasta **`Documentos da Peticao Inicial`**
   (mime folder).
+- **Ordem, nome, regra do documento de terceiro e limites do PJe e do e-SAJ:**
+  skill `organizacao-arquivos-protocolo`, que prevalece sobre este passo.
 - Para cada documento a juntar, garanta um PDF proprio nomeado
   **`NN - <Tipo do Documento> - DDMMAAAA.pdf`** (NN = ordem de distribuicao, 2
   digitos). Ex.: `01 - Procuracao Judicial - 17062026.pdf`.
 - **Fatie PDFs combinados**: baixe o original (`download_file_content` base64) para
-  um arquivo local; separe por faixas de pagina com
-  `python3 pdf_split.py <entrada.pdf> "1-2:Procuracao Judicial" "3:Declaracao de Hipossuficiencia" ...`
-  (usa pypdf); suba cada parte com `create_file` na subpasta de destino. Os
+  um arquivo local; separe por faixas de pagina com pypdf; suba cada parte com `create_file` na subpasta de destino. Os
   originais permanecem intactos na pasta principal.
-- Se um sistema impuser limite de tamanho por arquivo, quebre o PDF grande em
-  partes que caibam (e nomeie `... (parte 1 de N)`).
+- Limite por sistema, divisao em partes (`09a`, `09b`) e renomeacao no Drive:
+  `organizacao-arquivos-protocolo`, secoes 5 e 6; confira com
+  `organizacao-arquivos-protocolo/scripts/conferir_protocolo.py`.
 - Primeiro arquivo da subpasta: **`00 - Indice de Provas - DDMMAAAA`** (Google Doc),
   com a tabela *documento -> fato que prova -> item/paragrafo da inicial* e o
   checklist de admissibilidade por sistema/rito (PJe-JEF / ESAJ-TJSP / Eproc-Federal),
@@ -150,7 +157,7 @@ final. NAO protocole, NAO envie nada, NAO sobrescreva arquivos. So prepare.
 ## Dependencias (necessarias no ambiente, inclusive no cowork)
 Esta skill executa ferramentas. Para rodar, o ambiente precisa de:
 - **Scripts Python (raiz do repo):** `graph_bootstrap.py`, `graph_client.py`,
-  `todo_anexo.py`, `todo_conclusao.py`, `pdf_split.py`, `docx_escritorio.py` (geracao
+  `todo_anexo.py`, `todo_conclusao.py`, `docx_escritorio.py` (geracao
   da peca em .docx no padrao do escritorio) e `graph_tokens.json` valido.
 - **MCP:** Google Drive (search_files, read_file_content, download_file_content,
   create_file, copy_file) e Microsoft To Do via Microsoft Graph.
@@ -162,12 +169,24 @@ Esta skill executa ferramentas. Para rodar, o ambiente precisa de:
 
 ## Extensão
 
-Extensão de referência da petição inicial, 7 páginas, com jurisprudência transcrita em cerca de 1 página. É referência preferencial, e não limite obrigatório (Onda 181): a peça tem a extensão que a compreensão de cada pedido exige, e dela sai apenas a repetição, nunca fato, prova, cálculo, explicação de norma ou transição. Antes de escrever, nomear em uma frase o ponto que decide, e o dado que o prova acompanha cada pedido. Regra 10 do protocolo e `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Extensão de referência da petição inicial, 7 páginas, com jurisprudência transcrita em cerca de 1 página. É o limite esperado, e a maioria das peças fica abaixo dele. Para caber, sai o que não decide, nunca o fato, a prova, o requisito e a conta do ponto controvertido. A peça com várias teses excede o limite apenas na medida que cada tese exige, e o excesso e o motivo se informam ao titular fora da peça (`peticao-previdenciaria/references/ESTILO-MODELO.md`, seção "A mesma peça em todos os ritos"). Antes de escrever, nomear em uma frase o ponto que decide, e o dado que o prova acompanha cada pedido. Regra 10 do protocolo e `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+
+## Alerta do juízo de Catanduva
+
+Antes de redigir ação de Catanduva, abrir a `alerta-juizo-catanduva`, conferir cada assunto do caso e comunicar ao titular o requisito em aberto, a começar pelo LTCAT quando o PPP for omisso. A redação prossegue, com o item registrado na lista do que falta, e o titular decide se ajuíza. Os alertas se gravam no mapa, sob o título ALERTA DE CATANDUVA, sem o qual o `md2docx.js` não gera o .docx.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Cadeia de cada pedido (regra permanente, 12/10/2026)
 
 Toda peça produzida com esta skill passa, antes da entrega, pela conferência individual de cada pedido, ligando pedido, fatos, provas por ID, cálculo ou critério e conclusão jurídica, com correção pontual e sem reescrever a peça. Protocolo em `base-revisao-peticao-aprofundada/references/CADEIA-DO-PEDIDO.md` e Fase 2-A da `peticao-previdenciaria`.
+
+## Posição de cada instância (tabela do caso)
+
+Em todo caso com período especial, entregue ao titular a tabela com a posição do INSS, do CRPS, de Catanduva, das Turmas Recursais, da TNU, STJ e STF e do TRF3 sobre cada período e agente. O roteiro e o programa que a monta a partir da matriz estão em `auditoria-ppp/references/TABELA-DO-CASO.md`. A tabela é interna e não entra na peça.
+
+## Três pilares
+
+Esta skill orienta ato a redigir. Antes da redação, o direito se demonstra no mapa da `peca-fato-controvertido` e o fundamento que abre se escolhe pela `convencimento-juridico`. Depois dela, a língua se confere pela `revisao-gramatical`. A ordem das fases está na `peticao-previdenciaria`.

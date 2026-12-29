@@ -1,6 +1,6 @@
 ---
 name: base-limbo-previdenciario-tema300
-description: "Limbo previdenciário e manutenção da qualidade de segurado pelo Tema 300 da TNU, com prova do impedimento patronal ao retorno, ótica pró-segurado. Use SEMPRE que mencionar limbo previdenciário, limbo jurídico trabalhista previdenciário, alta previdenciária sem retorno ao trabalho, empregador impede retorno, ASO de inaptidão, Tema 300 TNU, PEDILEF 0513030-88.2020.4.05.8400, Tema 1421 STF, RE 1.460.766, IRR 302 TST, Enunciado 302/2026 TRT7, vínculo em aberto no CNIS, RAIS código 40, remuneração zerada, CTPS Digital contrato aberto, notificação extrajudicial de alta, art. 15 II Lei 8.213, período de graça no limbo, contrato suspenso ou licenciado, tempo fictício art. 201 §14 CF. Traz o roteiro probatório em oito graus, a defesa antecipada contra o INSS e o alerta de nunca requerer RAC de baixa do vínculo aberto. Cruza com base-reclamatoria-trabalhista-prova-previdenciaria, base-rt-ajuizamento-vinculo-previdenciario, base-cnis-acerto-indicadores e base-cpc-onus-prova-art373."
+description: "Limbo previdenciário e manutenção da qualidade de segurado pelo Tema 300 da TNU, com prova do impedimento patronal ao retorno, ótica pró-segurado. Use SEMPRE que mencionar limbo previdenciário, limbo jurídico trabalhista previdenciário, alta previdenciária sem retorno ao trabalho, empregador impede retorno, ASO de inaptidão, Tema 300 TNU, PEDILEF 0513030-88.2020.4.05.8400, Tema 1421 STF, RE 1.460.766, IRR 302 TST, Enunciado 302/2026 TRT7, vínculo em aberto no CNIS, RAIS código 40, remuneração zerada, CTPS Digital contrato aberto, notificação extrajudicial de alta, art. 15 II Lei 8.213, período de graça no limbo, contrato suspenso ou licenciado, tempo fictício art. 201 §14 CF. Traz o roteiro probatório em oito graus, a defesa antecipada contra o INSS e o alerta de nunca requerer RAC de baixa do vínculo aberto."
 ---
 
 # Limbo Previdenciário. Tema 300 da TNU
@@ -115,7 +115,7 @@ Para o nexo e a estabilidade do art. 118, acionar `ntep-nexo-acidentario`.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## O que NÃO está nesta skill
 
@@ -124,3 +124,7 @@ A responsabilidade do empregador pelos salários do período é matéria trabalh
 ## Hub de portarias administrativas
 
 Acionar `base-portarias-dpmf-inss-hub` para identificar quais Portarias regem o procedimento administrativo, a ratificação do vínculo e os recursos no caso concreto.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

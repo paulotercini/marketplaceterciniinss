@@ -1,6 +1,6 @@
 ---
 name: auditoria-ppp
-description: "Auditoria técnica de PPP e análise de agentes nocivos para aposentadoria especial. Use SEMPRE que enviar PPP para análise, revisão ou enquadramento especial. Use quando mencionar analisar PPP, revisar PPP, tempo especial, aposentadoria especial, ruído, agente químico, hidrocarboneto, benzeno, tolueno, xileno, etilbenzeno, óleo mineral, OLUC, Tema 298, Tema 382, PUIL 5012678, tolueno via cutânea, tolueno Anexo 13, tolueno 78 ppm, ACGIH 20 ppm, TDI, campo 15.3, qualitativa vs quantitativa, absorção cutânea, NR-15, LINACH, cancerígeno, HPA, agente biológico, calor NHO-06, frio, Tema 323, vibração NHO-09, periculosidade art. 193 CLT, EPI eficaz, LTCAT, NHO-01, NHO-08, dosimetria, Comunicado CRPS 99/2025, Tema 174, Tema 317, Tema 170, PEDILEF 0001717, PEDILEF 0005459, Tema 132 TST, categoria profissional, conversão tempo especial. Metodologia OBRIGATÓRIA em toda auditoria. NÃO use para petições, laudos periciais ou consultas sem PPP concreto."
+description: "Auditoria técnica de PPP e análise de agentes nocivos para aposentadoria especial. Use SEMPRE que enviar PPP para análise, revisão ou enquadramento especial. Use quando mencionar analisar PPP, revisar PPP, tempo especial, aposentadoria especial, ruído, agente químico, hidrocarboneto, benzeno, tolueno, xileno, etilbenzeno, óleo mineral, OLUC, Tema 298, Tema 382, PUIL 5012678, tolueno via cutânea, tolueno Anexo 13, qualitativa vs quantitativa, absorção cutânea, NR-15, LINACH, cancerígeno, HPA, agente biológico, calor NHO-06, frio, Tema 323, vibração NHO-09, periculosidade art. 193 CLT, EPI eficaz, LTCAT, NHO-01, NHO-08, dosimetria, Comunicado CRPS 99/2025, Tema 174, Tema 317, Tema 170, PEDILEF 0001717, PEDILEF 0005459, Tema 132 TST, categoria profissional, conversão tempo especial. Use também, mesmo sem PPP, para saber onde um agente ou período é aceito (tabela por instância, INSS, CRPS, Catanduva, Turmas Recursais, TNU, TRF3). NÃO use para petições ou laudos periciais."
 ---
 
 # Skill de Auditoria Técnica de PPP (Perfil Profissiográfico Previdenciário)
@@ -19,7 +19,8 @@ Esta skill realiza auditoria técnico-jurídica de Perfis Profissiográficos Pre
 6. Execute a auditoria conforme o checklist, período a período
 7. Quando identificar agente químico, leia `references/AGENTES-QUIMICOS.md`
 8. Quando identificar agente biológico, calor, frio, vibração ou periculosidade, leia `references/AGENTES-BIOLOGICOS-FISICOS.md`
-9. Apresente a análise estruturada conforme a seção "Estrutura da Análise" abaixo
+9. Monte a tabela do caso, com a posição de cada instância sobre cada período, conforme `references/TABELA-DO-CASO.md`. Ela sai da matriz `references/MATRIZ-ACEITACAO-AGENTES.json` pelo programa `scripts/tabela_caso.py`
+10. Apresente a análise estruturada conforme a seção "Estrutura da Análise" abaixo
 
 ## Regras Críticas
 
@@ -79,7 +80,10 @@ Lista de todos os vícios formais identificados, com indicação de gravidade (i
 ### 6. QUADRO-RESUMO DA ESPECIALIDADE
 Tabela consolidada com todos os períodos, agente de enquadramento, resultado (especial ou não), fundamento normativo e observações.
 
-### 7. ESTRATÉGIA E RECOMENDAÇÕES
+### 7. POSIÇÃO DE CADA INSTÂNCIA
+Tabela do caso, obrigatória em toda auditoria, com uma linha por instância e uma coluna por período. Roteiro em `references/TABELA-DO-CASO.md`.
+
+### 8. ESTRATÉGIA E RECOMENDAÇÕES
 Avaliação global dos PPPs e orientações objetivas, incluindo necessidade de retificação pela empresa, solicitação de cópia do LTCAT, lacunas de tempo de contribuição que impactam a contagem, e definição do melhor caminho (aposentadoria especial integral vs. conversão de tempo especial em comum).
 
 ## Quando houver múltiplos PPPs
@@ -134,6 +138,8 @@ Quando o segurado for menor de idade no período analisado, registrar a fundamen
 
 ## Referências
 
+- `references/TABELA-DO-CASO.md`: roteiro da tabela com a posição de cada instância, para todo caso e para a pergunta sem PPP
+
 Antes de realizar a auditoria, leia obrigatoriamente os seguintes arquivos.
 
 - `references/CHECKLIST.md` — Checklist completo de auditoria ponto a ponto, organizado por seção do PPP
@@ -157,8 +163,20 @@ Ao transpor esta matéria para peça, seguir o bloco "Aposentadoria especial" de
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+
+**Ferramentas do `iurisprudencia` para esta skill (Onda 227).** `enquadramento_tempo_especial_inss` traz o item do decreto pela data da atividade, com a redação daquele dia; `validade_ca_epi_mte` diz, dia a dia, se o CA do EPI anotado no PPP estava válido; `ocupacao_cbo` e `agentes_nocivos_cbo` indicam os agentes que a ocupação sugere e a categoria profissional até 28/04/1995; `localizar_prova_emprestada_djen` acha, pela empresa e pelo cargo, processos em que o LTCAT, o PPP ou a perícia dela já foram discutidos, com `TJSP` em `tribunais_estaduais`. CA vencido não prova sozinho a ineficácia do EPI, e indício de agente não prova a exposição. Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
+
+## Resultado da auditoria: período em risco (Onda 226)
+
+A auditoria termina com a lista dos períodos em risco (técnica omitida ou sem norma depois de 18/11/2003, responsável sem habilitação de engenheiro ou médico do trabalho, agente ou nível omitido, ruído em faixa sem NEN único, empresa sem PPP) e com a providência de cada um: retificação, LTCAT, ofício, laudo emprestado ou perícia. Com período em risco, a correção vem antes do requerimento ao INSS. Procedimento em `base-cpc-prova-pericial-arts464-480/references/PERICIA-TECNICA-TEMPO-ESPECIAL.md`, etapas 1 e 2.
 
 ## Juízo de Catanduva (Onda 179)
 
-Para o juízo, "a prova do enquadramento especial das atividades laborais é procedida pela apresentação dos formulários de PPP", e o erro do formulário se discute na Justiça do Trabalho. A auditoria confere a assinatura de quem tem poderes, o responsável técnico em todo o período, a técnica de medição do ruído e a eficácia do EPI anotada, porque esses quatro pontos decidiram as improcedências do corpus. Detalhe em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seções 2 a 6.
+Para o juízo, "a prova do enquadramento especial das atividades laborais é procedida pela apresentação dos formulários de PPP", e o erro do formulário se discute na Justiça do Trabalho. A auditoria confere a assinatura de quem tem poderes, o responsável técnico em todo o período, a técnica de medição do ruído e a eficácia do EPI anotada, porque esses quatro pontos decidiram as improcedências do corpus. Detalhe em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seções 2 a 6. Quando o PPP omitir a técnica, o nível, o componente químico ou o responsável, pedir o LTCAT antes de ajuizar, conforme o alerta principal da `alerta-juizo-catanduva`.
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

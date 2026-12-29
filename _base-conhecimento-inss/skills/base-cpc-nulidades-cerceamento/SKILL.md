@@ -1,6 +1,6 @@
 ---
 name: base-cpc-nulidades-cerceamento
-description: "Nulidades processuais e cerceamento de defesa no processo previdenciário pelo CPC, ótica pró-segurado. Use SEMPRE que mencionar cerceamento de defesa, nulidade processual, art. 5 LV CF, contraditório e ampla defesa, decisão surpresa, art. 9 CPC, art. 10 CPC, direito à prova, art. 369 CPC, art. 370 CPC, indeferimento de prova, indeferimento de perícia, indeferimento de testemunha, julgamento antecipado indevido, art. 355 CPC, saneamento art. 357 CPC, especificação de provas, instrumentalidade das formas, prejuízo, pas de nullité sans grief, art. 282 §1º CPC, nulidade absoluta, nulidade relativa, retorno dos autos para instrução, anulação da sentença. Base para arguir nulidade e pedir anulação com retorno à instrução. Cruza com base-analise-decisao-tres-eixos, base-cpc-fundamentacao-art489, base-cpc-onus-prova-art373, base-pericia-medica-federal-telepericia, especificacao-provas, peticao-previdenciaria e revisao-peticao. NÃO use para fundamentação do art. 489 isolada nem para o mérito do benefício."
+description: "Nulidades processuais e cerceamento de defesa no processo previdenciário pelo CPC, ótica pró-segurado. Use SEMPRE que mencionar cerceamento de defesa, nulidade processual, art. 5 LV CF, contraditório e ampla defesa, decisão surpresa, art. 9 CPC, art. 10 CPC, direito à prova, art. 369 CPC, art. 370 CPC, indeferimento de prova, indeferimento de perícia, indeferimento de testemunha, julgamento antecipado indevido, art. 355 CPC, saneamento art. 357 CPC, especificação de provas, instrumentalidade das formas, prejuízo, pas de nullité sans grief, art. 282 §1º CPC, nulidade absoluta, nulidade relativa, retorno dos autos para instrução, anulação da sentença. Base para arguir nulidade e pedir anulação com retorno à instrução. NÃO use para fundamentação do art. 489 isolada nem para o mérito do benefício."
 ---
 
 # Nulidades e Cerceamento de Defesa. CPC
@@ -39,6 +39,8 @@ Quinto, decisão surpresa, sentença fundada em ponto não debatido, arts. 9º e
 
 Sexto, perícia sem oportunidade de quesitos ou de assistente técnico.
 
+Sétimo, indeferimento da perícia técnica ou do ofício à empregadora em ação de tempo especial, com PPP omisso, contestado ou ausente. A 9ª Turma do TRF3 exige, somados, a perícia cabível indeferida ou não apreciada, a falta de outro elemento de prova e o período essencial ao benefício. A concordância anterior com o julgamento antecipado enfraquece a arguição. Procedimento em `base-cpc-prova-pericial-arts464-480/references/PERICIA-TECNICA-TEMPO-ESPECIAL.md`, etapas 3 e 4.
+
 ## Nulidade absoluta e relativa
 
 A nulidade absoluta atinge norma de ordem pública, é reconhecível de ofício e a qualquer tempo. A nulidade relativa depende de alegação na primeira oportunidade, sob pena de preclusão. O cerceamento de defesa, por tocar garantia constitucional, é tratado como nulidade grave.
@@ -67,7 +69,7 @@ Terceiro, não confundir indeferimento fundamentado de prova inútil com cerceam
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -84,3 +86,9 @@ Fundamentação da decisão está em `base-cpc-fundamentacao-art489`. Ônus da p
 ## Cerceamento na prova pericial previdenciária (Onda 107)
 
 Hipótese específica e frequente. Quesitos indeferidos antes da perícia, laudo insuficiente, esclarecimentos indeferidos e julgamento imediato. A nulidade aqui depende de dois registros feitos NO MOMENTO CERTO, o protesto ao primeiro indeferimento e a demonstração do prejuízo concreto ao segundo. Sem eles, o tribunal responde com preclusão ou ausência de prejuízo. Escada processual de cinco degraus e seis argumentos ancorados no CPC em `auditoria-laudo-pericial/references/QUESITOS-NEGADOS-E-LAUDO-INSUFICIENTE.md`.
+
+**Skills relacionadas.** `peticao-previdenciaria`, `revisao-peticao`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

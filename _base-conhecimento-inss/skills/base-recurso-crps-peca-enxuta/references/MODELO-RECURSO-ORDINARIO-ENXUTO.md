@@ -20,17 +20,7 @@ respeitosamente, interpor RECURSO ORDINÁRIO contra a decisão de
 O corpo foi revisto na auditoria de 03/10/2026 e na Onda 184, que alinhou a forma ao quadro "A mesma peça em todos os ritos" do `ESTILO-MODELO.md`.
 
 ```
-1. DA TEMPESTIVIDADE E DA ADMISSIBILIDADE
-
-A decisão de [indeferimento/cessação] foi cientificada ao Recorrente em
-DD/MM/AAAA, conforme [aviso ou extrato do Meu INSS, protocolo]. O recurso
-é apresentado em DD/MM/AAAA, dentro do prazo de 30 dias (art. 77 do
-Regimento Interno do CRPS). O Recorrente tem legitimidade e interesse na
-reforma, porque não renunciou ao recurso nem ajuizou ação judicial sobre
-a mesma matéria.
-
-
-2. DOS FATOS
+1. DOS FATOS
 
 Em DD/MM/AAAA, o Recorrente requereu [benefício] no NB [número], conforme
 o protocolo [número]. A perícia médica administrativa de DD/MM/AAAA
@@ -38,13 +28,16 @@ registrou [achado objetivo do laudo, folha __], e em DD/MM/AAAA a Agência
 da Previdência Social [indeferiu/cessou] o benefício por [motivo
 declarado na comunicação de decisão, folha __].
 
+[Apenas se confirmado com o titular: Não há ação judicial sobre a mesma
+matéria.]
+
 [Apenas se a qualidade de segurado ou a carência foi negada: O CNIS
 (folha __) registra [X] contribuições, a última em MM/AAAA.]
 
 
-3. DO MÉRITO
+2. DO MÉRITO
 
-3.1. DA [QUALIDADE DE SEGURADO, CARÊNCIA, INCAPACIDADE OU OUTRO REQUISITO
+2.1. DA [QUALIDADE DE SEGURADO, CARÊNCIA, INCAPACIDADE OU OUTRO REQUISITO
 NEGADO]
 
 A decisão recorrida negou [o requisito] com a seguinte fundamentação:
@@ -63,7 +56,7 @@ contrariou dispositivo deles, por remissão curta, e nunca como lista de
 normas que confirmam a hipótese.]
 
 
-3.2. DO ENUNCIADO DO CRPS CONTRARIADO
+2.2. DO ENUNCIADO DO CRPS CONTRARIADO
 
 [Tópico apenas quando a decisão contrariou Enunciado. É a única
 transcrição admitida na peça, ao lado do fato que faz o caso caber nele.]
@@ -78,7 +71,7 @@ precedente vinculante do art. 109 do Regimento Interno do CRPS, sem
 transcrição de ementa.]
 
 
-3.3. DA EXIGÊNCIA SEM PREVISÃO NORMATIVA
+2.3. DA EXIGÊNCIA SEM PREVISÃO NORMATIVA
 
 A decisão recorrida exigiu [documento ou requisito] (folha __), que
 nenhuma norma prevê para o [benefício]. O [documento já apresentado],
@@ -87,7 +80,7 @@ exigência deve ser afastada (art. 5º, IV, XI, XIII e XV, da Lei
 13.460/2017).
 
 
-4. DOS PEDIDOS
+3. DOS PEDIDOS
 
 Pelo exposto, requer o conhecimento e provimento do presente recurso
 ordinário para reformar a decisão recorrida e reconhecer ao Recorrente

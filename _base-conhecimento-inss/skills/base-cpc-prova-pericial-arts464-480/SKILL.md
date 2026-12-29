@@ -1,6 +1,6 @@
 ---
 name: base-cpc-prova-pericial-arts464-480
-description: "Prova pericial no processo previdenciário pelo CPC, quesitos, esclarecimentos e segunda perícia, ótica pró-segurado. Use SEMPRE que mencionar prova pericial, perícia judicial, nomeação de perito art. 465 CPC, quesitos, assistente técnico, art. 465 §1º, laudo pericial art. 473, prazo do laudo art. 477, esclarecimentos do perito, art. 477 §1º, art. 477 §2º, complementação do laudo, impugnação ao laudo, livre convencimento motivado art. 479, juiz não adstrito ao laudo, segunda perícia art. 480, honorários periciais, art. 95 CPC, Tema 1044 STJ, adiantamento de honorários, gratuidade perícia. Base para dirigir a perícia com quesitos, cobrar esclarecimentos e pedir nova perícia quando o laudo é insuficiente. Cruza com base-analise-decisao-tres-eixos, auditoria-laudo-pericial, base-pericia-medica-federal-telepericia, orientacao-cliente-pericia, base-cpc-nulidades-cerceamento, peticao-previdenciaria e revisao-peticao. NÃO use para prova documental nem para auditoria isolada de laudo administrativo."
+description: "Prova pericial no processo previdenciário pelo CPC, quesitos, esclarecimentos e segunda perícia, ótica pró-segurado. Use SEMPRE que mencionar prova pericial, perícia judicial, nomeação de perito art. 465 CPC, quesitos, assistente técnico, art. 465 §1º, laudo pericial art. 473, prazo do laudo art. 477, esclarecimentos do perito, art. 477 §1º, art. 477 §2º, complementação do laudo, impugnação ao laudo, livre convencimento motivado art. 479, juiz não adstrito ao laudo, segunda perícia art. 480, honorários periciais, art. 95 CPC, Tema 1044 STJ, adiantamento de honorários, gratuidade perícia. Base para dirigir a perícia com quesitos, cobrar esclarecimentos e pedir nova perícia quando o laudo é insuficiente. NÃO use para prova documental nem para auditoria isolada de laudo administrativo."
 ---
 
 # Prova Pericial. Arts. 464 a 480 do CPC
@@ -43,6 +43,10 @@ Quarto, se o laudo permanece insuficiente ou contraditório, requerer segunda pe
 
 Quinto, sendo o laudo desfavorável mas frágil, sustentar o livre convencimento do art. 479 para afastá-lo com base em outras provas.
 
+## Perícia técnica em tempo especial (Onda 226)
+
+Procedimento do escritório, do PPP ao recurso, em `references/PERICIA-TECNICA-TEMPO-ESPECIAL.md`. Abrir em toda ação de tempo especial, para redigir o pedido por período e por ponto técnico, conferir a trava da especificação de provas e escolher a providência quando a perícia for indeferida.
+
 ## Auditoria do laudo
 
 A crítica técnica do laudo, quesito a quesito, é feita com `auditoria-laudo-pericial`. Quando o objetivo for impugnar, o Modo 3 daquela skill executa o roteiro de 9 blocos (`references/ROTEIRO-IMPUGNACAO-9-BLOCOS.md`, Onda 84), e o Bloco 5 traduz cada falha técnica para os dispositivos DESTA skill. A orientação do cliente para a perícia é feita com `orientacao-cliente-pericia`.
@@ -73,7 +77,9 @@ Terceiro, a segunda perícia depende de demonstrar a insuficiência concreta do 
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+
+**Ferramentas do `iurisprudencia` para esta skill (Onda 227).** `buscar_atos_cjf` e `obter_ato_cjf` trazem a resolução do CJF sobre RPV, precatório, cálculos e honorários periciais, com o ato que a alterou ou revogou. Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
 
 ## Integração com outras skills
 
@@ -102,3 +108,11 @@ Ao transpor esta matéria para peça, seguir o bloco "técnica 5 (impugnar o lau
 ## Juízo de Catanduva (Onda 179)
 
 No juízo de Catanduva, a perícia técnica em tempo especial é deferida apenas com empresa inativa ou recusa documentada, o ofício à empregadora para juntar o LTCAT é deferido, e a impugnação ao laudo médico prospera apenas por vício formal ou omissão demonstrada. Detalhe em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 6, e em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`.
+
+**Skills relacionadas.** `revisao-peticao`.
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

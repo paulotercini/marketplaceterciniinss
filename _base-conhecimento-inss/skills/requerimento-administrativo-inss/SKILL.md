@@ -31,7 +31,7 @@ NUNCA citar jurisprudência (temas repetitivos, repercussão geral, julgados de 
 
 ### Extensão
 
-Extensão de referência de UMA FOLHA, de preferência, como já pratica a `inicial-inss` (Onda 181, referência e não limite obrigatório). O servidor lê dezenas de requerimentos por dia e decide por norma infralegal e trava de sistema, não por fundamentação. Declarar o teto antes de redigir, nomear em uma frase o que se pede e por qual dispositivo, e o dado que sustenta o pedido acompanha cada pedido. Passou da folha, retira-se apenas a repetição, nunca o dado que o servidor precisa para deferir. Regra 10 do protocolo e `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Extensão de referência de UMA FOLHA, de preferência, como já pratica a `inicial-inss` (limite da petição comum, 1 a 2 páginas, em `peticao-previdenciaria/references/ESTILO-MODELO.md`). O servidor lê dezenas de requerimentos por dia e decide por norma infralegal e trava de sistema, não por fundamentação. Declarar o teto antes de redigir, nomear em uma frase o que se pede e por qual dispositivo, e o dado que sustenta o pedido acompanha cada pedido. Passou da folha, retira-se apenas a repetição, nunca o dado que o servidor precisa para deferir. Regra 10 do protocolo e `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
 
 ### Formato
 
@@ -163,8 +163,18 @@ Regra dura. Lançar a data limite na agenda no momento do registro da exigência
 
 Registrar também o art. 566, § 9º, que SUSPENDE os prazos do INSS enquanto o processo estiver em exigência. Isso afeta o cálculo do tempo de mora para eventual mandado de segurança.
 
+## Alerta do juízo de Catanduva
+
+Em caso com foro em Catanduva, abrir a `alerta-juizo-catanduva`, seção 1 das referências. O juízo extingue o capítulo não assinalado no Meu INSS, a exigência não atendida e o período que diverge entre o requerimento e a inicial.
+
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+
+**Ferramentas do `iurisprudencia` para esta skill (Onda 227).** O procedimento que o servidor do INSS aplica está nos Livros das Normas Procedimentais: `norma_inss` com `norma` igual a `portaria-991` (benefícios, carência, cálculo e CTC) e `norma_inss` com `norma` igual a `portaria-993` (processo administrativo e justificação administrativa). Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
 
 Forma da peça (Onda 184). Segue ESTILO-MODELO.md, seção A mesma peça em todos os ritos.
+
+## Três pilares
+
+Esta skill orienta ato a redigir. Antes da redação, o direito se demonstra no mapa da `peca-fato-controvertido` e o fundamento que abre se escolhe pela `convencimento-juridico`. Depois dela, a língua se confere pela `revisao-gramatical`. A ordem das fases está na `peticao-previdenciaria`.

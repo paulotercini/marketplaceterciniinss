@@ -1,6 +1,6 @@
 ---
 name: base-reabilitacao-profissional
-description: "Reabilitação profissional (B26), art. 89 e 93 Lei 8.213/91, PRP Programa de Reabilitação Profissional, alta programada, cota de PCD, inserção no mercado, estabilidade pós-alta e encerramento. Use SEMPRE que mencionar reabilitação profissional, B26, PRP, art. 89 Lei 8.213, art. 93 Lei 8.213, cota PCD, Lei de Cotas, readaptação, inserção no mercado, elegibilidade reabilitação, encerramento reabilitação, certificado de reabilitação, alta por reabilitação, art. 101 Lei 8.213, Tema 177 TNU, Portaria 991, IN 128 reabilitação, perícia de reabilitação, limbo previdenciário, limbo jurídico, estabilidade art. 118, conversão B31 B32 B26, contrarrazões cessação reabilitação, PRP inconclusa, atestado de reabilitação. Cruza com mandado-seguranca-previdenciario, peticao-previdenciaria, base-incapacidade-b31-temporaria, base-incapacidade-b32-permanente, analise-documental-incapacidade e ntep-nexo-acidentario."
+description: "Reabilitação profissional (B26), art. 89 e 93 Lei 8.213/91, PRP Programa de Reabilitação Profissional, alta programada, cota de PCD, inserção no mercado, estabilidade pós-alta e encerramento. Use SEMPRE que mencionar reabilitação profissional, B26, PRP, art. 89 Lei 8.213, art. 93 Lei 8.213, cota PCD, Lei de Cotas, readaptação, inserção no mercado, elegibilidade reabilitação, encerramento reabilitação, certificado de reabilitação, alta por reabilitação, art. 101 Lei 8.213, Tema 177 TNU, Portaria 991, IN 128 reabilitação, perícia de reabilitação, limbo previdenciário, limbo jurídico, estabilidade art. 118, conversão B31 B32 B26, contrarrazões cessação reabilitação, PRP inconclusa, atestado de reabilitação."
 ---
 
 # Reabilitação Profissional (B26)
@@ -30,6 +30,8 @@ Primeiro, segurado inicialmente em B31 ou B32, identificado como passível de re
 Segundo, incapacidade para a atividade original, mas potencial residual.
 
 Terceiro, idade e perfil compatíveis.
+
+O pedido judicial de análise de elegibilidade, com quesitos, redação e julgados da TNU de 2026, está em `base-incapacidade-b31-temporaria/references/REABILITACAO-ELEGIBILIDADE.md`.
 
 ## Desenvolvimento do PRP
 
@@ -69,7 +71,7 @@ Quinto, ação judicial em caso de alta forçada.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -110,3 +112,9 @@ IBDP, advocacia previdenciária.
 ## O que NÃO está nesta skill
 
 Incapacidade B31/B32 está nas skills próprias. Auxílio-acidente em `auxilio-acidente-b94`. Lei de Cotas no aspecto trabalhista, em skills específicas.
+
+**Skills relacionadas.** `mandado-seguranca-previdenciario`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

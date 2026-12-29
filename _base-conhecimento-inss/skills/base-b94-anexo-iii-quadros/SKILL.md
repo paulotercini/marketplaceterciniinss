@@ -1,6 +1,6 @@
 ---
 name: base-b94-anexo-iii-quadros
-description: "Anexo III do Decreto 3.048/99 e quadros exemplificativos do auxílio-acidente B94, caráter exemplificativo, sequelas além do rol, Súmula 88 TNU, Súmula 89 TNU, Tema 416 STJ, perda parcial e função residual, redução da capacidade laborativa para o trabalho habitual. Use SEMPRE que mencionar Anexo III Decreto 3.048, quadros do auxílio-acidente, sequela enquadrável B94, rol exemplificativo, sequela fora do anexo, redução parcial da capacidade laborativa, Súmula 88 TNU, Súmula 89 TNU, Tema 416 STJ, função residual, perda anatômica, perda funcional B94, capacidade habitual reduzida, ofensa estética B94, ofensa funcional, Portaria 991/2022, TJSP. Inclui o arsenal de MAIOR ESFORÇO e perda de dedo (Onda 124), acionado por perícia desfavorável B94, laudo nega incapacidade, amputação de dedo, quirodáctilo, função de pinça, órgão preensor, maior esforço, art. 104 II revogado, Tema 416 STJ. Cruza com auxilio-acidente-b94, auditoria-laudo-pericial, peticao-previdenciaria, base-b94-integracao-salario-beneficio-art31, base-b94-cessacao-acumulacao-vedacao, base-b94-sequela-minima-sumula88-tnu e base-b94-nexo-acidentario-ntep."
+description: "Anexo III do Decreto 3.048/99 e quadros exemplificativos do auxílio-acidente B94, caráter exemplificativo, sequelas além do rol, Súmula 88 TNU, Súmula 89 TNU, Tema 416 STJ, perda parcial e função residual, redução da capacidade laborativa para o trabalho habitual. Use SEMPRE que mencionar Anexo III Decreto 3.048, quadros do auxílio-acidente, sequela enquadrável B94, rol exemplificativo, sequela fora do anexo, redução parcial da capacidade laborativa, Súmula 88 TNU, Súmula 89 TNU, Tema 416 STJ, função residual, perda anatômica, perda funcional B94, capacidade habitual reduzida, ofensa estética B94, ofensa funcional, Portaria 991/2022, TJSP. Inclui o arsenal de MAIOR ESFORÇO e perda de dedo, acionado por perícia desfavorável B94, laudo nega incapacidade, amputação de dedo, quirodáctilo, função de pinça, órgão preensor, maior esforço, art. 104 II revogado, Tema 416 STJ."
 ---
 
 ## NOTA DE AUDITORIA (11/07/2026, com errata da mesma data)
@@ -118,7 +118,7 @@ IBDP.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -147,3 +147,9 @@ Arsenal para o laudo que conclui "sem incapacidade" mas admite, na descrição, 
 ALERTA NORMATIVO. O art. 104, inciso II, do Decreto 3.048/99, que trazia o "maior esforço" expresso, foi REVOGADO pelo Decreto 10.410/2020, junto com os incisos I e III. Citá-lo hoje entrega contestação fácil à PFE-INSS. O maior esforço sobrevive no Tema 416 do STJ, cuja tese diz que "o grau do maior esforço não interfere na concessão do benefício, o qual será devido ainda que mínima a lesão".
 
 Ganho da redação vigente. O caput do art. 104, na redação do Decreto 10.410/2020, refere as situações do Anexo III "A EXEMPLO DE", afirmando o caráter exemplificativo com mais clareza que a redação antiga, e somando-se ao art. 354, § 1º, da IN 128/2022.
+
+**Skills relacionadas.** `auditoria-laudo-pericial`, `peticao-previdenciaria`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

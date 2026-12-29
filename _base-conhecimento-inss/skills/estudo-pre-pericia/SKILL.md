@@ -1,6 +1,6 @@
 ---
 name: estudo-pre-pericia
-description: Gera o ESTUDO PRÉ-PERÍCIA, documento INTERNO do advogado, em tópicos curtos, para conduzir a reunião com o cliente antes da perícia agendada. Não é a orientação entregue ao cliente (essa é a orientacao-cliente-pericia), é o roteiro lido na frente do cliente na reunião de preparação. Use SEMPRE que mencionar estudo pré-perícia, reunião pré-perícia, preparar reunião de perícia, explicar a perícia ao cliente, ponto decisivo da perícia, cópia integral do processo no Drive, OCR Stirling, linha do tempo do processo por ID. Identifica o ponto que decide a perícia do caso concreto por benefício, incapacidade na equação atividade habitual contra limitação, BPC nos domínios da Portaria Conjunta MDS/INSS 2/2015 com barreiras, aposentadoria PCD nos domínios do IF-BrA da Portaria Interministerial 1/2014 com a LBI, auxílio-acidente no nexo entre sequela e redução da capacidade. Cruza com orientacao-cliente-pericia e as skills do benefício. NÃO use para o entregável ao cliente nem para laudo já produzido.
+description: "Gera o ESTUDO PRÉ-PERÍCIA, documento INTERNO do advogado, em tópicos curtos, para conduzir a reunião com o cliente antes da perícia agendada. Não é a orientação entregue ao cliente (essa é a orientacao-cliente-pericia), é o roteiro lido na frente do cliente na reunião de preparação. Use SEMPRE que mencionar estudo pré-perícia, reunião pré-perícia, preparar reunião de perícia, explicar a perícia ao cliente, ponto decisivo da perícia, cópia integral do processo no Drive, OCR Stirling, linha do tempo do processo por ID. Identifica o ponto que decide a perícia do caso concreto por benefício, incapacidade na equação atividade habitual contra limitação, BPC nos domínios da Portaria Conjunta MDS/INSS 2/2015 com barreiras, aposentadoria PCD nos domínios do IF-BrA da Portaria Interministerial 1/2014 com a LBI, auxílio-acidente no nexo entre sequela e redução da capacidade. NÃO use para o entregável ao cliente nem para laudo já produzido."
 ---
 
 # Estudo Pré-Perícia — Roteiro Interno da Reunião com o Cliente
@@ -150,7 +150,7 @@ Teto de o estudo pré-perícia, 2 páginas, com o ponto que decide a perícia na
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -184,3 +184,9 @@ O parecer médico é instrumento INTERNO. Ele orienta a peça, alimenta quesitos
 ## Juízo de Catanduva (Onda 179)
 
 O juízo acolhe o laudo pericial por fórmula fixa e confere a qualidade de segurado e a carência na DII que o perito fixar, e não na DER. O estudo pré-perícia leva à perícia exames e relatórios datados que permitam ao perito fixar a DII ou a data do agravamento, e prepara quesito sobre a assistência permanente de terceiro quando houver pedido dos 25%. Blocos literais em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`, seção de benefício por incapacidade.
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+
+## Três pilares
+
+O texto que sai daqui demonstra cada afirmação com a prova ou a norma. Ele convence porque começa pela conclusão e pela providência, na linguagem de quem lê, conforme o `PADRAO-DE-ESCRITA.md` da `base-protocolo-operacional-escritorio`. A língua se confere pela `revisao-gramatical`.

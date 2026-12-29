@@ -1,6 +1,6 @@
 ---
 name: base-ms-cabimento-direito-liquido-certo
-description: "Cabimento do mandado de segurança previdenciário, direito líquido e certo, prova pré-constituída, natureza residual, ato omissivo e ato comissivo do INSS, distinção entre MS e ação ordinária, Súmula 269 STF, Súmula 271 STF e Súmula 213 STJ. Use SEMPRE que mencionar cabimento MS previdenciário, direito líquido e certo, prova pré-constituída, ato omissivo INSS, ato comissivo INSS, ilegalidade ou abuso de poder, Lei 12.016/2009, Súmula 269 STF, Súmula 271 STF, Súmula 213 STJ, MS para concessão, MS contra indeferimento formal, MS contra exigência abusiva, distinção MS ação ordinária, MS reabertura PA, MS justificação administrativa, processamento da JA, art. 108 Lei 8.213, art. 142 Decreto 3.048, MS complementação contribuição, MS B94, MS PCD. Cruza com mandado-seguranca-previdenciario, ms-competencia-autoridade-coatora, peticao-previdenciaria e lei-13460-usuario-servico-publico."
+description: "Cabimento do mandado de segurança previdenciário, direito líquido e certo, prova pré-constituída, natureza residual, ato omissivo e ato comissivo do INSS, distinção entre MS e ação ordinária, Súmula 269 STF, Súmula 271 STF e Súmula 213 STJ. Use SEMPRE que mencionar cabimento MS previdenciário, direito líquido e certo, prova pré-constituída, ato omissivo INSS, ato comissivo INSS, ilegalidade ou abuso de poder, Lei 12.016/2009, Súmula 269 STF, Súmula 271 STF, Súmula 213 STJ, MS para concessão, MS contra indeferimento formal, MS contra exigência abusiva, distinção MS ação ordinária, MS reabertura PA, MS justificação administrativa, processamento da JA, art. 108 Lei 8.213, art. 142 Decreto 3.048, MS complementação contribuição, MS B94, MS PCD."
 ---
 
 # Cabimento do MS Previdenciário
@@ -155,7 +155,7 @@ José Antonio Savaris, Processual Previdenciário.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -167,3 +167,7 @@ Para Lei do Usuário, acionar `lei-13460-usuario-servico-publico`.
 ## O que NÃO está nesta skill
 
 Competência e autoridade coatora em `ms-competencia-autoridade-coatora`. Liminar em `base-ms-liminar-art7-iii`. Decadência específica em `base-ms-decadencia-omissao-demora`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

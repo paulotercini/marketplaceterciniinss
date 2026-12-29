@@ -1,6 +1,6 @@
 ---
 name: base-termo-inicial-dib-por-especie
-description: "Skill base sobre Data de Início do Benefício (DIB) e Data de Início do Pagamento (DIP) por espécie no RGPS, com sistematização de regras e exceções pró-segurado. Use SEMPRE que mencionar DIB previdenciária, data de início de benefício, data de entrada de requerimento DER, art. 49 Lei 8.213, art. 74 Lei 8.213, DIB B31, DIB B32, DIB B91, DIB B92, DIB B94, DIB B21, DIB B25, DIB B41, DIB B42, DIB BPC, retroação DIB, DIB pensão por morte 90 dias, DIB pensão por morte 180 dias, marco temporal pensão, art. 76 Lei 8.213, DIB auxílio-doença afastamento, art. 60 Lei 8.213, ouvidoria DIB, prazo 30 dias, prazo 90 dias, retroação ao óbito, DIB salário-maternidade, DIB BPC art. 21 LOAS, DIB aposentadoria por idade, DIB aposentadoria por tempo. Hub para defesa pró-segurado da DIB mais favorável em cada espécie. NÃO use para DIP isolada (cumprimento de sentença) nem decadência (skill própria). Cruza com peticao-previdenciaria, precedentes-previdenciarios e revisao-peticao."
+description: "Skill base sobre Data de Início do Benefício (DIB) e Data de Início do Pagamento (DIP) por espécie no RGPS, com sistematização de regras e exceções pró-segurado. Use SEMPRE que mencionar DIB previdenciária, data de início de benefício, data de entrada de requerimento DER, art. 49 Lei 8.213, art. 74 Lei 8.213, DIB B31, DIB B32, DIB B91, DIB B92, DIB B94, DIB B21, DIB B25, DIB B41, DIB B42, DIB BPC, retroação DIB, DIB pensão por morte 90 dias, DIB pensão por morte 180 dias, marco temporal pensão, art. 76 Lei 8.213, DIB auxílio-doença afastamento, art. 60 Lei 8.213, ouvidoria DIB, prazo 30 dias, prazo 90 dias, retroação ao óbito, DIB salário-maternidade, DIB BPC art. 21 LOAS, DIB aposentadoria por idade, DIB aposentadoria por tempo. Hub para defesa pró-segurado da DIB mais favorável em cada espécie. NÃO use para DIP isolada (cumprimento de sentença) nem decadência (skill própria)."
 ---
 
 # Termo Inicial. DIB por Espécie
@@ -59,8 +59,16 @@ Hub das Portarias DPMF/DIRBEN/INSS aplicáveis a este benefício. Acionar `base-
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Juízo de Catanduva (Onda 179)
 
 O juízo fixa a DIB na DER como regra, no dia seguinte à cessação do auxílio-doença no auxílio-acidente, na citação quando o documento não instruiu o requerimento e no pedido de revisão na revisão. Detalhe em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 15, e em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`.
+
+**Skills relacionadas.** `precedentes-previdenciarios`, `revisao-peticao`.
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

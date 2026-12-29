@@ -1,6 +1,6 @@
 ---
 name: base-incapacidade-b31-temporaria
-description: "Auxílio por incapacidade temporária B31 pós EC 103, ótica exclusiva do segurado. Use SEMPRE que mencionar B31, auxílio-doença, art. 59 Lei 8.213, art. 60 §11-A, carência 12 meses, isenção art. 26 II, art. 151, DII DID, perícia documental, Portaria Conjunta 13/2026, Tema 1421 STF limbo, P1 P2 prorrogação, Alta Programada, cessação antecipada, restabelecimento B31, RMI 91% média, qualidade segurado, art. 27-A, art. 42 §2º, segurado especial rural, MEI B31, doméstica B31, Tema 246 TNU, Súmula 47 TNU, Súmula 77 TNU, trava três indeferimentos, 180 dias, agravamento, reabertura. Postura pró-segurado, Portaria 991/2022 (reconhecimento), Portaria 992/2022 (manutenção). Cruza com auditoria-laudo-pericial, analise-documental-incapacidade, peticao-previdenciaria, periodo-graca-qualidade-segurado, ntep-nexo-acidentario, base-incapacidade-b32-permanente e orientacao-cliente-pericia."
+description: "Auxílio por incapacidade temporária B31 pós EC 103, ótica exclusiva do segurado. Use SEMPRE que mencionar B31, auxílio-doença, art. 59 Lei 8.213, art. 60 §11-A, carência 12 meses, isenção art. 26 II, art. 151, DII DID, perícia documental, Portaria Conjunta 13/2026, Tema 1421 STF limbo, P1 P2 prorrogação, Alta Programada, cessação antecipada, restabelecimento B31, RMI 91% média, qualidade segurado, art. 27-A, art. 42 §2º, segurado especial rural, MEI B31, doméstica B31, Tema 246 TNU, Súmula 47 TNU, Súmula 77 TNU, trava três indeferimentos, 180 dias, agravamento, reabertura. Postura pró-segurado, Portaria 991/2022 (reconhecimento), Portaria 992/2022 (manutenção)."
 ---
 
 # Auxílio por Incapacidade Temporária (B31) Pós EC 103/2019
@@ -53,6 +53,18 @@ Quinto, segurado em limbo previdenciário-trabalhista. INSS cessou o B31 mas a e
 
 Sexto, MEI, contribuinte individual ou doméstica com recolhimento regular. Direito ao B31 nas mesmas condições de carência e qualidade.
 
+## Reabilitação com análise de elegibilidade (Onda 226)
+
+**Regra.** Em toda ação de incapacidade, formule de forma sucessiva o pedido de auxílio temporário com análise de elegibilidade à reabilitação profissional. Ele atende o segurado incapaz para a profissão habitual que ainda pode exercer outra (art. 62 da Lei 8.213/91 e Tema 177 da TNU).
+
+Três cuidados definem o resultado:
+
+1. Prove a última função exercida no início da incapacidade, porque é ela a atividade habitual. Formação superior ou experiência em outra função não dispensa a análise (TNU, 2026).
+2. Peça que conste do dispositivo a manutenção do benefício até a reabilitação ou a aposentadoria (art. 62, § 1º).
+3. Se as condições pessoais forem desfavoráveis, a aposentadoria pela Súmula 47 da TNU é o pedido principal, e a elegibilidade é o sucessivo.
+
+A ordem não garante a vaga no programa, pois a análise cabe ao INSS. Quesitos, redação do pedido, prova e resposta à improcedência estão em `references/REABILITACAO-ELEGIBILIDADE.md`.
+
 ## Regra e estratégia
 
 A regra geral é que a incapacidade temporária comprovada e a qualidade de segurado geram direito ao B31. O INSS tenta rejeitar por critérios formais (ausência de documento, perícia inconclusiva, falta de carência mal apurada). Enfrentar cada negativa com documentação robusta.
@@ -67,7 +79,7 @@ Em caso de doença ocupacional ou acidente de trabalho, verificar caráter acide
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -188,3 +200,9 @@ Permanecem exigíveis a qualidade de segurada na DII e a incapacidade por mais d
 ## Juízo de Catanduva (Onda 179)
 
 O juízo decide pelo laudo pericial e pelo CNIS. Confere a qualidade de segurado e a carência na DII do perito, homologa acordo com frequência e fixa a DIP na sentença, com implantação após o trânsito pela CEAB-DJ. A peça demonstra os dois requisitos na DII provável, com a contagem mês a mês. Blocos literais em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`.
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

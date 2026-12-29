@@ -1,6 +1,6 @@
 ---
 name: base-cpc-honorarios-sucumbencia-previdenciaria
-description: "Honorários de sucumbência previdenciários (art. 85 CPC), Súmula 111 STJ, Tema 1050 STJ, honorários recursais art. 85 §11, base de cálculo, parcelas vencidas até a sentença, fixação pró-segurado e destaque em RPV/precatório. Use SEMPRE que mencionar honorários de sucumbência previdenciária, art. 85 CPC, art. 85 §3º CPC, art. 85 §11 honorários recursais, Súmula 111 STJ, Tema 1050 STJ, base de cálculo honorários, parcelas vencidas até a sentença, honorários sobre proveito econômico, reafirmação DER honorários, honorários em JEF, honorários em cumprimento, honorários em tutela, majoração em grau recursal, fixação equitativa, destaque art. 22 §4º EAOAB, valor justiça gratuita. Cruza com execucao-cumprimento-previdenciario, peticao-previdenciaria, honorarios-contrato-previdenciario e base-cumprimento-sentenca-rpv-precatorio."
+description: "Honorários de sucumbência previdenciários (art. 85 CPC), Súmula 111 STJ, Tema 1050 STJ, honorários recursais art. 85 §11, base de cálculo, parcelas vencidas até a sentença, fixação pró-segurado e destaque em RPV/precatório. Use SEMPRE que mencionar honorários de sucumbência previdenciária, art. 85 CPC, art. 85 §3º CPC, art. 85 §11 honorários recursais, Súmula 111 STJ, Tema 1050 STJ, base de cálculo honorários, parcelas vencidas até a sentença, honorários sobre proveito econômico, reafirmação DER honorários, honorários em JEF, honorários em cumprimento, honorários em tutela, majoração em grau recursal, fixação equitativa, destaque art. 22 §4º EAOAB, valor justiça gratuita."
 ---
 
 # Honorários de Sucumbência Previdenciários
@@ -119,7 +119,7 @@ José Antonio Savaris.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -135,3 +135,9 @@ Contrato em `honorarios-contrato-previdenciario`. Precatório em `base-cumprimen
 ## Juízo de Catanduva (Onda 179)
 
 Na Vara de Catanduva, a renda de cerca de R$ 4.000 no CNIS levou à revogação da gratuidade, com honorários de 10% sobre o valor atualizado da causa e exigibilidade suspensa apenas quando a gratuidade se mantém. A réplica traz despesas comprovadas, e o recurso eficaz é o agravo de instrumento. Na procedência, o INSS paga o percentual mínimo sobre a condenação até a sentença. Detalhe em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seções 10 e 18.
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

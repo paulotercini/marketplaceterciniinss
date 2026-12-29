@@ -25,7 +25,7 @@ ANTES de processar um cliente, buscar TODAS as tarefas dele em TODAS as listas. 
 
 `(C)` da mesma data se COMPLEMENTA, nunca se refaz.
 
-**Fechamento de peça no CRM (29/11/2026).** Concluída a peça, registrar no caso, pelo MCP do CRM (`registrar_anotacao` e `atualizar_caso`), a anotação da providência e o prazo calculado como Prazo da IA, nunca fatal. Antes de gravar, ler o prazo existente do caso. Havendo divergência de data, informar as duas datas ao Paulo na resposta e não sobrescrever o prazo fatal. A anotação feita no CRM e a nova data seguem ao Microsoft To Do pela sincronização, de modo que não se digita a mesma data duas vezes.
+**Fechamento de peça no CRM (29/11/2026).** Concluída a peça, registrar no caso, pelo MCP do CRM (`registrar_anotacao`), a anotação da providência. O prazo não se calcula, não se grava e não se altera, porque o titular o controla (decisão de 26/12/2026). A anotação feita no CRM segue ao Microsoft To Do pela sincronização.
 
 ## 2. Fechamento obrigatório de parecer e relatório
 
@@ -53,7 +53,7 @@ Exceção com formato próprio. Aposentadoria com PPP, caso rural e processo jud
 
 ## 5. Documento recebido é lido na íntegra
 
-Leitura integral, com OCR em português quando necessário, e análise crítica. Nunca leitura por amostragem.
+Leitura integral, com OCR em português quando necessário, e análise crítica. Nunca leitura por amostragem. Quando a leitura servir a uma peça, ela se comprova na forma de `peticao-previdenciaria/references/LEITURA-DOS-DOCUMENTOS.md`, com registro do começo, do meio e do fim e dupla verificação.
 
 Em processo administrativo de incapacidade ou de auxílio-acidente, LOCALIZAR a perícia médica federal e a decisão, extraindo NB, data e o motivo EXATO.
 
@@ -143,7 +143,10 @@ Permanecem as constraints de sempre. Dois-pontos só antes de citação literal 
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 CRM do escritório. A ficha, as anotações e a agenda de cada caso se leem no MCP `crm`, o CRM Tercini, por `buscar_clientes`, `ficha_cliente`, `anotacoes_caso`, `agenda`, `novidades` e `equipe`. As ferramentas `registrar_anotacao` e `criar_tarefa` gravam em nome do colaborador logado, só acrescentam e só se usam quando o titular pedir o registro. Dado de cliente lido no CRM não sai para o repositório nem para skill.
 
+## Três pilares
+
+O texto que sai daqui demonstra cada afirmação com a prova ou a norma. Ele convence porque começa pela conclusão e pela providência, na linguagem de quem lê, conforme o `PADRAO-DE-ESCRITA.md` da `base-protocolo-operacional-escritorio`. A língua se confere pela `revisao-gramatical`.

@@ -1544,6 +1544,19 @@ def test_mover_sem_lista_de_origem_nao_toca_em_nada(monkeypatch):
     assert patches == [] and gc.chamadas == []
 
 
+def test_f1496_criar_no_todo_cria_a_tarefa_pedida_e_limpa_o_pedido():
+    patches, gc = [], _GCM()
+    caso = {"id": "abcd1234-0000", "titulo": "Cliente Teste", "prazo": None, "criar_todo": {"lista": "👪 Judicial"},
+            "clientes": {"nome": "Cliente Teste", "cpf": "00000000000"}}
+    rest = _rest_fake({"criar_todo=not.is.null": [caso]}, patches)
+    assert escrever_todo.criar_pedidos(rest, gc, {"👪 Judicial": "LJ"}) == 1
+    assert gc.chamadas[0][:3] == ("criar", "LJ", "Cliente Teste #00000000000")
+    assert gc.chamadas[0][3]["body_content"] == "CRM · caso abcd1234"
+    assert patches == [("/rest/v1/casos?id=eq.abcd1234-0000", {"todo_task_id": "T2", "origem_lista": "👪 Judicial", "criar_todo": None})]
+    patches.clear()
+    assert escrever_todo.criar_pedidos(rest, gc, {}) == 0 and patches == []
+
+
 # ── F1003 · o resumo da gravação de atendimento sem caso vai ao To Do ──────
 class _GCT(_GC):
     def __init__(self, corpo=""):
@@ -1788,6 +1801,20 @@ def test_reidentificar_id_pelo_caso_final():
     # duas tarefas no mesmo caso com o mesmo bloco: uma linha
     dup = dict(base, id=original, caso_id="K1", _kid="K1")
     assert len(m.reidentificar([dict(movido), dup])) == 1
+
+
+def test_fusao_nao_repete_anotacao_do_todo():
+    """F1504 · a anotação anterior à fusão mantém o id que a linha já tinha; a posterior leva o id do destino."""
+    m, md = migrar, migrar.md5("Texto")
+    def linha(dia):
+        return {"id": m.uid("andamento", "A", dia, md), "caso_id": "A", "_kid": "A", "_dia": dia, "_md5": md,
+                "_conversa": False, "texto": "Texto"}
+    mapa = {"andamentos": [linha("2026-12-03"), linha("2026-12-27")]}
+    m.redirecionar_fundidos(mapa, [{"id": "A", "arquivados": {"fundido": {"para": "D", "em": "2026-12-26T20:20:00+00:00"}}}])
+    out = {a["_dia"]: a for a in m.reidentificar(mapa["andamentos"])}
+    assert {a["caso_id"] for a in out.values()} == {"D"}
+    assert out["2026-12-03"]["id"] == m.uid("andamento", "A", "2026-12-03", md)
+    assert out["2026-12-27"]["id"] == m.uid("andamento", "D", "2026-12-27", md)
 
 
 def test_datas_mudadas_no_todo():

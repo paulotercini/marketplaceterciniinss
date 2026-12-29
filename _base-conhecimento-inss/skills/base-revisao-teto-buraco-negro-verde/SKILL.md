@@ -1,6 +1,6 @@
 ---
 name: base-revisao-teto-buraco-negro-verde
-description: "Revisão do teto previdenciário, buraco negro e buraco verde, com aplicação das ECs 20/1998 e 41/2003, Tema 76 STF (RE 564.354), revisão do art. 26 da Lei 8.870/1994 e revisão pelo art. 144 da Lei 8.213/91. Use SEMPRE que mencionar revisão do teto, aplicação do teto previdenciário, limitador de RMI, buraco negro (outubro 1988 a abril 1991), buraco verde (março 1994 a fevereiro 1997), art. 144 Lei 8.213/91, art. 26 Lei 8.870/1994, Tema 76 STF, RE 564.354, EC 20/1998, EC 41/2003, readequação ao novo teto, RMI glosada pelo teto, salário de benefício limitado, valores acima do teto, revisão do teto aposentadorias, integração teto pensão por morte, teto após reforma, decadência revisão teto, prescrição parcelas teto. Cruza com decadencia-revisao-previdenciaria, peticao-previdenciaria, revisao-peticao, base-calculo-rmi-ec103 e precedentes-previdenciarios."
+description: "Revisão do teto previdenciário, buraco negro e buraco verde, com aplicação das ECs 20/1998 e 41/2003, Tema 76 STF (RE 564.354), revisão do art. 26 da Lei 8.870/1994 e revisão pelo art. 144 da Lei 8.213/91. Use SEMPRE que mencionar revisão do teto, aplicação do teto previdenciário, limitador de RMI, buraco negro (outubro 1988 a abril 1991), buraco verde (março 1994 a fevereiro 1997), art. 144 Lei 8.213/91, art. 26 Lei 8.870/1994, Tema 76 STF, RE 564.354, EC 20/1998, EC 41/2003, readequação ao novo teto, RMI glosada pelo teto, salário de benefício limitado, valores acima do teto, revisão do teto aposentadorias, integração teto pensão por morte, teto após reforma, decadência revisão teto, prescrição parcelas teto."
 ---
 
 # Revisão do Teto Previdenciário (Buraco Negro e Buraco Verde)
@@ -69,7 +69,7 @@ Sexto, aferir vantagem concreta. Protocolar requerimento administrativo (Tema 11
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -113,3 +113,7 @@ IBDP, defesa do teto revisado.
 ## O que NÃO está nesta skill
 
 RVT está em `base-revisao-vida-toda-rvt`. Revisão do IRSM está em `base-revisao-irsm-fevereiro-1994`. Melhor benefício do art. 29 II está em `base-revisao-art29-melhor-beneficio`. Reajustes ORTN/OTN estão em `base-revisao-reajuste-ortn-otn`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

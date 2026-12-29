@@ -1,6 +1,6 @@
 ---
 name: base-especial-epi
-description: "Base de teses de defesa do segurado sobre EPI em aposentadoria especial. Use SEMPRE que mencionar EPI, equipamento de proteção individual, eficácia de EPI, neutralização de nocividade, Tema 555 STF, ARE 664.335, Tema 1090 STJ, Tema 213 TNU, Tema 383 TNU, IRDR 15 TRF4, Parecer Fundacentro 2/2025 e 3/2025, eficácia versus efetividade, hipóteses excepcionais EPI, standard probatório atenuado, ônus da prova EPI, campo 15.7 PPP, certificado CA, EPI ineficaz para ruído cancerígenos biológicos, art. 291 IN 128, Súmula 87 TNU, EPC versus EPI, primazia EPC, ficha de entrega, troca periódica, higienização, treinamento NR-6, limitação protetor auricular, eficácia real em campo, irrelevância do carimbo eficaz, Frederico Amado, Hugo Goes. Tese LITERAL do Tema 1090 conferida no SCON em 14/08/2026 com os cinco caminhos do ônus, EDcl REsp 2.116.343 cancerígenos, EDcl REsp 2.080.584 lista aberta, modulação afastada, vedação de pedir inversão do art. 373 §1º, Enunciado 18 I Jornada TRF4 contribuinte individual (Onda 109). Traz hipóteses excepcionais firmadas e roteiro pró-segurado. NÃO use para outros agentes isoladamente. Cruza com base-tema383-tnu-fundacentro-epi-biologicos, auditoria-ppp, peticao-previdenciaria e defesa-probatoria-especial."
+description: "Teses de defesa do segurado sobre EPI em aposentadoria especial. Use SEMPRE que mencionar EPI, equipamento de proteção individual, eficácia ou efetividade de EPI, neutralização da nocividade, Tema 555 STF, ARE 664.335, Tema 1090 STJ, Temas 213 e 383 TNU, IRDR 15 TRF4, Súmula 87 TNU, Parecer Fundacentro 2/2025 e 3/2025, hipóteses excepcionais, standard probatório atenuado, ônus da prova do EPI, campo 15.7 do PPP, certificado CA, EPI ineficaz para ruído, cancerígenos ou biológicos, art. 291 IN 128, EPC, ficha de entrega, troca periódica, higienização, treinamento NR-6, protetor auricular, carimbo eficaz, EDcl REsp 2.116.343, EDcl REsp 2.080.584, contribuinte individual (Enunciado 18 da I Jornada TRF4). NÃO use para outros agentes isoladamente."
 ---
 
 # Base Temática. EPI em Aposentadoria Especial
@@ -66,7 +66,9 @@ A posição pró-segurado é reforçada em doutrina consolidada. Frederico Amado
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+
+**Ferramentas do `iurisprudencia` para esta skill (Onda 227).** `enquadramento_tempo_especial_inss` traz o item do decreto pela data da atividade, com a redação daquele dia; `validade_ca_epi_mte` diz, dia a dia, se o CA do EPI anotado no PPP estava válido; `ocupacao_cbo` e `agentes_nocivos_cbo` indicam os agentes que a ocupação sugere e a categoria profissional até 28/04/1995; `localizar_prova_emprestada_djen` acha, pela empresa e pelo cargo, processos em que o LTCAT, o PPP ou a perícia dela já foram discutidos, com `TJSP` em `tribunais_estaduais`. CA vencido não prova sozinho a ineficácia do EPI, e indício de agente não prova a exposição. Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
 
 ## Integração com outras skills
 
@@ -114,3 +116,13 @@ Ao transpor esta matéria para peça, seguir o bloco "Aposentadoria especial" de
 ## Juízo de Catanduva (Onda 179)
 
 O juízo aplica o Tema 1090/STJ [NÃO CONFIRMADO] pelo ônus do autor e, no modelo do titular, não aplicou o item III (dúvida favorável ao autor) nos casos lidos. O argumento contra o EPI apresentado apenas nos embargos foi rejeitado como rediscussão. A peça ataca o EPI na inicial, por um dos itens do Tema 1090, com prova, e pede expressamente a aplicação do item III. Blocos literais em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 5.
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+
+## Posição de cada instância (tabela do caso)
+
+Em todo caso com período especial, entregue ao titular a tabela com a posição do INSS, do CRPS, de Catanduva, das Turmas Recursais, da TNU, STJ e STF e do TRF3 sobre cada período e agente. O roteiro e o programa que a monta a partir da matriz estão em `auditoria-ppp/references/TABELA-DO-CASO.md`. A tabela é interna e não entra na peça.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

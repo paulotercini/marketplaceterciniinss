@@ -115,7 +115,7 @@ Ler `references/MAPA-ROTEAMENTO.md` para a tabela completa de roteamento por cla
 → Se ação judicial, definir valor da causa para escolha do rito
 → Valor até 60 salários mínimos → JEF (36ª Subseção, Catanduva)
 → Valor acima de 60 SM → Rito ordinário federal (36ª Subseção, Catanduva)
-→ Se MS, acionar `ms-competencia-autoridade-coatora`
+→ Se MS, acionar `ms-competencia-autoridade-coatora` (seção 2.4). MS sobre a regularidade do processo no INSS não vai a Catanduva
 
 **Caso com benefício concedido mas incorreto**
 → Classificar como revisão
@@ -131,6 +131,8 @@ Ler `references/MAPA-ROTEAMENTO.md` para a tabela completa de roteamento por cla
 Gerar alerta quando identificar qualquer das seguintes situações.
 
 **ALERTA — Requerimento administrativo ausente.** Tema 350/STF exige prévio requerimento. Orientar requerimento antes de ajuizar, salvo se o caso se enquadrar nas dispensas previstas no Tema 350.
+
+**ALERTA — Entendimento do juízo de Catanduva.** Se o foro for Catanduva, acionar `alerta-juizo-catanduva` e levar à Seção 5 o alerta de cada assunto do caso, com o documento a obter antes de ajuizar. O LTCAT entra quando o PPP omitir técnica, nível, componente ou responsável.
 
 **ALERTA — Tempestividade recursal.** Se o cliente trouxer carta de indeferimento, calcular o prazo de 30 dias para recurso ordinário ao CRPS. Se menos de 10 dias restantes, alertar urgência.
 
@@ -264,5 +266,14 @@ Teto de o relatório de triagem, 1 página, porque vira parecer e segue a regra 
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
+**Ferramentas do `iurisprudencia` para esta skill (Onda 227).** `obter_processo_datajud` mostra, pelo número CNJ, por onde o processo anterior passou, o resultado e o trânsito de cada fase, para checar litispendência e coisa julgada; são metadados com semanas de atraso, e o teor se lê em `obter_processo_djen`. Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
+
+## Posição de cada instância (tabela do caso)
+
+Em todo caso com período especial, entregue ao titular a tabela com a posição do INSS, do CRPS, de Catanduva, das Turmas Recursais, da TNU, STJ e STF e do TRF3 sobre cada período e agente. O roteiro e o programa que a monta a partir da matriz estão em `auditoria-ppp/references/TABELA-DO-CASO.md`. A tabela é interna e não entra na peça.
+
+## Três pilares
+
+O texto que sai daqui demonstra cada afirmação com a prova ou a norma. Ele convence porque começa pela conclusão e pela providência, na linguagem de quem lê, conforme o `PADRAO-DE-ESCRITA.md` da `base-protocolo-operacional-escritorio`. A língua se confere pela `revisao-gramatical`.

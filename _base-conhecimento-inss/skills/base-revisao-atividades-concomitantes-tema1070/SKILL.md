@@ -1,6 +1,6 @@
 ---
 name: base-revisao-atividades-concomitantes-tema1070
-description: "Skill base sobre revisão por atividades concomitantes no RGPS, com fundamento no Tema 1.070/STJ, na Lei 13.846/2019, art. 32 da Lei 8.213/91 e arts. 246 e 247 da IN 128/2022. Use SEMPRE que mencionar atividades concomitantes, Tema 1070 STJ, soma de salários de contribuição, atividades simultâneas, art. 32 Lei 8.213, atividade principal e secundária, professor com outra atividade, médico em duas funções, vereador com vínculo CLT, sócio com emprego, dois empregos formais, MEI com CLT, segurado especial com vínculo, revisão atividades concomitantes, RMI revisada por concomitância, soma para teto, divisor 12 ou número de contribuições, Lei 13.846/2019, MP 871/2019, EC 103/2019. Hub teórico para concessão e revisão por atividades concomitantes, complementar à skill processual impugnacao-cumprimento-concomitantes. NÃO use exclusivamente para impugnação ao cumprimento de sentença (skill própria). Cruza com decadencia-revisao-previdenciaria, peticao-previdenciaria e revisao-peticao."
+description: "Skill base sobre revisão por atividades concomitantes no RGPS, com fundamento no Tema 1.070/STJ, na Lei 13.846/2019, art. 32 da Lei 8.213/91 e arts. 246 e 247 da IN 128/2022. Use SEMPRE que mencionar atividades concomitantes, Tema 1070 STJ, soma de salários de contribuição, atividades simultâneas, art. 32 Lei 8.213, atividade principal e secundária, professor com outra atividade, médico em duas funções, vereador com vínculo CLT, sócio com emprego, dois empregos formais, MEI com CLT, segurado especial com vínculo, revisão atividades concomitantes, RMI revisada por concomitância, soma para teto, divisor 12 ou número de contribuições, Lei 13.846/2019, MP 871/2019, EC 103/2019. Hub teórico para concessão e revisão por atividades concomitantes, complementar à skill processual impugnacao-cumprimento-concomitantes. NÃO use exclusivamente para impugnação ao cumprimento de sentença (skill própria)."
 ---
 
 # Atividades Concomitantes no RGPS. Tema 1.070/STJ
@@ -53,7 +53,16 @@ Consulte os arquivos `references/FUNDAMENTOS-E-CENARIOS.md` e `references/JURISP
 
 Hub das Portarias DPMF/DIRBEN/INSS aplicáveis a este benefício. Acionar `base-portarias-dpmf-inss-hub` para identificar quais Portarias regem o procedimento administrativo, o cálculo, as ratificações e os recursos no caso concreto.
 
+## Alerta do juízo de Catanduva
+
+O JEF de Catanduva julga antecipadamente e aplica o Tema 1.070/STJ, com a soma até o teto e a prescrição de cinco anos. Ver `alerta-juizo-catanduva`, seção 14 das referências.
+
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
+**Skills relacionadas.** `decadencia-revisao-previdenciaria`, `peticao-previdenciaria`, `revisao-peticao`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

@@ -1,0 +1,42 @@
+{
+  "tipo": "indicar",
+  "descricao": "F1523 · situação do pedido informada no meio da conversa do dia",
+  "cliente": {
+    "nome": "Cliente Teste",
+    "campos": {}
+  },
+  "casos": [
+    {
+      "id": "00000000-0000-0000-0000-0000000000a2",
+      "beneficio": "Aposentadoria por idade",
+      "fase": "escritorio",
+      "etapa": "juntando documentos"
+    }
+  ],
+  "colegas": [
+    "Marcos"
+  ],
+  "mensagens": [
+    {
+      "direcao": "entrada",
+      "por_bot": false,
+      "tipo": "texto",
+      "texto": "Bom dia, tem novidade do meu pedido?",
+      "criado_em": "2026-12-14T12:00:00Z"
+    }
+  ],
+  "indicacao": "Informar a situação do pedido: em análise no INSS. Avisaremos quando houver resposta",
+  "campos": {
+    "tipo": "situacao",
+    "caso_id": "00000000-0000-0000-0000-0000000000a2",
+    "situacao": "em análise no INSS",
+    "texto": "Avisaremos quando houver resposta"
+  },
+  "andamentos": [],
+  "esperado": {
+    "avisos": 0,
+    "fato": "situacao"
+  },
+  "agora": "2026-12-14T15:00:00Z",
+  "indicou": "Marcos"
+}

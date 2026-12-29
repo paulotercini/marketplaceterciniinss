@@ -1,6 +1,6 @@
 ---
 name: base-especial-ppp-mudanca-layout-historico
-description: "Skill base sobre as mudanças históricas do layout do Perfil Profissiográfico Previdenciário (PPP), com auditoria pró-segurado dos formulários antigos (DSS-8030, DIRBEN-8030, SB-40, DISES-BE 5235), do PPP em layout 2003 a 2017 e do PPP eSocial atual. Use SEMPRE que mencionar mudança de layout PPP, PPP antigo, PPP histórico, PPP eSocial, formulário SB-40, DSS-8030, DIRBEN-8030, DISES-BE 5235, layout 2003 PPP, layout 2017 PPP, S-2240, S-2245, S-2299, eSocial periculosidade, PPP digital, retificação PPP por mudança de layout, perda de dados em mudança, conversão de campos antigos, transposição de SB-40 para PPP, comparação SB-40 PPP, agente nocivo em layout antigo, EPC EPI campo histórico. Hub para defesa do segurado quando empresa apresenta documento em layout incompatível com fato gerador, ou quando INSS exige formulário inadequado para o período. NÃO use para auditoria isolada de PPP atual sem componente de mudança de layout. Cruza com auditoria-ppp, tempo-especial-peticoes-por-rito, peticao-previdenciaria."
+description: "Skill base sobre as mudanças históricas do layout do Perfil Profissiográfico Previdenciário (PPP), com auditoria pró-segurado dos formulários antigos (DSS-8030, DIRBEN-8030, SB-40, DISES-BE 5235), do PPP em layout 2003 a 2017 e do PPP eSocial atual. Use SEMPRE que mencionar mudança de layout PPP, PPP antigo, PPP histórico, PPP eSocial, formulário SB-40, DSS-8030, DIRBEN-8030, DISES-BE 5235, layout 2003 PPP, layout 2017 PPP, S-2240, S-2245, S-2299, eSocial periculosidade, PPP digital, retificação PPP por mudança de layout, perda de dados em mudança, conversão de campos antigos, transposição de SB-40 para PPP, comparação SB-40 PPP, agente nocivo em layout antigo, EPC EPI campo histórico. Hub para defesa do segurado quando empresa apresenta documento em layout incompatível com fato gerador, ou quando INSS exige formulário inadequado para o período. NÃO use para auditoria isolada de PPP atual sem componente de mudança de layout."
 ---
 
 # PPP. Mudanças de Layout e Formulários Históricos
@@ -53,5 +53,14 @@ Hub das Portarias DPMF/DIRBEN/INSS aplicáveis a este benefício. Acionar `base-
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
+**Skills relacionadas.** `peticao-previdenciaria`, `tempo-especial-peticoes-por-rito`.
+
+## Posição de cada instância (tabela do caso)
+
+Em todo caso com período especial, entregue ao titular a tabela com a posição do INSS, do CRPS, de Catanduva, das Turmas Recursais, da TNU, STJ e STF e do TRF3 sobre cada período e agente. O roteiro e o programa que a monta a partir da matriz estão em `auditoria-ppp/references/TABELA-DO-CASO.md`. A tabela é interna e não entra na peça.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

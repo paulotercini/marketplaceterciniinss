@@ -42,7 +42,7 @@ function mudouNoBanco(d){
 function fichaOcupada(){
   const foco = document.activeElement;
   if(foco && foco.matches && foco.matches("input,textarea,select,[contenteditable]")) return true;
-  if(document.querySelector("#ad-novo[data-mexido]")) return true;
+  if(document.querySelector("#ad-novo[data-mexido], #detalhe details.tl-mais[open]")) return true;
   const m = document.getElementById("modal"); return !!(m && m.style.display!=="none" && m.innerHTML);
 }
 async function aplicarTempoReal(){

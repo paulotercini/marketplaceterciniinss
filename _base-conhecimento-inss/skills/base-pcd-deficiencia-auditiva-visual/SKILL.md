@@ -1,6 +1,6 @@
 ---
 name: base-pcd-deficiencia-auditiva-visual
-description: "Deficiência auditiva e deficiência visual na aposentadoria PCD da LC 142/2013 e no BPC, critérios audiométricos, oftalmológicos, Lei 14.768/2023, Decreto 5.296/2004, Súmula 552 STJ, surdez unilateral, surdez bilateral, baixa visão e cegueira. Use SEMPRE que mencionar deficiência auditiva LC 142, deficiência visual LC 142, surdez unilateral aposentadoria, surdez bilateral PCD, audiometria PCD, baixa visão LC 142, cegueira LC 142, CID H90 H91 H54, Lei 14.768/2023, Decreto 5.296/2004, Súmula 552 STJ, IF-BrA sensorial, BPC surdo, BPC cego, AASI implante coclear, prejuízo funcional sensorial. Cruza com aposentadoria-deficiencia, peticao-previdenciaria, revisao-peticao, base-pcd-if-bra-metodologia, base-pcd-did-retroativa, base-pcd-conversao-tempo-especial-pcd, deficiencia-auditiva-previdenciaria e analise-bpc-loas."
+description: "Deficiência auditiva e deficiência visual na aposentadoria PCD da LC 142/2013 e no BPC, critérios audiométricos, oftalmológicos, Lei 14.768/2023, Decreto 5.296/2004, Súmula 552 STJ, surdez unilateral, surdez bilateral, baixa visão e cegueira. Use SEMPRE que mencionar deficiência auditiva LC 142, deficiência visual LC 142, surdez unilateral aposentadoria, surdez bilateral PCD, audiometria PCD, baixa visão LC 142, cegueira LC 142, CID H90 H91 H54, Lei 14.768/2023, Decreto 5.296/2004, Súmula 552 STJ, IF-BrA sensorial, BPC surdo, BPC cego, AASI implante coclear, prejuízo funcional sensorial."
 ---
 
 # Deficiência Auditiva e Visual na Aposentadoria PCD
@@ -109,7 +109,7 @@ IBDP.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -131,3 +131,9 @@ Percorrer as SEIS barreiras do art. 3º, IV, uma a uma, registrando a que existi
 Cobrar os quatro incisos do art. 2º, § 1º, na avaliação e no relatório. Impedimentos nas funções e estruturas do corpo, fatores socioambientais, psicológicos e pessoais, limitação no desempenho de atividades e restrição de participação. Laudo que só descreve o corpo deixa de avaliar três quartos do que a lei manda avaliar.
 
 O conceito tem base convencional com estatura de emenda constitucional (Decreto Legislativo 186/2008 e Decreto 6.949/2009), o que impede portaria, instrução normativa ou instrumento de avaliação de restringi-lo.
+
+**Skills relacionadas.** `base-pcd-did-retroativa`, `peticao-previdenciaria`, `revisao-peticao`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

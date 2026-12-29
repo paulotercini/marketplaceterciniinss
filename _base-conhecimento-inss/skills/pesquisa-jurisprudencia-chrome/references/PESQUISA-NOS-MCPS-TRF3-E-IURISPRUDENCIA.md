@@ -14,9 +14,9 @@ Os dois servidores funcionam interligados, e a ordem é fixa. O TRF3 só se pesq
 
 ## Qual base para qual pergunta
 
-O MCP `trf3` responde o que decidem a 7ª à 10ª Turma e a 3ª Seção do TRF3 e as Turmas Recursais de SP e MS, com a TRU3 dentro delas. O MCP `iurisprudencia` tem duas bases. A da TNU cobre de 18/01/2019 a 28/08/2026, com 9.550 acórdãos e 3.392 decisões monocráticas. A do CRPS cobre de 03/01/2022 a 15/09/2026, com 2.128.502 acórdãos das Juntas e das Câmaras.
+O MCP `trf3` responde o que decidem a 7ª à 10ª Turma e a 3ª Seção do TRF3 e as Turmas Recursais de SP e MS, com a TRU3 dentro delas. O MCP `iurisprudencia` deixou de ter duas bases e reúne dezessete fontes, mapeadas em `MCP-IURISPRUDENCIA-MAPA.md` (27/12/2026). A da TNU cobre de 18/01/2019 a 18/12/2026, com 10.310 acórdãos e 3.393 decisões monocráticas. A do CRPS cobre de 03/01/2022 a 18/12/2026, com 2.499.552 acórdãos das Juntas e das Câmaras. O TRF3 ao vivo, nas Turmas Recursais e no tribunal, está em `buscar_acordaos_trf3` do mesmo servidor, com o parâmetro `base`.
 
-A ordem segue a hierarquia da skill. Primeiro o vinculante no catálogo do escritório, depois a TNU, quando a matéria é de JEF, e o TRF3 e suas Turmas Recursais para o caso concreto da região. O CRPS entra quando a via é administrativa ou quando se quer saber como a Junta decide antes de recorrer. Toda pesquisa começa pela visão geral da base, porque ausência fora do período coberto não significa nada.
+A ordem segue a hierarquia da skill. Primeiro o vinculante no catálogo do escritório, depois a TNU, quando a matéria é de JEF, e o TRF3 e suas Turmas Recursais para o caso concreto da região. Quando o TRF3 e a TNU forem contrários ao segurado, divididos ou omissos, o TRF4 entra em seguida, pelo `buscar_acordaos_trf4`, como persuasivo sinalizado (Onda 227). O CRPS entra quando a via é administrativa ou quando se quer saber como a Junta decide antes de recorrer. Toda pesquisa começa pela visão geral da base, porque ausência fora do período coberto não significa nada.
 
 ## Como montar a consulta
 
@@ -50,6 +50,6 @@ Cita-se o acórdão que traz a razão de decidir, com a indicação dos posterio
 
 ## Onde se confere
 
-O `link_portal` que o `iurisprudencia` devolve aponta para `iurisprudencia.com.br`, que não é fonte oficial e não autoriza a marca [CONFERIDO]. O acórdão da TNU se confere na base oficial `https://eproctnu-jur.cjf.jus.br`, a mesma indicada na seção 4.4 da skill. O enunciado do CRPS se confere na página oficial do Conselho no gov.br. Para o acórdão do CRPS, a consulta pública oficial não foi localizada na base do escritório até 19/09/2026, e o julgado fica [NÃO CONFIRMADO] até que essa via seja definida. O acórdão do TRF3 se confere no portal, na forma da referência própria.
+O `link_portal` que o `iurisprudencia` devolve aponta para `iurisprudencia.com.br`, que não é fonte oficial e não autoriza a marca [CONFERIDO]. O acórdão da TNU se confere na base oficial `https://eproctnu-jur.cjf.jus.br`, a mesma indicada na seção 4.4 da skill. O enunciado do CRPS se confere na página oficial do Conselho no gov.br. Para o acórdão do CRPS, a consulta pública oficial não foi localizada na base do escritório até 19/09/2026, e o julgado fica [NÃO CONFIRMADO] até que essa via seja definida. O acórdão do TRF3 se confere no portal, na forma da referência própria, ou pela coincidência entre o `trf3` local e a consulta ao vivo do `iurisprudencia`, na regra de `base-legislacao-fontes-primarias`, seção "Conferência por coincidência entre MCPs" (27/12/2026).
 
 A base do `iurisprudencia` declara que não guarda dado pessoal. A do `trf3` guarda o inteiro teor com os nomes que aparecem no corpo do relatório, e por isso trecho copiado dela para peça ou relatório passa pela mesma cautela de sigilo aplicada a qualquer documento de terceiro.

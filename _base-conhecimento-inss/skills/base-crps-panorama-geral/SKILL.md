@@ -1,6 +1,6 @@
 ---
 name: base-crps-panorama-geral
-description: "Conselho de Recursos da Previdência Social (CRPS), estrutura, recursos ordinário e especial, competência das Juntas de Recursos e Câmaras de Julgamento, Portaria 462/2026, enunciados vinculantes e reclamação ao Pleno. Use SEMPRE que mencionar CRPS, Conselho de Recursos, Juntas de Recursos, JR, Câmara de Julgamento, CAJ, Conselho Pleno, recurso ordinário art. 126 Lei 8.213, recurso especial CRPS, Portaria 462/2026, alçada CRPS, enunciados CRPS, súmulas CRPS, resoluções CRPS, admissibilidade CRPS, prazo recursal 30 dias, contrarrazões CRPS, sustentação oral, memoriais, efeito suspensivo art. 126 §1º Lei 8.213, tríplice identidade CRPS, reclamação Conselho Pleno, competência CRPS, Comunicado CRPS. Cruza com admissibilidade-barreiras-crps, recursos-superiores-crps, peticao-previdenciaria, incidentes-instrucao-crps e revisao-peticao."
+description: "Conselho de Recursos da Previdência Social (CRPS), estrutura, recursos ordinário e especial, competência das Juntas de Recursos e Câmaras de Julgamento, Portaria 462/2026, enunciados vinculantes e reclamação ao Pleno. Use SEMPRE que mencionar CRPS, Conselho de Recursos, Juntas de Recursos, JR, Câmara de Julgamento, CAJ, Conselho Pleno, recurso ordinário art. 126 Lei 8.213, recurso especial CRPS, Portaria 462/2026, alçada CRPS, enunciados CRPS, súmulas CRPS, resoluções CRPS, admissibilidade CRPS, prazo recursal 30 dias, contrarrazões CRPS, sustentação oral, memoriais, efeito suspensivo art. 126 §1º Lei 8.213, tríplice identidade CRPS, reclamação Conselho Pleno, competência CRPS, Comunicado CRPS."
 ---
 
 # CRPS Panorama Geral
@@ -83,13 +83,10 @@ Sexto, em caso de afronta ao Pleno, reclamação.
 
 Recurso CRPS pró-segurado segue padrão de redação ENXUTA, conforme skill `base-recurso-crps-peca-enxuta`. O CRPS é órgão administrativo vinculado a normativo e precedentes administrativos, NÃO a julgados judiciais.
 
-Tamanho esperado.
-- Recurso ordinário. 3 a 6 páginas.
-- Recurso especial. 5 a 8 páginas.
-- Embargos. 1 a 2 páginas, máximo 3.
-- Agravo ao Pleno. 3 a 5 páginas.
-- PUJ. 5 a 8 páginas.
-- Reclamação. 3 a 5 páginas.
+Tamanho esperado, pelo manual único (`peticao-previdenciaria/references/ESTILO-MODELO.md`, seção "A mesma peça em todos os ritos").
+- Recurso ordinário, recurso especial, agravo ao Pleno, PUJ e reclamação. Até 3 páginas.
+- Embargos. Até 2 páginas.
+- Memorial. 1 a 2 páginas.
 
 Fundamentação preferencial.
 - Constituição, leis, decretos, IN 128/2022, Portarias DIRBEN/INSS, Portaria MPS 125/2026 (RICRPS).
@@ -99,7 +96,7 @@ Fundamentação preferencial.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -142,3 +139,11 @@ IBDP, advocacia administrativa.
 ## O que NÃO está nesta skill
 
 Admissibilidade em detalhe em `admissibilidade-barreiras-crps`. Recurso especial e Pleno em `recursos-superiores-crps`. Embargos, diligências e incidentes em `incidentes-instrucao-crps`.
+
+## Juízo de Catanduva, tribunal e CRPS
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

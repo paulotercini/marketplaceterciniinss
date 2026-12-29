@@ -47,6 +47,7 @@ HIST_REVERTER["caso:fundir"] = async h => {
   const reg = (h.depois||{}).reg; if(!reg) throw new Error("sem registro");
   await desfazerFusao(reg); await carregar(); montarSidebar(); if(typeof repintarFicha==="function") repintarFicha();
 };
+HIST_REVERTER["cliente:fundir"] = async h => { const reg = (h.depois||{}).reg; if(!reg) throw new Error("sem registro"); await desfazerJuncao(reg); if(typeof repintarFicha==="function" && clienteAberto) repintarFicha(); };
 // exclusões (F1022) entram no histórico e se revertem por ele
 HIST_REVERTER["caso:excluir"] = async h => { await gravarExcluidoCaso(h.registro_id, null); await recarregarExclusao(); };
 HIST_REVERTER["cliente:excluir"] = async h => { const c = D.cliPorId.get(h.registro_id) || ((D.excluidos||{}).clientes||[]).find(x=>x.id===h.registro_id); if(c) await gravarExcluidoCli(c, null); await recarregarExclusao(); };

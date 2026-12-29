@@ -1,6 +1,6 @@
 // node --experimental-strip-types testes/funcoes/zap_assistente.test.mjs
 import assert from "node:assert/strict";
-import { promptIndicar, mascarar, transcricao, pedidosAbertos, promptRascunho, primeiroNome, guardarNumeros, devolverNumeros, promptCorrigir, promptOutra, promptAprofundar, eHonorario, quemEscreve, linhaAnd, ESQUEMA_APROF, RX_DOC_DECISIVO, linhaDoc, providenciaDe, preferencias, INSTRUCAO_INICIATIVA, ESQUEMA_INIC, hojeDe, nadaARetomar, segredoConfere, comSaudacao, saudacaoCerta } from "../../zap_assistente/index.ts";
+import { promptIndicar, mascarar, transcricao, pedidosAbertos, promptRascunho, primeiroNome, guardarNumeros, devolverNumeros, promptCorrigir, promptOutra, promptAprofundar, eHonorario, quemEscreve, linhaAnd, ESQUEMA_APROF, RX_DOC_DECISIVO, linhaDoc, providenciaDe, preferencias, INSTRUCAO_INICIATIVA, ESQUEMA_INIC, hojeDe, nadaARetomar, segredoConfere, comSaudacao, abrirIndicacao, advogadoDaIndicacao } from "../../zap_assistente/index.ts";
 
 assert.equal(mascarar("meu CPF 123.456.789-09 e NB 1234567890"), "meu CPF [número] e NB [número]");
 assert.equal(mascarar("crédito em 01/12/2026, período 27/09/2026 31/10/2026"), "crédito em 01/12/2026, período 27/09/2026 31/10/2026");
@@ -143,9 +143,20 @@ assert.equal(comSaudacao("Precisamos do RG.", "Ana", new Date("2026-12-10T23:30:
   console.log("ok F1191 última fala do cliente");
 }
 {
-  // F1201 · "bom dia" à tarde é trocado pela saudação da hora de Brasília; o prompt traz o horário do escritório e o limite curto
-  assert.equal(saudacaoCerta("Bom dia, Kellin! O modelo está pronto.", new Date("2026-12-11T18:00:00Z")), "Boa tarde, Kellin! O modelo está pronto.");
-  assert.equal(saudacaoCerta("O modelo está pronto.", new Date("2026-12-11T18:00:00Z")), "O modelo está pronto.");
+  // F1523 · saudação da hora em toda mensagem do Indicar; nome só do próprio cliente; não se repete no mesmo período
+  const h = new Date("2026-12-11T18:00:00Z"), ab = (t, cli = "ANA SILVA", ct = "", ms = []) => abrirIndicacao(t, cli, ct, ms, h);
+  assert.equal(ab("Bom dia, Ana! O modelo está pronto."), "Boa tarde, Ana. O modelo está pronto.");
+  assert.equal(ab("Bom dia, o Dr. Paulo solicitou o documento."), "Boa tarde, Ana. O Dr. Paulo solicitou o documento.");
+  assert.equal(ab("O Dr. Paulo solicitou o documento.", "ANA SILVA", "Filha Teste"), "Boa tarde. O Dr. Paulo solicitou o documento.");
+  assert.equal(ab("Dona Ana, o documento chegou."), "Boa tarde. Dona Ana, o documento chegou.");
+  const s = (texto, criado_em, status = "lida") => [{ direcao: "saida", texto, criado_em, status }];
+  assert.equal(ab("O modelo está pronto.", "Ana", "", s("Boa tarde, Ana!", "2026-12-11T17:00:00Z")), "O modelo está pronto.");
+  assert.ok(ab("X.", "Ana", "", s("Bom dia, Ana!", "2026-12-11T12:00:00Z")).startsWith("Boa tarde"), "outro período");
+  assert.ok(ab("X.", "Ana", "", s("Boa tarde, Ana!", "2026-12-10T17:00:00Z")).startsWith("Boa tarde"), "outro dia");
+  assert.ok(ab("X.", "Ana", "", s("Boa tarde, Ana!", "2026-12-11T17:00:00Z", "rascunho")).startsWith("Boa tarde"), "rascunho não conta");
+  assert.equal(advogadoDaIndicacao({ nome: "Amanda", cargo: "advogado" }, "paulo"), "a Dra. Amanda");
+  assert.equal(advogadoDaIndicacao({ nome: "Fulana", cargo: "recepcao" }, "marcos"), "o Dr. Marcos");
+  assert.equal(advogadoDaIndicacao({ nome: "Fulana", cargo: "recepcao" }, "Golpista"), "");
   const p = promptIndicar("Ana", [], "", "x");
   // F1265 · o horário de funcionamento saiu do Indicar (contradizia a indicação); fica o endereço, só quando a indicação não o traz
   assert.ok(!p.includes("das 7h às 17h") && p.includes("Rua Rui Barbosa, 663") && p.includes("400 caracteres"));

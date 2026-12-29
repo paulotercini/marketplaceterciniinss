@@ -6,10 +6,9 @@
 // atribuições — e junta protocolos, nups, blocos do recurso e marcadores.
 // Campo do destino preenchido à mão NUNCA é sobrescrito (só o vazio herda).
 //
-// O incorporado: se nasceu no CRM/PAT (sem tarefa no To Do), é removido; se
-// veio do To Do, vira casca encerrada — apagar faria a sincronização
-// recriá-lo do zero — e a tarefa dele PRECISA ser concluída no To Do,
-// senão a próxima sincronização reabre a casca.
+// O incorporado vira casca encerrada (F1496: também o nascido no CRM/PAT, que
+// antes era apagado e perdia o Desfazer); a do To Do não volta a abrir, porque
+// a marca "fundido" faz a sincronização mantê-la encerrada.
 function janelaFundir(destinoId){
   fecharJanela();
   const d=D.casoPorId.get(destinoId); if(!d) return;
@@ -46,9 +45,7 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
   await casoInteiro(a, d);   // F379
   if(!opts.quieto && !await confirmar(`Fundir "${tituloCaso(a)}" para dentro de "${tituloCaso(d)}"?\n\n`
     +`Todo o histórico passa para o destino. `
-    +(a.todo_task_id
-      ?"O caso incorporado fica como casca encerrada, e a sincronização do To Do não o reabre."
-      :"O caso incorporado (criado no CRM) será removido."))) return null;
+    +"O caso incorporado fica como casca encerrada, com Desfazer, e a sincronização do To Do não o reabre.")) return null;
   const falhas=[];
   const t=async(rotulo,f)=>{ try{ await f(); }catch(e){ falhas.push(rotulo); } };
   const registro = {de:a.id, para:d.id, fase:a.fase, ids:{}};
@@ -81,13 +78,16 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
   // atribuições: quem já está no destino não entra duas vezes
   const atrA=await api(`/rest/v1/atribuicoes?caso_id=eq.${absorvidoId}&select=colaborador_id`).catch(()=>[])||[];
   const atrD=new Set(D.atrDoCaso.get(destinoId)||[]);
+  const segD = new Set((D.seguidores||[]).filter(x=>x.caso_id===destinoId).map(x=>x.colaborador_id));
+  // F1551 · quem passou ao destino volta com o Desfazer: sem este registro, o caso reaberto ficava sem atribuído
+  registro.atr = atrA.map(r=>r.colaborador_id).filter(c=>!atrD.has(c));
+  registro.seg = (D.seguidores||[]).filter(x=>x.caso_id===absorvidoId && !segD.has(x.colaborador_id)).map(x=>x.colaborador_id);
   for(const r of atrA)
     if(!atrD.has(r.colaborador_id))   // F844 · quem já está no destino fica também na casca: nada se apaga
       await t("atribuição", ()=>api(`/rest/v1/atribuicoes?caso_id=eq.${absorvidoId}&colaborador_id=eq.${r.colaborador_id}`,
         {method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:destinoId})}));
 
   // F1425 · quem segue o caso incorporado passa a seguir o destino (o caso criado no CRM é apagado e levaria a lista junto)
-  const segD = new Set((D.seguidores||[]).filter(x=>x.caso_id===destinoId).map(x=>x.colaborador_id));
   for(const r of (D.seguidores||[]).filter(x=>x.caso_id===absorvidoId && !segD.has(x.colaborador_id)))
     await t("seguidor", ()=>api(`/rest/v1/caso_seguidores?caso_id=eq.${absorvidoId}&colaborador_id=eq.${r.colaborador_id}`,
       {method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:destinoId})}));
@@ -143,8 +143,8 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
     body:JSON.stringify({caso_id:destinoId, autor_id:eu.id,
       texto:`⇄ Fundido: "${tituloCaso(a)}" (${listaDe(a)!=="—"?listaDe(a):NOME_FASE[a.fase]||""}) foi incorporado a este caso — é a continuação do mesmo pedido.`})}).catch(()=>{});
 
-  // o incorporado: apagar (nasceu no CRM) ou virar casca encerrada (To Do)
-  if(a.todo_task_id){
+  // o incorporado vira casca encerrada, venha do To Do ou do CRM (F1496: apagar o do CRM tirava o Desfazer da fusão)
+  {
     // F220 · a marca "fundido" faz a sincronização manter a casca encerrada
     const agora=new Date().toISOString();
     const cs={fase:"encerrado", encerrado_em:agora, encerrado_por:eu.id,
@@ -157,24 +157,24 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
     await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({caso_id:a.id, autor_id:eu.id,
         texto:`⇄ Caso fundido com "${tituloCaso(d)}" — o histórico foi movido para lá. A sincronização mantém esta casca encerrada; a tarefa do To Do pode ser concluída quando convier.`})}).catch(()=>{});
-  }else{
-    await t("remover", ()=>api(`/rest/v1/casos?id=eq.${a.id}`,{method:"DELETE"}));
   }
 
   if(opts.quieto){
     Object.assign(d, corpo);
-    if(a.todo_task_id) Object.assign(a, {fase:"encerrado", encerrado_em:new Date().toISOString(), arquivados:{...(a.arquivados||{}), fundido:{para:d.id, por:eu.id}}});
+    Object.assign(a, {fase:"encerrado", encerrado_em:new Date().toISOString(), arquivados:{...(a.arquivados||{}), fundido:{para:d.id, por:eu.id}}});
     const foram = new Set(registro.ids.andamentos);
     for(const x of (D._andsFicha||[])) if(foram.has(x.id)) x.caso_id = d.id;
     for(const x of (D.anexos||[])) if(x.caso_id===a.id) x.caso_id = d.id;
-    return a.todo_task_id ? registro : null;
+    return registro;
   }
-  aviso(`⇄ Fundido em "${tituloCaso(d)}"${falhas.length?` (atenção: falhou em ${falhas.join(", ")})`:""}`);
   await carregar();
   montarSidebar(); casoSel=destinoId; abaAtiva=2;
-  await abrirFicha(d.cliente_id);
+  await abrirFicha(d.cliente_id, destinoId);
   if(_orgReabrir===d.cliente_id) organizarCasos(d.cliente_id);
-  return a.todo_task_id ? registro : null;
+  // F1549 · o Desfazer prometido na confirmação só existia no Histórico
+  avisoDesfazer(`Fundido em "${tituloCaso(d)}"${falhas.length?` (atenção: falhou em ${falhas.join(", ")})`:""}`, async ()=>{
+    await desfazerFusao(registro); await carregar(); montarSidebar(); casoSel = a.id; await abrirFicha(a.cliente_id, a.id); aviso("Fusão desfeita", false); });
+  return registro;
 }
 // F1425 · tabelas que a fusão também leva ao destino (com o id guardado para o Desfazer)
 const FUSAO_EXTRAS = ["analises_ia","caso_claude_msgs","djen_comunicacoes","andamentos_editados","andamentos_apagados"];
@@ -200,6 +200,8 @@ async function desfazerFusao(r){
   for(const [tab, ids] of Object.entries(r.ids))
     for(let i=0; i<ids.length; i+=80)
       await api(`/rest/v1/${tab}?id=in.(${ids.slice(i, i+80).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:r.de})}).catch(()=>{});
+  for(const [tab, cols] of [["atribuicoes", r.atr], ["caso_seguidores", r.seg]])
+    if((cols||[]).length) await api(`/rest/v1/${tab}?caso_id=eq.${r.para}&colaborador_id=in.(${cols.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:r.de})}).catch(()=>{});
   const a = D.casoPorId.get(r.de) || {};
   const arq = {...(a.arquivados||{})}; delete arq.fundido;
   await patchCaso(r.de, {fase:r.fase||"inss", encerrado_em:null, encerrado_por:null, arquivados:arq}).catch(()=>{});
@@ -465,7 +467,8 @@ async function moverNumero(tipo, d, deId, paraId, opts={}){
     if(!nbsDoCaso(para).some(n=>soDig(n)===d)){ if(!para.nb) cPara.nb = orig; else cPara.nbs = [...lista(para.nbs), orig]; }
   } else if(tipo==="prot"){
     cDe.protocolos = (de.protocolos||[]).filter(p=>soDig(p)!==d); delete mDe[`add:prot:${d}`];
-    cPara.protocolos = [...new Set([...(para.protocolos||[]), d])]; mPara[`add:prot:${d}`] = {de:deId, por:eu.id, em:agora};
+    cPara.protocolos = (para.protocolos||[]).filter(p=>soDig(p)!==d); cPara.protocolos.splice(opts.pos>=0 ? opts.pos : cPara.protocolos.length, 0, d);   // F1551 · o Desfazer devolve à posição de antes
+     mPara[`add:prot:${d}`] = {de:deId, por:eu.id, em:agora};
     // F374 · a tela do PAT do protocolo vai junto
     if(de.pat && de.pat[d]){ const {[d]:tela, ...resto} = de.pat; cDe.pat = resto; cPara.pat = {...(para.pat||{}), [d]: tela}; }
     ands = (D._andsFicha||[]).filter(a=>a.caso_id===deId && a.origem==="pat" && protDoAnd(de, a)===d);   // F1495 · o comentário do PAT sem o protocolo no origem_id também vai
@@ -492,7 +495,7 @@ async function moverNumero(tipo, d, deId, paraId, opts={}){
     if(tipo==="proc"){
       const p = processosDoCaso(de).find(x=>soDig(x.numero)===d);
       await salvarProcessos(deId, processosDoCaso(de).filter(x=>soDig(x.numero)!==d));
-      if(!processosDoCaso(para).some(x=>soDig(x.numero)===d)) await salvarProcessos(paraId, [...processosDoCaso(para), {...p, principal:false}]);
+      if(!processosDoCaso(para).some(x=>soDig(x.numero)===d)) { const ps = processosDoCaso(para).slice(); ps.splice(opts.pos>=0 ? opts.pos : ps.length, 0, {...p, principal:false}); await salvarProcessos(paraId, ps); }
     }
   }catch(e){ if(!opts.quieto) aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); return false; }
   // os andamentos do número vão com ele, e os documentos e as tarefas desses andamentos também;
@@ -1231,12 +1234,16 @@ async function levarAndamento(andId, paraId){
   catch(e){ return aviso("Não foi possível levar a anotação — o outro caso já tem este mesmo andamento?"); }
   await api(`/rest/v1/anexos?andamento_id=in.(${ids})`, mudar).catch(()=>{});
   await api(`/rest/v1/andamento_tarefas?andamento_id=in.(${ids})`, mudar).catch(()=>{});
-  await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:deId, autor_id:eu.id,
-    texto:`⇄ A anotação de ${fmtTS(a.criado_em)} foi levada ao caso "${tituloCaso(para)}".`})}).catch(()=>{});
+  const [reg] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({caso_id:deId, autor_id:eu.id,
+    texto:`⇄ A anotação de ${fmtTS(a.criado_em)} foi levada ao caso "${tituloCaso(para)}".`})}).catch(()=>[]) || [];
   for(const x of (D._andsFicha||[])) if(ids.split(",").includes(x.id)) x.caso_id = paraId;
   histRegistrar("anotacao", deId, "mover", {ids:ids.split(","), caso_id:deId}, {caso_id:paraId}, trechoAnot(a.texto));
-  aviso(`Anotação levada ao caso ${rotCurtoCaso(para)} ✔`, false);
   casoSel = paraId; await abrirFicha(para.cliente_id);
+  avisoDesfazer(`Anotação levada ao caso ${rotCurtoCaso(para)}`, async()=>{   // F1549
+    await gsLevarAnds(ids.split(","), deId);
+    if(reg) await api(`/rest/v1/andamentos?id=eq.${reg.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluir:true})});
+    histRegistrar("anotacao", deId, "mover", {ids:ids.split(","), caso_id:paraId}, {caso_id:deId}, trechoAnot(a.texto));
+    casoSel = deId; await abrirFicha(para.cliente_id); });
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -1270,7 +1277,7 @@ function proximosDoCaso(k){
   // F236 · a ordem ao INSS com prazo (a tutela de implantação, a liminar do MS) também é o próximo passo do benefício
   const ordI = ordemAoInss(k);
   if(ordI && ordI.data>=hj) out.push({data:ordI.data, txt: ordI.curto==="Conferir a implantação" ? `Conferir a implantação até ${fmtBarra(ordI.data)}` : `O INSS deve concluir a análise até ${fmtBarra(ordI.data)} (liminar)`});
-  if(k.exigencia_prazo) out.push({data:k.exigencia_prazo, txt:`Cumprir a exigência até ${fmtBarra(k.exigencia_prazo)}`});
+  if(exigAberta(k)) out.push({data:k.exigencia_prazo, txt:`Cumprir a exigência até ${fmtBarra(k.exigencia_prazo)}`});
   const per = (D.eventos||[]).filter(e=>e.caso_id===k.id && e.status!=="cancelada" && dataSP(e.data_hora)>=hj).sort((a,b)=>String(a.data_hora).localeCompare(String(b.data_hora)))[0];
   if(per) out.push({data:dataSP(per.data_hora), txt:`${per.tipo||"Perícia"} em ${fmtBarra(dataSP(per.data_hora))}`});
   return out.sort((a,b)=>(b.urgente?1:0)-(a.urgente?1:0) || String(a.data).localeCompare(String(b.data)));

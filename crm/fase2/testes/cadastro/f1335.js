@@ -66,7 +66,7 @@ const VISTAS = "agendaq whatsapp importante meudia planejado novidades config ac
     await ctx.close();
   }
   const K = 0.1073, ok = [], conf = (n, v) => ok.push([n, !!v]);
-  const ESC = { "zl-chip": h => h > 30 ? 14 : 10, "fchip": () => 12, "jn-tudo": () => 12, "chip-f": () => 12, "btn-rap": () => 14, "priv": () => 6 };
+  const ESC = { "zl-chip": h => h > 30 ? 14 : 10, "fchip": () => 12, "chip-f": () => 12, "btn-rap": () => 14, "priv": () => 6 };
   for (const [cl, p] of Object.entries(ESC)) {
     const xs = saida.filter(x => (x.sel || "").split(".").slice(1).includes(cl));
     conf(`texto na ponta de .${cl}: escrito + 0,1073 × altura (${xs.length} medidos)`, xs.length && xs.every(x => Math.abs(x.pr - p(x.h) - K * x.h) < 0.6 && Math.abs(x.pl - p(x.h) - K * x.h) < 0.6));

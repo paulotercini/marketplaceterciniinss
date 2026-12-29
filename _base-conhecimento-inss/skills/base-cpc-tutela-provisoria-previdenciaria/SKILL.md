@@ -1,6 +1,6 @@
 ---
 name: base-cpc-tutela-provisoria-previdenciaria
-description: "Tutela provisória (arts. 294 a 311 CPC) aplicada ao Direito Previdenciário, tutela de urgência antecipada e cautelar, tutela de evidência, estabilização do art. 304, requisitos pró-segurado, caráter alimentar e hipossuficiência. Use SEMPRE que mencionar tutela provisória, tutela de urgência, tutela antecipada, tutela cautelar, tutela de evidência, liminar previdenciária, implantação imediata, restabelecimento liminar, perigo de dano previdenciário, probabilidade do direito, reversibilidade, art. 294 CPC, art. 300 CPC, art. 303 CPC, art. 304 CPC, art. 311 CPC, estabilização de tutela, fumus boni iuris previdenciário, natureza alimentar, irreversibilidade benefício. Cruza com peticao-previdenciaria, revisao-peticao, precedentes-previdenciarios, base-cpc-fato-superveniente-art493 e mandado-seguranca-previdenciario."
+description: "Tutela provisória (arts. 294 a 311 CPC) aplicada ao Direito Previdenciário, tutela de urgência antecipada e cautelar, tutela de evidência, estabilização do art. 304, requisitos pró-segurado, caráter alimentar e hipossuficiência. Use SEMPRE que mencionar tutela provisória, tutela de urgência, tutela antecipada, tutela cautelar, tutela de evidência, liminar previdenciária, implantação imediata, restabelecimento liminar, perigo de dano previdenciário, probabilidade do direito, reversibilidade, art. 294 CPC, art. 300 CPC, art. 303 CPC, art. 304 CPC, art. 311 CPC, estabilização de tutela, fumus boni iuris previdenciário, natureza alimentar, irreversibilidade benefício."
 ---
 
 # Tutela Provisória no Direito Previdenciário
@@ -83,7 +83,7 @@ José Antonio Savaris, Direito Processual Previdenciário.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -98,4 +98,12 @@ Liminar em MS em `mandado-seguranca-previdenciario`. Cumprimento de tutela em `e
 
 ## Juízo de Catanduva (Onda 179)
 
-Nenhuma das 78 sentenças e decisões do juízo concedeu tutela de urgência. A implantação ocorre após o trânsito, pela CEAB-DJ e pelo PREVJUD. Quando o titular decidir pedir a tutela, o pedido traz fundamentação autônoma do perigo. Detalhe na skill `base-juizo-catanduva`.
+Nenhuma das 78 sentenças e decisões do juízo concedeu tutela de urgência. A implantação ocorre após o trânsito, pela CEAB-DJ e pelo PREVJUD. A tutela de urgência não entra em peça, e a liminar entra apenas no mandado de segurança (política em `peticao-previdenciaria`). No mandado de segurança, a liminar traz fundamentação autônoma do perigo. Detalhe na skill `base-juizo-catanduva`.
+
+**Skills relacionadas.** `precedentes-previdenciarios`, `revisao-peticao`.
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

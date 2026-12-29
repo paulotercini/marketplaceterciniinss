@@ -1,6 +1,6 @@
 ---
 name: base-especial-agentes-biologicos
-description: "Base de teses pró-segurado sobre agentes biológicos em aposentadoria especial. Use SEMPRE que mencionar agentes biológicos, saúde, enfermeiro, enfermagem, técnico enfermagem, auxiliar enfermagem, médico, cirurgião-dentista, odontologia, dentista, laboratório, hospital, UTI, UBS, SAMU, ambulância, socorrista, motorista SAMU, resgate, fisioterapeuta, fonoaudiólogo, farmácia hospitalar, limpeza hospitalar, lavanderia hospitalar, coleta de lixo infectante, necrópsia, necrotério, agente funerário, tuberculose, hepatite, HIV, Covid-19, vírus, bactéria, fungo, SARS-CoV-2, EPI biológico, Tema 211 TNU, Tema 205 TNU, Tema 1090 STJ, Tema 555 STF, Tema 383 TNU, Parecer Fundacentro Tema 383, NR-32, Anexo 14 NR-15, habitualidade biológica, exposição intermitente biológica. Inclui o catálogo de odontologia conferido em TRF3 e TRF4 (Onda 108), acionado por dentista contribuinte individual, PPP do próprio consultório, ácido fosfórico, orto-cresol, hidróxido de cálcio, auxiliar de consultório dentário, art. 64 Decreto 3.048, Tema 1291 STJ, Súmula 68 TNU, Pet 10.262 STJ, Portaria 450/2020 autodeclaração. CORREÇÃO, o Tema 1090 STJ não lista biológicos na tese literal, quem lista é o IRDR 15 TRF4. Traz enquadramento qualitativo, refutação da tese de exposição eventual e roteiro pró-segurado. NÃO use para ruído, químicos ou físicos. Cruza com base-tema383-tnu-fundacentro-epi-biologicos, auditoria-ppp, base-especial-epi e peticao-previdenciaria."
+description: "Teses sobre agentes biológicos em aposentadoria especial. Use SEMPRE que mencionar agentes biológicos, enfermeiro, técnico ou auxiliar de enfermagem, médico, dentista, odontologia, auxiliar de consultório dentário, fisioterapeuta, fonoaudiólogo, laboratório, hospital, UTI, UBS, SAMU, ambulância, socorrista, farmácia, limpeza ou lavanderia hospitalar, coleta de lixo, necrotério, agente funerário, tuberculose, hepatite, HIV, Covid-19, vírus, bactéria, fungo, EPI biológico, exposição intermitente, habitualidade, Temas 205, 211 e 383 TNU, Temas 1090 e 1291 STJ, Tema 555 STF, Súmula 68 TNU, IRDR 15 TRF4, Parecer Fundacentro, NR-32, Anexo 14 da NR-15, dentista contribuinte individual, PPP do próprio consultório, ácido fosfórico, orto-cresol, Portaria 450/2020. O Tema 1090 STJ não lista biológicos na tese literal, quem lista é o IRDR 15 TRF4. NÃO use para ruído, químicos ou físicos."
 ---
 
 # Base Temática. Agentes Biológicos em Aposentadoria Especial
@@ -66,7 +66,9 @@ Frederico Amado, em Direito Previdenciário, sustenta que o Anexo 14 da NR-15 tr
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+
+**Ferramentas do `iurisprudencia` para esta skill (Onda 227).** `enquadramento_tempo_especial_inss` traz o item do decreto pela data da atividade, com a redação daquele dia; `validade_ca_epi_mte` diz, dia a dia, se o CA do EPI anotado no PPP estava válido; `ocupacao_cbo` e `agentes_nocivos_cbo` indicam os agentes que a ocupação sugere e a categoria profissional até 28/04/1995; `localizar_prova_emprestada_djen` acha, pela empresa e pelo cargo, processos em que o LTCAT, o PPP ou a perícia dela já foram discutidos, com `TJSP` em `tribunais_estaduais`. CA vencido não prova sozinho a ineficácia do EPI, e indício de agente não prova a exposição. Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
 
 ## Integração com outras skills
 
@@ -91,6 +93,20 @@ O servente de limpeza, higienização, copa ou lavanderia hospitalar tem a espec
 
 A prova decisiva é a profissiografia do campo 14.2 do PPP, que descreve banheiros, quartos, camas, roupas e lixo, com o registro do agente biológico no campo 15.3. PPP com profissiografia genérica gera pedido de retificação pela `retificacao-ppp`, porque o próprio voto ressalva que o simples exercício em hospital não basta.
 
+## Perícia técnica (Onda 226)
+
+As duas improcedências do escritório em tempo especial na Vara de Catanduva, em 12 meses, foram de agente biológico e sem perícia. Em uma, o juízo admitiu o contato e negou a gravidade do risco. Agente biológico impugnado exige pedido de perícia na inicial, com quesito sobre o risco superior ao da população em geral, e não admite concordância com o julgamento antecipado. Procedimento em `base-cpc-prova-pericial-arts464-480/references/PERICIA-TECNICA-TEMPO-ESPECIAL.md`.
+
 ## Juízo de Catanduva (Onda 179)
 
 Depois de 05/03/1997, o juízo exige contato direto e habitual com pacientes portadores de doenças infectocontagiosas ou com material contaminado e "acentuado risco de contaminação". Atividade de apoio foi recusada, e o EPI anotado como eficaz afastou o agente. A peça ataca o EPI, com prova, na inicial (Tema 1090/STJ [NÃO CONFIRMADO]). Blocos literais em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 3. A exigência de contato direto com paciente infectado contraria o PUIL 5001532-42.2024.4.04.7110/RS da TNU (Onda 197), e no JEF de Catanduva o recurso inominado e o pedido de uniformização a enfrentam com esse paradigma.
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+
+## Posição de cada instância (tabela do caso)
+
+Em todo caso com período especial, entregue ao titular a tabela com a posição do INSS, do CRPS, de Catanduva, das Turmas Recursais, da TNU, STJ e STF e do TRF3 sobre cada período e agente. O roteiro e o programa que a monta a partir da matriz estão em `auditoria-ppp/references/TABELA-DO-CASO.md`. A tabela é interna e não entra na peça.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

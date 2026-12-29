@@ -1,0 +1,43 @@
+// F1541 · lembretes da ficha: a exigência do pedido já decidido e o recurso/MS de quem escolheu outra via saem
+const { chromium } = require("playwright");
+const http = require("http"), fs = require("fs"), path = require("path");
+const { FIX, SESSAO, CLI_CHEIO } = require("./fixturas");
+const SUPA = "https://ficticio.supabase.co", K = FIX.casos[0].id;
+const dia = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString("sv", { timeZone: "America/Sao_Paulo" }); };
+Object.assign(FIX.casos[0], { fase: "inss", beneficio: "Aposentadoria por tempo de contribuição", especie: "B42", decisao_em: dia(-7), resultado: null,
+  situacao_inss: "Concluído", exigencia_prazo: dia(15), exigencia_descricao: "NR: envio de documentos · prazo estimado: 30 dias" });
+(async () => {
+  const s = http.createServer((q, r) => { const a = path.join(__dirname, q.url === "/" ? "app.html" : q.url.split("?")[0]);
+    if (!fs.existsSync(a)) { r.writeHead(404); return r.end("no"); } r.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); r.end(fs.readFileSync(a)); }).listen(0, "127.0.0.1");
+  await new Promise(r => s.on("listening", r));
+  const nav = await chromium.launch(); const ctx = await nav.newContext({ viewport: { width: 1280, height: 900 } });
+  const ok = []; const conf = (t, v, x) => ok.push([t, !!v, x]); const erros = [];
+  await ctx.addInitScript(([u, ss]) => { localStorage.setItem("crm_cfg", JSON.stringify({ url: u, key: "a".repeat(60) })); localStorage.setItem("crm_sessao", JSON.stringify(ss)); localStorage.setItem("crm_tema", "v10"); }, [SUPA, SESSAO]);
+  await ctx.route(SUPA + "/**", rota => { const q = rota.request(), u = q.url();
+    if (/\/auth\/v1\//.test(u)) return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(SESSAO) });
+    if (q.method() !== "GET") return rota.fulfill({ status: 204, body: "" });
+    const t = (u.match(/\/rest\/v1\/([a-z_]+)/) || [])[1];
+    return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(FIX[t] || []) }); });
+  const p = await ctx.newPage(); p.on("pageerror", e => erros.push(e.message));
+  await p.goto("http://127.0.0.1:" + s.address().port + "/"); await p.waitForTimeout(2500);
+  const ev = (f, x) => p.evaluate(([f, k, x]) => { const c = D.casoPorId.get(k); if (x) Object.assign(c, x); return eval(f)(c); }, [f, K, x]);
+  const notas = ns => p.evaluate(([k, ns]) => { _notasCaso.set(k, ns); }, [K, ns]);
+  await notas([]);
+  conf("exigência do pedido decidido (PAT Concluído) não é prazo aberto", await ev("exigenciaSuperada") === true);
+  conf("com o PAT ainda em exigência, a exigência continua", await ev("exigenciaSuperada", { situacao_inss: "Em exigência" }) === false);
+  conf("sem decisão, a exigência continua", await ev("exigenciaSuperada", { situacao_inss: "Concluído", decisao_em: null }) === false);
+  await ev("k=>1", { decisao_em: dia(-7) });
+  conf("sem nada anotado, o recurso e o MS continuam", !!(await ev("recorrerAte")) && !!(await ev("msAte")));
+  await notas([{ id: "n1", caso_id: K, criado_em: dia(-1) + "T10:00:00", texto: "Não irei fazer recurso, pois fiz MS.", origem: "app" }]);
+  conf("anotado que não recorre: recurso e MS saem", (await ev("recorrerAte")) === null && (await ev("msAte")) === null);
+  await notas([{ id: "n2", caso_id: K, criado_em: dia(-1) + "T10:00:00", texto: "PJe (1º grau): Distribuído por sorteio — MSCiv", origem: "pje" }]);
+  conf("ação distribuída depois da decisão: recurso e MS saem", (await ev("recorrerAte")) === null && (await ev("msAte")) === null);
+  await notas([{ id: "n3", caso_id: K, criado_em: dia(-30) + "T10:00:00", texto: "PJe (1º grau): Distribuído por sorteio", origem: "pje" }]);
+  conf("distribuição anterior à decisão não tira o recurso", !!(await ev("recorrerAte")));
+  await notas([]);
+  const lin = await p.evaluate(k => { abrirFicha(D.casoPorId.get(k).cliente_id); return 1; }, K).catch(() => 0);
+  conf("sem erro de página", !erros.length, erros);
+  ok.forEach(([t, v, x]) => console.log((v ? "PASSOU  " : "FALHOU  ") + t + (v || x === undefined ? "" : "  → " + JSON.stringify(x))));
+  console.log("\n" + ok.filter(x => x[1]).length + "/" + ok.length + " passaram");
+  await nav.close(); s.close(); process.exit(ok.every(x => x[1]) ? 0 : 1);
+})();

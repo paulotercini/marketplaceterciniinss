@@ -2595,6 +2595,14 @@ Sem a data do pedido, o quadro diz "falta a data do pedido", em vez de contar da
 - To Do: a sincronização regravava a tarefa pessoal a cada rodada e desfazia o que se fazia no CRM. O gatilho `a_do_todo` compara com a leitura anterior (`todo_lido`): vence apenas o campo que mudou no To Do. O nome da lista saiu do título (migrar.py). O CRM não escreve de volta no To Do.
 - Menu do titular: "Tarefas" voltou a ser "Minhas Tarefas". Testes: f1484.js, colab_f1484.sql, test_tarefas_pessoais.py.
 
+**F1496** (26/12/2026) · v17.08 · Casos sem tarefa no To Do: tela de decisão e três correções na origem (Paulo, 26.12, card "Aprovar tela e correções")
+- Levantamento (26.12, só leitura): 149 clientes com dois ou mais casos abertos; 77 casos sem tarefa no To Do (38 pré-casos, 24 do INSS criados pela importação do PAT, 15 judiciais criados pela importação do PJe e do eproc).
+- Tela (61-semtodo.js, menu da conta, administrador): o caso aberto sem tarefa de cliente com outro caso aberto, ou cujo To Do já foi concluído, com a ação sugerida (fundir no caso que repete o benefício ou o número; encerrar o pré-caso que virou caso e o caso concluído no INSS ou com resultado; criar no To Do). Encerrar fica desligado com prazo, tarefa aberta, perícia ou audiência marcada, honorário em aberto ou processo judicial sem resultado.
+- Fundir: o caso nascido no CRM era apagado na fusão e perdia o Desfazer. Agora vira casca encerrada, como o do To Do (35-casos.js).
+- Criar no To Do: grava `casos.criar_todo` (migração f1496); o escrever_todo.py (criar_pedidos, também no modo estreito) cria a tarefa na lista da fase com "Nome #CPF" e a marca "CRM · caso", e limpa o pedido. Desfazer e "Aguardando o To Do" cancelam antes da rodada.
+- PAT: casosParecidos passa a considerar o caso aberto do mesmo benefício em outra fase; o protocolo vai a "confira antes", e não a caso novo (02-portais.js e robo-pat/importar.js).
+- Gerar do pré-caso encerra o outro pré-caso do mesmo benefício, com o motivo "Virou caso" (39-casos.js).
+- Testes: f1496.js, importar.test.js (F1496), test_crm_fase2.py (criar_pedidos).
 **F1486** (26/12/2026) · v17.06 · Listas: uma regra de data e de vencida para todas, a do Planejado (Paulo, 25.12: "o crm indica tarefas vencidas que não seguem as datas do to do"; os vencidos da lista INSS não constavam no Planejado)
 - Causa: a linha das listas (agendaPorCaso, 01-prazos.js) tomava o primeiro item da agenda do caso, inclusive mora do INSS (DER + dias), exigência e prazo do recurso, com a data vermelha; o Planejado aceita só vencidaDoTodo. E a tarefa de retorno do CRM (andamento_tarefas, título nulo), que cobre o "Concluir em" (F1331), ficava fora do Planejado.
 - Regra (06-prazos.js, vencidaDoTodo): na transição, a data da linha em toda lista é o item mais cedo que o Planejado mostra; a tarefa de retorno conta como data do To Do; o "Concluir em" no dia da exigência ou do recurso também. Exigência, recurso, mandado de segurança e prazo fatal fora do To Do ficam escritos na linha ("Exigência venceu em 18/11"), sem aparência de vencido (avisoPorCaso). Mora do INSS não aparece como data.
@@ -2614,9 +2622,294 @@ Pedido do Paulo: os cartões do e-SAJ de um cliente estavam no caso de isenção
 - moverNumero do protocolo passa a levar o comentário do PAT sem o protocolo no origem_id (protDoAnd, F1451).
 - Prova: `testes/cadastro/f1495.js` (8 itens).
 **F1494** (26/12/2026) · v17.03 · Dar seguimento no padrão do Anotar e Fase atual que troca de lista (Paulo, 26.12)
+
+**F1494** (26/12/2026) · v17.07 · Dar seguimento no padrão do Anotar e Fase atual que troca de lista (Paulo, 26.12)
 - Janela Dar seguimento (Novidades e movimentos): linha Lista com as dez listas e a atual marcada ("atual"); escolher outra move o caso ao Registrar, pela mesma gravação do Mover (`gravarMover`, `mover_para` + fase; a ponte leva ao To Do). Trocar apenas a lista, sem anotação, também registra.
 - Lembrar em: Hoje, Amanhã (`pclTfDias`) e o calendário do mês (`miniCal`) sempre à vista; julgamento e perícia mantêm dia seguinte, véspera e 3 dias úteis antes. Só a pessoa: lembrar hoje (amanhã depois das 20h), como o Anotar. Enter registra.
 - Prazo fatal como no Anotar (F1427): botão que marca a data escolhida; carimbo ⏰ [PRAZO], tarefa de natureza fatal e `marcarTarefaComPrazo`. Saíram o campo de data fatal, o catálogo e o "intimado em"; a data sugerida pelo movimento (tribunal, texto ou catálogo contado em silêncio) vem marcada como Prazo fatal.
 - Fase atual do cartão do caso vira botão (`menuLista`) com as listas na ordem pedida: Escritório, INSS, Conselho de Recursos, Judicial, Marcos, Aposentadorias Futuras, Petições Iniciais, Contribuições, Pagamentos, Tarefas com Prazo. Contribuições não é lista do To Do: o caso vai a Aposentadorias Futuras e, sem plano, abre o plano de pagamento. Ir a Tarefas com Prazo guarda `ronda.prazo_de` (a lista de volta), sem mexer no prazo fatal nem nas anotações.
 - Dica (`#dica`) escondida volta a 0,0: não causa rolagem lateral ao estreitar a tela.
 - Testes: f1494 (novo, computador e celular); novidades, prazo159 e f190 passaram ao botão Prazo fatal; f1476 isenta a Fase atual (selo de 20 px).
+**F1487** (26/12/2026) · v17.08 · Datas exatas na linha do tempo do caso, com o documento (Paulo, 26.12)
+- Cada marco traz a data escrita e, sublinhada, abre o documento em nova aba: DER, perícias e conclusão no INSS; acórdãos e embargos da Junta e da Câmara; ajuizamento, perícias, sentença, acórdão, embargos, decisão monocrática e trânsito; início, sentença, acórdão e trânsito do cumprimento; RPV ou precatório; primeiro e último honorário recebido.
+- `marcosDoCaso` (28-casos.js) usa apenas a data que a fonte traz: PAT, e-Recursos, movimento do tribunal, DataJud, laudo e agenda. Fora: publicação, juntada, intimação, dia da coleta, dia de conferir o resultado, RPV do perito, sessão que julgou os embargos e perícia de pedido anterior. Sem fonte, o marco não aparece.
+- `atoDoTribunal` lê a redação do PJe, do e-SAJ, do eproc e do DataJud. Mais de uma ação no caso: o quadro diz o número do processo.
+- Computador: rótulos sobre a linha, com fio até o ponto, nos mesmos 76 px (`<ltc-datas>`, `ltcArruma`); sem largura, saem primeiro perícias e embargos, que voltam ao clicar na fase ou passar o cursor. Celular: fita de 36 px sob a linha, com todas as datas.
+- `concessaoDoCaso` deixa de ler a RPV da perícia médica como requisição do cliente.
+- Letra de 12px; quando as datas não cabem, 10px, exceção ordenada pelo Paulo e anotada em f834.
+- Testes: f1487 (novo, 19 itens); f1466 lê os rótulos novos.
+**F1497** (26/12/2026) · v17.10 · Botões Escritório e Tudo saem da linha do tempo no computador (Paulo, 26.12: "Isso pode tirar", "isso também pode tirar")
+- A linha ocupa a largura dos botões. O clique na fase abre os andamentos dela, e o segundo clique volta às anotações do Escritório; a dica da fase aberta diz isso.
+- O Caso Completo deixa de ter botão no computador e segue no celular (Tudo) e no tema clássico. Preferência guardada em "tudo" abre no Escritório.
+- Testes: f1466, f236-final-docs, harmonia138 e linha102 (este para na linha 137 também na main).
+**F1498** (26/12/2026) · v17.10 · Perícia do INSS deixa de constar como judicial na linha do tempo (Paulo, 26.12: "Está interpretando as perícias administrativas como perícias judicial")
+- Causa: toda perícia da agenda posterior ao ajuizamento era dada por judicial. `origemDaPericia` (01-prazos.js) passa a exigir prova, nesta ordem: PAT, texto da agenda, nota que a marcou, movimento do tribunal e notas vizinhas. Sem prova, o ponto fica cinza e o quadro diz "Não consta se é do INSS ou judicial". A etapa do caso usa a mesma regra.
+- `numPrincipal` (32-ficha.js): a ação marcada como Principal na ficha prevalece sobre o campo `processo`, e ajuizamento e trânsito deixam de vir da outra ação.
+- Testes: f1487 (4 itens novos).
+
+**F1499** (26/12/2026) · v17.11 · O "hoje" da linha do tempo informa o que se aguarda (Paulo, 26.12: "O botão hoje consegue demonstrar o próximo passo que se aguarda?", "também pode vir das anotações do escritório", "somente ao passar o mouse em cima")
+- `aguardaDoCaso` (01-prazos.js): perícia ou sessão futura (agenda ou anotação); depois, o registro mais novo entre o ato oficial da fase (`fatosDaEtapa`) e a anotação "aguardar ..." de até 180 dias (`aguardaDaNota`, lista fechada de objetos); no INSS, o benefício ativo com a DCB. Sem prova, ou com nota posterior que desfaz a espera, não há frase.
+- `ltcHoje` (28-casos.js): aparece no quadro da linha, com data e fonte, só com o cursor sobre o alfinete ou a palavra "hoje"; no celular, com o toque. Altura igual.
+- Etapa do caso: o dossiê do INSS juntado com o tipo "Laudo Pericial", o laudo dentro do cumprimento e "Recebidos os autos" no dia do ajuizamento deixam de contar como laudo do perito e como recurso.
+- Conferido em 85 casos reais. Testes: f1487 (8 itens novos).
+
+**F1500** (26/12/2026) · v17.12 · A linha do tempo reconhece o acordo com o INSS e não repete a etapa atrasada (Paulo, 26.12: "Aparece que a perícia foi realizada, mas nos andamentos do processo já consta petição de acordo do INSS, petição nossa aceitando o acordo e o processo foi para conclusão")
+- Causa: a dica da fase atual lia `casos.etapa`, atrasada. Em `ltcPista` (28-casos.js), diz o mesmo que o "hoje"; sem frase e com a etapa desmentida, diz apenas a fase.
+- `acordoDoCaso` (01-prazos.js): proposta a responder, aguarda a homologação, conclusos para homologação e aguarda a implantação. O aceite vem do nome do anexo, da anotação ou da petição seguida de conclusão; recusa anotada mantém a sentença.
+- "Aceitei o acordo ... verificar se implantou" não dispensa a homologação quando os andamentos ainda não a registram.
+- Conferido em 93 casos reais. Testes: f1487 (2 itens novos).
+
+## F1501 · Ficha: selo "Cliente ativo · N casos" conta como o menu Casos (26.12.2026, v17.13)
+Pedido do Paulo (26.12): o selo dizia 2 casos, e o menu Casos listava um. O segundo era o caso em Pagamentos (fase "pagamento"), que `processosDe()` já tira do menu, da aba Casos (N) e da grade do celular. O selo passa a contar `processosDe(ativosCli)`; o caso em Pagamentos mantém o cliente ativo e, sozinho, aparece como "honorários em recebimento". 55 clientes têm caso em Pagamentos. Teste: `testes/cadastro/f1501.js`.
+
+
+## Revisão semanal do CLAUDE.md (26.12.2026): texto integral movido
+
+### Regra primordial da redação
+
+**Três pilares, em todo texto do escritório: demonstrar o direito, escrever em português correto e convencer** (titular, 26/12/2026).
+
+O texto do escritório, peça, parecer ou resposta, passa pelo **teste da função argumentativa** antes da entrega. Para cada parágrafo, pergunta-se o que a argumentação perderia se ele fosse excluído. Se a resposta for nada, o parágrafo sai.
+
+Antes de melhorar a redação, identifica-se a função de cada parágrafo e marcam-se os que podem sair sem prejuízo à tese. Depois, confere-se se a exclusão preserva os fatos, as provas, os fundamentos e os requisitos jurídicos. Seis vícios saem sempre:
+
+1. **Adjetivo no lugar da prova** ("cristalinamente demonstrado", "flagrante ilegalidade"). Apresenta-se o elemento que demonstra, e o adjetivo sai.
+2. **Parágrafo genérico** que explica instituto jurídico e serviria a qualquer petição. Explica-se qual conduta do INSS violou a norma no caso concreto.
+3. **Repetição disfarçada de aprofundamento**, que reescreve a mesma conclusão com outras palavras.
+4. **Conclusão sem demonstração**, que afirma o direito comprovado sem indicar a prova, o dado e o fato do caso.
+5. **Antecipação de defesa não levantada** ("nem se diga que", "não se alegue que", "poder-se-ia objetar"), que refuta argumento ausente da contestação, do recurso e da decisão e entrega à parte contrária a matéria de defesa. A fragilidade se resolve pela prova e pelo fundamento positivo, sem nomear a objeção.
+6. **Densidade**, com data, ID, artigo e transcrição que não mudam a decisão. O ID aparece uma vez por ponto, e na dúvida o elemento sai da peça e fica no mapa.
+
+O teste não autoriza retirar o fato, a prova, o requisito e a conta do ponto controvertido.
+
+**A redação de peça segue um manual único**, que prevalece em conflito: `_base-conhecimento-inss/skills/peticao-previdenciaria/references/ESTILO-MODELO.md`. Regra nova de redação altera esse arquivo e nunca cria outra skill. A estratégia (quem decide, onde está a dúvida e qual fundamento abre) se define antes, pela skill `convencimento-juridico`, que não contém regra de redação. Chat, parecer e relatório seguem `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`. Todo texto em português, resposta de chat incluída, atende à skill `revisao-gramatical`, em conferência silenciosa.
+
+### Modo i-have-adhd
+
+Sempre ativo, em toda resposta:
+
+1. Abrir pela próxima ação: comando, caminho, documento ou providência.
+2. Numerar o trabalho de mais de um passo, uma ação por passo.
+3. Fechar com uma única providência concreta, possível em até dois minutos.
+4. Concluir o assunto atual antes de abrir outro.
+5. Informar a cada resposta em que etapa o trabalho está.
+6. Estimar tempo em unidade concreta, nunca "um pouco".
+7. Mostrar o que passou a funcionar ou ficou pronto.
+8. Erro: dizer onde, a causa e a correção, sem dramatizar.
+9. Até 5 itens por lista, o mais relevante primeiro, sem omitir o que for necessário.
+10. Sem preâmbulo, sem resumo final, sem fecho.
+
+Exceções: explicar por inteiro quando o titular pedir explicação; confirmar antes de ação destrutiva; após três tentativas falhas, apontar a premissa duvidosa; pergunta curta se o pedido for ambíguo. "Modo normal" desliga até o fim da conversa.
+- Merge do CRM: prova que falha na rodada paralela roda de novo sozinha e, se passar, fica como instável (movido do CLAUDE.md em 26.12.2026).
+
+**F1502** (26/12/2026) · v17.14 · Ficha: linha do tempo corrigida depois do teste com 10 clientes
+- Pedido do Paulo (26.12, 13h28): "Faça testes com 10 clientes para ver se está correto". Dez casos sorteados, de fases diferentes, comparados com os andamentos e documentos.
+- CRPS: sem a coleta do e-SISREC, os acórdãos e o julgamento vêm dos comentários do PAT "Atualização e-SISREC" (`crpsDoCaso`, só leitura). O "Requerimento protocolado - Tarefa" depois da primeira decisão deixa de ser chamado de recurso ordinário.
+- Cumprimento extinto: o trânsito posterior à RPV não abre mais a espera pela implantação; o hoje diz "Cumprimento de sentença encerrado". "Requisição de pagamento de pequeno valor paga" passa a ser lida como RPV paga.
+- Dossiê do INSS juntado como "Laudo Pericial" é reconhecido também pelos nomes dos arquivos guardados.
+- Mandado de segurança: aguarda a liminar e, decidida, a sentença; sem citação nem perícia.
+- INSS: a perícia agendada no PAT entra na linha, e a remarcada substitui a anterior; avaliação social de pedido de outro advogado sai. A anotação de decisão anterior à DER não vale para o pedido.
+- A fase com etapa marcada à mão mostra a data do ato, e não a do clique, quando há fonte oficial. "Classe retificada" não é ato de recurso.
+- Teste: f1487.js (38).
+
+**F1503** (26/12/2026) · v17.15 · Ficha: linha do tempo conferida em 18 rodadas de 10 clientes
+- Pedido do Paulo (26.12, 13h52): "Vá testando de 10 em 10 até que o acerto seja maior que 8 e faça as correções a cada rodada". Acertos antes da correção: 3, 0, 3, 5, 3, 7, 4, 3, 4, 10, 7, 8, 5, 8, 6, 8, 8 e 9.
+- Hoje no INSS: benefício solicitado sem protocolo no PAT, perícia a agendar, resposta do colega na mesma nota, "em análise", cessação escrita na nota, benefício ainda não implantado, resultado lido do despacho quando a tela diz apenas "Concluído".
+- Hoje no CRPS: distribuição ao relator, retirada de pauta, diligência devolvida, decisão monocrática, acórdão da Junta anulado pela Câmara, embargos e recurso especial da nota.
+- Hoje no Judicial: conclusos para despacho ou decisão, sessão adiada, processo suspenso por Tema, embargos e agravo pendentes, segurança concedida, sentença anulada, cumprimento em curso, autos arquivados.
+- Datas: a perícia escrita na nota e ausente da agenda entra; saem a data trocada, a de pedido anterior e a do INSS posterior à ação na espécie sem incapacidade. O trânsito segue o dia escrito na certidão ou o movimento mais antigo. A prorrogação não substitui a primeira concessão. O ajuizamento de ação de outro pedido não entra na fase do INSS.
+- Sem prova, sem frase: o dado que falta no cadastro continua sem ser presumido.
+- Teste: f1487.js (56), com 18 casos fictícios, um por redação lida errado.
+
+**F1504** (26/12/2026) · Sincronização: a fusão de casos não repete mais as anotações do To Do
+- Causa: a tarefa do caso fundido segue aberta no To Do. A sincronização calculava o identificador da anotação pelo caso de destino, não reconhecia a linha que a fusão já tinha levado e a gravava de novo.
+- Correção em migrar.py: a anotação com data até o dia da fusão mantém o identificador do caso de origem; a posterior usa o do destino.
+- As repetidas de fusões anteriores permanecem no banco: a mudança impede apenas as novas.
+- Teste: test_fusao_nao_repete_anotacao_do_todo (test_crm_fase2.py).
+
+## F1505 · Ficha: carta de retificação do PPP e procuração para PPP e LTCAT no gerador de documentos (etapa 1) (27.12.2026, v17.17)
+- Pedido do Paulo (27.12): na área dos documentos que o cliente assina, a solicitação de retificação do PPP com entrega do LTCAT e a procuração específica, pelos modelos Word do escritório.
+- Duas abas novas no gerador (62-ficha.js): campos da empresa e do vínculo, e os oito pontos do PPP com o pedido "conforme o laudo"; tudo grava em clientes.campos.ppp, com Desfazer.
+- A folha não sai com lacuna: Imprimir, Guardar e WhatsApp listam o que falta antes de gerar. Os pontos marcados saem em tabela; a metodologia do ruído entra apenas com ponto de ruído; as seções se numeram pelo que entra.
+- Qualificação sem RG (F23), embora o modelo Word o traga. O e-mail do escritório na carta vem de advogados_dados.EMAIL_ESCRITORIO; sem ele, a resposta vai ao endereço do rodapé.
+- A empresa vem do CNIS carregado (pedido do Paulo, 27.12, 14h33): a lista mostra os vínculos de empregado com CNPJ, os de exposição informada (IEAN) primeiro, e a escolha preenche razão social, CNPJ, admissão e saída. Sem data de fim, "até hoje" apenas com remuneração nos últimos 3 meses; sem ela, a saída fica em branco, com aviso para conferir na CTPS. Sem CNIS, preenche-se à mão.
+- Teste: f1505.js (14).
+## F1508 · Geral: ícone no lugar do emoji no menu lateral e no Calendário (27.12.2026, v17.16)
+- Pedido do Paulo ("ícones", 27.12), a partir do vídeo dos 11 indícios de sistema feito por IA: emoji no lugar de ícone faz o leitor de tela ler o nome do desenho.
+- Menu lateral: Contatos, Marcos, Pagamentos, Manuais, Checagem manual, Tabela, Portais e Movidos no CRM ganham SVG em SVG_MENU (01-prazos.js); o rótulo com emoji segue como fonte de verdade.
+- Calendário: a legenda e os itens trocam o emoji do tipo por SVG calado ao leitor (icCal, 11-whatsapp.js); a cor do tipo segue.
+- Fora do escopo, por decisão do Paulo: os demais rótulos com emoji do CRM.
+- Teste: testes/cadastro/f1508.js.
+
+## F1509 · Ficha: empresas e canais de contato para a retificação do PPP (etapa 2) (27.12.2026, v17.19)
+- Pedido do Paulo (27.12), etapa 2 da retificação do PPP. Tabelas ppp_empresas (razão social, CNPJ ou raiz, endereço, situação, sucessora ou administrador judicial), ppp_canais (tipo, contato, documentos exigidos, data da última confirmação, situação) e ppp_pedidos (caso, empresa, vícios, envio, prova, cobrança, resposta e desfecho), todas com so_colaborador_ativo.
+- No gerador, a empresa do vínculo se acha pela raiz do CNPJ (vale para as filiais) e, sem CNPJ no cadastro, pela primeira palavra da razão social. Mostra os canais, o que a empresa exige e o inválido por último; Confirmado hoje, Inválido, Adicionar canal, situação e sucessora gravam com Desfazer. Empresa sem cadastro: Cadastrar empresa.
+- Endereço e e-mail vazios da carta vêm do cadastro da empresa (o e-mail é o primeiro canal de e-mail não inválido). Empresa falida, sucedida ou encerrada mostra a quem vai o pedido.
+- Os contatos reais entram só no banco, por SQL, nunca no repositório público. ppp_pedidos recebe o registro do envio na etapa 3.
+- Teste: f1505.js (21).
+## F1511 · Ficha: conferência do PPP, envio com prova, cobranças e desfecho da retificação (etapa 3) (28.12.2026, v17.21)
+- Pedido do Paulo (27.12), etapa 3 da retificação do PPP. Conferência automática do PPP do dossiê da mesma empresa (raiz do CNPJ): ruído sem NEN depois de 01/01/2004, seção 16 vazia depois de 13/10/1996 ou com ruído, e períodos IEAN do CNIS sem fator de risco (lacunasPpp). Cada achado tem Marcar, que grava o ponto com o "como está" e o pedido conforme o laudo. Sem PPP no dossiê, nada se aponta. CNIS com empresa falida pede marcar a situação.
+- E-mail com botões Copiar destinatário, assunto e texto (texto do Paulo). O CRM não envia e não monta link de e-mail.
+- Envio do pedido: forma (e-mail, entrega em mãos, AR, cartório, administrador judicial; falida começa no administrador), data e prova obrigatória. Registrar grava ppp_pedidos (resposta em 30 dias), uma anotação no caso e as tarefas de 10 e 30 dias para os atribuídos do caso, pelo mesmo caminho do Anotar; o canal usado passa a confirmado. Desfazer apaga tudo.
+- Cartão Retificação do PPP no caso (tempo especial, PPP no dossiê, vínculo IEAN ou pedido registrado): Pedir abre a carta; a linha do pedido mostra envio e resposta, Recebido, Respondido, Recusado, Sem resposta e o desfecho (PPP corrigido: Tema 1124/STJ; sem laudo: manter a declaração; recusa ou silêncio: Justiça do Trabalho, Tema 132/TST). Caso de tempo especial com PPP com vício e sem pedido mostra o aviso antes da ação.
+- Contatos das empresas carregados no banco em 28.12 (13 empresas, 20 canais), fora do repositório.
+- Teste: f1511.js (17).
+**F1510** (27/12/2026) · v17.18 · Listas: o filtro por pessoa segue o dono do que a linha cobra (Paulo, 27.12: "Eu altero a atribuição e deveria sumir da tela para mim, pois está com o filtro de aparecer somente as minhas")
+- Causa: o caso continuava atribuído ao Paulo e ao Marcos (atribuicoes) e o filtro usava ehDoColab (atribuição do caso ou tarefa aberta). A linha, porém, mostrava a tarefa aberta, só do Marcos, porque a tarefa cobre o "Concluir em" (F1331).
+- Regra nova (ehDaListaDe, 01-prazos.js): com item na agenda, o caso é de quem o item cobra (dono nulo = de todos); sem item, vale a F236. Aplicada ao filtro por pessoa de todas as listas de casos (04-portais.js), no computador e no celular. WhatsApp e Novidades seguem a ehDoColab.
+- Teste: f1510.js.
+
+## F1515 · Geral: barra do celular igual para todos, com a Agenda (28.12.2026, v17.20)
+- Pedido do Paulo ("Coloque o botão da agenda", 27.12; cartão "Todos iguais a mim", 28.12): a barra de baixo do celular passa a Agenda, Meu Dia, WhatsApp e Listas para todos, administrador e colaboradores de qualquer nível.
+- Os níveis 0 a 2 perdem Clientes e Buscar da barra (seguem nas Listas e no campo do alto); o nível 0 ganha o WhatsApp na barra. Nenhuma outra permissão mudou.
+- Teste: testes/cadastro/f1515.js.
+
+## F1517 · Ficha: senha do Meu INSS à vista, um clique nela copia (28.12.2026, v17.22)
+- Pedido do Paulo (28.12): "Quero que a senha do MEUINSS já apareça e que só de clicar em cima possa copiar". No painel lateral a senha aparece ao abrir, sem os pontos e sem o botão Copiar; o clique (ou Enter) no valor copia. Sem senha, o painel diz "sem senha".
+- O mesmo no painel do WhatsApp, na Identificação (sai o botão ver; copiar e trocar permanecem) e na ficha do celular; o cabeçalho da ficha já era assim (F672). Senha de outro tipo continua mascarada.
+- mostrarCredFicha preenche todo [data-cred]; copiarCred usa o valor já exibido, sem nova leitura, porque o iPhone recusa a cópia que não começa no clique. A senha trocada aparece na hora (trocarSenha limpa o que estava guardado na sessão).
+- O registro da consulta em credencial_vis permanece: ao abrir o painel lateral, uma vez por cliente na sessão; nas demais telas, ao copiar.
+- Teste: f1517.js; ajustados f1395.js, f1405.js, interacao.js e zaprep.js.
+**F1516** (28/12/2026) · v17.22 · Painel da tarefa pessoal: Concluir (ou Reabrir) no canto superior direito, no cartão do título, ao lado do nome; saiu do cartão Prazo (Paulo, 28.12.2026: "O botão de concluir deve ir para o canto superior direito"). O painel da tarefa do CRM (✓ Concluir ao fim) não muda. Teste f1516.js.
+
+## F1520 · Ficha: DCB em vermelho e lembrete da prorrogação em dia útil (28.12.2026, v17.24)
+- Pedido do Paulo (28.12): "Quando for benefício por incapacidade e tiver DCB quero que fique em vermelho para dar destaque. Deve também já ser criado um lembrete com 15 dias de antecedência desde que em dia útil".
+- A DCB do cartão do caso (nome, data e dias que faltam) fica em vermelho nos benefícios por incapacidade; no auxílio-acidente não, porque a DCB ali é a do auxílio anterior (dcbEmVermelho).
+- O lembrete automático (F115) passa ao dia útil: 15 dias antes da DCB ou o dia útil SEGUINTE, porque a prorrogação só se pede nos últimos 15 dias do benefício (IN 128/2022, art. 339, § 3º, redação da IN PRES/INSS 212/2026). É calculado da DCB, acompanha a data nova e some com ✔ Pedida. A data escrita à mão prevalece.
+- Ele estava oculto na transição do To Do; agora aparece no cartão Prazos e tarefas, no Planejado, no Meu Dia do dia e na agenda do cliente. A data da linha das listas continua a do To Do.
+- O conector (mcp) deixa dcb_prorrogar_em vazio, que é o automático. Sem gravação em lote nem migração.
+- Teste: f1520.js; ajustados f236-prazos.js, dossie2.js e mcp/teste.ts.
+## F1519 · WhatsApp: a IA não responde a remetente automático (28.12.2026)
+
+A conferência semanal de 28.12 apontou três respostas da IA a remetentes automáticos: aviso de falta de energia da concessionária e propaganda de empresa de software. `semPedido` (zap_plantao) passa a reconhecer também aviso de concessionária, atendimento virtual de empresa, "deixar de receber nossas ofertas", alerta de conta, cardápio digital, chamado finalizado e anúncio (200 caracteres ou mais, com negrito e chamada de venda). Nesses casos a IA não escreve. O aviso de texto inequívoco encerra a conversa, sem marcá-la como automática, e nova mensagem a reabre. O reconhecido apenas pela forma de anúncio (`remetenteDuvidoso`) vai à equipe, sem texto ao remetente. Mensagem própria do cliente junto do aviso segue para a IA. As expressões foram conferidas em todas as mensagens recebidas da base: 18 acertos, todos de empresa, nenhum em conversa com ficha.
+
+## F1518 · Ficha: pré-caso encerrado sai dos casos em formação (28.12.2026, v17.23)
+- Pedido do Paulo (28.12, 10h45): depois de encerrado, o pré-caso continuava como "Benefício a definir · Em formação" e a aba dizia "Casos (2)".
+- Causa: `precasosDe` excluía o pré-caso legado de `campos.precasos` apenas quando o mesmo id tinha linha VIVA em `casos`; a linha encerrada não entrava na exclusão e o legado voltava como em formação. Agora toda linha de pré-caso do cliente (qualquer fase) exclui o legado de mesmo id.
+- Encerrar o pré-caso aberto leva a ficha ao caso ativo (`casoSel = "__auto__"`); aberto pela lista "Pré-casos encerrados", mostra apenas o quadro do desfecho, sem linha do tempo nem cartões.
+- Banco em 28.12: 1 cliente na situação; correção na leitura, sem gravação. Teste `f1518.js`.
+
+## F1521 · Anotações: Atribuir a no Responder da tarefa (28.12.2026, v17.27)
+
+Pedido do Paulo (28.12): "Quando eu vou responder não consigo atribuir a alguém". O campo Responder do cartão da tarefa ganhou a linha "Atribuir a:", com os mesmos quadrados de pessoa do card do Anotar (pessoasQueFazem, cor de cada um quando marcado). O Enviar grava a resposta e, se houver pessoa marcada, passa a MESMA tarefa a quem foi marcado: entra primeiro quem foi incluído e depois sai quem não foi marcado, por anAtribuir, para a tarefa nunca ficar sem ninguém. Sem marcação, a atribuição permanece. Nenhuma tarefa nova nasce da resposta (só o Anotar cria tarefa, F1429). Componente único (59-anotacoes.js, anCampo com o quarto parâmetro tq; seleção em _anRq por canal, apagada em anLimpar), vale para caso, pré-caso, painel lateral e celular. Até 03/01/2027 a ponte F859 ainda soma a atribuição do To Do: numa tarefa do To Do, quem consta lá pode voltar na rodada seguinte. Prova em f1386.js.
+## F1522 · Ficha: pré-caso com o cartão da espécie e a Gestão do caso (28.12.2026, v17.26)
+- Pedido do Paulo (28.12, 11h07): o pré-caso não tinha os botões de gestão, o que impedia a fusão, nem o cartão da espécie com a indicação de que está em formação.
+- O pré-caso passa a ter o cartão do caso (revoga F1171): espécie, "Fase atual: Em formação", Pergunte à IA dentro do cartão e Gestão do caso com ⇄ fundir (pré-caso com pré-caso ou com caso), Desfazer e Histórico da F1425.
+- Linha de pré-caso com `precaso.id = "legado"` sumia do menu Casos e da contagem (pcDaFicha descartava o id "legado"); agora o id é o da linha (`idPc`). Eram 44 pré-casos vivos no banco em 28.12.
+- O pré-caso fundido em outro também exclui o legado de `campos.precasos` com o mesmo id. Teste `f1522.js`.
+
+## F1523 · WhatsApp: Indicar à IA envia e cita o advogado que solicitou (28.12.2026, v17.28)
+
+- Falhas: com o tipo Documento e o campo vazio, o impedimento aparecia só no aviso passageiro; "levar no escritório" não era lido como pedido de presença, e o número 663 do endereço barrava a mensagem (422).
+- Tela: o impedimento fica escrito na caixa, com o cursor no campo que falta; o documento pode vir no campo ou no texto, sem repetição; a recusa do servidor aparece sem o JSON; Pedir documento, na ficha, abre no campo do documento.
+- Texto: toda mensagem do Indicar e do Pedir à IA abre com a saudação da hora de Brasília e informa o advogado que solicitou, isto é, quem indicou ou, se não for advogado, o responsável pelo cliente (lista fechada no servidor). A saudação não se repete se o escritório já a deu no mesmo período do dia; o nome não entra se quem escreve é outra pessoa.
+- Restauração do zap_assistente: main 57e06be.
+
+## F1524 · Anotações: atribuição do To Do sem prazo em uma linha (28.12.2026, v17.29)
+
+Paulo (28.12, com imagem): "Está confuso tudo isso". O quadro cinza "Atribuição · To Do" (caso atribuído no To Do e sem data) virou duas linhas simples sob a anotação, sem cartão: "Tarefa encerrada no To Do." e "Atribuído a: [pessoa] Alterar · Definir prazo". A data retirada no To Do equivale a concluir (Paulo, 14.12.2026), por isso o texto diz que a tarefa está encerrada e não oferece Concluir; a resposta "OK, cumprido" seguida desse quadro era exatamente esse caso. O calendário segue fechado e abre apenas no Definir prazo; ao escolher a data, fecha e a tarefa aberta do To Do aparece no lugar. O painel de data (.an-reag) passou a empilhar Hoje/Amanhã/+7 dias sobre o calendário, também no Reagendar da tarefa com prazo. Componente único (59-anotacoes.js, anTarefaAberta com t.sem). Prova em f1392.js.
+
+## F1531 · Ficha: o caso criado do pré-caso não herda NB, DIB e DCB de outro benefício (28.12.2026, v17.35)
+- Paulo (28.12, 13h09): registrou o requerimento novo de um B31 com o protocolo; a DER veio certa, mas DCB e DIB eram do benefício anterior.
+- Causa: a linha do pré-caso trazia da tarefa do To Do o NB do outro caso do cliente, e a DIB e a DCB lidas por esse NB. O `gerarCasoDoPre`, com início fora do Judicial, retira NB, NBs, DIB, DCB, DIP, decisão e o pedido de prorrogação quando o NB é de outro caso do cliente, com a marca `mov:nb`; o Desfazer do Criar caso os devolve. Levantamento no banco: 1 caso com a mistura.
+## F1530 · Ficha: lista do pré-caso no cabeçalho e Criar caso em destaque (28.12.2026, v17.35)
+- Paulo (28.12, 13h05): no lugar de "Fase atual: Em formação" consta a lista (Escritório), com o menu de troca de lista (`menuLista`, mesma regra do selo); ao lado, o botão **Criar caso** abre a janela de início. O botão Requerido do cartão Formação do Caso saiu (caminho único).
+- Na janela, o número reconhece o início pelo formato (20 dígitos processo, 17 NUP, 9 ou 10 protocolo) e a data troca de nome: requerimento (DER), recurso (`ro_protocolado_em`) ou ajuizamento (`ajuizado_em`, com número). Testes `f1526.js` (12) e `f1522.js`.
+## F1529 · Ficha: corrigir, mover e retirar NB e protocolo; data "a informar" clicável (28.12.2026, v17.34)
+- Complemento do pedido do Paulo (28.12, 12h34, "não consigo excluir ou modificar as coisas"): o F1527 tratou processo e recurso.
+- `lcCorNum` reúne as ações de cada número: ✎ (`corCorrigir`), ⇄ e ✕. Agora também nos protocolos da Gestão do caso (aba `inss`), e nos NBs principal e extras (`lcMoverNb` por `moverNumero("nb")`, `lcTirarNb` com a marca `mov:nb` e Desfazer); processo e recurso ganham o ✎.
+- DER, DII, DCB e demais datas: o "a informar" virou botão que abre o editor (`editarFato`), e o lápis da grade fica à vista (opacidade .35) em vez de aparecer só ao passar o mouse. Teste `f1527.js` (7 conferências).
+## F1527 · Ficha: retirar ou mover o processo e o recurso pelos Números do caso (28.12.2026, v17.33)
+- Pedido do Paulo (28.12, 12h34): "não consigo excluir o processo cadastrado. Esse processo está cadastrado no caso errado".
+- As ações já existiam no painel Detalhes do cartão Judicial e CRPS (F1231), que o pré-caso e o caso sem o cartão não mostram. Agora cada processo e cada recurso da linha "Números do caso" tem ✕ (`corRetirar`: confirma, leva os andamentos e oferece Desfazer) e ⇄ (`corMover`, quando há outro caso do cliente), para administrador e gestor.
+- O número retirado ganha a marca `mov:proc|nup:<dígitos>` em `casos.arquivados`, que o `migrar.py` respeita; o processo de outro caso que o Requerido descarta (F1526) passa a ganhar a mesma marca, e o Desfazer do Requerido restaura `arquivados`. Teste `f1527.js`.
+## F1526 · Ficha: pré-caso já requerido vira caso pelo botão Requerido (28.12.2026, v17.33)
+- Pedido do Paulo (28.12, 12h25): o pré-caso estava em formação, o benefício já fora solicitado, e não havia como trocar a lista nem tirar da formação.
+- O caminho existia (Criar, no quadro de formação), mas ficava fora da tela com os cartões à direita e exigia as caixas de procuração e contrato. Agora: botão **Requerido** no cartão Formação do Caso e "Fase atual: Em formação" clicável no cartão do caso; ambos chamam `moverPreCaso(...,"caso")`, sem exigir as caixas.
+- A janela pede o início (INSS, Conselho de Recursos, Judicial; `sug.inicio` pré-seleciona, para o selo do painel lateral), o número e a data do requerimento, que vira a DER. A tarefa do To Do acompanha (`mover_para`) e o Desfazer devolve também DER, números e listas.
+- Regra única com a thread do painel lateral: o pré-caso sai da formação apenas pelo `moverPreCaso`.
+- O processo judicial de OUTRO caso do cliente, copiado da tarefa do To Do para a linha do pré-caso, não passa ao caso administrativo; o cartão do pré-caso não mostra Ajuizamento. Teste `f1526.js`.
+## F1525 · Ficha: o selo da lista no painel lateral troca o caso de lista (28.12.2026, v17.30)
+
+Paulo (28.12, com imagem): "Onde está escrito Escritório deve ter a opção para eu trocar de lista". O selo da lista, sob o nome no painel do cliente, passou a botão com ▾ e abre o `menuLista` (F1494), com a lista atual marcada. Caso comum: `moverCaso`, agora com Desfazer (vale também para a Fase atual e o botão direito) e redesenho do painel e da ficha. Se a ponte já moveu a tarefa no To Do, o Desfazer pede a lista antiga. Caso em formação: as regras do desfecho não mudaram. INSS, Conselho, Judicial e Petições Iniciais abrem o Criar o caso com o Início marcado; Aposentadorias Futuras e Contribuições abrem a Futura; as demais aparecem desativadas, com o motivo (depois de criar o caso, defina a espécie antes, cabe ao advogado). Caso encerrado ou nível sem gravação: selo sem botão. Prova: f1525.js.
+
+## F1528 · Listas: o botão direito segue a regra do selo no caso em formação (28.12.2026, v17.32)
+
+Continuação do F1525. O Mover para… do botão direito movia o caso em formação direto (`moverCaso`), sem criar o caso nem registrar a Futura. Agora usa `notaDaLista` e `escolherLista`, como o selo do painel lateral: abre o Criar o caso ou a Futura, e a lista que não cabe aparece desativada, com o motivo. Caso já criado: sem mudança. No celular o submenu passa a abrir abaixo do item, em toda a largura, e o menu volta para dentro da tela. Prova: f1525.js.
+
+## F1533 · Ficha: datas do dossiê corrigem o caso, e o cartão de honorários deixa de contar como segundo caso (28.12.2026, v17.37)
+
+Paulo (28.12, com imagens): "Os dados estão incorretos de DER, DIB, etc. Cliquei em atualizar o dossiê, mas estão incorretos. Veja no dossiê o que é o correto" e "aqui aparece como se a cliente tivesse dois casos". O caso havia recebido o NB do benefício novo e mantido a DER do anterior.
+
+- Causa: Atualizar dossiê lia apenas os documentos de identificação, e a data divergente ficava como sugestão. Agora lê também cartas, laudos e extratos. No caso do INSS, a data da carta, do extrato ou do laudo do mesmo NB substitui a mais antiga (`trocaOficial`, `adotarQuadro`), com aviso do que mudou, a fonte e Desfazer. Valor recusado no Desfazer não volta. DCB vazia continua como sugestão.
+- Painel do WhatsApp: o caso de Pagamentos aparece como "Honorários", sem número de caso (`zpRotCaso`), igual à contagem da ficha.
+- Lembrete da prorrogação: um só quando o cartão de honorários tem o mesmo NB e a mesma DCB do caso em andamento (`dcbNoutroCaso`), na tela e na mensagem ao cliente (migração f1533).
+- O Desfazer que surge durante a lista de passos não é mais coberto por ela. Teste f1533.js.
+
+## F1532 · Geral: Insumos do escritório, com a compra como tarefa de quem compra (28.12.2026, v17.36)
+
+Paulo (28.12, com imagens de um aplicativo de lista de compras): "precisamos desenvolver a estrutura para verificarmos o que falta de insumos e direcionar a cada colaborador uma tarefa". Tela 🛒 Insumos em Meu trabalho, para todos os perfis e níveis. O campo "O que está faltando?" busca e, no Enter, inclui o item já em falta. O botão Falta cria a tarefa "Comprar …" com data de hoje nas Minhas Tarefas de quem compra o item, na lista 🛒 Insumos (passada por quem marcou, que a acompanha em Passadas a colegas). O item novo vai a quem está escolhido ao lado do campo. Comprado conclui a tarefa; concluir a tarefa em Minhas Tarefas faz o mesmo, pelo gatilho `insumo_da_tarefa`, que devolve o item ao estoque e grava o Histórico. O clique no nome edita onde fica, quanto comprar, quem compra e exclui (lógico, com Desfazer). Nada vai ao Microsoft To Do. Tabelas `insumos` e `insumos_mov` com `so_colaborador_ativo`. Provas: f1532.js e colab_f1532.sql.
+
+## F1534 · Geral: data do pagamento no Lançar honorários (28.12.2026, v17.38)
+
+Paulo (28.12, com imagem da janela Lançar honorários): "Falta a possibilidade de escolher a data do pagamento". A janela ganha o campo Data do pagamento ao lado do Valor pago, preenchido com hoje e com teto em hoje (data futura não lança). A data vai à coluna nova `pagamentos.recebido_em` (migração f999zzzzz_f1534, só acrescenta). O lançamento avulso nasce com vencimento nessa data; a parcela escolhida mantém o vencimento dela. O andamento e a tarefa dizem "pagos no escritório em DD.MM.AAAA" quando a data não é hoje; a tarefa de conferência continua com a data de hoje. O Receber (receberPgto) abre com essa data no "Recebido em", e o pago_em, que alimenta os totais e a tela Recebimentos, grava o dia confirmado. O Desfazer devolve o recebido_em anterior. Prova: testes/cadastro/f1534.js (11 passos); f1246.js e f1348.js seguem verdes.
+## F1535 · IA do WhatsApp: link sem ligação com o atendimento não recebe resposta (28.12.2026, v17.38)
+
+Paulo (28.12, com imagem): "IA continua respondendo links que não tem ligação". O `semPedido` (F850) encerrava a mídia encaminhada sem texto, mas a mensagem apenas com link seguia para o agente. Agora também encerra sem resposta, e a mensagem seguinte do cliente reabre a conversa:
+- link de rede social, vídeo, música, portal de notícia ou loja (lista fechada `RX_SITE_LAZER`), sozinho ou com saudação, emoji, hashtag ou frase automática de compartilhamento;
+- corrente, mensagem religiosa ou festiva ENCAMINHADA, com ou sem link, e a imagem encaminhada com legenda de emoji.
+Seguem para a IA: link com texto próprio ou áudio do cliente, gov.br, INSS, tribunal, documento (CamScanner, Drive, fatura), chamada de vídeo, encurtador e site desconhecido (possível golpe), e endereço que cita benefício, processo ou pagamento. Conferido sobre as 85 mensagens com link dos últimos 150 dias: as 6 com apenas link de rede social que a IA havia respondido passam a ficar sem resposta. Restauração do `zap_plantao`: main 1744cce.
+
+## F1536 · To Do: cópia dos telefones do checklist para conferência (28.12.2026)
+Pedido do Paulo: conferir os telefones da ficha com os do checklist do Microsoft To Do. A sincronização lê o telefone do checklist, mas o descarta quando a ficha já tem um. `telefones_todo.py --espelho` copia todos para `todo_telefones` (número, recado, data da anotação, lista, tarefa concluída), sem alterar a ficha. Roda apenas a pedido: `crm-sync.yml` com `telefones=sim`. O log tem somente contagens.
+
+## F1537 · IA do WhatsApp: no recesso, a pergunta sobre o processo recebe a data de retorno (28.12.2026)
+Pedido do Paulo: "Se perguntar sobre o processo devemos dizer que estamos no recesso e que retornamos no dia 04/01". Entre `escritorio_fechado_desde` e `escritorio_fechado_ate` (config_app), o cliente da ficha que pergunta sobre o processo recebe "O escritório está em recesso e retorna no dia 04/01. A sua pergunta sobre o processo foi registrada e será respondida a partir dessa data.", e a conversa vai ao responsável. A data é o primeiro dia útil depois do fechamento. O texto sai uma vez na conversa e prevalece sobre o pedido de falar com o advogado, quando os dois vêm juntos. Seguem o atendimento de sempre: golpe, Pix, urgência, benefício cortado, perícia, audiência, agendamento, documentos e número do processo. O alerta do golpe programado em lote deixa de calar a IA (F869). Reconhecimento por expressões (`perguntaProcesso`), sem mudar as instruções do modelo. Restauração do `zap_plantao`: main 500fa65.
+
+## F1538 · IA do WhatsApp: agradecimento e votos depois do alerta em lote (28.12.2026)
+Conferência do lote 1 do alerta do golpe, a pedido do Paulo: o cliente que agradeceu e desejou boas festas, com "tá bom?" e "Qualquer novidade você me fala", recebeu a resposta do recesso, como se tivesse perguntado sobre o processo. O fecho de conversa (`semFecho`) deixa de contar como pergunta em `perguntaProcesso` e em `soFelicitacao`. Os votos ao fim do alerta em lote não contam mais como felicitação já respondida (`festaJaRespondida`), o que deixaria o cliente sem resposta. De 26/12 a 31/01, a resposta à felicitação é a de Ano Novo (`festaDoDia`), com o texto já aprovado. Restauração do zap_plantao: main b173b04.
+
+## F1539 · IA do WhatsApp: tratamento digitado por engano não se repete (28.12.2026)
+Uma cliente recebeu "Feliz Ano Novo, Sr. Maria!", porque uma única mensagem da equipe trazia "Sr. Maria" e a IA repete o tratamento do histórico (F1462). Agora `nomeDaConversa` confere o tratamento com as demais mensagens da equipe ("Dona", "senhora", "senhor"): quando a maioria indica o contrário, o tratamento sai e fica apenas o nome; no empate, nada muda. Testes F1539 em `zap_plantao.test.mjs`. Restauração: main 7f82c59.
+
+**F1540** (28/12/2026) · v17.38 · Ficha: a lista ao lado acompanha a gravação (Paulo, 28.12.2026: "concluí a tarefa da cliente. O problema é que a aba da esquerda não atualiza"). A conclusão estava gravada (lembrete desligado às 20h16); quem grava com a ficha aberta repintava só a ficha (`if(clienteAberto) abrirFicha/repintarFicha; else render()`). `listaAoLado()` em 13-ficha.js repinta a lista visível, na mesma rolagem, quando abrirFicha reabre o mesmo cliente e quando repintarFicha repinta a mesma tela (troca de aba não repinta). As atualizações de fundo (`!clienteAberto) render()`) não mudam. Teste f1540.js.
+
+**F1542** (28/12/2026) · v17.41 · Meu Dia: a tarefa solta do caso diz o que é e abre a si mesma; calendário e Avisos. Paulo: "a tarefa já está agendada para o dia 04/01 e ainda está aparecendo para o dia de hoje. O calendário também tem erro de página". Causa: a linha de hoje era outra tarefa do caso, da tabela tarefas (o Gerar do pré-caso cria as tarefas do desfecho, como "Recurso ao CRPS contra a negativa da prorrogação", com o prazo do recurso), e não a tarefa de 04/01; a linha mostrava apenas "INSS · B31" com o selo Lembrete, e o clique abria o painel do cliente com a tarefa de 04/01. Agora a linha leva o título da tarefa e o selo Tarefa, e o clique abre o painel da própria tarefa (Concluir, Reagendar, Anotações, o caso e o cliente) (abrirPainelCli e pcliTarefa em 03-casos.js; itensAgendaTodos e linhaAgenda em 06-prazos.js). O calendário do Reagendar da anotação única ocupa a largura do cartão (.an-reag .mcal). Avisos do Meu Dia: título sem posição fixa (cobria as linhas ao rolar) e linha em fila simples (o Conversa cobria a data e a caixa). Nada apagado. Teste f1542.js (12/12; na versão anterior, 1/12).
+**F1541** (28/12/2026) · v17.39 · Lembretes e tarefas do Claude (Paulo, 28.12.2026: "Essas tarefas que o claude está criando mais está criando confusão do que ajudando"). Apuração: os itens da aba Lembretes da ficha são regras do CRM, e não do Claude; as tarefas e notas "@Paulo (Claude):" vêm das rotinas agendadas que usam a conta do assistente (188 notas desde 16/12, 164 levadas ao To Do, 35 tarefas abertas atribuídas ao Paulo). (1) Conector: a conta do assistente não tem mais `criar_tarefa` e a nota dela não vai ao To Do (`ao_todo` falso); a conta do Paulo não muda. (2) Ficha: `exigenciaSuperada` tira a exigência do pedido já decidido com o PAT "Concluído" (lista, painel Prazos e avisos do WhatsApp); `recursoDispensado` tira o "Recorrer até" e o "MS: 120 dias" quando, depois da decisão, há distribuição no PJe ou a equipe anotou que não recorre. Nada foi apagado. Testes f1541.js e mcp/teste.ts.
+
+**F1543** (28/12/2026) · v17.40 · Lembretes da ficha com Concluir (Paulo, 28.12.2026: "Sem dizer que ainda não consigo concluir elas"). Cada linha da aba Lembretes e o rodapé do painel do prazo trazem Concluir (`pzAcaoConcluir`, 27-prazos.js), com Desfazer de 30 s: a exigência vai a `cumprirExigencia`; a tarefa do CRM a `concluirDeVez`; o "Concluir em" do To Do e a Volta à fila a `concluirRetornoDoCaso` (extraída de `extConcluir`, 03-casos.js); o Recurso ordinário/especial e o Mandado de segurança até que não se aplicam a `pzDispensar`, que grava `casos.ronda.pz_fora = {rec|ms: data}` e uma nota no caso sem ir ao To Do (a data recalculada por outra decisão volta). A recepção não dispensa linha fatal; no celular o Concluir fica no painel. Regras que reduzem lembrete superado, somadas à F1541: `exigAberta` (a exigência cujo ato é anterior à decisão ou ao cumprimento registrado não é prazo; também na coleta do PAT, que deixa de regravá-la) em Meu Dia, calendário, cartão e Sem To Do; `msDecidido` reconhece o MS distribuído (MSCiv ou "mandado de segurança ... distribuído/impetrado" depois da decisão). Nada apagado. Prova `f1543.js` (13/13).
+
+**F1544** (29/12/2026) · v17.42 · Listas: o filtro por pessoa segue o que a linha pode mostrar, a linha mostra o item dessa pessoa e a ordem segue a data da linha. Paulo: "Coloquei para ver só as que estão atribuidas a mim, mas ainda mostra a que está atribuída ao Marcos" (Planejado, aba Casos). Causa: o caso era atribuído aos dois, a tarefa aberta era do Marcos, e a avaliação social de fevereiro, que cobra de todos os atribuídos do caso, fazia o caso contar como do Paulo (ehDaListaDe, F1510), embora a linha mostrasse a tarefa do Marcos. Agora, na transição, o dono conta apenas pelo item do To Do e pelo prazo real (exigência, recurso, mandado de segurança, prazo fatal); com o filtro, a linha mostra o item mais cedo da pessoa (agendaPorCaso(col)); a ordem da aba Casos e a "Data mais próxima" seguem a data que a linha mostra (itemDaLista, dataQueCobra), e não mais o prazo fatal guardado no caso (as datas apareciam 28/12, 08/01, 29/12, 04/01). Perícias e audiências seguem na aba Perícias. Nada apagado. Teste f1544.js (7/7; na versão anterior, 5/7).
+
+**F1546** (29/12/2026) · v17.43 · Auditoria completa do CRM (Paulo, 29.12.2026: "Faça essa auditoria completa e corrija os erros sem depender de minha aprovação"). Robôs em `testes/auditoria/`: `varredura.js` clica os botões de 40 telas, da ficha e do painel lateral, até o limite por tela, com dados fictícios (`dados.js`, três pessoas e vários casos por cliente), e registra erro de página, erro do banco e clique sem efeito; `coerencia.js` compara o número do menu com as linhas da tela; `cenarios.js` confere o efeito de reagendar, atribuir, criar caso, excluir com Desfazer e editar o nome nas outras telas. Correções: (1) toda gravação (`api()` com método diferente de GET, fora do WhatsApp e do histórico) refaz os números do menu e a lista à vista em 400 ms (`aposGravar`, 00-inicio.js), sem tirar o campo de quem escreve; o concluir de fora da ficha deixava o Planejado com o número antigo até trocar de tela; (2) a tarefa solta, sem caso, mostrava o selo "Lembrete" no Planejado e no Meu Dia; (3) Adicionar vazio em Minhas Tarefas, Insumos e Vendas avisa e põe o cursor no campo; (4) o cartão "Concessões no mês" do Dashboard dizia "abrir a lista" e não abria nada: cartão sem destino deixa de ser botão; (5) a etapa preenchida sozinha 5 s depois de abrir o CRM tomava o Desfazer de quem acabara de excluir ou concluir: espera o Desfazer acabar; (6) a frase pronta criada pelo "+ nova frase" não tinha como sair: o ✎ Editar das sugestões lista as frases com Excluir e Desfazer. (7) a tarefa pessoal só tinha Excluir: o painel ganha Editar o texto; o prospecto de Vendas não se corrigia: o cartão ganha Editar (nome, telefone e benefício), com Desfazer. Sem mudança, por decisão anterior: número do Meu Dia pessoal com a tela em Todos (F236, F1225) e contador de Atribuídas a mim (após 04/01/2027). Teste f1546.js.
+**F1545** (29/12/2026) · v17.43 · Ficha: botão Reabrir no pré-caso encerrado. Paulo: "E depois de encerrado como posso reativar?". O caso encerrado já tinha o ↺ Reabrir (Gestão do caso, linha Ações e coluna Escritório); o pré-caso encerrado aparecia em Casos ▾ › Pré-casos encerrados sem botão, porque os botões de mover do pré-caso estão desligados (PC_MOVER_LIGADO). O quadro do pré-caso encerrado (quadroEmFormacao) ganha Reabrir, para quem atende, que chama moverPreCaso(...,"ativo"): o pré-caso volta ao atendimento, sem o arquivo nem a data de encerramento, com Desfazer; o motivo segue no histórico. Teste f1545.js (3/3).
+
+## F1551 · O CRM na mão do colaborador e a Gestão do caso, botão a botão (29.12.2026, v17.49)
+Paulo, 29.12.2026: "Agora faça um teste na função de um colaborador que precisa clicar, editar, excluir, encontrar os botões nos lugares certos, não ver quebras de páginas, não ver tela piscando, etc" e "Faça o teste de funcionamento de todos esses botões" (imagem da Gestão do caso).
+- **Tela piscando**: o cartão Prazos e tarefas nascia escondido a cada redesenho da ficha e empurrava o resto 77 px quando a rede respondia; nasce agora com o que já se sabe (`tqHtml`). A atualização automática das etapas, 5 s depois de abrir o CRM, fechava o campo ou o menu ⋯ recém-aberto: espera a ficha ficar livre (`fichaOcupada`, que passa a contar o menu ⋯ aberto).
+- **Gestão do caso**: a canetinha da DER não abria o campo (faltava o id); o segundo NB ganha ✎ (`lcCorrigirNb`); Verificação, Cartões, gratuidade, data no cartão e as datas do caso (`editarFato`) passam por `casoGravar`, com Desfazer, Histórico e aviso de falha; Manual e Automática se desmarcam no segundo clique; Arquivados abre só os arquivados; o número corrigido, levado ou retirado volta à posição e à condição de principal; o Desfazer da fusão devolve os atribuídos e os seguidores.
+- **Quebras de tela**: ✕ da ficha no canto; alças das colunas do caso por baixo do cabeçalho fixo; Planejado, filtros e nome do benefício sem quebra no celular; lista vazia pelo filtro de pessoa diz de quem é e oferece os casos da equipe.
+- **Recepção**: cancela o honorário em aberto que lançou por engano e desfaz (políticas `hon_ler` e `hon_mudar`; o Cancelar era sempre recusado pelo banco).
+- Robôs: `olhar.js` (botão coberto, texto cortado, quebra, tela que pisca) e `gestao-itens.js` (`ITENS=gestao-itens.js node inventario.js`); `PAPEL=recepcao|advogado` confere também que o comando restrito não é executado. Teste `f1551.js`.
+## F1550 · Ficha: o processo pelos atrasados e a prorrogação no INSS no mesmo caso (29.12.2026, v17.48)
+
+Pedido do Paulo (29.12, 8h00): o benefício implantado no acordo segue no INSS (prorrogação, perícia) enquanto o processo segue pelos atrasados.
+- `frenteProrrog(k)` (33-ficha.js) deriva da DCB do benefício por incapacidade os estados: espera, abrir, pedida, perícia, feita, negada. O registro fica em `trilha.prorrog` ({dcb, pedida_em, negada_em}) e vale apenas para a DCB em que foi gravado. Sem tabela nova.
+- Cartão "Prorrogação no INSS" (`cartaoProrrog`) ao lado do Judicial: Requerida, Mensagem, Perícia ou Remarcar (agenda), Prorrogado (nova DCB, o lembrete recomeça), Negado (prazo de 30 dias do recurso e tarefa) e Desfazer. Desligar o cartão INSS também o desliga.
+- Linha do tempo: com ação ajuizada e benefício ativo, a fase atual é o Judicial; a segunda linha, na cor do INSS, vai da implantação à DCB, com o traço vermelho. O Conselho e a Implantação deixam de figurar como fases futuras. Altura inalterada (76 px); no celular, as datas entram na fita.
+- Teste `f1550.js`.
+
+## F1549 · Segunda leva da auditoria: tudo o que se cria se corrige, se exclui e se desfaz (29.12.2026, v17.45)
+Paulo, 29.12.2026: "Faça uma busca mais ampla que irá encontrar mais erros", "Tudo que for identificando vai corrigindo" e "Só termine depois que atingir pontuação maior que 95 de 100".
+- **Inventário da autonomia** (`testes/auditoria/inventario.js`): cada tipo de registro x criar, editar, excluir e desfazer, por clique, com o banco simulado que recusa o que o banco real recusaria (`esquema.js`, colunas, listas, padrões e chaves lidos dos metadados) e a tela recarregada depois de cada ato. `CELULAR=1` (390 px), `PAPEL=colab`, `FALHAR=1` (gravação recusada: a tela tem de avisar). Nota = itens aprovados ÷ itens do inventário; o que não roda conta como reprovado.
+- **Desfazer que faltava**: advogado do cliente, parceria, levar andamento, fundir casos, juntar cadastros (`juntarFichas` guarda as linhas por tabela; também Reverter no Histórico), reabrir, encerrar, pré-caso, números do caso, papel do processo, atribuição da tarefa, atendimento da agenda (cancelar, editar, remarcar), vagas, regras e modelos de etapas, expediente, setores, cargos, papel, duração, interruptores, etapa arrastada em Vendas.
+- **Editar ou excluir que faltava** (`64-autonomia.js`): rotina, frase pronta, parente, observação, retorno da conversa, etiqueta, aposentadoria, lembrete, exigência (botão no cartão do caso), data de nome livre do caso, nome da visão salva, entre outros.
+- **WhatsApp**: a conversa vinculada ao cliente errado não tinha como sair dele (o Vincular sumia do menu depois do primeiro vínculo). O menu ganha Cliente: trocar ou desmarcar, com Desfazer; quem fala e nome do contato também levam Desfazer e não dizem mais "Anotado" quando a gravação falha.
+- **Celular**: o aviso com o Desfazer ia para fora da tela quando o campo Escrever estava escondido (`folgaComposer` media altura 0); o fim da aba e do menu ⋯ (Cancelar a perícia) ficava atrás da barra de baixo; a tela Vendas alargava a página (texto `sr-only` fora do `.kanban`); troca de lista e exigência não apareciam no cartão do caso.
+- **Mensagens**: a falha de gravação mandava "rodar o schema.sql"; agora diz que não gravou e o que fazer.
+- **Virada do ano**: a suíte roda com o relógio em janeiro de 2027; `f236-rotina.js` deixou de depender do ano corrente (mesma correção do PR 1298).
+- Fora do alcance dos robôs: envio real de WhatsApp, ponte, extensões, portais e aparelho físico. Teste `f1549.js` (amostra do inventário).
+## F1548 · Ficha: BPC/LOAS no contrato do grupo da aposentadoria (29.12.2026, v17.44)
+Decisão do Paulo (19.12): BPC/LOAS cobra os 3 primeiros benefícios no INSS e, em recurso ou judicial, 3 primeiros e 30% dos atrasados (variante `padrao`; antes caía em incapacidade). O combinado gravado sob `incapacidade` (honor_estrut e honor_ajuste) continua valendo no BPC (chavesHon). Teste f1359 (20). Substitui o PR 1095, que não entrou na main.
+
+**F1548** (29/12/2026) · v17.47 · Meu Dia: o lembrete da prorrogação não volta todo dia como "de hoje". Paulo (29.12): o cliente não tinha tarefa para hoje, e os Lembretes da ficha não traziam nada para hoje. Causa: a linha era o lembrete calculado da prorrogação do B31 (F1520, DCB em 09/01): com a janela aberta, o item era sempre de hoje até a véspera, enquanto os Lembretes da ficha e o cartão Prazos e tarefas mostravam a véspera da DCB; a linha dizia apenas "Manual · INSS · B31 · Lembrete". Agora o item é do dia em que a janela abre e, passado esse dia, da véspera da DCB, a mesma data no Meu Dia, no Planejado, no cartão e nos Lembretes (06-prazos.js, 26-prazos.js, 44-tarefas-caso.js); a linha leva o selo Prorrogação e diz "pedir a prorrogação até ...". Nada apagado. Teste f1548.js (8/8).

@@ -1,6 +1,6 @@
 ---
 name: base-especial-frio-camara-frigorifica
-description: "Exposição ao frio para aposentadoria especial, câmara frigorífica, frigorífico, IBUTG abaixo de 15 graus, Anexo 9 NR-15, NHO-06 e enquadramento histórico de açougueiros, balconistas de açougue e operadores de câmara fria. Use SEMPRE que mencionar frio aposentadoria especial, câmara frigorífica, câmara fria, frigorífico aposentadoria, NHO-06 frio, Anexo 9 NR-15, açougueiro especial, balconista açougue especial, operador câmara fria, abate aves frigorífico, abate suíno frigorífico, abate bovino frigorífico, frio até 1997, frio pós-1997, ar refrigerado especial, frio LTCAT, PPP campo frio, exposição habitual e permanente frio. Cruza com auditoria-ppp, tempo-especial-peticoes-por-rito, peticao-previdenciaria, base-especial-calor-nho06, base-especial-radiacao-ionizante, base-especial-penosidade-enfermagem-petroleiro, base-especial-categoria-profissional-pre1995 e defesa-probatoria-especial."
+description: "Exposição ao frio para aposentadoria especial, câmara frigorífica, frigorífico, IBUTG abaixo de 15 graus, Anexo 9 NR-15, NHO-06 e enquadramento histórico de açougueiros, balconistas de açougue e operadores de câmara fria. Use SEMPRE que mencionar frio aposentadoria especial, câmara frigorífica, câmara fria, frigorífico aposentadoria, NHO-06 frio, Anexo 9 NR-15, açougueiro especial, balconista açougue especial, operador câmara fria, abate aves frigorífico, abate suíno frigorífico, abate bovino frigorífico, frio até 1997, frio pós-1997, ar refrigerado especial, frio LTCAT, PPP campo frio, exposição habitual e permanente frio."
 ---
 
 # Frio e Aposentadoria Especial
@@ -103,7 +103,7 @@ IBDP.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -116,3 +116,13 @@ Para categoria pré-1995, acionar `base-especial-categoria-profissional-pre1995`
 ## O que NÃO está nesta skill
 
 Calor em `base-especial-calor-nho06`. Radiação em `base-especial-radiacao-ionizante`. Penosidade em `base-especial-penosidade-enfermagem-petroleiro`. Categoria em `base-especial-categoria-profissional-pre1995`.
+
+**Skills relacionadas.** `defesa-probatoria-especial`, `peticao-previdenciaria`, `tempo-especial-peticoes-por-rito`.
+
+## Posição de cada instância (tabela do caso)
+
+Em todo caso com período especial, entregue ao titular a tabela com a posição do INSS, do CRPS, de Catanduva, das Turmas Recursais, da TNU, STJ e STF e do TRF3 sobre cada período e agente. O roteiro e o programa que a monta a partir da matriz estão em `auditoria-ppp/references/TABELA-DO-CASO.md`. A tabela é interna e não entra na peça.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

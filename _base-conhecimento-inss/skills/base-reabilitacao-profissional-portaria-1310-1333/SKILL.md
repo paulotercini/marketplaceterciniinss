@@ -1,6 +1,6 @@
 ---
 name: base-reabilitacao-profissional-portaria-1310-1333
-description: "Skill base sobre Reabilitação Profissional do INSS regulada pelas Portarias DIRBEN/INSS 1.310/2025 e 1.333/2026, com defesa do segurado contra cessação prematura, suspensão indevida, encerramento abusivo do PRP, recusa de encaminhamento e conversão administrativa de B31 em B32. Use SEMPRE que mencionar reabilitação profissional, RP, PRP, Portaria DIRBEN 1.310/2025, Portaria DIRBEN 1.333/2026, justificativa de faltas em até 7 dias, recusa abandono RP, suspensão 60 dias RP, suspensão recluso, encerramento PRP, retorno ao trabalho, encaminhamento à PMF, agendamento convocatório, não necessita RP, conversão B31 em B32, alta sem reabilitação, art. 89 e 92 da Lei 8.213/91, art. 62 §2º Lei 8.213, certificado de reabilitação, função compatível, mercado de trabalho, equipe de reabilitação. Hub específico para teses pró-segurado em RP. Cruza com mandado-seguranca-previdenciario e peticao-previdenciaria. NÃO use para auxílio-doença comum, aposentadoria por incapacidade isolada ou BPC."
+description: "Skill base sobre Reabilitação Profissional do INSS regulada pelas Portarias DIRBEN/INSS 1.310/2025 e 1.333/2026, com defesa do segurado contra cessação prematura, suspensão indevida, encerramento abusivo do PRP, recusa de encaminhamento e conversão administrativa de B31 em B32. Use SEMPRE que mencionar reabilitação profissional, RP, PRP, Portaria DIRBEN 1.310/2025, Portaria DIRBEN 1.333/2026, justificativa de faltas em até 7 dias, recusa abandono RP, suspensão 60 dias RP, suspensão recluso, encerramento PRP, retorno ao trabalho, encaminhamento à PMF, agendamento convocatório, não necessita RP, conversão B31 em B32, alta sem reabilitação, art. 89 e 92 da Lei 8.213/91, art. 62 §2º Lei 8.213, certificado de reabilitação, função compatível, mercado de trabalho, equipe de reabilitação. Hub específico para teses pró-segurado em RP. NÃO use para auxílio-doença comum, aposentadoria por incapacidade isolada ou BPC."
 ---
 
 # Reabilitação Profissional pelas Portarias DIRBEN/INSS 1.310/2025 e 1.333/2026
@@ -29,7 +29,7 @@ A conversão administrativa de B31 em B32 deve ocorrer quando comprovada a impos
 
 ## 4. Fragilidades adversárias mais comuns
 
-O INSS encerra o PRP sem encaminhar à PMF, sem avaliação social, ou apenas com base em conclusão genérica do médico perito. Isso viola o caráter multidisciplinar do art. 89 da Lei 8.213/91 e o art. 62 §2º.
+O INSS encerra o PRP sem encaminhar à PMF, sem avaliação social, ou apenas com base em conclusão genérica do médico perito. Isso viola o caráter multidisciplinar do art. 89 da Lei 8.213/91 e o art. 62, § 1º.
 
 O INSS também extingue o benefício antes do encerramento formal do PRP, gerando limbo previdenciário. Há precedente firme de que a alta deve ser precedida de certificado de reabilitação ou aposentadoria, sob pena de manutenção judicial do benefício.
 
@@ -51,5 +51,12 @@ Hub das Portarias DPMF/DIRBEN/INSS aplicáveis a este benefício. Acionar `base-
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
+**Ferramentas do `iurisprudencia` para esta skill (Onda 227).** O Livro X das Normas Procedimentais, sobre reabilitação profissional, se lê em `norma_inss` com `norma` igual a `portaria-999`, e o Livro XI, Serviço Social, em `norma_inss` com `norma` igual a `portaria-1208`. Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
+
+**Skills relacionadas.** `mandado-seguranca-previdenciario`, `peticao-previdenciaria`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

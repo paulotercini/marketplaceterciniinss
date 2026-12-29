@@ -1,6 +1,6 @@
 ---
 name: base-cumprimento-sentenca-rpv-precatorio
-description: "Cumprimento de sentença contra o INSS, expedição de RPV e precatório, juros e correção monetária, honorários, tributação e destaque. Use SEMPRE que mencionar cumprimento de sentença previdenciário, execução INSS, RPV, precatório, art. 100 CF, art. 17 Lei 10.259, Lei 11.960/2009, Tema 810 STF, Tema 905 STJ, art. 85 CPC, honorários sucumbenciais, Súmula 111 STJ, Tema 1050 STJ, destaque honorários, IR sobre atrasados, RRA art. 12-A Lei 7.713, Tema 368 STF, deságio precatório, teto RPV, 60 salários-mínimos, parcelamento, expedição de ofício, dialeticidade recursal execução, impugnação ao cumprimento, IRDR 18 TRF4. Cruza com execucao-cumprimento-previdenciario, peticao-previdenciaria, tributacao-beneficios-previdenciarios, honorarios-contrato-previdenciario e impugnacao-cumprimento-concomitantes."
+description: "Cumprimento de sentença contra o INSS, expedição de RPV e precatório, juros e correção monetária, honorários, tributação e destaque. Use SEMPRE que mencionar cumprimento de sentença previdenciário, execução INSS, RPV, precatório, art. 100 CF, art. 17 Lei 10.259, Lei 11.960/2009, Tema 810 STF, Tema 905 STJ, art. 85 CPC, honorários sucumbenciais, Súmula 111 STJ, Tema 1050 STJ, destaque honorários, IR sobre atrasados, RRA art. 12-A Lei 7.713, Tema 368 STF, deságio precatório, teto RPV, 60 salários-mínimos, parcelamento, expedição de ofício, dialeticidade recursal execução, impugnação ao cumprimento, IRDR 18 TRF4."
 ---
 
 # Cumprimento de Sentença Previdenciário. RPV e Precatório
@@ -91,7 +91,9 @@ Sexto, em caso de demora, MS por mora.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+
+**Ferramentas do `iurisprudencia` para esta skill (Onda 227).** `buscar_atos_cjf` e `obter_ato_cjf` trazem a resolução do CJF sobre RPV, precatório, cálculos e honorários periciais, com o ato que a alterou ou revogou. Mapa completo em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`.
 
 ## Integração com outras skills
 
@@ -140,3 +142,7 @@ IBDP, advocacia previdenciária.
 ## O que NÃO está nesta skill
 
 Atividades concomitantes em `impugnacao-cumprimento-concomitantes`. Tributação detalhada em `tributacao-beneficios-previdenciarios`. Honorários contratuais em `honorarios-contrato-previdenciario`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

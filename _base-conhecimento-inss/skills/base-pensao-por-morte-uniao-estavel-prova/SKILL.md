@@ -1,6 +1,6 @@
 ---
 name: base-pensao-por-morte-uniao-estavel-prova
-description: "Skill base sobre prova de união estável para fins de pensão por morte previdenciária, à luz da Lei 13.846/2019, Tema 526/STF, Súmula 63/TNU, art. 1.723 do Código Civil e art. 16 da Lei 8.213/91. Use SEMPRE que mencionar união estável previdenciária, prova de união estável, companheiro segurado falecido, dependente companheira, art. 16 Lei 8.213, art. 22 Decreto 3.048, prova material companheiro, prova testemunhal pensão, conta bancária conjunta, plano de saúde dependente, recibo de aluguel conjunto, fotografia, declaração de imposto de renda, escritura pública união estável, justificação administrativa pensão, Tema 526 STF, concubinato impuro, Súmula 63 TNU, dependência presumida companheiro, REsp 1.388.030, inicio prova material companheiro, contemporaneidade prova união estável. Hub para defesa de companheiro/companheira em pensão por morte. NÃO use para cônjuge formalmente casado, ex-cônjuge ou filho dependente, Portaria 991/2022. Cruza com pensao-por-morte e peticao-previdenciaria."
+description: "Skill base sobre prova de união estável para fins de pensão por morte previdenciária, à luz da Lei 13.846/2019, Tema 526/STF, Súmula 63/TNU, art. 1.723 do Código Civil e art. 16 da Lei 8.213/91. Use SEMPRE que mencionar união estável previdenciária, prova de união estável, companheiro segurado falecido, dependente companheira, art. 16 Lei 8.213, art. 22 Decreto 3.048, prova material companheiro, prova testemunhal pensão, conta bancária conjunta, plano de saúde dependente, recibo de aluguel conjunto, fotografia, declaração de imposto de renda, escritura pública união estável, justificação administrativa pensão, Tema 526 STF, concubinato impuro, Súmula 63 TNU, dependência presumida companheiro, REsp 1.388.030, inicio prova material companheiro, contemporaneidade prova união estável. Hub para defesa de companheiro/companheira em pensão por morte. NÃO use para cônjuge formalmente casado, ex-cônjuge ou filho dependente, Portaria 991/2022."
 ---
 
 # Pensão por Morte. União Estável e Prova
@@ -68,8 +68,14 @@ Autodeclaração rural e ratificação pelos arts. 92, 93 e 94 da Portaria 990/2
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Juízo de Catanduva (Onda 179)
 
 O juízo de Catanduva exige início de prova material contemporâneo para a união estável e recusa a prova exclusivamente testemunhal, ainda que segura. Documento posterior ao óbito, ficha de empregador sem data e sentença estadual sem o INSS não bastaram. Blocos literais em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`.
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

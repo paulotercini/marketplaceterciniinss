@@ -1,6 +1,6 @@
 ---
 name: base-especial-vibracao
-description: "Base de teses pró-segurado sobre vibração em aposentadoria especial. Use SEMPRE que mencionar vibração, vibração ocupacional, vibração de corpo inteiro, VCI, vibração mão-braço, VMB, motorista de caminhão, caminhoneiro, motorista de ônibus, tratorista, operador de máquina pesada, britadeira, retroescavadeira, rompedor, motosserra, bate-estacas, Parecer 00212/2024 CONJUR-MTP, NHO-09, NHO-10, ISO 2631, ISO 5349, Fundacentro, A(8), aren, VDV, Anexo 8 NR-15, Decreto 2.172/97, Decreto 3.048/99 Anexo IV, IAC 5 TRF4, Tema 211 TNU, Tema 213 TNU, Tema 1090 STJ, dosimetria vibração, limites de exposição, Frederico Amado, Hugo Goes, Fábio Zambitte, Wladimir Novaes, IBDP. Traz critérios metrológicos, refutação de exigência indevida e roteiro pró-segurado. NÃO use para ruído, químicos ou biológicos. Cruza com auditoria-ppp, tempo-especial-peticoes-por-rito, peticao-previdenciaria e base-especial-epi."
+description: "Base de teses pró-segurado sobre vibração em aposentadoria especial. Use SEMPRE que mencionar vibração, vibração ocupacional, vibração de corpo inteiro, VCI, vibração mão-braço, VMB, motorista de caminhão, caminhoneiro, motorista de ônibus, tratorista, operador de máquina pesada, britadeira, retroescavadeira, rompedor, motosserra, bate-estacas, Parecer 00212/2024 CONJUR-MTP, NHO-09, NHO-10, ISO 2631, ISO 5349, Fundacentro, A(8), aren, VDV, Anexo 8 NR-15, Decreto 2.172/97, Decreto 3.048/99 Anexo IV, IAC 5 TRF4, Tema 211 TNU, Tema 213 TNU, Tema 1090 STJ, dosimetria vibração, limites de exposição, Frederico Amado, Hugo Goes, Fábio Zambitte, Wladimir Novaes, IBDP. Traz critérios metrológicos, refutação de exigência indevida e roteiro pró-segurado. NÃO use para ruído, químicos ou biológicos."
 ---
 
 <!-- Tema 298 TNU retirado da description, por não tratar de vibração (auditoria 12/12/2026). -->
@@ -50,7 +50,7 @@ Frederico Amado, em Direito Previdenciário, sustenta o uso das NHO da Fundacent
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -64,3 +64,13 @@ Ao pedir retificação do PPP à empresa, acione `retificacao-ppp`.
 ## O que NÃO está nesta skill
 
 Não há regras sobre ruído, eletricidade, periculosidade, calor, químicos ou biológicos. Cada um tem skill específica.
+
+**Skills relacionadas.** `tempo-especial-peticoes-por-rito`.
+
+## Posição de cada instância (tabela do caso)
+
+Em todo caso com período especial, entregue ao titular a tabela com a posição do INSS, do CRPS, de Catanduva, das Turmas Recursais, da TNU, STJ e STF e do TRF3 sobre cada período e agente. O roteiro e o programa que a monta a partir da matriz estão em `auditoria-ppp/references/TABELA-DO-CASO.md`. A tabela é interna e não entra na peça.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

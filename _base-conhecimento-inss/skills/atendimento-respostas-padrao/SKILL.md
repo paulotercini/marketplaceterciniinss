@@ -1,6 +1,6 @@
 ---
 name: atendimento-respostas-padrao
-description: Respostas padrão do escritório às consultas repetitivas de clientes, com gatilhos de escalação embutidos. Use SEMPRE que mencionar responder cliente, mensagem para cliente, resposta padrão, cliente perguntou, o que responder ao cliente, andamento do processo, quando sai meu benefício, cliente cobrando retorno, cliente ansioso, modelo de mensagem WhatsApp, exigência do INSS explicar ao cliente, resultado da perícia explicar, processo demorando. Cada consulta típica tem núcleo de resposta verdadeira em linguagem simples, e TODA resposta passa antes pela lista de gatilhos de escalação, cliente insatisfeito ou falando em desistir, prazo correndo, honorário em discussão, valores de acordo ou RPV, suspeita de fraude, óbito, contato de outro advogado ou órgão. Presente gatilho, não se responde com padrão, escala ao Paulo pelo semáforo da processos-amanda-administrativo. Cruza com processos-amanda-administrativo, triagem e inss-canais-atendimento. NÃO use para parecer jurídico nem peça processual.
+description: "Respostas padrão do escritório às consultas repetitivas de clientes, com gatilhos de escalação embutidos. Use SEMPRE que mencionar responder cliente, mensagem para cliente, resposta padrão, cliente perguntou, o que responder ao cliente, andamento do processo, quando sai meu benefício, cliente cobrando retorno, cliente ansioso, modelo de mensagem WhatsApp, exigência do INSS explicar ao cliente, resultado da perícia explicar, processo demorando. Cada consulta típica tem núcleo de resposta verdadeira em linguagem simples, e TODA resposta passa antes pela lista de gatilhos de escalação, cliente insatisfeito ou falando em desistir, prazo correndo, honorário em discussão, valores de acordo ou RPV, suspeita de fraude, óbito, contato de outro advogado ou órgão. Presente gatilho, não se responde com padrão, escala ao Paulo pelo semáforo da processos-amanda-administrativo. NÃO use para parecer jurídico nem peça processual."
 ---
 
 # Respostas Padrão de Atendimento com Gatilhos de Escalação
@@ -103,7 +103,7 @@ Consulta nova que se repetir três vezes ganha entrada nesta skill, com o núcle
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -112,3 +112,7 @@ Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` 
 ## Origem no atendimento transcrito (Onda 125)
 
 Quando a resposta ao cliente nascer de atendimento gravado, a `transcricao-atendimento` roda antes e devolve o que foi efetivamente orientado e solicitado. A resposta padrão se constrói sobre esse registro, e não sobre a memória da conversa.
+
+## Três pilares
+
+O texto que sai daqui demonstra cada afirmação com a prova ou a norma. Ele convence porque começa pela conclusão e pela providência, na linguagem de quem lê, conforme o `PADRAO-DE-ESCRITA.md` da `base-protocolo-operacional-escritorio`. A língua se confere pela `revisao-gramatical`.

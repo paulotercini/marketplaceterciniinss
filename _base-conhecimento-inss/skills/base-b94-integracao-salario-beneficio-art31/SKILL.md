@@ -1,6 +1,6 @@
 ---
 name: base-b94-integracao-salario-beneficio-art31
-description: "Integração do auxílio-acidente B94 ao salário-de-benefício de aposentadoria pelo ART. 31 da Lei 8.213/91, Súmula 507 STJ e direito adquirido sobre acumulação até a MP 1.596-14/1997. ATENÇÃO, a integração NÃO tem tema repetitivo próprio, e o Tema 862 do STJ é TERMO INICIAL do B94, não integração, erro corrigido na Onda 143. Use SEMPRE que mencionar integração B94 salário-de-benefício, art. 31 Lei 8.213, Súmula 507 STJ, B94 entra na média da aposentadoria, acumulação B94 e aposentadoria, MP 1.596-14/1997, marco temporal 11/11/1997, B94 anterior à aposentadoria, soma B94 salário-de-contribuição, base de cálculo da aposentadoria com B94, RMI com integração de auxílio-acidente, Portaria 991/2022, Portaria 992/2022, TJSP. Cruza com auxilio-acidente-b94, base-precedentes-catalogo-vinculantes, peticao-previdenciaria, base-b94-anexo-iii-quadros, base-b94-cessacao-acumulacao-vedacao, base-b94-sequela-minima-sumula88-tnu e base-calculo-rmi-ec103."
+description: "Integração do auxílio-acidente B94 ao salário-de-benefício de aposentadoria pelo ART. 31 da Lei 8.213/91, Súmula 507 STJ e direito adquirido sobre acumulação até a MP 1.596-14/1997. ATENÇÃO, a integração NÃO tem tema repetitivo próprio, e o Tema 862 do STJ é TERMO INICIAL do B94, não integração, erro corrigido na Onda 143. Use SEMPRE que mencionar integração B94 salário-de-benefício, art. 31 Lei 8.213, Súmula 507 STJ, B94 entra na média da aposentadoria, acumulação B94 e aposentadoria, MP 1.596-14/1997, marco temporal 11/11/1997, B94 anterior à aposentadoria, soma B94 salário-de-contribuição, base de cálculo da aposentadoria com B94, RMI com integração de auxílio-acidente, Portaria 991/2022, Portaria 992/2022, TJSP."
 ---
 
 # Integração do B94 ao Salário-de-Benefício
@@ -119,7 +119,7 @@ IBDP.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -132,3 +132,9 @@ Para RMI, acionar `base-calculo-rmi-ec103`.
 ## O que NÃO está nesta skill
 
 Anexo III em `base-b94-anexo-iii-quadros`. Cessação em `base-b94-cessacao-acumulacao-vedacao`. Sequela mínima em `base-b94-sequela-minima-sumula88-tnu`. Nexo em `base-b94-nexo-acidentario-ntep`.
+
+**Skills relacionadas.** `base-precedentes-catalogo-vinculantes`, `peticao-previdenciaria`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

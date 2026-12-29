@@ -1,6 +1,6 @@
 ---
 name: base-cpc-prova-documental-juntada
-description: "Prova documental e juntada de documentos no processo previdenciário pelo CPC, ótica pró-segurado. Use SEMPRE que mencionar prova documental, juntada de documentos, documento novo, juntar documento depois, art. 434 CPC, art. 435 CPC, art. 435 parágrafo único, art. 436 CPC, art. 437 CPC, contraditório sobre documento, prazo 15 dias documento, art. 437 §1º, documento formado após a inicial, documento acessível depois, fato ocorrido depois, juntada em grau recursal, PPP juntado depois, laudo novo juntado, ata notarial art. 384, documento eletrônico art. 439, preclusão documental, exceção à preclusão, momento de juntada. Base para juntar documento a qualquer tempo com contraditório e vencer alegação de preclusão. Cruza com base-analise-decisao-tres-eixos, documentos-comprobatorios-in128, base-cpc-fato-superveniente-art493, base-reclamatoria-trabalhista-prova-previdenciaria, especificacao-provas, peticao-previdenciaria e revisao-peticao. NÃO use para prova pericial nem para o mérito do benefício isolado."
+description: "Prova documental e juntada de documentos no processo previdenciário pelo CPC, ótica pró-segurado. Use SEMPRE que mencionar prova documental, juntada de documentos, documento novo, juntar documento depois, art. 434 CPC, art. 435 CPC, art. 435 parágrafo único, art. 436 CPC, art. 437 CPC, contraditório sobre documento, prazo 15 dias documento, art. 437 §1º, documento formado após a inicial, documento acessível depois, fato ocorrido depois, juntada em grau recursal, PPP juntado depois, laudo novo juntado, ata notarial art. 384, documento eletrônico art. 439, preclusão documental, exceção à preclusão, momento de juntada. Base para juntar documento a qualquer tempo com contraditório e vencer alegação de preclusão. NÃO use para prova pericial nem para o mérito do benefício isolado."
 ---
 
 # Prova Documental e Juntada. CPC
@@ -59,7 +59,7 @@ Terceiro, cuidar do efeito financeiro do documento novo não submetido ao INSS.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -72,3 +72,9 @@ Para requerimento de provas, acionar `especificacao-provas`.
 ## O que NÃO está nesta skill
 
 Prova pericial está em `base-cpc-prova-pericial-arts464-480`. Poderes instrutórios do juiz estão em `base-cpc-instrucao-poderes-do-juiz`. O mérito do benefício está nas skills temáticas.
+
+**Skills relacionadas.** `peticao-previdenciaria`, `revisao-peticao`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

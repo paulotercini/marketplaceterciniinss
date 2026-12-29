@@ -14,6 +14,7 @@ function corAlheio(k, a){
   const o = String((a && a.origem_id)||"");
   if(a.origem==="pat"){ const d = protDoAnd(k, a); return !!(d && corMarca(k, "adv", "prot", d)); }
   if(a.origem==="crps") return !!corMarca(k, "adv", "nup", o.split("|")[0]);
+  if(a.origem==="pje") return !!k.especie && RX_CRIMINAL.test(String(a.texto||"").split(" — ").pop());   // F1503 · a ação penal do instituidor da reclusão não é a do benefício
   return false;
 }
 function corArquivado(k, aba, d){ return !!(d && COR_TIPO[aba] && corMarca(k, "arq", COR_TIPO[aba], d)); }
@@ -48,13 +49,13 @@ async function corTirar(k, tipo, d, excluir, opts={}){
   let ids = [];
   if(tipo==="proc"){
     const p = processosDoCaso(k).find(x=>soDig(x.numero)===d); if(!p) return null;
-    item.num = p.numero; item.proc = p;
+    item.num = p.numero; item.proc = p; item.pos = processosDoCaso(k).findIndex(x=>soDig(x.numero)===d); item.prin = item.antes===d;
     await salvarProcessos(k.id, processosDoCaso(k).filter(x=>soDig(x.numero)!==d));
     if(excluir) ids = await marcarAndamentosDoProcesso(k.id, d, true);
   } else {
     const ands = (D._andsFicha||[]).filter(a=>a.caso_id===k.id && !a.excluir && (tipo==="prot"
       ? a.origem==="pat" && String(a.origem_id||"").includes(":"+d) : a.origem==="crps" && String(a.origem_id||"").startsWith(d+"|")));
-    if(tipo==="prot"){ item.num = (k.protocolos||[]).find(p=>soDig(p)===d) || d; await corGravar(k, {protocolos:(k.protocolos||[]).filter(p=>soDig(p)!==d)}); }
+    if(tipo==="prot"){ item.pos = (k.protocolos||[]).findIndex(p=>soDig(p)===d); item.num = (k.protocolos||[]).find(p=>soDig(p)===d) || d; await corGravar(k, {protocolos:(k.protocolos||[]).filter(p=>soDig(p)!==d)}); }
     else {
       item.num = d; const bl = crpsBlocos(k).find(b=>soDig(b.nup)===d); if(bl) item.bloco = bl;
       let resto = crpsBlocos(k).filter(b=>soDig(b.nup)!==d);
@@ -77,8 +78,13 @@ async function corTirar(k, tipo, d, excluir, opts={}){
 }
 async function corDevolver(k, it){
   const m = {...(k.arquivados||{})}; delete m[`mov:${it.tipo}:${it.d}`];
-  if(it.tipo==="proc"){ if(!processosDoCaso(k).some(x=>soDig(x.numero)===it.d)) await salvarProcessos(k.id, [...processosDoCaso(k), {...(it.proc||{numero:it.num}), principal:false}]); }
-  else if(it.tipo==="prot"){ m[`add:prot:${it.d}`] = {por:eu.id, em:new Date().toISOString()}; await corGravar(k, {protocolos:[...new Set([...(k.protocolos||[]), it.d])]}); }
+  if(it.tipo==="proc"){ if(!processosDoCaso(k).some(x=>soDig(x.numero)===it.d)){   // F1551 · na mesma posição, e principal de novo se era o principal
+    const ps = processosDoCaso(k).slice(); ps.splice(it.pos>=0 ? it.pos : ps.length, 0, {...(it.proc||{numero:it.num}), principal:false});
+    await salvarProcessos(k.id, ps, it.prin ? it.num : undefined); } }
+  else if(it.tipo==="prot"){ m[`add:prot:${it.d}`] = {por:eu.id, em:new Date().toISOString()}; 
+    // F1551 · volta ao lugar em que estava: o primeiro protocolo é o do caso
+    const ps = (k.protocolos||[]).filter(p=>soDig(p)!==it.d); ps.splice(it.pos>=0 ? it.pos : ps.length, 0, it.d);
+    await corGravar(k, {protocolos:ps}); }
   else { const bs = crpsBlocos(k).filter(b=>soDig(b.nup)!==it.d);
     await corGravar(k, {crps_nups:[...new Set([...crpsNups(k), it.d])], crps_nup:null, ...(it.bloco ? {crps:[...bs, it.bloco]} : {})}); }
   await corGravar(k, {arquivados:m});
@@ -138,9 +144,9 @@ function corBuscar(id, aba, d, txt){
 async function corLevar(id, aba, d, paraId, acao){
   fecharCaixa();
   const k = corCaso(id), t = COR_TIPO[aba]; if(!k || !t) return;
-  const antes = soDig(k.processo);
+  const antes = soDig(k.processo), pos = t==="prot" ? (k.protocolos||[]).findIndex(p=>soDig(p)===d) : t==="proc" ? processosDoCaso(k).findIndex(p=>soDig(p.numero)===d) : -1;
   if(!await moverNumero(t, d, id, paraId, {eventos:false})) return aviso("Não foi possível levar o número");
-  await corFeito(k, {acao, tipo:t, d, para:paraId, antes}, `${fmtNum(t, d)} levado a ${rotCurtoCaso(corCaso(paraId)||{})}`);
+  await corFeito(k, {acao, tipo:t, d, para:paraId, antes, pos}, `${fmtNum(t, d)} levado a ${rotCurtoCaso(corCaso(paraId)||{})}`);
 }
 async function corJuntar(id, chave){
   const k = corCaso(id); if(!k) return;
@@ -188,7 +194,7 @@ async function corCorrigirOk(id, aba, d){
   if(!novo || novo===d || (t==="proc" && novo.length!==20) || (t!=="proc" && novo.length<tam)) return aviso(`Número inválido: ${t==="proc" ? "o processo tem 20 dígitos" : "confira os dígitos"}`);
   fecharCaixa();
   const it = await corTirar(k, t, d, false); if(!it) return aviso("Número não localizado no caso");
-  await corDevolver(k, {tipo:t, d:novo, num:t==="proc" ? fmtProc(novo) : novo, proc:it.proc ? {...it.proc, numero:fmtProc(novo)} : null});
+  await corDevolver(k, {tipo:t, d:novo, pos:it.pos, prin:it.prin, num:t==="proc" ? fmtProc(novo) : novo, proc:it.proc ? {...it.proc, numero:fmtProc(novo)} : null});
   await corFeito(k, {acao:"corrigir", ...it, novo}, `Número corrigido para ${fmtNum(t, novo)}`);
 }
 
@@ -206,7 +212,7 @@ async function corReverter(id, em){
   } else if(acao==="retirar" || acao==="ignorar" || acao==="duplicado"){
     await corDevolver(k, it); if(acao==="ignorar") await corMarcar(k, `ign:${tipo}:${d}`, null);
   } else if(acao==="mover" || acao==="cliente"){
-    if(!await moverNumero(tipo, d, it.para, id, {eventos:false})) return aviso("O número não está mais no caso de destino");
+    if(!await moverNumero(tipo, d, it.para, id, {eventos:false, pos:it.pos})) return aviso("O número não está mais no caso de destino");
   } else if(acao==="juntar") await corGravar(k, {ronda:{...(k.ronda||{}), subs_desfeitos:(((k.ronda||{}).subs_desfeitos)||[]).filter(c=>c!==it.chave)}});
   else if(acao==="separar") await corGravar(k, {ronda:{...(k.ronda||{}), subs_desfeitos:[...new Set([...(((k.ronda||{}).subs_desfeitos)||[]), it.chave])]}});
   else if(acao==="principal" && it.antes){ const p = processosDoCaso(k).find(x=>soDig(x.numero)===it.antes); if(p) await salvarProcessos(id, processosDoCaso(k), p.numero); }
@@ -301,7 +307,7 @@ async function corAndamentoOk(id, aid, p){
 }
 
 // as listas Processos soltos e Ignorados: os números retirados de algum caso, de todo o escritório, com Reverter
-function corSoltos(){
+function corSoltos(soArq){
   const it = (D.casos||[]).flatMap(k=>corHist(k).filter(h=>["retirar","duplicado","ignorar"].includes(h.acao)).map(h=>({k, h})))
     .sort((a,b)=>a.h.em<b.h.em?1:-1);
   const lin = ({k, h}) => { const c = D.cliPorId && D.cliPorId.get(k.cliente_id);
@@ -312,8 +318,8 @@ function corSoltos(){
   const linArq = ({k, t, d, em}) => { const c = D.cliPorId && D.cliPorId.get(k.cliente_id);
     return `<li><b>${esc(fmtNum(t, d))}</b> · ${esc((c||{}).nome||"Cliente")} · ${esc(rotCurtoCaso(k))}${em ? " · "+fmtTS(em) : ""}
       <button type="button" class="btn-mini" onclick="corAbrirCaso('${k.id}')" title="Abrir o caso do cartão arquivado">Abrir</button>
-      <button type="button" class="btn-mini" onclick="corArquivar('${k.id}','${COR_ABA[t]}','${d}').then(corSoltos)" title="Reativar o cartão">Reativar</button></li>`; };
-  const adm = typeof podeExcluir!=="function" || podeExcluir();   // colaborador vê apenas os arquivados
+      <button type="button" class="btn-mini" onclick="corArquivar('${k.id}','${COR_ABA[t]}','${d}').then(()=>corSoltos(${soArq===true}))" title="Reativar o cartão">Reativar</button></li>`; };
+  const adm = soArq!==true && (typeof podeExcluir!=="function" || podeExcluir());   // colaborador vê apenas os arquivados
   caixa(`${adm ? `<h3 style="margin:0 0 6px">Processos soltos (${sol.length})</h3><p class="meio-sub">Números retirados de um caso sem destino. Para levá-los a outro caso, reverta e use Mover ou Cliente.</p>
     <ul class="cor-hist">${sol.map(lin).join("") || "<li>Nenhum.</li>"}</ul>
     <h3 style="margin:12px 0 6px">Ignorados (${ign.length})</h3><ul class="cor-hist">${ign.map(lin).join("") || "<li>Nenhum.</li>"}</ul>` : ""}

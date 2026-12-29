@@ -1,6 +1,6 @@
 ---
 name: base-carencia-por-especie-art27a
-description: "Skill base sobre carência previdenciária por espécie e a regra do art. 27-A da Lei 8.213/91, com defesa do segurado contra exigência abusiva de nova carência integral após perda da qualidade. Use SEMPRE que mencionar carência previdenciária, art. 25 Lei 8.213, art. 26 Lei 8.213, art. 27 Lei 8.213, art. 27-A Lei 8.213, Lei 13.846/2019, MP 871/2019, perda qualidade segurado, reingresso carência, 1/3 carência reingresso, metade carência reingresso, carência integral, carência B31, carência B32, carência B21, carência aposentadoria idade, carência aposentadoria tempo, carência salário-maternidade, carência auxílio-acidente, carência BPC, isenção carência, art. 26 isenção, acidente trabalho carência, doença grave carência, Tema 365 TNU. Hub para defesa pró-segurado contra exigência integral de carência após reingresso e contra recusa de cômputo. NÃO use para período de graça isolado (skill periodo-graca-qualidade-segurado). Cruza com peticao-previdenciaria e revisao-peticao."
+description: "Skill base sobre carência previdenciária por espécie e a regra do art. 27-A da Lei 8.213/91, com defesa do segurado contra exigência abusiva de nova carência integral após perda da qualidade. Use SEMPRE que mencionar carência previdenciária, art. 25 Lei 8.213, art. 26 Lei 8.213, art. 27 Lei 8.213, art. 27-A Lei 8.213, Lei 13.846/2019, MP 871/2019, perda qualidade segurado, reingresso carência, 1/3 carência reingresso, metade carência reingresso, carência integral, carência B31, carência B32, carência B21, carência aposentadoria idade, carência aposentadoria tempo, carência salário-maternidade, carência auxílio-acidente, carência BPC, isenção carência, art. 26 isenção, acidente trabalho carência, doença grave carência, Tema 365 TNU. Hub para defesa pró-segurado contra exigência integral de carência após reingresso e contra recusa de cômputo. NÃO use para período de graça isolado (skill periodo-graca-qualidade-segurado)."
 ---
 
 # Carência por Espécie e art. 27-A da Lei 8.213/91
@@ -61,8 +61,16 @@ Texto literal, requisitos remanescentes, o que pedir ao médico assistente e o q
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Juízo de Catanduva (Onda 179)
 
 Na isenção de carência, o juízo usa a data mais antiga da doença que aparecer nos documentos médicos, e a filiação tardia de quem já era portador da doença afasta a isenção. A peça prova que a doença começou depois da filiação ou do reingresso, ou que houve agravamento posterior com carência cumprida. Blocos literais em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`.
+
+**Skills relacionadas.** `revisao-peticao`.
+
+O entendimento do juízo é parâmetro. Prevalecem o TRF3, na Vara, e as Turmas Recursais, no JEF. A comparação por tema, com o CRPS e a via mais favorável, está em `base-juizo-catanduva/references/TRF3-RECURSAIS-CRPS.md`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

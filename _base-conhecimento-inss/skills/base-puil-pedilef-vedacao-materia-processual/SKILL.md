@@ -1,6 +1,6 @@
 ---
 name: base-puil-pedilef-vedacao-materia-processual
-description: "Filtro de admissibilidade de PUIL/PEDILEF na TNU/TRU pela Súmula 43/TNU e revestimento da tese como direito material. Use SEMPRE que mencionar PUIL, PEDILEF, pedido de uniformização TNU, pedido de uniformização TRU, Súmula 43 TNU, matéria processual PUIL, cerceamento defesa PUIL, ônus prova PUIL, regularidade procedimental PUIL, art. 14 Lei 10259, Resolução 586/2019 CJF, Resolução 80/2022 CJF3R, direito material vs processual TNU, PUIL 1028473-09.2022.4.01.3600, PUIL 1002096-84.2021.4.01.3810, TRU3R 0001163-65.2019.4.03.9300, art. 14 RITNU, vedação reabertura instrução, alegação cerceamento pedido uniformização, atividade especial direito material, interpretação lei federal direito material, juízo admissibilidade PUIL, endurecimento jurisprudencial 2025 TNU. Cruza com pedilef-cotejo-analitico-tnu, base-recursos-jef, defesa-probatoria-especial, base-efeito-translativo-tema-1124-defesa, base-jef-previdenciario, peticao-previdenciaria, revisao-peticao, precedentes-previdenciarios."
+description: "Filtro de admissibilidade de PUIL/PEDILEF na TNU/TRU pela Súmula 43/TNU e revestimento da tese como direito material. Use SEMPRE que mencionar PUIL, PEDILEF, pedido de uniformização TNU, pedido de uniformização TRU, Súmula 43 TNU, matéria processual PUIL, cerceamento defesa PUIL, ônus prova PUIL, regularidade procedimental PUIL, art. 14 Lei 10259, Resolução 586/2019 CJF, Resolução 80/2022 CJF3R, direito material vs processual TNU, PUIL 1028473-09.2022.4.01.3600, PUIL 1002096-84.2021.4.01.3810, TRU3R 0001163-65.2019.4.03.9300, art. 14 RITNU, vedação reabertura instrução, alegação cerceamento pedido uniformização, atividade especial direito material, interpretação lei federal direito material, juízo admissibilidade PUIL, endurecimento jurisprudencial 2025 TNU."
 ---
 
 # Filtro de Admissibilidade de PUIL/PEDILEF. Vedação à Matéria Processual
@@ -187,11 +187,7 @@ Lição prática. O argumento de cerceamento por ausência de perícia técnica 
 
 Identificação do recorrente, do recorrido (INSS), do processo de origem, do acórdão recorrido.
 
-### 10.2. Tempestividade
-
-Comprovação da tempestividade conforme Resolução CJF 586/2019.
-
-### 10.3. Cabimento
+### 10.2. Cabimento
 
 Demonstração expressa de que a controvérsia é sobre DIREITO MATERIAL.
 
@@ -199,7 +195,7 @@ Citação afirmativa do art. 14 da Lei 10.259/2001 e da Súmula 43/TNU como filt
 
 Distinção expressa para afastar a objeção de matéria processual.
 
-### 10.4. Identificação da norma de direito material
+### 10.3. Identificação da norma de direito material
 
 Citação da norma substancial cuja interpretação está em controvérsia.
 
@@ -207,7 +203,7 @@ Citação do dispositivo constitucional (CF arts. 194 a 204).
 
 Citação da Lei 8.213/91, da LC 142/2013, da Lei 8.742/93, conforme o caso.
 
-### 10.5. Paradigma
+### 10.4. Paradigma
 
 Indicação do acórdão paradigma da TNU ou de outra Turma Recursal.
 
@@ -215,13 +211,13 @@ Cotejo analítico com identidade fático-jurídica.
 
 Cruzamento com `pedilef-cotejo-analitico-tnu`.
 
-### 10.6. Mérito
+### 10.5. Mérito
 
 Demonstração de que a interpretação correta da norma material é a do paradigma.
 
 Aplicação ao caso concreto.
 
-### 10.7. Pedido
+### 10.6. Pedido
 
 Conhecimento do PUIL/PEDILEF.
 
@@ -339,5 +335,8 @@ Consulte os arquivos `references/FUNDAMENTOS-E-CENARIOS.md` e `references/JURISP
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

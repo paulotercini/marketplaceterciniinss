@@ -1,6 +1,6 @@
 ---
 name: base-seguro-defeso-pescador-artesanal
-description: "Seguro-defeso do pescador artesanal (B04), ótica pró-segurado. Use SEMPRE que mencionar seguro-defeso, seguro defeso, pescador artesanal, Lei 10.779/2003, defeso, período de defeso, RGP Registro Geral da Atividade Pesqueira, TIE Termo de Inclusão Especial, portaria IBAMA defeso, MPA Ministério da Pesca, carência 12 meses pesca artesanal, seguro-desemprego pescador, benefício pescador na vedação de pesca, Instrução Normativa IBAMA, portarias interministeriais MMA MPA, Lei 13.134/2015, isenção carência por ato administrativo defeso, reconhecimento qualidade pescador, prova de atividade pesqueira, pescador segurado especial, exclusividade pesca artesanal, indeferimento seguro-defeso, recurso CRPS pescador, pescador companheiro familiar, tempo de pesca intercalado, auxílio-doença pescador, salário-maternidade pescadora. Cruza com peticao-previdenciaria, segurado-especial-rural, documentos-comprobatorios-in128, precedentes-previdenciarios e periodo-graca-qualidade-segurado."
+description: "Seguro-defeso do pescador artesanal (B04), ótica pró-segurado. Use SEMPRE que mencionar seguro-defeso, seguro defeso, pescador artesanal, Lei 10.779/2003, defeso, período de defeso, RGP Registro Geral da Atividade Pesqueira, TIE Termo de Inclusão Especial, portaria IBAMA defeso, MPA Ministério da Pesca, carência 12 meses pesca artesanal, seguro-desemprego pescador, benefício pescador na vedação de pesca, Instrução Normativa IBAMA, portarias interministeriais MMA MPA, Lei 13.134/2015, isenção carência por ato administrativo defeso, reconhecimento qualidade pescador, prova de atividade pesqueira, pescador segurado especial, exclusividade pesca artesanal, indeferimento seguro-defeso, recurso CRPS pescador, pescador companheiro familiar, tempo de pesca intercalado, auxílio-doença pescador, salário-maternidade pescadora."
 ---
 
 # Seguro-Defeso do Pescador Artesanal (B04) Pós EC 103/2019
@@ -79,7 +79,7 @@ Quinto, em defeso prorrogado, exigir parcela suplementar.
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -126,3 +126,7 @@ O IBDP sustenta a proteção integral ao pescador artesanal.
 ## O que NÃO está nesta skill
 
 Não está aqui a aposentadoria do pescador como segurado especial, objeto de `segurado-especial-rural` e `aposentadoria-idade-hibrida`. Não está aqui o salário-maternidade da pescadora, objeto de `base-salario-maternidade-pos-reforma`. Não está aqui o auxílio-acidente, objeto de `base-auxilio-acidente-b94-pos-reforma`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

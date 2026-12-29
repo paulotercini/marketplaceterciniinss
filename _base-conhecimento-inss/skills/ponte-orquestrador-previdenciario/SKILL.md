@@ -1,6 +1,6 @@
 ---
 name: ponte-orquestrador-previdenciario
-description: "Orquestrador pró-segurado que mapeia caso concreto em pipeline de skills (base-* + escritório) e devolve sequência executável. Use SEMPRE que mencionar pipeline previdenciário, roteiro de skills, orquestrar skills, ordem de execução, qual skill chamar primeiro, sequência base e escritório, integração base-conhecimento-inss, pipeline pró-segurado, fluxo de caso, plano de skills, mapa de skills do caso, qual o caminho, por onde começo, pipeline aposentadoria especial, pipeline incapacidade, pipeline BPC, pipeline pensão, pipeline revisão, pipeline CRPS, pipeline JEF, pipeline mandado de segurança, pipeline cumprimento de sentença. Hub orquestrador, complementar a triagem-caso-novo. Cruza com peticao-previdenciaria e revisao-peticao. NÃO use para análise normativa isolada (use as skills base-*) nem para auditoria documental específica (use auditoria-ppp, auditoria-laudo-pericial)."
+description: "Orquestrador pró-segurado que mapeia caso concreto em pipeline de skills (base-* + escritório) e devolve sequência executável. Use SEMPRE que mencionar pipeline previdenciário, roteiro de skills, orquestrar skills, ordem de execução, qual skill chamar primeiro, sequência base e escritório, integração base-conhecimento-inss, pipeline pró-segurado, fluxo de caso, plano de skills, mapa de skills do caso, qual o caminho, por onde começo, pipeline aposentadoria especial, pipeline incapacidade, pipeline BPC, pipeline pensão, pipeline revisão, pipeline CRPS, pipeline JEF, pipeline mandado de segurança, pipeline cumprimento de sentença. Hub orquestrador, complementar a triagem-caso-novo. NÃO use para análise normativa isolada (use as skills base-*) nem para auditoria documental específica (use auditoria-ppp, auditoria-laudo-pericial)."
 ---
 
 # Orquestrador Previdenciário Pró-Segurado
@@ -19,7 +19,7 @@ Cada pipeline cobre cinco fases. Fase 1, ingestão e auditoria documental. Fase 
 
 ### 3.1 Aposentadoria especial
 
-Fase 1. `auditoria-ppp` para o documento concreto, `cnis-acerto-indicadores` para os vínculos.
+Fase 1. `auditoria-ppp` para o documento concreto e para a tabela do caso com a posição de cada instância (`references/TABELA-DO-CASO.md`), `cnis-acerto-indicadores` para os vínculos.
 Fase 2. `base-especial-*` correspondente ao agente nocivo (ruído, EPI, químicos, biológicos, calor, frio, radiação, vibração, eletricidade, periculosidade motociclista, penosidade enfermagem, categoria pré-1995). Acionar também `base-especial-ppp-mudanca-layout-historico` quando o PPP atravessar mudanças de layout.
 Fase 3. `base-aposentadoria-especial-transicao-ec103` ou `base-aposentadoria-direito-adquirido` para enquadramento temporal. `tempo-especial-peticoes-por-rito` para definição de rito.
 Fase 4. `peticao-previdenciaria` para a peça final. Quando houver vícios sanáveis, `retificacao-ppp` antes do peticionamento. Em caso de demora administrativa, `mandado-seguranca-previdenciario`.
@@ -63,7 +63,7 @@ Fase 5. `revisao-peticao`.
 
 ### 3.6 Recursos administrativos no CRPS
 
-Fase 1. `admissibilidade-barreiras-crps` para tempestividade e barreiras.
+Fase 1. `admissibilidade-barreiras-crps` para as barreiras de admissibilidade.
 Fase 2. Skill base-* do mérito específico. `base-crps-panorama-geral` para visão geral.
 Fase 3. `incidentes-instrucao-crps` para embargos, agravo, sustentação oral. `recursos-superiores-crps` para recurso especial e PUJ.
 Fase 4. `peticao-previdenciaria` no padrão CRPS.
@@ -140,7 +140,7 @@ Antes de fechar o pipeline, verificar.
 Tema 1124/STJ via `tema-1124-instrucao-administrativa` em qualquer concessão ou revisão.
 Decadência via `decadencia-revisao-previdenciaria` em qualquer revisão de benefício concedido.
 Competência territorial e material via `ms-competencia-autoridade-coatora` em mandado de segurança.
-Tempestividade recursal via `admissibilidade-barreiras-crps` em qualquer recurso ao CRPS.
+Admissibilidade via `admissibilidade-barreiras-crps` em qualquer recurso ao CRPS.
 Período de graça e qualidade de segurado via `periodo-graca-qualidade-segurado` em qualquer benefício.
 
 Limbo previdenciário via `base-limbo-previdenciario-tema300` sempre que a perda da qualidade de segurado for o obstáculo e o CNIS trouxer vínculo em aberto com remunerações zeradas, em qualquer benefício. É gatilho transversal, incide em B31, B32, B94 e pensão por morte, e tem alerta próprio de nunca requerer RAC de baixa do vínculo aberto.
@@ -156,7 +156,7 @@ Pipeline. (1) `auditoria-ppp` no documento. (2) `base-especial-ruido` para funda
 
 ## Mapa dos quatro MCPs da casa (Onda 149)
 
-O escritório opera quatro servidores locais, cada um dono de uma matéria. O `trf3` guarda a jurisprudência do TRF3 e das Turmas Recursais da 3ª Região. O `iurisprudencia` guarda a da TNU e do CRPS, com os enunciados do Conselho Pleno. O `normas` guarda a legislação. O `acervo` guarda o que o próprio escritório já escreveu. A articulação entre eles é a remissão, nunca a cópia, de modo que um trecho do `acervo` que cite o Tema 1090 devolve a referência e o inteiro teor se lê no MCP de jurisprudência. **Nenhum dos quatro autoriza `[CONFERIDO]`.** A ordem de consulta é fixa. Primeiro o `normas`, para o texto do dispositivo. Depois o catálogo `base-precedentes-catalogo-vinculantes`, para o vinculante. Depois o `trf3` e o `iurisprudencia`, para o caso concreto da região e da TNU. Por último o `acervo`, para o que já se sustentou. As ferramentas de cada um estão no bloco "MCPs da casa" de toda skill.
+O escritório opera quatro servidores locais, cada um dono de uma matéria. O `trf3` guarda a jurisprudência do TRF3 e das Turmas Recursais da 3ª Região. O `iurisprudencia`, servidor externo, guarda a da TNU e do CRPS, com os enunciados do Conselho Pleno, a norma do INSS, os precedentes e acórdãos do STF e do STJ, o TRF3 e os demais TRFs ao vivo, o DJEN, o DataJud, os atos do CJF, as decisões do CNJ e as ferramentas do tempo especial, mapeadas em `pesquisa-jurisprudencia-chrome/references/MCP-IURISPRUDENCIA-MAPA.md`. O `normas` guarda a legislação. O `acervo` guarda o que o próprio escritório já escreveu. A articulação entre eles é a remissão, nunca a cópia, de modo que um trecho do `acervo` que cite o Tema 1090 devolve a referência e o inteiro teor se lê no MCP de jurisprudência. **Nenhum deles autoriza sozinho `[CONFERIDO]`; a coincidência do mesmo precedente em dois MCPs autoriza, na regra de `base-legislacao-fontes-primarias`, seção "Conferência por coincidência entre MCPs".** A ordem de consulta é fixa. Primeiro o `normas`, para o texto do dispositivo. Depois o catálogo `base-precedentes-catalogo-vinculantes`, para o vinculante. Depois o `trf3` e o `iurisprudencia`, para o caso concreto da região e da TNU. Por último o `acervo`, para o que já se sustentou. As ferramentas de cada um estão no bloco "MCPs da casa" de toda skill.
 
 ## 6. Postura
 
@@ -170,7 +170,14 @@ Fungibilidade previdenciária. Acionar `base-fungibilidade-previdenciaria` para 
 
 Hub das Portarias DPMF/DIRBEN/INSS aplicáveis a este benefício. Acionar `base-portarias-dpmf-inss-hub` para identificar quais Portarias regem o procedimento administrativo, o cálculo, as ratificações e os recursos no caso concreto.
 
+## Alerta do juízo de Catanduva
+
+Em caso de Monte Alto, Vista Alegre do Alto, Pirangi, Catanduva ou região, incluir a `alerta-juizo-catanduva` em todo pipeline, antes da skill de redação, e transcrever o alerta do assunto no plano entregue ao titular.
+
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
+## Três pilares
+
+Esta skill orienta ato a redigir. Antes da redação, o direito se demonstra no mapa da `peca-fato-controvertido` e o fundamento que abre se escolhe pela `convencimento-juridico`. Depois dela, a língua se confere pela `revisao-gramatical`. A ordem das fases está na `peticao-previdenciaria`.

@@ -360,7 +360,8 @@ const conf = (nome, v, extra) => { ok.push([nome, !!v]); console.log((v ? "PASSO
   conf("a tarefa da prorrogação nasce para quem cuida do caso, hoje", aPr && T.andamento_tarefas.some(t => t.andamento_id === aPr.id && t.colaborador_id === AM && t.lembrar_em === HOJE), aPr && aPr.texto);
   const ipW2 = (await itens(paulo, null)).find(i => i.cli === W2.c.id && /prorrogação/.test(i.resumo) && !i.tc);
   conf("o Meu Dia diz até quando pedir a prorrogação (a véspera da DCB)", ipW2 && new RegExp(`até ${pt(dia(9))}`).test(ipW2.resumo), ipW2);
-  conf("com a janela aberta, o item é de hoje: não cai em 'Vencidas' no dia em que a janela abriu", ipW2 && ipW2.data === HOJE, ipW2);
+  // F1548 · aberta a janela há dias, o item é da véspera da DCB, a mesma data dos Lembretes (no dia em que abre, é de hoje: f1548.js)
+  conf("com a janela aberta, o item é da véspera da DCB: não cai em 'Vencidas' nem volta todo dia como de hoje", ipW2 && ipW2.data === dia(9), ipW2);
 
   // ── extras · o prazo respondido, a pergunta, o MS decidido, a diligência, o prazo fatal pela frase da data ───────
   await ficha(paulo, X.c.id, X.k.id);

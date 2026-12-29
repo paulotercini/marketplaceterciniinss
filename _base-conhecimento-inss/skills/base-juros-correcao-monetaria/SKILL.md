@@ -1,6 +1,6 @@
 ---
 name: base-juros-correcao-monetaria
-description: "Juros e correção monetária em benefícios previdenciários pelo Manual de Cálculos da Justiça Federal 2026 (Resolução CJF 990/2026), Tema 810 STF, Tema 905 STJ, EC 113/2021, EC 136/2025 e Tema 1419 STF (ARE 1.557.312/SP), com o regime de três fases. INPC até 11/2021, SELIC de 12/2021 a 08/2025 e, a partir de 09/2025, INPC com juros pela taxa legal (SELIC com dedução do INPC, art. 406 CC na redação da Lei 14.905/2024). Use SEMPRE que mencionar juros de mora INSS, correção monetária, Tema 810, Tema 905, Tema 1419, ARE 1.557.312, EC 113/2021, EC 136/2025, Lei 14.905/2024, taxa legal, SELIC dedução INPC, IPCA condenações gerais, art. 389 parágrafo único CC, Resolução CMN 5.171/2024, Resolução CJF 990/2026, Manual de Cálculos CJF, Nota Técnica 1/2026 CJF, consolidação dez/2021, juros Selic requisitório, Tema 1207 STJ compensação mês a mês, planilha CJF, atrasados INSS, termo inicial juros citação, Súmula 204 STJ, Súmula 148 STJ. Cruza com execucao-cumprimento-previdenciario, base-cumprimento-sentenca-rpv-precatorio, impugnacao-cumprimento-concomitantes, peticao-previdenciaria e tributacao-beneficios-previdenciarios."
+description: "Juros e correção monetária em benefícios previdenciários pelo Manual de Cálculos da Justiça Federal 2026 (Resolução CJF 990/2026), Tema 810 STF, Tema 905 STJ, EC 113/2021, EC 136/2025 e Tema 1419 STF (ARE 1.557.312/SP), com o regime de três fases. INPC até 11/2021, SELIC de 12/2021 a 08/2025 e, a partir de 09/2025, INPC com juros pela taxa legal (SELIC com dedução do INPC, art. 406 CC na redação da Lei 14.905/2024). Use SEMPRE que mencionar juros de mora INSS, correção monetária, Tema 810, Tema 905, Tema 1419, ARE 1.557.312, EC 113/2021, EC 136/2025, Lei 14.905/2024, taxa legal, SELIC dedução INPC, IPCA condenações gerais, art. 389 parágrafo único CC, Resolução CMN 5.171/2024, Resolução CJF 990/2026, Manual de Cálculos CJF, Nota Técnica 1/2026 CJF, consolidação dez/2021, juros Selic requisitório, Tema 1207 STJ compensação mês a mês, planilha CJF, atrasados INSS, termo inicial juros citação, Súmula 204 STJ, Súmula 148 STJ."
 ---
 
 # Juros e Correção Monetária em Benefícios Previdenciários
@@ -81,7 +81,7 @@ Primeiro, mapear termos iniciais (competência para correção, citação para j
 
 ## MCPs da casa
 
-Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
+Consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes de analisar o caso, redigir ou citar norma, súmula, tema, enunciado ou acórdão nesta skill. O que o INSS exige e como o CRPS julga se leem sempre no `iurisprudencia`: a IN 128/2022 e o Livro pertinente das Normas Procedimentais em `norma_inss`, e a IN CRPS 1/2022 e o Regimento em `norma_inss_crps` e `regimento_inss_crps` (`base-legislacao-fontes-primarias`, seção "Norma do INSS e do CRPS, consulta obrigatória"). As decisões já proferidas sobre a mesma questão servem de controle da tese, com a indicação da corrente dominante, da divergente ou da ausência de julgado. O achado leva [NÃO CONFIRMADO] até a leitura na fonte oficial ou até a coincidência em dois MCPs. As ferramentas de cada MCP, a vedação de reaproveitamento do acervo e a forma de entrega no chat estão em `base-legislacao-fontes-primarias`, seções "MCPs da casa" e "Protocolo de pesquisa obrigatória nas MCPs".
 
 ## Integração com outras skills
 
@@ -110,3 +110,7 @@ Frederico Amado, correção monetária. Hugo Goes, juros. Marco Aurélio Serau J
 ## O que NÃO está nesta skill
 
 Tributação em `tributacao-beneficios-previdenciarios`. Cumprimento e requisitórios em `base-cumprimento-sentenca-rpv-precatorio`. Honorários contratuais em `honorarios-contrato-previdenciario`. Compensação de inacumuláveis em `impugnacao-cumprimento-concomitantes`.
+
+## Três pilares
+
+Esta skill serve à demonstração do direito e fornece a norma, o requisito, a prova ou o precedente. Na peça, a `convencimento-juridico` escolhe qual fundamento abre, a `peticao-previdenciaria` conduz a redação e a `revisao-gramatical` confere a língua.

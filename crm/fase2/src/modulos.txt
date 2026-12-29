@@ -63,4 +63,8 @@ js/57-atendimento.js
 js/58-ficha.js
 js/59-anotacoes.js
 js/60-estrela.js
+js/61-semtodo.js
+js/62-ficha.js
+js/63-insumos.js
+js/64-autonomia.js
 html/fim.html

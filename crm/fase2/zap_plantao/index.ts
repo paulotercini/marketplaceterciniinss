@@ -695,6 +695,33 @@ export function respostaFalarAdvogado(texto: string, advogado: string | null, ad
     `Se for urgente, ligue para o telefone fixo do escritório, (16) 3242-2908, ou, se preferir, posso transferir a conversa para a equipe do escritório.` };
 }
 
+// F1537 · no recesso, o cliente que pergunta sobre o processo recebe a data de retorno do escritório (Paulo, 28.12.2026)
+export function retornoRecesso(agora: Date, f: Fechamento | null): string | null {
+  const hoje = agora.toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+  if (!f?.desde || !f.ate || hoje < f.desde || hoje > f.ate) return null;
+  let d = f.ate;
+  do d = new Date(Date.parse(d + "T00:00:00Z") + 864e5).toISOString().slice(0, 10); while (!diaUtil(d, f));
+  return `${d.slice(8)}/${d.slice(5, 7)}`;
+}
+// F1538 · fecho de conversa, sem pergunta: "Qualquer novidade você me fala", "Boas festas, tá bom?" (28.12.2026)
+const semFecho = (t: string) => t.replace(/\b(?:qualquer|(?:se|quando|assim que) (?:tiver|houver)(?: alguma)?) (?:coisa|novidade|not[ií]cia)s?\b[^.?!\n]{0,40}\b(?:fal|avis|cham|lig|mand|inform)\w*/gi, " ")
+  .replace(/,?\s*\b(?:t[aá]|est[aá]|tudo) (?:bom|certo|ok|bem)\s*\?/gi, " ");
+const RX_PROC_ASSUNTO = /\bprocesso|\ba[cç][aã]o\b|\brecurso|senten[cç]a|\batrasados\b|precat[oó]rio|\brpv\b|\bandamento|\bmeu (caso|pedido|benef[ií]cio|aux[ií]lio|loas|bpc)|\bminha (causa|aposentadoria|pens[aã]o)|justi[cç]a|\bjuiz|\bnovidade/i;
+const RX_PROC_PERGUNTA = /\?|\bcomo (est[aá]|anda|vai|ficou|t[aá])|novidade|not[ií]cia|andamento|\bquando\b|\b(quer(o|ia)|gostaria|preciso|pode\w*)\b.{0,30}\b(saber|falar|conversar|ver|tirar|informa)|viu se|d[uú]vida|j[aá] (saiu|foi|tem)/i;
+// perícia, agenda, documentos, benefício cortado, número do processo, golpe e caso novo seguem o atendimento de sempre
+const RX_PROC_FORA = /per[ií]cia|audi[eê]ncia|agend|\bmarcar|hor[aá]rio|atendimento|\bconsulta\b|golpe|falso advogado|\bpix\b|cort(ad|ou|aram)|cess(ad|ou)|suspens|suspend|bloque|senha|document|n[uú]mero d|entrar com|dar entrada|urgente|urg[eê]ncia/i;
+export function perguntaProcesso(msgs: Msg[] = []): boolean {
+  const bloco: string[] = [];
+  for (const m of [...msgs].reverse()) { if (m.direcao !== "entrada") break; if (!m.encaminhada && m.texto) bloco.unshift(String(m.texto)); }
+  const t = semFecho(bloco.join("\n"));
+  // relato longo (áudio transcrito) traz outros assuntos: segue o atendimento de sempre
+  return t.length <= 400 && RX_PROC_ASSUNTO.test(t) && RX_PROC_PERGUNTA.test(t) && !RX_PROC_FORA.test(t);
+}
+// a resposta sai uma vez na conversa; a pergunta seguinte vai à equipe sem repetir o texto
+export const respostaRecesso = (dia: string, msgs: Msg[] = []) =>
+  msgs.some((m) => m.direcao === "saida" && /está em recesso e retorna/.test(m.texto || "")) ? ""
+    : `O escritório está em recesso e retorna no dia ${dia}. A sua pergunta sobre o processo foi registrada e será respondida a partir dessa data.`;
+
 // W1 (auditoria 14.12.2026): no máximo 3 respostas da IA em 10 minutos na conversa; a 4ª vai à equipe sem texto
 export const iaNoLimite = (ms: Msg[], agora = Date.now()) =>
   (ms || []).filter((m) => m.direcao === "saida" && m.por_bot && agora - Date.parse(m.momento) < 10 * 60e3).length >= 3;
@@ -1209,7 +1236,9 @@ function base64(u: Uint8Array) {
 // na dúvida (sem imagem legível, falha do modelo), vale a imagem relacionada e a conversa segue como antes
 async function temAgendada(conversa: string) {
   const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
-  const r = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&status=eq.agendada&select=id&limit=1`, { headers: h })).json();
+  const r = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&status=eq.agendada` +
+    // F1537 · o alerta do golpe programado em lote não cala a IA
+    `&or=(texto.is.null,texto.not.ilike.*falso%20advogado*)&select=id&limit=1`, { headers: h })).json();
   return Array.isArray(r) && r.length > 0;
 }
 // F891 · a última mensagem da conversa (lida agora, não do contexto) é do escritório
@@ -1426,6 +1455,35 @@ export const soImagem = (msgs: Msg[] = []) => {
 // F865 · fatura de operadora e robô de outra empresa (botões "Opções:", pesquisa de satisfação) também.
 // a conversa fica nova para a equipe. O guarda semNada empurrava o agente a responder o aviso automático.
 const RX_AUTOMATICA = /mensagem (?:é |e )?autom[aá]tica|n[aã]o precisa ser respondida|n[aã]o responda (?:a )?esta|esta mensagem foi gerada automaticamente|acompanhar (?:seu|o) envio|seu pedido (?:foi|est[aá]) (?:enviado|a caminho)|c[oó]digo de rastreio|sua fatura (?:est[aá]|vence|foi)|^Op[cç][oõ]es: |entendo melhor frases|me diz o que achou d|\bcupo[mn]s?\b|\d+\s?% ?off\b|gerente de neg[oó]cios|canal oficial de novidades|promo[cç][aã]o (?:imperd[ií]vel|exclusiva|rel[aâ]mpago)/im;
+// F1519 · concessionária, atendimento virtual e propaganda (conferência de 28.12.2026): frases que nenhum cliente escreveu na base inteira
+const RX_EMPRESA = /interrup[cç][aã]o de energia na sua UC|falta de energia identificada|(?:boas-vindas|bem-vind[oa]s?(?:\(a\))?) ao (?:nosso )?(?:atendimento|assistente) virtual|(?:deixar|parar) de receber (?:nossas|estas|essas) (?:ofertas|mensagens|novidades)|houve um acesso [aà] sua conta|dispon[ií]vel para contrata[cç][aã]o|card[aá]pio digital|seu chamado n.{0,20}foi finalizado/i;
+// anúncio: texto longo, com negrito e chamada de venda
+const anuncio = (t: string) => t.length >= 200 && /\*[^*\n]{3,80}\*/.test(t) &&
+  /agende agora|compre agora|garanta (?:j[aá]|agora|o seu|a sua)|aproveite agora|saiba mais|clique no (?:bot[aã]o|link)|confira (?:[ao]s|noss[ao]s)|fale com um (?:especialista|consultor)/i.test(t);
+const certa = (t: string) => RX_AUTOMATICA.test(t) || RX_EMPRESA.test(t);
+const automatica = (m: Msg) => { const t = String(m.texto || ""); return certa(t) || anuncio(t); };
+// reconhecido apenas pela forma de anúncio: há dúvida sobre o remetente, e a conversa vai à equipe em vez de ser encerrada
+export const remetenteDuvidoso = (msgs: Msg[] = []) => msgs.slice(msgs.map((m) => m.direcao).lastIndexOf("saida") + 1)
+  .some((m) => { const t = String(m.texto || ""); return m.direcao === "entrada" && anuncio(t) && !certa(t); });
+// F1535 · link de rede social, notícia ou loja, sem palavra do cliente (Paulo, 28.12.2026). Lista fechada: site desconhecido, gov.br, tribunal,
+// documento, chamada de vídeo e endereço que cita benefício, processo ou pagamento seguem para a IA (possível golpe ou documento)
+const RX_SITE_LAZER = /(?:^|\.)(?:facebook\.com|fb\.com|fb\.watch|instagram\.com|threads\.(?:net|com)|tiktok\.com|youtube\.com|youtu\.be|kwai\.com|kwai-video\.com|twitter\.com|x\.com|pinterest\.com|pin\.it|spotify\.com|deezer\.com|globo\.com|uol\.com\.br|terra\.com\.br|r7\.com|metropoles\.com|msn\.com|amazon\.com\.br|shopee\.com\.br|mercadolivre\.com(?:\.br)?|magazineluiza\.com\.br)$/i;
+const RX_URL = /(?:https?:\/\/|www\.)\S+/gi;
+const RX_URL_ESCRITORIO = /inss|gov|previd|aposent|benef|precat|process|alvara|advog|pix|banco|receita|loas|bpc|per[ií]cia/i;
+const urlLazer = (u: string) => {
+  try { return RX_SITE_LAZER.test(new URL(/^www\./i.test(u) ? `https://${u}` : u).hostname) && !RX_URL_ESCRITORIO.test(u); } catch { return false; }
+};
+const RX_DEVOCAO = /\bdeus\b|jesus|am[eé]m|nossa senhora|esp[ií]rito santo|ora[cç][aã]o|salmo|b[eê]n[cç][aã]o|aben[cç]o|(?:compartilhe|repasse) (?:est[ae]|ess[ae]) (?:mensagem|corrente)/i;
+const soSaudacao = (t: string) => cortesia(t) !== null ||
+  t.toLowerCase().replace(/[^\p{L}\s]/gu, " ").split(/\s+/).filter(Boolean).every((w) => SAUDA.has(w));
+const semAssunto = (m: Msg) => {
+  const t = String(m.texto || "");
+  if (!t.trim() || !["texto", "imagem", "video"].includes(m.tipo || "")) return false;
+  const urls = t.match(RX_URL) || [];
+  if (!urls.length && !m.encaminhada || !urls.every(urlLazer)) return false;
+  const resto = t.replace(RX_URL, " ").replace(/\[mídia não baixada\]|#[\p{L}\p{N}_]+|\*?(?:acho que você vai adorar|olha só|veja|confira|assista(?: a)?) est[ea] (?:vídeo|post|publicação|reel)[!.:]?\*?/giu, " ").trim();
+  return soSaudacao(resto) || !!m.encaminhada && (RX_DEVOCAO.test(resto) || RX_FESTA.test(resto)) && !RX_PEDIDO.test(resto);
+};
 export const semPedido = (msgs: Msg[] = []) => {
   const i = msgs.map((m) => m.direcao).lastIndexOf("entrada");
   let j = i;
@@ -1433,12 +1491,12 @@ export const semPedido = (msgs: Msg[] = []) => {
   const r = msgs.slice(j + 1, i + 1);
   const midiaEnc = (m: Msg) => m.encaminhada && m.tipo !== "texto" && !String(m.texto || "").trim();
   // F1084 · imagem de saudação encaminhada com emoji ou "bom dia" solto (05.12.2026) também não recebe resposta
-  const solto = (m: Msg) => m.tipo === "texto" && !m.encaminhada && (cortesia(m.texto) !== null ||
-    String(m.texto || "").toLowerCase().replace(/[^\p{L}\s]/gu, " ").split(/\s+/).filter(Boolean).every((w) => SAUDA.has(w)));
+  const solto = (m: Msg) => m.tipo === "texto" && !m.encaminhada && soSaudacao(String(m.texto || ""));
   // F1202 · figurinha sozinha não recebe resposta nem o aviso do golpe (11.12.2026)
   if (r.some((m) => m.tipo === "figurinha") && r.every((m) => m.tipo === "figurinha" || solto(m))) return true;
-  return r.length > 0 && r.some(midiaEnc) && r.every((m) => midiaEnc(m) || solto(m) || RX_AUTOMATICA.test(String(m.texto || "")))
-    || r.length > 0 && r.every((m) => midiaEnc(m) || RX_AUTOMATICA.test(String(m.texto || "")));
+  const alheia = (m: Msg) => midiaEnc(m) || semAssunto(m);
+  return r.length > 0 && r.some(alheia) && r.every((m) => alheia(m) || solto(m) || automatica(m))
+    || r.length > 0 && r.every(automatica);
 };
 export function blocoCancela(msgs: Msg[] = []) {
   const i = msgs.map((m) => m.direcao).lastIndexOf("saida");
@@ -1484,7 +1542,7 @@ export function soFelicitacao(msgs: Msg[] = []): "natal" | "ano" | "festas" | nu
   for (const m of [...msgs].reverse()) { if (m.direcao !== "entrada") break; bloco.unshift(m); }
   const textos = bloco.map((m) => String(m.texto || "").trim()).filter(Boolean);
   if (!textos.length || !textos.some((t) => RX_FESTA.test(t))) return null;
-  if (bloco.some((m) => m.encaminhada) || textos.some((t) => t.length > 700 || RX_PEDIDO.test(t))) return null;
+  if (bloco.some((m) => m.encaminhada) || textos.some((t) => t.length > 700 || RX_PEDIDO.test(semFecho(t)))) return null;
   const tudo = textos.join(" ");
   const natal = /natal|boas\s+festas/i.test(tudo), ano = /ano\s+novo|pr[oó]spero|feliz\s+20\d\d/i.test(tudo);
   return natal && ano ? "festas" : ano ? "ano" : "natal";
@@ -1513,7 +1571,16 @@ export function nomeDaConversa(msgs: Msg[] = [], ficha = ""): string {
   const pessoa = ficha && usos.some((u) => baseNome(u.n) === baseNome(ficha)) ? baseNome(ficha) : maior(usos.map((u) => baseNome(u.n)));
   const dela = usos.filter((u) => baseNome(u.n) === pessoa), com = dela.filter((u) => u.t);
   // na dúvida entre "Maria" e "Dona Maria", o tratamento respeitoso
-  return maior((com.length * 2 >= dela.length - com.length ? com : dela.filter((u) => !u.t)).map((u) => (u.t ? u.t + " " : "") + u.n));
+  const nome = maior((com.length * 2 >= dela.length - com.length ? com : dela.filter((u) => !u.t)).map((u) => (u.t ? u.t + " " : "") + u.n));
+  // F1539 · "Sr. Maria", digitado por engano, não se repete: tratamento contrário ao da maioria das mensagens sai, e fica o nome
+  // (a mensagem dirigida a outra pessoa do mesmo telefone não conta)
+  const conta = (rx: RegExp) => msgs.filter((m) => {
+    if (m.direcao !== "saida" || m.por_bot) return false;
+    const txt = String(m.texto || "").replace(/^\s*\*[^*]+:\*\s*/, ""), k = RX_VOCATIVO.map((v) => txt.match(v)).find(Boolean);
+    return rx.test(txt) && (!k || NAO_NOME.test(k[2].split(" ")[0]) || baseNome(k[2]) === pessoa);
+  }).length;
+  const ela = conta(/\b(?:[Dd]ona [A-ZÀ-Ý]|[Ss]enhora\b|[Ss]ra\b)/), ele = conta(/\b(?:Seu [A-ZÀ-Ý]|[Ss]enhor\b|[Ss]r\b)/);
+  return (ela > ele && /^(?:Sr\.|Seu) /.test(nome)) || (ele > ela && /^(?:Sra\.|Dona) /.test(nome)) ? nome.replace(/^\S+ /, "") : nome;
 }
 // o contexto da IA traz apenas o atendimento em curso; o tratamento está nos anteriores
 async function saidasDaEquipe(conversa: string): Promise<Msg[]> {
@@ -1530,6 +1597,11 @@ const FESTA_TXT: Record<string, string[]> = {
   festas: ["Feliz Natal e Feliz Ano Novo{n}! Muita paz e saúde para você e sua família.",
     "Boas festas{n}! Que o Natal e o Ano Novo sejam abençoados para você e toda a sua família."],
 };
+// F1538 · passado o Natal, "Boas festas" e "Feliz Natal" recebem o voto de Ano Novo
+export const festaDoDia = (tipo: "natal" | "ano" | "festas", agora = new Date()): "natal" | "ano" | "festas" => {
+  const d = agora.toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }).slice(5);
+  return d >= "12-26" || d < "02-01" ? "ano" : tipo;
+};
 export function respostaFesta(tipo: "natal" | "ano" | "festas", nome: string, semente = ""): string {
   const v = FESTA_TXT[tipo], i = [...semente].reduce((a, c) => (a + c.charCodeAt(0)) % 997, 0) % v.length;
   return v[i].replace("{n}", nome ? `, ${nome}` : "");
@@ -1537,7 +1609,8 @@ export function respostaFesta(tipo: "natal" | "ano" | "festas", nome: string, se
 // F1459 · só a resposta da IA conta: o voto que a equipe deu antes, por iniciativa própria, não deixa a felicitação do cliente sem resposta
 export function festaJaRespondida(msgs: Msg[] = [], agora = new Date()): boolean {
   const dia = (d: string | Date) => new Date(d).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
-  return msgs.some((m) => m.direcao === "saida" && m.por_bot && dia(m.momento) === dia(agora) && RX_FESTA.test(m.texto || ""));
+  return msgs.some((m) => m.direcao === "saida" && m.por_bot && dia(m.momento) === dia(agora) && RX_FESTA.test(m.texto || "")
+    && !/golpe do falso advogado/i.test(m.texto || ""));   // F1538 · os votos ao fim do alerta em lote não respondem ao cliente
 }
 // o texto fica pronto na conversa (enviar, editar, descartar): o tom é o da pessoa, por isso só sai com o clique dela
 async function rascunhoFesta(conversa: string, texto: string) {
@@ -2573,6 +2646,11 @@ if (typeof Deno !== "undefined") {
       }
       if (x.conversa_id) x.imagemIlegivel = await imagemIlegivel(x.conversa_id).catch((e) => { console.error("zap_plantao legível:", String(e)); return false; });
       if (!x.remarcar && semPedido(x.mensagens)) {
+        if (!x.atendente && !x.parceiro && remetenteDuvidoso(x.mensagens)) {   // F1519
+          await rpc("zap_plantao_aplicar", { p_msg: msg, p_acao: "equipe", p_resposta: "", p_advogado: "", p_urgente: false,
+            p_assunto: "provável propaganda, a conferir", p_relato: "", p_nome: "" });
+          return json({ acao: "equipe", remetenteDuvidoso: true });
+        }
         await rpc("zap_plantao_aplicar", { p_msg: msg, p_acao: "nada", p_resposta: "", p_advogado: "", p_urgente: false,
           p_assunto: "encaminhada ou mensagem automática, sem pedido", p_relato: "", p_nome: "" });
         await encerrarSemPedido(x, "mensagem encaminhada ou automática, sem pedido");
@@ -2627,7 +2705,8 @@ if (typeof Deno !== "undefined") {
       const cancela = blocoCancela(x.mensagens);
       const cort = !x.remarcar && !cancela && ultimaEnt?.tipo === "texto" ? (x.parceiro ? cortesiaParceiro(x.mensagens) : cortesia(ultimaEnt.texto)) : null;
       // F1454 · felicitação de fim de ano: sem a chave zap_felicitacao_auto, a IA não envia; deixa a resposta pronta para um clique
-      const festa = !x.remarcar && !cancela && x.conversa_id ? soFelicitacao(x.mensagens) : null;
+      const tipoFesta = !x.remarcar && !cancela && x.conversa_id ? soFelicitacao(x.mensagens) : null;
+      const festa = tipoFesta && festaDoDia(tipoFesta);
       if (festa) {
         const antes = await saidasDaEquipe(x.conversa_id!).catch((e) => { console.error("zap_plantao tratamento:", String(e)); return x.mensagens; });
         const nome = nomeDaConversa(antes, tratamentoDe(x)), ja = festaJaRespondida(x.mensagens);
@@ -2683,7 +2762,12 @@ if (typeof Deno !== "undefined") {
       if (x.parceiro) r = { ...r, resposta: semCanalDecidido(String(r.resposta || "")) };
       if (caiNoF893(acao, r, x)) r = { ...r, resposta: "" };
       // F1020 · pedido de falar com o advogado: resposta fixa conforme o expediente e aviso ao advogado (nunca o silêncio do F893)
-      const fa = ultimaEnt?.tipo === "texto" && pedeAdvogado(ultimaEnt.texto) && !ehGolpe({ ...r, acao }, x.mensagens)
+      const golpeAgora = ehGolpe({ ...r, acao }, x.mensagens);
+      // F1537 · só a cliente do escritório e sem urgência; vale antes do pedido de falar com o advogado
+      const recesso = x.cliente && !x.remarcar && !golpeAgora && r.urgente !== true && perguntaProcesso(x.mensagens)
+        ? retornoRecesso(new Date(), await lerFechamento()) : null;
+      if (recesso) { acao = "equipe"; r = { ...r, resposta: respostaRecesso(recesso, x.mensagens), assunto: "pergunta sobre o processo no recesso" }; }
+      const fa = !recesso && ultimaEnt?.tipo === "texto" && pedeAdvogado(ultimaEnt.texto) && !golpeAgora
         ? respostaFalarAdvogado(String(ultimaEnt.texto), x.advogado, x.advogados || [], new Date(), await lerFechamento()) : null;
       if (fa) { acao = "equipe"; r = { ...r, resposta: fa.resposta, advogado: fa.assinatura, assunto: r.assunto || "pediu para falar com o advogado" }; }
       // F521 · o golpe sempre recebe resposta, também na conversa assumida e com o atendente Offline

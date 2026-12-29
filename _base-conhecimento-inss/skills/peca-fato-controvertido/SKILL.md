@@ -13,7 +13,7 @@ A peça argumenta apenas o que está em disputa. Cada subseção de mérito reso
 
 ## O mapa da controvérsia
 
-O redator grava `peca.controversia.md` ao lado de `peca.md`, antes de redigir. O `md2docx.js` não converte a peça sem ele.
+O redator grava `peca.controversia.md` ao lado de `peca.md`, antes de redigir e depois da leitura conferida (etapa 0-C da `peticao-previdenciaria`), e o agente `auditor-independente` confere o mapa com os originais. O `md2docx.js` não converte a peça sem ele.
 
 ```
 PEDIDO
@@ -23,9 +23,12 @@ PONTOS CONTROVERTIDOS
 1. [o ponto, em até 15 palavras]
    Disputa. [o que o INSS, o perito ou o juízo afirmou, e onde]
    Fato. [o que aconteceu e contraria essa afirmação]
-   Prova. [o documento que decide, com ID; no máximo dois]
+   Prova. [o documento do processo que decide, com ID; no máximo dois; nunca a Parte B do dossiê]
    Conta. [parcelas e total, ou "não há"]
    Conclusão. [por que o fato preenche o requisito, com a norma que decide]
+
+CONVENCIMENTO
+[um bloco por ponto, na forma da skill convencimento-juridico; "Aplicação direta" no ponto que se resolve por conta ou por tese vinculante]
 
 INCONTROVERSO
 [uma linha por requisito ou fato não discutido]
@@ -35,6 +38,9 @@ DE OFÍCIO
 
 FICOU DE FORA
 [documento, fato ou argumento lido e não usado, com a razão em poucas palavras]
+
+ALERTA DE CATANDUVA
+[apenas em peça endereçada a Catanduva: um alerta por assunto do caso, na forma da skill alerta-juizo-catanduva]
 ```
 
 O bloco FICOU DE FORA dá segurança para retirar. O que está ali foi lido e avaliado, não precisa entrar na peça para provar que foi visto, e o titular decide se algo volta.
@@ -67,3 +73,7 @@ Lidos apenas o primeiro parágrafo de mérito, os títulos e a primeira frase de
 3. O teste do relance devolve pedido, disputa e solução.
 
 O agente `revisor-cadeia-do-pedido` faz essa conferência na Fase 2-A e devolve o bloco ADERÊNCIA À CONTROVÉRSIA. Norma, precedente e acervo se pesquisam na forma do bloco "MCPs da casa" da `peticao-previdenciaria`.
+
+## Três pilares
+
+Esta skill responde pela demonstração do direito, porque liga cada ponto ao fato, à prova, à conta e à norma. Do mapa partem a `convencimento-juridico`, que escolhe o fundamento que abre, e a redação, que termina na `revisao-gramatical`.
