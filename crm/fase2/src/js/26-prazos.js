@@ -333,13 +333,20 @@ function ultimaDecisaoCrps(k){
 // F220 · os 30 dias são do recurso administrativo: só nas fases INSS e
 // Conselho, e o prazo sai quando o recurso foi protocolado depois da decisão
 // ou a última decisão foi favorável. No judicial vale o prazo do tribunal.
-function recorrerAte(k){
+// F1543 · "Concluir" na linha do recurso ou do mandado de segurança que não se aplica (Paulo, 28.12.2026): fica em
+// casos.ronda.pz_fora = {rec|ms: data}; a data recalculada (outra decisão) volta a aparecer
+const pzDispensado = (k, ch, d) => !!d && ((k.ronda||{}).pz_fora||{})[ch]===d;
+function recorrerAte(k){ const d = recorrerAteBruto(k); return d && !pzDispensado(k, "rec", d) ? d : null; }
+function recorrerAteBruto(k){
   const fe = faseEfetiva(k);
   if(!k || !ehPrev(k) || !k.decisao_em || !["inss","conselho"].includes(fe) || k.resultado==="deferido") return null;
   // F236 · o PAT já diz que o pedido foi deferido: não há o que recorrer
   if(/deferid/i.test(k.situacao_inss||"") && !/indeferid/i.test(k.situacao_inss||"")) return null;
   const rec = [k.ro_protocolado_em, k.re_protocolado_em, k.ed_protocolado_em].filter(Boolean).sort().pop();
   if(rec && rec >= k.decisao_em) return null;
+  // F1541 · a via escolhida foi outra: ação ou mandado de segurança distribuído depois da decisão, ou a equipe anotou
+  // que não recorre ("Não irei fazer recurso, pois fiz MS", Paulo, 28.12). Sem isso o Recorrer até e o MS: 120 dias ficavam
+  if(recursoDispensado(k)) return null;
   // F236 · no Conselho, o recurso ganho não pede recurso nosso; o acórdão da Junta em matéria de alçada é definitivo
   // (art. 89, § 2º, do Regimento), e a decisão da Câmara encerra a via administrativa
   // F236 · e também quando a alçada da Junta é certa pelo próprio recurso (o parecer da Perícia Médica Federal ouvida em
@@ -351,6 +358,16 @@ function recorrerAte(k){
   if(ra && (ra.resultado==="deferido" || !ra.decidida_em)) return null;
   const d = somaDias(ra ? ra.decidida_em : k.decisao_em, 30);
   return d ? proxDiaUtilAdm(d) : null;
+}
+function recursoDispensado(k){
+  return (notasDoCaso(k.id)||[]).some(a=>!a.excluir && String(a.criado_em||"").slice(0,10) >= k.decisao_em && (
+    (a.origem==="pje" && /\bdistribu[ií]d[oa]\b/i.test(a.texto||""))
+    || (!ehOficial(a) && /\bn[aã]o (irei|vou|vamos|iremos) (fazer|interpor|apresentar|protocolar|entrar com) (o |um )?recurso\b/i.test(a.texto||""))));
+}
+// F1541 · a exigência do pedido que o INSS já decidiu (PAT "Concluído") não está mais em aberto: a data guardada no caso
+// ficava e aparecia como "Próximo prazo fatal" depois do indeferimento. A diligência do CRPS segue a sua regra
+function exigenciaSuperada(k){
+  return faseEfetiva(k)==="inss" && !!k.decisao_em && /conclu[ií]d/i.test(k.situacao_inss||"") && !/dilig[êe]ncia/i.test(k.exigencia_descricao||"");
 }
 // ══════════════════════════════════════════════════════════════════════════
 // F415 · A REANÁLISE DA ANÁLISE DOCUMENTAL (Portaria Conjunta MPS/INSS 54/2026, DOU de 06/11/2026, que altera a 13/2026).
@@ -1125,9 +1142,9 @@ async function tarefasDaDiligencia(casoId){
 // O mandado de segurança: 120 dias da ciência (Lei 12.016/2009, art. 23), contados da decisão, o dia mais cedo em que a
 // ciência pode ter ocorrido; enquanto cabe o recurso e nada decidiu pelo mandado de segurança
 function msAte(k){
-  if(!k || !ehPrev(k) || faseEfetiva(k)!=="inss" || !recorrerAte(k) || msDecidido(k)) return null;
+  if(!k || !ehPrev(k) || faseEfetiva(k)!=="inss" || !recorrerAteBruto(k) || msDecidido(k)) return null;
   const d = somaDias(k.decisao_em, 120);
-  return d && d>=hoje() ? d : null;
+  return d && d>=hoje() && !pzDispensado(k, "ms", d) ? d : null;
 }
 // a qualidade de segurado pelo CNIS lido na triagem (Lei 8.213/91, art. 15); null sem CNIS, com benefício em
 // manutenção ou já perdida. Guardada por cliente enquanto o CNIS e o dia não mudam (o Meu Dia lê todos os clientes)
@@ -1297,7 +1314,7 @@ function linhasDeDatas(cliId){
       p=>({p, dt:dataDoPrazo(p), fav:atoFavoravelDoPrazo(x, p)})).filter(t=>t.dt)
       .map(t=>({...t, resp: !t.fav && respostaAoPrazo(x, t.p)}));
     // o "Concluir em" do To Do com a data de um prazo que o CRM já conhece é ESSE prazo: uma linha só
-    const igualA = !x.prazo ? "" : rec===x.prazo ? "rec" : x.exigencia_prazo===x.prazo ? "exig"
+    const igualA = !x.prazo ? "" : rec===x.prazo ? "rec" : exigAberta(x) && x.exigencia_prazo===x.prazo ? "exig"
       : tribs.some(t=>t.p.fim===x.prazo && !t.fav && !t.resp) ? "trib" : "";
     const og = x.prazo ? origemDoPrazo(x) : null;
     const cumprir = !x.prazo ? "" : temaV10() ? `janelaPrazoCumprido('${x.id}'${og ? `,'${og.id}'` : ""})` : `qdMudarPrazo('${x.id}','')`;
@@ -1309,7 +1326,7 @@ function linhasDeDatas(cliId){
     const tambem = l => { l.resumo = `${l.resumo?`${l.resumo} · `:""}também no To Do`;
       l.rot += ` <small class="qd-de">É também o “Concluir em” do To Do (${fmt(x.prazo)}).</small>`;
       l.acao = `${l.acao||""}${btCumprir}`; l.cumprir = cumprir; };
-    if(x.exigencia_prazo){
+    if(exigAberta(x)){
       const desc=String(x.exigencia_descricao||""), estimado=/prazo estimado/i.test(desc);
       const dilig = fe==="conselho" || /dilig[êe]ncia/i.test(desc);
       const o=desc.replace(/\s*·\s*prazo estimado:[\s\S]*$/i,"").replace(/\s+/g," ").trim();

@@ -1265,7 +1265,7 @@ function proximosDoCaso(k){
   // F236 · a ordem ao INSS com prazo (a tutela de implantação, a liminar do MS) também é o próximo passo do benefício
   const ordI = ordemAoInss(k);
   if(ordI && ordI.data>=hj) out.push({data:ordI.data, txt: ordI.curto==="Conferir a implantação" ? `Conferir a implantação até ${fmtBarra(ordI.data)}` : `O INSS deve concluir a análise até ${fmtBarra(ordI.data)} (liminar)`});
-  if(k.exigencia_prazo) out.push({data:k.exigencia_prazo, txt:`Cumprir a exigência até ${fmtBarra(k.exigencia_prazo)}`});
+  if(exigAberta(k)) out.push({data:k.exigencia_prazo, txt:`Cumprir a exigência até ${fmtBarra(k.exigencia_prazo)}`});
   const per = (D.eventos||[]).filter(e=>e.caso_id===k.id && e.status!=="cancelada" && dataSP(e.data_hora)>=hj).sort((a,b)=>String(a.data_hora).localeCompare(String(b.data_hora)))[0];
   if(per) out.push({data:dataSP(per.data_hora), txt:`${per.tipo||"Perícia"} em ${fmtBarra(dataSP(per.data_hora))}`});
   return out.sort((a,b)=>(b.urgente?1:0)-(a.urgente?1:0) || String(a.data).localeCompare(String(b.data)));

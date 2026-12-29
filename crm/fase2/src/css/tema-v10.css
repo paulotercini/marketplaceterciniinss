@@ -3130,7 +3130,7 @@ html .tl-tarefa .tl-tf-abrir{border:0;background:transparent;padding:0;font:inhe
 .pzc-u-venc .pzc-falta,.pzc-u-crit .pzc-falta{color:var(--p-vermelho-19);font-weight:500}
 .pzc-u-hoje .pzc-falta,.pzc-u-perto .pzc-falta{color:var(--p-laranja-43)}
 .pzc-u-medio .pzc-falta{color:var(--cinza,var(--p-cinza-34))}.pzc-u-normal .pzc-falta{color:var(--cinza-claro,var(--p-cinza-26))}
-.pzc-abrir{height:32px;padding:0 12px;border:1px solid var(--p-petroleo-3);border-radius:8px;background:var(--p-branco);color:var(--azul,var(--p-petroleo-12));font-weight:500;cursor:pointer}
+.pzc-abrir,.pzc-ok{height:32px;padding:0 12px;border:1px solid var(--p-petroleo-3);border-radius:8px;background:var(--p-branco);color:var(--azul,var(--p-petroleo-12));font-weight:500;cursor:pointer}
 /* o mês: hoje com contorno, o dia escolhido em azul, um ponto por prazo na cor da natureza */
 .pzm{position:sticky;top:8px;padding:14px;background:var(--p-branco);border:1px solid var(--borda,var(--p-cinza-2));border-radius:12px}
 .pzm-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -3154,7 +3154,7 @@ html .tl-tarefa .tl-tf-abrir{border:0;background:transparent;padding:0;font:inhe
 .pzc-vazio b{font-size:14px;color:var(--texto,var(--p-cinza-43))}
 .pzc-nada{margin:0;color:var(--cinza,var(--p-cinza-34))}
 @media (hover:hover) and (pointer:fine){
-  .pzc-abrir:hover,.pzc-g-abrir:hover,.pzc-lk:hover{background:var(--azul-fundo,var(--p-petroleo-2))}
+  .pzc-abrir:hover,.pzc-ok:hover,.pzc-g-abrir:hover,.pzc-lk:hover{background:var(--azul-fundo,var(--p-petroleo-2))}
   .pzc-pri:hover{background:var(--azul-escuro,var(--p-petroleo-13))}
   .pzc-chip:not(.on):not(:disabled):hover{border-color:var(--p-petroleo-3)}
   .pzc-lin:hover{background:var(--p-branco)}.pzc-lin.pzc-venc:hover{background:var(--p-vermelho-2)}
@@ -3174,6 +3174,7 @@ html .tl-tarefa .tl-tf-abrir{border:0;background:transparent;padding:0;font:inhe
   .pzc-lin{position:relative;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;padding:10px 12px}
   .pzc-falta{font-size:12px}
   .pzc-abrir{position:absolute;inset:0;width:100%;height:100%;opacity:0;border-radius:0}
+  .pzc-ok{display:none}
   .pzm-d{height:40px}
 }
 /* a janela do prazo: 480 px à direita (e por cima da aba, com o véu); no celular, tela cheia */
@@ -4490,7 +4491,7 @@ html[data-tema="v10"] .chip.exig-chip{background:var(--prox-f);color:var(--prox)
 .pz-pill-lembrete{background:var(--placa);color:var(--cinza)}.pz-pill-lembrete i{background:var(--cinza-claro)}
 .pz-pill-retorno{background:var(--prox-f);color:var(--prox)}.pz-pill-retorno i{background:var(--prox)}
 .app.celular .pzc-lin{grid-template-columns:48px minmax(0,1fr) auto;grid-auto-flow:row}
-.app.celular .pzc-lin :is(.pzc-nat,.pzc-quem){display:none}
+.app.celular .pzc-lin :is(.pzc-nat,.pzc-quem,.pzc-ok){display:none}
 .app.celular .pzc-lin .pzc-abrir{position:static;width:auto;height:auto;min-height:44px;opacity:1;border-radius:8px}
 /* E1.3 · a exceção em faixa vermelha clara com o chip Prazo fatal; "Em ordem" recolhido */
 .faixa-fatal,.pzc-hero.faixa-fatal{background:var(--p-vermelho-2);border-color:var(--p-vermelho-6);border-left-color:var(--venc)}

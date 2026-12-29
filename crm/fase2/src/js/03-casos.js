@@ -409,6 +409,8 @@ async function aplicarPatDeVerdade(){
     const k = [...doProt.filter(x=>x.fase!=="encerrado"), ...doProt.filter(x=>x.fase==="encerrado")].find(x=>!x.exigencia_prazo);   // F982 · o caso aberto primeiro
     const ato = k && atoDaExigencia(det);
     if(!ato) continue;
+    // F1543 · ato anterior à decisão do pedido ou à exigência cumprida: o PAT ainda o lista, mas não há o que cumprir
+    if((k.decisao_em && ato.data<=k.decisao_em) || ((k.ronda||{}).exig_cumprida && ato.data<=k.ronda.exig_cumprida)) continue;
     const prazo = prazoDaExigencia(ato.data);
     // teste 11.88, DAD-04: o texto do PAT vem com HTML, o nome e o CPF do cliente; a placa e o conector leem esta coluna
     const nome = ((D.cliPorId.get(k.cliente_id)||{}).nome||"").trim();
@@ -778,7 +780,15 @@ function dataRelativa(iso){
 // e chega antes, porque vem do sistema deles. Olhar só o primeiro deixava
 // de fora justamente as exigências recém-descobertas pela importação, que
 // são as que ainda ninguém viu.
-const emExigencia = k => !!(k && (k.exigencia_prazo || k.situacao_inss === "Em exigência"));
+// F1543 · a exigência cujo ato é anterior à decisão do pedido, ou à exigência já cumprida, não cobra mais: a coleta do PAT
+// a trazia de novo e ela virava prazo fatal falso (Paulo, 28.12.2026). O ato vem da descrição; sem ele, 30 dias antes do prazo
+function exigAberta(k){
+  if(!k || !k.exigencia_prazo || exigenciaSuperada(k)) return false;
+  const m = /ato de (\d{2})[./](\d{2})[./](\d{4})/.exec(k.exigencia_descricao||""), ato = m ? `${m[3]}-${m[2]}-${m[1]}` : somaDias(k.exigencia_prazo, -30);
+  const cump = (k.ronda||{}).exig_cumprida;
+  return !((k.decisao_em && ato<=k.decisao_em) || (cump && ato<=cump));
+}
+const emExigencia = k => !!(k && (exigAberta(k) || k.situacao_inss === "Em exigência"));
 let soExigencia = false;                 // o filtro da lista INSS
 
 function grupoClientes(casosSel){
@@ -1020,6 +1030,20 @@ async function extReagendar(x, data, aoDesfazer){   // F1338 · aoDesfazer: reti
   repintaExt(k);
   avisoDesfazer(`${tinha ? "Reagendado para" : "Data definida:"} ${fmtBarra(data)}`, async ()=>{ await m.undo(); if(aoDesfazer) aoDesfazer(); repintaExt(k); if(_TQ.has(k.id)) tqCarregar(k); aviso("Reagendamento desfeito", false); }, 30000);
 }
+// concluir o retorno tira a data do caso; o despacho marcado "concluido" leva a data apagada ao To Do (ponte_despacho.py).
+// F1543 · também pelo Concluir da aba Lembretes (repinta: o que redesenhar depois)
+async function concluirRetornoDoCaso(casoId, txt, andId, repinta){
+  const k = D.casoPorId.get(casoId); if(!k) return;
+  repinta = repinta || (()=>{ if(painelPz) fecharPainelPrazo(); repintarFicha(); });
+  const antes = {prazo:k.prazo||null, ronda:k.ronda||{}};
+  const muda = {prazo:null, ronda:{...(k.ronda||{}), despacho:{em:new Date().toISOString(), por:eu.id, prazo:null, concluido:true}}};
+  let undoNota = null;
+  try{ await patchCaso(k.id, muda); Object.assign(k, muda); undoNota = await notaNoCaso(k, "✔ " + (txt || "Concluído"), andId); }
+  catch(e){ aviso("⚠ Não gravou tudo: "+String(e.message||e).slice(0,80)); }
+  plim(); repinta();
+  return avisoDesfazer("Concluído · sem data", async ()=>{ await patchCaso(k.id, antes).catch(()=>{}); Object.assign(k, antes);
+    if(undoNota) await undoNota(); repinta(); if(_TQ.has(k.id)) tqCarregar(k); aviso("Conclusão desfeita", false); }, 30000);
+}
 async function extConcluir(x, andId){   // F1392 · andId: a anotação a que o ✔ responde
   const it = x._it, k = it.k, txt = x.querySelector(".ae-nota").value.trim();
   _ext = null;
@@ -1033,17 +1057,7 @@ async function extConcluir(x, andId){   // F1392 · andId: a anotação a que o 
     plim(); repintaExt(k);
     return avisoDesfazer(prox ? `Concluída. Volta em ${fmtBarra(prox)}` : "Concluída", async ()=>{ await gravarTarefaP(t, antes); repintaExt(k); aviso("Conclusão desfeita", false); }, 30000);
   }
-  if(it.selo==="Prazo do Microsoft To Do" || it.selo==="Volta à fila"){
-    // concluir o retorno tira a data do caso; o despacho marcado "concluido" leva a data apagada ao To Do (ponte_despacho.py)
-    const antes = {prazo:k.prazo||null, ronda:k.ronda||{}};
-    const muda = {prazo:null, ronda:{...(k.ronda||{}), despacho:{em:new Date().toISOString(), por:eu.id, prazo:null, concluido:true}}};
-    let undoNota = null;
-    try{ await patchCaso(k.id, muda); Object.assign(k, muda); undoNota = await notaNoCaso(k, "✔ " + (txt || "Concluído"), andId); }
-    catch(e){ aviso("⚠ Não gravou tudo: "+String(e.message||e).slice(0,80)); }
-    plim(); repintaExt(k);
-    return avisoDesfazer("Concluído · sem data", async ()=>{ await patchCaso(k.id, antes).catch(()=>{}); Object.assign(k, antes);
-      if(undoNota) await undoNota(); repintaExt(k); if(_TQ.has(k.id)) tqCarregar(k); aviso("Conclusão desfeita", false); }, 30000);
-  }
+  if(it.selo==="Prazo do Microsoft To Do" || it.selo==="Volta à fila") return concluirRetornoDoCaso(k.id, txt, andId, ()=>repintaExt(k));
   const chk = x._el.querySelector(".ag-slot .check");   // perícia, aviso, rotina: o concluir que a linha já tem
   if(chk){ fecharExt(); return chk.click(); }
   aviso("Esta linha se conclui no caso"); fecharExt(); abrirDaLinha(x._el);
