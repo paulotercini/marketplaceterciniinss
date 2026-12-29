@@ -72,27 +72,33 @@ insert into t_res select 'a mensagem do dia passa a olhar a tarefa', exists (sel
 
 -- de novo: nada se repete, nem a tarefa já concluída volta
 update andamento_tarefas set concluida_em = now() where caso_id = pg_temp.i('k2');
-create temp table antes as select count(*) n from andamento_tarefas;
+create temp table antes as select count(*) + 1 n from andamento_tarefas;   -- a linha da pessoa nova, criada adiante
 select todo_virada() \gset
-insert into t_res select 'segunda rodada não repete', (select n from antes) = (select count(*) from andamento_tarefas) and (select concluida_em is not null from v where caso = 'sem pessoa');
+insert into t_res select 'segunda rodada não repete', (select n from antes) = (select count(*) + 1 from andamento_tarefas) and (select concluida_em is not null from v where caso = 'sem pessoa');
 
 -- desfazer, pelos comandos do cabeçalho da migração
 update andamento_tarefas set lembrar_em = pg_temp.dia(11) where id in (select id from v where caso = 'duas datas');
 update andamento_tarefas set lembrar_em = pg_temp.dia(12) where caso_id = pg_temp.i('k16');
 update andamento_tarefas set concluida_em = now() where caso_id = pg_temp.i('k9');
+-- passada a outra pessoa: linha nova, e a primeira concluída
+insert into andamento_tarefas (caso_id, colaborador_id, lembrar_em, natureza, caminho, oque) values (pg_temp.i('k13'), pg_temp.i('marcos'), pg_temp.dia(4), 'compromisso', 'virada_todo', 'Verificar o caso');
+update andamento_tarefas set concluida_em = now() where caso_id = pg_temp.i('k13') and colaborador_id <> pg_temp.i('marcos');
+delete from equipe_avisos;
 update andamento_tarefas set oque = 'Pedir a carta' where id in (select id from v where caso = 'lista da pessoa');
-update casos k set prazo = x.dia from todo_virada_copia c cross join lateral (select min(t.lembrar_em) dia from andamento_tarefas t where t.caso_id = c.caso_id
-  and t.concluida_em is null and t.id = any(c.tarefas || c.cobertas)) x
+update casos k set prazo = x.dia from todo_virada_copia c cross join lateral (select coalesce(min(t.lembrar_em) filter (where t.id = any(c.tarefas || c.cobertas)), min(t.lembrar_em)) dia
+  from andamento_tarefas t where t.caso_id = c.caso_id and t.concluida_em is null and t.natureza <> 'fatal') x
   where c.caso_id = k.id and c.situacao in ('convertido', 'coberto') and x.dia is not null and k.prazo is null and k.fase <> 'encerrado';
 update casos k set ronda = jsonb_set(coalesce(k.ronda, '{}'), '{despacho}', jsonb_build_object('em', now(), 'prazo', null, 'concluido', true)) from todo_virada_copia c
-  where c.caso_id = k.id and c.desfeito_em is null and c.situacao in ('convertido', 'coberto') and k.prazo is null and k.fase <> 'encerrado';
+  where c.caso_id = k.id and c.desfeito_em is null and c.situacao in ('convertido', 'coberto') and k.prazo is null and k.fase <> 'encerrado'
+  and not exists (select 1 from andamento_tarefas t where t.caso_id = k.id and t.concluida_em is null);
 update todo_virada_copia set desfeito_em = now() where desfeito_em is null;
-update andamento_tarefas t set concluida_em = now() from todo_virada_copia c where t.id = any(c.tarefas) and t.concluida_em is null;
+update andamento_tarefas t set concluida_em = now() from todo_virada_copia c where t.concluida_em is null and (t.id = any(c.tarefas) or (t.caso_id = c.caso_id and t.caminho = 'virada_todo'));
 insert into t_res select 'desfazer devolve a data e encerra a tarefa', (select prazo = pg_temp.dia(5) from casos where id = pg_temp.i('k1')) and not exists (select 1 from v where concluida_em is null);
 insert into t_res select 'desfazer respeita a data nova e o que já foi concluído', (select prazo = pg_temp.dia(11) from casos where id = pg_temp.i('k10')) and (select prazo is null from casos where id = pg_temp.i('k2'))
   and (select prazo = pg_temp.dia(9) from casos where id = pg_temp.i('k6')) and (select prazo = pg_temp.dia(12) from casos where id = pg_temp.i('k16'));
 
 insert into t_res select 'desfazer marca como concluído no CRM apenas o que a equipe concluiu', (select ronda->'despacho'->>'concluido' = 'true' from casos where id = pg_temp.i('k2')) and (select count(*) = 2 from casos where ronda->'despacho'->>'concluido' = 'true' and id in (select caso_id from todo_virada_copia));
+insert into t_res select 'desfazer devolve a data que passou a outra pessoa e encerra a cópia', (select prazo = pg_temp.dia(4) and coalesce(ronda->'despacho'->>'concluido', '') <> 'true' from casos where id = pg_temp.i('k13')) and not exists (select 1 from v where caso = 'vencida no CRM' and concluida_em is null);
 
 -- a chave vence de novo: as mesmas tarefas reabrem, com a data de agora; a que a equipe concluiu não volta, salvo com data nova, ainda que no mesmo dia
 update casos set prazo = pg_temp.dia(5), ronda = '{}' where id = pg_temp.i('k9');

@@ -19718,8 +19718,9 @@ async function passarComDesfazer(k, para, sai = eu.id){
   const atr = {method:"POST",headers:{Prefer:"return=minimal"}}, antes = [...(D.atrDoCaso.get(k.id)||[])], entra = para && !antes.includes(para), tira = sai && sai!==para && antes.includes(sai);
   if(entra) try{ await api(`/rest/v1/atribuicoes`, {...atr, body:JSON.stringify({caso_id:k.id, colaborador_id:para})}); }catch(e){ if(e.status!==409) return null; }
   const resto = antes.filter(x=>!tira || x!==sai), viradas = await passarViradas(k, para || resto[0] || (donoDaLista(k)||colAdmin()).id, sai);   // sem responsável, vale o dono presumido
-  if(!viradas){ if(entra) await api(`/rest/v1/atribuicoes?caso_id=eq.${k.id}&colaborador_id=eq.${para}`,{method:"DELETE"}).catch(()=>{}); return null; }
-  if(tira) await api(`/rest/v1/atribuicoes?caso_id=eq.${k.id}&colaborador_id=eq.${sai}`,{method:"DELETE"}).catch(()=>{});
+  const recua = async ()=>{ if(entra) await api(`/rest/v1/atribuicoes?caso_id=eq.${k.id}&colaborador_id=eq.${para}`,{method:"DELETE"}).catch(()=>{}); return null; };
+  if(!viradas) return recua();
+  if(tira) try{ await api(`/rest/v1/atribuicoes?caso_id=eq.${k.id}&colaborador_id=eq.${sai}`,{method:"DELETE"}); }catch(e){ await viradas().catch(()=>{}); return recua(); }
   D.atrDoCaso.set(k.id, [...new Set([...resto, ...(para ? [para] : [])])]);
   return async ()=>{
     await viradas().catch(()=>{});
@@ -19749,7 +19750,8 @@ async function passarViradas(k, para, sai){
       await semRepetir(v=>grava(t, {colaborador_id:para, atribuido_por:eu.id, ...v}), t); undos.push(()=>grava(t, era));
     }
     for(const t of copia){
-      const n = await semRepetir(v=>criarTarefa({andamento_id:t.andamento_id, caso_id:k.id, colaborador_id:para, atribuido_por:eu.id, lembrar_em:t.lembrar_em, natureza:t.natureza, caminho:t.caminho, ...(t.oque ? {oque:t.oque} : {}), ...v}), t);
+      const n = await semRepetir(v=>criarTarefa({andamento_id:t.andamento_id, caso_id:k.id, colaborador_id:para, atribuido_por:eu.id, lembrar_em:t.lembrar_em, natureza:t.natureza, caminho:t.caminho,
+        ...Object.fromEntries(["oque", "repetir", "lembrar_hora", "etapas", "importante"].filter(c=>t[c] && t[c].length!==0).map(c=>[c, t[c]])), ...v}), t);
       tarefaNaMemoria(n); undos.push(async ()=>{ await api(`/rest/v1/andamento_tarefas?id=eq.${n.id}`,{method:"DELETE"}); D.tarefasPorCaso.set(k.id, lista().filter(x=>x.id!==n.id)); });
     }
   }catch(e){ await volta().catch(()=>{}); return null; }

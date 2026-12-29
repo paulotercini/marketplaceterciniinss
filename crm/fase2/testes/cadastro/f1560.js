@@ -109,6 +109,11 @@ const FOTOS = process.env.FOTOS;
   conf(LIG ? "a espelhada entra nas listas, com o nome" : "transição: a espelhada fica fora das listas", (await p.evaluate(k => (D.tarefasPorCaso.get(k) || []).length, k2.id)) === (LIG ? 1 : 0));
   if(LIG) conf("a espelhada aparece com o nome", (await linhas(c2)).some(x => x.includes("Conferir o CNIS")), (await linhas(c2)).join(" | "));
   await ir(p, "planejado"); const pl = await tx(p.locator("#conteudo-meio"));
+  // o banco recusa a saída da pessoa: nada muda, e a tela avisa
+  await p.route(u => /\/atribuicoes/.test(u.pathname), (r) => r.request().method() === "DELETE" && r.request().url().includes(PAULO) ? r.fulfill({ status: 500, body: "{}" }) : r.fallback());
+  const rec = await p.evaluate(async ([k, de, q]) => [await passarCaso(k, de, q), D.atrDoCaso.get(k).join(), document.body.innerText.includes("Não foi possível passar o caso")], [k15.id, PAULO, AMANDA]);
+  conf("a recusa do banco ao passar o caso não muda nada e aparece", !rec[0] && rec[1] === PAULO && rec[2] && T.atribuicoes.filter(a => a.caso_id === k15.id).map(a => a.colaborador_id).join() === PAULO && T.andamento_tarefas.filter(t => t.caso_id === k15.id && !t.concluida_em).every(t => t.colaborador_id === PAULO), JSON.stringify(rec));
+  await p.unroute(u => /\/atribuicoes/.test(u.pathname)).catch(() => {}); await p.unrouteAll();
   if(LIG){
     conf("Planejado: convertida, espelhada e adiado", /Pedir o laudo/.test(pl) && /Conferir o CNIS/.test(pl) && /Cliente Teste Três[^|]*Volta à fila/.test(pl), pl.slice(0, 900));
     conf("Movido sai: não há lista antiga", (await p.evaluate(k => movidoNoCrm(D.casoPorId.get(k)), k3.id)) === false);

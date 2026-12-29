@@ -3,14 +3,15 @@
 -- A tarefa se prende à última anotação da equipe, como a tela já mostrava a data do To Do; atribuido_por fica nulo, que é o que
 -- cala a menção e o WhatsApp; todo_lembrar igual à data a deixa fora da ponte. O prazo fatal (tarefa fatal ou carimbo) não muda.
 -- Desfazer (sem apagar nada): adiar a chave, repetir os dois cron.schedule do schema_disparo.sql e o desta migração, e rodar, nesta ordem
--- (volta a data atual da tarefa, se ela mudou depois da virada; o que a equipe já concluiu ou encerrou não volta, e o segundo comando impede que a sincronização o devolva):
---   update casos k set prazo = x.dia from todo_virada_copia c cross join lateral (select min(t.lembrar_em) dia from andamento_tarefas t where t.caso_id = c.caso_id
---     and t.concluida_em is null and t.id = any(c.tarefas || c.cobertas)) x
+-- (volta a data atual da tarefa, se ela mudou depois da virada ou passou a outra pessoa; o que a equipe já concluiu ou encerrou não volta, e o segundo comando impede que a sincronização o devolva):
+--   update casos k set prazo = x.dia from todo_virada_copia c cross join lateral (select coalesce(min(t.lembrar_em) filter (where t.id = any(c.tarefas || c.cobertas)), min(t.lembrar_em)) dia
+--     from andamento_tarefas t where t.caso_id = c.caso_id and t.concluida_em is null and t.natureza <> 'fatal') x
 --     where c.caso_id = k.id and c.situacao in ('convertido', 'coberto') and x.dia is not null and k.prazo is null and k.fase <> 'encerrado';
 --   update casos k set ronda = jsonb_set(coalesce(k.ronda, '{}'), '{despacho}', jsonb_build_object('em', now(), 'prazo', null, 'concluido', true)) from todo_virada_copia c
---     where c.caso_id = k.id and c.desfeito_em is null and c.situacao in ('convertido', 'coberto') and k.prazo is null and k.fase <> 'encerrado';
+--     where c.caso_id = k.id and c.desfeito_em is null and c.situacao in ('convertido', 'coberto') and k.prazo is null and k.fase <> 'encerrado'
+--     and not exists (select 1 from andamento_tarefas t where t.caso_id = k.id and t.concluida_em is null);
 --   update todo_virada_copia set desfeito_em = now() where desfeito_em is null;
---   update andamento_tarefas t set concluida_em = now() from todo_virada_copia c where t.id = any(c.tarefas) and t.concluida_em is null;
+--   update andamento_tarefas t set concluida_em = now() from todo_virada_copia c where t.concluida_em is null and (t.id = any(c.tarefas) or (t.caso_id = c.caso_id and t.caminho = 'virada_todo'));
 -- Com a chave vencida de novo, a virada refaz os casos desfeitos e reabre as mesmas tarefas.
 create table if not exists public.todo_virada_copia (
   caso_id      uuid primary key,
@@ -98,7 +99,8 @@ begin
         v_id := md5('virada-todo:' || r.id || ':' || q)::uuid;
         insert into andamento_tarefas as t (id, andamento_id, caso_id, colaborador_id, lembrar_em, natureza, oque, caminho, todo_lembrar)
           values (v_id, v_raiz, r.id, q, v_data, 'compromisso', case when v_raiz is null then 'Verificar o caso' end, 'virada_todo', v_data)
-          on conflict (id) do update set andamento_id = excluded.andamento_id, colaborador_id = excluded.colaborador_id, lembrar_em = excluded.lembrar_em, oque = coalesce(nullif(t.oque, 'Verificar o caso'), excluded.oque),
+          on conflict (id) do update set andamento_id = excluded.andamento_id, colaborador_id = excluded.colaborador_id, lembrar_em = excluded.lembrar_em, 
+            oque = case when t.andamento_id is not distinct from excluded.andamento_id then coalesce(nullif(t.oque, 'Verificar o caso'), excluded.oque) else excluded.oque end,
             todo_lembrar = excluded.todo_lembrar, concluida_em = null
             where v_sit <> 'fatal' or t.concluida_em >= v_desf or t.lembrar_em <> excluded.lembrar_em;   -- ao lado do fatal, a que a equipe concluiu nessa data não volta
         v_ids := v_ids || v_id;
