@@ -8896,7 +8896,7 @@ html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab > .ia-barra{order:2
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.49</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.50</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -19032,7 +19032,7 @@ function itensAgendaTodos(){
     // esse dia, da véspera da DCB, a mesma data dos Lembretes da ficha (Paulo, 29.12.2026: a linha voltava todo dia como "de hoje"
     // e a ficha não tinha nada para hoje)
     const pr = k.dcb && k.dcb>=hj && prorrogarEm(k), vesp = k.dcb ? somaDias(k.dcb, -1) : "";
-    if(pr) por({data: pr>=hj ? pr : vesp, k, cli, lembDcb:true, selo:"Prorrogação", resumo: pr<=hj ? `pedir a prorrogação até ${fmt(vesp)}, véspera da DCB (o benefício cessa em ${fmt(k.dcb)})`
+    if(pr) por({data: pr>hj || (pr===hj && !prorrogCoberta(k)) ? pr : vesp, k, cli, lembDcb:true, selo:"Prorrogação", resumo: pr<=hj ? `pedir a prorrogação até ${fmt(vesp)}, véspera da DCB (o benefício cessa em ${fmt(k.dcb)})`
       : `pedir a prorrogação de ${fmt(pr)} a ${fmt(vesp)} (o benefício cessa em ${fmt(k.dcb)})`}, donos);
     for(const e of (evPorCaso.get(k.id)||[])){
       const d = dataSP(e.data_hora);
@@ -48800,7 +48800,7 @@ function linhasDeDatas(cliId){
     // F236 · com a janela aberta: quem cuida (a bolinha), a tarefa num clique (pedir o relatório e protocolar até a véspera) e a
     // mensagem pronta ao cliente; o resumo não repete a data que o cartão já mostra
     const tfPr = janela && (D._andsFicha||[]).some(a=>a.caso_id===x.id && !a.excluir && String(a.texto||"").startsWith(`🩺 Pedir a prorrogação do benefício até ${fmt(fimJan)}`));
-    if(pe && (pe>hj || janela)) linhas.push({data:pe>=hj ? pe : fimJan,   /* F1548 · no dia em que a janela abre, o lembrete é de hoje, como no Meu Dia */ ico:"🩺", ehPrazo:janela, natureza:janela?"fatal":"compromisso", casoId:x.id, cru:true, rotulo:"Pedir a prorrogação", curto:janela?"Pedir a prorrogação já":"Pedir a prorrogação", prorrogDe:x.id,
+    if(pe && (pe>hj || janela)) linhas.push({data:pe>hj || (pe===hj && !prorrogCoberta(x)) ? pe : fimJan,   /* F1548 · no dia em que a janela abre, o lembrete é de hoje, como no Meu Dia */ ico:"🩺", ehPrazo:janela, natureza:janela?"fatal":"compromisso", casoId:x.id, cru:true, rotulo:"Pedir a prorrogação", curto:janela?"Pedir a prorrogação já":"Pedir a prorrogação", prorrogDe:x.id,
       resumo:janela?`DCB ${fmtBarra(x.dcb).slice(0,5)}`:`de ${fmtBarra(pe).slice(0,5)} a ${fmtBarra(fimJan).slice(0,5)}`,
       avs: janela ? bolinha(D.colPorId.get(donosDoCaso(x)[0])) : "",
       rot:`<b>Pedir a prorrogação${janela?` já — até ${fmt(fimJan)}`:` a partir de ${fmt(pe)}`}</b>
@@ -58386,6 +58386,10 @@ const prorrogarEm = k => (!k || !k.dcb || k.dcb_prorrogacao_pedida || k.fase==="
       if(k.dcb_prorrogar_em && k.dcb_prorrogar_em!==cru) return k.dcb_prorrogar_em;
       const util = proxDiaUtil(cru); return util<k.dcb ? util : cru;
     })(somaDias(k.dcb, -DIAS_PRORROG));
+// F1553 · a tarefa aberta do caso com data entre hoje e a véspera da DCB já cobra o pedido (Paulo, 29.12.2026: remarcou a tarefa
+// para 12/01 e o lembrete seguia de hoje); no dia em que a janela abre, o lembrete passa à véspera, com a tarefa
+const prorrogCoberta = k => { const hj = hoje(), v = k && k.dcb ? somaDias(k.dcb, -1) : "";
+  return !!v && ((D.tarefasPorCaso && D.tarefasPorCaso.get(k.id))||[]).some(t=>!t.concluida_em && t.lembrar_em && t.lembrar_em>=hj && t.lembrar_em<=v); };
 // F1520 · o lembrete cai em dia útil (Paulo, 28.12.2026): 15 dias antes da DCB ou o dia útil SEGUINTE, porque a prorrogação só se
 // pede nos últimos 15 dias do benefício (IN 128/2022, art. 339, § 3º, redação da IN 212/2026) e o dia anterior ficaria fora deles
 const diaDoLembreteDcb = dcb => prorrogarEm({dcb, fase:"inss"});
@@ -70489,7 +70493,7 @@ function tqLinha(casoId, r, feita, pw){
 // com a prorrogação pedida. Com os 15 dias em curso vira prazo fatal, com fim na véspera da DCB. O clique leva à aba Lembretes
 function tqLembreteDcb(k){
   const pr = k && k.dcb && k.dcb>hoje() && prorrogarEm(k); if(!pr) return null;
-  const aberta = pr<hoje();   // F1548 · no dia em que a janela abre, o lembrete é de hoje, como no Meu Dia e nos Lembretes
+  const aberta = pr<hoje() || (pr===hoje() && prorrogCoberta(k));   // F1553 · com tarefa que já cobra, a véspera   // F1548 · no dia em que a janela abre, o lembrete é de hoje, como no Meu Dia e nos Lembretes
   return {id:`dcb-${k.id}`, natureza:aberta ? "fatal" : "lembrete", tipo:aberta ? "Prazo fatal" : "Lembrete", lembrar_em:aberta ? somaDias(k.dcb, -1) : pr, ids:[],
     desc:`Pedir a prorrogação (DCB ${fmtBarra(k.dcb)})`, quem:[...((D.atrDoCaso && D.atrDoCaso.get(k.id))||[])]};
 }

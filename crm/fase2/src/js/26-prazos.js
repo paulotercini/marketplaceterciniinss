@@ -1446,7 +1446,7 @@ function linhasDeDatas(cliId){
     // F236 · com a janela aberta: quem cuida (a bolinha), a tarefa num clique (pedir o relatório e protocolar até a véspera) e a
     // mensagem pronta ao cliente; o resumo não repete a data que o cartão já mostra
     const tfPr = janela && (D._andsFicha||[]).some(a=>a.caso_id===x.id && !a.excluir && String(a.texto||"").startsWith(`🩺 Pedir a prorrogação do benefício até ${fmt(fimJan)}`));
-    if(pe && (pe>hj || janela)) linhas.push({data:pe>=hj ? pe : fimJan,   /* F1548 · no dia em que a janela abre, o lembrete é de hoje, como no Meu Dia */ ico:"🩺", ehPrazo:janela, natureza:janela?"fatal":"compromisso", casoId:x.id, cru:true, rotulo:"Pedir a prorrogação", curto:janela?"Pedir a prorrogação já":"Pedir a prorrogação", prorrogDe:x.id,
+    if(pe && (pe>hj || janela)) linhas.push({data:pe>hj || (pe===hj && !prorrogCoberta(x)) ? pe : fimJan,   /* F1548 · no dia em que a janela abre, o lembrete é de hoje, como no Meu Dia */ ico:"🩺", ehPrazo:janela, natureza:janela?"fatal":"compromisso", casoId:x.id, cru:true, rotulo:"Pedir a prorrogação", curto:janela?"Pedir a prorrogação já":"Pedir a prorrogação", prorrogDe:x.id,
       resumo:janela?`DCB ${fmtBarra(x.dcb).slice(0,5)}`:`de ${fmtBarra(pe).slice(0,5)} a ${fmtBarra(fimJan).slice(0,5)}`,
       avs: janela ? bolinha(D.colPorId.get(donosDoCaso(x)[0])) : "",
       rot:`<b>Pedir a prorrogação${janela?` já — até ${fmt(fimJan)}`:` a partir de ${fmt(pe)}`}</b>
