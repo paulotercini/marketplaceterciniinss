@@ -9,6 +9,10 @@ on:
         description: Gravar as fichas e publicar o portal (desmarcado, apenas confere)
         type: boolean
         default: false
+      escritorio:
+        description: Gravar também as fichas dos clientes da lista Escritório (cria fichas novas)
+        type: boolean
+        default: false
 
 concurrency:
   group: portal-cliente
@@ -38,6 +42,7 @@ jobs:
       - name: Fichas das listas processuais
         run: python build_portal_listas.py $MODO
       - name: Fichas do Escritório
+        if: inputs.escritorio || !inputs.publicar
         run: python build_portal_escritorio.py $MODO
       - name: Publica
         if: inputs.publicar
