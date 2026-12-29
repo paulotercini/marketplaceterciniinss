@@ -30,7 +30,7 @@ Peça segue o manual único `_base-conhecimento-inss/skills/peticao-previdenciar
 
 ## Outras partes
 
-- Site: `python3 build_site.py`. Portal: `graph_refresh.py` e `build_portal_listas.py`. Base de conhecimento: `_base-conhecimento-inss/` (ondas próprias, não misturar com portal).
+- Site: `python3 build_site.py`. Portal: gerado do CRM (F1561) pelo workflow manual `portal-cliente.yml` (`build_portal_listas.py`, depois `build_portal_escritorio.py`). Base de conhecimento: `_base-conhecimento-inss/` (ondas próprias, não misturar com portal).
 - Dossiê do cliente: extensão em `crm/fase2/dossie/` (versão **0.21.0**). Ao subir o `manifest.json`, troque aqui e no marcador. <!-- dossie-versao: 0.21.0 -->
 
 ## Modo i-have-adhd

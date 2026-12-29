@@ -2963,3 +2963,14 @@ Paulo, 29.12.2026: "Erros da IA" (duas conversas: "Obrigada por avisar", depois 
 - Correção que vale desde já: com o calendário ao lado, a coluna estreita dos Lembretes cortava o nome do lembrete; a natureza e os botões descem para a segunda linha.
 - Regras confirmadas na conferência independente: a resposta à tarefa que se repete leva o nome da rodada em aberto; o prazo do caso sem tarefa (casos.prazo, exigência, recurso) continua escrito na linha; o aviso antecipado do prazo fatal não toma o lugar da tarefa mais próxima; com tarefa na seleção múltipla, a barra traz apenas Estrela e Reagendar, porque Adiar e Passar agem no caso; adiar não conta como concluído no Meu Dia.
 - Provas: `testes/cadastro/f1558.js` (seis partes simultâneas, uma com a chave desligada).
+
+## F1561 · Portal do cliente: listas lidas do CRM, e não mais do To Do (29.12.2026)
+
+As fichas do portal eram montadas à mão, a partir do To Do, que deixa de alimentar o CRM em 04/01/2027.
+- `portal_common.coletar_crm()` lê casos abertos, anotações da equipe e perícias ligadas; a lista sai da fase do caso (`lista_do_caso`).
+- `build_portal_listas.py` afirma um andamento apenas quando a anotação é conhecida por inteiro: a primeira oração é uma das frases com que o escritório registra fato consumado (`REGRAS`), e cada oração seguinte é rotina que não muda o fato (`_RESTO`). Na dúvida, o portal omite. Frase nova entra em `REGRAS` ou `_RESTO`, com teste em `tests/test_extracao.py`.
+- A data publicada é a do fato, quando a anotação a traz, e tem de casar com a da anotação (`_data_do_fato`). Nota posterior sobre a perícia ou a sessão retira a marcada; errata ou negação expressa retira o fato consumado (`_retira`). A situação do Escritório segue a mesma regra.
+- "Aguardando decisão" sai apenas com etapa declarada anterior a ela ou com o pedido ou recurso na nota mais recente (`localizacao_for`).
+- Data e hora de perícia vêm apenas do evento ligado, agendado e não remarcado, e vão no quadro do alto da ficha (`proximo_evento`).
+- Processo automático de lista sem caso aberto sai da ficha; o curado permanece. Ficha de quem não tem caso aberto não é tocada.
+- Workflow manual `portal-cliente.yml`: desmarcado, apenas confere e conta; com `publicar`, grava e publica o site.

@@ -1,0 +1,54 @@
+name: Portal do cliente — fichas a partir do CRM
+
+# F1561 · lê o CRM (não mais o To Do) e refaz as fichas cifradas de docs/portal/data.
+# Sem marcar "publicar", apenas conta o que mudaria. O log é público: só contagens.
+on:
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: Gravar as fichas e publicar o portal (desmarcado, apenas confere)
+        type: boolean
+        default: false
+
+concurrency:
+  group: portal-cliente
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # grava as fichas na main
+  actions: write    # o push do próprio workflow não dispara o deploy do site
+
+jobs:
+  portal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      TZ: America/Sao_Paulo
+      MODO: ${{ inputs.publicar && ' ' || '--conferir' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install cryptography
+      - name: Fichas das listas processuais
+        run: python build_portal_listas.py $MODO
+      - name: Fichas do Escritório
+        run: python build_portal_escritorio.py $MODO
+      - name: Publica
+        if: inputs.publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/portal/data
+          git diff --cached --quiet && exit 0
+          git commit -qm "Portal: fichas atualizadas a partir do CRM"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+          gh workflow run deploy-pages.yml --ref main
