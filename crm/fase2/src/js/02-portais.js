@@ -10,11 +10,11 @@ function montarConta(){
   const quando = !t ? "" : (min => min<1?"agora":min<60?`há ${min} min`:min<1440?`há ${Math.round(min/60)} h`:`em ${fmt(dataSP(t))}`)(
     Math.max(0, Math.round((Date.now()-new Date(t))/60000)));
   const op = (acao, rot, sub="") => `<button role="menuitem" data-conta="${acao}">${rot}${sub?`<small>${sub}</small>`:""}</button>`;
-  m.innerHTML = (souAdmin() ? op("sync", syncRodando?"Sincronizando…":"Sincronizar", quando?`To Do ${quando}`:"To Do")
+  m.innerHTML = (souAdmin() ? (!emTransicaoTodo() ? "" : op("sync", syncRodando?"Sincronizando…":"Sincronizar", quando?`To Do ${quando}`:"To Do")
       + op("auditoria","Auditoria To Do", (r=>r?`${r.total} diferença(s) em ${fmtTS(r.em)}`:"")(resumoAuditoria()))
       + op("semtodo","Casos sem tarefa no To Do", (n=>n?`${n} caso(s) a decidir`:"nenhum")(contaSemTodo()))   // F1496
       + (d=>d && !d.desfeito && (d.itens||[]).length ? op("desfazeraud", "Desfazer a correção da auditoria", `${d.itens.length} item(ns) em ${fmtTS(d.rodada)}`) : "")(audDesfazer())   // F1072
-      + op("trava", "Liberar a criação de casos hoje", travaResumo())   // T2 · TDO-02: a trava da sincronização se libera aqui
+      + op("trava", "Liberar a criação de casos hoje", travaResumo()))   // T2 · TDO-02: a trava da sincronização se libera aqui; F1560 · as opções do To Do saem com ele
       + op("config","Configurações") + `<hr>` : "")
     + op("push", "Aviso no celular", pushZapLigado()?"ligado neste aparelho":"desligado neste aparelho")   // F1293 (ACE-01)
     + op("saude", "Saúde das integrações", resumoSaude())

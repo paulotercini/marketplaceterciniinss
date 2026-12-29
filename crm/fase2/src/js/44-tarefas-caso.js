@@ -11,12 +11,16 @@ const _TQ = new Map();   // caso_id -> {abertas, feitas}
 function quadroTarefas(k){
   if(!k || !k.id) return "";
   setTimeout(()=>tqCarregar(k), 0);
-  return `<section class="tq" id="tq-${k.id}" aria-label="Prazos e tarefas" hidden></section>`;
+  // F1551 · o cartão já nasce no lugar: com o que estava à vista, se o caso já foi aberto, ou com a linha vazia. Antes ele nascia
+  // oculto a cada redesenho da ficha, e o que vinha abaixo subia e descia a cada clique, até o banco responder
+  const html = _TQ.has(k.id) ? tqHtml(k.id) : ehPreCaso(k) || podeGravarCaso()
+    ? `<div class="tq-cab">Prazos e tarefas</div><p class="meio-sub tq-vazio" aria-busy="true">&nbsp;</p>` : "";
+  return `<section class="tq" id="tq-${k.id}" aria-label="Prazos e tarefas"${html ? "" : " hidden"}>${html}</section>`;
 }
 
 async function tqCarregar(k){
   const sel = "select=*,andamentos(id,texto,criado_em,autor_id,responde_a)";
-  let rows = [], fatal = null;
+  let rows = [], fatal = null, falhou = false;
   try{
     rows = await api(`/rest/v1/andamento_tarefas?caso_id=eq.${k.id}&or=(titulo.not.is.null,lembrar_em.not.is.null)&${sel}&order=lembrar_em`) || [];
     if(k.prazo){
@@ -24,22 +28,26 @@ async function tqCarregar(k){
       if(a && !rows.some(r=>r.natureza==="fatal" && !r.concluida_em && r.lembrar_em===k.prazo))
         fatal = {id:`fatal-${k.id}`, natureza:"fatal", lembrar_em:k.prazo, colaborador_id:a.autor_id, andamentos:a};
     }
-  }catch(e){ rows = []; }
-  const lin = r=>({...r, desc: r.titulo || tqDaAnotacao(r), ids: r.ids || [], quem: r.quem || [r.colaborador_id].filter(Boolean)});
+  }catch(e){ if(modeloTf() && _TQ.has(k.id)) return; rows = []; falhou = true; }   // F1557 · sem conexão, a lista que está na tela continua
+  const lin = r=>({...r, desc: r.oque || r.titulo || tqDaAnotacao(r), ids: r.ids || [], quem: r.quem || [r.colaborador_id].filter(Boolean)});
   rows = tqJuntar(rows);
   // F1009 · o "Concluir em" do Microsoft To Do (casos.todo_prazo) entra como linha própria quando nenhuma tarefa do CRM tem a mesma data
   // F1230 · a data reagendada no CRM (casos.prazo de hoje em diante, a caminho do To Do pela ponte) vale na hora; com prazo fatal
   // do CRM em casos.prazo, a data do To Do é outra e muda apenas no To Do (soTodo)
   const pzFatal = fatal || rows.some(r=>r.natureza==="fatal" && !r.concluida_em && r.lembrar_em===k.prazo);
-  const dTodo = !pzFatal && k.prazo && k.prazo>=hoje() ? k.prazo : k.todo_prazo;
+  const dTodo = !pzFatal && k.prazo && (k.prazo>=hoje() || !emTransicaoTodo()) ? k.prazo : emTransicaoTodo() ? k.todo_prazo : null;   // F1560 · depois da chave, a data do To Do não conta
   // F1392 · concluída no CRM: a data já saiu do caso e a do To Do sai na próxima rodada da ponte
   const baixou = !k.prazo && !!((k.ronda||{}).despacho||{}).concluido;
-  const todo = k.todo_task_id && dTodo && !baixou && k.fase!=="encerrado" && !tqCobreTodo(rows, dTodo) && !(fatal && fatal.lembrar_em===dTodo)
-    ? {id:`todo-${k.id}`, natureza:"todo", lembrar_em:dTodo, soTodo:!!pzFatal, quem:[...(D.atrDoCaso && D.atrDoCaso.get(k.id)||[])], titulo:"Concluir em do Microsoft To Do"} : null;
+  const todo = (k.todo_task_id || !emTransicaoTodo()) && dTodo && !baixou && k.fase!=="encerrado" && !tqCobreTodo(rows, dTodo) && !(fatal && fatal.lembrar_em===dTodo)
+    ? {id:`todo-${k.id}`, natureza:"todo", lembrar_em:dTodo, soTodo:!!pzFatal, quem:[...(D.atrDoCaso && D.atrDoCaso.get(k.id)||[])], titulo:noModelo("Retorno ao caso", "Concluir em do Microsoft To Do")} : null;
   const abertas = rows.filter(r=>!r.concluida_em && r.lembrar_em).concat(fatal ? [fatal] : [], todo ? [todo] : []).map(lin)
     .sort((x,y)=>x.lembrar_em.localeCompare(y.lembrar_em) || (y.natureza==="fatal") - (x.natureza==="fatal"));
   const feitas = rows.filter(r=>r.concluida_em).map(lin).sort((x,y)=>y.concluida_em.localeCompare(x.concluida_em)).slice(0, 10);
-  _TQ.set(k.id, {abertas, feitas, verFeitas:false});
+  if(modeloTf()) ((_TQ.get(k.id)||{}).abertas||[]).forEach(a=>{   // F1557 · o colega passou a tarefa a outra pessoa: a linha é outra, e a resposta em rascunho segue com ela
+    if(!a.andamento_id || abertas.concat(feitas).some(n=>n.id===a.id)) return;
+    const n = abertas.find(n=>n.andamento_id===a.andamento_id && n.natureza===a.natureza && (n.papel||"executa")===(a.papel||"executa")); if(!n) return;
+    tmIdTroca(a.id, n.id); const q = _pcli && _pcli.tq; if(q && q.it.tc && q.it.tc.id===a.id){ q.it.tc = q.r = n; q.it.data = n.lembrar_em; } });
+  _TQ.set(k.id, {abertas, feitas, verFeitas:false, falhou});
   tqDesenhar(k.id);
   anRefazer(k);   // F1386 · as listas de anotações que mostram o caso acompanham as tarefas
   zpPrazosPintar(k.cliente_id);   // F1395 · e o cartão Prazos e tarefas do painel do WhatsApp
@@ -47,12 +55,12 @@ async function tqCarregar(k){
 
 // F1230 · a data do Microsoft To Do é a da tarefa aberta do caso: com tarefa aberta nessa data, ou com tarefa de anotação de hoje em
 // diante (a ponte leva o To Do à mais próxima, F1222), a linha do To Do não se repete nem mostra a data da tarefa que já recebeu baixa
-const tqCobreTodo = (ts, data) => ts.some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===data || (!t.titulo && t.lembrar_em>=hoje())));
+const tqCobreTodo = (ts, data) => ts.some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===data || (emTransicaoTodo() && !t.titulo && t.lembrar_em>=hoje())));
 // o item que o painel e o Reagendar usam: a tarefa do CRM, o prazo fatal ou a data do caso (a linha do To Do)
 function tqItem(k, r){
   const base = {k, cli:D.cliPorId.get(k.cliente_id), data:r.lembrar_em, quem:[]};
   return String(r.id).startsWith("fatal-") ? {...base, fatal:true, andId:r.andamentos && r.andamentos.id}
-    : r.natureza==="todo" ? {...base, selo:k.prazo && (k.ronda||{}).despacho?.prazo===k.prazo ? "Volta à fila" : "Prazo do Microsoft To Do"}
+    : r.natureza==="todo" ? {...base, selo:k.prazo && (k.ronda||{}).despacho?.prazo===k.prazo ? "Volta à fila" : rotTodo()}
     : {...base, tc:r, fatal:r.natureza==="fatal", selo:"Tarefa"};
 }
 // F1107 · uma tarefa, vários atribuídos (pedido do Paulo, 06.12.2026): cada pessoa tem a sua linha em andamento_tarefas
@@ -113,7 +121,7 @@ function tqLinha(casoId, r, feita, pw){
   // as notas do sistema (✔ resultado, ↳) e o próximo passo, que é anotação de outra tarefa, não contam como resposta
   const tfsK = D.tarefasPorCaso.get(casoId) || [];
   const resp = r.andamento_id ? (D._andsFicha||[]).filter(x=>x.responde_a===r.andamento_id && !/^(↳|✔) /.test(x.texto||"") && !tfsK.some(t=>t.andamento_id===x.id)).length : 0;
-  const tipo = r.tipo || (fat ? "Prazo fatal" : todo ? "Microsoft To Do" : "Tarefa");
+  const tipo = r.tipo || (fat ? "Prazo fatal" : todo ? noModelo("Retorno ao caso", "Microsoft To Do") : "Tarefa");
   const conta = r.conta || (feita ? "concluída" : n===null ? "sem data" : n<0 ? `vencida há ${-n} dia${n<-1?"s":""}` : n===0 ? "hoje" : `em ${n} dia${n>1?"s":""}`);
   const dica = `${tipo} · ${iso ? tqDataLinha(iso)+" · " : ""}${conta}`;
   const sub = [pw && pw.caso, venc ? `<b class="tq-venc">${conta}</b>` : !feita && n===0 ? `<b class="tq-hj">hoje</b>` : "", (fat || todo || r.tipo) && !String(r.desc||"").includes(tipo) ? `<b class="tq-tipo">${tipo}</b>` : "",
@@ -140,19 +148,24 @@ function tqLinha(casoId, r, feita, pw){
 // com a prorrogação pedida. Com os 15 dias em curso vira prazo fatal, com fim na véspera da DCB. O clique leva à aba Lembretes
 function tqLembreteDcb(k){
   const pr = k && k.dcb && k.dcb>hoje() && prorrogarEm(k); if(!pr) return null;
-  const aberta = pr<=hoje();
+  const aberta = pr<hoje() || (pr===hoje() && prorrogCoberta(k));   // F1553 · com tarefa que já cobra, a véspera   // F1548 · no dia em que a janela abre, o lembrete é de hoje, como no Meu Dia e nos Lembretes
   return {id:`dcb-${k.id}`, natureza:aberta ? "fatal" : "lembrete", tipo:aberta ? "Prazo fatal" : "Lembrete", lembrar_em:aberta ? somaDias(k.dcb, -1) : pr, ids:[],
     desc:`Pedir a prorrogação (DCB ${fmtBarra(k.dcb)})`, quem:[...((D.atrDoCaso && D.atrDoCaso.get(k.id))||[])]};
 }
 function tqDesenhar(casoId){
-  const el = document.getElementById(`tq-${casoId}`), q = _TQ.get(casoId);
-  if(!el || !q) return;
+  const el = document.getElementById(`tq-${casoId}`);
+  if(!el || !_TQ.has(casoId)) return;
+  const html = tqHtml(casoId);
+  el.hidden = !html;
+  if(html) el.innerHTML = html;
+}
+function tqHtml(casoId){
+  const q = _TQ.get(casoId);
   const lembDcb = tqLembreteDcb(D.casoPorId.get(casoId));
   const abertas = lembDcb ? [...q.abertas, lembDcb].sort((x,y)=>x.lembrar_em.localeCompare(y.lembrar_em)) : q.abertas;
   const pc = ehPreCaso(D.casoPorId.get(casoId));   // F1171 · no caso em formação o cartão fica à vista, mesmo vazio
-  el.hidden = !abertas.length && !pc && !podeGravarCaso();   // F1254 · com o + Tarefa, o cartão fica à vista em todo caso para quem grava
-  if(el.hidden) return;
-  el.innerHTML = `<div class="tq-cab">Prazos e tarefas <span class="tq-n">${abertas.length}</span></div>
+  if(!abertas.length && !pc && !podeGravarCaso()) return "";   // F1254 · com o + Tarefa, o cartão fica à vista em todo caso para quem grava
+  return `<div class="tq-cab">Prazos e tarefas <span class="tq-n">${abertas.length}</span></div>
     ${abertas.map(r=>tqLinha(casoId, r, false, r===lembDcb ? {abre:"abaAtiva=5;repintarFicha()"} : null)).join("") || `<p class="meio-sub tq-vazio">Nenhum prazo ou tarefa em aberto.</p>`}
     ${q.verFeitas ? q.feitas.map(r=>tqLinha(casoId, r, true)).join("") : ""}
     ${q.feitas.length ? `<div class="tq-rod"><button type="button" class="tq-link" onclick="tqFeitas('${casoId}')">${q.verFeitas ? "ocultar concluídas" : `ver concluídas (${q.feitas.length})`}</button></div>` : ""}`;
@@ -192,13 +205,13 @@ async function acompanharCaso(casoId){
 }
 // F990 · Concluir na linha, com desfazer; o prazo fatal do caso segue a janela do Cumprido, e a tarefa que repete, a regra dela
 const _tqConcluindo = new Set();   // o clique duplo no círculo não conclui duas vezes
-async function tqConcluir(casoId, id, feita, jaAnotou){
+async function tqConcluir(casoId, id, feita, jaAnotou, pronto){
   if(String(id).startsWith("fatal-")) return janelaPrazoCumprido(casoId);
   const k = D.casoPorId.get(casoId), q = _TQ.get(casoId), r = q && q.abertas.concat(q.feitas).find(x=>x.id===id || (x.ids||[]).includes(id));
   // F1259 · a conclusão pede o resultado (opcional, vira anotação) e o próximo passo (Paulo, 14.12.2026)
   let passo = null;
   if(feita && r && !r.repetir && k && r.natureza!=="todo" && r.natureza!=="fatal"){
-    passo = await tqPedirPasso(r, jaAnotou);
+    passo = pronto || await tqPedirPasso(r, jaAnotou);
     if(!passo) return;
   }
   const grava = async v => {
@@ -220,10 +233,11 @@ async function tqConcluir(casoId, id, feita, jaAnotou){
         const faltam = r.ids.filter(i=>!naMem(i));
         if(faltam.length) try{ (await api(`/rest/v1/andamento_tarefas?id=in.(${faltam.join(",")})&select=*`) || []).forEach(tarefaNaMemoria); }catch(e){}
         if(!naMem(alvo)) return aviso("Não encontrei a tarefa: abra o caso de novo");
-        await concluirDeVez(alvo, ""); if(k) await tqCarregar(k); }finally{ _tqConcluindo.delete(r.id); }   // a trava fica até a linha ser redesenhada
+        await concluirDeVez(alvo, pronto && pronto.dito || ""); if(k) await tqCarregar(k); }finally{ _tqConcluindo.delete(r.id); }   // a trava fica até a linha ser redesenhada
       if(clienteAberto) repintarFicha(); else if(document.querySelector(".md-lista")) render(); return; }
     await grava(feita ? new Date().toISOString() : null);
     const extra = passo ? await tqGravarPasso(k, r, passo) : {desfaz:[], msg:""};
+    if(passo && passo.desfaz) extra.desfaz.push(...passo.desfaz);   // F1557 · a resposta gravada antes de concluir sai no mesmo Desfazer
     // F1347 · o núcleo que o círculo do Meu Dia tinha (concluirDeVez): sem resultado escrito, o ✔ do que foi feito vai ao To Do;
     // a tarefa do [PRAZO] baixa o prazo do caso (F64); o "📞 Avisar" concluído marca a perícia como avisada; as menções da própria tarefa baixam
     const orig = r && (r.andamento_id || (r.andamentos && r.andamentos.id)) || null;
@@ -244,8 +258,8 @@ async function tqConcluir(casoId, id, feita, jaAnotou){
       }
       if(clienteAberto) repintarFicha();
     }
-    const av = feita && r && k ? tqAvisarAutor(k, r, `✔ ${(eu.nome||"").split(" ")[0]} concluiu a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"}: ${String(r.desc||"").slice(0,120)}${passo && passo.resultado ? ` · ${passo.resultado.slice(0,120)}` : ""}${passo && passo.data ? ` · próximo passo em ${fmtBarra(passo.data)}` : ""}`) : null;
-    if(feita) avisoDesfazer("Tarefa concluída"+extra.msg, async ()=>{
+    const av = feita && r && k ? tqAvisarAutor(k, r, `✔ ${(eu.nome||"").split(" ")[0]} concluiu a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"}: ${String(r.desc||"").slice(0,120)}${passo && (passo.resultado || passo.dito) ? ` · ${(passo.resultado || passo.dito).slice(0,120)}` : ""}${passo && passo.data ? ` · próximo passo em ${fmtBarra(passo.data)}` : ""}`) : null;
+    if(feita) avisoDesfazer((modeloTf() && r ? `${tmNome({r})}: tarefa concluída.${tmNaoMudam(k, r.id)}` : "Tarefa concluída")+extra.msg, async ()=>{
       for(const f of extra.desfaz) await f().catch(()=>{});
       tqApagarAviso(av);
       await grava(null).catch(()=>aviso("Não foi possível desfazer")); if(extra.desfaz.length) montarSidebar(); });
@@ -293,7 +307,7 @@ async function postTarefas(linhas){
   try{ return await post(linhas) || []; }
   catch(e){
     if(!/PGRST204|42703|does not exist|schema cache/i.test(String((e&&e.message)||e))) throw e;
-    return await post(linhas.map(({caminho, ...l})=>l)) || [];
+    return await post(linhas.map(({caminho, oque, ...l})=>l)) || [];
   }
 }
 async function tqGravarPasso(k, r, v){
@@ -353,8 +367,8 @@ async function tarefaDaAnotacao(casoId, andId, a0, p0){
   const pv = pedirPc("Nova tarefa", `<p class="tj-org td-de">${a ? `Da anotação de ${esc(((au||{}).nome||"Equipe").split(" ")[0])}, ${fmtBarra(dataSP(a.criado_em)).slice(0,5)}` : "Sem anotação: a tarefa vira a anotação do caso"}</p>
     <label class="tj-campo"><span class="tj-rot">O que fazer</span><input type="text" data-pcm="oque" maxlength="160" required autofocus data-enter-ok value="${esc(p0 && p0.oque || (a ? tqDaAnotacao({andamentos:a}) : ""))}" placeholder="ex.: pedir CNIS atualizado" oninput="tdFrase()"></label>
     <div class="tj-lin td-mods">${TD_MODELOS.map(m=>`<button type="button" class="tj-pl" onclick="const i=document.querySelector('[data-pcm=oque]');i.value=this.textContent;i.focus();tdFrase()">${m}</button>`).join("")}</div>
-    <div><span class="tj-rot">Quem faz</span><div class="tj-lin tq-quem" role="group" aria-label="Quem faz">${gente.map(co=>`<label class="tj-pl"><input type="checkbox" class="sr-only" data-pcm="quem" value="${co.id}"${co.id===pad?" checked data-pad":""} onchange="tdQuem(this)">${esc(co.nome.split(" ")[0])}</label>`).join("")}</div></div>
-    <div><span class="tj-rot">Quando</span><div class="tj-lin" role="group" aria-label="Quando">${ops.map(([r,d])=>pl(r,d)).join("")}<button type="button" class="tj-pl tj-outra${fora ? " on" : ""}" aria-pressed="${fora}" onclick="tdOutra(this)">Escolher</button>
+    <div><span class="tj-rot">Atribuído a</span><div class="tj-lin tq-quem" role="group" aria-label="Atribuído a">${gente.map(co=>`<label class="tj-pl"><input type="checkbox" class="sr-only" data-pcm="quem" value="${co.id}"${co.id===pad?" checked data-pad":""} onchange="tdQuem(this)">${esc(co.nome.split(" ")[0])}</label>`).join("")}</div></div>
+    <div><span class="tj-rot">Concluir em</span><div class="tj-lin" role="group" aria-label="Concluir em">${ops.map(([r,d])=>pl(r,d)).join("")}<button type="button" class="tj-pl tj-outra${fora ? " on" : ""}" aria-pressed="${fora}" onclick="tdOutra(this)">Escolher</button>
       <input type="date" class="tj-data" data-pcm="data" min="${hoje()}" value="${dia0}" required${fora ? "" : " hidden"} aria-label="Data da tarefa" onchange="tdDiaEscolhido(this)"></div></div>
     <details class="tj-mais"><summary>Mais</summary><div class="tj-lin">
       <label class="tj-ck"><input type="checkbox" data-pcm="imp" value="1"> Importante</label>
@@ -367,7 +381,7 @@ async function tarefaDaAnotacao(casoId, andId, a0, p0){
   if(!v) return;
   const data = v.data, quem = (v.quem||"").split(",").filter(Boolean), oque = (v.oque||"").trim();
   const recusa = m => (aviso(m), {recusa:m});   // o WhatsApp repete o motivo no aviso dele, que vem por cima deste
-  if(!quem.length) return recusa("Escolha quem faz a tarefa");
+  if(!quem.length) return recusa("Escolha a pessoa em Atribuído a");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(data||"") || data < hoje()) return recusa("Escolha uma data de hoje em diante");
   const provs = [1,2,3].map(i=>({txt:v["prov"+i]||"", d:v["prov"+i+"d"]||""})).filter(p=>p.txt);
   if(provs.some(p=>!/^\d{4}-\d{2}-\d{2}$/.test(p.d))) return recusa("Informe a data de cada providência");
@@ -446,7 +460,7 @@ function tdFrase(){
   const el = document.querySelector(".td-frase"); if(!el) return;
   const quem = [...document.querySelectorAll("[data-pcm=quem]:checked")].map(i=>D.colPorId.get(i.value)).filter(Boolean);
   const d = (document.querySelector("[data-pcm=data]")||{}).value;
-  if(!quem.length) return el.textContent = "Marque quem faz.";
+  if(!quem.length) return el.textContent = "Marque a pessoa em Atribuído a.";
   const nomes = quem.map((c, i)=>c.id===eu.id ? (i ? "você" : "Você") : c.nome.split(" ")[0]), fora = quem.filter(c=>c.id!==eu.id), outros = fora.length;
   const n = d ? Math.round((new Date(d+"T12:00:00") - new Date(hoje()+"T12:00:00")) / 864e5) : null;
   const quando = n===null ? "" : n===0 ? " hoje" : ` ${n===1 ? "amanhã, " : ""}${tdSem(d)} ${fmtBarra(d).slice(0,5)}`;
@@ -480,11 +494,11 @@ async function tqApagarAviso(p){
 // F1342 · etapa 2 (protótipo aprovado): o Atribuir a e o Próximo passo saem do Escrever depois de 04/01/2027 se a contagem
 // confirmar que a equipe passou ao + Tarefa. Cada porta grava o caminho na linha da tarefa (andamento_tarefas.caminho, desde a
 // versão 15.97); as tarefas antigas e as das rotinas ficam sem caminho e não contam.
-const USO_ROT = {tarefa:"+ Tarefa", escrever:"Escrever (Atribuir a e Próximo passo)", rapida:"Anotação rápida com data",
+const USO_ROT = {tarefa:"+ Tarefa", escrever:"Escrever (Atribuído a e Concluir em)", rapida:"Anotação rápida com data",
   whatsapp:"Retorno do Anotar no WhatsApp", passo:"Próximo passo do Concluir", conector:"Conector do Claude"};
 function cfgUsoTarefas(){
   return `<div class="cfg-linha"><b>Uso das tarefas</b>
-      <span class="meio-sub" id="cfg-uso-tf">Tarefas criadas por caminho nos últimos 30 dias (contadas desde a versão 15.97, de 17/12/2026), para decidir após 04/01 a retirada do Atribuir a e do Próximo passo do Escrever.</span>
+      <span class="meio-sub" id="cfg-uso-tf">Tarefas criadas por caminho nos últimos 30 dias (contadas desde a versão 15.97, de 17/12/2026), para decidir após 04/01 a retirada do Atribuído a e do Concluir em do Escrever.</span>
       <button class="btn-rap" onclick="contarUsoTarefas()">Contar</button></div>`;
 }
 async function contarUsoTarefas(){

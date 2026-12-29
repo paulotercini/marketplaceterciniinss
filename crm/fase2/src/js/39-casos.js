@@ -43,6 +43,16 @@ async function abrirAtendimentoDe(cliId, pcId){
   if(!precasosDe(c).some(p=>!p.so_lembrete)) return novoAtendimento(cliId);
   abaAtiva = 0; _atendAberto.add(cliId); irSubCad("pa");
 }
+// F1556 · o link do aviso pelo WhatsApp (?tarefa=<id>): a anotação da tarefa no caso, ou as Minhas Tarefas quando ela não tem caso
+async function abrirTarefaDoAviso(id){
+  if(!/^[\da-f-]{36}$/i.test(id)) return;
+  let t; try{ t = (await api(`/rest/v1/andamento_tarefas?id=eq.${id}&select=caso_id,andamento_id`))[0]; }
+  catch(e){ return aviso("Não abriu a tarefa: "+msgErro(e)); }
+  const k = t && D.casoPorId.get(t.caso_id);
+  if(k) return abrirCasoDaMencao(k.cliente_id, k.id, t.andamento_id);
+  if((D.tarefas||[]).some(x=>x.id===id)) return irPara("particulares");
+  aviso("Esta tarefa não está mais aberta");
+}
 async function abrirCasoDaMencao(cliId, casoId, andId){
   await abrirFicha(cliId);
   document.getElementById("modal").style.display = "none";   // a escolha do processo, quando o cliente tem vários
@@ -72,7 +82,7 @@ async function naoEhCaso(casoId){
   const nums = [(k.protocolos||[])[0] && `protocolo ${(k.protocolos||[])[0]}`, k.der && `DER ${fmtBarra(k.der)}`, k.nb && `NB ${k.nb}`,
     k.processo && `processo ${k.processo}`, (k.crps_nups||[])[0] && `recurso ${(k.crps_nups||[])[0]}`].filter(Boolean);
   if(!await confirmar(`${nums.length ? `ATENÇÃO: este caso já tem ${nums.join(", ")}. Pedido feito é caso: para fechá-lo, use "Encerrar caso".\n\n` : ""}"${tituloCaso(k)}" NÃO é caso?\n\nEle volta a PRÉ-CASO na lista 🙋 Escritório, com as anotações, os documentos, as tarefas e a agenda.\n`
-    +`O caso de verdade nasce no "Gerar caso" do atendimento. A tarefa no To Do não muda.`)) return;
+    +`O caso de verdade nasce no "Gerar caso" do atendimento.${noModelo("", " A tarefa no To Do não muda.")}`)) return;
   try{ await converterCasoEmAtendimento(k, c); }
   catch(e){ return aviso("Não foi possível voltar a pré-caso — tente de novo"); }
   plim(); aviso("Voltou a pré-caso, com tudo o que tinha ✔");
@@ -192,7 +202,12 @@ async function tirarPreCaso(cliId, pcId){
   // F35 · a regra da volta: o removido vai para a lixeira do cadastro, e a
   // mesa oferece restaurar — por erro ou por vontade
   if(tirado) c.campos = {...(c.campos||{}), pc_lixeira:{pc:tirado, em:hoje(), quem:eu.id}};
-  if(await gravarPrecasos(cliId, pcs)) repintarFicha();
+  if(!await gravarPrecasos(cliId, pcs)) return;
+  montarSidebar(); repintarFicha();
+  // F1549 · a mesma linha reabre: não nasce outro pré-caso
+  const k = tirado && D.casoPorId.get(tirado.caso_id);
+  if(k) avisoDesfazer("Pré-caso retirado", async ()=>{ const v = {fase:"escritorio", encerrado_em:null}; await patchCaso(k.id, v); Object.assign(k, v);
+    await gravarCamposBalcao(c, x=>{ delete x.pc_lixeira; return x; }); montarSidebar(); repintarFicha(); });
 }
 async function restaurarPreCaso(cliId){
   const c = D.cliPorId.get(cliId);
@@ -245,7 +260,7 @@ async function preCasoParaLembrete(cliId, pcId){
         detalhes:{origem:"precaso", precaso_id:pcId},
         proximo_em:data, responsavel_id:resp, criado_por:eu.id, ativo:true})});
     if(l) (D.lembretes=D.lembretes||[]).push(l);
-  }catch(e){ return aviso("Rode o schema_por_em_dia.sql no Supabase — falta a tabela 'lembretes'"); }
+  }catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   const pcs = precasosDe(D.cliPorId.get(cliId)).map(p=>p.id===pcId?{...p, so_lembrete:true}:p);
   await gravarPrecasos(cliId, pcs);
   // F30 · o atendimento se encerra: as Anotações se recolhem e as anotações
@@ -603,7 +618,7 @@ async function criarCasoEscritorio(cliId){
   }
   await avisarCasoNovo(k.id, cliId, "criado a partir do Escritório");
   aviso(`Caso criado — ${nome}`, false);
-  montarSidebar(); casoSel=k.id; abaAtiva=2; abrirFicha(cliId);
+  montarSidebar(); casoSel=k.id; abaAtiva=2; abrirFicha(cliId, k.id);
 }
 // anexo do pré-caso: o arquivo do cliente que ainda não tem caso
 async function anexarPreCaso(cliId, inpId){
@@ -624,7 +639,7 @@ async function anexarPreCaso(cliId, inpId){
     repintarFicha();
   }catch(e){
     aviso(/40[34]|bucket/i.test(e.message)
-      ? "Rode o schema.sql mais novo no Supabase para usar os anexos"
+      ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador."
       : "Não foi possível enviar o arquivo — tente de novo");
   }
 }
@@ -703,7 +718,7 @@ async function salvarNotaAtendimento2(cliId){
             titulo:`Anotação: ${t.slice(0,60)}`, detalhes:{origem:"anotacao"},
             proximo_em:lembrar, responsavel_id:dono, criado_por:eu.id, ativo:true})});
         if(l) (D.lembretes=D.lembretes||[]).push(l);
-      }catch(e){ aviso("A anotação vale, mas o lembrete não gravou (rode o schema_por_em_dia.sql)"); break; }
+      }catch(e){ aviso("A anotação vale, mas o lembrete não gravou"); break; }
     }
   }
   const notas=[...((c.campos||{}).atendimento||[]), nota];
@@ -927,7 +942,7 @@ const AJUDA = {
     <p>No caso do INSS, do Conselho e do Judicial, <b>Em análise</b> registra que o portal não mudou e <b>Movimentou</b> registra o que aconteceu.</p>`],
   "caso:cartao": ["Cartão do caso", `<p>Mostra a espécie, a fase e a tramitação; a tramitação é o link do portal. A seta no pé abre os números do caso (NB, protocolo, processo) e a gestão.</p>`],
   "caso:etapas": ["Fases e etapas", `<p>A faixa mostra as fases do caso e a etapa atual. Quando um fato novo contradiz a etapa, aparece a sugestão com <b>Aceitar</b>. A etapa é a que o cliente lê no portal.</p>`],
-  "caso:escrever": ["Escrever no caso", `<p>Escreva a anotação e escolha o tipo. Uma data escrita no texto vira lembrete. Escreva @ e o nome para avisar um colega.</p>
+  "caso:escrever": ["Escrever no caso", `<p>Escreva a anotação e escolha o tipo. Uma data escrita no texto vira lembrete.</p>
     <p><b>Sem resposta</b> registra a tentativa de contato e marca a próxima. <b>Pedir ao cliente</b> registra o documento pedido e a data de entrega.</p>`],
   "caso:concluir": ["Concluir por hoje", `<p>Use quando terminou o que havia a fazer no caso hoje. Escolha quando o cliente volta à fila (amanhã, próxima semana, 15 dias, um mês ou uma data); a estrela fica e, se quiser, o caso passa a outra pessoa.</p>`],
   "caso:conferir": ["Conferir o caso", `<p><b>Em análise</b>: o portal não mudou; o CRM anota e marca nova conferência (a seta ▾ escolhe 3, 7, 15 ou 30 dias). <b>Movimentou</b>: houve exigência, perícia, decisão ou implantação; escolha o que aconteceu e o CRM grava a anotação, a etapa e o lembrete.</p>`],
@@ -949,6 +964,30 @@ const AJUDA = {
   atalhos: ["Atalhos de teclado", `<p>No computador, <b>Ctrl+K</b> abre a paleta: escreva parte do nome de uma lista, de uma ação ou de um cliente e tecle Enter. As setas escolhem e Esc fecha.</p>
     <p><b>N</b> abre a anotação rápida (com a ficha aberta, já para aquele cliente), <b>/</b> vai à pesquisa, <b>G</b> e depois <b>D</b> vai ao Meu Dia, <b>G</b> e depois <b>P</b> vai ao Planejado, e <b>?</b> mostra a lista dos atalhos. Os atalhos de uma tecla não valem dentro de um campo de texto.</p>`],
 };
+// F1559 · os textos do modelo de várias tarefas por caso, que valem no lugar dos de cima com o fim da transição do To Do
+const AJUDA_TAREFAS = {
+  meudia: ["Meu Dia", `<p>Reúne o que você deve fazer hoje: as tarefas que vencem hoje, os prazos dos tribunais, as perícias sem confirmação e os avisos (prazo fatal, perícia, possível golpe, conversa transferida, remarcação e falha da ponte).</p>
+    <p>As vencidas ficam no Planejado e as respostas dos colegas, em <b>Atribuído a mim</b>; o link com a quantidade aparece no alto. Clique no nome do cliente para abrir a ficha. Use os botões das pessoas para ver o dia de outro colega.</p>`],
+  minhas: ["Atribuído a mim", `<p>Lista todas as suas tarefas abertas, por data: vencidas, hoje, próximos sete dias e mais tarde.</p><ul>
+    <li><b>Respostas novas</b>, no alto: o que os colegas responderam ou concluíram. A linha sai quando você a abre.</li>
+    <li><b>Passadas a colegas</b>: o que você solicitou e o que já foi concluído nos últimos 15 dias.</li>
+    <li><b>Casos sem tarefa aberta</b>: os casos sob sua responsabilidade que não têm tarefa.</li></ul>`],
+  importante: [AJUDA.importante[0], AJUDA.importante[1].replace("Concluir por hoje", "Adiar")],
+  "ficha:caso": [AJUDA["ficha:caso"][0], AJUDA["ficha:caso"][1].replace("Ao terminar o que havia a fazer hoje, use <b>Concluir por hoje</b> e escolha", "Se o caso deve ficar para outro dia, use <b>Adiar</b> e escolha")],
+  "caso:prazos": [AJUDA["caso:prazos"][0], AJUDA["caso:prazos"][1].replace("Anotação com ⏰ cria o prazo fatal; anotação com data cria o lembrete; Concluir por hoje marca a volta à fila.",
+    "O Anotar cria a tarefa e o prazo fatal; Adiar marca a volta à fila. Para concluir, abra a linha e clique em Responder.")],
+  "caso:escrever": ["Como anotar", `<ul>
+    <li><b>Apenas registrar</b>: escreva e clique em <b>Anotar</b>. Nenhuma tarefa é criada.</li>
+    <li><b>Criar tarefa</b>: escreva, escolha <b>Atribuído a</b> e <b>Concluir em</b> e clique em Anotar. Sem a pessoa, a tarefa é sua; sem a data, vence hoje (após as 20h, amanhã).</li>
+    <li><b>Mudar a pessoa ou a data</b>: toque no avatar ou na data da própria tarefa. As outras tarefas do caso não mudam.</li>
+    <li><b>Terminar</b>: clique em <b>Responder</b> na tarefa e depois em <b>Concluir</b>. As outras tarefas continuam abertas.</li>
+    <li><b>Ver tudo</b>: as tarefas do caso, na contagem ao lado de Anotações; as suas, em <b>Atribuído a mim</b>.</li></ul>
+    <p>A frase abaixo do campo informa, antes do clique, o que será gravado. Se o caso já tem tarefa, escolha se é uma tarefa nova ou se é sobre uma das abertas. Depois de gravar, <b>Desfazer</b> anula.</p>
+    <p>Quem recebe a tarefa a vê em Atribuído a mim e, com o celular cadastrado, recebe o aviso no WhatsApp. A resposta aparece para você em <b>Respostas novas</b>.</p>
+    <p>O <b>Prazo fatal</b> é criado, alterado e concluído apenas pelo advogado. A tarefa que a recepção atribui a advogado vence sempre hoje.</p>`],
+  "caso:concluir": ["Adiar", `<p>Use quando o caso deve ficar para outro dia. Escolha quando o cliente volta à fila (amanhã, próxima semana, 15 dias, um mês ou uma data); a estrela fica e, se quiser, o caso passa a outra pessoa.</p><p>Adiar não conclui tarefa nenhuma. Para concluir, clique em Responder na tarefa.</p>`],
+};
+const ajudaDe = k => (!emTransicaoTodo() && AJUDA_TAREFAS[k]) || AJUDA[k];
 // os grupos da lista de assuntos, na ordem em que se aprende
 const AJUDA_GRUPOS = [
   ["O dia", ["meudia","novidades","planejado","pessoas","agendaq","minhas","importante","particulares","insumos","calendario","agenda"]],
@@ -973,11 +1012,11 @@ function ajudaChave(){
 }
 function ajuda(chave, ev){
   if(ev){ ev.preventDefault(); ev.stopPropagation(); }
-  const k = AJUDA[chave] ? chave : ajudaChave(), [t, x] = AJUDA[k];
+  const k = AJUDA[chave] ? chave : ajudaChave(), [t, x] = ajudaDe(k);
   caixa(`<h3 style="margin:0 0 6px">Ajuda: ${esc(t)}</h3><div class="ajuda-txt">${x}</div>
     <details class="ajuda-outros"><summary>Outros assuntos</summary>${AJUDA_GRUPOS.map(([g, ks])=>
       `<p class="meio-sub" style="margin:8px 0 4px">${g}</p><div class="ajuda-lista">${ks.map(c=>
-        `<button class="btn-mini${c===k?" on":""}" onclick="ajuda('${c}')">${esc(AJUDA[c][0])}</button>`).join("")}</div>`).join("")}</details>`);
+        `<button class="btn-mini${c===k?" on":""}" onclick="ajuda('${c}')">${esc(ajudaDe(c)[0])}</button>`).join("")}</div>`).join("")}</details>`);
 }
 // o "?" fica fora das abas do caso, do campo de escrever, do cartão do caso, dos botões de conferir e da faixa
 // das fases (que já tem o seu): lá ele virava aba, alongava o campo fixo do celular ou quebrava a linha; esses
@@ -1041,7 +1080,7 @@ async function salvarSugestao(){
     await api(`/rest/v1/sugestoes_equipe`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({tipo, texto:t, tela:telaAtual().slice(0,300), autor:eu.id, arquivos})});
     fecharCaixa(); aviso("Sugestão enviada ao Paulo");
-  }catch(e){ aviso(e.status===404 ? "Falta rodar o schema_sugestoes.sql no Supabase" : "Não foi possível enviar: "+e.message); }
+  }catch(e){ aviso(e.status===404 ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador." : "Não foi possível enviar: "+e.message); }
 }
 async function carregarSugestoes(){
   const div = document.getElementById("sug-lista"); if(!div) return;
@@ -1053,6 +1092,7 @@ async function carregarSugestoes(){
     const a = D.colPorId && D.colPorId.get(x.autor);
     return `<div class="sug-it${x.lida_em?"":" nova"}"><b>${esc(rot[x.tipo]||x.tipo)}</b> · ${esc(a?a.nome:"?")} · ${esc(new Date(x.criado_em).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"}))}
       ${x.lida_em?"":`<button class="btn-mini" onclick="lerSugestao('${x.id}')" title="marcar como lida"><span aria-hidden="true">Lida</span><span class="sr-only">marcar como lida</span></button>`}
+      <button class="btn-mini" onclick="excluirSugestao('${x.id}')" title="Excluir a sugestão">Excluir</button>
       <div style="white-space:pre-wrap">${esc(x.texto)}</div>
       ${(x.arquivos||[]).map(a=>`<button class="btn-mini" onclick="abrirAnexoSug('${esc(a.caminho)}')">📎 ${esc(a.nome)}</button>`).join(" ")}
       <div class="meio-sub">${esc(x.tela||"")}</div></div>`;

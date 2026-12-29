@@ -28,7 +28,10 @@ async function juntarFichas(preId, cliId){
   const ids = new Set(((c.campos||{}).atendimento||[]).map(n=>n.id||n.em+"|"+n.texto));
   const vem = notas.filter(n=>!ids.has(n.id||n.em+"|"+n.texto));
   const {nao_cliente, fundido_em, fundido_para, atendimento, ...resto} = pc;
+  const foto = x=>({campos:x.campos||{}, telefone:x.telefone||null, telefones:x.telefones ?? null}), reg = {de:preId, para:cliId, linhas:{}, notas:vem, antes:foto(c), pre:foto(pre)};
   try{
+    // F1549 · guarda quais linhas são desta ficha: sem a lista não haveria como desfazer a junção
+    await Promise.all(JUNTA_TABELAS.map(async t=>{ const l = (await api(`/rest/v1/${t}?cliente_id=eq.${preId}&select=id`) || []).map(x=>x.id); if(l.length) reg.linhas[t] = l; }));
     await gravarCamposBalcao(c, x=>({...resto, ...x, atendimento:[...(x.atendimento||[]), ...vem]}));
     const dig = t => String(t||"").replace(/\D/g,"").slice(-8);
     const tels = telefonesDe(c), novos = telefonesDe(pre).filter(t=>dig(t.numero) && !tels.some(u=>dig(u.numero)===dig(t.numero)));
@@ -45,8 +48,25 @@ async function juntarFichas(preId, cliId){
   const ks = D.casosDoCliente.get(preId)||[];
   if(ks.length){ ks.forEach(k=>{ k.cliente_id = cliId; }); D.casosDoCliente.set(cliId, (D.casosDoCliente.get(cliId)||[]).concat(ks)); D.casosDoCliente.delete(preId); }
   reindexarCliente(c); reindexarCliente(pre);
-  aviso(`Fichas juntadas na de ${c.nome}`, false);
+  reg.depois = foto(c);
+  await histRegistrar("cliente", cliId, "fundir", {cliente_id:preId, nome:pre.nome}, {cliente_id:cliId, reg}, "cadastro");
+  await histRegistrar("cliente", preId, "fundir", {cliente_id:preId}, {cliente_id:cliId, nome:c.nome}, "cadastro");
+  // o aviso sai depois de quem chamou abrir a ficha de destino
+  setTimeout(()=>avisoDesfazer(`Fichas juntadas na de ${c.nome}`, async ()=>{ await desfazerJuncao(reg); abrirFicha(preId); }), 600);
   return true;
+}
+const JUNTA_TABELAS = ["casos","anexos","credenciais","zap_conversas","aposentadorias","lembretes","tarefas","pagamentos","analises_direito","qualidade_planos","agenda_espera","mencoes","conversas","leads","zap_pedidos_foto"];   // as da função juntar_fichas_tabelas
+// F1549 · as duas fichas voltam a ser duas: cada linha à sua e, na ficha que ficou, sai o que veio da outra e ninguém alterou depois
+async function desfazerJuncao(reg){
+  const c = D.cliPorId.get(reg.para), grava = (id, corpo)=>api(`/rest/v1/clientes?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)});
+  const igual = (a,b)=>JSON.stringify(a ?? null)===JSON.stringify(b ?? null), volta = (agora, antes, depois)=>igual(agora, depois) ? antes : agora;
+  for(const [t, ids] of Object.entries(reg.linhas)) for(let i=0; i<ids.length; i+=100) await api(`/rest/v1/${t}?id=in.(${ids.slice(i,i+100).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({cliente_id:reg.de})});
+  const campos = {...(c.campos||{})}, notas = new Set(reg.notas.map(n=>JSON.stringify(n)));
+  Object.keys(reg.depois.campos).filter(k=>k!=="atendimento").forEach(k=>{ campos[k] = volta(campos[k], reg.antes.campos[k], reg.depois.campos[k]); if(campos[k]===undefined) delete campos[k]; });
+  if(campos.atendimento){ campos.atendimento = campos.atendimento.filter(n=>!notas.has(JSON.stringify(n))); if(!campos.atendimento.length && !reg.antes.campos.atendimento) delete campos.atendimento; }
+  await grava(reg.para, {campos, telefone:volta(c.telefone, reg.antes.telefone, reg.depois.telefone), telefones:volta(c.telefones, reg.antes.telefones, reg.depois.telefones)});
+  await grava(reg.de, {campos:reg.pre.campos});
+  await carregar(); montarSidebar();
 }
 // ficha juntada a outra (F256, F542) não aparece na pesquisa
 const fichaJuntada = c => { const x = c.campos||{}; return !!(x.nao_cliente && (x.fundido_para || x.fundido_em)); };
@@ -294,10 +314,13 @@ function escolherAdvogado(cliId){
 }
 async function gravarAdvogado(cliId, colId){
   const c = D.cliPorId.get(cliId); if(!c) return;
-  c.campos = {...(c.campos||{}), advogado_id:colId};
-  try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos:c.campos})}); }
+  const antes = (c.campos||{}).advogado_id||null, grava = async id => {
+    const {advogado_id, ...resto} = c.campos||{}, campos = id ? {...resto, advogado_id:id} : resto;
+    await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos})});
+    c.campos = campos; repintarFicha(); };
+  try{ await grava(colId); }
   catch(e){ return aviso("Não gravou — tente de novo"); }
-  fecharCaixa(); aviso(`Advogado responsável: ${(D.colPorId.get(colId)||{}).nome||""}`, false); repintarFicha();
+  fecharCaixa(); avisoDesfazer(`Advogado responsável: ${(D.colPorId.get(colId)||{}).nome||""}`, ()=>grava(antes));
 }
 // F247 · TENTEI CONTATO, SEM RESPOSTA. O ciclo mais escrito à mão ("Entrei em contato", "não retornou", "Aguardar
 // até…"): um clique anota a tentativa, conta quantas seguidas já foram e marca a próxima para 2 dias úteis; da
@@ -643,7 +666,7 @@ async function moverFase(casoId, fase){
   histCaso(k, {fase, ...(limpa?{etapa:null}:{})});
   k.fase=fase; if(lista) k.mover_para=lista; if(limpa) k.etapa=null;
   await patchCaso(casoId, {fase, ...(lista?{mover_para:lista}:{}), ...(limpa?{etapa:null}:{})});
-  aviso(`Movido para ${lista||NOME_FASE[fase]} — a sincronização do To Do não desfaz a mudança${limpa?"; a etapa da fase anterior saiu":""}`);
+  aviso(`Movido para ${lista||NOME_FASE[fase]}${noModelo("", " — a sincronização do To Do não desfaz a mudança")}${limpa?"; a etapa da fase anterior saiu":""}`);
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto);
 }
 async function salvarBeneficio(casoId){
@@ -990,17 +1013,20 @@ function irCel(destino){
 // no celular o campo de escrever fica preso no rodapé; a folga no fim da
 // rolagem acompanha a altura dele, senão o último comentário fica embaixo
 function folgaComposer(){
-  const rol=document.querySelector(".det-rolagem"), esc=document.querySelector(".escrever");
+  const rol=document.querySelector(".det-rolagem"), esc=[...document.querySelectorAll(".escrever")].find(e=>e.offsetHeight);   // F1549 · o campo escondido media 0 e mandava o aviso, com o Desfazer, para fora da tela
   if(!rol) return;
   const noCel = celular();
   // sem composer (sub-aba de leitura) a folga é mínima: a regra base do CSS
   // reservava espaço para um campo que nem está lá
   rol.style.paddingBottom = !noCel ? "" : esc ? (esc.offsetHeight + 18) + "px" : "12px";
+  // F1549 · sem o campo, a rolagem termina acima da barra de baixo: o fim da aba e do menu ⋯ (Cancelar a perícia) ficava atrás dela
+  const barra=document.getElementById("barra-cel");
+  rol.style.marginBottom = noCel && !esc && barra ? barra.offsetHeight + "px" : "";
   // o aviso sobe junto com o composer: parado em 200px, ele caía dentro do
   // campo aberto e cobria os botões que o próprio aviso manda usar
   const av=document.getElementById("aviso");
   if(av) av.style.bottom = (noCel && esc && document.getElementById("app").classList.contains("detalhe-aberto"))
-    ? (innerHeight - esc.getBoundingClientRect().top + 8) + "px" : "";   // do topo do campo: abaixo dele ainda há a barra do celular
+    ? Math.min(innerHeight - 160, Math.max(148, innerHeight - esc.getBoundingClientRect().top + 8)) + "px" : "";   // do topo do campo: abaixo dele ainda há a barra do celular
 }
 // girar o aparelho, abrir o teclado ou cruzar os 760px muda tudo isto: sem
 // recalcular, a folga do celular ficava presa na ficha do computador (até
@@ -1073,6 +1099,10 @@ const prorrogarEm = k => (!k || !k.dcb || k.dcb_prorrogacao_pedida || k.fase==="
       if(k.dcb_prorrogar_em && k.dcb_prorrogar_em!==cru) return k.dcb_prorrogar_em;
       const util = proxDiaUtil(cru); return util<k.dcb ? util : cru;
     })(somaDias(k.dcb, -DIAS_PRORROG));
+// F1553 · a tarefa aberta do caso com data entre hoje e a véspera da DCB já cobra o pedido (Paulo, 29.12.2026: remarcou a tarefa
+// para 12/01 e o lembrete seguia de hoje); no dia em que a janela abre, o lembrete passa à véspera, com a tarefa
+const prorrogCoberta = k => { const hj = hoje(), v = k && k.dcb ? somaDias(k.dcb, -1) : "";
+  return !!v && ((D.tarefasPorCaso && D.tarefasPorCaso.get(k.id))||[]).some(t=>!t.concluida_em && t.lembrar_em && t.lembrar_em>=hj && t.lembrar_em<=v); };
 // F1520 · o lembrete cai em dia útil (Paulo, 28.12.2026): 15 dias antes da DCB ou o dia útil SEGUINTE, porque a prorrogação só se
 // pede nos últimos 15 dias do benefício (IN 128/2022, art. 339, § 3º, redação da IN 212/2026) e o dia anterior ficaria fora deles
 const diaDoLembreteDcb = dcb => prorrogarEm({dcb, fase:"inss"});
@@ -1099,10 +1129,71 @@ async function salvarDCB(casoId, data){
 }
 async function salvarProrrog(casoId, pedida){
   const k=D.casoPorId.get(casoId); if(!k) return;
-  k.dcb_prorrogacao_pedida = pedida;
-  await patchCaso(casoId, {dcb_prorrogacao_pedida:pedida});
+  const corpo = {dcb_prorrogacao_pedida:pedida, trilha:{...trilhaDe(k), prorrog: pedida ? {dcb:k.dcb, pedida_em:hoje()} : null}};
+  await patchCaso(casoId, corpo); histCaso(k, corpo); Object.assign(k, corpo);
   aviso(pedida?"Prorrogação pedida — alarme desligado ✔":"Alarme da DCB religado", false);
   if(clienteAberto) abrirFicha(clienteAberto);
+}
+
+// F1550 · A PRORROGAÇÃO É UMA FRENTE DO INSS (pedido do Paulo, 29.12.2026): o benefício implantado no acordo ou na sentença segue no
+// INSS (pedido, perícia, resultado) enquanto o processo segue pelos atrasados. O caso é um só; a frente nasce da DCB e tem cartão próprio.
+// trilha.prorrog = {dcb, pedida_em, negada_em}, válido apenas para a DCB em que foi gravado: a DCB nova começa outra prorrogação
+function frenteProrrog(k){
+  if(!dcbEmVermelho(k) || k.fase==="encerrado" || ehPreCaso(k) || dcbNoutroCaso(k) || (!k.dcb_prorrogacao_pedida && k.dcb<hoje())) return null;
+  const g = trilhaDe(k).prorrog, r = g && g.dcb===k.dcb ? g : {}, pedida = !!k.dcb_prorrogacao_pedida, abre = somaDias(k.dcb, -DIAS_PRORROG), fim = somaDias(k.dcb, -1);
+  const ands = andsDoCaso(k).filter(a=>!a.excluir), per = pedida && (D.eventos||[]).filter(e=>e.caso_id===k.id && e.status!=="cancelada" && ehPericiaEv(e) && dataSP(e.data_hora)>=(r.pedida_em||abre) && origemDaPericia(k, e, ands, "")==="inss")
+    .sort((a,b)=>a.data_hora<b.data_hora?1:-1)[0] || null, dp = per && dataSP(per.data_hora), feita = per && (per.status==="realizada" || dp<hoje());
+  const c = d => fmtBarra(d).slice(0,5);
+  const [st, t, curto] = r.negada_em ? ["negada", `Prorrogação negada em ${fmtBarra(r.negada_em)}. Recurso ao CRPS até ${fmtBarra(somaDias(r.negada_em, 30))}.`, "Prorrogação negada"]
+    : feita ? ["feita", `Perícia em ${fmtBarra(dp)}. Falta registrar o resultado.`, "Prorrogação: resultado"]
+    : per ? ["pericia", `Perícia em ${fmtBarra(dp)}, às ${horaSP(per.data_hora)}${per.local ? `, ${per.local}` : ""}.`, `Perícia INSS ${c(dp)}`]
+    : pedida ? ["pedida", `Prorrogação requerida${r.pedida_em ? ` em ${fmtBarra(r.pedida_em)}` : ""}. Falta agendar a perícia ou registrar o resultado.`, "Prorrogação requerida"]
+    : hoje()>=abre ? ["abrir", `Requerer a prorrogação até ${fmtBarra(fim)}.`, `Prorrogar até ${c(fim)}`]
+    : ["espera", `O pedido se faz de ${fmtBarra(abre)} a ${fmtBarra(fim)}.`, ""];
+  return {st, t, curto, dcb:k.dcb, abre, pedida:pedida ? r.pedida_em||"" : "", per:dp||"", negada:r.negada_em||""};
+}
+function cartaoProrrog(k){
+  const p = frenteProrrog(k); if(!p) return "";
+  const b = (r, f, t, pri) => `<button type="button" class="db-bt${pri ? " pri" : ""}" onclick="${f}('${k.id}')" title="${t}">${r}</button>`, res = b("Prorrogado", "janelaProrrogado", "Registrar a nova DCB: o lembrete recomeça", p.st==="feita") + b("Negado", "janelaProrrogNegada", "Registrar a negativa e criar a tarefa do recurso");
+  const bts = p.st==="abrir" || p.st==="espera" ? b("Requerida", "prorrogPedida", "Registrar que a prorrogação já foi requerida", p.st==="abrir") + b("Mensagem", "msgProrrogacao", "Mensagem ao cliente, pedindo o relatório médico atualizado")
+    : p.st==="negada" ? b("Prorrogado", "janelaProrrogado", "A negativa foi revista: registrar a nova DCB")
+    : (p.st==="feita" ? "" : b(p.per ? "Remarcar" : "Perícia", "janelaPericiaProrrog", "Agendar a perícia da prorrogação no INSS", !p.per)) + res;
+  return `<section class="db db-and db-prorrog" aria-label="Prorrogação no INSS"><div class="db-cab"><span class="db-logo" aria-hidden="true">${iconeFonte("inss")}</span><h3>Prorrogação no INSS</h3><span class="db-when">DCB <b class="pr-dcb">${fmtBarra(p.dcb)}</b></span></div>
+    <p class="db-mov">${esc(p.t)}</p><div class="db-bts">${bts}${p.st==="abrir" || p.st==="espera" ? "" : b("Desfazer", "prorrogDesfazer", "Voltar ao estado anterior ao requerimento")}</div></section>`;
+}
+const prorrogPedida = id => salvarProrrog(id, true), prorrogDesfazer = id => salvarProrrog(id, false);
+function janelaPericiaProrrog(id){
+  caixa(`<h3>Perícia da prorrogação no INSS</h3><p class="meio-sub">Entra na agenda, com os avisos de perícia ao cliente. A perícia anterior ainda não realizada é cancelada.</p>
+    <div class="form-linha"><input type="date" id="pp-data" min="${hoje()}" aria-label="Data"><input type="time" id="pp-hora" value="09:00" aria-label="Hora"></div>
+    <div class="form-linha"><input id="pp-local" list="per-locais-pp" aria-label="Endereço" placeholder="endereço: rua, número e cidade"><datalist id="per-locais-pp">${Object.values(PER_LOCAIS).map(v=>`<option value="${esc(v)}">`).join("")}</datalist><button type="button" class="btn-mini forte" onclick="salvarPericiaProrrog('${id}')">Agendar</button></div>`);
+}
+async function salvarPericiaProrrog(id){
+  const v = x => (document.getElementById(x)||{}).value||"", data = v("pp-data"); if(!data) return aviso("Escolha a data");
+  const velhas = D.eventos.filter(e=>e.caso_id===id && e.status==="agendada" && ehPericiaEv(e) && dataSP(e.data_hora)>=hoje() && /prorroga/i.test(e.obs||""));
+  const [ev] = await api(`/rest/v1/eventos`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({caso_id:id, tipo:"Perícia", data_hora:`${data}T${v("pp-hora")||"09:00"}:00-03:00`, local:v("pp-local")||null, obs:"Perícia da prorrogação no INSS, agendada"})});
+  D.eventos.push(ev);
+  for(const e of velhas){ await api(`/rest/v1/eventos?id=eq.${e.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"cancelada"})}); e.status = "cancelada"; }
+  fecharCaixa(); aviso("Perícia da prorrogação agendada", false); montarSidebar(); repintarFicha();
+}
+function janelaProrrogado(id){
+  const k = D.casoPorId.get(id);
+  caixa(`<h3>Benefício prorrogado</h3><p class="meio-sub">Informe a nova DCB. O lembrete da próxima prorrogação recomeça a partir dela.</p>
+    <div class="form-linha"><input type="date" id="pp-dcb" min="${somaDias(k.dcb, 1)}" aria-label="Nova DCB"><button type="button" class="btn-mini forte" onclick="salvarProrrogado('${id}')">Gravar</button></div>`);
+}
+async function salvarProrrogado(id){
+  const k = D.casoPorId.get(id), d = (document.getElementById("pp-dcb")||{}).value||""; if(!d || d<=k.dcb) return aviso("Informe uma data posterior à DCB atual");
+  fecharCaixa(); await salvarDCB(id, d);
+}
+function janelaProrrogNegada(id){
+  caixa(`<h3>Prorrogação negada</h3><p class="meio-sub">O recurso ao CRPS se interpõe em 30 dias da ciência (Decreto 3.048/1999, art. 305, § 1º). A tarefa da decisão entra para quem cuida do caso.</p>
+    <div class="form-linha"><input type="date" id="pp-neg" max="${hoje()}" value="${hoje()}" aria-label="Data da ciência"><button type="button" class="btn-mini forte" onclick="salvarProrrogNegada('${id}')">Gravar</button></div>`);
+}
+async function salvarProrrogNegada(id){
+  const k = D.casoPorId.get(id), d = (document.getElementById("pp-neg")||{}).value||""; if(!d || d>hoje()) return aviso("Informe a data da ciência");
+  const g = trilhaDe(k).prorrog, corpo = {trilha:{...trilhaDe(k), prorrog:{...(g && g.dcb===k.dcb ? g : {}), dcb:k.dcb, negada_em:d}}};
+  await patchCaso(id, corpo); histCaso(k, corpo); Object.assign(k, corpo); fecharCaixa();
+  await registrarDoEvento({caso_id:id}, `Prorrogação negada pelo INSS, com ciência em ${fmtBarra(d)}. Decidir entre o recurso ao CRPS, até ${fmtBarra(somaDias(d, 30))}, e a ação judicial.`, proxDiaUtil(somaDias(hoje(), 1)));
+  aviso("Negativa registrada, com a tarefa do recurso", false); abrirFicha(clienteAberto);
 }
 
 // ── a escolha obrigatória do comentário ───────────────────────────────────
@@ -1125,7 +1216,7 @@ function retornoDaLinha(casoId){
   return rs.filter(t=>t.lembrar_em===d);
 }
 function linhaPassoHtml(k){
-  const rs = retornoDaLinha(k.id); if(!rs.length) return "";
+  const rs = modeloTf() ? [] : retornoDaLinha(k.id); if(!rs.length) return "";   // F1557 · nenhuma tarefa conclui outra
   const d = rs[0].lembrar_em, outras = retornosAbertos(k.id).length - rs.length;
   const quem = [...new Set(rs.map(t=>((D.colPorId.get(t.colaborador_id)||{}).nome||"").split(" ")[0]).filter(Boolean))].join(", ");
   return `<span class="rotulo-rap esc-passo-rot">Retorno aberto</span><span class="esc-pes esc-passo">
@@ -1150,10 +1241,11 @@ async function concluirRetornos(rs){
 // F1285 · a mesma escolha nas outras portas da anotação (anotação rápida, WhatsApp): caixa Concluir; a data nova também conclui.
 // O retorno é lido ANTES de gravar, para a tarefa nova não ser confundida com o retorno anterior
 function passoCkHtml(casoId, id){
+  if(modeloTf()) return tmAlvoHtml(casoId, id, id==="ar-passo-ck", id==="za-passo-ck" && zapAnot && zapAnot.r ? zapAnot.r.alvo : undefined);   // F1557 · tarefa nova ou uma das abertas
   const rs = soAnotacao() || !casoId ? [] : retornoDaLinha(casoId); if(!rs.length) return "";
   return `<label class="conta-ck passo-ck"><input type="checkbox" id="${id}"> Concluir o retorno aberto de ${fmtBarra(rs[0].lembrar_em)}<small class="meio-sub"> (a nova data também o conclui)</small></label>`;
 }
-function passoPendente(casoId, id){ const ck = document.getElementById(id); return {rs: soAnotacao() || !casoId ? [] : retornoDaLinha(casoId), conc: !!(ck && ck.checked)}; }
+function passoPendente(casoId, id){ const ck = document.getElementById(id); return {rs: modeloTf() || soAnotacao() || !casoId ? [] : retornoDaLinha(casoId), conc: !!(ck && ck.checked)}; }
 const passoAplicar = (p, novaData) => p.rs.length && (p.conc || novaData) ? concluirRetornos(p.rs) : 0;
 function tfNat(v, bt){
   tfTocado = true;
@@ -1191,7 +1283,7 @@ function painelPrazoEscrever(k){
         <small id="pzx-expl">Escolha do que é o prazo, ou digite a data.</small></div>
       <div class="pzx-res-n" id="pzx-n" aria-live="polite"></div>
     </div>
-    <div class="pzx-quem"><span class="pzx-r">Quem faz</span>${equipeAtiva().map(co=>`<button type="button" class="pzx-q${co.id===ex?" on":""}" data-pzq="${co.id}" aria-pressed="${co.id===ex}" onclick="pzxQuem(this)">${esc(co.nome.split(" ")[0])}</button>`).join("")}
+    <div class="pzx-quem"><span class="pzx-r">Atribuído a</span>${equipeAtiva().map(co=>`<button type="button" class="pzx-q${co.id===ex?" on":""}" data-pzq="${co.id}" aria-pressed="${co.id===ex}" onclick="pzxQuem(this)">${esc(co.nome.split(" ")[0])}</button>`).join("")}
       <span class="pzx-esp"></span><label class="pzx-rv" for="pz-rev">Revisa</label>${seletorRevisor("pz-rev", rev)}</div>
   </div>`;
 }
@@ -1230,11 +1322,11 @@ function fraseRegistro(){
   const p = [respondeA ? "responde ao comentário marcado" : m ? `anota como ${m[1].toLowerCase()}` : "anota no Escritório"];
   const painel = !!document.querySelector("#esc-pnl-tf .tf-eq");   // F990 · Atribuir a e Retorno sempre à vista
   if(tfNatureza==="compromisso")
-    p.push(tfQuem&&tfQuem.length ? `cria tarefa para ${lista(nomes(tfQuem))}${dia?` em ${dia}`:" (falta quando)"}` : "cria tarefa (falta quem faz)");
+    p.push(tfQuem&&tfQuem.length ? `cria tarefa para ${lista(nomes(tfQuem))}${dia?` em ${dia}`:" (falta a data em Concluir em)"}` : "cria tarefa (falta a pessoa em Atribuído a)");
   const pv = provsLer();
   if(pv.length) p.push(`cria ${pv.length} providência${pv.length>1?"s":""}${pv.some(x=>!x.txt||!x.d) ? " (falta o texto ou a data)" : ` (${pv.map(x=>fmtBarra(x.d).slice(0,5)).join(", ")})`}`);
   if(tfNatureza==="lembrete")
-    p.push(`agenda lembrete para ${tfQuem&&tfQuem.length?lista(nomes(tfQuem)):"você"}${dia?` em ${dia}`:" (falta quando)"}`);
+    p.push(`agenda lembrete para ${tfQuem&&tfQuem.length?lista(nomes(tfQuem)):"você"}${dia?` em ${dia}`:" (falta a data em Concluir em)"}`);
   const ck = document.getElementById("and-prazo-ck"), pd = (document.getElementById("and-prazo-data")||{}).value;
   if(ck && ck.checked){
     // F326 · quem faz e quem revisa o prazo fatal entram na frase
@@ -1246,7 +1338,7 @@ function fraseRegistro(){
   return p.join(", ");
 }
 function pintarFrase(){
-  const el = document.getElementById("esc-frase"); if(!el || el.closest(".modo-tf")) return;
+  const el = document.getElementById("esc-frase"); if(!el || el.closest(".modo-tf") || modeloTf()) return;   // F1557 · a frase do campo é a da tarefa
   const f = fraseRegistro();   // F1391 · a anotação simples não diz nada, como no painel lateral
   el.innerHTML = f==="anota no Escritório" ? "" : `Ao anotar: <b>${esc(f)}</b>`;
 }
@@ -1256,7 +1348,8 @@ function escMais(on){
   if(on===undefined) on = !cx.classList.contains("esc-mais-on");
   cx.classList.toggle("esc-mais-on", on); if(on) cx.classList.add("esc-aberto","escrevendo");
   if(b){ b.classList.toggle("on", on); b.setAttribute("aria-expanded", String(on)); }
-  if(on && cx.classList.contains("modo-tf")){ Object.assign(_escPa.pa, {quem:[], data:"", fatal:false}); pclPaPintar(cx); }   // F1427 · o Mais tem Atribuir a e Prazo fatal próprios
+  if(on && !modeloTf() && cx.classList.contains("modo-tf")){ Object.assign(_escPa.pa, TM_LIMPO()); pclPaPintar(cx); }   // F1427 · o Mais tem Atribuir a e Prazo fatal próprios
+  if(modeloTf()) tmPintar(cx);
   folgaComposer();
 }
 // pula também o feriado nacional e o do escritório (teste 11.88, JUR-02/04/05: 20/11 e 02/11 passavam)

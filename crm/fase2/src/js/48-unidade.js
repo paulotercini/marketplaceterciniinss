@@ -85,7 +85,7 @@ function unItens(c, u){
       it.push({data:String(t.lembrar_em).slice(0, 10), selo:"Tarefa", tq:[k.id, t.id], txt:t.titulo || tqDaAnotacao({andamentos:{texto:andTxt(t.andamento_id)}})});
     }
   const l = u.l, kf = u.kf;
-  if(l && l.todo_prazo) it.push({data:l.todo_prazo, selo:"To Do", txt:"Prazo no To Do", quem:quemDoCard(l)});
+  if(l && l.todo_prazo) it.push({data:l.todo_prazo, selo:noModelo("Retorno", "To Do"), txt:noModelo("Acompanhar a aposentadoria futura", "Prazo no To Do"), quem:quemDoCard(l)});
   if(l && l.proximo_em && l.proximo_em!==l.todo_prazo) it.push({data:l.proximo_em, selo:"Documentos", txt:"Juntar os documentos da aposentadoria"});
   const dd = l ? dataDireitoDoCard(l) : kf && (kf.precaso||{}).data_direito ? {data:kf.precaso.data_direito} : null;
   if(dd) it.push({data:dd.data, selo:"Direito", txt:"Direito provável", forte:true});
@@ -100,7 +100,7 @@ const unConta = iso => diasAte(iso) <= 30 ? tqConta(iso) : "";
 // o ano aparece quando não é o corrente: o direito provável de 2028 não pode ler como deste ano
 const unData = iso => iso.slice(0, 4)!==hoje().slice(0, 4) ? fmtBarra(iso) : tqDataLinha(iso);
 const unLinha = x => `<div class="tq-it un-it${x.forte ? " forte" : ""}"><span class="tq-selo">${esc(x.selo)}</span>
-  <div class="tq-txt"><span class="tq-data">${unData(x.data)}</span>${unConta(x.data)}<div class="tq-desc">${esc(x.txt)}</div>${(x.quem||[]).length ? `<div class="an-m">Atribuída a: ${x.quem.map(id=>anAv(id, "an-avm")).join(" ")}</div>` : ""}</div>
+  <div class="tq-txt"><span class="tq-data">${unData(x.data)}</span>${unConta(x.data)}<div class="tq-desc">${esc(x.txt)}</div>${(x.quem||[]).length ? `<div class="an-m">Atribuído a: ${x.quem.map(id=>anAv(id, "an-avm")).join(" ")}</div>` : ""}</div>
   ${x.tarefa || x.tq ? `<button type="button" class="btn-mini" onclick="${x.tq ? `unConcluirTq('${x.tq[0]}','${x.tq[1]}')` : `concluirTarefaSolta('${x.tarefa}')`}" title="Dar a tarefa por feita">Feita<span class="sr-only">: dar a tarefa por feita</span></button>` : "<span></span>"}</div>`;
 // a tarefa do caso em formação se conclui como no cartão do caso (todos os atribuídos); a unidade repinta depois
 async function unConcluirTq(casoId, id){
@@ -138,7 +138,7 @@ async function unAnotar(b, cliId){
   const ta = b.closest(".an-esc").querySelector("textarea"), txt = ta.value.trim(), imp = anImp(b);
   if(!txt){ aviso("Escreva a anotação"); return ta.focus(); }
   const gente = pessoasQueFazem(), quem = (pa.quem.length ? pa.quem : [eu.id]).filter(id=>gente.some(x=>x.id===id)), data = pa.data || pclPaDataPadrao();
-  if(!quem.length) return aviso("Escolha a quem atribuir a tarefa");
+  if(!quem.length) return aviso("Escolha a pessoa em Atribuído a");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(data) || data < hoje()) return aviso("Escolha uma data de hoje em diante");
   b.disabled = true; let tfs;
   try{
@@ -181,7 +181,7 @@ function unOrientacao(c, k){
   // o retorno segue a tarefa: remarcada no Prazos e tarefas, a data é a dela; feita, o retorno aconteceu
   const tf = unRetorno(o), ret = tf ? (tf.concluida ? "retorno feito" : tf.prazo ? fmtBarra(tf.prazo) : "sem data") : o.retomar_em ? fmtBarra(o.retomar_em) : "sem retorno combinado";
   // F602b · até a ponte voltar, a tarefa do Escritório se conclui à mão no To Do; o mover_para sai quando ela se conclui
-  const todo = !PC_MOVER_LIGADO && k.mover_para===PC_MOVER_PARA.arquivo;
+  const todo = pcNaMao() && k.mover_para===PC_MOVER_PARA.arquivo;
   return unCartao("un-etapa un-orient", "Orientação prestada",
     `<dl class="un-dl"><dt>Assunto</dt><dd>${esc(o.assunto||"—")}</dd><dt>Orientação</dt><dd>${esc(o.texto||"—")}</dd>
       <dt>Retomar em</dt><dd>${esc(ret)}</dd>${quem ? `<dt>Registrada</dt><dd>${esc(quem)}</dd>` : ""}</dl>
@@ -224,13 +224,14 @@ function planejarUnidade(cliId, lid, depois){
 }
 // o que falta para o card nascer: até 31/12/2026 (F602b) o colaborador move a tarefa no To Do; com a ponte, ela move
 function unPendente(p, k){
+  if(!emTransicaoTodo()) return "O card não foi criado: use o Atender e registre a Futura de novo.";   // F1560 · o card nasce no moverPreCaso
   if(!PC_MOVER_LIGADO) return `${(k||{}).todo_task_id ? "Falta mover a tarefa do Microsoft To Do para a lista 🙏 Aposentadorias Futuras"
     : "Falta criar a tarefa do cliente na lista 🙏 Aposentadorias Futuras do Microsoft To Do"}: o card aparece na sincronização seguinte (de 30 em 30 minutos, das 10h às 23h).`;
   return p.ponte_falha ? "A tarefa não chegou ao Microsoft To Do: avise o Paulo." : "A tarefa está a caminho da lista 🙏 Aposentadorias Futuras do Microsoft To Do (até 30 minutos).";
 }
 // a Futura no card que o cliente já tinha: até a ponte voltar (F602b), a tarefa da 🙋 Escritório se conclui à mão;
 // a nota sai quando o migrar.py vê a tarefa concluída e limpa a marca
-const unConcluirTf = (c, l) => !PC_MOVER_LIGADO && (D.casosDoCliente.get(c.id)||[]).some(k=>k.todo_task_id && k.mover_para===PC_MOVER_PARA.arquivo
+const unConcluirTf = (c, l) => pcNaMao() && (D.casosDoCliente.get(c.id)||[]).some(k=>k.todo_task_id && k.mover_para===PC_MOVER_PARA.arquivo
   && (k.precaso||{}).so_lembrete && (k.precaso||{}).lembrete_id===l.id)
   ? `<p class="meio-sub un-nota" data-un-todo>Falta concluir a tarefa da lista 🙋 Escritório do Microsoft To Do: o card já é a tarefa do cliente</p>` : "";
 function unFuturo(c, l, kf){

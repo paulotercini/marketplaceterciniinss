@@ -143,7 +143,7 @@ function pintarOpcLista(){
   // F448 · Salvar guarda a lista com estas escolhas e os filtros num item do menu lateral; Excluir tira a visão salva aberta
   const sv = visoesSalvas().find(x=>x.id===_salvaAtiva && x.visao===visao);
   el.innerHTML += `<div class="lo-ln"><span>Visão</span><div class="lo-seg" role="group" aria-label="Visão salva"><button type="button" onclick="event.stopPropagation();salvarVisao()" title="guardar esta lista, com as escolhas acima e os filtros, no menu lateral"><span aria-hidden="true">Salvar</span><span class="sr-only">Salvar esta visão</span></button>${
-    sv ? `<button type="button" onclick="event.stopPropagation();excluirVisaoSalva('${sv.id}')" title="tirar &quot;${esc(sv.nome)}&quot; do menu lateral"><span aria-hidden="true">Excluir</span><span class="sr-only">Excluir a visão salva ${esc(sv.nome)}</span></button>` : ""}</div></div>`;
+    sv ? `<button type="button" onclick="event.stopPropagation();renomearVisaoSalva('${sv.id}')" title="trocar o nome desta visão no menu lateral"><span aria-hidden="true">Renomear</span><span class="sr-only">Renomear a visão salva ${esc(sv.nome)}</span></button><button type="button" onclick="event.stopPropagation();excluirVisaoSalva('${sv.id}')" title="tirar &quot;${esc(sv.nome)}&quot; do menu lateral"><span aria-hidden="true">Excluir</span><span class="sr-only">Excluir a visão salva ${esc(sv.nome)}</span></button>` : ""}</div></div>`;
   el.querySelectorAll("[data-lopc]").forEach(b=>b.onclick=e=>{ e.stopPropagation();
     const q = b.dataset.lopc; guardar(OPC_LISTA[q][0]+":"+visao, b.dataset.v); guardar(OPC_LISTA[q][0], b.dataset.v);
     if(q==="ordem") document.getElementById("ordem").value = b.dataset.v;
@@ -179,6 +179,13 @@ function abrirVisaoSalva(id){
   Object.keys(OPC_LISTA).forEach(q=>{ if(v.op && v.op[q]) guardar(OPC_LISTA[q][0]+":"+v.visao, v.op[q]); });
   filtroDia = v.dia ?? null; filtroColab = v.colab ?? null; filtroPlanNat = v.nat || "";
   _salvaAtiva = id; limAg = {}; fecharMenuCel(); irPara(v.visao);
+}
+async function renomearVisaoSalva(id){   // F1549
+  document.getElementById("topo-mais")?.removeAttribute("open");
+  const v = visoesSalvas().find(x=>x.id===id); if(!v) return;
+  const n = await pedirPc("Renomear a visão", edCampo("Nome","nome",v.nome,'required maxlength="40"'), "Gravar"); if(!n || !n.nome.trim() || n.nome.trim()===v.nome) return;
+  const por = nome => { guardar("crm_visoes", JSON.stringify(visoesSalvas().map(x=>x.id===id ? {...x, nome} : x))); montarSidebar(); pintarOpcLista(); };
+  por(n.nome.trim()); avisoDesfazer("Visão renomeada", ()=>por(v.nome));
 }
 function excluirVisaoSalva(id){
   const l = visoesSalvas(), v = l.find(x=>x.id===id); if(!v) return;
@@ -232,6 +239,7 @@ function feitosHoje(quem){
       .then(r=>{ if(!(r||[]).length) return; r.forEach(t=>_feitosHoje.ids.add(t.id)); if(visao==="meudia" && !clienteAberto) render(); }).catch(()=>{}); }
   const ids = new Set(_feitosHoje.ids);
   for(const ts of D.tarefasPorCaso.values()) ts.forEach(t=>{ if(t.colaborador_id===quem && t.concluida_em && dataSP(t.concluida_em)===hj) ids.add(t.id); });
+  if(!emTransicaoTodo()) return ids.size;   // F1558 · adiar não é concluir
   return ids.size + ativos().filter(k=>{ const d = (k.ronda||{}).despacho; return d && d.por===quem && d.em && dataSP(d.em)===hj; }).length;
 }
 // F839 · a conta entra na frase do alto (um resumo só): "N para hoje" já está na frase, aqui ficam concluídos, tempo e barra
@@ -336,8 +344,8 @@ function emOrdemDoDia(quem){
   const n = feitosHoje(quem); if(!n) return "";
   const hj = hoje(), ls = [], nomeK = k => esc(((k && D.cliPorId.get(k.cliente_id)) || {}).nome || "Cliente");
   for(const [kid, ts] of D.tarefasPorCaso) ts.forEach(t=>{ if(t.colaborador_id===quem && t.concluida_em && dataSP(t.concluida_em)===hj){
-    const k = D.casoPorId.get(t.caso_id || kid); ls.push(`<li><b>${nomeK(k)}</b> · ${esc(resumoAgenda(textoDoAndamento(t.andamento_id)) || (k ? tituloCaso(k) : "tarefa"))}</li>`); } });
-  ativos().forEach(k=>{ const d = (k.ronda||{}).despacho; if(d && d.por===quem && d.em && dataSP(d.em)===hj) ls.push(`<li><b>${nomeK(k)}</b> · caso concluído por hoje</li>`); });
+    const k = D.casoPorId.get(t.caso_id || kid); ls.push(`<li><b>${nomeK(k)}</b> · ${esc(t.oque || resumoAgenda(textoDoAndamento(t.andamento_id)) || (k ? tituloCaso(k) : "tarefa"))}</li>`); } });
+  ativos().forEach(k=>{ const d = (k.ronda||{}).despacho; if(d && d.por===quem && d.em && dataSP(d.em)===hj) ls.push(`<li><b>${nomeK(k)}</b> · caso ${noModelo("adiado", "concluído por hoje")}</li>`); });
   const fora = n - ls.length;
   return emOrdem(n, n===1 ? "concluído hoje" : "concluídos hoje", `<ul class="pz-feitos">${ls.join("")}${fora>0 ? `<li>e ${fora} em outro aparelho</li>` : ""}</ul>`);
 }
@@ -394,8 +402,8 @@ function barraPlanejado(){
 }
 // a natureza de cada item da Lista, para os filtros do alto
 const PLAN_NAT = [["prazos","Prazos","prazos fatais, recursos, exigências e prazos dos tribunais"],["pericias","Perícias","perícias, audiências e julgamentos"],
-  ["tarefas","Tarefas","tarefas das anotações e tarefas soltas"],["fila","Retornos","casos que voltam à fila (Concluir por hoje)"],["lembretes","Lembretes","lembretes, cards, honorários e o resto"]];
-const natPlan = i => i.ev||i.evPassado||i.avisar||i.novEv||i.selo==="Pauta" ? "pericias" : i.selo==="Volta à fila"||i.selo==="Prazo do Microsoft To Do" ? "fila"
+  ["tarefas","Tarefas","tarefas das anotações e tarefas soltas"],["fila","Retornos","casos que voltam à fila"],["lembretes","Lembretes","lembretes, cards, honorários e o resto"]];
+const natPlan = i => i.ev||i.evPassado||i.avisar||i.novEv||i.selo==="Pauta" ? "pericias" : i.selo==="Volta à fila"||i.selo===rotTodo() ? "fila"
   : i.fatal||i.prazo ? "prazos" : i.tc||i.t||i.rotina ? "tarefas" : "lembretes";
 let filtroPlanNat = "";
 function alternarFabs(){ const a=document.getElementById("app"), on=a.classList.toggle("fabs-on"), b=document.getElementById("fab-juntos"); if(b){ b.textContent=on?"✕":"⋯"; b.setAttribute("aria-expanded", on); } if(!on && visao==="whatsapp" && zagAberta()) zagAlternar(); }
@@ -1471,7 +1479,8 @@ function renderModelosDoc(){
     D.docModelos.map(m=>`<div class="modelo">
       <div class="cab"><strong>${esc(m.titulo)}</strong>
         <span class="chip neutro">${esc(m.categoria)}</span>
-        <button class="btn-mini" onclick="editarModeloDoc('${m.id}')">✏ editar</button></div>
+        <button class="btn-mini" onclick="editarModeloDoc('${m.id}')">Editar</button>
+        <button class="btn-mini" onclick="excluirModeloDoc('${m.id}')" title="Excluir o modelo">Excluir</button></div>
       <div class="previa">${esc(m.conteudo.slice(0,220))}${m.conteudo.length>220?"…":""}</div>
       <div id="ed-doc-${m.id}"></div>
     </div>`).join("")
@@ -1484,23 +1493,23 @@ function renderModelosDoc(){
 function editarModeloDoc(id){
   const m=D.docModelos.find(x=>x.id===id), div=document.getElementById("ed-doc-"+id);
   if(div.innerHTML){ div.innerHTML=""; return; }
-  div.innerHTML=`<textarea class="doc-edit" id="txt-doc-${id}" style="min-height:220px">${esc(m.conteudo)}</textarea>
+  div.innerHTML=`<div class="form-linha"><input id="tit-doc-${id}" aria-label="Título do modelo" value="${esc(m.titulo)}" style="flex:1;min-width:220px"><input id="cat-doc-${id}" aria-label="Categoria do modelo" value="${esc(m.categoria||"")}"></div>
+    <textarea class="doc-edit" id="txt-doc-${id}" aria-label="Texto do modelo" style="min-height:220px">${esc(m.conteudo)}</textarea>
     <div class="form-linha"><button onclick="salvarModeloDoc('${id}')" title="Salvar modelo">Salvar<span class="sr-only"> modelo</span></button></div>`;
 }
 async function salvarModeloDoc(id){
   const m=D.docModelos.find(x=>x.id===id);
-  m.conteudo=document.getElementById("txt-doc-"+id).value;
-  await api(`/rest/v1/modelos_documento?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({conteudo:m.conteudo})});
-  aviso("Modelo salvo 📄"); renderModelosDoc();
+  const v=p=>document.getElementById(p+"-doc-"+id).value, titulo=v("tit").trim();
+  if(!titulo) return aviso("O título não pode ficar vazio");
+  await edGravar("modelos_documento", m, {titulo, categoria:v("cat").trim()||"geral", conteudo:v("txt")}, "Modelo salvo", ()=>{ montarSidebar(); if(visao==="docmodelos") renderModelosDoc(); });
 }
 async function novoModeloDoc(){
   const t=document.getElementById("nd-titulo").value.trim();
-  if(!t) return;
+  if(!t){ document.getElementById("nd-titulo").focus(); return aviso("Escreva o título do modelo"); }
   const [m]=await api(`/rest/v1/modelos_documento`,{method:"POST",headers:{Prefer:"return=representation"},
     body:JSON.stringify({titulo:t, categoria:document.getElementById("nd-cat").value.trim()||"geral",
       conteudo:"[cole aqui o texto do modelo — use {nome}, {cpf}, {data}...]"})});
-  D.docModelos.push(m); montarSidebar(); renderModelosDoc(); aviso("Modelo criado — clique em ✏ para colar o texto");
+  D.docModelos.push(m); montarSidebar(); renderModelosDoc(); aviso("Modelo criado — clique em Editar para colar o texto");
 }
 
 // ── 📌 Quadro Kanban (fases) ──────────────────────────────────────────────
@@ -1513,7 +1522,7 @@ function kcardCaso(k){
   return `<div class="kcard${dp!==null?" parado":""}" draggable="true" data-caso="${k.id}" data-casos="${k.id}" data-cli="${c?c.id:""}">
     <div class="nome">${esc(c?c.nome:k.titulo)}</div>
     <div class="meta">${k.beneficio?`<span class="chip ben">${esc(k.beneficio)}</span>`:""}${seloParado(k)}${k.trilha&&k.trilha.velha?`<span class="chip" title="um fato oficial mais novo contradiz a etapa">etapa desatualizada</span>`:""}
-      ${chipExig(k)}${chipPrazo(k.prazo)}${quem.map(q=>`<span class="avatar mini" style="background:${q.cor}" title="${esc(q.nome)}">${esc(q.inicial)}</span>`).join("")}</div></div>`;
+      ${chipExig(k)}${chipPrazo(dataDoCaso(k))}${quem.map(q=>`<span class="avatar mini" style="background:${q.cor}" title="${esc(q.nome)}">${esc(q.inicial)}</span>`).join("")}</div></div>`;
 }
 // O "Agrupar por" do Planner: o mesmo quadro, em colunas por fase, por responsável ou pelo prazo fatal, numa tela só.
 // Por fase e por responsável o cartão se arrasta (muda a fase, ou passa o caso de uma pessoa para outra); pelo prazo,

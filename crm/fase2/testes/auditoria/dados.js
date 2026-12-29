@@ -69,7 +69,7 @@ function montarDados() {
   d.frases_prontas.push({ id: id("9"), texto: "Aguardando documentos.", categoria: null });
   d.rotinas.push({ id: id("9"), titulo: "Conferir correio", detalhe: "", responsavel_id: EU, dias_semana: [1, 2, 3, 4, 5], dia_mes: null, ativo: true, criada_em: ts(-40) });
   d.aposentadorias.push({ id: id("9"), cliente_id: c3.id, data: dia(200), especie: "Aposentadoria por idade", observacao: "", autor_id: EU, criado_em: ts(-9), lembrar_em: dia(100) });
-  d.qualidade_planos = [{ id: id("9"), cliente_id: c2.id, modalidade: "mensal", codigo: "1406", valor: 176.32, dia: 15, inicio: dia(-90), fim: null, meses: {}, aviso_zap: false, ativo: true, criado_por: EU, criado_em: ts(-90), finalidade: "qualidade", caso_id: null }];
+  d.qualidade_planos = [{ id: id("9"), cliente_id: c2.id, modalidade: "mensal", codigo: "1406", valor: 176.32, dia: 15, inicio: dia(-90), fim: null, meses: [], aviso_zap: false, ativo: true, criado_por: EU, criado_em: ts(-90), finalidade: "qualidade", caso_id: null }];
   d.agenda_2027 = [{ id: id("9"), cliente_id: c1.id, nome: c1.nome, telefone: c1.telefone, obs: "", estado: "aguardando", origem: "crm", criado_por: EU, criado_em: ts(-2), atualizado_em: ts(-2) }];
   d.agenda_espera = [{ id: id("9"), cliente_id: c2.id, nome: c2.nome, telefone: c2.telefone, tipo: "002", profs: [], dias: [], periodos: [], estado: "aguardando", ofertas: [], criado_por: EU, criado_em: ts(-2), atualizado_em: ts(-2) }];
   d.zap_setores = [{ id: id("9"), nome: "Atendimento", cor: "#888", ordem: 1, ativo: true }];
@@ -77,4 +77,13 @@ function montarDados() {
   return d;
 }
 
-module.exports = { montarDados, dia, ts };
+// PAPEL=recepcao ou PAPEL=advogado: quem entra é um colaborador como os do escritório (papel "colaborador", nível 3, onda 1)
+function comPapel(d, papel) {
+  if (!papel) return null;
+  const eu = d.colaboradores.find(c => c.id === EU), chefe = "44444444-4444-4444-4444-444444444444";
+  d.colaboradores = d.colaboradores.map(c => c.id === EU ? { ...c, nome: "Sofia Teste", inicial: "S", papel: "colaborador", cargo: papel === "recepcao" ? "recepcao" : "advogado", gestor_zap: false, so_leitura: false } : c.papel === "colab" ? { ...c, papel: "colaborador" } : c);
+  d.colaboradores.push({ ...eu, id: chefe, auth_id: null, atende_zap: false });
+  d.config_app = [...d.config_app.filter(c => c.chave !== "crm_transicao"), { chave: "crm_transicao", valor: JSON.stringify({ v: 2, ligada: true, onda: 1, niveis: Object.fromEntries(d.colaboradores.map(c => [c.id, c.id === chefe ? 4 : 3])) }) }];
+  return d.colaboradores.find(c => c.id === EU);
+}
+module.exports = { comPapel, montarDados, dia, ts };

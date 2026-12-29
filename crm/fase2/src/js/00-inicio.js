@@ -113,6 +113,10 @@ function transicaoTodoAte(){
   return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : TRANSICAO_TODO_PADRAO;
 }
 const emTransicaoTodo = () => hoje() <= transicaoTodoAte();
+const noModelo = (novo, antigo) => emTransicaoTodo() ? antigo : novo;   // F1558 · o texto muda com o modelo de várias tarefas
+// as linhas espelhadas do To Do (com titulo ou todo_task_id) ficam fora das listas enquanto ele vale: a data dele está no caso
+const tfsDaLista = ts => emTransicaoTodo() ? ts.filter(t=>!t.titulo && !t.todo_task_id) : ts;
+const rotTodo = () => noModelo("Retorno ao caso", "Prazo do Microsoft To Do");   // F1560 · a data do caso (casos.prazo): depois da chave, é o dia de voltar a ele, dado no CRM
 // F1320 · a faixa "repita a troca no To Do" acompanha a chave (também quando o administrador a muda na sessão)
 // achado 3 da revisão de 25.12.2026 · a faixa aparece só por 15 s depois de uma troca de atribuição gravada (não fica fixa em toda tela)
 let atribTrocouEm = 0, atribFaixaTimer;
@@ -521,6 +525,7 @@ function avisoDesfazer(msg, voltar){
   // F876 · barra que esvazia mostra o tempo restante; mouse ou foco no aviso pausa a contagem
   el.innerHTML = `${htmlAviso(msg)}<button class="aviso-bt" onclick="desfazerAgora()">Desfazer</button><span class="aviso-tempo" style="animation-duration:${ms}ms"></span>`;
   el.classList.add("on","com-bt"); el.classList.remove("erro"); el.setAttribute("role","status");
+  el.classList.toggle("na-caixa", !!document.querySelector("#modal .modal-fundo"));   // F1549 · o ato feito dentro da janela oferece ali mesmo o Desfazer
   el.style.pointerEvents = "none";   // VIS-03 · o Desfazer fica na tela por 30 s: só o botão recebe clique, o resto não tapa a tela
   let resta = ms, ini = Date.now();
   const pausa = ()=>{ if(!_desfazer) return; clearTimeout(_desfazerTimer); resta -= Date.now()-ini; el.classList.add("pausa"); };
@@ -915,6 +920,7 @@ async function iniciar(){
   const zq = new URLSearchParams(location.search).get("zap");
   const qs = new URLSearchParams(location.search);
   if(zq){ history.replaceState(null, "", location.pathname); abrirConversaDaMencao(zq, qs.get("acao"), qs.get("m")); }
+  else if(qs.get("tarefa")){ history.replaceState(null, "", location.pathname); abrirTarefaDoAviso(qs.get("tarefa")); }   // F1556
   else if(qs.get("mencoes")){ history.replaceState(null, "", location.pathname); irPara(visaoAvisos()); }
   else if(qs.get("portais")){ history.replaceState(null, "", location.pathname); irPara("portais"); }   // F989
   if(!presencaLigada){ presencaLigada = true;
@@ -1098,6 +1104,8 @@ async function criarTarefa(corpo){
     body:JSON.stringify(c)});
   try{ const [tf]=await post(corpo); return tf; }
   catch(e){
+    // F1557 · banco ainda sem a coluna oque (o nome da tarefa): a tarefa grava sem o nome
+    if(corpo.oque && /PGRST204|42703|does not exist|schema cache/i.test(String((e&&e.message)||e))){ const {oque, ...sem} = corpo; return criarTarefa(sem); }
     // F1342 · banco ainda sem a coluna caminho (a migração sobe junto com o app): a tarefa grava sem ela
     if(corpo.caminho && /PGRST204|42703|does not exist|schema cache/i.test(String((e&&e.message)||e))){
       const {caminho, ...sem} = corpo; return criarTarefa(sem);
@@ -1111,24 +1119,24 @@ async function criarTarefa(corpo){
     if(!corpo.papel || !/PGRST204|42703|does not exist|schema cache/i.test(String((e&&e.message)||e))) throw e;
     const {papel, ...sem} = corpo;
     const [tf]=await post(sem);
-    if(papel==="revisa") aviso("A tarefa gravou sem o papel de revisor — rode schema_papel_tarefa.sql no Supabase", false);
+    if(papel==="revisa") aviso("A tarefa gravou sem o papel de revisor; tente de novo", false);
     return tf;
   }
 }
 // as tarefas que nascem de um 📌 ou de uma anotação: os executores na data
 // escolhida e, se houver, o revisor na mesma data. O banco tem UMA tarefa por
 // pessoa e andamento, então quem executa não entra de novo como revisor.
-async function criarTarefasDe(andId, casoId, executores, revisor, dia, natureza, repetir, caminho){
+async function criarTarefasDe(andId, casoId, executores, revisor, dia, natureza, repetir, caminho, oque){
   const feitas=[];
   for(const pid of executores){
     const tf = await criarTarefa({andamento_id:andId, caso_id:casoId, colaborador_id:pid,
       atribuido_por:eu.id, lembrar_em:dia, ...(natureza?{natureza}:{}),
-      ...(repetir && natureza!=="fatal" ? {repetir} : {}), ...(caminho ? {caminho} : {})});
+      ...(repetir && natureza!=="fatal" ? {repetir} : {}), ...(caminho ? {caminho} : {}), ...(oque ? {oque} : {})});
     tarefaNaMemoria(tf); feitas.push(tf);
   }
   if(revisor && !executores.includes(revisor)){
     const tf = await criarTarefa({andamento_id:andId, caso_id:casoId, colaborador_id:revisor,
-      atribuido_por:eu.id, lembrar_em:dia, papel:"revisa", ...(natureza?{natureza}:{}), ...(caminho ? {caminho} : {})});
+      atribuido_por:eu.id, lembrar_em:dia, papel:"revisa", ...(natureza?{natureza}:{}), ...(caminho ? {caminho} : {}), ...(oque ? {oque} : {})});
     tarefaNaMemoria(tf); feitas.push(tf);
   }
   return feitas;
@@ -1142,6 +1150,8 @@ function seletorRevisor(id, atual){
 }
 function cfgApp(chave){ return (D.config||new Map()).get(chave); }
 async function guardarCfgApp(chave, valor){
+  // F1549 · null devolve a configuração ao padrão: a linha sai (o Desfazer da primeira gravação)
+  if(valor===null){ await api(`/rest/v1/config_app?chave=eq.${encodeURIComponent(chave)}`,{method:"DELETE",headers:{Prefer:"return=minimal"}}); if(D.config) D.config.delete(chave); return; }
   await api(`/rest/v1/config_app`,{method:"POST",
     headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
     body:JSON.stringify({chave, valor})});
@@ -1486,7 +1496,7 @@ const CARGA_1 = {
     cfgs: ()=>todas("config_app","select=*").catch(()=>[]),
     atrTodo: ()=>todas("todo_atribuicoes","select=todo_task_id,colaborador_id").catch(()=>null),   // F1070 · Atribuído a mim do To Do; F1460 · de todos: quem faz o card da aposentadoria futura
     seguidores: ()=>todas("caso_seguidores",`select=caso_id,colaborador_id&colaborador_id=eq.${eu.id}`).catch(()=>[]),   // F441
-    tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null&titulo=is.null&todo_task_id=is.null").catch(()=>[]),
+    tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null").catch(()=>[]),
       // 🔔 lembretes do cliente, com o histórico de avisos embutido — a
       // tabela pode nem existir num banco atrasado, daí o catch,
     lembs: ()=>todas("lembretes","select=*,lembrete_avisos(colaborador_id,em,canal)&ativo=is.true&order=proximo_em")

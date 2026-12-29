@@ -26,7 +26,8 @@ FIX.agenda_espera = [
   await new Promise(r => s.on("listening", r));
   const nav = await chromium.launch();
   const ok = []; const conf = (n, v) => ok.push([n, !!v]);
-  const erros = [], patches = [];
+  const erros = [], patches = [], envios = []; let recusa = "";
+  FIX.zap_mensagens = [{ id: "m1", status: "fila" }];
   const ctx = await nav.newContext({ viewport: { width: 1440, height: 900 } });
   await ctx.addInitScript(([u, ss]) => {
     localStorage.setItem("crm_cfg", JSON.stringify({ url: u, key: "a".repeat(60) }));
@@ -40,6 +41,13 @@ FIX.agenda_espera = [
       patches.push([u, q.postData()]);
       const id = (u.match(/id=eq\.([^&]+)/) || [])[1], e = FIX.agenda_espera.find(x => x.id === id);
       if (e) Object.assign(e, JSON.parse(q.postData()));
+      return rota.fulfill({ status: 204, body: "" });
+    }
+    if (/rpc\/agenda_espera_enviar/.test(u)) {
+      const c = JSON.parse(q.postData()), e = FIX.agenda_espera.find(x => x.id === c.p_espera);
+      envios.push(c);
+      if (recusa) return rota.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ message: recusa }) });
+      e.estado = "oferta"; e.ofertas = [...e.ofertas, { ...c.p_oferta, origem: "ia", conversa: "cv", msg: "m1", em: new Date().toISOString() }];
       return rota.fulfill({ status: 204, body: "" });
     }
     if (q.method() !== "GET") return rota.fulfill({ status: 201, contentType: "application/json", body: "[]" });
@@ -77,25 +85,48 @@ FIX.agenda_espera = [
   const faixa = await p.evaluate(DATA => { agq.liberada = { id: "ev-manha", data: DATA }; return faixaLiberada(); }, DATA);
   conf("a vaga liberada abre a faixa com a primeira pessoa que cabe", /Vaga liberada/.test(faixa) && /a primeira é Maria Fictícia da Espera/.test(faixa));
 
+  // F1562 · o clique envia pelo banco; "em oferta" somente com a mensagem enviada
+  const quadro = () => p.evaluate(async () => { await carregarEspera(true); return quadroEspera(agq.disp.dias[0]); });
+  recusa = "este horário já está em oferta a outra pessoa";
   await p.evaluate(DATA => oferecerEspera("e1", "ev-manha", DATA), DATA);
-  await p.waitForTimeout(900);
-  const pe = patches.find(x => /id=eq\.e1/.test(x[0]));
-  const corpo = pe && JSON.parse(pe[1]);
-  conf("oferecer grava o estado oferta e a oferta com o horário", corpo && corpo.estado === "oferta" && corpo.ofertas[0].eventoId === "ev-manha" && corpo.ofertas[0].inicio === "09:00");
-  conf("a vaga perto (até amanhã não) dá 30 minutos para responder", corpo && Math.round((new Date(corpo.ofertas[0].ate) - new Date(corpo.ofertas[0].em)) / 60000) === 30);
-  conf("a oferta abre a conversa do telefone da lista", await p.evaluate(() => window._zapNum) === "16999990001");
-  const msg = await p.evaluate(DATA => msgOferta(agq.espera.find(e => e.id === "e1"), vagasDoDia(agq.disp.dias[0])[0], DATA, new Date()), DATA);
-  conf("a mensagem é formal, com a advogada, o dia e a hora", /^(Bom dia|Boa tarde|Boa noite), Maria\. Surgiu um horário com a Dra\. Amanda na quarta-feira/.test(msg) && /às 09h00/.test(msg) && !/—/.test(msg));
+  conf("sem o envio, a pessoa não fica em oferta e a tela avisa", !/em oferta|enviando/.test(await quadro()) && /não foi enviada/.test(await p.evaluate(() => document.body.innerText)));
+  recusa = "";
+  // F1563 · só o primeiro nome: a agenda recusaria o agendamento após o aceite
+  await p.evaluate(async DATA => { const e = agq.espera.find(x => x.id === "e1"), n = e.nome; e.nome = "Maria"; await oferecerEspera("e1", "ev-manha", DATA); e.nome = n; }, DATA);
+  conf("sem sobrenome a oferta não sai e a tela explica", envios.length === 1 && /Complete o nome de Maria/.test(await p.evaluate(() => document.body.innerText)));
+  await p.evaluate(DATA => oferecerEspera("e1", "ev-manha", DATA), DATA);
+  const env = envios[1] || {}, of = env.p_oferta || {};
+  conf("oferecer envia a mensagem e a oferta juntas", env.p_espera === "e1" && of.eventoId === "ev-manha" && of.inicio === "09:00" && !patches.length);
+  conf("fora de hoje e amanhã, 30 minutos para responder", Math.abs((new Date(of.ate) - Date.now()) / 60000 - 30) < 1);
+  conf("a oferta leva o rótulo que a assistente usa na resposta", /^quarta-feira, \d\d\/\d\d, às 09h00, com a Dra\. Amanda$/.test(of.rotulo));
+  conf("a mensagem é formal, com a advogada, o dia e a hora", /^(Bom dia|Boa tarde|Boa noite), Maria\. Surgiu um horário com a Dra\. Amanda na quarta-feira/.test(env.p_texto) && /às 09h00/.test(env.p_texto) && /nesse horário\?$/.test(env.p_texto) && !/—/.test(env.p_texto));
+  conf("na fila, a linha diz enviando", /enviando/.test(await quadro()));
+  FIX.zap_mensagens[0].status = "erro";
+  conf("com erro no envio, a linha diz não enviada e oferece Enviar", /não enviada/.test(await quadro()) && /reenviarOferta\('e1'/.test(await quadro()));
+  await p.evaluate(() => reenviarOferta("e1"));
+  conf("Enviar repete a oferta com novo prazo", envios.length === 3 && envios[2].p_oferta.eventoId === "ev-manha" && envios[2].p_oferta.tipo === of.tipo && envios[2].p_oferta.prof === "amanda");
+  FIX.zap_mensagens[0].status = "entregue"; await quadro();
   conf("com a oferta aberta a faixa some e a vaga não é oferecida a outro", await p.evaluate(() => faixaLiberada()) === "" && !/oferecerEspera\('e2'/.test(await p.evaluate(() => quadroEspera(agq.disp.dias[0]))));
   conf("a linha em oferta tem Aceitou e Recusou", /em oferta/.test(await p.evaluate(() => quadroEspera(agq.disp.dias[0]))) && /recusouEspera\('e1'/.test(await p.evaluate(() => quadroEspera(agq.disp.dias[0]))));
 
   await p.evaluate(() => recusouEspera("e1")); await p.waitForTimeout(300);
   const f2 = await p.evaluate(() => faixaLiberada());
-  conf("recusou devolve a pessoa à lista com a resposta registrada", FIX.agenda_espera[0].estado === "aguardando" && FIX.agenda_espera[0].ofertas[0].resposta === "recusou");
+  conf("recusou devolve a pessoa à lista com a resposta registrada", FIX.agenda_espera[0].estado === "aguardando" && FIX.agenda_espera[0].ofertas.slice(-1)[0].resposta === "recusou");
   conf("o recusou devolve a vaga liberada à faixa", /Vaga liberada/.test(f2));
   // F527 · com a IA da lista de espera ligada, a assistente oferece pelo WhatsApp e a faixa não tem Oferecer
   const f3 = await p.evaluate(() => { (D.config ||= new Map()).set("zap_ia_espera", "sim"); const h = faixaLiberada(); D.config.set("zap_ia_espera", "nao"); return h; });
   conf("com a IA da lista ligada, a faixa diz que a assistente oferece", /A assistente virtual oferece/.test(f3) && !/oferecerEspera\(/.test(f3));
+
+  // F1562 · no celular o texto fica com a linha inteira e os botões descem
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.evaluate(DATA => { agq.l2027 = [{ id: "a1", nome: "Cliente Teste da Silva", telefone: "5500000000001", estado: "aguardando", criado_em: DATA }]; irPara("agendaq"); agq.sel = DATA; agq.disp.dias.forEach(d => { d.eventos ||= []; }); pintarAgenda(); }, DATA);
+  await p.waitForTimeout(400);
+  const cel = await p.evaluate(() => { const its = [...document.querySelectorAll(".aq-esp-it")]; const f = document.getElementById("fab-rapida");
+    return { n: its.length, ok: its.every(i => { const t = i.children[1].getBoundingClientRect(), b = i.children[2].getBoundingClientRect(); return t.width > 230 && b.top >= t.bottom - 1; }),
+      fab: getComputedStyle(f).display, larg: document.documentElement.scrollWidth }; });
+  if (process.env.FOTO) await p.screenshot({ path: process.env.FOTO });
+  conf("no celular, texto na linha inteira e botões abaixo, nas duas listas", cel.n >= 5 && cel.ok && cel.larg <= 390);
+  conf("no celular, os botões flutuantes se recolhem na Agenda", cel.fab === "none");
 
   conf("nenhum erro na página", !erros.length);
   await nav.close(); s.close();

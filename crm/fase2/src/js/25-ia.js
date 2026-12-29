@@ -12,7 +12,7 @@ async function marcarAposentado(cliId, valor){
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify(dados)});
-  }catch(e){ return aviso("Rode o schema.sql mais novo no Supabase"); }
+  }catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   Object.assign(c, dados);
   aviso(v===null ? "Voltou para conferir" : v ? "✔ Marcado como já aposentado"
                                              : "Marcado como não aposentado");
@@ -40,12 +40,6 @@ async function salvarApos(cliId){
   if(a) (D.apos=D.apos||[]).push(a);
   aviso(`🎂 Guardado — avisa em ${fmt(avisoApos(data))}`);
   abrirFicha(cliId);
-}
-async function apagarApos(id){
-  await api(`/rest/v1/aposentadorias?id=eq.${id}`,{method:"DELETE"});
-  D.apos=(D.apos||[]).filter(a=>a.id!==id);
-  aviso("Data apagada");
-  if(clienteAberto) abrirFicha(clienteAberto);
 }
 async function definirSexo(cliId, sexo){
   const c=D.cliPorId.get(cliId); if(!c) return;
@@ -127,7 +121,7 @@ async function salvarCampo(campo, cliId){
     v = v ? v.slice(8,10)+v.slice(5,7)+v.slice(0,4) : null;   // volta a DDMMAAAA
   }
   if(campo==="nome" && !v) return aviso("O nome não pode ficar vazio");
-  const novo = v || null;
+  const novo = v || null, era = c[campo];
   histRegistrar("cliente", cliId, "editar", {[campo]:c[campo]??null}, {[campo]:novo}, CAMPOS_CLI[campo].rot);
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
@@ -137,8 +131,11 @@ async function salvarCampo(campo, cliId){
   c[campo]=novo;
   if(campo==="dn") await lembretesDaIdade(c);
   reindexarCliente(c);
-  aviso(`${CAMPOS_CLI[campo].rot} atualizado ✔`);
   montarSidebar(); abrirFicha(cliId);
+  if((era||null)!==novo) avisoDesfazer(`${CAMPOS_CLI[campo].rot} atualizado`, async ()=>{   // F1549
+    await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({[campo]:era??null})});
+    c[campo]=era??null; histRegistrar("cliente", cliId, "editar", {[campo]:novo}, {[campo]:era??null}, CAMPOS_CLI[campo].rot);
+    if(campo==="dn") await lembretesDaIdade(c); reindexarCliente(c); montarSidebar(); abrirFicha(cliId); });
 }
 // o índice da pesquisa guarda nome, CPF e telefone: mudou o cadastro, refaz
 function reindexarCliente(c){
@@ -155,15 +152,21 @@ function reindexarCliente(c){
 // que o campo em branco da grade convida a preencher (F9.2)
 async function trocarSenha(cliId, tipo, credId){
   if(semCadastro()) return;   // F425
-  const nova = prompt(credId ? "Nova senha do Meu INSS (fica guardada com registro de quem acessa):"
-                             : "Senha do Meu INSS (fica guardada com registro de quem acessa):");
-  if(nova===null) return;
-  const v=nova.trim(); if(!v) return;
-  await api(`/rest/v1/credenciais`,{method:"POST",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({cliente_id:cliId, tipo, valor:v})});
-  if(credId) await api(`/rest/v1/credenciais?id=eq.${credId}`,{method:"DELETE"}).catch(()=>{});
-  _senhaInss.delete(cliId); _zpExtra.delete(cliId);
-  aviso(credId ? "Senha trocada" : "Senha guardada"); abrirFicha(cliId);
+  // F1549 · a janela do CRM no lugar da caixa do navegador, com Excluir e Desfazer
+  const r = await pedirPc(credId ? "Trocar a senha do Meu INSS" : "Senha do Meu INSS", edCampo("Senha","senha","",'autofocus data-enter-ok autocomplete="off"')
+    + (credId ? `<label class="adr-campo ins-ex"><input type="checkbox" data-pcm="excluir" value="1"> <span>Excluir a senha guardada</span></label>` : "")
+    + `<p class="meio-sub">O CRM registra quem consulta a senha.</p>`, "Gravar");
+  if(!r) return;
+  const v = r.excluir ? "" : r.senha; if(!v && !r.excluir) return aviso("Escreva a senha");
+  const refaz = ()=>{ _senhaInss.delete(cliId); _zpExtra.delete(cliId); return abrirFicha(cliId); };
+  const poe = async valor => (await api(`/rest/v1/credenciais`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({cliente_id:cliId, tipo, valor})}))[0].id;
+  const tira = id => api(`/rest/v1/credenciais?id=eq.${id}`,{method:"DELETE",headers:{Prefer:"return=minimal"}});
+  try{
+    const era = credId ? ((await api(`/rest/v1/credenciais?id=eq.${credId}&select=valor`))[0]||{}).valor : null;
+    const novo = v ? await poe(v) : null; if(credId) await tira(credId);
+    await refaz();
+    avisoDesfazer(!v ? "Senha excluída" : credId ? "Senha trocada" : "Senha guardada", async ()=>{ if(era) await poe(era); if(novo) await tira(novo); await refaz(); });
+  }catch(e){ aviso("Não gravou: tente de novo"); }
 }
 
 // ── anexar o documento (é para isto que o celular vai à casa do cliente) ──
@@ -198,18 +201,18 @@ async function anexarArquivo(casoId, cliId, arq, nome=arq.name){
     if(clienteAberto) abrirFicha(clienteAberto);
   }catch(e){
     aviso(/40[34]|bucket/i.test(e.message)
-      ? "Rode o schema.sql mais novo no Supabase para usar os anexos"
+      ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador."
       : "Não foi possível enviar o arquivo — tente de novo");
   }
 }
 async function apagarAnexo(id){
   const a=(D.anexos||[]).find(x=>x.id===id); if(!a) return;
   if(!await confirmar(`Apagar "${a.nome}"? O arquivo sai do sistema.`)) return;
-  await api(`/storage/v1/object/${BUCKET}/${a.caminho}`,{method:"DELETE"}).catch(()=>{});
-  await api(`/rest/v1/anexos?id=eq.${id}`,{method:"DELETE"});
-  D.anexos=D.anexos.filter(x=>x.id!==id);
-  aviso("Arquivo apagado");
-  if(clienteAberto) abrirFicha(clienteAberto);
+  // F1549 · o arquivo sai do armazenamento depois do prazo do Desfazer; antes disso, a linha volta com o mesmo arquivo
+  let volta = false; const tela = ()=>{ if(clienteAberto) return abrirFicha(clienteAberto); };
+  await edApagar("anexos", a, "Arquivo apagado", ()=>{ D.anexos=D.anexos.filter(x=>x.id!==id);
+    setTimeout(()=>{ if(!volta) api(`/storage/v1/object/${BUCKET}/${a.caminho}`,{method:"DELETE"}).catch(()=>{}); }, 90000); },
+    ()=>{ volta = true; D.anexos.push(a); }, tela);
 }
 const tamArq = n => n==null ? "" : n>=1048576 ? (n/1048576).toFixed(1).replace(".",",")+" MB"
                                               : Math.max(1,Math.round(n/1024))+" KB";
@@ -277,7 +280,7 @@ function pedidoDoResumo(k){
     .map(a=>`${fmtBarra(dia(a))} · ${a.origem==="app" || !a.origem ? "escritório" : a.origem} · ${String(a.texto||"").replace(/\s+/g, " ").slice(0, 1500)}`);
   // shortcut: acima de 60 mil caracteres ficam os andamentos mais recentes; o resumo anterior cobre os antigos
   while(ands.join("\n").length > 60000) ands.shift();
-  const tq = _TQ.get(k.id), prazos = tq ? tq.abertas.map(t=>`${fmtBarra(t.lembrar_em)} · ${t.natureza==="fatal" ? "prazo fatal" : t.natureza==="todo" ? "To Do" : "tarefa"} · ${t.desc||""}`) : [];
+  const tq = _TQ.get(k.id), prazos = tq ? tq.abertas.map(t=>`${fmtBarra(t.lembrar_em)} · ${t.natureza==="fatal" ? "prazo fatal" : t.natureza==="todo" ? noModelo("retorno ao caso", "To Do") : "tarefa"} · ${t.desc||""}`) : [];
   return `Caso ${k.id} (cliente_id ${k.cliente_id}). Hoje é ${fmtBarra(hoje())}.
 Resumo anterior: ${anterior || "nenhum"}
 Dados do caso no CRM: ${ficha}
@@ -1189,7 +1192,7 @@ function caixaArquivos(k){
         <button class="arq-abrir" onclick="abrirAnexo('${a.id}')" title="abrir o arquivo">
           ${(a.tipo||"").startsWith("image/")?"🖼":"📄"} ${esc(a.nome)}</button>
         <span class="meio-sub">${co?esc(co.nome)+" · ":""}${fmtTS(a.criado_em)}${a.tamanho?" · "+tamArq(a.tamanho):""}</span>
-        ${botoesArq(a)}${a.autor_id===eu.id?`<button class="apaga-arq" title="apagar" onclick="apagarAnexo('${a.id}')">✕</button>`:""}
+        ${botoesArq(a)}${a.autor_id===eu.id||podeExcluir()?`<button class="apaga-arq" title="apagar" onclick="apagarAnexo('${a.id}')">✕</button>`:""}
       </div>`;}).join("")}
   </section>`;
 }
@@ -1273,6 +1276,7 @@ const SUBESPECIES = {
        ["B94.OCUP","Auxílio-acidente acidentário por doença ocupacional"]],
   B41:[["B41","Aposentadoria por idade urbana"],
        ["B41.RURAL","Aposentadoria por idade rural (segurado especial)"],
+       ["B41.RURAL.EMP","Aposentadoria por idade rural (empregado rural)"],   // F1552 · pedido do Paulo (29.12.2026)
        ["B41.HIBRIDA","Aposentadoria por idade híbrida (tempo urbano e rural)"],
        ["B41.PCD","Aposentadoria por idade da pessoa com deficiência (LC 142/2013)"],
        ["B41.ESP","Aposentadoria por idade urbana com períodos especiais"],

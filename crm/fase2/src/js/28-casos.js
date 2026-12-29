@@ -6,9 +6,18 @@ const lcCop = (v, rot) => `<span class="cop lc-num" data-cop="${esc(v)}" data-co
 function lcCorNum(k, aba, d, nome){
   if(!(typeof podeExcluir==="function" && podeExcluir()) || !d) return "";
   const nb = aba==="nb", b = (f, ic, tit) => `<button class="lapis" onclick="${f}" title="${esc(tit)}" aria-label="${esc(tit)}">${ic}</button>`;
-  return (nb ? "" : b(`corCorrigir('${k.id}','${aba}','${d}')`, "✎", `corrigir ${nome}`))
+  return (nb ? (d===soDig(k.nb) ? "" : b(`lcCorrigirNb('${k.id}','${d}')`, "✎", `corrigir ${nome}`)) : b(`corCorrigir('${k.id}','${aba}','${d}')`, "✎", `corrigir ${nome}`))
     + (corPodeLevar(k) ? b(nb ? `lcMoverNb('${k.id}','${d}')` : `corMover('${k.id}','${aba}','${d}')`, "⇄", `levar ${nome} a outro caso deste cliente`) : "")
     + b(nb ? `lcTirarNb('${k.id}','${d}')` : `corRetirar('${k.id}','${aba}','${d}')`, "✕", `retirar ${nome} deste caso`);
+}
+// F1551 · o segundo NB tinha apenas ⇄ e ✕
+async function lcCorrigirNb(id, d){
+  const k = D.casoPorId.get(id); if(!k) return;
+  const v = await pedirPc("Corrigir o NB", edCampo("NB","nb",fmtNb(d),"required"), "Gravar"); if(!v) return;
+  const novo = soDig(v.nb);
+  if(novo===d) return;
+  if(!novo || nbsDoCaso(k).some(n=>soDig(n)===novo)) return aviso(novo ? "Este NB já está no caso" : "Informe o NB");
+  await casoGravar(k, {nbs:(k.nbs||[]).map(n=>soDig(n)===d ? novo : n)}, "NB corrigido");
 }
 function lcMoverNb(id, d){
   const k = D.casoPorId.get(id); if(!k) return;
@@ -17,16 +26,15 @@ function lcMoverNb(id, d){
 }
 async function lcMoverNbOk(id, d, paraId){
   fecharCaixa();
+  const k = D.casoPorId.get(id), antes = {nb:k.nb||null, nbs:k.nbs||[]};   // F1551 · o principal volta como principal
   if(!await moverNumero("nb", d, id, paraId)) return aviso("Não foi possível levar o NB");
-  repintarFicha(); avisoDesfazer(`NB levado a ${rotCurtoCaso(D.casoPorId.get(paraId)||{})}`, async ()=>{ await moverNumero("nb", d, paraId, id); repintarFicha(); });
+  repintarFicha(); avisoDesfazer(`NB levado a ${rotCurtoCaso(D.casoPorId.get(paraId)||{})}`, async ()=>{ if(await moverNumero("nb", d, paraId, id)){ await patchCaso(id, antes); Object.assign(k, antes); } repintarFicha(); });
 }
 async function lcTirarNb(id, d){
   const k = D.casoPorId.get(id); if(!k) return;
-  if(!await confirmar(`Retirar o NB ${fmtNb(d)} deste caso?\n\nA sincronização do To Do não o devolve, e o Desfazer reverte.`)) return;
-  const antes = {nb:k.nb||null, nbs:k.nbs||[], arquivados:k.arquivados||{}}, resto = nbsDoCaso(k).filter(n=>soDig(n)!==d);
-  const mudar = {nb:resto[0]||null, nbs:resto.slice(1), arquivados:{...antes.arquivados, [`mov:nb:${d}`]:{para:null, por:eu.id, em:new Date().toISOString()}}};
-  await patchCaso(id, mudar); Object.assign(k, mudar); repintarFicha();
-  avisoDesfazer(`NB ${fmtNb(d)} retirado do caso`, async ()=>{ await patchCaso(id, antes); Object.assign(k, antes); repintarFicha(); });
+  if(!await confirmar(`Retirar o NB ${fmtNb(d)} deste caso?\n\n${noModelo("O", "A sincronização do To Do não o devolve, e o")} Desfazer reverte.`)) return;
+  const resto = nbsDoCaso(k).filter(n=>soDig(n)!==d);
+  await casoGravar(k, {nb:resto[0]||null, nbs:resto.slice(1), arquivados:{...(k.arquivados||{}), [`mov:nb:${d}`]:{para:null, por:eu.id, em:new Date().toISOString()}}}, `NB ${fmtNb(d)} retirado do caso`);
 }
 function lcNumeros(k){
   const lcCor = (aba, d, nome) => lcCorNum(k, aba, d, nome);
@@ -66,7 +74,7 @@ function lcNumeros(k){
     falta.map(([r,f])=>`<button class="btn-mini" onclick="${f}('${k.id}')">+ ${r}</button>`).join("")}</div>`);
   // F1231 · a lista dos números retirados (Processos soltos) e dos ignorados, de todo o escritório
   if(typeof podeExcluir==="function" && podeExcluir()) partes.push(`<div class="lc-linha"><span class="lc-k">Retirados</span><button class="btn-mini" onclick="corSoltos()" title="Processos soltos, ignorados e arquivados de todos os casos"><span aria-hidden="true">Soltos</span><span class="sr-only">Processos soltos, ignorados e arquivados</span></button></div>`);
-  partes.push(`<div class="lc-linha"><span class="lc-k">Arquivados</span><button class="btn-mini" onclick="corSoltos()" title="Cartões arquivados de todos os casos, com Abrir e Reativar"><span aria-hidden="true">Arquivados</span><span class="sr-only">Cartões arquivados de todos os casos</span></button></div>`);
+  partes.push(`<div class="lc-linha"><span class="lc-k">Arquivados</span><button class="btn-mini" onclick="corSoltos(true)" title="Cartões arquivados de todos os casos, com Abrir e Reativar"><span aria-hidden="true">Arquivados</span><span class="sr-only">Cartões arquivados de todos os casos</span></button></div>`);
   // F220 · com mais de um caso aberto, o número que está no caso errado vai ao certo daqui
   if(casosParaOrganizar(k.cliente_id).length>1) partes.push(`<div class="lc-linha"><span class="lc-k">Outros casos</span>
     <button class="btn-mini" onclick="organizarCasos('${k.cliente_id}')" title="levar NB, protocolo, recurso e processo ao caso certo, ou juntar os casos que são o mesmo benefício"><span aria-hidden="true">⇄ Organizar</span><span class="sr-only">⇄ organizar os números dos casos</span></button></div>`);
@@ -132,29 +140,31 @@ async function lcGuardarData(casoId){
     if(campo==="dcb"){ corpo.dcb_prorrogacao_pedida = false; corpo.dcb_prorrogar_em = diaDoLembreteDcb(valor); }
     if(noCartao && !datasCartao(k).includes(campo)) corpo.trilha = {...trilhaDe(k), datas_cartao:[...datasCartao(k), campo]};
   }
-  try{ await patchCaso(casoId, corpo); histCaso(k, corpo); }
-  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
-  Object.assign(k, corpo); fecharCaixa();
-  aviso(`${rot} guardada ✔`, false); repintarFicha();
+  if(await casoGravar(k, corpo, `${rot} guardada`)) fecharCaixa();
 }
 // leva ao cartão principal ou tira dele uma data (campo do caso ou id de data de nome livre)
 async function lcDataCartao(casoId, chave){
   const k = D.casoPorId.get(casoId); if(!k) return;
   const ls = datasCartao(k), cartao = ls.includes(chave) ? ls.filter(x=>x!==chave) : [...ls, chave];
   const corpo = {trilha:{...trilhaDe(k), datas_cartao:cartao}};
-  await patchCaso(casoId, corpo); histCaso(k, corpo); Object.assign(k, corpo); repintarFicha();
+  await casoGravar(k, corpo, ls.includes(chave) ? "Data retirada do cartão" : "Data no cartão");
+}
+// F1549 · a data de nome livre tinha apenas Retirar: nome e dia se corrigem na mesma janela
+async function lcEditarDataOutra(casoId, id){
+  const k = D.casoPorId.get(casoId), d = k && datasOutras(k).find(x=>x.id===id); if(!d) return;
+  const v = await pedirPc("Editar a data", edCampo("Nome da data","rot",d.rot,"required") + edCampo("Data","data",String(d.data||"").slice(0,10),'type="date" required'), "Gravar"); if(!v) return;
+  await casoGravar(k, {trilha:{...trilhaDe(k), datas_outras:datasOutras(k).map(x=>x.id===id ? {...x, rot:v.rot.trim(), data:v.data} : x)}}, "Data corrigida");
 }
 async function lcApagarDataOutra(casoId, id){
   const k = D.casoPorId.get(casoId); if(!k) return;
   const corpo = {trilha:{...trilhaDe(k), datas_outras:datasOutras(k).filter(x=>x.id!==id), datas_cartao:datasCartao(k).filter(x=>x!==id)}};
-  await patchCaso(casoId, corpo); histCaso(k, corpo); Object.assign(k, corpo);
-  aviso("Data retirada: o Histórico do caso tem Reverter", false); repintarFicha();
+  await casoGravar(k, corpo, "Data retirada");
 }
 // a data de nome livre, no mesmo formato do campo do caso
 function lcCampoOutra(k, d, naGestao){
   return `<span class="lc-f" title="data acrescentada ao caso"><span class="lc-k">${esc(d.rot)}</span>
     <span class="cop lc-num" data-cop="${fmtBarra(d.data)}" data-cop-msg="${esc(d.rot)} copiada" title="clique para copiar">${fmtBarra(d.data)}</span>
-    ${naGestao ? `<button class="btn-mini" onclick="lcApagarDataOutra('${k.id}','${d.id}')" title="retirar esta data do caso">Retirar</button>` : ""}</span>`;
+    ${naGestao ? `<button class="btn-mini" onclick="lcEditarDataOutra('${k.id}','${d.id}')" title="corrigir o nome ou o dia desta data">Editar</button> <button class="btn-mini" onclick="lcApagarDataOutra('${k.id}','${d.id}')" title="retirar esta data do caso">Retirar</button>` : ""}</span>`;
 }
 const lcBotaoCartao = (k, chave) => `<button class="btn-mini" onclick="lcDataCartao('${k.id}','${chave}')" title="mostrar ou não esta data no cartão principal do caso">${datasCartao(k).includes(chave) ? "Tirar do cartão" : "No cartão"}</button>`;
 function lcGestao(k){
@@ -178,6 +188,8 @@ function lcGestao(k){
     <div class="lc-linha"><span class="lc-k">Cartões</span>${(()=>{ const mao = trilhaDe(k).cartoes||{};
       return CARTOES_CASO.map(([f, r])=>`<button class="chip-acomp ${mao[f]===true?"on":""}" onclick="alternarCartao('${k.id}','${f}')"
         title="clique para alternar entre automático, ligado e desligado">${r}: ${f in mao ? (mao[f] ? "ligado" : "desligado") : "automático"}</button>`).join(""); })()}</div>
+    ${k.fase==="encerrado" ? "" : `<div class="lc-linha"><span class="lc-k">Exigência</span>${k.exigencia_prazo ? `<span>até ${fmt(k.exigencia_prazo)}${k.exigencia_descricao ? ` · ${esc(cortaFrase(k.exigencia_descricao, 80))}` : ""}</span><button class="btn-mini" onclick="editarExigencia('${k.id}')">Editar</button><button class="btn-mini" onclick="cumprirExigencia('${k.id}')">Cumprida</button>` : `<button class="btn-mini" onclick="editarExigencia('${k.id}')" title="Registrar uma exigência do INSS neste caso">Registrar</button>`}</div>
+    <div class="lc-linha"><span class="lc-k">Atribuído a</span>${/* F1549 · a troca também na Gestão, e não apenas no painel das listas */equipeAtiva().map(c=>`<button class="chip-acomp ${(D.atrDoCaso.get(k.id)||[])[0]===c.id?"on":""}" onclick="passarCasoA('${k.id}','${c.id}')" title="Passar o caso a ${esc(c.nome)}">${esc(c.nome.split(" ")[0])}</button>`).join("")}</div>`}
     <div class="lc-linha"><span class="lc-k">Comentário fixo</span>${fx.texto
       ? `<span class="lc-fixo-txt">${esc(fx.texto)}</span>${fx.lembrar_em?`<span class="lc-papel">lembrar ${fmtBarra(fx.lembrar_em)}</span>`:""}
          <button class="btn-mini" onclick="lcEditarFixo('${k.id}')">✎ editar</button>`
@@ -407,9 +419,7 @@ const semGratuidade = k => (faseEfetiva(k)==="judicial" || k.fase==="pagamento")
 async function mudarGratuidade(casoId, v){
   const k = D.casoPorId.get(casoId); if(!k) return;
   const novo = k.gratuidade===v ? null : v;
-  try{ await patchCaso(casoId, {gratuidade: novo}); histCaso(k, {gratuidade: novo}); }
-  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
-  k.gratuidade = novo; repintarFicha();
+  await casoGravar(k, {gratuidade: novo}, novo ? `Gratuidade ${novo==="concedida" ? "concedida" : "não concedida"}` : "Gratuidade não informada");
 }
 // F236 · o título da tarefa do To Do quando não é só o nome do cliente ("Renegociar empréstimo do banco")
 function tituloProprio(k){
@@ -520,12 +530,13 @@ function linhaCaso(k, ia=""){
         ${ehPreCaso(k) && podeAtender() ? `<button type="button" class="lc5-lugar lc5-lista" aria-haspopup="menu" onclick="menuLista(event,'${k.id}')" title="lista do pré-caso. Clique para trocar de lista">${esc(listaNoSeletor(k)==="—" ? "🙋 Escritório" : listaNoSeletor(k)).replace(/^\S+\s/, "")}<span class="lc5-seta" aria-hidden="true">▾</span></button><button type="button" class="lc-criar" onclick="moverPreCaso('${k.cliente_id}','${k.id}','caso')" title="criar o caso: escolher a fase de início (INSS, Conselho de Recursos ou Judicial), o número e a data">Criar caso</button>` /* F1530 · lista à vista e Criar caso em destaque (pedido do Paulo, 28.12.2026) */
           : k.fase!=="encerrado" && !ehPreCaso(k) ? `<button type="button" class="lc5-lugar lc5-lista" aria-haspopup="menu" onclick="menuLista(event,'${k.id}')" title="${esc(dica ? `lista: ${dica}. ` : "")}Clique para trocar de lista">${prev ? `Fase atual: <b>${esc(fasesAtivas(k, lugar))}</b>` : esc(lugar)}<span class="lc5-seta" aria-hidden="true">▾</span></button>` /* F1494 · a Fase atual troca de lista (Paulo, 26.12.2026) */
           : `<span class="lc5-lugar" title="${esc(dica ? `lista: ${dica}` : "onde o caso está agora")}">${prev ? `Fase atual: <b>${esc(fasesAtivas(k, lugar))}</b>` : esc(lugar)}</span>`}
+        ${/* F1549 · a exigência registrada fica à vista no cartão e se edita no clique */exigAberta(k) ? `<button type="button" class="lc5-lugar lc5-lista" onclick="editarExigencia('${k.id}')" title="${esc(k.exigencia_descricao||"Exigência do INSS")}. Clique para editar">Exigência até <b>${fmt(k.exigencia_prazo)}</b></button>` : ""}
         ${/* F1099 · Gestão do caso no canto direito do cartão, abre números, gestão e ações (pedido do Paulo, 05.12.2026) */""}<button type="button" class="lc-mais lc-dobra lc-gestao-bt" onclick="lcAbrir('${k.id}',${n?0:2})" aria-expanded="${n?"true":"false"}"
           title="${n?"fechar a gestão do caso":"tramitação, números do caso (NB, e-Sisrec, processo judicial), gestão, ações e cadastro"}"><span>Gestão do caso</span>${setaAlca(!n)}</button>
         
         ${menuMais([
           `<button class="tl-mais-it lc-claude" role="menuitem" onclick="menuClaude('${k.id}')" title="pedir ao Claude sobre este caso (abre o Claude com o pedido escrito)"><span aria-hidden="true">✦ Claude</span><span class="sr-only">✦ Pedir ao Claude</span></button>`,
-          k.fase!=="encerrado" && !ehPreCaso(k) ? `<button class="tl-mais-it desp-bt" role="menuitem" onclick="despachar('${k.id}',event)" title="Concluir por hoje: escolher quando o cliente volta à fila e tirar do Meu Dia; se quiser, passar a outra pessoa">✔ Concluir<span class="sr-only"> por hoje</span></button>` : "",
+          k.fase!=="encerrado" && !ehPreCaso(k) ? `<button class="tl-mais-it desp-bt" role="menuitem" onclick="despachar('${k.id}',event)" title="${noModelo("Adiar", "Concluir por hoje")}: escolher quando o cliente volta à fila e tirar do Meu Dia; se quiser, passar a outra pessoa">${noModelo("Adiar", `✔ Concluir<span class="sr-only"> por hoje</span>`)}</button>` : "",
           k.fase!=="encerrado" && !ehPreCaso(k) && !suspensaoDe(k) ? `<button class="tl-mais-it lc-suspender" role="menuitem" onclick="suspenderCaso('${k.id}')" title="marcar o caso como suspenso por tema do STF, do STJ, da TNU ou do TRF3">⏸ Suspender<span class="sr-only"> por tema</span></button>` : "",
           `<button class="tl-mais-it lc-area" role="menuitem" onclick="escolherArea('${k.id}')" title="trocar a matéria do caso (previdenciária, cível, trabalhista, família, criminal, tributária)">Matéria<span class="sr-only"> do caso</span></button>`,
           `<button class="tl-mais-it lc-apagadas" role="menuitem" onclick="verApagadas('${k.id}')" title="ver as anotações e os prazos apagados deste caso, com quem apagou e quando">Apagadas<span class="sr-only"> anotações</span></button>`,
@@ -537,9 +548,9 @@ function linhaCaso(k, ia=""){
       ${chips ? `<div class="lc5-chips">${chips}</div>` : ""}
       ${/* F504 · a grade de detalhes: datas na fonte do CRM, NB e protocolo na fonte de código; o toque no número copia */""}
       <div class="lc-placa lc5-grade">
-      ${!prev ? lcGradeArea(k) : `${k.fase==="encerrado" && !k.der ? "" : `<span class="lc-f"><span class="lc-k">DER</span>${k.der
+      ${!prev ? lcGradeArea(k) : `${k.fase==="encerrado" && !k.der ? "" : `<span class="lc-f"><span class="lc-k">DER</span><span id="lc-der-${k.id}">${/* F1551 · sem este id a canetinha da DER não abria o campo */""}${k.der
         ? `<span class="cop lc-num" data-cop="${fmtBarra(k.der)}" data-cop-msg="DER copiada" title="clique para copiar${esc(fonteQuadro(k,"der"))}">${fmtBarra(k.der)}</span>`
-        : `<button type="button" class="lc-vazio lc-informar" onclick="editarFato('${k.id}','der')" title="informar a DER">a informar</button>`}<button class="lapis" title="alterar a DER" onclick="editarFato('${k.id}','der')">✎</button></span>`}
+        : `<button type="button" class="lc-vazio lc-informar" onclick="editarFato('${k.id}','der','lc')" title="informar a DER">a informar</button>`}</span><button class="lapis" title="alterar a DER" onclick="editarFato('${k.id}','der','lc')">✎</button></span>`}
       ${/* F1104 · no alto, apenas as datas principais; NB, protocolo, fila, atrasados e etapa ficam na Gestão do caso (pedido do Paulo, 06.12.2026) */""}${k.ajuizado_em && !ehPreCaso(k) /* F1526 · pré-caso não foi ajuizado */ ? lcCampo(k,"?ajuizado_em").replace(">Distribuído em<",">Ajuizamento<") : ""}
       ${camposEssenciais(k).filter(c=>(FATOS[soCampo(c)]||{}).tipo==="data" && soCampo(c)!=="ajuizado_em").map(c=>lcCampo(k,c)).join("")}
       ${datasOutras(k).filter(d=>datasCartao(k).includes(d.id)).map(d=>lcCampoOutra(k,d)).join("")}
@@ -697,7 +708,8 @@ function jornadaFases(k){
     judicial:!!(processosDoCaso(k).some(p=>p.nosso) || k.ajuizado_em)};
   // F236 · a fase depois da atual que já houve (o INSS de quem está na petição inicial, o MS paralelo) não está "a vir"
   // F236 · na petição inicial, o Conselho que não houve não está "a vir": a via escolhida foi a ação
-  const pulou = f => f==="conselho" && k.fase==="peticao_inicial";
+  // F1550 · com a ação ajuizada, o caso que volta ao INSS (implantação, prorrogação) também não tem o Conselho a vir
+  const pulou = f => f==="conselho" && (k.fase==="peticao_inicial" || (atual==="inss" && processosDoCaso(k).some(p=>p.nosso && p.papel!=="ms")));
   return ordem.map((f,i)=>({f, st: i===ia ? "a" : i<ia ? (marcou[f] || (houve[f] ? "f" : "n")) : (marcou[f] || (houve[f] ? "f" : pulou(f) ? "n" : "v"))}));
 }
 // o que a fase concluída diz: a última etapa cumprida e a data
@@ -1221,9 +1233,7 @@ async function lcGuardarNb(casoId){
   const v = (document.getElementById("lc-nb-inp").value||"").trim(); if(!v) return;
   if(nbsDoCaso(k).some(n=>soDig(n)===soDig(v))) return aviso("Este NB já está no caso");
   const corpo = k.nb ? {nbs:[...(Array.isArray(k.nbs)?k.nbs:[]), v]} : {nb:v};
-  try{ await patchCaso(casoId, corpo); histCaso(k, corpo); }
-  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
-  Object.assign(k, corpo); fecharCaixa(); aviso("NB guardado ✔", false); repintarFicha();
+  if(await casoGravar(k, corpo, "NB guardado")) fecharCaixa();
 }
 function lcNovoNup(casoId){
   caixa(`<h3 style="margin:0 0 6px">＋ Recurso (e-Sisrec)</h3>
@@ -1266,11 +1276,7 @@ async function lcGuardarFixo(casoId){
   const texto = (document.getElementById("lc-fx-texto").value||"").trim();
   const lembrar_em = document.getElementById("lc-fx-data").value || null;
   const fixo = texto ? {texto, lembrar_em, por:eu.id, em:new Date().toISOString()} : null;
-  try{ await patchCaso(casoId, {fixo}); histCaso(k, {fixo}); }
-  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
-  k.fixo = fixo; fecharCaixa();
-  aviso(fixo?"Comentário fixado no caso":"Comentário fixo retirado", false);
-  repintarFicha();
+  if(await casoGravar(k, {fixo}, fixo ? "Comentário fixado no caso" : "Comentário fixo retirado")) fecharCaixa();
 }
 // o comentário fixo em destaque, acima dos prazos — só existe preenchido
 function faixaFixo(k){
@@ -1388,7 +1394,7 @@ function blocoFatos(k){
         onclick="editarFato('${k.id}','especie')">✎</button></span>
       ${k.natureza?`<span class="chip nat-chip" title="natureza do pedido">${esc(rotNatureza(k.natureza))}</span>`:""}
       ${chipRevisao(k, D.cliPorId.get(k.cliente_id))}
-      <span class="chip ben" title="a lista deste caso (a mesma do To Do)">${
+      <span class="chip ben" title="a lista deste caso${noModelo("", " (a mesma do To Do)")}">${
         esc(listaDe(k)!=="—"?listaDe(k):(NOME_FASE[k.fase]||""))}</span>
       ${(j=>!j?"":`${j.ms?`<span class="chip per" title="classe: ${esc(j.classe||"")}">Mandado de Segurança</span>`:""}${
         j.rito?`<span class="chip neutro" title="classe: ${esc(j.classe||"")} — a localização atual">${j.rito==="JEF"?"🏛 JEF":"📜 Rito comum"}</span>`:""}${
@@ -1400,7 +1406,8 @@ function blocoFatos(k){
       ${chipExig(k)}
       ${k.parceria?`<span class="chip ben">${esc(k.parceria)}</span>`:""}
       ${k.exigencia_prazo?`<button class="btn-mini" onclick="copiarMsgExigencia('${k.id}')" title="msg ao cliente"><span aria-hidden="true">Mensagem</span><span class="sr-only">msg ao cliente</span></button>
-        <button class="btn-mini" onclick="cumprirExigencia('${k.id}')">✔ cumprida</button>`:""}
+        <button class="btn-mini" onclick="cumprirExigencia('${k.id}')">✔ cumprida</button>
+        <button class="btn-mini" onclick="editarExigencia('${k.id}')" title="Editar ou excluir a exigência">Editar</button>`:""}
     </div>
     ${linhaNatureza(k)}
     ${temaV10()?"":linhaEtapaClassica(k)}
@@ -1607,7 +1614,7 @@ function marcosDoCaso(k, ini){
   return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:no(a)-no(b));
 }
 const ajuizadoDoProc = (k, p) => { const n = soDig(p.numero), ano = n.slice(9,13); return [p.ajuizado, (datajudDe(k, n)||{}).ajuizado_em].map(d=>String(d||"").slice(0,10)).filter(d=>d.slice(0,4)===ano).sort()[0] || ""; };
-const ltcCor = a => a.inc ? {c:"var(--p-cinza-28)", t:"var(--p-cinza-28)"} : a.cu ? LTC_FASE.implantacao : LTC_FASE[a.f];   // F1498 · a perícia sem origem conhecida fica em cinza
+const ltcCor = a => a.dcb ? {c:"var(--p-vermelho-23)", t:"var(--p-vermelho-23)"} : a.inc ? {c:"var(--p-cinza-28)", t:"var(--p-cinza-28)"} : a.cu ? LTC_FASE.implantacao : LTC_FASE[a.f];   // F1498 · a perícia sem origem conhecida fica em cinza
 let ltcM = {}, ltcSel = {};   // o modelo desenhado de cada caso e a fase clicada
 function modeloTempo(k, cel){
   if(!ehPrev(k) || ehPreCaso(k)) return null;
@@ -1636,7 +1643,9 @@ function modeloTempo(k, cel){
     if(d) atos.push({d, f, n:e.n}); }
   for(const x of fatos) if(x.etapa==="perícia realizada" && !x.passos.length && houve.includes(x.fase)) atos.push({d:x.data, f:x.fase, n:"Perícia marcada, sem confirmação"});
   if(dec && dec.data<=ref) atos.push({d:dec.data, f:"inss", n:`${dec.resultado ? `Benefício ${dec.resultado==="deferido" ? "concedido" : dec.resultado}` : "Decisão do INSS"}${dec.apr ? " (data da anotação)" : ""}`});
-  const impl = k.fase==="pagamento" || atos.some(a=>/implanta/i.test(a.n)) || (!!k.dib && (enc || k.fase==="outro" || (dec||{}).resultado==="deferido"));   // a DIB sozinha não diz que o benefício foi implantado
+  const impl = k.fase==="pagamento" || atos.some(a=>/implanta/i.test(a.n)) || (!!(k.dib||k.dcb) && (enc || k.fase==="outro" || (dec||{}).resultado==="deferido"));   // a DIB sozinha não diz que o benefício foi implantado
+  // F1550 · com a ação ajuizada e o benefício ativo no INSS, o processo segue pelos atrasados e é a fase atual; a implantação abre a segunda linha
+  const pr = enc ? null : frenteProrrog(k), jud = !!pr && k.fase==="inss" && houve.includes("judicial") && processosDoCaso(k).some(p=>p.nosso && p.papel!=="ms");
   const de = {inss:ini.inss.d, conselho:ini.conselho.d, judicial:ini.judicial.d, implantacao:atos.filter(a=>/implanta/i.test(a.n)).map(a=>a.d).sort()[0]};
   for(const x of ligados){ const d = iniciosDasFases(x).inss.d; if(d && de.inss && d<de.inss) de.inss = d; }   // F982 · o pedido do caso fundido neste também conta
   const ult = houve.map(f=>de[f]).filter(Boolean).sort().pop() || ""; de.honorarios = pago.find(d=>d>=ult);   // a parcela paga antes da última fase não abre os honorários
@@ -1644,11 +1653,11 @@ function modeloTempo(k, cel){
   // F1469 · o caso começa no primeiro pedido, e não na visita ao escritório (Paulo, 25.12.2026); sem a data do pedido, no primeiro ato
   // formal conhecido. O Escritório só ocupa a linha do caso que ainda não tem nenhum deles
   const ped0 = (jorn[0]||{}).st==="a" ? "" : houve.filter(f=>f!=="escritorio").map(f=>de[f]).filter(d=>d && d<=ref).sort()[0];
-  const S = [...houve.filter(f=>!ped0 || f!=="escritorio"), ...(impl ? ["implantacao"] : []), ...(de.honorarios ? ["honorarios"] : [])].map(f=>{ const i = de[f]||""; return {f, i: i>ref ? "" : i, al:(ini[f]||{}).al, ...(f==="escritorio" && esc0 ? {esc:esc0} : {})}; });
+  const S = [...houve.filter(f=>!ped0 || f!=="escritorio"), ...(impl && !jud ? ["implantacao"] : []), ...(de.honorarios ? ["honorarios"] : [])].map(f=>{ const i = de[f]||""; return {f, i: i>ref ? "" : i, al:(ini[f]||{}).al, ...(f==="escritorio" && esc0 ? {esc:esc0} : {})}; });
   S.forEach((p,j)=>{ if(p.i) return;   // sem data cadastrada: o lugar é o meio entre as vizinhas, e o quadro diz que falta a data
     if(!j){ p.sd = true; p.i = ped0; return; }
     const a = ltcDia(S[j-1].i), b = ltcDia((S.slice(j+1).find(x=>x.i && x.i>=S[j-1].i)||{}).i || ref); p.sd = true; p.i = ltcIso(Math.round((a+b)/2)); });
-  const at = enc ? null : k.fase==="pagamento" ? S[S.length-1] : S.find(p=>(jorn.find(x=>x.f===p.f)||{}).st==="a");
+  const at = enc ? null : k.fase==="pagamento" ? S[S.length-1] : jud ? S.find(p=>p.f==="judicial") : S.find(p=>(jorn.find(x=>x.f===p.f)||{}).st==="a");
   S.sort((a,b)=>a.i<b.i?-1:a.i>b.i?1:0);
   const dI = S.find(p=>p.f==="inss"); if(dI && dec && dec.apr && !dI.al) dI.al = ["fim: data da anotação", "a data da decisão é a da anotação, conferir"];
   const acordao = atos.filter(a=>a.f==="conselho" && /ac[óo]rd[ãa]o/i.test(a.n)).map(a=>a.d).sort().pop();
@@ -1668,9 +1677,9 @@ function modeloTempo(k, cel){
   atos.splice(0, atos.length, ...atos.filter(a=>!mc.some(x=>x.f===a.f && TIPO.some(([r,q])=>r.test(x.n) && (q||r).test(a.n)) && (x.d===a.d || !/^(inss|honorarios)$/.test(a.f) || Math.abs(ltcDia(x.d)-ltcDia(a.d))<=3))), ...mc.filter(x=>x.d<=ref));
   if(!atos.some(a=>a.d===S[0].i)) atos.push({d:S[0].i, f:S[0].f, n:"Primeiro registro do caso"});
   atos.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
-  const fut = enc ? [] : [...jorn.filter(x=>x.st==="v").map(x=>x.f), ...(impl ? [] : ["implantacao"]), ...(de.honorarios ? [] : ["honorarios"])];
+  const fut = enc ? [] : [...jorn.filter(x=>x.st==="v").map(x=>x.f), ...(impl || jud ? [] : ["implantacao"]), ...(de.honorarios ? [] : ["honorarios"])];
   const t0 = ltcDia(S[0].i), r = ltcDia(ref), pv = at && !at.sd && at.h ? ltcDia(at.i)+at.h : 0, prev = pv>r ? pv : 0;
-  const t1 = prev || r+Math.max(1, Math.round((r-t0)*.03)), Z = fut.length ? 100-Math.min(cel || S.length<2 ? 56 : 44, (cel?14:11)*fut.length) : 100;
+  const t1 = Math.max(prev || r+Math.max(1, Math.round((r-t0)*.03)), pr ? ltcDia(pr.dcb) : 0, pr && pr.per ? ltcDia(pr.per) : 0), Z = fut.length ? 100-Math.min(cel || S.length<2 ? 56 : 44, (cel?14:11)*fut.length) : 100;
   // a largura é o tempo; a fase curta recebe o mínimo para o nome caber, e as outras cedem na proporção
   const b = [...S.map(p=>ltcDia(p.i)), t1], min = Math.min(cel?11:8, Z/S.length), w = S.map((p,j)=>Z*(b[j+1]-b[j])/(t1-t0)), fixo = new Set();
   for(let v=0; v<S.length; v++){ const curtas = w.map((_,j)=>j).filter(j=>!fixo.has(j) && w[j]<min); if(!curtas.length) break;
@@ -1678,7 +1687,10 @@ function modeloTempo(k, cel){
     const livre = w.filter((_,j)=>!fixo.has(j)).reduce((a,x)=>a+x, 0), cabe = Z-min*fixo.size; w.forEach((x,j)=>{ if(!fixo.has(j)) w[j] = x*cabe/livre; }); }
   const x = [0]; w.forEach(v=>x.push(x[x.length-1]+v)); fut.forEach((f,j)=>{ S.push({f, fut:true}); x.push(Z+(100-Z)*(j+1)/fut.length); });
   const mcD = mc.filter(x=>x.d<=ref), rq = mcD.filter(x=>/^(RPV|Precatório)$/.test(x.s)).pop(), fimC = /^(pagamento|judicial)$/.test(k.fase) && rq && mcD.filter(x=>x.s==="Trâns. cumpr." && x.d>rq.d).pop();   // F1502 · o cumprimento extinto
-  const m = {id:k.id, cel, S, x, b, atos, mc, enc, ref, Z, prev: prev ? ltcIso(prev) : "", at: at ? S.indexOf(at) : -1, ag: enc ? null : fimC ? {t:"Cumprimento de sentença encerrado", q:`trânsito em julgado em ${fmtBarra(fimC.d)}`, por:"movimento do tribunal"} : aguardaDoCaso(k, andsDoCaso(k)), velha: etapaDesmentida(k), fat: k.fase==="pagamento" ? "judicial" : (S.find(p=>p.at)||{}).f};
+  const m = {id:k.id, cel, S, x, b, atos, mc, enc, ref, Z, prev: prev ? ltcIso(prev) : "", at: at ? S.indexOf(at) : -1, ag: enc ? null : fimC ? {t:"Cumprimento de sentença encerrado", q:`trânsito em julgado em ${fmtBarra(fimC.d)}`, por:"movimento do tribunal"} : aguardaDoCaso(jud ? {...k, fase:"judicial"} : k, andsDoCaso(k)), velha: etapaDesmentida(k), pr, fat: k.fase==="pagamento" ? "judicial" : (S.find(p=>p.at)||{}).f};
+  if(pr){ if(jud) pr.ini = de.implantacao || (k.resultado && k.resultado!=="indeferido" && d10(k.decisao_em)>=(de.judicial||"9999") ? d10(k.decisao_em) : "");
+    const M = [[pr.ini, "Implant.", "Benefício implantado"], [pr.pedida, "Prorrog.", "Prorrogação requerida ao INSS"], [pr.per>=ref ? pr.per : "", "Perícia", "Perícia da prorrogação no INSS"], [pr.negada, "Negada", "Prorrogação negada pelo INSS"], [pr.dcb, "DCB", "DCB: o benefício cessa"]].filter(x=>x[0]).map(([d,s,n])=>({d, f:"inss", s, n, pr:s==="DCB" ? -1 : 0, doc:"", dcb:s==="DCB", fr:true}));
+    m.mc = [...mc, ...M].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0); }
   m.hj = ltcX(m, r);
   { const a = new Date(S[0].i+"T12:00Z"), h = new Date(ref+"T12:00Z"), n = (h.getUTCFullYear()-a.getUTCFullYear())*12 + h.getUTCMonth()-a.getUTCMonth() - (h.getUTCDate()<a.getUTCDate()?1:0), y = Math.floor(n/12), q = n%12;
     m.tot = [y ? `${y} ${y>1?"anos":"ano"}` : "", q ? `${q} ${q>1?"meses":"mês"}` : ""].filter(Boolean).join(" e ") || "menos de um mês"; }
@@ -1694,11 +1706,12 @@ function ltcAgora(m){
   // o total conta do primeiro pedido: sem a data dele, o quadro pede a data em vez de contar da visita ao escritório ou da ação
   const p = m.S[m.at], total = m.S[0].sd || (m.S[0].f==="escritorio" && m.at!==0) ? "falta a data do pedido" : `${m.tot} no total`;
   if(!p) return {f:m.S[0].f, a: m.enc ? "Caso encerrado" : "Em andamento", b: `${m.enc ? "em" : "desde"} ${fmtBarra(m.enc ? m.ref : m.S[0].i)}`, c:total};
-  const n = LTC_FASE[p.f].n;
+  const n = LTC_FASE[p.f].n, pr = m.pr && m.pr.curto;
+  if(pr && !p.sd) return {f:p.f, a:`${n} há ${ltcDias(ltcDia(m.ref)-ltcDia(p.esc||p.i))}`, b:`desde ${fmtBarra(p.esc||p.i)}`, c:pr, al:/^(abrir|feita|negada)$/.test(m.pr.st), t:`INSS: ${m.pr.t}`};
   return p.sd ? {f:p.f, a:n, b:"sem data de início", c:total} : {f:p.f, a:`${n} há ${ltcDias(ltcDia(m.ref)-ltcDia(p.esc||p.i))}`, b:`desde ${fmtBarra(p.esc||p.i)}`, c:total};
 }
 // F1499 · o que se aguarda hoje: só com o mouse (ou o toque) sobre o alfinete (Paulo, 26.12)
-function ltcHoje(m){ const g = m.ag, j = m.S.findIndex(p=>p.f===(m.S[m.at]||m.S[0]).f); return {f:m.S[j].f, j, hoje:true, a:g.t, b:g.q, c:g.por, t:`${g.t}${g.q ? `, ${g.q}` : ""} (${g.por})`, l:`${g.t}${g.q ? ` · ${g.q}` : ""}`}; }
+function ltcHoje(m){ const g = m.ag, j = m.S.findIndex(p=>p.f===(m.S[m.at]||m.S[0]).f); return {f:m.S[j].f, j, hoje:true, a:g.t, b:g.q, c:m.pr && m.pr.curto || g.por, t:`${g.t}${g.q ? `, ${g.q}` : ""} (${g.por})${m.pr ? `. INSS: ${m.pr.t}` : ""}`, l:`${g.t}${g.q ? ` · ${g.q}` : ""}`}; }
 function ltcDaFase(m, j){
   const p = m.S[j], n = LTC_FASE[p.f].n;
   if(p.fut) return {f:p.f, j, fut:true, a:n, b:"fase futura", c:"", l:`${n}: fase futura`};
@@ -1714,6 +1727,7 @@ function ltcDoPonto(m, v, larg){
   let [d, j] = ltcData(m, v), vx = v;
   const perto = m.atos.map(a=>[Math.abs(ltcX(m, ltcDia(a.d))-v)*larg/100, a]).sort((a,b)=>a[0]-b[0])[0];
   if(perto && perto[0]<7){ d = perto[1].d; const q = m.S.findIndex(p=>p.f===perto[1].f); if(q>=0) j = q; vx = ltcX(m, ltcDia(d)); }
+  if(d>m.ref && m.pr){ const g = m.mc.filter(a=>a.fr && a.d>=d).sort((a,b)=>a.d<b.d?-1:1)[0]; if(g) return {f:"inss", j, v:vx, a:fmtBarra(g.d), b:g.n, c:"", l:`${fmtBarra(g.d)}: ${g.n}`}; }
   if(d>m.ref) return {f:m.S[j].f, j, v:vx, a:fmtBarra(d), b: m.prev ? "previsão" : "depois de hoje", c: m.prev ? `fim da fase em ${ltcMes(m.prev)}` : "", l: m.prev ? `${LTC_FASE[m.S[m.at].f].n}: fim previsto em ${ltcMes(m.prev)}` : fmtBarra(d)};
   const u = m.atos.filter(a=>a.d<=d).pop(), mesmo = m.atos.filter(a=>a.d===u.d), n = [...new Set(mesmo.map(a=>a.n))].join(" e ");
   return {f:m.S[j].f, j, v:vx, a:fmtBarra(d), b:n, c: u.d===d ? (u.cu ? "Cumprimento de sentença" : LTC_FASE[u.f].n) : `em ${fmtBarra(u.d)}`, l:`${fmtBarra(u.d)}: ${n}`};
@@ -1738,11 +1752,17 @@ function ltcPista(m, bt){
     // F1500 · a etapa do cadastro pode estar atrasada: a dica da fase atual diz o mesmo que o "hoje"
     return bt[p.f] ? bt[p.f].replace(/ title="[^"]*/, t=>p.f===m.fat && (m.ag || m.velha) ? ` title="${f.n}${m.ag ? `: ${esc(minusc1(m.ag.t))}` : ""}` : t).replace(/ title="[^"]*/, t=>/ jn-and"/.test(bt[p.f]) && p.f!=="escritorio" ? t+". Clique de novo para voltar às anotações do Escritório" : t).replace('class="', `data-f="${p.f}" class="${cls} `).replace(/ style="[^"]*"/, "").replace("<button ", `<button style="${pos}" `).replace("</button>", ab+"</button>")
       : `<span class="${cls}" style="${pos}"><span class="jn-txt">${f.n}</span>${ab}</span>`; });
-  return nomes[0]+`<span class="ltc-r ltc-r0" style="background:${claro}"></span><span class="ltc-r ltc-r1" style="--corte:inset(0 ${pc(100-hj)}% 0 0);background:${cheio}"></span>${marcas.join("")}${nomes.slice(1).join("")}${pontos}<span class="ltc-c" hidden></span><span class="ltc-pino" style="left:${pc(hj)}%"${m.ag ? ` role="img" aria-label="Hoje: ${esc(m.ag.t)}"` : ""}>${LTC_PIN}</span>${dts ? `<ltc-datas><svg aria-hidden="true"></svg>${m.mc.map((a,i)=>ltcRotulo(m, a, i)).join("")}<span class="ltc-fx ltc-fh" data-x="${pc(hj)}">${m.enc ? "fim" : "hoje"}</span>${m.prev ? `<span class="ltc-fx" data-x="${pc(Z)}">previsão<br>${ltcMes(m.prev)}</span>` : ""}</ltc-datas>` : `<span class="ltc-h${esq ? " ltc-esq" : ""}" style="left:${pc(hj)}%">${m.enc ? "fim" : "hoje"}</span>`}<span class="ltc-l"></span>`;
+  return nomes[0]+`<span class="ltc-r ltc-r0" style="background:${claro}"></span><span class="ltc-r ltc-r1" style="--corte:inset(0 ${pc(100-hj)}% 0 0);background:${cheio}"></span>${marcas.join("")}${nomes.slice(1).join("")}${pontos}${ltcFrente(m)}<span class="ltc-c" hidden></span><span class="ltc-pino" style="left:${pc(hj)}%"${m.ag ? ` role="img" aria-label="Hoje: ${esc(m.ag.t)}"` : ""}>${LTC_PIN}</span>${dts ? `<ltc-datas><svg aria-hidden="true"></svg>${m.mc.map((a,i)=>ltcRotulo(m, a, i)).join("")}<span class="ltc-fx ltc-fh" data-x="${pc(hj)}">${m.enc ? "fim" : "hoje"}</span>${m.prev && !(m.pr && m.pr.dcb>m.ref) ? `<span class="ltc-fx" data-x="${pc(Z)}">previsão<br>${ltcMes(m.prev)}</span>` : ""}</ltc-datas>` : `<span class="ltc-h${esq ? " ltc-esq" : ""}" style="left:${pc(hj)}%">${m.enc ? "fim" : "hoje"}</span>`}<span class="ltc-l"></span>`;
+}
+// F1550 · a segunda linha: o benefício ativo no INSS, da implantação à DCB, sob a linha do caso; cheia até hoje, clara até a DCB
+function ltcFrente(m){
+  if(!m.pr || m.cel) return "";
+  const i = m.S.findIndex(p=>p.f==="implantacao" && !p.fut), a = m.pr.ini ? ltcX(m, ltcDia(m.pr.ini)) : i>=0 ? m.x[i] : ltcX(m, Math.min(ltcDia(m.pr.abre), ltcDia(m.ref))), b = ltcX(m, ltcDia(m.pr.dcb)), h = Math.min(b, m.hj), c = LTC_FASE.inss.c;
+  return `<span class="ltc-fr" style="left:${a.toFixed(2)}%;width:${(b-a).toFixed(2)}%;background:linear-gradient(90deg,${c} ${b>a ? (100*(h-a)/(b-a)).toFixed(1) : 100}%,color-mix(in srgb,${c} 34%,var(--p-branco)) 0)" title="Benefício ativo no INSS. ${esc(m.pr.t)}"></span><span class="ltc-dcb" style="left:${b.toFixed(2)}%"></span>`;
 }
 // F1487 · o rótulo da data; com o documento no CRM é botão e abre em nova aba
 function ltcRotulo(m, a, i){   // a fase clicada tem todas as suas datas à vista
-  const dt = `${a.d.slice(8,10)}/${a.d.slice(5,7)}/${a.d.slice(2,4)}`, c = ltcCor(a), t = `${a.n}: ${fmtBarra(a.d)}`, est = `class="ltc-d" data-i="${i}" data-p="${m.sel===(a.cu ? "implantacao" : a.f) ? -1 : a.pr}" data-x="${+ltcX(m, ltcDia(a.d)).toFixed(2)}" style="--fc:${c.c};--ft:${c.t}"`, tx = `<span>${esc(a.s)}</span><b>${dt}</b>`;
+  const dt = `${a.d.slice(8,10)}/${a.d.slice(5,7)}/${a.d.slice(2,4)}`, c = ltcCor(a), t = `${a.n}: ${fmtBarra(a.d)}`, est = `class="ltc-d"${a.fr && a.d>m.ref ? " data-fu" : ""} data-i="${i}" data-p="${m.sel===(a.cu ? "implantacao" : a.f) ? -1 : a.pr}" data-x="${+ltcX(m, ltcDia(a.d)).toFixed(2)}" style="--fc:${c.c};--ft:${c.t}"`, tx = `<span>${esc(a.s)}</span><b>${dt}</b>`;
   return a.doc ? `<button type="button" ${est} title="${esc(t)}. Abrir o documento em nova aba" aria-label="${esc(t)}. Abrir o documento em nova aba" onclick="${a.doc.startsWith("crps:") ? `abrirDecisao('${esc(a.doc.slice(5))}')` : `abrirAnexo('${esc(a.doc)}')`}">${tx}</button>` : `<span ${est} title="${esc(t)}. O documento não está no CRM">${tx}</span>`;
 }
 // cada rótulo o mais perto possível do seu ponto, sem encostar no vizinho, com um fio até a linha. Se não couberem todos, sai primeiro o de
@@ -1751,15 +1771,16 @@ function ltcArruma(el){
   const W = el.clientWidth; if(!W) return;
   let l, fx, fim;
   for(const mn of [false, true]){ el.classList.toggle("mn", mn);   // 12px; sem largura para todas, 10px
-  const q = [...el.querySelectorAll(".ltc-d,.ltc-fx")].map(e=>{ e.hidden = false; return {e, w:e.offsetWidth+8, c:e.dataset.x*W/100, fx:e.classList.contains("ltc-fx"), p:+e.dataset.p}; });
-  fx = q.filter(x=>x.fx).map(x=>({...x, l:Math.max(0, Math.min(W-x.w+8, x.c-x.w/2+4))})); fim = fx.length ? fx[0].l-8 : W; l = q.filter(x=>!x.fx).sort((a,b)=>a.c-b.c);
+  const q = [...el.querySelectorAll(".ltc-d,.ltc-fx")].map(e=>{ e.hidden = false; return {e, w:e.offsetWidth+8, c:e.dataset.x*W/100, fx:e.classList.contains("ltc-fx") || "fu" in e.dataset, p:+e.dataset.p}; });
+  fx = q.filter(x=>x.fx).sort((a,b)=>b.e.classList.contains("ltc-fh")-a.e.classList.contains("ltc-fh") || a.c-b.c).map(x=>({...x, l:Math.max(0, Math.min(W-x.w+8, x.c-x.w/2+4))})); fim = fx.length ? fx[0].l-8 : W; l = q.filter(x=>!x.fx).sort((a,b)=>a.c-b.c);
   if(l.reduce((s,x)=>s+x.w, 0)<=fim+8) break; }
-  fx.forEach((x,i)=>{ if(i && x.l<fx[0].l+fx[0].w){ const v = fx[0].l+fx[0].w; if(v+x.w-8>W) x.e.hidden = true; else x.l = v; } x.e.style.left = x.l+"px"; });
+  let fio = ""; const liga = (x, v) => { const m = v+(x.w-8)/2; fio += `<path d="M${m.toFixed(1)} 24V26L${x.c.toFixed(1)} 30V33" style="stroke:${x.e.style.getPropertyValue("--fc")}"/>`; };
+  fx.reduce((v,x,i)=>{ if(i && x.l<v){ if(v+x.w-8>W) x.e.hidden = true; else x.l = v; } x.e.style.left = x.l+"px"; if(!x.e.hidden && "fu" in x.e.dataset) liga(x, x.l); return x.e.hidden ? v : x.l+x.w; }, 0);   // F1550 · depois de "hoje": a perícia da prorrogação e a DCB, em ordem
   while(l.reduce((s,x)=>s+x.w, 0)>fim+8 && l.length){ const pior = Math.max(...l.map(x=>x.p)), i = l.findLastIndex(x=>x.p===pior); l[i].e.hidden = true; l.splice(i, 1); }
   // blocos: os que se encostam andam juntos, na média das posições desejadas
   let B = []; for(const x of l){ B.push({q:[x], s:x.c-x.w/2, w:x.w}); for(;;){ const b = B[B.length-1], a = B[B.length-2]; b.l = Math.max(0, Math.min(fim+8-b.w, b.s/b.q.length));
     if(!a || a.l+a.w<=b.l) break; a.s += b.s-b.q.length*a.w; a.w += b.w; a.q.push(...b.q); B.pop(); } }
-  let fio = ""; for(const b of B){ let v = b.l; for(const x of b.q){ x.e.style.left = v+"px"; const m = v+(x.w-8)/2; fio += `<path d="M${m.toFixed(1)} 24V26L${x.c.toFixed(1)} 30V33" style="stroke:${x.e.style.getPropertyValue("--fc")}"/>`; v += x.w; } }
+  for(const b of B){ let v = b.l; for(const x of b.q){ x.e.style.left = v+"px"; liga(x, v); v += x.w; } }
   el.querySelector("svg").innerHTML = fio;
 }
 customElements.define("ltc-datas", class extends HTMLElement{ connectedCallback(){ this.ro = new ResizeObserver(()=>ltcArruma(this)); this.ro.observe(this); } disconnectedCallback(){ this.ro.disconnect(); } });

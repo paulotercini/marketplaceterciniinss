@@ -39,7 +39,7 @@ async function restaurarApagada(i){
 // Reenviar ao To Do: a anotação que não chegou (ou saiu) da tarefa do To Do volta à fila da sincronização
 function itemReenviarTodo(a){
   const k = a && D.casoPorId.get(a.caso_id);
-  if(!a || !a.todo_sync || a.excluir || !k || !k.todo_task_id || !["app","whatsapp","zap_resumo"].includes(a.origem)) return "";
+  if(!a || !a.todo_sync || !emTransicaoTodo() || a.excluir || !k || !k.todo_task_id || !["app","whatsapp","zap_resumo"].includes(a.origem)) return "";
   return `<button class="tl-mais-it" role="menuitem" onclick="reenviarTodo('${a.id}')" title="Grava de novo este texto no topo da tarefa do To Do">Reenviar<span class="sr-only"> ao To Do</span></button>`;
 }
 async function reenviarTodo(id){

@@ -51,11 +51,11 @@ function pzNat(v){ _pzNat = v; pzPintar(); }
 function pzDia(d){ _pzDia = _pzDia===d ? null : d; pzPintar(); }
 function pzMes(n){ const m = _pzMes || hoje().slice(0,7), d = new Date(m+"-15T12:00:00"); d.setMonth(d.getMonth()+n); _pzMes = d.toISOString().slice(0,7); pzPintar(); }
 // o retorno do To Do e a volta à fila têm chip próprio (Retorno), embora a natureza seja lembrete
-const ehRetornoPz = x => x.rotulo==="Prazo do Microsoft To Do" || x.rotulo==="Volta à fila" || x.rotulo==="Retorno do pré-caso";   // F666 · o retorno do pré-caso aparece na aba Prazos (antes só no quadro do Caso)
+const ehRetornoPz = x => x.rotulo===rotTodo() || x.rotulo==="Volta à fila" || x.rotulo==="Retorno do pré-caso";   // F666 · o retorno do pré-caso aparece na aba Prazos (antes só no quadro do Caso)
 // 19.11.2026 · na transição (pedido do Paulo; último dia na chave todo_transicao_ate, F1320) a aba mostra só as datas do Microsoft To Do
 // PZ_SO_TODO é lido a cada desenho (window, em 00-inicio.js): vale até o último dia da transição (AGD-04)
 // 27.11.2026 · só o que vem do To Do: a Volta à fila e o Retorno do pré-caso são do CRM e saem nesse modo
-const doTodoPz = x => !!x.todo || x.rotulo==="Prazo do Microsoft To Do";
+const doTodoPz = x => !!x.todo || x.rotulo===rotTodo();
 const natFiltroPz = x => ehRetornoPz(x) ? "retorno" : x._nat;
 const corPz = x => ehRetornoPz(x) ? "ret" : x._nat==="fatal" ? "fatal" : x._nat==="compromisso" ? "comp" : "lemb";
 const pillPz = x => ehRetornoPz(x) || x.rotulo==="Documento pedido" ? `<span class="pz-pill pz-pill-retorno"><i aria-hidden="true"></i>${esc(x.rotulo==="Documento pedido" ? "Documento" : x.rotulo)}</span>${pillTodo(x)}` : pillNat(x._nat) + pillTodo(x);   // E1.2 · o documento pedido é âmbar
@@ -106,7 +106,7 @@ function calendarioPz(){
   }
   return `<aside class="pzm" aria-label="Mês"><div class="pzm-cab"><button type="button" class="pzm-nav" onclick="pzMes(-1)" aria-label="Mês anterior">‹</button><b>${MES_LONGO[mm-1][0].toUpperCase()+MES_LONGO[mm-1].slice(1)} de ${y}</b><button type="button" class="pzm-nav" onclick="pzMes(1)" aria-label="Mês seguinte">›</button></div>
     <div class="pzm-g">${h}</div>
-    <div class="pzm-leg"><span><i class="pzm-fatal"></i>Prazo fatal</span>${PZ_SO_TODO ? "" : `<span><i class="pzm-comp"></i>Compromisso</span><span><i class="pzm-lemb"></i>Lembrete</span>`}<span><i class="pzm-ret"></i>Prazo do Microsoft To Do</span></div></aside>`;
+    <div class="pzm-leg"><span><i class="pzm-fatal"></i>Prazo fatal</span>${PZ_SO_TODO ? "" : `<span><i class="pzm-comp"></i>Compromisso</span><span><i class="pzm-lemb"></i>Lembrete</span>`}<span><i class="pzm-ret"></i>${rotTodo()}</span></div></aside>`;
 }
 function pzConteudo(cliId){
   const hj = hoje(), em = n => somaDias(hj, n);
@@ -122,7 +122,7 @@ function pzConteudo(cliId){
   const fatais = _pzCli.filter(x=>x._nat==="fatal" && !x.aConfirmar);
   const heroX = fatais.find(x=>x.data>=hj) || fatais.find(pend) || null;
   const ferr = `<div class="pzc-ferr">
-    <div class="pzc-chips" role="group" aria-label="Filtrar pela natureza">${([["todos","Todos"],["fatal","Prazo fatal"],["compromisso","Compromisso"],["lembrete","Lembrete"],["retorno","Prazo do Microsoft To Do"]]).map(([v, r])=>
+    <div class="pzc-chips" role="group" aria-label="Filtrar pela natureza">${([["todos","Todos"],["fatal","Prazo fatal"],["compromisso","Compromisso"],["lembrete","Lembrete"],["retorno",rotTodo()]]).map(([v, r])=>
       `<button type="button" aria-pressed="${_pzNat===v}" class="pzc-chip${_pzNat===v?" on":""}" onclick="pzNat('${v}')"${!nNat(v) && v!=="todos" ? " disabled" : ""}>${r} <span>${nNat(v)}</span></button>`).join("")}</div>
     <div class="pzc-seg" role="group" aria-label="Agrupar os prazos">${[["data","Por data"],["caso","Por caso"]].map(([v, r])=>
       `<button type="button" aria-pressed="${_pzVer===v}" class="${_pzVer===v?"on":""}" onclick="pzVer('${v}')">${r}</button>`).join("")}</div>
@@ -148,7 +148,7 @@ function pzConteudo(cliId){
       <span class="pzc-dia" title="${esc(diaLongoPz(x.data))}"><b>${String(d.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(d)}</small></span>
       <span class="pzc-o"><b class="pzc-t">${esc(x._titulo)}</b><span class="pzc-sub"><span class="pzc-caso" title="${esc(k ? `${tituloCaso(k)} · ${NOME_FASE[faseEfetiva(k)]||""}` : "Do cliente")}">${esc(casoCurtoPz(k))}</span><span class="pzc-falta">${esc(f.txt)}</span></span></span>
       <span class="pzc-nat">${pillPz(x)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(qid) : ""}</span>
-      ${(js => js ? `<button type="button" class="pzc-ok" onclick="${js}" aria-label="Concluir: ${esc(x._titulo)}">Concluir</button>` : "")(pzAcaoConcluir(x))}<button type="button" class="pzc-abrir" onclick="abrirPainelPrazo(${i},'cli')" aria-label="Abrir o prazo: ${esc(x._titulo)}">Abrir</button>
+      ${!emTransicaoTodo() ? (pzAcaoConcluir(x) ? `<button type="button" class="pzc-ok" onclick="lbResponder(${i})" aria-label="Responder: ${esc(x._titulo)}">Responder</button>` : "") : (js => js ? `<button type="button" class="pzc-ok" onclick="${js}" aria-label="Concluir: ${esc(x._titulo)}">Concluir</button>` : "")(pzAcaoConcluir(x))}<button type="button" class="pzc-abrir" onclick="abrirPainelPrazo(${i},'cli')" aria-label="Abrir o prazo: ${esc(x._titulo)}">Abrir</button>
     </li>`;
   };
   const lista = (_pzDia ? `<div class="pzc-gt pzc-dia-sel"><span>Dia ${fmtBarra(_pzDia)}</span><button type="button" class="pzc-lk" onclick="pzDia(null)">Limpar</button></div>` : "")
@@ -194,7 +194,7 @@ function tituloDaLinha(x){
   const t = (RX_TIPO_GENERICO.test(resumo || vis) && motivo)
     || (RX_TIPO_GENERICO.test(tipo) ? (resumo || vis) : resumo && resumo!==vis ? junta(vis, resumo) : vis);
   // o prazo que veio do "Concluir em" do To Do sem descrição pede a descrição, em vez de repetir "Prazo fatal"
-  return {titulo: x.semMotivo && !motivo && RX_TIPO_GENERICO.test(t) ? (x.todo ? "Prazo do Microsoft To Do" : "Prazo sem descrição") : t, motivo};
+  return {titulo: x.semMotivo && !motivo && RX_TIPO_GENERICO.test(t) ? (x.todo ? rotTodo() : "Prazo sem descrição") : t, motivo};
 }
 const DIA_EXT = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
 const diaCurtoPz = iso => `${SIGLA_DIA[new Date(iso+"T12:00:00").getDay()]}., ${fmtBarra(iso).slice(0,5)}`;
@@ -271,7 +271,7 @@ function casoCurtoPz(k){
 }
 // F504 · o nome curto da linha: a natureza, e não o título (pedido do Paulo, 10.11.2026)
 function natRotPz(x){
-  if(ehRetornoPz(x)) return "Prazo do Microsoft To Do";
+  if(ehRetornoPz(x)) return rotTodo();
   const nat = natDaLinha(x);
   if(nat==="fatal" || x.prorrogDe) return "Prazo fatal";
   if(x.ico==="🩺" && !/prorroga/i.test(x.rotulo||"")){
@@ -350,7 +350,7 @@ function faixaPrazos(k){
     const sobre = destaque ? (venc ? "Prazo fatal vencido" : "Próximo prazo fatal") : rot;
     // F621 · a inicial de quem faz, para saber de quem é a tarefa (pedido do Paulo, 16.11.2026)
     const cq = D.colPorId.get(quemDaLinha(x, k.cliente_id));
-    const av = cq ? `<span class="pz-av fp5-av" style="background:${cq.cor}" title="${esc(cq.nome)}" aria-hidden="true">${esc(cq.inicial)}</span><span class="sr-only">Quem faz: ${esc(cq.nome)}</span>` : "";
+    const av = cq ? `<span class="pz-av fp5-av" style="background:${cq.cor}" title="${esc(cq.nome)}" aria-hidden="true">${esc(cq.inicial)}</span><span class="sr-only">Atribuído a: ${esc(cq.nome)}</span>` : "";
     return `<div class="${cls}" ${dados}>
       <span class="fp5-dia fp2-data" aria-hidden="true"><b>${+dd}</b><small>${mesCurtoAno(x.data)}</small></span>
       <span class="fp5-txt"><b class="fp3-tit" aria-hidden="true">${esc(rot)}</b><span class="sr-only">${esc(sobre)} ${esc(titulo)}, ${esc(f.txt)}, ${esc(diaCurtoPz(x.data))}</span></span>
@@ -435,7 +435,7 @@ async function gravarInicioPrazo(casoId, data){
   histCaso(k, {prazo_inicio: data || null});
   try{ await patchCaso(casoId, {prazo_inicio: data || null}); }
   catch(e){ return aviso(/prazo_inicio/.test(String(e.message||e))
-    ? "⚠ O banco ainda não guarda o início: execute o schema_funcoes_todo.sql no Supabase" : "Não foi possível gravar o início"); }
+    ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador." : "Não foi possível gravar o início"); }
   k.prazo_inicio = data || null;
   aviso(data ? `Começar em ${fmtBarra(data)}` : "Prazo sem data de início", false);
   if(clienteAberto) abrirFicha(clienteAberto); else render();
@@ -540,7 +540,7 @@ function pzAcaoConcluir(x){
   if(x.rotulo==="Exigência do INSS" || x.rotulo==="Diligência do CRPS") return `cumprirExigencia('${k.id}')`;
   const t = x.tc || (x.andId && [...(D.tarefasFicha||[]), ...(D.tarefasPorCaso.get(k.id)||[])].find(t=>t.andamento_id===x.andId && !t.concluida_em));
   if(t) return `concluirDeVez('${t.id}','')`;
-  if((x.rotulo==="Prazo do Microsoft To Do" || x.rotulo==="Volta à fila") && k.prazo===x.data) return `concluirRetornoDoCaso('${k.id}')`;
+  if((x.rotulo===rotTodo() || x.rotulo==="Volta à fila") && k.prazo===x.data) return `concluirRetornoDoCaso('${k.id}')`;
   const ch = x.rotulo==="Mandado de segurança até" ? "ms" : /^Recurso (ordinário|especial)$/.test(x.rotulo||"") ? "rec" : "";
   if(ch && !(natDaLinha(x)==="fatal" && eu.cargo==="recepcao")) return `pzDispensar('${k.id}','${ch}','${x.data}')`;
   return "";
@@ -697,19 +697,23 @@ function abrirPainelPrazo(i, fonte){
       <div><button type="button" class="pp-add" onclick="${fechar};casoSel='${x.casoId}';abaAtiva=2;subAba='escritorio';respInline=null;abrirRespInline('${x.andId}', true)" title="Responder à anotação com um prazo adicional">+ Prazo</button></div>
     </section>`;
   // O PÉ: "Cumpri o prazo" (o prazo fatal do caso) ou "Concluir a minha tarefa"; as ações da linha; "Abrir o caso"; o ⋯
-  const principal = x.cumprir ? `<button type="button" class="pp-pri" onclick="${fechar};${x.cumprir}" title="Registrar que o prazo foi cumprido">${IC_OK_PZ}Concluir</button>`
+  // F1558 · no modelo de várias tarefas, primeiro Responder; o Concluir aparece junto do campo
+  const jsConc = emTransicaoTodo() || gq ? "" : x.cumprir || (minha ? `concluirDeVez('${minha.id}')` : pzAcaoConcluir(x) || (/concluirTarefaSolta\('[^']+'\)/.exec(x.acao||"")||[""])[0]);
+  const principal = !emTransicaoTodo() ? (x.casoId && !gq && podeGravarCaso() ? `<button type="button" class="pp-pri" onclick="lbAbrir(linhaDoPz(${i}${src}),()=>{${fechar}})" title="Escrever a resposta">Responder</button>${jsConc
+      ? `<button type="button" class="ppz-bt" id="lb-conc" hidden onclick="lbConcluir(this,'${x.casoId}','${x.andId||""}',()=>{${fechar}},()=>{${jsConc}})" title="Gravar o que foi escrito e concluir">Concluir</button>` : ""}` : "")
+    : x.cumprir ? `<button type="button" class="pp-pri" onclick="${fechar};${x.cumprir}" title="Registrar que o prazo foi cumprido">${IC_OK_PZ}Concluir</button>`
     : minha && !gq ? `<button type="button" class="pp-pri" onclick="${fechar};concluirDeVez('${minha.id}')" title="Concluir a tarefa (vale para todos os atribuídos)">${IC_OK_PZ}Concluir</button>`
     : (js => js ? `<button type="button" class="pp-pri" onclick="${fechar};${js}" title="Concluir: a linha sai dos lembretes, com Desfazer">${IC_OK_PZ}Concluir</button>` : "")(gq ? "" : pzAcaoConcluir(x));
   // o ✔ feito e o ✎ escrever da linha repetiam o "Concluir a minha tarefa": com ele, o escrever vai ao ⋯
   // os demais botões da linha (✔ cumprida da exigência, Ouvidoria) ficam
-  const acaoPe = x.cumprir ? "" : String(x.acao || "").replace(principal ? /<button\b[^>]*>(?:(?!<\/button>)[\s\S])*?(?:✔ feito|✎ escrever)<\/button>/g : /$^/, "")
+  const acaoPe = x.cumprir ? "" : String(x.acao || "").replace(principal ? /<button\b[^>]*>(?:(?!<\/button>)[\s\S])*?(?:✔ feito|✔ recebido|✎ escrever)<\/button>/g : /$^/, "")
     .replace(/onclick="/g, `onclick="${fechar};`).replace(/>\s*✔ feito\s*</g, ">Concluir<").replace(/>\s*✎ escrever\s*</g, ">Escrever<");   // F427 · uma palavra, sem símbolo
   const abrirCaso = k && (sobre || celular()) ? `<button type="button" class="ppz-bt ppz-caso" onclick="${fechar};casoSel='${k.id}';abaAtiva=2;subAba='escritorio';repintarFicha()" title="Abrir o caso"><span aria-hidden="true">Caso</span><span class="sr-only">Abrir o caso</span></button>` : "";
   const extra = gq ? `<button type="button" class="ppz-bt" onclick="verQualidade('${cliId}')" title="Contribuições a pagar">Contribuições</button>${(cn => cn ? `<button type="button" class="ppz-bt" onclick="abrirAnexo('${cn.id}')" title="Abrir o CNIS">CNIS</button>` : "")(docsDoDossie(cliId).filter(d=>/CNIS completo/i.test(fonteDoDossie(d)[1])).sort((p, q)=>String(q.criado_em||"").localeCompare(String(p.criado_em||"")))[0])}` : "";
   const mais = menuMais([
     x.edita ? `<button class="tl-mais-it pp-sec-bt" role="menuitem" onclick="prazoSaberMais(${i}${src})" title="Corrigir a data">Corrigir</button>` : "",
     x.cumprir && k && k.prazo===x.data ? `<button class="tl-mais-it pp-sec-bt" role="menuitem" onclick="${fechar};naoSeAplica('${k.id}','${x.andId||""}')" title="O prazo não se aplica ao caso">Dispensar</button>` : "",
-    minha && !gq && !x.cumprir ? `<button class="tl-mais-it pp-sec-bt" role="menuitem" onclick="${fechar};concluirTarefa('${minha.id}')" title="Concluir escrevendo o que foi feito">Concluir…</button>` : "",
+    emTransicaoTodo() && minha && !gq && !x.cumprir ? `<button class="tl-mais-it pp-sec-bt" role="menuitem" onclick="${fechar};concluirTarefa('${minha.id}')" title="Concluir escrevendo o que foi feito">Concluir…</button>` : "",
     minha && nat!=="fatal" ? `<button class="tl-mais-it pp-sec-bt" role="menuitem" onclick="${fechar};adiarTarefa('${minha.id}')" title="Reagendar a tarefa">Reagendar</button>` : "",
     abrirCaso && celular() ? abrirCaso.replace('class="ppz-bt ppz-caso"', 'class="tl-mais-it pp-sec-bt" role="menuitem"') : ""]);
   let el;
@@ -1063,7 +1067,7 @@ async function definirNatureza(casoId, slug){
   catch(e){
     k.natureza=antes; abrirFicha(clienteAberto);
     return aviso(/42703|natureza/.test(String(e.message||e))
-      ? "A coluna natureza ainda n\u00e3o existe no banco \u2014 rode crm/fase2/schema_natureza.sql no Supabase"
+      ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador."
       : "N\u00e3o gravou: "+String(e.message||e).slice(0,90));
   }
   aviso(nova?`Natureza: ${rotNatureza(nova)}`:"Natureza retirada", false);
@@ -1122,7 +1126,7 @@ async function alternarMarcador(casoId, slug){
     // 42703 é o "column does not exist" do PostgreSQL: dizer isso com todas as
     // letras poupa a caçada, porque a correção não está no app, está no banco
     aviso(/42703|marcadores/.test(e.message)
-      ? "O banco ainda não tem a coluna dos marcadores — rode o schema.sql no Supabase."
+      ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador."
       : "Não foi possível gravar o marcador. Tente de novo.");
     return;
   }
@@ -1161,7 +1165,7 @@ function alternarAcompanhar(casoId, numero){
   const k=D.casoPorId.get(casoId); if(!k) return;
   const lista=processosDoCaso(k).map(p=>
     soDig(p.numero)===soDig(numero) ? {...p, acompanhar:!p.acompanhar} : p);
-  salvarProcessos(casoId, lista);
+  return numComDesfazer(k, CAMPOS_PROC, ()=>salvarProcessos(casoId, lista), "Acompanhamento do processo alterado");
 }
 function ramoRecurso(k, nup, i){
   const b=(crpsBlocos(k)||[]).find(x=>soDig(x.nup)===soDig(nup)) || {};
@@ -1217,19 +1221,12 @@ function trilhaProcessual(k){
 // quando. Os manuais ganham a lista própria 🔎 Checagem manual na barra.
 async function mudarAcomp(casoId, modo){
   const k=D.casoPorId.get(casoId); if(!k) return;
-  try{ await patchCaso(casoId, {acompanhamento:modo}); }
-  catch(e){ return aviso("Não gravou — rode o schema_acompanhamento.sql no Supabase"); }
-  k.acompanhamento=modo;
-  montarSidebar(); repintarFicha();
+  const novo = k.acompanhamento===modo ? null : modo;   // F1551 · clicar de novo no que está marcado limpa
+  await casoGravar(k, {acompanhamento:novo}, novo ? `Verificação ${novo==="manual" ? "manual" : "automática"}` : "Verificação sem modo definido");
 }
 async function checarAcomp(casoId){
   const k=D.casoPorId.get(casoId); if(!k) return;
-  const corpo={checado_em:new Date().toISOString(), checado_por:eu.id};
-  try{ await patchCaso(casoId, corpo); }
-  catch(e){ return aviso("Não gravou — rode o schema_acompanhamento.sql no Supabase"); }
-  Object.assign(k, corpo);
-  aviso("✔ Checagem registrada", false);
-  repintarFicha();
+  await casoGravar(k, {checado_em:new Date().toISOString(), checado_por:eu.id}, "Checagem registrada");
 }
 function linhaAcomp(k){
   const quem = k.checado_por && D.colPorId.get(k.checado_por);

@@ -226,7 +226,7 @@ const prazoCarimbado = k => { const c = `[PRAZO ${fmt(k.prazo)}]`;
   return [D._andsFicha, D.and30].some(l=>(l||[]).some(a=>a.caso_id===k.id && !a.excluir && (a.texto||"").includes(c))); };
 // F408 · a data é o "Concluir em" da tarefa do Microsoft To Do (a sincronização grava os dois iguais); a data que
 // sai do To Do sai do CRM pela mesma sincronização (casos.todo_prazo, 31.10.2026)
-const prazoDoTodo = k => !!(k && k.prazo && k.todo_prazo===k.prazo);
+const prazoDoTodo = k => !!(emTransicaoTodo() && k && k.prazo && k.todo_prazo===k.prazo);
 // 27.11.2026 · ordem do Paulo: até 31/12/2026 a data do Microsoft To Do é só leitura (o Corrigir gravava casos.prazo por cima)
 const editaPzTodo = (todo, ed) => todo && emTransicaoTodo() ? "" : ed;   // AGD-04 · a data do To Do volta a ser editável no fim da transição
 // 27.11.2026 · ordem do Paulo (auditoria, item 7): a data do To Do (casos.todo_prazo) ao lado da do CRM (casos.prazo),
@@ -235,23 +235,31 @@ const editaPzTodo = (todo, ed) => todo && emTransicaoTodo() ? "" : ed;   // AGD-
 const linkTodo = k => k && k.todo_task_id ? `https://to-do.live.com/tasks/id/${encodeURIComponent(k.todo_task_id)}/details` : "";
 const todoDiverge = k => !!(k && k.todo_prazo && k.prazo && k.todo_prazo!==k.prazo);
 function datasTodoHtml(k){
-  if(!k || !k.todo_task_id || !k.todo_prazo) return "";
+  if(!k || !k.todo_task_id || !k.todo_prazo || !emTransicaoTodo()) return "";
   const dv = todoDiverge(k);
   return `<div class="todo-dt${dv ? " diverge" : ""}"><span>Microsoft To Do: <b>${fmtBarra(k.todo_prazo)}</b></span>${k.prazo ? `<span>CRM: <b>${fmtBarra(k.prazo)}</b></span>` : ""}`
     + `${dv ? `<span class="todo-alerta" role="note">As datas divergem: vale a do To Do</span>` : ""}`
     + `<a class="btn-mini" href="${linkTodo(k)}" target="_blank" rel="noopener" title="Abrir a tarefa no Microsoft To Do">Abrir</a></div>`;
 }
 function todoDatasCliente(cliId){
-  const ks = (D.casosDoCliente.get(cliId)||[]).filter(k=>k.fase!=="encerrado" && k.todo_task_id && k.todo_prazo);
+  const ks = !emTransicaoTodo() ? [] : (D.casosDoCliente.get(cliId)||[]).filter(k=>k.fase!=="encerrado" && k.todo_task_id && k.todo_prazo);
   return ks.length ? `<section class="todo-dts" aria-label="Datas do Microsoft To Do"><h3 class="pzc-gt"><span>Datas do Microsoft To Do</span></h3>`
     + ks.map(k=>`<div class="todo-dt-l"><span class="todo-dt-c">${esc(tituloCaso(k))}</span>${datasTodoHtml(k)}</div>`).join("") + `</section>` : "";
 }
 // F429 · decisão do Paulo (07.11.2026): o prazo fatal nasceu no CRM e é a anotação de prazo fatal do CRM que o faz; o
 // "Concluir em" do To Do é retorno também no 🗓 Tarefas com Prazo, salvo com a tarefa fatal ou o carimbo da mesma data.
 // F530 (11.11.2026): o carimbo só vem de quem registra o prazo fatal no CRM; o do assistente deixou de existir
-const prazoEhRetorno = k => !!(k && k.prazo && (prazoDoTodo(k) || listaDe(k)!=="🗓 Tarefas com Prazo")
+const prazoEhRetorno = k => !!(k && k.prazo && (k.todo_prazo===k.prazo || listaDe(k)!=="🗓 Tarefas com Prazo"
+    || (!emTransicaoTodo() && ((k.ronda||{}).despacho||{}).prazo===k.prazo))   // F1560 · o adiado também não é prazo fatal
   && !(D.tarefasPorCaso.get(k.id)||[]).some(t=>t.natureza==="fatal" && !t.concluida_em && t.lembrar_em===k.prazo)
   && !prazoCarimbado(k));
+// F1560 · a tarefa que a virada criou no dia de um prazo que o CRM já conhece é ESSE prazo (a regra da F236): um item só,
+// para quem cuida do caso. Quem recebeu a tarefa sem cuidar do caso continua a vê-la
+const igualDoPrazo = (k, d) => !d ? "" : recorrerAte(k)===d ? "rec" : exigAberta(k) && k.exigencia_prazo===d ? "exig"
+  : (PZ_SO_TODO ? [] : k.prazos_tribunal||[]).some(p=>p.fim===d && dataDoPrazo(p) && !atoFavoravelDoPrazo(k, p) && !respostaAoPrazo(k, p)) ? "trib" : "";
+const viradaIgual = (k, t) => emTransicaoTodo() || t.caminho!=="virada_todo" || t.natureza==="fatal" || !donosDoCaso(k).includes(t.colaborador_id) ? "" : igualDoPrazo(k, t.lembrar_em);
+// F1560 · depois da chave, a data do caso é a mais próxima entre a dele e as das tarefas abertas
+const dataDoCaso = k => emTransicaoTodo() ? k.prazo : [k.prazo, ...(D.tarefasPorCaso.get(k.id)||[]).map(t=>t.concluida_em ? "" : t.lembrar_em)].filter(Boolean).sort()[0] || null;
 const pedidoDecidido = k => !!(k.resultado || (k.decisao_em && (!k.der || k.decisao_em >= k.der)) || k.dib
   || (k.dcb && k.dcb >= hoje()) || /^(conclu|cancel|encerr)/i.test(String(k.situacao_inss||"").trim()));
 // F236 · o que abre a contagem é a perícia médica ou a avaliação social do INSS; o atendimento de preparação do
@@ -1256,9 +1264,9 @@ function linhasDeDatas(cliId){
   // bolinha e o clique levando ao PRÓPRIO andamento que a criou
   const idsCasos=new Set(((D.casosDoCliente.get(cliId))||[]).map(x=>x.id));
   ((D.tarefasFicha)||[]).forEach(t=>{
-    if(t.concluida_em || !t.lembrar_em || !idsCasos.has(t.caso_id)) return;
+    if(t.concluida_em || !t.lembrar_em || !idsCasos.has(t.caso_id) || viradaIgual(D.casoPorId.get(t.caso_id), t)) return;
     const a=(D._andsFicha||[]).find(x=>x.id===t.andamento_id);
-    const texto=a?(a.texto||"").replace(/<[^>]*>/g,""):"";
+    const texto=noModelo(t.oque||t.titulo, "")||(a?(a.texto||"").replace(/<[^>]*>/g,""):"");   // F1560 · o nome da tarefa antes do texto da anotação
     const co=D.colPorId.get(t.colaborador_id);
     // F326 · a revisão que fica depois do prazo registrado (cumprido ou não) já não é prazo fatal: é compromisso
     const pzFim = t.papel==="revisa" && a && ["cumprido","nao","nsa"].includes((estadoPrazoNota(a)||{}).est);
@@ -1274,7 +1282,7 @@ function linhasDeDatas(cliId){
           ? (D.colPorId.get(((D.tarefasFicha||[]).find(y=>y.andamento_id===t.andamento_id && y.papel!=="revisa")||{}).colaborador_id) || co) : co)||""))||"tarefa do andamento"}`,
       textoCru:texto, casoId:t.caso_id, andId:t.andamento_id,
       avs:bolinha(co),
-      clique:`onclick="qdIrParaAndamento('${t.caso_id}','${t.andamento_id}')"`,
+      clique:t.andamento_id || emTransicaoTodo() ? `onclick="qdIrParaAndamento('${t.caso_id}','${t.andamento_id}')"` : "",
       edita:`onchange="mudarLembrar('${t.id}',this.value)"`,
       // F62 · dois jeitos de concluir, como no próprio andamento: o ✔ rápido
       // (com desfazer) e o ✎ que abre a janela de escrever o que foi feito
@@ -1342,7 +1350,8 @@ function linhasDeDatas(cliId){
               ${dilig ? ((D._andsFicha||[]).some(a=>a.caso_id===x.id && !a.excluir && /^📄 Diligência do CRPS/.test(a.texto||"")) ? ""
                 : `<button class="btn-mini" onclick="fecharCaixa();tarefasDaDiligencia('${x.id}')" title="cria para quem cuida do caso as tarefas de pedir os papéis à cliente e de protocolar a resposta"><span aria-hidden="true">＋ Diligência</span><span class="sr-only">＋ tarefas da diligência</span></button>`)
                 : `<button class="btn-mini" onclick="copiarPedidoProrrogacaoExig('${x.id}')" title="texto do pedido de prorrogação do prazo por igual período (IN 128/2022, art. 566, § 2º)"><span aria-hidden="true">Prorrogação</span><span class="sr-only">pedido de prorrogação</span></button>`}
-              <button class="btn-mini" onclick="cumprirExigencia('${x.id}')" title="registra a exigência como cumprida">✔ cumprida</button>`};
+              <button class="btn-mini" onclick="cumprirExigencia('${x.id}')" title="registra a exigência como cumprida">✔ cumprida</button>
+              ${x.exigencia_prazo ? `<button class="btn-mini" onclick="editarExigencia('${x.id}')" title="Editar ou excluir a exigência">Editar</button>` : ""}`};
       if(igualA==="exig") tambem(l);
       linhas.push(l);
     }
@@ -1445,7 +1454,7 @@ function linhasDeDatas(cliId){
     // F236 · com a janela aberta: quem cuida (a bolinha), a tarefa num clique (pedir o relatório e protocolar até a véspera) e a
     // mensagem pronta ao cliente; o resumo não repete a data que o cartão já mostra
     const tfPr = janela && (D._andsFicha||[]).some(a=>a.caso_id===x.id && !a.excluir && String(a.texto||"").startsWith(`🩺 Pedir a prorrogação do benefício até ${fmt(fimJan)}`));
-    if(pe && (pe>hj || janela)) linhas.push({data:janela?fimJan:pe, ico:"🩺", ehPrazo:janela, natureza:janela?"fatal":"compromisso", casoId:x.id, cru:true, rotulo:"Pedir a prorrogação", curto:janela?"Pedir a prorrogação já":"Pedir a prorrogação", prorrogDe:x.id,
+    if(pe && (pe>hj || janela)) linhas.push({data:pe>hj || (pe===hj && !prorrogCoberta(x)) ? pe : fimJan,   /* F1548 · no dia em que a janela abre, o lembrete é de hoje, como no Meu Dia */ ico:"🩺", ehPrazo:janela, natureza:janela?"fatal":"compromisso", casoId:x.id, cru:true, rotulo:"Pedir a prorrogação", curto:janela?"Pedir a prorrogação já":"Pedir a prorrogação", prorrogDe:x.id,
       resumo:janela?`DCB ${fmtBarra(x.dcb).slice(0,5)}`:`de ${fmtBarra(pe).slice(0,5)} a ${fmtBarra(fimJan).slice(0,5)}`,
       avs: janela ? bolinha(D.colPorId.get(donosDoCaso(x)[0])) : "",
       rot:`<b>Pedir a prorrogação${janela?` já — até ${fmt(fimJan)}`:` a partir de ${fmt(pe)}`}</b>
@@ -1516,19 +1525,19 @@ function linhasDeDatas(cliId){
     const desp = x.prazo && ((x.ronda||{}).despacho||{}).prazo===x.prazo ? x.ronda.despacho : null;
     if(desp){
       const por = D.colPorId.get(desp.por);
-      linhas.push({data:x.prazo, ico:"↩", natureza:"lembrete", casoId:x.id, cru:true, rotulo:"Volta à fila", resumo:`concluído por hoje${por?` por ${por.nome.split(" ")[0]}`:""}`,
+      linhas.push({data:x.prazo, ico:"↩", natureza:"lembrete", casoId:x.id, cru:true, rotulo:"Volta à fila", resumo:`${noModelo("adiado", "concluído por hoje")}${por?` por ${por.nome.split(" ")[0]}`:""}`,
         rot:`<b>Volta à fila: ${tit}</b>
-                  <small class="qd-de">Concluído por hoje${por?` por ${esc(por.nome.split(" ")[0])}`:""} em ${fmt(String(desp.em||"").slice(0,10))}</small>`,
+                  <small class="qd-de">${noModelo("Adiado", "Concluído por hoje")}${por?` por ${esc(por.nome.split(" ")[0])}`:""} em ${fmt(String(desp.em||"").slice(0,10))}</small>`,
         edita:`onchange="qdMudarPrazo('${x.id}',this.value)"`});
     }
     // 02.11.2026 · o "Concluir em" do To Do fora do 🗓 Tarefas com Prazo é retorno, e não prazo fatal (prazoEhRetorno)
     else if(x.prazo && !igualA && prazoEhRetorno(x)){
       // F1230 · com tarefa aberta do caso nessa data, ou de hoje em diante, a data do To Do é a dela: uma linha só (tqCobreTodo)
       if(!tqCobreTodo(clienteAberto===cliId ? (D.tarefasFicha||[]).filter(t=>t.caso_id===x.id) : (D.tarefasPorCaso.get(x.id)||[]), x.prazo))
-      linhas.push({data:x.prazo, ico:"↩", natureza:"lembrete", casoId:x.id, cru:true, rotulo:"Prazo do Microsoft To Do", todo:prazoDoTodo(x),
+      linhas.push({data:x.prazo, ico:"↩", natureza:"lembrete", casoId:x.id, cru:true, rotulo:rotTodo(), todo:prazoDoTodo(x),
         resumo:og?cortaFrase(fraseDaData(og.texto, x.prazo), 70):"", andId:og?og.id:null,
-        rot:`<b>Prazo do Microsoft To Do: ${og ? esc(og.texto.slice(0,110))+(og.texto.length>110?"…":"") : tit}</b>
-                  <small class="qd-de">Data de voltar ao caso, o “Concluir em” do To Do${og?` · anotado por ${esc(og.quem)} em ${fmt(og.em)}`:""}</small>`,
+        rot:`<b>${rotTodo()}: ${og ? esc(og.texto.slice(0,110))+(og.texto.length>110?"…":"") : tit}</b>
+                  <small class="qd-de">Data de voltar ao caso${noModelo("", ", o “Concluir em” do To Do")}${og?` · anotado por ${esc(og.quem)} em ${fmt(og.em)}`:""}</small>`,
         clique:og?`onclick="qdIrParaAndamento('${x.id}','${og.id}')"`:"",
         edita:editaPzTodo(true, `onchange="qdMudarPrazo('${x.id}',this.value)"`)});
     }

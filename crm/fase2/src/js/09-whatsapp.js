@@ -129,8 +129,8 @@ function quemConversa(){
     const rel = document.getElementById("zq-rel").value || null;
     fecharCaixa();
     await mudarConversa(outro ? {contato_nome:nome, contato_relacao:rel}
-                              : {contato_nome:null, contato_relacao:null});
-    aviso(outro ? `Anotado: quem conversa é ${nome} ✔` : "Anotado: quem conversa é o próprio cliente ✔", false);
+                              : {contato_nome:null, contato_relacao:null},
+      outro ? `Anotado: quem conversa é ${nome}` : "Anotado: quem conversa é o próprio cliente");
   };
 }
 
@@ -143,8 +143,7 @@ function nomearConversa(){
     <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="zn-ok">Guardar</button></div>`);
   const i = document.getElementById("zn-nome"); i.focus();
   const ok = async () => { const nome = i.value.trim(); fecharCaixa();
-    await mudarConversa({contato_nome:nome||null});
-    aviso(nome ? `Nome do contato: ${nome} ✔` : "Nome do WhatsApp restaurado ✔", false); };
+    await mudarConversa({contato_nome:nome||null}, nome ? `Nome do contato: ${nome}` : "Nome do WhatsApp restaurado"); };
   document.getElementById("zn-ok").onclick = ok;
   i.onkeydown = e => { if(e.key==="Enter") ok(); };
 }
@@ -426,7 +425,8 @@ ${dz.sub}             <button class="zt-curto zt-cli${cli?"":" zt-cli-sem"}" onc
                ${fim||!pode?"":`<button class="zt-cel zt-trans" onclick="this.closest('details').open=false;transferirConversa()">Transferir</button>`}
                ${fim||pode||!deOutro?"":`<button class="zt-cel zt-trans" onclick="this.closest('details').open=false;pedirTransferencia()">Pedir<span class="sr-only"> transferência</span></button>`}
                ${pode?`<button class="zt-cel zt-fim" onclick="this.closest('details').open=false;${fim?"reabrirConversa()":"encerrarConversa()"}">${fim?"Reabrir":"Encerrar"}</button>`:""}
-               ${cli?`<button onclick="quemConversa()" title="dizer se quem escreve é o próprio cliente ou outra pessoa por ele">Identificar quem escreve</button>`:`<button onclick="vincularConversa()" title="Vincular a um cliente">Vincular<span class="sr-only"> a um cliente</span></button>
+               ${cli?`<button onclick="quemConversa()" title="dizer se quem escreve é o próprio cliente ou outra pessoa por ele">Identificar quem escreve</button>
+               <button onclick="this.closest('details').open=false;vincularConversa()" title="Trocar o cliente desta conversa ou desfazer o vínculo">Cliente<span class="sr-only"> da conversa: trocar ou desvincular</span></button>`:`<button onclick="vincularConversa()" title="Vincular a um cliente">Vincular<span class="sr-only"> a um cliente</span></button>
                <button onclick="this.closest('details').open=false;nomearConversa()" title="Alterar o nome do contato"><span aria-hidden="true">Renomear</span><span class="sr-only">Alterar o nome do contato</span></button>
                <button onclick="this.closest('details').open=false;contatoDaConversa()" title="Salvar este número como contato que não é cliente"><span aria-hidden="true">Contato</span><span class="sr-only">Salvar como contato que não é cliente</span></button>`}
                <button onclick="this.closest('details').open=false;verFavoritasZap()">Mensagens favoritas${zapMsgs.some(m=>m.favorita_em)?` (${zapMsgs.filter(m=>m.favorita_em).length})`:""}</button>
@@ -452,9 +452,9 @@ ${dz.sub}             <button class="zt-curto zt-cli${cli?"":" zt-cli-sem"}" onc
        ${faixaAguardaIndicar(c)}
        ${faixaConfAgendaZap(c)}
        ${alertaSemFicha(c, zapMsgs)}
-       ${c.sem_ia&&cfgApp("zap_ia_plantao")==="sim"?`<p class="zt-pergunta">A IA não responde esta conversa.
+       ${c.sem_ia&&!c.equipe&&cfgApp("zap_ia_plantao")==="sim"?`<p class="zt-pergunta">A IA não responde esta conversa.
           <button class="zl-link" onclick="mudarConversa({sem_ia:false})" title="Voltar a responder"><span aria-hidden="true">Retomar</span><span class="sr-only">Voltar a responder</span></button></p>`:""}
-       ${c.automatica?`<p class="zt-pergunta">Mensagem automática de outra empresa: a conversa fica fora da fila e o robô não responde.
+       ${c.equipe?`<p class="zt-pergunta">Conversa da equipe: recebe os avisos de tarefa, fica fora da fila e a IA não responde.</p>`:c.automatica?`<p class="zt-pergunta">Mensagem automática de outra empresa: a conversa fica fora da fila e o robô não responde.
           <button class="zl-link" onclick="naoEhAutomatica()" title="Não é automática"><span aria-hidden="true">Humana</span><span class="sr-only">Não é automática</span></button></p>`:""}
        ${nomeDiferente(c)?`<p class="zt-pergunta">No WhatsApp o contato se chama “${esc(c.nome_perfil)}”, e o cliente é ${esc(cli.nome)}.
           É outra pessoa que fala por ${civilDe(cli).sexo==="F"?"ela":"ele"}? <button class="zl-link" onclick="quemConversa()" title="Informar quem conversa"><span aria-hidden="true">Identificar</span><span class="sr-only">Informar quem conversa</span></button></p>`:""}
@@ -719,7 +719,7 @@ function zpItens(cliId){
   const pzs = _zpPrazos.map((x, i)=>({x, i})).filter(({x})=>{
     const q = x.casoId && _TQ.get(x.casoId); if(!q) return true;
     if(x.ico==="🗓") return false;
-    if(x.rotulo==="Prazo do Microsoft To Do" || x.rotulo==="Volta à fila") return !(D.casoPorId.get(x.casoId)||{}).todo_task_id && !q.abertas.some(r=>r.lembrar_em===x.data);
+    if(x.rotulo===rotTodo() || x.rotulo==="Volta à fila") return !(emTransicaoTodo() && (D.casoPorId.get(x.casoId)||{}).todo_task_id) && !q.abertas.some(r=>r.lembrar_em===x.data);
     return x.rotulo!=="Prazo fatal" || !q.abertas.some(r=>r.lembrar_em===x.data);
   });
   return tfs.filter(({r, casoId})=>r.natureza!=="todo" || !pzs.some(({x})=>x.casoId===casoId && x.data===r.lembrar_em && natDaLinha(x)==="fatal"))
@@ -731,7 +731,7 @@ function zpDetalhe({r, x, i, casoId}, cliId){
   if(!x) return `<div class="zp-pzd">${anHtml("zpz-"+r.id, ()=>(_zpLin.get(casoId)||{}).r || [], {casos:[casoId], tarefa:String(r.id)})}</div>`;
   const d = deOndeDaLinha(x);
   return `<div class="zp-pzd"><div class="anots"><div class="an-txt">${esc(d.tit || r.desc)}</div>${d.txt ? `<div class="an-m">${esc(d.txt)}</div>` : ""}
-    <div class="an-m">Atribuída a: ${r.quem.map(id=>anAv(id, "an-avm")).join("") || "ninguém"}</div></div>
+    <div class="an-m">Atribuído a: ${r.quem.map(id=>anAv(id, "an-avm")).join("") || "ninguém"}</div></div>
     <button type="button" class="btn-mini" onclick="prazoComZap('${cliId}',${i})" title="Abrir o prazo na ficha, com o WhatsApp ao lado">Abrir</button></div>`;
 }
 function zpPrazosPintar(cliId){
@@ -1426,7 +1426,8 @@ async function renderSugestoesDia(){
           <button type="button" class="btn-mini" data-ac="ia-descartar">Descartar</button></div></div>`).join("") : ""}
     ${secaoColab(colab)}`;
   meio.onchange = async ev=>{ const k = ev.target.dataset && ev.target.dataset.cfg; if(!k) return;
-    try{ await guardarCfgApp(k, ev.target.checked ? "sim" : "nao"); aviso("Gravado"); }catch(e){ ev.target.checked = !ev.target.checked; aviso(msgErro(e)); } };
+    const el = ev.target, v = el.checked;
+    if(!await cfgGrava(async x=>{ await guardarCfgApp(k, x ? "sim" : "nao"); el.checked = x; }, v, !v, "Configuração guardada")) el.checked = !v; };
   const enviar = async (s, txt) => {
     await api(`/rest/v1/zap_mensagens`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({conversa_id:s.conversa_id, direcao:"saida", autor_id:eu.id, texto:txt, status:"fila"})});

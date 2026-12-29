@@ -6,7 +6,7 @@ function acoesDoCaso(k){
           title="pedido → recurso → judicial é uma sequência só: incorpora outro caso a este, com todo o histórico">⇄ fundir</button>`:""}
     ${k.fase!=="encerrado" && !ehPreCaso(k)
       ?`<button class="btn-mini" onclick="naoEhCaso('${k.id}')"
-          title="cliente em negociação, ainda sem processo? Isto NÃO é caso: ele volta a pré-caso na lista 🙋 Escritório, com anotações, documentos e agenda — a tarefa no To Do não muda">↩ não é caso</button>`:""}
+          title="cliente em negociação, ainda sem processo? Isto NÃO é caso: ele volta a pré-caso na lista 🙋 Escritório, com anotações, documentos e agenda${noModelo("", " — a tarefa no To Do não muda")}">↩ não é caso</button>`:""}
     ${k.fase==="encerrado"
     ? (co=>`<span class="chip fase" title="quem encerrou e quando">✔ encerrado${
         co?` por ${esc(co.nome.split(" ")[0])}`:""}${
@@ -51,26 +51,23 @@ function editarFato(casoId, campo, pref){
     if(f.tipo==="especie" && novo) novo = novo.toUpperCase().replace(/^(\d)/,"B$1");
     if(novo === (k[campo]||null)) return abrirFicha(clienteAberto);
     const corpo = {[campo]: novo};
-    k[campo] = novo;
     // espécie definida arrasta o benefício junto quando ele está vazio ou é
     // o genérico da mesma família — o nome do caso conta a mesma história
     // que o campo (gravado, vale também para a busca e para o To Do)
-    if(campo==="especie"){ corpo.subespecie = null; k.subespecie = null; }
+    if(campo==="especie"){ corpo.subespecie = null; }
     if(campo==="especie" && novo){
       const esp = nomeDaEspecie(novo);
       if(esp && beneficioGenerico(k, esp)){
-        corpo.beneficio = esp; k.beneficio = esp;
+        corpo.beneficio = esp;
       }
     }
     // DCB nova rearma o alarme e sugere a data de prorrogação (15 dias antes)
     if(campo==="dcb"){
-      k.dcb_prorrogacao_pedida = false; corpo.dcb_prorrogacao_pedida = false;
-      k.dcb_prorrogar_em = novo ? diaDoLembreteDcb(novo) : null;
-      corpo.dcb_prorrogar_em = k.dcb_prorrogar_em;
+      corpo.dcb_prorrogacao_pedida = false;
+      corpo.dcb_prorrogar_em = novo ? diaDoLembreteDcb(novo) : null;
     }
-    await patchCaso(casoId, corpo);
-    aviso(novo?`${FATOS[campo].rot} guardado ✔`:`${FATOS[campo].rot} apagado`, false);
-    abrirFicha(clienteAberto);
+    // F1551 · pelo casoGravar: Desfazer, Histórico e, sem gravação, o valor anterior de volta à tela
+    if(!await casoGravar(k, corpo, `${FATOS[campo].rot} ${novo ? "guardado" : "apagado"}`)) repintarFicha();
   };
   inp.onblur = guardar;
   if(inp.tagName==="SELECT") inp.onchange = guardar;
@@ -93,8 +90,7 @@ async function guardarProtocolo(casoId){
   if(!v) return;
   const cp = corpoProtocolos(k, [v]);
   if(!cp) return aviso("Este protocolo já está no caso", false);
-  await patchCaso(casoId, cp); Object.assign(k, cp);
-  aviso("Protocolo guardado ✔", false); abrirFicha(clienteAberto);
+  await casoGravar(k, cp, "Protocolo guardado");
 }
 
 function composerCaso(k){
@@ -212,20 +208,20 @@ function composerCaso(k){
         <input type="date" class="tf-data" id="tf-data" style="display:none" onchange="tfDia(this.value,this)">
         <button class="esc-pill btn-rap tf-dt" data-tfd="sem" onclick="tfDia('sem',this)" title="anotar sem data de retorno">sem data</button>`;
   // F1391 · o campo é o do painel lateral (Paulo, 21.12.2026): Anotar ao lado, + Tarefa com Quem faz e Quando; o que só o caso tem fica no Mais
-  const pa = v10 && pclPa(k, _escPa), tf = v10 && pclGrava() && pa.modo==="tf";
+  const pa = v10 && pclPa(k, _escPa), tf = v10 && pclGrava() && pa.modo==="tf", tfM = v10 && modeloTf();
   const escrever = v10
     ? `${encerrado ? "" : sugAnotBox(k)}<div class="escrever esc-v12 pa-sec${tf ? " modo-tf esc-aberto escrevendo" : ""}">
       ${anEscrever("Escrever no caso", `id="and-texto"`, `onclick="novoAndamento('${k.id}')"`, "", encerrado ? "" : botaoGravarCaso(k))}
-      ${!pclGrava() ? "" : pclPaOp(pa, `<button type="button" class="esp-it esc-mais-bt" aria-expanded="false" aria-controls="tf-box" onclick="escMais()" title="Tipo, prazo fatal, outra providência, retorno em aberto, anexo, Sem resposta e Pedir ao cliente">Mais</button>`)}
+      ${!pclGrava() ? "" : pclPaOp(pa, `<button type="button" class="esp-it esc-mais-bt" aria-expanded="false" aria-controls="tf-box" onclick="escMais()" title="${tfM ? "Tipo, repetir, revisão, anexo" : "Tipo, prazo fatal, outra providência, retorno em aberto, anexo"}, Sem resposta e Pedir ao cliente">Mais</button>`)}
       <div class="esc-barra" id="tf-box">
-        <div class="esc-linha esc-tgs">${chips}<span class="esc-sep" aria-hidden="true"></span><button type="button" class="esc-tg" onclick="provNova()" title="outra providência da mesma anotação, com data própria">+ Providência</button>${prazoTg}${ferr}<button class="esc-ic esc-mais-ic" aria-expanded="false" onclick="const l=this.parentNode;l.classList.toggle('ics');this.setAttribute('aria-expanded',l.classList.contains('ics'))" title="Mais: anexar, mencionar, documentos">⋯<span class="sr-only"> mais</span></button></div>
+        <div class="esc-linha esc-tgs">${chips}<span class="esc-sep" aria-hidden="true"></span><button type="button" class="esc-tg" onclick="provNova()" title="outra providência da mesma anotação, com data própria"${tfM ? " hidden" : ""}>+ Providência</button>${tfM ? "" : prazoTg}${ferr}<button class="esc-ic esc-mais-ic" aria-expanded="false" onclick="const l=this.parentNode;l.classList.toggle('ics');this.setAttribute('aria-expanded',l.classList.contains('ics'))" title="Mais: anexar, mencionar, documentos">⋯<span class="sr-only"> mais</span></button></div>
         <div class="esc-pnl esc-pnl-tf" id="esc-pnl-tf">
-          ${encerrado ? "" : linhaPassoHtml(k)}<span class="rotulo-rap">Atribuir a</span><span class="esc-pes">${pessoas}</span>
-          <span class="rotulo-rap esc-quando">Próximo passo</span><span class="esc-pes">${quando}</span>
-          <details class="esc-rep"><summary class="esc-pill" title="repetir a tarefa e indicar quem revisa">⋯<span class="sr-only"> repetir e revisão</span></summary><span class="esc-pes"><span class="rotulo-rap">Repetir</span><select id="tf-rep" class="tf-rev tf-rep" title="a tarefa renasce sozinha ao ser concluída">${REPETIR_OPC.map(([c,r])=>`<option value="${c}">${r}</option>`).join("")}</select>
+          ${/* F1557 · a pessoa, a data e o prazo fatal ficam sob o campo; aqui, apenas repetir e revisão da tarefa nova */tfM ? "" : `${encerrado ? "" : linhaPassoHtml(k)}<span class="rotulo-rap">Atribuído a</span><span class="esc-pes">${pessoas}</span>
+          <span class="rotulo-rap esc-quando">Concluir em</span><span class="esc-pes">${quando}</span>`}
+          <details class="esc-rep"${tfM ? " open" : ""}><summary${tfM ? " hidden" : ""} class="esc-pill" title="repetir a tarefa e indicar quem revisa">⋯<span class="sr-only"> repetir e revisão</span></summary><span class="esc-pes"><span class="rotulo-rap">Repetir</span><select id="tf-rep" class="tf-rev tf-rep" title="a tarefa renasce sozinha ao ser concluída">${REPETIR_OPC.map(([c,r])=>`<option value="${c}">${r}</option>`).join("")}</select>
           <label class="tf-rep-apos" title="conta da conclusão, e não da data da tarefa"><input type="checkbox" id="tf-rep-apos"> depois de concluir</label><span class="rotulo-rap">Revisa</span>${seletorRevisor("tf-rev")}</span></details></div>
         <div id="esc-provs" class="esc-provs"></div>
-        ${listaDe(k)!=="🗓 Tarefas com Prazo" ? painelPrazoEscrever(k) : ""}
+        ${listaDe(k)!=="🗓 Tarefas com Prazo" && !tfM ? painelPrazoEscrever(k) : ""}
         <div class="tipo-fila" id="tipo-fila">${umClique}${sugBt}</div>
       </div>
       <div id="and-prazo-chip"></div>
@@ -1334,8 +1330,7 @@ const POPS_ANOTACAO = {
       {id:"quem", rot:"Quem vai cumprir", tipo:"equipe"}],
     texto:v=>`[EXIGÊNCIA] O que o INSS exigiu: ${v.oque}\nPrazo para cumprir: ${fmtBarra(v.prazo)}\nDocumento que falta: ${v.doc||"—"}\nQuem vai cumprir: ${v.quem||"—"}`,
     // a exigência é PRAZO do caso: entra nos quadros vermelhos e na lista ⚠
-    efeito:async(k,v)=>{ k.exigencia_prazo=v.prazo; k.exigencia_descricao=v.oque;
-      await patchCaso(k.id,{exigencia_prazo:v.prazo, exigencia_descricao:v.oque});
+    efeito:async(k,v)=>{ const m = {exigencia_prazo:v.prazo, exigencia_descricao:v.oque}; await patchCaso(k.id, m); Object.assign(k, m);
       await marcarEtapa(k.id, "em exigência"); }},
   pericia:{rot:"Perícia", cor:"per", campos:[
       {id:"tipo", rot:"Tipo", tipo:"select", opts:["Perícia médica","Avaliação social","Perícia judicial","Audiência"]},
@@ -1351,7 +1346,7 @@ const POPS_ANOTACAO = {
       {id:"der", rot:"DER", tipo:"date"}],
     // "Protocolo … 1234567890" é o que o Registrar guarda na ficha (linha do caso)
     texto:v=>`[PROTOCOLO] Número: ${soDig(v.num)}\nO que foi protocolado: ${v.oque||"—"}\nDER: ${v.der?fmtBarra(v.der):"—"}`,
-    efeito:async(k,v)=>{ if(v.der && !k.der){ k.der=v.der; await patchCaso(k.id,{der:v.der}); }
+    efeito:async(k,v)=>{ if(v.der && !k.der){ await patchCaso(k.id,{der:v.der}); k.der=v.der; }
       // F220 · protocolado o requerimento, o caso sai do Escritório e vai ao INSS
       if(k.fase==="escritorio") await andarEtapa(k.id, "🌻 INSS", `requerimento protocolado${v.der?` em ${fmtBarra(v.der)}`:""}`, "requerimento protocolado");
       else if(k.fase==="inss" && !k.etapa) await marcarEtapa(k.id, "requerimento protocolado"); }},
@@ -1367,7 +1362,7 @@ const POPS_ANOTACAO = {
     efeito:async(k,v)=>{
       const campo = v.onde==="CRPS" ? {"Recurso Ordinário":"ro_protocolado_em","Recurso Especial":"re_protocolado_em","Embargos de Declaração":"ed_protocolado_em"}[v.qual]
         : (v.onde==="Judicial" && v.qual==="Petição Inicial" && !k.ajuizado_em) ? "ajuizado_em" : null;
-      if(campo){ k[campo]=v.data; await patchCaso(k.id,{[campo]:v.data}); }
+      if(campo){ await patchCaso(k.id,{[campo]:v.data}); k[campo]=v.data; }
       // F117 · protocolou, o caso anda de etapa sozinho (com desfazer)
       if(v.onde==="CRPS")
         await andarEtapa(k.id, "🖥 Conselho de Recursos", `${v.qual} protocolado em ${fmtBarra(v.data)}`, "recurso protocolado");

@@ -4,123 +4,85 @@ ADITIVO: nao mexe nas fichas ja publicadas das outras listas (INSS, Judicial,
 Conselho de Recursos, Tarefas com Prazo). Apenas acrescenta/atualiza os
 clientes cuja tarefa esta na lista Escritorio.
 
+F1561 · a origem é o CRM (portal_common.coletar_crm), e não mais o To Do.
+
 Privacidade: a lista Escritorio tem anotacoes internas sensiveis (senhas
 gov.br nos checklists, dados medicos, estrategia). Por isso a ficha publica
 do cliente recebe SOMENTE um status limpo inferido do conteudo — nunca o
 corpo da tarefa, o checklist ou trechos das anotacoes.
 
 Login: a chave do arquivo (data/<hash>.json) eh derivada de CPF+DN exatamente
-como o app.js faz (PBKDF2-SHA256 200k + SHA-256, 16 bytes). A DN do cliente
-quase nunca esta no checklist do Escritorio, entao eh recuperada de um indice
-global montado a partir de TODAS as listas do To Do.
+como o app.js faz (PBKDF2-SHA256 200k + SHA-256, 16 bytes).
 
-Requer graph_tokens.json valido (rode graph_devflow.py / graph_refresh.py).
+Rode sempre depois do build_portal_listas.py, que deixa sem processo a ficha do
+caso que voltou ao Escritório. Ficha de quem não tem uma só nasce com
+ESCRITORIO_NOVAS=true. Com --conferir, conta sem gravar.
 """
-import re, json, datetime
-from graph_client import list_lists, list_tasks, _req
-from portal_common import (gravar_json, DATA_DIR, dn_from_items, cpf_from_task, split_blocks,
-                           derivar, ler_ficha, gravar_ficha, etapas_do_crm, frase_da_etapa)
+import json, datetime, os, re
+from portal_common import (gravar_json, DATA_DIR, coletar_crm, split_blocks,
+                           derivar, ler_ficha, gravar_ficha, frase_da_etapa,
+                           prioridade_do_caso, so_conferir)
+from build_portal_listas import _RESTO, _oracoes, anotacao, proximo_evento
 
 LISTA_ESCRITORIO = "🙋 Escritório"
 
 
-# Frases que indicam, SEM ambiguidade, uma pendência ABERTA do lado do cliente.
-# Propositalmente específicas (exigem "cliente"/"documento"/"falta"): evita os
-# falsos positivos do match solto antigo ('trazer ', 'procuração', e 'trouxe' —
-# que significa o OPOSTO, o cliente já trouxe).
-_AGUARDA_CLIENTE = (
-    "aguardando documento", "aguardando o cliente", "aguardando a cliente",
-    "aguardando providência do cliente", "aguardando providencia do cliente",
-    "cliente vai trazer", "cliente irá trazer", "cliente ira trazer",
-    "cliente vai enviar", "cliente irá enviar", "cliente ira enviar",
-    "cliente precisa trazer", "cliente precisa enviar", "cliente vai providenciar",
-    "precisa trazer o", "falta o cliente", "falta a cliente", "falta documento",
-    "falta o documento", "faltam documentos", "falta o comprovante",
-    "pendente com o cliente", "pendência do cliente", "pendencia do cliente",
-    "aguardando o cliente trazer", "cliente ficou de trazer", "ficou de trazer",
-    "trazer o comprovante", "enviar o documento", "passar para buscar",
-)
-# Frases que indicam trabalho EM ANDAMENTO no escritório (petição em elaboração,
-# pronta, a protocolar/distribuir) — não é culpa/pendência do cliente.
-_ELABORACAO = (
-    "montar a inicial", "fazer a inicial", "redigir", "minutar", "minuta",
-    "elaborar a", "petição inicial", "peticao inicial", "inicial pronta",
-    "inicial concluíd", "inicial concluido", "pronto para distribuir",
-    "pronta para distribuir", "pronto para protocolar", "pronta para protocolar",
-    "para distribuir", "distribuir a", "distribuída", "distribuida",
-    "aguardando assinatura", "revisão/assinatura", "revisão e assinatura",
-    "assinatura do", "deixar pronto", "deixa pronto", "em elaboração",
-)
+# F1561 · como na linha do tempo, a situação só sai da nota conhecida por inteiro. O trecho solto
+# imputava ao cliente pendência já cumprida, de terceiro ou apenas a verificar ("ficou de trazer e já
+# trouxe", "aguardando documentos do sindicato", "verificar se falta documento").
+_COISA = r"(?:(?:o|a|os|as|com|e|de|do|da) |documentos?|relatorios?|laudos?|exames?|comprovantes?|endereco|residencia|medicos?|rg|cpf|ctps|cnis|ppp|carteira|trabalho|procuracao|assinad[oa]s?| )+"
+_AGUARDA_CLIENTE = re.compile(
+    rf"aguardando (?:os )?documentos? d[oa] cliente|aguardando (?:o |a )?cliente(?: (?:trazer|enviar|providenciar|retornar) {_COISA})?|"
+    rf"(?:o |a )?cliente (?:vai|ira|precisa|ficou de) (?:trazer|enviar|providenciar) {_COISA}|falta(?:m)? (?:o |os )?documentos? d[oa] cliente")
+_ELABORACAO = re.compile(
+    r"(?:montar|fazer|redigir|minutar|elaborar|preparar) (?:a )?(?:peticao )?inicial|"
+    r"(?:peticao )?inicial (?:pronta|concluida|em elaboracao)(?: para (?:distribuir|protocolar))?")
+_RESTO_ELABORACAO = re.compile(r"pront[oa] para (?:distribuir|protocolar)|falta (?:so |somente |apenas )?(?:a )?revisao/assinatura(?: do paulo)?")
 
 
-def _texto_recente(body):
-    """Decide o status pela nota MAIS RECENTE (estado atual do caso), não pelo
-    histórico inteiro — assim notas antigas de 'cliente vai trazer X' não
-    contaminam um caso que já avançou."""
-    blocks = split_blocks(body)
-    if blocks:
-        topo = blocks[0][0]                      # data mais recente
-        return " \n ".join(t for d, t in blocks if d == topo).lower()
-    return (body or "").lower()
+def _situacao(nota):
+    primeira, *resto = _oracoes(nota[:400])
+    if "?" not in nota and all(_RESTO.fullmatch(x) or _RESTO_ELABORACAO.fullmatch(x) for x in resto):
+        if _AGUARDA_CLIENTE.fullmatch(primeira):
+            return "Aguardando documento/providência do cliente"
+        if _ELABORACAO.fullmatch(primeira):
+            return "Em elaboração de petição pelo escritório"
+    return "Em análise pelo escritório"
 
 
 def infer_status(body):
-    b = _texto_recente(body)
-    if any(x in b for x in _AGUARDA_CLIENTE):
-        return "Aguardando documento/providência do cliente"
-    if any(x in b for x in _ELABORACAO):
-        return "Em elaboração de petição pelo escritório"
-    return "Em análise pelo escritório"
-
+    """A situação pelas notas do dia mais recente. Se elas divergem (o To Do grava todas com a mesma
+    hora), a neutra."""
+    blocos = split_blocks(body)
+    ditas = {_situacao(anotacao(t)) for d, t in blocos if d == blocos[0][0]}
+    return ditas.pop() if len(ditas) == 1 else "Em análise pelo escritório"
 
 
 def main():
     meta = json.loads((DATA_DIR / "_meta.json").read_text(encoding="utf-8"))
     salt, iters = meta["salt"], meta["iter"]
 
-    lists = list_lists()
-    nome_por_id = {l["id"]: l["displayName"] for l in lists}
-    id_escritorio = next(i for i, n in nome_por_id.items() if n == LISTA_ESCRITORIO)
-
-    # 1) indice global CPF -> DN (varre todas as listas)
-    cpf2dn = {}
-    esc_tasks = []
-    for l in lists:
-        for t in list_tasks(l["id"]):
-            if t.get("status") == "completed":
-                continue
-            items = _req("GET", f"/me/todo/lists/{l['id']}/tasks/{t['id']}/checklistItems").get("value", [])
-            cpf = cpf_from_task(t.get("title", ""), items)
-            dn = dn_from_items(items)
-            if cpf and dn and cpf not in cpf2dn:
-                cpf2dn[cpf] = dn
-            if l["id"] == id_escritorio and cpf:
-                esc_tasks.append({
-                    "cpf": cpf,
-                    "nome": re.sub(r"\s*#.*$", "", t.get("title", "")).strip(),
-                    "body": t.get("body", {}).get("content", "") or "",
-                })
-
-    # 2) dedupe por CPF (primeira tarefa = mais recente no topo da lista)
+    conferir, criar = so_conferir(), os.environ.get("ESCRITORIO_NOVAS") == "true"
+    cpf2dn, casos = coletar_crm()
     by_cpf = {}
-    for e in esc_tasks:
-        if e["cpf"] in cpf2dn:
+    for e in sorted(casos, key=prioridade_do_caso):
+        if e["lista"] == LISTA_ESCRITORIO and e["cpf"] in cpf2dn:
             by_cpf.setdefault(e["cpf"], e)
 
     agora = datetime.datetime.now().strftime("%d/%m/%Y às %H:%M")
-    etapas = etapas_do_crm()      # F120 · o que o escritório declarou no CRM
-    gerados = 0
+    gerados = novas = com_escritorio_novo = mudou = 0
     for cpf, e in by_cpf.items():
         dn = cpf2dn[cpf]
         loc = infer_status(e["body"])
+        etapa = frase_da_etapa((e.get("crm") or {}).get("etapa"))     # F120 · o que o escritório declarou no CRM
         esc_proc = {
             "lista": LISTA_ESCRITORIO,
             "localizacao": loc,
             "titulo_tarefa": e["nome"],
             # F120 · a etapa declarada no CRM fala mais que a frase fixa
-            "status": frase_da_etapa(etapas.get((cpf, LISTA_ESCRITORIO))) or "Em atendimento pelo escritório",
-            "etapa": frase_da_etapa(etapas.get((cpf, LISTA_ESCRITORIO))) or None,
-            "proximo_evento": None,
+            "status": etapa or "Em atendimento pelo escritório",
+            "etapa": etapa or None,
+            "proximo_evento": proximo_evento(e["pericia"]),
             "timeline": [],
             "notas_publicas": [],
             "links_externos": [{
@@ -135,14 +97,14 @@ def main():
         try:
             d0 = ler_ficha(path, chave, h) or {}
         except ValueError as err:
-            print(f"   ! {e['nome']}: {err} (NAO regravada)")
+            print(f"   ! {err} (NAO regravada)")
             continue      # regravar por cima apagaria os processos das outras listas
         existentes = d0.get("processos", [])
         nome_existente = d0.get("nome")
 
         # MERGE não-destrutivo: preserva todos os processos de outras listas e os
-        # processos Escritório CURADOS; para o Escritório auto, só atualiza a
-        # localizacao (estado inferido), mantendo o resto do registro.
+        # processos Escritório CURADOS; para o Escritório auto, atualiza a
+        # localizacao, a situacao e a etapa, mantendo o resto do registro.
         processos, achou = [], False
         for p in existentes:
             if p.get("lista") == LISTA_ESCRITORIO:
@@ -150,7 +112,8 @@ def main():
                 if p.get("origem") == "curado":
                     processos.append(p)            # curado à mão: não toca
                 else:
-                    p["localizacao"] = loc
+                    mudou += any(p.get(c) != esc_proc[c] for c in ("localizacao", "status"))
+                    p.update({c: esc_proc[c] for c in ("localizacao", "status", "etapa", "proximo_evento")})
                     p.setdefault("origem", "auto")
                     processos.append(p)
             else:
@@ -158,21 +121,29 @@ def main():
         if not achou:
             processos.append(esc_proc)
 
+        novas += not d0
+        if not (d0 or criar or conferir):
+            continue
+        com_escritorio_novo += bool(d0) and not achou
         ficha = {
             "nome": nome_existente or e["nome"],
             "atualizado_em": agora,
             "processos": processos,
         }
-        gravar_ficha(path, ficha, chave, h)
+        if not conferir:
+            gravar_ficha(path, ficha, chave, h)
         gerados += 1
 
     # 3) atualiza _meta.json
     total = len([p for p in DATA_DIR.glob("*.json") if p.name != "_meta.json"])
     meta["total_clientes"] = total
     meta["atualizado_em"] = datetime.datetime.now().strftime("%d/%m/%Y %H:%M")
-    gravar_json(DATA_DIR / "_meta.json", meta)
+    if not conferir:
+        gravar_json(DATA_DIR / "_meta.json", meta)
 
-    print(f"Escritorio: {gerados} fichas gravadas. Total no portal: {total}.")
+    print(f"Escritorio: {gerados} fichas {'conferidas, nada foi gravado' if conferir else 'gravadas'}. Total no portal: {total}.")
+    # na conferência, a ficha que o gerador das listas criaria também conta aqui como nova
+    print(f"Escritorio: {novas} fichas novas{'' if criar or conferir else ' (não criadas)'}, {com_escritorio_novo} passam a ter o Escritório, {mudou} com situação diferente.")
 
 
 if __name__ == "__main__":

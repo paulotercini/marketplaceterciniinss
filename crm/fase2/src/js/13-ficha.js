@@ -10,16 +10,9 @@ async function novaRotina(){
     const [r]=await api(`/rest/v1/rotinas`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify(corpo)});
     if(r) (D.rotinas=D.rotinas||[]).push(r);
-  }catch(e){ return aviso("Rode o schema.sql mais novo no Supabase para usar a rotina"); }
+  }catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   aviso("🔁 Rotina criada — aparece no Meu Dia no dia programado");
   montarSidebar(); render();
-}
-async function apagarRotina(id){
-  if(!await confirmar("Tirar esta tarefa da rotina?")) return;
-  await api(`/rest/v1/rotinas?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({ativo:false})});
-  D.rotinas=(D.rotinas||[]).filter(r=>r.id!==id);
-  aviso("Rotina removida"); montarSidebar(); render();
 }
 
 // ── qual processo? ────────────────────────────────────────────────────────
@@ -58,7 +51,7 @@ function cartaoEscolha(cliId, k, i, meu, destaque, nb){
   const volta = k.prazo && ((k.ronda||{}).despacho||{}).prazo===k.prazo;
   const venc = k.prazo && k.prazo<hj;
   const selo = !k.prazo ? "" : volta || prazoEhRetorno(k)
-    ? `<span class="esc-prz fila">${volta ? "volta à fila" : "prazo do Microsoft To Do"} ${fmtBarra(k.prazo)}${venc?(volta?" · vencida":" · vencido"):""}</span>`
+    ? `<span class="esc-prz fila">${volta ? "volta à fila" : rotTodo().replace(/^./, x=>x.toLowerCase())} ${fmtBarra(k.prazo)}${venc?(volta?" · vencida":" · vencido"):""}</span>`
     : `<span class="esc-prz fatal${venc?" venc":""}" title="${esc(k.lembrar_motivo||"")}">prazo ${fmtBarra(k.prazo)}${venc?" · vencido":""}</span>`;
   const a = (D._andsFicha||[]).filter(x=>x.caso_id===k.id).sort((x,y)=>String(y.criado_em).localeCompare(String(x.criado_em)))[0];
   const quemAnd = a && (a.autor_id ? ((D.colPorId.get(a.autor_id)||{}).nome||"").split(" ")[0]
@@ -296,7 +289,7 @@ async function adotarDossie(cliId, cpf){
 // F1482 · a ficha traz as tarefas frescas dos casos do cliente e as listas (Meu Dia) adotam as mesmas: a baixa dada em outro
 // aparelho saía do painel e a linha continuava no Meu Dia (Paulo, 25.12, feriado sem tempo real). O filtro é o da carga inicial
 function adotarTarefasDaFicha(ids, ts){
-  for(const id of ids.split(",")) D.tarefasPorCaso.set(id, ts.filter(t=>t.caso_id===id && !t.concluida_em && !t.titulo && !t.todo_task_id));
+  for(const id of ids.split(",")) D.tarefasPorCaso.set(id, tfsDaLista(ts).filter(t=>t.caso_id===id && !t.concluida_em));
 }
 function buscarFicha(cliId, ids){
   const adot = adotarDossie(cliId, (D.cliPorId.get(cliId)||{}).cpf).catch(()=>0);
@@ -384,7 +377,7 @@ function preCarregarFicha(cliId){
   // não guarda mais que 6: quem passa o mouse pela lista inteira não enche a memória
   if(preFicha.size>6) preFicha.delete(preFicha.keys().next().value);
 }
-async function abrirFicha(cliId){
+async function abrirFicha(cliId, casoId){   // F1549 · casoId: quem acabou de agir em um caso volta a ele, sem a pergunta "em qual caso?"
   if(_pcli) fecharPainelCli();   // F685 · ficha e painel lateral não ficam abertos juntos
   // F262 · a conversa ao lado acompanha a ficha nas abas (INSS, Conselho, Judicial); trocar de CLIENTE fecha a do anterior
   if(painelZapCli && painelZapCli!==cliId) fecharPainelPrazo();
@@ -392,7 +385,7 @@ async function abrirFicha(cliId){
   if(!c) return aviso("Cliente ainda carregando — tente de novo em instantes");
   const trocouCliente = clienteAberto !== cliId;
   if(trocouCliente){
-    casoSel = "__auto__"; celCasoG = false; celVolta = "";   // F1477
+    casoSel = casoId || "__auto__"; celCasoG = false; celVolta = "";   // F1477
     mesaAberta.clear(); // F55 · ficha nova, mesa arrumada de novo
     // cliente novo: abre no 1º caso ativo — mas quem ainda não tem caso está
     // EM ATENDIMENTO, e a aba Casos abriria vazia; para esse, o começo é o
@@ -795,10 +788,10 @@ function pintarFicha(){
       <datalist id="lista-beneficios-nk">${D.docs.map(d=>`<option value="${esc(d.beneficio)}">`).join("")}</datalist>
       <select id="nk-fase">${["escritorio","inss","conselho","judicial","aposentadoria_futura","outro"]
         .map(f=>`<option value="${f}">${NOME_FASE[f]}</option>`).join("")}</select>
-      <input type="date" id="nk-prazo" title="Lembrar em (opcional)">
+      <input type="date" id="nk-prazo" title="Concluir em (opcional)" aria-label="Concluir em (opcional)">
       <button onclick="novoCaso('${c.id}')" title="Criar caso">Criar<span class="sr-only"> caso</span></button>
     </div>
-    <p class="meio-sub">O caso nasce aqui e a sincronização cria a tarefa correspondente no To Do, na lista da fase.</p>
+    <p class="meio-sub">${noModelo("O caso nasce na lista da fase.", "O caso nasce aqui e a sincronização cria a tarefa correspondente no To Do, na lista da fase.")}</p>
   </div>
 
 
@@ -883,7 +876,7 @@ function pintarFicha(){
       // F247 · os botões de um clique do campo fechado não abrem o campo: abrir empurrava o botão antes do clique
       // F1390 · no celular o campo abre depois do toque terminar: aberto antes, o toque caía no botão do pé (Pedir) que surgia sob o dedo
       const abrirNoToque = ()=>{ celular() ? setTimeout(abrirEsc) : abrirEsc(); };
-      const abrirSeNaoUmClique = e=>{ if(!(e.target.closest && e.target.closest(".tipo-sr,.tipo-pc,.esc-reg,.esc-grav"))) abrirNoToque(); };
+      const abrirSeNaoUmClique = e=>{ if(!(e.target.closest && e.target.closest(".tipo-sr,.tipo-pc,.esc-reg,.esc-grav,#exig-box,#preenche-box,#lembrar-box"))) abrirNoToque(); };
       cxEsc.addEventListener("mousedown", abrirSeNaoUmClique);
       campoAnd.addEventListener("focus", abrirNoToque);
       // 150ms: tempo de o clique terminar (mouseup + click) antes de decidir
@@ -910,6 +903,7 @@ function pintarFicha(){
         campoAnd.value=rasc;
         if(cxEsc) cxEsc.classList.add("esc-aberto","escrevendo");   // com texto, as ferramentas ficam à mão
         pintarPrazoDoTexto(kAtual); pintarSugestoes(kAtual);
+        if(modeloTf() && cxEsc) tmPintar(cxEsc);   // F1557 · a frase e a sugestão de data do texto que voltou
       }
       verDescartar(); crescer();
     }
@@ -924,7 +918,7 @@ function pintarFicha(){
     const lista=(LISTAS_MOVER.find(([,f])=>f===s.value)||[])[0];
     k.fase=s.value; if(lista) k.mover_para=lista;
     await patchCaso(k.id, {fase:k.fase, ...(lista?{mover_para:lista}:{})});
-    aviso(lista?`Movido para ${lista} — o To Do acompanha na próxima sincronização`:"Fase atualizada");
+    aviso(lista?`Movido para ${lista}${noModelo("", " — o To Do acompanha na próxima sincronização")}`:"Fase atualizada");
     montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto);
   });
   document.querySelectorAll("[data-resultado]").forEach(s=>s.onchange=async()=>{
@@ -937,9 +931,7 @@ function pintarFicha(){
     } else aviso("Resultado registrado");
   });
   document.querySelectorAll("[data-prazo]").forEach(i=>i.onchange=async()=>{
-    const k=D.casoPorId.get(i.dataset.prazo); histCaso(k, {prazo:i.value||null}); k.prazo=i.value||null;
-    await patchCaso(k.id, {prazo:k.prazo});
-    aviso("Data de lembrar atualizada 🗓"); montarSidebar();
+    await casoGravar(D.casoPorId.get(i.dataset.prazo), {prazo:i.value||null}, "Data de lembrar atualizada");   // F1549 · com Desfazer
   });
   document.querySelectorAll("[data-eq]").forEach(ch=>ch.onclick=async()=>{
     const colId=ch.dataset.eq, casosAtivos=ks.filter(k=>k.fase!=="encerrado");

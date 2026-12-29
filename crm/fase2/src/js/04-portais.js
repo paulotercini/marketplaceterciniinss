@@ -281,6 +281,7 @@ function dashboardPe(k, ands){
   // F499 · só o processo ativo; no Pagamento, o judicial que gerou a RPV (pedido do Paulo, 10.11.2026)
   if(!and && fase==="pagamento") and = dbAndGrupos(k, ands, "judicial", false);
   // F1104 · apenas os cartões ativos; a linha "Sem recurso" / "Não ajuizado" saiu (pedido do Paulo, 06.12.2026)
+  if((trilhaDe(k).cartoes||{}).inss!==false) and = cartaoProrrog(k) + and;   // F1550 · a frente da prorrogação ao lado do processo
   const arq = typeof corBotaoArq==="function" ? corBotaoArq(k) : "";
   return and || arq ? `<div class="db-dash db-pe">${and}${arq}</div>` : "";
 }
@@ -290,7 +291,7 @@ async function alternarCartao(id, f){
   // automático → ligado → desligado → automático
   if(!(f in mao)) mao[f] = true; else if(mao[f]) mao[f] = false; else delete mao[f];
   const trilha = {...trilhaDe(k), cartoes:mao};
-  await patchCaso(id, {trilha}); k.trilha = trilha; repintarFicha();
+  await casoGravar(k, {trilha}, `Cartão ${(CARTOES_CASO.find(c=>c[0]===f)||[])[1]||""}: ${f in mao ? (mao[f] ? "ligado" : "desligado") : "automático"}`);
 }
 // F1441 · botão Cartões ao lado do Encerrar (pedido do Paulo, 24.12.2026): liga e desliga os cartões INSS, CRPS e Judicial
 // do caso e, quando há mais de um pedido no mesmo órgão, cada pedido. Desligar só esconde: andamentos, documentos e coleta
@@ -537,6 +538,7 @@ function renderBase(){
   if(visao==="rotinas") return renderRotinas();
   if(visao==="extensoes") return renderExtensoes();
   if(visao==="planejado") return renderPlanejado();
+  if(visao==="minhas" && !emTransicaoTodo()) return renderAtribuido();   // F1558
   if(visao==="agendaq") return renderAgendaQuarta();
   if(visao==="recebimentos") return renderRecebimentos();   // F236 · o dinheiro, parcela por parcela, sem filtro por pessoa
   let casosSel, titulo, subt="Clique no cliente para abrir a ficha completa.";
@@ -544,7 +546,7 @@ function renderBase(){
     (D.atrDoCaso.get(k.id)||[]).includes(eu.id)
     || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.colaborador_id===eu.id)); }
   else if(visao==="importante"){ titulo="⭐ Importante"; casosSel=ativos().filter(k=>k.importante || tarefaImportante(k));   // F1107 · também o caso com tarefa marcada
-    subt="Tudo o que foi marcado com ⭐, em ordem alfabética, como no Importante do Microsoft To Do."; }
+    subt="Tudo o que foi marcado com ⭐, em ordem alfabética" + noModelo("", ", como no Importante do Microsoft To Do") + "."; }
   else if(visao.startsWith("fase:")){ const f=visao.slice(5);
     titulo=(FASES.find(x=>x[0]===f)||[])[1] || NOME_FASE[f] || (f==="marcos" ? "☕ Marcos" : f==="movidos" ? "🔀 Movidos no CRM" : f); casosSel=casosDaFase(f);
     // F38 · Tarefas com Prazo ordena pela DATA FATAL: o mais urgente no topo,
@@ -559,7 +561,7 @@ function renderBase(){
   else { titulo=visao; casosSel=[]; }
   tituloLista(titulo); sub.textContent=subt;
   // F1070 · filtro por origem: o que está no To Do (mesma lista ou ⭐ do To Do) e o que existe apenas no CRM
-  if(visao==="importante" || visao.startsWith("fase:")){
+  if(emTransicaoTodo() && (visao==="importante" || visao.startsWith("fase:"))){
     const f = visao.slice(5), l = f==="prazo" ? "🗓 Tarefas com Prazo" : f==="marcos" ? null : LISTA_DA_FASE[f];
     const doTodo = k => !!k.todo_task_id && (visao==="importante" ? !!k.todo_importante : !l || listaDe(k)===l);
     const o = ler("crm_origem") || "";
@@ -643,7 +645,9 @@ function renderBase(){
             // F1544 · a ordem é a da data que a linha mostra (a da agenda, como no Planejado), e não a do prazo fatal guardado no caso
             const m=ks=>ks.map(k=>itemDaLista(null, k).data).filter(Boolean).sort()[0]||"9999";
             return m(x[1]).localeCompare(m(y[1])); }); return gs; })(grupoClientes(casosSel, filtroColab)))
-      || (emAtend.length?"":vazioAcao("Nenhum cliente aqui.", document.getElementById("btn-novo-cli")?"Novo cliente":"", "document.getElementById('btn-novo-cli').click()")));
+      || (emAtend.length?"":filtroColab && nTodos   /* F1551 · a lista não está vazia: o filtro da pessoa escondeu os casos dos colegas */
+        ? vazioAcao(`Nenhum caso de ${esc((D.colPorId.get(filtroColab)||{}).nome?.split(" ")[0]||"quem está no filtro")} nesta lista.`, `Ver ${nTodos===1?"o caso":`os ${nTodos} casos`} da equipe`, "document.querySelector('[data-fcol=&quot;&quot;]').click()")
+        : vazioAcao("Nenhum cliente aqui.", document.getElementById("btn-novo-cli")?"Novo cliente":"", "document.getElementById('btn-novo-cli').click()")));
     if(visao==="importante"){
       const v = document.getElementById("ver-novidades");
       if(v) v.onclick = () => { visao="novidades"; render(); };
@@ -655,7 +659,7 @@ function renderBase(){
   document.querySelectorAll("[data-fesp]").forEach(b=>b.onclick=()=>{ const e=b.dataset.fesp; if(!e) filtroEsp.clear(); else filtroEsp.has(e)?filtroEsp.delete(e):filtroEsp.add(e); render(); });
   ligarCartoes();
   // F236 · a linha diz o próximo passo: o texto da tarefa vem do banco na primeira vez
-  buscarTextosAgenda(casosSel.map(k=>(agendaPorCaso().get(k.id)||{}).andId).filter(Boolean));
+  buscarTextosAgenda(casosSel.map(k=>(agendaPorCaso().get(k.id)||{}).andId).concat(noModelo(casosSel.flatMap(k=>D.tarefasPorCaso.get(k.id)||[]).filter(t=>!t.oque).map(t=>t.andamento_id), [])).filter(Boolean));
 }
 
 // ── Meu Dia (com filtro por colaborador) ──────────────────────────────────

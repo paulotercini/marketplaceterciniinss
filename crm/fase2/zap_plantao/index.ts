@@ -1503,14 +1503,21 @@ export function blocoCancela(msgs: Msg[] = []) {
   return msgs.slice(i + 1).some((m) => /\bn[aã]o (vou|vai|consigo|posso|irei|tenho como)\b.{0,30}\b(ir|passar|comparecer|vir|chegar)\b|desmarc|cancel|remarc/i.test(String(m.texto || "")));
 }
 // F1207 · regra 15: o aviso do golpe sai uma vez por conversa nova (desde o último atendimento encerrado), não uma vez por dia
+// F1554 · o "+00:00" do banco ia sem codificar na URL, e a consulta falhava para quem já tinha atendimento encerrado: o aviso se repetia.
+// O alerta do escritório (lote do recesso) vale por 7 dias, mesmo com a conversa encerrada depois dele
+const DIAS_ALERTA = 7;
+export const golpeJaAvisado = (saidas: { texto: string; criado_em: string }[], ini: string) =>
+  saidas.some((m) => Date.parse(m.criado_em) >= Date.parse(ini) || !String(m.texto || "").includes(AVISO_GOLPE.slice(0, 40)));
 async function golpeNaConversa(conversa: string) {
   const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
   const enc = await (await fetch(`${URL_SB}/rest/v1/zap_atendimentos?conversa_id=eq.${conversa}&encerrado_em=not.is.null` +
     `&select=encerrado_em&order=encerrado_em.desc&limit=1`, { headers: h })).json();
   const ini = (Array.isArray(enc) && enc[0]?.encerrado_em) || "1970-01-01T00:00:00Z";
+  const desde = new Date(Math.min(Date.parse(ini), Date.now() - DIAS_ALERTA * 864e5)).toISOString();
   const r = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&direcao=eq.saida` +
-    `&criado_em=gte.${ini}&texto=ilike.*falso%20advogado*&select=id&limit=1`, { headers: h })).json();
-  return Array.isArray(r) && r.length > 0;
+    `&status=not.in.(rascunho,agendada)&criado_em=gte.${desde}&texto=ilike.*falso%20advogado*&select=texto,criado_em&order=criado_em.desc&limit=30`, { headers: h })).json();
+  if (!Array.isArray(r)) throw new Error("aviso do golpe: " + JSON.stringify(r).slice(0, 200));
+  return golpeJaAvisado(r, ini);
 }
 export const temVariavel = (t: string) => /\{[^{}\s]{1,40}\}/.test(String(t || ""));
 // F1226 · também o futuro ("retornará", "confirmará") e o aviso dado ("foi comunicado")
@@ -1621,14 +1628,29 @@ async function rascunhoFesta(conversa: string, texto: string) {
     body: JSON.stringify({ conversa_id: conversa, direcao: "saida", por_bot: true, tipo: "texto", texto, status: "rascunho" }) });
   if (!r.ok) throw new Error(`rascunho: ${r.status} ${await r.text()}`);
 }
+// F1554 · "Obrigada por avisar", "Agradeço pelo alerta": palavras que contam como cortesia somente junto do agradecimento
+const GRATO = /(?:^|[^\p{L}])(?:gratid|grat[ao](?!\p{L})|agrade[cç]|obrigad|brigad|obg|valeu|vlw)/iu;
+const DO_AVISO = new Set(("por pelos pelas avisar avisa avisarem aviso avisos lembrar lembrarem lembrete alerta alertar alertarem informar informarem " +
+  "informação informacao informações informacoes orientação orientacao mensagem preocupação preocupacao cuidado carinho uma um tenha tenham " +
+  "vocês voces vcs senhor senhora todos equipe doutores me mais vez enquanto retorno semana oi olá ola paulo marcos amanda que tbm aí ai certinho pro").split(" "));
 export function cortesia(texto: string | null | undefined): "ola" | "fim" | null {
   const t = String(texto || "").toLowerCase().trim();
-  if (!t || t.length > 40 || t.includes("?")) return null;
+  const grato = GRATO.test(t);
+  if (!t || t.length > (grato ? 80 : 40) || t.includes("?")) return null;
   const ws = t.replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean);
   if (!ws.length) return "fim";   // só emoji ("👍")
-  if (!ws.every((w) => CORTES.has(w) || /^(grat|agradec|obrigad|brigad)/.test(w) || /^(k{3,}|(ha){2,}h?|rs+)$/.test(w))) return null;
+  if (!ws.every((w) => CORTES.has(w) || grato && DO_AVISO.has(w) || /^(grat|agrade[cç]|obrigad|brigad|obg)/.test(w) || /^(k{3,}|(ha){2,}h?|rs+)$/.test(w))) return null;
   if (ws.every((w) => SAUDA.has(w))) return null;   // "Bom dia" sozinho abre conversa
   return /\b(bom dia|boa tarde|boa noite)\b/.test(ws.join(" ")) ? "ola" : "fim";
+}
+// F1554 · "Bom dia, obrigada" depois de mensagem do escritório é agradecimento, e não abertura de conversa (29.12.2026);
+// pedido no mesmo bloco ("preciso do laudo" + "obrigada") segue para a IA
+export function cortesiaDoBloco(msgs: Msg[] = []): "ola" | "fim" | null {
+  const i = msgs.map((m) => m.direcao).lastIndexOf("saida");
+  const bloco = msgs.slice(i + 1).filter((m) => m.direcao === "entrada"), ult = bloco[bloco.length - 1];
+  const c = ult?.tipo === "texto" ? cortesia(ult.texto) : null;
+  if (!c || bloco.some((m) => m.tipo !== "figurinha" && (m.tipo !== "texto" || !soSaudacao(String(m.texto || ""))))) return null;
+  return c === "ola" && i >= 0 && GRATO.test(String(ult.texto)) ? "fim" : c;
 }
 
 export const semCanalDecidido = (t: string) => t.replace(/(?:[^.\n]|Dra?\.)*fica (somente )?em Monte Alto(?:[^.\n]|Dra?\.)*continuidade[^.\n]*\.[ \t]*\n*/gi, "").trim();
@@ -2034,7 +2056,7 @@ export function promptRespostaEspera(rotuloVaga: string, texto: string) {
 }
 
 async function vagaLivre(chamar: typeof agenda, prof: string, data: string, eventoId: string): Promise<VagaEspera | null> {
-  const d = await chamar("disponibilidade", { profissional: prof, dias: 15 });
+  const d = await chamar("disponibilidade", { profissional: prof, desde: data, dias: 1 });   // F1562: a vaga pode estar além dos 15 dias
   const dia = (d.dias || []).find((z: any) => z.data === data && !z.bloqueado);
   for (const t of ["001", "002"]) for (const v of dia?.livres?.[t] || [])
     if (v.eventoId === eventoId) return { prof, data, inicio: v.inicio, tipo: t, tipoFixo: v.tipoFixo, eventoId };
@@ -2703,7 +2725,7 @@ if (typeof Deno !== "undefined") {
       const ultimaEnt = [...(x.mensagens || [])].reverse().find((m: Msg) => m.direcao === "entrada");
       // F1202 · "não vou passar aí hoje" + "ok" no mesmo bloco: a cortesia não engole o cancelamento (09.12.2026)
       const cancela = blocoCancela(x.mensagens);
-      const cort = !x.remarcar && !cancela && ultimaEnt?.tipo === "texto" ? (x.parceiro ? cortesiaParceiro(x.mensagens) : cortesia(ultimaEnt.texto)) : null;
+      const cort = !x.remarcar && !cancela && ultimaEnt?.tipo === "texto" ? (x.parceiro ? cortesiaParceiro(x.mensagens) : cortesiaDoBloco(x.mensagens)) : null;
       // F1454 · felicitação de fim de ano: sem a chave zap_felicitacao_auto, a IA não envia; deixa a resposta pronta para um clique
       const tipoFesta = !x.remarcar && !cancela && x.conversa_id ? soFelicitacao(x.mensagens) : null;
       const festa = tipoFesta && festaDoDia(tipoFesta);
@@ -2794,7 +2816,7 @@ if (typeof Deno !== "undefined") {
       // para todo cliente com perícia marcada, e a primeira resposta do dia saía sem o aviso)
       const hoje = enviadosHoje(x.mensagens);
       // F1203 · a janela de mensagens pode não ter a resposta anterior do dia: o banco diz se o aviso já saiu hoje (09.12.2026)
-      if (x.conversa_id && await golpeNaConversa(x.conversa_id).catch(() => false)) hoje.push(AVISO_GOLPE);
+      if (x.conversa_id && await golpeNaConversa(x.conversa_id).catch((e) => { console.error("zap_plantao golpe:", String(e)); return false; })) hoje.push(AVISO_GOLPE);
       const comoChama = festa || acao === "nada" || !r.resposta || !x.conversa_id ? ""
         : await saidasDaEquipe(x.conversa_id).then((h) => nomeDaConversa(h, tratamentoDe(x))).catch((e) => { console.error("zap_plantao tratamento:", String(e)); return ""; });
       const resposta = comAvisoGolpe(textoDeSaida(r.resposta, antes, !!festa, comoChama), hoje,

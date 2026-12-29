@@ -186,7 +186,7 @@ class Banco {
       const conflito = ((params.find(p => p[0] === "on_conflict") || [])[1] || "").split(",").filter(Boolean);
       const out = [];
       for (const c of lista) {
-        const chave = conflito.length ? conflito : (c.id ? ["id"] : []);
+        const chave = conflito.length ? conflito : (this.pk || {})[tab] || (c.id ? ["id"] : []);
         const exist = chave.length ? linhas.find(l => chave.every(k => texto(l[k]) === texto(c[k]))) : null;
         if (exist) {
           if (/ignore-duplicates/.test(prefer)) continue;
@@ -200,7 +200,10 @@ class Banco {
       return repr ? json(201, out) : json(201, undefined);
     }
     if (metodo === "PATCH") {
-      const alvo = filtrar(linhas, params);
+      const alvo = filtrar(linhas, params), c = corpo || {};
+      // andamento_tarefas_andamento_id_colaborador_id_key: uma linha por pessoa em cada anotação
+      if (tab === "andamento_tarefas" && ("colaborador_id" in c || "andamento_id" in c) && alvo.some(l => { const n = { ...l, ...c }; return n.andamento_id && linhas.some(x => x !== l && x.andamento_id === n.andamento_id && x.colaborador_id === n.colaborador_id); }))
+        return json(409, { code: "23505", message: `duplicate key value violates unique constraint (${tab})` });
       for (const l of alvo) Object.assign(l, corpo || {});
       this.escritas.push({ m: "PATCH", t: tab, corpo, ids: alvo.map(x => x.id), url: u.search });
       return repr ? json(200, alvo) : json(204, undefined);

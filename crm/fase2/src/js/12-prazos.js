@@ -64,7 +64,7 @@ async function salvarFundo(chave, valor){
     await api(`/rest/v1/lista_pref`,{method:"POST",
       headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
       body:JSON.stringify({chave, fundo:valor||null})});
-  }catch(e){ return aviso("Rode o schema.sql mais novo no Supabase para usar os fundos"); }
+  }catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   const p=(D.prefPorLista||new Map()).get(chave)||{chave};
   p.fundo=valor||null; D.prefPorLista.set(chave,p);
   // fecharCaixa, não fecharEscolha: trocar papel de parede não pode derrubar
@@ -192,7 +192,7 @@ async function reordenarListas(origem, destino){
   try{
     await api(`/rest/v1/lista_pref`,{method:"POST",
       headers:{Prefer:"resolution=merge-duplicates,return=minimal"}, body:JSON.stringify(linhas)});
-  }catch(e){ return aviso("Rode o schema.sql mais novo no Supabase para reordenar as listas"); }
+  }catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   linhas.forEach(l=>{ const p=D.prefPorLista.get(l.chave)||{chave:l.chave};
     p.ordem=l.ordem; D.prefPorLista.set(l.chave,p); });
   montarSidebar();
@@ -203,7 +203,7 @@ async function reordenarListas(origem, destino){
 function renderParcerias(){
   tituloLista("🤝 Parcerias");
   document.getElementById("sub-lista").textContent=
-    "Casos em parceria com advogados externos — vêm das etiquetas #Nome no título do To Do (ex.: #Laís).";
+    noModelo("Casos em parceria com advogados externos, definida na ficha.", "Casos em parceria com advogados externos — vêm das etiquetas #Nome no título do To Do (ex.: #Laís).");
   const com = D.casos.filter(k=>k.parceria && k.fase!=="encerrado");
   const porParceiro = {};
   com.forEach(k=>k.parceria.split(",").map(p=>p.trim()).filter(Boolean)
@@ -212,7 +212,7 @@ function renderParcerias(){
   document.getElementById("conteudo-meio").innerHTML =
     nomes.map(n=>`<h3 class="secao">${esc(n)} (${porParceiro[n].length})</h3>`
       + grupoClientes(porParceiro[n]).map(([c,ks])=>cartaoCliente(c,ks)).join("")).join("")
-    || "<p class='meio-sub'>Nenhum caso com parceria. Marque com #Nome no título do To Do (ex.: #Laís) ou defina na ficha.</p>";
+    || `<p class='meio-sub'>Nenhum caso com parceria. ${noModelo("Defina", "Marque com #Nome no título do To Do (ex.: #Laís) ou defina")} na ficha.</p>`;
   ligarCartoes();
 }
 
@@ -515,8 +515,8 @@ function renderDash(){
   document.getElementById("conteudo-meio").innerHTML=`<div class="dash">
     <div class="card"><h4>Clientes</h4><div class="num">${D.clientes.length}</div></div>
     <div class="card"><h4>Casos ativos</h4><div class="num">${at.length}</div></div>
-    <div class="card"><h4>Prazos próximos 7 dias</h4><div class="num" style="color:var(--laranja)">${at.filter(k=>k.prazo&&k.prazo>=hoje()&&k.prazo<=lim).length}</div></div>
-    <div class="card"><h4>Prazos vencidos</h4><div class="num" style="color:var(--vermelho)">${at.filter(k=>k.prazo&&k.prazo<hoje()).length}</div></div>
+    <div class="card"><h4>Prazos próximos 7 dias</h4><div class="num" style="color:var(--laranja)">${at.filter(k=>{ const d = dataDoCaso(k); return d && d>=hoje() && d<=lim; }).length}</div></div>
+    <div class="card"><h4>Prazos vencidos</h4><div class="num" style="color:var(--vermelho)">${at.filter(k=>{ const d = dataDoCaso(k); return d && d<hoje(); }).length}</div></div>
     <div class="card"><h4>Perícias/audiências futuras</h4><div class="num" style="color:var(--roxo)">${D.eventos.filter(e=>e.status==="agendada"&&dataSP(e.data_hora)>=hoje()).length}</div></div>
     <div class="card"><h4>Exigências INSS em aberto</h4><div class="num" style="color:var(--vermelho)">${at.filter(k=>k.exigencia_prazo).length}</div></div>
     <div class="card"><h4>Vendas em andamento</h4><div class="num">${D.leads.filter(l=>!["fechado","perdido"].includes(l.etapa)).length}</div></div>
@@ -640,7 +640,7 @@ async function ntSalvar(andId, casoId){
   const revisor = (document.getElementById("nt-rev")||{}).value||"";
   // F160 · só o revisor também vale: é o jeito de pôr quem confere numa
   // tarefa que já tem executor
-  if(!ntSel.length && !revisor) return aviso("Escolha para quem é a tarefa");
+  if(!ntSel.length && !revisor) return aviso("Escolha a pessoa em Atribuído a");
   if(!ntData) return aviso("Escolha a data — tarefa sem data não existe");
   fecharCaixa();
   const pessoas = [...ntSel.map(id=>({id})), ...(revisor && !ntSel.includes(revisor) ? [{id:revisor, papel:"revisa"}] : [])];
@@ -822,7 +822,10 @@ async function concluirDeVez(id, txt, prot){
   const [and]=await api(`/rest/v1/andamentos`,{method:"POST",
     headers:{Prefer:"return=representation"},
     body:JSON.stringify({caso_id:t.caso_id, autor_id:eu.id, texto:corpo,
-                         responde_a:t.andamento_id, ao_todo:true})}).catch(()=>[]);   // F1032 · vai ao To Do
+                         responde_a:t.andamento_id, ao_todo:true})}).catch(async e=>{   // F1032 · vai ao To Do
+    if(!modeloTf()) return [];   // F1557 · sem o ✔ gravado, a tarefa volta a aberta: a resposta não se perde e a rodada seguinte não deixa de nascer
+    await api(`/rest/v1/andamento_tarefas?id=in.(${[id, ...idsIrmas].join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:null})}).catch(()=>{});
+    [...(D.tarefasFicha||[]), ...irmas].forEach(x=>{ if(idsIrmas.includes(x.id)) x.concluida_em = null; }); ctRep = null; aviso("Não gravou: tente de novo"); throw e; });
   if(and) await api(`/rest/v1/andamentos_lidos`,{method:"POST",
     headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
     body:JSON.stringify({andamento_id:and.id, colaborador_id:eu.id})}).catch(()=>{});
@@ -849,7 +852,7 @@ async function concluirDeVez(id, txt, prot){
     try{
       const tf = await criarTarefa({andamento_id:and.id, caso_id:t.caso_id,
         colaborador_id: regra ? t.colaborador_id : eu.id, atribuido_por:eu.id, lembrar_em:prox,
-        ...(regra ? {repetir:regra, ...(t.natureza?{natureza:t.natureza}:{}), ...(t.papel?{papel:t.papel}:{})} : {})});
+        ...(regra ? {repetir:regra, ...(t.natureza?{natureza:t.natureza}:{}), ...(t.papel?{papel:t.papel}:{}), ...(t.oque || modeloTf() ? {oque:t.oque || tmNome({r:t})} : {})} : {})});
       tarefaNaMemoria(tf);
     }catch(e){ aviso("⚠ a nova rodada não gravou: "+String(e.message||e).slice(0,80)); }
   }
@@ -922,7 +925,7 @@ async function gravarLembrar(id, campos, msg){
       headers:{Prefer:"return=minimal"}, body:JSON.stringify(campos)});
   }catch(e){
     return aviso(/lembrar_hora|iniciada_em|etapas/.test(String(e.message||e))
-      ? "⚠ O banco ainda não tem esta coluna: execute o schema_funcoes_todo.sql no Supabase"
+      ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador."
       : "Não foi possível gravar o lembrete");
   }
   // a ficha e a faixa de prazos guardam cópias separadas da tarefa: as duas recebem a mudança
@@ -982,7 +985,7 @@ function lembretesNaHora(tarefas, hojeIso, horaAgora, avisados){
 // rodada de 10 em 10 minutos, o atraso de syncAtrasada são duas rodadas seguidas sem entrar
 function avisoSyncParada(agora = Date.now()){
   const t = cfgApp("todo_sync_em");
-  if(!souAdmin() || !t || ler("crm_aviso_sync")===t) return null;
+  if(!souAdmin() || !t || !emTransicaoTodo() || ler("crm_aviso_sync")===t) return null;
   const min = Math.round((agora - new Date(t))/60000);
   if(!syncAtrasada(min)) return null;
   guardar("crm_aviso_sync", t);
@@ -1092,7 +1095,7 @@ async function marcarLido(andId, jaLi){
       await api(`/rest/v1/andamentos_lidos`,{method:"POST",
         headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
         body:JSON.stringify({andamento_id:andId, colaborador_id:eu.id})});
-    }catch(e){ return aviso("Rode o schema.sql mais novo no Supabase para usar o visto"); }
+    }catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
     if(a) (a.andamentos_lidos=lidosDe(a)).push({colaborador_id:eu.id, lido_em:agora});
     // marcar que leu já baixa a menção deste comentário: um controle só
     const m=(D.mencoes||[]).find(x=>x.andamento_id===andId && x.para_id===eu.id && !x.lida_em);
@@ -1190,7 +1193,8 @@ function renderRotinas(){
       </div>
       ${co?`<span class="equipe-chip on"><span class="avatar mini" style="background:${co.cor}">${esc(co.inicial)}</span>${esc(co.nome)}</span>`
           :`<span class="meio-sub">sem responsável</span>`}
-      <button class="btn-mini" onclick="apagarRotina('${r.id}')" title="tirar da rotina">✕</button>
+      <button class="btn-mini" onclick="editarRotina('${r.id}')" title="Editar a rotina">Editar</button>
+      <button class="btn-mini" onclick="apagarRotina('${r.id}')" title="Excluir a rotina">Excluir</button>
     </div>`;
   }).join("") || "<p class='meio-sub'>Nenhuma rotina cadastrada ainda.</p>";
   document.getElementById("conteudo-meio").innerHTML = linhas + `
@@ -1199,7 +1203,7 @@ function renderRotinas(){
       <div class="form-linha" style="margin-top:6px">
         <input id="rt-titulo" placeholder="o que precisa ser feito?" title="ex.: conferir a caixa de e-mail" style="flex:1;min-width:240px">
         <select id="rt-resp">
-          <option value="">quem faz? (todos)</option>
+          <option value="">Atribuído a (todos)</option>
           ${equipeAtiva().map(c=>`<option value="${c.id}" ${c.id===eu.id?"selected":""}>${esc(c.nome)}</option>`).join("")}
         </select>
       </div>

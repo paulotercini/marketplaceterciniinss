@@ -137,6 +137,7 @@ function completarD(r){
   D.zapResumo = contaZapResumo(r.zaps);
   // só guarda o que é da segunda leva (a primeira já está em _bruto1)
   D._bruto2 = Object.fromEntries(Object.keys(CARGA_2).map(k=>[k, r[k]]));
+  setTimeout(rspCarregar, 0);   // F1558 · as respostas novas vêm depois da tela
 }
 function montarD(r){
   let {colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref, cfgs, tarefasAnd, lembs} = r;
@@ -165,7 +166,7 @@ function montarD(r){
     if(!/^#[0-9a-fA-F]{3,8}$/.test(co.cor||"")) co.cor="#8A9099";
   // tarefas por comentário, indexadas por caso: é o que pinta as listas
   D.tarefasPorCaso = new Map();
-  (tarefasAnd||[]).forEach(t=>{ if(!D.tarefasPorCaso.has(t.caso_id)) D.tarefasPorCaso.set(t.caso_id,[]);
+  tfsDaLista(tarefasAnd||[]).forEach(t=>{ if(!D.tarefasPorCaso.has(t.caso_id)) D.tarefasPorCaso.set(t.caso_id,[]);
                                 D.tarefasPorCaso.get(t.caso_id).push(t); });
   // F130 · o "#CPF" do título é coisa do To Do; no CRM não aparece nunca
   // F236 · o bloco do e-Recursos gravado com as regras velhas se relê, e o caso acompanha a decisão (normalizarCrps)
@@ -316,8 +317,8 @@ let _agPorCaso = null;
 function agendaPorCaso(col){
   if(col){ agendaPorCaso(); let m = _agPorCasoDe.get(col);
     if(!m){ _agPorCasoDe.set(col, m = new Map());
-      for(const i of itensAgenda(null)){ if(!i.k || (i.donos && !i.donos.includes(col)) || (PZ_SO_TODO && !vencidaDoTodo(i))) continue;
-        const a = m.get(i.k.id); if(!a || (PZ_SO_TODO && i.data<a.data)) m.set(i.k.id, i); } }
+      for(const i of itensAgenda(null)){ if(!i.k || (i.antes && !emTransicaoTodo()) || (i.donos && !i.donos.includes(col)) || (PZ_SO_TODO && !vencidaDoTodo(i))) continue;
+        const a = m.get(i.k.id); if(!a || ((PZ_SO_TODO || !emTransicaoTodo()) && i.data<a.data)) m.set(i.k.id, i); } }
     return m; }
   if(!_agPorCaso){
     _agPorCaso = new Map(); _agPorCasoDe = new Map();
@@ -326,12 +327,14 @@ function agendaPorCaso(col){
     // data da linha é o item mais cedo que o Planejado mostra (vencidaDoTodo); o prazo real fora do To Do (exigência, recurso,
     // mandado de segurança, prazo fatal) fica em avisoPorCaso, com rótulo próprio e sem aparência de vencido
     _avPorCaso = new Map(); _donosPorCaso = new Map();
+    const avisa = i => { const l = _avPorCaso.get(i.k.id); if(l) l.push(i); else _avPorCaso.set(i.k.id, [i]); };
     for(const i of itensAgenda(null)){ if(!i.k) continue;
       // F1544 · o dono conta só pelo que a linha pode mostrar: na transição, o item do To Do e o prazo real (a perícia de fevereiro,
       // de todos os atribuídos do caso, punha nas "minhas" do Paulo a linha da tarefa do Marcos)
       if(!PZ_SO_TODO || vencidaDoTodo(i) || i.prazo || i.fatal){ const dn = _donosPorCaso.get(i.k.id) || new Set(); (i.donos || [null]).forEach(d=>dn.add(d)); _donosPorCaso.set(i.k.id, dn); }
-      if(PZ_SO_TODO && !vencidaDoTodo(i)){ if(i.prazo || i.fatal){ const a = _avPorCaso.get(i.k.id); if(!a || i.data<a.data) _avPorCaso.set(i.k.id, i); } continue; }
-      const a = _agPorCaso.get(i.k.id); if(!a || (PZ_SO_TODO && i.data<a.data)) _agPorCaso.set(i.k.id, i); }
+      if(PZ_SO_TODO && !vencidaDoTodo(i)){ if(i.prazo || i.fatal){ avisa(i); } continue; }
+      if(!emTransicaoTodo()){ if(i.antes) continue; if((i.prazo || i.fatal) && !i.tc) avisa(i); }   // F1558 · o aviso antecipado não é data do caso
+      const a = _agPorCaso.get(i.k.id); if(!a || ((PZ_SO_TODO || !emTransicaoTodo()) && i.data<a.data)) _agPorCaso.set(i.k.id, i); }
   }
   return _agPorCaso;
 }
@@ -378,7 +381,7 @@ function gcal(titulo, dataIso, horaIni, minutos, detalhes, local){
 // mesmo antes de o To Do acompanhar (escrever_todo faz o mover físico)
 function listaDe(k){ return k.mover_para || k.origem_lista || "—"; }
 // F857 · movido no CRM e ainda na lista antiga do To Do (a sincronização limpa o mover_para quando o To Do alcança)
-const movidoNoCrm = k => !!k.mover_para && k.mover_para!==k.origem_lista;
+const movidoNoCrm = k => emTransicaoTodo() && !!k.mover_para && k.mover_para!==k.origem_lista;
 // F615 · a matéria é do CASO (casos.area): fora da previdenciária o caso é genérico, só anotações,
 // sem DER, NB, espécie, CRPS, Meu INSS, Resumo do Caso, prazos do INSS nem trilha (decisão do Paulo, 15.11.2026)
 const AREAS = {previdenciaria:"Previdenciária", civil:"Cível", trabalhista:"Trabalhista", familia:"Família", criminal:"Criminal", tributaria:"Tributária"};
@@ -466,7 +469,7 @@ const LISTA_DA_FASE = Object.fromEntries(LISTAS_MOVER.filter(([,f])=>f!=="outro"
 const casosNaListaDoTodo = lista => ativos().filter(k=>k.todo_task_id && listaDe(k)===lista);
 function contagemDaLista(f){
   const ks = casosDaFase(f), at = f==="escritorio" ? clientesEmAtendimento().length : 0, lista = LISTA_DA_FASE[f];
-  if(!lista) return {n: ks.length + at, tit: ""};
+  if(!lista || !emTransicaoTodo()) return {n: ks.length + at, tit: ""};   // F1560 · sem o To Do, a lista conta o que mostra
   const n = casosNaListaDoTodo(lista).length;
   const pre = ks.filter(ehPreCaso).length, sem = ks.filter(k=>!ehPreCaso(k) && !k.todo_task_id).length,
         outra = ks.filter(k=>k.todo_task_id && listaDe(k)!==lista).length;
@@ -1419,7 +1422,8 @@ async function aplicarDecisaoNaEtapa(k, p){
 }
 function avisarDecisoesNaEtapa(feitos, tit = "Etapa atualizada pela decisão"){
   if(!feitos.length) return;
-  if(_desfazer) return setTimeout(()=>avisarDecisoesNaEtapa(feitos, tit), 3000);   // F1546 · a etapa automática espera: não toma o Desfazer de quem acabou de agir
+  // F1551 · nem fecha o campo ou o menu que a pessoa acabou de abrir na ficha
+  if(_desfazer || (clienteAberto && fichaOcupada())) return setTimeout(()=>avisarDecisoesNaEtapa(feitos, tit), 3000);   // F1546 · a etapa automática espera: não toma o Desfazer de quem acabou de agir
   montarSidebar(); render(); if(clienteAberto) repintarFicha();
   const quem = feitos.length===1 ? `“${feitos[0].k.etapa}”` : `${feitos.length} casos`;
   avisoDesfazer(`${tit}: ${quem}`, async () => {
@@ -1694,7 +1698,7 @@ function montarSidebar(){
     ["planejado","🗓️ Planejado", quantosNoPlanejado()],
     // F151 · a ocupação da próxima quarta ("9/14"), quando a agenda está ligada
     ["agendaq","📅 Agenda", contadorAgenda()],
-    ["minhas","👤 Atribuídas a mim", ativos().filter(k=>(D.atrDoCaso.get(k.id)||[]).includes(eu.id)
+    ["minhas",ltRotMinhas(), ativos().filter(k=>(D.atrDoCaso.get(k.id)||[]).includes(eu.id)
         || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.colaborador_id===eu.id)).length],
     ["particulares","📋 Minhas Tarefas", "🔒"],
     ["insumos","🛒 Insumos", contaInsumos()||null],   // F1532
@@ -1719,6 +1723,7 @@ function montarSidebar(){
   document.getElementById("grupo-dinamicas").innerHTML = din.map(([id,rot,n])=>
     `<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}`+
     (n==="🔒"?`<span class="priv">só você</span>`
+      :id==="minhas" && !emTransicaoTodo() ? ltNumMenu()
       // Meu Dia com vencidas e nada de hoje: o contador mostra as vencidas (em
       // vermelho no tema v10), porque prazo passado é o que mais cobra alguém
       :(id==="meudia"&&nVenc)?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""}">${n||nVenc}</span>`
@@ -1737,9 +1742,9 @@ function montarSidebar(){
         ["contatos","📇 Contatos", (D.clientes||[]).filter(ehContato).length||null]]   // F250 · a lista de todos os clientes (nível 0)
       .filter(([id])=>pode.includes(id) && !["particulares","rotinas","insumos"].includes(id))
       // F1328 · lote G4 (NAV-07/16, VIS-31; Paulo, 15.12): até 8 telas à vista; Clientes e Importante sempre; o resto vai ao "Mais"
-      .filter(([id])=>{ const v=MENU_COLAB_VISTA.includes(id); if(!v) maisColab.push(id); return v; })
+      .filter(([id])=>{ const v=MENU_COLAB_VISTA.includes(id) || (id==="minhas" && !emTransicaoTodo()); if(!v) maisColab.push(id); return v; })
       .map(([id,rot,n])=>`<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}${
-        (id==="meudia"&&nVenc)?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${n||0} hoje">${n?`${nVenc} · ${n}`:nVenc}</span>`:n?`<span class="cont">${n}</span>`:""}</div>`).join("");   // F236 · vencidas · hoje, como a tela
+        id==="minhas" && !emTransicaoTodo() ? ltNumMenu() : (id==="meudia"&&nVenc)?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${n||0} hoje">${n?`${nVenc} · ${n}`:nVenc}</span>`:n?`<span class="cont">${n}</span>`:""}</div>`).join("");   // F236 · vencidas · hoje, como a tela
     document.getElementById("grupo-fases").innerHTML =
       din.filter(([id])=>["particulares","rotinas","insumos"].includes(id) && (id!=="insumos" || pode.includes(id)) && !(soLeitura() && !pode.includes(id))).map(([id,rot,n])=>
         `<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}${n==="🔒"?`<span class="priv">só você</span>`:n?`<span class="cont">${n}</span>`:""}</div>`).join("")
@@ -1813,7 +1818,7 @@ function montarSidebar(){
       + ((ns, np)=>item("novidades","📣 Novidades", ns.length, np ? `<span class="cont venc" title="${np} pede${np>1?"m":""} ação (perícia, audiência ou julgamento a agendar) · ${ns.length} ao todo">${np} · ${ns.length}</span>` : ""))(novidades(), novidades().filter(a=>novPede(a)).length)   // F236 · o que pede ação à frente do total
       + item("planejado","🗓️ Planejado",dd.planejado[2])
       + item("agendaq","📅 Agenda",dd.agendaq[2])
-      + item("minhas","👤 Atribuídas a mim",dd.minhas[2])
+      + item("minhas",ltRotMinhas(),emTransicaoTodo() ? dd.minhas[2] : 0,emTransicaoTodo() ? "" : ltNumMenu())
       + item("insumos","🛒 Insumos",dd.insumos[2]);   // F1532
     const visiveis = ["prazo","escritorio","inss","conselho","judicial","peticao_inicial","aposentadoria_futura"];
     const rotV = {};   // F236 · os nomes das listas são os mesmos para todos (os da barra do colaborador)
@@ -1859,7 +1864,8 @@ function montarSidebar(){
   const bVer=document.getElementById("btn-vercomo");
   if(bVer){ bVer.style.display = souAdmin() ? "" : "none"; bVer.classList.toggle("on", visaoColab());
     bVer.textContent = visaoColab() ? "Voltar" : "Ver como colaborador"; }
-  const bNv=document.getElementById("btn-niveis"); if(bNv) bNv.style.display = souAdmin() ? "" : "none";   // F249
+  const bNv=document.getElementById("btn-niveis"); if(bNv){ bNv.style.display = souAdmin() ? "" : "none";   // F249
+    if(!emTransicaoTodo()) bNv.title = "o nível de cada colaborador e a onda dos recursos"; }
   aplicarNivel();
   document.getElementById("u-papel").textContent = visaoColab() && souAdmin() ? "visão do colaborador"
     : (eu.papel === "admin" ? "administrador" : eu.setor || "equipe");
@@ -1895,7 +1901,8 @@ function montarSidebar(){
   // 07h00 às 20h50: nesse horário, mais de 25 min sem carimbo é âmbar (o
   // disparo parou, a rodada falhou ou o token do Graph venceu).
   const st = document.getElementById("sync-todo");
-  if(st){
+  if(st && !emTransicaoTodo()) st.innerHTML = "";   // F1560 · a sincronização parou de propósito
+  else if(st){
     const t = cfgApp("todo_sync_em");
     // F47 · disparo manual ao lado do carimbo — some enquanto roda
     // F130 · o disparo e o 🩺 usam o gh_token, que só o admin lê

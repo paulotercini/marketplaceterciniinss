@@ -339,7 +339,7 @@ async function aplicarPjeProc(coletaId){
   marcarEtapasVelhas([...(plano.andamentos||[]), ...(plano.fichas||[])].map(a=>a.caso_id)).catch(()=>{});   // F236
   if(falhas.length){
     console.warn("falhas do histórico PJe:", falhas);
-    aviso(`${feitos} gravados; ${falhas.length} falharam${ficou?" — a coleta ficou na fila para tentar de novo":""} — se o banco recusou a origem 'pje', rode o schema_por_em_dia.sql`);
+    aviso(`${feitos} gravados; ${falhas.length} falharam${ficou?" — a coleta ficou na fila para tentar de novo":""}`);
   }else aviso(feitos||fichas||docsGravados
     ?`✔ histórico do processo na ficha: ${feitos} movimento(s)${docsGravados?`, ${docsGravados} documento(s) (o texto é lido em seguida)`:""}${fichas?`, ficha completada (classe/órgão)`:""} — o que é antigo NÃO passa pelas Novidades`
     :"Nada novo a gravar — a ficha já tinha essa história");
@@ -362,7 +362,7 @@ async function aplicarPje(coletaId){
   }
   // falha silenciosa aqui era o "117 fichas a completar" voltando toda vez:
   // o banco sem as colunas novas recusava o PATCH e ninguém ficava sabendo
-  if(fichasFalha) aviso(`⚠ ${fichasFalha} ficha(s) não gravaram (classe/ajuizamento/órgão/link) — rode o schema_por_em_dia.sql no Supabase`);
+  if(fichasFalha) aviso(`⚠ ${fichasFalha} ficha(s) não gravaram (classe/ajuizamento/órgão/link), confira e tente de novo`);
   const numDe = new Map(plano.andamentos.map(a=>[a.origem_id, a.numero]));
   const r = await gravarEmLote("andamentos", plano.andamentos.map(a=>({caso_id:a.caso_id, autor_id:eu.id, origem:"pje",
     origem_id:a.origem_id, publico:false, texto:a.texto})));
@@ -379,7 +379,7 @@ async function aplicarPje(coletaId){
   marcarEtapasVelhas([...(plano.andamentos||[]), ...(plano.fichas||[])].map(a=>a.caso_id)).catch(()=>{});   // F236
   if(falhas.length){
     console.warn("falhas do PJe:", falhas);
-    aviso(`${feitos} gravados; ${falhas.length} falharam — se o banco recusou a origem 'pje', rode o schema_por_em_dia.sql`);
+    aviso(`${feitos} gravados; ${falhas.length} falharam`);
   }else aviso(feitos||fichas
     ?`✔ ${feitos} movimento(s) do PJe${fichas?`; ${fichas} ficha(s) completadas (classe/ajuizamento/órgão)`:""} — veja em 📣 Novidades`
     :"Nada novo a gravar");
@@ -1159,6 +1159,8 @@ function alternarVerComo(){
   montarSidebar(); render();
 }
 let segAberto = null;
+// F1557 · o prazo fatal pede o segundo clique, como no Anotar
+const segConf = () => { const b = document.querySelector('[onclick="salvarSeguimento()"]'); if(b) b.textContent = segAberto && segAberto.conf ? "Confirmar" : "Registrar"; };
 // F1494 · a data escolhida (atalho ou calendário) marca o atalho e o dia do mês; o mesmo toque desmarca
 function segData(d, manter){
   const i=document.getElementById("seg-data"); if(!i || !segAberto) return;
@@ -1170,6 +1172,7 @@ function segData(d, manter){
 }
 function segFatal(on){
   if(!segAberto) return; const i=document.getElementById("seg-data");
+  segAberto.conf = false; segConf();
   segAberto.fatal = !!on && !(typeof soAnotacao==="function" && soAnotacao());
   if(segAberto.fatal && i && !i.value) return segData(pclPaDataPadrao(), true);
   const b=document.getElementById("seg-fatal"); if(b){ b.classList.toggle("on", segAberto.fatal); b.setAttribute("aria-pressed", String(segAberto.fatal)); }
@@ -1202,7 +1205,7 @@ function abrirSeguimento(i){
     <div class="seg-lin" role="group" aria-label="Lista"><span class="cap-perg">Lista:</span><span class="pcl-dias">${LISTAS_SELETOR.map(l=>
       `<button type="button" class="esp-it seg-lista${l===segAberto.lista?" on":""}" data-l="${esc(l)}" aria-pressed="${l===segAberto.lista}"${l===segAberto.listaAtual?` title="lista atual"`:""}>${esc(l)}${l===segAberto.listaAtual?' <span class="seg-atual">atual</span>':""}</button>`).join("")}</span></div>
     <div class="form-linha" style="margin:8px 0 0;align-items:center;flex-wrap:wrap">
-      <span class="cap-perg">Atribuir a:</span>
+      <span class="cap-perg">Atribuído a:</span>
       ${equipeAtiva().map(co=>`<button class="btn-rap seg-quem${segAberto.quem.has(co.id)?" on":""}" data-col="${co.id}"
         style="padding:4px 10px" title="${esc(co.nome)}">${esc(co.nome.split(" ")[0])}</button>`).join("")}
       <button class="btn-rap" id="seg-todos" style="padding:4px 10px" title="a equipe inteira">todos</button>
@@ -1210,13 +1213,14 @@ function abrirSeguimento(i){
            mesma pergunta — e quem não tem revisor não precisa mexer */""}
       ${seletorRevisor("seg-rev")}
     </div>
-    ${/* F1494 · Lembrar em: Hoje, Amanhã e o calendário do mês, como o Anotar e o Reagendar; Prazo fatal marca a data escolhida (F1427) */""}
-    <div class="seg-lin" role="group" aria-label="Lembrar em"><span class="cap-perg">Lembrar em:</span>
+    ${/* F1494 · Concluir em: Hoje, Amanhã e o calendário do mês, como o Anotar e o Reagendar; Prazo fatal marca a data escolhida (F1427) */""}
+    <div class="seg-lin" role="group" aria-label="Concluir em"><span class="cap-perg">Concluir em:</span>
       <input type="hidden" id="seg-data" value="${ev?(ev.tipo==="Julgamento"?proxDiaUtil(somaDias(ev.data,1)):hoje()):""}">
       <span class="pcl-dias">${ev?[["dia seguinte", proxDiaUtil(somaDias(ev.data,1))], ["véspera", diasUteisAntes(ev.data,1)], ["3 dias úteis antes", diasUteisAntes(ev.data,3)]]
         .map(([r,d])=>`<button type="button" class="esp-it btn-mini seg-dia" data-d="${d}" title="${fmtBarra(d)}">${r}</button>`).join(""):""}${pclTfDias().map(([r,d])=>`<button type="button" class="esp-it seg-dia" data-d="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}${soAnotacao()?"":`<button type="button" class="esp-it seg-fatal" id="seg-fatal" aria-pressed="false" title="Marca a data escolhida como prazo fatal: a anotação sai com [PRAZO] e o caso vai para 🗓 Tarefas com Prazo">Prazo fatal</button>`}</span>
       ${miniCal(hoje(), ev?(ev.tipo==="Julgamento"?proxDiaUtil(somaDias(ev.data,1)):hoje()):"")}
     </div>
+    ${modeloTf() ? tmAlvoHtml(s.casoId, "seg-alvo") : ""}
     <p class="frase-viva" id="seg-frase" style="display:block;margin:8px 0 0"></p>
     ${(ev&&!ehJulg)?roteiroPericiaHtml(ev, s.texto, k):""}
     <div class="form-linha" style="margin-top:12px">
@@ -1251,7 +1255,7 @@ function abrirSeguimento(i){
     const item = !pz && sug.cat && sug.de && PRAZOS_CATALOGO.find(x=>x.id===sug.cat);
     if(item){ pz = contarPrazo(sug.de, item, k); catPrazo.seg = {...item, de:sug.de, fatal:pz, jf:item.uteis && ehJusticaFederal(k)}; }
     if(pz && !sug.favoravel){ segData(pz, true); segFatal(true); }
-    const lin=document.querySelector(".seg-v2 [aria-label='Lembrar em']");
+    const lin=document.querySelector(".seg-v2 [aria-label='Concluir em']");
     if(lin) lin.insertAdjacentHTML("afterend",
       `<p class="meio-sub seg-sug" style="margin:4px 0 0">sugerido pelo movimento de ${fmt(sug.de)}${sug.trib && sug.prazo?` (prazo do ${ROT_PRAZO[sug.trib.sistema]||"tribunal"}: ${sug.trib.ato||"intimação"}, vence ${fmt(sug.prazo)})`:sug.prazo?` (prazo citado no texto: ${fmt(sug.prazo)})`:item?` (${esc(item.rot)}: ${item.n} dias${item.uteis?" úteis":" corridos"} da intimação, vence ${fmt(pz)})`:""}${sug.favoravel?" (ato favorável: sem prazo nosso)":""} — confira antes de registrar</p>`);
   }

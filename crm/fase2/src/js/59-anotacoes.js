@@ -47,8 +47,9 @@ const anDia = d => { if(!d) return "Sem data"; const n = anFalta(d); return n===
 // verde: faltam mais de 2 dias; âmbar: de hoje a 2 dias; vermelho: vencida ou prazo fatal; cinza: sem data (Paulo, 21.12.2026)
 function anCor(d, fatal){ if(fatal) return "venc"; if(!d) return "sem"; const n = anFalta(d); return n<0 ? "venc" : n<=2 ? "perto" : "ok"; }
 function anPrazo(t){
-  if(!t.prazo) return "Sem prazo";
+  if(!t.prazo) return t.fatal ? "Sem prazo" : "Sem data";
   const n = anFalta(t.prazo), d = anDm(t.prazo);
+  if(!t.fatal) return (n<-1 ? `Venceu em ${d}` : n===-1 ? `Venceu ontem, ${d}` : n===0 ? `Concluir em ${d}, hoje` : n===1 ? `Concluir em ${d}, amanhã` : `Concluir em ${d}`) + (t.r.repetir ? " · repete" : "");
   return (n<-1 ? `Prazo venceu em ${d}` : n===-1 ? `Prazo venceu ontem, ${d}` : n===0 ? `Prazo até hoje, ${d}` : n===1 ? `Prazo até amanhã, ${d}` : `Prazo até ${d}`) + (t.r.repetir ? " · repete" : "");
 }
 
@@ -70,7 +71,7 @@ function anTarefas(k){
   const q = _TQ.get(k.id), rs = q ? q.abertas.concat(q.feitas)
     : tqJuntar(D.tarefasPorCaso.get(k.id)||[]).filter(r=>r.lembrar_em || r.titulo);
   // F1393 · atribuído no To Do e sem data: não é tarefa aberta (data retirada = concluída, Paulo, 14.12.2026), mas a atribuição segue alterável
-  const atr = q && k.todo_task_id && !k.prazo && !k.todo_prazo && k.fase!=="encerrado" && !rs.some(r=>!r.concluida_em) ? D.atrDoCaso.get(k.id)||[] : [];
+  const atr = q && (k.todo_task_id ? !k.todo_prazo || !emTransicaoTodo() : !emTransicaoTodo()) && !k.prazo && k.fase!=="encerrado" && !rs.some(r=>!r.concluida_em) ? D.atrDoCaso.get(k.id)||[] : [];
   if(atr.length) rs.push({id:`todo-${k.id}`, natureza:"todo", lembrar_em:"", quem:atr});
   // F1392 · a data e a atribuição do To Do são uma tarefa como as outras (Paulo, 21.12.2026): a anotação dela é a última da equipe (anNotas)
   return rs.map(r=>{ const fat = String(r.id).startsWith("fatal-"), todo = r.natureza==="todo";   // o prazo fatal anotado sem tarefa: quem responde é o atribuído do caso
@@ -91,7 +92,7 @@ function anNotas(linhas, ks){
       a = [...R.values()].filter(x=>x.caso_id===t.casoId && !x.fixa && !x.parcial && !anSeta(x) && !/^✔ /.test(x.texto||"") && !anRobo(x.autor_id, x.texto||""))
         .sort((x, y)=>String(y.criado_em).localeCompare(String(x.criado_em)))[0];
       for(let i=0; i<20 && a && R.has(a.responde_a); i++) a = R.get(a.responde_a);   // a resposta fica dentro da tarefa
-      if(a) t.andId = a.id; else t.r = {...t.r, desc:t.sem ? "Atribuição do Microsoft To Do" : "Prazo do Microsoft To Do"};
+      if(a) t.andId = a.id; else t.r = {...t.r, desc:t.sem ? noModelo("Atribuição", "Atribuição do Microsoft To Do") : rotTodo()};
       if(t.sem && a){ nota(a).atr = t; continue; }
     }
     if(!a){ if(t.feita) continue;   // a anotação não veio nesta página: a aberta aparece do mesmo jeito
@@ -143,7 +144,7 @@ function anSelosFicha(c, n){
   return [n.importante && !n.importante_por ? chip("neutro", "Importante") : "", n.urgente ? chip("laranja", "Urgente") : "",
     n.lembrar_em && !n.resolvida ? (n.lembrar_em<hoje() ? chip("venceu-chip", `venceu ${fmt(n.lembrar_em)}`) : chip("volta-chip", `volta ${fmt(n.lembrar_em)}`)) : "",
     n.resolvida ? chip("verde", `resolvida ${fmt(n.resolvida.em)}`) : ehNotaPendente(n) && !n.urgente ? chip("laranja", "Pendente") : "", pc ? chip("ben", esc(pc.especie||"pré-caso")) : "",
-    (as=>as.length ? `<span>Atribuída a: ${as.map(id=>anAv(id, "an-avm")).join(" ")}</span>` : "")((n.atribuidos||[n.atribuido]).filter(Boolean)),
+    (as=>as.length ? `<span>Atribuído a: ${as.map(id=>anAv(id, "an-avm")).join(" ")}</span>` : "")((n.atribuidos||[n.atribuido]).filter(Boolean)),
     ...(n.anexos||[]).map(a=>`<button type="button" class="an-gb" onclick="abrirAnexo('${a.id}')">📎 ${esc(((D.anexos||[]).find(x=>x.id===a.id)||a).nome||"anexo")}</button>`)].filter(Boolean).join("");
 }
 function anDaFicha(c, filtro, mais){
@@ -200,10 +201,11 @@ function anConversa(ns, base, o){
 // F1521 · no Responder da tarefa (Paulo, 28.12.2026): Atribuir a; o Enviar grava a resposta e passa a tarefa a quem foi marcado
 function anCampo(ch, o, semTf, tq){
   const v = _anRas.get(ch), al = _anAlvo.get(ch), rq = _anRq.get(ch) || [];
-  return `<div class="an-campo" data-ras="${esc(ch)}"${al ? ` data-alvo="${esc(al.id)}" data-alvo-caso="${esc(al.caso)}"` : ""}${v===undefined ? " hidden" : ""}><input type="text" aria-label="Responder" placeholder="Responder..." value="${esc(v||"")}"><span class="an-cb">${anBt("enviar", "Enviar", "an-bt")}</span>${tq ? `<div class="an-rq" role="group" aria-label="Atribuir a"><span>Atribuir a:</span>${pessoasQueFazem().map(c=>{ const on = rq.includes(c.id);
+  return `<div class="an-campo" data-ras="${esc(ch)}"${al ? ` data-alvo="${esc(al.id)}" data-alvo-caso="${esc(al.caso)}"` : ""}${v===undefined ? " hidden" : ""}><input type="text" aria-label="Responder" placeholder="Responder..." value="${esc(v||"")}"><span class="an-cb">${anBt("enviar", "Enviar", "an-bt")}</span>${tq ? `<div class="an-rq" role="group" aria-label="Atribuído a"><span>Atribuído a:</span>${pessoasQueFazem().map(c=>{ const on = rq.includes(c.id);
     return `<button type="button" data-a="rq" data-p="${c.id}" aria-pressed="${on}" aria-label="${esc(anPes(c.id).nome)}" title="${esc(anPes(c.id).nome)}"${on ? ` style="background:${esc(c.cor)};color:${anLum(c.cor)>.21 ? "#1b1f27" : "#fff"}"` : ""}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div>` : ""}</div>`;
 }
 function anTarefaAberta(t, n, o, comTexto){
+  if(modeloTf() && !t.todo && !t.sem) return tmCartao(t, n, o, comTexto);   // F1557
   const k = D.casoPorId.get(t.casoId), cor = anCor(t.prazo, t.fatal), g = anPode(), so = soAnotacao();
   const por = t.r.atribuido_por, avs = t.para.slice(0, 3).map(id=>anAv(id, "an-avm", por ? `, solicitada por ${anNome(por)}` : "")).join("") + (t.para.length>3 ? ` +${t.para.length-3}` : "");
   // a tarefa sem texto próprio é a anotação: a primeira fala é a tarefa; as falas seguintes do mesmo texto são respostas do dia
@@ -215,22 +217,22 @@ function anTarefaAberta(t, n, o, comTexto){
   const it = (a, r) => `<button type="button" class="tl-mais-it" role="menuitem" data-a="${a}">${r}</button>`;
   const ea = comTexto && !n.row.fixa, imp = !!t.r.importante || (ea && anMarcada(n));
   const its = (fatalSolta || t.todo ? [] : [it("tq-abrir", "Abrir")]).concat(ea ? anItens(n, true) : []);
-  const quem = g && k ? `<div class="an-quem" role="group" aria-label="Atribuir a"${_anQuem.has(t.id) ? "" : " hidden"}>${pessoasQueFazem().map(c=>{ const on = t.para.includes(c.id);
+  const quem = g && k ? `<div class="an-quem" role="group" aria-label="Atribuído a"${_anQuem.has(t.id) ? "" : " hidden"}>${pessoasQueFazem().map(c=>{ const on = t.para.includes(c.id);
       return `<button type="button" data-a="para" data-p="${c.id}" aria-pressed="${on}" aria-label="${esc(anPes(c.id).nome)}" title="${esc(anPes(c.id).nome)}"${on ? ` style="background:${esc(c.cor)};color:${anLum(c.cor)>.21 ? "#1b1f27" : "#fff"}"` : ""}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div>` : "";
   const reag = nd ? `<div class="an-reag" data-p="${esc(t.prazo||"")}"${_anReag.has(t.id) ? "" : " hidden"}><div class="an-reag-bts">${[["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+7 dias", maisDias(7)]].map(([r, d])=>anBt("data", r, "", ` data-d="${d}" title="${fmtBarra(d)}"`)).join("")}</div>${_anReag.has(t.id) ? miniCal(hoje(), t.prazo) : ""}</div>` : "";
   const alterar = g && k ? anBt("quem", "Alterar", "an-lk", ` aria-expanded="${_anQuem.has(t.id)}" aria-label="Alterar a atribuição"`) : "";
-  // F1524 · To Do sem data = tarefa encerrada (Paulo, 14.12.2026): uma linha, sem cartão; o calendário abre apenas no Definir prazo (Paulo, 28.12.2026: "Está confuso")
+  // F1524 · To Do sem data = tarefa encerrada (Paulo, 14.12.2026): uma linha, sem cartão; o calendário abre apenas no Definir data (Paulo, 28.12.2026: "Está confuso")
   if(t.sem) return `<div class="an-tq an-atr" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}" data-id="${esc(n.row.fixa ? "" : n.id)}">
-    <div class="an-m">Tarefa encerrada no To Do.</div><div class="an-m">Atribuído a: ${avs || "ninguém"}${alterar}${nd ? `<span aria-hidden="true">·</span>${anBt("reagendar", "Definir prazo", "an-lk", ` aria-expanded="${_anReag.has(t.id)}"`)}` : ""}</div>${quem}${reag}</div>`;
+    <div class="an-m">${noModelo("Sem tarefa aberta.", "Tarefa encerrada no To Do.")}</div><div class="an-m">Atribuído a: ${avs || "ninguém"}${alterar}${nd ? `<span aria-hidden="true">·</span>${anBt("reagendar", "Definir data", "an-lk", ` aria-expanded="${_anReag.has(t.id)}"`)}` : ""}</div>${quem}${reag}</div>`;
   return `<div class="an-tq ${cor}" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}" data-id="${esc(n.row.fixa ? "" : n.id)}">
-    <div class="an-tqr"><span>${t.fatal ? "Prazo fatal" : t.sem ? "Atribuição" : cor==="venc" ? "Tarefa vencida" : "Tarefa aberta"}${t.r.papel==="revisa" ? " · Revisão" : t.todo ? " · To Do" : ""}</span>${ea ? anEst(n, imp) : anEstBt(imp, g && !fatalSolta && !t.todo ? `data-a="tq-imp"` : "")}${its.some(Boolean) ? anPontos(its, "tarefa") : ""}</div>
-    ${t.todo && !t.sem && !n.row.fixa ? `<div class="an-m">Veio do To Do. Leia todas as anotações.</div>` : ""}${fs[0] ? anFala(fs[0], "an-t") : ""}
-    <div class="an-m">Atribuída a: ${avs || "ninguém"}${alterar}<span aria-hidden="true">·</span><span class="an-pz">${esc(anPrazo(t))}</span></div>
+    <div class="an-tqr"><span>${t.fatal ? "Prazo fatal" : t.sem ? "Atribuição" : cor==="venc" ? "Tarefa vencida" : "Tarefa aberta"}${t.r.papel==="revisa" ? " · Revisão" : t.todo && emTransicaoTodo() ? " · To Do" : ""}</span>${ea ? anEst(n, imp) : anEstBt(imp, g && !fatalSolta && !t.todo ? `data-a="tq-imp"` : "")}${its.some(Boolean) ? anPontos(its, "tarefa") : ""}</div>
+    ${t.todo && emTransicaoTodo() && !t.sem && !n.row.fixa ? `<div class="an-m">Veio do To Do. Leia todas as anotações.</div>` : ""}${fs[0] ? anFala(fs[0], "an-t") : ""}
+    <div class="an-m">Atribuído a: ${avs || "ninguém"}${alterar}<span aria-hidden="true">·</span>${nd ? anBt("reagendar", esc(anPrazo(t)), "an-lk an-pz", ` title="Alterar a data" aria-expanded="${_anReag.has(t.id)}"`) : `<span class="an-pz">${esc(anPrazo(t))}</span>`}</div>
+    ${reag}
     ${quem}
     ${anConversa(resto.concat(t.resps), n.em, o)}
-    ${reag}
     ${g && !t.sem ? anCampo(ch, o, false, !!k) : ""}
-    ${g ? `<div class="an-ac">${nd ? anBt("reagendar", t.sem ? "Definir prazo" : "Reagendar", "", ` aria-expanded="${_anReag.has(t.id)}"`) : ""}${t.sem ? "" : anBt("responder", "Responder", "", _anRas.has(ch) ? " hidden" : "")}${conclui ? anBt("concluir", t.fatal ? "Cumprido" : "Concluir", "an-bt") : ""}</div>` : ""}
+    ${g ? `<div class="an-ac">${t.sem ? "" : anBt("responder", "Responder", "", _anRas.has(ch) ? " hidden" : "")}${conclui ? anBt("concluir", t.fatal ? "Cumprido" : "Concluir", "an-bt") : ""}</div>` : ""}
   </div>`;
 }
 // a tarefa concluída: uma linha cinza; o clique abre o histórico (criação, respostas, mudanças de data e conclusão)
@@ -239,8 +241,8 @@ function anTarefaFeita(t, n){
   const resultado = res && !/^✔ Tarefa concluída/.test(res.texto) ? res.texto.replace(/^✔ /, "") : "";
   const l = [`${anDm(anD(t.r.criado_em || n.em))} · ${esc(t.r.atribuido_por ? anPes(t.r.atribuido_por).nome : anPes(n.autor).nome)} criou, para ${esc(quem)}`]
     .concat(t.resps.filter(r=>r!==res).map(r=>`${anDm(anD(r.em))} · ${esc(anPes(r.autor).nome)}: ${esc(r.texto)}`));
-  return `<details class="an-hist" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}"><summary><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Tarefa de ${esc(quem)} concluída em ${anDm(feita)}${resultado ? ` · ${esc(resultado.slice(0, 80))}` : ""}</span></summary>
-    <div class="an-hl">${t.texto ? `<div class="an-ht">${esc(t.texto)}</div>` : ""}${l.map(x=>`<div>${x}</div>`).join("")}<div class="an-hd"></div><div>${anDm(feita)} · ${res ? `${esc(anPes(res.autor).nome)} concluiu${resultado ? `: ${esc(resultado)}` : ""}` : "concluída"}</div></div></details>`;
+  return `<details class="an-hist" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}"><summary><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>${modeloTf() ? `${esc(tmNome(t))} · ` : ""}Tarefa de ${esc(quem)} concluída em ${anDm(feita)}${resultado ? ` · ${esc(resultado.slice(0, 80))}` : ""}</span></summary>
+    <div class="an-hl">${t.texto ? `<div class="an-ht">${esc(t.texto)}</div>` : ""}${l.map(x=>`<div>${x}</div>`).join("")}<div class="an-hd"></div><div>${anDm(feita)} · ${res ? `${esc(anPes(res.autor).nome)} concluiu${resultado ? `: ${esc(resultado)}` : ""}` : "concluída"}</div>${modeloTf() && tmPodeReabrir(t) ? anBt("tm-reabrir", "Reabrir", "an-lk") : ""}</div></details>`;
 }
 const anAbertas = n => n.tfs.filter(t=>!t.feita).sort((a, b)=>(b.fatal - a.fatal) || (a.prazo||"9").localeCompare(b.prazo||"9"));
 const anFeitas = n => n.tfs.filter(t=>t.feita).map(t=>anTarefaFeita(t, n)).join("");
@@ -319,8 +321,8 @@ function anPintar(ch){ document.querySelectorAll(".anots").forEach(e=>{ if(e.dat
 function anRefazer(k){ for(const e of document.querySelectorAll(".anots")){ const x = _AN.get(e.dataset.an); if(x && (x.o.casos||[]).includes(k.id)) anPintar(e.dataset.an); } }
 // "tarefa aberta" no título do painel
 function anConta(ks){
-  const ts = ks.flatMap(anTarefas).filter(t=>!t.feita && !t.sem), v = ts.filter(t=>t.prazo && t.prazo<hoje()).length;
-  return {n:ts.length, v, cor:v ? "venc" : ts.some(t=>anCor(t.prazo, t.fatal)==="perto") ? "perto" : "ok", txt:`${ts.length} ${ts.length===1 ? "tarefa aberta" : "tarefas abertas"}${v ? ` · ${v} ${v===1 ? "vencida" : "vencidas"}` : ""}`};
+  const ts = ks.flatMap(anTarefas).filter(t=>!t.feita && !t.sem), v = ts.filter(t=>t.prazo && t.prazo<hoje()).length, f = emTransicaoTodo() ? 0 : ts.filter(tmFt).length;
+  return {n:ts.length, v, cor:v ? "venc" : ts.some(t=>anCor(t.prazo, t.fatal)==="perto") ? "perto" : "ok", txt:`${ts.length} ${ts.length===1 ? "tarefa aberta" : "tarefas abertas"}${v ? ` · ${v} ${v===1 ? "vencida" : "vencidas"}` : ""}${f ? ` · ${f} ${f===1 ? "prazo fatal" : "prazos fatais"}` : ""}`};
 }
 
 // ── o campo de escrever ─────────────────────────────────────────────────
@@ -380,14 +382,16 @@ function anMedir(raiz){ raiz.querySelectorAll(".an-cl").forEach(e=>{ const b = e
 // a leitura grava quando o selo está de fato à vista (a aba escondida não conta); a menção continua na caixa até ser resolvida
 function anLer(raiz){
   const ids = [...raiz.querySelectorAll("[data-novas]")].filter(e=>e.getClientRects().length).flatMap(e=>e.dataset.novas.split(",")).filter(id=>!_anVista.has(id)); if(!ids.length) return;
-  ids.forEach(id=>_anVista.set(id, Date.now()));
+  ids.forEach(id=>_anVista.set(id, Date.now())); rspSair(ids);
   api(`/rest/v1/andamentos_lidos`, {method:"POST", headers:{Prefer:"return=minimal,resolution=ignore-duplicates"}, body:JSON.stringify(ids.map(id=>({andamento_id:id, colaborador_id:eu.id})))})
     .catch(()=>ids.forEach(id=>_anVista.delete(id)));
 }
 const anAVista = e => { anMedir(e); anLer(e); };
 const _anRO = typeof ResizeObserver==="function" ? new ResizeObserver(es=>es.forEach(e=>anAVista(e.target))) : null;
 function anDepois(){
+  ltProcurar();   // F1558
   document.querySelectorAll(".anots").forEach(e=>{ anAVista(e); if(_anRO) _anRO.observe(e); });
+  tmDepois();
   // a tela repintou com o cursor no campo: o foco volta ao mesmo campo
   if(!_anFoco || (document.activeElement && document.activeElement!==document.body)) return;
   const i = [...document.querySelectorAll(".an-campo")].find(x=>x.dataset.ras===_anFoco.ch && !x.hidden)?.querySelector("input");
@@ -431,7 +435,7 @@ async function anReagendar(casoId, id, d){
 // F1392 · sem linha própria no banco (a do To Do e o prazo fatal anotado), quem faz é o atribuído do caso
 async function anAtribuir(k, t, id){
   if(!_TQ.has(k.id)) await tqCarregar(k);
-  if((t.r.ids||[]).length){ if(!await tqAtribuir(t.r, id)) return; }
+  if((t.r.ids||[]).length){ if(!await tqAtribuir(t.r, id, async ()=>{ await tqCarregar(k); anRepintar(k); })) return; }
   else {
     const antes = D.atrDoCaso.get(k.id)||[], sai = antes.includes(id), nome = anPes(id).nome;
     if(sai && antes.length===1) return aviso("A tarefa precisa de ao menos uma pessoa: marque antes quem entra");
@@ -444,7 +448,7 @@ async function anAtribuir(k, t, id){
 }
 // F1392 · Concluir a tarefa do To Do: o próximo passo é a data nova da mesma tarefa; sem ele, a data sai do caso e do To Do
 async function anConcluirTodo(k, t, andId){
-  const v = await tqPedirPasso({...t.r, desc:"Prazo do Microsoft To Do", quem:t.para}); if(!v) return;
+  const v = await tqPedirPasso({...t.r, desc:rotTodo(), quem:t.para}); if(!v) return;
   const it = tqItem(k, t.r);
   if(v.data){
     let undo; try{ undo = await notaNoCaso(k, "✔ "+(v.resultado || "Concluído"), andId); }catch(e){ return aviso("Não gravou: tente de novo"); }
@@ -469,6 +473,7 @@ async function anResponder(o, casoId, andId, txt, t){
 async function anClique(b, raiz){
   const a = b.dataset.a, ch = raiz.dataset.an, o = (_AN.get(ch)||{o:{}}).o, tq = b.closest(".an-tq"), casa = b.closest("[data-id]"), nota = b.closest(".an-nota");
   const mn = b.closest("details.tl-mais"); if(mn) mn.open = false;
+  if(a.startsWith("tm-")) return tmClique(b, a, raiz);   // F1557 · o cartão da tarefa
   if(a==="tudo"){ b.textContent = b.previousElementSibling.classList.toggle("an-cl") ? "Ver tudo" : "Ver menos"; return; }
   if(a==="resps"){ const c = b.parentElement; c.querySelectorAll(":scope>[hidden]").forEach(r=>r.hidden = false); c.querySelectorAll("[data-dup]").forEach(r=>r.remove()); b.remove(); return anMedir(raiz); }
   if(a==="anteriores" || a==="recolher"){ a==="recolher" ? _anLim.delete(ch) : _anLim.set(ch, (_anLim.get(ch) || o.dias) + 10); anPintar(ch); return raiz.querySelector(".an-pe button")?.focus({preventScroll:true}); }

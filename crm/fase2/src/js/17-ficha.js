@@ -3,7 +3,7 @@ function pintarCapturaAr(){
   const box = document.getElementById("ar-cap"), ta = document.getElementById("ar-texto"); if(!box || !ta) return;
   const cap = capturaDoTexto(ta.value, true);
   if(cap.estrela) anImpPoe(ta, true);
-  box.innerHTML = capChips(cap, "ar", cap.quem && cap.quem.id!==eu.id ? "tarefa" : "lembrete")
+  box.innerHTML = capChips(cap, "ar", modeloTf() ? "na tarefa nova" : cap.quem && cap.quem.id!==eu.id ? "tarefa" : "lembrete")
     + (cap.data && !((document.getElementById("ar-caso")||{}).value) ? ` <span class="meio-sub">o lembrete precisa do caso</span>` : "");
 }
 // F292 · prazoDespachar: a data lida no texto vira a volta à fila (Concluir por hoje), no lugar do lembrete
@@ -362,7 +362,7 @@ async function salvarCadunico(casoId, valor){
   k.cadunico = valor || null;
   try{
     await patchCaso(casoId, {cadunico:k.cadunico});
-  }catch(e){ return aviso("Rode o schema.sql mais novo no Supabase para usar o CadÚnico"); }
+  }catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   const l = await sincronizarLembreteCadunico(k);
   const v=renovaCadunico(k);
   aviso(v ? `CadÚnico guardado — ${l?"lembrete de 2 anos criado, renovar até":"renovar até"} ${fmt(v)}`
@@ -472,7 +472,7 @@ function blocoSemAcao(){
   if(!ks.length) return "";
   const grupos = grupoClientes(ks);
   return `<details class="sem-acao" id="sem-passo"><summary>Sem próximo passo (${ks.length} caso${ks.length>1?"s":""}, ${grupos.length} cliente${grupos.length>1?"s":""}):
-      Escritório, INSS e Conselho de Recursos sem data do To Do e sem tarefa aberta</summary>
+      Escritório, INSS e Conselho de Recursos sem data${noModelo("", " do To Do")} e sem tarefa aberta</summary>
     ${grupos.slice(0,10).map(([c,kk])=>cartaoCliente(c,kk)).join("")}
     ${grupos.length>10?`<p class="meio-sub">…e mais ${grupos.length-10}. Abra cada um e marque o próximo passo no Escrever.</p>`:""}
   </details>`;

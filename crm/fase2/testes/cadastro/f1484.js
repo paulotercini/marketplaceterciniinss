@@ -52,7 +52,7 @@ FIX.tarefas = [
     await abre("t2");
     if (process.env.FOTOS) await p.screenshot({ path: `${process.env.FOTOS}/painel-${cel ? "cel" : "pc"}.png` });
     const sec = await p.evaluate(() => [...document.querySelectorAll("#pcli h3")].map(h => h.textContent).join("|") + "|" + !!document.querySelector('#pcli [data-pc="excluir"]'));
-    conf(n + "painel: Atribuição, Prazo, Repetir, Lista, Anotações e Excluir", sec === "Atribuição|Prazo|Repetir|Lista|Anotações|true", sec);
+    conf(n + "painel: Atribuído a, Concluir em, Repetir, Lista, Anotações e Excluir", sec === "Atribuído a|Concluir em|Repetir|Lista|Anotações|true", sec);
     // a que se repete não fecha: vai ao próximo dia útil, e o Desfazer devolve
     await toca('#pcli [data-pc="concluir"]'); await p.waitForTimeout(400);
     const c = grav.at(-1) || [0, 0, {}]; conf(n + "concluir a repetida passa à próxima data", c[1] === "t2" && c[2].prazo > dia(0) && !("concluida" in c[2]), c);

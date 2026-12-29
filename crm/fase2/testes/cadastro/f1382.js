@@ -61,7 +61,7 @@ const NOTA = "a0000000-0000-4000-8000-000000000003";
   conf("2 · com a data do To Do, Responder fica no cartão da tarefa, sem + Tarefa e sem repetir abaixo (F1392, F1427)", await p.locator("#pcli .pa-sec .an-tq [data-a=responder]").count() === 1 && await p.locator("#pcli .pa-sec .an-tq [data-a=mais-tarefa]").count() === 0 && await p.locator("#pcli .pa-sec .an-lks").count() === 0);
   await p.locator("#pcli .pa-sec .ae-nota").pressSequentially("p");
   conf("4 · a primeira letra abre o card com Atribuir a, Prazo (Hoje, Amanhã, Outra) e Prazo fatal, nada marcado, e o botão segue Anotar", await p.locator("#pcli .pa-tf-op").isVisible()
-    && (await p.locator("#pcli .pa-tf-op .pcl-rot").allInnerTexts()).join("|") === "Atribuir a:|Prazo:" && (await p.locator("#pcli .pa-tf-op .pcl-dias .esp-it").allInnerTexts()).join("|") === "Hoje|Amanhã|Outra|Prazo fatal"
+    && (await p.locator("#pcli .pa-tf-op .pcl-rot").allInnerTexts()).join("|") === "Atribuído a:|Concluir em:" && (await p.locator("#pcli .pa-tf-op .pcl-dias .esp-it").allInnerTexts()).join("|") === "Hoje|Amanhã|Outra|Prazo fatal"
     && await p.locator("#pcli .pa-tf-op .on").count() === 0 && (await p.locator("#pcli .pa-sec [data-pc=anotar]").innerText()) === "Anotar");
   await p.locator("#pcli .pa-sec .ae-nota").fill("");
   conf("3 · campo vazio, o card some", !(await p.locator("#pcli .pa-tf-op").isVisible()));

@@ -3,7 +3,8 @@ function atualizarFraseSeg(){
   const el=document.getElementById("seg-frase"); if(!el||!segAberto) return;
   const v=id=>{const e=document.getElementById(id);return e?e.value:"";};
   const mv = segAberto.lista && segAberto.lista!==segAberto.listaAtual;
-  el.innerHTML = fraseAcao({quem:[...segAberto.quem], lembrar:v("seg-data"), prazo:segAberto.fatal ? v("seg-data") : ""})
+  const porta = !segAberto.fatal && document.querySelector("#seg-alvo.tm-porta");   // F1557 · a tarefa é dita na própria pergunta
+  el.innerHTML = fraseAcao(porta ? {} : {quem:[...segAberto.quem], lembrar:v("seg-data"), prazo:segAberto.fatal ? v("seg-data") : ""})
     .replace("registra a anotação","registra a anotação no caso")
     .replace(/\.$/, mv ? `; move o caso para <b>${esc(segAberto.lista)}</b>.` : ".");
 }
@@ -98,25 +99,30 @@ async function salvarSeguimento(){
   // F1494 · como o Anotar: só a pessoa, lembrar hoje (amanhã depois das 20h)
   if(pessoas.length && !dia) dia = pclPaDataPadrao();
   if(pessoas.length && !nota && !mudaLista) return aviso("Tarefa para alguém precisa da anotação do que fazer");
+  // F1557 · tarefa nova ou uma das abertas; o prazo fatal é sempre novo
+  const pt = modeloTf() && nota && !prazo ? await tmPorta(s.casoId, "seg-alvo", !!(pessoas.length || dia)) : null; if(modeloTf() && nota && !prazo && !pt) return;
+  if(pt && pt.nova) dia = pt.data;
+  if(modeloTf() && prazo && !s.conf){ s.conf = true; segConf(); return aviso(`Criar este prazo fatal em ${fmtBarra(prazo)}? Clique em Confirmar`); }
   // sem pessoa mas com data: o lembrete é de quem registrou (regra da casa)
-  const alvos = pessoas.length ? pessoas : (dia && nota ? [eu.id] : []);
+  const alvos = pt ? (pt.nova ? pt.quem : []) : pessoas.length ? pessoas : (dia && nota ? [eu.id] : []);
   // F160 · o revisor entra na mesma data, com o papel marcado
   const revisor = (document.getElementById("seg-rev")||{}).value||"";
-  if(revisor && !alvos.length) return aviso("Revisor sem executor não existe — escolha quem faz e quando");
-  const feito=[];
+  if(revisor && !alvos.length) return aviso("Revisor sem executor não existe — preencha Atribuído a e Concluir em");
+  const feito=[]; let mudou = true;
   try{
     let novo=null;
     if(nota){
       [novo]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
         body:JSON.stringify({caso_id:s.casoId, autor_id:eu.id, texto:nota, origem:"app",
-          publico:false, ...(s.andId?{responde_a:s.andId}:{})})})||[];
+          publico:false, ...(pt && pt.t && pt.t.andId ? {responde_a:pt.t.andId} : s.andId?{responde_a:s.andId}:{})})})||[];
       feito.push("anotado");
     }
     // F1494 · a lista escolhida antes do prazo fatal: o 🗓 Tarefas com Prazo guarda a nova lista como a de volta
     const k = D.casoPorId.get(s.casoId);
     if(k && mudaLista){ await gravarMover(k, s.lista); feito.push(`movido para ${s.lista}`); }
-    if(prazo){ await marcarTarefaComPrazo(s.casoId, prazo); feito.push(`⏰ prazo ${fmt(prazo)}`); }
-    if(alvos.length && novo) await criarTarefasDe(novo.id, s.casoId, alvos, revisor, dia, prazo ? "fatal" : undefined);
+    if(prazo){ await marcarTarefaComPrazo(s.casoId, modeloTf() && k ? tmFatalMin(k, prazo, "") : prazo); feito.push(`⏰ prazo ${fmt(prazo)}`); }
+    if(alvos.length && novo) await criarTarefasDe(novo.id, s.casoId, alvos, revisor, dia, prazo ? "fatal" : undefined, null, "", modeloTf() ? tmProvidencia(s.fatal ? nota.replace(/^.*?\] */, "") : nota) : "");
+    if(novo && pt && pt.t){ if(tmMudanca(pt.t, pt.quem, pt.data)) mudou = await tmMudar(k, pt.t, pt); feito.push(tmNome(pt.t)); }
     if(alvos.length && novo) feito.push(`tarefa ${fmt(dia)} (${alvos.map(id=>(D.colPorId.get(id)||{}).inicial||"?").join(",")}${
       revisor && !alvos.includes(revisor) ? ` · ${(D.colPorId.get(revisor)||{}).inicial||"?"} revisa` : ""})`);
     if(agendar && !evJaAgendado(s.casoId, s.ev.data)){
@@ -137,7 +143,7 @@ async function salvarSeguimento(){
     if(s.deNovidade && s.andId) await marcarLidas([s.andId]);
     fecharCaixa(); segAberto=null;
     if(k && mudaLista && s.lista===LISTA_CONTRIB && !temPlano(k) && typeof verQualidade==="function") verQualidade(k.cliente_id);
-    plim(); aviso(`✔ Seguimento: ${feito.join(" · ")}`, false);
+    plim(); aviso(mudou ? `✔ Seguimento: ${feito.join(" · ")}` : TM_NAO_MUDOU, false);
     montarSidebar();
     if(clienteAberto) abrirFicha(clienteAberto); else render();
   }catch(e){ aviso("Não foi possível registrar o seguimento: "+String(e.message||e).slice(0,120)); }
@@ -611,7 +617,7 @@ function resumoAgenda(txt, quem){
 let _agBase = null;
 // F858 · prazo único (decisão do Paulo, 28.11.2026): no Meu Dia, vencido é só o que vence no To Do
 // (o "Concluir em" do caso, a tarefa e o card); os alertas do CRM ficam nas listas próprias
-const SELOS_TODO = ["Prazo do Microsoft To Do", "Volta à fila"];
+const SELOS_TODO = ["Prazo do Microsoft To Do", "Retorno ao caso", "Volta à fila"];
 // F868 · o "Concluir em" que o To Do não tem mais (todo_prazo vazio ou outro) não vence no Meu Dia
 // F1486 · a tarefa de anotação (título nulo) é a data de retorno do caso no CRM (F1170): conta como a do To Do, porque
 // cobre o "Concluir em" do mesmo dia (F1331) e, sem ela, a data sumia do Planejado e continuava vencida na lista
@@ -630,14 +636,17 @@ function itensAgendaTodos(){
   const evPorCaso = new Map();
   for(const e of (D.eventos||[])) if(e.status==="agendada"){ if(!evPorCaso.has(e.caso_id)) evPorCaso.set(e.caso_id,[]); evPorCaso.get(e.caso_id).push(e); }
   for(const k of ativos()){
-    const cli=D.cliPorId.get(k.cliente_id); if(!cli || (foraDoFluxo(k) && !(PZ_SO_TODO && prazoDoTodo(k)))) continue;   // F870 · a tarefa com data no To Do entra, venha da lista que vier
+    const cli=D.cliPorId.get(k.cliente_id), fora = foraDoFluxo(k) && !(PZ_SO_TODO && prazoDoTodo(k)); if(!cli) continue;   // F870 · a tarefa com data no To Do entra, venha da lista que vier
+    const iguais = new Set();
     for(const t of (D.tarefasPorCaso.get(k.id)||[])){
-      if(!t.lembrar_em) continue;
+      if(!t.lembrar_em || (fora && (emTransicaoTodo() || t.caminho!=="virada_todo"))) continue;   // F1560 · da lista pessoal, depois da chave, a data que virou tarefa
+      const vi = fora ? "" : viradaIgual(k, t); if(vi){ iguais.add(vi); continue; }
       // a tarefa do CRM no mesmo dia do "Concluir em" do To Do mostra a atribuição do caso, a mesma do To Do e do painel
       // (Paulo, 10.12.2026: a linha dizia P e o To Do, Ingrid); quem a vê na lista continua sendo o atribuído da tarefa
       const doTodo = t.natureza!=="fatal" && k.prazo===t.lembrar_em && prazoEhRetorno(k) && (D.atrDoCaso.get(k.id)||[]).length;
       por({data:t.lembrar_em, k, cli, tc:t, andId:t.andamento_id, fatal:t.natureza==="fatal", ...(doTodo ? {quem:cols(D.atrDoCaso.get(k.id))} : {})}, [t.colaborador_id]);
     }
+    if(fora) continue;
     const donos = donosDoCaso(k);
     // F606 · o retorno do pré-caso, gravado só no CRM (casos.precaso.retorno), entra no Meu Dia de quem cuida do pré-caso
     const rpc = ehPreCaso(k) && ((k.precaso||{}).retorno||{}).data;
@@ -653,18 +662,19 @@ function itensAgendaTodos(){
     const comTf = k.prazo && !volta ? (D.tarefasPorCaso.get(k.id)||[]).filter(t=>t.natureza==="fatal" && !t.concluida_em && t.lembrar_em===k.prazo).map(t=>t.colaborador_id) : [];
     const donosPz = comTf.length ? (donos||[]).filter(d=>!comTf.includes(d)) : donos;
     // F1331 · com tarefa aberta do caso nessa data, ou de hoje em diante, a data do To Do é a dela: uma linha só (tqCobreTodo, como na F1230)
-    const cobre = (volta || prazoEhRetorno(k)) && (D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===k.prazo || (!t.titulo && t.lembrar_em>=hj)));   // a regra da tqCobreTodo (44), escrita aqui: a const de lá ainda não existe na primeira carga
+    const cobre = (volta || prazoEhRetorno(k)) && (D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===k.prazo || (emTransicaoTodo() && !t.titulo && t.lembrar_em>=hj)));   // a regra da tqCobreTodo (44), escrita aqui: a const de lá ainda não existe na primeira carga
     if(k.prazo && !igual && !cobre && (!comTf.length || donosPz.length)) por(volta ? {data:k.prazo, k, cli, selo:"Volta à fila", resumo:k.lembrar_motivo||tituloCaso(k)}
-      : prazoEhRetorno(k) ? {data:k.prazo, k, cli, selo:"Prazo do Microsoft To Do", resumo:k.lembrar_motivo||ultPz.get(k.id)||tituloCaso(k), todoSemMotivo:!k.lembrar_motivo}
+      : prazoEhRetorno(k) ? {data:k.prazo, k, cli, selo:rotTodo(), resumo:k.lembrar_motivo||ultPz.get(k.id)||tituloCaso(k), todoSemMotivo:!k.lembrar_motivo}
       : {data:k.prazo, k, cli, fatal:true, resumo:motivoDoPrazo(k)||tituloCaso(k), motivo:motivoDoPrazo(k)}, donosPz);
     // a data de início do Planner: o prazo fatal entra na agenda também no dia de começar
     if(k.prazo && k.prazo_inicio && k.prazo_inicio<k.prazo) por({data:k.prazo_inicio<hj ? hj : k.prazo_inicio, k, cli, selo:"Começar",
       resumo:`começar: prazo fatal em ${fmt(k.prazo)} (${k.lembrar_motivo||tituloCaso(k)})`}, donos);
     // F236 · pedir a prorrogação só enquanto dá: com a DCB já passada (a cessação que a ação discute) não é tarefa. O item
-    // diz até quando: a véspera da DCB (IN 128/2022, art. 339, § 3º). Com a janela aberta o item é de hoje (antes caía em
-    // "Vencidas" no dia em que a janela abria); passada a véspera, vence na véspera
+    // diz até quando: a véspera da DCB (IN 128/2022, art. 339, § 3º). F1548 · o item é do dia em que a janela abre e, passado
+    // esse dia, da véspera da DCB, a mesma data dos Lembretes da ficha (Paulo, 29.12.2026: a linha voltava todo dia como "de hoje"
+    // e a ficha não tinha nada para hoje)
     const pr = k.dcb && k.dcb>=hj && prorrogarEm(k), vesp = k.dcb ? somaDias(k.dcb, -1) : "";
-    if(pr) por({data: pr>hj ? pr : hj<=vesp ? hj : vesp, k, cli, lembDcb:true, resumo: pr<=hj ? `pedir a prorrogação até ${fmt(vesp)}, véspera da DCB (o benefício cessa em ${fmt(k.dcb)})`
+    if(pr) por({data: pr>hj || (pr===hj && !prorrogCoberta(k)) ? pr : vesp, k, cli, lembDcb:true, selo:"Prorrogação", resumo: pr<=hj ? `pedir a prorrogação até ${fmt(vesp)}, véspera da DCB (o benefício cessa em ${fmt(k.dcb)})`
       : `pedir a prorrogação de ${fmt(pr)} a ${fmt(vesp)} (o benefício cessa em ${fmt(k.dcb)})`}, donos);
     for(const e of (evPorCaso.get(k.id)||[])){
       const d = dataSP(e.data_hora);
@@ -685,10 +695,10 @@ function itensAgendaTodos(){
     // F832 · a RPV registrada e ainda não paga: o tribunal paga em até 60 dias da entrega da requisição (Lei 10.259/2001, art. 17)
     for(const r of reqsDoCaso(k)){ const pz = !r.pago_em && prazoRpv(r);
       if(pz) por({data:pz, k, cli, selo:"RPV", resumo:`${pz<hj ? "cobrar o pagamento" : "conferir o pagamento"} da RPV de ${moedaTxt(r.valor)}: 60 dias da ${r.entrega ? "entrega da requisição" : "expedição"} (Lei 10.259/2001, art. 17)`}, donos); }
-    if(rec) por({data:rec, k, cli, prazo:true, avisa:true, fatal: igual==="rec", selo:"Prazo do recurso",
+    if(rec) por({data:rec, k, cli, prazo:true, avisa:true, fatal: igual==="rec" || iguais.has("rec"), selo:"Prazo do recurso",
       resumo:`recorrer da decisão de ${fmt(k.decisao_em)} (recurso ${k.fase==="conselho"?"especial":"ordinário"})`}, donos);
     // F236 · a descrição da exigência cortada na palavra, com reticências (cortava no meio: "Tecelagem Fictícia São Jos")
-    if(exigAberta(k)) por({data:k.exigencia_prazo, k, cli, prazo:true, avisa:true, fatal: igual==="exig", selo:k.fase==="conselho"?"Diligência":"Exigência",
+    if(exigAberta(k)) por({data:k.exigencia_prazo, k, cli, prazo:true, avisa:true, fatal: igual==="exig" || iguais.has("exig"), selo:k.fase==="conselho"?"Diligência":"Exigência",
       resumo:`cumprir a ${k.fase==="conselho"?"diligência do CRPS":"exigência do INSS"}${k.exigencia_descricao?`: ${cortaFrase(String(k.exigencia_descricao).replace(/\s*·\s*prazo estimado:[\s\S]*$/i,"").replace(/\s+/g," ").trim(), 70)}`:""}`}, donos);
     // P1 · o mandado de segurança contra o indeferimento: avisa a 5, 2 e 1 dia útil
     const msd = msAte(k);
@@ -886,7 +896,7 @@ function linhaDia(it){
   const pc = k && ehPreCaso(k);   // F1088 · o pré-caso e a checagem manual seguem ditos na linha única
   // F1542 · a tarefa solta do caso (tarefas) diz o que é: antes a linha mostrava apenas "INSS · B31" e o selo Lembrete
   const sub = [pc ? `Pré-caso · ${passoDoPreCaso(k)}` : "", k && k.acompanhamento==="manual" ? "Manual" : "", esp,
-    t && cli && t.titulo ? cortaFrase(String(t.titulo).replace(/\s+/g, " ").trim(), 90) : "", d && d<hj ? `há ${-diasAte(d)} ${diasAte(d)===-1?"dia":"dias"}` : "",
+    t && cli && t.titulo ? cortaFrase(String(t.titulo).replace(/\s+/g, " ").trim(), 90) : "", it.lembDcb ? resumo : "", d && d<hj ? `há ${-diasAte(d)} ${diasAte(d)===-1?"dia":"dias"}` : "",
     tc && tc.iniciada_em && !tc.concluida_em ? "em andamento" : "", tc && Array.isArray(tc.etapas) && tc.etapas.length ? `etapas ${tc.etapas.filter(e=>e.feito).length}/${tc.etapas.length}` : "",
     tc && tc.papel==="revisa" ? "revisa" : "", it.extra||"",
     horaEscolhida(it) && atendimentosHoje(eu.id).some(a=>a.hora===horaEscolhida(it)) ? "mesmo horário de atendimento" : ""].filter(Boolean).join(" · ");
@@ -909,7 +919,7 @@ function linhaDia(it){
   // F1342 · a tarefa do CRM no desenho do protótipo aprovado (pedido do Paulo, 17.12.2026): o dia (ou a hora do
   // Meu Dia), o cliente em negrito com "o que fazer · pedido por X em dd/mm" embaixo e quem faz à direita; o clique abre a tarefa
   if(tc && k && cli && !tc.concluida_em){
-    const tx = String(tc.titulo || textoDoAndamento(tc.andamento_id) || "");
+    const tx = String(tc.oque || tc.titulo || textoDoAndamento(tc.andamento_id) || "");
     const oq = tx ? tqDaAnotacao({andamentos:{texto:tx}}) : resumo;
     const nm = id => id===eu.id ? "você" : ((D.colPorId.get(id)||{}).nome||"").split(" ")[0];
     // os outros atribuídos da mesma tarefa, pela mesma regra do concluirDeVez (sem anotação não há irmãs)
@@ -924,7 +934,7 @@ function linhaDia(it){
     const fatTf = it.fatal || tc.natureza==="fatal";
     return `<li class="cartao pzc-lin md-lin md-tf pzc-c-${NAT_COR[nat]}${d && d<hj?" pzc-venc":""}" data-cli="${cli.id}" data-casos="${k.id}" data-tq="${tc.id}"${pc?` data-pc="${esc((k.precaso||{}).id||k.id)}"`:""}${selK?` data-sel="${esc(selK)}"`:""}>
     ${caixaDia}
-    <span class="pzc-o"><b class="pzc-t" title="${esc(cli.nome + (oq ? " · "+oq : ""))}">${esc(cli.nome)}</b>${subTf || fatTf ? `<span class="pzc-sub">${fatTf ? `<b class="md-fatal">Prazo fatal</b>${subTf ? " · " : ""}` : ""}${esc(subTf)}</span>` : ""}</span>
+    <span class="pzc-o"><b class="pzc-t" title="${esc(cli.nome + (oq ? " · "+oq : ""))}">${esc(cli.nome)}</b>${subTf || fatTf || it.mais ? `<span class="pzc-sub">${ltMaisHtml(it)}${fatTf ? `<b class="md-fatal">Prazo fatal</b>${subTf ? " · " : ""}` : ""}${esc(subTf)}</span>` : ""}</span>
     <span class="pzc-nat"></span>
     <span class="pzc-quem md-tf-avs">${/* cada linha é de uma pessoa: o avatar é o dela, e os outros vão no "com X" */""}${avPz(tc.colaborador_id)}</span>
     <span class="md-est">${estrelaDaLinha(k, t, cli)}</span>
@@ -933,7 +943,7 @@ function linhaDia(it){
   }
   return `<li class="cartao pzc-lin md-lin pzc-c-${doc ? "ret" : NAT_COR[nat]}${d && d<hj?" pzc-venc":""}"${cli?` data-cli="${cli.id}"`:""}${k?` data-casos="${k.id}"`:""}${t?` data-tarefa="${t.id}"`:""}${tc && k && !tc.concluida_em ? ` data-tq="${tc.id}"` : ""}${pc?` data-pc="${esc((k.precaso||{}).id||k.id)}"`:""}${selK?` data-sel="${esc(selK)}"`:""}>
     ${caixaDia}
-    <span class="pzc-o"><b class="pzc-t" title="${esc((cli ? cli.nome : resumo) + (oque ? " · "+oque : ""))}">${esc(cli ? cli.nome : resumo)}</b>${sub ? `<span class="pzc-sub">${esc(sub)}</span>` : ""}</span>
+    <span class="pzc-o"><b class="pzc-t" title="${esc((cli ? cli.nome : resumo) + (oque ? " · "+oque : ""))}">${esc(cli ? cli.nome : resumo)}</b>${sub || it.mais ? `<span class="pzc-sub">${ltMaisHtml(it)}${esc(sub)}</span>` : ""}</span>
     <span class="pzc-nat">${doc ? `<span class="pz-pill pz-pill-retorno"><i aria-hidden="true"></i>Documento</span>` : it.selo || it.fatal ? `<span class="pz-pill pz-pill-${nat}" title="${esc(it.fatal ? "Prazo fatal" : it.selo)}"><i aria-hidden="true"></i>${esc(it.fatal ? "Prazo fatal" : it.selo)}</span>` : pillNat(nat)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(q.id) : ""}</span>
     <span class="md-est">${estrelaDaLinha(k, t, cli)}</span>
     <span class="md-sec" hidden>${sec}</span>
@@ -941,12 +951,13 @@ function linhaDia(it){
 }
 // F1088 · o caso (ou o cliente sem caso) de qualquer lista vira o item da linha única: o da agenda, quando há, senão o prazo
 function itemDaLista(c, k){
-  const a = k && agendaPorCaso(visao==="importante" ? null : filtroColab).get(k.id), av = k && avisoPorCaso().get(k.id);
+  const a = k && agendaPorCaso(visao==="importante" ? null : filtroColab).get(k.id), av = k && (avisoPorCaso().get(k.id)||[]).filter(i=>!a || PZ_SO_TODO || i.data!==a.data || i.selo!==a.selo).sort((x,y)=>x.data<y.data ? -1 : 1)[0];
   // F1486 · o prazo fora do To Do aparece escrito na linha ("Exigência até 18/11"), sem a data vermelha de vencido
   const extra = av ? `${av.fatal && !av.selo ? "Prazo fatal" : av.selo} ${av.data<hoje() ? "venceu em" : "até"} ${fmtBarra(av.data).slice(0,5)}` : "";
   const it = a ? {...a} : {k, cli:c, data: k && k.prazo && (!PZ_SO_TODO || prazoDoTodo(k)) ? k.prazo : "",
     quem: k ? (D.atrDoCaso.get(k.id)||[]).map(id=>D.colPorId.get(id)).filter(Boolean) : []};
   if(extra) it.extra = [it.extra, extra].filter(Boolean).join(" · ");
+  if(k && !emTransicaoTodo()) ltMais(it, k, av);   // F1558
   return it;
 }
 const listaUnica = gs => ulDia(gs.flatMap(([c,ks])=>(ks&&ks.length ? ks : [null]).map(k=>linhaDia(itemDaLista(c,k)))).join(""));
@@ -1042,13 +1053,13 @@ function renderAgendaV10(qual){
   const nItens = `<b class="${nV?"ag-venc":"ag-n"}" title="${esc(fraseTxt[0].toUpperCase()+fraseTxt.slice(1) + (nAt ? ` e ${nAt} ${nAt===1?"atendimento":"atendimentos"} da Agenda` : ""))}">${nTot} ${nTot===1?"item":"itens"}</b>`;
   // E3.1f · no celular o #sub-lista fica oculto: o dia e o total vão numa linha curta acima da faixa do prazo fatal
   // F1470 · no celular a data, com o ano, vai em letra menor ao lado do título, e o total aparece uma vez, no grupo "Hoje" (Paulo, 25.12)
-  const cabMob = "";
+  const cabMob = !planej && celular() && !emTransicaoTodo() ? `<p class="meio-sub" id="lt-md">${ltMeuDia()}</p>` : "";   // F1558 · as vencidas e as respostas novas
   { const h1 = document.getElementById("titulo-lista"); h1?.querySelector(".md-tit-data")?.remove();
     if(h1 && !planej && celular()) h1.insertAdjacentHTML("beforeend", `<small class="md-tit-data">${new Date(hj+"T12:00:00").toLocaleDateString(IDIOMA,{weekday:"long", day:"numeric", month:"long", year:"numeric"}).replace(/^([^,]+,) (.+)$/, "<span>$1</span> <span>$2</span>")}</small>`); }
   document.getElementById("sub-lista").innerHTML = `${dia[0].toUpperCase()+dia.slice(1)}. ${planej
     ? (frase.startsWith("<") ? frase : frase[0].toUpperCase()+frase.slice(1))
     : nItens}.${
-    podePlan ? ` <a href="#" class="ag-link" onclick="event.preventDefault();filtroPlanColab=filtroDia;irPara('planejado')">ver no Planejado</a>` : ""}`;
+    podePlan ? !emTransicaoTodo() ? (celular() ? "" : `<span id="lt-md">${ltMeuDia()}</span>`) : ` <a href="#" class="ag-link" onclick="event.preventDefault();filtroPlanColab=filtroDia;irPara('planejado')">ver no Planejado</a>` : ""}`;
   const nomes = equipeAtiva();
   document.getElementById("topo-extra").innerHTML = segColab("agcol", col);
   // F437 · a ordem escolhida no ⋯ (Data é a ordem da agenda); a ⭐ do caso ou o nome do cliente
@@ -1123,7 +1134,7 @@ function reagendavel(i){
   if(i.fatal || i.prazo || i.ev || i.evPassado || i.pg) return false;
   if(i.tc) return i.tc.natureza!=="fatal" && !i.tc.concluida_em;   // F1386 · a recepção também reagenda (Paulo, 21.12.2026)
   if(i.t) return !i.t.virtual && !!i.t.id;
-  return !!i.k && (i.selo==="Volta à fila" || i.selo==="Prazo do Microsoft To Do");
+  return !!i.k && (i.selo==="Volta à fila" || i.selo===rotTodo());
 }
 function reagendarVencidas(lote){
   const ms = _reagVenc.filter(reagendavel), fica = _reagVenc.length - ms.length;
@@ -1168,7 +1179,7 @@ async function aplicarReagendar(data){
     const ant = i.tc && i.tc.lembrar_em;
     if(i.tc) nota(i.tc.caso_id || (i.k||{}).id, i.tc.natureza==="lembrete" ? "Lembrete" : "Tarefa", i.tc.lembrar_em);
     else if(i.t) nota(i.t.caso_id, "Tarefa", i.t.prazo);
-    else nota(i.k.id, i.selo==="Volta à fila" ? "Volta à fila" : "Prazo do Microsoft To Do", i.k.prazo);
+    else nota(i.k.id, i.selo==="Volta à fila" ? "Volta à fila" : rotTodo(), i.k.prazo);
     const m = moverData(i, data); grava.push(m.p); volta.push(m.undo);
     if(i.tc) avTc.push([i.tc, i.tc.caso_id ? D.casoPorId.get(i.tc.caso_id) : i.k, ant]);
   }
@@ -1215,9 +1226,10 @@ function pintarSel(){
   let b = document.getElementById("sel-barra");
   if(!_sel.size){ if(b) b.remove(); return; }
   if(!b){ b = document.createElement("div"); b.id = "sel-barra"; b.setAttribute("role","toolbar"); b.setAttribute("aria-label","Ações nas linhas selecionadas"); document.body.appendChild(b); }
-  const n = _sel.size, bt = (f, r, t) => `<button type="button" onclick="${f}()" title="${t}"><span aria-hidden="true">${r}</span><span class="sr-only">${t}</span></button>`;
+  const n = _sel.size, tar = !emTransicaoTodo() && [..._sel.values()].some(x=>x.it && x.it.tc), bt = (f, r, t) => `<button type="button" onclick="${f}()" title="${t}"><span aria-hidden="true">${r}</span><span class="sr-only">${t}</span></button>`;
   b.innerHTML = `<span class="sel-n" aria-live="polite">${n} ${n===1?"selecionada":"selecionadas"}</span>`
-    + bt("loteConcluir","Concluir","Concluir por hoje os casos selecionados") + bt("lotePassar","Passar","Passar os casos selecionados a outra pessoa")
+    // F1558 · Adiar e Passar agem no caso; a linha que é tarefa muda pela data (Reagendar) ou pelo cartão dela
+    + (tar ? "" : bt("loteConcluir",noModelo("Adiar","Concluir"),noModelo("Adiar os casos selecionados: escolher quando voltam à fila","Concluir por hoje os casos selecionados")) + bt("lotePassar","Passar","Passar os casos selecionados a outra pessoa"))
     + (visao==="quadro" ? bt("loteEtapa","Etapa","Declarar a etapa dos casos selecionados") : "")
     + bt("loteEstrela","Estrela","Marcar ou desmarcar a estrela dos casos selecionados") + bt("loteData","Reagendar","Mudar a data dos retornos e lembretes selecionados")
     + `<button type="button" class="sel-x" onclick="limparSel()" title="Limpar a seleção (Esc)" aria-label="Limpar a seleção">✕</button>`;
@@ -1244,17 +1256,49 @@ function lotePassar(){
     <div class="desp-quem">${equipeAtiva().filter(c=>c.id!==eu.id).map(c=>`<button type="button" class="btn-mini" onclick="lotePassarA('${c.id}')">${esc(c.nome.split(" ")[0])}</button>`).join("")}</div>`);
 }
 // a pessoa entra como responsável e quem passava (eu, ou quem estava atribuído) sai; devolve o desfazer, ou null se não gravou
+// F1560 · a data do To Do que virou tarefa segue o caso, como seguia em casos.prazo: a pessoa nova a recebe
 async function passarComDesfazer(k, para, sai = eu.id){
-  const atr = {method:"POST",headers:{Prefer:"return=minimal"}}, antes = [...(D.atrDoCaso.get(k.id)||[])];
-  if(!antes.includes(para)) try{ await api(`/rest/v1/atribuicoes`, {...atr, body:JSON.stringify({caso_id:k.id, colaborador_id:para})}); }catch(e){ if(e.status!==409) return null; }
-  const tira = sai && sai!==para && antes.includes(sai);
-  if(tira) await api(`/rest/v1/atribuicoes?caso_id=eq.${k.id}&colaborador_id=eq.${sai}`,{method:"DELETE"}).catch(()=>{});
-  D.atrDoCaso.set(k.id, [...new Set([...antes.filter(x=>!tira || x!==sai), para])]);
+  const atr = {method:"POST",headers:{Prefer:"return=minimal"}}, antes = [...(D.atrDoCaso.get(k.id)||[])], entra = para && !antes.includes(para), tira = sai && sai!==para && antes.includes(sai);
+  if(entra) try{ await api(`/rest/v1/atribuicoes`, {...atr, body:JSON.stringify({caso_id:k.id, colaborador_id:para})}); }catch(e){ if(e.status!==409) return null; }
+  const resto = antes.filter(x=>!tira || x!==sai), viradas = await passarViradas(k, para || resto[0] || (donoDaLista(k)||colAdmin()).id, sai);   // sem responsável, vale o dono presumido
+  const recua = async ()=>{ if(entra) await api(`/rest/v1/atribuicoes?caso_id=eq.${k.id}&colaborador_id=eq.${para}`,{method:"DELETE"}).catch(()=>{}); return null; };
+  if(!viradas) return recua();
+  if(tira) try{ await api(`/rest/v1/atribuicoes?caso_id=eq.${k.id}&colaborador_id=eq.${sai}`,{method:"DELETE"}); }catch(e){ await viradas().catch(()=>{}); return recua(); }
+  D.atrDoCaso.set(k.id, [...new Set([...resto, ...(para ? [para] : [])])]);
   return async ()=>{
-    if(!antes.includes(para)) await api(`/rest/v1/atribuicoes?caso_id=eq.${k.id}&colaborador_id=eq.${para}`,{method:"DELETE"}).catch(()=>{});
+    await viradas().catch(()=>{});
+    if(entra) await api(`/rest/v1/atribuicoes?caso_id=eq.${k.id}&colaborador_id=eq.${para}`,{method:"DELETE"}).catch(()=>{});
     if(tira) await api(`/rest/v1/atribuicoes`, {...atr, body:JSON.stringify({caso_id:k.id, colaborador_id:sai})}).catch(()=>{});
     D.atrDoCaso.set(k.id, antes);
   };
+}
+// quem passa nem sempre é o atribuído: no caso sem atribuição, a tarefa sai do dono presumido; quando a pessoa do caso continua nele, a nova recebe uma cópia
+async function passarViradas(k, para, sai){
+  const tem = D.atrDoCaso.get(k.id)||[], lista = () => D.tarefasPorCaso.get(k.id)||[];
+  const abertas = emTransicaoTodo() || sai===para || (!sai && tem.length) ? [] : lista().filter(t=>!t.concluida_em && t.caminho==="virada_todo"), de = q => abertas.filter(t=>q.includes(t.colaborador_id));
+  const ts = de([sai]).length ? de([sai]) : tem.length ? [] : de(donosDoCaso(k).filter(x=>x!==para));
+  const copia = ts.length || !tem.length || de([para]).length ? [] : de([tem.find(x=>de([x]).length)]);
+  // a memória pode ter sido recarregada entre o ato e o Desfazer: vale o id, e a concluída sai das listas
+  const grava = async (t, v) => { await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(v)});
+    for(const x of [t, ...(D.tarefasFicha||[]), ...lista()]) if(x.id===t.id) Object.assign(x, v);
+    const outras = lista().filter(x=>x.id!==t.id); D.tarefasPorCaso.set(k.id, t.concluida_em ? outras : outras.length<lista().length ? lista() : [...outras, t]); };
+  const undos = [], volta = async ()=>{ while(undos.length){ await undos[undos.length-1](); undos.pop(); } };
+  // uma linha por pessoa em cada anotação: a repetida segue sem ela, como na virada
+  const semRepetir = async (f, t) => { try{ return await f({}); }catch(e){ if(e.status!==409) throw e; return f({andamento_id:null, oque:t.oque||"Verificar o caso"}); } };
+  try{
+    for(const t of ts){
+      const era = {colaborador_id:t.colaborador_id, andamento_id:t.andamento_id, oque:t.oque||null, atribuido_por:t.atribuido_por||null};
+      if(de([para]).some(x=>x.lembrar_em===t.lembrar_em)){   // as duas pessoas já a tinham: fica a da outra
+        await grava(t, {concluida_em:new Date().toISOString()}); undos.push(()=>grava(t, {concluida_em:null})); continue; }
+      await semRepetir(v=>grava(t, {colaborador_id:para, atribuido_por:eu.id, ...v}), t); undos.push(()=>grava(t, era));
+    }
+    for(const t of copia){
+      const n = await semRepetir(v=>criarTarefa({andamento_id:t.andamento_id, caso_id:k.id, colaborador_id:para, atribuido_por:eu.id, lembrar_em:t.lembrar_em, natureza:t.natureza, caminho:t.caminho,
+        ...Object.fromEntries(["oque", "repetir", "lembrar_hora", "etapas", "importante"].filter(c=>t[c] && t[c].length!==0).map(c=>[c, t[c]])), ...v}), t);
+      tarefaNaMemoria(n); undos.push(async ()=>{ await api(`/rest/v1/andamento_tarefas?id=eq.${n.id}`,{method:"DELETE"}); D.tarefasPorCaso.set(k.id, lista().filter(x=>x.id!==n.id)); });
+    }
+  }catch(e){ await volta().catch(()=>{}); return null; }
+  return volta;
 }
 async function lotePassarA(para){
   fecharCaixa();
@@ -1313,7 +1357,7 @@ async function loteEstrela(){
 function loteData(){
   // a linha do Meu Dia e do Planejado leva o próprio item; a das listas, a volta à fila ou o retorno do To Do do caso
   _reagVenc = [..._sel.values()].flatMap(x=>x.it ? [x.it] : x.casos.map(id=>D.casoPorId.get(id)).filter(k=>k && k.prazo).map(k=>({k, data:k.prazo,
-    selo:((k.ronda||{}).despacho||{}).prazo===k.prazo ? "Volta à fila" : prazoEhRetorno(k) ? "Prazo do Microsoft To Do" : null})));
+    selo:((k.ronda||{}).despacho||{}).prazo===k.prazo ? "Volta à fila" : prazoEhRetorno(k) ? rotTodo() : null})));
   reagendarVencidas(true);
 }
 // F382 (12.40) · a carga de prazos por pessoa nos próximos 7 dias, no alto do Planejado (ideia do Lovable aprovada pelo
@@ -1359,7 +1403,7 @@ function blocoOntem(){
   if(!r.n && !r.desp.length) return "";
   const rot = dia===somaDias(hoje(), -1) ? "Ontem" : `${SIGLA_DIA[new Date(dia+"T12:00:00").getDay()]}, ${dia.slice(8,10)}/${dia.slice(5,7)}`;
   const partes = [r.n ? `${r.n} ${r.n===1?"anotação":"anotações"} em ${r.clis} ${r.clis===1?"cliente":"clientes"}` : "",
-    r.desp.length ? `${r.desp.length} ${r.desp.length===1?"concluído":"concluídos"} por hoje` : ""].filter(Boolean).join(" · ");
+    r.desp.length ? `${r.desp.length} ${noModelo(r.desp.length===1?"adiado":"adiados", `${r.desp.length===1?"concluído":"concluídos"} por hoje`)}` : ""].filter(Boolean).join(" · ");
   const linha = k => { const c = D.cliPorId.get(k.cliente_id), d = (k.ronda||{}).despacho||{};
     return `<div class="cartao ag-linha"${c?` data-cli="${c.id}"`:""}><span class="ag-slot"></span>
       <span class="ag-data">${d.prazo?`${d.prazo.slice(8,10)}/${d.prazo.slice(5,7)}`:""}</span>
@@ -1367,5 +1411,5 @@ function blocoOntem(){
         d.para && d.para!==eu.id ? ` com ${esc(((D.colPorId.get(d.para)||{}).nome||"").split(" ")[0])}` : ""}</span></div>
       <span class="ag-selos"><span class="ag-tipo">${esc(k.especie||NOME_FASE[k.fase]||"")}</span></span><span class="acoes">${estrelaDaLinha(k, null, c)}</span></div>`; };
   return `<details class="pl-grupo pl-dobra md-ontem" data-tom="ontem"><summary><h3 class="secao">${rot} <span class="pl-n">${partes}</span></h3></summary>`
-    + (r.desp.length ? r.desp.map(linha).join("") : `<p class="meio-sub">Nenhum cliente concluído por hoje nesse dia.</p>`) + `</details>`;
+    + (r.desp.length ? r.desp.map(linha).join("") : `<p class="meio-sub">Nenhum cliente ${noModelo("adiado", "concluído por hoje")} nesse dia.</p>`) + `</details>`;
 }
