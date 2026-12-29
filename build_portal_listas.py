@@ -596,6 +596,7 @@ def main():
     usadas = collections.Counter()
     dif = collections.Counter()
     tipos = collections.Counter()
+    perdidos = collections.Counter()
     agora = datetime.datetime.now().strftime("%d/%m/%Y às %H:%M")
 
     def ordem(p):
@@ -651,6 +652,9 @@ def main():
             dif["situação diferente"] += a.get("status") != p["status"]
             dif["linha do tempo com marco a mais"] += bool(vp - va)
             dif["linha do tempo com marco a menos"] += bool(va - vp)
+            dif["linha do tempo que fica vazia"] += bool(va and not vp)
+            datas = {d.isoformat() for d, _ in split_blocks(por_lista[p["lista"]]["body"])}
+            perdidos.update((tipo, "com nota no CRM" if data in datas else "sem nota do dia no CRM") for data, tipo in va - vp)
         dif["processo que sai da ficha"] += len(set(antes) - {p.get("lista") for p in processos})
 
         ficha = {
@@ -686,6 +690,8 @@ def main():
     print(f"processo automático sem andamento reconhecido: {usadas['sem andamento']}")
     for rotulo, n in tipos.most_common():
         print(f"   andamento {rotulo}: {n}")
+    for (rotulo, motivo), n in perdidos.most_common():
+        print(f"   sai {rotulo} ({motivo}): {n}")
     print(f"Fichas ilegiveis (NAO regravadas): {len(ilegiveis)}")
     for erro in ilegiveis:
         print(f"   - {erro}")
