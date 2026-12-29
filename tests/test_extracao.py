@@ -948,6 +948,10 @@ def test_a_copia_do_e_recursos_da_a_data_da_distribuicao():
     certo = [("Processo distribuído ao relator", "2026-12-22")]
     assert linha("Distribuído ao Conselheiro Relator - Conselheiro: Fulano de Tal 22/12/2026 10:15:00") == certo
     assert linha("Distribuído ao Conselheiro Relator - Fulano de Tal 22/12/2026 10:15:00") == certo
+    # no CRM, a data vem na linha de baixo
+    assert linha("Distribuído ao Conselheiro Relator - Conselheiro: FULANO DE TAL\n22/12/2026 10:15:00") == certo
+    assert linha("Houve alteração no recurso:\n\nDistribuído ao Conselheiro Relator - FULANO DE TAL\n22/12/2026 10:15:00\n"
+                 "OBS: Tendo em vista que houve andamento, não há necessidade de fazer a reclamação na ouvidoria.") == certo
     assert linha("Distribuído ao Conselheiro Relator - depois foi retirado de pauta") == []
 
 

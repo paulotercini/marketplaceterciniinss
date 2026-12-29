@@ -84,7 +84,8 @@ def _oracoes(texto):
     t = re.sub(r"[-_]{3,}(?:\s*historico:)?", ". ", t)
     t = re.sub(r"^(?:protocolo|nb) #\s*[-–—.,:]\s*(?=\w)", "", t)
     # cópia do e-Recursos: "Distribuído ao Conselheiro Relator - Conselheiro: <nome> <data> <hora>"
-    t = re.sub(r"(?<=conselheiro relator) - (?:conselheir[oa]: )?[a-z' ]{5,80}(?= # #)", ".", t)
+    t = re.sub(r"(?<=conselheiro relator) - (?:conselheir[oa]: )?[a-z' ]{5,80}(?=\.? # #)", ".", t)
+    t = re.sub(r"^(?:houve alteracao no recurso|ultimo andamento):[\s.]*", "", t)
     partes = re.split(r"[.;,:()!]|\s[-–—]\s", t)
     return [o.strip() for o in partes if o.strip()] or [""]
 
@@ -107,6 +108,7 @@ _RESTO = re.compile(
     r"prazo(?: fatal)?(?: de| ate| em)? #(?: dias)?(?: uteis)?(?: para (?:o )?(?:recurso|recorrer))?|"
     r"prazo para (?:o )?(?:recurso|recorrer)(?: ate| em| de)? #(?: dias)?|"
     r"carta de concessao(?: em anexo| anexada| no drive)?|(?:falta|perda|ausencia) d[ae] (?:carencia|qualidade(?: de segurado)?|incapacidade)|"
+    r"obs|tendo em vista que houve andamento|nao ha necessidade de fazer a reclamacao na ouvidoria|o conselheiro tem # dias para decidir|ou seja|"
     r"nao cabe outro(?: recurso)?|(?:falta )?(?:calcular|cobrar) honorarios|chegar antes|nao esquecer (?:os )?documentos|"
     rf"(?:vai|sera) ser julgado em #|avaliacao social agendada(?: para)?(?: (?:o )?dia)?(?: #)*|# {_LOCAL}|{_LOCAL}")
 
