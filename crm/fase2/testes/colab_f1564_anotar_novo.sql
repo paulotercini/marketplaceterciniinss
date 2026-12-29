@@ -55,7 +55,9 @@ create temp table t_f1564 as select andamento_id from todo_vira_tarefa(pg_temp.i
 delete from andamento_tarefas where caso_id = pg_temp.i('k3');
 update andamentos set texto = '[PRAZO ' || to_char(pg_temp.dia(5), 'DD.MM.YYYY') || '] Contestar' where id = pg_temp.i('a3b');
 insert into t_res select 'a data antiga fica com a anotação dela, e não com a da tarefa nova', (select count(*) = 1 and bool_and(andamento_id = pg_temp.i('a3')) from t_f1564);
-insert into t_res select 'o prazo fatal apenas carimbado não ganha tarefa comum', (select count(*) = 0 from todo_vira_tarefa(pg_temp.i('k3'), pg_temp.dia(5)));
+insert into t_res select 'o prazo fatal apenas carimbado vira tarefa fatal, na anotação do carimbo', (select count(*) = 1 and bool_and(natureza = 'fatal' and andamento_id = pg_temp.i('a3b')) from todo_vira_tarefa(pg_temp.i('k3'), pg_temp.dia(5)));
+insert into t_res select 'e não se repete', (select count(*) = 0 from todo_vira_tarefa(pg_temp.i('k3'), pg_temp.dia(5)));
+delete from andamento_tarefas where caso_id = pg_temp.i('k3');
 delete from andamentos where id = pg_temp.i('a3b');
 insert into t_res select 'o encerrado não ganha tarefa', (select count(*) = 0 from todo_vira_tarefa(pg_temp.i('k4'), pg_temp.dia(5)));
 

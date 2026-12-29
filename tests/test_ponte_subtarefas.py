@@ -83,8 +83,10 @@ def test_guardar_data_do_todo(monkeypatch):
     assert chamadas[-1] == ("POST", "/rest/v1/rpc/todo_vira_tarefa", {"p_caso": "c1", "p_data": "2027-01-10"})
     assert not guardar({**k, "prazo": "2027-01-05"}, "2026-12-30")   # trocada no CRM
     assert not guardar(k, "2027-01-11")                               # vencida
-    for g.due in (None, {"dateTime": "2027-01-20T00:00:00"}):         # apagada ou trocada no To Do desde a última leitura
-        assert not guardar(k, "2026-12-30")
+    g.due = None                                                      # apagada no To Do desde a última leitura: não volta
+    assert guardar(k, "2026-12-30") is False
+    g.due = {"dateTime": "2027-01-20T00:00:00"}                       # trocada: espera a rodada seguinte
+    assert guardar(k, "2026-12-30") is None
     g.due = G.due
     est["chave"] = "0"
     assert not guardar(k, "2026-12-30")

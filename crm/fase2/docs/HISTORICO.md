@@ -2994,8 +2994,9 @@ o cartão da tarefa, as várias tarefas por caso, a contagem do painel e a ajuda
 - Ponte (`migrar.py`, `datas_mudadas_no_todo`): com a chave ligada, a data que o próprio CRM levou ao To Do não conclui nem move outras tarefas.
 - Data apagada no To Do: conclui a tarefa daquela data, e a próxima aberta do caso passa a ser a do To Do. O prazo fatal só sai pela própria data.
 - `ponte_subtarefas.py` (`guardar_data_do_todo`): a tarefa criada fora do Anotar (perícia, desfecho, conector) também não apaga a data do To Do.
-  Antes de converter, a ponte lê a data atual do To Do: a que foi apagada ou trocada ali desde a última leitura não volta.
-- O prazo fatal apenas carimbado na anotação não ganha tarefa comum, e Reabrir a tarefa que veio do To Do não cria outra igual.
+  Antes de converter, a ponte lê a data atual do To Do: a apagada ali desde a última leitura não volta, e a trocada
+  adia o caso para a rodada seguinte.
+- O prazo fatal apenas carimbado na anotação vira tarefa fatal, na anotação do carimbo, e não se perde para a data de outra. Reabrir a tarefa que veio do To Do não cria outra igual.
 - Limite conhecido: a tarefa concluída pelo conector (`concluir_tarefa`) não muda a data do caso; o To Do segue com ela até ser tirada.
 - Limite até 03/01: o To Do apresenta uma data por caso, a mais próxima. O Planejado, o Meu Dia, a ficha e o painel trazem cada tarefa na sua data.
 - Testes: `f1564.js` (tela, com e sem a chave), `colab_f1564_anotar_novo.sql` (banco) `test_datas_mudadas_no_todo`, `test_levar_datas_do_todo` e `test_guardar_data_do_todo` (ponte).

@@ -55,7 +55,7 @@ end $function$;
 create or replace function public.todo_vira_tarefa(p_caso uuid, p_data date) returns setof public.andamento_tarefas
 language plpgsql security invoker set search_path to 'public' as $$
 declare
-  k casos%rowtype; v_quem uuid[]; v_lista text; v_and uuid; v_raiz uuid; v_pai uuid; q uuid;
+  k casos%rowtype; v_quem uuid[]; v_lista text; v_and uuid; v_raiz uuid; v_pai uuid; v_fatal uuid; q uuid;
 begin
   if not (sou_ativo() or auth.role() = 'service_role') or p_data is null then return; end if;   -- a ponte também chama
   select * into k from casos where id = p_caso and fase <> 'encerrado' and excluido is null for update;   -- dois cliques ao mesmo tempo: um por vez
@@ -64,9 +64,12 @@ begin
     or (jsonb_typeof(k.ronda->'despacho') = 'object' and k.ronda->'despacho'->>'prazo' is not distinct from k.prazo::text
       and (k.prazo is null or k.ronda->'despacho'->>'todo' is null)))) then return; end if;
   if exists (select 1 from andamento_tarefas t where t.caso_id = k.id and t.concluida_em is null and t.natureza <> 'fatal' and t.lembrar_em = p_data) then return; end if;
-  -- a data do prazo fatal que só está carimbado na anotação não vira tarefa comum
-  if k.prazo is not distinct from p_data and exists (select 1 from andamentos a where a.caso_id = k.id and a.excluir is not true
-    and position('[PRAZO ' || to_char(p_data, 'DD.MM.YYYY') || ']' in a.texto) > 0) then return; end if;
+  -- o prazo fatal que só está carimbado na anotação continua fatal: a tarefa nasce com essa natureza, na anotação do carimbo
+  if k.prazo is not distinct from p_data then
+    select a.id into v_fatal from andamentos a where a.caso_id = k.id and a.excluir is not true
+      and position('[PRAZO ' || to_char(p_data, 'DD.MM.YYYY') || ']' in a.texto) > 0 order by a.criado_em desc limit 1;
+    if v_fatal is not null and exists (select 1 from andamento_tarefas t where t.caso_id = k.id and t.concluida_em is null and t.natureza = 'fatal' and t.lembrar_em = p_data) then return; end if;
+  end if;
 
   select coalesce(array_agg(a.colaborador_id order by a.colaborador_id), '{}') into v_quem
     from atribuicoes a join colaboradores c on c.id = a.colaborador_id and c.ativo where a.caso_id = k.id;
@@ -90,13 +93,14 @@ begin
     select p.id into v_pai from andamentos a join andamentos p on p.id = a.responde_a and p.caso_id = k.id and p.excluir is not true and p.origem not in ('pat', 'pje', 'crps', 'dou', 'djen') where a.id = v_raiz;
     exit when v_pai is null; v_raiz := v_pai;
   end loop;
+  if v_fatal is not null then v_raiz := v_fatal; v_and := null; end if;
   foreach v_pai in array array[v_and, null] loop   -- uma linha por pessoa em cada anotação
     exit when not exists (select 1 from andamento_tarefas t where t.andamento_id = v_raiz and t.colaborador_id = any(v_quem));
     v_raiz := v_pai;
   end loop;
   foreach q in array v_quem loop
     return query insert into andamento_tarefas (andamento_id, caso_id, colaborador_id, lembrar_em, natureza, oque, caminho, todo_lembrar)
-      values (v_raiz, k.id, q, p_data, 'compromisso', case when v_raiz is null then 'Verificar o caso' end, 'virada_todo', p_data) returning *;
+      values (v_raiz, k.id, q, p_data, case when v_fatal is null then 'compromisso' else 'fatal' end, case when v_raiz is null then case when v_fatal is null then 'Verificar o caso' else 'Prazo fatal' end end, 'virada_todo', p_data) returning *;
   end loop;
 end $$;
 revoke all on function public.todo_vira_tarefa(uuid, date) from public, anon;
