@@ -8864,7 +8864,7 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha > .acoes{flex:none;dis
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.41</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.42</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -10903,28 +10903,36 @@ function cardVivo(l){
 // F236 · o próximo compromisso de cada caso, da mesma conta da agenda: é a data que a linha da lista
 // mostra e a ordem "Data mais próxima" usa (vencido primeiro)
 let _agPorCaso = null;
-function agendaPorCaso(){
+// F1544 · com o filtro por pessoa (col), a linha mostra o item dessa pessoa (dono nulo = de todos), e não o de um colega
+function agendaPorCaso(col){
+  if(col){ agendaPorCaso(); let m = _agPorCasoDe.get(col);
+    if(!m){ _agPorCasoDe.set(col, m = new Map());
+      for(const i of itensAgenda(null)){ if(!i.k || (i.donos && !i.donos.includes(col)) || (PZ_SO_TODO && !vencidaDoTodo(i))) continue;
+        const a = m.get(i.k.id); if(!a || (PZ_SO_TODO && i.data<a.data)) m.set(i.k.id, i); } }
+    return m; }
   if(!_agPorCaso){
-    _agPorCaso = new Map();
+    _agPorCaso = new Map(); _agPorCasoDe = new Map();
     queueMicrotask(()=>{ _agPorCaso = null; });   // shortcut: vale a passada síncrona da tela; qualquer espera refaz a conta
     // F1486 · REGRA ÚNICA DA DATA (Paulo, 25.12.2026: a lista INSS dizia vencido o que o Planejado não tinha). Na transição a
     // data da linha é o item mais cedo que o Planejado mostra (vencidaDoTodo); o prazo real fora do To Do (exigência, recurso,
     // mandado de segurança, prazo fatal) fica em avisoPorCaso, com rótulo próprio e sem aparência de vencido
     _avPorCaso = new Map(); _donosPorCaso = new Map();
     for(const i of itensAgenda(null)){ if(!i.k) continue;
-      const dn = _donosPorCaso.get(i.k.id) || new Set(); (i.donos || [null]).forEach(d=>dn.add(d)); _donosPorCaso.set(i.k.id, dn);
+      // F1544 · o dono conta só pelo que a linha pode mostrar: na transição, o item do To Do e o prazo real (a perícia de fevereiro,
+      // de todos os atribuídos do caso, punha nas "minhas" do Paulo a linha da tarefa do Marcos)
+      if(!PZ_SO_TODO || vencidaDoTodo(i) || i.prazo || i.fatal){ const dn = _donosPorCaso.get(i.k.id) || new Set(); (i.donos || [null]).forEach(d=>dn.add(d)); _donosPorCaso.set(i.k.id, dn); }
       if(PZ_SO_TODO && !vencidaDoTodo(i)){ if(i.prazo || i.fatal){ const a = _avPorCaso.get(i.k.id); if(!a || i.data<a.data) _avPorCaso.set(i.k.id, i); } continue; }
       const a = _agPorCaso.get(i.k.id); if(!a || (PZ_SO_TODO && i.data<a.data)) _agPorCaso.set(i.k.id, i); }
   }
   return _agPorCaso;
 }
-let _avPorCaso = new Map(), _donosPorCaso = new Map();
+let _avPorCaso = new Map(), _donosPorCaso = new Map(), _agPorCasoDe = new Map();
 // F1510 · O FILTRO POR PESSOA DAS LISTAS SEGUE O DONO DO QUE A LINHA COBRA (Paulo, 27.12.2026: passou a tarefa ao Marcos e o caso
 // continuou nas "somente as minhas" porque ele seguia atribuído ao caso). Com item na agenda, é de quem o item cobra (dono nulo = de
 // todos); sem item, vale a regra da F236 (ehDoColab)
 const ehDaListaDe = (k, col) => { agendaPorCaso(); const d = _donosPorCaso.get(k.id); return d ? d.has(null) || d.has(col) : ehDoColab(k, col); };
 const avisoPorCaso = () => (agendaPorCaso(), _avPorCaso);
-const dataQueCobra = ks => ks.map(k=>(agendaPorCaso().get(k.id)||{}).data || (!PZ_SO_TODO && k.prazo)).filter(Boolean).sort()[0] || "9999";
+const dataQueCobra = (ks, col) => ks.map(k=>(agendaPorCaso(col).get(k.id)||{}).data || (k.prazo && (!PZ_SO_TODO || prazoDoTodo(k)) ? k.prazo : "")).filter(Boolean).sort()[0] || "9999";
 // chip de prazo estilo semáforo 🚦
 function chipPrazo(prazo, motivo){
   if(!prazo) return "";
@@ -14575,7 +14583,7 @@ function exigAberta(k){
 const emExigencia = k => !!(k && (exigAberta(k) || k.situacao_inss === "Em exigência"));
 let soExigencia = false;                 // o filtro da lista INSS
 
-function grupoClientes(casosSel){
+function grupoClientes(casosSel, col){   // F1544 · col: o filtro por pessoa da lista, para a ordem seguir a data que a linha mostra
   const porCli = new Map();
   // F226 · cada pré-caso é um cartão próprio (D1 do docs/PRE-CASOS.md): o mesmo
   // cliente buscando dois benefícios aparece duas vezes no 🙋 Escritório
@@ -14585,11 +14593,11 @@ function grupoClientes(casosSel){
   let pares = [...porCli].map(([,ks])=>[D.cliPorId.get(ks[0].cliente_id),ks]).filter(p=>p[0]);
   const ord = document.getElementById("ordem").value;
   if(ord==="alfa") pares.sort((a,b)=>a[0].nome.localeCompare(b[0].nome,"pt"));
-  else if(ord==="imp") pares.sort((a,b)=>{ const pa=dataQueCobra(a[1]), pb=dataQueCobra(b[1]);
+  else if(ord==="imp") pares.sort((a,b)=>{ const pa=dataQueCobra(a[1], col), pb=dataQueCobra(b[1], col);
     return (b[1].some(k=>k.importante)?1:0)-(a[1].some(k=>k.importante)?1:0) || (pa<pb?-1:pa>pb?1:0); });
   // F236 · "Data mais próxima" é a data que cobra, da mesma conta da agenda (prazo fatal, tarefa,
   // prazo do tribunal, recurso, exigência, perícia), e não só o prazo fatal do caso
-  else pares.sort((a,b)=>{ const pa=dataQueCobra(a[1]), pb=dataQueCobra(b[1]); return pa<pb?-1:pa>pb?1:0; });
+  else pares.sort((a,b)=>{ const pa=dataQueCobra(a[1], col), pb=dataQueCobra(b[1], col); return pa<pb?-1:pa>pb?1:0; });
   // 🔥 urgentes sempre no topo, independente da ordenação escolhida
   pares.sort((a,b)=>(b[1].some(k=>k.urgente)?1:0)-(a[1].some(k=>k.urgente)?1:0));
   return pares;
@@ -16116,10 +16124,10 @@ function renderBase(){
     const topoCel = !cel ? chipsCol : chipsEsp ? chipsEsp.replace('aria-label="Filtrar por espécie">', 'aria-label="Filtrar por espécie">' + btExig) : `<div class="filtros filtro-esp">${btExig}</div>`;
     meio.innerHTML = topoCel + chipExigencia
       + `<h3 class="secao" style="color:var(--vermelho)">Em exigência: prazo de 30 dias (${emExig.length})${cel && nSemPz ? `<span class="exig-sem-pz" title="vieram do INSS sem prazo anotado: abra e registre a exigência"> · ${nSemPz} sem prazo anotado</span>` : ""}</h3>`
-      + ((temaV10() ? listaUnica(grupoClientes(emExig)) : grupoClientes(emExig).map(([c,ks])=>cartaoCliente(c,ks)).join(""))
+      + ((temaV10() ? listaUnica(grupoClientes(emExig, filtroColab)) : grupoClientes(emExig, filtroColab).map(([c,ks])=>cartaoCliente(c,ks)).join(""))
          || "<p class='meio-sub'>Nenhuma exigência aberta. 👏</p>")
       + (soExigencia ? "" : `<h3 class="secao">Demais requerimentos (${resto.length})</h3>`
-        + (temaV10() ? listaUnica(grupoClientes(resto)) : grupoClientes(resto).map(([c,ks])=>cartaoCliente(c,ks)).join("")));
+        + (temaV10() ? listaUnica(grupoClientes(resto, filtroColab)) : grupoClientes(resto, filtroColab).map(([c,ks])=>cartaoCliente(c,ks)).join("")));
     const ce = document.getElementById("chip-exig");
     if(ce) ce.onclick = () => { soExigencia = !soExigencia; render(); };
   } else {
@@ -16151,8 +16159,9 @@ function renderBase(){
           if(agr!=="data" && !(agr==="lista" && visao.startsWith("fase:"))) return emGrupos(gs, ([c,ks])=>chaveGrupo(agr, ks[0],
             (D.atrDoCaso.get(ks[0].id)||[]).map(id=>D.colPorId.get(id)).filter(Boolean)), ([c,ks])=>cartaoCliente(c,ks));
           return temaV10() ? listaUnica(gs) : gs.map(([c,ks])=>cartaoCliente(c,ks)).join(""); })((gs=>{ if(visao==="fase:prazo" && opcLista("ordem")==="prazo") gs.sort((x,y)=>{
-            const m=ks=>ks.map(k=>k.prazo).filter(Boolean).sort()[0]||"9999";
-            return m(x[1]).localeCompare(m(y[1])); }); return gs; })(grupoClientes(casosSel)))
+            // F1544 · a ordem é a da data que a linha mostra (a da agenda, como no Planejado), e não a do prazo fatal guardado no caso
+            const m=ks=>ks.map(k=>itemDaLista(null, k).data).filter(Boolean).sort()[0]||"9999";
+            return m(x[1]).localeCompare(m(y[1])); }); return gs; })(grupoClientes(casosSel, filtroColab)))
       || (emAtend.length?"":vazioAcao("Nenhum cliente aqui.", document.getElementById("btn-novo-cli")?"Novo cliente":"", "document.getElementById('btn-novo-cli').click()")));
     if(visao==="importante"){
       const v = document.getElementById("ver-novidades");
@@ -19233,7 +19242,7 @@ function linhaDia(it){
 }
 // F1088 · o caso (ou o cliente sem caso) de qualquer lista vira o item da linha única: o da agenda, quando há, senão o prazo
 function itemDaLista(c, k){
-  const a = k && agendaPorCaso().get(k.id), av = k && avisoPorCaso().get(k.id);
+  const a = k && agendaPorCaso(visao==="importante" ? null : filtroColab).get(k.id), av = k && avisoPorCaso().get(k.id);
   // F1486 · o prazo fora do To Do aparece escrito na linha ("Exigência até 18/11"), sem a data vermelha de vencido
   const extra = av ? `${av.fatal && !av.selo ? "Prazo fatal" : av.selo} ${av.data<hoje() ? "venceu em" : "até"} ${fmtBarra(av.data).slice(0,5)}` : "";
   const it = a ? {...a} : {k, cli:c, data: k && k.prazo && (!PZ_SO_TODO || prazoDoTodo(k)) ? k.prazo : "",
