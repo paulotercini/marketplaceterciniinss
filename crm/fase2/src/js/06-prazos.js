@@ -705,7 +705,7 @@ function itensAgendaTodos(){
     const cli=D.cliPorId.get(t.cliente_id||(k&&k.cliente_id))||null;
     // F236 · a tarefa solta é de quem ela nomeia; sem nome, de quem responde pelo caso (ou pelo
     // cliente); só a tarefa sem caso nem cliente continua sendo de todos
-    por({data:t.prazo, k, cli, t, resumo:t.titulo, ...(k && !t.virtual ? {selo:"Tarefa"} : {})}, t.particular_de ? [t.particular_de] : k ? donosDoCaso(k) : cli ? donosDoCliente(cli.id) : null);
+    por({data:t.prazo, k, cli, t, resumo:t.titulo, ...(!t.virtual ? {selo:"Tarefa"} : {})}, t.particular_de ? [t.particular_de] : k ? donosDoCaso(k) : cli ? donosDoCliente(cli.id) : null);
   });
   // F236 · o honorário vencido vai a quem cobra: o advogado do caso da parcela (ou do cliente). O de
   // caso encerrado fica no 💰 Recebimentos, para a lista do dia não virar o arquivo morto

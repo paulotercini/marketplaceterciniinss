@@ -51,7 +51,7 @@ async function renderInsumos(primeira=true){
   if(primeira){ await insRecarregar(); if(visao==="insumos" && !document.querySelector("#modal .adr-modal")) renderInsumos(false); }
 }
 async function insIncluir(){
-  const tx = (document.getElementById("ins-novo")||{}).value?.trim(); if(!tx) return;
+  const tx = (document.getElementById("ins-novo")||{}).value?.trim(); if(!tx){ document.getElementById("ins-novo")?.focus(); return aviso("Escreva o item que está faltando"); }   // F1546
   const ja = insAtivos().find(i=>dsa(i.nome)===dsa(tx));
   insBusca = "";
   if(ja){ if(!insFalta(ja)) await insMarcarFalta(ja.id, ja.responsavel_id || insQuem); else { aviso(`${ja.nome} já está em falta`); renderInsumos(false); } return; }

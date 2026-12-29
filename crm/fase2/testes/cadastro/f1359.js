@@ -116,6 +116,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     return variantePorEspecie("Aposentadoria por tempo de contribuição da pessoa com deficiência") === "pcd"
       && variantePorEspecie("Aposentadoria por idade da pessoa com deficiência (LC 142/2013)") === "padrao"
       && variantePorEspecie("Auxílio-acidente previdenciário") === "acidente"
+      && variantePorEspecie("BPC/LOAS à pessoa com deficiência") === "padrao" && variantePorEspecie("B88") === "padrao"
       && /30% \(trinta por cento\) sobre o valor bruto dos atrasados/.test(inss("pcd")) && /30% \(trinta por cento\) sobre o valor bruto dos atrasados/.test(inss("acidente"))
       && !/30%/.test(inss("padrao")); }));
   // 9-12 · a edição livre vale só para a folha, avisa e é ela que se guarda, sem o sublinhado

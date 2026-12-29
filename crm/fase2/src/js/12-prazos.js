@@ -339,9 +339,11 @@ function variacao(atual, antes){
   return `<span class="dk-var ${p>0?"sobe":p<0?"desce":""}">${p>0?"+":""}${p}% sobre ${rotMes(mesesAtras(1))}</span>`;
 }
 function cartaoKpi(rot, valor, sub, trilha, ir, tom){
-  return `<button class="dk-kpi dk-entra${tom?" "+tom:""}" data-ir="${ir}" title="abrir a lista">
+  // F1546 · cartão sem lista de destino não se passa por botão (o "Concessões no mês" dizia "abrir a lista" e não abria nada)
+  const tag = ir ? "button" : "div";
+  return `<${tag} class="dk-kpi dk-entra${tom?" "+tom:""}"${ir ? ` data-ir="${ir}" title="abrir a lista"` : ""}>
     <span class="dk-rot">${rot}</span><b class="dk-num">${valor}</b>
-    <span class="dk-kpi-pe">${sub}${trilha}</span></button>`;
+    <span class="dk-kpi-pe">${sub}${trilha}</span></${tag}>`;
 }
 function blocoKpis(m){
   return cartaoKpi("Prazos vencidos", m.kpi.vencidos, `<span class="dk-var">${m.kpi.vencFatal} ${m.kpi.vencFatal===1?"prazo fatal":"prazos fatais"}</span>`, "", "planejado", m.kpi.vencidos?"dk-alerta":"")

@@ -708,7 +708,20 @@ function lbFormHtml(casoId){
     <div class="form-linha">
       <button onclick="lbSalvarMotivo('${casoId}')" title="Salvar motivo">Salvar<span class="sr-only"> motivo</span></button>
       <button class="btn-mini" onclick="lbMotivoEdit=null;lbRender('${casoId}')">limpar</button>
-    </div></div>`;
+    </div>${(D.frases||[]).length ? `
+    <strong style="font-size:13px;display:block;margin-top:8px">Frases prontas da equipe</strong>
+    ${D.frases.map(f=>`<div class="form-linha" style="align-items:center;font-size:13px"><span style="flex:1">${esc(f.texto)}</span>
+      <button class="btn-mini" onclick="excluirFrase('${f.id}','${casoId}')" title="Excluir a frase pronta">Excluir</button></div>`).join("")}` : ""}</div>`;
+}
+// F1546 · a frase pronta criada pelo "+ nova frase" tinha como entrar e não tinha como sair (auditoria de 29.12.2026)
+async function excluirFrase(id, casoId){
+  const f = (D.frases||[]).find(x=>x.id===id); if(!f) return;
+  try{ await api(`/rest/v1/frases_prontas?id=eq.${id}`,{method:"DELETE"}); }catch(e){ return aviso("Não foi possível excluir a frase. Tente de novo."); }
+  D.frases = D.frases.filter(x=>x.id!==id); lbRender(casoId);
+  avisoDesfazer("Frase excluída", async()=>{
+    const [n] = await api(`/rest/v1/frases_prontas`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify({texto:f.texto, categoria:f.categoria||null})}).catch(()=>[]) || [];
+    if(n){ D.frases.push(n); D.frases.sort((a,b)=>a.texto<b.texto?-1:1); } lbRender(casoId); });
 }
 function lbCarregarForm(id){
   const m=lbMotivos().find(x=>x.id===id); if(!m) return;
