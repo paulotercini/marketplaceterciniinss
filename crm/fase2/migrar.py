@@ -1287,18 +1287,52 @@ def manter_dados_do_banco(mapa, banco, tabela="clientes", campos=("telefone", "d
                 linha[campo] = v
 
 
-def datas_mudadas_no_todo(mapa, banco):
+def datas_mudadas_no_todo(mapa, banco, novo=False):
     """(caso_id, data antiga, data nova) dos casos cujo "Concluir em" mudou no To Do desde a rodada anterior.
-    F1257 · data apagada no To Do entra com nova = None: para o Paulo, tirar a data é concluir o retorno."""
+    F1257 · data apagada no To Do entra com nova = None: para o Paulo, tirar a data é concluir o retorno.
+    F1564 · com o novo Anotar (novo), a data que o próprio CRM levou ao To Do, ou tirou dele, não é mudança: cada tarefa guarda a sua."""
     por_id = {b["id"]: b for b in banco or []}
     out = []
     for k in mapa.get("casos") or []:
         if "todo_prazo" not in k:
             continue
-        velha, nova = (por_id.get(k.get("id")) or {}).get("todo_prazo"), k.get("todo_prazo")
-        if velha and velha != nova:
+        b = por_id.get(k.get("id")) or {}
+        velha, nova = b.get("todo_prazo"), k.get("todo_prazo")
+        if velha and velha != nova and not (novo and (nova or None) == (b.get("prazo") or None)):
             out.append((k["id"], velha, nova))
     return out
+
+
+def levar_datas_do_todo(url, chave, mapa, hoje):
+    """Leva às tarefas do CRM as datas mudadas no To Do. Devolve os casos cuja data apagada deu lugar à próxima tarefa."""
+    # F1170 · a data mudada no To Do leva junto a tarefa de anotação do caso que estava na data antiga (o
+    # retorno do Planejado); sem isso o CRM seguia na data antiga mesmo com o caso já na nova
+    # F1257 · data apagada no To Do conclui o retorno do CRM até a data antiga; data mudada conclui também o
+    # retorno já vencido anterior a ela (alterar o Concluir em é o "concluir" do Paulo)
+    # F1564 · com o novo Anotar, o prazo fatal só sai pela própria data, e a data apagada dá lugar à da próxima tarefa aberta
+    novo, por_id, seguem = mapa.get("anotar_novo"), {k["id"]: k for k in mapa.get("casos") or []}, set()
+    comum = "&natureza=neq.fatal" if novo else ""
+    for kid, velha, nova in mapa.get("datas_mudadas_todo") or []:
+        filtro = (f"/rest/v1/andamento_tarefas?caso_id=eq.{kid}&titulo=is.null"
+                  "&concluida_em=is.null&todo_task_id=is.null")
+        try:
+            if nova is None:
+                _rest(url, chave, "PATCH", f"{filtro}&lembrar_em=lte.{velha}" + (f"&or=(natureza.neq.fatal,lembrar_em.eq.{velha})" if novo else ""),
+                      {"concluida_em": datetime.datetime.now(datetime.timezone.utc).isoformat()},
+                      prefer="return=minimal")
+                prox = novo and _rest(url, chave, "GET", f"{filtro}&lembrar_em=gte.{hoje}&select=lembrar_em&order=lembrar_em&limit=1")
+                if prox and kid in por_id:           # a ponte a leva ao To Do na rodada seguinte (prazos_do_crm)
+                    por_id[kid]["prazo"] = prox[0]["lembrar_em"]
+                    seguem.add(kid)
+                continue
+            _rest(url, chave, "PATCH", f"{filtro}{comum}&lembrar_em=eq.{velha}",
+                  {"lembrar_em": nova, "todo_lembrar": nova}, prefer="return=minimal")
+            _rest(url, chave, "PATCH", f"{filtro}{comum}&lembrar_em=lt.{min(velha, hoje)}",
+                  {"concluida_em": datetime.datetime.now(datetime.timezone.utc).isoformat()},
+                  prefer="return=minimal")
+        except Exception as e:                  # noqa: BLE001 — um caso não para a rodada
+            print(f"  aviso: data do To Do não levada à tarefa do caso {kid} ({e})")
+    return seguem
 
 
 def sem_data_no_todo(mapa):
@@ -2056,7 +2090,8 @@ def subir_rest(mapa):
                     "&or=(prazo.not.is.null,importante.is.true,todo_importante.not.is.null,beneficio.not.is.null)"
                     "&select=id,prazo,todo_prazo,importante,todo_importante,beneficio")
     manter_dados_do_banco(mapa, banco_casos, "casos", ("prazo", "importante", "beneficio"))
-    mapa["datas_mudadas_todo"] = datas_mudadas_no_todo(mapa, banco_casos)
+    mapa["anotar_novo"] = str(_cfg_ler(url, chave, "anotar_novo")) == "1"
+    mapa["datas_mudadas_todo"] = datas_mudadas_no_todo(mapa, banco_casos, mapa["anotar_novo"])
     sem_hora = sorted({e["caso_id"] for e in mapa.get("eventos") or [] if e["data_hora"][11:16] == "00:00"})
     banco_ev = []
     for i in range(0, len(sem_hora), 100):
@@ -2454,33 +2489,14 @@ def subir_rest(mapa):
     n_fus = redirecionar_fundidos(mapa, marcados)
     if n_fus:
         print(f"  anotações, eventos e tarefas de casos fundidos levados ao destino: {n_fus}")
-    # F1170 · a data mudada no To Do leva junto a tarefa de anotação do caso que estava na data antiga (o
-    # retorno do Planejado); sem isso o CRM seguia na data antiga mesmo com o caso já na nova
-    # F1257 · data apagada no To Do conclui o retorno do CRM até a data antiga; data mudada conclui também o
-    # retorno já vencido anterior a ela (alterar o Concluir em é o "concluir" do Paulo)
     hoje = datetime.date.today().isoformat()
-    for kid, velha, nova in mapa.get("datas_mudadas_todo") or []:
-        filtro = (f"/rest/v1/andamento_tarefas?caso_id=eq.{kid}&titulo=is.null"
-                  "&concluida_em=is.null&todo_task_id=is.null")
-        try:
-            if nova is None:
-                _rest(url, chave, "PATCH", f"{filtro}&lembrar_em=lte.{velha}",
-                      {"concluida_em": datetime.datetime.now(datetime.timezone.utc).isoformat()},
-                      prefer="return=minimal")
-                continue
-            _rest(url, chave, "PATCH", f"{filtro}&lembrar_em=eq.{velha}",
-                  {"lembrar_em": nova, "todo_lembrar": nova}, prefer="return=minimal")
-            _rest(url, chave, "PATCH", f"{filtro}&lembrar_em=lt.{min(velha, hoje)}",
-                  {"concluida_em": datetime.datetime.now(datetime.timezone.utc).isoformat()},
-                  prefer="return=minimal")
-        except Exception as e:                  # noqa: BLE001 — um caso não para a rodada
-            print(f"  aviso: data do To Do não levada à tarefa do caso {kid} ({e})")
+    seguem = levar_datas_do_todo(url, chave, mapa, hoje)
     # F1331 · a tarefa de anotação vencida cujo caso não tem mais data no To Do (ou foi concluído lá) é concluída;
     # os ids ficam em config_app.tarefas_sem_todo_concluidas para desfazer (concluida_em = null)
     try:
-        sem = sem_data_no_todo(mapa)
+        sem = sem_data_no_todo(mapa) - seguem
         abertas = _rest_todas(url, chave, "/rest/v1/andamento_tarefas?titulo=is.null&concluida_em=is.null"
-                                          f"&todo_task_id=is.null&todo_lembrar=not.is.null&lembrar_em=lte.{hoje}"
+                                          f"&todo_task_id=is.null&todo_lembrar=not.is.null&lembrar_em=lte.{hoje}" + ("&natureza=neq.fatal" if mapa.get("anotar_novo") else "") +
                                           "&select=id,caso_id")
         ids = [t["id"] for t in abertas if t["caso_id"] in sem][:40]   # por rodada: um engano não se espalha
         if ids:

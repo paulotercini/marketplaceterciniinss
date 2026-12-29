@@ -205,7 +205,7 @@ function anCampo(ch, o, semTf, tq){
     return `<button type="button" data-a="rq" data-p="${c.id}" aria-pressed="${on}" aria-label="${esc(anPes(c.id).nome)}" title="${esc(anPes(c.id).nome)}"${on ? ` style="background:${esc(c.cor)};color:${anLum(c.cor)>.21 ? "#1b1f27" : "#fff"}"` : ""}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div>` : ""}</div>`;
 }
 function anTarefaAberta(t, n, o, comTexto){
-  if(modeloTf() && !t.todo && !t.sem) return tmCartao(t, n, o, comTexto);   // F1557
+  if(modeloTf() && !t.sem && (!t.todo || tmTodo(t))) return tmCartao(t, n, o, comTexto);   // F1557
   const k = D.casoPorId.get(t.casoId), cor = anCor(t.prazo, t.fatal), g = anPode(), so = soAnotacao();
   const por = t.r.atribuido_por, avs = t.para.slice(0, 3).map(id=>anAv(id, "an-avm", por ? `, solicitada por ${anNome(por)}` : "")).join("") + (t.para.length>3 ? ` +${t.para.length-3}` : "");
   // a tarefa sem texto próprio é a anotação: a primeira fala é a tarefa; as falas seguintes do mesmo texto são respostas do dia
@@ -321,7 +321,7 @@ function anPintar(ch){ document.querySelectorAll(".anots").forEach(e=>{ if(e.dat
 function anRefazer(k){ for(const e of document.querySelectorAll(".anots")){ const x = _AN.get(e.dataset.an); if(x && (x.o.casos||[]).includes(k.id)) anPintar(e.dataset.an); } }
 // "tarefa aberta" no título do painel
 function anConta(ks){
-  const ts = ks.flatMap(anTarefas).filter(t=>!t.feita && !t.sem), v = ts.filter(t=>t.prazo && t.prazo<hoje()).length, f = emTransicaoTodo() ? 0 : ts.filter(tmFt).length;
+  const ts = ks.flatMap(anTarefas).filter(t=>!t.feita && !t.sem), v = ts.filter(t=>t.prazo && t.prazo<hoje()).length, f = modeloTf() ? ts.filter(tmFt).length : 0;
   return {n:ts.length, v, cor:v ? "venc" : ts.some(t=>anCor(t.prazo, t.fatal)==="perto") ? "perto" : "ok", txt:`${ts.length} ${ts.length===1 ? "tarefa aberta" : "tarefas abertas"}${v ? ` · ${v} ${v===1 ? "vencida" : "vencidas"}` : ""}${f ? ` · ${f} ${f===1 ? "prazo fatal" : "prazos fatais"}` : ""}`};
 }
 

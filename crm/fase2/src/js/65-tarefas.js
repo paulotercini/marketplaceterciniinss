@@ -1,9 +1,10 @@
 // ════════════════════════════════════════════════════════════════════════
 // F1557 · VÁRIAS TAREFAS POR CASO (modelo aprovado pelo Paulo em 29.12.2026; telas em https://claude.ai/artifact/HCZvapbcuqyJkejwgWUiA5)
 // Cada tarefa tem nome, Atribuído a e Concluir em. A data ou a pessoa escolhida no Anotar pergunta se a tarefa é nova ou uma das abertas.
-// Liga sozinho no fim da transição do To Do (config_app.todo_transicao_ate); até lá, tudo segue como antes.
+// Liga no fim da transição do To Do (config_app.todo_transicao_ate) ou antes, pela chave config_app.anotar_novo = 1 (F1564): com o To Do
+// ainda em uso, o quadro, o cartão e as várias tarefas já valem; as listas e os textos do fim do To Do seguem a outra chave.
 // ════════════════════════════════════════════════════════════════════════
-const modeloTf = () => !emTransicaoTodo();
+const modeloTf = () => { if(!emTransicaoTodo()) return true; try{ return String(cfgApp("anotar_novo")||"").replace(/"/g, "").trim()==="1"; }catch(e){ return false; } };
 const TM_LIMPO = () => ({modo:"nota", quem:[], data:"", fatal:false, alvo:"", inc:false, nome:undefined, edNome:false, conf:false, falta:"", cal:false, rep:"", apos:false, rev:""});
 
 // ── leitura do texto: o nome da tarefa e a data, apenas como sugestão ───
@@ -39,10 +40,10 @@ function tmData(txt){
 // ── regras ──────────────────────────────────────────────────────────────
 const tmAdv = id => { const c = D.colPorId.get(id)||{}; return c.cargo==="advogado" || c.papel==="admin"; };
 const tmRecepcao = quem => soAnotacao() && quem.some(id=>id!==eu.id && tmAdv(id));   // da recepção para advogado, sempre para hoje (Paulo, 29.12.2026)
-const tmComuns = k => anTarefas(k).filter(t=>!t.feita && !t.fatal && !t.todo && !t.sem);
+const tmComuns = k => anTarefas(k).filter(t=>!t.feita && !t.fatal && !t.sem && (!t.todo || emTransicaoTodo()));
 const tmTexto = t => anSemPz((t.r.andamentos||{}).texto || (t.r.andamento_id && textoDoAndamento(t.r.andamento_id)) || t.r.desc || "").replace(/\s+/g, " ").trim();
 const tmNomeOp = t => (t.r.papel==="revisa" ? "Revisão: " : "") + tmNome(t);   // a revisão tem o mesmo nome da tarefa: a opção distingue as duas
-const tmNome = t => t.r.oque || t.r.titulo || tmProvidencia(tmTexto(t)) || (x=>x.length>60 ? x.slice(0, 60).replace(/\s+\S*$/, "")+"…" : x)(tmTexto(t)) || (t.fatal ? "Prazo fatal" : "Tarefa");
+const tmNome = t => t.todo && emTransicaoTodo() ? "Tarefa do Microsoft To Do" : t.r.oque || t.r.titulo || tmProvidencia(tmTexto(t)) || (x=>x.length>60 ? x.slice(0, 60).replace(/\s+\S*$/, "")+"…" : x)(tmTexto(t)) || (t.fatal ? "Prazo fatal" : "Tarefa");
 const tmPes = q => q.map(anNome).join(", ").replace(/, ([^,]+)$/, " e $1"), tmMai = s => s ? s[0].toUpperCase()+s.slice(1) : s;
 const tmAte = d => d===hoje() ? "até hoje" : `até ${anDm(d)}`;
 const tmSem = d => new Date(d+"T12:00:00").toLocaleDateString("pt-BR", {weekday:"long"});
@@ -63,7 +64,7 @@ function tmResultado(k, pa, txt){
 }
 // o que continua como está: "As outras 2 tarefas e o prazo fatal não mudam."
 function tmNaoMudam(k, menos, fatal, fora = []){
-  const ts = anTarefas(k).filter(t=>!t.feita && !t.todo && !t.sem && t.id!==menos && !fora.includes(t.id) && (!t.andId || t.andId!==menos)), f = ts.filter(tmFt).length, n = ts.length-f; if(!ts.length) return "";
+  const ts = anTarefas(k).filter(t=>!t.feita && (!t.todo || emTransicaoTodo()) && !t.sem && t.id!==menos && !fora.includes(t.id) && (!t.andId || t.andId!==menos)), f = ts.filter(tmFt).length, n = ts.length-f; if(!ts.length) return "";
   const x = [n && (n===1 ? "a outra tarefa" : `as outras ${n} tarefas`), f && (f===1 ? `o ${fatal ? "outro " : ""}prazo fatal` : `os ${fatal ? "outros " : ""}${f} prazos fatais`)].filter(Boolean).join(" e ");
   return ` ${tmMai(x)} não ${ts.length===1 ? "muda" : "mudam"}.`;
 }
@@ -75,8 +76,57 @@ const tmResta = (k, t, quem) => tmRevTx(k, t, quem) + tmNaoMudam(k, t.id, tmFt(t
 const tmJunta = (a, b) => { const x = String(b||"").trim(); return !x || String(a).includes(x) ? a : `${a}\n${b}`; };   // o que não gravou e o que se escreveu depois: nada se perde
 const tmRasc = (k, txt) => guardarRascunho(k.id, tmJunta(txt, lerRascunho(k.id)));
 
+// ── F1564 · o To Do ainda em uso: ele guarda uma data por caso, a mais próxima ──
+const tmTodo = t => t.todo && !t.sem && !t.r.soTodo && emTransicaoTodo();   // a data do To Do com o cartão novo
+// a data do To Do vira tarefa do CRM (no banco, com quem cuida do caso), para continuar valendo ao lado das outras
+async function tmVira(k, data){
+  const ls = await api(`/rest/v1/rpc/todo_vira_tarefa`, {method:"POST", body:JSON.stringify({p_caso:k.id, p_data:data})}) || [], ids = new Set(ls.map(x=>x.id));
+  D.tarefasPorCaso.set(k.id, (D.tarefasPorCaso.get(k.id)||[]).filter(x=>!ids.has(x.id))); ls.forEach(tarefaNaMemoria);
+}
+// volta = a data da tarefa que está sendo reaberta: é ela mesma, sem criar outra. guarda = antes de outra tarefa: a data que já foi concluída como tarefa não volta, salvo se o caso está nela de novo
+async function tmDoTodo(k, guarda, volta){
+  const [c] = await api(`/rest/v1/casos?id=eq.${k.id}&select=prazo,todo_prazo,ronda`) || [];   // a ponte pode ter mudado a data com a tela aberta
+  const mudou = c && ["prazo", "todo_prazo"].some(x=>(c[x]||null)!==(k[x]||null)); if(c) Object.assign(k, c); if(mudou || !_TQ.has(k.id)) await tqCarregar(k);
+  const ts = anTarefas(k), t = ts.find(x=>x.todo && !x.feita && x.prazo); if(!t) return null;
+  if(guarda && (volta===t.prazo || (k.prazo!==t.prazo && ts.some(x=>x.feita && x.r.caminho==="virada_todo" && x.r.todo_lembrar===t.prazo)))) return null;
+  await tmVira(k, t.prazo); await tqCarregar(k);
+  const n = anTarefas(k).find(x=>!x.feita && !x.todo && !x.fatal && x.prazo===t.prazo) || null; if(n) tmIdTroca(t.id, n.id);
+  return n;
+}
+// antes de criar tarefa ou de mudar a data de outra: sem isto, a data do To Do daria lugar à nova e se perderia
+const _tmTd = new Set();
+async function tmGuardaTodo(k, volta){
+  if(!emTransicaoTodo() || !k.todo_task_id) return true;
+  if(_tmTd.has(k.id)) return false; _tmTd.add(k.id);   // o segundo clique espera o primeiro
+  try{ await tmDoTodo(k, true, volta); return true; }catch(e){ aviso("Não gravou: tente de novo"); return false; }finally{ _tmTd.delete(k.id); }
+}
+// a data que o To Do deve mostrar depois que uma tarefa sai: a aberta mais próxima, de hoje em diante; sem ela, a vencida que continua aberta
+async function tmProxima(k){
+  const ds = (await api(`/rest/v1/andamento_tarefas?caso_id=eq.${k.id}&concluida_em=is.null&titulo=is.null&lembrar_em=not.is.null&select=lembrar_em`) || []).map(x=>x.lembrar_em).sort();
+  return ds.find(d=>d>=hoje()) || ds.pop() || null;
+}
+const tmDespacho = (k, p) => ({prazo:p, ronda:{...(k.ronda||{}), despacho:{em:new Date().toISOString(), por:eu.id, prazo:p, ...(p ? {todo:null} : {concluido:true})}}});
+// a data do caso acompanha a tarefa que mudou de data ou foi concluída; velhas nulo = o caso está sem data; fatal = o prazo que acaba de sair dele. Devolve o Desfazer
+async function tmSegueTodo(k, velhas, fatal){
+  if(!modeloTf() || !emTransicaoTodo() || !k.todo_task_id) return null;
+  const [c] = await api(`/rest/v1/casos?id=eq.${k.id}&select=prazo,todo_prazo,ronda`) || []; if(!c) return null;   // a ponte pode ter mudado a data com a tela aberta
+  Object.assign(k, c);
+  if(velhas ? !k.prazo || !velhas.includes(k.prazo) || !prazoEhRetorno(k) : !!k.prazo) return null;
+  if(fatal && k.todo_prazo && k.todo_prazo>=hoje() && k.todo_prazo!==fatal   // ao lado do prazo fatal, o To Do tinha a própria data; a que já foi tarefa (concluída ou com outra data) não volta
+    && !(await api(`/rest/v1/andamento_tarefas?caso_id=eq.${k.id}&titulo=is.null&or=(lembrar_em.eq.${k.todo_prazo},todo_lembrar.eq.${k.todo_prazo})&select=id&limit=1`) || []).length) await tmVira(k, k.todo_prazo);
+  const p = await tmProxima(k); if(p===k.prazo || (!p && !velhas)) return null;
+  const antes = {prazo:k.prazo||null, ronda:k.ronda||{}}, eraT = k.todo_prazo, vai = tmDespacho(k, p);
+  await patchCaso(k.id, vai); Object.assign(k, vai, {todo_prazo:p});
+  await tqCarregar(k);
+  return async () => { await patchCaso(k.id, antes); Object.assign(k, antes, {todo_prazo:eraT}); };
+}
+
 // ── gravação: uma mudança, um Desfazer; quem entra antes de quem sai ────
 async function tmMudar(k, t, {quem, data, txt, imp}){
+  if(t.todo && tmMudanca(t, quem, data)){   // F1564 · a do To Do muda como tarefa do CRM; sem pessoa escolhida, fica com quem cuida do caso
+    const mesma = tmMesmos(quem, t.para), eraDia = data===t.prazo; let cai = false; try{ t = await tmDoTodo(k); }catch(e){ cai = true; }
+    if(cai || !t){ if(!cai) anRepintar(k); aviso(cai ? "Não gravou: tente de novo" : "Esta tarefa já foi concluída ou alterada por outra pessoa"); return false; } if(eraDia) data = t.prazo; if(mesma || !quem.length) quem = t.para.slice();
+  }else if(!t.todo && data!==t.prazo && !await tmGuardaTodo(k)) return false;
   const r = t.r, eraQuem = r.quem ? r.quem.slice() : [], eraData = r.lembrar_em, nome = tmNome(t), mud = tmMudanca(t, quem, data), resta = tmResta(k, t, quem), desf = [], avs = [], tem = !!(r.ids||[]).length;   // sem linha de tarefa (o prazo fatal apenas anotado), a resposta não cria nem retira ninguém
   const entra = tem ? quem.filter(id=>!eraQuem.includes(id)) : [], sai = tem ? eraQuem.filter(id=>!quem.includes(id)) : [], cli = (D.cliPorId.get(k.cliente_id)||{}).nome || "cliente", meu = (eu.nome||"").split(" ")[0];
   const tira = id => D.tarefasPorCaso.set(k.id, (D.tarefasPorCaso.get(k.id)||[]).filter(x=>x.id!==id));
@@ -96,7 +146,8 @@ async function tmMudar(k, t, {quem, data, txt, imp}){
     if(entra.length && r.andamento_id) jas = await api(`/rest/v1/andamento_tarefas?andamento_id=eq.${r.andamento_id}&colaborador_id=in.(${entra.join(",")})&select=*`) || [];
     const presa = jas.find(j=>!j.concluida_em && (j.papel!=="revisa" || r.papel==="revisa")); if(presa){ aviso(`${tmMai(tmPes([presa.colaborador_id]))} já tem esta tarefa em aberto: escolha outra pessoa`); return false; }
     if(txt){ const d = await notaNoCaso(k, txt, t.andId || undefined, imp), tira = ()=>d(true); tira.solta = true; desf.push(tira); }
-    if(data!==eraData){ const m = moverData({tc:r}, data); try{ await m.p; }catch(e){ m.undo().catch(()=>{}); throw e; } desf.push(m.undo); if(tmFt(t)) desf.push(await tmPrazoDoCaso(k, t, eraData, data)); }
+    if(data!==eraData){ const m = moverData({tc:r}, data); try{ await m.p; }catch(e){ m.undo().catch(()=>{}); throw e; } desf.push(m.undo); if(tmFt(t)) desf.push(await tmPrazoDoCaso(k, t, eraData, data));
+      else { const s = await tmSegueTodo(k, [eraData, r.todo_lembrar]); if(s) desf.push(s); } }
     const x = linhas[0]||r, copia = {lembrar_em:data, natureza:x.natureza, papel:x.papel || "executa", ...(x.repetir ? {repetir:x.repetir} : {}), ...(x.titulo ? {titulo:x.titulo} : {}), ...(x.oque ? {oque:x.oque} : {}),
       ...(x.lembrar_hora ? {lembrar_hora:x.lembrar_hora} : {}), ...((x.etapas||[]).length ? {etapas:x.etapas} : {}), importante:!!r.importante};
     for(const id of entra){
@@ -161,7 +212,7 @@ function tmMiolo(k, pa, txt){
     <div class="pa-lin pcl-dias" role="group" aria-label="Concluir em"><span class="pcl-rot">Concluir em:</span>${pclTfDias().map(([r, d])=>tmBt("pa-dia", r, d===pa.data, ` data-data="${d}" title="${fmtBarra(d)}"`)).join("")}${tmBt("pa-cal", outra ? esc(anDm(pa.data)) : "Outra", outra, ` aria-expanded="${!!pa.cal}"`)}</div>
     ${pa.cal ? `<div class="tm-cal">${miniCal(hoje(), pa.data)}</div>` : ""}
     ${soAnotacao() ? "" : `<div class="pa-lin pcl-dias">${tmBt("pa-fatal", "Prazo fatal", pa.fatal, ` title="Marca a data escolhida como prazo fatal (apenas no CRM)"`, " pa-fatal")}</div>`}
-    ${perg ? `<div class="tm-perg" role="group" aria-label="É uma tarefa nova ou é sobre uma destas?"><span class="pcl-rot">É uma tarefa nova ou é sobre uma destas?</span>${op("nova", "Tarefa nova")}${ab.map(t=>op(t.id, tmNomeOp(t), `${tmMai(tmPes(t.para))}, ${t.prazo ? tmAte(t.prazo) : "sem data"}`)).join("")}</div>` : ""}
+    ${perg ? `<div class="tm-perg" role="group" aria-label="É uma tarefa nova ou é sobre uma destas?"><span class="pcl-rot">É uma tarefa nova ou é sobre uma destas?</span>${op("nova", "Tarefa nova")}${ab.map(t=>op(t.id, tmNomeOp(t), `${tmMai(tmPes(t.para) || "ninguém")}, ${t.prazo ? tmAte(t.prazo) : "sem data"}`)).join("")}</div>` : ""}
     <div class="tm-din">${tmDin(k, pa, txt)}</div>`;
 }
 // a frase diz, antes do clique, o que o Anotar vai gravar
@@ -239,6 +290,7 @@ async function tmAntes(p, k, ta, txt, pa){
   if(r.fatal && !r.data) return falta("data");
   if(!r.nome){ falta("nome"); const i = p.querySelector(".tm-nome"); if(i) i.focus(); return null; }
   if(r.fatal && !pa.conf){ pa.conf = true; tmPintar(p); return null; }
+  if(!await tmGuardaTodo(k)) return null;
   return {quem:r.quem, data:r.data, nome:r.nome};
 }
 // o Mais do caso: repetir e quem revisa, para a tarefa que o Anotar vai criar
@@ -269,12 +321,12 @@ const _tmR = new Map();   // id da tarefa -> o que está no formulário; o rascu
 let _tmAb = "", _tmFoco = null;   // um formulário aberto por vez
 const tmR = id => { if(!_tmR.has(id)) _tmR.set(id, {txt:"", quem:[], data:"", inc:false, cal:false, conf:"", cumpr:"", falta:""}); return _tmR.get(id); };
 const tmPode = t => { const k = D.casoPorId.get(t.casoId), g = anPode() && !!k && !t.r.soTodo, linha = !!(t.r.ids||[]).length, so = soAnotacao(); return {
-  muda: g && linha && (!t.fatal || !so),   // o prazo fatal, apenas o advogado altera e conclui
+  muda: g && (linha || tmTodo(t)) && (!t.fatal || !so),   // o prazo fatal, apenas o advogado altera e conclui
   conclui: g && (t.fatal ? !so : t.para.includes(eu.id) || (!so && !t.r.repetir)) }; };
 function tmEstado(t){
   const n = t.prazo ? anFalta(t.prazo) : null;
   return (t.fatal ? "Prazo fatal" : n===null ? "Tarefa sem data" : n<-1 ? `Venceu há ${-n} dias` : n===-1 ? "Venceu ontem" : n===0 ? "Vence hoje" : n===1 ? "Vence amanhã" : "Tarefa aberta")
-    + (t.r.papel==="revisa" ? " · Revisão" : "") + ((D.colPorId.get(t.r.atribuido_por)||{}).papel==="assistente_ia" ? " (automática)" : "");
+    + (t.r.papel==="revisa" ? " · Revisão" : "") + (t.todo ? " · To Do" : "") + ((D.colPorId.get(t.r.atribuido_por)||{}).papel==="assistente_ia" ? " (automática)" : "");
 }
 function tmLido(t){ const r = tmR(t.id), tr = tmTroca(t, r), mud = tmMudanca(t, tr.quem, tr.data); return {r, ...tr, mud}; }
 function tmFraseR(k, t){
@@ -308,12 +360,12 @@ function tmCartao(t, n, o, comTexto){
   const fs = t.texto ? [{autor:por || n.autor, em:t.r.criado_em || n.em, texto:anSemPz(t.texto)}] : comTexto ? anFalas(n.autor, n.em, anSemPz(n.texto)) : [];
   const ea = comTexto && !n.row.fixa, imp = !!t.r.importante || (ea && anMarcada(n)), nome = tmNome(t), so1 = s => String(s||"").replace(/[\s.]+/g, " ").trim().toLowerCase();
   const it = (a, r) => `<button type="button" class="tl-mais-it" role="menuitem" data-a="${a}">${r}</button>`;
-  const its = (fatalSolta ? [] : [it("tq-abrir", "Abrir"), p.muda ? it("tm-renomear", "Renomear") : ""]).concat(ea ? anItens(n, true) : []).filter(Boolean);
+  const its = (fatalSolta || t.todo ? [] : [it("tq-abrir", "Abrir"), p.muda ? it("tm-renomear", "Renomear") : ""]).concat(ea ? anItens(n, true) : []).filter(Boolean);
   const avs = t.para.slice(0, 3).map(id=>anAv(id, "an-avm", por ? `, solicitada por ${anNome(por)}` : "")).join("") + (t.para.length>3 ? ` +${t.para.length-3}` : "") || "ninguém";
   const toca = (x, rot, cls) => p.muda && !aberto ? `<button type="button" class="an-lk ${cls}" data-a="tm-resp" title="${rot}" aria-label="${rot}">${x}</button>` : `<span class="${cls}">${x}</span>`;
   const r = aberto ? tmR(t.id) : null, rasc = !aberto && (_tmR.get(t.id)||{}).txt;
   return `<div class="an-tq tm-tq ${anCor(t.prazo, t.fatal)}" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}" data-id="${esc(n.row.fixa ? "" : n.id)}">
-    <div class="an-tqr"><span>${esc(tmEstado(t))}</span>${ea ? anEst(n, imp) : anEstBt(imp, g && !fatalSolta ? `data-a="tq-imp"` : "")}${its.length ? anPontos(its, "tarefa") : ""}</div>
+    <div class="an-tqr"><span>${esc(tmEstado(t))}</span>${ea ? anEst(n, imp) : anEstBt(imp, g && !fatalSolta && !t.todo ? `data-a="tq-imp"` : "")}${its.length ? anPontos(its, "tarefa") : ""}</div>
     ${fs[0] && !t.resps.length && fs.length===1 && so1(fs[0].texto)===so1(nome) ? "" : `<div class="tm-nm">${esc(nome)}</div>`}
     ${tmConversa(fs, t, n)}
     <div class="an-m">Atribuído a: ${toca(avs, "Mudar a pessoa", "tm-avs")}<span aria-hidden="true">·</span>${toca(esc(anPrazo(t)), "Mudar a data", "an-pz")}</div>
@@ -333,14 +385,14 @@ function tmFopPintar(tq, k, t){
 }
 const tmDoCaso = (casoId, id) => { const k = D.casoPorId.get(casoId); return k ? anTarefas(k).find(x=>x.id===id) : null; };
 async function tmClique(b, a, raiz){
-  const casa = b.closest("[data-t]"), casoId = casa.dataset.caso, id = casa.dataset.t, k = D.casoPorId.get(casoId); if(!k) return;
+  const casa = b.closest("[data-t]"), casoId = casa.dataset.caso, k = D.casoPorId.get(casoId); let id = casa.dataset.t; if(!k) return;
   const ch = raiz.dataset.an, acha = () => [...document.querySelectorAll(".anots")].filter(e=>e===raiz || e.dataset.an===ch).map(e=>e.querySelector(`.an-tq[data-t="${CSS.escape(_tmAb || id)}"]`)).find(Boolean);
   if(a==="tm-resp"){ tmR(id).falta = ""; _tmAb = id; anRefazer(k); const ta = (acha()||raiz).querySelector(".tm-form textarea"); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
     if(!_TQ.has(casoId)) await tqCarregar(k); return; }
   if(a==="tm-cancelar"){ const r = tmR(id); Object.assign(r, {quem:[], data:"", inc:false, cal:false, conf:"", falta:""}); if(!r.txt.trim()) _tmR.delete(id); const tq = acha(); _tmAb = ""; _tmFoco = null; anRefazer(k); void tq;
     const x = raiz.querySelector(`.an-tq[data-t="${CSS.escape(id)}"] .an-ac [data-a=tm-resp]`); if(x) x.focus({preventScroll:true}); return; }
   if(!_TQ.has(casoId)) await tqCarregar(k);
-  const t = tmDoCaso(casoId, id); if(!t) return;
+  const t = tmDoCaso(casoId, id); if(!t) return; if(t.todo) t.andId = casa.dataset.id || null;   // a do To Do está presa à última anotação da equipe
   if(a==="tm-reabrir"){ b.disabled = true; await tqConcluir(casoId, id, false); const v = tmDoCaso(casoId, id); if(!v || v.feita){ anRepintar(k); return; }   // não reabriu: o aviso de erro já está na tela
     if(tmFt(t) && t.prazo && (!k.prazo || (t.prazo<k.prazo && k.prazo===tmFatalMin(k, "", id)))) await marcarTarefaComPrazo(casoId, t.prazo); await tqCarregar(k); anRepintar(k); return aviso(`${tmNome(t)}: tarefa reaberta`, false); }
   if(a==="tm-renomear"){
@@ -365,7 +417,8 @@ async function tmClique(b, a, raiz){
     if(tmFt(t) && mud && r.conf!=="mudar"){ r.conf = "mudar"; return tmFopPintar(tq, k, t); }
     _anGravando = true; b.disabled = true; const era = {...r, txt:ta.value, conf:""}; ta.value = ""; fecha();   // o que se escrever durante a gravação é outro texto
     let ok = false; try{ ok = await tmMudar(k, t, {quem, data, txt}); }finally{ _anGravando = false; }
-    if(!ok){ const v = tmDoCaso(casoId, id);
+    if(!ok){ if(t.todo && !tmDoCaso(casoId, id)) id = (tmComuns(k).find(x=>x.prazo===t.prazo)||{}).id || id;   // já virou tarefa do CRM: o formulário reabre nela
+      const v = tmDoCaso(casoId, id);
       if(v && !v.feita){ volta(era); anRefazer(k); }
       else if(txt) tmGuarda(k, txt); }
     return; }
@@ -377,6 +430,7 @@ async function tmClique(b, a, raiz){
     const junto = !!t.r.repetir || t.fatal, minha = t.r.repetir && ((t.r.ids||[])[(t.r.quem||[]).indexOf(eu.id)] || (t.r.ids||[])[0]); let nota = null, erro = false;
     try{
       if(tmFt(t)) await tmCumprir(k, t, txt, dia);
+      else if(t.todo) await concluirRetornoDoCaso(casoId, txt, t.andId || undefined, ()=>anRepintar(k));
       else { if(txt && !junto) nota = await notaNoCaso(k, "✔ "+txt, t.andId || undefined);
         await tqConcluir(casoId, id, true, !!txt, {resultado:"", data:"", dito:txt, desfaz:nota ? [nota] : []}); }
       await tqCarregar(k);
@@ -399,6 +453,7 @@ async function tmCumprir(k, t, texto, data){
   if(faltam.length) (await api(`/rest/v1/andamento_tarefas?id=in.(${faltam.join(",")})&select=*`) || []).forEach(tarefaNaMemoria);
   const naFila = naFilaDoPrazo(k); await registrarCumprimento(k.id, {andId:t.andId, texto, data, tipo:"cumprido"});
   const outro = (!k.prazo || (naFila && !naFilaDoPrazo(k))) && tmFatalMin(k, "", t.id); if(outro) await marcarTarefaComPrazo(k.id, outro);   // o outro prazo fatal aberto segura o caso em Tarefas com Prazo
+  else await tmSegueTodo(k, null, t.prazo).catch(()=>{});
 }
 document.addEventListener("input", e=>{
   const ta = e.target.matches && e.target.matches(".tm-form textarea, .tm-cumpr") && e.target, tq = ta && ta.closest(".an-tq"); if(!tq) return;
@@ -438,7 +493,7 @@ function tmAlvoHtml(casoId, id, livre, sel){
   if(!_TQ.has(k.id)) tqCarregar(k).then(()=>{ const e = document.getElementById(id), n = e && tmAlvoHtml(casoId, id, livre, e.dataset.v); if(n) e.outerHTML = n; if(id==="seg-alvo") atualizarFraseSeg(); }).catch(()=>{});
   const ab = tmComuns(k), op = (v, r, s) => `<button type="button" class="tm-alvo${sel===v ? " on" : ""}" data-v="${esc(v)}" aria-pressed="${sel===v}" onclick="tmAlvoPoe(this)"><b>${esc(r)}</b>${s ? `<span>${esc(s)}</span>` : ""}</button>`;
   if(!ab.length && !livre) return `<div id="${id}" hidden></div>`;
-  return `<div id="${id}" class="tm-perg tm-porta" role="group" aria-label="Tarefa" data-caso="${esc(casoId)}" data-livre="${livre ? 1 : ""}" data-v="${esc(sel||"")}"><span class="pcl-rot">${ab.length ? "É uma tarefa nova ou é sobre uma destas?" : "Criar tarefa?"}</span>${op("nova", "Tarefa nova")}${ab.map(t=>op(t.id, tmNomeOp(t), `${tmMai(tmPes(t.para))}, ${t.prazo ? tmAte(t.prazo) : "sem data"}`)).join("")}
+  return `<div id="${id}" class="tm-perg tm-porta" role="group" aria-label="Tarefa" data-caso="${esc(casoId)}" data-livre="${livre ? 1 : ""}" data-v="${esc(sel||"")}"><span class="pcl-rot">${ab.length ? "É uma tarefa nova ou é sobre uma destas?" : "Criar tarefa?"}</span>${op("nova", "Tarefa nova")}${ab.map(t=>op(t.id, tmNomeOp(t), `${tmMai(tmPes(t.para) || "ninguém")}, ${t.prazo ? tmAte(t.prazo) : "sem data"}`)).join("")}
     <small class="meio-sub" aria-live="polite">${esc(tmAlvoFrase(k, sel, livre, id))}</small></div>`;
 }
 // a pessoa e a data escolhidas em cada porta; a data lida no texto da anotação rápida vale apenas para a tarefa nova
@@ -472,6 +527,7 @@ async function tmPorta(casoId, id, toque){
   if(v && v!=="nova"){ e.outerHTML = tmAlvoHtml(casoId, id, e.dataset.livre); aviso("Esta tarefa já não está aberta: escolha outra opção"); return null; }
   if(!v && !toque) return {nota:true};
   if(!v && tmComuns(k).length){ if(e && e.hidden) e.outerHTML = tmAlvoHtml(casoId, id); const p = document.getElementById(id); if(p){ p.scrollIntoView({block:"nearest"}); const b = p.querySelector("button"); if(b) b.focus(); } aviso("Escolha: tarefa nova ou uma das abertas"); return null; }
+  if(!await tmGuardaTodo(k)) return null;
   return {nova:true, ...tmPortaNova(pa)};
 }
 const TM_NAO_MUDOU = "Anotado, mas a tarefa não mudou: altere a data ou a pessoa na ficha";

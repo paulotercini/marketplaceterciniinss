@@ -809,6 +809,8 @@ async function concluirDeVez(id, txt, prot){
   // (a tarefa que repete fica como era: cada atribuído conclui a própria linha e ganha a própria rodada)
   const irmas = t.repetir || !t.andamento_id ? [] : (D.tarefasPorCaso.get(t.caso_id)||[]).filter(x=>x.id!==t.id && !x.concluida_em && x.andamento_id===t.andamento_id && (x.titulo||"")===(t.titulo||"")
     && x.lembrar_em===t.lembrar_em && (x.natureza||"")===(t.natureza||"") && (x.papel||"")===(t.papel||""));
+  const kg = D.casoPorId.get(t.caso_id);   // F1564 · a rodada nova não apaga a data que está apenas no To Do
+  if(modeloTf() && kg && (ctRep || (t.repetir && ctRep!==false && t.natureza!=="fatal")) && !await tmGuardaTodo(kg)){ ctRep = null; return; }
   const agora = new Date().toISOString(), idsIrmas = irmas.map(x=>x.id);
   await api(`/rest/v1/andamento_tarefas?id=${idsIrmas.length ? `in.(${[id, ...idsIrmas].join(",")})` : "eq."+id}`,{method:"PATCH",
     headers:{Prefer:"return=minimal"},
@@ -859,6 +861,7 @@ async function concluirDeVez(id, txt, prot){
   t.concluida_em=new Date().toISOString();
   D.tarefasPorCaso.set(t.caso_id,(D.tarefasPorCaso.get(t.caso_id)||[]).filter(x=>x.id!==id && !idsIrmas.includes(x.id)));
   if(t.colaborador_id===eu.id){ await baixarMencoes([t.andamento_id]); montarSidebar(); }   // F236
+  const seg = k ? await tmSegueTodo(k, prazoBaixado ? null : [t.lembrar_em, t.todo_lembrar], prazoBaixado).catch(()=>null) : null;   // F1564
   // F236 · o "📞 Avisar" concluído é o aviso feito: a perícia fica avisada (o 📞 avisado do evento) e sai da fila da recepção
   const av = await avisoPelaTarefa(t).catch(()=>null);
   if(av) montarSidebar();
@@ -868,7 +871,7 @@ async function concluirDeVez(id, txt, prot){
   avisoDesfazer((repetiu?`Concluída — nova rodada em ${fmt(repetiu)}`:"Concluída")
     + (prazoBaixado?` · ⏰ prazo fatal de ${fmt(prazoBaixado)} baixado junto`:"")
     + (av?` · ${(av.e.tipo||"perícia").toLowerCase()} de ${fmt(dataSP(av.e.data_hora)).slice(0,5)} avisada`:""),
-    async () => { if(av) await desfazerAvisoDoEvento(av); return desfazerConclusao(t, and, prazoAntes); });
+    async () => { if(av) await desfazerAvisoDoEvento(av); if(seg) await seg().catch(()=>{}); return desfazerConclusao(t, and, prazoAntes); });
   if(prazoBaixado) montarSidebar();   // o caso pode ter trocado de lista
   if(clienteAberto) abrirFicha(clienteAberto);
 }

@@ -64,10 +64,43 @@ def test_remarcadas_leva_data_do_crm_ao_todo(monkeypatch):
     assert origens == [("/rest/v1/casos?id=eq.c1", "ponte")]   # F1338 · apenas a data calculada leva o cabeçalho
 
 
+def test_guardar_data_do_todo(monkeypatch):
+    # F1564 · a data que está apenas no To Do vira tarefa antes de dar lugar à de outra
+    chamadas, est = [], {"tarefas": [], "chave": "1"}
+
+    def rest(metodo, caminho, corpo=None, prefer=None, origem=None):
+        chamadas.append((metodo, caminho, corpo))
+        return [{"id": "t"}] if metodo == "POST" else [{"valor": est["chave"]}] if "config_app" in caminho else est["tarefas"]
+    monkeypatch.setattr(p, "_rest", rest)
+    k = {"id": "c1", "prazo": "2027-01-10", "todo_prazo": "2027-01-10", "todo_task_id": "T"}
+
+    class G:
+        due = {"dateTime": "2027-01-10T00:00:00.0000000"}
+        def get_task(self, lid, tid): return {"dueDateTime": self.due}
+    g = G()
+    guardar = lambda k, hoje: p.guardar_data_do_todo(g, "lid", k, hoje)
+    assert guardar(k, "2026-12-30") is True
+    assert chamadas[-1] == ("POST", "/rest/v1/rpc/todo_vira_tarefa", {"p_caso": "c1", "p_data": "2027-01-10"})
+    assert not guardar({**k, "prazo": "2027-01-05"}, "2026-12-30")   # trocada no CRM
+    assert not guardar(k, "2027-01-11")                               # vencida
+    g.due = None                                                      # apagada no To Do desde a última leitura: não volta
+    assert guardar(k, "2026-12-30") is False
+    g.due = {"dateTime": "2027-01-20T00:00:00"}                       # trocada: espera a rodada seguinte
+    assert guardar(k, "2026-12-30") is None
+    g.due = G.due
+    est["chave"] = "0"
+    assert not guardar(k, "2026-12-30")
+    est.update(chave="1", tarefas=[{"id": "t"}])                      # já é, ou já foi, tarefa
+    assert not guardar(k, "2026-12-30")
+
+
 def test_prazos_do_crm(monkeypatch):
     chamadas = []
     casos = [{"id": "c1", "prazo": "2026-12-17", "todo_prazo": "2026-12-14", "todo_task_id": "T", "origem_lista": "L"},
-             {"id": "c2", "prazo": "2026-12-20", "todo_prazo": "2026-12-20", "todo_task_id": "U", "origem_lista": "L"}]
+             {"id": "c2", "prazo": "2026-12-20", "todo_prazo": "2026-12-20", "todo_task_id": "U", "origem_lista": "L"},
+             # F1564 · sem data na última leitura: a posta depois no To Do não é sobrescrita (V); sem ela, a do CRM vai (X)
+             {"id": "c3", "prazo": "2026-12-21", "todo_prazo": None, "todo_task_id": "V", "origem_lista": "L"},
+             {"id": "c4", "prazo": "2026-12-22", "todo_prazo": None, "todo_task_id": "X", "origem_lista": "L"}]
 
     def rest(metodo, caminho, corpo=None, prefer=None, origem=None):
         chamadas.append((metodo, caminho, corpo))
@@ -79,10 +112,12 @@ def test_prazos_do_crm(monkeypatch):
     class G:
         feitos = []
         def _req(self, m, c, corpo=None): self.feitos.append((m, c, corpo))
+        def get_task(self, lid, tid): return {"dueDateTime": {"dateTime": "2026-12-15T00:00:00"} if tid == "V" else None}
     g = G()
     r = p.prazos_do_crm(g, {"L": "lid"}, "2026-12-12")
-    assert r["prazo_do_crm_ao_todo"] == 1
-    assert g.feitos == [("PATCH", "/me/todo/lists/lid/tasks/T", {"dueDateTime": p._due("2026-12-17")})]
+    assert r["prazo_do_crm_ao_todo"] == 2
+    assert g.feitos == [("PATCH", "/me/todo/lists/lid/tasks/T", {"dueDateTime": p._due("2026-12-17")}),
+                        ("PATCH", "/me/todo/lists/lid/tasks/X", {"dueDateTime": p._due("2026-12-22")})]
     assert ("PATCH", "/rest/v1/casos?id=eq.c1", {"todo_prazo": "2026-12-17"}) in chamadas
 
 

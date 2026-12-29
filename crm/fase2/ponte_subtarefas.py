@@ -65,6 +65,8 @@ def prazos_do_crm(gc, listas, hoje):
         try:
             if not lid:
                 raise LookupError("lista não encontrada")
+            if not k.get("todo_prazo") and data_no_todo(gc, lid, k["todo_task_id"]):   # F1564 · posta no To Do depois da última leitura: vale ela
+                continue
             gc._req("PATCH", f"/me/todo/lists/{lid}/tasks/{k['todo_task_id']}", {"dueDateTime": _due(k["prazo"])})
             _rest("PATCH", f"/rest/v1/casos?id=eq.{k['id']}", {"todo_prazo": k["prazo"]}, prefer="return=minimal")
             r["prazo_do_crm_ao_todo"] += 1
@@ -138,18 +140,45 @@ def lembretes_do_crm(gc, listas, hoje):
     return r
 
 
+def data_no_todo(gc, lid, tid):
+    """O "Concluir em" que está agora na tarefa do To Do (casos.todo_prazo guarda o da última leitura)."""
+    return ((gc.get_task(lid, tid).get("dueDateTime") or {}).get("dateTime") or "")[:10] or None
+
+
+def guardar_data_do_todo(gc, lid, k, hoje):
+    """F1564 · com o novo Anotar, a data que está apenas no To Do vira tarefa do CRM antes de dar lugar à de outra tarefa
+    (perícia marcada, desfecho, conector: caminhos que não passam pelo Anotar). A que já foi tarefa não volta.
+    None = a data foi trocada no To Do depois da última leitura: o caso espera a rodada seguinte, com a data nova já lida."""
+    d = k.get("prazo")
+    if not d or d < hoje or d != k.get("todo_prazo"):
+        return False
+    if _rest("GET", f"/rest/v1/andamento_tarefas?caso_id=eq.{k['id']}&titulo=is.null&or=(lembrar_em.eq.{d},todo_lembrar.eq.{d})&select=id&limit=1"):
+        return False
+    if [str(c.get("valor")) for c in _rest("GET", "/rest/v1/config_app?chave=eq.anotar_novo&select=valor") or []] != ["1"]:
+        return False
+    agora = data_no_todo(gc, lid, k["todo_task_id"])
+    if agora != d:   # apagada no To Do: não volta
+        return None if agora else False
+    return bool(_rest("POST", "/rest/v1/rpc/todo_vira_tarefa", {"p_caso": k["id"], "p_data": d}))
+
+
 def remarcadas(gc, listas, hoje):
     """Tarefa de anotação já levada ao To Do e remarcada no CRM (lembrar_em != todo_lembrar): o "Concluir em" da
     tarefa do caso passa à data aberta mais próxima. Sem isso a data mudada no Planejado do CRM nunca chegava ao To Do."""
     subs = _rest("GET", "/rest/v1/andamento_tarefas?titulo=is.null&concluida_em=is.null&todo_task_id=is.null"
                  "&todo_lembrar=not.is.null&lembrar_em=not.is.null&limit=500"
-                 "&select=id,caso_id,lembrar_em,todo_lembrar,casos(id,prazo,todo_task_id,origem_lista,fase)") or []
+                 "&select=id,caso_id,lembrar_em,todo_lembrar,casos(id,prazo,todo_prazo,todo_task_id,origem_lista,fase)") or []
     r = collections.Counter()
     for s in [x for x in subs if x["lembrar_em"] != x["todo_lembrar"]]:
         k = s.get("casos") or {}
         lid, tid = listas.get(k.get("origem_lista")), k.get("todo_task_id")
         try:
             if lid and tid and k.get("fase") != "encerrado":
+                virou = guardar_data_do_todo(gc, lid, k, hoje)
+                if virou is None:
+                    r["espera_a_data_do_todo"] += 1
+                    continue
+                r["data_do_todo_vira_tarefa"] += virou
                 abertas = _rest("GET", f"/rest/v1/andamento_tarefas?caso_id=eq.{s['caso_id']}&select=lembrar_em,titulo,concluida_em") or []
                 prazo = None if k.get("prazo") == s["todo_lembrar"] else k.get("prazo")   # o prazo era a data antiga
                 perto = data_mais_proxima(prazo, abertas, hoje)
@@ -180,7 +209,7 @@ def historico(gc, listas, hoje):
                   f"&lembrar_em=gte.{max(hoje, ANOTACAO_DESDE)}&limit=200"
                   "&select=id,caso_id,lembrar_em,todo_task_id,todo_list_id,colaborador_id,"
                   "andamentos(id,texto,criado_em,ao_todo,todo_sync,colaboradores!andamentos_autor_id_fkey(inicial)),"
-                  "casos(id,prazo,todo_task_id,origem_lista)") or []
+                  "casos(id,prazo,todo_prazo,todo_task_id,origem_lista)") or []
     r = collections.Counter()
     vistas = set()
     # F1338 · quem faz cada tarefa (todas as linhas da mesma anotação e data), em iniciais: "Tarefa 18/12 → A, M: ..."
@@ -207,6 +236,11 @@ def historico(gc, listas, hoje):
             if not (lid and tid):
                 r["caso_sem_tarefa_no_todo"] += 1
                 continue
+            virou = guardar_data_do_todo(gc, lid, k, hoje)
+            if virou is None:
+                r["espera_a_data_do_todo"] += 1
+                continue
+            r["data_do_todo_vira_tarefa"] += virou
             corpo = (gc.get_task(lid, tid).get("body") or {}).get("content") or ""
             ini = (a.get("colaboradores") or {}).get("inicial")
             if a.get("id") and not a.get("todo_sync"):            # anotação ainda fora do To Do: entra com a data

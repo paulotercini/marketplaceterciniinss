@@ -1825,6 +1825,36 @@ def test_datas_mudadas_no_todo():
     assert migrar.datas_mudadas_no_todo(mapa, banco) == [("a", "2026-12-10", "2026-12-15"), ("c", "2026-12-10", None)]
     # caso sem a chave todo_prazo (leitura parcial) não conta como data apagada
     assert migrar.datas_mudadas_no_todo({"casos": [{"id": "a"}]}, banco) == []
+    # F1564 · a data que o CRM levou ao To Do não é mudança, apenas com o novo Anotar
+    levou = [{"id": "a", "todo_prazo": "2026-12-10", "prazo": "2026-12-15"}]
+    assert migrar.datas_mudadas_no_todo(mapa, levou, True) == []
+    assert migrar.datas_mudadas_no_todo(mapa, levou) == [("a", "2026-12-10", "2026-12-15")]
+    apagou = [{"id": "c", "todo_prazo": "2026-12-10", "prazo": "2026-12-10"}]
+    assert migrar.datas_mudadas_no_todo(mapa, apagou, True) == [("c", "2026-12-10", None)]
+    tirou = [{"id": "c", "todo_prazo": "2026-12-10", "prazo": None}]   # quem tirou a data foi o CRM
+    assert migrar.datas_mudadas_no_todo(mapa, tirou, True) == []
+    assert migrar.datas_mudadas_no_todo(mapa, tirou) == [("c", "2026-12-10", None)]
+
+
+def test_levar_datas_do_todo(monkeypatch):
+    # F1564 · a data apagada dá lugar à da próxima tarefa aberta, e o prazo fatal só sai pela própria data
+    feitos = []
+
+    def rest(url, chave, metodo, caminho, corpo=None, prefer=None):
+        feitos.append((metodo, caminho, corpo))
+        return [{"lembrar_em": "2027-01-02"}] if metodo == "GET" else None
+    monkeypatch.setattr(migrar, "_rest", rest)
+
+    def roda(novo):
+        feitos.clear()
+        mapa = {"casos": [{"id": "c", "prazo": None, "todo_prazo": None}, {"id": "a", "prazo": "2027-01-15"}], "anotar_novo": novo,
+                "datas_mudadas_todo": [("c", "2026-12-30", None), ("a", "2027-01-10", "2027-01-15")]}
+        return migrar.levar_datas_do_todo("u", "k", mapa, "2026-12-30"), mapa["casos"][0]["prazo"]
+    assert roda(True) == ({"c"}, "2027-01-02")
+    patches = [c for m, c, _ in feitos if m == "PATCH"]
+    assert len(patches) == 3 and patches[0].endswith("&or=(natureza.neq.fatal,lembrar_em.eq.2026-12-30)") and all("natureza=neq.fatal" in c for c in patches[1:])
+    assert roda(False) == (set(), None)
+    assert len(feitos) == 3 and not any("fatal" in c for _, c, _ in feitos)
 
 
 def test_sem_data_no_todo():

@@ -35,7 +35,7 @@ async function tqCarregar(k){
   // F1230 · a data reagendada no CRM (casos.prazo de hoje em diante, a caminho do To Do pela ponte) vale na hora; com prazo fatal
   // do CRM em casos.prazo, a data do To Do é outra e muda apenas no To Do (soTodo)
   const pzFatal = fatal || rows.some(r=>r.natureza==="fatal" && !r.concluida_em && r.lembrar_em===k.prazo);
-  const dTodo = !pzFatal && k.prazo && (k.prazo>=hoje() || !emTransicaoTodo()) ? k.prazo : emTransicaoTodo() ? k.todo_prazo : null;   // F1560 · depois da chave, a data do To Do não conta
+  const dTodo = !pzFatal && k.prazo && (k.prazo>=hoje() || !emTransicaoTodo() || (modeloTf() && ((k.ronda||{}).despacho||{}).prazo===k.prazo)) ? k.prazo : emTransicaoTodo() ? k.todo_prazo : null;   // F1560 · depois da chave, a data do To Do não conta
   // F1392 · concluída no CRM: a data já saiu do caso e a do To Do sai na próxima rodada da ponte
   const baixou = !k.prazo && !!((k.ronda||{}).despacho||{}).concluido;
   const todo = (k.todo_task_id || !emTransicaoTodo()) && dTodo && !baixou && k.fase!=="encerrado" && !tqCobreTodo(rows, dTodo) && !(fatal && fatal.lembrar_em===dTodo)
@@ -214,6 +214,8 @@ async function tqConcluir(casoId, id, feita, jaAnotou, pronto){
     passo = pronto || await tqPedirPasso(r, jaAnotou);
     if(!passo) return;
   }
+  const volta = !feita && k && r && r.natureza!=="fatal";   // F1564 · a tarefa nova ou reaberta não apaga a data que está apenas no To Do
+  if(modeloTf() && k && (volta || (passo && passo.data)) && !await tmGuardaTodo(k, volta && !r.titulo ? r.lembrar_em : null)) return;
   const grava = async v => {
     // F1107 · a tarefa é uma só: quem concluir conclui para todos os atribuídos, como no Microsoft To Do
     await api(`/rest/v1/andamento_tarefas?id=${r ? tqFiltro(r) : "eq."+id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:v})});
@@ -236,6 +238,9 @@ async function tqConcluir(casoId, id, feita, jaAnotou, pronto){
         await concluirDeVez(alvo, pronto && pronto.dito || ""); if(k) await tqCarregar(k); }finally{ _tqConcluindo.delete(r.id); }   // a trava fica até a linha ser redesenhada
       if(clienteAberto) repintarFicha(); else if(document.querySelector(".md-lista")) render(); return; }
     await grava(feita ? new Date().toISOString() : null);
+    // a data que não é de tarefa nenhuma (o Adiar) permanece, ainda que uma já tivesse sido concluída nesse dia; a com título não vai ao To Do
+    const adia = (k && (k.ronda||{}).despacho) || {}, dona = x => !x.todo && !x.r.titulo && x.prazo===k.prazo && (!x.feita || adia.prazo!==k.prazo || new Date(x.feita)>new Date(adia.em));
+    if(volta && (!k.prazo || anTarefas(k).some(dona))) await tmSegueTodo(k, k.prazo ? [k.prazo] : null).catch(()=>null);
     const extra = passo ? await tqGravarPasso(k, r, passo) : {desfaz:[], msg:""};
     if(passo && passo.desfaz) extra.desfaz.push(...passo.desfaz);   // F1557 · a resposta gravada antes de concluir sai no mesmo Desfazer
     // F1347 · o núcleo que o círculo do Meu Dia tinha (concluirDeVez): sem resultado escrito, o ✔ do que foi feito vai ao To Do;
@@ -256,6 +261,7 @@ async function tqConcluir(casoId, id, feita, jaAnotou, pronto){
         if(avP){ extra.desfaz.push(()=>desfazerAvisoDoEvento(avP)); extra.msg += ` · ${(avP.e.tipo||"perícia").toLowerCase()} de ${fmt(dataSP(avP.e.data_hora)).slice(0,5)} avisada`; montarSidebar(); }
         if((r.quem||[]).includes(eu.id)){ await baixarMencoes([orig]).catch(()=>{}); montarSidebar(); }
       }
+      const seg = await tmSegueTodo(k, [r.lembrar_em, r.todo_lembrar]).catch(()=>null); if(seg) extra.desfaz.push(seg);   // F1564
       if(clienteAberto) repintarFicha();
     }
     const av = feita && r && k ? tqAvisarAutor(k, r, `✔ ${(eu.nome||"").split(" ")[0]} concluiu a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"}: ${String(r.desc||"").slice(0,120)}${passo && (passo.resultado || passo.dito) ? ` · ${(passo.resultado || passo.dito).slice(0,120)}` : ""}${passo && passo.data ? ` · próximo passo em ${fmtBarra(passo.data)}` : ""}`) : null;

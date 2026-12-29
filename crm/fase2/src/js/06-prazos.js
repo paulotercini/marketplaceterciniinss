@@ -108,6 +108,7 @@ async function salvarSeguimento(){
   // F160 · o revisor entra na mesma data, com o papel marcado
   const revisor = (document.getElementById("seg-rev")||{}).value||"";
   if(revisor && !alvos.length) return aviso("Revisor sem executor não existe — preencha Atribuído a e Concluir em");
+  if(modeloTf() && prazo && D.casoPorId.get(s.casoId) && !await tmGuardaTodo(D.casoPorId.get(s.casoId))) return;   // F1564
   const feito=[]; let mudou = true;
   try{
     let novo=null;
@@ -1275,7 +1276,7 @@ async function passarComDesfazer(k, para, sai = eu.id){
 // quem passa nem sempre é o atribuído: no caso sem atribuição, a tarefa sai do dono presumido; quando a pessoa do caso continua nele, a nova recebe uma cópia
 async function passarViradas(k, para, sai){
   const tem = D.atrDoCaso.get(k.id)||[], lista = () => D.tarefasPorCaso.get(k.id)||[];
-  const abertas = emTransicaoTodo() || sai===para || (!sai && tem.length) ? [] : lista().filter(t=>!t.concluida_em && t.caminho==="virada_todo"), de = q => abertas.filter(t=>q.includes(t.colaborador_id));
+  const abertas = (emTransicaoTodo() && !modeloTf()) || sai===para || (!sai && tem.length) ? [] : lista().filter(t=>!t.concluida_em && t.caminho==="virada_todo"), de = q => abertas.filter(t=>q.includes(t.colaborador_id));
   const ts = de([sai]).length ? de([sai]) : tem.length ? [] : de(donosDoCaso(k).filter(x=>x!==para));
   const copia = ts.length || !tem.length || de([para]).length ? [] : de([tem.find(x=>de([x]).length)]);
   // a memória pode ter sido recarregada entre o ato e o Desfazer: vale o id, e a concluída sai das listas

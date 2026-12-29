@@ -987,7 +987,10 @@ const AJUDA_TAREFAS = {
     <p>O <b>Prazo fatal</b> é criado, alterado e concluído apenas pelo advogado. A tarefa que a recepção atribui a advogado vence sempre hoje.</p>`],
   "caso:concluir": ["Adiar", `<p>Use quando o caso deve ficar para outro dia. Escolha quando o cliente volta à fila (amanhã, próxima semana, 15 dias, um mês ou uma data); a estrela fica e, se quiser, o caso passa a outra pessoa.</p><p>Adiar não conclui tarefa nenhuma. Para concluir, clique em Responder na tarefa.</p>`],
 };
-const ajudaDe = k => (!emTransicaoTodo() && AJUDA_TAREFAS[k]) || AJUDA[k];
+// F1564 · o quadro novo antes do fim do To Do: a mesma ajuda, sem as listas que ainda não mudaram
+const ajudaAnotar = () => [AJUDA_TAREFAS["caso:escrever"][0], AJUDA_TAREFAS["caso:escrever"][1].replace("; as suas, em <b>Atribuído a mim</b>", "")
+  .replace(/<p>Quem recebe a tarefa.*?<\/p>/s, `<p>Quem recebe a tarefa, com o celular cadastrado, recebe o aviso no WhatsApp. Enquanto o Microsoft To Do está em uso, ele mostra uma data por caso, a mais próxima; as demais ficam aqui.</p>`)];
+const ajudaDe = k => (!emTransicaoTodo() && AJUDA_TAREFAS[k]) || (k==="caso:escrever" && modeloTf() && ajudaAnotar()) || AJUDA[k];
 // os grupos da lista de assuntos, na ordem em que se aprende
 const AJUDA_GRUPOS = [
   ["O dia", ["meudia","novidades","planejado","pessoas","agendaq","minhas","importante","particulares","insumos","calendario","agenda"]],
