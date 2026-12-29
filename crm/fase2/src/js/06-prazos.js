@@ -1258,32 +1258,44 @@ function lotePassar(){
 // a pessoa entra como responsável e quem passava (eu, ou quem estava atribuído) sai; devolve o desfazer, ou null se não gravou
 // F1560 · a data do To Do que virou tarefa segue o caso, como seguia em casos.prazo: a pessoa nova a recebe
 async function passarComDesfazer(k, para, sai = eu.id){
-  const atr = {method:"POST",headers:{Prefer:"return=minimal"}}, antes = [...(D.atrDoCaso.get(k.id)||[])];
-  if(!antes.includes(para)) try{ await api(`/rest/v1/atribuicoes`, {...atr, body:JSON.stringify({caso_id:k.id, colaborador_id:para})}); }catch(e){ if(e.status!==409) return null; }
-  const viradas = await passarViradas(k, para, sai);
-  if(!viradas){ if(!antes.includes(para)) await api(`/rest/v1/atribuicoes?caso_id=eq.${k.id}&colaborador_id=eq.${para}`,{method:"DELETE"}).catch(()=>{}); return null; }
-  const tira = sai && sai!==para && antes.includes(sai);
+  const atr = {method:"POST",headers:{Prefer:"return=minimal"}}, antes = [...(D.atrDoCaso.get(k.id)||[])], entra = para && !antes.includes(para), tira = sai && sai!==para && antes.includes(sai);
+  if(entra) try{ await api(`/rest/v1/atribuicoes`, {...atr, body:JSON.stringify({caso_id:k.id, colaborador_id:para})}); }catch(e){ if(e.status!==409) return null; }
+  const resto = antes.filter(x=>!tira || x!==sai), viradas = await passarViradas(k, para || resto[0] || (donoDaLista(k)||colAdmin()).id, sai);   // sem responsável, vale o dono presumido
+  if(!viradas){ if(entra) await api(`/rest/v1/atribuicoes?caso_id=eq.${k.id}&colaborador_id=eq.${para}`,{method:"DELETE"}).catch(()=>{}); return null; }
   if(tira) await api(`/rest/v1/atribuicoes?caso_id=eq.${k.id}&colaborador_id=eq.${sai}`,{method:"DELETE"}).catch(()=>{});
-  D.atrDoCaso.set(k.id, [...new Set([...antes.filter(x=>!tira || x!==sai), para])]);
+  D.atrDoCaso.set(k.id, [...new Set([...resto, ...(para ? [para] : [])])]);
   return async ()=>{
     await viradas().catch(()=>{});
-    if(!antes.includes(para)) await api(`/rest/v1/atribuicoes?caso_id=eq.${k.id}&colaborador_id=eq.${para}`,{method:"DELETE"}).catch(()=>{});
+    if(entra) await api(`/rest/v1/atribuicoes?caso_id=eq.${k.id}&colaborador_id=eq.${para}`,{method:"DELETE"}).catch(()=>{});
     if(tira) await api(`/rest/v1/atribuicoes`, {...atr, body:JSON.stringify({caso_id:k.id, colaborador_id:sai})}).catch(()=>{});
     D.atrDoCaso.set(k.id, antes);
   };
 }
+// quem passa nem sempre é o atribuído: no caso sem atribuição, a tarefa sai do dono presumido; quando a pessoa do caso continua nele, a nova recebe uma cópia
 async function passarViradas(k, para, sai){
-  const ts = emTransicaoTodo() || !sai || sai===para ? [] : (D.tarefasPorCaso.get(k.id)||[]).filter(t=>!t.concluida_em && t.caminho==="virada_todo" && t.colaborador_id===sai);
-  const grava = async (t, v) => { await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(v)}); Object.assign(t, v); };
+  const tem = D.atrDoCaso.get(k.id)||[], lista = () => D.tarefasPorCaso.get(k.id)||[];
+  const abertas = emTransicaoTodo() || sai===para || (!sai && tem.length) ? [] : lista().filter(t=>!t.concluida_em && t.caminho==="virada_todo"), de = q => abertas.filter(t=>q.includes(t.colaborador_id));
+  const ts = de([sai]).length ? de([sai]) : tem.length ? [] : de(donosDoCaso(k).filter(x=>x!==para));
+  const copia = ts.length || !tem.length || de([para]).length ? [] : de([tem.find(x=>de([x]).length)]);
+  // a memória pode ter sido recarregada entre o ato e o Desfazer: vale o id, e a concluída sai das listas
+  const grava = async (t, v) => { await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(v)});
+    for(const x of [t, ...(D.tarefasFicha||[]), ...lista()]) if(x.id===t.id) Object.assign(x, v);
+    const outras = lista().filter(x=>x.id!==t.id); D.tarefasPorCaso.set(k.id, t.concluida_em ? outras : outras.length<lista().length ? lista() : [...outras, t]); };
   const undos = [], volta = async ()=>{ while(undos.length){ await undos[undos.length-1](); undos.pop(); } };
-  try{ for(const t of ts){
-    const era = {colaborador_id:sai, andamento_id:t.andamento_id, oque:t.oque||null, atribuido_por:t.atribuido_por||null}, vai = {colaborador_id:para, atribuido_por:eu.id};
-    if((D.tarefasPorCaso.get(k.id)||[]).some(x=>x!==t && !x.concluida_em && x.caminho==="virada_todo" && x.colaborador_id===para && x.lembrar_em===t.lembrar_em)){   // as duas pessoas já a tinham: fica a da outra
-      await grava(t, {concluida_em:new Date().toISOString()}); undos.push(()=>grava(t, {concluida_em:null})); continue; }
-    try{ await grava(t, vai); }catch(e){ if(e.status!==409) throw e;   // uma linha por pessoa em cada anotação: a repetida segue sem ela, como na virada
-      await grava(t, {...vai, andamento_id:null, oque:t.oque||"Verificar o caso"}); }
-    undos.push(()=>grava(t, era));
-  } }catch(e){ await volta().catch(()=>{}); return null; }
+  // uma linha por pessoa em cada anotação: a repetida segue sem ela, como na virada
+  const semRepetir = async (f, t) => { try{ return await f({}); }catch(e){ if(e.status!==409) throw e; return f({andamento_id:null, oque:t.oque||"Verificar o caso"}); } };
+  try{
+    for(const t of ts){
+      const era = {colaborador_id:t.colaborador_id, andamento_id:t.andamento_id, oque:t.oque||null, atribuido_por:t.atribuido_por||null};
+      if(de([para]).some(x=>x.lembrar_em===t.lembrar_em)){   // as duas pessoas já a tinham: fica a da outra
+        await grava(t, {concluida_em:new Date().toISOString()}); undos.push(()=>grava(t, {concluida_em:null})); continue; }
+      await semRepetir(v=>grava(t, {colaborador_id:para, atribuido_por:eu.id, ...v}), t); undos.push(()=>grava(t, era));
+    }
+    for(const t of copia){
+      const n = await semRepetir(v=>criarTarefa({andamento_id:t.andamento_id, caso_id:k.id, colaborador_id:para, atribuido_por:eu.id, lembrar_em:t.lembrar_em, natureza:t.natureza, caminho:t.caminho, ...(t.oque ? {oque:t.oque} : {}), ...v}), t);
+      tarefaNaMemoria(n); undos.push(async ()=>{ await api(`/rest/v1/andamento_tarefas?id=eq.${n.id}`,{method:"DELETE"}); D.tarefasPorCaso.set(k.id, lista().filter(x=>x.id!==n.id)); });
+    }
+  }catch(e){ await volta().catch(()=>{}); return null; }
   return volta;
 }
 async function lotePassarA(para){

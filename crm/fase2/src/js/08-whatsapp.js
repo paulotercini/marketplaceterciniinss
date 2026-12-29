@@ -38,21 +38,15 @@ function renderQuadro(){
   const qi = document.getElementById("q-lim"); if(qi) qi.onchange=()=>{ guardar("crm_quadro_lim", String(Math.max(0, Math.round(+qi.value)||0))); setTimeout(renderQuadro); };   // fora do blur, que roda no meio de outra pintura
   ligarQuadro();
 }
-// passa o caso de uma pessoa a outra (atribuições), com a menção a quem recebe; usada pelo Quadro e pela Tabela
+// passa o caso de uma pessoa a outra (atribuições), com a menção a quem recebe, e devolve o Desfazer; usada pelo Quadro e pela Tabela
 async function passarCaso(id, de, para){
-  const atr=D.atrDoCaso.get(id)||[];
-  try{
-    if(para && !atr.includes(para)) await api(`/rest/v1/atribuicoes`,{method:"POST",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({caso_id:id, colaborador_id:para})});
-    if(de) await api(`/rest/v1/atribuicoes?caso_id=eq.${id}&colaborador_id=eq.${de}`,{method:"DELETE"});
-  }catch(err){ aviso("Não foi possível passar o caso: "+String(err.message||err).slice(0,80)); return false; }
-  D.atrDoCaso.set(id, [...atr.filter(x=>x!==de && x!==para), ...(para?[para]:[])]);
-  const k=D.casoPorId.get(id), c=k && D.cliPorId.get(k.cliente_id);
+  const k=D.casoPorId.get(id), c=k && D.cliPorId.get(k.cliente_id), volta=k && await passarComDesfazer(k, para, de||null);   // F1560 · leva a tarefa que veio do To Do
+  if(!volta){ aviso("Não foi possível passar o caso: tente de novo"); return null; }
   if(para && para!==eu.id) api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({de_id:eu.id, para_id:para, caso_id:id,
       texto:`👤 ${(eu.nome||"").split(" ")[0]} atribuiu a você o cliente ${c?c.nome:""}`.trim()})}).catch(()=>{});
   aviso(para ? `Caso passado para ${(D.colPorId.get(para)||{}).nome||""}` : "Caso sem responsável"); montarSidebar();
-  return true;
+  return volta;
 }
 function ligarQuadro(){
   document.querySelectorAll(".kcard[data-caso]").forEach(el=>{
@@ -275,10 +269,9 @@ function pintarTabela(){
   });
   cx.querySelectorAll("[data-tab-resp]").forEach(s=>s.onchange=async()=>{
     const id = s.dataset.tabResp, de = s.dataset.de, para = s.value;
-    if(de===para || !await passarCaso(id, de, para)) return pintarTabela();
-    pintarTabela();
+    const volta = de!==para && await passarCaso(id, de, para); pintarTabela(); if(!volta) return;
     avisoDesfazer(para ? `Caso passado para ${((D.colPorId.get(para)||{}).nome||"").split(" ")[0]}` : "Caso sem responsável",
-      async()=>{ if(await passarCaso(id, para, de)) pintarTabela(); });
+      async()=>{ await volta(); montarSidebar(); pintarTabela(); });
   });
 }
 // F556 · Perícias (Visões), como o protótipo aprovado em 12.11.2026 (/mnt/project-files/pericias/prototipo-tela-pericias.html):

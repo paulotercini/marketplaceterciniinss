@@ -75,6 +75,7 @@ const gravados = [];
   await p.selectOption("[data-tab-resp]", OUTRO);
   await p.waitForFunction(([o, c]) => (D.atrDoCaso.get(c) || []).includes(o), [OUTRO, CASO1], { timeout: 3000 }).catch(() => {});
   conf("trocar o responsável passa o caso", gravados.some(g => g.t === "atribuicoes" && g.m === "POST" && g.corpo.colaborador_id === OUTRO) && gravados.some(g => g.t === "atribuicoes" && g.m === "DELETE"));
+  for (let i = 0; i < 30 && !gravados.some(g => g.t === "mencoes"); i++) await p.waitForTimeout(100);   // a menção sai depois da atribuição
   conf("quem recebe é mencionado", gravados.some(g => g.t === "mencoes" && g.corpo.para_id === OUTRO));
   await p.$$eval("#aviso button, .aviso button", bs => { const b = bs.find(b => /Desfazer/i.test(b.textContent)); if (b) b.click(); });
   await p.waitForTimeout(300);

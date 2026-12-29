@@ -63,6 +63,10 @@ const extra = (n, d, kO, tO) => { const c = cli("Cliente Teste " + n), k = caso(
 const x7 = extra("Sete", 4, { exigencia_em: iso(-3), exigencia_prazo: iso(4) }), x8 = extra("Oito", 6, { fase: "outro", origem_lista: "Mercado" }),
   x9 = extra("Nove", -1, {}), x10 = extra("Dez", 0, {}), x12 = extra("Doze", 0, {}), x11 = extra("Onze", null, { fase: "judicial", origem_lista: "🗓 Tarefas com Prazo", todo_prazo: iso(30), prazo: iso(2), ronda: { despacho: { em: ts(0), por: PAULO, prazo: iso(2) } } });
 
+// k13: o caso é de outra pessoa; k14: sem atribuição; k15: passado pela Tabela; k16: as duas pessoas já têm a tarefa; k17: fica sem responsável
+const mais = (n, atr, tar) => { const c = cli("Cliente Teste " + n), k = caso(c, LIG ? {} : { todo_prazo: iso(4), prazo: iso(4) }), a = and(k, -2, "Tarefa " + n);
+  atr.forEach(q => T.atribuicoes.push({ id: id("a"), caso_id: k.id, colaborador_id: q })); if (LIG) tar.forEach(q => tarefa(a, q, iso(4), { caminho: "virada_todo" })); return k; };
+const k13 = mais("Treze", [RECEP], [RECEP]), k14 = mais("Catorze", [], [PAULO]), k15 = mais("Quinze", [PAULO], [PAULO]), k16 = mais("Dezesseis", [PAULO, AMANDA], [PAULO, AMANDA]), k17 = mais("Dezessete", [RECEP], [RECEP]);
 if (LIG) tarefa({ id: x12.t.andamento_id, caso_id: x12.k.id, criado_em: ts(-2) }, AMANDA, iso(20));
 const ok = [], conf = (nome, v, x) => { ok.push(!!v); console.log((v ? "PASSOU  " : "FALHOU  ") + nome + (v || !x ? "" : ` [${x}]`)); };
 const FOTOS = process.env.FOTOS;
@@ -128,6 +132,16 @@ const FOTOS = process.env.FOTOS;
     await desf(); conf("e o Desfazer a devolve a quem passou", quem(x10.k.id).join() === `P ${iso(0)} `, quem(x10.k.id).join());
     await pas(x12.k.id, iso(9)); conf("quem já tinha outra tarefa na anotação recebe a dela com nome", quem(x12.k.id).join() === `A ${iso(9)} Verificar o caso,A ${iso(20)} `, quem(x12.k.id).join());
     await desf(); conf("e o Desfazer repõe a anotação", quem(x12.k.id).join() === `A ${iso(20)} ,P ${iso(0)} ` && !!T.andamento_tarefas.find(t => t.id === x12.t.id).andamento_id, quem(x12.k.id).join());
+    // o banco, a memória da tela e a atribuição, juntos: quem tem a data em cada um
+    const L = { [PAULO]: "P", [AMANDA]: "A", [RECEP]: "R" }, tres = async k => { const m = await p.evaluate(k => [(D.tarefasPorCaso.get(k) || []).map(t => (t.concluida_em ? "concluída " : "") + t.colaborador_id), D.atrDoCaso.get(k) || []], k.id);
+      const f = x => x.map(q => q.replace(/[0-9a-f-]{36}/, i => L[i] || i)).sort().join("+"); return [f(T.andamento_tarefas.filter(t => t.caso_id === k.id && !t.concluida_em && t.lembrar_em === iso(4)).map(t => t.colaborador_id)), f(m[0]), f(m[1]), f(T.atribuicoes.filter(a => a.caso_id === k.id).map(a => a.colaborador_id))].join(" "); };
+    const passa = async (nome, k, f, arg, foi, era, recarrega) => { await p.evaluate(`(async () => { window._v = await (${f})(${JSON.stringify(arg)}); })()`); const a = await tres(k); if (recarrega) await p.evaluate(() => carregar()); await p.evaluate(() => _v()); const b = await tres(k);
+      conf(nome, a === foi && b === era, `${a} / ${b}`); };
+    await passa("quem passa não é o atribuído: a pessoa nova também recebe a data, e o Desfazer a retira", k13, "([k, q]) => passarComDesfazer(D.casoPorId.get(k), q)", [k13.id, AMANDA], "A+R A+R A+R A+R", "R R R R");
+    await passa("caso sem atribuição: a data sai do dono presumido", k14, "([k, q]) => passarComDesfazer(D.casoPorId.get(k), q, null)", [k14.id, AMANDA], "A A A A", "P P  ");
+    await passa("Quadro e Tabela levam a data, e o Desfazer vale depois de recarregar", k15, "([k, de, q]) => passarCaso(k, de, q)", [k15.id, PAULO, AMANDA], "A A A A", "P P P P", true);
+    await passa("as duas pessoas já a tinham: fica uma, sem a concluída na lista", k16, "([k, de, q]) => passarCaso(k, de, q)", [k16.id, PAULO, AMANDA], "A A A A", "A+P A+P A+P A+P");
+    await passa("sem responsável, a data vai ao dono presumido", k17, "([k, de, q]) => passarCaso(k, de, q)", [k17.id, RECEP, ""], "P P  ", "R R R R");
     await p.evaluate(([c, k]) => { moverPreCaso(c, k, "futuro", {}); }, [c4.id, k4.id]); await p.locator('[data-pcm="data"]').fill(iso(300)); await p.getByRole("button", { name: "Futura", exact: true }).last().click();
     await p.waitForFunction(() => /Pré-caso em Futuro/.test(document.body.innerText)); await p.waitForTimeout(400);
     const nv = T.lembretes.filter(l => l.cliente_id === c4.id), pc = T.casos.find(k => k.id === k4.id);
@@ -138,6 +152,9 @@ const FOTOS = process.env.FOTOS;
     await p.evaluate(([i, d]) => adiarLembrete(i, d), [T.lembretes[0].id, iso(60)]); conf("adiar o card muda as duas datas", T.lembretes[0].proximo_em === iso(60) && T.lembretes[0].todo_prazo === iso(60));
   } else {
     conf("transição: Planejado com a data do To Do e sem a tarefa adiante", !/Retorno ao caso|Conferir o CNIS/.test(pl), pl.slice(0, 600));
+    const at = () => T.atribuicoes.filter(a => a.caso_id === k15.id).map(a => a.colaborador_id).join(), n0 = T.andamento_tarefas.length;
+    await p.evaluate(async ([k, de, q]) => { window._v = await passarCaso(k, de, q); }, [k15.id, PAULO, AMANDA]); const foi = at(); await p.evaluate(() => _v());
+    conf("transição: passar o caso muda apenas a atribuição", foi === AMANDA && at() === PAULO && T.andamento_tarefas.length === n0 && T.casos.find(k => k.id === k15.id).prazo === iso(4), `${foi} ${at()}`);
     conf("transição: Movido continua", await p.evaluate(k => movidoNoCrm(D.casoPorId.get(k)), k3.id));
     await p.evaluate(([i, d]) => adiarLembrete(i, d), [T.lembretes[0].id, iso(60)]); conf("transição: adiar o card grava apenas o retorno", T.lembretes[0].proximo_em === iso(60) && T.lembretes[0].todo_prazo === iso(40));
   }

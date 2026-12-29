@@ -79,23 +79,32 @@ insert into t_res select 'segunda rodada não repete', (select n from antes) = (
 -- desfazer, pelos comandos do cabeçalho da migração
 update andamento_tarefas set lembrar_em = pg_temp.dia(11) where id in (select id from v where caso = 'duas datas');
 update andamento_tarefas set lembrar_em = pg_temp.dia(12) where caso_id = pg_temp.i('k16');
+update andamento_tarefas set concluida_em = now() where caso_id = pg_temp.i('k9');
+update andamento_tarefas set oque = 'Pedir a carta' where id in (select id from v where caso = 'lista da pessoa');
 update casos k set prazo = x.dia from todo_virada_copia c cross join lateral (select min(t.lembrar_em) dia from andamento_tarefas t where t.caso_id = c.caso_id
   and t.concluida_em is null and t.id = any(c.tarefas || c.cobertas)) x
   where c.caso_id = k.id and c.situacao in ('convertido', 'coberto') and x.dia is not null and k.prazo is null and k.fase <> 'encerrado';
+update casos k set ronda = jsonb_set(coalesce(k.ronda, '{}'), '{despacho}', jsonb_build_object('em', now(), 'prazo', null, 'concluido', true)) from todo_virada_copia c
+  where c.caso_id = k.id and c.desfeito_em is null and c.situacao in ('convertido', 'coberto') and k.prazo is null and k.fase <> 'encerrado';
 update todo_virada_copia set desfeito_em = now() where desfeito_em is null;
 update andamento_tarefas t set concluida_em = now() from todo_virada_copia c where t.id = any(c.tarefas) and t.concluida_em is null;
 insert into t_res select 'desfazer devolve a data e encerra a tarefa', (select prazo = pg_temp.dia(5) from casos where id = pg_temp.i('k1')) and not exists (select 1 from v where concluida_em is null);
 insert into t_res select 'desfazer respeita a data nova e o que já foi concluído', (select prazo = pg_temp.dia(11) from casos where id = pg_temp.i('k10')) and (select prazo is null from casos where id = pg_temp.i('k2'))
   and (select prazo = pg_temp.dia(9) from casos where id = pg_temp.i('k6')) and (select prazo = pg_temp.dia(12) from casos where id = pg_temp.i('k16'));
 
--- a chave vence de novo: as mesmas tarefas reabrem, com a data de agora; a que a equipe concluiu não volta, salvo com data nova
+insert into t_res select 'desfazer marca como concluído no CRM apenas o que a equipe concluiu', (select ronda->'despacho'->>'concluido' = 'true' from casos where id = pg_temp.i('k2')) and (select count(*) = 2 from casos where ronda->'despacho'->>'concluido' = 'true' and id in (select caso_id from todo_virada_copia));
+
+-- a chave vence de novo: as mesmas tarefas reabrem, com a data de agora; a que a equipe concluiu não volta, salvo com data nova, ainda que no mesmo dia
+update casos set prazo = pg_temp.dia(5), ronda = '{}' where id = pg_temp.i('k9');
 update casos set prazo = pg_temp.dia(13), todo_prazo = pg_temp.dia(13) where id = pg_temp.i('k3');
 select todo_virada() \gset
 insert into t_res select 'virada depois de desfeita reabre as mesmas tarefas', (select n from antes) = (select count(*) from andamento_tarefas)
   and (select count(*) = 2 and bool_and(concluida_em is null and lembrar_em = pg_temp.dia(5) and andamento_id = pg_temp.i('a1') and prazo is null) from v where caso = 'duas pessoas')
-  and (select concluida_em is null and lembrar_em = pg_temp.dia(11) from v where caso = 'duas datas') and (select concluida_em is null and lembrar_em = pg_temp.dia(13) and todo_lembrar = lembrar_em from v where caso = 'lista da pessoa');
-insert into t_res select 'e não reabre a que a equipe concluiu', (select concluida_em is not null from v where caso = 'sem pessoa') and not exists (select 1 from todo_virada_copia where desfeito_em is not null) and not exists (select 1 from equipe_avisos);
+  and (select concluida_em is null and lembrar_em = pg_temp.dia(11) from v where caso = 'duas datas') and (select concluida_em is null and lembrar_em = pg_temp.dia(13) and todo_lembrar = lembrar_em and oque = 'Pedir a carta' from v where caso = 'lista da pessoa');
+insert into t_res select 'e não reabre a que a equipe concluiu', (select concluida_em is not null from v where caso = 'sem pessoa') and not exists (select 1 from todo_virada_copia where desfeito_em is not null and caso_id <> pg_temp.i('k2')) and not exists (select 1 from equipe_avisos);
 
+insert into t_res select 'nenhum caso refeito fica sem tarefa aberta', (select count(*) = 1 and bool_and(concluida_em is null and lembrar_em = pg_temp.dia(5)) from v where caso = 'lista avulsa')
+  and not exists (select 1 from todo_virada_copia c where c.desfeito_em is null and c.situacao <> 'fatal' and not exists (select 1 from andamento_tarefas t where t.caso_id = c.caso_id and t.concluida_em is null));
 insert into t_res select 'colaborador não lê a cópia nem roda a virada', not has_table_privilege('authenticated', 'todo_virada_copia', 'select') and not has_function_privilege('authenticated', 'todo_virada()', 'execute')
   and not has_function_privilege('anon', 'todo_virada()', 'execute') and not has_function_privilege('authenticated', 'zap_iniciativa_dia(date)', 'execute');
 insert into t_res select 'Saúde cobra a sincronização apenas na transição', pg_get_functiondef('saude_integracoes()'::regprocedure) ~ 'if v_trans then\s+-- To Do: sincroniza';
