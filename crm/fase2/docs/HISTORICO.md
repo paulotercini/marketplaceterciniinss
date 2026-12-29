@@ -2977,6 +2977,12 @@ As fichas do portal eram montadas à mão, a partir do To Do, que deixa de alime
 - Workflow manual `portal-cliente.yml`: desmarcado, apenas confere e conta; com `publicar`, grava e publica o site. O cliente da lista Escritório que ainda não tem ficha só a recebe com `escritorio`; a etapa do Escritório roda sempre, porque completa a ficha do caso que voltou a essa lista.
 - Workflow manual `portal-cliente.yml`: desmarcado, apenas confere e conta; com `publicar`, grava e publica o site.
 
+## F1563 · Lista de espera exige o nome completo (29.12.2026) · v17.58
+
+Pessoa incluída na lista apenas com o primeiro nome aceitou a vaga e não foi agendada: a agenda (Code.gs, `agendar_`) recusa
+nome sem sobrenome, e a resposta terminou em "outro", sem confirmação. `nomeCompleto` passa a valer ao incluir, ao editar e
+antes de enviar a oferta, com aviso na tela. Teste em `f456.js`.
+
 ## F1562 · O botão Oferecer da lista de espera envia a mensagem (29.12.2026) · v17.57
 
 O botão registrava a oferta e abria a conversa com o texto pronto; quem não o enviasse à mão deixava a pessoa "em oferta" sem mensagem.

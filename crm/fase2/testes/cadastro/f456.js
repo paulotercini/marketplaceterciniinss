@@ -91,6 +91,9 @@ FIX.agenda_espera = [
   await p.evaluate(DATA => oferecerEspera("e1", "ev-manha", DATA), DATA);
   conf("sem o envio, a pessoa não fica em oferta e a tela avisa", !/em oferta|enviando/.test(await quadro()) && /não foi enviada/.test(await p.evaluate(() => document.body.innerText)));
   recusa = "";
+  // F1563 · só o primeiro nome: a agenda recusaria o agendamento após o aceite
+  await p.evaluate(async DATA => { const e = agq.espera.find(x => x.id === "e1"), n = e.nome; e.nome = "Maria"; await oferecerEspera("e1", "ev-manha", DATA); e.nome = n; }, DATA);
+  conf("sem sobrenome a oferta não sai e a tela explica", envios.length === 1 && /Complete o nome de Maria/.test(await p.evaluate(() => document.body.innerText)));
   await p.evaluate(DATA => oferecerEspera("e1", "ev-manha", DATA), DATA);
   const env = envios[1] || {}, of = env.p_oferta || {};
   conf("oferecer envia a mensagem e a oferta juntas", env.p_espera === "e1" && of.eventoId === "ev-manha" && of.inicio === "09:00" && !patches.length);

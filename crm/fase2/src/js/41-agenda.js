@@ -567,7 +567,7 @@ function incluirEspera(op={}){
   document.getElementById("esp-salvar").onclick = async ()=>{
     const v = id => document.getElementById(id).value.trim(), nome = v("esp-nome").replace(/\s+/g," "), tel = v("esp-tel").replace(/\D/g,"");
     const lis = a => [...document.querySelectorAll(`[data-esp${a}]:checked`)].map(i=>i.dataset["esp"+a]);
-    if(nome.length<3) return aviso("Informe o nome.");
+    if(!nomeCompleto(nome)) return aviso("Informe o nome completo. A agenda não aceita agendamento apenas com o primeiro nome.");
     if(tel.length<10) return aviso("Informe o telefone com o DDD, para a oferta pelo WhatsApp.");
     const pr = lis("prof"), dias = lis("dia").map(Number), per = lis("per");
     if(!pr.length || !dias.length || !per.length) return aviso("Escolha ao menos um profissional, um dia e um período.");
@@ -600,8 +600,11 @@ function reenviarOferta(id){
   if(!ofertavel(o.data, o)) return aviso("Este horário já passou ou começa em menos de 2 horas. Clique em Recusou para devolver a pessoa à lista.");
   return enviarOferta(e, {eventoId:o.eventoId, inicio:o.inicio, profissional:o.prof}, o.data, o.tipo);
 }
+// F1563 · a agenda recusa nome sem sobrenome (Code.gs, agendar_): sem ele, o aceite da oferta não vira atendimento
+const nomeCompleto = n => { const x = String(n||"").trim(); return x.length>=5 && /\s/.test(x); };
 // F1562 · o clique envia: o banco grava a oferta e a mensagem juntas, e a assistente trata a resposta
 async function enviarOferta(e, s, data, tipo){
+  if(!nomeCompleto(e.nome)) return aviso(`Complete o nome de ${e.nome} em Editar antes de oferecer o horário. A agenda não aceita apenas o primeiro nome.`);
   if(agq.ofertando) return; agq.ofertando = true;
   const amanha = new Date(Date.now()+864e5).toLocaleDateString("sv"), prof = profDaVaga(s);
   const ate = new Date(Date.now() + (data<=amanha ? 15 : 30)*60000);
