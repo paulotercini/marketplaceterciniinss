@@ -2977,6 +2977,21 @@ As fichas do portal eram montadas à mão, a partir do To Do, que deixa de alime
 - Workflow manual `portal-cliente.yml`: desmarcado, apenas confere e conta; com `publicar`, grava e publica o site. O cliente da lista Escritório que ainda não tem ficha só a recebe com `escritorio`; a etapa do Escritório roda sempre, porque completa a ficha do caso que voltou a essa lista.
 - Workflow manual `portal-cliente.yml`: desmarcado, apenas confere e conta; com `publicar`, grava e publica o site.
 
+## F1565 · IA do WhatsApp: análise do mês de 29/11 a 29/12 (29.12.2026) · v17.60
+
+Pedido do Paulo, 29.12.2026, 20h01: "Verifique as conversas desse último mês, faça uma análise geral para atualizar o IA do WhatsApp."
+309 respostas da IA lidas; causas e contagens em `/mnt/project-files/whatsapp-ia/analise-mensal-2912/analise.md` (sem dados de clientes).
+
+- `REGRAS_F1565` vai no `contexto()` de todo turno, porque o texto do agente no Console só muda pelo ligar: cliente não recebe boas-vindas nem lista de assuntos;
+  horário só depois de consultar o Agendador; cancelamento só com pedido claro; indicação de pessoa de outra cidade vai ao Dr. Paulo; senha gov.br tem resposta padrão.
+- "Ok", "Certo" e 👍 sem agradecimento ficam sem resposta (`cortesiaDoBloco` = "calar"); se o escritório perguntou, o "Ok" vai à IA como resposta.
+- Promessa de verificar horários sem consulta: `turno()` cobra uma vez; se persistir, `semEspera` passa à equipe.
+- Documento após documento em 30 minutos: um recebimento (`documentoSeguido`).
+- `transcricao()` marca o documento ou a imagem com legenda ("[documento enviado] Bom dia"): a IA lia somente a legenda.
+- O filtro de "Compreendemos" retira só a palavra isolada na frase.
+- Provas: 20/20 casos fixos; 50 mensagens reais do mês, 26 decididas pela IA (20 corretas, 6 aceitáveis) e 24 pelas regras fixas. Agenda não simulada.
+- Restauração: publicar zap_plantao da main f2d10ee.
+
 ## F1564 · O novo Anotar liga antes do fim do To Do (29.12.2026) · v17.59
 
 Pedido do Paulo, 29.12.2026, 18h40: "Pelo menos é possível ligar a parte estrutural das anotações que definimos hoje?". O quadro do Anotar,
