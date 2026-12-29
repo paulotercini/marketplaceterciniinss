@@ -64,6 +64,9 @@ begin
     or (jsonb_typeof(k.ronda->'despacho') = 'object' and k.ronda->'despacho'->>'prazo' is not distinct from k.prazo::text
       and (k.prazo is null or k.ronda->'despacho'->>'todo' is null)))) then return; end if;
   if exists (select 1 from andamento_tarefas t where t.caso_id = k.id and t.concluida_em is null and t.natureza <> 'fatal' and t.lembrar_em = p_data) then return; end if;
+  -- a data do prazo fatal que só está carimbado na anotação não vira tarefa comum
+  if k.prazo is not distinct from p_data and exists (select 1 from andamentos a where a.caso_id = k.id and a.excluir is not true
+    and position('[PRAZO ' || to_char(p_data, 'DD.MM.YYYY') || ']' in a.texto) > 0) then return; end if;
 
   select coalesce(array_agg(a.colaborador_id order by a.colaborador_id), '{}') into v_quem
     from atribuicoes a join colaboradores c on c.id = a.colaborador_id and c.ativo where a.caso_id = k.id;
@@ -79,6 +82,8 @@ begin
       and a.origem in ('app', 'todo', 'whatsapp', 'mcp', 'indicar') and char_length(btrim(a.texto)) > 2
       and a.texto !~ '^(↳ |✔ |📅 |🗓 Véspera|INSS · |CNIS (do dossiê lido|inserido no CRM)|Declaração de Benefícios (do dossiê )?lida )'
       and position('[PRAZO ' in a.texto) = 0
+      -- a anotação da tarefa recém-criada, que ainda não foi ao To Do, é de outra providência
+      and not exists (select 1 from andamento_tarefas t where t.andamento_id = a.id and t.concluida_em is null and t.todo_lembrar is null)
     order by a.criado_em desc limit 1;
   v_raiz := v_and;
   for i in 1..20 loop

@@ -83,22 +83,22 @@ async function tmVira(k, data){
   const ls = await api(`/rest/v1/rpc/todo_vira_tarefa`, {method:"POST", body:JSON.stringify({p_caso:k.id, p_data:data})}) || [], ids = new Set(ls.map(x=>x.id));
   D.tarefasPorCaso.set(k.id, (D.tarefasPorCaso.get(k.id)||[]).filter(x=>!ids.has(x.id))); ls.forEach(tarefaNaMemoria);
 }
-// guarda = antes de outra tarefa: a data que já foi concluída como tarefa não volta, salvo se o caso está nela de novo
-async function tmDoTodo(k, guarda){
+// volta = a data da tarefa que está sendo reaberta: é ela mesma, sem criar outra. guarda = antes de outra tarefa: a data que já foi concluída como tarefa não volta, salvo se o caso está nela de novo
+async function tmDoTodo(k, guarda, volta){
   const [c] = await api(`/rest/v1/casos?id=eq.${k.id}&select=prazo,todo_prazo,ronda`) || [];   // a ponte pode ter mudado a data com a tela aberta
   const mudou = c && ["prazo", "todo_prazo"].some(x=>(c[x]||null)!==(k[x]||null)); if(c) Object.assign(k, c); if(mudou || !_TQ.has(k.id)) await tqCarregar(k);
   const ts = anTarefas(k), t = ts.find(x=>x.todo && !x.feita && x.prazo); if(!t) return null;
-  if(guarda && k.prazo!==t.prazo && ts.some(x=>x.feita && x.r.caminho==="virada_todo" && x.r.todo_lembrar===t.prazo)) return null;
+  if(guarda && (volta===t.prazo || (k.prazo!==t.prazo && ts.some(x=>x.feita && x.r.caminho==="virada_todo" && x.r.todo_lembrar===t.prazo)))) return null;
   await tmVira(k, t.prazo); await tqCarregar(k);
   const n = anTarefas(k).find(x=>!x.feita && !x.todo && !x.fatal && x.prazo===t.prazo) || null; if(n) tmIdTroca(t.id, n.id);
   return n;
 }
 // antes de criar tarefa ou de mudar a data de outra: sem isto, a data do To Do daria lugar à nova e se perderia
 const _tmTd = new Set();
-async function tmGuardaTodo(k){
+async function tmGuardaTodo(k, volta){
   if(!emTransicaoTodo() || !k.todo_task_id) return true;
   if(_tmTd.has(k.id)) return false; _tmTd.add(k.id);   // o segundo clique espera o primeiro
-  try{ await tmDoTodo(k, true); return true; }catch(e){ aviso("Não gravou: tente de novo"); return false; }finally{ _tmTd.delete(k.id); }
+  try{ await tmDoTodo(k, true, volta); return true; }catch(e){ aviso("Não gravou: tente de novo"); return false; }finally{ _tmTd.delete(k.id); }
 }
 // a data que o To Do deve mostrar depois que uma tarefa sai: a aberta mais próxima, de hoje em diante; sem ela, a vencida que continua aberta
 async function tmProxima(k){

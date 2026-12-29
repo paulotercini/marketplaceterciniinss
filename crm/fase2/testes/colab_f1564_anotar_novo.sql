@@ -4,7 +4,7 @@
 create or replace function auth.role() returns text language sql as 'select ''service_role''::text';
 create temp table t_res(nome text, ok bool);
 create temp table p(n text primary key, id uuid default gen_random_uuid());
-insert into p(n) values ('adm'),('faz'),('cli'),('k1'),('k2'),('k3'),('k4'),('a1'),('a1r'),('a3');
+insert into p(n) values ('adm'),('faz'),('cli'),('k1'),('k2'),('k3'),('k4'),('a1'),('a1r'),('a3'),('a3b');
 create function pg_temp.i(x text) returns uuid language sql as $$ select id from p where n = x $$;
 create function pg_temp.dia(n int) returns date language sql as $$ select (now() at time zone 'America/Sao_Paulo')::date + n $$;
 create or replace function public.sou_ativo() returns boolean language sql stable as 'select true';
@@ -47,6 +47,16 @@ create or replace function auth.role() returns text language sql as 'select ''au
 insert into t_res select 'quem não é da equipe não cria nada', (select count(*) = 0 from todo_vira_tarefa(pg_temp.i('k3'), pg_temp.dia(5)));
 create or replace function auth.role() returns text language sql as 'select ''service_role''::text';
 create or replace function public.sou_ativo() returns boolean language sql stable as 'select true';
+-- a tarefa nova já gravada, ainda fora do To Do: a data antiga fica com a anotação dela
+insert into andamentos (id, caso_id, autor_id, texto, origem, criado_em) values
+  (pg_temp.i('a3b'), pg_temp.i('k3'), pg_temp.i('adm'), 'Outra providência', 'app', now() + interval '1 minute');
+insert into andamento_tarefas (andamento_id, caso_id, colaborador_id, lembrar_em, natureza) values (pg_temp.i('a3b'), pg_temp.i('k3'), pg_temp.i('adm'), pg_temp.dia(9), 'compromisso');
+create temp table t_f1564 as select andamento_id from todo_vira_tarefa(pg_temp.i('k3'), pg_temp.dia(5));
+delete from andamento_tarefas where caso_id = pg_temp.i('k3');
+update andamentos set texto = '[PRAZO ' || to_char(pg_temp.dia(5), 'DD.MM.YYYY') || '] Contestar' where id = pg_temp.i('a3b');
+insert into t_res select 'a data antiga fica com a anotação dela, e não com a da tarefa nova', (select count(*) = 1 and bool_and(andamento_id = pg_temp.i('a3')) from t_f1564);
+insert into t_res select 'o prazo fatal apenas carimbado não ganha tarefa comum', (select count(*) = 0 from todo_vira_tarefa(pg_temp.i('k3'), pg_temp.dia(5)));
+delete from andamentos where id = pg_temp.i('a3b');
 insert into t_res select 'o encerrado não ganha tarefa', (select count(*) = 0 from todo_vira_tarefa(pg_temp.i('k4'), pg_temp.dia(5)));
 
 -- a mudança da data: gatilho ligado à função, como em produção

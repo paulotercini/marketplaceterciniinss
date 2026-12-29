@@ -257,8 +257,8 @@ const prazoEhRetorno = k => !!(k && k.prazo && (k.todo_prazo===k.prazo || listaD
 // para quem cuida do caso. Quem recebeu a tarefa sem cuidar do caso continua a vê-la
 const igualDoPrazo = (k, d) => !d ? "" : recorrerAte(k)===d ? "rec" : exigAberta(k) && k.exigencia_prazo===d ? "exig"
   : (PZ_SO_TODO ? [] : k.prazos_tribunal||[]).some(p=>p.fim===d && dataDoPrazo(p) && !atoFavoravelDoPrazo(k, p) && !respostaAoPrazo(k, p)) ? "trib" : "";
-// F1564 · com o To Do em uso, as listas só trazem o prazo que é a data do To Do: fora dela, a tarefa não se esconde
-const viradaIgual = (k, t) => (emTransicaoTodo() && !(modeloTf() && t.lembrar_em===k.prazo && prazoDoTodo(k))) || t.caminho!=="virada_todo" || t.natureza==="fatal" || !donosDoCaso(k).includes(t.colaborador_id) ? "" : igualDoPrazo(k, t.lembrar_em);
+// F1564 · com o To Do em uso, as listas só trazem o prazo que é a data do To Do: fora dela, a tarefa não se esconde. A ficha traz todos
+const viradaIgual = (k, t, ficha) => (emTransicaoTodo() && !(modeloTf() && (ficha || (t.lembrar_em===k.prazo && prazoDoTodo(k))))) || t.caminho!=="virada_todo" || t.natureza==="fatal" || !donosDoCaso(k).includes(t.colaborador_id) ? "" : igualDoPrazo(k, t.lembrar_em);
 // F1560 · depois da chave, a data do caso é a mais próxima entre a dele e as das tarefas abertas
 const dataDoCaso = k => emTransicaoTodo() ? k.prazo : [k.prazo, ...(D.tarefasPorCaso.get(k.id)||[]).map(t=>t.concluida_em ? "" : t.lembrar_em)].filter(Boolean).sort()[0] || null;
 const pedidoDecidido = k => !!(k.resultado || (k.decisao_em && (!k.der || k.decisao_em >= k.der)) || k.dib
@@ -1265,7 +1265,7 @@ function linhasDeDatas(cliId){
   // bolinha e o clique levando ao PRÓPRIO andamento que a criou
   const idsCasos=new Set(((D.casosDoCliente.get(cliId))||[]).map(x=>x.id));
   ((D.tarefasFicha)||[]).forEach(t=>{
-    if(t.concluida_em || !t.lembrar_em || !idsCasos.has(t.caso_id) || viradaIgual(D.casoPorId.get(t.caso_id), t)) return;
+    if(t.concluida_em || !t.lembrar_em || !idsCasos.has(t.caso_id) || viradaIgual(D.casoPorId.get(t.caso_id), t, true)) return;
     const a=(D._andsFicha||[]).find(x=>x.id===t.andamento_id);
     const texto=noModelo(t.oque||t.titulo, "")||(a?(a.texto||"").replace(/<[^>]*>/g,""):"");   // F1560 · o nome da tarefa antes do texto da anotação
     const co=D.colPorId.get(t.colaborador_id);

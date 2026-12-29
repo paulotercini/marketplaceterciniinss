@@ -215,7 +215,7 @@ async function tqConcluir(casoId, id, feita, jaAnotou, pronto){
     if(!passo) return;
   }
   const volta = !feita && k && r && r.natureza!=="fatal";   // F1564 · a tarefa nova ou reaberta não apaga a data que está apenas no To Do
-  if(modeloTf() && k && (volta || (passo && passo.data)) && !await tmGuardaTodo(k)) return;
+  if(modeloTf() && k && (volta || (passo && passo.data)) && !await tmGuardaTodo(k, volta ? r.lembrar_em : null)) return;
   const grava = async v => {
     // F1107 · a tarefa é uma só: quem concluir conclui para todos os atribuídos, como no Microsoft To Do
     await api(`/rest/v1/andamento_tarefas?id=${r ? tqFiltro(r) : "eq."+id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:v})});
@@ -239,7 +239,7 @@ async function tqConcluir(casoId, id, feita, jaAnotou, pronto){
       if(clienteAberto) repintarFicha(); else if(document.querySelector(".md-lista")) render(); return; }
     await grava(feita ? new Date().toISOString() : null);
     // a data que não é de tarefa nenhuma (o Adiar) permanece
-    if(volta && (!k.prazo || anTarefas(k).some(x=>!x.feita && !x.todo && x.prazo===k.prazo))) await tmSegueTodo(k, k.prazo ? [k.prazo] : null).catch(()=>null);
+    if(volta && (!k.prazo || anTarefas(k).some(x=>!x.todo && x.prazo===k.prazo))) await tmSegueTodo(k, k.prazo ? [k.prazo] : null).catch(()=>null);
     const extra = passo ? await tqGravarPasso(k, r, passo) : {desfaz:[], msg:""};
     if(passo && passo.desfaz) extra.desfaz.push(...passo.desfaz);   // F1557 · a resposta gravada antes de concluir sai no mesmo Desfazer
     // F1347 · o núcleo que o círculo do Meu Dia tinha (concluirDeVez): sem resultado escrito, o ✔ do que foi feito vai ao To Do;

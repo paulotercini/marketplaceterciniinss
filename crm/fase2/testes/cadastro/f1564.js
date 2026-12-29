@@ -46,7 +46,7 @@ const td = (n, d, tar = []) => { const c = cli("Cliente Teste " + n), k = caso(c
   and(k, -4, "Primeiro contato do caso " + n); const a = and(k, -2, "Pedir o laudo ao médico", { origem: "todo" });
   return { c, k, a, ts: tar.map(([txt, dia]) => tarefa(and(k, -3, txt), PAULO, iso(dia), { oque: txt })) }; };
 const x1 = td("Um", 3), x2 = td("Dois", 3), x3 = td("Três", 2, [["Conferir o CNIS", -2]]), x4 = td("Quatro", 2), x5 = td("Cinco", 4), x6 = td("Seis", 5, [["Conferir o CNIS", 5], ["Juntar a procuração", 9]]), x7 = td("Sete", 6, [["Ligar para a empresa", -2]]);
-const x8 = td("Oito", 3), x9 = td("Nove", 4), xa = td("Dez", 6, [["Cobrar a empresa", -1]]), xb = td("Onze", 7), xc = td("Doze", -1, [["Pedir o CNIS", -1]]), xd = td("Treze", 5), xe = td("Catorze", 5), xf = td("Quinze", 12, [["Pedir a CTC", 4], ["Conferir a CTC", 6]]), xg = td("Dezesseis", 5), xh = td("Dezessete", 2);
+const x8 = td("Oito", 3), x9 = td("Nove", 4), xa = td("Dez", 6, [["Cobrar a empresa", -1]]), xb = td("Onze", 7), xc = td("Doze", -1, [["Pedir o CNIS", -1]]), xd = td("Treze", 5), xe = td("Catorze", 5), xf = td("Quinze", 12, [["Pedir a CTC", 4], ["Conferir a CTC", 6]]), xg = td("Dezesseis", 5), xh = td("Dezessete", 2), xi = td("Dezoito", 5), xj = td("Dezenove", 4, [["Pedir a CTC", 4], ["Conferir a CTC", 2], ["Protocolar", 15]]);
 xa.ts[0].repetir = { a: "semana", n: 1 }; Object.assign(xc.k, { todo_prazo: iso(4), ronda: { despacho: { em: ts(0), por: PAULO, prazo: iso(-1), todo: null } } });
 banco.rpc = { todo_vira_tarefa: a => { const k = T.casos.find(x => x.id === a.p_caso), ab = T.andamento_tarefas.filter(t => t.caso_id === k.id && !t.concluida_em && t.lembrar_em === a.p_data);
   if (ab.length || ![k.prazo, k.todo_prazo].includes(a.p_data)) return []; const n = T.andamentos.filter(x => x.caso_id === k.id && x.origem === "todo").pop();
@@ -144,13 +144,19 @@ const FOTOS = process.env.FOTOS;
     Object.assign(xe.k, { prazo: null }); await p.evaluate(([k, f]) => tmSegueTodo(D.casoPorId.get(k), null, f), [xe.k.id, iso(2)]);
     conf("prazo fatal cumprido: a tarefa já concluída não volta", !abertas(xe) && !xe.k.prazo, xe.k.prazo + " " + abertas(xe));
     await naTela("k => tmGuardaTodo(k)", xg); conf("data marcada de novo no To Do depois de concluída: vira tarefa", abertas(xg) === iso(5), abertas(xg));
+    // reabrir a tarefa que veio do To Do, com o caso ainda na data dela: uma só, sem repetir
+    feita(xi); await ficha(p, xi.c, xi.k); await espera(p); const ti = linhas().find(t => t.caso_id === xi.k.id); await p.evaluate(([k, t]) => tqConcluir(k, t, false), [xi.k.id, ti.id]); await espera(p);
+    conf("Reabrir a que veio do To Do não cria outra igual", abertas(xi) === iso(5) && !viva(ti).concluida_em, abertas(xi));
+    // a data do caso é a de tarefa já concluída fora da tela: ao reabrir outra, vale a aberta mais próxima
+    xj.ts.slice(0, 2).forEach(t => { viva(t).concluida_em = ts(0); }); await ficha(p, xj.c, xj.k); await espera(p); await p.evaluate(([k, t]) => tqConcluir(k, t, false), [xj.k.id, xj.ts[1].id]); await espera(p);
+    conf("Reabrir leva a data do caso à aberta mais próxima", xj.k.prazo === iso(2), xj.k.prazo);
     // reabrir não troca a data do Adiar, que não é de tarefa nenhuma
     viva(xf.ts[0]).concluida_em = ts(0); await ficha(p, xf.c, xf.k); await espera(p); await p.evaluate(([k, t]) => tqConcluir(k, t, false), [xf.k.id, xf.ts[0].id]); await espera(p);
     conf("Reabrir não apaga a data do Adiar", !viva(xf.ts[0]).concluida_em && xf.k.prazo === iso(12), xf.k.prazo);
     // a tarefa no dia da exigência só dá lugar a ela quando é a data do To Do
     const vi = await p.evaluate(([k, d]) => { const c = D.casoPorId.get(k), t = { caminho: "virada_todo", natureza: "compromisso", colaborador_id: donosDoCaso(c)[0], lembrar_em: d };
-      Object.assign(c, { exigencia_prazo: d, exigencia_em: hoje(), exigencia: "Laudo" }); return [igualDoPrazo(c, d), viradaIgual(c, t), viradaIgual({ ...c, prazo: d, todo_prazo: d }, t)]; }, [xh.k.id, iso(9)]);
-    conf("tarefa no dia da exigência fica nas listas enquanto o To Do está em outra data", vi[0] === "exig" && vi[1] === "" && vi[2] === "exig", JSON.stringify(vi));
+      Object.assign(c, { exigencia_prazo: d, exigencia_em: hoje(), exigencia: "Laudo" }); return [igualDoPrazo(c, d), viradaIgual(c, t), viradaIgual({ ...c, prazo: d, todo_prazo: d }, t), viradaIgual(c, t, true)]; }, [xh.k.id, iso(9)]);
+    conf("tarefa no dia da exigência fica nas listas enquanto o To Do está em outra data", vi[0] === "exig" && vi[1] === "" && vi[2] === "exig" && vi[3] === "exig", JSON.stringify(vi));
     // a data que o To Do ainda não recebeu não ressurge
     await ficha(p, xc.c, xc.k); await espera(p); conf("data já trocada no CRM: a antiga do To Do não reaparece", await todo(p).count() === 0);
     // nova data em tarefa vencida, com a data do To Do adiante
