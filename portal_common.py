@@ -1,8 +1,8 @@
 """Primitivas compartilhadas pelos geradores do portal do cliente
 (build_portal_listas.py e build_portal_escritorio.py).
 
-Aqui vive tudo que os dois geradores precisam igual: parsing de CPF/DN das
-tarefas do To Do, a quebra do corpo em blocos datados e a derivação da chave
+Aqui vive tudo que os dois geradores precisam igual: a leitura do CRM (F1561,
+em lugar do To Do), o parsing de CPF/DN, a quebra do corpo em blocos datados e a derivação da chave
 de login hash(CPF|DN) e da chave que cifra a ficha — que TÊM de bater bit a
 bit com docs/portal/app.js (PBKDF2-SHA256 + SHA-256, 16 bytes hex, salt/iter
 de data/_meta.json; AES-256-GCM, ver F122).
@@ -198,6 +198,14 @@ ETAPAS_POR_FASE = {
 }
 ETAPAS_PUBLICAS = set().union(*ETAPAS_POR_FASE.values())
 
+# F1561 · a lista do portal em que cada fase entra (a fase "outro" usa a do caso)
+LISTA_DA_FASE = {"escritorio": "🙋 Escritório", "inss": "🌻 INSS", "conselho": "🖥 Conselho de Recursos", "judicial": "👪 Judicial"}
+
+
+def lista_do_caso(k):
+    # a fase manda: o caso que voltou ao Escritório pode guardar a lista antiga em origem_lista
+    return LISTA_DA_FASE.get(k.get("fase")) or k.get("mover_para") or k.get("origem_lista")
+
 
 def fase_da_etapa(k):
     """F236 · a fase de que a etapa tem de ser. No prazo fatal (fase "outro") o
@@ -244,75 +252,100 @@ def _supa_pagina(url, chave, caminho, pagina=1000):
         inicio += pagina
 
 
-def crm_do_cliente():
-    """{(cpf, lista): {"etapa": …, "fila": …, "fila_em": …}} com o que o CRM sabe.
+def do_caso(k):
+    """{"etapa", "fila", "fila_em"}: o que o CRM declara de um caso, para o portal.
 
     ETAPA é o estado que o escritório DECLARA, e só sai se estiver no catálogo.
     FILA é a posição do processo na ordem de julgamento do TRF3 (F121), lida do
     painel público e gravada em casos.trf3. É número, não texto livre, e por
-    isso não passa pelo catálogo — mas só vale para caso na fase judicial.
+    isso não passa pelo catálogo — mas só vale para caso na fase judicial."""
+    fora = {}
+    etapa = etapa_publicavel(k)     # F236 · catálogo, fase atual e não desatualizada
+    if etapa:
+        fora["etapa"] = etapa
+    t = k.get("trf3") or {}
+    # o painel cobre a 3ª Região inteira, vara e JEF de primeiro grau
+    # inclusive, e a fila de cada um é fila de julgamento do seu órgão
+    # F236 · no prazo fatal (fase "outro") vindo do Judicial, a fila continua valendo
+    if fase_da_etapa(k) == "judicial" and isinstance(t, dict) and t.get("ordem"):
+        fora["fila"] = f"{t['ordem']}º de {t['total']}" if t.get("total") else f"{t['ordem']}º"
+        if t.get("consultado_em"):
+            fora["fila_em"] = _br(t["consultado_em"])
+    return fora
 
-    Devolve {} quando não há banco configurado ou a leitura falha — o portal
-    continua sendo gerado, só sem nada disso."""
+
+def coletar_crm():
+    """F1561 · (cpf → DN, casos) lidos do CRM, em lugar das tarefas do To Do, que
+    para de ser alimentado em 03/01/2027. Cada caso aberto previdenciário (F615)
+    sai como {"cpf", "nome", "lista", "body", "crm", "pericia"}, com o corpo no
+    formato que split_blocks lê e o caso de anotação mais recente primeiro.
+
+    As anotações são as que a tarefa do To Do tinha: as de lá e as do CRM que
+    uma pessoa escreveu (ao_todo). As automáticas e as do colaborador Claude são
+    controle interno ou análise, e não marco do processo. A perícia não vem do
+    texto: é a que o escritório conferiu e ligou na tela Perícias.
+
+    Sem banco, ou com leitura que falha, para: ficha pela metade não se publica."""
     url = (os.environ.get("SUPABASE_URL") or "").strip().rstrip("/")
     chave = (os.environ.get("SUPABASE_SERVICE_KEY") or "").strip()
     if not url or not chave:
-        return {}
-    try:
-        clientes = _supa_pagina(url, chave, "/rest/v1/clientes?select=id,cpf&cpf=not.is.null")
-        casos = _supa_pagina(url, chave,
-                             "/rest/v1/casos?select=cliente_id,etapa,fase,mover_para,origem_lista,trf3,trilha,ronda,area"
-                             "&fase=neq.encerrado")
-    except Exception as e:
-        print(f"   (dados do CRM indisponíveis: {type(e).__name__})")
-        return {}
-    cpf_de = {c["id"]: digits(c.get("cpf")) for c in clientes if digits(c.get("cpf")) }
-    mapa = {}
-    prev, ocultos = set(), set()
+        raise SystemExit("Faltam SUPABASE_URL e SUPABASE_SERVICE_KEY: o portal é gerado a partir do CRM.")
+
+    def le(caminho):
+        return _supa_pagina(url, chave, "/rest/v1/" + caminho)
+
+    fases = ",".join([*LISTA_DA_FASE, "outro"])
+    clientes = {c["id"]: c for c in le("clientes?select=id,cpf,nome,dn,campos&cpf=not.is.null&order=id")
+                if not any((c.get("campos") or {}).get(x) for x in ("excluido", "nao_cliente", "fundido_para"))}
+    casos = le("casos?select=id,cliente_id,etapa,fase,mover_para,origem_lista,trf3,trilha,ronda,area"
+               f"&fase=in.({fases})&excluido=is.null&order=id")
+    notas = le("andamentos?select=id,caso_id,criado_em,texto,autor:colaboradores!andamentos_autor_id_fkey(papel),"
+               f"casos!andamentos_caso_id_fkey!inner(fase)&casos.fase=in.({fases})"
+               "&or=(origem.eq.todo,and(origem.eq.app,ao_todo.is.true))&excluir=not.is.true&order=id")
+    avisos = le("pericia_avisos?select=data_aprovada,evento:eventos!inner(caso_id,tipo,data_hora,status)"
+                "&ligado=is.true&order=evento_id")
+    do_caso_notas, pericias = {}, {}
+    for a in notas:
+        if (a.get("autor") or {}).get("papel") != "assistente_ia":
+            do_caso_notas.setdefault(a["caso_id"], []).append(a)
+    for p in avisos:
+        e = p["evento"]
+        # a data mudada depois do Ligar derruba a aprovação (F549)
+        if e["status"] == "agendada" and p["data_aprovada"] == e["data_hora"] and _brasilia(e["data_hora"]).date() >= HOJE:
+            pericias.setdefault(e["caso_id"], []).append((_brasilia(e["data_hora"]), e["tipo"]))
+    cpf2dn, saida = {}, []
     for k in casos:
-        if k.get("fase") == "encerrado":
+        c, lista = clientes.get(k["cliente_id"]), lista_do_caso(k)
+        cpf = digits((c or {}).get("cpf"))
+        if len(cpf) != 11 or not lista or (k.get("area") or "previdenciaria") != "previdenciaria":
             continue
-        cpf = cpf_de.get(k.get("cliente_id"))
-        lista = k.get("mover_para") or k.get("origem_lista")
-        if not (cpf and lista):
-            continue
-        # F615 · o caso não previdenciário (cível, trabalhista…) não vai ao portal por ora
-        if (k.get("area") or "previdenciaria") != "previdenciaria":
-            ocultos.add((cpf, lista))
-            continue
-        prev.add((cpf, lista))
-        fora = {}
-        etapa = etapa_publicavel(k)     # F236 · catálogo, fase atual e não desatualizada
-        if etapa:
-            fora["etapa"] = etapa
-        t = k.get("trf3") or {}
-        # o painel cobre a 3ª Região inteira, vara e JEF de primeiro grau
-        # inclusive, e a fila de cada um é fila de julgamento do seu órgão
-        # F236 · no prazo fatal (fase "outro") vindo do Judicial, a fila continua valendo
-        if fase_da_etapa(k) == "judicial" and isinstance(t, dict) and t.get("ordem"):
-            fora["fila"] = f"{t['ordem']}º de {t['total']}" if t.get("total") else f"{t['ordem']}º"
-            if t.get("consultado_em"):
-                fora["fila_em"] = _br(t["consultado_em"])
-        if fora:
-            mapa[(cpf, lista)] = fora
-            # F236 · no prazo fatal a tarefa do To Do continua na lista de origem: o portal a acha pelos dois nomes
-            de = (k.get("ronda") or {}).get("prazo_de")
-            if k.get("fase") == "outro" and de and de != lista:
-                mapa.setdefault((cpf, de), fora)
-    # a tarefa da lista só some quando nenhum caso previdenciário aberto do cliente está nela
-    for chave in ocultos - prev:
-        mapa[chave] = {"oculto": True}
-    return mapa
+        dn = digits(c.get("dn"))
+        if len(dn) == 8:      # o CRM guarda DDMMAAAA e, em parte dos cadastros, AAAA-MM-DD
+            cpf2dn[cpf] = dn[6:] + dn[4:6] + dn[:4] if c["dn"][4:5] == "-" else dn
+        ns = sorted(do_caso_notas.get(k["id"], []), key=lambda a: a["criado_em"], reverse=True)
+        saida.append({"cpf": cpf, "nome": (c.get("nome") or "").strip(), "lista": lista, "crm": do_caso(k),
+                      "pericia": min(pericias.get(k["id"], []), default=None),
+                      "recente": ns[0]["criado_em"] if ns else "",
+                      "body": "\n".join(f"{_brasilia(a['criado_em']):%d.%m.%Y}: {_um_bloco(a.get('texto'))}" for a in ns)})
+    saida.sort(key=lambda x: x["recente"], reverse=True)
+    return cpf2dn, saida
+
+
+def _brasilia(ts):
+    """O carimbo do banco no horário de Brasília (UTC-3, sem horário de verão desde 2019)."""
+    return (datetime.datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone(datetime.timezone.utc)
+            - datetime.timedelta(hours=3))
+
+
+def _um_bloco(texto):
+    """Uma anotação é um marco só: a data que abre linha dentro dela é citação
+    (outro processo, prazo futuro), e não outro andamento do caso."""
+    return re.sub(r"(?m)^(?=\s*\d{2}[./]\d{2}[./]\d{4})", "· ", texto or "")
 
 
 def _br(iso):
     s = str(iso or "")[:10]
     return f"{s[8:10]}/{s[5:7]}/{s[:4]}" if len(s) == 10 else ""
-
-
-def etapas_do_crm():
-    """{(cpf, lista): etapa} — compatibilidade com quem só quer a etapa."""
-    return {ch: v["etapa"] for ch, v in crm_do_cliente().items() if v.get("etapa")}
 
 
 def frase_da_etapa(etapa):

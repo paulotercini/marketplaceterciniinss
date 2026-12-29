@@ -11,16 +11,25 @@ import portal_common as pc
 def _banco(monkeypatch, casos):
     monkeypatch.setenv("SUPABASE_URL", "https://exemplo.supabase.co")
     monkeypatch.setenv("SUPABASE_SERVICE_KEY", "chave")
-    clientes = [{"id": "c1", "cpf": "11111111111"}]
-    monkeypatch.setattr(pc, "_supa_pagina",
-                        lambda url, chave, caminho, pagina=1000: clientes if "clientes" in caminho else casos)
+    tabelas = {"clientes": [{"id": "c1", "cpf": "11111111111"}],
+               "casos": [{"id": f"k{i}", **k} for i, k in enumerate(casos)]}
+    monkeypatch.setattr(pc, "_supa_pagina", lambda url, chave, caminho, pagina=1000:
+                        tabelas.get(caminho.split("/v1/")[1].split("?")[0], []))
+
+
+def _portal():
+    """{(cpf, lista): o que o CRM declara}, do primeiro caso de cada lista, como os geradores leem."""
+    fora = {}
+    for c in pc.coletar_crm()[1]:
+        fora.setdefault((c["cpf"], c["lista"]), c["crm"])
+    return fora
 
 
 def test_etapa_de_outra_fase_nao_vai_ao_portal(monkeypatch):
     """[BUG F236] 'decidido' (do INSS) ficou num caso que já está no Conselho."""
     _banco(monkeypatch, [{"cliente_id": "c1", "etapa": "decidido", "fase": "conselho",
                           "mover_para": "🖥 Conselho de Recursos", "origem_lista": None}])
-    assert pc.crm_do_cliente() == {}
+    assert _portal() == {("11111111111", "🖥 Conselho de Recursos"): {}}
 
 
 def test_etapa_marcada_desatualizada_nao_vai_ao_portal(monkeypatch):
@@ -29,7 +38,7 @@ def test_etapa_marcada_desatualizada_nao_vai_ao_portal(monkeypatch):
                           "mover_para": "👪 Judicial", "origem_lista": None,
                           "trilha": {"m": {}, "velha": {"etapa": "perícia realizada", "proposta": "sentença publicada",
                                                         "data": "2026-10-09"}}}])
-    assert pc.crm_do_cliente() == {}
+    assert _portal() == {("11111111111", "👪 Judicial"): {}}
 
 
 def test_marca_de_outra_etapa_nao_segura_a_etapa_aceita(monkeypatch):
@@ -37,13 +46,13 @@ def test_marca_de_outra_etapa_nao_segura_a_etapa_aceita(monkeypatch):
     _banco(monkeypatch, [{"cliente_id": "c1", "etapa": "sentença publicada", "fase": "judicial",
                           "mover_para": "👪 Judicial", "origem_lista": None,
                           "trilha": {"velha": {"etapa": "perícia realizada", "proposta": "sentença publicada"}}}])
-    assert pc.crm_do_cliente() == {("11111111111", "👪 Judicial"): {"etapa": "sentença publicada"}}
+    assert _portal() == {("11111111111", "👪 Judicial"): {"etapa": "sentença publicada"}}
 
 
 def test_execucao_corre_nos_autos_e_vale_no_judicial(monkeypatch):
     _banco(monkeypatch, [{"cliente_id": "c1", "etapa": "RPV expedida", "fase": "judicial",
                           "mover_para": "👪 Judicial", "origem_lista": None}])
-    assert pc.crm_do_cliente() == {("11111111111", "👪 Judicial"): {"etapa": "RPV expedida"}}
+    assert _portal() == {("11111111111", "👪 Judicial"): {"etapa": "RPV expedida"}}
 
 
 def test_prazo_fatal_mantem_a_etapa_e_a_fila_do_judicial(monkeypatch):
@@ -53,8 +62,7 @@ def test_prazo_fatal_mantem_a_etapa_e_a_fila_do_judicial(monkeypatch):
                           "ronda": {"prazo_de": "👪 Judicial"},
                           "trf3": {"ordem": 214, "total": 1320, "consultado_em": "2026-10-16"}}])
     esperado = {"etapa": "em recurso", "fila": "214º de 1320", "fila_em": "16/10/2026"}
-    assert pc.crm_do_cliente() == {("11111111111", "🗓 Tarefas com Prazo"): esperado,
-                                   ("11111111111", "👪 Judicial"): esperado}
+    assert _portal() == {("11111111111", "🗓 Tarefas com Prazo"): esperado}
 
 
 def test_catalogo_por_fase_e_o_mesmo_de_antes():
@@ -75,10 +83,10 @@ def test_robo_do_whatsapp_usa_o_mesmo_catalogo_do_portal():
 
 
 def test_caso_nao_previdenciario_nao_vai_ao_portal(monkeypatch):
-    """F615 · o caso cível fica fora do portal: sem etapa e com a tarefa da lista oculta."""
+    """F615 · o caso cível fica fora do portal: nem com a etapa, nem com o processo."""
     _banco(monkeypatch, [{"cliente_id": "c1", "etapa": "sentença publicada", "fase": "judicial",
                           "mover_para": "👪 Judicial", "origem_lista": None, "area": "civil"}])
-    assert pc.crm_do_cliente() == {("11111111111", "👪 Judicial"): {"oculto": True}}
+    assert _portal() == {}
 
 
 def test_caso_previdenciario_na_mesma_lista_nao_e_ocultado(monkeypatch):
@@ -87,4 +95,4 @@ def test_caso_previdenciario_na_mesma_lista_nao_e_ocultado(monkeypatch):
                           "mover_para": "👪 Judicial", "origem_lista": None, "area": "civil"},
                          {"cliente_id": "c1", "etapa": "sentença publicada", "fase": "judicial",
                           "mover_para": "👪 Judicial", "origem_lista": None}])
-    assert pc.crm_do_cliente() == {("11111111111", "👪 Judicial"): {"etapa": "sentença publicada"}}
+    assert _portal() == {("11111111111", "👪 Judicial"): {"etapa": "sentença publicada"}}

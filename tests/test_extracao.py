@@ -107,7 +107,7 @@ def test_recursos_especificos_antes_do_generico():
 def test_tipos_de_regras_sao_exibiveis_ou_suprimidos_conscientemente():
     # todo tipo em REGRAS que NÃO está em ALTA_CONFIANCA é supressão deliberada
     suprimidos = {t for t, _, _ in REGRAS} - ALTA_CONFIANCA
-    assert suprimidos == {"Manifestação no processo judicial"}
+    assert suprimidos == set()
 
 
 # ------------------------------------------------------------------ headline
@@ -158,28 +158,161 @@ def test_fato_ocorrido_nao_e_interno():
 
 # ------------------------------------------------------------ perícia
 
-BASE = datetime.date(2026, 5, 30)
-
-
-def test_pericia_agendada_com_data_hora_cidade():
-    h = "perícia médica agendada para o dia 12/06/2026 as 10:30h em matão"
-    bloco = "Perícia médica agendada para o dia 12/06/2026 as 10:30h em Matão."
-    tipo, desc = pericia_evento(h, bloco, BASE)
-    assert tipo == "Perícia médica agendada"
-    assert "12/06/2026" in desc and "10:30" in desc and "Matão" in desc
+def test_pericia_agendada_sem_dia_hora_nem_cidade():
+    """F1561 · a data que está na anotação pode ser a do atendimento; a da perícia vem do evento conferido."""
+    assert pericia_evento("Perícia médica agendada para o dia 12/06/2026 às 10:30h em Matão") == (
+        "Perícia médica agendada", "Perícia médica agendada.")
+    assert pericia_evento("Avaliação social agendada para o dia 10/07")[0] == "Avaliação social agendada"
 
 
 def test_pericia_realizada_com_resultado():
-    h = "a perícia médica não reconheceu a sua incapacidade para o trabalho"
-    tipo, desc = pericia_evento(h, h, BASE)
+    tipo, desc = pericia_evento("a perícia médica não reconheceu a sua incapacidade para o trabalho")
     assert tipo == "Perícia médica realizada"
     assert "não reconhecida" in desc
 
 
-def test_avaliacao_social_e_distinta():
-    h = "avaliação social agendada para o dia 10/07 às 09h00"
-    tipo, _ = pericia_evento(h, h, BASE)
-    assert tipo == "Avaliação social agendada"
+@pytest.mark.parametrize("h", [
+    "Perícia desmarcada pelo INSS",
+    "Perícia cancelada, aguardar nova data",
+    "Cliente não compareceu à perícia",
+    "Atendimento sobre a perícia de 10/02/2027 14:00 agendado para 05/02/2027 às 09:00",
+    "Perícia ainda não foi agendada",
+])
+def test_bug_pericia_que_nao_houve_nao_e_afirmada(h):
+    assert pericia_evento(h) is None
+
+
+@pytest.mark.parametrize("nota", [
+    "⏰ [PRAZO 10/01/2027] Interpor recurso especial",
+    "Preparar recurso inominado",
+    "Se sair a sentença, interpor recurso inominado",
+    "Não cabe recurso especial",
+    "Recurso especial a redigir",
+    "Avaliar pedido de prorrogação",
+    "Mensagem enviada pela IA no WhatsApp em 28/12/2026: o benefício foi deferido",
+    "O benefício ainda não foi deferido",
+    "Benefício deferido?",
+    "Benefício do marido implantado",
+    "Prazo de 15 dias concedido",
+    "Pedido de tutela indeferido pelo juiz",
+])
+def test_bug_intencao_duvida_e_terceiro_nao_viram_andamento(nota):
+    """[BUG F1561] o nome da peça ou do resultado bastava para o portal afirmar que ela ocorreu."""
+    assert build_timeline(f"28.12.2026: {nota}") == []
+
+
+@pytest.mark.parametrize("nota,tipo", [
+    ("(P): Recurso especial interposto", "Recurso Especial interposto"),
+    ("Recurso inominado protocolado, aguardando julgamento", "Recurso inominado interposto"),
+    ("Protocolei recurso ordinário", "Recurso Ordinário interposto"),
+    ("Benefício concedido pelo INSS", "Benefício deferido pelo INSS"),
+    ("Acórdão negou provimento ao recurso, não cabe outro", "Acórdão: negou provimento ao recurso"),
+    ("Laudo pericial juntado aos autos", "Laudo pericial juntado"),
+])
+def test_fato_consumado_continua_no_portal(nota, tipo):
+    assert [e["tipo"] for e in build_timeline(f"28.12.2026: {nota}")] == [tipo]
+
+
+@pytest.mark.parametrize("nota", [
+    "[DOCUMENTOS] Pedido ao cliente: carta de concessão; RG. Entregar até 10/01/2027.",
+    "Juntada: carta de concessão, entregue pela cliente no balcão.",
+    "Juntada: laudo pericial, CTPS, entregues pela cliente no balcão.",
+    "Solicitada a carta de concessão ao cliente",
+    "Recurso ordinário será protocolado amanhã",
+    "Recurso ordinário a ser protocolado",
+    "Recurso ordinário pronto para ser protocolado",
+    "Recurso ordinário solicitado ao Paulo",
+    "Minuta de recurso especial solicitada à equipe",
+    "Laudo pericial solicitado ao perito",
+    "Solicitada procuração para ação judicial",
+    "Benefício será implantado em 30 dias",
+    "INSS intimado para que o benefício seja implantado",
+    "Nenhum benefício concedido",
+    "Sem benefício concedido",
+    "Benefício sem DCB",
+    "Negado provimento ao recurso do INSS, sentença mantida",
+    "Deu provimento ao recurso. Recorrente: INSS",
+    "INSS interpôs recurso inominado",
+    "Embargos de declaração opostos pelo INSS",
+    "Contrarrazões ao recurso inominado do INSS protocoladas",
+    "Petição apresentada pelo INSS alegando litispendência",
+    "Cliente avisou que o benefício foi concedido",
+    "Relatou que teve auxílio-doença deferido em 2018",
+    "Benefício concedido foi cancelado pelo INSS",
+    "Benefício concedido ao filho",
+    "Ação trabalhista ajuizada",
+    "Sentença improcedente. Pedido indeferido",
+    "Benefício concedido pelo juiz",
+    "INSS propôs acordo: benefício concedido desde a DER",
+    "Pedido de vista deferido",
+    "Protocolei o pedido de cópia do processo administrativo",
+    "Deu entrada no hospital ontem",
+    "Processo retirado da pauta de julgamento",
+    "Sessão de julgamento adiada",
+    "Se improvido, entrar com recurso especial",
+    "Caso negado provimento, interpor recurso especial",
+    "Recurso ainda não provido nem julgado",
+    "Distribui a inicial",
+    "Orientação de perícia realizada",
+    "Pré-perícia realizada com o cliente",
+    "Cliente compareceu ao escritório para orientação da perícia",
+    "Cliente compareceu à perícia mas perito ausente",
+    "Perícia agendada sem comparecimento do cliente",
+    "Sem perícia agendada",
+    "Solicitei reagendamento da perícia",
+    "Cliente perdeu a perícia agendada",
+    "Perícia será realizada em 10/02/2027",
+    "Perícia precisa ser marcada",
+])
+@pytest.mark.parametrize("lista", ["🌻 INSS", "👪 Judicial"])
+def test_bug_o_que_nao_ocorreu_nao_vira_andamento(nota, lista):
+    """[BUG F1561] frases reproduzidas na revisão: o portal afirmava ao cliente fato não ocorrido."""
+    assert build_timeline(f"28.12.2026: {nota}", lista) == []
+
+
+@pytest.mark.parametrize("nota,tipo", [
+    ("Benefício indeferido por falta de qualidade de segurado", "Indeferimento do INSS"),
+    ("Benefício indeferido por não constatação de incapacidade laborativa", "Indeferimento do INSS"),
+    ("Benefício indeferido, prazo de 30 dias para recurso", "Indeferimento do INSS"),
+    ("Benefício indeferido pela perícia médica", "Indeferimento do INSS"),
+    ("LOAS indeferido", "Indeferimento do INSS"),
+    ("Benefício concedido até 10/03/2027.", "Benefício deferido pelo INSS"),
+    ("Benefício concedido. Falta calcular honorários", "Benefício deferido pelo INSS"),
+    ("Aposentadoria concedida pelo INSS", "Benefício deferido pelo INSS"),
+    ("Benefício solicitado", "Pedido protocolado no INSS"),
+    ("Solicitei o benefício de auxílio-acidente", "Pedido protocolado no INSS"),
+    ("Recurso ordinário protocolado dentro do prazo", "Recurso Ordinário interposto"),
+    ("Protocolamos o recurso ordinário", "Recurso Ordinário interposto"),
+    ("Interpusemos recurso ordinário", "Recurso Ordinário interposto"),
+    ("Apresentei recurso de apelação", "Recurso protocolado"),
+    ("Embargos de declaração apresentado", "Embargos de declaração interpostos"),
+    ("Exigência cumprida dentro do prazo", "Exigência cumprida"),
+    ("Inicial distribuída", "Petição inicial protocolada"),
+    ("Distribuí a petição inicial", "Petição inicial protocolada"),
+    ("Réplica à contestação protocolada", "Réplica protocolada"),
+    ("Foi dado parcial provimento ao recurso", "Acórdão: deu provimento parcial ao recurso"),
+    ("Pautado para julgamento em 12/06/2026 14:00", "Sessão de julgamento agendada"),
+    ("Incluído em pauta, vai ser julgado em 12/06/2026", "Sessão de julgamento agendada"),
+    ("Distribuído ao Conselheiro Relator", "Processo distribuído ao relator"),
+    ("Perícia agendada para o dia 12/06/2026 às 10:30min, chegar antes, não esquecer documentos", "Perícia médica agendada"),
+    ("Designada perícia médica judicial para o dia 12/06/2026 às 14h", "Perícia médica agendada"),
+    ("Perícia médica realizada, avaliação social agendada", "Perícia médica realizada"),
+])
+def test_frase_do_escritorio_continua_no_portal(nota, tipo):
+    assert [e["tipo"] for e in build_timeline(f"28.12.2026: {nota}")] == [tipo]
+
+
+def test_decisao_escrita_sozinha_so_vale_no_inss():
+    for nota, tipo in (("Indeferido", "Indeferimento do INSS"), ("Indeferido: falta de carência (28/12/2026).", "Indeferimento do INSS"),
+                       ("Concedido até 10/03/2027", "Benefício deferido pelo INSS")):
+        assert [e["tipo"] for e in build_timeline(f"28.12.2026: {nota}", "🌻 INSS")] == [tipo]
+        assert build_timeline(f"28.12.2026: {nota}", "👪 Judicial") == []
+
+
+def test_pericia_desmarcada_retira_a_agendada_anterior():
+    body = ("10.12.2026: Perícia desmarcada pelo INSS\n\n05.12.2026: Perícia médica agendada para 10/01/2027\n\n"
+            "01.02.2026: Perícia agendada")
+    assert [e["data_br"] for e in build_timeline(body)] == ["01/02/2026"]
 
 
 def test_imperativo_de_pericia_nao_vira_evento():
@@ -209,6 +342,19 @@ def test_trouxe_nao_significa_aguardando():
 def test_pendencia_real_do_cliente_e_detectada():
     body = "10.06.2026 (C): Aguardando o cliente retornar com o relatório médico.\n"
     assert infer_status(body) == "Aguardando documento/providência do cliente"
+
+
+@pytest.mark.parametrize("nota", [
+    "Cliente trouxe tudo; não falta documento",
+    "Falta documento do INSS (cópia do PA)",
+    "Aguardando documentos da empresa (PPP)",
+    "Mensagem enviada pela IA no WhatsApp em 28/12/2026: falta documento",
+    "Não vou fazer petição inicial, caso sem direito",
+    "Cliente desistiu da petição inicial",
+    "Petição inicial distribuída em 2023, extinta",
+])
+def test_bug_situacao_do_escritorio_na_duvida_e_neutra(nota):
+    assert infer_status(f"28.12.2026: {nota}") == "Em análise pelo escritório"
 
 
 def test_sem_gatilho_cai_no_neutro():
@@ -252,67 +398,36 @@ def test_etapa_do_crm_vence_a_frase_deduzida():
     from build_portal_listas import montar_processo_safe
     body = "10.09.2026 (P): Recurso ordinário protocolado.\n"
     item = {"lista": "🌻 INSS", "nome": "Fulano", "body": body}
-    sem = montar_processo_safe("1" * 11, "01012000", item)
-    com = montar_processo_safe("1" * 11, "01012000", item, {"etapa": "aguardando análise"})
+    sem = montar_processo_safe(item)
+    com = montar_processo_safe({**item, "crm": {"etapa": "aguardando análise"}})
     assert sem["status"].startswith("Última atualização")
     assert com["status"] == "Aguardando análise"
 
 
-def test_pericia_marcada_vence_a_etapa():
+def test_pericia_ligada_vence_a_etapa():
     from build_portal_listas import montar_processo_safe
-    hoje = datetime.date.today()
-    futuro = hoje + datetime.timedelta(days=20)
-    body = (f"{hoje.strftime('%d.%m.%Y')} (P): Perícia médica marcada para o dia "
-            f"{futuro.strftime('%d/%m')} às 09h20 em Monte Alto.\n")
-    item = {"lista": "🌻 INSS", "nome": "Fulano", "body": body}
-    p = montar_processo_safe("1" * 11, "01012000", item, {"etapa": "aguardando análise"})
-    assert "Perícia" in p["status"] and futuro.strftime("%d/%m/%Y") in p["status"]
+    item = {"lista": "🌻 INSS", "nome": "Fulano", "body": "", "crm": {"etapa": "aguardando análise"},
+            "pericia": (datetime.datetime(2027, 2, 10, 9, 20), "Perícia")}
+    assert montar_processo_safe(item)["status"] == "Perícia médica marcada para 10/02/2027 às 09:20"
 
 
 def test_caso_sem_marco_e_sem_etapa_mantem_a_frase_neutra():
     from build_portal_listas import montar_processo_safe
     item = {"lista": "🌻 INSS", "nome": "Fulano", "body": "10.09.2026 (P): Amanda, ligar para o cliente.\n"}
-    assert montar_processo_safe("1" * 11, "01012000", item)["status"] == "Em acompanhamento pelo escritório"
+    assert montar_processo_safe(item)["status"] == "Em acompanhamento pelo escritório"
 
 
 def test_etapa_escrita_a_mao_nao_vai_para_o_portal(monkeypatch):
     """[PRIVACIDADE] so o catalogo e publicavel: texto livre fica no CRM."""
     import portal_common as pc
-    monkeypatch.setenv("SUPABASE_URL", "https://exemplo.supabase.co")
-    monkeypatch.setenv("SUPABASE_SERVICE_KEY", "chave")
-    linhas = {
-        "clientes": [{"id": "c1", "cpf": "111.111.111-11"}, {"id": "c2", "cpf": "22222222222"}],
-        "casos": [
+    _falso_supa(pc, monkeypatch, [{"id": "c1", "cpf": "111.111.111-11"}, {"id": "c2", "cpf": "22222222222"}], [
             {"cliente_id": "c1", "etapa": "aguardando perícia", "fase": "inss",
              "mover_para": "🌻 INSS", "origem_lista": None},
             {"cliente_id": "c2", "etapa": "cliente sumiu, cobrar honorário", "fase": "inss",
              "mover_para": "🌻 INSS", "origem_lista": None},
-        ],
-    }
-    monkeypatch.setattr(pc, "_supa_pagina",
-                        lambda url, chave, caminho, pagina=1000:
-                        linhas["clientes"] if "clientes" in caminho else linhas["casos"])
-    mapa = pc.etapas_do_crm()
-    assert mapa == {("11111111111", "🌻 INSS"): "aguardando perícia"}
-
-
-def test_sem_banco_o_portal_roda_igual(monkeypatch):
-    import portal_common as pc
-    monkeypatch.delenv("SUPABASE_URL", raising=False)
-    monkeypatch.delenv("SUPABASE_SERVICE_KEY", raising=False)
-    assert pc.etapas_do_crm() == {}
-
-
-def test_caso_encerrado_nao_publica_etapa(monkeypatch):
-    import portal_common as pc
-    monkeypatch.setenv("SUPABASE_URL", "https://exemplo.supabase.co")
-    monkeypatch.setenv("SUPABASE_SERVICE_KEY", "chave")
-    monkeypatch.setattr(pc, "_supa_pagina",
-                        lambda url, chave, caminho, pagina=1000:
-                        [{"id": "c1", "cpf": "11111111111"}] if "clientes" in caminho else
-                        [{"cliente_id": "c1", "etapa": "decidido", "fase": "encerrado",
-                          "mover_para": "🌻 INSS", "origem_lista": None}])
-    assert pc.etapas_do_crm() == {}
+        ])
+    assert _portal(pc) == {("11111111111", "🌻 INSS"): {"etapa": "aguardando perícia"},
+                           ("22222222222", "🌻 INSS"): {}}
 
 
 def test_processo_do_portal_carrega_o_campo_etapa():
@@ -321,8 +436,8 @@ def test_processo_do_portal_carrega_o_campo_etapa():
     from build_portal_listas import montar_processo_safe
     item = {"lista": "🌻 INSS", "nome": "Fulano",
             "body": "10.09.2026 (P): Recurso ordinário protocolado.\n"}
-    com = montar_processo_safe("1" * 11, "01012000", item, {"etapa": "em exigência"})
-    sem = montar_processo_safe("1" * 11, "01012000", item)
+    com = montar_processo_safe({**item, "crm": {"etapa": "em exigência"}})
+    sem = montar_processo_safe(item)
     assert com["etapa"] == "Em exigência" and sem["etapa"] is None
 
 
@@ -331,9 +446,13 @@ def test_processo_do_portal_carrega_o_campo_etapa():
 def _falso_supa(pc, monkeypatch, clientes, casos):
     monkeypatch.setenv("SUPABASE_URL", "https://exemplo.supabase.co")
     monkeypatch.setenv("SUPABASE_SERVICE_KEY", "chave")
-    monkeypatch.setattr(pc, "_supa_pagina",
-                        lambda url, chave, caminho, pagina=1000:
-                        clientes if "clientes" in caminho else casos)
+    tabelas = {"clientes": clientes, "casos": [{"id": f"k{i}", **k} for i, k in enumerate(casos)]}
+    monkeypatch.setattr(pc, "_supa_pagina", lambda url, chave, caminho, pagina=1000:
+                        tabelas.get(caminho.split("/v1/")[1].split("?")[0], []))
+
+
+def _portal(pc):
+    return {(c["cpf"], c["lista"]): c["crm"] for c in pc.coletar_crm()[1]}
 
 
 def test_fila_do_trf3_vai_ao_portal_com_a_data_da_consulta(monkeypatch):
@@ -344,7 +463,7 @@ def test_fila_do_trf3_vai_ao_portal_com_a_data_da_consulta(monkeypatch):
                   "mover_para": "👪 Judicial", "origem_lista": None,
                   "trf3": {"ordem": 60, "total": 944, "orgao": "Gab. 37 Des. Fed. Fulano",
                            "consultado_em": "2026-09-18"}}])
-    assert pc.crm_do_cliente() == {("11111111111", "👪 Judicial"): {
+    assert _portal(pc) == {("11111111111", "👪 Judicial"): {
         "etapa": "aguardando sentença", "fila": "60º de 944", "fila_em": "18/09/2026"}}
 
 
@@ -357,7 +476,7 @@ def test_fila_so_sai_quando_o_caso_esta_no_judicial(monkeypatch):
                 [{"cliente_id": "c1", "etapa": "decidido", "fase": "inss",
                   "mover_para": "🌻 INSS", "origem_lista": None,
                   "trf3": {"ordem": 60, "total": 944, "orgao": "Gab. 37 Des. Fed. Fulano"}}])
-    assert pc.crm_do_cliente() == {("11111111111", "🌻 INSS"): {"etapa": "decidido"}}
+    assert _portal(pc) == {("11111111111", "🌻 INSS"): {"etapa": "decidido"}}
 
 
 def test_fila_de_primeiro_grau_tambem_vai_ao_cliente(monkeypatch):
@@ -370,7 +489,7 @@ def test_fila_de_primeiro_grau_tambem_vai_ao_cliente(monkeypatch):
                   "mover_para": "👪 Judicial", "origem_lista": None,
                   "trf3": {"ordem": 118, "total": 1221, "grau": 1,
                            "orgao": "01ª VF Previd. com JEF Cível e Previd. de Catanduva"}}])
-    assert pc.crm_do_cliente() == {("11111111111", "👪 Judicial"): {
+    assert _portal(pc) == {("11111111111", "👪 Judicial"): {
         "etapa": "aguardando sentença", "fila": "118º de 1221"}}
 
 
@@ -382,18 +501,17 @@ def test_fila_sai_mesmo_sem_etapa_declarada(monkeypatch):
                 [{"cliente_id": "c1", "etapa": None, "fase": "judicial",
                   "mover_para": "👪 Judicial", "origem_lista": None,
                   "trf3": {"ordem": 7, "orgao": "Gab. 12 Des. Fed. Fulano"}}])
-    assert pc.crm_do_cliente() == {("11111111111", "👪 Judicial"): {"fila": "7º"}}
+    assert _portal(pc) == {("11111111111", "👪 Judicial"): {"fila": "7º"}}
 
 
 def test_processo_do_portal_carrega_a_fila():
     from build_portal_listas import montar_processo_safe
     item = {"lista": "👪 Judicial", "nome": "Fulano",
             "body": "10.09.2026 (P): Ação distribuída.\n"}
-    p = montar_processo_safe("1" * 11, "01012000", item,
-                             {"etapa": "aguardando sentença", "fila": "60º de 944",
-                              "fila_em": "18/09/2026"})
+    p = montar_processo_safe({**item, "crm": {"etapa": "aguardando sentença", "fila": "60º de 944",
+                                              "fila_em": "18/09/2026"}})
     assert p["fila"] == "60º de 944" and p["fila_em"] == "18/09/2026"
-    assert montar_processo_safe("1" * 11, "01012000", item)["fila"] is None
+    assert montar_processo_safe(item)["fila"] is None
 
 
 # ------------------------------- [BUG 19.09.2026] cp1252 zerou duas fichas

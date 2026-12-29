@@ -10,32 +10,25 @@ PRIVACIDADE: as 4 listas contem anotacoes internas sensiveis (senhas gov.br,
 dados medicos, estrategia). Por isso a ficha publica NUNCA reproduz o texto
 cru do corpo/checklist. A linha do tempo e montada com:
   - a DATA do marco (ja publica em qualquer consulta processual);
-  - um TIPO canonico de evento (classificado por palavra-chave);
+  - um TIPO canonico de evento (classificado pela frase do escritório);
   - uma DESCRICAO canonica fixa por tipo (sem eco do texto interno).
-Datas/horarios/cidade de pericia tambem sao publicos e podem aparecer no status.
+O dia e a hora da pericia vem do evento que o escritorio conferiu e ligou.
 
 MERGE: a chave do arquivo e hash(CPF|DN); um cliente que tambem esteja na lista
 🙋 Escritório ja possui ficha sob o mesmo hash. Este gerador PRESERVA o processo
 "🙋 Escritório" existente e apenas acrescenta os processos das 4 listas. Fichas
 que so existem por causa do Escritorio nunca sao tocadas.
 
-Uso:
-  python3 build_portal_listas.py --validate   # confere extracao vs portal atual
-  python3 build_portal_listas.py              # grava as fichas
-Requer graph_tokens.json valido (rode graph_devflow.py / graph_refresh.py).
-"""
-import re, json, datetime, sys
-from graph_client import list_lists, list_tasks, _req
-from portal_common import (gravar_json, DATA_DIR, HOJE, digits, dn_from_aniversario, dn_from_items,
-                           crm_do_cliente, frase_da_etapa,
-                           dn_from_body, cpf_from_task, split_blocks, derivar,
-                           ler_ficha, gravar_ficha)
+F1561 · a origem é o CRM (coletar_crm), e não mais o To Do.
 
-# DN recuperada manualmente (ex.: do CNIS no Drive) para clientes cujo checklist
-# nao traz a data de nascimento. CPF (11 digitos) -> DN (DDMMAAAA).
-DN_OVERRIDES = {
-    "15275312873": "25071972",  # Fabio Robert (CNIS no Drive)
-}
+Uso (com SUPABASE_URL e SUPABASE_SERVICE_KEY; no GitHub, workflow "Portal do cliente"):
+  python3 build_portal_listas.py --conferir   # conta o que mudaria, sem gravar
+  python3 build_portal_listas.py              # grava as fichas
+O log é público: apenas contagens, nunca nome nem CPF.
+"""
+import re, json, datetime, sys, collections, unicodedata
+from portal_common import (gravar_json, DATA_DIR, HOJE, coletar_crm, frase_da_etapa,
+                           split_blocks, derivar, ler_ficha, gravar_ficha)
 
 LINKS = {
     "🌻 INSS": [
@@ -63,76 +56,112 @@ LOCALIZACAO = {
 # prioridade para ordenar os processos dentro de uma ficha
 PRIORIDADE = ["🌻 INSS", "👪 Judicial", "🖥 Conselho de Recursos", "🗓 Tarefas com Prazo"]
 ALVO = set(PRIORIDADE)
+ESCRITORIO = "🙋 Escritório"     # refeito pelo build_portal_escritorio.py, que roda em seguida
 
-# ---- classificacao de marcos (ordem: do mais especifico ao mais geral) ----
-# cada regra: (tipo_canonico, descricao_canonica, [palavras-chave em minusculo])
-REGRAS = [
+# ---- classificacao de marcos ----
+# F1561 · a anotação só vira andamento quando a PRIMEIRA ORAÇÃO inteira é uma das frases que o
+# escritório usa para registrar fato consumado. A palavra solta não basta: "recurso inominado será
+# protocolado", "INSS interpôs recurso" e "falta a carta de concessão" não são andamento do cliente.
+# Na dúvida, o portal omite. Os padrões leem o texto sem acento, com cada número trocado por "#".
+def _simples(texto):
+    # "distribuí" é fato; "distribui", sem acento, é ordem à equipe
+    t = re.sub(r"\bdistribuí(?!\w)", "distribuimos", texto.lower())
+    t = "".join(c for c in unicodedata.normalize("NFD", t) if not unicodedata.combining(c))
+    t = re.sub(r"\d[\d/:.-]*(?<![:.-])(\s?(h(oras|s)?|min))?\b", "#", t)
+    return re.sub(r"\s+", " ", t).strip(" .!")
+
+
+def _oracao(texto):
+    return re.split(r"[.;,:(!]|\s[-–—]\s", _simples(texto))[0].strip()
+
+
+_QUANDO = (r"(?: (?:para|em|no|na|o|dia|as|a|ate|de|do|#|hoje|ontem|"
+           r"janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro))*")
+_ONDE = (r"(?: (?:no prazo(?: legal)?|dentro do prazo|nos autos|no processo|no (?:meu )?inss|junto ao inss|"
+         r"(?:a|para a) (?:caj|tnu|junta de recursos|camara de julgamento|turma recursal)))?" + _QUANDO)
+_FEITO = r"(?:foi |foram )?(?:protocola|protocoliza|apresenta|interpos|opos|ajuiza|distribui)[dt][oa]s?"
+_FIZ = (r"(?:protocolei|protocolamos|protocolizei|protocolizamos|apresentei|apresentamos|interpus|interpusemos|"
+        r"opus|opusemos|ajuizei|ajuizamos|distribuimos|entrei com|entramos com)")
+_BENEF = (r"(?:o |a )?(?:beneficio de )?(?:beneficio(?: por incapacidade(?: temporaria| permanente)?| assistencial)?|"
+          r"auxilio[- ](?:doenca|acidente|reclusao)|auxilio por incapacidade(?: temporaria)?|"
+          r"aposentadoria(?: por (?:idade|tempo de contribuicao|invalidez|incapacidade permanente))?"
+          r"(?: rural| urbana| hibrida| especial)?|pensao(?: por morte)?|(?:bpc|loas|bpc/loas)|salario[- ]maternidade)")
+_JULGOU = r"(?:(?:o |a )?(?:acordao|turma|turma recursal|junta|junta de recursos|camara|camara de julgamento) )?"
+_AO_REC = r"(?: ao (?:nosso )?recurso(?: ordinario| especial| inominado)?)?"
+_REC = r"(?:o )?(?:nosso )?recurso(?: ordinario| especial| inominado)? "
+
+
+def _peca(nome):
+    """'<peça> protocolada', 'protocolada a <peça>' ou 'protocolei a <peça>', e nada mais além de onde e quando."""
+    return rf"(?:o |a |os )?{nome} {_FEITO}{_ONDE}|(?:{_FEITO}|{_FIZ}) (?:o |a |os )?{nome}{_ONDE}"
+
+
+# cada regra: (tipo_canonico, descricao_canonica, padrão que a oração inteira deve cumprir)
+REGRAS = [(tipo, desc, re.compile(padrao)) for tipo, desc, padrao in [
     ("Acórdão: deu provimento parcial ao recurso", "Acórdão: recurso parcialmente provido.",
-        ["provimento parcial", "parcialmente provido", "deu parcial provimento"]),
+        rf"{_JULGOU}(?:deu|deram|(?:foi )?dado) (?:parcial provimento|provimento parcial){_AO_REC}|{_REC}(?:foi )?parcialmente provido"),
     ("Acórdão: negou provimento ao recurso", "Acórdão: recurso não provido.",
-        ["negou provimento", "negado provimento", "improvido", "não provido", "nao provido", "negaram provimento"]),
+        rf"{_JULGOU}(?:negou|negaram|(?:foi )?negado) provimento{_AO_REC}|{_REC}(?:nao (?:foi )?provido|(?:foi )?(?:im|des)provido)"),
     ("Acórdão: deu provimento ao recurso", "Acórdão: recurso provido.",
-        ["deu provimento", "deram provimento", "recurso provido"]),
+        rf"{_JULGOU}(?:deu|deram|(?:foi )?dado) provimento{_AO_REC}|{_REC}(?:foi )?provido"),
     ("Embargos de declaração interpostos", "Embargos de declaração interpostos.",
-        ["embargos de declaração", "embargos de declaracao", "embargos declaratórios"]),
-    ("Recurso inominado interposto", "Recurso inominado interposto.",
-        ["recurso inominado"]),
-    ("Recurso Especial interposto", "Recurso Especial interposto.",
-        ["recurso especial", "resp ", "interpus resp", "recesp"]),
-    ("Recurso Ordinário interposto", "Recurso Ordinário interposto.",
-        ["recurso ordinário", "recurso ordinario"]),
-    ("Sessão de julgamento agendada", "Sessão de julgamento agendada.",
-        ["sessão de julgamento", "sessao de julgamento", "incluído em pauta", "incluido em pauta",
-         "pauta de julgamento", "julgamento agendado", "agendado o julgamento"]),
-    ("Laudo pericial juntado", "Laudo pericial juntado aos autos.",
-        ["laudo pericial", "laudo da perícia", "laudo da pericia", "laudo juntado"]),
-    # NB: perícia/avaliação social NÃO viram evento de timeline — entram só no
-    # status (parse_pericia), espelhando o comportamento das fichas publicadas.
-    ("Manifestação no processo judicial", "Manifestação apresentada no processo.",
-        ["manifestação", "manifestacao", "manifestei", "manifestamos"]),
+        _peca(r"embargos (?:de declaracao|declaratorios)")),
+    ("Recurso inominado interposto", "Recurso inominado interposto.", _peca("recurso inominado")),
+    ("Recurso Especial interposto", "Recurso Especial interposto.", _peca("(?:recurso especial|resp)")),
+    ("Recurso Ordinário interposto", "Recurso Ordinário interposto.", _peca("recurso ordinario")),
     ("Recurso administrativo protocolado", "Recurso administrativo protocolado.",
-        ["recurso administrativo", "recurso ao inss", "recurso à junta", "recurso a junta", "interpus recurso"]),
+        _peca("recurso administrativo")),
+    ("Recurso protocolado", "Recurso protocolado.", _peca("recurso(?: de apelacao| para a tnu)?")),
+    ("Sessão de julgamento agendada", "Sessão de julgamento agendada.",
+        rf"(?:a )?sessao de julgamento (?:foi )?(?:agendada|designada|marcada){_QUANDO}|"
+        rf"(?:(?:o )?(?:processo|recurso) )?(?:foi )?(?:pautado para julgamento|incluido em pauta(?: de julgamento)?){_QUANDO}|"
+        rf"julgamento agendado{_QUANDO}"),
+    ("Laudo pericial juntado", "Laudo pericial juntado aos autos.",
+        rf"(?:o )?laudo(?: pericial| da pericia)? (?:foi )?(?:juntado|anexado)(?: aos autos| ao processo){_QUANDO}"),
     ("Ação judicial protocolada", "Ação judicial protocolada.",
-        ["ação protocolada", "acao protocolada", "ajuiz", "ação judicial", "acao judicial",
-         "distribuí a ação", "distribui a acao", "entrei com a ação", "entrei com a acao", "protocolei a ação"]),
+        _peca("(?:acao(?: judicial| previdenciaria)?|processo judicial)")),
     ("Cessação programada (DCB)", "Cessação programada do benefício (DCB).",
-        ["dcb", "cessação programada", "cessacao programada", "data de cessação", "benefício cessado", "beneficio cessado"]),
+        r"(?:com )?dcb (?:prevista |marcada |fixada )?(?:em |para |dia |o )*#"),
     ("Prorrogação", "Pedido de prorrogação do benefício.",
-        ["prorrogação", "prorrogacao", "ppp do benefício", "pedido de prorrogação"]),
-    # Indeferimento ANTES de deferido — senao "deferido" casa dentro de "indeferido".
+        rf"(?:o )?(?:pedido de )?prorrogacao (?:foi )?(?:solicitad|requerid|protocolad|feit)[oa]{_ONDE}|"
+        rf"(?:solicitei|requeri|protocolei|(?:foi )?solicitad[oa]) (?:o |a )?(?:pedido de )?prorrogacao(?: do beneficio)?{_ONDE}"),
     ("Indeferimento do INSS", "Pedido indeferido pelo INSS.",
-        ["indeferid", "indeferimento", "negado o benefício", "negaram o benefício", "negou o benefício"]),
+        rf"(?:{_BENEF}|(?:o )?(?:pedido|requerimento)(?: de {_BENEF})?) (?:foi )?(?:indeferid|negad)[oa](?: pelo inss)?{_QUANDO}"
+        r"(?: (?:por|pela|devido|porque|em razao|sem|somente)\b(?!.*\b(?:juiz|juizo|vara|sentenca|tutela)\b).*)?"),
     ("Benefício deferido pelo INSS", "Benefício deferido pelo INSS.",
-        ["deferido", "concedido", "implantado", "benefício concedido", "carta de concessão"]),
+        rf"{_BENEF} (?:foi )?(?:deferid|concedid|implantad)[oa](?: pelo inss)?"
+        r"(?: ate(?: o dia)? #| de # (?:a|ate) #| com dcb(?: em| para)? #)?"),
     ("Pedido protocolado no INSS", "Pedido de benefício protocolado junto ao INSS.",
-        ["solicitei o benefício", "solicitado o benefício", "benefício solicitado", "solicita o benefício",
-         "solicitei o beneficio", "solicitado o beneficio", "beneficio solicitado", "solicita o beneficio",
-         "protocolei o pedido", "deu entrada", "requeri o benefício", "requerido o benefício",
-         "solicitei a aposentadoria", "pedido protocolado no inss", "requerimento protocolado"]),
+        rf"{_BENEF} (?:foi )?(?:solicitad|requerid)[oa]{_ONDE}|"
+        rf"(?:solicitei|requeri|solicitamos|requeremos|(?:foi )?(?:solicitad|requerid)[oa])(?: novamente)? {_BENEF}{_ONDE}|"
+        rf"(?:o )?(?:pedido|requerimento) de {_BENEF} (?:foi )?protocolad[oa]{_ONDE}|"
+        rf"(?:protocolei|protocolamos|(?:foi )?protocolad[oa]) (?:o )?(?:pedido|requerimento) de {_BENEF}{_ONDE}|"
+        rf"(?:pedido|requerimento) protocolad[oa] (?:no|junto ao) inss{_QUANDO}"),
     ("Exigência cumprida", "Exigência do INSS cumprida.",
-        ["exigência cumprida", "exigencia cumprida", "cumpri a exigência", "cumpri a exigencia"]),
+        rf"(?:a )?exigencia (?:do inss )?(?:foi )?cumprida{_ONDE}|(?:cumpri|cumprimos|(?:foi )?cumprida) (?:a )?exigencia(?: do inss)?{_ONDE}"),
     # --- andamentos judiciais (ação em curso) ---
     ("Petição inicial protocolada", "Petição inicial protocolada / distribuída.",
-        ["petição inicial protocolada", "peticao inicial protocolada", "petição inicial distribuída",
-         "peticao inicial distribuida", "inicial protocolada", "inicial distribuída", "inicial distribuida",
-         "distribuí a inicial", "distribui a inicial"]),
-    ("Réplica protocolada", "Réplica protocolada nos autos.",
-        ["réplica protocolada", "replica protocolada", "réplica apresentada", "replica apresentada"]),
-    ("Petição protocolada", "Petição protocolada nos autos.",
-        ["petição protocolada", "peticao protocolada", "petição apresentada", "peticao apresentada"]),
+        _peca(rf"(?:peticao )?inicial(?: (?:de|do|da) {_BENEF})?")),
+    ("Réplica protocolada", "Réplica protocolada nos autos.", _peca("replica(?: a contestacao)?")),
+    ("Petição protocolada", "Petição protocolada nos autos.", _peca("peticao") +
+        r"|peticao (?:de|com|para|pedindo) (?!.*\b(?:nao|nem|ser|sera|inss)\b).* protocolada"),
     ("Juntada de documentos", "Juntada de documentos ao processo.",
-        ["juntada de documentos", "juntada de informações", "juntada de informacoes", "juntada de petição"]),
+        rf"(?:os )?documentos (?:foram )?juntados(?: aos autos| ao processo){_QUANDO}|"
+        rf"juntada de documentos (?:foi )?(?:protocolada|realizada|feita){_ONDE}"),
     # --- andamentos no Conselho de Recursos (CRPS) ---
     ("Processo distribuído ao relator", "Processo distribuído ao conselheiro relator.",
-        ["distribuído ao conselheiro", "distribuido ao conselheiro", "distribuído ao relator", "distribuido ao relator"]),
-    # genérico: só após os recursos específicos (inominado/especial/ordinário/administrativo) acima
-    ("Recurso protocolado", "Recurso protocolado.",
-        ["recurso protocolado", "recurso apresentado", "recurso interposto"]),
+        r"(?:(?:o )?(?:processo|recurso) )?(?:foi )?distribuido (?:ao|para o) (?:conselheiro(?: relator)?|relator)\b.*"),
+]]
+# a decisão escrita sozinha só tem um sentido no caso que está no INSS
+_SO_NO_INSS = [
+    ("Indeferimento do INSS", re.compile(rf"(?:foi )?indeferid[oa]{_QUANDO}(?: por .*)?")),
+    ("Benefício deferido pelo INSS", re.compile(r"(?:foi )?(?:deferid|concedid)[oa](?: ate(?: o dia)? #| de # (?:a|ate) #)?")),
+    ("Pedido protocolado no INSS", re.compile(rf"(?:pedido|requerimento) protocolad[oa]{_QUANDO}|"
+                                              rf"(?:protocolei|protocolad[oa]) o (?:pedido|requerimento){_QUANDO}")),
 ]
 
 
-# Marcos inequivocos exibidos no modo "alta confianca" (publico). Tipos vagos
-# como "Manifestação no processo judicial" ficam de fora — texto livre demais.
+# Marcos inequivocos exibidos no modo "alta confianca" (publico).
 ALTA_CONFIANCA = {
     "Acórdão: deu provimento parcial ao recurso",
     "Acórdão: negou provimento ao recurso",
@@ -165,65 +194,21 @@ ALTA_CONFIANCA = {
 }
 
 
-def _kw_match(kw, texto):
-    # casamento por palavra inteira (limite \b no inicio): evita que, p.ex.,
-    # "reclamação protocolada" case a regra "ação protocolada".
-    return re.search(r"\b" + re.escape(kw), texto) is not None
-
-
-def classify(texto):
-    t = texto.lower()
-    for tipo, desc, kws in REGRAS:
-        if any(_kw_match(k, t) for k in kws):
+def classify(texto, lista=None):
+    if "?" in texto:
+        return None, None
+    o = _oracao(texto)
+    for tipo, desc, padrao in REGRAS:
+        if padrao.fullmatch(o):
+            # sem dizer de quem é o recurso julgado, o cliente leria a vitória como derrota
+            if tipo.startswith("Acórdão") and re.search(r"\b(inss|autarquia|reu|procuradoria)\b", _simples(texto)):
+                break
             return tipo, desc
+    if lista == "🌻 INSS":
+        for tipo, padrao in _SO_NO_INSS:
+            if padrao.fullmatch(o):
+                return tipo, next(d for t, d, _ in REGRAS if t == tipo)
     return None, None
-
-
-MESES = {1: "janeiro"}  # placeholder (nao usado)
-
-
-def parse_pericia(blocks):
-    """Procura por uma pericia/avaliacao FUTURA. Retorna (label, date, hora, cidade)
-    ou None. Datas tipicas: 'para o dia 29/06 às 09h20 ... em Jaboticabal'."""
-    for dt, texto in blocks:
-        low = texto.lower()
-        if "perícia" not in low and "pericia" not in low and "avaliação social" not in low and "avaliacao social" not in low:
-            continue
-        kind = "Perícia médica" if ("perícia" in low or "pericia" in low) else "Avaliação social"
-        # data DD/MM (ano implicito) perto de 'dia'
-        md = re.search(r"\bdia\s+(\d{1,2})[/.](\d{1,2})(?:[/.](\d{2,4}))?", low)
-        if not md:
-            continue
-        dd, mm = int(md.group(1)), int(md.group(2))
-        yy = md.group(3)
-        if yy:
-            yy = int(yy); yy = yy + 2000 if yy < 100 else yy
-        else:
-            yy = dt.year if (dt.month, dt.day) <= (mm, dd) else dt.year
-            # se a data ja passou no ano do bloco, joga p/ ano seguinte
-        try:
-            pdate = datetime.date(yy, mm, dd)
-        except ValueError:
-            continue
-        if pdate < dt:  # pericia tem que ser depois do registro
-            try:
-                pdate = datetime.date(yy + 1, mm, dd)
-            except ValueError:
-                continue
-        if pdate < HOJE:
-            continue  # ja passou — nao vira "marcada"
-        # hora
-        mh = re.search(r"(\d{1,2})\s*(?:h|:)\s*(\d{2})", low)
-        hora = f"{int(mh.group(1)):02d}:{mh.group(2)}" if mh else None
-        # cidade: 'em <Cidade>' (capitalizada) ou 'INSS de <Cidade>'
-        cidade = None
-        mc = re.search(r"inss de ([a-zà-ú][\wà-ú]+(?:\s+[a-zà-ú][\wà-ú]+)?)", texto, re.I)
-        if not mc:
-            mc = re.search(r"\bem ([A-ZÀ-Ú][\wà-úA-ZÀ-Ú]+(?:\s+[A-ZÀ-Ú][\wà-ú]+){0,2})", texto)
-        if mc:
-            cidade = mc.group(1).strip().rstrip(".")
-        return (kind, pdate, hora, cidade)
-    return None
 
 
 # ---- proteção contra vazamento de notas internas / itens sem relevância ----
@@ -247,6 +232,10 @@ _INSTRUCAO = re.compile(
     re.I,
 )
 
+# F1561 · benefício ou processo de outra pessoa
+_TERCEIRO = re.compile(r"\b(marido|espos[oa]|irm[ãa]o?|m[ãa]e|pai|c[ôo]njuge|companheir[oa]|cunhad[oa]|vizinh[oa]|"
+                       r"outr[oa] (processo|cliente|pessoa|a[çc][ãa]o)|processo anterior)\b", re.I)
+
 
 def is_internal(h):
     """True se o cabeçalho for ruído (status quo) ou nota interna do escritório —
@@ -258,7 +247,7 @@ def is_internal(h):
         return True
     if "ouvidoria" in low or "senha" in low:
         return True
-    if _INSTRUCAO.match(low):
+    if _INSTRUCAO.match(low) or _TERCEIRO.search(low):
         return True
     # nota endereçada a um membro da equipe: "Amanda, ...", "Marcão, ..."
     if re.match(r"^[A-ZÀ-Ú][a-zà-úA-ZÀ-Ú']+,\s", h.strip()):
@@ -266,69 +255,30 @@ def is_internal(h):
     return False
 
 
-def _hora_cidade(texto):
-    mh = re.search(r"(\d{1,2})\s*(?:h|:)\s*(\d{2})", texto.lower())
-    hora = f"{int(mh.group(1)):02d}:{mh.group(2)}" if mh else None
-    cidade = None
-    mc = re.search(r"\b(?:em|de)\s+([A-ZÀ-Ú][\wà-ú]+(?:\s+[A-ZÀ-Ú][\wà-ú]+){0,2})", texto)
-    if mc:
-        cidade = mc.group(1).strip().rstrip(".")
-    return hora, cidade
+_PERICIA = r"(?:a |nova )?(pericia(?: medica)?(?: judicial| federal| presencial)?|avaliacao social)"
+_P_AGENDADA = re.compile(rf"{_PERICIA} (?:foi )?(?:re)?(?:agendada|marcada|designada){_QUANDO}(?: (?:no|na|em|pelo|pela) .*)?|"
+                         rf"(?:foi )?(?:re)?(?:agendada|marcada|designada|agendei|marquei) {_PERICIA}{_QUANDO}(?: (?:no|na|em) .*)?")
+_P_REALIZADA = re.compile(rf"{_PERICIA} (?:foi )?realizada{_QUANDO}|"
+                          rf"(?:(?:o |a )?cliente |el[ea] )?(?:compareceu a|passou (?:na|pela)|realizou a) {_PERICIA}{_QUANDO}")
+_P_NEGATIVA = re.compile(rf"{_PERICIA} nao reconheceu .*")
+_P_CAIU = re.compile(r"\b(desmarc|cancel|suspens|adiad|remarc|faltou|perdeu|ausen|nao (compareceu|foi|passou|houve))")
 
 
-def _pericia_data(texto, base):
-    """Extrai a data-alvo da perícia ('para o dia 12/06/2026'). Ano implícito vira
-    o do registro; se cair muito antes do registro, assume o ano seguinte."""
-    md = re.search(r"\bdia\s+(\d{1,2})[/.](\d{1,2})(?:[/.](\d{2,4}))?", texto)
-    if not md:
-        md = re.search(r"\bpara\s+(?:o\s+dia\s+)?(\d{1,2})[/.](\d{1,2})(?:[/.](\d{2,4}))?", texto)
-    if not md:
+def pericia_evento(h):
+    """(tipo, descricao) da perícia/avaliação AGENDADA ou REALIZADA no cabeçalho,
+    ou None. Sem dia, hora nem cidade: isso vem do evento que o escritório
+    conferiu (F1561), porque a anotação cita também a data do atendimento e a
+    perícia que já foi desmarcada."""
+    if "?" in h or _P_CAIU.search(_simples(h)):
         return None
-    dd, mm, yy = int(md.group(1)), int(md.group(2)), md.group(3)
-    if yy:
-        yy = int(yy); yy = yy + 2000 if yy < 100 else yy
-    else:
-        yy = base.year
-    try:
-        d = datetime.date(yy, mm, dd)
-    except ValueError:
-        return None
-    if not md.group(3) and (d - base).days < -15:
-        try:
-            d = datetime.date(yy + 1, mm, dd)
-        except ValueError:
-            return None
-    return d
-
-
-def pericia_evento(headline_low, block_text, base):
-    """A partir do cabeçalho, devolve (tipo, descricao) para perícia/avaliação
-    AGENDADA ou REALIZADA, ou None. Imperativos ('agendar perícia') já foram
-    barrados por is_internal antes de chegar aqui."""
-    if not any(k in headline_low for k in ("perí", "peri", "avaliação social", "avaliacao social")):
-        return None
-    kind = "Avaliação social" if ("avaliação social" in headline_low or "avaliacao social" in headline_low) else "Perícia médica"
-    realizada = any(w in headline_low for w in (
-        "não reconheceu", "nao reconheceu", "reconheceu a incap", "realizada", "realizou",
-        "compareceu", "passou hoje por perícia", "passou por perícia", "passou pela perícia",
-        "passou hoje por pericia", "foi à perícia", "compareci"))
-    if realizada:
-        if "não reconheceu" in headline_low or "nao reconheceu" in headline_low:
-            return (f"{kind} realizada", f"{kind} realizada — incapacidade não reconhecida.")
+    o = _oracao(h)
+    kind = "Avaliação social" if "social" in o else "Perícia médica"
+    if _P_NEGATIVA.fullmatch(o):
+        return (f"{kind} realizada", f"{kind} realizada — incapacidade não reconhecida.")
+    if _P_REALIZADA.fullmatch(o):
         return (f"{kind} realizada", f"{kind} realizada.")
-    agendada = any(w in headline_low for w in (
-        "agendad", "marcad", "remarcad", "reagendad", "agendei", "agendou", "agendamento"))
-    if agendada:
-        pdate = _pericia_data(headline_low, base) or _pericia_data(block_text.lower(), base)
-        hora, cidade = _hora_cidade(block_text)
-        desc = f"{kind} agendada"
-        if pdate:
-            desc += f" para {pdate.strftime('%d/%m/%Y')}"
-        if hora:
-            desc += f" às {hora}"
-        if cidade:
-            desc += f" em {cidade}"
-        return (f"{kind} agendada", desc + ".")
+    if _P_AGENDADA.fullmatch(o):
+        return (f"{kind} agendada", f"{kind} agendada.")
     return None
 
 
@@ -346,7 +296,7 @@ def headline(texto):
     no recurso:'), o evento real está na linha seguinte."""
     linhas = []
     for line in (texto or "").splitlines():
-        s = re.sub(r"^\s*[A-Za-zÀ-ú]{0,3}\)\s*:?\s*", "", line.strip())
+        s = re.sub(r"^\s*\(?[A-Za-zÀ-ú]{0,3}\)\s*:?\s*", "", line.strip())
         if s:
             linhas.append(s)
     if not linhas:
@@ -358,20 +308,27 @@ def headline(texto):
     return linhas[0]
 
 
-def build_timeline(body):
+def build_timeline(body, lista=None):
     """Retorna lista de eventos canonicos (mais novo primeiro)."""
     eventos = []
     vistos = set()
+    caiu = set()      # perícia desmarcada: a "agendada" anterior a ela deixa de valer
     for dt, texto in split_blocks(body):
         h = headline(texto)
+        r = _simples(h)
+        if _P_CAIU.search(r) and re.search(r"\bperici|avaliacao social", r):
+            caiu.add("Avaliação social agendada" if "social" in r else "Perícia médica agendada")
         if is_internal(h):
             continue  # ruído / nota interna do escritório — não expõe
-        pe = pericia_evento(h.lower(), texto, dt)
+        pe = pericia_evento(h)
         if pe:
             tipo, desc = pe
         else:
-            tipo, desc = classify(h)
+            tipo, desc = classify(h, lista)
         if not tipo:
+            continue
+        if tipo in caiu:
+            caiu.discard(tipo)
             continue
         chave = (dt.isoformat(), tipo)
         if chave in vistos:
@@ -388,15 +345,9 @@ def build_timeline(body):
 
 def status_line(timeline, pericia):
     if pericia:
-        kind, pdate, hora, cidade = pericia
-        dias = (pdate - HOJE).days
-        quando = "hoje" if dias == 0 else ("amanhã" if dias == 1 else f"em {dias} dias")
-        s = f"{kind} marcada para {pdate.strftime('%d/%m/%Y')} ({quando})"
-        if hora:
-            s += f" às {hora}"
-        if cidade:
-            s += f" — INSS de {cidade}"
-        return s
+        quando, tipo = pericia
+        # sem "em N dias": a ficha é estática, e a conta envelheceria nela
+        return f"{'Avaliação social' if 'social' in tipo.lower() else 'Perícia médica'} marcada para {quando:%d/%m/%Y às %H:%M}"
     if timeline:
         ev = timeline[0]
         texto = (ev.get("descricao") or ev["tipo"]).rstrip(".")
@@ -404,81 +355,30 @@ def status_line(timeline, pericia):
     return "Em andamento"
 
 
-def localizacao_for(lista, timeline, body):
-    if lista == "🖥 Conselho de Recursos":
-        low = (body or "").lower()
-        if "recurso especial" in low or "câmara" in low or "camara" in low or "cajr" in low:
-            return "Aguardando decisão da Câmara de Julgamento"
-        return "Aguardando decisão da Junta de Recursos"
+def localizacao_for(lista, timeline):
+    if lista == "🖥 Conselho de Recursos" and any(e["tipo"] == "Recurso Especial interposto" for e in timeline):
+        return "Aguardando decisão da Câmara de Julgamento"
     return LOCALIZACAO[lista]
 
 
-def coletar():
-    """Retorna (cpf2dn, tarefas_por_cpf). tarefas_por_cpf[cpf] = [proc,...]"""
-    lists = list_lists()
-    id2nome = {l["id"]: l["displayName"] for l in lists}
-    cpf2dn = dict(DN_OVERRIDES)
-    by_cpf = {}
-    nomes = {}
-    for l in lists:
-        nome_lista = id2nome[l["id"]]
-        for t in list_tasks(l["id"]):
-            if t.get("status") == "completed":
-                continue
-            items = _req("GET", f"/me/todo/lists/{l['id']}/tasks/{t['id']}/checklistItems").get("value", [])
-            cpf = cpf_from_task(t.get("title", ""), items)
-            if not cpf:
-                continue
-            body = t.get("body", {}).get("content", "") or ""
-            dn = dn_from_aniversario(items) or dn_from_items(items) or dn_from_body(body)
-            if dn and cpf not in cpf2dn:
-                cpf2dn[cpf] = dn
-            if nome_lista in ALVO:
-                nome = re.sub(r"\s*#.*$", "", t.get("title", "")).strip()
-                nomes.setdefault(cpf, nome)
-                by_cpf.setdefault(cpf, []).append({"lista": nome_lista, "nome": nome, "body": body})
-    return cpf2dn, by_cpf, nomes
-
-
-def montar_processo(cpf, dn, item):
-    """Processo COMPLETO com timeline auto-extraida (usado so na --validate)."""
-    lista, body = item["lista"], item["body"]
-    timeline = build_timeline(body)
-    pericia = parse_pericia(split_blocks(body))
-    return {
-        "cpf": cpf,
-        "dn": dn,
-        "nome": item["nome"],
-        "lista": lista,
-        "localizacao": localizacao_for(lista, timeline, body),
-        "titulo_tarefa": item["nome"],
-        "status": status_line(timeline, pericia),
-        "proximo_evento": None,
-        "timeline": timeline,
-        "notas_publicas": [],
-        "links_externos": LINKS[lista],
-    }
-
-
-def montar_processo_safe(cpf, dn, item, crm=None):
+def montar_processo_safe(item):
     """Processo gerado automaticamente em modo ALTA CONFIANCA: timeline apenas
     com marcos inequivocos (ALTA_CONFIANCA), descartando o ambiguo. Localizacao
     fixa e status derivado do ultimo marco confiavel ou da pericia futura.
 
     F120 · a ETAPA declarada no CRM tem precedencia sobre a frase deduzida do
-    ultimo comentario. A ordem e: pericia marcada (que traz data e hora, mais
-    informativa que qualquer palavra), depois a etapa declarada, e so entao a
+    ultimo comentario. A ordem e: pericia ligada pelo escritorio (que traz data e
+    hora, mais informativa que qualquer palavra), depois a etapa declarada, e so entao a
     deducao de antes.
 
     F121 · quando o caso e judicial e o painel do TRF3 ja deu a posicao na
     ordem de julgamento, ela vai junto. E a resposta a pergunta que o cliente
     faz o tempo todo, e vem do painel publico do tribunal, nao de estimativa
     nossa. Por isso viaja com a data da consulta ao lado."""
-    crm = crm or {}
+    crm = item.get("crm") or {}
     etapa = crm.get("etapa")
-    lista, body = item["lista"], item["body"]
-    timeline = [e for e in build_timeline(body) if e["tipo"] in ALTA_CONFIANCA]
-    pericia = parse_pericia(split_blocks(body))
+    lista, pericia = item["lista"], item.get("pericia")
+    timeline = [e for e in build_timeline(item["body"], lista) if e["tipo"] in ALTA_CONFIANCA]
     if pericia:
         status = status_line(timeline, pericia)
     elif etapa:
@@ -487,12 +387,12 @@ def montar_processo_safe(cpf, dn, item, crm=None):
         status = status_line(timeline, None)
     else:
         status = "Em acompanhamento pelo escritório"
-    # F122 · CPF e DN não entram na ficha: o gerador os tem pelo To Do, e o
+    # F122 · CPF e DN não entram na ficha: o gerador os tem pelo CRM, e o
     # cliente, que é quem decifra, já os digitou
     return {
         "nome": item["nome"],
         "lista": lista,
-        "localizacao": localizacao_for(lista, timeline, body),
+        "localizacao": localizacao_for(lista, timeline),
         "titulo_tarefa": item["nome"],
         "status": status,
         # F120 · campo próprio, para o portal mostrar a SITUAÇÃO ATUAL sempre,
@@ -509,131 +409,112 @@ def montar_processo_safe(cpf, dn, item, crm=None):
     }
 
 
-def validate(cpf2dn, by_cpf, salt, iters):
-    """Compara a extracao (tipos+datas da timeline) com as fichas ja publicadas.
-    F122 · a ficha e cifrada: cada uma se abre com o CPF e a DN do To Do."""
-    pub = {}
-    for cpf in by_cpf:
-        dn = cpf2dn.get(cpf)
-        if not dn:
-            continue
-        h, chave = derivar(cpf, dn, salt, iters)
-        try:
-            d = ler_ficha(DATA_DIR / f"{h}.json", chave, h)
-        except ValueError as e:
-            print(f"   ! {e}")
-            continue
-        for p in (d or {}).get("processos", []):
-            if p.get("lista") in ALVO:
-                pub.setdefault(cpf, {})[p["lista"]] = p
-    tot = ok = parcial = 0
-    difs = []
-    for cpf, procs in by_cpf.items():
-        if cpf not in pub:
-            continue
-        for item in procs:
-            if item["lista"] not in pub[cpf]:
-                continue
-            tot += 1
-            ref = pub[cpf][item["lista"]]
-            mine = montar_processo(cpf, cpf2dn.get(cpf, "00000000"), item)
-            ref_ev = {(e["data"], e["tipo"]) for e in ref.get("timeline", [])}
-            my_ev = {(e["data"], e["tipo"]) for e in mine["timeline"]}
-            if ref_ev == my_ev:
-                ok += 1
-            else:
-                parcial += 1
-                if len(difs) < 12:
-                    difs.append((item["nome"], item["lista"],
-                                 sorted(ref_ev - my_ev), sorted(my_ev - ref_ev)))
-    print(f"VALIDACAO timeline (tipos+datas): {ok}/{tot} identicos, {parcial} divergentes")
-    for nome, L, falta, sobra in difs:
-        print(f"\n  [{L}] {nome}")
-        if falta: print("    no portal e nao extrai:", falta)
-        if sobra: print("    extrai a mais:", sobra)
-
-
 def main():
     meta = json.loads((DATA_DIR / "_meta.json").read_text(encoding="utf-8"))
     salt, iters = meta["salt"], meta["iter"]
-    cpf2dn, by_cpf, nomes = coletar()
-    crm = crm_do_cliente()        # F120/F121 · etapa declarada e fila do TRF3
-
-    if "--validate" in sys.argv:
-        validate(cpf2dn, by_cpf, salt, iters)
-        return
+    conferir = "--conferir" in sys.argv
+    cpf2dn, casos = coletar_crm()
+    by_cpf = {}
+    for c in casos:
+        by_cpf.setdefault(c["cpf"], []).append(c)
 
     novas_fichas = 0      # arquivos criados do zero
     regeneradas = 0       # fichas com processos auto (re)gerados
     intactas = 0          # clientes 100% curados (nada a (re)gerar)
-    sem_dn = []
+    sem_dn = 0
     ilegiveis = []
-    agora = HOJE.strftime("%d/%m/%Y") + " às " + datetime.datetime.now().strftime("%H:%M")
+    alcancadas = set()
+    usadas = collections.Counter()
+    dif = collections.Counter()
+    agora = datetime.datetime.now().strftime("%d/%m/%Y às %H:%M")
 
     def ordem(p):
         L = p.get("lista")
         return PRIORIDADE.index(L) if L in PRIORIDADE else 99
 
     for cpf, procs in by_cpf.items():
-        dn = cpf2dn.get(cpf)
-        if not dn:
-            sem_dn.append((nomes.get(cpf, "?"), cpf))
-            continue
-        # um processo por lista (primeira tarefa encontrada na lista)
+        # um processo por lista: o caso de anotação mais recente
         por_lista = {}
         for item in procs:
             por_lista.setdefault(item["lista"], item)
+        dn = cpf2dn.get(cpf)
+        if not dn:
+            sem_dn += bool(ALVO & set(por_lista))
+            continue
 
         h, chave = derivar(cpf, dn, salt, iters)
         path = DATA_DIR / f"{h}.json"
         try:
             existentes = (ler_ficha(path, chave, h) or {}).get("processos", [])
         except ValueError as e:
-            ilegiveis.append((nomes.get(cpf, "?"), str(e)))
+            ilegiveis.append(str(e))
             continue      # nao regrava por cima: perderia os curados
 
-        # preserva o que e curado a mao; o resto (auto) e regerado do To Do
+        # preserva o que e curado a mao e o do Escritório com caso aberto; o resto (auto) e regerado do CRM
         curados = [p for p in existentes if p.get("origem") == "curado"]
+        do_escritorio = [p for p in existentes if p.get("origem") != "curado"
+                         and p.get("lista") == ESCRITORIO and ESCRITORIO in por_lista]
         curado_listas = {p.get("lista") for p in curados}
-        autos = [montar_processo_safe(cpf, dn, por_lista[L], crm.get((cpf, L)))
-                 for L in PRIORIDADE if L in por_lista and L not in curado_listas
-                 and not (crm.get((cpf, L)) or {}).get("oculto")]     # F615
+        autos = [montar_processo_safe(por_lista[L])
+                 for L in PRIORIDADE if L in por_lista and L not in curado_listas]
+        processos = sorted(curados + do_escritorio + autos, key=ordem)
 
-        if not autos:
-            intactas += 1
-            continue  # nada auto a gerar (cliente totalmente curado)
+        # caso que voltou ao Escritório: o processo antigo sai aqui, e o gerador do Escritório completa a ficha
+        if not processos and not (existentes and ESCRITORIO in por_lista):
+            continue      # nenhum caso em lista do portal
+        alcancadas.add(h)
+        if not autos and len(processos) == len(existentes):
+            intactas += bool(curados)
+            continue
 
-        processos = sorted(curados + autos, key=ordem)
+        antes = {p.get("lista"): p for p in existentes}
+        for p in autos:
+            usadas["etapa"] += bool(p["etapa"])
+            usadas["fila"] += bool(p["fila"])
+            usadas["pericia"] += bool(por_lista[p["lista"]].get("pericia"))
+            a = antes.get(p["lista"])
+            if not a:
+                dif["processo novo na ficha"] += 1
+                continue
+            va, vp = ({(e["data"], e["tipo"]) for e in x.get("timeline", [])} for x in (a, p))
+            dif["situação diferente"] += a.get("status") != p["status"]
+            dif["linha do tempo com marco a mais"] += bool(vp - va)
+            dif["linha do tempo com marco a menos"] += bool(va - vp)
+        dif["processo que sai da ficha"] += len(set(antes) - {p.get("lista") for p in processos})
+
         ficha = {
-            "nome": nomes.get(cpf, processos[0]["nome"]),
+            "nome": procs[0]["nome"] or next((p.get("nome") for p in processos), None),
             "atualizado_em": agora,
             "processos": processos,
         }
-        gravar_ficha(path, ficha, chave, h)
+        if not conferir:
+            gravar_ficha(path, ficha, chave, h)
         if existentes:
             regeneradas += 1
         else:
             novas_fichas += 1
 
-    total = len([p for p in DATA_DIR.glob("*.json") if p.name != "_meta.json"])
-    meta["total_clientes"] = total
+    publicadas = {p.stem for p in DATA_DIR.glob("*.json") if p.name != "_meta.json"}
+    meta["total_clientes"] = len(publicadas)
     meta["atualizado_em"] = datetime.datetime.now().strftime("%d/%m/%Y %H:%M")
-    gravar_json(DATA_DIR / "_meta.json", meta)
-
+    if conferir:
+        print("CONFERÊNCIA: nada foi gravado.")
+    else:
+        gravar_json(DATA_DIR / "_meta.json", meta)
     print(f"Fichas novas criadas: {novas_fichas}")
     print(f"Fichas regeneradas (auto): {regeneradas}")
     print(f"Clientes 100% curados (intactos): {intactas}")
-    print(f"Total de fichas no portal: {total}")
-    print(f"Etapas declaradas no CRM e usadas no portal: "
-          f"{sum(1 for v in crm.values() if v.get('etapa'))}")
-    print(f"Posições na fila do TRF3 levadas ao portal: "
-          f"{sum(1 for v in crm.values() if v.get('fila'))}")
-    print(f"Sem DN resolvivel (NAO publicados): {len(sem_dn)}")
-    for nome, cpf in sem_dn:
-        print(f"   - {nome}  (CPF {cpf})")
+    print(f"Total de fichas no portal: {len(publicadas)}")
+    print(f"Fichas publicadas sem caso aberto em lista do portal (não tocadas): {len(publicadas - alcancadas)}")
+    print(f"Etapas declaradas no CRM e usadas no portal: {usadas['etapa']}")
+    print(f"Posições na fila do TRF3 levadas ao portal: {usadas['fila']}")
+    print(f"Perícias ligadas pelo escritório levadas ao portal: {usadas['pericia']}")
+    print(f"Sem DN resolvivel (NAO publicados): {sem_dn}")
+    for rotulo, n in sorted(dif.items()):
+        print(f"{rotulo}: {n}")
     print(f"Fichas ilegiveis (NAO regravadas): {len(ilegiveis)}")
-    for nome, erro in ilegiveis:
-        print(f"   - {nome}  ({erro})")
+    for erro in ilegiveis:
+        print(f"   - {erro}")
 
 
 if __name__ == "__main__":
