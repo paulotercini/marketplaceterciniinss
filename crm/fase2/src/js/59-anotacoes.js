@@ -47,8 +47,9 @@ const anDia = d => { if(!d) return "Sem data"; const n = anFalta(d); return n===
 // verde: faltam mais de 2 dias; âmbar: de hoje a 2 dias; vermelho: vencida ou prazo fatal; cinza: sem data (Paulo, 21.12.2026)
 function anCor(d, fatal){ if(fatal) return "venc"; if(!d) return "sem"; const n = anFalta(d); return n<0 ? "venc" : n<=2 ? "perto" : "ok"; }
 function anPrazo(t){
-  if(!t.prazo) return "Sem prazo";
+  if(!t.prazo) return t.fatal ? "Sem prazo" : "Sem data";
   const n = anFalta(t.prazo), d = anDm(t.prazo);
+  if(!t.fatal) return (n<-1 ? `Venceu em ${d}` : n===-1 ? `Venceu ontem, ${d}` : n===0 ? `Concluir em ${d}, hoje` : n===1 ? `Concluir em ${d}, amanhã` : `Concluir em ${d}`) + (t.r.repetir ? " · repete" : "");
   return (n<-1 ? `Prazo venceu em ${d}` : n===-1 ? `Prazo venceu ontem, ${d}` : n===0 ? `Prazo até hoje, ${d}` : n===1 ? `Prazo até amanhã, ${d}` : `Prazo até ${d}`) + (t.r.repetir ? " · repete" : "");
 }
 
@@ -143,7 +144,7 @@ function anSelosFicha(c, n){
   return [n.importante && !n.importante_por ? chip("neutro", "Importante") : "", n.urgente ? chip("laranja", "Urgente") : "",
     n.lembrar_em && !n.resolvida ? (n.lembrar_em<hoje() ? chip("venceu-chip", `venceu ${fmt(n.lembrar_em)}`) : chip("volta-chip", `volta ${fmt(n.lembrar_em)}`)) : "",
     n.resolvida ? chip("verde", `resolvida ${fmt(n.resolvida.em)}`) : ehNotaPendente(n) && !n.urgente ? chip("laranja", "Pendente") : "", pc ? chip("ben", esc(pc.especie||"pré-caso")) : "",
-    (as=>as.length ? `<span>Atribuída a: ${as.map(id=>anAv(id, "an-avm")).join(" ")}</span>` : "")((n.atribuidos||[n.atribuido]).filter(Boolean)),
+    (as=>as.length ? `<span>Atribuído a: ${as.map(id=>anAv(id, "an-avm")).join(" ")}</span>` : "")((n.atribuidos||[n.atribuido]).filter(Boolean)),
     ...(n.anexos||[]).map(a=>`<button type="button" class="an-gb" onclick="abrirAnexo('${a.id}')">📎 ${esc(((D.anexos||[]).find(x=>x.id===a.id)||a).nome||"anexo")}</button>`)].filter(Boolean).join("");
 }
 function anDaFicha(c, filtro, mais){
@@ -200,7 +201,7 @@ function anConversa(ns, base, o){
 // F1521 · no Responder da tarefa (Paulo, 28.12.2026): Atribuir a; o Enviar grava a resposta e passa a tarefa a quem foi marcado
 function anCampo(ch, o, semTf, tq){
   const v = _anRas.get(ch), al = _anAlvo.get(ch), rq = _anRq.get(ch) || [];
-  return `<div class="an-campo" data-ras="${esc(ch)}"${al ? ` data-alvo="${esc(al.id)}" data-alvo-caso="${esc(al.caso)}"` : ""}${v===undefined ? " hidden" : ""}><input type="text" aria-label="Responder" placeholder="Responder..." value="${esc(v||"")}"><span class="an-cb">${anBt("enviar", "Enviar", "an-bt")}</span>${tq ? `<div class="an-rq" role="group" aria-label="Atribuir a"><span>Atribuir a:</span>${pessoasQueFazem().map(c=>{ const on = rq.includes(c.id);
+  return `<div class="an-campo" data-ras="${esc(ch)}"${al ? ` data-alvo="${esc(al.id)}" data-alvo-caso="${esc(al.caso)}"` : ""}${v===undefined ? " hidden" : ""}><input type="text" aria-label="Responder" placeholder="Responder..." value="${esc(v||"")}"><span class="an-cb">${anBt("enviar", "Enviar", "an-bt")}</span>${tq ? `<div class="an-rq" role="group" aria-label="Atribuído a"><span>Atribuído a:</span>${pessoasQueFazem().map(c=>{ const on = rq.includes(c.id);
     return `<button type="button" data-a="rq" data-p="${c.id}" aria-pressed="${on}" aria-label="${esc(anPes(c.id).nome)}" title="${esc(anPes(c.id).nome)}"${on ? ` style="background:${esc(c.cor)};color:${anLum(c.cor)>.21 ? "#1b1f27" : "#fff"}"` : ""}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div>` : ""}</div>`;
 }
 function anTarefaAberta(t, n, o, comTexto){
@@ -215,22 +216,22 @@ function anTarefaAberta(t, n, o, comTexto){
   const it = (a, r) => `<button type="button" class="tl-mais-it" role="menuitem" data-a="${a}">${r}</button>`;
   const ea = comTexto && !n.row.fixa, imp = !!t.r.importante || (ea && anMarcada(n));
   const its = (fatalSolta || t.todo ? [] : [it("tq-abrir", "Abrir")]).concat(ea ? anItens(n, true) : []);
-  const quem = g && k ? `<div class="an-quem" role="group" aria-label="Atribuir a"${_anQuem.has(t.id) ? "" : " hidden"}>${pessoasQueFazem().map(c=>{ const on = t.para.includes(c.id);
+  const quem = g && k ? `<div class="an-quem" role="group" aria-label="Atribuído a"${_anQuem.has(t.id) ? "" : " hidden"}>${pessoasQueFazem().map(c=>{ const on = t.para.includes(c.id);
       return `<button type="button" data-a="para" data-p="${c.id}" aria-pressed="${on}" aria-label="${esc(anPes(c.id).nome)}" title="${esc(anPes(c.id).nome)}"${on ? ` style="background:${esc(c.cor)};color:${anLum(c.cor)>.21 ? "#1b1f27" : "#fff"}"` : ""}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div>` : "";
   const reag = nd ? `<div class="an-reag" data-p="${esc(t.prazo||"")}"${_anReag.has(t.id) ? "" : " hidden"}><div class="an-reag-bts">${[["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+7 dias", maisDias(7)]].map(([r, d])=>anBt("data", r, "", ` data-d="${d}" title="${fmtBarra(d)}"`)).join("")}</div>${_anReag.has(t.id) ? miniCal(hoje(), t.prazo) : ""}</div>` : "";
   const alterar = g && k ? anBt("quem", "Alterar", "an-lk", ` aria-expanded="${_anQuem.has(t.id)}" aria-label="Alterar a atribuição"`) : "";
-  // F1524 · To Do sem data = tarefa encerrada (Paulo, 14.12.2026): uma linha, sem cartão; o calendário abre apenas no Definir prazo (Paulo, 28.12.2026: "Está confuso")
+  // F1524 · To Do sem data = tarefa encerrada (Paulo, 14.12.2026): uma linha, sem cartão; o calendário abre apenas no Definir data (Paulo, 28.12.2026: "Está confuso")
   if(t.sem) return `<div class="an-tq an-atr" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}" data-id="${esc(n.row.fixa ? "" : n.id)}">
-    <div class="an-m">Tarefa encerrada no To Do.</div><div class="an-m">Atribuído a: ${avs || "ninguém"}${alterar}${nd ? `<span aria-hidden="true">·</span>${anBt("reagendar", "Definir prazo", "an-lk", ` aria-expanded="${_anReag.has(t.id)}"`)}` : ""}</div>${quem}${reag}</div>`;
+    <div class="an-m">Tarefa encerrada no To Do.</div><div class="an-m">Atribuído a: ${avs || "ninguém"}${alterar}${nd ? `<span aria-hidden="true">·</span>${anBt("reagendar", "Definir data", "an-lk", ` aria-expanded="${_anReag.has(t.id)}"`)}` : ""}</div>${quem}${reag}</div>`;
   return `<div class="an-tq ${cor}" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}" data-id="${esc(n.row.fixa ? "" : n.id)}">
     <div class="an-tqr"><span>${t.fatal ? "Prazo fatal" : t.sem ? "Atribuição" : cor==="venc" ? "Tarefa vencida" : "Tarefa aberta"}${t.r.papel==="revisa" ? " · Revisão" : t.todo ? " · To Do" : ""}</span>${ea ? anEst(n, imp) : anEstBt(imp, g && !fatalSolta && !t.todo ? `data-a="tq-imp"` : "")}${its.some(Boolean) ? anPontos(its, "tarefa") : ""}</div>
     ${t.todo && !t.sem && !n.row.fixa ? `<div class="an-m">Veio do To Do. Leia todas as anotações.</div>` : ""}${fs[0] ? anFala(fs[0], "an-t") : ""}
-    <div class="an-m">Atribuída a: ${avs || "ninguém"}${alterar}<span aria-hidden="true">·</span><span class="an-pz">${esc(anPrazo(t))}</span></div>
+    <div class="an-m">Atribuído a: ${avs || "ninguém"}${alterar}<span aria-hidden="true">·</span>${nd ? anBt("reagendar", esc(anPrazo(t)), "an-lk an-pz", ` title="Alterar a data" aria-expanded="${_anReag.has(t.id)}"`) : `<span class="an-pz">${esc(anPrazo(t))}</span>`}</div>
+    ${reag}
     ${quem}
     ${anConversa(resto.concat(t.resps), n.em, o)}
-    ${reag}
     ${g && !t.sem ? anCampo(ch, o, false, !!k) : ""}
-    ${g ? `<div class="an-ac">${nd ? anBt("reagendar", t.sem ? "Definir prazo" : "Reagendar", "", ` aria-expanded="${_anReag.has(t.id)}"`) : ""}${t.sem ? "" : anBt("responder", "Responder", "", _anRas.has(ch) ? " hidden" : "")}${conclui ? anBt("concluir", t.fatal ? "Cumprido" : "Concluir", "an-bt") : ""}</div>` : ""}
+    ${g ? `<div class="an-ac">${t.sem ? "" : anBt("responder", "Responder", "", _anRas.has(ch) ? " hidden" : "")}${conclui ? anBt("concluir", t.fatal ? "Cumprido" : "Concluir", "an-bt") : ""}</div>` : ""}
   </div>`;
 }
 // a tarefa concluída: uma linha cinza; o clique abre o histórico (criação, respostas, mudanças de data e conclusão)

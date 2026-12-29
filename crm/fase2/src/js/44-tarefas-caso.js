@@ -362,8 +362,8 @@ async function tarefaDaAnotacao(casoId, andId, a0, p0){
   const pv = pedirPc("Nova tarefa", `<p class="tj-org td-de">${a ? `Da anotação de ${esc(((au||{}).nome||"Equipe").split(" ")[0])}, ${fmtBarra(dataSP(a.criado_em)).slice(0,5)}` : "Sem anotação: a tarefa vira a anotação do caso"}</p>
     <label class="tj-campo"><span class="tj-rot">O que fazer</span><input type="text" data-pcm="oque" maxlength="160" required autofocus data-enter-ok value="${esc(p0 && p0.oque || (a ? tqDaAnotacao({andamentos:a}) : ""))}" placeholder="ex.: pedir CNIS atualizado" oninput="tdFrase()"></label>
     <div class="tj-lin td-mods">${TD_MODELOS.map(m=>`<button type="button" class="tj-pl" onclick="const i=document.querySelector('[data-pcm=oque]');i.value=this.textContent;i.focus();tdFrase()">${m}</button>`).join("")}</div>
-    <div><span class="tj-rot">Quem faz</span><div class="tj-lin tq-quem" role="group" aria-label="Quem faz">${gente.map(co=>`<label class="tj-pl"><input type="checkbox" class="sr-only" data-pcm="quem" value="${co.id}"${co.id===pad?" checked data-pad":""} onchange="tdQuem(this)">${esc(co.nome.split(" ")[0])}</label>`).join("")}</div></div>
-    <div><span class="tj-rot">Quando</span><div class="tj-lin" role="group" aria-label="Quando">${ops.map(([r,d])=>pl(r,d)).join("")}<button type="button" class="tj-pl tj-outra${fora ? " on" : ""}" aria-pressed="${fora}" onclick="tdOutra(this)">Escolher</button>
+    <div><span class="tj-rot">Atribuído a</span><div class="tj-lin tq-quem" role="group" aria-label="Atribuído a">${gente.map(co=>`<label class="tj-pl"><input type="checkbox" class="sr-only" data-pcm="quem" value="${co.id}"${co.id===pad?" checked data-pad":""} onchange="tdQuem(this)">${esc(co.nome.split(" ")[0])}</label>`).join("")}</div></div>
+    <div><span class="tj-rot">Concluir em</span><div class="tj-lin" role="group" aria-label="Concluir em">${ops.map(([r,d])=>pl(r,d)).join("")}<button type="button" class="tj-pl tj-outra${fora ? " on" : ""}" aria-pressed="${fora}" onclick="tdOutra(this)">Escolher</button>
       <input type="date" class="tj-data" data-pcm="data" min="${hoje()}" value="${dia0}" required${fora ? "" : " hidden"} aria-label="Data da tarefa" onchange="tdDiaEscolhido(this)"></div></div>
     <details class="tj-mais"><summary>Mais</summary><div class="tj-lin">
       <label class="tj-ck"><input type="checkbox" data-pcm="imp" value="1"> Importante</label>
@@ -376,7 +376,7 @@ async function tarefaDaAnotacao(casoId, andId, a0, p0){
   if(!v) return;
   const data = v.data, quem = (v.quem||"").split(",").filter(Boolean), oque = (v.oque||"").trim();
   const recusa = m => (aviso(m), {recusa:m});   // o WhatsApp repete o motivo no aviso dele, que vem por cima deste
-  if(!quem.length) return recusa("Escolha quem faz a tarefa");
+  if(!quem.length) return recusa("Escolha a pessoa em Atribuído a");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(data||"") || data < hoje()) return recusa("Escolha uma data de hoje em diante");
   const provs = [1,2,3].map(i=>({txt:v["prov"+i]||"", d:v["prov"+i+"d"]||""})).filter(p=>p.txt);
   if(provs.some(p=>!/^\d{4}-\d{2}-\d{2}$/.test(p.d))) return recusa("Informe a data de cada providência");
@@ -455,7 +455,7 @@ function tdFrase(){
   const el = document.querySelector(".td-frase"); if(!el) return;
   const quem = [...document.querySelectorAll("[data-pcm=quem]:checked")].map(i=>D.colPorId.get(i.value)).filter(Boolean);
   const d = (document.querySelector("[data-pcm=data]")||{}).value;
-  if(!quem.length) return el.textContent = "Marque quem faz.";
+  if(!quem.length) return el.textContent = "Marque a pessoa em Atribuído a.";
   const nomes = quem.map((c, i)=>c.id===eu.id ? (i ? "você" : "Você") : c.nome.split(" ")[0]), fora = quem.filter(c=>c.id!==eu.id), outros = fora.length;
   const n = d ? Math.round((new Date(d+"T12:00:00") - new Date(hoje()+"T12:00:00")) / 864e5) : null;
   const quando = n===null ? "" : n===0 ? " hoje" : ` ${n===1 ? "amanhã, " : ""}${tdSem(d)} ${fmtBarra(d).slice(0,5)}`;
@@ -489,11 +489,11 @@ async function tqApagarAviso(p){
 // F1342 · etapa 2 (protótipo aprovado): o Atribuir a e o Próximo passo saem do Escrever depois de 04/01/2027 se a contagem
 // confirmar que a equipe passou ao + Tarefa. Cada porta grava o caminho na linha da tarefa (andamento_tarefas.caminho, desde a
 // versão 15.97); as tarefas antigas e as das rotinas ficam sem caminho e não contam.
-const USO_ROT = {tarefa:"+ Tarefa", escrever:"Escrever (Atribuir a e Próximo passo)", rapida:"Anotação rápida com data",
+const USO_ROT = {tarefa:"+ Tarefa", escrever:"Escrever (Atribuído a e Concluir em)", rapida:"Anotação rápida com data",
   whatsapp:"Retorno do Anotar no WhatsApp", passo:"Próximo passo do Concluir", conector:"Conector do Claude"};
 function cfgUsoTarefas(){
   return `<div class="cfg-linha"><b>Uso das tarefas</b>
-      <span class="meio-sub" id="cfg-uso-tf">Tarefas criadas por caminho nos últimos 30 dias (contadas desde a versão 15.97, de 17/12/2026), para decidir após 04/01 a retirada do Atribuir a e do Próximo passo do Escrever.</span>
+      <span class="meio-sub" id="cfg-uso-tf">Tarefas criadas por caminho nos últimos 30 dias (contadas desde a versão 15.97, de 17/12/2026), para decidir após 04/01 a retirada do Atribuído a e do Concluir em do Escrever.</span>
       <button class="btn-rap" onclick="contarUsoTarefas()">Contar</button></div>`;
 }
 async function contarUsoTarefas(){

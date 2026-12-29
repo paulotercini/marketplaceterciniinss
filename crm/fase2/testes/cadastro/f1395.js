@@ -91,10 +91,10 @@ const montar = nivel => {
     const lins = () => Z.locator(".tq-it").allInnerTexts(); const L = await lins();
     C(`Prazos e tarefas reúne os três casos, do mais antigo ao mais novo (${L.length})`, ["Caso 1", "Caso 2", "Caso 3"].every(x => L.some(l => l.includes(x))) && /Protocolar/.test(L[0]) && L.length === 5);
     await toca(Z.locator(".tq-it", { hasText: "Pedir o laudo" }).locator(".tq-dsc")); await p.waitForTimeout(500); const det = Z.locator(".zp-pzd");
-    C("o clique abre logo abaixo do que se trata e a atribuição", await det.count() === 1 && /Pedir o laudo ao ortopedista/.test(await det.innerText()) && /Atribuída a/.test(await det.innerText()) && await det.evaluate(e => /Pedir o laudo/.test(e.previousElementSibling.innerText))); await det.scrollIntoViewIfNeeded(); await foto("6-prazos");
+    C("o clique abre logo abaixo do que se trata e a atribuição", await det.count() === 1 && /Pedir o laudo ao ortopedista/.test(await det.innerText()) && /Atribuído a/.test(await det.innerText()) && await det.evaluate(e => /Pedir o laudo/.test(e.previousElementSibling.innerText))); await det.scrollIntoViewIfNeeded(); await foto("6-prazos");
     await toca(Z.locator(".tq-it", { hasText: "Caso 3" }).locator(".tq-dsc")); await p.waitForTimeout(400); C("a data do To Do também abre, e uma de cada vez", await det.count() === 1 && /To Do|certidão/.test(await det.innerText())); await foto("7-todo");
     await toca(Z.locator(".tq-it", { hasText: "Pedir o laudo" }).locator(".tq-dsc")); await p.waitForTimeout(400);
-    await toca(det.locator("button", { hasText: "Concluir" })); await toca(p.locator("button:text-is('Concluir')").filter({ visible: true }).last()); await p.waitForTimeout(1200); await foto("8-concluida");
+    await toca(det.locator('[data-a="concluir"]')); await toca(p.locator("button:text-is('Concluir')").filter({ visible: true }).last()); await p.waitForTimeout(1200); await foto("8-concluida");
     C("Concluir no detalhe conclui e a linha sai do cartão, sem sair da conversa", !/Pedir o laudo/.test(await Z.innerText()) && T.andamento_tarefas.some(t => t.caso_id === k2.id && t.concluida_em) && await p.evaluate(() => visao === "whatsapp" && !!zapAberta));
     // 7 · trocar de conversa: tudo fechado, com o cliente certo
     await conversa(v2); C("na outra conversa, o painel é o do outro cliente e as anotações começam fechadas", /Cliente Teste Dois/.test(await P.innerText()) && !await P.locator(".zp-notas:visible").count() && /Sem prazo em aberto/.test(await P.innerText()));

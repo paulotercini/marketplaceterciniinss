@@ -54,7 +54,7 @@ async function editarRotina(id){
   const r = (D.rotinas||[]).find(x=>x.id===id); if(!r) return;
   const ds = r.dias_semana||[], atual = r.dia_mes ? "mes" : !ds.length ? "dia" : ds.length===1 ? String(ds[0]) : "uteis";
   const v = await pedirPc("Editar a rotina", edCampo("O que precisa ser feito","titulo",r.titulo,"required") + edCampo("Observação","detalhe",r.detalhe)
-    + edEscolha("Quem faz","resp",edQuem(r.responsavel_id,"todos"),r.responsavel_id) + edEscolha("Quando","quando",ROT_QUANDO,atual)
+    + edEscolha("Atribuído a","resp",edQuem(r.responsavel_id,"todos"),r.responsavel_id) + edEscolha("Quando","quando",ROT_QUANDO,atual)
     + edCampo("Dia do mês, se for mensal","dia",r.dia_mes||5,'type="number" min="1" max="31"'), "Gravar");
   if(!v) return;
   // a combinação de dias que a lista não representa (segunda e quarta, por exemplo) só muda quando a pessoa troca o Quando

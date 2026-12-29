@@ -100,7 +100,7 @@ const unConta = iso => diasAte(iso) <= 30 ? tqConta(iso) : "";
 // o ano aparece quando não é o corrente: o direito provável de 2028 não pode ler como deste ano
 const unData = iso => iso.slice(0, 4)!==hoje().slice(0, 4) ? fmtBarra(iso) : tqDataLinha(iso);
 const unLinha = x => `<div class="tq-it un-it${x.forte ? " forte" : ""}"><span class="tq-selo">${esc(x.selo)}</span>
-  <div class="tq-txt"><span class="tq-data">${unData(x.data)}</span>${unConta(x.data)}<div class="tq-desc">${esc(x.txt)}</div>${(x.quem||[]).length ? `<div class="an-m">Atribuída a: ${x.quem.map(id=>anAv(id, "an-avm")).join(" ")}</div>` : ""}</div>
+  <div class="tq-txt"><span class="tq-data">${unData(x.data)}</span>${unConta(x.data)}<div class="tq-desc">${esc(x.txt)}</div>${(x.quem||[]).length ? `<div class="an-m">Atribuído a: ${x.quem.map(id=>anAv(id, "an-avm")).join(" ")}</div>` : ""}</div>
   ${x.tarefa || x.tq ? `<button type="button" class="btn-mini" onclick="${x.tq ? `unConcluirTq('${x.tq[0]}','${x.tq[1]}')` : `concluirTarefaSolta('${x.tarefa}')`}" title="Dar a tarefa por feita">Feita<span class="sr-only">: dar a tarefa por feita</span></button>` : "<span></span>"}</div>`;
 // a tarefa do caso em formação se conclui como no cartão do caso (todos os atribuídos); a unidade repinta depois
 async function unConcluirTq(casoId, id){
@@ -138,7 +138,7 @@ async function unAnotar(b, cliId){
   const ta = b.closest(".an-esc").querySelector("textarea"), txt = ta.value.trim(), imp = anImp(b);
   if(!txt){ aviso("Escreva a anotação"); return ta.focus(); }
   const gente = pessoasQueFazem(), quem = (pa.quem.length ? pa.quem : [eu.id]).filter(id=>gente.some(x=>x.id===id)), data = pa.data || pclPaDataPadrao();
-  if(!quem.length) return aviso("Escolha a quem atribuir a tarefa");
+  if(!quem.length) return aviso("Escolha a pessoa em Atribuído a");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(data) || data < hoje()) return aviso("Escolha uma data de hoje em diante");
   b.disabled = true; let tfs;
   try{

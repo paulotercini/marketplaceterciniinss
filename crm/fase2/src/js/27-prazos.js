@@ -350,7 +350,7 @@ function faixaPrazos(k){
     const sobre = destaque ? (venc ? "Prazo fatal vencido" : "Próximo prazo fatal") : rot;
     // F621 · a inicial de quem faz, para saber de quem é a tarefa (pedido do Paulo, 16.11.2026)
     const cq = D.colPorId.get(quemDaLinha(x, k.cliente_id));
-    const av = cq ? `<span class="pz-av fp5-av" style="background:${cq.cor}" title="${esc(cq.nome)}" aria-hidden="true">${esc(cq.inicial)}</span><span class="sr-only">Quem faz: ${esc(cq.nome)}</span>` : "";
+    const av = cq ? `<span class="pz-av fp5-av" style="background:${cq.cor}" title="${esc(cq.nome)}" aria-hidden="true">${esc(cq.inicial)}</span><span class="sr-only">Atribuído a: ${esc(cq.nome)}</span>` : "";
     return `<div class="${cls}" ${dados}>
       <span class="fp5-dia fp2-data" aria-hidden="true"><b>${+dd}</b><small>${mesCurtoAno(x.data)}</small></span>
       <span class="fp5-txt"><b class="fp3-tit" aria-hidden="true">${esc(rot)}</b><span class="sr-only">${esc(sobre)} ${esc(titulo)}, ${esc(f.txt)}, ${esc(diaCurtoPz(x.data))}</span></span>

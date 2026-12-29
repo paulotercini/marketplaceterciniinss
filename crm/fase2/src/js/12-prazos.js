@@ -640,7 +640,7 @@ async function ntSalvar(andId, casoId){
   const revisor = (document.getElementById("nt-rev")||{}).value||"";
   // F160 · só o revisor também vale: é o jeito de pôr quem confere numa
   // tarefa que já tem executor
-  if(!ntSel.length && !revisor) return aviso("Escolha para quem é a tarefa");
+  if(!ntSel.length && !revisor) return aviso("Escolha a pessoa em Atribuído a");
   if(!ntData) return aviso("Escolha a data — tarefa sem data não existe");
   fecharCaixa();
   const pessoas = [...ntSel.map(id=>({id})), ...(revisor && !ntSel.includes(revisor) ? [{id:revisor, papel:"revisa"}] : [])];
@@ -1200,7 +1200,7 @@ function renderRotinas(){
       <div class="form-linha" style="margin-top:6px">
         <input id="rt-titulo" placeholder="o que precisa ser feito?" title="ex.: conferir a caixa de e-mail" style="flex:1;min-width:240px">
         <select id="rt-resp">
-          <option value="">quem faz? (todos)</option>
+          <option value="">Atribuído a (todos)</option>
           ${equipeAtiva().map(c=>`<option value="${c.id}" ${c.id===eu.id?"selected":""}>${esc(c.nome)}</option>`).join("")}
         </select>
       </div>

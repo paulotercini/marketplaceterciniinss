@@ -149,7 +149,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const abertasAntes = await p.evaluate(k => retornoDaLinha(k).map(t => t.id), k1.id);
   conf("F1259 · o Escrever mostra o retorno aberto com Manter (aceso) e Concluir", abertasAntes.length > 0
     && await p.locator(".esc-passo").isVisible() && await p.locator('.esc-passo-bt[data-passo="manter"].on').count() === 1
-    && /Próximo passo/.test(await p.locator("#esc-pnl-tf").innerText()));
+    && /Concluir em/.test(await p.locator("#esc-pnl-tf").innerText()));
   await p.evaluate(k => { const t = document.getElementById("and-texto"); t.value = "Cliente ligou, sem novidade"; t.dispatchEvent(new Event("input", { bubbles: true })); return novoAndamento(k); }, k1.id);
   await p.waitForTimeout(600);
   conf("F1259 · Manter grava a anotação e deixa o retorno aberto", abertasAntes.every(id => !T.andamento_tarefas.find(t => t.id === id).concluida_em));

@@ -111,7 +111,7 @@ const linhasDe = a => T.andamento_tarefas.filter(t => t.andamento_id === a.id);
   // 10-11 · Abrir: a atribuição e a estrela são da tarefa
   await lin(tA1p).click(); await p.waitForTimeout(500);
   const marcados = async () => (await p.locator("#pcli [data-pc=tqpara][aria-pressed=true]").evaluateAll(x => x.map(b => b.dataset.id))).sort().join();
-  conf("10 · o painel mostra Atribuída a com Paulo e Amanda marcados", /Atribuída a/.test(await p.locator("#pcli").innerText()) && (await marcados()) === [PAULO, AMANDA].sort().join());
+  conf("10 · o painel mostra Atribuída a com Paulo e Amanda marcados", /Atribuído a/.test(await p.locator("#pcli").innerText()) && (await marcados()) === [PAULO, AMANDA].sort().join());
   conf("11 · o painel mostra a estrela da tarefa acesa", await p.locator("#pcli [data-pc=tqimp][aria-pressed=true]").count() === 1);
   await p.screenshot({ path: path.join(OUT, "1-painel.png") });
 

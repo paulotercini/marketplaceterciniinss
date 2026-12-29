@@ -113,7 +113,7 @@ const SUPA = "https://ficticio.supabase.co";
     pn.querySelector('[data-pc="tpara"]').click(); await new Promise(r=>setTimeout(r, 50));
     return {achou: true, painel: true, h3, reag, para: t.particular_de};
   });
-  conf("F1280 · lembrete sem cliente abre o painel com Atribuição, Reagendar e Anotações", lp.painel && lp.reag && lp.h3.some(h=>h.startsWith("Atribuição")) && lp.h3.some(h=>h.startsWith("Anotações")), lp);
+  conf("F1280 · lembrete sem cliente abre o painel com Atribuído a, a data e Anotações", lp.painel && lp.reag && lp.h3.some(h=>h.startsWith("Atribuído a")) && lp.h3.some(h=>h.startsWith("Anotações")), lp);
   conf("F1280 · atribuir o lembrete grava particular_de", !!lp.para);
   conf("sem erro de página", !erros.length);
 

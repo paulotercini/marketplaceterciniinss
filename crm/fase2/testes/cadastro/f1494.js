@@ -80,7 +80,7 @@ FIX.andamentos.push({ id: NOV, caso_id: CASO1, origem: "pat", origem_id: "nov149
         velhos: !!(document.getElementById("seg-prazo") || document.getElementById("seg-cat") || document.getElementById("seg-de")) || /intimado em|calcule pelo catálogo/.test(v.textContent),
         larguraOk: v.scrollWidth <= v.clientWidth + 1 }; });
     conf(t + "a lista atual do caso aparece marcada como atual", r.listas >= 8 && r.atual.length === 1 && r.atual[0] === r.esperado && r.selo);
-    conf(t + "Lembrar em tem Hoje, Amanhã, os atalhos do julgamento e o calendário do mês", r.dias.includes("Hoje") && r.dias.includes("Amanhã") && r.dias.includes("dia seguinte") && r.cal);
+    conf(t + "Concluir em tem Hoje, Amanhã, os atalhos do julgamento e o calendário do mês", r.dias.includes("Hoje") && r.dias.includes("Amanhã") && r.dias.includes("dia seguinte") && r.cal);
     conf(t + "o Prazo fatal é botão; catálogo e intimação saíram", r.fatal && !r.velhos);
     conf(t + "a janela não transborda na largura", r.larguraOk);
     // um clique no dia do calendário escolhe a data e marca o atalho
