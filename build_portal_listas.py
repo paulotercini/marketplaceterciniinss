@@ -79,8 +79,10 @@ def _simples(texto):
 
 def _oracoes(texto):
     t = _simples(re.sub(r"\n\s*", ". ", texto.strip()))
-    t = re.sub(r"\b(dib|dip|dcb|cessacao|rmi|valor|nb|protocolo|processo|prazo para (?:o )?recurso):\s*", r"\1 ", t)
+    t = re.sub(r"\b(dib|dip|dcb|cessacao|rmi|valor|nb|numero do beneficio|protocolo|processo|prazo para (?:o )?recurso):\s*", r"\1 ", t)
     t = re.sub(r"\((b ?#)\)", r"\1", t)       # "Auxílio-doença (B31) concedido"
+    t = re.sub(r"[-_]{3,}(?:\s*historico:)?", ". ", t)
+    t = re.sub(r"^(?:protocolo|nb) #\s*[-–—.,:]\s*(?=\w)", "", t)
     partes = re.split(r"[.;,:()!]|\s[-–—]\s", t)
     return [o.strip() for o in partes if o.strip()] or [""]
 
@@ -90,7 +92,7 @@ _CIDADE = (r"(?:monte alto|matao|araraquara|jaboticabal|catanduva|ribeirao preto
 _LOCAL = rf"(?:(?:no|na|em|pelo|pela) (?:(?:aps|agencia)(?: do inss)?|inss|jef|justica federal|juiz[o]?|juizado)(?: (?:de|em) {_CIDADE})?|em {_CIDADE})"
 # o que pode vir depois do fato sem mudá-lo: número, visto da equipe e a próxima providência
 _RESTO = re.compile(
-    r"[a-z]|ok|ciente|(?:(?:em|no|o|dia|as|a|e|#) ?)*#|"
+    r"[a-z]|ok|sim|ciente|(?:(?:em|no|o|dia|as|a|e|#) ?)*#|"
     r"(?:numero |n[o.º°]? ?)?(?:do |de )?(?:processo|protocolo|nb|beneficio)(?: n[o.º°]?)? ?#|(?:cnis/beneficios)|"
     r"(?:comunicado|comprovante)(?: em anexo| anexado| no drive)?|em analise|"
     r"(?:ver|verificar|conferir|relembrar|lembrar|acompanhar|aguardar|retornar)(?: hiscre)?(?: (?:em|ate|dia|no dia) #)*|"
@@ -113,21 +115,24 @@ _MIUDO = (r"(?:a|o|e|as|os|de|do|da|dos|das|no|na|nos|em|ao|para|pra|com|por|pel
           r"novo|sobre|via|depois|apos|antes|partir|inicio|final|semana|mes|dias|hiscre|cliente|ele|ela|carta|concessao|"
           r"extrato|pagamentos?|recebimento|valor|resultado|relatorios?|medic[oa]s?|documentos?|documentacao|atestado|exames|"
           r"atendimento|telefone|whatsapp|mensagem|contato|drive|pasta|comunicado|comprovante|prorrogacao|renovacao|beneficio|"
-          r"prazo|honorarios|andamento|pericia|meu|inss|cnis|agenda|horario|favor|psiquiatra|ortopedista)")
+          r"prazo|honorarios|andamento|pericia|meu|inss|cnis|agenda|horario|favor|psiquiatra|ortopedista|procedimento|"
+          r"necessidade|proximo|metade|desde|se|disponivel|estiver|tiver|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|"
+          r"setembro|outubro|novembro|dezembro)")
 _VERBO = (r"(?:ver|verifi(?:car|ca|que|carmos)|confer(?:ir|e)|relembrar|lembrar|avis(?:ar|a|e)|inform(?:ar|a|e)|orientar|"
           r"solicit(?:ar|a|e)|pedir|pede|fazer|agend(?:ar|a|ei)|marcar|marca|aguard(?:ar|a|ando)|acompanhar|retornar|ligar|liga|"
           r"liguei para|entrar em contato|entra em contato|conversar|cobrar|calcular|baixar|baixei|salvei|anexei|avisei|informei|"
-          r"orientei|comuniquei|instrui|atendimento agendado)")
-_PROVIDENCIA = re.compile(rf"(?:(?:e|ja|mas|depois|apenas|por|favor|tambem|preciso|deixei|anotei|agendei|anotado|marcado|a|o|data|"
+          r"orientei|comuniquei|instrui|conseguir|prorrogar|atendimento agendado)")
+_PROVIDENCIA = re.compile(rf"(?:(?:e|ja|mas|se|estiver|tiver|disponivel|hiscre|pode|depois|apenas|por|favor|tambem|preciso|deixei|anotei|agendei|anotado|marcado|a|o|data|"
                           rf"de|do|dia|no|em|partir|ate|para|#) )*{_VERBO}(?: (?:{_VERBO}|{_MIUDO}))*")
-_AVISADO = re.compile(rf"(?:(?:o|a) )?(?:(?:cliente|ele|ela|[a-z]+(?= ja (?:foi )?avisad)) )?(?:ja )?(?:foi )?(?:(?:avisad|orientad|instruid|"
+_AVISADO = re.compile(rf"(?:(?:o|a) )?(?:(?:cliente|senhora?|dona|ele|ela|[a-z]+(?= ja (?:foi )?avisad)) )?(?:ja )?(?:foi )?(?:(?:avisad|orientad|instruid|"
                       rf"informad|comunicad)[oa]|ciente)(?: {_MIUDO})*")
-_PAPEL = re.compile(r"(?=.*\b(?:hiscre|carta|extrato)\b)(?:(?:o|a|e|ainda|nao|ha|tem|sem|falta|hiscre|carta|de|concessao|extrato|pagamento|"
+_PAPEL = re.compile(r"(?=.*\b(?:hiscre|carta|extrato)\b)(?:(?:o|a|e|mas|porem|nb|#|ainda|nao|ha|tem|sem|falta|hiscre|carta|de|concessao|extrato|pagamento|"
                     r"ja|esta|foi|disponivel|disponibilizado|disponibilizou|anexad[oa]|adicionad[oa]|em|anexo|no|drive)(?: |$))+|"
                     r"(?=.*\b(?:anexo|anexad[oa]s?|drive)\b)(?:(?:o|a|e|os|comunicado|comprovante|documentos|docs|processo|"
                     r"administrativo|ja|esta|foi|anexad[oa]s?|em|anexo|no|drive)(?: |$))+")
 _DADO = re.compile(r"(?:com )?(?:a )?(?:data (?:de|da) )?(?:cessacao|dcb|dib|dip)(?: (?:prevista|fixada|marcada|em|para|no|dia|de|e))* #|"
-                   r"(?:rmi|valor|renda mensal)(?: (?:de|e))? ?(?:r\$ ?)?#|r\$ ?#|dib(?: em)? # e dcb(?: em)? #|de # a #|ate(?: o)?(?: dia)? #")
+                   r"(?:rmi|valor|renda mensal)(?: (?:de|e))? ?(?:r\$ ?)?#|r\$ ?#|dib(?: em)? # e dcb(?: em)? #|de # a #|(?:(?:beneficio )?(?:concedid|mantid|prorrogad)[oa] )?ate(?: o)?(?: dia)? #|"
+                   r"previsao de pagamento(?: (?:em|dia|e|#|de|ate|[a-z]+(?=$)))+|(?:podera|pode) ser solicitado novo beneficio (?:em|a partir de) #")
 # depois da negativa, o recurso ou a ação é o passo seguinte, e não o desmentido
 _RECORRER = re.compile(r"(?:vamos )?(?:protocolar|interpor|ajuizar|entrar com|fazer|preparar) (?:o |a )?(?:recurso(?: administrativo| ordinario|"
                        r" especial| inominado| a junta)?|acao(?: judicial)?|ms|mandado de seguranca|(?:peticao )?inicial(?: no jef)?)|judicializar|"
@@ -238,7 +243,7 @@ REGRAS = [(tipo, desc, re.compile(padrao)) for tipo, desc, padrao in [
 _SO_NO_INSS = [
     ("Indeferimento do INSS", re.compile(rf"(?:foi )?indeferid[oa]{_QUANDO}(?: {_MOTIVO})?")),
     ("Benefício deferido pelo INSS", re.compile(r"(?:foi )?(?:deferid|concedid)[oa](?: ate(?: o dia)? #| de # (?:a|ate) #|" + _QUANDO + ")")),
-    ("Benefício deferido pelo INSS", re.compile(rf"{_BENEF} (?:foi )?implantad[oa]{_QUANDO}")),
+    ("Benefício deferido pelo INSS", re.compile(rf"{_BENEF} (?:foi )?implantad[oa](?: com (?:dcb|cessacao)(?: em| para)? #|{_QUANDO})")),
     ("Pedido protocolado no INSS", re.compile(rf"(?:pedido|requerimento) protocolad[oa]{_QUANDO}|"
                                               rf"(?:protocolei|protocolad[oa]) o (?:pedido|requerimento){_QUANDO}")),
 ]
@@ -685,6 +690,22 @@ def montar_processo_safe(item):
     }
 
 
+def _porque_sai(tipo, data, corpo, lista, vp):
+    """A conferência diz por que o marco publicado não volta, sem expor a nota (o log é público)."""
+    notas = [anotacao(t) for d, t in split_blocks(corpo) if d.isoformat() == data]
+    if not notas:
+        return "sem nota do dia no CRM"
+    if any(t == tipo for _, t in vp):
+        return "mantido com outra data"
+    if any(_fato(n, lista)[0] == tipo for n in notas):
+        return "data antiga ou nota posterior o retira"
+    if any(_fato(n, "🌻 INSS")[0] == tipo for n in notas):
+        return "a nota não diz que foi o INSS"
+    if any(padrao.fullmatch(_oracoes(n)[0]) for n in notas for t, _, padrao in REGRAS if t == tipo):
+        return "outra oração da nota é desconhecida"
+    return "a nota não abre pelo fato"
+
+
 def main():
     meta = json.loads((DATA_DIR / "_meta.json").read_text(encoding="utf-8"))
     salt, iters = meta["salt"], meta["iter"]
@@ -760,8 +781,7 @@ def main():
             dif["linha do tempo com marco a mais"] += bool(vp - va)
             dif["linha do tempo com marco a menos"] += bool(va - vp)
             dif["linha do tempo que fica vazia"] += bool(va and not vp)
-            datas = {d.isoformat() for d, _ in split_blocks(por_lista[p["lista"]]["body"])}
-            perdidos.update((tipo, "com nota no CRM" if data in datas else "sem nota do dia no CRM") for data, tipo in va - vp)
+            perdidos.update((tipo, p["lista"], _porque_sai(tipo, data, por_lista[p["lista"]]["body"], p["lista"], vp)) for data, tipo in va - vp)
         dif["processo que sai da ficha"] += len(set(antes) - {p.get("lista") for p in processos})
 
         ficha = {
@@ -797,8 +817,8 @@ def main():
     print(f"processo automático sem andamento reconhecido: {usadas['sem andamento']}")
     for rotulo, n in tipos.most_common():
         print(f"   andamento {rotulo}: {n}")
-    for (rotulo, motivo), n in perdidos.most_common():
-        print(f"   sai {rotulo} ({motivo}): {n}")
+    for (rotulo, lista, motivo), n in perdidos.most_common():
+        print(f"   sai {rotulo} | {lista} | {motivo}: {n}")
     print(f"Fichas ilegiveis (NAO regravadas): {len(ilegiveis)}")
     for erro in ilegiveis:
         print(f"   - {erro}")

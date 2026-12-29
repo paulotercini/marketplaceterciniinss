@@ -892,3 +892,51 @@ def test_antes_da_inicial_a_decisao_e_do_inss_salvo_juizo_anterior():
             f"20.12.2026: Petição inicial protocolada\n01.11.2026: {decisao}\n01.10.2026: {antes}", J)]
     assert "Indeferimento do INSS" in tipos("Indeferido. Fazer inicial no JEF", "Ok")
     assert "Benefício deferido pelo INSS" not in tipos("Benefício concedido", "Perícia judicial realizada")
+
+
+# formas colhidas das anotações do CRM, com data e número trocados
+@pytest.mark.parametrize("nota", [
+    "Beneficio concedido. verificar hiscre desde novembro de 2026.",
+    "Beneficio concedido de 01/12/2026 a 10/03/2027. verificar hiscre.",
+    "Beneficio concedido, previsao de pagamento dia 10/01/2027 e 11/02/2027 de maio (docs em anexo). sim, ja comuniquei o cliente",
+    "Beneficio concedido - rmi r$1.518,00. hiscre nao esta disponivel. (P): ok, verificar o hiscre e agendar atendimento.",
+    "Beneficio concedido! (P): concedido ate 10/03/2027.",
+    "Beneficio concedido por analise documental ate 10/03/2027. podera ser solicitado novo beneficio em 10/04/2027.",
+    "Beneficio concedido. verificar hiscre e agendar atendimento.",
+    "Beneficio concedido ate 10/03/2027. fazer prorrogacao no dia 25/02/2027 e tambem verificar o hiscre.",
+    "Beneficio concedido ate 10/03/2027. (P): ok, avisa ela sobre a concessao e da necessidade de conseguir novo relatorio medico proximo a metade do mes de julho.",
+    "Beneficio foi concedido.",
+    "Protocolo 123456 - beneficio deferido - mantido ate 10/03/2027. senhor ja foi informado.",
+    "Beneficio implantado. verificar hiscre.",
+    "Beneficio concedido, hiscre anexado nb:123456789",
+    "Concedido, porem nao ha hiscre disponivel. (P): beneficio concedido ate 10/03/2027.",
+    "Beneficio foi implantado. verificar hiscre. Ingrid, agenda atendimento.",
+    "Beneficio concedido, mas falta carta de concessao e hiscre. verificar em 10/01/2027.",
+    "Beneficio concedido. verificar.",
+    "Beneficio concedido - data de cessacao: 10/03/2027. ela ja foi informada. (P): ok, verificar se disponibilizou o hiscre.",
+    "Beneficio concedido ate 10/03/2027. agendei a data de 20/02/2027 para verificarmos o procedimento para prorrogacao.",
+    "Beneficio concedido ate 10/03/2027. solicitar prorrogacao a partir do dia 20/02/2027. verificar hiscre e avisar o cliente da concessao.",
+    "Aposentadoria concedida. verificar hiscre.",
+    "Beneficio concedido. verificar o hiscre. se ja tiver disponivel o hiscre pode agendar atendimento.",
+    "Beneficio implantado. baixar o hiscre e a carta de concessao em 10/01/2027.",
+    "Beneficio concedido. valor r$ 1.518,00. preciso conferir.",
+    "Beneficio concedido. verificar hiscre em 10/01/2027.",
+    "Beneficio implantado - hiscre e carta de concessao em anexo. --------------------------- historico: ---------------------------",
+    "Beneficio concedido - extrato de pagamento disponivel ____________________________________________________",
+    "Aposentadoria concedida (carta de concessao em anexo). hiscre ainda nao disponivel. (P): ok",
+    "Beneficio concedido, numero do beneficio: 123456789 (P): ok. data de cessacao em 10/03/2027.",
+    "Beneficio concedido ate 10/03/2027.",
+])
+def test_formas_das_anotacoes_do_crm(nota):
+    assert [e["tipo"] for e in build_timeline(f"28.12.2026: {nota}", I)] == ["Benefício deferido pelo INSS"]
+
+
+def test_a_conferencia_diz_por_que_o_marco_sai():
+    from build_portal_listas import _porque_sai
+
+    def motivo(nota, lista=I, dia="2026-12-28"):
+        return _porque_sai("Benefício deferido pelo INSS", dia, f"28.12.2026: {nota}", lista, set())
+    assert motivo("Benefício concedido", J) == "a nota não diz que foi o INSS"
+    assert motivo("Benefício concedido. Era engano") == "outra oração da nota é desconhecida"
+    assert motivo("Verificar se o benefício foi concedido") == "a nota não abre pelo fato"
+    assert motivo("Benefício concedido", dia="2026-12-01") == "sem nota do dia no CRM"
