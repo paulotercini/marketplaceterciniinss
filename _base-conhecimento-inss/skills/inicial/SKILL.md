@@ -173,7 +173,7 @@ Extensão de referência da petição inicial, 7 páginas, com jurisprudência t
 
 ## Alerta do juízo de Catanduva
 
-Antes de redigir ação de Catanduva, abrir a `alerta-juizo-catanduva`, conferir cada assunto do caso e comunicar ao titular o requisito em aberto, a começar pelo LTCAT quando o PPP for omisso. A redação prossegue, com o item registrado na lista do que falta, e o titular decide se ajuíza.
+Antes de redigir ação de Catanduva, abrir a `alerta-juizo-catanduva`, conferir cada assunto do caso e comunicar ao titular o requisito em aberto, a começar pelo LTCAT quando o PPP for omisso. A redação prossegue, com o item registrado na lista do que falta, e o titular decide se ajuíza. Os alertas se gravam no mapa, sob o título ALERTA DE CATANDUVA, sem o qual o `md2docx.js` não gera o .docx.
 
 ## MCPs da casa
 

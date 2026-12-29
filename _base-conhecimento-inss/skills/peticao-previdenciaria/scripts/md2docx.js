@@ -27,6 +27,7 @@
    com AUDITORIA DA LEITURA: APROVADA (0-C) e AUDITORIA FINAL: APROVADA (3-B), esta com o sha256 do peca.md auditado.
    Onda 223: exige peca.dossie.md com os blocos de references/DOSSIE-DO-CASO.md (etapa 0-C).
    Onda 224: um dos blocos é CORREÇÕES DO TITULAR (references/CORRECOES-DO-TITULAR.md).
+   Onda 234: peça endereçada a Catanduva exige no mapa o bloco ALERTA DE CATANDUVA (skill alerta-juizo-catanduva).
 */
 const fs=require('fs');
 const {Document,Packer,Paragraph,TextRun,ImageRun,Table,TableRow,TableCell,AlignmentType,WidthType,BorderStyle,ShadingType,Header,Footer,VerticalAlign,PageBreak}=require('docx');
@@ -102,7 +103,10 @@ if(!rest.includes('--sem-cadeia')){
   if(!/PONTOS CONTROVERTIDOS/.test(ct)) falta.push('o mapa da controvérsia em '+contFile+', com o bloco PONTOS CONTROVERTIDOS (skill peca-fato-controvertido)');
   if(!/^\W*CONVENCIMENTO\b/m.test(ct)) falta.push('o bloco CONVENCIMENTO em '+contFile+', da skill convencimento-juridico (uma linha "Aplicação direta" basta no ponto que se resolve por conta ou por tese vinculante)');
   if(!/ADERÊNCIA À CONTROVÉRSIA/.test(c)) falta.push('o bloco ADERÊNCIA À CONTROVÉRSIA, do agente revisor-cadeia-do-pedido');
-  if(/^@endereco:.*Catanduva/im.test(md)&&!/LINGUAGEM DO JUÍZO/.test(c)) falta.push('o bloco LINGUAGEM DO JUÍZO, do agente juiz-catanduva');
+  const catanduva=/^@endereco:.*Catanduva/im.test(md);
+  if(catanduva&&!/LINGUAGEM DO JUÍZO/.test(c)) falta.push('o bloco LINGUAGEM DO JUÍZO, do agente juiz-catanduva');
+  // Onda 234: o alerta era instrução em prosa; a trava exige que tenha sido feito, e não que o requisito esteja atendido.
+  if(catanduva&&!/^\W*ALERTA DE CATANDUVA\b[\s\S]*?(Alerta de Catanduva:|Catanduva: requisito|sem registro no levantamento)/m.test(ct)) falta.push('o bloco ALERTA DE CATANDUVA em '+contFile+', com um alerta por assunto do caso na forma da skill alerta-juizo-catanduva ("Alerta de Catanduva: [assunto]" ou "Catanduva: requisito de [assunto] atendido por [documento]")');
   // Onda 220: a revisão e o ajuste do tamanho ficavam para depois do .docx e não eram feitos sem novo pedido.
   const revFile=inFile.replace(/\.md$/i,'')+'.revisao.md';
   const rv=fs.existsSync(revFile)?fs.readFileSync(revFile,'utf8'):'';
