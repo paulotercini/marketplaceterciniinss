@@ -1555,3 +1555,30 @@ console.log("F1202 ok");
   assert.ok(!/gte\.\$\{ini\}/.test(readFileSync(new URL("../../zap_plantao/index.ts", import.meta.url), "utf8")));
   console.log("F1554 ok");
 }
+
+// F1565 · análise do mês de 29/11 a 29/12/2026
+{
+  const m = await import("../../zap_plantao/index.ts");
+  const s = (texto, momento = "2026-12-29T13:00:00Z") => ({ direcao: "saida", por_bot: true, tipo: "texto", texto, momento });
+  const e = (texto, tipo = "texto", momento = "2026-12-29T13:05:00Z") => ({ direcao: "entrada", tipo, texto, momento });
+  const b = m.cortesiaDoBloco, aviso = s("Seu atendimento está confirmado.");
+  for (const t of ["Ok", "Certo", "👍", "Combinado"]) assert.equal(b([aviso, e(t)]), "calar", t);
+  assert.equal(b([aviso, e("Ok, obrigada")]), "fim");
+  assert.equal(b([aviso, e("Deus abençoe")]), "fim");
+  assert.equal(b([s("Pode ser às 9h?"), e("Ok")]), null, "aceite de pergunta vai à IA");
+  assert.equal(b([s("Pode ser às 9h?\n\nAtenção ao golpe."), e("Ok")]), null, "aviso depois da pergunta");
+  assert.equal(m.emLinhas("Compreendemos a dificuldade, mas o prazo é do INSS."), "Compreendemos a dificuldade, mas o prazo é do INSS.");
+  assert.equal(m.emLinhas("Compreendi, Maria. Vou verificar."), "Vou verificar.");
+  const rec = s("Documento recebido, obrigada."), d = m.documentoSeguido;
+  assert.equal(d([rec, e("exame.pdf", "documento"), e(null, "imagem")]), true);
+  assert.equal(d([rec, e("exame.pdf", "documento", "2026-12-29T14:00:00Z")]), false, "mais de 30 minutos");
+  assert.equal(d([rec, e("exame.pdf", "documento"), e("Serve esse?")]), false);
+  assert.equal(d([s("Recebi sua mensagem. Retornarei em breve."), e(null, "imagem")]), false, "aviso de ausência");
+  assert.equal(d([s("Envie o exame, por favor."), e("exame.pdf", "documento")]), false, "primeiro documento");
+  const p = "Claro, podemos remarcar. Vamos verificar os horários do Dr. Paulo e já lhe enviamos as opções.";
+  assert.equal(m.semEspera("conversa", { resposta: p }).acao, "equipe");
+  assert.equal(m.semEspera("conversa", { resposta: "Tenho os horários de 9h e 14h. Qual prefere?" }).acao, "conversa");
+  assert.ok(m.contexto({ mensagens: [], agora: "29/12/2026" }).includes("Regras que prevalecem"));
+  assert.match(m.transcricao([e("Bom dia", "documento")]), /\[documento enviado\] Bom dia/);
+  console.log("F1565 ok");
+}
