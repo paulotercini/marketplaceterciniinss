@@ -14,9 +14,10 @@ function abrirGeradorDoc(cliId, chave){
   _gd = {cliId, chave: DOCS_ESCRITORIO[chave] ? chave : DOCS_FORMACAO[0], editado:{}};
   caixa(`<div class="gd" role="dialog" aria-labelledby="gd-t">
     <h3 id="gd-t">Documentos de ${esc(c.nome||"")}</h3>
-    <div class="gd-abas" role="tablist">${[...DOCS_FORMACAO, "ata", ...DOCS_PPP].map(ch=>`<button type="button" role="tab" class="gd-aba" data-gd-aba="${ch}">${esc(DOCS_ESCRITORIO[ch].rot)}</button>`).join("")}</div>
+    <div class="gd-abas" role="tablist">${[...DOCS_FORMACAO, "ata", "guia", ...DOCS_PPP].map(ch=>`<button type="button" role="tab" class="gd-aba" data-gd-aba="${ch}">${esc(DOCS_ESCRITORIO[ch].rot)}</button>`).join("")}</div>
     <div class="gd-corpo"><div class="gd-campos" id="gd-campos"></div>
       <div class="gd-folha"><p class="gd-ed" id="gd-ed" hidden>A folha tem edição manual. <button type="button" class="btn-mini" onclick="gdRefazer(true)">Refazer</button> aplica o cadastro e descarta a edição.</p>
+        <p class="meio-sub" id="gd-guia" hidden></p>
         <iframe id="gd-if" title="Prévia do documento" sandbox="allow-same-origin" srcdoc=""></iframe></div></div>
     <div class="gd-bts"><span class="gd-mais"><button type="button" class="btn-mini" onclick="baixarTodosFormacao('${c.id}')" title="Imprimir todos os documentos">Todos</button>
       ${modelosFormacao().map(m=>`<button type="button" class="btn-mini" onclick="gerarDocumento('${m.id}','${c.id}')" title="Modelo incluído">${esc(m.titulo)}</button>`).join("")}
@@ -33,7 +34,7 @@ function gdCampos(c){
   const v = civilDe(c), falta = gdFalta(c), ks = D.casosDoCliente.get(c.id)||[], esp = especieDoContrato(c, ks);
   const inp = (campo, rot, val, o="") => `<label class="gd-c${!val && CAD_PRECISA.includes(campo==="logradouro" ? "endereco" : campo) ? " gd-falta" : ""}"><span>${rot}</span><input data-gd="${campo}" value="${esc(val||"")}" ${o}></label>`;
   const ec = CAD_CAMPOS.estado_civil;
-  const contrato = ["contrato","termo"].includes(_gd.chave) ? `<p class="gd-esp">Espécie: <b>${esc(esp||"a definir")}</b> <span class="meio-sub">(vem do caso)</span></p>` : "";
+  const contrato = ["contrato","termo","guia"].includes(_gd.chave) ? `<p class="gd-esp">Espécie: <b>${esc(esp||"a definir")}</b> <span class="meio-sub">(vem do caso)</span></p>` : "";
   const fase = _gd.chave==="contrato" && variantePorEspecie(esp)==="incapacidade" ? `<label class="gd-c gd-larga"><span>Fase do contrato</span><select data-gd="contrato_fase">
       <option value="">INSS, recurso administrativo e judicial</option><option value="inss"${(c.campos||{}).contrato_fase==="inss"?" selected":""}>Só a fase do INSS (B31)</option></select></label>` : "";
   const ajuste = _gd.chave==="contrato" ? `<label class="gd-c gd-larga"><span>Ajuste de honorários (disposição expressa em contrário)</span>
@@ -41,10 +42,11 @@ function gdCampos(c){
   const decl = (c.campos||{}).declarante || {};
   const terceiro = _gd.chave==="endereco" ? `<p class="gd-esp">Declarante: quem assina a declaração</p>
       <div class="gd-par">${inp("decl_nome","Nome do declarante",decl.nome)}${inp("decl_cpf","CPF do declarante",decl.cpf ? fmtCpf(decl.cpf) : "", 'inputmode="numeric"')}</div>` : "";
+  const via = _gd.chave==="guia" ? `<label class="gd-c gd-larga"><span>Caminho mostrado no guia</span><select data-gd="guia_via">${Object.entries(GUIA_VIAS).map(([k,r])=>`<option value="${k}"${guiaVia(c, esp)===k?" selected":""}>${r}</option>`).join("")}</select></label>` : "";
   const outros = _gd.chave==="termo" ? `<label class="gd-c gd-larga"><span>Outros serviços (sai marcado com X)</span>
       <input data-gd="termo_outros" value="${esc((c.campos||{}).termo_outros||"")}"></label>` : "";
   return `<p class="gd-faltam ${falta.length ? "ruim" : "bom"}">${falta.length ? `Faltam: ${esc(falta.join(", "))}` : "Cadastro completo"}</p>
-    ${contrato}${DOCS_PPP.includes(_gd.chave) ? pppCampos(c, _gd.chave) + `<p class="gd-esp">Cliente</p>` : ""}
+    ${contrato}${via}${DOCS_PPP.includes(_gd.chave) ? pppCampos(c, _gd.chave) + `<p class="gd-esp">Cliente</p>` : ""}
     ${inp("nome","Nome completo",c.nome)}
     <div class="gd-par">${inp("cpf","CPF",c.cpf ? fmtCpf(c.cpf) : "", 'inputmode="numeric"')}${inp("dn","Nascimento",dnIso(c.dn)||"", 'type="date"')}</div>
     <div class="gd-par"><label class="gd-c${!v.estado_civil ? " gd-falta" : ""}"><span>Estado civil</span><select data-gd="estado_civil"><option value="">—</option>
@@ -71,6 +73,10 @@ function gdRefazer(descartar){
   box.querySelectorAll("[data-gd]").forEach(el=>el.onchange=()=>gdGravar(el.dataset.gd, el));
   const ed = _gd.editado[_gd.chave];
   document.getElementById("gd-ed").hidden = !ed;
+  // nas abas de procuração, o Guia do Cliente fica a um clique; já gerado, a linha diz quando
+  const guia = (D.anexos||[]).find(a=>a.cliente_id===c.id && a.origem==="gerado" && /Guia do Cliente/.test(a.nome||"")), lg = document.getElementById("gd-guia");
+  lg.hidden = !["proc_judicial","proc_adm"].includes(_gd.chave);
+  lg.innerHTML = `Guia do Cliente ${guia ? `gerado${guia.criado_em ? ` em ${esc(fmt(dataSP(guia.criado_em)))}` : ""}` : "ainda não gerado"}. <button type="button" class="btn-mini" onclick="gdEnviarGuia()" title="Conferir o destinatário e enviar o Guia do Cliente pelo WhatsApp">Enviar</button>`;
   const ifr = document.getElementById("gd-if"), d = corpoDoDoc(_gd.chave, c, especieDoContrato(c, D.casosDoCliente.get(c.id)||[]), true);
   ifr.onload = () => {
     const doc = ifr.contentDocument, sec = doc && doc.querySelector("section"); if(!sec) return;
@@ -90,6 +96,7 @@ async function gdGravar(campo, el){
   if(campo.startsWith("ppp_")) return pppGravar(campo, el);
   if(["cep","logradouro","numero","complemento","bairro","cidade","uf"].includes(campo)) return gdEndereco();
   let v = (el.value||"").trim();
+  if(campo==="guia_via"){ _gd.via = v; return gdRefazer(true); }   // muda apenas a folha, sem gravar no cadastro
   if(campo==="ajuste"){
     const esp = especieDoContrato(c, D.casosDoCliente.get(c.id)||[]), aj = {...(((c.campos||{}).honor_ajuste)||{})}, antes = {...aj};
     aj[variantePorEspecie(esp)] = v;
@@ -150,7 +157,7 @@ async function gdSaida(modo){
   const c = D.cliPorId.get(_gd.cliId); if(!c) return;
   gdLerFolha();
   const d = corpoDoDoc(_gd.chave, c, especieDoContrato(c, D.casosDoCliente.get(c.id)||[]));
-  const ed = _gd.editado[_gd.chave], falta = faltaParaDocs(c);
+  const ed = _gd.editado[_gd.chave], falta = _gd.chave==="guia" ? [] : faltaParaDocs(c);   // o guia não usa a qualificação
   // F1505 · a carta e a procuração do PPP não saem com lacuna: a lista do que falta vem antes
   const fp = DOCS_PPP.includes(_gd.chave) ? pppFalta(c, _gd.chave) : [];
   if(fp.length) return aviso(`Antes de gerar, preencha: ${fp.join(", ")}`);
@@ -162,3 +169,4 @@ async function gdSaida(modo){
   if(modo==="guardar") aviso(`${d.rot} guardado em Documentos`, false);
   if(modo==="zap") docAoZap(an.id);
 }
+function gdEnviarGuia(){ gdLerFolha(); _gd.chave = "guia"; gdRefazer(); return gdSaida("zap"); }
