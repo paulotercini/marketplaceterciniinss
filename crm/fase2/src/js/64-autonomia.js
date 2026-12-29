@@ -179,6 +179,7 @@ async function editarNaLista(tab, id){
     + edCampo("Observação","obs",e.obs), "Gravar");
   if(!v) return;
   const tel = v.tel.replace(/\D/g,""); if(tel.length<10 && (tel || e.telefone)) return aviso("Informe o telefone com o DDD.");
+  if(esp && !nomeCompleto(v.nome)) return aviso("Informe o nome completo.");
   if(esp && !(v.profs && v.dias && v.periodos)) return aviso("Escolha ao menos um profissional, um dia e um período.");
   await edGravar(tab, e, {nome:v.nome, telefone:tel||null, obs:v.obs||null, ...(esp ? {profs:v.profs.split(","), dias:v.dias.split(",").map(Number), periodos:v.periodos.split(","), ate:v.ate||null} : {})}, `${v.nome}: dados alterados`, ()=>repintaListas(tab));
 }

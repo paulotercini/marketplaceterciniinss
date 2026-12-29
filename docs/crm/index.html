@@ -8961,7 +8961,7 @@ button.an-cnt{border:0;cursor:pointer;font-family:inherit}
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.57</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.58</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -69083,7 +69083,7 @@ function incluirEspera(op={}){
   document.getElementById("esp-salvar").onclick = async ()=>{
     const v = id => document.getElementById(id).value.trim(), nome = v("esp-nome").replace(/\s+/g," "), tel = v("esp-tel").replace(/\D/g,"");
     const lis = a => [...document.querySelectorAll(`[data-esp${a}]:checked`)].map(i=>i.dataset["esp"+a]);
-    if(nome.length<3) return aviso("Informe o nome.");
+    if(!nomeCompleto(nome)) return aviso("Informe o nome completo. A agenda não aceita agendamento apenas com o primeiro nome.");
     if(tel.length<10) return aviso("Informe o telefone com o DDD, para a oferta pelo WhatsApp.");
     const pr = lis("prof"), dias = lis("dia").map(Number), per = lis("per");
     if(!pr.length || !dias.length || !per.length) return aviso("Escolha ao menos um profissional, um dia e um período.");
@@ -69116,8 +69116,11 @@ function reenviarOferta(id){
   if(!ofertavel(o.data, o)) return aviso("Este horário já passou ou começa em menos de 2 horas. Clique em Recusou para devolver a pessoa à lista.");
   return enviarOferta(e, {eventoId:o.eventoId, inicio:o.inicio, profissional:o.prof}, o.data, o.tipo);
 }
+// F1563 · a agenda recusa nome sem sobrenome (Code.gs, agendar_): sem ele, o aceite da oferta não vira atendimento
+const nomeCompleto = n => { const x = String(n||"").trim(); return x.length>=5 && /\s/.test(x); };
 // F1562 · o clique envia: o banco grava a oferta e a mensagem juntas, e a assistente trata a resposta
 async function enviarOferta(e, s, data, tipo){
+  if(!nomeCompleto(e.nome)) return aviso(`Complete o nome de ${e.nome} em Editar antes de oferecer o horário. A agenda não aceita apenas o primeiro nome.`);
   if(agq.ofertando) return; agq.ofertando = true;
   const amanha = new Date(Date.now()+864e5).toLocaleDateString("sv"), prof = profDaVaga(s);
   const ate = new Date(Date.now() + (data<=amanha ? 15 : 30)*60000);
@@ -74643,6 +74646,7 @@ async function editarNaLista(tab, id){
     + edCampo("Observação","obs",e.obs), "Gravar");
   if(!v) return;
   const tel = v.tel.replace(/\D/g,""); if(tel.length<10 && (tel || e.telefone)) return aviso("Informe o telefone com o DDD.");
+  if(esp && !nomeCompleto(v.nome)) return aviso("Informe o nome completo.");
   if(esp && !(v.profs && v.dias && v.periodos)) return aviso("Escolha ao menos um profissional, um dia e um período.");
   await edGravar(tab, e, {nome:v.nome, telefone:tel||null, obs:v.obs||null, ...(esp ? {profs:v.profs.split(","), dias:v.dias.split(",").map(Number), periodos:v.periodos.split(","), ate:v.ate||null} : {})}, `${v.nome}: dados alterados`, ()=>repintaListas(tab));
 }
