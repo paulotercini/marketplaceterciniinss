@@ -38,6 +38,9 @@ DE OFÍCIO
 
 FICOU DE FORA
 [documento, fato ou argumento lido e não usado, com a razão em poucas palavras]
+
+ALERTA DE CATANDUVA
+[apenas em peça endereçada a Catanduva: um alerta por assunto do caso, na forma da skill alerta-juizo-catanduva]
 ```
 
 O bloco FICOU DE FORA dá segurança para retirar. O que está ali foi lido e avaliado, não precisa entrar na peça para provar que foi visto, e o titular decide se algo volta.
