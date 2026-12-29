@@ -50,7 +50,8 @@ export function transcricao(msgs: Msg[]) {
     const quem = m.direcao === "entrada" ? "Cliente" : m.por_bot ? "Assistente virtual" : "Escritório";
     // F819 · o áudio com texto vem transcrito: a IA dizia que não tinha ouvido
     // F1203 · áudio que chega antes da transcrição: a IA dizia que não tinha ouvido (10.12.2026)
-    const corpo = m.texto ? (m.tipo === "audio" ? "[áudio transcrito] " : "") + mascarar(m.texto).slice(0, 600)
+    // F1565 · documento com legenda ("Bom dia") chegava como texto comum, e a IA não sabia que havia arquivo
+    const corpo = m.texto ? (m.tipo === "audio" ? "[áudio transcrito] " : m.tipo === "documento" || m.tipo === "imagem" && !/^\s*\[/.test(m.texto) ? `[${m.tipo} enviado] ` : "") + mascarar(m.texto).slice(0, 600)
       : m.tipo === "audio" ? "[áudio ainda sem transcrição]" : `[${m.tipo}]`;
     const enc = m.encaminhada ? (m.encaminhada >= 4 ? "[encaminhada com frequência] " : "[encaminhada] ") : "";
     return `${hora(m.momento)} ${quem}: ${enc}${corpo}`;
@@ -120,8 +121,11 @@ export function semPromessaSolta(acao: string, r: Record<string, any>, x: { parc
 // F1283 · "Um momento, estou consultando o horário e já respondo" sem resposta depois (14.12.2026): o turno fecha na
 // decisão e a consulta que faltava se perde. A espera vira "equipe", que avisa quem atende (e o F893 decide o texto)
 export const RX_ESPERA = /\bum (?:momento|instante)\b|\bestou (?:consultando|verificando|conferindo)\b|\bj[aá] (?:respondo|retorno|volto)\b/i;
+// F1565 · "Vamos verificar os horários e já lhe enviamos as opções": as opções nunca saíam (análise de 29.12.2026)
+const RX_VER_HORARIO = /\b(?:vou|vamos|estou|estamos|irei|iremos)\s+(?:verific|consult|confer|busc)\w*[^.?!\n]{0,40}\b(?:hor[aá]rios?|agenda|vagas?|datas? dispon[ií]ve)/i;
+export const prometeHorario = (t: unknown) => RX_ESPERA.test(String(t || "")) || RX_VER_HORARIO.test(String(t || ""));
 export const semEspera = (acao: string, r: Record<string, any>) =>
-  ["responder", "conversa"].includes(acao) && RX_ESPERA.test(String(r?.resposta || "")) ? { acao: "equipe", r } : { acao, r };
+  ["responder", "conversa"].includes(acao) && prometeHorario(r?.resposta) ? { acao: "equipe", r } : { acao, r };
 // o que vai a zap_aguarda_indicar: sem pendência do modelo, o assunto (motivo) vira a pergunta, tipo "outro"
 export function pendenciaDe(r: Record<string, any> | null | undefined) {
   const p = r?.pendencia && typeof r.pendencia === "object" ? r.pendencia : {};
@@ -612,7 +616,8 @@ export function emLinhas(txt: string, antes: string[] = []) {
   if (antes.length && /\n\n/.test(t)) t = t.replace(/^(?:olá|oi|bom dia|boa tarde|boa noite)\b[^\n]*\n\n/i, "");
   // F627 · "Compreendi" não se usa (decisão do Paulo de 16.11.2026)
   // "Compreendi, Maria." sai inteira: tirar só a palavra deixava "Maria." solto (teste das 105 conversas)
-  t = t.replace(/\bCompreend(?:i|emos|o)(?:,\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+(?:\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+)?(?=[.!]))?[.,!]?\s*/g, () => "");
+  // F1565 · só a que está sozinha na frase: "Compreendemos a dificuldade, mas" virava "A dificuldade, mas"
+  t = t.replace(/\bCompreend(?:i|emos|o)(?=\s*(?:[.!,]|$))(?:,\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+(?:\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+)?(?=[.!]))?[.,!]?\s*/g, () => "");
   // o fecho "Qualquer dúvida, estamos à disposição." também uma vez só (teste das 105 conversas, 08.11.2026)
   const RX_FECHO = /\s*Qualquer d[uú]vida,? (?:estamos|ficamos|seguimos|fico|sigo) à disposição[.!]?/gi;
   let fechou = /Qualquer d[uú]vida,? (?:estamos|ficamos|seguimos|fico|sigo) à disposição/i.test(ja);
@@ -822,6 +827,18 @@ export function retomada(msgs: Msg[] = []) {
 const primeiro = (s?: string | null) => String(s || "").trim().split(/\s+/)[0].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 // F1021 · vai em todo turno, porque o texto do agente no Console só muda pelo ligar
 const PRAZO_F1021 = "Prazo de resposta do advogado ou da equipe: nunca prometa \"ainda hoje\", \"hoje\", \"amanhã\" nem outro prazo; diga que foi comunicado e responderá com a maior brevidade possível.\n";
+// F1565 · análise das 309 respostas de 29/11 a 29/12/2026: as causas de erro mais frequentes, também em todo turno
+const REGRAS_F1565 = `Regras que prevalecem sobre as demais:\n` +
+  `- Quem é cliente do escritório ou já conversou com ele não recebe boas-vindas, agradecimento pelo contato, apresentação nem a lista de assuntos. Se só cumprimentou, responda o cumprimento do horário e "Em que posso ajudar?"; se disse o que quer, vá direto ao assunto.\n` +
+  `- Horário, vaga ou agendamento: consulte o Agendador neste turno e responda já com as opções. Nunca diga que vai verificar os horários e enviar depois.\n` +
+  `- "Quando posso falar com o Dr. ...?" ou "ele estará no escritório tal dia?" é pedido de atendimento: consulte o Agendador e ofereça as opções dele.\n` +
+  `- Só cancele atendimento se a pessoa disser claramente que não virá ou pedir o cancelamento. Se ela relata um problema ou uma dúvida, pergunte se deseja manter o horário ou marcar outro dia.\n` +
+  `- Perícia ou atendimento que a pessoa disse já ter feito está no passado: não deseje boa perícia nem lembre documentos.\n` +
+  `- Pedido para amigo, parente ou conhecido que não é cliente e mora em outra cidade: não agende nem peça dados; diga que a mensagem será repassada ao Dr. Paulo, que entrará em contato, com acao "equipe" e advogado Dr. Paulo.\n` +
+  `- Mensagem só com número, nome, foto ou documento sem explicação: pergunte, em uma frase, do que se trata, sem lista de assuntos. Pedido de doação ou ajuda pessoal: uma resposta cordial, e nada se a pessoa insistir.\n` +
+  `- Documento que a pessoa acaba de enviar: confirme o recebimento; não peça de novo o que ela enviou nem pergunte se já o tem.\n` +
+  `- Como criar ou recuperar a senha gov.br: pelo aplicativo gov.br, em "Esqueci minha senha", com o reconhecimento facial ou pelo banco. Não peça a senha pela conversa.\n` +
+  `- Se a pessoa avisa que já resolveu, agradeça o aviso em uma frase, sem perguntar mais nada.\n`;
 export function contexto(x: Contexto) {
   // F689 · advogado em férias: a IA não o nomeia como quem vai responder nem oferece as datas dele (Paulo, 23.11.2026)
   const ferias = (x.ferias || []).map((f) => `${f.nome} está ausente do WhatsApp até ${f.ate}: não diga que vai encaminhar a ele nem que ele vai responder ` +
@@ -847,7 +864,7 @@ export function contexto(x: Contexto) {
   // F1018 · a foto ilegível é pedida de novo pela própria IA, sem encaminhar à equipe
   const ileg = x.imagemIlegivel ? `Uma foto de documento enviada pelo cliente há pouco está ilegível. Responda o restante do pedido normalmente ` +
     `(se ele escolheu um horário oferecido, agende) e, na mesma resposta, peça uma nova fotografia do documento, nítida, com boa luz e o documento inteiro.\n` : "";
-  return ferias + marcado + ileg + PRAZO_F1021 + `Nome de tratamento de quem escreve: ${trato || "nenhum; escreva sem nome"}.\n` + `Agora: ${x.agora} (horário de Brasília). ${x.horario ? "O escritório está no horário de atendimento." : "O escritório está fora do horário de atendimento."}\n` +
+  return ferias + marcado + ileg + PRAZO_F1021 + REGRAS_F1565 + `Nome de tratamento de quem escreve: ${trato || "nenhum; escreva sem nome"}.\n` + `Agora: ${x.agora} (horário de Brasília). ${x.horario ? "O escritório está no horário de atendimento." : "O escritório está fora do horário de atendimento."}\n` +
     `Modo: ${x.interativa ? "conversa na hora (ninguém da equipe está na conversa)" : "plantão (a equipe está na conversa e ainda não respondeu)"}.\n` +
     `Advogados: ${advs}. As estagiárias (Ingrid, Meissa) também respondem, mas quem é avisado é o advogado.\n` +
     `Advogado indicado para esta conversa: ${x.advogado || "a equipe"}.\n${ficha}\n` +
@@ -1498,6 +1515,14 @@ export const semPedido = (msgs: Msg[] = []) => {
   return r.length > 0 && r.some(alheia) && r.every((m) => alheia(m) || solto(m) || automatica(m))
     || r.length > 0 && r.every(automatica);
 };
+// F1565 · documento após documento: o recebimento já foi dado há pouco e não se repete a cada arquivo
+export function documentoSeguido(msgs: Msg[] = []) {
+  const i = msgs.map((m) => m.direcao).lastIndexOf("saida"), s = msgs[i], bloco = msgs.slice(i + 1);
+  const t = (m: Msg) => String(m.texto || "").trim();
+  return !!s?.por_bot && /\breceb(?:emos|i|id[oa])\b(?! (?:a )?sua mensagem)/i.test(t(s)) && bloco.length > 0 &&
+    Date.parse(bloco[bloco.length - 1].momento) - Date.parse(s.momento) < 30 * 60e3 &&
+    bloco.every((m) => m.tipo === "documento" && !t(m).includes("?") || m.tipo === "imagem" && (!t(m) || t(m).startsWith("[")));
+}
 export function blocoCancela(msgs: Msg[] = []) {
   const i = msgs.map((m) => m.direcao).lastIndexOf("saida");
   return msgs.slice(i + 1).some((m) => /\bn[aã]o (vou|vai|consigo|posso|irei|tenho como)\b.{0,30}\b(ir|passar|comparecer|vir|chegar)\b|desmarc|cancel|remarc/i.test(String(m.texto || "")));
@@ -1645,12 +1670,20 @@ export function cortesia(texto: string | null | undefined): "ola" | "fim" | null
 }
 // F1554 · "Bom dia, obrigada" depois de mensagem do escritório é agradecimento, e não abertura de conversa (29.12.2026);
 // pedido no mesmo bloco ("preciso do laudo" + "obrigada") segue para a IA
-export function cortesiaDoBloco(msgs: Msg[] = []): "ola" | "fim" | null {
+// F1565 · "Ok", "Certo", "👍" depois de mensagem do escritório ficam sem resposta ("Eu que agradeço" a quem não agradeceu); se o
+// escritório perguntou, o "Ok" é a resposta à pergunta e segue para a IA
+export function cortesiaDoBloco(msgs: Msg[] = []): "ola" | "fim" | "calar" | null {
   const i = msgs.map((m) => m.direcao).lastIndexOf("saida");
   const bloco = msgs.slice(i + 1).filter((m) => m.direcao === "entrada"), ult = bloco[bloco.length - 1];
   const c = ult?.tipo === "texto" ? cortesia(ult.texto) : null;
   if (!c || bloco.some((m) => m.tipo !== "figurinha" && (m.tipo !== "texto" || !soSaudacao(String(m.texto || ""))))) return null;
-  return c === "ola" && i >= 0 && GRATO.test(String(ult.texto)) ? "fim" : c;
+  const grato = GRATO.test(String(ult.texto));
+  if (c === "fim" && i >= 0 && !grato && !/aben[cç]o/i.test(String(ult.texto))) {
+    let j = i;   // o aviso do golpe vem depois da pergunta: vale qualquer "?" das últimas mensagens seguidas do escritório
+    while (j >= 0 && msgs[j].direcao === "saida") if (String(msgs[j--].texto || "").includes("?")) return null;
+    return "calar";
+  }
+  return c === "ola" && i >= 0 && grato ? "fim" : c;
 }
 
 export const semCanalDecidido = (t: string) => t.replace(/(?:[^.\n]|Dra?\.)*fica (somente )?em Monte Alto(?:[^.\n]|Dra?\.)*continuidade[^.\n]*\.[ \t]*\n*/gi, "").trim();
@@ -2377,6 +2410,7 @@ export async function turno(sessao: string, texto: string, buscar: typeof fetch 
           ? (guarda.semNada && ev.input?.acao === "nada" && !nadaCobrado ? ((nadaCobrado = true), "Ainda não registrado: a mensagem da pessoa não é agradecimento nem despedida. Responda a ela e chame decidir de novo.")
             : ev.input?.acao !== "nada" && !repCobrado && repete(ev.input?.resposta, guarda.anterior) ? ((repCobrado = true), "Ainda não registrado: essa resposta repete a anterior, já enviada. Leia a mensagem nova da pessoa, que já respondeu, e siga para o próximo passo sem repetir pergunta nem frase.")
             : guarda.agendaPrimeiro && ev.input?.acao === "equipe" && !enviou && !agCobrado ? ((agCobrado = true), "Ainda não registrado: antes da equipe, encaminhe ao Agendador pela send_to_agent; ele consulta os atendimentos agendados deste número e resolve. Chame decidir com a resposta dele.")
+            : ["responder", "conversa"].includes(ev.input?.acao) && !enviou && !agCobrado && prometeHorario(ev.input?.resposta) ? ((agCobrado = true), "Ainda não registrado: não prometa verificar horários. Encaminhe agora ao Agendador pela send_to_agent e chame decidir com as opções dele.")
             : "") : "";
         if (cobrar) {
           await buscar(`${MA_URL}/sessions/${sessao}/events`, { method: "POST", headers: MA_HDR, signal: ctl.signal,
@@ -2678,6 +2712,11 @@ if (typeof Deno !== "undefined") {
         await encerrarSemPedido(x, "mensagem encaminhada ou automática, sem pedido");
         return json({ acao: "nada", semPedido: true });
       }
+      if (!x.remarcar && !x.imagemIlegivel && documentoSeguido(x.mensagens)) {   // F1565 · a equipe foi avisada no primeiro
+        await rpc("zap_plantao_aplicar", { p_msg: msg, p_acao: "nada", p_resposta: "", p_advogado: "", p_urgente: false,
+          p_assunto: "mais um documento, recebimento já informado", p_relato: "", p_nome: "" });
+        return json({ acao: "nada", documento: "seguido" });
+      }
       // F869 · mensagem da equipe agendada e ainda não enviada: a IA não responde por cima dela
       if (!x.remarcar && x.conversa_id && await temAgendada(x.conversa_id).catch(() => false)) {
         await rpc("zap_plantao_aplicar", { p_msg: msg, p_acao: "nada", p_resposta: "", p_advogado: "", p_urgente: false,
@@ -2739,7 +2778,7 @@ if (typeof Deno !== "undefined") {
       } else if (cort) {
         const h = Number(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hourCycle: "h23" }));
         const ola = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
-        r = cort === "calar" ? { acao: "nada", resposta: "", advogado: "", urgente: false, assunto: "cortesia na conversa assumida", relato: "", nome: "" }
+        r = cort === "calar" ? { acao: "nada", resposta: "", advogado: "", urgente: false, assunto: x.parceiro ? "cortesia na conversa assumida" : "ciente, sem pedido", relato: "", nome: "" }
           : cort === "ola" ? { acao: x.interativa ? "conversa" : "responder", resposta: `${ola}! Em que posso ajudar?`, advogado: "", urgente: false, assunto: "cumprimento", relato: "", nome: "" }
           : ((t) => t ? { acao: "responder", resposta: t, advogado: "", urgente: false, assunto: "agradecimento", relato: "", nome: "" }
             : { acao: "nada", resposta: "", advogado: "", urgente: false, assunto: "agradecimento", relato: "", nome: "" })(respostaCortesia(x.mensagens));
