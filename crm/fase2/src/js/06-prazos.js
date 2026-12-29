@@ -665,7 +665,7 @@ function itensAgendaTodos(){
     // esse dia, da véspera da DCB, a mesma data dos Lembretes da ficha (Paulo, 29.12.2026: a linha voltava todo dia como "de hoje"
     // e a ficha não tinha nada para hoje)
     const pr = k.dcb && k.dcb>=hj && prorrogarEm(k), vesp = k.dcb ? somaDias(k.dcb, -1) : "";
-    if(pr) por({data: pr>=hj ? pr : vesp, k, cli, lembDcb:true, selo:"Prorrogação", resumo: pr<=hj ? `pedir a prorrogação até ${fmt(vesp)}, véspera da DCB (o benefício cessa em ${fmt(k.dcb)})`
+    if(pr) por({data: pr>hj || (pr===hj && !prorrogCoberta(k)) ? pr : vesp, k, cli, lembDcb:true, selo:"Prorrogação", resumo: pr<=hj ? `pedir a prorrogação até ${fmt(vesp)}, véspera da DCB (o benefício cessa em ${fmt(k.dcb)})`
       : `pedir a prorrogação de ${fmt(pr)} a ${fmt(vesp)} (o benefício cessa em ${fmt(k.dcb)})`}, donos);
     for(const e of (evPorCaso.get(k.id)||[])){
       const d = dataSP(e.data_hora);

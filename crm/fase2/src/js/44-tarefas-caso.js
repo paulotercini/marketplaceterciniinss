@@ -144,7 +144,7 @@ function tqLinha(casoId, r, feita, pw){
 // com a prorrogação pedida. Com os 15 dias em curso vira prazo fatal, com fim na véspera da DCB. O clique leva à aba Lembretes
 function tqLembreteDcb(k){
   const pr = k && k.dcb && k.dcb>hoje() && prorrogarEm(k); if(!pr) return null;
-  const aberta = pr<hoje();   // F1548 · no dia em que a janela abre, o lembrete é de hoje, como no Meu Dia e nos Lembretes
+  const aberta = pr<hoje() || (pr===hoje() && prorrogCoberta(k));   // F1553 · com tarefa que já cobra, a véspera   // F1548 · no dia em que a janela abre, o lembrete é de hoje, como no Meu Dia e nos Lembretes
   return {id:`dcb-${k.id}`, natureza:aberta ? "fatal" : "lembrete", tipo:aberta ? "Prazo fatal" : "Lembrete", lembrar_em:aberta ? somaDias(k.dcb, -1) : pr, ids:[],
     desc:`Pedir a prorrogação (DCB ${fmtBarra(k.dcb)})`, quem:[...((D.atrDoCaso && D.atrDoCaso.get(k.id))||[])]};
 }

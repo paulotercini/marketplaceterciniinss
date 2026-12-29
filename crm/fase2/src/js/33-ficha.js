@@ -1099,6 +1099,10 @@ const prorrogarEm = k => (!k || !k.dcb || k.dcb_prorrogacao_pedida || k.fase==="
       if(k.dcb_prorrogar_em && k.dcb_prorrogar_em!==cru) return k.dcb_prorrogar_em;
       const util = proxDiaUtil(cru); return util<k.dcb ? util : cru;
     })(somaDias(k.dcb, -DIAS_PRORROG));
+// F1553 · a tarefa aberta do caso com data entre hoje e a véspera da DCB já cobra o pedido (Paulo, 29.12.2026: remarcou a tarefa
+// para 12/01 e o lembrete seguia de hoje); no dia em que a janela abre, o lembrete passa à véspera, com a tarefa
+const prorrogCoberta = k => { const hj = hoje(), v = k && k.dcb ? somaDias(k.dcb, -1) : "";
+  return !!v && ((D.tarefasPorCaso && D.tarefasPorCaso.get(k.id))||[]).some(t=>!t.concluida_em && t.lembrar_em && t.lembrar_em>=hj && t.lembrar_em<=v); };
 // F1520 · o lembrete cai em dia útil (Paulo, 28.12.2026): 15 dias antes da DCB ou o dia útil SEGUINTE, porque a prorrogação só se
 // pede nos últimos 15 dias do benefício (IN 128/2022, art. 339, § 3º, redação da IN 212/2026) e o dia anterior ficaria fora deles
 const diaDoLembreteDcb = dcb => prorrogarEm({dcb, fase:"inss"});
