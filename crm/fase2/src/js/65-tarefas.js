@@ -180,7 +180,7 @@ function tmFrase(k, pa, txt){
 function tmOp(pa, mais){
   const k = D.casoPorId.get(pa.casoId); pa.conf = false; pa.falta = "";   // quadro redesenhado: a confirmação recomeça
   return `<div class="pa-tf-op tm-op">${k ? tmMiolo(k, pa, "") : ""}</div>
-    <div class="pcl-fim pa-fim"><span class="pa-res"${mais ? ` id="esc-frase"` : ""} aria-live="polite">${k ? esc(tmFrase(k, pa, "")) : ""}</span><span class="pcl-dias pa-modo">${mais||""}</span></div>`;
+    <div class="pcl-fim pa-fim"><span class="pa-res"${mais ? ` id="esc-frase"` : ""} aria-live="polite">${k ? esc(tmFrase(k, pa, "")) : ""}</span><span class="pcl-dias pa-modo">${mais||""}</span><button type="button" class="ajuda-bt" title="Como anotar" aria-label="Ajuda: como anotar" onclick="ajuda('caso:escrever',event)">?</button></div>`;
 }
 const tmSec = p => p.matches(".pa-sec") ? p : p.querySelector(".pa-sec");
 const tmTa = s => s.querySelector(".an-esc textarea");
