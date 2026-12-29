@@ -3016,3 +3016,15 @@ O botão registrava a oferta e abria a conversa com o texto pronto; quem não o 
 - `vagaLivre` (zap_plantao) procura no dia da vaga, e não nos próximos 15 dias: o aceite de data mais distante recebia "horário preenchido".
 - Celular: texto na linha inteira e botões abaixo, na Lista de espera e em Atendimento 2027; os botões flutuantes se recolhem no ⋯ também na Agenda.
 - Provas: `testes/zap_f1562.sql`, `testes/cadastro/f456.js`.
+
+## F1565 · Dia fechado no CRM aparece fechado no Google (29.12.2026) · v17.60
+
+Paulo fechou o fim de ano no CRM, mas o Google continuou mostrando as vagas "Livre", e a equipe entendeu que o início de janeiro estava aberto.
+O Code.gs (`espelharFechados_`) renomeia para "Fechado · ..." a vaga do dia em que o CRM não atende (folga, recesso, agenda de Férias ou
+Feriado, dia fora do programa) e grava `fechada=1` e o título original; reaberto o dia, a vaga volta a "Livre". Roda no Fechar e no Reabrir,
+na troca de dia e uma vez por dia nos 90 dias seguintes (até 150 vagas por chamada). Nenhum evento é apagado. Teste em `f1565.js`.
+
+## F1566 · Aviso do atendimento lançado no Google sem a cor do advogado (29.12.2026) · v17.60
+
+Atendimento criado no Google sem cor, em dia em que o Paulo não atende, ia para a coluna do Paulo e não aparecia na agenda de quem atende.
+`disponibilidade_` devolve `semCor` (data e hora, sem nome) e soma ao alerta da agenda o pedido de escolher o advogado pelo Remarcar. Teste em `f1566.js`.
