@@ -72,7 +72,8 @@ def _simples(texto):
     # "distribuí" é fato; "distribui", sem acento, é ordem à equipe
     t = re.sub(r"\bdistribuí(?!\w)", "distribuimos", texto.lower())
     t = "".join(c for c in unicodedata.normalize("NFD", t) if not unicodedata.combining(c))
-    t = re.sub(r"[\u200b-\u200d\ufeff\ufe0f*\"“”✅]|^\s*[-•–]\s+", "", t)
+    # "· " é a marca que _um_bloco põe na data que abre linha
+    t = re.sub(r"[\u200b-\u200d\ufeff\ufe0f·*\"“”✅]|^\s*[-•–]\s+", "", t)
     t = _NUMERO.sub("#", t)
     return re.sub(r"\s+", " ", t).strip(" .!")
 
@@ -85,7 +86,9 @@ def _oracoes(texto):
     t = re.sub(r"^(?:protocolo|nb) #\s*[-–—.,:]\s*(?=\w)", "", t)
     # cópia do e-Recursos: "Distribuído ao Conselheiro Relator - Conselheiro: <nome> <data> <hora>"
     t = re.sub(r"(?<=conselheiro relator) - (?:conselheir[oa]: )?[a-z' ]{5,80}(?=\.? # #)", ".", t)
-    t = re.sub(r"^(?:houve alteracao no recurso|ultimo andamento):[\s.]*", "", t)
+    t = re.sub(r"^(?:(?:houve )?alteracao no recurso|ultimo andamento):[\s.]*(?:ok\b[\s.]*)?", "", t)
+    # os trâmites que a cópia lista abaixo são anteriores: não datam o fato
+    t = re.sub(r"(?<=# #)(?:[. ]+encaminhamento - \((?:crps|#) para [^().]{2,20}\)[. ]+# #)+[. ]*$", "", t)
     partes = re.split(r"[.;,:()!]|\s[-–—]\s", t)
     return [o.strip() for o in partes if o.strip()] or [""]
 
