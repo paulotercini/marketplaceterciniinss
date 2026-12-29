@@ -15,7 +15,7 @@ const SUPA = "https://ficticio.supabase.co", APP = process.env.APP_HTML || path.
 const PAP = process.env.PAPEL || "", SO_ADMIN = /^(Rotina do escritório|Modelo de |Regra da etapa|Setor do WhatsApp|Prospecto|Colaborador|Duração da agenda|Expediente|Feriado|Instruções da IA|Cadastro repetido)|^Caso · (desfazer )?(dividir|excluir|levar)|^Cliente · (desfazer )?excluir/,
   SO_ADV = /^(Exigência|Frase pronta|Pré-caso) · /, restrito = n => !!PAP && (SO_ADMIN.test(n) || (PAP === "recepcao" && SO_ADV.test(n)));   // a recepção registra a exigência pela Gestão do caso (gestao-itens.js)
 const SAIDA = process.argv[2] || "", RX = new RegExp(process.argv[3] || ".", "i"), VER = process.env.VER === "1", FALHAR = process.env.FALHAR === "1";
-const ITENS = require(process.env.ITENS ? path.resolve(process.env.ITENS) : "./inventario-itens");
+const ITENS = require(process.env.ITENS ? path.resolve(__dirname, process.env.ITENS) : "./inventario-itens");
 (async () => {
   const s = http.createServer((q, r) => { r.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); r.end(fs.readFileSync(APP)); }).listen(0, "127.0.0.1");
   await new Promise(r => s.on("listening", r));

@@ -11,10 +11,10 @@ const _TQ = new Map();   // caso_id -> {abertas, feitas}
 function quadroTarefas(k){
   if(!k || !k.id) return "";
   setTimeout(()=>tqCarregar(k), 0);
-  // F1551 · o cartão já nasce no lugar: com o que estava à vista, se o caso já foi aberto, ou com o esqueleto. Antes ele nascia
+  // F1551 · o cartão já nasce no lugar: com o que estava à vista, se o caso já foi aberto, ou com a linha vazia. Antes ele nascia
   // oculto a cada redesenho da ficha, e o que vinha abaixo subia e descia a cada clique, até o banco responder
   const html = _TQ.has(k.id) ? tqHtml(k.id) : ehPreCaso(k) || podeGravarCaso()
-    ? `<div class="tq-cab">Prazos e tarefas</div><p class="meio-sub tq-vazio" aria-busy="true"><span class="sk" style="display:block;height:14px;width:60%"></span></p>` : "";
+    ? `<div class="tq-cab">Prazos e tarefas</div><p class="meio-sub tq-vazio" aria-busy="true">&nbsp;</p>` : "";
   return `<section class="tq" id="tq-${k.id}" aria-label="Prazos e tarefas"${html ? "" : " hidden"}>${html}</section>`;
 }
 

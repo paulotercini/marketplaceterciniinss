@@ -5750,7 +5750,7 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha > .ag-txt{flex:1 1 aut
 html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha > .acoes{flex:none;display:flex;align-items:center;gap:4px}
 /* F1551 · teste na função de colaborador (Paulo, 29.12.2026): nada quebra, some ou fica por cima de outra coisa */
 /* a 1366px o ✕ da ficha caía sozinho sob o nome e os botões cobriam o advogado: os dados do cliente cedem a largura */
-html[data-tema="v10"] .app:not(.celular) .det-topo .linha2{flex:1 1 200px}
+@media (min-width:1340px){html[data-tema="v10"] .app:not(.celular) .det-topo .linha2{flex:1 1 200px}}
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha1 > .det-canto{order:21;margin-left:0}
 /* no celular os botões do grupo (Sem novidade, Reagendar) subiam no título; a conta do filtro ficava sob o ? */
 .app.celular .pl-grupo h3.secao{display:flex;flex-wrap:wrap;align-items:center;gap:8px}

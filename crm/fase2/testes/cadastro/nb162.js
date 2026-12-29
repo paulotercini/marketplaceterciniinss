@@ -53,7 +53,8 @@ const SUPA = "https://ficticio.supabase.co";
   await p.press(sel + " input", "Enter");
   const corpo = JSON.parse((await req).postData() || "{}");
   conf("o lápis troca o NB principal (PATCH só do nb)", corpo.nb === "734.747.019-7" && !("nbs" in corpo));
-  conf("o NB novo fica no caso e o secundário continua", await p.evaluate(id => { const k = D.casoPorId.get(id); return k.nb === "734.747.019-7" && k.nbs[0] === "2222222222"; }, caso.id));
+  // a memória muda depois da resposta do banco: espera a gravação terminar
+  conf("o NB novo fica no caso e o secundário continua", await p.waitForFunction(id => { const k = D.casoPorId.get(id); return k.nb === "734.747.019-7" && k.nbs[0] === "2222222222"; }, caso.id, { timeout: 5000 }).then(() => true, () => false));
 
   for (const [nome, v] of ok) console.log(`${v ? "PASSOU" : "FALHOU"}  ${nome}`);
   console.log(`erros de console: ${erros.length ? erros.join(" | ") : "nenhum"}`);

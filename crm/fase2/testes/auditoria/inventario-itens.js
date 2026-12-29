@@ -138,7 +138,7 @@ module.exports = [
     editar: { antes: porFixo("Comentário fictício"), faz: porFixo("Comentário corrigido"), ve: "Comentário corrigido" },
     excluir: { antes: porFixo("Comentário fictício"), faz: porFixo(""), nao: "Comentário fictício" } } }),
   livre({ nome: "NB do caso", abrir: async T => { await noCaso(3)(T); await gestao(T); }, ler: T => [k0(T).nb, k0(T).nbs], acoes: {
-    criar: { faz: async T => { await T.clicar(oc("lcNovoNb")); await T.por("#lc-nb-inp", "2161976766"); await T.clicar(oc("lcGuardarNb")); }, ok: T => /2161976766/.test(JSON.stringify([k0(T).nb, k0(T).nbs])) } } }),
+    criar: { faz: async T => { await T.clicar(oc("lcNovoNb")); await T.por("#lc-nb-inp", "6000000303"); await T.clicar(oc("lcGuardarNb")); }, ok: T => /6000000303/.test(JSON.stringify([k0(T).nb, k0(T).nbs])) } } }),
   livre({ nome: "Exigência", abrir: async T => { await T.caso(casos(T)[1]); }, ler: T => [casos(T)[1].exigencia_prazo, casos(T)[1].exigencia_descricao], acoes: {
     criar: { des: false, faz: porExig, ve: "Exigência fictícia" },
     editar: { antes: porExig, faz: async T => { await T.clicar(oc("editarExigencia")); await T.janela({ desc: "Exigência corrigida" }); }, ok: T => casos(T)[1].exigencia_descricao === "Exigência corrigida", ve: "Exigência até" },
