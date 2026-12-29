@@ -5577,6 +5577,12 @@ html[data-tema="v10"] .app .ltc.jn-l{display:grid;grid-template-columns:168px mi
 .ltc-dt .ltc-r{top:34px}
 .ltc-dt .ltc-e{top:30px}
 .ltc-dt .ltc-pino{top:12px}
+.ltc-fr{top:32px;height:4px;border-radius:2px;pointer-events:none}   /* F1550 · a frente do INSS (benefício ativo até a DCB) sob a linha do caso */
+.ltc-dt .ltc-fr{top:44px}
+.ltc-dcb{top:20px;width:2px;height:16px;margin-left:-1px;background:var(--p-vermelho-23);pointer-events:none}
+.ltc-dt .ltc-dcb{top:32px}
+.db-prorrog{margin-bottom:12px}
+.db-prorrog .pr-dcb{color:var(--p-vermelho-23)}
 .ltc-dt .ltc-c{top:28px}
 .ltc-dt .ltc-pin{width:15px;height:20px;margin:2px 0 0 -8px}
 .ltc-dt > :is(.ltc-cf,#x)::before{position:static;flex:none;width:14px;height:14px;margin:0 4px 2px 0;line-height:14px}   /* ao lado do nome: na linha, os pontos o cobriam */

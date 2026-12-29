@@ -708,7 +708,8 @@ function jornadaFases(k){
     judicial:!!(processosDoCaso(k).some(p=>p.nosso) || k.ajuizado_em)};
   // F236 · a fase depois da atual que já houve (o INSS de quem está na petição inicial, o MS paralelo) não está "a vir"
   // F236 · na petição inicial, o Conselho que não houve não está "a vir": a via escolhida foi a ação
-  const pulou = f => f==="conselho" && k.fase==="peticao_inicial";
+  // F1550 · com a ação ajuizada, o caso que volta ao INSS (implantação, prorrogação) também não tem o Conselho a vir
+  const pulou = f => f==="conselho" && (k.fase==="peticao_inicial" || (atual==="inss" && processosDoCaso(k).some(p=>p.nosso && p.papel!=="ms")));
   return ordem.map((f,i)=>({f, st: i===ia ? "a" : i<ia ? (marcou[f] || (houve[f] ? "f" : "n")) : (marcou[f] || (houve[f] ? "f" : pulou(f) ? "n" : "v"))}));
 }
 // o que a fase concluída diz: a última etapa cumprida e a data
@@ -1613,7 +1614,7 @@ function marcosDoCaso(k, ini){
   return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:no(a)-no(b));
 }
 const ajuizadoDoProc = (k, p) => { const n = soDig(p.numero), ano = n.slice(9,13); return [p.ajuizado, (datajudDe(k, n)||{}).ajuizado_em].map(d=>String(d||"").slice(0,10)).filter(d=>d.slice(0,4)===ano).sort()[0] || ""; };
-const ltcCor = a => a.inc ? {c:"var(--p-cinza-28)", t:"var(--p-cinza-28)"} : a.cu ? LTC_FASE.implantacao : LTC_FASE[a.f];   // F1498 · a perícia sem origem conhecida fica em cinza
+const ltcCor = a => a.dcb ? {c:"var(--p-vermelho-23)", t:"var(--p-vermelho-23)"} : a.inc ? {c:"var(--p-cinza-28)", t:"var(--p-cinza-28)"} : a.cu ? LTC_FASE.implantacao : LTC_FASE[a.f];   // F1498 · a perícia sem origem conhecida fica em cinza
 let ltcM = {}, ltcSel = {};   // o modelo desenhado de cada caso e a fase clicada
 function modeloTempo(k, cel){
   if(!ehPrev(k) || ehPreCaso(k)) return null;
@@ -1642,7 +1643,9 @@ function modeloTempo(k, cel){
     if(d) atos.push({d, f, n:e.n}); }
   for(const x of fatos) if(x.etapa==="perícia realizada" && !x.passos.length && houve.includes(x.fase)) atos.push({d:x.data, f:x.fase, n:"Perícia marcada, sem confirmação"});
   if(dec && dec.data<=ref) atos.push({d:dec.data, f:"inss", n:`${dec.resultado ? `Benefício ${dec.resultado==="deferido" ? "concedido" : dec.resultado}` : "Decisão do INSS"}${dec.apr ? " (data da anotação)" : ""}`});
-  const impl = k.fase==="pagamento" || atos.some(a=>/implanta/i.test(a.n)) || (!!k.dib && (enc || k.fase==="outro" || (dec||{}).resultado==="deferido"));   // a DIB sozinha não diz que o benefício foi implantado
+  const impl = k.fase==="pagamento" || atos.some(a=>/implanta/i.test(a.n)) || (!!(k.dib||k.dcb) && (enc || k.fase==="outro" || (dec||{}).resultado==="deferido"));   // a DIB sozinha não diz que o benefício foi implantado
+  // F1550 · com a ação ajuizada e o benefício ativo no INSS, o processo segue pelos atrasados e é a fase atual; a implantação abre a segunda linha
+  const pr = enc ? null : frenteProrrog(k), jud = !!pr && k.fase==="inss" && houve.includes("judicial") && processosDoCaso(k).some(p=>p.nosso && p.papel!=="ms");
   const de = {inss:ini.inss.d, conselho:ini.conselho.d, judicial:ini.judicial.d, implantacao:atos.filter(a=>/implanta/i.test(a.n)).map(a=>a.d).sort()[0]};
   for(const x of ligados){ const d = iniciosDasFases(x).inss.d; if(d && de.inss && d<de.inss) de.inss = d; }   // F982 · o pedido do caso fundido neste também conta
   const ult = houve.map(f=>de[f]).filter(Boolean).sort().pop() || ""; de.honorarios = pago.find(d=>d>=ult);   // a parcela paga antes da última fase não abre os honorários
@@ -1650,11 +1653,11 @@ function modeloTempo(k, cel){
   // F1469 · o caso começa no primeiro pedido, e não na visita ao escritório (Paulo, 25.12.2026); sem a data do pedido, no primeiro ato
   // formal conhecido. O Escritório só ocupa a linha do caso que ainda não tem nenhum deles
   const ped0 = (jorn[0]||{}).st==="a" ? "" : houve.filter(f=>f!=="escritorio").map(f=>de[f]).filter(d=>d && d<=ref).sort()[0];
-  const S = [...houve.filter(f=>!ped0 || f!=="escritorio"), ...(impl ? ["implantacao"] : []), ...(de.honorarios ? ["honorarios"] : [])].map(f=>{ const i = de[f]||""; return {f, i: i>ref ? "" : i, al:(ini[f]||{}).al, ...(f==="escritorio" && esc0 ? {esc:esc0} : {})}; });
+  const S = [...houve.filter(f=>!ped0 || f!=="escritorio"), ...(impl && !jud ? ["implantacao"] : []), ...(de.honorarios ? ["honorarios"] : [])].map(f=>{ const i = de[f]||""; return {f, i: i>ref ? "" : i, al:(ini[f]||{}).al, ...(f==="escritorio" && esc0 ? {esc:esc0} : {})}; });
   S.forEach((p,j)=>{ if(p.i) return;   // sem data cadastrada: o lugar é o meio entre as vizinhas, e o quadro diz que falta a data
     if(!j){ p.sd = true; p.i = ped0; return; }
     const a = ltcDia(S[j-1].i), b = ltcDia((S.slice(j+1).find(x=>x.i && x.i>=S[j-1].i)||{}).i || ref); p.sd = true; p.i = ltcIso(Math.round((a+b)/2)); });
-  const at = enc ? null : k.fase==="pagamento" ? S[S.length-1] : S.find(p=>(jorn.find(x=>x.f===p.f)||{}).st==="a");
+  const at = enc ? null : k.fase==="pagamento" ? S[S.length-1] : jud ? S.find(p=>p.f==="judicial") : S.find(p=>(jorn.find(x=>x.f===p.f)||{}).st==="a");
   S.sort((a,b)=>a.i<b.i?-1:a.i>b.i?1:0);
   const dI = S.find(p=>p.f==="inss"); if(dI && dec && dec.apr && !dI.al) dI.al = ["fim: data da anotação", "a data da decisão é a da anotação, conferir"];
   const acordao = atos.filter(a=>a.f==="conselho" && /ac[óo]rd[ãa]o/i.test(a.n)).map(a=>a.d).sort().pop();
@@ -1674,9 +1677,9 @@ function modeloTempo(k, cel){
   atos.splice(0, atos.length, ...atos.filter(a=>!mc.some(x=>x.f===a.f && TIPO.some(([r,q])=>r.test(x.n) && (q||r).test(a.n)) && (x.d===a.d || !/^(inss|honorarios)$/.test(a.f) || Math.abs(ltcDia(x.d)-ltcDia(a.d))<=3))), ...mc.filter(x=>x.d<=ref));
   if(!atos.some(a=>a.d===S[0].i)) atos.push({d:S[0].i, f:S[0].f, n:"Primeiro registro do caso"});
   atos.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
-  const fut = enc ? [] : [...jorn.filter(x=>x.st==="v").map(x=>x.f), ...(impl ? [] : ["implantacao"]), ...(de.honorarios ? [] : ["honorarios"])];
+  const fut = enc ? [] : [...jorn.filter(x=>x.st==="v").map(x=>x.f), ...(impl || jud ? [] : ["implantacao"]), ...(de.honorarios ? [] : ["honorarios"])];
   const t0 = ltcDia(S[0].i), r = ltcDia(ref), pv = at && !at.sd && at.h ? ltcDia(at.i)+at.h : 0, prev = pv>r ? pv : 0;
-  const t1 = prev || r+Math.max(1, Math.round((r-t0)*.03)), Z = fut.length ? 100-Math.min(cel || S.length<2 ? 56 : 44, (cel?14:11)*fut.length) : 100;
+  const t1 = Math.max(prev || r+Math.max(1, Math.round((r-t0)*.03)), pr ? ltcDia(pr.dcb) : 0, pr && pr.per ? ltcDia(pr.per) : 0), Z = fut.length ? 100-Math.min(cel || S.length<2 ? 56 : 44, (cel?14:11)*fut.length) : 100;
   // a largura é o tempo; a fase curta recebe o mínimo para o nome caber, e as outras cedem na proporção
   const b = [...S.map(p=>ltcDia(p.i)), t1], min = Math.min(cel?11:8, Z/S.length), w = S.map((p,j)=>Z*(b[j+1]-b[j])/(t1-t0)), fixo = new Set();
   for(let v=0; v<S.length; v++){ const curtas = w.map((_,j)=>j).filter(j=>!fixo.has(j) && w[j]<min); if(!curtas.length) break;
@@ -1684,7 +1687,10 @@ function modeloTempo(k, cel){
     const livre = w.filter((_,j)=>!fixo.has(j)).reduce((a,x)=>a+x, 0), cabe = Z-min*fixo.size; w.forEach((x,j)=>{ if(!fixo.has(j)) w[j] = x*cabe/livre; }); }
   const x = [0]; w.forEach(v=>x.push(x[x.length-1]+v)); fut.forEach((f,j)=>{ S.push({f, fut:true}); x.push(Z+(100-Z)*(j+1)/fut.length); });
   const mcD = mc.filter(x=>x.d<=ref), rq = mcD.filter(x=>/^(RPV|Precatório)$/.test(x.s)).pop(), fimC = /^(pagamento|judicial)$/.test(k.fase) && rq && mcD.filter(x=>x.s==="Trâns. cumpr." && x.d>rq.d).pop();   // F1502 · o cumprimento extinto
-  const m = {id:k.id, cel, S, x, b, atos, mc, enc, ref, Z, prev: prev ? ltcIso(prev) : "", at: at ? S.indexOf(at) : -1, ag: enc ? null : fimC ? {t:"Cumprimento de sentença encerrado", q:`trânsito em julgado em ${fmtBarra(fimC.d)}`, por:"movimento do tribunal"} : aguardaDoCaso(k, andsDoCaso(k)), velha: etapaDesmentida(k), fat: k.fase==="pagamento" ? "judicial" : (S.find(p=>p.at)||{}).f};
+  const m = {id:k.id, cel, S, x, b, atos, mc, enc, ref, Z, prev: prev ? ltcIso(prev) : "", at: at ? S.indexOf(at) : -1, ag: enc ? null : fimC ? {t:"Cumprimento de sentença encerrado", q:`trânsito em julgado em ${fmtBarra(fimC.d)}`, por:"movimento do tribunal"} : aguardaDoCaso(jud ? {...k, fase:"judicial"} : k, andsDoCaso(k)), velha: etapaDesmentida(k), pr, fat: k.fase==="pagamento" ? "judicial" : (S.find(p=>p.at)||{}).f};
+  if(pr){ if(jud) pr.ini = de.implantacao || (k.resultado && k.resultado!=="indeferido" && d10(k.decisao_em)>=(de.judicial||"9999") ? d10(k.decisao_em) : "");
+    const M = [[pr.ini, "Implant.", "Benefício implantado"], [pr.pedida, "Prorrog.", "Prorrogação requerida ao INSS"], [pr.per>=ref ? pr.per : "", "Perícia", "Perícia da prorrogação no INSS"], [pr.negada, "Negada", "Prorrogação negada pelo INSS"], [pr.dcb, "DCB", "DCB: o benefício cessa"]].filter(x=>x[0]).map(([d,s,n])=>({d, f:"inss", s, n, pr:s==="DCB" ? -1 : 0, doc:"", dcb:s==="DCB", fr:true}));
+    m.mc = [...mc, ...M].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0); }
   m.hj = ltcX(m, r);
   { const a = new Date(S[0].i+"T12:00Z"), h = new Date(ref+"T12:00Z"), n = (h.getUTCFullYear()-a.getUTCFullYear())*12 + h.getUTCMonth()-a.getUTCMonth() - (h.getUTCDate()<a.getUTCDate()?1:0), y = Math.floor(n/12), q = n%12;
     m.tot = [y ? `${y} ${y>1?"anos":"ano"}` : "", q ? `${q} ${q>1?"meses":"mês"}` : ""].filter(Boolean).join(" e ") || "menos de um mês"; }
@@ -1700,11 +1706,12 @@ function ltcAgora(m){
   // o total conta do primeiro pedido: sem a data dele, o quadro pede a data em vez de contar da visita ao escritório ou da ação
   const p = m.S[m.at], total = m.S[0].sd || (m.S[0].f==="escritorio" && m.at!==0) ? "falta a data do pedido" : `${m.tot} no total`;
   if(!p) return {f:m.S[0].f, a: m.enc ? "Caso encerrado" : "Em andamento", b: `${m.enc ? "em" : "desde"} ${fmtBarra(m.enc ? m.ref : m.S[0].i)}`, c:total};
-  const n = LTC_FASE[p.f].n;
+  const n = LTC_FASE[p.f].n, pr = m.pr && m.pr.curto;
+  if(pr && !p.sd) return {f:p.f, a:`${n} há ${ltcDias(ltcDia(m.ref)-ltcDia(p.esc||p.i))}`, b:`desde ${fmtBarra(p.esc||p.i)}`, c:pr, al:/^(abrir|feita|negada)$/.test(m.pr.st), t:`INSS: ${m.pr.t}`};
   return p.sd ? {f:p.f, a:n, b:"sem data de início", c:total} : {f:p.f, a:`${n} há ${ltcDias(ltcDia(m.ref)-ltcDia(p.esc||p.i))}`, b:`desde ${fmtBarra(p.esc||p.i)}`, c:total};
 }
 // F1499 · o que se aguarda hoje: só com o mouse (ou o toque) sobre o alfinete (Paulo, 26.12)
-function ltcHoje(m){ const g = m.ag, j = m.S.findIndex(p=>p.f===(m.S[m.at]||m.S[0]).f); return {f:m.S[j].f, j, hoje:true, a:g.t, b:g.q, c:g.por, t:`${g.t}${g.q ? `, ${g.q}` : ""} (${g.por})`, l:`${g.t}${g.q ? ` · ${g.q}` : ""}`}; }
+function ltcHoje(m){ const g = m.ag, j = m.S.findIndex(p=>p.f===(m.S[m.at]||m.S[0]).f); return {f:m.S[j].f, j, hoje:true, a:g.t, b:g.q, c:m.pr && m.pr.curto || g.por, t:`${g.t}${g.q ? `, ${g.q}` : ""} (${g.por})${m.pr ? `. INSS: ${m.pr.t}` : ""}`, l:`${g.t}${g.q ? ` · ${g.q}` : ""}`}; }
 function ltcDaFase(m, j){
   const p = m.S[j], n = LTC_FASE[p.f].n;
   if(p.fut) return {f:p.f, j, fut:true, a:n, b:"fase futura", c:"", l:`${n}: fase futura`};
@@ -1720,6 +1727,7 @@ function ltcDoPonto(m, v, larg){
   let [d, j] = ltcData(m, v), vx = v;
   const perto = m.atos.map(a=>[Math.abs(ltcX(m, ltcDia(a.d))-v)*larg/100, a]).sort((a,b)=>a[0]-b[0])[0];
   if(perto && perto[0]<7){ d = perto[1].d; const q = m.S.findIndex(p=>p.f===perto[1].f); if(q>=0) j = q; vx = ltcX(m, ltcDia(d)); }
+  if(d>m.ref && m.pr){ const g = m.mc.filter(a=>a.fr && a.d>=d).sort((a,b)=>a.d<b.d?-1:1)[0]; if(g) return {f:"inss", j, v:vx, a:fmtBarra(g.d), b:g.n, c:"", l:`${fmtBarra(g.d)}: ${g.n}`}; }
   if(d>m.ref) return {f:m.S[j].f, j, v:vx, a:fmtBarra(d), b: m.prev ? "previsão" : "depois de hoje", c: m.prev ? `fim da fase em ${ltcMes(m.prev)}` : "", l: m.prev ? `${LTC_FASE[m.S[m.at].f].n}: fim previsto em ${ltcMes(m.prev)}` : fmtBarra(d)};
   const u = m.atos.filter(a=>a.d<=d).pop(), mesmo = m.atos.filter(a=>a.d===u.d), n = [...new Set(mesmo.map(a=>a.n))].join(" e ");
   return {f:m.S[j].f, j, v:vx, a:fmtBarra(d), b:n, c: u.d===d ? (u.cu ? "Cumprimento de sentença" : LTC_FASE[u.f].n) : `em ${fmtBarra(u.d)}`, l:`${fmtBarra(u.d)}: ${n}`};
@@ -1744,11 +1752,17 @@ function ltcPista(m, bt){
     // F1500 · a etapa do cadastro pode estar atrasada: a dica da fase atual diz o mesmo que o "hoje"
     return bt[p.f] ? bt[p.f].replace(/ title="[^"]*/, t=>p.f===m.fat && (m.ag || m.velha) ? ` title="${f.n}${m.ag ? `: ${esc(minusc1(m.ag.t))}` : ""}` : t).replace(/ title="[^"]*/, t=>/ jn-and"/.test(bt[p.f]) && p.f!=="escritorio" ? t+". Clique de novo para voltar às anotações do Escritório" : t).replace('class="', `data-f="${p.f}" class="${cls} `).replace(/ style="[^"]*"/, "").replace("<button ", `<button style="${pos}" `).replace("</button>", ab+"</button>")
       : `<span class="${cls}" style="${pos}"><span class="jn-txt">${f.n}</span>${ab}</span>`; });
-  return nomes[0]+`<span class="ltc-r ltc-r0" style="background:${claro}"></span><span class="ltc-r ltc-r1" style="--corte:inset(0 ${pc(100-hj)}% 0 0);background:${cheio}"></span>${marcas.join("")}${nomes.slice(1).join("")}${pontos}<span class="ltc-c" hidden></span><span class="ltc-pino" style="left:${pc(hj)}%"${m.ag ? ` role="img" aria-label="Hoje: ${esc(m.ag.t)}"` : ""}>${LTC_PIN}</span>${dts ? `<ltc-datas><svg aria-hidden="true"></svg>${m.mc.map((a,i)=>ltcRotulo(m, a, i)).join("")}<span class="ltc-fx ltc-fh" data-x="${pc(hj)}">${m.enc ? "fim" : "hoje"}</span>${m.prev ? `<span class="ltc-fx" data-x="${pc(Z)}">previsão<br>${ltcMes(m.prev)}</span>` : ""}</ltc-datas>` : `<span class="ltc-h${esq ? " ltc-esq" : ""}" style="left:${pc(hj)}%">${m.enc ? "fim" : "hoje"}</span>`}<span class="ltc-l"></span>`;
+  return nomes[0]+`<span class="ltc-r ltc-r0" style="background:${claro}"></span><span class="ltc-r ltc-r1" style="--corte:inset(0 ${pc(100-hj)}% 0 0);background:${cheio}"></span>${marcas.join("")}${nomes.slice(1).join("")}${pontos}${ltcFrente(m)}<span class="ltc-c" hidden></span><span class="ltc-pino" style="left:${pc(hj)}%"${m.ag ? ` role="img" aria-label="Hoje: ${esc(m.ag.t)}"` : ""}>${LTC_PIN}</span>${dts ? `<ltc-datas><svg aria-hidden="true"></svg>${m.mc.map((a,i)=>ltcRotulo(m, a, i)).join("")}<span class="ltc-fx ltc-fh" data-x="${pc(hj)}">${m.enc ? "fim" : "hoje"}</span>${m.prev && !(m.pr && m.pr.dcb>m.ref) ? `<span class="ltc-fx" data-x="${pc(Z)}">previsão<br>${ltcMes(m.prev)}</span>` : ""}</ltc-datas>` : `<span class="ltc-h${esq ? " ltc-esq" : ""}" style="left:${pc(hj)}%">${m.enc ? "fim" : "hoje"}</span>`}<span class="ltc-l"></span>`;
+}
+// F1550 · a segunda linha: o benefício ativo no INSS, da implantação à DCB, sob a linha do caso; cheia até hoje, clara até a DCB
+function ltcFrente(m){
+  if(!m.pr || m.cel) return "";
+  const i = m.S.findIndex(p=>p.f==="implantacao" && !p.fut), a = m.pr.ini ? ltcX(m, ltcDia(m.pr.ini)) : i>=0 ? m.x[i] : ltcX(m, Math.min(ltcDia(m.pr.abre), ltcDia(m.ref))), b = ltcX(m, ltcDia(m.pr.dcb)), h = Math.min(b, m.hj), c = LTC_FASE.inss.c;
+  return `<span class="ltc-fr" style="left:${a.toFixed(2)}%;width:${(b-a).toFixed(2)}%;background:linear-gradient(90deg,${c} ${b>a ? (100*(h-a)/(b-a)).toFixed(1) : 100}%,color-mix(in srgb,${c} 34%,var(--p-branco)) 0)" title="Benefício ativo no INSS. ${esc(m.pr.t)}"></span><span class="ltc-dcb" style="left:${b.toFixed(2)}%"></span>`;
 }
 // F1487 · o rótulo da data; com o documento no CRM é botão e abre em nova aba
 function ltcRotulo(m, a, i){   // a fase clicada tem todas as suas datas à vista
-  const dt = `${a.d.slice(8,10)}/${a.d.slice(5,7)}/${a.d.slice(2,4)}`, c = ltcCor(a), t = `${a.n}: ${fmtBarra(a.d)}`, est = `class="ltc-d" data-i="${i}" data-p="${m.sel===(a.cu ? "implantacao" : a.f) ? -1 : a.pr}" data-x="${+ltcX(m, ltcDia(a.d)).toFixed(2)}" style="--fc:${c.c};--ft:${c.t}"`, tx = `<span>${esc(a.s)}</span><b>${dt}</b>`;
+  const dt = `${a.d.slice(8,10)}/${a.d.slice(5,7)}/${a.d.slice(2,4)}`, c = ltcCor(a), t = `${a.n}: ${fmtBarra(a.d)}`, est = `class="ltc-d"${a.fr && a.d>m.ref ? " data-fu" : ""} data-i="${i}" data-p="${m.sel===(a.cu ? "implantacao" : a.f) ? -1 : a.pr}" data-x="${+ltcX(m, ltcDia(a.d)).toFixed(2)}" style="--fc:${c.c};--ft:${c.t}"`, tx = `<span>${esc(a.s)}</span><b>${dt}</b>`;
   return a.doc ? `<button type="button" ${est} title="${esc(t)}. Abrir o documento em nova aba" aria-label="${esc(t)}. Abrir o documento em nova aba" onclick="${a.doc.startsWith("crps:") ? `abrirDecisao('${esc(a.doc.slice(5))}')` : `abrirAnexo('${esc(a.doc)}')`}">${tx}</button>` : `<span ${est} title="${esc(t)}. O documento não está no CRM">${tx}</span>`;
 }
 // cada rótulo o mais perto possível do seu ponto, sem encostar no vizinho, com um fio até a linha. Se não couberem todos, sai primeiro o de
@@ -1757,15 +1771,16 @@ function ltcArruma(el){
   const W = el.clientWidth; if(!W) return;
   let l, fx, fim;
   for(const mn of [false, true]){ el.classList.toggle("mn", mn);   // 12px; sem largura para todas, 10px
-  const q = [...el.querySelectorAll(".ltc-d,.ltc-fx")].map(e=>{ e.hidden = false; return {e, w:e.offsetWidth+8, c:e.dataset.x*W/100, fx:e.classList.contains("ltc-fx"), p:+e.dataset.p}; });
-  fx = q.filter(x=>x.fx).map(x=>({...x, l:Math.max(0, Math.min(W-x.w+8, x.c-x.w/2+4))})); fim = fx.length ? fx[0].l-8 : W; l = q.filter(x=>!x.fx).sort((a,b)=>a.c-b.c);
+  const q = [...el.querySelectorAll(".ltc-d,.ltc-fx")].map(e=>{ e.hidden = false; return {e, w:e.offsetWidth+8, c:e.dataset.x*W/100, fx:e.classList.contains("ltc-fx") || "fu" in e.dataset, p:+e.dataset.p}; });
+  fx = q.filter(x=>x.fx).sort((a,b)=>b.e.classList.contains("ltc-fh")-a.e.classList.contains("ltc-fh") || a.c-b.c).map(x=>({...x, l:Math.max(0, Math.min(W-x.w+8, x.c-x.w/2+4))})); fim = fx.length ? fx[0].l-8 : W; l = q.filter(x=>!x.fx).sort((a,b)=>a.c-b.c);
   if(l.reduce((s,x)=>s+x.w, 0)<=fim+8) break; }
-  fx.forEach((x,i)=>{ if(i && x.l<fx[0].l+fx[0].w){ const v = fx[0].l+fx[0].w; if(v+x.w-8>W) x.e.hidden = true; else x.l = v; } x.e.style.left = x.l+"px"; });
+  let fio = ""; const liga = (x, v) => { const m = v+(x.w-8)/2; fio += `<path d="M${m.toFixed(1)} 24V26L${x.c.toFixed(1)} 30V33" style="stroke:${x.e.style.getPropertyValue("--fc")}"/>`; };
+  fx.reduce((v,x,i)=>{ if(i && x.l<v){ if(v+x.w-8>W) x.e.hidden = true; else x.l = v; } x.e.style.left = x.l+"px"; if(!x.e.hidden && "fu" in x.e.dataset) liga(x, x.l); return x.e.hidden ? v : x.l+x.w; }, 0);   // F1550 · depois de "hoje": a perícia da prorrogação e a DCB, em ordem
   while(l.reduce((s,x)=>s+x.w, 0)>fim+8 && l.length){ const pior = Math.max(...l.map(x=>x.p)), i = l.findLastIndex(x=>x.p===pior); l[i].e.hidden = true; l.splice(i, 1); }
   // blocos: os que se encostam andam juntos, na média das posições desejadas
   let B = []; for(const x of l){ B.push({q:[x], s:x.c-x.w/2, w:x.w}); for(;;){ const b = B[B.length-1], a = B[B.length-2]; b.l = Math.max(0, Math.min(fim+8-b.w, b.s/b.q.length));
     if(!a || a.l+a.w<=b.l) break; a.s += b.s-b.q.length*a.w; a.w += b.w; a.q.push(...b.q); B.pop(); } }
-  let fio = ""; for(const b of B){ let v = b.l; for(const x of b.q){ x.e.style.left = v+"px"; const m = v+(x.w-8)/2; fio += `<path d="M${m.toFixed(1)} 24V26L${x.c.toFixed(1)} 30V33" style="stroke:${x.e.style.getPropertyValue("--fc")}"/>`; v += x.w; } }
+  for(const b of B){ let v = b.l; for(const x of b.q){ x.e.style.left = v+"px"; liga(x, v); v += x.w; } }
   el.querySelector("svg").innerHTML = fio;
 }
 customElements.define("ltc-datas", class extends HTMLElement{ connectedCallback(){ this.ro = new ResizeObserver(()=>ltcArruma(this)); this.ro.observe(this); } disconnectedCallback(){ this.ro.disconnect(); } });

@@ -661,10 +661,11 @@ function itensAgendaTodos(){
     if(k.prazo && k.prazo_inicio && k.prazo_inicio<k.prazo) por({data:k.prazo_inicio<hj ? hj : k.prazo_inicio, k, cli, selo:"Começar",
       resumo:`começar: prazo fatal em ${fmt(k.prazo)} (${k.lembrar_motivo||tituloCaso(k)})`}, donos);
     // F236 · pedir a prorrogação só enquanto dá: com a DCB já passada (a cessação que a ação discute) não é tarefa. O item
-    // diz até quando: a véspera da DCB (IN 128/2022, art. 339, § 3º). Com a janela aberta o item é de hoje (antes caía em
-    // "Vencidas" no dia em que a janela abria); passada a véspera, vence na véspera
+    // diz até quando: a véspera da DCB (IN 128/2022, art. 339, § 3º). F1548 · o item é do dia em que a janela abre e, passado
+    // esse dia, da véspera da DCB, a mesma data dos Lembretes da ficha (Paulo, 29.12.2026: a linha voltava todo dia como "de hoje"
+    // e a ficha não tinha nada para hoje)
     const pr = k.dcb && k.dcb>=hj && prorrogarEm(k), vesp = k.dcb ? somaDias(k.dcb, -1) : "";
-    if(pr) por({data: pr>hj ? pr : hj<=vesp ? hj : vesp, k, cli, lembDcb:true, resumo: pr<=hj ? `pedir a prorrogação até ${fmt(vesp)}, véspera da DCB (o benefício cessa em ${fmt(k.dcb)})`
+    if(pr) por({data: pr>=hj ? pr : vesp, k, cli, lembDcb:true, selo:"Prorrogação", resumo: pr<=hj ? `pedir a prorrogação até ${fmt(vesp)}, véspera da DCB (o benefício cessa em ${fmt(k.dcb)})`
       : `pedir a prorrogação de ${fmt(pr)} a ${fmt(vesp)} (o benefício cessa em ${fmt(k.dcb)})`}, donos);
     for(const e of (evPorCaso.get(k.id)||[])){
       const d = dataSP(e.data_hora);
@@ -886,7 +887,7 @@ function linhaDia(it){
   const pc = k && ehPreCaso(k);   // F1088 · o pré-caso e a checagem manual seguem ditos na linha única
   // F1542 · a tarefa solta do caso (tarefas) diz o que é: antes a linha mostrava apenas "INSS · B31" e o selo Lembrete
   const sub = [pc ? `Pré-caso · ${passoDoPreCaso(k)}` : "", k && k.acompanhamento==="manual" ? "Manual" : "", esp,
-    t && cli && t.titulo ? cortaFrase(String(t.titulo).replace(/\s+/g, " ").trim(), 90) : "", d && d<hj ? `há ${-diasAte(d)} ${diasAte(d)===-1?"dia":"dias"}` : "",
+    t && cli && t.titulo ? cortaFrase(String(t.titulo).replace(/\s+/g, " ").trim(), 90) : "", it.lembDcb ? resumo : "", d && d<hj ? `há ${-diasAte(d)} ${diasAte(d)===-1?"dia":"dias"}` : "",
     tc && tc.iniciada_em && !tc.concluida_em ? "em andamento" : "", tc && Array.isArray(tc.etapas) && tc.etapas.length ? `etapas ${tc.etapas.filter(e=>e.feito).length}/${tc.etapas.length}` : "",
     tc && tc.papel==="revisa" ? "revisa" : "", it.extra||"",
     horaEscolhida(it) && atendimentosHoje(eu.id).some(a=>a.hora===horaEscolhida(it)) ? "mesmo horário de atendimento" : ""].filter(Boolean).join(" · ");

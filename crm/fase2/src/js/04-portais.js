@@ -281,6 +281,7 @@ function dashboardPe(k, ands){
   // F499 · só o processo ativo; no Pagamento, o judicial que gerou a RPV (pedido do Paulo, 10.11.2026)
   if(!and && fase==="pagamento") and = dbAndGrupos(k, ands, "judicial", false);
   // F1104 · apenas os cartões ativos; a linha "Sem recurso" / "Não ajuizado" saiu (pedido do Paulo, 06.12.2026)
+  if((trilhaDe(k).cartoes||{}).inss!==false) and = cartaoProrrog(k) + and;   // F1550 · a frente da prorrogação ao lado do processo
   const arq = typeof corBotaoArq==="function" ? corBotaoArq(k) : "";
   return and || arq ? `<div class="db-dash db-pe">${and}${arq}</div>` : "";
 }
