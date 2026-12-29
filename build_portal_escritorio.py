@@ -14,9 +14,11 @@ corpo da tarefa, o checklist ou trechos das anotacoes.
 Login: a chave do arquivo (data/<hash>.json) eh derivada de CPF+DN exatamente
 como o app.js faz (PBKDF2-SHA256 200k + SHA-256, 16 bytes).
 
-Rode depois do build_portal_listas.py. Com --conferir, conta sem gravar.
+Rode sempre depois do build_portal_listas.py, que deixa sem processo a ficha do
+caso que voltou ao Escritório. Ficha de quem não tem uma só nasce com
+ESCRITORIO_NOVAS=true. Com --conferir, conta sem gravar.
 """
-import json, datetime, re
+import json, datetime, os, re
 from portal_common import (gravar_json, DATA_DIR, coletar_crm, split_blocks,
                            derivar, ler_ficha, gravar_ficha, frase_da_etapa,
                            prioridade_do_caso, so_conferir)
@@ -60,7 +62,7 @@ def main():
     meta = json.loads((DATA_DIR / "_meta.json").read_text(encoding="utf-8"))
     salt, iters = meta["salt"], meta["iter"]
 
-    conferir = so_conferir()
+    conferir, criar = so_conferir(), os.environ.get("ESCRITORIO_NOVAS") == "true"
     cpf2dn, casos = coletar_crm()
     by_cpf = {}
     for e in sorted(casos, key=prioridade_do_caso):
@@ -120,6 +122,8 @@ def main():
             processos.append(esc_proc)
 
         novas += not d0
+        if not (d0 or criar or conferir):
+            continue
         com_escritorio_novo += bool(d0) and not achou
         ficha = {
             "nome": nome_existente or e["nome"],
@@ -139,7 +143,7 @@ def main():
 
     print(f"Escritorio: {gerados} fichas {'conferidas, nada foi gravado' if conferir else 'gravadas'}. Total no portal: {total}.")
     # na conferência, a ficha que o gerador das listas criaria também conta aqui como nova
-    print(f"Escritorio: {novas} fichas novas, {com_escritorio_novo} passam a ter o Escritório, {mudou} com situação diferente.")
+    print(f"Escritorio: {novas} fichas novas{'' if criar or conferir else ' (não criadas)'}, {com_escritorio_novo} passam a ter o Escritório, {mudou} com situação diferente.")
 
 
 if __name__ == "__main__":

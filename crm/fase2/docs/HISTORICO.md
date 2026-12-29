@@ -2974,4 +2974,4 @@ As fichas do portal eram montadas à mão, a partir do To Do, que deixa de alime
 - "Aguardando decisão" sai apenas com etapa declarada anterior a ela ou com o pedido ou recurso na nota mais recente (`localizacao_for`).
 - Data e hora de perícia vêm apenas do evento ligado, agendado e não remarcado, e vão no quadro do alto da ficha (`proximo_evento`).
 - Processo automático de lista sem caso aberto sai da ficha; o curado permanece. Ficha de quem não tem caso aberto não é tocada.
-- Workflow manual `portal-cliente.yml`: desmarcado, apenas confere e conta; com `publicar`, grava e publica o site. As fichas da lista Escritório, que podem ser novas, dependem também de `escritorio`.
+- Workflow manual `portal-cliente.yml`: desmarcado, apenas confere e conta; com `publicar`, grava e publica o site. O cliente da lista Escritório que ainda não tem ficha só a recebe com `escritorio`; a etapa do Escritório roda sempre, porque completa a ficha do caso que voltou a essa lista.
