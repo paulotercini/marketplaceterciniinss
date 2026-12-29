@@ -216,7 +216,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const aps = await paulo.evaluate(() => { _cardsFiltro = null; visao = "fase:aposentadoria_futura"; render();
     return (document.querySelector('.fchip.on[data-horiz]') || {}).dataset.horiz; });
   conf("Aposentadorias futuras abre nos vencidos quando há", aps === "vencido");
-  const ano = await paulo.evaluate(() => ({ outro: dataRelativa("2025-10-10"), este: dataRelativa(hoje()) === "Hoje" && !/\d{4}/.test(dataRelativa(somaDias(hoje(), 3))) }));
+  // de 29 a 31/12, hoje + 3 cai no ano seguinte: a data do mesmo ano é a de 3 dias antes
+  const ano = await paulo.evaluate(() => ({ outro: dataRelativa("2025-10-10"), este: dataRelativa(hoje()) === "Hoje" && !/\d{4}/.test(dataRelativa([3, -3].map(n => somaDias(hoje(), n)).find(d => d.slice(0, 4) === hoje().slice(0, 4)))) }));
   conf(`a data de outro ano leva o ano (${ano.outro})`, /10\.10\.2025/.test(ano.outro) && ano.este);
   // a linha do tempo do k1: a menção à parte e a fronteira depois do último não lido
   const tl = await paulo.evaluate(async () => { await abrirFicha("c1");
