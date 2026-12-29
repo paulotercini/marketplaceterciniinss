@@ -1117,7 +1117,7 @@ function quadroEmFormacao(c, k){
   return `<section class="pc-quadro${fora ? " pc-arq" : ""}" aria-label="${est}">
     <div class="pcq-cab"><b>${est}</b> · ${nomePc(q.especie)}<span class="selo-form">${fora ? "Encerrado" : q.so_lembrete ? "Futuro" : "Em formação"}</span></div>
     <div class="pcq-corpo">${passos}
-      ${fora ? `<div>${esc(d.motivo||"sem motivo registrado")}${d.em||d.quem?` · ${esc(quemQuandoPc(d))}`:""}</div>`
+      ${fora ? `<div>${esc(d.motivo||"sem motivo registrado")}${d.em||d.quem?` · ${esc(quemQuandoPc(d))}`:""}</div>${/* F1545 · o pré-caso encerrado volta ao atendimento (pedido do Paulo, 28.12.2026) */""}${podeAtender() && k.fase==="encerrado" ? `<div><button type="button" class="btn-mini" data-pc-mover="${esc(k.id)}|ativo" title="reabrir: o pré-caso volta ao atendimento, com o motivo do encerramento guardado no histórico">Reabrir<span class="sr-only"> o pré-caso</span></button></div>` : ""}`
         : `<div>Lista no To Do: <b>${esc(listaDe(k)!=="—" ? listaDe(k) : q.so_lembrete ? "🙏 Aposentadorias Futuras" : "🙋 Escritório")}</b>${q.data_direito?` · direito provável em ${fmt(q.data_direito)}`:""}</div>`}
       ${!fora && !q.so_lembrete && podeAtender() ? `<div><button class="btn-mini pcq-cont" data-pc-abrir="${esc(q.id)}">Abrir atendimento</button></div>${gerarPcHtml(k)}` : ""}
       ${botoesMoverPc(q, fora)}</div>
