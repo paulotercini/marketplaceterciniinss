@@ -1433,7 +1433,7 @@ html .idf-atend h4{margin:10px 0 2px;font-size:13px}
 .aq-teljá .meio-sub{margin:0}
 .aq-sug .aq-novo{background:var(--placa)}
 @media (hover:hover) and (pointer:fine){.aq-sug button:hover{background:var(--lateral,var(--p-ambar-3))}}
-.aq-bts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.aq-bts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
 .aq-bts a.btn-rap{text-decoration:none;color:inherit;border-color:var(--borda)}
 .aq-msg{padding:8px 12px;border-radius:8px;background:var(--p-laranja-2);color:var(--p-laranja-43);font-size:13px}
 .aq-diasel,.aq-horarios{display:flex;flex-wrap:wrap;gap:6px}
@@ -3650,14 +3650,14 @@ html[data-tema="v10"] .menu-topo::before{content:none}
 html[data-tema="v10"] .caso-esq-alca:focus-visible{outline:2px solid var(--p-cinza-43);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){html[data-tema="v10"] .caso-esq-alca:hover{background:var(--p-ambar-3)}}
 html[data-tema="v10"] .app:not(.celular) .caso-3col > .caso-dir{position:relative}
-html[data-tema="v10"] .caso-esq-alca{all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:-18px;top:8px;z-index:calc(var(--z-pagina) + 1);width:24px;height:34px;display:grid;place-items:center;border:1px solid var(--borda);border-radius:6px;background:var(--p-branco);color:var(--p-cinza-34);font-size:15px;line-height:1}
+html[data-tema="v10"] .caso-esq-alca{all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:-18px;top:8px;z-index:var(--z-pagina);width:24px;height:34px;display:grid;place-items:center;border:1px solid var(--borda);border-radius:6px;background:var(--p-branco);color:var(--p-cinza-34);font-size:15px;line-height:1}
 html[data-tema="v10"] .app:not(.celular) .caso-2col.caso-3col.esq-oculta{grid-template-columns:minmax(0,1fr);grid-template-areas:"dir";grid-template-rows:auto}
 html[data-tema="v10"] .app:not(.celular) .caso-3col.esq-oculta > .caso-esq{display:none}
 html[data-tema="v10"] .app:not(.celular) .caso-3col.esq-oculta > .caso-dir{padding-left:26px}
 html[data-tema="v10"] .app:not(.celular) .caso-3col.esq-oculta .caso-esq-alca{left:0}
 /* F435 · a flecha que recolhe a coluna dos andamentos (pedido do Paulo, 07.11.2026): aponta para a coluna que some */
 html[data-tema="v10"] .app:not(.celular) .caso-3col{position:relative}
-html[data-tema="v10"] .caso-dir-alca{all:unset;cursor:pointer;box-sizing:border-box;grid-area:dir;justify-self:start;align-self:start;margin:48px 0 0 -18px;z-index:calc(var(--z-pagina) + 1);width:24px;height:34px;display:grid;place-items:center;border:1px solid var(--borda);border-radius:6px;background:var(--p-branco);color:var(--p-cinza-34);font-size:15px;line-height:1}
+html[data-tema="v10"] .caso-dir-alca{all:unset;cursor:pointer;box-sizing:border-box;grid-area:dir;justify-self:start;align-self:start;margin:48px 0 0 -18px;z-index:var(--z-pagina);width:24px;height:34px;display:grid;place-items:center;border:1px solid var(--borda);border-radius:6px;background:var(--p-branco);color:var(--p-cinza-34);font-size:15px;line-height:1}
 html[data-tema="v10"] .caso-dir-alca:focus-visible{outline:2px solid var(--p-cinza-43);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){html[data-tema="v10"] .caso-dir-alca:hover{background:var(--p-ambar-3)}}
 html[data-tema="v10"] .app:not(.celular) .caso-2col.caso-3col.dir-oculta{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"pz esq";grid-template-rows:auto;padding-right:26px}
@@ -5748,5 +5748,22 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha > *{order:0;grid-area:
 html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha > .ag-data{flex:none;min-width:40px;text-align:left;white-space:nowrap}
 html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha > .ag-txt{flex:1 1 auto;min-width:0}
 html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha > .acoes{flex:none;display:flex;align-items:center;gap:4px}
+/* F1551 · teste na função de colaborador (Paulo, 29.12.2026): nada quebra, some ou fica por cima de outra coisa */
+/* a 1366px o ✕ da ficha caía sozinho sob o nome e os botões cobriam o advogado: os dados do cliente cedem a largura */
+@media (min-width:1340px){html[data-tema="v10"] .app:not(.celular) .det-topo .linha2{flex:1 1 200px}}
+html[data-tema="v10"] .app:not(.celular) .det-topo .linha1 > .det-canto{order:21;margin-left:0}
+/* no celular os botões do grupo (Sem novidade, Reagendar) subiam no título; a conta do filtro ficava sob o ? */
+.app.celular .pl-grupo h3.secao{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.app.celular .pl-grupo h3.secao .reag-bt{margin:0}
+.app.celular .filtro-conta > span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.app.celular #titulo-lista .filtro-conta{flex:none}
+.app.celular #titulo-lista:has(.filtro-conta) .h1-txt{flex:0 1 auto}
+.app.celular ~ #modal .proc-org > .meio-sub{display:none}
+/* no celular a linha do tempo do cartão usa a largura toda: em meia tela os nomes das fases ficavam uns sobre os outros */
+html[data-tema="v10"] .app.celular .ltc.jn-l{grid-template-columns:minmax(0,1fr);height:auto;row-gap:8px;padding-block:10px}
+/* no celular o ⋯ do caso fica na linha do título, e não sozinho em uma terceira linha */
+html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab > .lc-cab{flex:1 1 calc(100% - 180px);min-width:0}
+html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab > :not(.lc-sobre-l,.lc-cab,.lc-menu,.ia-barra){order:1}
+html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab > .ia-barra{order:2}
 </style>
 </head>

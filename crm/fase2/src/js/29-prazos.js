@@ -51,26 +51,23 @@ function editarFato(casoId, campo, pref){
     if(f.tipo==="especie" && novo) novo = novo.toUpperCase().replace(/^(\d)/,"B$1");
     if(novo === (k[campo]||null)) return abrirFicha(clienteAberto);
     const corpo = {[campo]: novo};
-    k[campo] = novo;
     // espécie definida arrasta o benefício junto quando ele está vazio ou é
     // o genérico da mesma família — o nome do caso conta a mesma história
     // que o campo (gravado, vale também para a busca e para o To Do)
-    if(campo==="especie"){ corpo.subespecie = null; k.subespecie = null; }
+    if(campo==="especie"){ corpo.subespecie = null; }
     if(campo==="especie" && novo){
       const esp = nomeDaEspecie(novo);
       if(esp && beneficioGenerico(k, esp)){
-        corpo.beneficio = esp; k.beneficio = esp;
+        corpo.beneficio = esp;
       }
     }
     // DCB nova rearma o alarme e sugere a data de prorrogação (15 dias antes)
     if(campo==="dcb"){
-      k.dcb_prorrogacao_pedida = false; corpo.dcb_prorrogacao_pedida = false;
-      k.dcb_prorrogar_em = novo ? diaDoLembreteDcb(novo) : null;
-      corpo.dcb_prorrogar_em = k.dcb_prorrogar_em;
+      corpo.dcb_prorrogacao_pedida = false;
+      corpo.dcb_prorrogar_em = novo ? diaDoLembreteDcb(novo) : null;
     }
-    await patchCaso(casoId, corpo);
-    aviso(novo?`${FATOS[campo].rot} guardado ✔`:`${FATOS[campo].rot} apagado`, false);
-    abrirFicha(clienteAberto);
+    // F1551 · pelo casoGravar: Desfazer, Histórico e, sem gravação, o valor anterior de volta à tela
+    if(!await casoGravar(k, corpo, `${FATOS[campo].rot} ${novo ? "guardado" : "apagado"}`)) repintarFicha();
   };
   inp.onblur = guardar;
   if(inp.tagName==="SELECT") inp.onchange = guardar;

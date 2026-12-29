@@ -951,8 +951,10 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .acao-rapida{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
   .acao-rapida .rotulo-rap{font-size:12px;color:var(--cinza);font-weight:700;letter-spacing:.05em}
   /* ⭐/🔥 bem visíveis mesmo desligados: contorno colorido; ligado = preenchido ✓ */
-  .btn-rap{border:2px solid;background:var(--branco);border-radius:999px;
-    padding:4px 14px;font-size:13px;font-weight:700;cursor:pointer}
+  /* F1551 · contorno fino como os demais botões (era 2px preto, a cor do texto), e a ação principal da janela preenchida */
+  .btn-rap{border:1px solid var(--borda);background:var(--branco);border-radius:999px;
+    padding:4px 14px;font-size:13px;font-weight:600;cursor:pointer}
+  .btn-rap.forte{background:var(--azul);border-color:var(--azul);color:var(--p-branco)}
   .btn-rap.imp{border-color:var(--p-laranja-24);color:var(--p-ambar-12)}
   .btn-rap.imp.on{background:var(--p-laranja-23);border-color:var(--p-ambar-10);color:var(--p-ambar-13)}
   .btn-rap.urg{border-color:var(--p-vermelho-11);color:var(--vermelho)}
@@ -4531,7 +4533,7 @@ html .idf-atend h4{margin:10px 0 2px;font-size:13px}
 .aq-teljá .meio-sub{margin:0}
 .aq-sug .aq-novo{background:var(--placa)}
 @media (hover:hover) and (pointer:fine){.aq-sug button:hover{background:var(--lateral,var(--p-ambar-3))}}
-.aq-bts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.aq-bts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
 .aq-bts a.btn-rap{text-decoration:none;color:inherit;border-color:var(--borda)}
 .aq-msg{padding:8px 12px;border-radius:8px;background:var(--p-laranja-2);color:var(--p-laranja-43);font-size:13px}
 .aq-diasel,.aq-horarios{display:flex;flex-wrap:wrap;gap:6px}
@@ -6748,14 +6750,14 @@ html[data-tema="v10"] .menu-topo::before{content:none}
 html[data-tema="v10"] .caso-esq-alca:focus-visible{outline:2px solid var(--p-cinza-43);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){html[data-tema="v10"] .caso-esq-alca:hover{background:var(--p-ambar-3)}}
 html[data-tema="v10"] .app:not(.celular) .caso-3col > .caso-dir{position:relative}
-html[data-tema="v10"] .caso-esq-alca{all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:-18px;top:8px;z-index:calc(var(--z-pagina) + 1);width:24px;height:34px;display:grid;place-items:center;border:1px solid var(--borda);border-radius:6px;background:var(--p-branco);color:var(--p-cinza-34);font-size:15px;line-height:1}
+html[data-tema="v10"] .caso-esq-alca{all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:-18px;top:8px;z-index:var(--z-pagina);width:24px;height:34px;display:grid;place-items:center;border:1px solid var(--borda);border-radius:6px;background:var(--p-branco);color:var(--p-cinza-34);font-size:15px;line-height:1}
 html[data-tema="v10"] .app:not(.celular) .caso-2col.caso-3col.esq-oculta{grid-template-columns:minmax(0,1fr);grid-template-areas:"dir";grid-template-rows:auto}
 html[data-tema="v10"] .app:not(.celular) .caso-3col.esq-oculta > .caso-esq{display:none}
 html[data-tema="v10"] .app:not(.celular) .caso-3col.esq-oculta > .caso-dir{padding-left:26px}
 html[data-tema="v10"] .app:not(.celular) .caso-3col.esq-oculta .caso-esq-alca{left:0}
 /* F435 · a flecha que recolhe a coluna dos andamentos (pedido do Paulo, 07.11.2026): aponta para a coluna que some */
 html[data-tema="v10"] .app:not(.celular) .caso-3col{position:relative}
-html[data-tema="v10"] .caso-dir-alca{all:unset;cursor:pointer;box-sizing:border-box;grid-area:dir;justify-self:start;align-self:start;margin:48px 0 0 -18px;z-index:calc(var(--z-pagina) + 1);width:24px;height:34px;display:grid;place-items:center;border:1px solid var(--borda);border-radius:6px;background:var(--p-branco);color:var(--p-cinza-34);font-size:15px;line-height:1}
+html[data-tema="v10"] .caso-dir-alca{all:unset;cursor:pointer;box-sizing:border-box;grid-area:dir;justify-self:start;align-self:start;margin:48px 0 0 -18px;z-index:var(--z-pagina);width:24px;height:34px;display:grid;place-items:center;border:1px solid var(--borda);border-radius:6px;background:var(--p-branco);color:var(--p-cinza-34);font-size:15px;line-height:1}
 html[data-tema="v10"] .caso-dir-alca:focus-visible{outline:2px solid var(--p-cinza-43);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){html[data-tema="v10"] .caso-dir-alca:hover{background:var(--p-ambar-3)}}
 html[data-tema="v10"] .app:not(.celular) .caso-2col.caso-3col.dir-oculta{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"pz esq";grid-template-rows:auto;padding-right:26px}
@@ -8846,6 +8848,23 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha > *{order:0;grid-area:
 html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha > .ag-data{flex:none;min-width:40px;text-align:left;white-space:nowrap}
 html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha > .ag-txt{flex:1 1 auto;min-width:0}
 html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha > .acoes{flex:none;display:flex;align-items:center;gap:4px}
+/* F1551 · teste na função de colaborador (Paulo, 29.12.2026): nada quebra, some ou fica por cima de outra coisa */
+/* a 1366px o ✕ da ficha caía sozinho sob o nome e os botões cobriam o advogado: os dados do cliente cedem a largura */
+@media (min-width:1340px){html[data-tema="v10"] .app:not(.celular) .det-topo .linha2{flex:1 1 200px}}
+html[data-tema="v10"] .app:not(.celular) .det-topo .linha1 > .det-canto{order:21;margin-left:0}
+/* no celular os botões do grupo (Sem novidade, Reagendar) subiam no título; a conta do filtro ficava sob o ? */
+.app.celular .pl-grupo h3.secao{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.app.celular .pl-grupo h3.secao .reag-bt{margin:0}
+.app.celular .filtro-conta > span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.app.celular #titulo-lista .filtro-conta{flex:none}
+.app.celular #titulo-lista:has(.filtro-conta) .h1-txt{flex:0 1 auto}
+.app.celular ~ #modal .proc-org > .meio-sub{display:none}
+/* no celular a linha do tempo do cartão usa a largura toda: em meia tela os nomes das fases ficavam uns sobre os outros */
+html[data-tema="v10"] .app.celular .ltc.jn-l{grid-template-columns:minmax(0,1fr);height:auto;row-gap:8px;padding-block:10px}
+/* no celular o ⋯ do caso fica na linha do título, e não sozinho em uma terceira linha */
+html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab > .lc-cab{flex:1 1 calc(100% - 180px);min-width:0}
+html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab > :not(.lc-sobre-l,.lc-cab,.lc-menu,.ia-barra){order:1}
+html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab > .ia-barra{order:2}
 </style>
 </head>
 <body>
@@ -8877,7 +8896,7 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha > .acoes{flex:none;dis
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.48</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.49</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -12045,7 +12064,8 @@ async function aplicarDecisaoNaEtapa(k, p){
 }
 function avisarDecisoesNaEtapa(feitos, tit = "Etapa atualizada pela decisão"){
   if(!feitos.length) return;
-  if(_desfazer) return setTimeout(()=>avisarDecisoesNaEtapa(feitos, tit), 3000);   // F1546 · a etapa automática espera: não toma o Desfazer de quem acabou de agir
+  // F1551 · nem fecha o campo ou o menu que a pessoa acabou de abrir na ficha
+  if(_desfazer || (clienteAberto && fichaOcupada())) return setTimeout(()=>avisarDecisoesNaEtapa(feitos, tit), 3000);   // F1546 · a etapa automática espera: não toma o Desfazer de quem acabou de agir
   montarSidebar(); render(); if(clienteAberto) repintarFicha();
   const quem = feitos.length===1 ? `“${feitos[0].k.etapa}”` : `${feitos.length} casos`;
   avisoDesfazer(`${tit}: ${quem}`, async () => {
@@ -15853,7 +15873,7 @@ async function alternarCartao(id, f){
   // automático → ligado → desligado → automático
   if(!(f in mao)) mao[f] = true; else if(mao[f]) mao[f] = false; else delete mao[f];
   const trilha = {...trilhaDe(k), cartoes:mao};
-  await patchCaso(id, {trilha}); k.trilha = trilha; repintarFicha();
+  await casoGravar(k, {trilha}, `Cartão ${(CARTOES_CASO.find(c=>c[0]===f)||[])[1]||""}: ${f in mao ? (mao[f] ? "ligado" : "desligado") : "automático"}`);
 }
 // F1441 · botão Cartões ao lado do Encerrar (pedido do Paulo, 24.12.2026): liga e desliga os cartões INSS, CRPS e Judicial
 // do caso e, quando há mais de um pedido no mesmo órgão, cada pedido. Desligar só esconde: andamentos, documentos e coleta
@@ -16206,7 +16226,9 @@ function renderBase(){
             // F1544 · a ordem é a da data que a linha mostra (a da agenda, como no Planejado), e não a do prazo fatal guardado no caso
             const m=ks=>ks.map(k=>itemDaLista(null, k).data).filter(Boolean).sort()[0]||"9999";
             return m(x[1]).localeCompare(m(y[1])); }); return gs; })(grupoClientes(casosSel, filtroColab)))
-      || (emAtend.length?"":vazioAcao("Nenhum cliente aqui.", document.getElementById("btn-novo-cli")?"Novo cliente":"", "document.getElementById('btn-novo-cli').click()")));
+      || (emAtend.length?"":filtroColab && nTodos   /* F1551 · a lista não está vazia: o filtro da pessoa escondeu os casos dos colegas */
+        ? vazioAcao(`Nenhum caso de ${esc((D.colPorId.get(filtroColab)||{}).nome?.split(" ")[0]||"quem está no filtro")} nesta lista.`, `Ver ${nTodos===1?"o caso":`os ${nTodos} casos`} da equipe`, "document.querySelector('[data-fcol=&quot;&quot;]').click()")
+        : vazioAcao("Nenhum cliente aqui.", document.getElementById("btn-novo-cli")?"Novo cliente":"", "document.getElementById('btn-novo-cli').click()")));
     if(visao==="importante"){
       const v = document.getElementById("ver-novidades");
       if(v) v.onclick = () => { visao="novidades"; render(); };
@@ -50164,19 +50186,12 @@ function trilhaProcessual(k){
 // quando. Os manuais ganham a lista própria 🔎 Checagem manual na barra.
 async function mudarAcomp(casoId, modo){
   const k=D.casoPorId.get(casoId); if(!k) return;
-  try{ await patchCaso(casoId, {acompanhamento:modo}); }
-  catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
-  k.acompanhamento=modo;
-  montarSidebar(); repintarFicha();
+  const novo = k.acompanhamento===modo ? null : modo;   // F1551 · clicar de novo no que está marcado limpa
+  await casoGravar(k, {acompanhamento:novo}, novo ? `Verificação ${novo==="manual" ? "manual" : "automática"}` : "Verificação sem modo definido");
 }
 async function checarAcomp(casoId){
   const k=D.casoPorId.get(casoId); if(!k) return;
-  const corpo={checado_em:new Date().toISOString(), checado_por:eu.id};
-  try{ await patchCaso(casoId, corpo); }
-  catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
-  Object.assign(k, corpo);
-  aviso("✔ Checagem registrada", false);
-  repintarFicha();
+  await casoGravar(k, {checado_em:new Date().toISOString(), checado_por:eu.id}, "Checagem registrada");
 }
 function linhaAcomp(k){
   const quem = k.checado_por && D.colPorId.get(k.checado_por);
@@ -50287,9 +50302,18 @@ const lcCop = (v, rot) => `<span class="cop lc-num" data-cop="${esc(v)}" data-co
 function lcCorNum(k, aba, d, nome){
   if(!(typeof podeExcluir==="function" && podeExcluir()) || !d) return "";
   const nb = aba==="nb", b = (f, ic, tit) => `<button class="lapis" onclick="${f}" title="${esc(tit)}" aria-label="${esc(tit)}">${ic}</button>`;
-  return (nb ? "" : b(`corCorrigir('${k.id}','${aba}','${d}')`, "✎", `corrigir ${nome}`))
+  return (nb ? (d===soDig(k.nb) ? "" : b(`lcCorrigirNb('${k.id}','${d}')`, "✎", `corrigir ${nome}`)) : b(`corCorrigir('${k.id}','${aba}','${d}')`, "✎", `corrigir ${nome}`))
     + (corPodeLevar(k) ? b(nb ? `lcMoverNb('${k.id}','${d}')` : `corMover('${k.id}','${aba}','${d}')`, "⇄", `levar ${nome} a outro caso deste cliente`) : "")
     + b(nb ? `lcTirarNb('${k.id}','${d}')` : `corRetirar('${k.id}','${aba}','${d}')`, "✕", `retirar ${nome} deste caso`);
+}
+// F1551 · o segundo NB tinha apenas ⇄ e ✕
+async function lcCorrigirNb(id, d){
+  const k = D.casoPorId.get(id); if(!k) return;
+  const v = await pedirPc("Corrigir o NB", edCampo("NB","nb",fmtNb(d),"required"), "Gravar"); if(!v) return;
+  const novo = soDig(v.nb);
+  if(novo===d) return;
+  if(!novo || nbsDoCaso(k).some(n=>soDig(n)===novo)) return aviso(novo ? "Este NB já está no caso" : "Informe o NB");
+  await casoGravar(k, {nbs:(k.nbs||[]).map(n=>soDig(n)===d ? novo : n)}, "NB corrigido");
 }
 function lcMoverNb(id, d){
   const k = D.casoPorId.get(id); if(!k) return;
@@ -50298,16 +50322,15 @@ function lcMoverNb(id, d){
 }
 async function lcMoverNbOk(id, d, paraId){
   fecharCaixa();
+  const k = D.casoPorId.get(id), antes = {nb:k.nb||null, nbs:k.nbs||[]};   // F1551 · o principal volta como principal
   if(!await moverNumero("nb", d, id, paraId)) return aviso("Não foi possível levar o NB");
-  repintarFicha(); avisoDesfazer(`NB levado a ${rotCurtoCaso(D.casoPorId.get(paraId)||{})}`, async ()=>{ await moverNumero("nb", d, paraId, id); repintarFicha(); });
+  repintarFicha(); avisoDesfazer(`NB levado a ${rotCurtoCaso(D.casoPorId.get(paraId)||{})}`, async ()=>{ if(await moverNumero("nb", d, paraId, id)){ await patchCaso(id, antes); Object.assign(k, antes); } repintarFicha(); });
 }
 async function lcTirarNb(id, d){
   const k = D.casoPorId.get(id); if(!k) return;
   if(!await confirmar(`Retirar o NB ${fmtNb(d)} deste caso?\n\nA sincronização do To Do não o devolve, e o Desfazer reverte.`)) return;
-  const antes = {nb:k.nb||null, nbs:k.nbs||[], arquivados:k.arquivados||{}}, resto = nbsDoCaso(k).filter(n=>soDig(n)!==d);
-  const mudar = {nb:resto[0]||null, nbs:resto.slice(1), arquivados:{...antes.arquivados, [`mov:nb:${d}`]:{para:null, por:eu.id, em:new Date().toISOString()}}};
-  await patchCaso(id, mudar); Object.assign(k, mudar); repintarFicha();
-  avisoDesfazer(`NB ${fmtNb(d)} retirado do caso`, async ()=>{ await patchCaso(id, antes); Object.assign(k, antes); repintarFicha(); });
+  const resto = nbsDoCaso(k).filter(n=>soDig(n)!==d);
+  await casoGravar(k, {nb:resto[0]||null, nbs:resto.slice(1), arquivados:{...(k.arquivados||{}), [`mov:nb:${d}`]:{para:null, por:eu.id, em:new Date().toISOString()}}}, `NB ${fmtNb(d)} retirado do caso`);
 }
 function lcNumeros(k){
   const lcCor = (aba, d, nome) => lcCorNum(k, aba, d, nome);
@@ -50347,7 +50370,7 @@ function lcNumeros(k){
     falta.map(([r,f])=>`<button class="btn-mini" onclick="${f}('${k.id}')">+ ${r}</button>`).join("")}</div>`);
   // F1231 · a lista dos números retirados (Processos soltos) e dos ignorados, de todo o escritório
   if(typeof podeExcluir==="function" && podeExcluir()) partes.push(`<div class="lc-linha"><span class="lc-k">Retirados</span><button class="btn-mini" onclick="corSoltos()" title="Processos soltos, ignorados e arquivados de todos os casos"><span aria-hidden="true">Soltos</span><span class="sr-only">Processos soltos, ignorados e arquivados</span></button></div>`);
-  partes.push(`<div class="lc-linha"><span class="lc-k">Arquivados</span><button class="btn-mini" onclick="corSoltos()" title="Cartões arquivados de todos os casos, com Abrir e Reativar"><span aria-hidden="true">Arquivados</span><span class="sr-only">Cartões arquivados de todos os casos</span></button></div>`);
+  partes.push(`<div class="lc-linha"><span class="lc-k">Arquivados</span><button class="btn-mini" onclick="corSoltos(true)" title="Cartões arquivados de todos os casos, com Abrir e Reativar"><span aria-hidden="true">Arquivados</span><span class="sr-only">Cartões arquivados de todos os casos</span></button></div>`);
   // F220 · com mais de um caso aberto, o número que está no caso errado vai ao certo daqui
   if(casosParaOrganizar(k.cliente_id).length>1) partes.push(`<div class="lc-linha"><span class="lc-k">Outros casos</span>
     <button class="btn-mini" onclick="organizarCasos('${k.cliente_id}')" title="levar NB, protocolo, recurso e processo ao caso certo, ou juntar os casos que são o mesmo benefício"><span aria-hidden="true">⇄ Organizar</span><span class="sr-only">⇄ organizar os números dos casos</span></button></div>`);
@@ -50420,7 +50443,7 @@ async function lcDataCartao(casoId, chave){
   const k = D.casoPorId.get(casoId); if(!k) return;
   const ls = datasCartao(k), cartao = ls.includes(chave) ? ls.filter(x=>x!==chave) : [...ls, chave];
   const corpo = {trilha:{...trilhaDe(k), datas_cartao:cartao}};
-  await patchCaso(casoId, corpo); histCaso(k, corpo); Object.assign(k, corpo); repintarFicha();
+  await casoGravar(k, corpo, ls.includes(chave) ? "Data retirada do cartão" : "Data no cartão");
 }
 // F1549 · a data de nome livre tinha apenas Retirar: nome e dia se corrigem na mesma janela
 async function lcEditarDataOutra(casoId, id){
@@ -50692,9 +50715,7 @@ const semGratuidade = k => (faseEfetiva(k)==="judicial" || k.fase==="pagamento")
 async function mudarGratuidade(casoId, v){
   const k = D.casoPorId.get(casoId); if(!k) return;
   const novo = k.gratuidade===v ? null : v;
-  try{ await patchCaso(casoId, {gratuidade: novo}); histCaso(k, {gratuidade: novo}); }
-  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
-  k.gratuidade = novo; repintarFicha();
+  await casoGravar(k, {gratuidade: novo}, novo ? `Gratuidade ${novo==="concedida" ? "concedida" : "não concedida"}` : "Gratuidade não informada");
 }
 // F236 · o título da tarefa do To Do quando não é só o nome do cliente ("Renegociar empréstimo do banco")
 function tituloProprio(k){
@@ -50823,9 +50844,9 @@ function linhaCaso(k, ia=""){
       ${chips ? `<div class="lc5-chips">${chips}</div>` : ""}
       ${/* F504 · a grade de detalhes: datas na fonte do CRM, NB e protocolo na fonte de código; o toque no número copia */""}
       <div class="lc-placa lc5-grade">
-      ${!prev ? lcGradeArea(k) : `${k.fase==="encerrado" && !k.der ? "" : `<span class="lc-f"><span class="lc-k">DER</span>${k.der
+      ${!prev ? lcGradeArea(k) : `${k.fase==="encerrado" && !k.der ? "" : `<span class="lc-f"><span class="lc-k">DER</span><span id="lc-der-${k.id}">${/* F1551 · sem este id a canetinha da DER não abria o campo */""}${k.der
         ? `<span class="cop lc-num" data-cop="${fmtBarra(k.der)}" data-cop-msg="DER copiada" title="clique para copiar${esc(fonteQuadro(k,"der"))}">${fmtBarra(k.der)}</span>`
-        : `<button type="button" class="lc-vazio lc-informar" onclick="editarFato('${k.id}','der')" title="informar a DER">a informar</button>`}<button class="lapis" title="alterar a DER" onclick="editarFato('${k.id}','der')">✎</button></span>`}
+        : `<button type="button" class="lc-vazio lc-informar" onclick="editarFato('${k.id}','der','lc')" title="informar a DER">a informar</button>`}</span><button class="lapis" title="alterar a DER" onclick="editarFato('${k.id}','der','lc')">✎</button></span>`}
       ${/* F1104 · no alto, apenas as datas principais; NB, protocolo, fila, atrasados e etapa ficam na Gestão do caso (pedido do Paulo, 06.12.2026) */""}${k.ajuizado_em && !ehPreCaso(k) /* F1526 · pré-caso não foi ajuizado */ ? lcCampo(k,"?ajuizado_em").replace(">Distribuído em<",">Ajuizamento<") : ""}
       ${camposEssenciais(k).filter(c=>(FATOS[soCampo(c)]||{}).tipo==="data" && soCampo(c)!=="ajuizado_em").map(c=>lcCampo(k,c)).join("")}
       ${datasOutras(k).filter(d=>datasCartao(k).includes(d.id)).map(d=>lcCampoOutra(k,d)).join("")}
@@ -52170,26 +52191,23 @@ function editarFato(casoId, campo, pref){
     if(f.tipo==="especie" && novo) novo = novo.toUpperCase().replace(/^(\d)/,"B$1");
     if(novo === (k[campo]||null)) return abrirFicha(clienteAberto);
     const corpo = {[campo]: novo};
-    k[campo] = novo;
     // espécie definida arrasta o benefício junto quando ele está vazio ou é
     // o genérico da mesma família — o nome do caso conta a mesma história
     // que o campo (gravado, vale também para a busca e para o To Do)
-    if(campo==="especie"){ corpo.subespecie = null; k.subespecie = null; }
+    if(campo==="especie"){ corpo.subespecie = null; }
     if(campo==="especie" && novo){
       const esp = nomeDaEspecie(novo);
       if(esp && beneficioGenerico(k, esp)){
-        corpo.beneficio = esp; k.beneficio = esp;
+        corpo.beneficio = esp;
       }
     }
     // DCB nova rearma o alarme e sugere a data de prorrogação (15 dias antes)
     if(campo==="dcb"){
-      k.dcb_prorrogacao_pedida = false; corpo.dcb_prorrogacao_pedida = false;
-      k.dcb_prorrogar_em = novo ? diaDoLembreteDcb(novo) : null;
-      corpo.dcb_prorrogar_em = k.dcb_prorrogar_em;
+      corpo.dcb_prorrogacao_pedida = false;
+      corpo.dcb_prorrogar_em = novo ? diaDoLembreteDcb(novo) : null;
     }
-    await patchCaso(casoId, corpo);
-    aviso(novo?`${FATOS[campo].rot} guardado ✔`:`${FATOS[campo].rot} apagado`, false);
-    abrirFicha(clienteAberto);
+    // F1551 · pelo casoGravar: Desfazer, Histórico e, sem gravação, o valor anterior de volta à tela
+    if(!await casoGravar(k, corpo, `${FATOS[campo].rot} ${novo ? "guardado" : "apagado"}`)) repintarFicha();
   };
   inp.onblur = guardar;
   if(inp.tagName==="SELECT") inp.onchange = guardar;
@@ -60193,13 +60211,16 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
   // atribuições: quem já está no destino não entra duas vezes
   const atrA=await api(`/rest/v1/atribuicoes?caso_id=eq.${absorvidoId}&select=colaborador_id`).catch(()=>[])||[];
   const atrD=new Set(D.atrDoCaso.get(destinoId)||[]);
+  const segD = new Set((D.seguidores||[]).filter(x=>x.caso_id===destinoId).map(x=>x.colaborador_id));
+  // F1551 · quem passou ao destino volta com o Desfazer: sem este registro, o caso reaberto ficava sem atribuído
+  registro.atr = atrA.map(r=>r.colaborador_id).filter(c=>!atrD.has(c));
+  registro.seg = (D.seguidores||[]).filter(x=>x.caso_id===absorvidoId && !segD.has(x.colaborador_id)).map(x=>x.colaborador_id);
   for(const r of atrA)
     if(!atrD.has(r.colaborador_id))   // F844 · quem já está no destino fica também na casca: nada se apaga
       await t("atribuição", ()=>api(`/rest/v1/atribuicoes?caso_id=eq.${absorvidoId}&colaborador_id=eq.${r.colaborador_id}`,
         {method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:destinoId})}));
 
   // F1425 · quem segue o caso incorporado passa a seguir o destino (o caso criado no CRM é apagado e levaria a lista junto)
-  const segD = new Set((D.seguidores||[]).filter(x=>x.caso_id===destinoId).map(x=>x.colaborador_id));
   for(const r of (D.seguidores||[]).filter(x=>x.caso_id===absorvidoId && !segD.has(x.colaborador_id)))
     await t("seguidor", ()=>api(`/rest/v1/caso_seguidores?caso_id=eq.${absorvidoId}&colaborador_id=eq.${r.colaborador_id}`,
       {method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:destinoId})}));
@@ -60312,6 +60333,8 @@ async function desfazerFusao(r){
   for(const [tab, ids] of Object.entries(r.ids))
     for(let i=0; i<ids.length; i+=80)
       await api(`/rest/v1/${tab}?id=in.(${ids.slice(i, i+80).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:r.de})}).catch(()=>{});
+  for(const [tab, cols] of [["atribuicoes", r.atr], ["caso_seguidores", r.seg]])
+    if((cols||[]).length) await api(`/rest/v1/${tab}?caso_id=eq.${r.para}&colaborador_id=in.(${cols.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:r.de})}).catch(()=>{});
   const a = D.casoPorId.get(r.de) || {};
   const arq = {...(a.arquivados||{})}; delete arq.fundido;
   await patchCaso(r.de, {fase:r.fase||"inss", encerrado_em:null, encerrado_por:null, arquivados:arq}).catch(()=>{});
@@ -60577,7 +60600,8 @@ async function moverNumero(tipo, d, deId, paraId, opts={}){
     if(!nbsDoCaso(para).some(n=>soDig(n)===d)){ if(!para.nb) cPara.nb = orig; else cPara.nbs = [...lista(para.nbs), orig]; }
   } else if(tipo==="prot"){
     cDe.protocolos = (de.protocolos||[]).filter(p=>soDig(p)!==d); delete mDe[`add:prot:${d}`];
-    cPara.protocolos = [...new Set([...(para.protocolos||[]), d])]; mPara[`add:prot:${d}`] = {de:deId, por:eu.id, em:agora};
+    cPara.protocolos = (para.protocolos||[]).filter(p=>soDig(p)!==d); cPara.protocolos.splice(opts.pos>=0 ? opts.pos : cPara.protocolos.length, 0, d);   // F1551 · o Desfazer devolve à posição de antes
+     mPara[`add:prot:${d}`] = {de:deId, por:eu.id, em:agora};
     // F374 · a tela do PAT do protocolo vai junto
     if(de.pat && de.pat[d]){ const {[d]:tela, ...resto} = de.pat; cDe.pat = resto; cPara.pat = {...(para.pat||{}), [d]: tela}; }
     ands = (D._andsFicha||[]).filter(a=>a.caso_id===deId && a.origem==="pat" && protDoAnd(de, a)===d);   // F1495 · o comentário do PAT sem o protocolo no origem_id também vai
@@ -60604,7 +60628,7 @@ async function moverNumero(tipo, d, deId, paraId, opts={}){
     if(tipo==="proc"){
       const p = processosDoCaso(de).find(x=>soDig(x.numero)===d);
       await salvarProcessos(deId, processosDoCaso(de).filter(x=>soDig(x.numero)!==d));
-      if(!processosDoCaso(para).some(x=>soDig(x.numero)===d)) await salvarProcessos(paraId, [...processosDoCaso(para), {...p, principal:false}]);
+      if(!processosDoCaso(para).some(x=>soDig(x.numero)===d)) { const ps = processosDoCaso(para).slice(); ps.splice(opts.pos>=0 ? opts.pos : ps.length, 0, {...p, principal:false}); await salvarProcessos(paraId, ps); }
     }
   }catch(e){ if(!opts.quieto) aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); return false; }
   // os andamentos do número vão com ele, e os documentos e as tarefas desses andamentos também;
@@ -70330,7 +70354,11 @@ const _TQ = new Map();   // caso_id -> {abertas, feitas}
 function quadroTarefas(k){
   if(!k || !k.id) return "";
   setTimeout(()=>tqCarregar(k), 0);
-  return `<section class="tq" id="tq-${k.id}" aria-label="Prazos e tarefas" hidden></section>`;
+  // F1551 · o cartão já nasce no lugar: com o que estava à vista, se o caso já foi aberto, ou com a linha vazia. Antes ele nascia
+  // oculto a cada redesenho da ficha, e o que vinha abaixo subia e descia a cada clique, até o banco responder
+  const html = _TQ.has(k.id) ? tqHtml(k.id) : ehPreCaso(k) || podeGravarCaso()
+    ? `<div class="tq-cab">Prazos e tarefas</div><p class="meio-sub tq-vazio" aria-busy="true">&nbsp;</p>` : "";
+  return `<section class="tq" id="tq-${k.id}" aria-label="Prazos e tarefas"${html ? "" : " hidden"}>${html}</section>`;
 }
 
 async function tqCarregar(k){
@@ -70464,14 +70492,19 @@ function tqLembreteDcb(k){
     desc:`Pedir a prorrogação (DCB ${fmtBarra(k.dcb)})`, quem:[...((D.atrDoCaso && D.atrDoCaso.get(k.id))||[])]};
 }
 function tqDesenhar(casoId){
-  const el = document.getElementById(`tq-${casoId}`), q = _TQ.get(casoId);
-  if(!el || !q) return;
+  const el = document.getElementById(`tq-${casoId}`);
+  if(!el || !_TQ.has(casoId)) return;
+  const html = tqHtml(casoId);
+  el.hidden = !html;
+  if(html) el.innerHTML = html;
+}
+function tqHtml(casoId){
+  const q = _TQ.get(casoId);
   const lembDcb = tqLembreteDcb(D.casoPorId.get(casoId));
   const abertas = lembDcb ? [...q.abertas, lembDcb].sort((x,y)=>x.lembrar_em.localeCompare(y.lembrar_em)) : q.abertas;
   const pc = ehPreCaso(D.casoPorId.get(casoId));   // F1171 · no caso em formação o cartão fica à vista, mesmo vazio
-  el.hidden = !abertas.length && !pc && !podeGravarCaso();   // F1254 · com o + Tarefa, o cartão fica à vista em todo caso para quem grava
-  if(el.hidden) return;
-  el.innerHTML = `<div class="tq-cab">Prazos e tarefas <span class="tq-n">${abertas.length}</span></div>
+  if(!abertas.length && !pc && !podeGravarCaso()) return "";   // F1254 · com o + Tarefa, o cartão fica à vista em todo caso para quem grava
+  return `<div class="tq-cab">Prazos e tarefas <span class="tq-n">${abertas.length}</span></div>
     ${abertas.map(r=>tqLinha(casoId, r, false, r===lembDcb ? {abre:"abaAtiva=5;repintarFicha()"} : null)).join("") || `<p class="meio-sub tq-vazio">Nenhum prazo ou tarefa em aberto.</p>`}
     ${q.verFeitas ? q.feitas.map(r=>tqLinha(casoId, r, true)).join("") : ""}
     ${q.feitas.length ? `<div class="tq-rod"><button type="button" class="tq-link" onclick="tqFeitas('${casoId}')">${q.verFeitas ? "ocultar concluídas" : `ver concluídas (${q.feitas.length})`}</button></div>` : ""}`;
@@ -70916,7 +70949,7 @@ function mudouNoBanco(d){
 function fichaOcupada(){
   const foco = document.activeElement;
   if(foco && foco.matches && foco.matches("input,textarea,select,[contenteditable]")) return true;
-  if(document.querySelector("#ad-novo[data-mexido]")) return true;
+  if(document.querySelector("#ad-novo[data-mexido], #detalhe details.tl-mais[open]")) return true;
   const m = document.getElementById("modal"); return !!(m && m.style.display!=="none" && m.innerHTML);
 }
 async function aplicarTempoReal(){
@@ -71514,13 +71547,13 @@ async function corTirar(k, tipo, d, excluir, opts={}){
   let ids = [];
   if(tipo==="proc"){
     const p = processosDoCaso(k).find(x=>soDig(x.numero)===d); if(!p) return null;
-    item.num = p.numero; item.proc = p;
+    item.num = p.numero; item.proc = p; item.pos = processosDoCaso(k).findIndex(x=>soDig(x.numero)===d); item.prin = item.antes===d;
     await salvarProcessos(k.id, processosDoCaso(k).filter(x=>soDig(x.numero)!==d));
     if(excluir) ids = await marcarAndamentosDoProcesso(k.id, d, true);
   } else {
     const ands = (D._andsFicha||[]).filter(a=>a.caso_id===k.id && !a.excluir && (tipo==="prot"
       ? a.origem==="pat" && String(a.origem_id||"").includes(":"+d) : a.origem==="crps" && String(a.origem_id||"").startsWith(d+"|")));
-    if(tipo==="prot"){ item.num = (k.protocolos||[]).find(p=>soDig(p)===d) || d; await corGravar(k, {protocolos:(k.protocolos||[]).filter(p=>soDig(p)!==d)}); }
+    if(tipo==="prot"){ item.pos = (k.protocolos||[]).findIndex(p=>soDig(p)===d); item.num = (k.protocolos||[]).find(p=>soDig(p)===d) || d; await corGravar(k, {protocolos:(k.protocolos||[]).filter(p=>soDig(p)!==d)}); }
     else {
       item.num = d; const bl = crpsBlocos(k).find(b=>soDig(b.nup)===d); if(bl) item.bloco = bl;
       let resto = crpsBlocos(k).filter(b=>soDig(b.nup)!==d);
@@ -71543,8 +71576,13 @@ async function corTirar(k, tipo, d, excluir, opts={}){
 }
 async function corDevolver(k, it){
   const m = {...(k.arquivados||{})}; delete m[`mov:${it.tipo}:${it.d}`];
-  if(it.tipo==="proc"){ if(!processosDoCaso(k).some(x=>soDig(x.numero)===it.d)) await salvarProcessos(k.id, [...processosDoCaso(k), {...(it.proc||{numero:it.num}), principal:false}]); }
-  else if(it.tipo==="prot"){ m[`add:prot:${it.d}`] = {por:eu.id, em:new Date().toISOString()}; await corGravar(k, {protocolos:[...new Set([...(k.protocolos||[]), it.d])]}); }
+  if(it.tipo==="proc"){ if(!processosDoCaso(k).some(x=>soDig(x.numero)===it.d)){   // F1551 · na mesma posição, e principal de novo se era o principal
+    const ps = processosDoCaso(k).slice(); ps.splice(it.pos>=0 ? it.pos : ps.length, 0, {...(it.proc||{numero:it.num}), principal:false});
+    await salvarProcessos(k.id, ps, it.prin ? it.num : undefined); } }
+  else if(it.tipo==="prot"){ m[`add:prot:${it.d}`] = {por:eu.id, em:new Date().toISOString()}; 
+    // F1551 · volta ao lugar em que estava: o primeiro protocolo é o do caso
+    const ps = (k.protocolos||[]).filter(p=>soDig(p)!==it.d); ps.splice(it.pos>=0 ? it.pos : ps.length, 0, it.d);
+    await corGravar(k, {protocolos:ps}); }
   else { const bs = crpsBlocos(k).filter(b=>soDig(b.nup)!==it.d);
     await corGravar(k, {crps_nups:[...new Set([...crpsNups(k), it.d])], crps_nup:null, ...(it.bloco ? {crps:[...bs, it.bloco]} : {})}); }
   await corGravar(k, {arquivados:m});
@@ -71604,9 +71642,9 @@ function corBuscar(id, aba, d, txt){
 async function corLevar(id, aba, d, paraId, acao){
   fecharCaixa();
   const k = corCaso(id), t = COR_TIPO[aba]; if(!k || !t) return;
-  const antes = soDig(k.processo);
+  const antes = soDig(k.processo), pos = t==="prot" ? (k.protocolos||[]).findIndex(p=>soDig(p)===d) : t==="proc" ? processosDoCaso(k).findIndex(p=>soDig(p.numero)===d) : -1;
   if(!await moverNumero(t, d, id, paraId, {eventos:false})) return aviso("Não foi possível levar o número");
-  await corFeito(k, {acao, tipo:t, d, para:paraId, antes}, `${fmtNum(t, d)} levado a ${rotCurtoCaso(corCaso(paraId)||{})}`);
+  await corFeito(k, {acao, tipo:t, d, para:paraId, antes, pos}, `${fmtNum(t, d)} levado a ${rotCurtoCaso(corCaso(paraId)||{})}`);
 }
 async function corJuntar(id, chave){
   const k = corCaso(id); if(!k) return;
@@ -71654,7 +71692,7 @@ async function corCorrigirOk(id, aba, d){
   if(!novo || novo===d || (t==="proc" && novo.length!==20) || (t!=="proc" && novo.length<tam)) return aviso(`Número inválido: ${t==="proc" ? "o processo tem 20 dígitos" : "confira os dígitos"}`);
   fecharCaixa();
   const it = await corTirar(k, t, d, false); if(!it) return aviso("Número não localizado no caso");
-  await corDevolver(k, {tipo:t, d:novo, num:t==="proc" ? fmtProc(novo) : novo, proc:it.proc ? {...it.proc, numero:fmtProc(novo)} : null});
+  await corDevolver(k, {tipo:t, d:novo, pos:it.pos, prin:it.prin, num:t==="proc" ? fmtProc(novo) : novo, proc:it.proc ? {...it.proc, numero:fmtProc(novo)} : null});
   await corFeito(k, {acao:"corrigir", ...it, novo}, `Número corrigido para ${fmtNum(t, novo)}`);
 }
 
@@ -71672,7 +71710,7 @@ async function corReverter(id, em){
   } else if(acao==="retirar" || acao==="ignorar" || acao==="duplicado"){
     await corDevolver(k, it); if(acao==="ignorar") await corMarcar(k, `ign:${tipo}:${d}`, null);
   } else if(acao==="mover" || acao==="cliente"){
-    if(!await moverNumero(tipo, d, it.para, id, {eventos:false})) return aviso("O número não está mais no caso de destino");
+    if(!await moverNumero(tipo, d, it.para, id, {eventos:false, pos:it.pos})) return aviso("O número não está mais no caso de destino");
   } else if(acao==="juntar") await corGravar(k, {ronda:{...(k.ronda||{}), subs_desfeitos:(((k.ronda||{}).subs_desfeitos)||[]).filter(c=>c!==it.chave)}});
   else if(acao==="separar") await corGravar(k, {ronda:{...(k.ronda||{}), subs_desfeitos:[...new Set([...(((k.ronda||{}).subs_desfeitos)||[]), it.chave])]}});
   else if(acao==="principal" && it.antes){ const p = processosDoCaso(k).find(x=>soDig(x.numero)===it.antes); if(p) await salvarProcessos(id, processosDoCaso(k), p.numero); }
@@ -71767,7 +71805,7 @@ async function corAndamentoOk(id, aid, p){
 }
 
 // as listas Processos soltos e Ignorados: os números retirados de algum caso, de todo o escritório, com Reverter
-function corSoltos(){
+function corSoltos(soArq){
   const it = (D.casos||[]).flatMap(k=>corHist(k).filter(h=>["retirar","duplicado","ignorar"].includes(h.acao)).map(h=>({k, h})))
     .sort((a,b)=>a.h.em<b.h.em?1:-1);
   const lin = ({k, h}) => { const c = D.cliPorId && D.cliPorId.get(k.cliente_id);
@@ -71778,8 +71816,8 @@ function corSoltos(){
   const linArq = ({k, t, d, em}) => { const c = D.cliPorId && D.cliPorId.get(k.cliente_id);
     return `<li><b>${esc(fmtNum(t, d))}</b> · ${esc((c||{}).nome||"Cliente")} · ${esc(rotCurtoCaso(k))}${em ? " · "+fmtTS(em) : ""}
       <button type="button" class="btn-mini" onclick="corAbrirCaso('${k.id}')" title="Abrir o caso do cartão arquivado">Abrir</button>
-      <button type="button" class="btn-mini" onclick="corArquivar('${k.id}','${COR_ABA[t]}','${d}').then(corSoltos)" title="Reativar o cartão">Reativar</button></li>`; };
-  const adm = typeof podeExcluir!=="function" || podeExcluir();   // colaborador vê apenas os arquivados
+      <button type="button" class="btn-mini" onclick="corArquivar('${k.id}','${COR_ABA[t]}','${d}').then(()=>corSoltos(${soArq===true}))" title="Reativar o cartão">Reativar</button></li>`; };
+  const adm = soArq!==true && (typeof podeExcluir!=="function" || podeExcluir());   // colaborador vê apenas os arquivados
   caixa(`${adm ? `<h3 style="margin:0 0 6px">Processos soltos (${sol.length})</h3><p class="meio-sub">Números retirados de um caso sem destino. Para levá-los a outro caso, reverta e use Mover ou Cliente.</p>
     <ul class="cor-hist">${sol.map(lin).join("") || "<li>Nenhum.</li>"}</ul>
     <h3 style="margin:12px 0 6px">Ignorados (${ign.length})</h3><ul class="cor-hist">${ign.map(lin).join("") || "<li>Nenhum.</li>"}</ul>` : ""}
@@ -74009,11 +74047,14 @@ const insAtivos = () => (D.insumos||[]).filter(i=>!i.excluido_em);
 // a tarefa concluída em Minhas Tarefas vale na hora, antes de a tela reler o banco
 const insFalta = i => i.situacao==="falta" && !(i.tarefa_id && (D.tarefas||[]).some(t=>t.id===i.tarefa_id && t.concluida));
 const contaInsumos = () => insAtivos().filter(insFalta).length;
+// devolve se algo mudou: sem novidade no banco a tela não se refaz à vista (F1551)
 async function insRecarregar(){
+  const antes = JSON.stringify([D.insumos||[], D.insumosMov||[]]);
   try{
     const [is, ms] = await Promise.all([todas("insumos","select=*&order=nome"), todas("insumos_mov","select=*&order=em.desc&limit=60")]);
     D.insumos = is||[]; D.insumosMov = ms||[];
   }catch(e){}
+  return JSON.stringify([D.insumos||[], D.insumosMov||[]]) !== antes;
 }
 function insLinha(i){
   const f = insFalta(i), quem = D.colPorId.get(f ? (D.tarefas||[]).find(t=>t.id===i.tarefa_id)?.particular_de || i.responsavel_id : i.responsavel_id);
@@ -74034,7 +74075,7 @@ async function renderInsumos(primeira=true){
   const hist = (D.insumosMov||[]).slice(0,60).map(m=>{ const i = (D.insumos||[]).find(x=>x.id===m.insumo_id);
     return `<li class="ins-h"><span>${fmtBarra(dataSP(m.em)).slice(0,5)}</span><b>${esc(i ? i.nome : "item excluído")}</b><em>${m.tipo==="falta" ? "faltou" : "comprado"}${m.por ? " · "+esc(nome(m.por)) : ""}</em></li>`; }).join("");
   document.getElementById("conteudo-meio").innerHTML =
-    `<div class="nova ins-nova"><input id="ins-novo" aria-label="Adicionar ou buscar item" placeholder="${celular() ? "O que está faltando?" : "O que está faltando? Escreva o item e tecle Enter"}" value="${esc(insBusca)}" autocomplete="off">
+    `<div class="nova ins-nova"><input id="ins-novo" aria-label="Adicionar ou buscar item" placeholder="${celular() ? "O que falta?" : "O que está faltando? Escreva o item e tecle Enter"}" value="${esc(insBusca)}" autocomplete="off">
        <select id="ins-quem" aria-label="Quem compra" title="quem compra o item novo; o item já cadastrado vai a quem compra ele (clique no nome do item para trocar)">${eq.map(c=>`<option value="${c.id}"${c.id===insQuem ? " selected" : ""}>${esc(c.nome.split(" ")[0])}</option>`).join("")}</select>
        <button id="ins-add">Faltando</button></div>`
     + (faltam.length ? `<h3 class="mtf-h venc">Faltam<em>${faltam.length}</em></h3>${ul(faltam)}` : "")
@@ -74049,7 +74090,7 @@ async function renderInsumos(primeira=true){
   document.querySelectorAll("[data-ins-falta]").forEach(x=>x.onclick=()=>insMarcarFalta(x.dataset.insFalta));
   document.querySelectorAll("[data-ins-ok]").forEach(x=>x.onclick=()=>insComprado(x.dataset.insOk));
   document.querySelectorAll("[data-ins-ed]").forEach(x=>x.onclick=()=>insEditar(x.dataset.insEd));
-  if(primeira){ await insRecarregar(); if(visao==="insumos" && !document.querySelector("#modal .adr-modal")) renderInsumos(false); }
+  if(primeira){ const mudou = await insRecarregar(); if(mudou && visao==="insumos" && !document.querySelector("#modal .adr-modal")) renderInsumos(false); }
 }
 async function insIncluir(){
   const tx = (document.getElementById("ins-novo")||{}).value?.trim(); if(!tx){ document.getElementById("ins-novo")?.focus(); return aviso("Escreva o item que está faltando"); }   // F1546

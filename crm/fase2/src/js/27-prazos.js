@@ -1217,19 +1217,12 @@ function trilhaProcessual(k){
 // quando. Os manuais ganham a lista própria 🔎 Checagem manual na barra.
 async function mudarAcomp(casoId, modo){
   const k=D.casoPorId.get(casoId); if(!k) return;
-  try{ await patchCaso(casoId, {acompanhamento:modo}); }
-  catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
-  k.acompanhamento=modo;
-  montarSidebar(); repintarFicha();
+  const novo = k.acompanhamento===modo ? null : modo;   // F1551 · clicar de novo no que está marcado limpa
+  await casoGravar(k, {acompanhamento:novo}, novo ? `Verificação ${novo==="manual" ? "manual" : "automática"}` : "Verificação sem modo definido");
 }
 async function checarAcomp(casoId){
   const k=D.casoPorId.get(casoId); if(!k) return;
-  const corpo={checado_em:new Date().toISOString(), checado_por:eu.id};
-  try{ await patchCaso(casoId, corpo); }
-  catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
-  Object.assign(k, corpo);
-  aviso("✔ Checagem registrada", false);
-  repintarFicha();
+  await casoGravar(k, {checado_em:new Date().toISOString(), checado_por:eu.id}, "Checagem registrada");
 }
 function linhaAcomp(k){
   const quem = k.checado_por && D.colPorId.get(k.checado_por);

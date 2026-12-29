@@ -77,4 +77,13 @@ function montarDados() {
   return d;
 }
 
-module.exports = { montarDados, dia, ts };
+// PAPEL=recepcao ou PAPEL=advogado: quem entra é um colaborador como os do escritório (papel "colaborador", nível 3, onda 1)
+function comPapel(d, papel) {
+  if (!papel) return null;
+  const eu = d.colaboradores.find(c => c.id === EU), chefe = "44444444-4444-4444-4444-444444444444";
+  d.colaboradores = d.colaboradores.map(c => c.id === EU ? { ...c, nome: "Sofia Teste", inicial: "S", papel: "colaborador", cargo: papel === "recepcao" ? "recepcao" : "advogado", gestor_zap: false, so_leitura: false } : c.papel === "colab" ? { ...c, papel: "colaborador" } : c);
+  d.colaboradores.push({ ...eu, id: chefe, auth_id: null, atende_zap: false });
+  d.config_app = [...d.config_app.filter(c => c.chave !== "crm_transicao"), { chave: "crm_transicao", valor: JSON.stringify({ v: 2, ligada: true, onda: 1, niveis: Object.fromEntries(d.colaboradores.map(c => [c.id, c.id === chefe ? 4 : 3])) }) }];
+  return d.colaboradores.find(c => c.id === EU);
+}
+module.exports = { comPapel, montarDados, dia, ts };

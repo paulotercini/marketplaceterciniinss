@@ -61,7 +61,7 @@ const agTudo = T => [T.agenda.eventos.map(e => `${+new Date((e.start || {}).date
 const marcaAtend = async T => { await T.p.locator("#modal").getByText("Cliente Teste 3").first().click(); await T.espera(300); if (await T.p.locator("#aq-corrigir").isVisible()) await T.clicar("#aq-corrigir"); await T.por("#aq-tel", "16900000001");
   for (const q of ["#aq-seg2", "#aq-seguir", '[data-aqacomp="nao"]', "#aq-seg4", "#aq-seg5", "#aq-o1", "#aq-o2", "#aq-gravar"]) if (await T.p.locator(q).isVisible()) { await T.p.click(q); await T.espera(400); }
   if (process.env.VER) console.log(await T.js(() => document.getElementById("modal").innerText.slice(0, 700))); };
-const abreZap = (n, mais) => async T => { await T.tela("whatsapp"); await T.p.locator("[data-zc]").first().click(); await T.p.waitForSelector("#zap-txt"); await T.espera(400); if (mais) await mais(T); };
+const abreZap = (n, mais) => async T => { await T.tela("whatsapp"); await T.p.locator("[data-zc]").first().click(); await T.espera(400); const as = T.p.locator("button", { hasText: /^Assumir/ }).filter({ visible: true }); if (await as.count()) { await as.first().click(); await T.espera(500); } await T.p.waitForSelector("#zap-txt"); await T.espera(400); if (mais) await mais(T); };
 const comRetorno = async T => { await T.por("#zr-nota", "Retorno fictício"); await T.clicar("#zr-ok"); await T.espera(600); await T.js(() => novoRetorno()); await T.espera(300); };
 const comAtend = async T => { await T.clicar("[data-aqvaga]"); await T.por("#aq-busca", "Cliente Teste 3"); await T.espera(500); await marcaAtend(T); await T.js(() => fecharCaixa()); await T.espera(400); };
 const acaoAtend = async (T, a) => { await T.p.locator("[data-aqev]", { hasText: /Cliente Teste|Pessoa Corrigida/ }).first().click(); await T.espera(400); await T.clicar(`[data-aqop="${a}"]`); };
@@ -138,7 +138,7 @@ module.exports = [
     editar: { antes: porFixo("Comentário fictício"), faz: porFixo("Comentário corrigido"), ve: "Comentário corrigido" },
     excluir: { antes: porFixo("Comentário fictício"), faz: porFixo(""), nao: "Comentário fictício" } } }),
   livre({ nome: "NB do caso", abrir: async T => { await noCaso(3)(T); await gestao(T); }, ler: T => [k0(T).nb, k0(T).nbs], acoes: {
-    criar: { faz: async T => { await T.clicar(oc("lcNovoNb")); await T.por("#lc-nb-inp", "2161976766"); await T.clicar(oc("lcGuardarNb")); }, ok: T => /2161976766/.test(JSON.stringify([k0(T).nb, k0(T).nbs])) } } }),
+    criar: { faz: async T => { await T.clicar(oc("lcNovoNb")); await T.por("#lc-nb-inp", "6000000303"); await T.clicar(oc("lcGuardarNb")); }, ok: T => /6000000303/.test(JSON.stringify([k0(T).nb, k0(T).nbs])) } } }),
   livre({ nome: "Exigência", abrir: async T => { await T.caso(casos(T)[1]); }, ler: T => [casos(T)[1].exigencia_prazo, casos(T)[1].exigencia_descricao], acoes: {
     criar: { des: false, faz: porExig, ve: "Exigência fictícia" },
     editar: { antes: porExig, faz: async T => { await T.clicar(oc("editarExigencia")); await T.janela({ desc: "Exigência corrigida" }); }, ok: T => casos(T)[1].exigencia_descricao === "Exigência corrigida", ve: "Exigência até" },
@@ -238,7 +238,7 @@ module.exports = [
     editar: { des: false, antes: comRetorno, faz: async T => { await T.por("#zr-nota", "Retorno corrigido"); await T.clicar("#zr-ok"); await T.espera(600); }, ok: T => T.tab("zap_retornos").some(r => r.nota === "Retorno corrigido") },
     encerrar: { des: false, antes: comRetorno, faz: async T => { await T.clicar("#zr-feito"); await T.espera(600); } } } }),
   livre({ nome: "Nota interna do WhatsApp", abrir: abreZap(), ler: T => T.tab("zap_mensagens").map(m => [m.texto || m.corpo, m.status]).filter(m => /fictícia|corrigida/.test(m[0])), acoes: {
-    criar: { des: false, faz: async T => { await T.js(() => { if (!zapNota) alternarNota(); }); await T.por("#zap-txt", "Nota fictícia"); await T.p.press("#zap-txt", "Enter"); await T.espera(900); }, ve: "Nota fictícia" } } }),
+    criar: { des: false, faz: async T => { await T.js(() => { if (!zapNota) alternarNota(); }); await T.por("#zap-txt", "Nota fictícia"); await T.p.press("#zap-txt", "Enter"); await T.espera(900); }, ve: "Nota fictícia", apos: false } } }),
   livre({ nome: "Conversa silenciada", abrir: abreZap(), ler: T => T.tab("zap_silencio").map(x => x.ate), acoes: {
     silenciar: { des: false, faz: async T => { await T.js(() => silenciarZap()); await T.clicar("#modal [data-ate]"); await T.espera(400); } } } }),
   livre({ nome: "Cliente da conversa", abrir: abreZap(), ler: T => T.tab("zap_conversas").map(x => x.cliente_id || null), acoes: {
@@ -257,7 +257,7 @@ module.exports = [
   livre({ nome: "Tarefa do caso", abrir: noCaso(3), ler: T => T.tab("andamento_tarefas").map(t => [t.id, t.lembrar_em, !!t.concluida_em, t.colaborador_id, !!t.importante]), acoes: {
     reagendar: { faz: async T => { await T.clicar('[data-a="reagendar"]'); await T.clicar('.an-reag [data-a="data"]', 2); await T.espera(700); } },
     atribuir: { faz: async T => { await T.clicar('[data-a="quem"]'); await T.clicar('.an-quem [data-a="para"]', 1); await T.espera(700); } },
-    concluir: { faz: async T => { await T.clicar('.an-tq [data-a="concluir"]'); await T.espera(700); } },
+    concluir: { faz: async T => { await T.clicar('.an-tq [data-a="concluir"]'); await T.espera(400); if (await T.p.locator('#pcm-ok').count()) await T.p.click('#pcm-ok'); await T.espera(700); } },
     "marcar importante": { des: false, faz: async T => { await T.clicar('[data-a="tq-imp"]'); await T.espera(700); } } } }),
   livre({ nome: "Análise de direito", abrir: async T => { if (!T.tab("analises_direito").length) { T.tab("analises_direito").push({ id: "a1000000-0000-4000-8000-000000000001", cliente_id: cliDe(T), data_analise: T.dia(-3), contexto: "Análise de teste", detalhes: {}, criado_em: new Date().toISOString() }); await T.p.reload(); await T.p.waitForTimeout(2500); } await T.ficha(cliDe(T)); await T.js(i => abrirAnaliseDoCaso(i, D.analises[0].id), cliDe(T)); await T.espera(500); await T.js(() => document.querySelectorAll("details").forEach(d => d.open = true)); }, ler: T => T.tab("analises_direito").map(a => [a.data_analise, a.contexto]), acoes: {
     editar: { faz: async T => { await T.clicar(oc("editarAnalise")); await T.janela({ contexto: "Análise corrigida" }); } },
@@ -296,3 +296,4 @@ module.exports = [
   livre({ nome: "Anotação no To Do", abrir: async T => { for (const a of T.tab("andamentos")) a.todo_sync = true; for (const k of T.tab("casos")) k.todo_task_id = k.todo_task_id || "tarefa-ficticia"; await T.js(() => D.casoPorId.forEach(k => { k.todo_task_id = k.todo_task_id || "tarefa-ficticia"; })); await noCaso(3)(T); }, ler: T => T.tab("andamentos").map(a => [a.id, !!a.ao_todo, !!a.todo_sync]), acoes: {
     reenviar: { des: false, faz: async T => { await pelo3p(T, '[onclick*="reenviarTodo"]'); await T.confirma(); await T.espera(400); }, ok: T => T.tab("andamentos").some(a => a.ao_todo && !a.todo_sync) } } }),
 ];
+Object.assign(module.exports, { ajuda: { livre, oc, casos, cliDe, gestao, seConfirma, porFixo } });

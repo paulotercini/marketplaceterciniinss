@@ -3,7 +3,7 @@
 // (não só os da primeira dobra) e o que cada um abre, preenche os campos antes de Salvar e anota: erro de JavaScript,
 // recusa do banco (coluna, tipo e valor conferidos por esquema.js), texto quebrado na tela (undefined, NaN) e botão sem efeito.
 // Botões iguais em linhas repetidas são clicados até REPETE vezes. Não fala com banco real nem envia mensagem. Uso:
-//   [LOTE=0/4] [PAPEL=colab|recepcao] [CELULAR=1] [FALHAR=1] node varredura.js saida.json [regex de telas]
+//   [LOTE=0/4] [PAPEL=advogado|recepcao] [CELULAR=1] [FALHAR=1] node varredura.js saida.json [regex de telas]
 // ESTADO=1: depois de cada gravação, a tela tem de ser igual à recarregada, e o Desfazer tem de devolver o banco ao que era.
 // FALHAR=1: o banco recusa toda gravação, e a tela precisa avisar quem clicou.
 const { chromium } = require("playwright");
@@ -75,8 +75,8 @@ function navegador() {
   async function iniciar() {
     if (ctx) await ctx.close().catch(() => {});
     const dados = montarDados();
-    if (PAPEL) Object.assign(dados.colaboradores.find(c => c.id === EU), { papel: "colab", cargo: PAPEL === "recepcao" ? "recepcao" : "advogado" });
-    banco = comEsquema(new Banco(dados)); sujo = false; banco.rpc = { zap_painel: () => ({}) };
+    const quem = require("./dados").comPapel(dados, PAPEL);
+    banco = comEsquema(new Banco(dados)); banco.quem = quem; sujo = false; banco.rpc = { zap_painel: () => ({}) };
     ctx = await nav.newContext(CELULAR ? { viewport: { width: 390, height: 2600 }, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 2600 } });
     await ctx.addInitScript(([u, ss]) => {
       localStorage.setItem("crm_cfg", JSON.stringify({ url: u, key: "a".repeat(60) })); localStorage.setItem("crm_sessao", JSON.stringify(ss));
