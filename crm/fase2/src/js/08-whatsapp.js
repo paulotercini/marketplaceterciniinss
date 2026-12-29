@@ -12,19 +12,19 @@ function colunasDoQuadro(modo){
   if(modo==="responsavel"){ const eq = equipeAtiva();
     return [...eq.map(c=>[c.id, c.nome.split(" ")[0], urg(ks.filter(k=>ehDoColab(k, c.id)))]),
       ["", "Sem responsável", urg(ks.filter(k=>!eq.some(c=>ehDoColab(k, c.id))))]]; }
-  if(modo==="prazo"){ const hj = hoje(), em = n => somaDias(hj, n), comP = ks.filter(k=>k.prazo).sort((a,b)=>a.prazo<b.prazo?-1:1);
-    return [["venc","Vencidos", comP.filter(k=>k.prazo<hj)], ["hoje","Hoje", comP.filter(k=>k.prazo===hj)],
-      ["sete","Próximos sete dias", comP.filter(k=>k.prazo>hj && k.prazo<=em(7))], ["depois","Mais tarde", comP.filter(k=>k.prazo>em(7))]]; }
+  if(modo==="prazo"){ const hj = hoje(), em = n => somaDias(hj, n), comP = ks.map(k=>[k, dataDoCaso(k)]).filter(x=>x[1]).sort((a,b)=>a[1]<b[1]?-1:1), de = f => comP.filter(x=>f(x[1])).map(x=>x[0]);
+    return [["venc","Vencidos", de(d=>d<hj)], ["hoje","Hoje", de(d=>d===hj)],
+      ["sete","Próximos sete dias", de(d=>d>hj && d<=em(7))], ["depois","Mais tarde", de(d=>d>em(7))]]; }
   return COLUNAS_QUADRO.map(([f,rot])=>[f, rot, urg(D.casos.filter(k=>k.fase===f))]);
 }
 function renderQuadro(){
   tituloLista("📌 Quadro");
   const modo = ler("crm_quadro_agrupar") || "fase";
   document.getElementById("sub-lista").innerHTML = `<span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">Agrupar por: ${AGRUPAR_QUADRO.map(([v,r])=>
-    `<button class="fchip ${v===modo?"on":""}" data-agrupar="${v}" style="display:inline-flex">${r}</button>`).join("")} <span class="meio-sub">${
-    modo==="fase" ? "arraste o cartão para mudar a fase do caso (o To Do acompanha)."
+    `<button class="fchip ${v===modo?"on":""}" data-agrupar="${v}" style="display:inline-flex">${v==="prazo" ? noModelo("Data", r) : r}</button>`).join("")} <span class="meio-sub">${
+    modo==="fase" ? `arraste o cartão para mudar a fase do caso${noModelo("", " (o To Do acompanha)")}.`
     : modo==="etapa" ? "arraste o cartão para declarar a etapa do caso."
-    : modo==="responsavel" ? "arraste o cartão para passar o caso a outra pessoa." : "o prazo fatal muda na ficha, não aqui."}</span>${
+    : modo==="responsavel" ? "arraste o cartão para passar o caso a outra pessoa." : noModelo("a data muda na ficha, não aqui.", "o prazo fatal muda na ficha, não aqui.")}</span>${
     modo==="etapa" ? `<span style="display:flex;gap:6px;flex-wrap:wrap;width:100%">Fase: ${FASES_QUADRO_ETAPA.map(f=>`<button class="fchip ${f===quadroFase()?"on":""}" data-qfase="${f}" style="display:inline-flex">${esc(NOME_FASE[f]||f)}</button>`).join("")}</span>` : ""}${
     modo==="etapa"||modo==="responsavel" ? `<label style="font-size:12px;color:var(--cinza)" title="a coluna com mais cartões que o limite fica em vermelho; vazio, sem limite">Limite <input id="q-lim" type="number" min="0" max="500" value="${quadroLim()||""}"></label>` : ""}</span>`;
   const lim = (modo==="etapa"||modo==="responsavel") ? quadroLim() : 0, atr = {fase:"fase", etapa:"etapa", responsavel:"colab"}[modo];
@@ -38,21 +38,15 @@ function renderQuadro(){
   const qi = document.getElementById("q-lim"); if(qi) qi.onchange=()=>{ guardar("crm_quadro_lim", String(Math.max(0, Math.round(+qi.value)||0))); setTimeout(renderQuadro); };   // fora do blur, que roda no meio de outra pintura
   ligarQuadro();
 }
-// passa o caso de uma pessoa a outra (atribuições), com a menção a quem recebe; usada pelo Quadro e pela Tabela
+// passa o caso de uma pessoa a outra (atribuições), com a menção a quem recebe, e devolve o Desfazer; usada pelo Quadro e pela Tabela
 async function passarCaso(id, de, para){
-  const atr=D.atrDoCaso.get(id)||[];
-  try{
-    if(para && !atr.includes(para)) await api(`/rest/v1/atribuicoes`,{method:"POST",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({caso_id:id, colaborador_id:para})});
-    if(de) await api(`/rest/v1/atribuicoes?caso_id=eq.${id}&colaborador_id=eq.${de}`,{method:"DELETE"});
-  }catch(err){ aviso("Não foi possível passar o caso: "+String(err.message||err).slice(0,80)); return false; }
-  D.atrDoCaso.set(id, [...atr.filter(x=>x!==de && x!==para), ...(para?[para]:[])]);
-  const k=D.casoPorId.get(id), c=k && D.cliPorId.get(k.cliente_id);
+  const k=D.casoPorId.get(id), c=k && D.cliPorId.get(k.cliente_id), volta=k && await passarComDesfazer(k, para, de||null);   // F1560 · leva a tarefa que veio do To Do
+  if(!volta){ aviso("Não foi possível passar o caso: tente de novo"); return null; }
   if(para && para!==eu.id) api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({de_id:eu.id, para_id:para, caso_id:id,
       texto:`👤 ${(eu.nome||"").split(" ")[0]} atribuiu a você o cliente ${c?c.nome:""}`.trim()})}).catch(()=>{});
   aviso(para ? `Caso passado para ${(D.colPorId.get(para)||{}).nome||""}` : "Caso sem responsável"); montarSidebar();
-  return true;
+  return volta;
 }
 function ligarQuadro(){
   document.querySelectorAll(".kcard[data-caso]").forEach(el=>{
@@ -231,7 +225,7 @@ function valTab(k, c){
   if(c==="fase") return NOME_FASE[faseEfetiva(k)] || "";
   if(c==="etapa") return k.etapa || "";
   if(c==="resp"){ const r = respTab(k)[0]; return r ? D.colPorId.get(r).nome : ""; }
-  if(c==="prazo") return k.prazo || "";
+  if(c==="prazo") return dataDoCaso(k) || "";
   if(c==="especie") return k.especie || k.beneficio || "";
   return ultimoRegistro(k) || "";
 }
@@ -252,10 +246,11 @@ function celResp(k, pode){
     equipeAtiva().map(c=>`<option value="${c.id}"${c.id===r?" selected":""}>${esc(c.nome.split(" ")[0])}</option>`).join("")}</select>${rs.length>1?` <span class="meio-sub" title="${esc(rs.slice(1).map(id=>D.colPorId.get(id).nome).join(", "))}">+${rs.length-1}</span>`:""}`;
 }
 function linhaTabela(k, pode){
-  const c = D.cliPorId.get(k.cliente_id), u = ultimoRegistro(k), n = u ? diasEntreIso(u, hoje()) : null, ret = k.prazo && prazoEhRetorno(k);
+  const c = D.cliPorId.get(k.cliente_id), u = ultimoRegistro(k), n = u ? diasEntreIso(u, hoje()) : null, d = dataDoCaso(k),
+    ret = d && (d===k.prazo ? prazoEhRetorno(k) : !(D.tarefasPorCaso.get(k.id)||[]).some(t=>t.natureza==="fatal" && !t.concluida_em && t.lembrar_em===d));
   return `<tr><td><button class="tab-cli" data-cli="${c?c.id:""}">${esc(c?c.nome:k.titulo||"")}</button></td><td>${esc(NOME_FASE[faseEfetiva(k)]||"")}</td>
     <td>${celEtapa(k, pode)}</td><td>${celResp(k, pode)}</td>
-    <td class="${k.prazo && !ret && k.prazo<hoje()?"tab-venc":""}">${k.prazo?`${fmt(k.prazo)}${ret?` <span class="meio-sub">retorno</span>`:""}`:""}</td>
+    <td class="${d && !ret && d<hoje()?"tab-venc":""}">${d?`${fmt(d)}${ret?` <span class="meio-sub">${d===k.prazo?"retorno":"tarefa"}</span>`:""}`:""}</td>
     <td>${esc(k.especie||k.beneficio||"")}</td><td>${u?`${fmt(u)} <span class="meio-sub">${n===0?"hoje":`há ${n} ${n===1?"dia":"dias"}`}</span>`:`<span class="meio-sub">mais de 30 dias</span>`}</td></tr>`;
 }
 function pintarTabela(){
@@ -274,10 +269,9 @@ function pintarTabela(){
   });
   cx.querySelectorAll("[data-tab-resp]").forEach(s=>s.onchange=async()=>{
     const id = s.dataset.tabResp, de = s.dataset.de, para = s.value;
-    if(de===para || !await passarCaso(id, de, para)) return pintarTabela();
-    pintarTabela();
+    const volta = de!==para && await passarCaso(id, de, para); pintarTabela(); if(!volta) return;
     avisoDesfazer(para ? `Caso passado para ${((D.colPorId.get(para)||{}).nome||"").split(" ")[0]}` : "Caso sem responsável",
-      async()=>{ if(await passarCaso(id, para, de)) pintarTabela(); });
+      async()=>{ await volta(); montarSidebar(); pintarTabela(); });
   });
 }
 // F556 · Perícias (Visões), como o protótipo aprovado em 12.11.2026 (/mnt/project-files/pericias/prototipo-tela-pericias.html):
@@ -716,7 +710,7 @@ function providenciasComData(){
   const donos = k => (D.atrDoCaso.get(k.id)||[]);
   ativos().forEach(k=>{
     if(k.prazo){ const og = origemDoPrazo(k);
-      out.push({data:k.prazo, ico:prazoEhRetorno(k)?"↩":"⏰", tipo:prazoEhRetorno(k)?"Prazo do Microsoft To Do":"Prazo fatal", txt: og?og.texto:tituloCaso(k), nome:nomeC(k), cli:k.cliente_id, donos:donos(k)}); }
+      out.push({data:k.prazo, ico:prazoEhRetorno(k)?"↩":"⏰", tipo:prazoEhRetorno(k)?rotTodo():"Prazo fatal", txt: og?og.texto:tituloCaso(k), nome:nomeC(k), cli:k.cliente_id, donos:donos(k)}); }
     const pe = prorrogarEm(k);
     if(pe) out.push({data:pe, ico:"🩹", tipo:"Pedir prorrogação", txt:`DCB ${fmt(k.dcb)}`, nome:nomeC(k), cli:k.cliente_id, donos:donos(k)});
     (D.tarefasPorCaso.get(k.id)||[]).filter(t=>t.lembrar_em && !t.concluida_em).forEach(t=>

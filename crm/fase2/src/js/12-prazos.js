@@ -203,7 +203,7 @@ async function reordenarListas(origem, destino){
 function renderParcerias(){
   tituloLista("🤝 Parcerias");
   document.getElementById("sub-lista").textContent=
-    "Casos em parceria com advogados externos — vêm das etiquetas #Nome no título do To Do (ex.: #Laís).";
+    noModelo("Casos em parceria com advogados externos, definida na ficha.", "Casos em parceria com advogados externos — vêm das etiquetas #Nome no título do To Do (ex.: #Laís).");
   const com = D.casos.filter(k=>k.parceria && k.fase!=="encerrado");
   const porParceiro = {};
   com.forEach(k=>k.parceria.split(",").map(p=>p.trim()).filter(Boolean)
@@ -212,7 +212,7 @@ function renderParcerias(){
   document.getElementById("conteudo-meio").innerHTML =
     nomes.map(n=>`<h3 class="secao">${esc(n)} (${porParceiro[n].length})</h3>`
       + grupoClientes(porParceiro[n]).map(([c,ks])=>cartaoCliente(c,ks)).join("")).join("")
-    || "<p class='meio-sub'>Nenhum caso com parceria. Marque com #Nome no título do To Do (ex.: #Laís) ou defina na ficha.</p>";
+    || `<p class='meio-sub'>Nenhum caso com parceria. ${noModelo("Defina", "Marque com #Nome no título do To Do (ex.: #Laís) ou defina")} na ficha.</p>`;
   ligarCartoes();
 }
 
@@ -515,8 +515,8 @@ function renderDash(){
   document.getElementById("conteudo-meio").innerHTML=`<div class="dash">
     <div class="card"><h4>Clientes</h4><div class="num">${D.clientes.length}</div></div>
     <div class="card"><h4>Casos ativos</h4><div class="num">${at.length}</div></div>
-    <div class="card"><h4>Prazos próximos 7 dias</h4><div class="num" style="color:var(--laranja)">${at.filter(k=>k.prazo&&k.prazo>=hoje()&&k.prazo<=lim).length}</div></div>
-    <div class="card"><h4>Prazos vencidos</h4><div class="num" style="color:var(--vermelho)">${at.filter(k=>k.prazo&&k.prazo<hoje()).length}</div></div>
+    <div class="card"><h4>Prazos próximos 7 dias</h4><div class="num" style="color:var(--laranja)">${at.filter(k=>{ const d = dataDoCaso(k); return d && d>=hoje() && d<=lim; }).length}</div></div>
+    <div class="card"><h4>Prazos vencidos</h4><div class="num" style="color:var(--vermelho)">${at.filter(k=>{ const d = dataDoCaso(k); return d && d<hoje(); }).length}</div></div>
     <div class="card"><h4>Perícias/audiências futuras</h4><div class="num" style="color:var(--roxo)">${D.eventos.filter(e=>e.status==="agendada"&&dataSP(e.data_hora)>=hoje()).length}</div></div>
     <div class="card"><h4>Exigências INSS em aberto</h4><div class="num" style="color:var(--vermelho)">${at.filter(k=>k.exigencia_prazo).length}</div></div>
     <div class="card"><h4>Vendas em andamento</h4><div class="num">${D.leads.filter(l=>!["fechado","perdido"].includes(l.etapa)).length}</div></div>
@@ -985,7 +985,7 @@ function lembretesNaHora(tarefas, hojeIso, horaAgora, avisados){
 // rodada de 10 em 10 minutos, o atraso de syncAtrasada são duas rodadas seguidas sem entrar
 function avisoSyncParada(agora = Date.now()){
   const t = cfgApp("todo_sync_em");
-  if(!souAdmin() || !t || ler("crm_aviso_sync")===t) return null;
+  if(!souAdmin() || !t || !emTransicaoTodo() || ler("crm_aviso_sync")===t) return null;
   const min = Math.round((agora - new Date(t))/60000);
   if(!syncAtrasada(min)) return null;
   guardar("crm_aviso_sync", t);

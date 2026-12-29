@@ -554,7 +554,7 @@ async function apagarAndamento(id, jaNoTodo){
     for(const l of [D._andsFicha, D.and30, [_anRows.get(id)].filter(Boolean)]) for(const b of (l||[])) if(b.id===id) b.excluir = true;
     if(cliId) await impSaiu(cliId, id);
     if(a) histRegistrar("anotacao", a.caso_id, "excluir", {marcada:true, and:{id}}, null, trechoAnot(a.texto));
-    avisoDesfazer("Apagado: o texto sai do To Do na próxima sincronização e fica no histórico do caso", async ()=>{
+    avisoDesfazer(noModelo("Apagado: o texto fica no histórico do caso", "Apagado: o texto sai do To Do na próxima sincronização e fica no histórico do caso"), async ()=>{
       await api(`/rest/v1/andamentos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluir:false})}).catch(()=>{});
       for(const l of [D._andsFicha, D.and30, [_anRows.get(id)].filter(Boolean)]) for(const b of (l||[])) if(b.id===id) b.excluir = false;
       if(marca){ impNaLista({...marca, excluir:false}); if(cliId) await estrelaSincronizar(cliId); }
@@ -857,7 +857,7 @@ async function novoCaso(cliId){
   if(!D.casosDoCliente.has(cliId)) D.casosDoCliente.set(cliId,[]);
   D.casosDoCliente.get(cliId).push(k);
   await avisarCasoNovo(k.id, cliId, "aberto na ficha do cliente");
-  plim(); aviso("Caso criado — a sincronização cria a tarefa no To Do 📋");
+  plim(); aviso(noModelo("Caso criado", "Caso criado — a sincronização cria a tarefa no To Do 📋"));
   montarSidebar(); casoSel=k.id; abaAtiva=2; abrirFicha(cliId, k.id);
 }
 async function novaFrase(){

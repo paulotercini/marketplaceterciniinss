@@ -889,6 +889,14 @@ function semNovidadeMenu(casoId, ev){
   caixa(`<h3 style="margin:0 0 8px">${esc(c.rot)}: voltar a conferir em</h3>
     <div class="conf-dias">${[3, 7, 15, 30].map(n=>`<button type="button" class="esp-it${n===c.dias?" on":""}" onclick="fecharCaixa();semNovidade('${casoId}',${n})">${n} dias</button>`).join("")}</div>`);
 }
+// F1560 · a tarefa que a virada do To Do criou É a data do caso: o que mudava casos.prazo passa a mudar a data dela
+async function moverViradas(k, data, vale){
+  const ts = emTransicaoTodo() ? [] : (D.tarefasPorCaso.get(k.id)||[]).filter(t=>!t.concluida_em && t.caminho==="virada_todo" && t.natureza!=="fatal" && t.lembrar_em && vale(t));
+  const volta = []; let falha = "";
+  for(const t of ts){ const de = t.lembrar_em, m = moverData({tc:t}, data);
+    try{ await m.p; volta.push(m.undo); }catch(e){ t.lembrar_em = de; falha = msgErro(e); } }
+  return {n:volta.length, falha, undo:async ()=>{ for(const u of volta) await u().catch(()=>{}); }};
+}
 async function semNovidade(casoId, dias, ev, lote){
   if(ev && ev.stopPropagation) ev.stopPropagation();
   const k = D.casoPorId.get(casoId); if(!k) return;
@@ -911,11 +919,14 @@ async function semNovidade(casoId, dias, ev, lote){
     catch(e){ t.concluida_em = null; falha = ". Não foi possível gravar a conclusão do lembrete anterior: "+msgErro(e); } }
   // o "Concluir em" do To Do (casos.prazo) vencido é a própria data de conferir: anda junto. Ele não é apagado, porque
   // o To Do só preenche o vazio e devolveria a data velha
-  const prazoAntes = k.prazo; let tf = null;
-  if(k.prazo && k.prazo<=hj){ histCaso(k, {prazo:quando}); k.prazo = quando;
-    try{ await patchCaso(casoId, {prazo:quando}); }
-    catch(e){ k.prazo = prazoAntes; falha = ". Não foi possível gravar a nova data de conferência: "+msgErro(e); } }
-  else { try{ [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
+  const antes = {prazo:k.prazo, ronda:k.ronda}, desp = !emTransicaoTodo() && ((k.ronda||{}).despacho||{}).prazo===k.prazo; let tf = null;   // F1560 · o adiado continua adiado
+  const viradas = await moverViradas(k, quando, t=>t.lembrar_em<=hj);   // F1560 · depois da chave, a data do To Do é a tarefa que a virada criou
+  if(viradas.falha) falha = ". Não foi possível gravar a nova data da tarefa: "+viradas.falha;
+  if(k.prazo && k.prazo<=hj){ const novo = {prazo:quando, ...(desp ? {ronda:{...k.ronda, despacho:{...k.ronda.despacho, prazo:quando}}} : {})};
+    histCaso(k, {prazo:quando}); Object.assign(k, novo);
+    try{ await patchCaso(casoId, novo); }
+    catch(e){ Object.assign(k, antes); falha = ". Não foi possível gravar a nova data de conferência: "+msgErro(e); } }
+  else if(!viradas.n){ try{ [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:eu.id, atribuido_por:eu.id, lembrar_em:quando, natureza:"lembrete"})});
     tarefaNaMemoria(tf); }catch(e){ falha = ". Não foi possível gravar o lembrete da nova conferência: "+msgErro(e); } }
   const repinta = () => { montarSidebar(); render(); if(clienteAberto===k.cliente_id) repintarFicha(); };
@@ -926,7 +937,8 @@ async function semNovidade(casoId, dias, ev, lote){
       api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:null})}).catch(()=>{}); }
     if(tf){ api(`/rest/v1/andamento_tarefas?id=eq.${tf.id}`,{method:"DELETE"}).catch(()=>{});
       D.tarefasPorCaso.set(casoId, (D.tarefasPorCaso.get(casoId)||[]).filter(t=>t.id!==tf.id)); }
-    if(prazoAntes!==k.prazo){ k.prazo = prazoAntes; await patchCaso(casoId, {prazo:prazoAntes}).catch(()=>{}); }
+    await viradas.undo();
+    if(antes.prazo!==k.prazo){ Object.assign(k, antes); await patchCaso(casoId, {prazo:antes.prazo, ...(desp ? {ronda:antes.ronda} : {})}).catch(()=>{}); }
     if(soDados) return;
     repinta(); aviso("Conferência desfeita", false);
   };
@@ -1039,8 +1051,11 @@ async function aplicarDespacho(k, s, nota, lote){
   const cli = D.cliPorId.get(k.cliente_id) || {};
   const antes = {prazo:k.prazo||null, ronda:k.ronda||{}};
   const ronda = {...(k.ronda||{}), despacho:{em:new Date().toISOString(), por:eu.id, prazo:s.data, ...(s.para?{para:s.para}:{})}};
-  const muda = {prazo:s.data, ronda};   // F373 · a ⭐ fica (decisão do Paulo, 02.11.2026)
-  try{ await patchCaso(k.id, muda); }catch(e){ return lote ? null : aviso("Não gravou — tente de novo"); }
+  // F1560 · a data do To Do que virou tarefa anda com o Adiar, como andava em casos.prazo: não fica vencida ao lado da volta
+  const viradas = await moverViradas(k, s.data, t=>t.lembrar_em<s.data);
+  if(viradas.falha){ await viradas.undo(); return lote ? null : aviso("Não foi possível gravar agora. Tente de novo."); }
+  const muda = {prazo: !viradas.n ? s.data : prazoEhRetorno(k) ? null : k.prazo||null, ronda};   // F373 · a ⭐ fica (decisão do Paulo, 02.11.2026)
+  try{ await patchCaso(k.id, muda); }catch(e){ await viradas.undo(); return lote ? null : aviso("Não gravou — tente de novo"); }
   Object.assign(k, muda);
   const dias = (D.meudia||[]).filter(x=>x.caso_id===k.id && x.colaborador_id===eu.id);
   for(const x of dias) api(`/rest/v1/meu_dia?id=eq.${x.id}`,{method:"DELETE"}).catch(()=>{});
@@ -1062,7 +1077,7 @@ async function aplicarDespacho(k, s, nota, lote){
   const repinta = () => { montarSidebar(); render(); if(clienteAberto===k.cliente_id) repintarFicha(); };
   const desfaz = async calado=>{
     const volta = {prazo:antes.prazo, ronda:antes.ronda};
-    await patchCaso(k.id, volta).catch(()=>{}); Object.assign(k, volta);
+    await patchCaso(k.id, volta).catch(()=>{}); Object.assign(k, volta); await viradas.undo();
     for(const x of dias){ try{ const [m] = await api(`/rest/v1/meu_dia`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({colaborador_id:eu.id, caso_id:k.id, dia:x.dia||hoje()})}) || []; if(m) D.meudia.push(m); }catch(e){} }
     if(and){ await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});

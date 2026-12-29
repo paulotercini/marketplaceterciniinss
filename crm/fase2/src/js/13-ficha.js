@@ -51,7 +51,7 @@ function cartaoEscolha(cliId, k, i, meu, destaque, nb){
   const volta = k.prazo && ((k.ronda||{}).despacho||{}).prazo===k.prazo;
   const venc = k.prazo && k.prazo<hj;
   const selo = !k.prazo ? "" : volta || prazoEhRetorno(k)
-    ? `<span class="esc-prz fila">${volta ? "volta à fila" : "prazo do Microsoft To Do"} ${fmtBarra(k.prazo)}${venc?(volta?" · vencida":" · vencido"):""}</span>`
+    ? `<span class="esc-prz fila">${volta ? "volta à fila" : rotTodo().replace(/^./, x=>x.toLowerCase())} ${fmtBarra(k.prazo)}${venc?(volta?" · vencida":" · vencido"):""}</span>`
     : `<span class="esc-prz fatal${venc?" venc":""}" title="${esc(k.lembrar_motivo||"")}">prazo ${fmtBarra(k.prazo)}${venc?" · vencido":""}</span>`;
   const a = (D._andsFicha||[]).filter(x=>x.caso_id===k.id).sort((x,y)=>String(y.criado_em).localeCompare(String(x.criado_em)))[0];
   const quemAnd = a && (a.autor_id ? ((D.colPorId.get(a.autor_id)||{}).nome||"").split(" ")[0]
@@ -289,7 +289,7 @@ async function adotarDossie(cliId, cpf){
 // F1482 · a ficha traz as tarefas frescas dos casos do cliente e as listas (Meu Dia) adotam as mesmas: a baixa dada em outro
 // aparelho saía do painel e a linha continuava no Meu Dia (Paulo, 25.12, feriado sem tempo real). O filtro é o da carga inicial
 function adotarTarefasDaFicha(ids, ts){
-  for(const id of ids.split(",")) D.tarefasPorCaso.set(id, ts.filter(t=>t.caso_id===id && !t.concluida_em && !t.titulo && !t.todo_task_id));
+  for(const id of ids.split(",")) D.tarefasPorCaso.set(id, tfsDaLista(ts).filter(t=>t.caso_id===id && !t.concluida_em));
 }
 function buscarFicha(cliId, ids){
   const adot = adotarDossie(cliId, (D.cliPorId.get(cliId)||{}).cpf).catch(()=>0);
@@ -791,7 +791,7 @@ function pintarFicha(){
       <input type="date" id="nk-prazo" title="Concluir em (opcional)" aria-label="Concluir em (opcional)">
       <button onclick="novoCaso('${c.id}')" title="Criar caso">Criar<span class="sr-only"> caso</span></button>
     </div>
-    <p class="meio-sub">O caso nasce aqui e a sincronização cria a tarefa correspondente no To Do, na lista da fase.</p>
+    <p class="meio-sub">${noModelo("O caso nasce na lista da fase.", "O caso nasce aqui e a sincronização cria a tarefa correspondente no To Do, na lista da fase.")}</p>
   </div>
 
 
@@ -918,7 +918,7 @@ function pintarFicha(){
     const lista=(LISTAS_MOVER.find(([,f])=>f===s.value)||[])[0];
     k.fase=s.value; if(lista) k.mover_para=lista;
     await patchCaso(k.id, {fase:k.fase, ...(lista?{mover_para:lista}:{})});
-    aviso(lista?`Movido para ${lista} — o To Do acompanha na próxima sincronização`:"Fase atualizada");
+    aviso(lista?`Movido para ${lista}${noModelo("", " — o To Do acompanha na próxima sincronização")}`:"Fase atualizada");
     montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto);
   });
   document.querySelectorAll("[data-resultado]").forEach(s=>s.onchange=async()=>{

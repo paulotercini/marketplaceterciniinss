@@ -102,7 +102,7 @@ function renderCardsApos(){
   const todos = cardsApos(), hs = [["vencido","Vencidos"],["90","Até 90 dias"],["ano","Até um ano"],["depois","Depois"],["sem","Sem data"],["todos","Todos"]];
   const n = Object.fromEntries(hs.map(([h])=>[h, h==="todos" ? todos.length : todos.filter(l=>horizonteDoCard(l)===h).length]));
   const sel = _cardsFiltro || (n.vencido ? "vencido" : "90"), lista = (sel==="todos" ? todos : todos.filter(l=>horizonteDoCard(l)===sel)).slice().sort((a, b)=>String(a.proximo_em||"9999").localeCompare(String(b.proximo_em||"9999")));
-  document.getElementById("sub-lista").textContent = `${todos.length} cards ativos, mantidos pela sincronização com o To Do; o card abre a ficha com a aposentadoria futura`;
+  document.getElementById("sub-lista").textContent = `${todos.length} cards ativos${noModelo("", ", mantidos pela sincronização com o To Do")}; o card abre a ficha com a aposentadoria futura`;
   const porEtapa = APOS_ETAPAS.map(([e, rot])=>[e, rot, lista.filter(l=>etapaDoCard(l)===e)]).filter(x=>x[2].length);
   document.getElementById("conteudo-meio").innerHTML = `<div class="filtros">${hs.map(([h, rot])=>`<button class="fchip${sel===h?" on":""}" data-horiz="${h}" onclick="_cardsFiltro='${h}';render()">${rot} (${n[h]})</button>`).join("")}</div>`
     + (porEtapa.map(([e, rot, ls])=>`<h3 class="secao">${esc(rot)} (${ls.length})</h3>${ls.map(cartaoApos).join("")}`).join("") || "<p class='meio-sub'>Nenhum card neste horizonte.</p>");
@@ -276,10 +276,10 @@ async function adiarLembrete(id, data){
   const al = alarmeDireito(l, D.cliPorId.get(l.cliente_id)||{});
   if(al && !await confirmar(`O direito já foi alcançado em ${fmtBarra(al.desde)}. A aposentadoria só começa no dia do pedido (Lei 8.213/91, art. 49): adiar para ${fmtBarra(data)} custa cerca de ${moedaBR(al.porDia*Math.max(1, diasAte(data)))}.\n\nAdiar mesmo assim?`)) return repintarFicha();
   await api(`/rest/v1/lembretes?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({proximo_em:data})});
+    body:JSON.stringify({proximo_em:data, ...(!emTransicaoTodo() && l.todo_prazo ? {todo_prazo:data} : {})})});   // F1560 · sem a ponte, as duas datas andam juntas aqui
   l.proximo_em=data;
   if(l.todo_prazo) l.todo_prazo=data;   // F1461 · Prazos e tarefas exibe a data nova na hora; a ponte a grava no To Do em até 10 minutos (F1220)
-  aviso(`🗓 Adiado para ${fmt(data)}${(l.detalhes||{}).todo_task_id ? ". O To Do recebe a data em até 10 minutos" : ""}`, false);
+  aviso(`🗓 Adiado para ${fmt(data)}${emTransicaoTodo() && (l.detalhes||{}).todo_task_id ? ". O To Do recebe a data em até 10 minutos" : ""}`, false);
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
 }
 // ── anotação do To Do (🙏 Aposentadorias Futuras) -> andamento de um caso ──

@@ -719,7 +719,7 @@ function zpItens(cliId){
   const pzs = _zpPrazos.map((x, i)=>({x, i})).filter(({x})=>{
     const q = x.casoId && _TQ.get(x.casoId); if(!q) return true;
     if(x.ico==="🗓") return false;
-    if(x.rotulo==="Prazo do Microsoft To Do" || x.rotulo==="Volta à fila") return !(D.casoPorId.get(x.casoId)||{}).todo_task_id && !q.abertas.some(r=>r.lembrar_em===x.data);
+    if(x.rotulo===rotTodo() || x.rotulo==="Volta à fila") return !(emTransicaoTodo() && (D.casoPorId.get(x.casoId)||{}).todo_task_id) && !q.abertas.some(r=>r.lembrar_em===x.data);
     return x.rotulo!=="Prazo fatal" || !q.abertas.some(r=>r.lembrar_em===x.data);
   });
   return tfs.filter(({r, casoId})=>r.natureza!=="todo" || !pzs.some(({x})=>x.casoId===casoId && x.data===r.lembrar_em && natDaLinha(x)==="fatal"))

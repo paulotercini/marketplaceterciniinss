@@ -35,11 +35,11 @@ async function tqCarregar(k){
   // F1230 · a data reagendada no CRM (casos.prazo de hoje em diante, a caminho do To Do pela ponte) vale na hora; com prazo fatal
   // do CRM em casos.prazo, a data do To Do é outra e muda apenas no To Do (soTodo)
   const pzFatal = fatal || rows.some(r=>r.natureza==="fatal" && !r.concluida_em && r.lembrar_em===k.prazo);
-  const dTodo = !pzFatal && k.prazo && k.prazo>=hoje() ? k.prazo : k.todo_prazo;
+  const dTodo = !pzFatal && k.prazo && (k.prazo>=hoje() || !emTransicaoTodo()) ? k.prazo : emTransicaoTodo() ? k.todo_prazo : null;   // F1560 · depois da chave, a data do To Do não conta
   // F1392 · concluída no CRM: a data já saiu do caso e a do To Do sai na próxima rodada da ponte
   const baixou = !k.prazo && !!((k.ronda||{}).despacho||{}).concluido;
-  const todo = k.todo_task_id && dTodo && !baixou && k.fase!=="encerrado" && !tqCobreTodo(rows, dTodo) && !(fatal && fatal.lembrar_em===dTodo)
-    ? {id:`todo-${k.id}`, natureza:"todo", lembrar_em:dTodo, soTodo:!!pzFatal, quem:[...(D.atrDoCaso && D.atrDoCaso.get(k.id)||[])], titulo:"Concluir em do Microsoft To Do"} : null;
+  const todo = (k.todo_task_id || !emTransicaoTodo()) && dTodo && !baixou && k.fase!=="encerrado" && !tqCobreTodo(rows, dTodo) && !(fatal && fatal.lembrar_em===dTodo)
+    ? {id:`todo-${k.id}`, natureza:"todo", lembrar_em:dTodo, soTodo:!!pzFatal, quem:[...(D.atrDoCaso && D.atrDoCaso.get(k.id)||[])], titulo:noModelo("Retorno ao caso", "Concluir em do Microsoft To Do")} : null;
   const abertas = rows.filter(r=>!r.concluida_em && r.lembrar_em).concat(fatal ? [fatal] : [], todo ? [todo] : []).map(lin)
     .sort((x,y)=>x.lembrar_em.localeCompare(y.lembrar_em) || (y.natureza==="fatal") - (x.natureza==="fatal"));
   const feitas = rows.filter(r=>r.concluida_em).map(lin).sort((x,y)=>y.concluida_em.localeCompare(x.concluida_em)).slice(0, 10);
@@ -55,12 +55,12 @@ async function tqCarregar(k){
 
 // F1230 · a data do Microsoft To Do é a da tarefa aberta do caso: com tarefa aberta nessa data, ou com tarefa de anotação de hoje em
 // diante (a ponte leva o To Do à mais próxima, F1222), a linha do To Do não se repete nem mostra a data da tarefa que já recebeu baixa
-const tqCobreTodo = (ts, data) => ts.some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===data || (!t.titulo && t.lembrar_em>=hoje())));
+const tqCobreTodo = (ts, data) => ts.some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===data || (emTransicaoTodo() && !t.titulo && t.lembrar_em>=hoje())));
 // o item que o painel e o Reagendar usam: a tarefa do CRM, o prazo fatal ou a data do caso (a linha do To Do)
 function tqItem(k, r){
   const base = {k, cli:D.cliPorId.get(k.cliente_id), data:r.lembrar_em, quem:[]};
   return String(r.id).startsWith("fatal-") ? {...base, fatal:true, andId:r.andamentos && r.andamentos.id}
-    : r.natureza==="todo" ? {...base, selo:k.prazo && (k.ronda||{}).despacho?.prazo===k.prazo ? "Volta à fila" : "Prazo do Microsoft To Do"}
+    : r.natureza==="todo" ? {...base, selo:k.prazo && (k.ronda||{}).despacho?.prazo===k.prazo ? "Volta à fila" : rotTodo()}
     : {...base, tc:r, fatal:r.natureza==="fatal", selo:"Tarefa"};
 }
 // F1107 · uma tarefa, vários atribuídos (pedido do Paulo, 06.12.2026): cada pessoa tem a sua linha em andamento_tarefas
@@ -121,7 +121,7 @@ function tqLinha(casoId, r, feita, pw){
   // as notas do sistema (✔ resultado, ↳) e o próximo passo, que é anotação de outra tarefa, não contam como resposta
   const tfsK = D.tarefasPorCaso.get(casoId) || [];
   const resp = r.andamento_id ? (D._andsFicha||[]).filter(x=>x.responde_a===r.andamento_id && !/^(↳|✔) /.test(x.texto||"") && !tfsK.some(t=>t.andamento_id===x.id)).length : 0;
-  const tipo = r.tipo || (fat ? "Prazo fatal" : todo ? "Microsoft To Do" : "Tarefa");
+  const tipo = r.tipo || (fat ? "Prazo fatal" : todo ? noModelo("Retorno ao caso", "Microsoft To Do") : "Tarefa");
   const conta = r.conta || (feita ? "concluída" : n===null ? "sem data" : n<0 ? `vencida há ${-n} dia${n<-1?"s":""}` : n===0 ? "hoje" : `em ${n} dia${n>1?"s":""}`);
   const dica = `${tipo} · ${iso ? tqDataLinha(iso)+" · " : ""}${conta}`;
   const sub = [pw && pw.caso, venc ? `<b class="tq-venc">${conta}</b>` : !feita && n===0 ? `<b class="tq-hj">hoje</b>` : "", (fat || todo || r.tipo) && !String(r.desc||"").includes(tipo) ? `<b class="tq-tipo">${tipo}</b>` : "",

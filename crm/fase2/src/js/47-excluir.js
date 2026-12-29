@@ -20,7 +20,7 @@ async function gravarExcluidoCli(c, valor){
 }
 async function excluirCaso(casoId){
   const k = D.casoPorId.get(casoId); if(!k || !podeExcluir()) return;
-  if(!await confirmar(`Excluir o caso "${tituloCaso(k)}"?\n\nEle sai das listas e da pesquisa e fica em Excluídos, com seu nome e a data. A tarefa no To Do, o WhatsApp e a agenda não mudam.`)) return;
+  if(!await confirmar(`Excluir o caso "${tituloCaso(k)}"?\n\nEle sai das listas e da pesquisa e fica em Excluídos, com seu nome e a data. ${noModelo("O", "A tarefa no To Do, o")} WhatsApp e a agenda não mudam.`)) return;
   const m = marcaExclusao();
   try{ await gravarExcluidoCaso(k.id, m); histRegistrar("caso", k.id, "excluir", null, m); }
   catch(e){ return aviso("Não foi possível excluir o caso. Tente de novo."); }
@@ -30,7 +30,7 @@ async function excluirCaso(casoId){
 async function excluirCliente(cliId){
   const c = D.cliPorId.get(cliId); if(!c || !podeExcluir()) return;
   const n = (D.casosDoCliente.get(cliId)||[]).length;
-  if(!await confirmar(`Excluir o cadastro de ${c.nome||"cliente"}${n?` e os ${n} caso(s) dele`:""}?\n\nEle sai das listas e da pesquisa e fica em Excluídos, com seu nome e a data. A tarefa no To Do, o WhatsApp e a agenda não mudam.`)) return;
+  if(!await confirmar(`Excluir o cadastro de ${c.nome||"cliente"}${n?` e os ${n} caso(s) dele`:""}?\n\nEle sai das listas e da pesquisa e fica em Excluídos, com seu nome e a data. ${noModelo("O", "A tarefa no To Do, o")} WhatsApp e a agenda não mudam.`)) return;
   const m = marcaExclusao();
   try{ await gravarExcluidoCli(c, m); histRegistrar("cliente", c.id, "excluir", null, m); }
   catch(e){ return aviso("Não foi possível excluir o cadastro. Tente de novo."); }

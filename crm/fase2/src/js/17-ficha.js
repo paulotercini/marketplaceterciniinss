@@ -472,7 +472,7 @@ function blocoSemAcao(){
   if(!ks.length) return "";
   const grupos = grupoClientes(ks);
   return `<details class="sem-acao" id="sem-passo"><summary>Sem próximo passo (${ks.length} caso${ks.length>1?"s":""}, ${grupos.length} cliente${grupos.length>1?"s":""}):
-      Escritório, INSS e Conselho de Recursos sem data do To Do e sem tarefa aberta</summary>
+      Escritório, INSS e Conselho de Recursos sem data${noModelo("", " do To Do")} e sem tarefa aberta</summary>
     ${grupos.slice(0,10).map(([c,kk])=>cartaoCliente(c,kk)).join("")}
     ${grupos.length>10?`<p class="meio-sub">…e mais ${grupos.length-10}. Abra cada um e marque o próximo passo no Escrever.</p>`:""}
   </details>`;

@@ -6,7 +6,7 @@ function acoesDoCaso(k){
           title="pedido → recurso → judicial é uma sequência só: incorpora outro caso a este, com todo o histórico">⇄ fundir</button>`:""}
     ${k.fase!=="encerrado" && !ehPreCaso(k)
       ?`<button class="btn-mini" onclick="naoEhCaso('${k.id}')"
-          title="cliente em negociação, ainda sem processo? Isto NÃO é caso: ele volta a pré-caso na lista 🙋 Escritório, com anotações, documentos e agenda — a tarefa no To Do não muda">↩ não é caso</button>`:""}
+          title="cliente em negociação, ainda sem processo? Isto NÃO é caso: ele volta a pré-caso na lista 🙋 Escritório, com anotações, documentos e agenda${noModelo("", " — a tarefa no To Do não muda")}">↩ não é caso</button>`:""}
     ${k.fase==="encerrado"
     ? (co=>`<span class="chip fase" title="quem encerrou e quando">✔ encerrado${
         co?` por ${esc(co.nome.split(" ")[0])}`:""}${

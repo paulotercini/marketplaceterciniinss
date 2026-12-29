@@ -344,7 +344,7 @@ function emOrdemDoDia(quem){
   const n = feitosHoje(quem); if(!n) return "";
   const hj = hoje(), ls = [], nomeK = k => esc(((k && D.cliPorId.get(k.cliente_id)) || {}).nome || "Cliente");
   for(const [kid, ts] of D.tarefasPorCaso) ts.forEach(t=>{ if(t.colaborador_id===quem && t.concluida_em && dataSP(t.concluida_em)===hj){
-    const k = D.casoPorId.get(t.caso_id || kid); ls.push(`<li><b>${nomeK(k)}</b> · ${esc(resumoAgenda(textoDoAndamento(t.andamento_id)) || (k ? tituloCaso(k) : "tarefa"))}</li>`); } });
+    const k = D.casoPorId.get(t.caso_id || kid); ls.push(`<li><b>${nomeK(k)}</b> · ${esc(t.oque || resumoAgenda(textoDoAndamento(t.andamento_id)) || (k ? tituloCaso(k) : "tarefa"))}</li>`); } });
   ativos().forEach(k=>{ const d = (k.ronda||{}).despacho; if(d && d.por===quem && d.em && dataSP(d.em)===hj) ls.push(`<li><b>${nomeK(k)}</b> · caso ${noModelo("adiado", "concluído por hoje")}</li>`); });
   const fora = n - ls.length;
   return emOrdem(n, n===1 ? "concluído hoje" : "concluídos hoje", `<ul class="pz-feitos">${ls.join("")}${fora>0 ? `<li>e ${fora} em outro aparelho</li>` : ""}</ul>`);
@@ -403,7 +403,7 @@ function barraPlanejado(){
 // a natureza de cada item da Lista, para os filtros do alto
 const PLAN_NAT = [["prazos","Prazos","prazos fatais, recursos, exigências e prazos dos tribunais"],["pericias","Perícias","perícias, audiências e julgamentos"],
   ["tarefas","Tarefas","tarefas das anotações e tarefas soltas"],["fila","Retornos","casos que voltam à fila"],["lembretes","Lembretes","lembretes, cards, honorários e o resto"]];
-const natPlan = i => i.ev||i.evPassado||i.avisar||i.novEv||i.selo==="Pauta" ? "pericias" : i.selo==="Volta à fila"||i.selo==="Prazo do Microsoft To Do" ? "fila"
+const natPlan = i => i.ev||i.evPassado||i.avisar||i.novEv||i.selo==="Pauta" ? "pericias" : i.selo==="Volta à fila"||i.selo===rotTodo() ? "fila"
   : i.fatal||i.prazo ? "prazos" : i.tc||i.t||i.rotina ? "tarefas" : "lembretes";
 let filtroPlanNat = "";
 function alternarFabs(){ const a=document.getElementById("app"), on=a.classList.toggle("fabs-on"), b=document.getElementById("fab-juntos"); if(b){ b.textContent=on?"✕":"⋯"; b.setAttribute("aria-expanded", on); } if(!on && visao==="whatsapp" && zagAberta()) zagAlternar(); }
@@ -1522,7 +1522,7 @@ function kcardCaso(k){
   return `<div class="kcard${dp!==null?" parado":""}" draggable="true" data-caso="${k.id}" data-casos="${k.id}" data-cli="${c?c.id:""}">
     <div class="nome">${esc(c?c.nome:k.titulo)}</div>
     <div class="meta">${k.beneficio?`<span class="chip ben">${esc(k.beneficio)}</span>`:""}${seloParado(k)}${k.trilha&&k.trilha.velha?`<span class="chip" title="um fato oficial mais novo contradiz a etapa">etapa desatualizada</span>`:""}
-      ${chipExig(k)}${chipPrazo(k.prazo)}${quem.map(q=>`<span class="avatar mini" style="background:${q.cor}" title="${esc(q.nome)}">${esc(q.inicial)}</span>`).join("")}</div></div>`;
+      ${chipExig(k)}${chipPrazo(dataDoCaso(k))}${quem.map(q=>`<span class="avatar mini" style="background:${q.cor}" title="${esc(q.nome)}">${esc(q.inicial)}</span>`).join("")}</div></div>`;
 }
 // O "Agrupar por" do Planner: o mesmo quadro, em colunas por fase, por responsável ou pelo prazo fatal, numa tela só.
 // Por fase e por responsável o cartão se arrasta (muda a fase, ou passa o caso de uma pessoa para outra); pelo prazo,

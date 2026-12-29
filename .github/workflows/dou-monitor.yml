@@ -44,6 +44,8 @@ jobs:
       - name: Executa rotina de monitoramento do DOU
         env:
           DATA_ALVO: ${{ github.event.inputs.data_alvo }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python dou_rotina.py
 
       - name: Salva relatório como artefato

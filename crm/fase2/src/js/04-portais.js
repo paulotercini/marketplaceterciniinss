@@ -546,7 +546,7 @@ function renderBase(){
     (D.atrDoCaso.get(k.id)||[]).includes(eu.id)
     || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.colaborador_id===eu.id)); }
   else if(visao==="importante"){ titulo="⭐ Importante"; casosSel=ativos().filter(k=>k.importante || tarefaImportante(k));   // F1107 · também o caso com tarefa marcada
-    subt="Tudo o que foi marcado com ⭐, em ordem alfabética, como no Importante do Microsoft To Do."; }
+    subt="Tudo o que foi marcado com ⭐, em ordem alfabética" + noModelo("", ", como no Importante do Microsoft To Do") + "."; }
   else if(visao.startsWith("fase:")){ const f=visao.slice(5);
     titulo=(FASES.find(x=>x[0]===f)||[])[1] || NOME_FASE[f] || (f==="marcos" ? "☕ Marcos" : f==="movidos" ? "🔀 Movidos no CRM" : f); casosSel=casosDaFase(f);
     // F38 · Tarefas com Prazo ordena pela DATA FATAL: o mais urgente no topo,
@@ -561,7 +561,7 @@ function renderBase(){
   else { titulo=visao; casosSel=[]; }
   tituloLista(titulo); sub.textContent=subt;
   // F1070 · filtro por origem: o que está no To Do (mesma lista ou ⭐ do To Do) e o que existe apenas no CRM
-  if(visao==="importante" || visao.startsWith("fase:")){
+  if(emTransicaoTodo() && (visao==="importante" || visao.startsWith("fase:"))){
     const f = visao.slice(5), l = f==="prazo" ? "🗓 Tarefas com Prazo" : f==="marcos" ? null : LISTA_DA_FASE[f];
     const doTodo = k => !!k.todo_task_id && (visao==="importante" ? !!k.todo_importante : !l || listaDe(k)===l);
     const o = ler("crm_origem") || "";

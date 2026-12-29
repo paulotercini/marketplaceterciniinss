@@ -166,7 +166,7 @@ function montarD(r){
     if(!/^#[0-9a-fA-F]{3,8}$/.test(co.cor||"")) co.cor="#8A9099";
   // tarefas por comentário, indexadas por caso: é o que pinta as listas
   D.tarefasPorCaso = new Map();
-  (tarefasAnd||[]).forEach(t=>{ if(!D.tarefasPorCaso.has(t.caso_id)) D.tarefasPorCaso.set(t.caso_id,[]);
+  tfsDaLista(tarefasAnd||[]).forEach(t=>{ if(!D.tarefasPorCaso.has(t.caso_id)) D.tarefasPorCaso.set(t.caso_id,[]);
                                 D.tarefasPorCaso.get(t.caso_id).push(t); });
   // F130 · o "#CPF" do título é coisa do To Do; no CRM não aparece nunca
   // F236 · o bloco do e-Recursos gravado com as regras velhas se relê, e o caso acompanha a decisão (normalizarCrps)
@@ -381,7 +381,7 @@ function gcal(titulo, dataIso, horaIni, minutos, detalhes, local){
 // mesmo antes de o To Do acompanhar (escrever_todo faz o mover físico)
 function listaDe(k){ return k.mover_para || k.origem_lista || "—"; }
 // F857 · movido no CRM e ainda na lista antiga do To Do (a sincronização limpa o mover_para quando o To Do alcança)
-const movidoNoCrm = k => !!k.mover_para && k.mover_para!==k.origem_lista;
+const movidoNoCrm = k => emTransicaoTodo() && !!k.mover_para && k.mover_para!==k.origem_lista;
 // F615 · a matéria é do CASO (casos.area): fora da previdenciária o caso é genérico, só anotações,
 // sem DER, NB, espécie, CRPS, Meu INSS, Resumo do Caso, prazos do INSS nem trilha (decisão do Paulo, 15.11.2026)
 const AREAS = {previdenciaria:"Previdenciária", civil:"Cível", trabalhista:"Trabalhista", familia:"Família", criminal:"Criminal", tributaria:"Tributária"};
@@ -469,7 +469,7 @@ const LISTA_DA_FASE = Object.fromEntries(LISTAS_MOVER.filter(([,f])=>f!=="outro"
 const casosNaListaDoTodo = lista => ativos().filter(k=>k.todo_task_id && listaDe(k)===lista);
 function contagemDaLista(f){
   const ks = casosDaFase(f), at = f==="escritorio" ? clientesEmAtendimento().length : 0, lista = LISTA_DA_FASE[f];
-  if(!lista) return {n: ks.length + at, tit: ""};
+  if(!lista || !emTransicaoTodo()) return {n: ks.length + at, tit: ""};   // F1560 · sem o To Do, a lista conta o que mostra
   const n = casosNaListaDoTodo(lista).length;
   const pre = ks.filter(ehPreCaso).length, sem = ks.filter(k=>!ehPreCaso(k) && !k.todo_task_id).length,
         outra = ks.filter(k=>k.todo_task_id && listaDe(k)!==lista).length;
@@ -1864,7 +1864,8 @@ function montarSidebar(){
   const bVer=document.getElementById("btn-vercomo");
   if(bVer){ bVer.style.display = souAdmin() ? "" : "none"; bVer.classList.toggle("on", visaoColab());
     bVer.textContent = visaoColab() ? "Voltar" : "Ver como colaborador"; }
-  const bNv=document.getElementById("btn-niveis"); if(bNv) bNv.style.display = souAdmin() ? "" : "none";   // F249
+  const bNv=document.getElementById("btn-niveis"); if(bNv){ bNv.style.display = souAdmin() ? "" : "none";   // F249
+    if(!emTransicaoTodo()) bNv.title = "o nível de cada colaborador e a onda dos recursos"; }
   aplicarNivel();
   document.getElementById("u-papel").textContent = visaoColab() && souAdmin() ? "visão do colaborador"
     : (eu.papel === "admin" ? "administrador" : eu.setor || "equipe");
@@ -1900,7 +1901,8 @@ function montarSidebar(){
   // 07h00 às 20h50: nesse horário, mais de 25 min sem carimbo é âmbar (o
   // disparo parou, a rodada falhou ou o token do Graph venceu).
   const st = document.getElementById("sync-todo");
-  if(st){
+  if(st && !emTransicaoTodo()) st.innerHTML = "";   // F1560 · a sincronização parou de propósito
+  else if(st){
     const t = cfgApp("todo_sync_em");
     // F47 · disparo manual ao lado do carimbo — some enquanto roda
     // F130 · o disparo e o 🩺 usam o gh_token, que só o admin lê

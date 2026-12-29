@@ -1138,7 +1138,7 @@ function itemContrib(rotu){
 }
 function renderContribuicoes(){
   tituloLista(temaV10() ? "Contribuições" : "💰 Contribuições");
-  document.getElementById("sub-lista").textContent = "Quem paga o INSS por plano. No Microsoft To Do, continuam em Aposentadorias Futuras.";
+  document.getElementById("sub-lista").textContent = "Quem paga o INSS por plano." + noModelo("", " No Microsoft To Do, continuam em Aposentadorias Futuras.");
   const meio = document.getElementById("conteudo-meio");
   if(D.qualidade===null){ meio.innerHTML = `<p class="meio-sub">A tabela dos planos não existe no banco: rode crm/fase2/schema_qualidade.sql.</p>`; return; }
   const l = clientesContrib(), h = hoje();
@@ -1263,8 +1263,8 @@ function itensDoCalendario(){
     // F450 · o retorno e a volta à fila se arrastam a outro dia; o prazo fatal, arrastado, abre a janela do prazo
     const desp = (k.ronda||{}).despacho, pz = {pz:{casoId:k.id}};
     if(k.prazo && !igual) push(k.prazo, prazoEhRetorno(k) ? "lembre" : "prazo",
-      `${c.nome}: ${k.lembrar_motivo||tituloCaso(k)} (${prazoEhRetorno(k) ? "prazo do Microsoft To Do" : "prazo fatal"})`, c.id,
-      prazoEhRetorno(k) ? {mov:{k, selo: desp && desp.prazo===k.prazo ? "Volta à fila" : "Prazo do Microsoft To Do"}} : pz);
+      `${c.nome}: ${k.lembrar_motivo||tituloCaso(k)} (${prazoEhRetorno(k) ? rotTodo().replace(/^./, x=>x.toLowerCase()) : "prazo fatal"})`, c.id,
+      prazoEhRetorno(k) ? {mov:{k, selo: desp && desp.prazo===k.prazo ? "Volta à fila" : rotTodo()}} : pz);
     if(exigAberta(k)) push(k.exigencia_prazo,"exig",`${c.nome}: exigência vence${igual==="exig"?" (prazo fatal)":""}`,c.id,pz);
     if(k.dcb && !k.dcb_prorrogacao_pedida && !dcbNoutroCaso(k)){
       push(k.dcb,"dcb",`${c.nome}: benefício cessa (pedir prorrogação)`,c.id);
@@ -1293,7 +1293,7 @@ function itensDoCalendario(){
     const k=D.casoPorId.get(t.caso_id); if(!k||k.fase==="encerrado"||foraDoFluxo(k)) return;
     const c=D.cliPorId.get(k.cliente_id), co=D.colPorId.get(t.colaborador_id);
     // F236 · o que a pessoa tem de fazer, e não só "(tarefa)"
-    push(t.lembrar_em,"lembre",`${co?co.inicial+": ":""}${c?c.nome:"?"}: ${resumoAgenda(textoDoAndamento(t.andamento_id), co)||"tarefa"}`,c?c.id:null,
+    push(t.lembrar_em,"lembre",`${co?co.inicial+": ":""}${c?c.nome:"?"}: ${t.oque||t.titulo||resumoAgenda(textoDoAndamento(t.andamento_id), co)||"tarefa"}`,c?c.id:null,
       t.natureza==="fatal" ? {pz:{casoId:k.id}} : t.concluida_em ? {} : {mov:{tc:t}});
   });
   // CadÚnico: percorre TODOS os casos, encerrados inclusive

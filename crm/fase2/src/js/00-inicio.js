@@ -114,6 +114,9 @@ function transicaoTodoAte(){
 }
 const emTransicaoTodo = () => hoje() <= transicaoTodoAte();
 const noModelo = (novo, antigo) => emTransicaoTodo() ? antigo : novo;   // F1558 · o texto muda com o modelo de várias tarefas
+// as linhas espelhadas do To Do (com titulo ou todo_task_id) ficam fora das listas enquanto ele vale: a data dele está no caso
+const tfsDaLista = ts => emTransicaoTodo() ? ts.filter(t=>!t.titulo && !t.todo_task_id) : ts;
+const rotTodo = () => noModelo("Retorno ao caso", "Prazo do Microsoft To Do");   // F1560 · a data do caso (casos.prazo): depois da chave, é o dia de voltar a ele, dado no CRM
 // F1320 · a faixa "repita a troca no To Do" acompanha a chave (também quando o administrador a muda na sessão)
 // achado 3 da revisão de 25.12.2026 · a faixa aparece só por 15 s depois de uma troca de atribuição gravada (não fica fixa em toda tela)
 let atribTrocouEm = 0, atribFaixaTimer;
@@ -1493,7 +1496,7 @@ const CARGA_1 = {
     cfgs: ()=>todas("config_app","select=*").catch(()=>[]),
     atrTodo: ()=>todas("todo_atribuicoes","select=todo_task_id,colaborador_id").catch(()=>null),   // F1070 · Atribuído a mim do To Do; F1460 · de todos: quem faz o card da aposentadoria futura
     seguidores: ()=>todas("caso_seguidores",`select=caso_id,colaborador_id&colaborador_id=eq.${eu.id}`).catch(()=>[]),   // F441
-    tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null&titulo=is.null&todo_task_id=is.null").catch(()=>[]),
+    tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null").catch(()=>[]),
       // 🔔 lembretes do cliente, com o histórico de avisos embutido — a
       // tabela pode nem existir num banco atrasado, daí o catch,
     lembs: ()=>todas("lembretes","select=*,lembrete_avisos(colaborador_id,em,canal)&ativo=is.true&order=proximo_em")

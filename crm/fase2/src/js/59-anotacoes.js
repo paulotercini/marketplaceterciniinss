@@ -71,7 +71,7 @@ function anTarefas(k){
   const q = _TQ.get(k.id), rs = q ? q.abertas.concat(q.feitas)
     : tqJuntar(D.tarefasPorCaso.get(k.id)||[]).filter(r=>r.lembrar_em || r.titulo);
   // F1393 · atribuído no To Do e sem data: não é tarefa aberta (data retirada = concluída, Paulo, 14.12.2026), mas a atribuição segue alterável
-  const atr = q && k.todo_task_id && !k.prazo && !k.todo_prazo && k.fase!=="encerrado" && !rs.some(r=>!r.concluida_em) ? D.atrDoCaso.get(k.id)||[] : [];
+  const atr = q && (k.todo_task_id ? !k.todo_prazo || !emTransicaoTodo() : !emTransicaoTodo()) && !k.prazo && k.fase!=="encerrado" && !rs.some(r=>!r.concluida_em) ? D.atrDoCaso.get(k.id)||[] : [];
   if(atr.length) rs.push({id:`todo-${k.id}`, natureza:"todo", lembrar_em:"", quem:atr});
   // F1392 · a data e a atribuição do To Do são uma tarefa como as outras (Paulo, 21.12.2026): a anotação dela é a última da equipe (anNotas)
   return rs.map(r=>{ const fat = String(r.id).startsWith("fatal-"), todo = r.natureza==="todo";   // o prazo fatal anotado sem tarefa: quem responde é o atribuído do caso
@@ -92,7 +92,7 @@ function anNotas(linhas, ks){
       a = [...R.values()].filter(x=>x.caso_id===t.casoId && !x.fixa && !x.parcial && !anSeta(x) && !/^✔ /.test(x.texto||"") && !anRobo(x.autor_id, x.texto||""))
         .sort((x, y)=>String(y.criado_em).localeCompare(String(x.criado_em)))[0];
       for(let i=0; i<20 && a && R.has(a.responde_a); i++) a = R.get(a.responde_a);   // a resposta fica dentro da tarefa
-      if(a) t.andId = a.id; else t.r = {...t.r, desc:t.sem ? "Atribuição do Microsoft To Do" : "Prazo do Microsoft To Do"};
+      if(a) t.andId = a.id; else t.r = {...t.r, desc:t.sem ? noModelo("Atribuição", "Atribuição do Microsoft To Do") : rotTodo()};
       if(t.sem && a){ nota(a).atr = t; continue; }
     }
     if(!a){ if(t.feita) continue;   // a anotação não veio nesta página: a aberta aparece do mesmo jeito
@@ -223,10 +223,10 @@ function anTarefaAberta(t, n, o, comTexto){
   const alterar = g && k ? anBt("quem", "Alterar", "an-lk", ` aria-expanded="${_anQuem.has(t.id)}" aria-label="Alterar a atribuição"`) : "";
   // F1524 · To Do sem data = tarefa encerrada (Paulo, 14.12.2026): uma linha, sem cartão; o calendário abre apenas no Definir data (Paulo, 28.12.2026: "Está confuso")
   if(t.sem) return `<div class="an-tq an-atr" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}" data-id="${esc(n.row.fixa ? "" : n.id)}">
-    <div class="an-m">Tarefa encerrada no To Do.</div><div class="an-m">Atribuído a: ${avs || "ninguém"}${alterar}${nd ? `<span aria-hidden="true">·</span>${anBt("reagendar", "Definir data", "an-lk", ` aria-expanded="${_anReag.has(t.id)}"`)}` : ""}</div>${quem}${reag}</div>`;
+    <div class="an-m">${noModelo("Sem tarefa aberta.", "Tarefa encerrada no To Do.")}</div><div class="an-m">Atribuído a: ${avs || "ninguém"}${alterar}${nd ? `<span aria-hidden="true">·</span>${anBt("reagendar", "Definir data", "an-lk", ` aria-expanded="${_anReag.has(t.id)}"`)}` : ""}</div>${quem}${reag}</div>`;
   return `<div class="an-tq ${cor}" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}" data-id="${esc(n.row.fixa ? "" : n.id)}">
-    <div class="an-tqr"><span>${t.fatal ? "Prazo fatal" : t.sem ? "Atribuição" : cor==="venc" ? "Tarefa vencida" : "Tarefa aberta"}${t.r.papel==="revisa" ? " · Revisão" : t.todo ? " · To Do" : ""}</span>${ea ? anEst(n, imp) : anEstBt(imp, g && !fatalSolta && !t.todo ? `data-a="tq-imp"` : "")}${its.some(Boolean) ? anPontos(its, "tarefa") : ""}</div>
-    ${t.todo && !t.sem && !n.row.fixa ? `<div class="an-m">Veio do To Do. Leia todas as anotações.</div>` : ""}${fs[0] ? anFala(fs[0], "an-t") : ""}
+    <div class="an-tqr"><span>${t.fatal ? "Prazo fatal" : t.sem ? "Atribuição" : cor==="venc" ? "Tarefa vencida" : "Tarefa aberta"}${t.r.papel==="revisa" ? " · Revisão" : t.todo && emTransicaoTodo() ? " · To Do" : ""}</span>${ea ? anEst(n, imp) : anEstBt(imp, g && !fatalSolta && !t.todo ? `data-a="tq-imp"` : "")}${its.some(Boolean) ? anPontos(its, "tarefa") : ""}</div>
+    ${t.todo && emTransicaoTodo() && !t.sem && !n.row.fixa ? `<div class="an-m">Veio do To Do. Leia todas as anotações.</div>` : ""}${fs[0] ? anFala(fs[0], "an-t") : ""}
     <div class="an-m">Atribuído a: ${avs || "ninguém"}${alterar}<span aria-hidden="true">·</span>${nd ? anBt("reagendar", esc(anPrazo(t)), "an-lk an-pz", ` title="Alterar a data" aria-expanded="${_anReag.has(t.id)}"`) : `<span class="an-pz">${esc(anPrazo(t))}</span>`}</div>
     ${reag}
     ${quem}
@@ -448,7 +448,7 @@ async function anAtribuir(k, t, id){
 }
 // F1392 · Concluir a tarefa do To Do: o próximo passo é a data nova da mesma tarefa; sem ele, a data sai do caso e do To Do
 async function anConcluirTodo(k, t, andId){
-  const v = await tqPedirPasso({...t.r, desc:"Prazo do Microsoft To Do", quem:t.para}); if(!v) return;
+  const v = await tqPedirPasso({...t.r, desc:rotTodo(), quem:t.para}); if(!v) return;
   const it = tqItem(k, t.r);
   if(v.data){
     let undo; try{ undo = await notaNoCaso(k, "✔ "+(v.resultado || "Concluído"), andId); }catch(e){ return aviso("Não gravou: tente de novo"); }
