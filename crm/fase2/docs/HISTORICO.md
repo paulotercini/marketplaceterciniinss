@@ -2621,6 +2621,7 @@ Pedido do Paulo: os cartões do e-SAJ de um cliente estavam no caso de isenção
 - O Mover do Detalhes aceita também caso encerrado.
 - moverNumero do protocolo passa a levar o comentário do PAT sem o protocolo no origem_id (protDoAnd, F1451).
 - Prova: `testes/cadastro/f1495.js` (8 itens).
+**F1494** (26/12/2026) · v17.03 · Dar seguimento no padrão do Anotar e Fase atual que troca de lista (Paulo, 26.12)
 
 **F1494** (26/12/2026) · v17.07 · Dar seguimento no padrão do Anotar e Fase atual que troca de lista (Paulo, 26.12)
 - Janela Dar seguimento (Novidades e movimentos): linha Lista com as dez listas e a atual marcada ("atual"); escolher outra move o caso ao Registrar, pela mesma gravação do Mover (`gravarMover`, `mover_para` + fase; a ponte leva ao To Do). Trocar apenas a lista, sem anotação, também registra.
@@ -2912,3 +2913,6 @@ Paulo, 29.12.2026: "Faça uma busca mais ampla que irá encontrar mais erros", "
 Decisão do Paulo (19.12): BPC/LOAS cobra os 3 primeiros benefícios no INSS e, em recurso ou judicial, 3 primeiros e 30% dos atrasados (variante `padrao`; antes caía em incapacidade). O combinado gravado sob `incapacidade` (honor_estrut e honor_ajuste) continua valendo no BPC (chavesHon). Teste f1359 (20). Substitui o PR 1095, que não entrou na main.
 
 **F1548** (29/12/2026) · v17.47 · Meu Dia: o lembrete da prorrogação não volta todo dia como "de hoje". Paulo (29.12): o cliente não tinha tarefa para hoje, e os Lembretes da ficha não traziam nada para hoje. Causa: a linha era o lembrete calculado da prorrogação do B31 (F1520, DCB em 09/01): com a janela aberta, o item era sempre de hoje até a véspera, enquanto os Lembretes da ficha e o cartão Prazos e tarefas mostravam a véspera da DCB; a linha dizia apenas "Manual · INSS · B31 · Lembrete". Agora o item é do dia em que a janela abre e, passado esse dia, da véspera da DCB, a mesma data no Meu Dia, no Planejado, no cartão e nos Lembretes (06-prazos.js, 26-prazos.js, 44-tarefas-caso.js); a linha leva o selo Prorrogação e diz "pedir a prorrogação até ...". Nada apagado. Teste f1548.js (8/8).
+
+## F1552 · Ficha: espécie Aposentadoria por idade rural (empregado rural) (29.12.2026)
+Paulo, 29.12.2026: "deve existir a espécie de aposentadoria por idade rural (empregado rural)". Nova subespécie `B41.RURAL.EMP` no catálogo (`SUBESPECIES.B41`), ao lado da do segurado especial; aparece no lápis da espécie, no pré-caso e no título do caso. A análise do atendimento (`opcaoDe`) leva o empregado rural à idade rural (60/55, art. 48, § 1º), e não à urbana do código B41. Limite: os textos da análise da idade rural seguem escritos para o segurado especial (autodeclaração, art. 39, I); catálogo de requisitos próprio do empregado rural fica para pedido. Prova: f1552.js.

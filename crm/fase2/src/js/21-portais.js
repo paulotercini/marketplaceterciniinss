@@ -580,7 +580,8 @@ function benefSel(c){
 function opcaoDe(x){
   if(!x) return null;
   const s = String(x), todas = BENEF_ORDEM.flatMap(fam=>BENEF[fam].map(op=>({fam, op})));
-  const porSub = todas.find(({op})=>op[3]===s); if(porSub) return {fam:porSub.fam, o:porSub.op[0]};
+  // F1552 · o empregado rural (B41.RURAL.EMP) usa a análise da idade rural (60/55, art. 48, § 1º), e não a urbana do código B41
+  const porSub = todas.find(({op})=>op[3]===s || op[3]===s.replace(/\.EMP$/, "")); if(porSub) return {fam:porSub.fam, o:porSub.op[0]};
   const nome = Object.entries(DOC_CAT).find(([, n])=>n===s), porNome = nome && todas.find(({op})=>op[0]===nome[0]);
   if(porNome) return {fam:porNome.fam, o:porNome.op[0]};
   const porCod = todas.find(({op})=>op[2] && op[2]===s);
