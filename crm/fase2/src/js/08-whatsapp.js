@@ -872,7 +872,7 @@ function renderVendas(){
 }
 async function novoLead(){
   const nome=document.getElementById("nl-nome").value.trim();
-  if(!nome) return;
+  if(!nome){ document.getElementById("nl-nome").focus(); return aviso("Escreva o nome do contato antes de adicionar"); }   // F1546
   const [l]=await api(`/rest/v1/leads`,{method:"POST",headers:{Prefer:"return=representation"},
     body:JSON.stringify({nome, telefone:document.getElementById("nl-tel").value.trim()||null,
       beneficio_interesse:document.getElementById("nl-ben").value.trim()||null,
