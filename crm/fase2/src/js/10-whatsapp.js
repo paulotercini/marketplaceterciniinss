@@ -1495,7 +1495,7 @@ function tarefaDaMsgZap(msgId){
   if(campo.oninput) campo.oninput();
   campo.setSelectionRange(campo.value.length, campo.value.length);
   campo.scrollIntoView({block:"center"});
-  aviso("Complete com o que fazer e escolha quem faz e quando", false);
+  aviso("Complete com o que fazer e preencha Atribuído a e Concluir em", false);
 }
 // F266 · ÁUDIO E ANEXO NO PAINEL, SEM SAIR DE PLANO (pedido do Paulo, 24.10.2026): gravar e escolher o arquivo
 // só PREPARAM a mensagem; ela fica na prévia, para ouvir ou conferir, e sai no Enviar (ou some no Descartar)
@@ -1612,10 +1612,10 @@ function cardAnotZap(c, ks, k){
     <select id="za-caso" onchange="zapAnot.r.caso_id=this.value;document.getElementById('za-passo').innerHTML=passoCkHtml(this.value,'za-passo-ck')">${ks.map(k=>`<option value="${k.id}" ${k.id===r.caso_id?"selected":""}>${esc(k.beneficio||k.titulo||"Caso")}${ehPreCaso(k)?" (pré-caso)":""}</option>`).join("")}</select>
     <label class="zp-sub" for="za-txt">Resumo</label>
     <textarea id="za-txt" rows="6" oninput="zapAnot.r.texto=this.value">${esc(r.texto)}</textarea>
-    <label class="zp-sub" for="za-data">Retorno (sem data, fica apenas a anotação)</label>
+    <label class="zp-sub" for="za-data">Concluir em (sem data, fica apenas a anotação)</label>
     <input type="date" id="za-data" value="${r.retorno||""}" min="${hoje()}" onchange="zapAnot.r.retorno=this.value;document.getElementById('za-atr-l').hidden=!this.value">
     <div id="za-passo">${passoCkHtml(r.caso_id, "za-passo-ck")}</div>
-    <div id="za-atr-l" ${r.retorno?"":"hidden"}><label class="zp-sub" for="za-atr">Atribuição</label>
+    <div id="za-atr-l" ${r.retorno?"":"hidden"}><label class="zp-sub" for="za-atr">Atribuído a</label>
       <select id="za-atr">${equipeAtiva().map(co=>`<option value="${co.id}" ${co.id===atr?"selected":""}>${esc(co.nome)}</option>`).join("")}</select></div>
     <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button><button class="btn-rap" onclick="zapAnot.fase='sel';pintarConversaGuardando();pintarPainelZap(zapConvs.find(x=>x.id===zapAberta))">Refazer</button>
       <button class="zt-btn zt-assumir zp-anot-bt" style="margin-left:auto" onclick="gravarAnotZap()">Anotar</button></div></div>`;

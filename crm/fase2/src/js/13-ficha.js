@@ -788,7 +788,7 @@ function pintarFicha(){
       <datalist id="lista-beneficios-nk">${D.docs.map(d=>`<option value="${esc(d.beneficio)}">`).join("")}</datalist>
       <select id="nk-fase">${["escritorio","inss","conselho","judicial","aposentadoria_futura","outro"]
         .map(f=>`<option value="${f}">${NOME_FASE[f]}</option>`).join("")}</select>
-      <input type="date" id="nk-prazo" title="Lembrar em (opcional)">
+      <input type="date" id="nk-prazo" title="Concluir em (opcional)" aria-label="Concluir em (opcional)">
       <button onclick="novoCaso('${c.id}')" title="Criar caso">Criar<span class="sr-only"> caso</span></button>
     </div>
     <p class="meio-sub">O caso nasce aqui e a sincronização cria a tarefa correspondente no To Do, na lista da fase.</p>

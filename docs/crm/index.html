@@ -8516,7 +8516,7 @@ html[data-tema] .anots button.an-imp:is(button,#z):hover{background:var(--placa)
 html[data-tema] .anots .an-imp:is(span,[aria-pressed="true"],#z){color:var(--prox)}.anots .an-imp:is(span,[aria-pressed="true"]) svg{fill:currentColor}
 html[data-tema] .anots .an-tqr>.an-imp:is(button,span,#z){margin-top:-4px}
 html[data-tema] .anots .an-imp:is(button,span,#z):has(+.an-mais){margin-right:0}.anots .an-imp+.tl-mais.an-mais{margin-left:-4px}
-.an-txt.an-t{font-weight:500;margin:0}.an-pz{color:var(--ct);font-weight:500}
+.an-txt.an-t{font-weight:500;margin:0}.an-pz{color:var(--ct);font-weight:500}button.an-pz{text-decoration:underline;text-underline-offset:4px}
 .an-conv{margin-top:8px;padding:4px 12px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);font-size:13px}
 .an-rd{margin-top:4px;font-size:12px;color:var(--cinza)}
 .an-campo{display:flex;align-items:center;gap:8px;margin:8px 0 4px;padding:4px 4px 4px 12px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco)}
@@ -8896,7 +8896,7 @@ html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab > .ia-barra{order:2
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.50</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.51</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -14728,7 +14728,7 @@ function montarExt(el, it){
       <button type="button" class="ae-mini" data-ae="senha" title="Copiar a senha do Meu INSS"><span class="ae-rot">Meu </span>INSS <span class="ae-senha">…</span></button>
       <button type="button" class="ae-mini ae-zap" data-ae="zap" title="Abrir a conversa do WhatsApp ao lado">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button></span></div>
     <div class="ae-txt">Carregando a última anotação…</div>
-    <div class="ae-acoes">${[["abrir","Abrir","Abrir a ficha do cliente"],["anotar","Anotar","Escrever no caso, reagendar e atribuir"],["reagendar","Reagendar","Mudar a data"],it.ev ? ["ciente","Ciente","Ciente: sai do seu Meu Dia de hoje; a perícia continua agendada"] : ["concluir","Concluir","Concluir a tarefa e tirar o prazo"]]
+    <div class="ae-acoes">${[["abrir","Abrir","Abrir a ficha do cliente"],["anotar","Anotar","Escrever no caso, com Atribuído a e Concluir em"],["reagendar","Reagendar","Mudar a data"],it.ev ? ["ciente","Ciente","Ciente: sai do seu Meu Dia de hoje; a perícia continua agendada"] : ["concluir","Concluir","Concluir a tarefa e tirar o prazo"]]
       .map(([a,r,t])=>`<button type="button" class="btn-mini" data-ae="${a}" title="${t}">${r}</button>`).join("")}</div>
     <div class="ae-painel" hidden></div>`;
   el.after(x); el.classList.add("ext-on"); el.setAttribute("aria-expanded","true");
@@ -14815,8 +14815,8 @@ function painelExt(x, qual, txt){
   if(qual==="anotar"){
     const atual = x._atual;
     p.innerHTML = anEscrever("Escrever no caso", `class="ae-nota" data-est="ae-${it.k.id}"`, `data-ae="anotar-ok"`) + `<div class="ae-lin">
-      <label>Reagendar <input type="date" class="ae-data" value="${esc(it.data||"")}" min="${hoje()}"${mov?"":` disabled title="${naoMove}"`}></label>
-      <label>Atribuir a <select class="ae-para">${atual?"":`<option value="">Sem responsável</option>`}${equipeAtiva().map(c=>`<option value="${c.id}"${c.id===atual?" selected":""}>${esc(c.nome.split(" ")[0])}</option>`).join("")}</select></label></div>`
+      <label>Concluir em <input type="date" class="ae-data" value="${esc(it.data||"")}" min="${hoje()}"${mov?"":` disabled title="${naoMove}"`}></label>
+      <label>Atribuído a <select class="ae-para">${atual?"":`<option value="">Sem responsável</option>`}${equipeAtiva().map(c=>`<option value="${c.id}"${c.id===atual?" selected":""}>${esc(c.nome.split(" ")[0])}</option>`).join("")}</select></label></div>`
       + fim("");
     // a data escrita na anotação vira a data do Reagendar, enquanto a pessoa não a escolher à mão
     const ta = p.querySelector(".ae-nota"), dt = p.querySelector(".ae-data"); ta.value = txt||"";
@@ -15088,9 +15088,9 @@ function fecharPainelCli(){ if(_pcli) setTimeout(armarVoltar, 0);
   const alvo = foi && (vo.isConnected ? vo : vq ? document.querySelector(`.tq-it[data-tq="${CSS.escape(vq)}"] .tq-dsc`) : null); if(alvo) alvo.focus({preventScroll:true}); }
 // F1383 · o prazo como no To Do: "Para Amanhã" ou "Para 22/12/2026"; o clique abre os atalhos e o calendário (pedido do Paulo, 20.12.2026)
 function pclPara(d, mov, op){
-  const r = !d ? "Definir data" : `Para ${d===hoje() ? "Hoje" : d===somaDias(hoje(),1) ? "Amanhã" : fmtBarra(d)}`, v = d && d<hoje() ? " venc" : "";
+  const r = !d ? "Definir data" : d===hoje() ? "Hoje" : d===somaDias(hoje(),1) ? "Amanhã" : fmtBarra(d), v = d && d<hoje() ? " venc" : "";
   if(!mov) return `<p class="pcl-para${v}">${d ? esc(r) : "Sem data"}</p>`;
-  return `<button type="button" class="pcl-para${v}" data-pc="outra" aria-expanded="false" title="Reagendar">📅 ${esc(r)}</button>
+  return `<button type="button" class="pcl-para${v}" data-pc="outra" aria-expanded="false" title="Alterar a data">📅 ${esc(r)}</button>
     <div class="pcl-cal-box"><div class="pcl-dias">${op.map(([rot, x])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${x}" title="${fmtBarra(x)}">${rot}</button>`).join("")}</div>${miniCal(hoje(), d)}</div>`;
 }
 // F1383 · Adicionar arquivo no painel lateral, como no To Do; o arquivo entra no cartão Arquivos do caso (pedido do Paulo, 20.12.2026)
@@ -15149,11 +15149,11 @@ async function pcliMontar(){
   // F1386 · o que está escrito e ainda não foi gravado sobrevive ao redesenho do painel no mesmo cliente
   const esc0 = p.dataset.cli===cli.id ? (p.querySelector(".pa-sec .ae-nota")||{}).value||"" : ""; p.dataset.cli = cli.id;
   if(tq) p.innerHTML = tf ? pclTarefa(tq, it, mov, cli) : `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
-    <section class="pcl-cx pcl-so"><h3>Prazo${tipo ? `<span class="pcl-tipo${it.fatal ? " fatal" : ""}">${esc(tipo)}</span>` : ""}</h3>
+    <section class="pcl-cx pcl-so"><h3>${mov ? "Concluir em" : "Prazo"}${tipo ? `<span class="pcl-tipo${it.fatal ? " fatal" : ""}">${esc(tipo)}</span>` : ""}</h3>
       <p class="pcl-tf-cli">${esc(cli.nome)}${k ? ` · ${esc(tituloCaso(k))}` : ""} <button type="button" class="pa-lk" data-pc="ficha" title="Abrir a ficha">Abrir</button></p>
       ${pclPara(it.data, mov, op)}</section>
     ${pclOrigem(tq)}
-    ${k ? `<section class="pcl-cx"><h3>Atribuição</h3><div class="pcl-seg" role="group" aria-label="Atribuir a">${equipeAtiva().filter(c=>c.nome!=="Todos").map(c=>`<button type="button" data-pc="para" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" style="--av:${c.cor}"${atr.includes(c.id) ? ` class="on" aria-pressed="true"` : ` aria-pressed="false"`}${podeGravarCaso() ? "" : " disabled"}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></section>` : ""}`;
+    ${k ? `<section class="pcl-cx"><h3>Atribuição</h3><div class="pcl-seg" role="group" aria-label="Atribuído a">${equipeAtiva().filter(c=>c.nome!=="Todos").map(c=>`<button type="button" data-pc="para" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" style="--av:${c.cor}"${atr.includes(c.id) ? ` class="on" aria-pressed="true"` : ` aria-pressed="false"`}${podeGravarCaso() ? "" : " disabled"}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></section>` : ""}`;
   else p.innerHTML = `${tf ? pclTarefa(tq, it, mov) : `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>`}
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><span class="pcl-quem"><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>${idadeHtml(cli.dn)}</span>
       ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${/* F1007 · a ⭐ entre o nome e o WhatsApp (pedido do Paulo, 03.12.2026) */""}${podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${estrelaCliAcesa(cli.id)?" on":""}" data-pc="estrela" title="${esc(dicaEstrela("Importante", marcadasDoCliente(cli.id)))}" aria-label="Importante" aria-pressed="${estrelaCliAcesa(cli.id)}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}${/* F875/F880 · a Pasta ao lado do WhatsApp, também no celular (pedido do Paulo, 29.11.2026) */""}<button type="button" class="pcl-ic pcl-pasta" data-pc="pasta" title="${celular() ? "Abrir a pasta do cliente no Google Drive" : "Abrir a pasta do cliente no Windows Explorer"}">${CAD_IC.pasta}<span class="sr-only">Pasta</span></button><button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
@@ -15261,8 +15261,8 @@ const pclEscrever = (rot, bt, foco, dono) => anEscrever(rot, `class="ae-nota" da
 // F1427 · o card abaixo do campo (aparece com a primeira letra): Atribuir a, Prazo (Hoje, Amanhã, Outra) e Prazo fatal; nada vem marcado
 function pclPaOp(pa, mais, semFatal){
   const tf = pclPaTf(pa), outra = !!pa.data && !pclTfDias().some(([,d])=>d===pa.data);
-  return `<div class="pa-tf-op"><div class="pa-lin"><span class="pcl-rot">Atribuir a:</span><div class="pcl-seg" role="group" aria-label="Atribuir a">${pessoasQueFazem().map(c=>`<button type="button" data-pc="pa-quem" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" aria-pressed="${pa.quem.includes(c.id)}" style="--av:${c.cor}"${pa.quem.includes(c.id) ? ` class="on"` : ""}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></div>
-      <div class="pa-lin pcl-dias" role="group" aria-label="Prazo"><span class="pcl-rot">Prazo:</span>${pclTfDias().map(([r, d])=>`<button type="button" class="esp-it${d===pa.data ? " on" : ""}" data-pc="pa-dia" data-data="${d}" aria-pressed="${d===pa.data}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it${outra ? " on" : ""}" data-pc="pa-outra" aria-pressed="${outra}">Outra</button><input type="date" class="pa-data" min="${hoje()}" value="${pa.data||""}" aria-label="Data do prazo"${outra ? "" : " hidden"}></div>
+  return `<div class="pa-tf-op"><div class="pa-lin"><span class="pcl-rot">Atribuído a:</span><div class="pcl-seg" role="group" aria-label="Atribuído a">${pessoasQueFazem().map(c=>`<button type="button" data-pc="pa-quem" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" aria-pressed="${pa.quem.includes(c.id)}" style="--av:${c.cor}"${pa.quem.includes(c.id) ? ` class="on"` : ""}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></div>
+      <div class="pa-lin pcl-dias" role="group" aria-label="Concluir em"><span class="pcl-rot">Concluir em:</span>${pclTfDias().map(([r, d])=>`<button type="button" class="esp-it${d===pa.data ? " on" : ""}" data-pc="pa-dia" data-data="${d}" aria-pressed="${d===pa.data}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it${outra ? " on" : ""}" data-pc="pa-outra" aria-pressed="${outra}">Outra</button><input type="date" class="pa-data" min="${hoje()}" value="${pa.data||""}" aria-label="Data de Concluir em"${outra ? "" : " hidden"}></div>
       ${semFatal || (typeof soAnotacao==="function" && soAnotacao()) ? "" : `<div class="pa-lin pcl-dias"><button type="button" class="esp-it pa-fatal${pa.fatal ? " on" : ""}" data-pc="pa-fatal" aria-pressed="${!!pa.fatal}" title="Marca o prazo escolhido como prazo fatal (apenas no CRM)">Prazo fatal</button></div>`}</div>
     <div class="pcl-fim pa-fim"><span class="pa-res"${mais ? ` id="esc-frase"` : ""} aria-live="polite">${tf ? esc(pclPaRes(pa)) : ""}</span><span class="pcl-dias pa-modo">${mais||""}</span></div>`;
 }
@@ -15299,7 +15299,7 @@ async function pclPaAcao(p, b, a){
 // "+ Tarefa" no campo: a anotação é a própria tarefa (como o + Tarefa do cartão sem anotação), com uma linha por quem faz
 async function pclCriarTarefa(p, k, ta, txt){
   const pa = pclPaDe(p), noCaso = p.matches(".esc-v12"), gente = pessoasQueFazem(), quem = (pa.quem.length ? pa.quem : [eu.id]).filter(id=>gente.some(c=>c.id===id)), data = pa.data || pclPaDataPadrao(), imp = anImp(ta), fatal = !!pa.fatal && !(typeof soAnotacao==="function" && soAnotacao());   // a recepção não marca prazo fatal (F1386)
-  if(!quem.length) return aviso("Escolha a quem atribuir a tarefa");
+  if(!quem.length) return aviso("Escolha a pessoa em Atribuído a");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(data||"") || data < hoje()) return aviso("Escolha uma data de hoje em diante");
   if(_tdGravando) return; _tdGravando = true;
   let f;
@@ -15353,10 +15353,10 @@ function pcliTarefa(el){
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:var(--sist)">P</span><span class="pcl-nome">${esc(t.titulo||"Tarefa")}</span>${t.concluida ? `<button type="button" class="btn-mini forte pcl-concluir" data-pc="reabrir" title="Voltar a tarefa à lista">Reabrir</button>`
         : podeGravarCaso() || minha ? `<button type="button" class="btn-mini forte pcl-concluir" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">Concluir</button>` : ""}</div>
       <div class="pcl-tags"><span class="pcl-tag">${kT ? esc(tituloCaso(kT)) : "Tarefa pessoal"}</span>${cliT ? `<button type="button" class="pa-lk" data-pc="ficha" title="Abrir a ficha">${esc(cliT.nome)}</button>` : ""}</div></section>
-    ${podeGravarCaso() ? `<section class="pcl-cx"><h3>Atribuição</h3><div class="pcl-dias">${equipeAtiva().map(c=>`<button type="button" class="esp-it${c.id===t.particular_de?" sel":""}" data-pc="tpara" data-id="${c.id}" aria-pressed="${c.id===t.particular_de}" title="${c.id===t.particular_de?"Tirar a atribuição":"Atribuir a "+esc(c.nome.split(" ")[0])}">${esc(c.nome.split(" ")[0])}</button>`).join("")}</div></section>` : ""}
-    <section class="pcl-cx"><h3>Prazo${minha ? "" : `<span class="pcl-tipo">Tarefa do escritório</span>`}</h3>
+    ${podeGravarCaso() ? `<section class="pcl-cx"><h3>Atribuído a</h3><div class="pcl-dias">${equipeAtiva().map(c=>`<button type="button" class="esp-it${c.id===t.particular_de?" sel":""}" data-pc="tpara" data-id="${c.id}" aria-pressed="${c.id===t.particular_de}" title="${c.id===t.particular_de?"Tirar a atribuição":"Atribuir a "+esc(c.nome.split(" ")[0])}">${esc(c.nome.split(" ")[0])}</button>`).join("")}</div></section>` : ""}
+    <section class="pcl-cx"><h3>Concluir em${minha ? "" : `<span class="pcl-tipo">Tarefa do escritório</span>`}</h3>
       <p class="pcl-venc${venc ? " venc" : ""}">${it.data ? esc(fmtBarra(it.data)) : "Sem data"}</p>
-      ${mov && !t.concluida ? `<div class="pcl-dias"><span class="pcl-rot">Reagendar para:</span>${op.map(([r,d])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button></div>${miniCal(hoje(), it.data)}` : ""}</section>
+      ${mov && !t.concluida ? `<div class="pcl-dias"><span class="pcl-rot">Outra data:</span>${op.map(([r,d])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button></div>${miniCal(hoje(), it.data)}` : ""}</section>
     ${minha && !t.concluida ? `<section class="pcl-cx"><h3>Repetir</h3><div class="pcl-dias">${[["","Não"],["u","Dia útil"],["d","Semana"],["m","Mês"]].map(([v,r])=>pil("repetir", v, r, (rep.un||"")===v)).join("")}</div></section>
     <section class="pcl-cx"><h3>Lista</h3><div class="pcl-dias">${listasPessoais().map(l=>pil("lista", l, semEmoji(l), t.lista===l)).join("")}${pil("lista", "+", "Outra")}</div></section>` : ""}
     <section class="pcl-cx pa-sec"><h3>Anotações</h3>${pclEscrever("Escrever na tarefa", "Anotar", "", "tf-"+t.id)}
@@ -15488,7 +15488,7 @@ async function pcliResponder0(p, concluir, tq){
 }
 // F1107 · cada tarefa tem os seus atribuídos, um ou mais (pedido do Paulo, 06.12.2026); a tarefa vai à lista de cada um
 function pclAtribTarefa(r){
-  return `<section class="pcl-cx"><h3>Atribuída a</h3><div class="pcl-seg" role="group" aria-label="Atribuir a tarefa a">${equipeAtiva().filter(c=>c.nome!=="Todos").map(c=>{ const on = r.quem.includes(c.id);
+  return `<section class="pcl-cx"><h3>Atribuído a</h3><div class="pcl-seg" role="group" aria-label="Atribuído a">${equipeAtiva().filter(c=>c.nome!=="Todos").map(c=>{ const on = r.quem.includes(c.id);
     return `<button type="button" data-pc="tqpara" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" style="--av:${c.cor}"${on ? ` class="on" aria-pressed="true"` : ` aria-pressed="false"`}${podeGravarCaso() ? "" : " disabled"}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div></section>`;
 }
 async function pcliAtribTarefa(id){
@@ -15550,8 +15550,8 @@ function pclTarefa(tq, it, mov, cli){
     ${meta ? `<p class="pcl-tf-meta">${esc(meta)}</p>` : ""}
     <div class="pcl-tf-ped">${ctx && ctx===a ? `<b>${esc(semCarimboPz(a.texto).slice(0,400))}</b>` : `<b>${esc(r.desc||"Tarefa")}</b>${ctx ? `<span>${esc(String(ctx.texto||"").slice(0,400))}</span>` : ""}`}</div>
     ${cli ? `<p class="pcl-tf-cli">${esc(cli.nome)} <button type="button" class="pa-lk" data-pc="ficha" title="Abrir a ficha">Abrir</button></p>` : ""}
-    <div class="pcl-tf-bl"><p class="pcl-tf-rot">Prazo</p>${pclPara(d, mov, op)}</div>
-    <div class="pcl-tf-bl"><p class="pcl-tf-rot">Atribuída a</p><div class="pcl-seg" role="group" aria-label="Atribuir a tarefa a">${equipeAtiva().filter(c=>c.nome!=="Todos").map(c=>{ const on = r.quem.includes(c.id);
+    <div class="pcl-tf-bl"><p class="pcl-tf-rot">${it.fatal || r.natureza==="fatal" ? "Prazo fatal" : "Concluir em"}</p>${pclPara(d, mov, op)}</div>
+    <div class="pcl-tf-bl"><p class="pcl-tf-rot">Atribuído a</p><div class="pcl-seg" role="group" aria-label="Atribuído a">${equipeAtiva().filter(c=>c.nome!=="Todos").map(c=>{ const on = r.quem.includes(c.id);
       return `<button type="button" data-pc="tqpara" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" style="--av:${c.cor}"${on ? ` class="on" aria-pressed="true"` : ` aria-pressed="false"`}${podeGravarCaso() ? "" : " disabled"}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div></div>
     <div class="pcl-tf-conv">${!r.andamento_id ? `<p class="pcl-tf-vazio">Tarefa sem anotação: a resposta fica nas anotações do caso.</p>` : tq.convErro ? `<p class="pcl-tf-vazio">Não consegui carregar as respostas. Feche e abra a tarefa de novo.</p>`
       : tq.conv ? (tq.conv.length ? conv() : `<p class="pcl-tf-vazio">Sem respostas ainda.</p>`)
@@ -18301,7 +18301,7 @@ function abrirSeguimento(i){
     <div class="seg-lin" role="group" aria-label="Lista"><span class="cap-perg">Lista:</span><span class="pcl-dias">${LISTAS_SELETOR.map(l=>
       `<button type="button" class="esp-it seg-lista${l===segAberto.lista?" on":""}" data-l="${esc(l)}" aria-pressed="${l===segAberto.lista}"${l===segAberto.listaAtual?` title="lista atual"`:""}>${esc(l)}${l===segAberto.listaAtual?' <span class="seg-atual">atual</span>':""}</button>`).join("")}</span></div>
     <div class="form-linha" style="margin:8px 0 0;align-items:center;flex-wrap:wrap">
-      <span class="cap-perg">Atribuir a:</span>
+      <span class="cap-perg">Atribuído a:</span>
       ${equipeAtiva().map(co=>`<button class="btn-rap seg-quem${segAberto.quem.has(co.id)?" on":""}" data-col="${co.id}"
         style="padding:4px 10px" title="${esc(co.nome)}">${esc(co.nome.split(" ")[0])}</button>`).join("")}
       <button class="btn-rap" id="seg-todos" style="padding:4px 10px" title="a equipe inteira">todos</button>
@@ -18309,8 +18309,8 @@ function abrirSeguimento(i){
            mesma pergunta — e quem não tem revisor não precisa mexer */""}
       ${seletorRevisor("seg-rev")}
     </div>
-    ${/* F1494 · Lembrar em: Hoje, Amanhã e o calendário do mês, como o Anotar e o Reagendar; Prazo fatal marca a data escolhida (F1427) */""}
-    <div class="seg-lin" role="group" aria-label="Lembrar em"><span class="cap-perg">Lembrar em:</span>
+    ${/* F1494 · Concluir em: Hoje, Amanhã e o calendário do mês, como o Anotar e o Reagendar; Prazo fatal marca a data escolhida (F1427) */""}
+    <div class="seg-lin" role="group" aria-label="Concluir em"><span class="cap-perg">Concluir em:</span>
       <input type="hidden" id="seg-data" value="${ev?(ev.tipo==="Julgamento"?proxDiaUtil(somaDias(ev.data,1)):hoje()):""}">
       <span class="pcl-dias">${ev?[["dia seguinte", proxDiaUtil(somaDias(ev.data,1))], ["véspera", diasUteisAntes(ev.data,1)], ["3 dias úteis antes", diasUteisAntes(ev.data,3)]]
         .map(([r,d])=>`<button type="button" class="esp-it btn-mini seg-dia" data-d="${d}" title="${fmtBarra(d)}">${r}</button>`).join(""):""}${pclTfDias().map(([r,d])=>`<button type="button" class="esp-it seg-dia" data-d="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}${soAnotacao()?"":`<button type="button" class="esp-it seg-fatal" id="seg-fatal" aria-pressed="false" title="Marca a data escolhida como prazo fatal: a anotação sai com [PRAZO] e o caso vai para 🗓 Tarefas com Prazo">Prazo fatal</button>`}</span>
@@ -18350,7 +18350,7 @@ function abrirSeguimento(i){
     const item = !pz && sug.cat && sug.de && PRAZOS_CATALOGO.find(x=>x.id===sug.cat);
     if(item){ pz = contarPrazo(sug.de, item, k); catPrazo.seg = {...item, de:sug.de, fatal:pz, jf:item.uteis && ehJusticaFederal(k)}; }
     if(pz && !sug.favoravel){ segData(pz, true); segFatal(true); }
-    const lin=document.querySelector(".seg-v2 [aria-label='Lembrar em']");
+    const lin=document.querySelector(".seg-v2 [aria-label='Concluir em']");
     if(lin) lin.insertAdjacentHTML("afterend",
       `<p class="meio-sub seg-sug" style="margin:4px 0 0">sugerido pelo movimento de ${fmt(sug.de)}${sug.trib && sug.prazo?` (prazo do ${ROT_PRAZO[sug.trib.sistema]||"tribunal"}: ${sug.trib.ato||"intimação"}, vence ${fmt(sug.prazo)})`:sug.prazo?` (prazo citado no texto: ${fmt(sug.prazo)})`:item?` (${esc(item.rot)}: ${item.n} dias${item.uteis?" úteis":" corridos"} da intimação, vence ${fmt(pz)})`:""}${sug.favoravel?" (ato favorável: sem prazo nosso)":""} — confira antes de registrar</p>`);
   }
@@ -18469,7 +18469,7 @@ async function salvarSeguimento(){
   const alvos = pessoas.length ? pessoas : (dia && nota ? [eu.id] : []);
   // F160 · o revisor entra na mesma data, com o papel marcado
   const revisor = (document.getElementById("seg-rev")||{}).value||"";
-  if(revisor && !alvos.length) return aviso("Revisor sem executor não existe — escolha quem faz e quando");
+  if(revisor && !alvos.length) return aviso("Revisor sem executor não existe — preencha Atribuído a e Concluir em");
   const feito=[];
   try{
     let novo=null;
@@ -23414,7 +23414,7 @@ function zpDetalhe({r, x, i, casoId}, cliId){
   if(!x) return `<div class="zp-pzd">${anHtml("zpz-"+r.id, ()=>(_zpLin.get(casoId)||{}).r || [], {casos:[casoId], tarefa:String(r.id)})}</div>`;
   const d = deOndeDaLinha(x);
   return `<div class="zp-pzd"><div class="anots"><div class="an-txt">${esc(d.tit || r.desc)}</div>${d.txt ? `<div class="an-m">${esc(d.txt)}</div>` : ""}
-    <div class="an-m">Atribuída a: ${r.quem.map(id=>anAv(id, "an-avm")).join("") || "ninguém"}</div></div>
+    <div class="an-m">Atribuído a: ${r.quem.map(id=>anAv(id, "an-avm")).join("") || "ninguém"}</div></div>
     <button type="button" class="btn-mini" onclick="prazoComZap('${cliId}',${i})" title="Abrir o prazo na ficha, com o WhatsApp ao lado">Abrir</button></div>`;
 }
 function zpPrazosPintar(cliId){
@@ -25707,7 +25707,7 @@ function tarefaDaMsgZap(msgId){
   if(campo.oninput) campo.oninput();
   campo.setSelectionRange(campo.value.length, campo.value.length);
   campo.scrollIntoView({block:"center"});
-  aviso("Complete com o que fazer e escolha quem faz e quando", false);
+  aviso("Complete com o que fazer e preencha Atribuído a e Concluir em", false);
 }
 // F266 · ÁUDIO E ANEXO NO PAINEL, SEM SAIR DE PLANO (pedido do Paulo, 24.10.2026): gravar e escolher o arquivo
 // só PREPARAM a mensagem; ela fica na prévia, para ouvir ou conferir, e sai no Enviar (ou some no Descartar)
@@ -25824,10 +25824,10 @@ function cardAnotZap(c, ks, k){
     <select id="za-caso" onchange="zapAnot.r.caso_id=this.value;document.getElementById('za-passo').innerHTML=passoCkHtml(this.value,'za-passo-ck')">${ks.map(k=>`<option value="${k.id}" ${k.id===r.caso_id?"selected":""}>${esc(k.beneficio||k.titulo||"Caso")}${ehPreCaso(k)?" (pré-caso)":""}</option>`).join("")}</select>
     <label class="zp-sub" for="za-txt">Resumo</label>
     <textarea id="za-txt" rows="6" oninput="zapAnot.r.texto=this.value">${esc(r.texto)}</textarea>
-    <label class="zp-sub" for="za-data">Retorno (sem data, fica apenas a anotação)</label>
+    <label class="zp-sub" for="za-data">Concluir em (sem data, fica apenas a anotação)</label>
     <input type="date" id="za-data" value="${r.retorno||""}" min="${hoje()}" onchange="zapAnot.r.retorno=this.value;document.getElementById('za-atr-l').hidden=!this.value">
     <div id="za-passo">${passoCkHtml(r.caso_id, "za-passo-ck")}</div>
-    <div id="za-atr-l" ${r.retorno?"":"hidden"}><label class="zp-sub" for="za-atr">Atribuição</label>
+    <div id="za-atr-l" ${r.retorno?"":"hidden"}><label class="zp-sub" for="za-atr">Atribuído a</label>
       <select id="za-atr">${equipeAtiva().map(co=>`<option value="${co.id}" ${co.id===atr?"selected":""}>${esc(co.nome)}</option>`).join("")}</select></div>
     <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button><button class="btn-rap" onclick="zapAnot.fase='sel';pintarConversaGuardando();pintarPainelZap(zapConvs.find(x=>x.id===zapAberta))">Refazer</button>
       <button class="zt-btn zt-assumir zp-anot-bt" style="margin-left:auto" onclick="gravarAnotZap()">Anotar</button></div></div>`;
@@ -27971,7 +27971,7 @@ async function ntSalvar(andId, casoId){
   const revisor = (document.getElementById("nt-rev")||{}).value||"";
   // F160 · só o revisor também vale: é o jeito de pôr quem confere numa
   // tarefa que já tem executor
-  if(!ntSel.length && !revisor) return aviso("Escolha para quem é a tarefa");
+  if(!ntSel.length && !revisor) return aviso("Escolha a pessoa em Atribuído a");
   if(!ntData) return aviso("Escolha a data — tarefa sem data não existe");
   fecharCaixa();
   const pessoas = [...ntSel.map(id=>({id})), ...(revisor && !ntSel.includes(revisor) ? [{id:revisor, papel:"revisa"}] : [])];
@@ -28531,7 +28531,7 @@ function renderRotinas(){
       <div class="form-linha" style="margin-top:6px">
         <input id="rt-titulo" placeholder="o que precisa ser feito?" title="ex.: conferir a caixa de e-mail" style="flex:1;min-width:240px">
         <select id="rt-resp">
-          <option value="">quem faz? (todos)</option>
+          <option value="">Atribuído a (todos)</option>
           ${equipeAtiva().map(c=>`<option value="${c.id}" ${c.id===eu.id?"selected":""}>${esc(c.nome)}</option>`).join("")}
         </select>
       </div>
@@ -29365,7 +29365,7 @@ function pintarFicha(){
       <datalist id="lista-beneficios-nk">${D.docs.map(d=>`<option value="${esc(d.beneficio)}">`).join("")}</datalist>
       <select id="nk-fase">${["escritorio","inss","conselho","judicial","aposentadoria_futura","outro"]
         .map(f=>`<option value="${f}">${NOME_FASE[f]}</option>`).join("")}</select>
-      <input type="date" id="nk-prazo" title="Lembrar em (opcional)">
+      <input type="date" id="nk-prazo" title="Concluir em (opcional)" aria-label="Concluir em (opcional)">
       <button onclick="novoCaso('${c.id}')" title="Criar caso">Criar<span class="sr-only"> caso</span></button>
     </div>
     <p class="meio-sub">O caso nasce aqui e a sincronização cria a tarefa correspondente no To Do, na lista da fase.</p>
@@ -49321,7 +49321,7 @@ function faixaPrazos(k){
     const sobre = destaque ? (venc ? "Prazo fatal vencido" : "Próximo prazo fatal") : rot;
     // F621 · a inicial de quem faz, para saber de quem é a tarefa (pedido do Paulo, 16.11.2026)
     const cq = D.colPorId.get(quemDaLinha(x, k.cliente_id));
-    const av = cq ? `<span class="pz-av fp5-av" style="background:${cq.cor}" title="${esc(cq.nome)}" aria-hidden="true">${esc(cq.inicial)}</span><span class="sr-only">Quem faz: ${esc(cq.nome)}</span>` : "";
+    const av = cq ? `<span class="pz-av fp5-av" style="background:${cq.cor}" title="${esc(cq.nome)}" aria-hidden="true">${esc(cq.inicial)}</span><span class="sr-only">Atribuído a: ${esc(cq.nome)}</span>` : "";
     return `<div class="${cls}" ${dados}>
       <span class="fp5-dia fp2-data" aria-hidden="true"><b>${+dd}</b><small>${mesCurtoAno(x.data)}</small></span>
       <span class="fp5-txt"><b class="fp3-tit" aria-hidden="true">${esc(rot)}</b><span class="sr-only">${esc(sobre)} ${esc(titulo)}, ${esc(f.txt)}, ${esc(diaCurtoPz(x.data))}</span></span>
@@ -52358,8 +52358,8 @@ function composerCaso(k){
       <div class="esc-barra" id="tf-box">
         <div class="esc-linha esc-tgs">${chips}<span class="esc-sep" aria-hidden="true"></span><button type="button" class="esc-tg" onclick="provNova()" title="outra providência da mesma anotação, com data própria">+ Providência</button>${prazoTg}${ferr}<button class="esc-ic esc-mais-ic" aria-expanded="false" onclick="const l=this.parentNode;l.classList.toggle('ics');this.setAttribute('aria-expanded',l.classList.contains('ics'))" title="Mais: anexar, mencionar, documentos">⋯<span class="sr-only"> mais</span></button></div>
         <div class="esc-pnl esc-pnl-tf" id="esc-pnl-tf">
-          ${encerrado ? "" : linhaPassoHtml(k)}<span class="rotulo-rap">Atribuir a</span><span class="esc-pes">${pessoas}</span>
-          <span class="rotulo-rap esc-quando">Próximo passo</span><span class="esc-pes">${quando}</span>
+          ${encerrado ? "" : linhaPassoHtml(k)}<span class="rotulo-rap">Atribuído a</span><span class="esc-pes">${pessoas}</span>
+          <span class="rotulo-rap esc-quando">Concluir em</span><span class="esc-pes">${quando}</span>
           <details class="esc-rep"><summary class="esc-pill" title="repetir a tarefa e indicar quem revisa">⋯<span class="sr-only"> repetir e revisão</span></summary><span class="esc-pes"><span class="rotulo-rap">Repetir</span><select id="tf-rep" class="tf-rev tf-rep" title="a tarefa renasce sozinha ao ser concluída">${REPETIR_OPC.map(([c,r])=>`<option value="${c}">${r}</option>`).join("")}</select>
           <label class="tf-rep-apos" title="conta da conclusão, e não da data da tarefa"><input type="checkbox" id="tf-rep-apos"> depois de concluir</label><span class="rotulo-rap">Revisa</span>${seletorRevisor("tf-rev")}</span></details></div>
         <div id="esc-provs" class="esc-provs"></div>
@@ -58569,7 +58569,7 @@ function painelPrazoEscrever(k){
         <small id="pzx-expl">Escolha do que é o prazo, ou digite a data.</small></div>
       <div class="pzx-res-n" id="pzx-n" aria-live="polite"></div>
     </div>
-    <div class="pzx-quem"><span class="pzx-r">Quem faz</span>${equipeAtiva().map(co=>`<button type="button" class="pzx-q${co.id===ex?" on":""}" data-pzq="${co.id}" aria-pressed="${co.id===ex}" onclick="pzxQuem(this)">${esc(co.nome.split(" ")[0])}</button>`).join("")}
+    <div class="pzx-quem"><span class="pzx-r">Atribuído a</span>${equipeAtiva().map(co=>`<button type="button" class="pzx-q${co.id===ex?" on":""}" data-pzq="${co.id}" aria-pressed="${co.id===ex}" onclick="pzxQuem(this)">${esc(co.nome.split(" ")[0])}</button>`).join("")}
       <span class="pzx-esp"></span><label class="pzx-rv" for="pz-rev">Revisa</label>${seletorRevisor("pz-rev", rev)}</div>
   </div>`;
 }
@@ -58608,11 +58608,11 @@ function fraseRegistro(){
   const p = [respondeA ? "responde ao comentário marcado" : m ? `anota como ${m[1].toLowerCase()}` : "anota no Escritório"];
   const painel = !!document.querySelector("#esc-pnl-tf .tf-eq");   // F990 · Atribuir a e Retorno sempre à vista
   if(tfNatureza==="compromisso")
-    p.push(tfQuem&&tfQuem.length ? `cria tarefa para ${lista(nomes(tfQuem))}${dia?` em ${dia}`:" (falta quando)"}` : "cria tarefa (falta quem faz)");
+    p.push(tfQuem&&tfQuem.length ? `cria tarefa para ${lista(nomes(tfQuem))}${dia?` em ${dia}`:" (falta a data em Concluir em)"}` : "cria tarefa (falta a pessoa em Atribuído a)");
   const pv = provsLer();
   if(pv.length) p.push(`cria ${pv.length} providência${pv.length>1?"s":""}${pv.some(x=>!x.txt||!x.d) ? " (falta o texto ou a data)" : ` (${pv.map(x=>fmtBarra(x.d).slice(0,5)).join(", ")})`}`);
   if(tfNatureza==="lembrete")
-    p.push(`agenda lembrete para ${tfQuem&&tfQuem.length?lista(nomes(tfQuem)):"você"}${dia?` em ${dia}`:" (falta quando)"}`);
+    p.push(`agenda lembrete para ${tfQuem&&tfQuem.length?lista(nomes(tfQuem)):"você"}${dia?` em ${dia}`:" (falta a data em Concluir em)"}`);
   const ck = document.getElementById("and-prazo-ck"), pd = (document.getElementById("and-prazo-data")||{}).value;
   if(ck && ck.checked){
     // F326 · quem faz e quem revisa o prazo fatal entram na frase
@@ -59065,11 +59065,11 @@ async function novoAndamento(casoUnico){
     if(document.getElementById("esc-pnl-tf")){
       if(tfNatureza===null){ tfQuem = []; tfData = null; }
       else if(tfNatureza==="lembrete" && tfQuem===null) tfQuem = [];
-      if(tfQuem===null) return aviso("Escolha quem faz a tarefa — ou desligue a chave Tarefa");
-      if(tfData===undefined || (tfData===null && tfNatureza)) return aviso("Escolha quando — ou desligue a chave "+(tfNatureza==="lembrete"?"Lembrete":"Tarefa"));
+      if(tfQuem===null) return aviso("Escolha a pessoa em Atribuído a ou desligue a chave Tarefa");
+      if(tfData===undefined || (tfData===null && tfNatureza)) return aviso("Escolha a data em Concluir em ou desligue a chave "+(tfNatureza==="lembrete"?"Lembrete":"Tarefa"));
     }
     if(tfQuem===null)
-      return aviso("Diga para quem é a tarefa — ou marque \"ninguém\"");
+      return aviso("Escolha a pessoa em Atribuído a ou marque \"ninguém\"");
     if(tfData===undefined)
       return aviso("Diga quando lembrar — ou marque \"sem lembrete\"");
     if(tfQuem.length && !tfData)
@@ -67537,7 +67537,7 @@ function caixaAtendimento(c, ks){
             <label class="chip-marca fogo"><input type="checkbox" id="at-urg" onchange="atualizarFraseNota()">urgente</label>
             <label class="chip-marca" title="fica presa no quadro de pendências até alguém resolver"><input type="checkbox" id="at-pend" onchange="atualizarFraseNota()">pendência</label>
           </div></div>
-        <div class="capsula"><span class="cap-perg">Quem cuida disso?</span>
+        <div class="capsula"><span class="cap-perg">Atribuído a</span>
           <div class="cap-ctl">
             ${equipeAtiva().map(x=>`<button class="at-eq-nome at-eq" data-atq="${x.id}"
               title="atribuir a ${esc(x.nome)}"
@@ -70711,8 +70711,8 @@ async function tarefaDaAnotacao(casoId, andId, a0, p0){
   const pv = pedirPc("Nova tarefa", `<p class="tj-org td-de">${a ? `Da anotação de ${esc(((au||{}).nome||"Equipe").split(" ")[0])}, ${fmtBarra(dataSP(a.criado_em)).slice(0,5)}` : "Sem anotação: a tarefa vira a anotação do caso"}</p>
     <label class="tj-campo"><span class="tj-rot">O que fazer</span><input type="text" data-pcm="oque" maxlength="160" required autofocus data-enter-ok value="${esc(p0 && p0.oque || (a ? tqDaAnotacao({andamentos:a}) : ""))}" placeholder="ex.: pedir CNIS atualizado" oninput="tdFrase()"></label>
     <div class="tj-lin td-mods">${TD_MODELOS.map(m=>`<button type="button" class="tj-pl" onclick="const i=document.querySelector('[data-pcm=oque]');i.value=this.textContent;i.focus();tdFrase()">${m}</button>`).join("")}</div>
-    <div><span class="tj-rot">Quem faz</span><div class="tj-lin tq-quem" role="group" aria-label="Quem faz">${gente.map(co=>`<label class="tj-pl"><input type="checkbox" class="sr-only" data-pcm="quem" value="${co.id}"${co.id===pad?" checked data-pad":""} onchange="tdQuem(this)">${esc(co.nome.split(" ")[0])}</label>`).join("")}</div></div>
-    <div><span class="tj-rot">Quando</span><div class="tj-lin" role="group" aria-label="Quando">${ops.map(([r,d])=>pl(r,d)).join("")}<button type="button" class="tj-pl tj-outra${fora ? " on" : ""}" aria-pressed="${fora}" onclick="tdOutra(this)">Escolher</button>
+    <div><span class="tj-rot">Atribuído a</span><div class="tj-lin tq-quem" role="group" aria-label="Atribuído a">${gente.map(co=>`<label class="tj-pl"><input type="checkbox" class="sr-only" data-pcm="quem" value="${co.id}"${co.id===pad?" checked data-pad":""} onchange="tdQuem(this)">${esc(co.nome.split(" ")[0])}</label>`).join("")}</div></div>
+    <div><span class="tj-rot">Concluir em</span><div class="tj-lin" role="group" aria-label="Concluir em">${ops.map(([r,d])=>pl(r,d)).join("")}<button type="button" class="tj-pl tj-outra${fora ? " on" : ""}" aria-pressed="${fora}" onclick="tdOutra(this)">Escolher</button>
       <input type="date" class="tj-data" data-pcm="data" min="${hoje()}" value="${dia0}" required${fora ? "" : " hidden"} aria-label="Data da tarefa" onchange="tdDiaEscolhido(this)"></div></div>
     <details class="tj-mais"><summary>Mais</summary><div class="tj-lin">
       <label class="tj-ck"><input type="checkbox" data-pcm="imp" value="1"> Importante</label>
@@ -70725,7 +70725,7 @@ async function tarefaDaAnotacao(casoId, andId, a0, p0){
   if(!v) return;
   const data = v.data, quem = (v.quem||"").split(",").filter(Boolean), oque = (v.oque||"").trim();
   const recusa = m => (aviso(m), {recusa:m});   // o WhatsApp repete o motivo no aviso dele, que vem por cima deste
-  if(!quem.length) return recusa("Escolha quem faz a tarefa");
+  if(!quem.length) return recusa("Escolha a pessoa em Atribuído a");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(data||"") || data < hoje()) return recusa("Escolha uma data de hoje em diante");
   const provs = [1,2,3].map(i=>({txt:v["prov"+i]||"", d:v["prov"+i+"d"]||""})).filter(p=>p.txt);
   if(provs.some(p=>!/^\d{4}-\d{2}-\d{2}$/.test(p.d))) return recusa("Informe a data de cada providência");
@@ -70804,7 +70804,7 @@ function tdFrase(){
   const el = document.querySelector(".td-frase"); if(!el) return;
   const quem = [...document.querySelectorAll("[data-pcm=quem]:checked")].map(i=>D.colPorId.get(i.value)).filter(Boolean);
   const d = (document.querySelector("[data-pcm=data]")||{}).value;
-  if(!quem.length) return el.textContent = "Marque quem faz.";
+  if(!quem.length) return el.textContent = "Marque a pessoa em Atribuído a.";
   const nomes = quem.map((c, i)=>c.id===eu.id ? (i ? "você" : "Você") : c.nome.split(" ")[0]), fora = quem.filter(c=>c.id!==eu.id), outros = fora.length;
   const n = d ? Math.round((new Date(d+"T12:00:00") - new Date(hoje()+"T12:00:00")) / 864e5) : null;
   const quando = n===null ? "" : n===0 ? " hoje" : ` ${n===1 ? "amanhã, " : ""}${tdSem(d)} ${fmtBarra(d).slice(0,5)}`;
@@ -70838,11 +70838,11 @@ async function tqApagarAviso(p){
 // F1342 · etapa 2 (protótipo aprovado): o Atribuir a e o Próximo passo saem do Escrever depois de 04/01/2027 se a contagem
 // confirmar que a equipe passou ao + Tarefa. Cada porta grava o caminho na linha da tarefa (andamento_tarefas.caminho, desde a
 // versão 15.97); as tarefas antigas e as das rotinas ficam sem caminho e não contam.
-const USO_ROT = {tarefa:"+ Tarefa", escrever:"Escrever (Atribuir a e Próximo passo)", rapida:"Anotação rápida com data",
+const USO_ROT = {tarefa:"+ Tarefa", escrever:"Escrever (Atribuído a e Concluir em)", rapida:"Anotação rápida com data",
   whatsapp:"Retorno do Anotar no WhatsApp", passo:"Próximo passo do Concluir", conector:"Conector do Claude"};
 function cfgUsoTarefas(){
   return `<div class="cfg-linha"><b>Uso das tarefas</b>
-      <span class="meio-sub" id="cfg-uso-tf">Tarefas criadas por caminho nos últimos 30 dias (contadas desde a versão 15.97, de 17/12/2026), para decidir após 04/01 a retirada do Atribuir a e do Próximo passo do Escrever.</span>
+      <span class="meio-sub" id="cfg-uso-tf">Tarefas criadas por caminho nos últimos 30 dias (contadas desde a versão 15.97, de 17/12/2026), para decidir após 04/01 a retirada do Atribuído a e do Concluir em do Escrever.</span>
       <button class="btn-rap" onclick="contarUsoTarefas()">Contar</button></div>`;
 }
 async function contarUsoTarefas(){
@@ -71160,7 +71160,7 @@ const unConta = iso => diasAte(iso) <= 30 ? tqConta(iso) : "";
 // o ano aparece quando não é o corrente: o direito provável de 2028 não pode ler como deste ano
 const unData = iso => iso.slice(0, 4)!==hoje().slice(0, 4) ? fmtBarra(iso) : tqDataLinha(iso);
 const unLinha = x => `<div class="tq-it un-it${x.forte ? " forte" : ""}"><span class="tq-selo">${esc(x.selo)}</span>
-  <div class="tq-txt"><span class="tq-data">${unData(x.data)}</span>${unConta(x.data)}<div class="tq-desc">${esc(x.txt)}</div>${(x.quem||[]).length ? `<div class="an-m">Atribuída a: ${x.quem.map(id=>anAv(id, "an-avm")).join(" ")}</div>` : ""}</div>
+  <div class="tq-txt"><span class="tq-data">${unData(x.data)}</span>${unConta(x.data)}<div class="tq-desc">${esc(x.txt)}</div>${(x.quem||[]).length ? `<div class="an-m">Atribuído a: ${x.quem.map(id=>anAv(id, "an-avm")).join(" ")}</div>` : ""}</div>
   ${x.tarefa || x.tq ? `<button type="button" class="btn-mini" onclick="${x.tq ? `unConcluirTq('${x.tq[0]}','${x.tq[1]}')` : `concluirTarefaSolta('${x.tarefa}')`}" title="Dar a tarefa por feita">Feita<span class="sr-only">: dar a tarefa por feita</span></button>` : "<span></span>"}</div>`;
 // a tarefa do caso em formação se conclui como no cartão do caso (todos os atribuídos); a unidade repinta depois
 async function unConcluirTq(casoId, id){
@@ -71198,7 +71198,7 @@ async function unAnotar(b, cliId){
   const ta = b.closest(".an-esc").querySelector("textarea"), txt = ta.value.trim(), imp = anImp(b);
   if(!txt){ aviso("Escreva a anotação"); return ta.focus(); }
   const gente = pessoasQueFazem(), quem = (pa.quem.length ? pa.quem : [eu.id]).filter(id=>gente.some(x=>x.id===id)), data = pa.data || pclPaDataPadrao();
-  if(!quem.length) return aviso("Escolha a quem atribuir a tarefa");
+  if(!quem.length) return aviso("Escolha a pessoa em Atribuído a");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(data) || data < hoje()) return aviso("Escolha uma data de hoje em diante");
   b.disabled = true; let tfs;
   try{
@@ -72956,8 +72956,9 @@ const anDia = d => { if(!d) return "Sem data"; const n = anFalta(d); return n===
 // verde: faltam mais de 2 dias; âmbar: de hoje a 2 dias; vermelho: vencida ou prazo fatal; cinza: sem data (Paulo, 21.12.2026)
 function anCor(d, fatal){ if(fatal) return "venc"; if(!d) return "sem"; const n = anFalta(d); return n<0 ? "venc" : n<=2 ? "perto" : "ok"; }
 function anPrazo(t){
-  if(!t.prazo) return "Sem prazo";
+  if(!t.prazo) return t.fatal ? "Sem prazo" : "Sem data";
   const n = anFalta(t.prazo), d = anDm(t.prazo);
+  if(!t.fatal) return (n<-1 ? `Venceu em ${d}` : n===-1 ? `Venceu ontem, ${d}` : n===0 ? `Concluir em ${d}, hoje` : n===1 ? `Concluir em ${d}, amanhã` : `Concluir em ${d}`) + (t.r.repetir ? " · repete" : "");
   return (n<-1 ? `Prazo venceu em ${d}` : n===-1 ? `Prazo venceu ontem, ${d}` : n===0 ? `Prazo até hoje, ${d}` : n===1 ? `Prazo até amanhã, ${d}` : `Prazo até ${d}`) + (t.r.repetir ? " · repete" : "");
 }
 
@@ -73052,7 +73053,7 @@ function anSelosFicha(c, n){
   return [n.importante && !n.importante_por ? chip("neutro", "Importante") : "", n.urgente ? chip("laranja", "Urgente") : "",
     n.lembrar_em && !n.resolvida ? (n.lembrar_em<hoje() ? chip("venceu-chip", `venceu ${fmt(n.lembrar_em)}`) : chip("volta-chip", `volta ${fmt(n.lembrar_em)}`)) : "",
     n.resolvida ? chip("verde", `resolvida ${fmt(n.resolvida.em)}`) : ehNotaPendente(n) && !n.urgente ? chip("laranja", "Pendente") : "", pc ? chip("ben", esc(pc.especie||"pré-caso")) : "",
-    (as=>as.length ? `<span>Atribuída a: ${as.map(id=>anAv(id, "an-avm")).join(" ")}</span>` : "")((n.atribuidos||[n.atribuido]).filter(Boolean)),
+    (as=>as.length ? `<span>Atribuído a: ${as.map(id=>anAv(id, "an-avm")).join(" ")}</span>` : "")((n.atribuidos||[n.atribuido]).filter(Boolean)),
     ...(n.anexos||[]).map(a=>`<button type="button" class="an-gb" onclick="abrirAnexo('${a.id}')">📎 ${esc(((D.anexos||[]).find(x=>x.id===a.id)||a).nome||"anexo")}</button>`)].filter(Boolean).join("");
 }
 function anDaFicha(c, filtro, mais){
@@ -73109,7 +73110,7 @@ function anConversa(ns, base, o){
 // F1521 · no Responder da tarefa (Paulo, 28.12.2026): Atribuir a; o Enviar grava a resposta e passa a tarefa a quem foi marcado
 function anCampo(ch, o, semTf, tq){
   const v = _anRas.get(ch), al = _anAlvo.get(ch), rq = _anRq.get(ch) || [];
-  return `<div class="an-campo" data-ras="${esc(ch)}"${al ? ` data-alvo="${esc(al.id)}" data-alvo-caso="${esc(al.caso)}"` : ""}${v===undefined ? " hidden" : ""}><input type="text" aria-label="Responder" placeholder="Responder..." value="${esc(v||"")}"><span class="an-cb">${anBt("enviar", "Enviar", "an-bt")}</span>${tq ? `<div class="an-rq" role="group" aria-label="Atribuir a"><span>Atribuir a:</span>${pessoasQueFazem().map(c=>{ const on = rq.includes(c.id);
+  return `<div class="an-campo" data-ras="${esc(ch)}"${al ? ` data-alvo="${esc(al.id)}" data-alvo-caso="${esc(al.caso)}"` : ""}${v===undefined ? " hidden" : ""}><input type="text" aria-label="Responder" placeholder="Responder..." value="${esc(v||"")}"><span class="an-cb">${anBt("enviar", "Enviar", "an-bt")}</span>${tq ? `<div class="an-rq" role="group" aria-label="Atribuído a"><span>Atribuído a:</span>${pessoasQueFazem().map(c=>{ const on = rq.includes(c.id);
     return `<button type="button" data-a="rq" data-p="${c.id}" aria-pressed="${on}" aria-label="${esc(anPes(c.id).nome)}" title="${esc(anPes(c.id).nome)}"${on ? ` style="background:${esc(c.cor)};color:${anLum(c.cor)>.21 ? "#1b1f27" : "#fff"}"` : ""}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div>` : ""}</div>`;
 }
 function anTarefaAberta(t, n, o, comTexto){
@@ -73124,22 +73125,22 @@ function anTarefaAberta(t, n, o, comTexto){
   const it = (a, r) => `<button type="button" class="tl-mais-it" role="menuitem" data-a="${a}">${r}</button>`;
   const ea = comTexto && !n.row.fixa, imp = !!t.r.importante || (ea && anMarcada(n));
   const its = (fatalSolta || t.todo ? [] : [it("tq-abrir", "Abrir")]).concat(ea ? anItens(n, true) : []);
-  const quem = g && k ? `<div class="an-quem" role="group" aria-label="Atribuir a"${_anQuem.has(t.id) ? "" : " hidden"}>${pessoasQueFazem().map(c=>{ const on = t.para.includes(c.id);
+  const quem = g && k ? `<div class="an-quem" role="group" aria-label="Atribuído a"${_anQuem.has(t.id) ? "" : " hidden"}>${pessoasQueFazem().map(c=>{ const on = t.para.includes(c.id);
       return `<button type="button" data-a="para" data-p="${c.id}" aria-pressed="${on}" aria-label="${esc(anPes(c.id).nome)}" title="${esc(anPes(c.id).nome)}"${on ? ` style="background:${esc(c.cor)};color:${anLum(c.cor)>.21 ? "#1b1f27" : "#fff"}"` : ""}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div>` : "";
   const reag = nd ? `<div class="an-reag" data-p="${esc(t.prazo||"")}"${_anReag.has(t.id) ? "" : " hidden"}><div class="an-reag-bts">${[["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+7 dias", maisDias(7)]].map(([r, d])=>anBt("data", r, "", ` data-d="${d}" title="${fmtBarra(d)}"`)).join("")}</div>${_anReag.has(t.id) ? miniCal(hoje(), t.prazo) : ""}</div>` : "";
   const alterar = g && k ? anBt("quem", "Alterar", "an-lk", ` aria-expanded="${_anQuem.has(t.id)}" aria-label="Alterar a atribuição"`) : "";
-  // F1524 · To Do sem data = tarefa encerrada (Paulo, 14.12.2026): uma linha, sem cartão; o calendário abre apenas no Definir prazo (Paulo, 28.12.2026: "Está confuso")
+  // F1524 · To Do sem data = tarefa encerrada (Paulo, 14.12.2026): uma linha, sem cartão; o calendário abre apenas no Definir data (Paulo, 28.12.2026: "Está confuso")
   if(t.sem) return `<div class="an-tq an-atr" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}" data-id="${esc(n.row.fixa ? "" : n.id)}">
-    <div class="an-m">Tarefa encerrada no To Do.</div><div class="an-m">Atribuído a: ${avs || "ninguém"}${alterar}${nd ? `<span aria-hidden="true">·</span>${anBt("reagendar", "Definir prazo", "an-lk", ` aria-expanded="${_anReag.has(t.id)}"`)}` : ""}</div>${quem}${reag}</div>`;
+    <div class="an-m">Tarefa encerrada no To Do.</div><div class="an-m">Atribuído a: ${avs || "ninguém"}${alterar}${nd ? `<span aria-hidden="true">·</span>${anBt("reagendar", "Definir data", "an-lk", ` aria-expanded="${_anReag.has(t.id)}"`)}` : ""}</div>${quem}${reag}</div>`;
   return `<div class="an-tq ${cor}" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}" data-id="${esc(n.row.fixa ? "" : n.id)}">
     <div class="an-tqr"><span>${t.fatal ? "Prazo fatal" : t.sem ? "Atribuição" : cor==="venc" ? "Tarefa vencida" : "Tarefa aberta"}${t.r.papel==="revisa" ? " · Revisão" : t.todo ? " · To Do" : ""}</span>${ea ? anEst(n, imp) : anEstBt(imp, g && !fatalSolta && !t.todo ? `data-a="tq-imp"` : "")}${its.some(Boolean) ? anPontos(its, "tarefa") : ""}</div>
     ${t.todo && !t.sem && !n.row.fixa ? `<div class="an-m">Veio do To Do. Leia todas as anotações.</div>` : ""}${fs[0] ? anFala(fs[0], "an-t") : ""}
-    <div class="an-m">Atribuída a: ${avs || "ninguém"}${alterar}<span aria-hidden="true">·</span><span class="an-pz">${esc(anPrazo(t))}</span></div>
+    <div class="an-m">Atribuído a: ${avs || "ninguém"}${alterar}<span aria-hidden="true">·</span>${nd ? anBt("reagendar", esc(anPrazo(t)), "an-lk an-pz", ` title="Alterar a data" aria-expanded="${_anReag.has(t.id)}"`) : `<span class="an-pz">${esc(anPrazo(t))}</span>`}</div>
+    ${reag}
     ${quem}
     ${anConversa(resto.concat(t.resps), n.em, o)}
-    ${reag}
     ${g && !t.sem ? anCampo(ch, o, false, !!k) : ""}
-    ${g ? `<div class="an-ac">${nd ? anBt("reagendar", t.sem ? "Definir prazo" : "Reagendar", "", ` aria-expanded="${_anReag.has(t.id)}"`) : ""}${t.sem ? "" : anBt("responder", "Responder", "", _anRas.has(ch) ? " hidden" : "")}${conclui ? anBt("concluir", t.fatal ? "Cumprido" : "Concluir", "an-bt") : ""}</div>` : ""}
+    ${g ? `<div class="an-ac">${t.sem ? "" : anBt("responder", "Responder", "", _anRas.has(ch) ? " hidden" : "")}${conclui ? anBt("concluir", t.fatal ? "Cumprido" : "Concluir", "an-bt") : ""}</div>` : ""}
   </div>`;
 }
 // a tarefa concluída: uma linha cinza; o clique abre o histórico (criação, respostas, mudanças de data e conclusão)
@@ -74229,7 +74230,7 @@ async function editarRotina(id){
   const r = (D.rotinas||[]).find(x=>x.id===id); if(!r) return;
   const ds = r.dias_semana||[], atual = r.dia_mes ? "mes" : !ds.length ? "dia" : ds.length===1 ? String(ds[0]) : "uteis";
   const v = await pedirPc("Editar a rotina", edCampo("O que precisa ser feito","titulo",r.titulo,"required") + edCampo("Observação","detalhe",r.detalhe)
-    + edEscolha("Quem faz","resp",edQuem(r.responsavel_id,"todos"),r.responsavel_id) + edEscolha("Quando","quando",ROT_QUANDO,atual)
+    + edEscolha("Atribuído a","resp",edQuem(r.responsavel_id,"todos"),r.responsavel_id) + edEscolha("Quando","quando",ROT_QUANDO,atual)
     + edCampo("Dia do mês, se for mensal","dia",r.dia_mes||5,'type="number" min="1" max="31"'), "Gravar");
   if(!v) return;
   // a combinação de dias que a lista não representa (segunda e quarta, por exemplo) só muda quando a pessoa troca o Quando

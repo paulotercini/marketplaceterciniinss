@@ -483,7 +483,7 @@ function caixaAtendimento(c, ks){
             <label class="chip-marca fogo"><input type="checkbox" id="at-urg" onchange="atualizarFraseNota()">urgente</label>
             <label class="chip-marca" title="fica presa no quadro de pendências até alguém resolver"><input type="checkbox" id="at-pend" onchange="atualizarFraseNota()">pendência</label>
           </div></div>
-        <div class="capsula"><span class="cap-perg">Quem cuida disso?</span>
+        <div class="capsula"><span class="cap-perg">Atribuído a</span>
           <div class="cap-ctl">
             ${equipeAtiva().map(x=>`<button class="at-eq-nome at-eq" data-atq="${x.id}"
               title="atribuir a ${esc(x.nome)}"

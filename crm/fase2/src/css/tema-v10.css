@@ -5416,7 +5416,7 @@ html[data-tema] .anots button.an-imp:is(button,#z):hover{background:var(--placa)
 html[data-tema] .anots .an-imp:is(span,[aria-pressed="true"],#z){color:var(--prox)}.anots .an-imp:is(span,[aria-pressed="true"]) svg{fill:currentColor}
 html[data-tema] .anots .an-tqr>.an-imp:is(button,span,#z){margin-top:-4px}
 html[data-tema] .anots .an-imp:is(button,span,#z):has(+.an-mais){margin-right:0}.anots .an-imp+.tl-mais.an-mais{margin-left:-4px}
-.an-txt.an-t{font-weight:500;margin:0}.an-pz{color:var(--ct);font-weight:500}
+.an-txt.an-t{font-weight:500;margin:0}.an-pz{color:var(--ct);font-weight:500}button.an-pz{text-decoration:underline;text-underline-offset:4px}
 .an-conv{margin-top:8px;padding:4px 12px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);font-size:13px}
 .an-rd{margin-top:4px;font-size:12px;color:var(--cinza)}
 .an-campo{display:flex;align-items:center;gap:8px;margin:8px 0 4px;padding:4px 4px 4px 12px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco)}

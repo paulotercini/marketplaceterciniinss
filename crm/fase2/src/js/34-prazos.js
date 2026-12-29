@@ -348,11 +348,11 @@ async function novoAndamento(casoUnico){
     if(document.getElementById("esc-pnl-tf")){
       if(tfNatureza===null){ tfQuem = []; tfData = null; }
       else if(tfNatureza==="lembrete" && tfQuem===null) tfQuem = [];
-      if(tfQuem===null) return aviso("Escolha quem faz a tarefa — ou desligue a chave Tarefa");
-      if(tfData===undefined || (tfData===null && tfNatureza)) return aviso("Escolha quando — ou desligue a chave "+(tfNatureza==="lembrete"?"Lembrete":"Tarefa"));
+      if(tfQuem===null) return aviso("Escolha a pessoa em Atribuído a ou desligue a chave Tarefa");
+      if(tfData===undefined || (tfData===null && tfNatureza)) return aviso("Escolha a data em Concluir em ou desligue a chave "+(tfNatureza==="lembrete"?"Lembrete":"Tarefa"));
     }
     if(tfQuem===null)
-      return aviso("Diga para quem é a tarefa — ou marque \"ninguém\"");
+      return aviso("Escolha a pessoa em Atribuído a ou marque \"ninguém\"");
     if(tfData===undefined)
       return aviso("Diga quando lembrar — ou marque \"sem lembrete\"");
     if(tfQuem.length && !tfData)

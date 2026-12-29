@@ -731,7 +731,7 @@ function zpDetalhe({r, x, i, casoId}, cliId){
   if(!x) return `<div class="zp-pzd">${anHtml("zpz-"+r.id, ()=>(_zpLin.get(casoId)||{}).r || [], {casos:[casoId], tarefa:String(r.id)})}</div>`;
   const d = deOndeDaLinha(x);
   return `<div class="zp-pzd"><div class="anots"><div class="an-txt">${esc(d.tit || r.desc)}</div>${d.txt ? `<div class="an-m">${esc(d.txt)}</div>` : ""}
-    <div class="an-m">Atribuída a: ${r.quem.map(id=>anAv(id, "an-avm")).join("") || "ninguém"}</div></div>
+    <div class="an-m">Atribuído a: ${r.quem.map(id=>anAv(id, "an-avm")).join("") || "ninguém"}</div></div>
     <button type="button" class="btn-mini" onclick="prazoComZap('${cliId}',${i})" title="Abrir o prazo na ficha, com o WhatsApp ao lado">Abrir</button></div>`;
 }
 function zpPrazosPintar(cliId){

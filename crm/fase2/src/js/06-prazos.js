@@ -102,7 +102,7 @@ async function salvarSeguimento(){
   const alvos = pessoas.length ? pessoas : (dia && nota ? [eu.id] : []);
   // F160 · o revisor entra na mesma data, com o papel marcado
   const revisor = (document.getElementById("seg-rev")||{}).value||"";
-  if(revisor && !alvos.length) return aviso("Revisor sem executor não existe — escolha quem faz e quando");
+  if(revisor && !alvos.length) return aviso("Revisor sem executor não existe — preencha Atribuído a e Concluir em");
   const feito=[];
   try{
     let novo=null;

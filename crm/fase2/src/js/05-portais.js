@@ -1202,7 +1202,7 @@ function abrirSeguimento(i){
     <div class="seg-lin" role="group" aria-label="Lista"><span class="cap-perg">Lista:</span><span class="pcl-dias">${LISTAS_SELETOR.map(l=>
       `<button type="button" class="esp-it seg-lista${l===segAberto.lista?" on":""}" data-l="${esc(l)}" aria-pressed="${l===segAberto.lista}"${l===segAberto.listaAtual?` title="lista atual"`:""}>${esc(l)}${l===segAberto.listaAtual?' <span class="seg-atual">atual</span>':""}</button>`).join("")}</span></div>
     <div class="form-linha" style="margin:8px 0 0;align-items:center;flex-wrap:wrap">
-      <span class="cap-perg">Atribuir a:</span>
+      <span class="cap-perg">Atribuído a:</span>
       ${equipeAtiva().map(co=>`<button class="btn-rap seg-quem${segAberto.quem.has(co.id)?" on":""}" data-col="${co.id}"
         style="padding:4px 10px" title="${esc(co.nome)}">${esc(co.nome.split(" ")[0])}</button>`).join("")}
       <button class="btn-rap" id="seg-todos" style="padding:4px 10px" title="a equipe inteira">todos</button>
@@ -1210,8 +1210,8 @@ function abrirSeguimento(i){
            mesma pergunta — e quem não tem revisor não precisa mexer */""}
       ${seletorRevisor("seg-rev")}
     </div>
-    ${/* F1494 · Lembrar em: Hoje, Amanhã e o calendário do mês, como o Anotar e o Reagendar; Prazo fatal marca a data escolhida (F1427) */""}
-    <div class="seg-lin" role="group" aria-label="Lembrar em"><span class="cap-perg">Lembrar em:</span>
+    ${/* F1494 · Concluir em: Hoje, Amanhã e o calendário do mês, como o Anotar e o Reagendar; Prazo fatal marca a data escolhida (F1427) */""}
+    <div class="seg-lin" role="group" aria-label="Concluir em"><span class="cap-perg">Concluir em:</span>
       <input type="hidden" id="seg-data" value="${ev?(ev.tipo==="Julgamento"?proxDiaUtil(somaDias(ev.data,1)):hoje()):""}">
       <span class="pcl-dias">${ev?[["dia seguinte", proxDiaUtil(somaDias(ev.data,1))], ["véspera", diasUteisAntes(ev.data,1)], ["3 dias úteis antes", diasUteisAntes(ev.data,3)]]
         .map(([r,d])=>`<button type="button" class="esp-it btn-mini seg-dia" data-d="${d}" title="${fmtBarra(d)}">${r}</button>`).join(""):""}${pclTfDias().map(([r,d])=>`<button type="button" class="esp-it seg-dia" data-d="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}${soAnotacao()?"":`<button type="button" class="esp-it seg-fatal" id="seg-fatal" aria-pressed="false" title="Marca a data escolhida como prazo fatal: a anotação sai com [PRAZO] e o caso vai para 🗓 Tarefas com Prazo">Prazo fatal</button>`}</span>
@@ -1251,7 +1251,7 @@ function abrirSeguimento(i){
     const item = !pz && sug.cat && sug.de && PRAZOS_CATALOGO.find(x=>x.id===sug.cat);
     if(item){ pz = contarPrazo(sug.de, item, k); catPrazo.seg = {...item, de:sug.de, fatal:pz, jf:item.uteis && ehJusticaFederal(k)}; }
     if(pz && !sug.favoravel){ segData(pz, true); segFatal(true); }
-    const lin=document.querySelector(".seg-v2 [aria-label='Lembrar em']");
+    const lin=document.querySelector(".seg-v2 [aria-label='Concluir em']");
     if(lin) lin.insertAdjacentHTML("afterend",
       `<p class="meio-sub seg-sug" style="margin:4px 0 0">sugerido pelo movimento de ${fmt(sug.de)}${sug.trib && sug.prazo?` (prazo do ${ROT_PRAZO[sug.trib.sistema]||"tribunal"}: ${sug.trib.ato||"intimação"}, vence ${fmt(sug.prazo)})`:sug.prazo?` (prazo citado no texto: ${fmt(sug.prazo)})`:item?` (${esc(item.rot)}: ${item.n} dias${item.uteis?" úteis":" corridos"} da intimação, vence ${fmt(pz)})`:""}${sug.favoravel?" (ato favorável: sem prazo nosso)":""} — confira antes de registrar</p>`);
   }

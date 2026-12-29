@@ -1282,7 +1282,7 @@ function painelPrazoEscrever(k){
         <small id="pzx-expl">Escolha do que é o prazo, ou digite a data.</small></div>
       <div class="pzx-res-n" id="pzx-n" aria-live="polite"></div>
     </div>
-    <div class="pzx-quem"><span class="pzx-r">Quem faz</span>${equipeAtiva().map(co=>`<button type="button" class="pzx-q${co.id===ex?" on":""}" data-pzq="${co.id}" aria-pressed="${co.id===ex}" onclick="pzxQuem(this)">${esc(co.nome.split(" ")[0])}</button>`).join("")}
+    <div class="pzx-quem"><span class="pzx-r">Atribuído a</span>${equipeAtiva().map(co=>`<button type="button" class="pzx-q${co.id===ex?" on":""}" data-pzq="${co.id}" aria-pressed="${co.id===ex}" onclick="pzxQuem(this)">${esc(co.nome.split(" ")[0])}</button>`).join("")}
       <span class="pzx-esp"></span><label class="pzx-rv" for="pz-rev">Revisa</label>${seletorRevisor("pz-rev", rev)}</div>
   </div>`;
 }
@@ -1321,11 +1321,11 @@ function fraseRegistro(){
   const p = [respondeA ? "responde ao comentário marcado" : m ? `anota como ${m[1].toLowerCase()}` : "anota no Escritório"];
   const painel = !!document.querySelector("#esc-pnl-tf .tf-eq");   // F990 · Atribuir a e Retorno sempre à vista
   if(tfNatureza==="compromisso")
-    p.push(tfQuem&&tfQuem.length ? `cria tarefa para ${lista(nomes(tfQuem))}${dia?` em ${dia}`:" (falta quando)"}` : "cria tarefa (falta quem faz)");
+    p.push(tfQuem&&tfQuem.length ? `cria tarefa para ${lista(nomes(tfQuem))}${dia?` em ${dia}`:" (falta a data em Concluir em)"}` : "cria tarefa (falta a pessoa em Atribuído a)");
   const pv = provsLer();
   if(pv.length) p.push(`cria ${pv.length} providência${pv.length>1?"s":""}${pv.some(x=>!x.txt||!x.d) ? " (falta o texto ou a data)" : ` (${pv.map(x=>fmtBarra(x.d).slice(0,5)).join(", ")})`}`);
   if(tfNatureza==="lembrete")
-    p.push(`agenda lembrete para ${tfQuem&&tfQuem.length?lista(nomes(tfQuem)):"você"}${dia?` em ${dia}`:" (falta quando)"}`);
+    p.push(`agenda lembrete para ${tfQuem&&tfQuem.length?lista(nomes(tfQuem)):"você"}${dia?` em ${dia}`:" (falta a data em Concluir em)"}`);
   const ck = document.getElementById("and-prazo-ck"), pd = (document.getElementById("and-prazo-data")||{}).value;
   if(ck && ck.checked){
     // F326 · quem faz e quem revisa o prazo fatal entram na frase

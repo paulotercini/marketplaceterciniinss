@@ -121,7 +121,7 @@ FIX.colaboradores.push({ id: EU2, auth_id: null, nome: "Marcos Fictício", inici
   conf("as cápsulas perguntam em português (marcar/quem/quando/prazo)",
     await p.evaluate(() => { const t = [...document.querySelectorAll(".capsula .cap-perg")]
         .map(x => x.textContent).join("|");
-      return /Como marcar\?/.test(t) && /Quem cuida disso\?/.test(t) &&
+      return /Como marcar\?/.test(t) && /Atribuído a/.test(t) &&
         /Lembrar quando\?/.test(t) && /Prazo fatal\?/.test(t); }));
   conf("o chip de atribuir mostra o NOME do colaborador, não só a inicial",
     await p.evaluate(() => [...document.querySelectorAll(".at-eq")]
