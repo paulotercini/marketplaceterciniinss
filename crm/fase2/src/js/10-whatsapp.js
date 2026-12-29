@@ -549,15 +549,18 @@ function msgDocumentos(d){
     + `\n\nPode mandar por aqui mesmo — foto pelo celular serve, desde que dê para ler. 🙏`;
 }
 
-async function mudarConversa(campos){
-  if(!zapAberta) return;
+async function mudarConversa(campos, msg, id=zapAberta){   // F1549 · com msg, a troca leva Desfazer; devolve true quando gravou
+  if(!id) return;
+  const c = zapConvs.find(x=>x.id===id) || {}, antes = Object.fromEntries(Object.keys(campos).map(k=>[k, c[k] ?? null]));
   try{
-    await api(`/rest/v1/zap_conversas?id=eq.${zapAberta}`,{method:"PATCH",
+    await api(`/rest/v1/zap_conversas?id=eq.${id}`,{method:"PATCH",
       headers:{Prefer:"return=minimal"}, body:JSON.stringify(campos)});
   }catch(e){ return aviso(msgErro(e)); }
-  Object.assign(zapConvs.find(x=>x.id===zapAberta)||{}, campos);
+  Object.assign(c, campos);
+  if(msg) avisoDesfazer(msg, ()=>mudarConversa(antes, "", id));
   // F575 · repinta depois do clique, e não dentro dele
   requestAnimationFrame(()=>{ pintarConversa(); pintarListaZap(); });
+  return true;
 }
 // F551 · quem cobre a conversa no Offline (plantão), à vista de todos na lista e no topo
 function plantaoZap(c){ if(!c||!c.cobertura||!c.cobertura.cobre||c.status==="resolvida") return null; return (D.colaboradores||[]).find(k=>k.id===c.cobertura.cobre)||null; }
@@ -668,11 +671,11 @@ function escolherSetor(){
 }
 
 function editarEtiquetas(){
-  if(!zapAux.etiquetas.length) return aviso("Nenhuma etiqueta cadastrada ainda");
   const tem = new Set(zapAux.convEtq.get(zapAberta)||[]);
   caixa(`<h3>Etiquetas</h3><p class="meio-sub">Clique para pôr ou tirar.</p>
     <div class="form-linha" style="flex-wrap:wrap;gap:6px">${zapAux.etiquetas.map(e=>
-      `<button data-ze="${e.id}" class="zap-etq" style="background:${esc(e.cor)};border:0;cursor:pointer;opacity:${tem.has(e.id)?1:.35};font-size:12px;padding:3px 9px">${tem.has(e.id)?"✓ ":""}${esc(e.texto)}</button>`).join("")}</div>`);
+      `<button data-ze="${e.id}" class="zap-etq" style="background:${esc(e.cor)};border:0;cursor:pointer;opacity:${tem.has(e.id)?1:.35};font-size:12px;padding:3px 9px">${tem.has(e.id)?"✓ ":""}${esc(e.texto)}</button><button type="button" class="btn-mini" onclick="editarEtiqueta('${e.id}')" aria-label="Editar a etiqueta ${esc(e.texto)}">Editar</button>`).join("") || `<p class="meio-sub">Nenhuma etiqueta cadastrada.</p>`}</div>
+    <div class="form-linha"><button type="button" class="btn-rap" onclick="editarEtiqueta()">Criar<span class="sr-only"> etiqueta</span></button></div>`);
   document.querySelectorAll("[data-ze]").forEach(b=>b.onclick=async()=>{
     const id = b.dataset.ze, por = !tem.has(id);
     if(por) await api(`/rest/v1/zap_conversa_etiquetas`,{method:"POST",headers:{Prefer:"return=minimal,resolution=ignore-duplicates"},

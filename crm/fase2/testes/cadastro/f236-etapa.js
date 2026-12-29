@@ -16,7 +16,7 @@ const HOJE = new Date().toLocaleDateString("sv", { timeZone: "America/Sao_Paulo"
 const dia = n => { const d = new Date(HOJE + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const pt = n => dia(n).split("-").reverse().join(".");
 const barra = n => dia(n).split("-").reverse().join("/");
-const curta = n => barra(n).slice(0, 5);
+const curta = n => dia(n).slice(0, 4) === dia(0).slice(0, 4) ? barra(n).slice(0, 5) : barra(n);   // de outro ano, leva o ano
 const ts = (n, h = "12:00") => new Date(`${dia(n)}T${h}:00-03:00`).toISOString();
 
 const dados = {};

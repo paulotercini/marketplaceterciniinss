@@ -93,8 +93,7 @@ async function guardarProtocolo(casoId){
   if(!v) return;
   const cp = corpoProtocolos(k, [v]);
   if(!cp) return aviso("Este protocolo já está no caso", false);
-  await patchCaso(casoId, cp); Object.assign(k, cp);
-  aviso("Protocolo guardado ✔", false); abrirFicha(clienteAberto);
+  await casoGravar(k, cp, "Protocolo guardado");
 }
 
 function composerCaso(k){
@@ -1334,8 +1333,7 @@ const POPS_ANOTACAO = {
       {id:"quem", rot:"Quem vai cumprir", tipo:"equipe"}],
     texto:v=>`[EXIGÊNCIA] O que o INSS exigiu: ${v.oque}\nPrazo para cumprir: ${fmtBarra(v.prazo)}\nDocumento que falta: ${v.doc||"—"}\nQuem vai cumprir: ${v.quem||"—"}`,
     // a exigência é PRAZO do caso: entra nos quadros vermelhos e na lista ⚠
-    efeito:async(k,v)=>{ k.exigencia_prazo=v.prazo; k.exigencia_descricao=v.oque;
-      await patchCaso(k.id,{exigencia_prazo:v.prazo, exigencia_descricao:v.oque});
+    efeito:async(k,v)=>{ const m = {exigencia_prazo:v.prazo, exigencia_descricao:v.oque}; await patchCaso(k.id, m); Object.assign(k, m);
       await marcarEtapa(k.id, "em exigência"); }},
   pericia:{rot:"Perícia", cor:"per", campos:[
       {id:"tipo", rot:"Tipo", tipo:"select", opts:["Perícia médica","Avaliação social","Perícia judicial","Audiência"]},
@@ -1351,7 +1349,7 @@ const POPS_ANOTACAO = {
       {id:"der", rot:"DER", tipo:"date"}],
     // "Protocolo … 1234567890" é o que o Registrar guarda na ficha (linha do caso)
     texto:v=>`[PROTOCOLO] Número: ${soDig(v.num)}\nO que foi protocolado: ${v.oque||"—"}\nDER: ${v.der?fmtBarra(v.der):"—"}`,
-    efeito:async(k,v)=>{ if(v.der && !k.der){ k.der=v.der; await patchCaso(k.id,{der:v.der}); }
+    efeito:async(k,v)=>{ if(v.der && !k.der){ await patchCaso(k.id,{der:v.der}); k.der=v.der; }
       // F220 · protocolado o requerimento, o caso sai do Escritório e vai ao INSS
       if(k.fase==="escritorio") await andarEtapa(k.id, "🌻 INSS", `requerimento protocolado${v.der?` em ${fmtBarra(v.der)}`:""}`, "requerimento protocolado");
       else if(k.fase==="inss" && !k.etapa) await marcarEtapa(k.id, "requerimento protocolado"); }},
@@ -1367,7 +1365,7 @@ const POPS_ANOTACAO = {
     efeito:async(k,v)=>{
       const campo = v.onde==="CRPS" ? {"Recurso Ordinário":"ro_protocolado_em","Recurso Especial":"re_protocolado_em","Embargos de Declaração":"ed_protocolado_em"}[v.qual]
         : (v.onde==="Judicial" && v.qual==="Petição Inicial" && !k.ajuizado_em) ? "ajuizado_em" : null;
-      if(campo){ k[campo]=v.data; await patchCaso(k.id,{[campo]:v.data}); }
+      if(campo){ await patchCaso(k.id,{[campo]:v.data}); k[campo]=v.data; }
       // F117 · protocolou, o caso anda de etapa sozinho (com desfazer)
       if(v.onde==="CRPS")
         await andarEtapa(k.id, "🖥 Conselho de Recursos", `${v.qual} protocolado em ${fmtBarra(v.data)}`, "recurso protocolado");

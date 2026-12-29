@@ -104,6 +104,8 @@ const SUPA = "https://ficticio.supabase.co";
       .find(x => /SENHA MEU INSS/i.test(x.innerText));
     cx.click();
   });
+  await p.fill('#modal [data-pcm="senha"]', "senha-ficticia-123");   // F1549 · a janela do CRM no lugar da caixa do navegador
+  await p.click('#modal button:has-text("Gravar")');
   await p.waitForTimeout(500);
   const gravouSenha = gravados.find(g => g[0] === "POST" && g[1] === "credenciais");
   conf("clique na senha vazia grava a credencial", gravouSenha

@@ -188,11 +188,13 @@ for (const d of new Set([quartas(1)[0], q[0]])) {
   // F152 · o Paulo troca a quarta por uma quinta
   await p.click('[data-aqprof="paulo"]');
   await p.waitForFunction(() => agq.prof === "paulo" && agq.disp && agq.disp.profissional === "paulo");
-  const quinta = (() => { const d = new Date(q[1] + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); })();
+  // a segunda quarta em que o Paulo atende: em 13/01/2027 ele não atende (F1452)
+  const q1 = await p.evaluate(q0 => agq.disp.dias.map(d => d.data).find(d => d > q0), q[0]);
+  const quinta = (() => { const d = new Date(q1 + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); })();
   await p.click('#topo-extra button:has-text("Dias de atendimento")');
   await p.waitForTimeout(300); await foto("dias");
-  await p.selectOption("#dj-de", q[1]); await p.fill("#dj-para", quinta); await p.click("#dj-trocar");
-  await p.waitForFunction(q1 => agq.cache.paulo && !agq.cache.paulo.dias.some(d => d.data === q1), q[1]);
+  await p.selectOption("#dj-de", q1); await p.fill("#dj-para", quinta); await p.click("#dj-trocar");
+  await p.waitForFunction(d1 => agq.cache.paulo && !agq.cache.paulo.dias.some(d => d.data === d1), q1);
   conf("F152 · trocar a quarta pela quinta: a quinta entra e a quarta sai da agenda do Paulo",
     await p.evaluate(qi => agq.cache.paulo.dias.some(d => d.data === qi && d.diaSemana === 4), quinta));
   await p.evaluate(() => fecharCaixa());

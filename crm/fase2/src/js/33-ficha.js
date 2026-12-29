@@ -28,7 +28,10 @@ async function juntarFichas(preId, cliId){
   const ids = new Set(((c.campos||{}).atendimento||[]).map(n=>n.id||n.em+"|"+n.texto));
   const vem = notas.filter(n=>!ids.has(n.id||n.em+"|"+n.texto));
   const {nao_cliente, fundido_em, fundido_para, atendimento, ...resto} = pc;
+  const foto = x=>({campos:x.campos||{}, telefone:x.telefone||null, telefones:x.telefones ?? null}), reg = {de:preId, para:cliId, linhas:{}, notas:vem, antes:foto(c), pre:foto(pre)};
   try{
+    // F1549 · guarda quais linhas são desta ficha: sem a lista não haveria como desfazer a junção
+    await Promise.all(JUNTA_TABELAS.map(async t=>{ const l = (await api(`/rest/v1/${t}?cliente_id=eq.${preId}&select=id`) || []).map(x=>x.id); if(l.length) reg.linhas[t] = l; }));
     await gravarCamposBalcao(c, x=>({...resto, ...x, atendimento:[...(x.atendimento||[]), ...vem]}));
     const dig = t => String(t||"").replace(/\D/g,"").slice(-8);
     const tels = telefonesDe(c), novos = telefonesDe(pre).filter(t=>dig(t.numero) && !tels.some(u=>dig(u.numero)===dig(t.numero)));
@@ -45,8 +48,25 @@ async function juntarFichas(preId, cliId){
   const ks = D.casosDoCliente.get(preId)||[];
   if(ks.length){ ks.forEach(k=>{ k.cliente_id = cliId; }); D.casosDoCliente.set(cliId, (D.casosDoCliente.get(cliId)||[]).concat(ks)); D.casosDoCliente.delete(preId); }
   reindexarCliente(c); reindexarCliente(pre);
-  aviso(`Fichas juntadas na de ${c.nome}`, false);
+  reg.depois = foto(c);
+  await histRegistrar("cliente", cliId, "fundir", {cliente_id:preId, nome:pre.nome}, {cliente_id:cliId, reg}, "cadastro");
+  await histRegistrar("cliente", preId, "fundir", {cliente_id:preId}, {cliente_id:cliId, nome:c.nome}, "cadastro");
+  // o aviso sai depois de quem chamou abrir a ficha de destino
+  setTimeout(()=>avisoDesfazer(`Fichas juntadas na de ${c.nome}`, async ()=>{ await desfazerJuncao(reg); abrirFicha(preId); }), 600);
   return true;
+}
+const JUNTA_TABELAS = ["casos","anexos","credenciais","zap_conversas","aposentadorias","lembretes","tarefas","pagamentos","analises_direito","qualidade_planos","agenda_espera","mencoes","conversas","leads","zap_pedidos_foto"];   // as da função juntar_fichas_tabelas
+// F1549 · as duas fichas voltam a ser duas: cada linha à sua e, na ficha que ficou, sai o que veio da outra e ninguém alterou depois
+async function desfazerJuncao(reg){
+  const c = D.cliPorId.get(reg.para), grava = (id, corpo)=>api(`/rest/v1/clientes?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)});
+  const igual = (a,b)=>JSON.stringify(a ?? null)===JSON.stringify(b ?? null), volta = (agora, antes, depois)=>igual(agora, depois) ? antes : agora;
+  for(const [t, ids] of Object.entries(reg.linhas)) for(let i=0; i<ids.length; i+=100) await api(`/rest/v1/${t}?id=in.(${ids.slice(i,i+100).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({cliente_id:reg.de})});
+  const campos = {...(c.campos||{})}, notas = new Set(reg.notas.map(n=>JSON.stringify(n)));
+  Object.keys(reg.depois.campos).filter(k=>k!=="atendimento").forEach(k=>{ campos[k] = volta(campos[k], reg.antes.campos[k], reg.depois.campos[k]); if(campos[k]===undefined) delete campos[k]; });
+  if(campos.atendimento){ campos.atendimento = campos.atendimento.filter(n=>!notas.has(JSON.stringify(n))); if(!campos.atendimento.length && !reg.antes.campos.atendimento) delete campos.atendimento; }
+  await grava(reg.para, {campos, telefone:volta(c.telefone, reg.antes.telefone, reg.depois.telefone), telefones:volta(c.telefones, reg.antes.telefones, reg.depois.telefones)});
+  await grava(reg.de, {campos:reg.pre.campos});
+  await carregar(); montarSidebar();
 }
 // ficha juntada a outra (F256, F542) não aparece na pesquisa
 const fichaJuntada = c => { const x = c.campos||{}; return !!(x.nao_cliente && (x.fundido_para || x.fundido_em)); };
@@ -294,10 +314,13 @@ function escolherAdvogado(cliId){
 }
 async function gravarAdvogado(cliId, colId){
   const c = D.cliPorId.get(cliId); if(!c) return;
-  c.campos = {...(c.campos||{}), advogado_id:colId};
-  try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos:c.campos})}); }
+  const antes = (c.campos||{}).advogado_id||null, grava = async id => {
+    const {advogado_id, ...resto} = c.campos||{}, campos = id ? {...resto, advogado_id:id} : resto;
+    await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos})});
+    c.campos = campos; repintarFicha(); };
+  try{ await grava(colId); }
   catch(e){ return aviso("Não gravou — tente de novo"); }
-  fecharCaixa(); aviso(`Advogado responsável: ${(D.colPorId.get(colId)||{}).nome||""}`, false); repintarFicha();
+  fecharCaixa(); avisoDesfazer(`Advogado responsável: ${(D.colPorId.get(colId)||{}).nome||""}`, ()=>grava(antes));
 }
 // F247 · TENTEI CONTATO, SEM RESPOSTA. O ciclo mais escrito à mão ("Entrei em contato", "não retornou", "Aguardar
 // até…"): um clique anota a tentativa, conta quantas seguidas já foram e marca a próxima para 2 dias úteis; da
@@ -990,17 +1013,20 @@ function irCel(destino){
 // no celular o campo de escrever fica preso no rodapé; a folga no fim da
 // rolagem acompanha a altura dele, senão o último comentário fica embaixo
 function folgaComposer(){
-  const rol=document.querySelector(".det-rolagem"), esc=document.querySelector(".escrever");
+  const rol=document.querySelector(".det-rolagem"), esc=[...document.querySelectorAll(".escrever")].find(e=>e.offsetHeight);   // F1549 · o campo escondido media 0 e mandava o aviso, com o Desfazer, para fora da tela
   if(!rol) return;
   const noCel = celular();
   // sem composer (sub-aba de leitura) a folga é mínima: a regra base do CSS
   // reservava espaço para um campo que nem está lá
   rol.style.paddingBottom = !noCel ? "" : esc ? (esc.offsetHeight + 18) + "px" : "12px";
+  // F1549 · sem o campo, a rolagem termina acima da barra de baixo: o fim da aba e do menu ⋯ (Cancelar a perícia) ficava atrás dela
+  const barra=document.getElementById("barra-cel");
+  rol.style.marginBottom = noCel && !esc && barra ? barra.offsetHeight + "px" : "";
   // o aviso sobe junto com o composer: parado em 200px, ele caía dentro do
   // campo aberto e cobria os botões que o próprio aviso manda usar
   const av=document.getElementById("aviso");
   if(av) av.style.bottom = (noCel && esc && document.getElementById("app").classList.contains("detalhe-aberto"))
-    ? (innerHeight - esc.getBoundingClientRect().top + 8) + "px" : "";   // do topo do campo: abaixo dele ainda há a barra do celular
+    ? Math.min(innerHeight - 160, Math.max(148, innerHeight - esc.getBoundingClientRect().top + 8)) + "px" : "";   // do topo do campo: abaixo dele ainda há a barra do celular
 }
 // girar o aparelho, abrir o teclado ou cruzar os 760px muda tudo isto: sem
 // recalcular, a folga do celular ficava presa na ficha do computador (até

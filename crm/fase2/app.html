@@ -2483,7 +2483,7 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .cl .box{display:inline-block;width:15px;height:15px;border:2px solid var(--cinza);border-radius:4px;flex:none}
   .cl.feito .box{background:var(--verde);border-color:var(--verde)}
   .cl.feito span:last-child{text-decoration:line-through;color:var(--cinza)}
-  .kanban{display:flex;gap:10px;overflow-x:auto;align-items:flex-start;padding-bottom:10px}
+  .kanban{position:relative;display:flex;gap:10px;overflow-x:auto;align-items:flex-start;padding-bottom:10px}
   .coluna{background:var(--lateral);border:1px solid var(--borda);border-radius:10px;padding:10px;min-width:225px;flex:1}
   .coluna h4{font-size:12px;color:var(--p-azul-15);margin-bottom:8px;display:flex;justify-content:space-between}
   .coluna.solta{outline:2px dashed var(--azul);outline-offset:-2px}
@@ -2582,7 +2582,8 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .aviso.com-bt{display:flex;align-items:center;gap:12px}
   .aviso.com-bt{overflow:hidden}
   .aviso.com-bt .aviso-bt{pointer-events:auto}
-  body:has(#modal .modal-fundo) .aviso.com-bt{visibility:hidden}   /* VIS-03 · a caixa aberta não fica coberta pelo Desfazer; ele volta ao fechar */
+  body:has(#modal .modal-fundo) .aviso.com-bt:not(.na-caixa){visibility:hidden}   /* VIS-03 · a caixa aberta não fica coberta pelo Desfazer; ele volta ao fechar */
+  body:has(#modal .modal-fundo) .aviso.na-caixa ~ .aviso-extra{top:64px}
   .aviso-tempo{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--p-azul-17);
     transform-origin:left;animation:aviso-esvazia linear forwards}
   .aviso.pausa .aviso-tempo{animation-play-state:paused}
@@ -5978,7 +5979,9 @@ html .mq-pa{margin-top:12px;padding-top:10px;border-top:1px dashed var(--borda)}
 html .idf-apos .adr-h{display:flex;align-items:center;gap:8px}
 html .idf-apos .ac-mais{margin-left:auto}
 html .idf-apos .ac-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-html .idf-apos .ac-it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:baseline;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--borda)}
+html .idf-apos .ac-it .cad-lap{grid-area:1 / 3;align-self:center}
+html .idf-apos .ac-it .cad-lap + .cad-lap{grid-column:4}
+html .idf-apos .ac-it{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:baseline;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--borda)}
 html .idf-notas-todo .ac-lista{list-style:none;margin:0;padding:0}
 html .idf-notas-todo .ac-it{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 10px;padding:6px 0;border-bottom:1px solid var(--borda);font-size:13px}
 html .idf-apos .ac-it b{font-weight:500;font-size:13px;min-width:0}
@@ -6056,6 +6059,9 @@ dialog.confirmar .grav-casos{flex-wrap:wrap}
 .app:not(.celular) .det-mais-col > .det-imp.det-pasta{left:0;transform:none}
 .app:not(.celular) .det-mais-col:has(> .det-pasta) > .det-imp:not(.det-notas,.det-grav,.det-pasta){left:auto;right:0;transform:none}
 .app:not(.celular) .det-mais-col:not(:has(> .det-grav)) > .det-imp.det-pasta{position:static}
+/* F1549 · a pasta e a estrela ficam na segunda linha, sobre o fim das abas: a última aba encolhe antes delas em vez de passar por baixo */
+.app:not(.celular) .det-topo:has(.det-mais-col > .det-grav) .menu-topo{padding-right:112px}
+.app:not(.celular) .det-topo .menu-topo > .mt:last-child{flex:1 1 150px;max-width:max-content;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html .det-topo .linha1 > .det-canto{margin-left:auto;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 html .lc-cab .lc-menu{margin-left:auto}
 html .zl-mais .zl-link{text-decoration:none;color:inherit}
@@ -7801,7 +7807,8 @@ html[data-tema="v10"] .cx-topo.cx-topo .lc5-cab .lc-gestao-bt:focus-visible,html
 html[data-tema="v10"] .cx-topo .lc5-grade>.lc-conferir{align-self:center;justify-self:start;width:auto;min-height:28px;padding:0 10px;border:1px solid var(--p-ambar-10);border-radius:999px;background:var(--p-ambar-4);color:var(--p-ambar-12);font:600 12px/1 var(--f-ui);cursor:pointer}
 /* no celular o cabeçalho quebra a linha e a fase já está no topo da ficha */
 html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab{flex-wrap:wrap;row-gap:6px}
-html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-lugar{display:none}
+html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-lugar:not(.lc5-lista){display:none}
+html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-lugar.lc5-lista{min-height:32px}
 html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab .lc-gestao-bt,html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab .lc-criar{min-height:44px}
 /* Prazos e tarefas na coluna estreita: o selo sobe para a linha de cima */
 html[data-tema="v10"] .caso-esq .tq-it{grid-template-columns:minmax(0,1fr) auto auto auto}
@@ -8745,7 +8752,7 @@ html[data-tema] :is(.btn,.btn-mini,.btn-sal,.adr-bt,.tl-bt:not(.tl-bt-ic),.cad-m
 html[data-tema] label:is(.btn-mini,.cad-mini,.adr-bt,.btn-rap){justify-content:center!important}
 :where(a,label,span):is(.btn,.btn-mini,.btn-rap,.btn-sal,.adr-bt,.tl-bt,.cad-mini):not([hidden]){display:inline-flex;align-items:center;gap:4px}   /* link e rótulo com cara de botão: texto no centro da altura */
 html[data-tema] :is(.modal-cx,.cfg-cx,.form-linha,.ncl-larga,.cal-topo,.cad-lb,.aq-campo,.adr-campo,.atend-docs,.org-nums,.org-caso footer,.pzj-campo,.tl-pz-f-campo,.pzx-cat,.conf-form,.tj-campo,.td-outro,.fx-rec,.ordenar,.busca) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden]),select),html[data-tema] .aq-inp{height:auto!important;min-height:var(--ctl)!important;padding-top:4px!important;padding-bottom:4px!important;border-radius:var(--r-ctl)!important}
-html[data-tema] :is(.avatar.mini,.pz-av,.tq-av,.fx-av,.v10-conta .avatar){width:24px!important;height:24px!important;border-radius:25%!important}
+html[data-tema] :is(.avatar.mini,.pz-av,.tq-av,.fx-av:not(.esc-pill),.v10-conta .avatar){width:24px!important;height:24px!important;border-radius:25%!important}
 html[data-tema] :is(.avatar:not(.mini,.v10-conta *),.zap-av){width:40px!important;height:40px!important;border-radius:25%!important}
 html[data-tema] :is(.card,.caso,.cfg-cx,.coluna,.pat-cx,.modelo,.aq-ligar,.dk-kpi,.dk-bloco,.dk-mini,.cx-topo,.lc-placa,.pz,.fatos,.zap-lado,.zap-dir):not(.painel[data-p="2"] .caso){border-radius:var(--r-cx)!important}
 html[data-tema="v10"] .detalhe{--r-cartao:12px;--r-bloco:12px}
@@ -8864,7 +8871,7 @@ html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha > .acoes{flex:none;dis
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.44</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.45</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -9496,6 +9503,7 @@ function avisoDesfazer(msg, voltar){
   // F876 · barra que esvazia mostra o tempo restante; mouse ou foco no aviso pausa a contagem
   el.innerHTML = `${htmlAviso(msg)}<button class="aviso-bt" onclick="desfazerAgora()">Desfazer</button><span class="aviso-tempo" style="animation-duration:${ms}ms"></span>`;
   el.classList.add("on","com-bt"); el.classList.remove("erro"); el.setAttribute("role","status");
+  el.classList.toggle("na-caixa", !!document.querySelector("#modal .modal-fundo"));   // F1549 · o ato feito dentro da janela oferece ali mesmo o Desfazer
   el.style.pointerEvents = "none";   // VIS-03 · o Desfazer fica na tela por 30 s: só o botão recebe clique, o resto não tapa a tela
   let resta = ms, ini = Date.now();
   const pausa = ()=>{ if(!_desfazer) return; clearTimeout(_desfazerTimer); resta -= Date.now()-ini; el.classList.add("pausa"); };
@@ -10086,7 +10094,7 @@ async function criarTarefa(corpo){
     if(!corpo.papel || !/PGRST204|42703|does not exist|schema cache/i.test(String((e&&e.message)||e))) throw e;
     const {papel, ...sem} = corpo;
     const [tf]=await post(sem);
-    if(papel==="revisa") aviso("A tarefa gravou sem o papel de revisor — rode schema_papel_tarefa.sql no Supabase", false);
+    if(papel==="revisa") aviso("A tarefa gravou sem o papel de revisor; tente de novo", false);
     return tf;
   }
 }
@@ -10117,6 +10125,8 @@ function seletorRevisor(id, atual){
 }
 function cfgApp(chave){ return (D.config||new Map()).get(chave); }
 async function guardarCfgApp(chave, valor){
+  // F1549 · null devolve a configuração ao padrão: a linha sai (o Desfazer da primeira gravação)
+  if(valor===null){ await api(`/rest/v1/config_app?chave=eq.${encodeURIComponent(chave)}`,{method:"DELETE",headers:{Prefer:"return=minimal"}}); if(D.config) D.config.delete(chave); return; }
   await api(`/rest/v1/config_app`,{method:"POST",
     headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
     body:JSON.stringify({chave, valor})});
@@ -14840,7 +14850,7 @@ async function extReagendar(x, data, aoDesfazer){   // F1338 · aoDesfazer: reti
   const tinha = !!it.data, m = moverData(it, data);
   try{ await m.p; }catch(e){ await m.undo(); return aviso("Não gravou: tente de novo"); }
   repintaExt(k);
-  avisoDesfazer(`${tinha ? "Reagendado para" : "Data definida:"} ${fmtBarra(data)}`, async ()=>{ await m.undo(); if(aoDesfazer) aoDesfazer(); repintaExt(k); if(_TQ.has(k.id)) tqCarregar(k); aviso("Reagendamento desfeito", false); }, 30000);
+  avisoDesfazer(`${tinha ? "Reagendado para" : "Data definida:"} ${fmtBarra(data)}`, async ()=>{ await m.undo(); if(aoDesfazer) aoDesfazer(); repintaExt(k); if(k && _TQ.has(k.id)) tqCarregar(k); aviso("Reagendamento desfeito", false); }, 30000);
 }
 // concluir o retorno tira a data do caso; o despacho marcado "concluido" leva a data apagada ao To Do (ponte_despacho.py).
 // F1543 · também pelo Concluir da aba Lembretes (repinta: o que redesenhar depois)
@@ -15457,20 +15467,22 @@ function pclAtribTarefa(r){
 }
 async function pcliAtribTarefa(id){
   const tq = _pcli && _pcli.tq, r = tq && tq.it.tc; if(!r || !podeGravarCaso()) return;
-  if(!await tqAtribuir(r, id)) return;
-  const kc = D.casoPorId.get(tq.casoId); if(kc) await tqCarregar(kc); pcliMontar();
+  const pinta = async ()=>{ const kc = D.casoPorId.get(tq.casoId); if(kc) await tqCarregar(kc); pcliMontar(); };
+  if(await tqAtribuir(r, id, pinta)) await pinta();
 }
 // F1392 · põe ou tira a pessoa da tarefa do CRM; o painel da tarefa e o cartão na anotação usam a mesma regra
-async function tqAtribuir(r, id){
+async function tqAtribuir(r, id, repinta){
   const i = r.quem.indexOf(id), nm = (D.colPorId.get(id)||{nome:""}).nome.split(" ")[0];
   try{
     if(i >= 0){
       if(r.quem.length===1) return aviso("A tarefa precisa de ao menos uma pessoa");
-      const rid = r.ids[i];
+      const rid = r.ids[i], linha = (await api(`/rest/v1/andamento_tarefas?id=eq.${rid}&select=*`))[0];
       await api(`/rest/v1/andamento_tarefas?id=eq.${rid}`,{method:"DELETE"});
       r.ids.splice(i,1); r.quem.splice(i,1); if(r.id===rid) r.id = r.ids[0];
       D.tarefasPorCaso.set(r.caso_id, (D.tarefasPorCaso.get(r.caso_id)||[]).filter(x=>x.id!==rid));
-      aviso(`${nm} saiu da tarefa`, false);
+      avisoDesfazer(`${nm} saiu da tarefa`, async ()=>{
+        await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(linha)});
+        tarefaNaMemoria(linha); r.ids.push(rid); r.quem.push(id); if(repinta) await repinta(); });
     } else {
       const tf = await criarTarefa({andamento_id:r.andamento_id, caso_id:r.caso_id, colaborador_id:id, atribuido_por:eu.id, lembrar_em:r.lembrar_em,
         natureza:r.natureza, ...(r.papel ? {papel:r.papel} : {}), ...(r.titulo ? {titulo:r.titulo} : {}), importante:!!r.importante});
@@ -15478,7 +15490,10 @@ async function tqAtribuir(r, id){
       const cli = D.cliPorId.get((D.casoPorId.get(r.caso_id)||{}).cliente_id) || {};
       if(id!==eu.id) api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"}, body:JSON.stringify({de_id:eu.id, para_id:id, caso_id:r.caso_id,
         texto:`👤 ${(eu.nome||"").split(" ")[0]} atribuiu a você uma tarefa de ${cli.nome||"cliente"} para ${fmtBarra(r.lembrar_em)}: ${String(r.desc||"").slice(0,140)}`})}).catch(()=>{});
-      aviso(`Tarefa atribuída também a ${nm}`, false);
+      avisoDesfazer(`Tarefa atribuída também a ${nm}`, async ()=>{
+        await api(`/rest/v1/andamento_tarefas?id=eq.${tf.id}`,{method:"DELETE"});
+        r.ids = r.ids.filter(x=>x!==tf.id); r.quem = r.quem.filter(x=>x!==id);
+        D.tarefasPorCaso.set(r.caso_id, (D.tarefasPorCaso.get(r.caso_id)||[]).filter(x=>x.id!==tf.id)); if(repinta) await repinta(); });
     }
     return true;
   }catch(e){ aviso("Não gravou: tente de novo"); }
@@ -17394,7 +17409,7 @@ async function aplicarPjeProc(coletaId){
   marcarEtapasVelhas([...(plano.andamentos||[]), ...(plano.fichas||[])].map(a=>a.caso_id)).catch(()=>{});   // F236
   if(falhas.length){
     console.warn("falhas do histórico PJe:", falhas);
-    aviso(`${feitos} gravados; ${falhas.length} falharam${ficou?" — a coleta ficou na fila para tentar de novo":""} — se o banco recusou a origem 'pje', rode o schema_por_em_dia.sql`);
+    aviso(`${feitos} gravados; ${falhas.length} falharam${ficou?" — a coleta ficou na fila para tentar de novo":""}`);
   }else aviso(feitos||fichas||docsGravados
     ?`✔ histórico do processo na ficha: ${feitos} movimento(s)${docsGravados?`, ${docsGravados} documento(s) (o texto é lido em seguida)`:""}${fichas?`, ficha completada (classe/órgão)`:""} — o que é antigo NÃO passa pelas Novidades`
     :"Nada novo a gravar — a ficha já tinha essa história");
@@ -17417,7 +17432,7 @@ async function aplicarPje(coletaId){
   }
   // falha silenciosa aqui era o "117 fichas a completar" voltando toda vez:
   // o banco sem as colunas novas recusava o PATCH e ninguém ficava sabendo
-  if(fichasFalha) aviso(`⚠ ${fichasFalha} ficha(s) não gravaram (classe/ajuizamento/órgão/link) — rode o schema_por_em_dia.sql no Supabase`);
+  if(fichasFalha) aviso(`⚠ ${fichasFalha} ficha(s) não gravaram (classe/ajuizamento/órgão/link), confira e tente de novo`);
   const numDe = new Map(plano.andamentos.map(a=>[a.origem_id, a.numero]));
   const r = await gravarEmLote("andamentos", plano.andamentos.map(a=>({caso_id:a.caso_id, autor_id:eu.id, origem:"pje",
     origem_id:a.origem_id, publico:false, texto:a.texto})));
@@ -17434,7 +17449,7 @@ async function aplicarPje(coletaId){
   marcarEtapasVelhas([...(plano.andamentos||[]), ...(plano.fichas||[])].map(a=>a.caso_id)).catch(()=>{});   // F236
   if(falhas.length){
     console.warn("falhas do PJe:", falhas);
-    aviso(`${feitos} gravados; ${falhas.length} falharam — se o banco recusou a origem 'pje', rode o schema_por_em_dia.sql`);
+    aviso(`${feitos} gravados; ${falhas.length} falharam`);
   }else aviso(feitos||fichas
     ?`✔ ${feitos} movimento(s) do PJe${fichas?`; ${fichas} ficha(s) completadas (classe/ajuizamento/órgão)`:""} — veja em 📣 Novidades`
     :"Nada novo a gravar");
@@ -19837,7 +19852,7 @@ function pintarOpcLista(){
   // F448 · Salvar guarda a lista com estas escolhas e os filtros num item do menu lateral; Excluir tira a visão salva aberta
   const sv = visoesSalvas().find(x=>x.id===_salvaAtiva && x.visao===visao);
   el.innerHTML += `<div class="lo-ln"><span>Visão</span><div class="lo-seg" role="group" aria-label="Visão salva"><button type="button" onclick="event.stopPropagation();salvarVisao()" title="guardar esta lista, com as escolhas acima e os filtros, no menu lateral"><span aria-hidden="true">Salvar</span><span class="sr-only">Salvar esta visão</span></button>${
-    sv ? `<button type="button" onclick="event.stopPropagation();excluirVisaoSalva('${sv.id}')" title="tirar &quot;${esc(sv.nome)}&quot; do menu lateral"><span aria-hidden="true">Excluir</span><span class="sr-only">Excluir a visão salva ${esc(sv.nome)}</span></button>` : ""}</div></div>`;
+    sv ? `<button type="button" onclick="event.stopPropagation();renomearVisaoSalva('${sv.id}')" title="trocar o nome desta visão no menu lateral"><span aria-hidden="true">Renomear</span><span class="sr-only">Renomear a visão salva ${esc(sv.nome)}</span></button><button type="button" onclick="event.stopPropagation();excluirVisaoSalva('${sv.id}')" title="tirar &quot;${esc(sv.nome)}&quot; do menu lateral"><span aria-hidden="true">Excluir</span><span class="sr-only">Excluir a visão salva ${esc(sv.nome)}</span></button>` : ""}</div></div>`;
   el.querySelectorAll("[data-lopc]").forEach(b=>b.onclick=e=>{ e.stopPropagation();
     const q = b.dataset.lopc; guardar(OPC_LISTA[q][0]+":"+visao, b.dataset.v); guardar(OPC_LISTA[q][0], b.dataset.v);
     if(q==="ordem") document.getElementById("ordem").value = b.dataset.v;
@@ -19873,6 +19888,13 @@ function abrirVisaoSalva(id){
   Object.keys(OPC_LISTA).forEach(q=>{ if(v.op && v.op[q]) guardar(OPC_LISTA[q][0]+":"+v.visao, v.op[q]); });
   filtroDia = v.dia ?? null; filtroColab = v.colab ?? null; filtroPlanNat = v.nat || "";
   _salvaAtiva = id; limAg = {}; fecharMenuCel(); irPara(v.visao);
+}
+async function renomearVisaoSalva(id){   // F1549
+  document.getElementById("topo-mais")?.removeAttribute("open");
+  const v = visoesSalvas().find(x=>x.id===id); if(!v) return;
+  const n = await pedirPc("Renomear a visão", edCampo("Nome","nome",v.nome,'required maxlength="40"'), "Gravar"); if(!n || !n.nome.trim() || n.nome.trim()===v.nome) return;
+  const por = nome => { guardar("crm_visoes", JSON.stringify(visoesSalvas().map(x=>x.id===id ? {...x, nome} : x))); montarSidebar(); pintarOpcLista(); };
+  por(n.nome.trim()); avisoDesfazer("Visão renomeada", ()=>por(v.nome));
 }
 function excluirVisaoSalva(id){
   const l = visoesSalvas(), v = l.find(x=>x.id===id); if(!v) return;
@@ -21165,7 +21187,8 @@ function renderModelosDoc(){
     D.docModelos.map(m=>`<div class="modelo">
       <div class="cab"><strong>${esc(m.titulo)}</strong>
         <span class="chip neutro">${esc(m.categoria)}</span>
-        <button class="btn-mini" onclick="editarModeloDoc('${m.id}')">✏ editar</button></div>
+        <button class="btn-mini" onclick="editarModeloDoc('${m.id}')">Editar</button>
+        <button class="btn-mini" onclick="excluirModeloDoc('${m.id}')" title="Excluir o modelo">Excluir</button></div>
       <div class="previa">${esc(m.conteudo.slice(0,220))}${m.conteudo.length>220?"…":""}</div>
       <div id="ed-doc-${m.id}"></div>
     </div>`).join("")
@@ -21178,23 +21201,23 @@ function renderModelosDoc(){
 function editarModeloDoc(id){
   const m=D.docModelos.find(x=>x.id===id), div=document.getElementById("ed-doc-"+id);
   if(div.innerHTML){ div.innerHTML=""; return; }
-  div.innerHTML=`<textarea class="doc-edit" id="txt-doc-${id}" style="min-height:220px">${esc(m.conteudo)}</textarea>
+  div.innerHTML=`<div class="form-linha"><input id="tit-doc-${id}" aria-label="Título do modelo" value="${esc(m.titulo)}" style="flex:1;min-width:220px"><input id="cat-doc-${id}" aria-label="Categoria do modelo" value="${esc(m.categoria||"")}"></div>
+    <textarea class="doc-edit" id="txt-doc-${id}" aria-label="Texto do modelo" style="min-height:220px">${esc(m.conteudo)}</textarea>
     <div class="form-linha"><button onclick="salvarModeloDoc('${id}')" title="Salvar modelo">Salvar<span class="sr-only"> modelo</span></button></div>`;
 }
 async function salvarModeloDoc(id){
   const m=D.docModelos.find(x=>x.id===id);
-  m.conteudo=document.getElementById("txt-doc-"+id).value;
-  await api(`/rest/v1/modelos_documento?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({conteudo:m.conteudo})});
-  aviso("Modelo salvo 📄"); renderModelosDoc();
+  const v=p=>document.getElementById(p+"-doc-"+id).value, titulo=v("tit").trim();
+  if(!titulo) return aviso("O título não pode ficar vazio");
+  await edGravar("modelos_documento", m, {titulo, categoria:v("cat").trim()||"geral", conteudo:v("txt")}, "Modelo salvo", ()=>{ montarSidebar(); if(visao==="docmodelos") renderModelosDoc(); });
 }
 async function novoModeloDoc(){
   const t=document.getElementById("nd-titulo").value.trim();
-  if(!t) return;
+  if(!t){ document.getElementById("nd-titulo").focus(); return aviso("Escreva o título do modelo"); }
   const [m]=await api(`/rest/v1/modelos_documento`,{method:"POST",headers:{Prefer:"return=representation"},
     body:JSON.stringify({titulo:t, categoria:document.getElementById("nd-cat").value.trim()||"geral",
       conteudo:"[cole aqui o texto do modelo — use {nome}, {cpf}, {data}...]"})});
-  D.docModelos.push(m); montarSidebar(); renderModelosDoc(); aviso("Modelo criado — clique em ✏ para colar o texto");
+  D.docModelos.push(m); montarSidebar(); renderModelosDoc(); aviso("Modelo criado — clique em Editar para colar o texto");
 }
 
 // ── 📌 Quadro Kanban (fases) ──────────────────────────────────────────────
@@ -21412,18 +21435,18 @@ function linhasCfgRegras(rs){
       <input data-r="tarefa" aria-label="tarefa" value="${esc(r.tarefa)}" style="flex:1;min-width:180px" onchange="mudouRegra()">
       <select data-r="quem" aria-label="para quem" onchange="mudouRegra()">${QUEM_REGRA.map(([v,t])=>`<option value="${v}"${v===r.quem?" selected":""}>${t}</option>`).join("")}</select>
       <label>em <input data-r="dias" type="number" min="0" max="60" value="${+r.dias||0}" style="width:56px" onchange="mudouRegra()"> dias úteis</label>
-      <button class="btn-mini" onclick="this.closest('.cfg-regra').remove();mudouRegra()" aria-label="apagar a regra" title="apagar a regra">✕</button></div>`).join("")
+      <button class="btn-mini" onclick="cfgApagarRegra(this)" aria-label="apagar a regra" title="apagar a regra">✕</button></div>`).join("")
     + `<button class="btn-mini" onclick="novaRegra()">+ Regra<span class="sr-only"> nova</span></button>`;
 }
 function regrasDaTela(){
   return [...document.querySelectorAll(".cfg-regra")].map(l=>{ const v = n => (l.querySelector(`[data-r="${n}"]`)||{}).value||"";
     return {id:l.dataset.rid, fase:v("fase"), etapa:v("etapa"), tarefa:v("tarefa").trim(), quem:v("quem"), dias:Math.max(0, Math.round(+v("dias"))||0)}; });
 }
-async function gravarRegras(rs){ try{ await guardarCfgApp("regras_etapa", JSON.stringify(rs)); aviso("Regras guardadas", false); }catch(e){ aviso("Não foi possível guardar"); } }
-function mudouRegra(repinta){
+const gravarRegras = (rs, msg) => cfgGrava(v=>guardarCfgApp("regras_etapa", v), JSON.stringify(rs), cfgApp("regras_etapa") ?? null, msg || "Regras guardadas", !msg);   // F1549 · com Desfazer
+function mudouRegra(repinta, msg){
   const rs = regrasDaTela().map(r=>({...r, etapa:(ETAPAS_POR_FASE[r.fase]||[]).includes(r.etapa) ? r.etapa : (ETAPAS_POR_FASE[r.fase]||[])[0]||""}));
   if(repinta){ const cx = document.getElementById("cfg-regras"); if(cx) cx.innerHTML = linhasCfgRegras(rs); }
-  return gravarRegras(rs.filter(r=>r.tarefa));
+  return gravarRegras(rs.filter(r=>r.tarefa), msg);
 }
 function novaRegra(){
   const rs = [...regrasDaTela(), {id:"r"+Date.now().toString(36), fase:"inss", etapa:ETAPAS_POR_FASE.inss[0], tarefa:"", quem:"responsavel", dias:2}];
@@ -21433,16 +21456,14 @@ function linhasCfgModelos(ms){
   return ms.map(m=>`<div class="cfg-linha cfg-modelo" style="flex-wrap:wrap;gap:6px;align-items:flex-start">
       <input data-m="nome" aria-label="nome do modelo" value="${esc(m.nome)}" style="width:180px" onchange="mudouModelo()">
       <textarea data-m="etapas" aria-label="etapas, uma por linha" rows="${Math.max(3, m.etapas.length)}" style="flex:1;min-width:220px" onchange="mudouModelo()">${esc(m.etapas.join("\n"))}</textarea>
-      <button class="btn-mini" onclick="this.closest('.cfg-modelo').remove();mudouModelo()" aria-label="apagar o modelo" title="apagar o modelo">✕</button></div>`).join("")
+      <button class="btn-mini" onclick="cfgApagarModelo(this)" aria-label="apagar o modelo" title="apagar o modelo">✕</button></div>`).join("")
     + `<button class="btn-mini" onclick="novoModeloEtapa()">Modelo<span class="sr-only"> novo</span></button>`;
 }
 function modelosDaTela(){
   return [...document.querySelectorAll(".cfg-modelo")].map(l=>({nome:(l.querySelector('[data-m="nome"]').value||"").trim(),
     etapas:(l.querySelector('[data-m="etapas"]').value||"").split("\n").map(x=>x.trim()).filter(Boolean)}));
 }
-async function mudouModelo(){
-  try{ await guardarCfgApp("modelos_etapas", JSON.stringify(modelosDaTela().filter(m=>m.nome && m.etapas.length))); aviso("Modelos guardados", false); }catch(e){ aviso("Não foi possível guardar"); }
-}
+const mudouModelo = msg => cfgGrava(v=>guardarCfgApp("modelos_etapas", v), JSON.stringify(modelosDaTela().filter(m=>m.nome && m.etapas.length)), cfgApp("modelos_etapas") ?? null, msg || "Modelos guardados", !msg);
 function novoModeloEtapa(){ const cx = document.getElementById("cfg-modelos"); if(cx) cx.innerHTML = linhasCfgModelos([...modelosDaTela(), {nome:"", etapas:[]}]); }
 
 // ── F445 · as ideias do Trello, segunda leva (aprovadas pelo Paulo em 08.11.2026) ─────────
@@ -21870,17 +21891,15 @@ async function renderPericiasAviso(){
     const tb = t.closest("[data-t]"); if(tb){ _perTipo = _perTipo===tb.dataset.t ? null : tb.dataset.t; renderPericiasAviso(); return; }
     const ls = t.closest("#sw-d7,#sw-d1,#sw-out");
     if(ls){ if(!adm) return; const L = perLembretes(), k = ls.id.slice(3);
-      try{
-        if(k==="out") await guardarCfgApp("pericia_aviso_outra", L.out ? "0" : String(Math.min(30, Math.max(2, +meio.querySelector("#n-outra").value||3))));
-        else await guardarCfgApp("pericia_aviso_"+k, L[k] ? "nao" : "sim");
-      }catch(err){ aviso("Não foi possível salvar: "+(err && err.message || err)); }
-      renderPericiasAviso(); return; }
+      await perCfg("pericia_aviso_"+(k==="out" ? "outra" : k), k!=="out" ? (L[k] ? "nao" : "sim") : L.out ? "0" : String(Math.min(30, Math.max(2, +meio.querySelector("#n-outra").value||3))));
+      return; }
     const ln = t.closest(".linha"); if(ln && !t.closest("button")){ abrir(ln.dataset.id); return; }
   };
+  // F1549 · o lembrete ligado ou desligado por engano volta no Desfazer
+  const perCfg = (chave, v) => cfgGrava(async x=>{ await guardarCfgApp(chave, x); renderPericiasAviso(); }, v, cfgApp(chave) ?? null, "Lembrete da perícia alterado");
   const no = meio.querySelector("#n-outra");
   if(no) no.onchange = async ()=>{ const v = parseInt(no.value,10); if(!(v>=2 && v<=30) || !perLembretes().out) return renderPericiasAviso();
-    try{ await guardarCfgApp("pericia_aviso_outra", String(v)); }catch(err){ aviso("Não foi possível salvar: "+(err && err.message || err)); }
-    renderPericiasAviso(); };
+    await perCfg("pericia_aviso_outra", String(v)); };
 }
 function renderTabela(){
   tituloLista("▦ Tabela");
@@ -22071,7 +22090,7 @@ function renderVendas(){
           <div class="meta">${l.beneficio_interesse?`<span class="chip ben">${esc(l.beneficio_interesse)}</span>`:""}
             ${l.origem?`<span class="chip neutro">${esc(l.origem)}</span>`:""}
             ${l.ultimo_contato?`<span class="chip per" title="quem chega pelo SMBot vem sem o texto: a conversa se lê no painel deles">${quandoFalou(l.ultimo_contato)}${l.contatos>1?` · ${l.contatos}×`:""}</span>`:""}</div>
-          <div class="acao"><button class="btn-mini" onclick="editarLead('${l.id}')" title="Editar o prospecto">Editar</button></div>
+          <div class="acao"><button class="btn-mini" onclick="editarLead('${l.id}')" title="Editar o prospecto e a etapa">Editar</button> <button class="btn-mini" onclick="excluirLead('${l.id}')" title="Excluir o prospecto">Excluir</button></div>
           ${l.telefone?`<div class="acao"><a class="btn-mini" target="_blank" rel="noopener" style="text-decoration:none" href="https://wa.me/55${l.telefone.replace(/\D/g,"")}">chamar</a></div>`:""}
           ${e==="fechado"&&!l.cliente_id?`<div class="acao"><button class="btn-mini" onclick="leadParaCliente('${l.id}')" title="→ virar cliente"><span aria-hidden="true">→ Cadastrar</span><span class="sr-only">→ virar cliente</span></button></div>`:""}
           ${e==="fechado"&&l.cliente_id?`<div class="acao"><button class="btn-mini" onclick="abrirFicha('${l.cliente_id}')" title="ficha do cliente"><span aria-hidden="true">Ficha</span><span class="sr-only">ficha do cliente</span></button></div>`:""}
@@ -22088,12 +22107,9 @@ function renderVendas(){
       e.preventDefault(); col.classList.remove("solta");
       const id=e.dataTransfer.getData("text/lead"); if(!id) return;
       const l=D.leads.find(x=>x.id===id); if(!l || l.etapa===col.dataset.etapa) return;
-      l.etapa=col.dataset.etapa;
-      if(l.etapa==="perdido") l.motivo_perda=((await pedirPc("Motivo da perda", `<label>Motivo (opcional) <input type="text" data-pcm="m"></label>`, "Gravar"))||{}).m||null;
-      await api(`/rest/v1/leads?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-        body:JSON.stringify({etapa:l.etapa, motivo_perda:l.motivo_perda||null,
-          atualizado_em:new Date().toISOString()})});
-      montarSidebar(); renderVendas();
+      const etapa=col.dataset.etapa;   // F1549 · grava antes de mostrar, com Desfazer
+      const motivo_perda = etapa==="perdido" ? ((await pedirPc("Motivo da perda", `<label>Motivo (opcional) <input type="text" data-pcm="m"></label>`, "Gravar"))||{}).m||null : l.motivo_perda||null;
+      await edGravar("leads", l, {etapa, motivo_perda, atualizado_em:new Date().toISOString()}, "Prospecto mudou de etapa", ()=>{ montarSidebar(); if(visao==="vendas") renderVendas(); });
     };
   });
 }
@@ -22102,10 +22118,11 @@ async function editarLead(id){
   const l = D.leads.find(x=>x.id===id); if(!l) return;
   const v = await pedirPc("Editar o prospecto", `<label>Nome <input type="text" data-pcm="nome" required value="${esc(l.nome||"")}"></label>
     <label>Telefone <input type="tel" data-pcm="telefone" value="${esc(l.telefone||"")}"></label>
-    <label>Benefício de interesse <input type="text" data-pcm="beneficio_interesse" value="${esc(l.beneficio_interesse||"")}"></label>`, "Gravar");
+    <label>Benefício de interesse <input type="text" data-pcm="beneficio_interesse" value="${esc(l.beneficio_interesse||"")}"></label>`
+    + edEscolha("Origem","origem",ORIGENS_CLIENTE.some(o=>o[0]===(l.origem||"")) ? ORIGENS_CLIENTE : [[l.origem||"", l.origem||"não informada"], ...ORIGENS_CLIENTE],l.origem) + edEscolha("Etapa","etapa",ETAPAS.map(([e, r])=>[e, semEmoji(r)]),l.etapa), "Gravar");
   if(!v) return; if(!(v.nome||"").trim()) return aviso("O nome não pode ficar vazio");
-  const novo = {nome:v.nome.trim(), telefone:(v.telefone||"").trim()||null, beneficio_interesse:(v.beneficio_interesse||"").trim()||null};
-  const antes = {nome:l.nome, telefone:l.telefone||null, beneficio_interesse:l.beneficio_interesse||null};
+  const novo = {nome:v.nome.trim(), telefone:(v.telefone||"").trim()||null, beneficio_interesse:(v.beneficio_interesse||"").trim()||null, origem:v.origem||null, etapa:v.etapa||l.etapa};
+  const antes = {nome:l.nome, telefone:l.telefone||null, beneficio_interesse:l.beneficio_interesse||null, origem:l.origem||null, etapa:l.etapa};
   const grava = async c => { await api(`/rest/v1/leads?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(c)}); Object.assign(l, c); renderVendas(); };
   try{ await grava(novo); }catch(e){ return aviso("Não gravou: tente de novo"); }
   avisoDesfazer("Prospecto alterado", ()=>grava(antes));
@@ -22765,8 +22782,8 @@ function quemConversa(){
     const rel = document.getElementById("zq-rel").value || null;
     fecharCaixa();
     await mudarConversa(outro ? {contato_nome:nome, contato_relacao:rel}
-                              : {contato_nome:null, contato_relacao:null});
-    aviso(outro ? `Anotado: quem conversa é ${nome} ✔` : "Anotado: quem conversa é o próprio cliente ✔", false);
+                              : {contato_nome:null, contato_relacao:null},
+      outro ? `Anotado: quem conversa é ${nome}` : "Anotado: quem conversa é o próprio cliente");
   };
 }
 
@@ -22779,8 +22796,7 @@ function nomearConversa(){
     <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="zn-ok">Guardar</button></div>`);
   const i = document.getElementById("zn-nome"); i.focus();
   const ok = async () => { const nome = i.value.trim(); fecharCaixa();
-    await mudarConversa({contato_nome:nome||null});
-    aviso(nome ? `Nome do contato: ${nome} ✔` : "Nome do WhatsApp restaurado ✔", false); };
+    await mudarConversa({contato_nome:nome||null}, nome ? `Nome do contato: ${nome}` : "Nome do WhatsApp restaurado"); };
   document.getElementById("zn-ok").onclick = ok;
   i.onkeydown = e => { if(e.key==="Enter") ok(); };
 }
@@ -23062,7 +23078,8 @@ ${dz.sub}             <button class="zt-curto zt-cli${cli?"":" zt-cli-sem"}" onc
                ${fim||!pode?"":`<button class="zt-cel zt-trans" onclick="this.closest('details').open=false;transferirConversa()">Transferir</button>`}
                ${fim||pode||!deOutro?"":`<button class="zt-cel zt-trans" onclick="this.closest('details').open=false;pedirTransferencia()">Pedir<span class="sr-only"> transferência</span></button>`}
                ${pode?`<button class="zt-cel zt-fim" onclick="this.closest('details').open=false;${fim?"reabrirConversa()":"encerrarConversa()"}">${fim?"Reabrir":"Encerrar"}</button>`:""}
-               ${cli?`<button onclick="quemConversa()" title="dizer se quem escreve é o próprio cliente ou outra pessoa por ele">Identificar quem escreve</button>`:`<button onclick="vincularConversa()" title="Vincular a um cliente">Vincular<span class="sr-only"> a um cliente</span></button>
+               ${cli?`<button onclick="quemConversa()" title="dizer se quem escreve é o próprio cliente ou outra pessoa por ele">Identificar quem escreve</button>
+               <button onclick="this.closest('details').open=false;vincularConversa()" title="Trocar o cliente desta conversa ou desfazer o vínculo">Cliente<span class="sr-only"> da conversa: trocar ou desvincular</span></button>`:`<button onclick="vincularConversa()" title="Vincular a um cliente">Vincular<span class="sr-only"> a um cliente</span></button>
                <button onclick="this.closest('details').open=false;nomearConversa()" title="Alterar o nome do contato"><span aria-hidden="true">Renomear</span><span class="sr-only">Alterar o nome do contato</span></button>
                <button onclick="this.closest('details').open=false;contatoDaConversa()" title="Salvar este número como contato que não é cliente"><span aria-hidden="true">Contato</span><span class="sr-only">Salvar como contato que não é cliente</span></button>`}
                <button onclick="this.closest('details').open=false;verFavoritasZap()">Mensagens favoritas${zapMsgs.some(m=>m.favorita_em)?` (${zapMsgs.filter(m=>m.favorita_em).length})`:""}</button>
@@ -24062,7 +24079,8 @@ async function renderSugestoesDia(){
           <button type="button" class="btn-mini" data-ac="ia-descartar">Descartar</button></div></div>`).join("") : ""}
     ${secaoColab(colab)}`;
   meio.onchange = async ev=>{ const k = ev.target.dataset && ev.target.dataset.cfg; if(!k) return;
-    try{ await guardarCfgApp(k, ev.target.checked ? "sim" : "nao"); aviso("Gravado"); }catch(e){ ev.target.checked = !ev.target.checked; aviso(msgErro(e)); } };
+    const el = ev.target, v = el.checked;
+    if(!await cfgGrava(async x=>{ await guardarCfgApp(k, x ? "sim" : "nao"); el.checked = x; }, v, !v, "Configuração guardada")) el.checked = !v; };
   const enviar = async (s, txt) => {
     await api(`/rest/v1/zap_mensagens`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({conversa_id:s.conversa_id, direcao:"saida", autor_id:eu.id, texto:txt, status:"fila"})});
@@ -24713,15 +24731,18 @@ function msgDocumentos(d){
     + `\n\nPode mandar por aqui mesmo — foto pelo celular serve, desde que dê para ler. 🙏`;
 }
 
-async function mudarConversa(campos){
-  if(!zapAberta) return;
+async function mudarConversa(campos, msg, id=zapAberta){   // F1549 · com msg, a troca leva Desfazer; devolve true quando gravou
+  if(!id) return;
+  const c = zapConvs.find(x=>x.id===id) || {}, antes = Object.fromEntries(Object.keys(campos).map(k=>[k, c[k] ?? null]));
   try{
-    await api(`/rest/v1/zap_conversas?id=eq.${zapAberta}`,{method:"PATCH",
+    await api(`/rest/v1/zap_conversas?id=eq.${id}`,{method:"PATCH",
       headers:{Prefer:"return=minimal"}, body:JSON.stringify(campos)});
   }catch(e){ return aviso(msgErro(e)); }
-  Object.assign(zapConvs.find(x=>x.id===zapAberta)||{}, campos);
+  Object.assign(c, campos);
+  if(msg) avisoDesfazer(msg, ()=>mudarConversa(antes, "", id));
   // F575 · repinta depois do clique, e não dentro dele
   requestAnimationFrame(()=>{ pintarConversa(); pintarListaZap(); });
+  return true;
 }
 // F551 · quem cobre a conversa no Offline (plantão), à vista de todos na lista e no topo
 function plantaoZap(c){ if(!c||!c.cobertura||!c.cobertura.cobre||c.status==="resolvida") return null; return (D.colaboradores||[]).find(k=>k.id===c.cobertura.cobre)||null; }
@@ -24832,11 +24853,11 @@ function escolherSetor(){
 }
 
 function editarEtiquetas(){
-  if(!zapAux.etiquetas.length) return aviso("Nenhuma etiqueta cadastrada ainda");
   const tem = new Set(zapAux.convEtq.get(zapAberta)||[]);
   caixa(`<h3>Etiquetas</h3><p class="meio-sub">Clique para pôr ou tirar.</p>
     <div class="form-linha" style="flex-wrap:wrap;gap:6px">${zapAux.etiquetas.map(e=>
-      `<button data-ze="${e.id}" class="zap-etq" style="background:${esc(e.cor)};border:0;cursor:pointer;opacity:${tem.has(e.id)?1:.35};font-size:12px;padding:3px 9px">${tem.has(e.id)?"✓ ":""}${esc(e.texto)}</button>`).join("")}</div>`);
+      `<button data-ze="${e.id}" class="zap-etq" style="background:${esc(e.cor)};border:0;cursor:pointer;opacity:${tem.has(e.id)?1:.35};font-size:12px;padding:3px 9px">${tem.has(e.id)?"✓ ":""}${esc(e.texto)}</button><button type="button" class="btn-mini" onclick="editarEtiqueta('${e.id}')" aria-label="Editar a etiqueta ${esc(e.texto)}">Editar</button>`).join("") || `<p class="meio-sub">Nenhuma etiqueta cadastrada.</p>`}</div>
+    <div class="form-linha"><button type="button" class="btn-rap" onclick="editarEtiqueta()">Criar<span class="sr-only"> etiqueta</span></button></div>`);
   document.querySelectorAll("[data-ze]").forEach(b=>b.onclick=async()=>{
     const id = b.dataset.ze, por = !tem.has(id);
     if(por) await api(`/rest/v1/zap_conversa_etiquetas`,{method:"POST",headers:{Prefer:"return=minimal,resolution=ignore-duplicates"},
@@ -26248,14 +26269,15 @@ function vincularConversa(preId){
   const sug = sugestoesVinculo(c);
   caixa(`<h3>Vincular a conversa a cliente(s)</h3>
     <p class="meio-sub">Marque um ou mais. O primeiro fica como dono da conversa; nos outros, o número
-       ${esc(foneZap(c.telefone))} entra na lista de telefones da ficha, com a observação abaixo.</p>
+       ${esc(foneZap(c.telefone))} entra na lista de telefones da ficha, com a observação abaixo.${c.cliente_id?" Vínculo errado: desmarque o cliente e grave.":""}</p>
+    ${c.cliente_id&&D.cliPorId.get(c.cliente_id)?`<p class="zx-rot">Cliente atual</p><div class="zv-lista">${item(D.cliPorId.get(c.cliente_id))}</div>`:""}
     ${sug.length?`<p class="zx-rot">Sugestões pelo nome do contato (${esc(c.nome_perfil||"")})</p><div class="zv-lista">${sug.map(item).join("")}</div>`:""}
     <p class="zx-rot">Buscar</p>
     <input id="zv-busca" placeholder="nome ou CPF" style="width:100%" autocomplete="off">
     <div id="zv-res" class="zv-lista"></div>
     <p class="zx-rot">Marcados</p><div id="zv-sel" class="meio-sub"></div>
     <input id="zv-obs" placeholder="observação do número nas outras fichas (ex.: é a namorada, cuida do benefício)" style="width:100%;margin-top:6px">
-    <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="zv-ok">Vincular</button></div>`);
+    <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="zv-ok">${c.cliente_id?"Gravar":"Vincular"}</button></div>`);
   const inp = document.getElementById("zv-busca"), res = document.getElementById("zv-res");
   const pintaSel = () => {
     document.getElementById("zv-sel").innerHTML = sel.length
@@ -26272,23 +26294,25 @@ function vincularConversa(preId){
   };
   ligar(); pintaSel(); inp.focus();
   document.getElementById("zv-ok").onclick = async ()=>{
-    if(!sel.length) return aviso("Marque ao menos um cliente");
+    if(!sel.length && !c.cliente_id) return aviso("Marque ao menos um cliente");
     const obs = (document.getElementById("zv-obs").value||"").trim() || `WhatsApp de ${c.nome_perfil||"outra pessoa"}`;
     fecharCaixa();
+    // F1549 · troca ou desfaz o vínculo errado; o Desfazer devolve o dono da conversa e os telefones das outras fichas
+    const id = c.id, dono = {cliente_id:c.cliente_id||null, lead_id:c.lead_id||null}, fones = [];
+    const liga = v => api(`/rest/v1/zap_conversas?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify(v)});
     try{
-      if(c.cliente_id!==sel[0])
-        await api(`/rest/v1/zap_conversas?id=eq.${zapAberta}`,{method:"PATCH",
-          headers:{Prefer:"return=minimal"}, body:JSON.stringify({cliente_id:sel[0], lead_id:null})});
+      if(dono.cliente_id!==(sel[0]||null)) await liga({cliente_id:sel[0]||null, lead_id:null});
       const chave = String(c.telefone||"").replace(/\D/g,"").slice(-8);
       for(const id of sel.slice(1)){
         const cli = D.cliPorId.get(id); if(!cli) continue;
         const lista = telefonesDe(cli);
         if(lista.some(t=>String(t.numero||"").replace(/\D/g,"").slice(-8)===chave)) continue;
-        await salvarTelefones(id, [...lista, {numero:foneZap(c.telefone), obs, zap:false}]);
+        await salvarTelefones(id, [...lista, {numero:foneZap(c.telefone), obs, zap:false}], ""); fones.push([id, lista]);
       }
     }catch(e){ return aviso(msgErro(e)); }
-    aviso(sel.length>1 ? `Conversa ligada a ${sel.length} clientes ✔` : `Conversa vinculada a ${D.cliPorId.get(sel[0])?.nome||"cliente"} ✔`);
     await recarregarZap();
+    avisoDesfazer(!sel.length ? "Conversa sem cliente" : sel.length>1 ? `Conversa ligada a ${sel.length} clientes` : `Conversa vinculada a ${D.cliPorId.get(sel[0])?.nome||"cliente"}`,
+      async ()=>{ await liga(dono); for(const [cid, l] of fones) await salvarTelefones(cid, l, ""); await recarregarZap(); });
   };
 }
 
@@ -26317,10 +26341,10 @@ function cfgDuracoes(){
     <div class="cfg-cx">${durTabela().map(x=>`<label class="cfg-linha"><b style="min-width:190px">${esc(x.rot)}</b><input type="number" min="1" max="600" value="${x.min}" data-dur="${x.id}" style="width:80px" onchange="gravarDuracao(this)"> min</label>`).join("")}</div>`;
 }
 async function gravarDuracao(inp){
-  const o = Object.fromEntries(durTabela().map(x=>[x.id, x.min])), v = Math.round(+inp.value);
+  const o = Object.fromEntries(durTabela().map(x=>[x.id, x.min])), v = Math.round(+inp.value), antes = cfgApp("dur_tarefas") ?? null;
   if(!(v>0 && v<=600)) return aviso("Escreva um número de 1 a 600");
   o[inp.dataset.dur] = v;
-  try{ await guardarCfgApp("dur_tarefas", JSON.stringify(o)); aviso("Tempo guardado"); }catch(e){ aviso("Não foi possível guardar"); }
+  await cfgGrava(x=>guardarCfgApp("dur_tarefas", x), JSON.stringify(o), antes, "Tempo guardado");
 }
 async function renderConfig(){
   tituloLista("⚙️ Configurações");
@@ -26587,19 +26611,16 @@ function ligarConfig(){
   // quem atende
   guarda("[data-atende]", el => el.onchange = async ()=>{
     const c = D.colPorId.get(el.dataset.atende);
-    await api(`/rest/v1/colaboradores?id=eq.${el.dataset.atende}`,{method:"PATCH",
-      headers:{Prefer:"return=minimal"}, body:JSON.stringify({atende_zap:el.checked})});
+    await cfgGrava(cfgPatch("colaboradores", `id=eq.${el.dataset.atende}`), {atende_zap:el.checked}, {atende_zap:!el.checked}, el.checked?"Passa a receber conversas":"Deixa de receber conversas");
     if(c) c.atende_zap = el.checked;
-    aviso(el.checked?"Passa a receber conversas 💬":"Deixa de receber conversas", false);
   });
   // quem é avisado de caso novo: a lista inteira vai para uma chave só, para
   // não precisar de coluna nova em colaboradores
   guarda("[data-casonovo]", el => el.onchange = async ()=>{
     const marcados = [...document.querySelectorAll("[data-casonovo]")]
       .filter(x=>x.checked).map(x=>x.dataset.casonovo);
-    await guardarCfgApp("avisar_caso_novo", marcados.join(","));
-    aviso(marcados.length ? `${marcados.length} pessoa(s) avisadas de caso novo`
-                          : "Ninguém será avisado de caso novo", false);
+    await cfgGrava(v=>guardarCfgApp("avisar_caso_novo", v), marcados.join(","), cfgApp("avisar_caso_novo") ?? null,
+      marcados.length ? `${marcados.length} pessoa(s) avisadas de caso novo` : "Ninguém será avisado de caso novo");
   });
   guarda("[data-email]", el => el.onchange = async ()=>{
     const c = D.colPorId.get(el.dataset.email);
@@ -26611,21 +26632,15 @@ function ligarConfig(){
     if(c) c.email = email;
     aviso("E-mail guardado ✔ — crie o usuário com esse e-mail no Supabase (Authentication → Users) e o login liga sozinho", false);
   });
+  const colGrava = id => async v => { await cfgPatch("colaboradores", `id=eq.${id}`)(v); const c = D.colPorId.get(id); if(c) Object.assign(c, v); };
   // F188 · como a pessoa assina no WhatsApp ("*Dr. Paulo Tercini:*")
   guarda("[data-assin]", el => el.onchange = async ()=>{
     const c = D.colPorId.get(el.dataset.assin), v = (el.value||"").trim() || null;
-    try{ await api(`/rest/v1/colaboradores?id=eq.${el.dataset.assin}`,{method:"PATCH",
-      headers:{Prefer:"return=minimal"}, body:JSON.stringify({assinatura_zap:v})}); }
-    catch(e){ return aviso("Não gravou — só o gestor altera a equipe."); }
-    if(c) c.assinatura_zap = v;
-    aviso(`Assinatura guardada ✔ — o cliente verá "${v || (c&&c.nome)}:" em cima das mensagens`, false);
+    await cfgGrava(colGrava(el.dataset.assin), {assinatura_zap:v}, {assinatura_zap:(c||{}).assinatura_zap||null}, `Assinatura guardada: o cliente verá "${v || (c&&c.nome)}:" em cima das mensagens`);
   });
   guarda("[data-cargo]", el => el.onchange = async ()=>{
     const c = D.colPorId.get(el.dataset.cargo);
-    await api(`/rest/v1/colaboradores?id=eq.${el.dataset.cargo}`,{method:"PATCH",
-      headers:{Prefer:"return=minimal"}, body:JSON.stringify({cargo:el.value||null})});
-    if(c) c.cargo = el.value||null;
-    aviso("Cargo guardado ✔", false);
+    await cfgGrava(colGrava(el.dataset.cargo), {cargo:el.value||null}, {cargo:(c||{}).cargo||null}, "Cargo guardado");
   });
   // F187 · papel (gestor/atendente) e setores de cada pessoa
   guarda("[data-papel]", el => el.onchange = async ()=>{
@@ -26636,27 +26651,21 @@ function ligarConfig(){
     // F368 · gestor do WhatsApp (gestor_zap) sem ser administrador do CRM
     const corpo = el.value==="admin" ? {papel:"admin"}
       : {papel: c && c.papel!=="admin" ? c.papel : "colaborador", gestor_zap: el.value==="gestor"};
-    try{
-      await api(`/rest/v1/colaboradores?id=eq.${el.dataset.papel}`,{method:"PATCH",
-        headers:{Prefer:"return=minimal"}, body:JSON.stringify(corpo)});
-    }catch(e){ el.value = c ? (c.papel==="admin"?"admin":c.gestor_zap?"gestor":"colaborador") : el.value; return aviso("Não gravou: apenas o administrador altera a equipe."); }
-    if(c) Object.assign(c, corpo);
-    aviso(`${c?c.nome:"A pessoa"} agora é ${el.value==="admin"?"administrador":el.value==="gestor"?"gestor":"atendente"} ✔`, false);
+    await cfgGrava(colGrava(el.dataset.papel), corpo, {papel:(c||{}).papel, gestor_zap:!!(c||{}).gestor_zap}, `${c?c.nome:"A pessoa"} agora é ${el.value==="admin"?"administrador":el.value==="gestor"?"gestor":"atendente"}`);
   });
   guarda("[data-cs]", el => el.onchange = async ()=>{
     const [colab, setor] = el.dataset.cs.split("|");
     try{
-      if(el.checked) await api(`/rest/v1/colaborador_setores`,{method:"POST",
-        headers:{Prefer:"resolution=ignore-duplicates,return=minimal"}, body:JSON.stringify({colaborador_id:colab, setor_id:setor})});
-      else await api(`/rest/v1/colaborador_setores?colaborador_id=eq.${colab}&setor_id=eq.${setor}`,{method:"DELETE",
+      const pertence = v => v ? api(`/rest/v1/colaborador_setores`,{method:"POST",
+        headers:{Prefer:"resolution=ignore-duplicates,return=minimal"}, body:JSON.stringify({colaborador_id:colab, setor_id:setor})})
+        : api(`/rest/v1/colaborador_setores?colaborador_id=eq.${colab}&setor_id=eq.${setor}`,{method:"DELETE",
         headers:{Prefer:"return=minimal"}});
+      await cfgGrava(pertence, el.checked, !el.checked, el.checked ? "Entrou no setor" : "Saiu do setor");
     }catch(e){ el.checked = !el.checked; return aviso(msgErro(e)); }
-    aviso(el.checked ? "Entrou no setor ✔" : "Saiu do setor", false);
   });
   const mudarSetor = async (id, campos) => {
-    try{ await api(`/rest/v1/zap_setores?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(campos)}); }
-    catch(e){ return aviso(msgErro(e)); }
-    aviso("Setor guardado ✔", false);
+    const s = cfgSetores.find(x=>x.id===id) || {}, antes = Object.fromEntries(Object.keys(campos).map(c=>[c, s[c] ?? null]));
+    if(await cfgGrava(cfgPatch("zap_setores", `id=eq.${id}`), campos, antes, "Setor guardado")) Object.assign(s, campos);
   };
   guarda("[data-stnome]", el => el.onchange = ()=> el.value.trim() && mudarSetor(el.dataset.stnome, {nome:el.value.trim()}));
   guarda("[data-stcor]", el => el.onchange = ()=> mudarSetor(el.dataset.stcor, {cor:el.value}));
@@ -26673,7 +26682,7 @@ function ligarConfig(){
   // horário e interruptores
   const cfgSalva = (id, chave, valor) => {
     const el = document.getElementById(id); if(!el) return;
-    el.onchange = async ()=>{ await guardarCfgApp(chave, valor(el)); aviso("Guardado ✔", false); };
+    el.onchange = ()=>cfgGrava(v=>guardarCfgApp(chave, v), valor(el), cfgApp(chave) ?? null, "Configuração guardada");
   };
   // salvar o crachá do CRPS: vai para o cofre (RPC), nunca para uma coluna lida
   const btCrps = document.getElementById("cf-crps-salvar");
@@ -26726,17 +26735,15 @@ function ligarConfig(){
   guarda("[data-dia]", el => el.onchange = async ()=>{
     const dias = [...document.querySelectorAll("[data-dia]")].filter(x=>x.checked)
                    .map(x=>x.dataset.dia).join(",");
-    await guardarCfgApp("zap_dias_uteis", dias);
-    aviso(dias?"Dias de atendimento guardados ✔":"Sem dia marcado: nada dispara", false);
+    await cfgGrava(v=>guardarCfgApp("zap_dias_uteis", v), dias, cfgApp("zap_dias_uteis") ?? null, dias?"Dias de atendimento guardados":"Sem dia marcado: nada dispara");
   });
   // avisos e passos do robô — a chave é o id, então dá para tratar igual
   const linha = (attr, tabela, campo, ler) => guarda(`[${attr}]`, el => {
-    const evento = el.tagName==="TEXTAREA" ? "onblur" : "onchange";
-    el[evento] = async ()=>{
-      await api(`/rest/v1/${tabela}?chave=eq.${encodeURIComponent(el.getAttribute(attr))}`,
-        {method:"PATCH", headers:{Prefer:"return=minimal"},
-         body:JSON.stringify({[campo]: ler(el)})});
-      aviso("Guardado ✔", false);
+    let era = ler(el);
+    el.onchange = async ()=>{
+      const v = ler(el), antes = era;
+      if(!await cfgGrava(cfgPatch(tabela, `chave=eq.${encodeURIComponent(el.getAttribute(attr))}`), {[campo]:v}, {[campo]:antes}, "Configuração guardada")) return;
+      era = v;
       if(campo==="ativo") el.closest(".cfg-reg").classList.toggle("off", !el.checked);
     };
   });
@@ -27358,7 +27365,7 @@ async function salvarFundo(chave, valor){
     await api(`/rest/v1/lista_pref`,{method:"POST",
       headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
       body:JSON.stringify({chave, fundo:valor||null})});
-  }catch(e){ return aviso("Rode o schema.sql mais novo no Supabase para usar os fundos"); }
+  }catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   const p=(D.prefPorLista||new Map()).get(chave)||{chave};
   p.fundo=valor||null; D.prefPorLista.set(chave,p);
   // fecharCaixa, não fecharEscolha: trocar papel de parede não pode derrubar
@@ -27486,7 +27493,7 @@ async function reordenarListas(origem, destino){
   try{
     await api(`/rest/v1/lista_pref`,{method:"POST",
       headers:{Prefer:"resolution=merge-duplicates,return=minimal"}, body:JSON.stringify(linhas)});
-  }catch(e){ return aviso("Rode o schema.sql mais novo no Supabase para reordenar as listas"); }
+  }catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   linhas.forEach(l=>{ const p=D.prefPorLista.get(l.chave)||{chave:l.chave};
     p.ordem=l.ordem; D.prefPorLista.set(l.chave,p); });
   montarSidebar();
@@ -28216,7 +28223,7 @@ async function gravarLembrar(id, campos, msg){
       headers:{Prefer:"return=minimal"}, body:JSON.stringify(campos)});
   }catch(e){
     return aviso(/lembrar_hora|iniciada_em|etapas/.test(String(e.message||e))
-      ? "⚠ O banco ainda não tem esta coluna: execute o schema_funcoes_todo.sql no Supabase"
+      ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador."
       : "Não foi possível gravar o lembrete");
   }
   // a ficha e a faixa de prazos guardam cópias separadas da tarefa: as duas recebem a mudança
@@ -28386,7 +28393,7 @@ async function marcarLido(andId, jaLi){
       await api(`/rest/v1/andamentos_lidos`,{method:"POST",
         headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
         body:JSON.stringify({andamento_id:andId, colaborador_id:eu.id})});
-    }catch(e){ return aviso("Rode o schema.sql mais novo no Supabase para usar o visto"); }
+    }catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
     if(a) (a.andamentos_lidos=lidosDe(a)).push({colaborador_id:eu.id, lido_em:agora});
     // marcar que leu já baixa a menção deste comentário: um controle só
     const m=(D.mencoes||[]).find(x=>x.andamento_id===andId && x.para_id===eu.id && !x.lida_em);
@@ -28484,7 +28491,8 @@ function renderRotinas(){
       </div>
       ${co?`<span class="equipe-chip on"><span class="avatar mini" style="background:${co.cor}">${esc(co.inicial)}</span>${esc(co.nome)}</span>`
           :`<span class="meio-sub">sem responsável</span>`}
-      <button class="btn-mini" onclick="apagarRotina('${r.id}')" title="tirar da rotina">✕</button>
+      <button class="btn-mini" onclick="editarRotina('${r.id}')" title="Editar a rotina">Editar</button>
+      <button class="btn-mini" onclick="apagarRotina('${r.id}')" title="Excluir a rotina">Excluir</button>
     </div>`;
   }).join("") || "<p class='meio-sub'>Nenhuma rotina cadastrada ainda.</p>";
   document.getElementById("conteudo-meio").innerHTML = linhas + `
@@ -28549,16 +28557,9 @@ async function novaRotina(){
     const [r]=await api(`/rest/v1/rotinas`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify(corpo)});
     if(r) (D.rotinas=D.rotinas||[]).push(r);
-  }catch(e){ return aviso("Rode o schema.sql mais novo no Supabase para usar a rotina"); }
+  }catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   aviso("🔁 Rotina criada — aparece no Meu Dia no dia programado");
   montarSidebar(); render();
-}
-async function apagarRotina(id){
-  if(!await confirmar("Tirar esta tarefa da rotina?")) return;
-  await api(`/rest/v1/rotinas?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({ativo:false})});
-  D.rotinas=(D.rotinas||[]).filter(r=>r.id!==id);
-  aviso("Rotina removida"); montarSidebar(); render();
 }
 
 // ── qual processo? ────────────────────────────────────────────────────────
@@ -28923,7 +28924,7 @@ function preCarregarFicha(cliId){
   // não guarda mais que 6: quem passa o mouse pela lista inteira não enche a memória
   if(preFicha.size>6) preFicha.delete(preFicha.keys().next().value);
 }
-async function abrirFicha(cliId){
+async function abrirFicha(cliId, casoId){   // F1549 · casoId: quem acabou de agir em um caso volta a ele, sem a pergunta "em qual caso?"
   if(_pcli) fecharPainelCli();   // F685 · ficha e painel lateral não ficam abertos juntos
   // F262 · a conversa ao lado acompanha a ficha nas abas (INSS, Conselho, Judicial); trocar de CLIENTE fecha a do anterior
   if(painelZapCli && painelZapCli!==cliId) fecharPainelPrazo();
@@ -28931,7 +28932,7 @@ async function abrirFicha(cliId){
   if(!c) return aviso("Cliente ainda carregando — tente de novo em instantes");
   const trocouCliente = clienteAberto !== cliId;
   if(trocouCliente){
-    casoSel = "__auto__"; celCasoG = false; celVolta = "";   // F1477
+    casoSel = casoId || "__auto__"; celCasoG = false; celVolta = "";   // F1477
     mesaAberta.clear(); // F55 · ficha nova, mesa arrumada de novo
     // cliente novo: abre no 1º caso ativo — mas quem ainda não tem caso está
     // EM ATENDIMENTO, e a aba Casos abriria vazia; para esse, o começo é o
@@ -29422,7 +29423,7 @@ function pintarFicha(){
       // F247 · os botões de um clique do campo fechado não abrem o campo: abrir empurrava o botão antes do clique
       // F1390 · no celular o campo abre depois do toque terminar: aberto antes, o toque caía no botão do pé (Pedir) que surgia sob o dedo
       const abrirNoToque = ()=>{ celular() ? setTimeout(abrirEsc) : abrirEsc(); };
-      const abrirSeNaoUmClique = e=>{ if(!(e.target.closest && e.target.closest(".tipo-sr,.tipo-pc,.esc-reg,.esc-grav"))) abrirNoToque(); };
+      const abrirSeNaoUmClique = e=>{ if(!(e.target.closest && e.target.closest(".tipo-sr,.tipo-pc,.esc-reg,.esc-grav,#exig-box,#preenche-box,#lembrar-box"))) abrirNoToque(); };
       cxEsc.addEventListener("mousedown", abrirSeNaoUmClique);
       campoAnd.addEventListener("focus", abrirNoToque);
       // 150ms: tempo de o clique terminar (mouseup + click) antes de decidir
@@ -29476,9 +29477,7 @@ function pintarFicha(){
     } else aviso("Resultado registrado");
   });
   document.querySelectorAll("[data-prazo]").forEach(i=>i.onchange=async()=>{
-    const k=D.casoPorId.get(i.dataset.prazo); histCaso(k, {prazo:i.value||null}); k.prazo=i.value||null;
-    await patchCaso(k.id, {prazo:k.prazo});
-    aviso("Data de lembrar atualizada 🗓"); montarSidebar();
+    await casoGravar(D.casoPorId.get(i.dataset.prazo), {prazo:i.value||null}, "Data de lembrar atualizada");   // F1549 · com Desfazer
   });
   document.querySelectorAll("[data-eq]").forEach(ch=>ch.onclick=async()=>{
     const colId=ch.dataset.eq, casosAtivos=ks.filter(k=>k.fase!=="encerrado");
@@ -32746,8 +32745,7 @@ async function salvarEdicaoPgto(pgId){
   const p = (D.pagamentos||[]).find(x=>x.id===pgId); if(!p) return;
   const valor = +((document.getElementById("ed-valor")||{}).value||0), venc = (document.getElementById("ed-venc")||{}).value || null;
   if(!(valor>0)) return aviso("Informe o valor");
-  if(!await gravarPgto(p, {valor, vencimento:venc, editado_por:eu.id, editado_em:new Date().toISOString()}, "Não gravei a edição — tente de novo")) return;
-  fecharCaixa(); aviso("Lançamento editado", false); repintarFicha();
+  if(await edGravar("pagamentos", p, {valor, vencimento:venc, editado_por:eu.id, editado_em:new Date().toISOString()}, "Lançamento editado", repintarFicha)) fecharCaixa();
 }
 function cancelarPgto(pgId){
   const p = (D.pagamentos||[]).find(x=>x.id===pgId); if(!p || p.status!=="aberto") return;
@@ -32760,10 +32758,12 @@ async function confirmarCancelPgto(pgId){
   const p = (D.pagamentos||[]).find(x=>x.id===pgId); if(!p) return;
   const motivo = ((document.getElementById("cc-motivo")||{}).value||"").trim();
   if(!motivo) return aviso("Escreva o motivo do cancelamento");
+  const era = p.status;
   if(!await gravarPgto(p, {status:"cancelado", cancelado_motivo:motivo, cancelado_por:eu.id, cancelado_em:new Date().toISOString()}, "Não cancelei — tente de novo")) return;
   fecharCaixa();
   await desligarLembreteCobranca(D.cliPorId.get(p.cliente_id || (D.casoPorId.get(p.caso_id)||{}).cliente_id), p.id);
-  aviso("Lançamento cancelado", false); repintarFicha();
+  repintarFicha();
+  avisoDesfazer("Lançamento cancelado", async ()=>{ if(await gravarPgto(p, {status:era, cancelado_motivo:null, cancelado_por:null, cancelado_em:null}, "Não desfiz: tente de novo")) repintarFicha(); });
 }
 async function desfazerPgto(pgId){
   const p = (D.pagamentos||[]).find(x=>x.id===pgId); if(!p || p.status!=="recebido") return;
@@ -33174,7 +33174,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
       <section class="adr-card adr-col-larga hon-lanc" aria-labelledby="hon-lanc-t">
         <div class="adr-cab"><h3 class="adr-h" id="hon-lanc-t">Lançamentos</h3></div>
         ${/* E2.6 · a tabela inteira (conferir, editar, desfazer) fica recolhida em "Em ordem"; a escolha vale até fechar o CRM */""}
-        ${linhas.length ? `<details class="em-ordem"${_pcfAb.get("hon-lanc") || linhas.some(p=>p.recebido_por && p.status==="recebido" && !(p.conferencias||[]).some(cf=>cf.c===eu.id)) ? " open" : ""} ontoggle="_pcfAb.set('hon-lanc',this.open)"><summary>Em ordem: ${recebidos.length} ${recebidos.length===1 ? "parcela recebida" : "parcelas recebidas"} · ${moeda(soma(recebidos))}</summary><div class="hon-tab-cx"><table class="hon-tab">
+        ${linhas.length ? `<details class="em-ordem"${_pcfAb.get("hon-lanc") || linhas.some(p=>p.recebido_por && p.status==="recebido" && !(p.conferencias||[]).some(cf=>cf.c===eu.id)) ? " open" : ""} ontoggle="_pcfAb.set('hon-lanc',this.open)"><summary>Em ordem: ${recebidos.length} ${recebidos.length===1 ? "parcela recebida" : "parcelas recebidas"} · ${moeda(soma(recebidos))}${/* F1549 · Editar e Cancelar moram aqui: o resumo diz que há o que abrir */(n=>n ? ` · ${n} a receber, para editar ou cancelar` : "")(linhas.filter(p=>p.status==="aberto").length)}</summary><div class="hon-tab-cx"><table class="hon-tab">
           <thead><tr><th scope="col">Data</th><th scope="col">Origem</th><th scope="col" class="hon-num">Valor</th>
             <th scope="col">Situação</th><th scope="col"><span class="sr-so">Ação</span></th></tr></thead>
           <tbody>${linhas.map(p=>{
@@ -33387,10 +33387,6 @@ function menuProcessos(ev, ks){
   setTimeout(()=>document.addEventListener("click", fecharMenuProcessos, {once:true}));
 }
 
-async function removerVinculo(vid){
-  await api(`/rest/v1/vinculos?id=eq.${vid}`,{method:"DELETE"});
-  aviso("Vínculo removido"); abaAtiva=0; abrirFicha(clienteAberto);
-}
 
 // identidade didática do caso: "o que é" (benefício) + "onde está" (fase)
 function nomeDaEspecie(cod){
@@ -33547,14 +33543,14 @@ function dataDoTexto(txt, livre){
 function sugestoes(k){
   const itens = [];
   const vistos = new Set();
-  const juntar = (txt, acao) => {
+  const juntar = (txt, acao, daEquipe=true) => {
     const t = (txt||"").trim();
     if(!t || vistos.has(dsa(t))) return;
-    vistos.add(dsa(t)); itens.push({texto:t, acao});
+    vistos.add(dsa(t)); itens.push({texto:t, acao, daEquipe});
   };
   // motivos do Lembrar que combinam com a lista deste processo, e as frases
   lbMotivos().filter(m=>!(m.listas||[]).length || (m.listas||[]).includes(k.fase))
-    .forEach(m=>juntar(m.texto));
+    .forEach(m=>juntar(m.texto, "", false));
   D.frases.forEach(f=>juntar(f.texto));
   juntar("Exigência do INSS — registrar com prazo", "exigencia");
   return itens;
@@ -33621,8 +33617,10 @@ function pintarSugestoes(k, forcar){
   // vazia. Clicar no botão é pedir o catálogo inteiro, não filtrar.
   const q = forcar ? "" : (catalogo.some(s=>dsa(s.texto)===dsa(ultima)) ? "" : dsa(ultima.trim()));
   if(!q && !forcar && cx.style.display==="none") return;
-  const todas = q ? catalogo : proprias;
-  const lista=(q ? todas.filter(s=>dsa(s.texto).includes(q)) : todas).slice(0, q?6:ANOTACOES.length);
+  // F1549 · a lista pedida traz também as frases da equipe e a exigência com prazo: a frase recém-criada não aparecia
+  const jaTem = new Set(proprias.map(s=>dsa(s.texto)));
+  const todas = q ? catalogo : [...proprias, ...sugestoes(k).filter(s=>s.daEquipe && !jaTem.has(dsa(s.texto)))];
+  const lista=(q ? todas.filter(s=>dsa(s.texto).includes(q)) : todas).slice(0, q?6:undefined);
   if(q) cx.style.display = lista.length ? "flex" : "none";
   // botão de verdade, não <span>: entra na ordem do Tab e o leitor de tela o
   // anuncia como algo clicável (eram 22 frases inalcançáveis pelo teclado)
@@ -34213,7 +34211,7 @@ async function salvarCadunico(casoId, valor){
   k.cadunico = valor || null;
   try{
     await patchCaso(casoId, {cadunico:k.cadunico});
-  }catch(e){ return aviso("Rode o schema.sql mais novo no Supabase para usar o CadÚnico"); }
+  }catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   const l = await sincronizarLembreteCadunico(k);
   const v=renovaCadunico(k);
   aviso(v ? `CadÚnico guardado — ${l?"lembrete de 2 anos criado, renovar até":"renovar até"} ${fmt(v)}`
@@ -35210,7 +35208,8 @@ function painelLembretes(c, naJanela){
         ${c.telefone ? btEnviarZap(c.id, `'${l.id}'`, "btn-mini", "enviarAvisoLembrete") : ""}
         <button class="btn-mini" onclick="copiar(${esc(JSON.stringify(msgLembrete(l,c)))},'Mensagem copiada 💬')" title="copiar msg"><span aria-hidden="true">Copiar</span><span class="sr-only">copiar msg</span></button>
         <span class="lembrar-caixa">adiar para <input type="date" min="${hoje()}" onchange="this.value>hoje()&&adiarLembrete('${l.id}',this.value)"></span>
-        <button class="btn-mini" style="margin-left:auto" onclick="desligarLembrete('${l.id}')"
+        <button class="btn-mini" style="margin-left:auto" onclick="editarLembrete('${l.id}')" title="Editar o título, a repetição e o responsável">Editar</button>
+        <button class="btn-mini" onclick="desligarLembrete('${l.id}')"
           title="desliga sem apagar — o histórico de avisos fica guardado">✕ desligar</button>
       </div>
       ${avisos.length?`<div class="meio-sub" style="margin-top:4px">último aviso: ${fmtTS(ult.em)}${uco?` por ${esc(uco.nome.split(" ")[0])}`:""}${ult.canal==="zap"?" (WhatsApp)":""} · ${avisos.length} aviso(s) registrados</div>`:""}
@@ -35351,15 +35350,6 @@ async function adiarLembrete(id, data){
   l.proximo_em=data;
   if(l.todo_prazo) l.todo_prazo=data;   // F1461 · Prazos e tarefas exibe a data nova na hora; a ponte a grava no To Do em até 10 minutos (F1220)
   aviso(`🗓 Adiado para ${fmt(data)}${(l.detalhes||{}).todo_task_id ? ". O To Do recebe a data em até 10 minutos" : ""}`, false);
-  montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
-}
-async function desligarLembrete(id){
-  const l=(D.lembretes||[]).find(x=>x.id===id); if(!l) return;
-  if(!await confirmar(`Desligar o lembrete "${l.titulo}"? O histórico de avisos fica guardado.`)) return;
-  await api(`/rest/v1/lembretes?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({ativo:false})});
-  l.ativo=false;
-  aviso("Lembrete desligado", false);
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
 }
 // ── anotação do To Do (🙏 Aposentadorias Futuras) -> andamento de um caso ──
@@ -35566,7 +35556,8 @@ function cartaoAnalise(a){
       ${cs.length?`<div class="ad-cens">${cs.map(x=>cartaoCenario(x, a.cliente_id)).join("")}</div>`:""}
       <div class="form-linha" style="margin-top:6px">
         <button class="btn-mini" onclick="copiarAnalise('${a.id}')">copiar</button>
-        <button class="btn-mini" style="margin-left:auto" onclick="apagarAnalise('${a.id}')"
+        <button class="btn-mini" style="margin-left:auto" onclick="editarAnalise('${a.id}')" title="Editar a data e o texto da análise">Editar</button>
+        <button class="btn-mini" onclick="apagarAnalise('${a.id}')"
           title="apaga a análise (os comentários já gravados nos casos ficam)">🗑</button>
       </div>
     </div>
@@ -36028,17 +36019,6 @@ function adColherDetalhes(){
     d.levados = itensLevados(cAd, ks).map(({k, txt, fonte})=>({k, txt, fonte})); }
   return d;
 }
-async function apagarAnalise(id){
-  const a=(D.analises||[]).find(x=>x.id===id); if(!a) return;
-  if(!await confirmar("Apagar esta análise? Os comentários já gravados nos casos ficam.")) return;
-  try{ await api(`/rest/v1/analises_direito?id=eq.${id}`,{method:"DELETE"}); }
-  catch(e){ return aviso("Não foi possível apagar — tente de novo."); }
-  D.analises=D.analises.filter(x=>x.id!==id); _analisesGravadas.delete(id);
-  const as=(D.analisesPorCliente.get(a.cliente_id)||[]).filter(x=>x.id!==id);
-  if(as.length) D.analisesPorCliente.set(a.cliente_id, as); else D.analisesPorCliente.delete(a.cliente_id);
-  aviso("Análise apagada", false);
-  montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
-}
 function notaViraAnalise(lembId, i){
   const l=(D.lembretes||[]).find(x=>x.id===lembId); if(!l) return;
   const n=((l.detalhes||{}).anotacoes||[])[i]; if(!n) return;
@@ -36256,6 +36236,7 @@ function fichaDaAnalise(a){
     <div class="adr-cab"><h2 class="adr-h" id="adr-t-ficha">${esc(sv.nome||"Análise de direito")}</h2>
       <span class="adr-chip">${fonte} · ${esc(fmt(a.data_analise))}${co?` · ${esc(co.nome.split(" ")[0])}`:""}</span>
       <span class="adr-acoes"><button type="button" class="adr-bt" onclick="copiarAnalise('${a.id}')">copiar</button>
+        <button type="button" class="adr-bt" onclick="editarAnalise('${a.id}')" title="Editar a data e o texto da análise">editar</button>
         <button type="button" class="adr-bt" onclick="apagarAnalise('${a.id}')" title="apaga a análise (os comentários já gravados nos casos ficam)">apagar</button></span></div>
     <div class="ad-idade">${idade==null?"Idade na data da análise: sem data de nascimento na ficha":`Idade na data da análise: <b>${idade} anos</b>`}</div>
     ${a.contexto?`<div class="ad-contexto">${esc(a.contexto)}</div>`:""}
@@ -45722,7 +45703,7 @@ function caixaApos(cli){
         ${a.automatica
           ? `<button class="btn-mini" onclick="novaApos('${cli.id}','${a.data}','${escJs(a.especie)}')"
                title="gravar com ajuste">ajustar</button>`
-          : `<button class="apaga-arq" onclick="apagarApos('${a.id}')" title="apagar">✕</button>`}
+          : `<button class="btn-mini" onclick="editarApos('${a.id}')" title="Editar a data e a espécie">Editar</button><button class="apaga-arq" onclick="apagarApos('${a.id}')" title="apagar">✕</button>`}
       </div>`).join("")
       : `<div class="meio-sub">${jaPassou ? "Sem data futura."
           : "Sem data ainda" + (dnIso(cli.dn)?"":" — falta a data de nascimento") + "."}</div>`}
@@ -45875,8 +45856,7 @@ async function salvarQualidade(cliId, id, onde){
     aviso_zap:!!(document.getElementById("mq-zap")||{}).checked, ativo:true, ...(an ? {analise_id:an.id} : {}),
     finalidade: v("mq-fim-de") || "qualidade", ...(_qPre && _qPre.lembrete_id ? {lembrete_id:_qPre.lembrete_id} : {})};
   try{
-    if(id){ await api(`/rest/v1/qualidade_planos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)});
-      Object.assign((D.qualidade||[]).find(x=>x.id===id)||{}, corpo); }
+    if(id){ fecharCaixa(); return void await edGravar("qualidade_planos", (D.qualidade||[]).find(x=>x.id===id), corpo, "Plano alterado", edRepinta); }   // F1549 · com Desfazer
     else { const [q] = await api(`/rest/v1/qualidade_planos`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify(corpo)});
       if(q) (D.qualidade = D.qualidade||[]).push(q); novo = q||null; }
   }catch(e){ return aviso(/qualidade_planos|pagar_ate|finalidade|lembrete_id|modalidade_check|42P01|42703|PGRST20[45]/.test(String(e.message||e)) ? "Não gravou. Tente de novo; se repetir, avise o administrador." : "Não foi possível guardar o plano — tente de novo"); }
@@ -45889,7 +45869,8 @@ async function encerrarQualidade(id){
   try{ await api(`/rest/v1/qualidade_planos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({ativo:false})}); }
   catch(e){ return aviso("Não foi possível encerrar — tente de novo"); }
   const q = (D.qualidade||[]).find(x=>x.id===id); if(q) q.ativo = false;
-  fecharCaixa(); aviso("Plano encerrado", false); if(clienteAberto) repintarFicha();
+  fecharCaixa(); if(clienteAberto) repintarFicha();
+  avisoDesfazer("Plano encerrado", async ()=>{ await api(`/rest/v1/qualidade_planos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({ativo:true})}); if(q) q.ativo = true; if(clienteAberto) repintarFicha(); });
 }
 async function alternarZapQualidade(id, ligado){
   try{ await api(`/rest/v1/qualidade_planos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({aviso_zap:ligado})}); }
@@ -45939,7 +45920,7 @@ function caixaAposCadastro(c){
   // teste 11.88, TRI-06: o Criar aposentadoria futura grava o card e o lembrete com a mesma data; fica a linha do card
   const linhas = lista.filter(a=>a.automatica || !cards.some(l=>(l.crm||{}).data_direito===a.data)).map(a=>`<li class="ac-it"><b>${a.automatica ? "Aposentadoria por idade" : esc(a.especie)}</b><span class="ac-data">${fmt(a.data)}</span>
       <small>${kA ? `em caso: ${esc(tituloCaso(kA))} · ${esc(NOME_FASE[kA.fase]||kA.fase||"")}` : a.data<=hoje() ? "já tem direito" : `aviso em ${fmt(avisoDe(a))}`}</small>${a.automatica ? ""
-        : `<button class="cad-lap" title="apagar" aria-label="apagar ${esc(a.especie)}" onclick="apagarApos('${a.id}')">${CAD_IC.fechar}</button>`}</li>`)
+        : `<button class="cad-lap" title="Editar" aria-label="Editar ${esc(a.especie)}" onclick="editarApos('${a.id}')">${CAD_IC.lapis}</button><button class="cad-lap" title="apagar" aria-label="apagar ${esc(a.especie)}" onclick="apagarApos('${a.id}')">${CAD_IC.fechar}</button>`}</li>`)
     .concat(cards.map(l=>`<li class="ac-it"><b>${esc(l.titulo||"Aposentadoria futura")}</b>
       <span class="ac-data">${(l.crm||{}).data_direito ? fmt(l.crm.data_direito) : ""}</span><small>${l.proximo_em ? `aviso em ${fmt(l.proximo_em)}` : "sem aviso"}</small></li>`));
   const nota = c.aposentado===true ? "Já aposentado."
@@ -46018,7 +45999,7 @@ async function marcarAposentado(cliId, valor){
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify(dados)});
-  }catch(e){ return aviso("Rode o schema.sql mais novo no Supabase"); }
+  }catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   Object.assign(c, dados);
   aviso(v===null ? "Voltou para conferir" : v ? "✔ Marcado como já aposentado"
                                              : "Marcado como não aposentado");
@@ -46046,12 +46027,6 @@ async function salvarApos(cliId){
   if(a) (D.apos=D.apos||[]).push(a);
   aviso(`🎂 Guardado — avisa em ${fmt(avisoApos(data))}`);
   abrirFicha(cliId);
-}
-async function apagarApos(id){
-  await api(`/rest/v1/aposentadorias?id=eq.${id}`,{method:"DELETE"});
-  D.apos=(D.apos||[]).filter(a=>a.id!==id);
-  aviso("Data apagada");
-  if(clienteAberto) abrirFicha(clienteAberto);
 }
 async function definirSexo(cliId, sexo){
   const c=D.cliPorId.get(cliId); if(!c) return;
@@ -46133,7 +46108,7 @@ async function salvarCampo(campo, cliId){
     v = v ? v.slice(8,10)+v.slice(5,7)+v.slice(0,4) : null;   // volta a DDMMAAAA
   }
   if(campo==="nome" && !v) return aviso("O nome não pode ficar vazio");
-  const novo = v || null;
+  const novo = v || null, era = c[campo];
   histRegistrar("cliente", cliId, "editar", {[campo]:c[campo]??null}, {[campo]:novo}, CAMPOS_CLI[campo].rot);
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
@@ -46143,8 +46118,11 @@ async function salvarCampo(campo, cliId){
   c[campo]=novo;
   if(campo==="dn") await lembretesDaIdade(c);
   reindexarCliente(c);
-  aviso(`${CAMPOS_CLI[campo].rot} atualizado ✔`);
   montarSidebar(); abrirFicha(cliId);
+  if((era||null)!==novo) avisoDesfazer(`${CAMPOS_CLI[campo].rot} atualizado`, async ()=>{   // F1549
+    await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({[campo]:era??null})});
+    c[campo]=era??null; histRegistrar("cliente", cliId, "editar", {[campo]:novo}, {[campo]:era??null}, CAMPOS_CLI[campo].rot);
+    if(campo==="dn") await lembretesDaIdade(c); reindexarCliente(c); montarSidebar(); abrirFicha(cliId); });
 }
 // o índice da pesquisa guarda nome, CPF e telefone: mudou o cadastro, refaz
 function reindexarCliente(c){
@@ -46161,15 +46139,21 @@ function reindexarCliente(c){
 // que o campo em branco da grade convida a preencher (F9.2)
 async function trocarSenha(cliId, tipo, credId){
   if(semCadastro()) return;   // F425
-  const nova = prompt(credId ? "Nova senha do Meu INSS (fica guardada com registro de quem acessa):"
-                             : "Senha do Meu INSS (fica guardada com registro de quem acessa):");
-  if(nova===null) return;
-  const v=nova.trim(); if(!v) return;
-  await api(`/rest/v1/credenciais`,{method:"POST",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({cliente_id:cliId, tipo, valor:v})});
-  if(credId) await api(`/rest/v1/credenciais?id=eq.${credId}`,{method:"DELETE"}).catch(()=>{});
-  _senhaInss.delete(cliId); _zpExtra.delete(cliId);
-  aviso(credId ? "Senha trocada" : "Senha guardada"); abrirFicha(cliId);
+  // F1549 · a janela do CRM no lugar da caixa do navegador, com Excluir e Desfazer
+  const r = await pedirPc(credId ? "Trocar a senha do Meu INSS" : "Senha do Meu INSS", edCampo("Senha","senha","",'autofocus data-enter-ok autocomplete="off"')
+    + (credId ? `<label class="adr-campo ins-ex"><input type="checkbox" data-pcm="excluir" value="1"> <span>Excluir a senha guardada</span></label>` : "")
+    + `<p class="meio-sub">O CRM registra quem consulta a senha.</p>`, "Gravar");
+  if(!r) return;
+  const v = r.excluir ? "" : r.senha; if(!v && !r.excluir) return aviso("Escreva a senha");
+  const refaz = ()=>{ _senhaInss.delete(cliId); _zpExtra.delete(cliId); return abrirFicha(cliId); };
+  const poe = async valor => (await api(`/rest/v1/credenciais`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({cliente_id:cliId, tipo, valor})}))[0].id;
+  const tira = id => api(`/rest/v1/credenciais?id=eq.${id}`,{method:"DELETE",headers:{Prefer:"return=minimal"}});
+  try{
+    const era = credId ? ((await api(`/rest/v1/credenciais?id=eq.${credId}&select=valor`))[0]||{}).valor : null;
+    const novo = v ? await poe(v) : null; if(credId) await tira(credId);
+    await refaz();
+    avisoDesfazer(!v ? "Senha excluída" : credId ? "Senha trocada" : "Senha guardada", async ()=>{ if(era) await poe(era); if(novo) await tira(novo); await refaz(); });
+  }catch(e){ aviso("Não gravou: tente de novo"); }
 }
 
 // ── anexar o documento (é para isto que o celular vai à casa do cliente) ──
@@ -46204,18 +46188,18 @@ async function anexarArquivo(casoId, cliId, arq, nome=arq.name){
     if(clienteAberto) abrirFicha(clienteAberto);
   }catch(e){
     aviso(/40[34]|bucket/i.test(e.message)
-      ? "Rode o schema.sql mais novo no Supabase para usar os anexos"
+      ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador."
       : "Não foi possível enviar o arquivo — tente de novo");
   }
 }
 async function apagarAnexo(id){
   const a=(D.anexos||[]).find(x=>x.id===id); if(!a) return;
   if(!await confirmar(`Apagar "${a.nome}"? O arquivo sai do sistema.`)) return;
-  await api(`/storage/v1/object/${BUCKET}/${a.caminho}`,{method:"DELETE"}).catch(()=>{});
-  await api(`/rest/v1/anexos?id=eq.${id}`,{method:"DELETE"});
-  D.anexos=D.anexos.filter(x=>x.id!==id);
-  aviso("Arquivo apagado");
-  if(clienteAberto) abrirFicha(clienteAberto);
+  // F1549 · o arquivo sai do armazenamento depois do prazo do Desfazer; antes disso, a linha volta com o mesmo arquivo
+  let volta = false; const tela = ()=>{ if(clienteAberto) return abrirFicha(clienteAberto); };
+  await edApagar("anexos", a, "Arquivo apagado", ()=>{ D.anexos=D.anexos.filter(x=>x.id!==id);
+    setTimeout(()=>{ if(!volta) api(`/storage/v1/object/${BUCKET}/${a.caminho}`,{method:"DELETE"}).catch(()=>{}); }, 90000); },
+    ()=>{ volta = true; D.anexos.push(a); }, tela);
 }
 const tamArq = n => n==null ? "" : n>=1048576 ? (n/1048576).toFixed(1).replace(".",",")+" MB"
                                               : Math.max(1,Math.round(n/1024))+" KB";
@@ -47195,7 +47179,7 @@ function caixaArquivos(k){
         <button class="arq-abrir" onclick="abrirAnexo('${a.id}')" title="abrir o arquivo">
           ${(a.tipo||"").startsWith("image/")?"🖼":"📄"} ${esc(a.nome)}</button>
         <span class="meio-sub">${co?esc(co.nome)+" · ":""}${fmtTS(a.criado_em)}${a.tamanho?" · "+tamArq(a.tamanho):""}</span>
-        ${botoesArq(a)}${a.autor_id===eu.id?`<button class="apaga-arq" title="apagar" onclick="apagarAnexo('${a.id}')">✕</button>`:""}
+        ${botoesArq(a)}${a.autor_id===eu.id||podeExcluir()?`<button class="apaga-arq" title="apagar" onclick="apagarAnexo('${a.id}')">✕</button>`:""}
       </div>`;}).join("")}
   </section>`;
 }
@@ -48680,7 +48664,8 @@ function linhasDeDatas(cliId){
               ${dilig ? ((D._andsFicha||[]).some(a=>a.caso_id===x.id && !a.excluir && /^📄 Diligência do CRPS/.test(a.texto||"")) ? ""
                 : `<button class="btn-mini" onclick="fecharCaixa();tarefasDaDiligencia('${x.id}')" title="cria para quem cuida do caso as tarefas de pedir os papéis à cliente e de protocolar a resposta"><span aria-hidden="true">＋ Diligência</span><span class="sr-only">＋ tarefas da diligência</span></button>`)
                 : `<button class="btn-mini" onclick="copiarPedidoProrrogacaoExig('${x.id}')" title="texto do pedido de prorrogação do prazo por igual período (IN 128/2022, art. 566, § 2º)"><span aria-hidden="true">Prorrogação</span><span class="sr-only">pedido de prorrogação</span></button>`}
-              <button class="btn-mini" onclick="cumprirExigencia('${x.id}')" title="registra a exigência como cumprida">✔ cumprida</button>`};
+              <button class="btn-mini" onclick="cumprirExigencia('${x.id}')" title="registra a exigência como cumprida">✔ cumprida</button>
+              ${x.exigencia_prazo ? `<button class="btn-mini" onclick="editarExigencia('${x.id}')" title="Editar ou excluir a exigência">Editar</button>` : ""}`};
       if(igualA==="exig") tambem(l);
       linhas.push(l);
     }
@@ -49389,7 +49374,7 @@ async function gravarInicioPrazo(casoId, data){
   histCaso(k, {prazo_inicio: data || null});
   try{ await patchCaso(casoId, {prazo_inicio: data || null}); }
   catch(e){ return aviso(/prazo_inicio/.test(String(e.message||e))
-    ? "⚠ O banco ainda não guarda o início: execute o schema_funcoes_todo.sql no Supabase" : "Não foi possível gravar o início"); }
+    ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador." : "Não foi possível gravar o início"); }
   k.prazo_inicio = data || null;
   aviso(data ? `Começar em ${fmtBarra(data)}` : "Prazo sem data de início", false);
   if(clienteAberto) abrirFicha(clienteAberto); else render();
@@ -50017,7 +50002,7 @@ async function definirNatureza(casoId, slug){
   catch(e){
     k.natureza=antes; abrirFicha(clienteAberto);
     return aviso(/42703|natureza/.test(String(e.message||e))
-      ? "A coluna natureza ainda n\u00e3o existe no banco \u2014 rode crm/fase2/schema_natureza.sql no Supabase"
+      ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador."
       : "N\u00e3o gravou: "+String(e.message||e).slice(0,90));
   }
   aviso(nova?`Natureza: ${rotNatureza(nova)}`:"Natureza retirada", false);
@@ -50076,7 +50061,7 @@ async function alternarMarcador(casoId, slug){
     // 42703 é o "column does not exist" do PostgreSQL: dizer isso com todas as
     // letras poupa a caçada, porque a correção não está no app, está no banco
     aviso(/42703|marcadores/.test(e.message)
-      ? "O banco ainda não tem a coluna dos marcadores — rode o schema.sql no Supabase."
+      ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador."
       : "Não foi possível gravar o marcador. Tente de novo.");
     return;
   }
@@ -50115,7 +50100,7 @@ function alternarAcompanhar(casoId, numero){
   const k=D.casoPorId.get(casoId); if(!k) return;
   const lista=processosDoCaso(k).map(p=>
     soDig(p.numero)===soDig(numero) ? {...p, acompanhar:!p.acompanhar} : p);
-  salvarProcessos(casoId, lista);
+  return numComDesfazer(k, CAMPOS_PROC, ()=>salvarProcessos(casoId, lista), "Acompanhamento do processo alterado");
 }
 function ramoRecurso(k, nup, i){
   const b=(crpsBlocos(k)||[]).find(x=>soDig(x.nup)===soDig(nup)) || {};
@@ -50172,7 +50157,7 @@ function trilhaProcessual(k){
 async function mudarAcomp(casoId, modo){
   const k=D.casoPorId.get(casoId); if(!k) return;
   try{ await patchCaso(casoId, {acompanhamento:modo}); }
-  catch(e){ return aviso("Não gravou — rode o schema_acompanhamento.sql no Supabase"); }
+  catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   k.acompanhamento=modo;
   montarSidebar(); repintarFicha();
 }
@@ -50180,7 +50165,7 @@ async function checarAcomp(casoId){
   const k=D.casoPorId.get(casoId); if(!k) return;
   const corpo={checado_em:new Date().toISOString(), checado_por:eu.id};
   try{ await patchCaso(casoId, corpo); }
-  catch(e){ return aviso("Não gravou — rode o schema_acompanhamento.sql no Supabase"); }
+  catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   Object.assign(k, corpo);
   aviso("✔ Checagem registrada", false);
   repintarFicha();
@@ -50420,10 +50405,7 @@ async function lcGuardarData(casoId){
     if(campo==="dcb"){ corpo.dcb_prorrogacao_pedida = false; corpo.dcb_prorrogar_em = diaDoLembreteDcb(valor); }
     if(noCartao && !datasCartao(k).includes(campo)) corpo.trilha = {...trilhaDe(k), datas_cartao:[...datasCartao(k), campo]};
   }
-  try{ await patchCaso(casoId, corpo); histCaso(k, corpo); }
-  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
-  Object.assign(k, corpo); fecharCaixa();
-  aviso(`${rot} guardada ✔`, false); repintarFicha();
+  if(await casoGravar(k, corpo, `${rot} guardada`)) fecharCaixa();
 }
 // leva ao cartão principal ou tira dele uma data (campo do caso ou id de data de nome livre)
 async function lcDataCartao(casoId, chave){
@@ -50432,17 +50414,22 @@ async function lcDataCartao(casoId, chave){
   const corpo = {trilha:{...trilhaDe(k), datas_cartao:cartao}};
   await patchCaso(casoId, corpo); histCaso(k, corpo); Object.assign(k, corpo); repintarFicha();
 }
+// F1549 · a data de nome livre tinha apenas Retirar: nome e dia se corrigem na mesma janela
+async function lcEditarDataOutra(casoId, id){
+  const k = D.casoPorId.get(casoId), d = k && datasOutras(k).find(x=>x.id===id); if(!d) return;
+  const v = await pedirPc("Editar a data", edCampo("Nome da data","rot",d.rot,"required") + edCampo("Data","data",String(d.data||"").slice(0,10),'type="date" required'), "Gravar"); if(!v) return;
+  await casoGravar(k, {trilha:{...trilhaDe(k), datas_outras:datasOutras(k).map(x=>x.id===id ? {...x, rot:v.rot.trim(), data:v.data} : x)}}, "Data corrigida");
+}
 async function lcApagarDataOutra(casoId, id){
   const k = D.casoPorId.get(casoId); if(!k) return;
   const corpo = {trilha:{...trilhaDe(k), datas_outras:datasOutras(k).filter(x=>x.id!==id), datas_cartao:datasCartao(k).filter(x=>x!==id)}};
-  await patchCaso(casoId, corpo); histCaso(k, corpo); Object.assign(k, corpo);
-  aviso("Data retirada: o Histórico do caso tem Reverter", false); repintarFicha();
+  await casoGravar(k, corpo, "Data retirada");
 }
 // a data de nome livre, no mesmo formato do campo do caso
 function lcCampoOutra(k, d, naGestao){
   return `<span class="lc-f" title="data acrescentada ao caso"><span class="lc-k">${esc(d.rot)}</span>
     <span class="cop lc-num" data-cop="${fmtBarra(d.data)}" data-cop-msg="${esc(d.rot)} copiada" title="clique para copiar">${fmtBarra(d.data)}</span>
-    ${naGestao ? `<button class="btn-mini" onclick="lcApagarDataOutra('${k.id}','${d.id}')" title="retirar esta data do caso">Retirar</button>` : ""}</span>`;
+    ${naGestao ? `<button class="btn-mini" onclick="lcEditarDataOutra('${k.id}','${d.id}')" title="corrigir o nome ou o dia desta data">Editar</button> <button class="btn-mini" onclick="lcApagarDataOutra('${k.id}','${d.id}')" title="retirar esta data do caso">Retirar</button>` : ""}</span>`;
 }
 const lcBotaoCartao = (k, chave) => `<button class="btn-mini" onclick="lcDataCartao('${k.id}','${chave}')" title="mostrar ou não esta data no cartão principal do caso">${datasCartao(k).includes(chave) ? "Tirar do cartão" : "No cartão"}</button>`;
 function lcGestao(k){
@@ -50466,6 +50453,8 @@ function lcGestao(k){
     <div class="lc-linha"><span class="lc-k">Cartões</span>${(()=>{ const mao = trilhaDe(k).cartoes||{};
       return CARTOES_CASO.map(([f, r])=>`<button class="chip-acomp ${mao[f]===true?"on":""}" onclick="alternarCartao('${k.id}','${f}')"
         title="clique para alternar entre automático, ligado e desligado">${r}: ${f in mao ? (mao[f] ? "ligado" : "desligado") : "automático"}</button>`).join(""); })()}</div>
+    ${k.fase==="encerrado" ? "" : `<div class="lc-linha"><span class="lc-k">Exigência</span>${k.exigencia_prazo ? `<span>até ${fmt(k.exigencia_prazo)}${k.exigencia_descricao ? ` · ${esc(cortaFrase(k.exigencia_descricao, 80))}` : ""}</span><button class="btn-mini" onclick="editarExigencia('${k.id}')">Editar</button><button class="btn-mini" onclick="cumprirExigencia('${k.id}')">Cumprida</button>` : `<button class="btn-mini" onclick="editarExigencia('${k.id}')" title="Registrar uma exigência do INSS neste caso">Registrar</button>`}</div>
+    <div class="lc-linha"><span class="lc-k">Atribuído a</span>${/* F1549 · a troca também na Gestão, e não apenas no painel das listas */equipeAtiva().map(c=>`<button class="chip-acomp ${(D.atrDoCaso.get(k.id)||[])[0]===c.id?"on":""}" onclick="passarCasoA('${k.id}','${c.id}')" title="Passar o caso a ${esc(c.nome)}">${esc(c.nome.split(" ")[0])}</button>`).join("")}</div>`}
     <div class="lc-linha"><span class="lc-k">Comentário fixo</span>${fx.texto
       ? `<span class="lc-fixo-txt">${esc(fx.texto)}</span>${fx.lembrar_em?`<span class="lc-papel">lembrar ${fmtBarra(fx.lembrar_em)}</span>`:""}
          <button class="btn-mini" onclick="lcEditarFixo('${k.id}')">✎ editar</button>`
@@ -50808,6 +50797,7 @@ function linhaCaso(k, ia=""){
         ${ehPreCaso(k) && podeAtender() ? `<button type="button" class="lc5-lugar lc5-lista" aria-haspopup="menu" onclick="menuLista(event,'${k.id}')" title="lista do pré-caso. Clique para trocar de lista">${esc(listaNoSeletor(k)==="—" ? "🙋 Escritório" : listaNoSeletor(k)).replace(/^\S+\s/, "")}<span class="lc5-seta" aria-hidden="true">▾</span></button><button type="button" class="lc-criar" onclick="moverPreCaso('${k.cliente_id}','${k.id}','caso')" title="criar o caso: escolher a fase de início (INSS, Conselho de Recursos ou Judicial), o número e a data">Criar caso</button>` /* F1530 · lista à vista e Criar caso em destaque (pedido do Paulo, 28.12.2026) */
           : k.fase!=="encerrado" && !ehPreCaso(k) ? `<button type="button" class="lc5-lugar lc5-lista" aria-haspopup="menu" onclick="menuLista(event,'${k.id}')" title="${esc(dica ? `lista: ${dica}. ` : "")}Clique para trocar de lista">${prev ? `Fase atual: <b>${esc(fasesAtivas(k, lugar))}</b>` : esc(lugar)}<span class="lc5-seta" aria-hidden="true">▾</span></button>` /* F1494 · a Fase atual troca de lista (Paulo, 26.12.2026) */
           : `<span class="lc5-lugar" title="${esc(dica ? `lista: ${dica}` : "onde o caso está agora")}">${prev ? `Fase atual: <b>${esc(fasesAtivas(k, lugar))}</b>` : esc(lugar)}</span>`}
+        ${/* F1549 · a exigência registrada fica à vista no cartão e se edita no clique */exigAberta(k) ? `<button type="button" class="lc5-lugar lc5-lista" onclick="editarExigencia('${k.id}')" title="${esc(k.exigencia_descricao||"Exigência do INSS")}. Clique para editar">Exigência até <b>${fmt(k.exigencia_prazo)}</b></button>` : ""}
         ${/* F1099 · Gestão do caso no canto direito do cartão, abre números, gestão e ações (pedido do Paulo, 05.12.2026) */""}<button type="button" class="lc-mais lc-dobra lc-gestao-bt" onclick="lcAbrir('${k.id}',${n?0:2})" aria-expanded="${n?"true":"false"}"
           title="${n?"fechar a gestão do caso":"tramitação, números do caso (NB, e-Sisrec, processo judicial), gestão, ações e cadastro"}"><span>Gestão do caso</span>${setaAlca(!n)}</button>
         
@@ -51509,9 +51499,7 @@ async function lcGuardarNb(casoId){
   const v = (document.getElementById("lc-nb-inp").value||"").trim(); if(!v) return;
   if(nbsDoCaso(k).some(n=>soDig(n)===soDig(v))) return aviso("Este NB já está no caso");
   const corpo = k.nb ? {nbs:[...(Array.isArray(k.nbs)?k.nbs:[]), v]} : {nb:v};
-  try{ await patchCaso(casoId, corpo); histCaso(k, corpo); }
-  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
-  Object.assign(k, corpo); fecharCaixa(); aviso("NB guardado ✔", false); repintarFicha();
+  if(await casoGravar(k, corpo, "NB guardado")) fecharCaixa();
 }
 function lcNovoNup(casoId){
   caixa(`<h3 style="margin:0 0 6px">＋ Recurso (e-Sisrec)</h3>
@@ -51554,11 +51542,7 @@ async function lcGuardarFixo(casoId){
   const texto = (document.getElementById("lc-fx-texto").value||"").trim();
   const lembrar_em = document.getElementById("lc-fx-data").value || null;
   const fixo = texto ? {texto, lembrar_em, por:eu.id, em:new Date().toISOString()} : null;
-  try{ await patchCaso(casoId, {fixo}); histCaso(k, {fixo}); }
-  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
-  k.fixo = fixo; fecharCaixa();
-  aviso(fixo?"Comentário fixado no caso":"Comentário fixo retirado", false);
-  repintarFicha();
+  if(await casoGravar(k, {fixo}, fixo ? "Comentário fixado no caso" : "Comentário fixo retirado")) fecharCaixa();
 }
 // o comentário fixo em destaque, acima dos prazos — só existe preenchido
 function faixaFixo(k){
@@ -51688,7 +51672,8 @@ function blocoFatos(k){
       ${chipExig(k)}
       ${k.parceria?`<span class="chip ben">${esc(k.parceria)}</span>`:""}
       ${k.exigencia_prazo?`<button class="btn-mini" onclick="copiarMsgExigencia('${k.id}')" title="msg ao cliente"><span aria-hidden="true">Mensagem</span><span class="sr-only">msg ao cliente</span></button>
-        <button class="btn-mini" onclick="cumprirExigencia('${k.id}')">✔ cumprida</button>`:""}
+        <button class="btn-mini" onclick="cumprirExigencia('${k.id}')">✔ cumprida</button>
+        <button class="btn-mini" onclick="editarExigencia('${k.id}')" title="Editar ou excluir a exigência">Editar</button>`:""}
     </div>
     ${linhaNatureza(k)}
     ${temaV10()?"":linhaEtapaClassica(k)}
@@ -52204,8 +52189,7 @@ async function guardarProtocolo(casoId){
   if(!v) return;
   const cp = corpoProtocolos(k, [v]);
   if(!cp) return aviso("Este protocolo já está no caso", false);
-  await patchCaso(casoId, cp); Object.assign(k, cp);
-  aviso("Protocolo guardado ✔", false); abrirFicha(clienteAberto);
+  await casoGravar(k, cp, "Protocolo guardado");
 }
 
 function composerCaso(k){
@@ -53445,8 +53429,7 @@ const POPS_ANOTACAO = {
       {id:"quem", rot:"Quem vai cumprir", tipo:"equipe"}],
     texto:v=>`[EXIGÊNCIA] O que o INSS exigiu: ${v.oque}\nPrazo para cumprir: ${fmtBarra(v.prazo)}\nDocumento que falta: ${v.doc||"—"}\nQuem vai cumprir: ${v.quem||"—"}`,
     // a exigência é PRAZO do caso: entra nos quadros vermelhos e na lista ⚠
-    efeito:async(k,v)=>{ k.exigencia_prazo=v.prazo; k.exigencia_descricao=v.oque;
-      await patchCaso(k.id,{exigencia_prazo:v.prazo, exigencia_descricao:v.oque});
+    efeito:async(k,v)=>{ const m = {exigencia_prazo:v.prazo, exigencia_descricao:v.oque}; await patchCaso(k.id, m); Object.assign(k, m);
       await marcarEtapa(k.id, "em exigência"); }},
   pericia:{rot:"Perícia", cor:"per", campos:[
       {id:"tipo", rot:"Tipo", tipo:"select", opts:["Perícia médica","Avaliação social","Perícia judicial","Audiência"]},
@@ -53462,7 +53445,7 @@ const POPS_ANOTACAO = {
       {id:"der", rot:"DER", tipo:"date"}],
     // "Protocolo … 1234567890" é o que o Registrar guarda na ficha (linha do caso)
     texto:v=>`[PROTOCOLO] Número: ${soDig(v.num)}\nO que foi protocolado: ${v.oque||"—"}\nDER: ${v.der?fmtBarra(v.der):"—"}`,
-    efeito:async(k,v)=>{ if(v.der && !k.der){ k.der=v.der; await patchCaso(k.id,{der:v.der}); }
+    efeito:async(k,v)=>{ if(v.der && !k.der){ await patchCaso(k.id,{der:v.der}); k.der=v.der; }
       // F220 · protocolado o requerimento, o caso sai do Escritório e vai ao INSS
       if(k.fase==="escritorio") await andarEtapa(k.id, "🌻 INSS", `requerimento protocolado${v.der?` em ${fmtBarra(v.der)}`:""}`, "requerimento protocolado");
       else if(k.fase==="inss" && !k.etapa) await marcarEtapa(k.id, "requerimento protocolado"); }},
@@ -53478,7 +53461,7 @@ const POPS_ANOTACAO = {
     efeito:async(k,v)=>{
       const campo = v.onde==="CRPS" ? {"Recurso Ordinário":"ro_protocolado_em","Recurso Especial":"re_protocolado_em","Embargos de Declaração":"ed_protocolado_em"}[v.qual]
         : (v.onde==="Judicial" && v.qual==="Petição Inicial" && !k.ajuizado_em) ? "ajuizado_em" : null;
-      if(campo){ k[campo]=v.data; await patchCaso(k.id,{[campo]:v.data}); }
+      if(campo){ await patchCaso(k.id,{[campo]:v.data}); k[campo]=v.data; }
       // F117 · protocolou, o caso anda de etapa sozinho (com desfazer)
       if(v.onde==="CRPS")
         await andarEtapa(k.id, "🖥 Conselho de Recursos", `${v.qual} protocolado em ${fmtBarra(v.data)}`, "recurso protocolado");
@@ -56195,12 +56178,12 @@ async function salvarCrpsNup(casoId, elId, valor){
     if(modo!=="junto") return;
   }
   const nova = [...jaTem, v];
-  histCaso(k, {crps_nups:nova, crps_nup:null});
-  k.crps_nups = nova; k.crps_nup = null;
-  await patchCaso(casoId, {crps_nups:nova, crps_nup:null});
-  await andarEtapa(casoId, "🖥 Conselho de Recursos", "recurso com número no e-Sisrec", "recurso protocolado");
-  aviso(`Recurso ${jaTem.length?"acrescentado":"vinculado"} ✔ — o robô consulta na próxima rodada`, false);
-  abrirFicha(clienteAberto);
+  try{ await numComDesfazer(k, ["crps_nups","crps_nup","etapa"], async ()=>{
+    await patchCaso(casoId, {crps_nups:nova, crps_nup:null}); histCaso(k, {crps_nups:nova, crps_nup:null});
+    k.crps_nups = nova; k.crps_nup = null;
+    await andarEtapa(casoId, "🖥 Conselho de Recursos", "recurso com número no e-Sisrec", "recurso protocolado");
+  }, `Recurso ${jaTem.length?"acrescentado":"vinculado"}: a consulta sai na próxima rodada`); }catch(e){ return aviso("Não gravou: tente de novo"); }
+  repintarFicha();
 }
 function perguntarNovoCaso(k, nup){
   return new Promise(resolve=>{
@@ -56469,13 +56452,12 @@ async function salvarProcessos(casoId, lista, principalNum){
 }
 async function tornarPrincipal(casoId, numero){
   const k = D.casoPorId.get(casoId); if(!k) return;
-  if(await salvarProcessos(casoId, processosDoCaso(k), numero))
-    aviso(`${fmtProc(numero)} passou a ser o processo principal do caso`, false);
+  await numComDesfazer(k, CAMPOS_PROC, ()=>salvarProcessos(casoId, processosDoCaso(k), numero), `${fmtProc(numero)} passou a ser o processo principal do caso`);
 }
 async function mudarPapelProcesso(casoId, numero, papel){
   const k = D.casoPorId.get(casoId); if(!k || !PAPEIS_PROCESSO[papel]) return;
-  await salvarProcessos(casoId, processosDoCaso(k).map(p=>
-    soDig(p.numero)===soDig(numero) ? {...p, papelFixo:papel} : p));
+  await numComDesfazer(k, CAMPOS_PROC, ()=>salvarProcessos(casoId, processosDoCaso(k).map(p=>
+    soDig(p.numero)===soDig(numero) ? {...p, papelFixo:papel} : p)), "Papel do processo alterado");
 }
 async function acrescentarProcesso(casoId, valor){
   const inp = document.getElementById("proc-novo-"+casoId) || {value:""};
@@ -56485,14 +56467,15 @@ async function acrescentarProcesso(casoId, valor){
   const lista = processosDoCaso(k);
   if(lista.some(p=>soDig(p.numero)===soDig(n))) return aviso("Esse processo já está no caso");
   inp.value="";
-  await salvarProcessos(casoId, [...lista, {numero:fmtProc(n), nosso:true, acompanhar:true}]);
-  if(!await andarEtapa(casoId, "👪 Judicial", "processo acrescentado, o DataJud consulta na próxima rodada", "ação distribuída"))
-    aviso("Processo acrescentado — o DataJud consulta na próxima rodada", false);
+  await numComDesfazer(k, [...CAMPOS_PROC, "etapa"], async ()=>{
+    if(!await salvarProcessos(casoId, [...lista, {numero:fmtProc(n), nosso:true, acompanhar:true}])) return false;
+    await andarEtapa(casoId, "👪 Judicial", "processo acrescentado", "ação distribuída");
+  }, "Processo acrescentado: o DataJud consulta na próxima rodada");
 }
 async function alternarNossoProcesso(casoId, numero){
   const k = D.casoPorId.get(casoId); if(!k) return;
-  await salvarProcessos(casoId, processosDoCaso(k).map(p=>
-    soDig(p.numero)===soDig(numero) ? {...p, nosso:!p.nosso} : p));
+  await numComDesfazer(k, CAMPOS_PROC, ()=>salvarProcessos(casoId, processosDoCaso(k).map(p=>
+    soDig(p.numero)===soDig(numero) ? {...p, nosso:!p.nosso} : p)), "Condução do processo alterada");
 }
 async function removerProcesso(casoId, numero){
   const k = D.casoPorId.get(casoId); if(!k) return;
@@ -57289,7 +57272,10 @@ async function juntarFichas(preId, cliId){
   const ids = new Set(((c.campos||{}).atendimento||[]).map(n=>n.id||n.em+"|"+n.texto));
   const vem = notas.filter(n=>!ids.has(n.id||n.em+"|"+n.texto));
   const {nao_cliente, fundido_em, fundido_para, atendimento, ...resto} = pc;
+  const foto = x=>({campos:x.campos||{}, telefone:x.telefone||null, telefones:x.telefones ?? null}), reg = {de:preId, para:cliId, linhas:{}, notas:vem, antes:foto(c), pre:foto(pre)};
   try{
+    // F1549 · guarda quais linhas são desta ficha: sem a lista não haveria como desfazer a junção
+    await Promise.all(JUNTA_TABELAS.map(async t=>{ const l = (await api(`/rest/v1/${t}?cliente_id=eq.${preId}&select=id`) || []).map(x=>x.id); if(l.length) reg.linhas[t] = l; }));
     await gravarCamposBalcao(c, x=>({...resto, ...x, atendimento:[...(x.atendimento||[]), ...vem]}));
     const dig = t => String(t||"").replace(/\D/g,"").slice(-8);
     const tels = telefonesDe(c), novos = telefonesDe(pre).filter(t=>dig(t.numero) && !tels.some(u=>dig(u.numero)===dig(t.numero)));
@@ -57306,8 +57292,25 @@ async function juntarFichas(preId, cliId){
   const ks = D.casosDoCliente.get(preId)||[];
   if(ks.length){ ks.forEach(k=>{ k.cliente_id = cliId; }); D.casosDoCliente.set(cliId, (D.casosDoCliente.get(cliId)||[]).concat(ks)); D.casosDoCliente.delete(preId); }
   reindexarCliente(c); reindexarCliente(pre);
-  aviso(`Fichas juntadas na de ${c.nome}`, false);
+  reg.depois = foto(c);
+  await histRegistrar("cliente", cliId, "fundir", {cliente_id:preId, nome:pre.nome}, {cliente_id:cliId, reg}, "cadastro");
+  await histRegistrar("cliente", preId, "fundir", {cliente_id:preId}, {cliente_id:cliId, nome:c.nome}, "cadastro");
+  // o aviso sai depois de quem chamou abrir a ficha de destino
+  setTimeout(()=>avisoDesfazer(`Fichas juntadas na de ${c.nome}`, async ()=>{ await desfazerJuncao(reg); abrirFicha(preId); }), 600);
   return true;
+}
+const JUNTA_TABELAS = ["casos","anexos","credenciais","zap_conversas","aposentadorias","lembretes","tarefas","pagamentos","analises_direito","qualidade_planos","agenda_espera","mencoes","conversas","leads","zap_pedidos_foto"];   // as da função juntar_fichas_tabelas
+// F1549 · as duas fichas voltam a ser duas: cada linha à sua e, na ficha que ficou, sai o que veio da outra e ninguém alterou depois
+async function desfazerJuncao(reg){
+  const c = D.cliPorId.get(reg.para), grava = (id, corpo)=>api(`/rest/v1/clientes?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)});
+  const igual = (a,b)=>JSON.stringify(a ?? null)===JSON.stringify(b ?? null), volta = (agora, antes, depois)=>igual(agora, depois) ? antes : agora;
+  for(const [t, ids] of Object.entries(reg.linhas)) for(let i=0; i<ids.length; i+=100) await api(`/rest/v1/${t}?id=in.(${ids.slice(i,i+100).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({cliente_id:reg.de})});
+  const campos = {...(c.campos||{})}, notas = new Set(reg.notas.map(n=>JSON.stringify(n)));
+  Object.keys(reg.depois.campos).filter(k=>k!=="atendimento").forEach(k=>{ campos[k] = volta(campos[k], reg.antes.campos[k], reg.depois.campos[k]); if(campos[k]===undefined) delete campos[k]; });
+  if(campos.atendimento){ campos.atendimento = campos.atendimento.filter(n=>!notas.has(JSON.stringify(n))); if(!campos.atendimento.length && !reg.antes.campos.atendimento) delete campos.atendimento; }
+  await grava(reg.para, {campos, telefone:volta(c.telefone, reg.antes.telefone, reg.depois.telefone), telefones:volta(c.telefones, reg.antes.telefones, reg.depois.telefones)});
+  await grava(reg.de, {campos:reg.pre.campos});
+  await carregar(); montarSidebar();
 }
 // ficha juntada a outra (F256, F542) não aparece na pesquisa
 const fichaJuntada = c => { const x = c.campos||{}; return !!(x.nao_cliente && (x.fundido_para || x.fundido_em)); };
@@ -57555,10 +57558,13 @@ function escolherAdvogado(cliId){
 }
 async function gravarAdvogado(cliId, colId){
   const c = D.cliPorId.get(cliId); if(!c) return;
-  c.campos = {...(c.campos||{}), advogado_id:colId};
-  try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos:c.campos})}); }
+  const antes = (c.campos||{}).advogado_id||null, grava = async id => {
+    const {advogado_id, ...resto} = c.campos||{}, campos = id ? {...resto, advogado_id:id} : resto;
+    await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos})});
+    c.campos = campos; repintarFicha(); };
+  try{ await grava(colId); }
   catch(e){ return aviso("Não gravou — tente de novo"); }
-  fecharCaixa(); aviso(`Advogado responsável: ${(D.colPorId.get(colId)||{}).nome||""}`, false); repintarFicha();
+  fecharCaixa(); avisoDesfazer(`Advogado responsável: ${(D.colPorId.get(colId)||{}).nome||""}`, ()=>grava(antes));
 }
 // F247 · TENTEI CONTATO, SEM RESPOSTA. O ciclo mais escrito à mão ("Entrei em contato", "não retornou", "Aguardar
 // até…"): um clique anota a tentativa, conta quantas seguidas já foram e marca a próxima para 2 dias úteis; da
@@ -58251,17 +58257,20 @@ function irCel(destino){
 // no celular o campo de escrever fica preso no rodapé; a folga no fim da
 // rolagem acompanha a altura dele, senão o último comentário fica embaixo
 function folgaComposer(){
-  const rol=document.querySelector(".det-rolagem"), esc=document.querySelector(".escrever");
+  const rol=document.querySelector(".det-rolagem"), esc=[...document.querySelectorAll(".escrever")].find(e=>e.offsetHeight);   // F1549 · o campo escondido media 0 e mandava o aviso, com o Desfazer, para fora da tela
   if(!rol) return;
   const noCel = celular();
   // sem composer (sub-aba de leitura) a folga é mínima: a regra base do CSS
   // reservava espaço para um campo que nem está lá
   rol.style.paddingBottom = !noCel ? "" : esc ? (esc.offsetHeight + 18) + "px" : "12px";
+  // F1549 · sem o campo, a rolagem termina acima da barra de baixo: o fim da aba e do menu ⋯ (Cancelar a perícia) ficava atrás dela
+  const barra=document.getElementById("barra-cel");
+  rol.style.marginBottom = noCel && !esc && barra ? barra.offsetHeight + "px" : "";
   // o aviso sobe junto com o composer: parado em 200px, ele caía dentro do
   // campo aberto e cobria os botões que o próprio aviso manda usar
   const av=document.getElementById("aviso");
   if(av) av.style.bottom = (noCel && esc && document.getElementById("app").classList.contains("detalhe-aberto"))
-    ? (innerHeight - esc.getBoundingClientRect().top + 8) + "px" : "";   // do topo do campo: abaixo dele ainda há a barra do celular
+    ? Math.min(innerHeight - 160, Math.max(148, innerHeight - esc.getBoundingClientRect().top + 8)) + "px" : "";   // do topo do campo: abaixo dele ainda há a barra do celular
 }
 // girar o aparelho, abrir o teclado ou cruzar os 760px muda tudo isto: sem
 // recalcular, a folga do celular ficava presa na ficha do computador (até
@@ -59201,13 +59210,17 @@ async function gravarEdicaoAndamento(id){
   if(!corpo) return aviso("Escreva o texto ou use Apagar");
   const texto = (pz ? pz[0] : "") + corpo;
   if(texto===a.texto){ fecharCaixa(); return; }
+  const era = a.texto;
   try{ await api(`/rest/v1/andamentos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({texto})}); }
   catch(e){ return aviso("Não editou: tente de novo"); }
   const em = new Date().toISOString();
   for(const l of [D._andsFicha, D.and30, [_anRows.get(id)].filter(Boolean)]) for(const b of (l||[])) if(b.id===id){ b.texto = texto; b.editado_em = em; }
   fecharCaixa();
-  aviso("Anotação editada: a versão anterior fica no histórico do caso");
   anRepintarTelas();
+  avisoDesfazer("Anotação editada: a versão anterior fica no histórico do caso", async ()=>{   // F1549
+    await api(`/rest/v1/andamentos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({texto:era})});
+    for(const l of [D._andsFicha, D.and30, [_anRows.get(id)].filter(Boolean)]) for(const b of (l||[])) if(b.id===id) b.texto = era;
+    anRepintarTelas(); });
 }
 async function verEdicoes(id){
   let ls;
@@ -59311,6 +59324,7 @@ function lbFormHtml(casoId){
     </div>${(D.frases||[]).length ? `
     <strong style="font-size:13px;display:block;margin-top:8px">Frases prontas da equipe</strong>
     ${D.frases.map(f=>`<div class="form-linha" style="align-items:center;font-size:13px"><span style="flex:1">${esc(f.texto)}</span>
+      <button class="btn-mini" onclick="editarFrase('${f.id}','${casoId}')" title="Editar a frase pronta">Editar</button>
       <button class="btn-mini" onclick="excluirFrase('${f.id}','${casoId}')" title="Excluir a frase pronta">Excluir</button></div>`).join("")}` : ""}</div>`;
 }
 // F1546 · a frase pronta criada pelo "+ nova frase" tinha como entrar e não tinha como sair (auditoria de 29.12.2026)
@@ -59352,20 +59366,27 @@ async function lbSalvarMotivo(casoId){
       if(novo) (D.lembrarMotivos=D.lembrarMotivos||[]).push(novo);
       aviso("Motivo criado ＋");
     }
-  }catch(e){ return aviso("Rode o schema.sql mais novo no Supabase para editar os motivos"); }
+  }catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   lbMotivoEdit=null; lbRender(casoId);
 }
 async function lbDesativar(casoId,id){
-  if(!id) return aviso("Rode o schema.sql mais novo no Supabase para editar os motivos");
-  try{
-    await api(`/rest/v1/lembrar_motivos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({ativo:false})});
-  }catch(e){ return aviso("Rode o schema.sql mais novo no Supabase para editar os motivos"); }
-  const m=(D.lembrarMotivos||[]).find(x=>x.id===id); if(m) m.ativo=false;
-  aviso("Motivo removido"); lbRender(casoId);
+  if(!id) return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador.");
+  const m=(D.lembrarMotivos||[]).find(x=>x.id===id); if(!m) return;
+  await edGravar("lembrar_motivos", m, {ativo:false}, "Motivo removido", ()=>lbRender(casoId));
 }
 function diaSemana(iso){
   return new Date(iso+"T12:00:00").toLocaleDateString(IDIOMA,{weekday:"long"});
+}
+// F1549 · a exigência registrada se edita e se retira (antes, apenas Cumprida)
+async function editarExigencia(casoId){
+  const k = D.casoPorId.get(casoId); if(!k) return;
+  const nova = !k.exigencia_prazo;   // sem exigência, a mesma janela a registra, com o prazo legal de 30 dias
+  const v = await pedirPc(nova ? "Registrar exigência do INSS" : "Editar a exigência", edCampo("Prazo final","prazo",k.exigencia_prazo || somaDias(hoje(), 30),'type="date"') + edCampo("O que o INSS exige","desc",k.exigencia_descricao)
+    + (nova ? "" : `<label class="adr-campo ins-ex"><input type="checkbox" data-pcm="excluir" value="1"> <span>Excluir a exigência deste caso</span></label>`), "Gravar");
+  if(!v) return;
+  if(!v.excluir && !v.prazo) return aviso("Informe o prazo final da exigência");
+  if(nova) return registrarExigencia(k, v.prazo, v.desc);
+  await casoGravar(k, v.excluir ? {exigencia_prazo:null, exigencia_descricao:null} : {exigencia_prazo:v.prazo, exigencia_descricao:v.desc||null}, v.excluir ? "Exigência excluída" : "Exigência alterada");
 }
 async function novaExigencia(){
   const sel=document.getElementById("and-caso");
@@ -59375,13 +59396,13 @@ async function novaExigencia(){
   const prazo=document.getElementById("ex-prazo").value;
   if(!prazo) return aviso("Informe o prazo final da exigência");
   const desc=document.getElementById("ex-desc").value.trim();
-  const k=D.casoPorId.get(casoId);
-  k.exigencia_prazo=prazo; k.exigencia_descricao=desc||null;
-  await patchCaso(casoId, {exigencia_prazo:prazo, exigencia_descricao:k.exigencia_descricao});
-  await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({caso_id:casoId, autor_id:eu.id,
-      texto:`⚠ Exigência do INSS${desc?": "+desc:""}. Prazo final para cumprimento: ${fmt(prazo)}.`})});
-  aviso("Exigência registrada — contagem regressiva ligada ⚠");
+  await registrarExigencia(D.casoPorId.get(casoId), prazo, desc);
+}
+async function registrarExigencia(k, prazo, desc){
+  let voltar;
+  try{ voltar = await casoComRegistro(k, {exigencia_prazo:prazo, exigencia_descricao:desc||null}, `⚠ Exigência do INSS${desc?": "+desc:""}. Prazo final para cumprimento: ${fmt(prazo)}.`); }
+  catch(e){ return aviso("Não foi possível registrar a exigência. Tente de novo."); }
+  avisoDesfazer("Exigência registrada", voltar);
   montarSidebar(); abrirFicha(clienteAberto);
 }
 // preenchimento guiado das frases: __/__/____ vira campo de data, __:__ de
@@ -59445,11 +59466,11 @@ async function novoCaso(cliId){
   D.casosDoCliente.get(cliId).push(k);
   await avisarCasoNovo(k.id, cliId, "aberto na ficha do cliente");
   plim(); aviso("Caso criado — a sincronização cria a tarefa no To Do 📋");
-  montarSidebar(); casoSel=k.id; abaAtiva=2; abrirFicha(cliId);
+  montarSidebar(); casoSel=k.id; abaAtiva=2; abrirFicha(cliId, k.id);
 }
 async function novaFrase(){
   const inp=document.getElementById("nf-texto");
-  const t=inp.value.trim(); if(!t) return;
+  const t=inp.value.trim(); if(!t){ inp.focus(); return aviso("Escreva a frase"); }
   try{
     const [f]=await api(`/rest/v1/frases_prontas`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({texto:t})});
@@ -59496,11 +59517,7 @@ async function manterEvento(id){
 async function cancelarEvento(id){
   const e=D.eventos.find(x=>x.id===id); if(!e) return;
   if(!await confirmar(`Cancelar ${e.tipo} de ${fmt(dataSP(e.data_hora))}?`)) return;
-  await api(`/rest/v1/eventos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({status:"cancelada"})});
-  e.status="cancelada";
-  aviso(`${e.tipo} cancelada — saiu das listas`);
-  repintarEventos();
+  await edGravar("eventos", e, {status:"cancelada"}, `${e.tipo} cancelad${evFem(e.tipo||"")?"a":"o"}: saiu das listas`, repintarEventos);
 }
 // perícia que passou e ACONTECEU: um clique fecha o assunto — vira
 // "✔ compareceu" na ficha e para de acenar como pendência
@@ -59516,13 +59533,14 @@ async function registrarDoEvento(e, texto, dia){
 }
 async function compareceuEvento(id){
   const e=D.eventos.find(x=>x.id===id); if(!e) return;
-  await api(`/rest/v1/eventos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({status:"realizada"})});
+  const antes={status:e.status, obs:e.obs||null}, era=(D.casoPorId.get(e.caso_id)||{}).etapa;
+  try{ await api(`/rest/v1/eventos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"realizada"})}); }
+  catch(err){ return aviso("Não gravou: tente de novo"); }
   e.status="realizada";
   const k=D.casoPorId.get(e.caso_id)||{}, d=dataSP(e.data_hora), t=e.tipo||"Perícia", per=ehPericiaEv(e), jud=k.fase==="judicial";
   const la = per ? (laudoDaPericia(e) || laudoAnexoDaPericia(e)) : null;
   const conf = per && !la ? (x=>x<hoje()?proxDiaUtil(hoje()):x)(proxDiaUtil(somaDias(d, jud?15:1))) : "";
-  await registrarDoEvento(e, `✔ ${t} de ${fmt(d)} às ${horaSP(e.data_hora)}: ${ehJulgamentoEv(e)?"aconteceu":"compareceu"}.${
+  const nota = await registrarDoEvento(e, `✔ ${t} de ${fmt(d)} às ${horaSP(e.data_hora)}: ${ehJulgamentoEv(e)?"aconteceu":"compareceu"}.${
     la?` Laudo já recebido em ${fmt(dataSP(la.criado_em))}.`:conf?` Conferir o resultado (${jud?"a juntada do laudo no processo":"o laudo no Meu INSS / SABI"}) em ${fmt(conf)}.`:""}`, conf);
   if(per){
     const lista = etapasDaFase(k), i = lista.indexOf(k.etapa||"");
@@ -59531,24 +59549,24 @@ async function compareceuEvento(id){
     if(lista.includes(alvo) && (!k.etapa || (i>=0 && i<lista.indexOf(alvo) && k.etapa!=="em exigência")))
       await andarEtapa(k.id, null, `${t} de ${fmt(d)} realizada`, alvo);
   }
-  aviso(`✔ ${t} de ${fmt(d)} marcada como comparecida${conf?` · conferir o resultado em ${fmt(conf)}`:""}`, false);
   repintarEventos();
+  avisoDesfazer(`Comparecimento registrado: ${t} de ${fmt(d)}${conf?` · conferir o resultado em ${fmt(conf)}`:""}`, ()=>desfazerEvento(e, antes, k, k.id && {etapa:era||null}, [nota]));
 }
 // o cliente faltou: o evento sai da agenda como "não compareceu" e nasce, para hoje, a tarefa de pedir nova data
 async function naoCompareceuEvento(id){
   const e=D.eventos.find(x=>x.id===id); if(!e) return;
   const k=D.casoPorId.get(e.caso_id)||{}, d=dataSP(e.data_hora), t=e.tipo||"Perícia";
   if(!await confirmar(`Registrar que o cliente não compareceu ${evFem(t)?"à":"ao"} ${t.toLowerCase()} de ${fmt(d)}? Nasce a tarefa de pedir nova data.`)) return;
-  const obs=(e.obs?e.obs+" · ":"")+"✕ não compareceu";
-  await api(`/rest/v1/eventos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({status:"cancelada", obs})});
+  const obs=(e.obs?e.obs+" · ":"")+"✕ não compareceu", antes={status:e.status, obs:e.obs||null};
+  try{ await api(`/rest/v1/eventos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"cancelada", obs})}); }
+  catch(err){ return aviso("Não gravou: tente de novo"); }
   e.status="cancelada"; e.obs=obs;
   const passo = /^atendimento/i.test(t) ? "Remarcar o atendimento com o cliente."
     : k.fase==="judicial" ? "Justificar a falta no processo e pedir nova data."
     : "Pedir nova data pelo Meu INSS ou pela Central 135, com a justificativa da falta (atestado, se houver).";
-  await registrarDoEvento(e, `✕ ${t} de ${fmt(d)} às ${horaSP(e.data_hora)}: o cliente não compareceu. ${passo}`, hoje());
-  aviso(`✕ ${t} de ${fmt(d)}: não compareceu — a tarefa de pedir nova data está no caso`, false);
+  const nota = await registrarDoEvento(e, `✕ ${t} de ${fmt(d)} às ${horaSP(e.data_hora)}: o cliente não compareceu. ${passo}`, hoje());
   repintarEventos();
+  avisoDesfazer(`Falta registrada: ${t} de ${fmt(d)}. A tarefa de pedir nova data está no caso`, ()=>desfazerEvento(e, antes, k, null, [nota]));
 }
 // F1435 · o leitor tomou por perícia o que não era ("estudo pré-perícia ... de 22/12"): o evento sai das listas,
 // das contagens e dos lembretes sem gravar comparecimento nem falta; a próxima leitura não o recria (o id é o mesmo)
@@ -59618,7 +59636,7 @@ async function salvarRemarcacao(id){
   const data=(document.getElementById("rm-data")||{}).value||"", hora=(document.getElementById("rm-hora")||{}).value||"09:00";
   const local=((document.getElementById("rm-local")||{}).value||"").trim()||null;
   if(!data) return aviso("Escolha a nova data");
-  const t=e.tipo||"Perícia", o=evFem(t)?"a":"o", de=dataSP(e.data_hora);
+  const t=e.tipo||"Perícia", o=evFem(t)?"a":"o", de=dataSP(e.data_hora), antes={status:e.status, obs:e.obs||null};
   try{
     const [novo]=await api(`/rest/v1/eventos`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({caso_id:e.caso_id, tipo:t, status:"agendada", data_hora:`${data}T${hora}:00-03:00`, local})})||[];
@@ -59627,9 +59645,9 @@ async function salvarRemarcacao(id){
     await api(`/rest/v1/eventos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({status:"cancelada", obs})});
     e.status="cancelada"; e.obs=obs;
-    await registrarDoEvento(e, `↻ ${t} de ${fmt(de)} remarcad${o} para ${fmt(data)} às ${hora}${local?` — ${local}`:""}.`, "");
-    fecharCaixa(); plim(); aviso(`↻ ${t} remarcad${o} para ${fmt(data)} às ${hora} — avise o cliente da nova data`, false);
-    repintarEventos();
+    const nota = await registrarDoEvento(e, `↻ ${t} de ${fmt(de)} remarcad${o} para ${fmt(data)} às ${hora}${local?` — ${local}`:""}.`, "");
+    fecharCaixa(); plim(); repintarEventos();
+    avisoDesfazer(`${t} remarcad${o} para ${fmt(data)} às ${hora}: avise o cliente da nova data`, ()=>desfazerEvento(e, antes, D.casoPorId.get(e.caso_id)||{}, null, [nota], novo));
   }catch(err){ aviso("Não foi possível remarcar: "+String(err.message||err).slice(0,120)); }
 }
 // como o status aparece nas listas — 'realizada' vira a palavra do Paulo
@@ -59859,14 +59877,10 @@ async function reabrirCaso(casoId){
   if(!await confirmar(`Reabrir "${tituloCaso(k)}"?\n\nO caso volta para ${lista}, o resultado é limpo e fica registrado quem reabriu. Os honorários lançados não mudam.`)) return;
   // F236 · a etapa de outra fase não volta com o caso (não deixa lixo no portal)
   const limpaEt = !!k.etapa && !etapasAceitas(fase).includes(k.etapa);
-  k.fase=fase; k.resultado=null; k.encerrado_em=null; k.encerrado_por=null; if(limpaEt) k.etapa=null;
-  const corpo={fase, resultado:null, encerrado_em:null, encerrado_por:null, ...(limpaEt?{etapa:null}:{})};
-  try{ await patchCaso(k.id, corpo); }
-  catch(e){ delete corpo.encerrado_por; await patchCaso(k.id, corpo); }
-  await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({caso_id:k.id, autor_id:eu.id,
-      texto:`[DECISÃO] Caso reaberto — voltou para ${lista}.`})}).catch(()=>{});
-  aviso(`Caso reaberto — de volta a ${lista} ✔`);
+  let voltar;
+  try{ voltar = await casoComRegistro(k, {fase, resultado:null, encerrado_em:null, encerrado_por:null, ...(limpaEt?{etapa:null}:{})}, `[DECISÃO] Caso reaberto — voltou para ${lista}.`); }
+  catch(e){ return aviso("Não foi possível reabrir. Tente de novo."); }
+  avisoDesfazer(`Caso reaberto — de volta a ${lista} ✔`, voltar);
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto);
 }
 // F1229 · motivos do encerramento sem êxito, lista fechada para a contagem da produção
@@ -59949,21 +59963,11 @@ function janelaEncerrar(casoId){
   // NÃO gerou honorários: encerra de vez, com autoria e hora
   const encerrarDeVez=async()=>{
     if(!resultado) return aviso("Escolha o resultado primeiro");
-    k.fase="encerrado"; k.resultado=resultado; k.encerrado_em=new Date().toISOString();
-    k.encerrado_por=eu.id;
-    // quem encerrou fica no caso; num banco sem a coluna (schema atrasado),
-    // grava sem ela em vez de deixar o caso aberto
-    const corpo={fase:"encerrado", resultado, encerrado_em:k.encerrado_em, encerrado_por:eu.id, encerramento:encDados()};
-    try{
-      await patchCaso(k.id, corpo); k.encerramento=corpo.encerramento;
-    }catch(e){
-      delete corpo.encerrado_por; delete corpo.encerramento; k.encerrado_por=null;
-      await patchCaso(k.id, corpo);
-    }
-    await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({caso_id:k.id, autor_id:eu.id,
-        texto:`Caso encerrado — resultado: ${resultado.toUpperCase()}. Sem honorários.${resultado==="deferido"?" 🎉":""}`})});
-    aviso(`Caso encerrado: ${resultado}`);
+    let voltar;
+    try{ voltar = await casoComRegistro(k, {fase:"encerrado", resultado, encerrado_em:new Date().toISOString(), encerrado_por:eu.id, encerramento:encDados()},
+      `Caso encerrado — resultado: ${resultado.toUpperCase()}. Sem honorários.${resultado==="deferido"?" 🎉":""}`); }
+    catch(e){ return aviso("Não foi possível encerrar. Tente de novo."); }
+    avisoDesfazer(`Caso encerrado: ${resultado}`, voltar);
     perguntaCasoNovo("✔ Caso encerrado");
   };
 
@@ -59974,38 +59978,31 @@ function janelaEncerrar(casoId){
   let modoSegue=false;
   const enviarPagamentos=async()=>{
     if(!resultado) return aviso("Escolha o resultado primeiro");
-    if(!modoSegue){
-      k.fase="pagamento"; k.resultado=resultado;
-      const enc=encDados();
-      try{ await patchCaso(k.id, {fase:"pagamento", resultado, encerramento:enc}); k.encerramento=enc; }
-      catch(e){ await patchCaso(k.id, {fase:"pagamento", resultado}); }
-    } else {
-      k.resultado=resultado;
-      await patchCaso(k.id, {resultado});
-    }
     const v=document.getElementById("hon-valor").value;
+    let voltar, pg;
+    try{ voltar = await casoComRegistro(k, modoSegue ? {resultado} : {fase:"pagamento", resultado, encerramento:encDados()}, modoSegue
+          ? `[DECISÃO] Resultado: ${resultado.toUpperCase()} — honorários${v?` de R$ ${v}`:""} lançados em 💰 Pagamentos; o caso SEGUE em ${listaDe(k)} para o cumprimento de sentença.${resultado==="deferido"?" 🎉":""}`
+          : `Resultado: ${resultado.toUpperCase()} — caso enviado para 💰 Pagamentos${v?` (honorários de R$ ${v} lançados)`:""}.${resultado==="deferido"?" 🎉":""}`); }
+    catch(e){ return aviso("Não foi possível gravar o resultado. Tente de novo."); }
+    // desfeito o encerramento, o lançamento feito junto fica cancelado, com o motivo
+    const desfaz = async()=>{ if(pg) await gravarPgto(pg, {status:"cancelado", cancelado_motivo:"Encerramento desfeito", cancelado_por:eu.id, cancelado_em:new Date().toISOString()}, "Não cancelei o lançamento: confira em Honorários"); await voltar(); };
     if(v){
       const venc=document.getElementById("hon-venc").value||null;
       const recebido = venc && venc<=hoje();
-      const [pg]=await api(`/rest/v1/pagamentos`,{method:"POST",headers:{Prefer:"return=representation"},
+      [pg]=await api(`/rest/v1/pagamentos`,{method:"POST",headers:{Prefer:"return=representation"},
         body:JSON.stringify({caso_id:k.id, cliente_id:k.cliente_id, descricao:"Honorários", valor:v,   // F236 · com o cliente
           status:recebido?"recebido":"aberto", pago_em:recebido?venc:null,
           vencimento:recebido?null:venc,
           conferencias:recebido?[{c:eu.id,em:new Date().toISOString()}]:[]})});
       if(pg) D.pagamentos.push(pg);
     }
-    await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({caso_id:k.id, autor_id:eu.id,
-        texto: modoSegue
-          ? `[DECISÃO] Resultado: ${resultado.toUpperCase()} — honorários${v?` de R$ ${v}`:""} lançados em 💰 Pagamentos; o caso SEGUE em ${listaDe(k)} para o cumprimento de sentença.${resultado==="deferido"?" 🎉":""}`
-          : `Resultado: ${resultado.toUpperCase()} — caso enviado para 💰 Pagamentos${v?` (honorários de R$ ${v} lançados)`:""}.${resultado==="deferido"?" 🎉":""}`})});
     if(modoSegue){
       fecharJanela(); plim(); montarSidebar();
-      aviso(`⚖️ Honorários lançados — o caso segue em ${listaDe(k)} para o cumprimento de sentença`);
       if(clienteAberto) abrirFicha(clienteAberto);
+      avisoDesfazer(`⚖️ Honorários lançados — o caso segue em ${listaDe(k)} para o cumprimento de sentença`, desfaz);
       return;
     }
-    aviso(`💰 Enviado para Pagamentos${v?" — honorários lançados":""}`);
+    avisoDesfazer(`💰 Enviado para Pagamentos${v?" — honorários lançados":""}`, desfaz);
     perguntaCasoNovo("💰 Enviado para Pagamentos");
   };
 
@@ -60198,11 +60195,13 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
     for(const x of (D.anexos||[])) if(x.caso_id===a.id) x.caso_id = d.id;
     return registro;
   }
-  aviso(`⇄ Fundido em "${tituloCaso(d)}"${falhas.length?` (atenção: falhou em ${falhas.join(", ")})`:""}`);
   await carregar();
   montarSidebar(); casoSel=destinoId; abaAtiva=2;
-  await abrirFicha(d.cliente_id);
+  await abrirFicha(d.cliente_id, destinoId);
   if(_orgReabrir===d.cliente_id) organizarCasos(d.cliente_id);
+  // F1549 · o Desfazer prometido na confirmação só existia no Histórico
+  avisoDesfazer(`Fundido em "${tituloCaso(d)}"${falhas.length?` (atenção: falhou em ${falhas.join(", ")})`:""}`, async ()=>{
+    await desfazerFusao(registro); await carregar(); montarSidebar(); casoSel = a.id; await abrirFicha(a.cliente_id, a.id); aviso("Fusão desfeita", false); });
   return registro;
 }
 // F1425 · tabelas que a fusão também leva ao destino (com o id guardado para o Desfazer)
@@ -61260,12 +61259,16 @@ async function levarAndamento(andId, paraId){
   catch(e){ return aviso("Não foi possível levar a anotação — o outro caso já tem este mesmo andamento?"); }
   await api(`/rest/v1/anexos?andamento_id=in.(${ids})`, mudar).catch(()=>{});
   await api(`/rest/v1/andamento_tarefas?andamento_id=in.(${ids})`, mudar).catch(()=>{});
-  await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:deId, autor_id:eu.id,
-    texto:`⇄ A anotação de ${fmtTS(a.criado_em)} foi levada ao caso "${tituloCaso(para)}".`})}).catch(()=>{});
+  const [reg] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({caso_id:deId, autor_id:eu.id,
+    texto:`⇄ A anotação de ${fmtTS(a.criado_em)} foi levada ao caso "${tituloCaso(para)}".`})}).catch(()=>[]) || [];
   for(const x of (D._andsFicha||[])) if(ids.split(",").includes(x.id)) x.caso_id = paraId;
   histRegistrar("anotacao", deId, "mover", {ids:ids.split(","), caso_id:deId}, {caso_id:paraId}, trechoAnot(a.texto));
-  aviso(`Anotação levada ao caso ${rotCurtoCaso(para)} ✔`, false);
   casoSel = paraId; await abrirFicha(para.cliente_id);
+  avisoDesfazer(`Anotação levada ao caso ${rotCurtoCaso(para)}`, async()=>{   // F1549
+    await gsLevarAnds(ids.split(","), deId);
+    if(reg) await api(`/rest/v1/andamentos?id=eq.${reg.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluir:true})});
+    histRegistrar("anotacao", deId, "mover", {ids:ids.split(","), caso_id:paraId}, {caso_id:deId}, trechoAnot(a.texto));
+    casoSel = deId; await abrirFicha(para.cliente_id); });
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -61511,10 +61514,8 @@ function editarPasta(cliId){
 }
 async function salvarPasta(cliId){
   const c=D.cliPorId.get(cliId), v=document.getElementById("pd-url").value.trim();
-  c.campos={...(c.campos||{}), pasta_drive:v||undefined};
-  await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({campos:c.campos})});
-  fecharCaixa(); aviso(v?"Pasta vinculada":"Vínculo removido: a busca volta a ser pelo nome", false); repintarFicha();
+  if(await edGravar("clientes", c, {campos:{...(c.campos||{}), pasta_drive:v||undefined}}, v ? "Pasta vinculada" : "Vínculo removido: a busca volta a ser pelo nome", repintarFicha)
+    || v===((c.campos||{}).pasta_drive||"")) fecharCaixa();
 }
 
 // checklist-modelo por benefício -> caso novo já nasce com o passo a passo
@@ -61672,10 +61673,11 @@ function editarCad(campo, cliId){
 }
 async function guardarCad(campo, cliId){
   const inp = document.getElementById("cad-ed"); if(!inp) return;
-  const ok = await salvarCliCampo(cliId, campo, (inp.value||"").trim());
-  if(!ok) return;
-  aviso(`${(CAD_CAMPOS[campo]||{}).rot||campo} guardado`, false);
+  const era = String(valCli(D.cliPorId.get(cliId), campo)), novo = (inp.value||"").trim();
+  if(!await salvarCliCampo(cliId, campo, novo)) return;
   abrirFicha(cliId);
+  const rot = (CAD_CAMPOS[campo]||{}).rot||campo;   // F1549
+  era===novo ? aviso(`${rot} guardado`, false) : avisoDesfazer(`${rot} guardado`, async ()=>{ if(await salvarCliCampo(cliId, campo, era)) abrirFicha(cliId); });
 }
 // ── telefones em lista ────────────────────────────────────────────────────
 // `telefone` continua sendo o principal (é dele que o WhatsApp sai); a lista
@@ -61694,8 +61696,9 @@ function telefonesDe(c){
   }
   return out;
 }
-async function salvarTelefones(cliId, lista){
+async function salvarTelefones(cliId, lista, msg="Telefones alterados"){
   const c = D.cliPorId.get(cliId); if(!c) return;
+  const antes = telefonesDe(c);
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({telefones:lista})});
@@ -61713,6 +61716,7 @@ async function salvarTelefones(cliId, lista){
   if(p && p.numero !== c.telefone) await salvarCliCampo(cliId, "telefone", p.numero);
   reindexarCliente(c);
   abrirFicha(cliId);
+  if(msg) avisoDesfazer(msg, ()=>salvarTelefones(cliId, antes, ""));   // F1549
 }
 function novoTelefone(cliId){
   if(semCadastro()) return;   // F396
@@ -61727,7 +61731,7 @@ function removerTelefone(cliId, i){
   if(semCadastro()) return;   // F396
   const c = D.cliPorId.get(cliId); if(!c) return;
   const lista = telefonesDe(c).filter((_,n)=>n!==i);
-  salvarTelefones(cliId, lista);
+  salvarTelefones(cliId, lista, "Telefone excluído");
 }
 // o telefone se corrige no lugar: número e de quem é
 function editarTelefone(cliId, i){
@@ -62046,10 +62050,11 @@ async function guardarEndereco(cliId){
                  complemento:val("end-complemento"), bairro:val("end-bairro"),
                  cidade:val("end-cidade"), uf:val("end-uf"), cep:soDig(val("end-cep"))};
   if(dados.cep && dados.cep.length!==8) return aviso("O CEP tem 8 dígitos");
+  const v = civilDe(D.cliPorId.get(cliId)||{}), antes = Object.fromEntries(Object.keys(dados).map(k=>[k, v[k]||""]));
   if(!await gravarEnderecoCli(cliId, dados))
     return aviso("Não foi possível guardar o endereço — tente de novo");
-  aviso(enderecoMontado(dados) ? "Endereço guardado" : "Endereço apagado", false);
   abrirFicha(cliId);
+  avisoDesfazer(enderecoMontado(dados) ? "Endereço guardado" : "Endereço apagado", async ()=>{ await gravarEnderecoCli(cliId, antes); abrirFicha(cliId); });
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -62174,14 +62179,8 @@ async function guardarRepresentante(cliId, tirar){
   if(!tirar && cpf && cpf.length!==11) return aviso("O CPF tem 11 dígitos");
   const campos = {...(c.campos||{})};
   if(nome) campos.representante = {nome, cpf, qualidade, ...(prova && {prova})}; else delete campos.representante;
-  try{
-    await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({campos})});
-  }catch(e){ return aviso("Não foi possível guardar o representante — tente de novo"); }
-  c.campos = campos;
+  await edGravar("clientes", c, {campos}, nome ? "Representante legal guardado" : "Representante retirado", ()=>abrirFicha(cliId));
   if(nome) await lembretesDaIdade(c);
-  aviso(nome ? "Representante legal guardado" : "Representante retirado", false);
-  abrirFicha(cliId);
 }
 
 // ── importação em massa ───────────────────────────────────────────────────
@@ -62306,19 +62305,6 @@ function cadCampoPasta(c){
 // F23 → F127 · a parceria passou a ser escolhida na lista de parceiros
 // (definirParceriaCliente), ao lado do nome e na Análise de Direito
 // F35 · a regra da volta: registro avulso do próprio autor se apaga
-async function apagarRegistroAvulso(cliId, idx){
-  const c=D.cliPorId.get(cliId); if(!c) return;
-  const rs=[...(((c.campos||{}).registros)||[])];
-  const r=rs[idx]; if(!r) return;
-  if(r.quem!==eu.id) return aviso("Só quem registrou apaga");
-  if(!await confirmar(`Apagar este registro seu?\n\n"${(r.texto||"").slice(0,120)}"`)) return;
-  rs.splice(idx,1);
-  c.campos={...(c.campos||{}), registros:rs};
-  await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({campos:c.campos})}).catch(()=>{});
-  if(r.importante_por) await estrelaSincronizar(cliId);
-  aviso("Registro apagado", false); repintarFicha();
-}
 async function novoRegistroAvulso(cliId){
   const el = document.getElementById("ra-texto");
   const texto = (el && el.value || "").trim();
@@ -62368,16 +62354,16 @@ async function definirParceriaCliente(cliId, nome){
     const lista = parceiros();
     if(!lista.includes(nome)){ try{ await guardarCfgApp("parceiros", lista.concat([nome])); }catch(e){} }
   }
-  c.campos = {...(c.campos||{}), parceria: nome||null};
-  try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({campos:c.campos})}); }
-  catch(e){ return aviso("Não foi possível gravar a parceria — tente de novo"); }
-  for(const k of (D.casosDoCliente.get(cliId)||[]).filter(x=>x.fase!=="encerrado")){
-    try{ await patchCaso(k.id, {parceria: nome||null}); k.parceria = nome||null; }catch(e){}
-  }
-  reindexarCliente(c);
-  aviso(nome ? `Parceria com ${nome} registrada ✔` : "Parceria retirada", false);
-  repintarFicha(); montarSidebar();
+  const ks = (D.casosDoCliente.get(cliId)||[]).filter(x=>x.fase!=="encerrado"), era = (c.campos||{}).parceria||null, eraK = new Map(ks.map(k=>[k.id, k.parceria||null]));
+  const grava = async (v, doCaso) => {
+    const campos = {...(c.campos||{}), parceria:v};
+    await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos})});
+    c.campos = campos;
+    for(const k of ks){ const p = doCaso ? doCaso.get(k.id) : v; if((k.parceria||null)!==p){ await patchCaso(k.id, {parceria:p}); k.parceria = p; } }
+    reindexarCliente(c); repintarFicha(); montarSidebar();
+  };
+  try{ await grava(nome||null); }catch(e){ repintarFicha(); return aviso("Não foi possível gravar a parceria: tente de novo"); }
+  avisoDesfazer(nome ? `Parceria com ${nome} registrada` : "Parceria retirada", ()=>grava(era, eraK));   // F1549
 }
 function seletorParceria(c, ks, id){
   const atual = parceriaDe(c, ks);
@@ -62412,7 +62398,7 @@ function cartaoObservacoes(c){
   return `<section class="idf-card idf-obs" aria-labelledby="idf-obs"><h3 class="adr-h" id="idf-obs">Observações</h3>
     ${anEscrever("Escrever observação", `id="ra-texto" title="Observação do cliente, que não é de caso nenhum"`, `onclick="novoRegistroAvulso('${c.id}')"`)}
     ${rs.length ? anHtml("reg-"+c.id, ()=>anDeLista(rs.map((r, i)=>({...r, autor_id:r.quem,
-      est:anEstJs(c.id, "registros", r, i), itens:r.quem===eu.id ? [anIt("Apagar", `apagarRegistroAvulso('${c.id}',${i})`, " perigo")] : []}))), {casos:[], dias:AN_DIAS}) : ""}</section>`;
+      est:anEstJs(c.id, "registros", r, i), itens:r.quem===eu.id ? [anIt("Editar", `editarRegistroAvulso('${c.id}',${i})`), anIt("Apagar", `apagarRegistroAvulso('${c.id}',${i})`, " perigo")] : []}))), {casos:[], dias:AN_DIAS}) : ""}</section>`;
 }
 function fichaIdentificacao(c, creds, btAtend=""){
   const falta = cadFaltandoChaves(c);
@@ -62559,10 +62545,12 @@ function blocoParentes(c, vincs, pref){
     const o = D.cliPorId.get(outroId); if(!o) return "";
     return `<div class="par-it"><span class="chip neutro" title="cliente do escritório">${CAD_IC.pessoa} ${cadCop(o.nome, o.nome, "Nome copiado")}${v.relacao?" · "+esc(v.relacao):""}</span>
       <button type="button" class="btn-mini" onclick="abrirFicha('${o.id}')" aria-label="Abrir a ficha de ${esc(o.nome)}">Abrir</button>
-      <button class="cad-lap" title="desvincular" onclick="removerVinculo('${v.id}')">${CAD_IC.fechar}</button></div>`;
+      <button type="button" class="btn-mini" onclick="editarVinculo('${v.id}')" aria-label="Editar a relação com ${esc(o.nome)}">Editar</button>
+      <button class="cad-lap" title="desvincular" aria-label="Desvincular ${esc(o.nome)}" onclick="removerVinculo('${v.id}')">${CAD_IC.fechar}</button></div>`;
   }).join("");
   const livres = parentesDe(c).map((p,i)=>`<div class="par-it"><span class="chip neutro" title="anotado à mão${p.quem?` por ${esc(p.quem)}`:""}">${cadCop(p.nome, p.nome, "Nome copiado")}${p.relacao?" · "+esc(p.relacao):""}${p.telefone?" · "+cadCop(p.telefone, p.telefone, "Telefone copiado"):""}</span>
-      <button class="cad-lap" title="tirar" onclick="tirarParente('${c.id}',${i})">${CAD_IC.fechar}</button></div>`).join("");
+      <button type="button" class="btn-mini" onclick="editarParente('${c.id}',${i})" aria-label="Editar ${esc(p.nome)}">Editar</button>
+      <button class="cad-lap" title="tirar" aria-label="Excluir ${esc(p.nome)}" onclick="tirarParente('${c.id}',${i})">${CAD_IC.fechar}</button></div>`).join("");
   return `<div class="parentes-cx">
     <div class="parentes-lista">${[lig, livres].join("") || `<span class="meio-sub">nenhum parente ou amigo anotado</span>`}</div>
     <div class="form-linha" style="margin-top:6px">
@@ -62597,15 +62585,6 @@ async function novoParente(cliId, pref){
     body:JSON.stringify({campos:c.campos})}); }
   catch(e){ return aviso("Não foi possível guardar — tente de novo"); }
   aviso("Anotado ✔", false); repintarFicha();
-}
-async function tirarParente(cliId, i){
-  const c = D.cliPorId.get(cliId); if(!c) return;
-  const parentes = parentesDe(c).filter((_,n)=>n!==i);
-  c.campos = {...(c.campos||{}), parentes};
-  try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({campos:c.campos})}); }
-  catch(e){ return aviso("Não foi possível guardar — tente de novo"); }
-  repintarFicha();
 }
 // o texto de uma linha, para a triagem e a análise
 function parentesTexto(c, vincs){
@@ -65879,7 +65858,12 @@ async function tirarPreCaso(cliId, pcId){
   // F35 · a regra da volta: o removido vai para a lixeira do cadastro, e a
   // mesa oferece restaurar — por erro ou por vontade
   if(tirado) c.campos = {...(c.campos||{}), pc_lixeira:{pc:tirado, em:hoje(), quem:eu.id}};
-  if(await gravarPrecasos(cliId, pcs)) repintarFicha();
+  if(!await gravarPrecasos(cliId, pcs)) return;
+  montarSidebar(); repintarFicha();
+  // F1549 · a mesma linha reabre: não nasce outro pré-caso
+  const k = tirado && D.casoPorId.get(tirado.caso_id);
+  if(k) avisoDesfazer("Pré-caso retirado", async ()=>{ const v = {fase:"escritorio", encerrado_em:null}; await patchCaso(k.id, v); Object.assign(k, v);
+    await gravarCamposBalcao(c, x=>{ delete x.pc_lixeira; return x; }); montarSidebar(); repintarFicha(); });
 }
 async function restaurarPreCaso(cliId){
   const c = D.cliPorId.get(cliId);
@@ -65932,7 +65916,7 @@ async function preCasoParaLembrete(cliId, pcId){
         detalhes:{origem:"precaso", precaso_id:pcId},
         proximo_em:data, responsavel_id:resp, criado_por:eu.id, ativo:true})});
     if(l) (D.lembretes=D.lembretes||[]).push(l);
-  }catch(e){ return aviso("Rode o schema_por_em_dia.sql no Supabase — falta a tabela 'lembretes'"); }
+  }catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   const pcs = precasosDe(D.cliPorId.get(cliId)).map(p=>p.id===pcId?{...p, so_lembrete:true}:p);
   await gravarPrecasos(cliId, pcs);
   // F30 · o atendimento se encerra: as Anotações se recolhem e as anotações
@@ -66290,7 +66274,7 @@ async function criarCasoEscritorio(cliId){
   }
   await avisarCasoNovo(k.id, cliId, "criado a partir do Escritório");
   aviso(`Caso criado — ${nome}`, false);
-  montarSidebar(); casoSel=k.id; abaAtiva=2; abrirFicha(cliId);
+  montarSidebar(); casoSel=k.id; abaAtiva=2; abrirFicha(cliId, k.id);
 }
 // anexo do pré-caso: o arquivo do cliente que ainda não tem caso
 async function anexarPreCaso(cliId, inpId){
@@ -66311,7 +66295,7 @@ async function anexarPreCaso(cliId, inpId){
     repintarFicha();
   }catch(e){
     aviso(/40[34]|bucket/i.test(e.message)
-      ? "Rode o schema.sql mais novo no Supabase para usar os anexos"
+      ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador."
       : "Não foi possível enviar o arquivo — tente de novo");
   }
 }
@@ -66390,7 +66374,7 @@ async function salvarNotaAtendimento2(cliId){
             titulo:`Anotação: ${t.slice(0,60)}`, detalhes:{origem:"anotacao"},
             proximo_em:lembrar, responsavel_id:dono, criado_por:eu.id, ativo:true})});
         if(l) (D.lembretes=D.lembretes||[]).push(l);
-      }catch(e){ aviso("A anotação vale, mas o lembrete não gravou (rode o schema_por_em_dia.sql)"); break; }
+      }catch(e){ aviso("A anotação vale, mas o lembrete não gravou"); break; }
     }
   }
   const notas=[...((c.campos||{}).atendimento||[]), nota];
@@ -66728,7 +66712,7 @@ async function salvarSugestao(){
     await api(`/rest/v1/sugestoes_equipe`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({tipo, texto:t, tela:telaAtual().slice(0,300), autor:eu.id, arquivos})});
     fecharCaixa(); aviso("Sugestão enviada ao Paulo");
-  }catch(e){ aviso(e.status===404 ? "Falta rodar o schema_sugestoes.sql no Supabase" : "Não foi possível enviar: "+e.message); }
+  }catch(e){ aviso(e.status===404 ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador." : "Não foi possível enviar: "+e.message); }
 }
 async function carregarSugestoes(){
   const div = document.getElementById("sug-lista"); if(!div) return;
@@ -66740,6 +66724,7 @@ async function carregarSugestoes(){
     const a = D.colPorId && D.colPorId.get(x.autor);
     return `<div class="sug-it${x.lida_em?"":" nova"}"><b>${esc(rot[x.tipo]||x.tipo)}</b> · ${esc(a?a.nome:"?")} · ${esc(new Date(x.criado_em).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"}))}
       ${x.lida_em?"":`<button class="btn-mini" onclick="lerSugestao('${x.id}')" title="marcar como lida"><span aria-hidden="true">Lida</span><span class="sr-only">marcar como lida</span></button>`}
+      <button class="btn-mini" onclick="excluirSugestao('${x.id}')" title="Excluir a sugestão">Excluir</button>
       <div style="white-space:pre-wrap">${esc(x.texto)}</div>
       ${(x.arquivos||[]).map(a=>`<button class="btn-mini" onclick="abrirAnexoSug('${esc(a.caminho)}')">📎 ${esc(a.nome)}</button>`).join(" ")}
       <div class="meio-sub">${esc(x.tela||"")}</div></div>`;
@@ -68695,6 +68680,7 @@ function quadroEspera(dia){
     return `<div class="aq-esp-it${s?" cabe":""}${venc?" venc":""}"><span class="aq-esp-o">${i+1}</span>
       <span><b>${esc(e.nome)}</b>${e.telefone?` · ${esc(fmtTelBR(e.telefone))}`:""}<small>${esc(desc)}</small><small>${esc(extra)}${e.obs?` · ${esc(e.obs)}`:""}</small></span>
       <span class="aq-esp-bts">${o?`<span class="aq-esp-pill of">em oferta</span>`:s?`<span class="aq-esp-pill">cabe às ${hmTxt(s.inicio)}</span>`:venc?`<span class="aq-esp-pill of">vencida</span>`:""}${bts}
+        <button class="btn-mini" onclick="editarNaLista('agenda_espera','${e.id}')" aria-label="Editar ${esc(e.nome)}">Editar</button>
         <button class="btn-mini" onclick="retirarEspera('${e.id}')" title="tirar ${esc(e.nome)} da lista de espera" aria-label="Retirar ${esc(e.nome)} da lista">✕</button></span></div>`;
   };
   return `<section class="aq-esp" aria-label="Lista de espera"><div class="aq-esp-cab"><h4>Lista de espera · ${l.length}</h4>
@@ -68771,11 +68757,6 @@ async function recusouEspera(id){
   if(o) agq.liberada = {id:o.eventoId, data:o.data};   // o horário passa ao próximo da lista
   if(visao==="agendaq") pintarAgenda();
 }
-async function retirarEspera(id){
-  const e = (agq.espera||[]).find(x=>x.id===id); if(!e) return;
-  if(!await confirmar(`Tirar ${e.nome} da lista de espera?`)) return;
-  try{ await mudarEspera(id, {estado:"retirado"}); aviso("Retirado da lista", false); }catch(err){ aviso(msgErro(err)); }
-}
 // F1061 · LISTA "ATENDIMENTO 2027" (pedido do Paulo, 04.12.2026): a agenda de 2027 continua fechada; quem precisa de
 // atendimento apenas em 2027 entra aqui, e no início de 2027 o escritório entra em contato para agendar.
 const EST2027 = {aguardando:"aguarda contato", contatado:"contatado", agendado:"agendado"};
@@ -68792,6 +68773,7 @@ function quadro2027(){
         ${e.telefone?`<button class="btn-mini" onclick="zapDoNumero('${esc(e.telefone)}')" title="abrir a conversa de ${esc(e.nome)} no WhatsApp">WhatsApp</button>`:""}
         ${e.estado==="aguardando"?`<button class="btn-mini" onclick="mudar2027('${e.id}','contatado')" title="o escritório já entrou em contato">Contatado</button>`:""}
         ${e.estado!=="agendado"?`<button class="btn-mini" onclick="mudar2027('${e.id}','agendado')" title="o atendimento já foi agendado">Agendado</button>`:""}
+        <button class="btn-mini" onclick="editarNaLista('agenda_2027','${e.id}')" aria-label="Editar ${esc(e.nome)}">Editar</button>
         <button class="btn-mini" onclick="mudar2027('${e.id}','retirado')" title="tirar ${esc(e.nome)} da lista" aria-label="Retirar ${esc(e.nome)} da lista">✕</button></span></div>`;
   return `<section class="aq-esp" aria-label="Atendimento 2027"><div class="aq-esp-cab"><h4>Atendimento 2027 · ${falta} aguardam contato</h4>
     <button class="btn-rap" onclick="incluir2027()" title="incluir quem precisa de atendimento apenas em 2027">Incluir<span class="sr-only"> na lista Atendimento 2027</span></button></div>
@@ -68814,13 +68796,6 @@ function incluir2027(){
     fecharCaixa(); aviso(`${nome} entrou na lista Atendimento 2027`, false);
     await carregar2027(); if(visao==="agendaq") pintarAgenda();
   };
-}
-async function mudar2027(id, estado){
-  const e = (agq.l2027||[]).find(x=>x.id===id); if(!e) return;
-  if(estado==="retirado" && !await confirmar(`Tirar ${e.nome} da lista Atendimento 2027?`)) return;
-  try{ await api(`/rest/v1/agenda_2027?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify({estado, atualizado_em:new Date().toISOString()})}); }
-  catch(err){ return aviso(msgErro(err)); }
-  await carregar2027(); if(visao==="agendaq") pintarAgenda();
 }
 function agendarNaVaga(dia, eventoId){
   const s = vagasDoDia(dia).find(x=>x.eventoId===eventoId); if(!s) return;
@@ -69067,8 +69042,8 @@ function editarEventoAgenda(ev){
     if(nome.length<3) return aviso("Informe o nome do cliente.");
     try{ await agendaApi("editar", {eventId:ev.id, nome, telefone:tel}); }
     catch(e){ return aviso(e.codigo==="ACAO_INVALIDA" ? "O Apps Script da agenda ainda está na versão antiga: implante a F250e para poder editar." : e.message); }
-    fecharCaixa(); aviso("Atendimento atualizado", false);
-    await carregarAgenda(); montarSidebar(); if(visao==="agendaq") pintarAgenda();
+    fecharCaixa(); await agRecarrega();
+    avisoDesfazer("Atendimento atualizado", async ()=>{ try{ await agendaApi("editar", {eventId:ev.id, nome:nomeDoEvento(ev), telefone:String(ev.telefone||"").replace(/\D/g,"")}); }catch(e){ return aviso(e.message); } await agRecarrega(); });
   };
   // F253 · o cursor vai ao nome só se ninguém já começou a digitar em outro campo da janela
   setTimeout(()=>{ const i = document.getElementById("aq-ed-nome"), a = document.activeElement; if(i && !(a && a.matches && a.matches("input,textarea,select"))){ i.focus(); i.select(); } }, 30);
@@ -69085,7 +69060,25 @@ function clienteDoEvento(ev){
   const porTel = ev.telefone ? clientesDoTelefone(ev.telefone) : [];
   return porTel.length===1 ? porTel[0] : null;
 }
+const agRecarrega = async () => { await carregarAgenda(); if(agq.prof!=="paulo") await carregarAgenda("paulo"); montarSidebar(); if(visao==="agendaq") pintarAgenda(); };
+// F1549 · Desfazer do cancelar e do remarcar: o atendimento volta ao horário de antes, na mesma vaga se ele nasceu de uma
+function desfazAtendimento(ev, novoId, c, marca){
+  return async () => {
+    const e = [agq.disp, ...Object.values(agq.cache)].filter(Boolean).flatMap(r=>r.dias||[]).flatMap(d=>d.eventos||[]).find(x=>x.id===ev.id);
+    const vaga = !!(e && e.vaga), dado = {profissional:ev.profissional, data:ev.data, inicio:ev.inicio, eventoId:vaga ? ev.id : "", foraDaVaga:!vaga};
+    try{
+      const r = await (novoId ? agendaApi("remarcar", {...dado, eventId:novoId})
+        : agendaApi("agendar", {...dado, tipo:ev.tipo, nome:nomeDoEvento(ev), telefone:ev.telefone||"", clienteId:(c||{}).id||ev.clienteId||"", modalidade:ev.modalidade, orientacoesConfirmadas:true}));
+      if(ev.confirmado) await agendaApi("confirmar", {eventId:r.evento.id});
+      if(agq.liberada && agq.liberada.id===ev.id) agq.liberada = null;
+      if(c) await registrarAgendaNoCliente(c, `Atendimento com ${nomeProf(ev.profissional)} mantido em ${dataBR(ev.data)} às ${hmTxt(ev.inicio)} (${ev.tipo}): ${novoId ? "remarcação" : "cancelamento"} ${novoId ? "desfeita" : "desfeito"}, por ${(eu.nome||"").split(" ")[0]}.`, marca ? {...marca, eventId:r.evento.id} : null);
+    }catch(x){ return aviso(x.message); }
+    if(document.querySelector("#modal .aq-fluxo")) fecharCaixa();
+    await agRecarrega();
+  };
+}
 async function acaoEventoAgenda(acao, ev){
+  let volta = null;
   try{
     if(acao==="confirmar"){ await agendaApi("confirmar",{eventId:ev.id}); aviso("Atendimento confirmado", false); }
     else if(acao==="cancelar"){
@@ -69094,8 +69087,8 @@ async function acaoEventoAgenda(acao, ev){
       agq.liberada = {id:ev.id, data:ev.data};   // F456 · a vaga volta e é oferecida à lista de espera
       registrarLiberada(ev);
       const c = clienteDoEvento(ev);
+      volta = desfazAtendimento(ev, null, c, c && (c.campos||{}).agenda_quarta);
       if(c) await registrarAgendaNoCliente(c, `Atendimento presencial com ${nomeProf(ev.profissional)} de ${dataBR(ev.data)} às ${hmTxt(ev.inicio)} (${ev.tipo}) cancelado, por ${(eu.nome||"").split(" ")[0]}.`, null);
-      aviso("Atendimento cancelado", false);
     }
     else if(acao==="remarcar"){ return abrirFluxoAgenda({remarcar:ev}); }
     else if(acao==="editar"){ return editarEventoAgenda(ev); }
@@ -69107,7 +69100,8 @@ async function acaoEventoAgenda(acao, ev){
     else if(acao==="abrir"){ const c = clienteDoEvento(ev); return c ? abrirFicha(c.id) : aviso("Não achei este cliente no CRM pelo nome do evento."); }
     else if(acao==="whats"){ try{ await navigator.clipboard.writeText(msgAgendaWhats(ev.nome, ev.data, ev.inicio, ev.tipo, ev.profissional, ev.modalidade)); }catch(e){} aviso("Mensagem copiada", false); return; }
   }catch(e){ aviso(e.message); }
-  await carregarAgenda(); if(agq.prof!=="paulo") await carregarAgenda("paulo"); montarSidebar(); if(visao==="agendaq") pintarAgenda();
+  await agRecarrega();
+  if(volta) avisoDesfazer("Atendimento cancelado", volta);
 }
 // F1431 · cada advogado abre e fecha a própria agenda; o administrador, as três (decisão do Paulo, 24.12.2026)
 function agDono(){ const r = agq.disp || agq.cache.paulo || {}, admin = r.papel==="admin", meu = r.meu || null;
@@ -69296,27 +69290,30 @@ function abrirVagasAgenda(prof){
   const depois = async () => { delete agq.cache[prof]; await carregarAgenda(prof).catch(()=>{}); if(prof===agq.prof) agq.disp = agq.cache[prof];
     montarSidebar(); if(visao==="agendaq") pintarAgenda(); };
   const rodar = async (acao, dados, msg, volta) => { try{ const x = await agendaApi(acao, dados); fecharCaixa(); await depois();
-      const t = msg(x); if(volta) avisoDesfazer(t, async ()=>{ try{ await agendaApi(volta[0], volta[1](x)); await depois(); aviso("Desfeito", false); }catch(e){ aviso(e.message); } }); else aviso(t, false); }
+      const t = msg(x), passos = volta ? volta(x) : [];   // F1549 · sem nada mudado não há o que desfazer
+      if(passos.length) avisoDesfazer(t, async ()=>{ try{ for(const [a, d] of passos) await agendaApi(a, d); await depois(); aviso("Desfeito", false); }catch(e){ aviso(e.message); } }); else aviso(t, false); }
     catch(e){ aviso(e.message); } };
   document.querySelectorAll("[data-vgprof]").forEach(b=>b.onclick=()=>abrirVagasAgenda(b.dataset.vgprof));
   document.getElementById("vg-abrir").onclick = () => { const p = per(), horarios = (document.getElementById("vg-hs").value.match(/\d{1,2}[:h]\d{2}/g)||[]).map(h=>h.replace("h",":").padStart(5,"0"));
     if(!horarios.length) return aviso("Informe os horários, como 09:00, 09:45");
     rodar("abrirVagas", {...p, tipo:document.getElementById("vg-tipo").value, horarios},
-      x => `${x.criadas} vaga(s) aberta(s)${x.ocupadas?`; ${x.ocupadas} horário(s) já ocupado(s)`:""}${x.bloqueadas?`; ${x.bloqueadas} em dia bloqueado`:""}`,
-      ["fecharVagas", x => ({...p, ids:x.ids})]); };
+      x => `${x.criadas ? `${x.criadas} vaga(s) aberta(s)` : `Nenhuma vaga aberta: confira se ${nomeProf(prof)} atende nesse período`}${x.ocupadas?`; ${x.ocupadas} horário(s) já ocupado(s)`:""}${x.bloqueadas?`; ${x.bloqueadas} em dia bloqueado`:""}`,
+      x => x.criadas ? [["fecharVagas", {...p, ids:x.ids}]] : []); };
   document.getElementById("vg-fechar").onclick = async () => { const p = per();
     if(!await confirmar(`Retirar as vagas livres de ${nomeProf(prof)} de ${dataBR(p.de)} a ${dataBR(p.ate)}? Os atendimentos marcados continuam.`)) return;
-    rodar("fecharVagas", p, x => `${x.fechadas} vaga(s) retirada(s)`, ["abrirVagas", x => ({profissional:prof, vagas:x.vagas})]); };
+    rodar("fecharVagas", p, x => x.fechadas ? `${x.fechadas} vaga(s) retirada(s)` : "Não há vaga livre no período", x => x.fechadas ? [["abrirVagas", {profissional:prof, vagas:x.vagas}]] : []); };
   document.getElementById("vg-bloq").onclick = async () => { const p = {...per(), motivo:document.getElementById("vg-mot").value};
     if(!await confirmar(`Fechar a agenda de ${nomeProf(prof)} de ${dataBR(p.de)} a ${dataBR(p.ate)} (${p.motivo})?`)) return;
     await rodar("bloquearPeriodo", p, x => { if((x.afetados||[]).length) setTimeout(()=>afetadosAgenda(x.afetados, prof), 0);
-        return `${x.bloqueados.length} dia(s) fechado(s)${x.atendimentos?`. Há ${x.atendimentos} atendimento(s) marcado(s) nesses dias`:""}`; },
-      ["desbloquearPeriodo", x => ({profissional:prof, datas:x.bloqueados})]); };
-  document.getElementById("vg-desbloq").onclick = () => rodar("desbloquearPeriodo", per(), () => "Período reaberto");
+        return `${x.bloqueados.length ? `${x.bloqueados.length} dia(s) fechado(s)` : `Nenhum dia fechado: ${nomeProf(prof)} não atende nesse período`}${x.atendimentos?`. Há ${x.atendimentos} atendimento(s) marcado(s) nesses dias`:""}`; },
+      x => x.bloqueados.length ? [["desbloquearPeriodo", {profissional:prof, datas:x.bloqueados}]] : []); };
+  document.getElementById("vg-desbloq").onclick = () => { const p = per(), fec = (aj.folgas||[]).filter(d=>d>=p.de && d<=p.ate);
+    rodar("desbloquearPeriodo", p, () => fec.length ? `${fec.length} dia(s) reaberto(s)` : "Não há dia fechado no período",
+      () => fec.map(d=>["bloquearPeriodo", {profissional:prof, de:d, ate:d, motivo:(aj.motivos||{})[d]||""}])); };
   const rb = document.getElementById("vg-reabrir");
   if(rb) rb.onclick = () => { const d = document.getElementById("vg-reabre").value;
     rodar("reabrir", {profissional:prof, data:d}, () => d ? `Agenda de ${nomeProf(prof)} reaberta a partir de ${dataBR(d)}` : `Agenda de ${nomeProf(prof)} sem data de reabertura`,
-      ["reabrir", x => ({profissional:prof, data:x.antes||""})]); };
+      x => [["reabrir", {profissional:prof, data:x.antes||""}]]); };
 }
 // F1431 · o atendimento marcado no período fechado nunca sai: o advogado escolhe Manter ou Remarcar, um a um
 function afetadosAgenda(lista, prof){
@@ -69522,16 +69519,18 @@ function pintarFluxo(){
     const lista = ((dispP||agq.disp||{}).profissionais) || [];
     const dias = (dispP&&dispP.dias||[]).filter(d=>!d.bloqueado);
     // dia sem vaga (hoje depois do expediente, ou lotado) não serve de ponto de
+    // F1549 · a remarcação conserva o tipo: a vaga do outro tipo era recusada como "acabou de ser preenchida"
+    const livresAqui = d => livresDoDia(d, f.tipo).filter(s=>!f.remarcar || !s.vaga || s.tipoFixo===false || s.tipo===f.remarcar.tipo);
     // partida: o fluxo abre no primeiro dia que tem horário livre
-    if(!f.livre && dias.length && (!f.data || !dias.some(d=>d.data===f.data && livresDoDia(d, f.tipo).length)))
-      f.data = (dias.find(d=>livresDoDia(d, f.tipo).length)||dias[0]||{}).data;
+    if(!f.livre && dias.length && (!f.data || !dias.some(d=>d.data===f.data && livresAqui(d).length)))
+      f.data = (dias.find(d=>livresAqui(d).length)||dias[0]||{}).data;
     const dia = dias.find(d=>d.data===f.data);
-    const livres = dia ? livresDoDia(dia, f.tipo) : [], soVagas = livres.some(s=>s.vaga);
+    const livres = dia ? livresAqui(dia) : [], soVagas = livres.some(s=>s.vaga);
     const grupo = (tit, l) => l.length ? `<h4>${tit}</h4><div class="aq-horarios">${l.map(s=>`<button class="${s.inicio===f.inicio&&(!s.vaga||s.eventoId===f.eventoId)?"on":""}${f.sugerir&&s.inicio===f.sugerir.depoisDe?" sugerido":""}" data-aqhora="${s.inicio}"${s.vaga?` data-aqvev="${esc(s.eventoId)}"${s.tipoFixo===false?"":` data-aqtipo="${s.tipo}"`}`:""}>${s.inicio}${s.vaga?` <small>${rotVaga(s)}</small>`:""}</button>`).join("")}</div>` : "";
     corpo = `<h3>${f.remarcar?"Novo horário para "+esc(f.nome):"Escolha o horário"} <span class="aq-tipo">${f.tipo} · ${f.tipo==="001"?45:30} minutos</span></h3>
       <div class="aq-profsel" role="group" aria-label="Com quem">${lista.map(x=>`<button class="${f.prof===x.id?"on":""}" data-aqfprof="${x.id}" ${f.remarcar?"disabled":""}><i class="aq-bola p-${x.id}"></i>${esc(x.nome)}</button>`).join("")}</div>
       ${!dispP?`<p class="meio-sub">carregando a agenda de ${esc(nomeProf(f.prof))}…</p>`:""}
-      <div class="aq-diasel">${dias.map(d=>`<button class="${d.data===f.data?"on":""}" data-aqdata="${d.data}" ${livresDoDia(d, f.tipo).length?"":"disabled"}>${siglaData(d.data)}<small>${(n=>`${n} livre${n===1?"":"s"}`)(livresDoDia(d, f.tipo).length)}</small></button>`).join("")}</div>
+      <div class="aq-diasel">${dias.map(d=>`<button class="${d.data===f.data?"on":""}" data-aqdata="${d.data}" ${livresAqui(d).length?"":"disabled"}>${siglaData(d.data)}<small>${(n=>`${n} livre${n===1?"":"s"}`)(livresAqui(d).length)}</small></button>`).join("")}</div>
       ${soVagas ? grupo("Vagas livres no Google Agenda", livres) : grupo("Horários recomendados", livres.filter(s=>s.encaixado && !s.reserva))}
       ${soVagas ? "" : grupo("Outros horários", livres.filter(s=>!s.encaixado && !s.reserva))}
       ${grupo("Encaixe urgente", livres.filter(s=>s.reserva))}
@@ -69633,7 +69632,7 @@ function ligarFluxo(){
   on("aq-segunda", ()=>{ const e=f.feito; fecharCaixa(); abrirFluxoAgenda({data:e.data, prof:f.prof, sugerir:{depoisDe:e.fim}}); });
 }
 async function gravarFluxo(){
-  const f = fluxo, bt = document.getElementById(f.remarcar?"aq-seg5":"aq-gravar");
+  const f = fluxo, bt = document.getElementById(f.remarcar?"aq-seg5":"aq-gravar"); let volta = null;
   if(bt){ bt.disabled = true; bt.textContent = "Gravando…"; }
   try{
     let r;
@@ -69660,6 +69659,7 @@ async function gravarFluxo(){
       if(o.length) o[o.length-1] = {...o[o.length-1], resposta:"aceitou", resp_em:new Date().toISOString()};
       await mudarEspera(f.espera, {estado:"agendado", ofertas:o}).catch(()=>{}); }
     const c = f.cli || f.preCli || clienteDoEvento(ev);
+    if(f.remarcar) volta = desfazAtendimento(f.remarcar, ev.id, c, c && (c.campos||{}).agenda_quarta);
     if(c) await registrarAgendaNoCliente(c, `Atendimento ${(ev.modalidade||f.mod)==="remoto"?"por vídeo":"presencial"} com ${nomeProf(f.prof)} ${f.remarcar?"remarcado para":"agendado para"} ${dataBR(ev.data)} às ${hmTxt(ev.inicio)} (${f.tipo}), por ${(eu.nome||"").split(" ")[0]}.`,
       {eventId:ev.id, data:ev.data, inicio:ev.inicio, tipo:f.tipo, profissional:f.prof});
     if(agq.prof===f.prof) agq.sel = ev.data;
@@ -69673,6 +69673,7 @@ async function gravarFluxo(){
   pintarFluxo();
   await carregarAgenda(f.prof); if(f.prof!==agq.prof) await carregarAgenda(); if(f.prof!=="paulo") await carregarAgenda("paulo");
   montarSidebar(); if(visao==="agendaq") pintarAgenda();
+  if(volta) avisoDesfazer("Atendimento remarcado", volta);
   juntarCompleta(); if(zag.desde) zagBuscar(zag.desde); else pintarAgendaZap();
 }
 
@@ -71357,6 +71358,7 @@ HIST_REVERTER["caso:fundir"] = async h => {
   const reg = (h.depois||{}).reg; if(!reg) throw new Error("sem registro");
   await desfazerFusao(reg); await carregar(); montarSidebar(); if(typeof repintarFicha==="function") repintarFicha();
 };
+HIST_REVERTER["cliente:fundir"] = async h => { const reg = (h.depois||{}).reg; if(!reg) throw new Error("sem registro"); await desfazerJuncao(reg); if(typeof repintarFicha==="function" && clienteAberto) repintarFicha(); };
 // exclusões (F1022) entram no histórico e se revertem por ele
 HIST_REVERTER["caso:excluir"] = async h => { await gravarExcluidoCaso(h.registro_id, null); await recarregarExclusao(); };
 HIST_REVERTER["cliente:excluir"] = async h => { const c = D.cliPorId.get(h.registro_id) || ((D.excluidos||{}).clientes||[]).find(x=>x.id===h.registro_id); if(c) await gravarExcluidoCli(c, null); await recarregarExclusao(); };
@@ -71746,7 +71748,9 @@ function gsBuscar(txt){
 // ── caso: levar a outro cliente ────────────────────────────────────────
 async function gsGravarClienteDoCaso(casoId, cliId){
   await api(`/rest/v1/casos?id=eq.${casoId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({cliente_id:cliId})});
-  await api(`/rest/v1/anexos?caso_id=eq.${casoId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({cliente_id:cliId})}).catch(()=>{});
+  // F1549 · vai junto tudo o que é do caso e guarda também o cliente: honorário, tarefa, plano, pedido de PPP e análise
+  for(const t of ["anexos","pagamentos","tarefas","qualidade_planos","ppp_pedidos","analises_ia"])
+    await api(`/rest/v1/${t}?caso_id=eq.${casoId}&cliente_id=not.is.null`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({cliente_id:cliId})}).catch(()=>{});
 }
 function levarCaso(casoId){
   const k = D.casoPorId.get(casoId); if(!k || !podeEstrutural()) return;
@@ -71759,8 +71763,8 @@ async function levarCasoOk(cliId){
   const de = k.cliente_id;
   try{ await gsGravarClienteDoCaso(k.id, cliId); }catch(e){ return aviso("Não foi possível levar o caso. Tente de novo."); }
   await histRegistrar("caso", k.id, "mover", {cliente_id:de}, {cliente_id:cliId}, "cliente");
-  fecharCaixa(); await carregar(); montarSidebar(); abrirFicha(cliId);
-  avisoDesfazer(`Caso levado a ${c.nome}.`, async()=>{ await gsGravarClienteDoCaso(k.id, de); await carregar(); montarSidebar(); abrirFicha(de); });
+  fecharCaixa(); await carregar(); montarSidebar(); casoSel = k.id; await abrirFicha(cliId, k.id);
+  avisoDesfazer(`Caso levado a ${c.nome}.`, async()=>{ await gsGravarClienteDoCaso(k.id, de); await carregar(); montarSidebar(); abrirFicha(de, k.id); });
 }
 HIST_REVERTER["caso:mover"] = async h => { await gsGravarClienteDoCaso(h.registro_id, h.antes.cliente_id); await carregar(); montarSidebar(); };
 
@@ -71776,8 +71780,6 @@ async function juntarCadastroOk(destId){
   if(!await confirmar(`Juntar ${c.nome} em ${d.nome}?\n\nPassam ${n} caso(s), as anotações, os telefones e as conversas. O cadastro de ${c.nome} sai da pesquisa.`)) return;
   fecharCaixa();
   if(!await juntarFichas(c.id, d.id)) return;
-  await histRegistrar("cliente", d.id, "fundir", {cliente_id:c.id, nome:c.nome}, {cliente_id:d.id}, "cadastro");
-  await histRegistrar("cliente", c.id, "fundir", {cliente_id:c.id}, {cliente_id:d.id, nome:d.nome}, "cadastro");
   montarSidebar(); abrirFicha(d.id);
 }
 
@@ -71855,7 +71857,7 @@ async function dividirCasoOk(id){
   const ids = [...sel, ...(D._andsFicha||[]).filter(a=>sel.includes(a.responde_a)).map(a=>a.id)];
   let novo;
   try{ [novo] = await api(`/rest/v1/casos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({cliente_id:k.cliente_id, titulo, fase:k.fase, beneficio:k.beneficio||null, especie:k.especie||null, area:k.area||null})}) || [];
+      body:JSON.stringify({cliente_id:k.cliente_id, titulo, fase:k.fase, beneficio:k.beneficio||null, especie:k.especie||null, area:areaDe(k)})}) || [];
     if(!novo) throw new Error("sem caso");
     for(const cid of (D.atrDoCaso.get(k.id)||[])) await api(`/rest/v1/atribuicoes`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({caso_id:novo.id, colaborador_id:cid})}).catch(()=>{});
@@ -71863,7 +71865,7 @@ async function dividirCasoOk(id){
   catch(e){ return aviso("Não foi possível dividir. Tente de novo."); }
   const antes = {novo:novo.id, ids};
   await histRegistrar("caso", k.id, "dividir", antes, {caso_id:novo.id}, titulo);
-  fecharCaixa(); await carregar(); montarSidebar(); casoSel = novo.id; await abrirFicha(k.cliente_id);
+  fecharCaixa(); await carregar(); montarSidebar(); casoSel = novo.id; await abrirFicha(k.cliente_id, novo.id);
   avisoDesfazer("Caso dividido.", ()=>HIST_REVERTER["caso:dividir"]({registro_id:k.id, antes}));
 }
 HIST_REVERTER["caso:dividir"] = async h => {
@@ -71951,7 +71953,9 @@ async function gravarModeloMsg(id){
   catch(e){ return aviso("Não foi possível guardar o modelo"); }
   Object.assign(m, novo);
   await histRegistrar("config", "modelos", "editar", antes, {id, ...novo}, novo.titulo);
-  aviso("Modelo guardado", false);
+  avisoDesfazer("Modelo guardado", async ()=>{ const {id:_, ...v} = antes;
+    await api(`/rest/v1/modelos_mensagem?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(v)}); Object.assign(m, v);
+    await histRegistrar("config", "modelos", "editar", {id, ...novo}, antes, m.titulo); if(visao==="config") renderConfig(); });
 }
 async function excluirModeloMsg(id){
   const m = (D.modelos||[]).find(x=>x.id===id); if(!m) return;
@@ -71991,9 +71995,8 @@ async function gravarExpediente(k){
   const antes = cfgApp("expedientes") || "{}";
   let o = {}; try{ o = JSON.parse(antes)||{}; }catch(e){}
   o[k] = [ini, fim];
-  try{ await guardarCfgApp("expedientes", JSON.stringify(o)); }catch(e){ return aviso("Não foi possível guardar"); }
+  if(!await cfgGrava(v=>guardarCfgApp("expedientes", v), JSON.stringify(o), cfgApp("expedientes") ?? null, "Expediente guardado", true)) return;
   await histRegistrar("config", "expedientes", "editar", {valor:antes}, {valor:JSON.stringify(o)}, k);
-  aviso("Expediente guardado", false);
 }
 HIST_REVERTER["config:editar"] = async h => {
   if(h.registro_id==="expedientes"){ await guardarCfgApp("expedientes", (h.antes||{}).valor||"{}"); }
@@ -73209,7 +73212,7 @@ async function anReagendar(casoId, id, d){
 // F1392 · sem linha própria no banco (a do To Do e o prazo fatal anotado), quem faz é o atribuído do caso
 async function anAtribuir(k, t, id){
   if(!_TQ.has(k.id)) await tqCarregar(k);
-  if((t.r.ids||[]).length){ if(!await tqAtribuir(t.r, id)) return; }
+  if((t.r.ids||[]).length){ if(!await tqAtribuir(t.r, id, async ()=>{ await tqCarregar(k); anRepintar(k); })) return; }
   else {
     const antes = D.atrDoCaso.get(k.id)||[], sai = antes.includes(id), nome = anPes(id).nome;
     if(sai && antes.length===1) return aviso("A tarefa precisa de ao menos uma pessoa: marque antes quem entra");
@@ -73530,8 +73533,7 @@ function renderSemTodo(){
 // Fundir: o fundirCasos confere e abre a ficha do destino; o Desfazer devolve o caso com o histórico que a fusão levou
 async function semTodoFundir(aId, dId){
   if(!podeEstrutural()) return aviso("Fundir casos é do administrador e do gestor");
-  const reg = await fundirCasos(aId, dId);
-  if(reg) avisoDesfazer("Caso fundido", async ()=>{ await desfazerFusao(reg); await carregar(); montarSidebar(); render(); return true; });
+  await fundirCasos(aId, dId);
 }
 // Encerrar: o pré-caso arquiva com o motivo "Virou caso"; o caso abre a janela do resultado (o Reabrir é a volta)
 async function semTodoEncerrar(id){
@@ -73900,7 +73902,8 @@ function pppCartaoCaso(k){
   const linha = x => { const fim = x.desfecho && PPP_FIM[x.desfecho];
     return `<li><b>${esc(nome(x.empresa_id))}</b>: ${x.enviado_em ? `Enviado em ${fmtBarra(x.enviado_em)} (${esc(PPP_TIPO[x.forma]||"")})` : "Rascunho"}${x.situacao!=="enviado" && x.situacao!=="rascunho" ? ` · ${PPP_PED[x.situacao]||x.situacao}` : ""}${["enviado","recebido"].includes(x.situacao) && x.cobrar_em ? ` · resposta até ${fmtBarra(x.cobrar_em)}` : ""}
       ${fim ? `<br><span class="meio-sub">${esc(fim[0])}: ${esc(fim[1])}</span>` : `<br>${["recebido","respondido","recusado","sem_resposta"].filter(s=>s!==x.situacao).map(s=>`<button type="button" class="btn-mini" onclick="pppSituacao('${x.id}','${s}','${k.id}')">${PPP_PED[s]}</button>`).join(" ")}
-        ${x.situacao!=="enviado" ? `<select aria-label="Desfecho do pedido" onchange="pppSituacao('${x.id}','','${k.id}',this.value)"><option value="">Desfecho</option>${Object.entries(PPP_FIM).map(([v,[r]])=>`<option value="${v}">${r}</option>`).join("")}</select>` : ""}`}</li>`; };
+        ${x.situacao!=="enviado" ? `<select aria-label="Desfecho do pedido" onchange="pppSituacao('${x.id}','','${k.id}',this.value)"><option value="">Desfecho</option>${Object.entries(PPP_FIM).map(([v,[r]])=>`<option value="${v}">${r}</option>`).join("")}</select>` : ""}`}
+      <button type="button" class="btn-mini" onclick="excluirPedidoPpp('${x.id}','${k.id}')" title="Excluir o pedido registrado por engano">Excluir</button></li>`; };
   const vicio = !ps.length && especial && pppConferir(c).length;
   return `<section class="db pcf pcf-ppp" aria-label="Retificação do PPP"><div class="db-cab"><h3>Retificação do PPP</h3><button type="button" class="btn-mini" onclick="pppAbrir('${k.cliente_id}','${k.id}')" title="Pedir retificação do PPP e entrega do LTCAT">Pedir</button></div>
     ${ps.length || vicio ? `<ul class="ppp-canais ppp-caso">${ps.map(linha).join("")}${vicio ? `<li class="ruim">PPP com vício e sem pedido de retificação registrado: peça a retificação antes da ação de tempo especial.</li>` : ""}</ul>` : `<p class="meio-sub">Nenhum pedido registrado.</p>`}</section>`;
@@ -74034,11 +74037,271 @@ async function insEditar(id){
   const c = v.excluir ? {excluido_em:new Date().toISOString()} : {nome:v.nome, local:v.local||null, quantidade:v.quantidade||null, responsavel_id:v.responsavel_id||null};
   try{
     await api(`/rest/v1/insumos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(c)});
-    Object.assign(i, c);
-    if(v.excluir) avisoDesfazer(`${i.nome} excluído`, async ()=>{ await api(`/rest/v1/insumos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluido_em:null})}); i.excluido_em = null; montarSidebar(); render(); });
+    const antes = Object.fromEntries(Object.keys(c).map(k=>[k, i[k]??null])); Object.assign(i, c);
+    avisoDesfazer(v.excluir ? `${i.nome} excluído` : `${i.nome} alterado`, async ()=>{ await api(`/rest/v1/insumos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(antes)}); Object.assign(i, antes); montarSidebar(); render(); });
   }catch(e){ aviso("Não gravou: tente de novo"); }
   montarSidebar(); renderInsumos(false);
 }
+// F1549 · EDITAR, EXCLUIR E DESFAZER NO QUE NÃO TINHA (auditoria de 29.12.2026): rotina, frase pronta, modelo de documento,
+// parente e vínculo, observação do cliente, lembrete, aposentadoria provável, análise de direito, listas de espera e de
+// 2027, prospecto, etiqueta do WhatsApp e pedido do PPP. Toda alteração abre a mesma janela e deixa o Desfazer.
+const edCampo = (rot, nome, valor, attrs="") => `<label class="adr-campo"><span>${rot}</span><input data-pcm="${nome}" value="${esc(valor==null?"":String(valor))}" ${attrs}></label>`;
+const edEscolha = (rot, nome, ops, atual) => `<label class="adr-campo"><span>${rot}</span><select data-pcm="${nome}">${ops.map(([v, r])=>`<option value="${esc(String(v))}"${String(v)===String(atual==null?"":atual) ? " selected" : ""}>${esc(r)}</option>`).join("")}</select></label>`;
+const edQuem = (atual, vazio) => [...(vazio ? [["", vazio]] : []), ...equipeAtiva().map(c=>[c.id, c.nome])];
+// grava só o que mudou e deixa o Desfazer; devolve se gravou
+async function edGravar(tab, l, novo, msg, depois){
+  const muda = Object.fromEntries(Object.entries(novo).filter(([k, v])=>JSON.stringify(v ?? null)!==JSON.stringify(l[k] ?? null)));
+  if(!Object.keys(muda).length) return false;
+  const antes = Object.fromEntries(Object.keys(muda).map(k=>[k, l[k] ?? null]));
+  const grava = async v => { await api(`/rest/v1/${tab}?id=eq.${l.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(v)}); Object.assign(l, v); await depois(); };
+  try{ await grava(muda); }catch(e){ aviso("Não gravou: tente de novo"); return false; }
+  avisoDesfazer(msg, ()=>grava(antes));
+  return true;
+}
+// o mesmo no caso: patchCaso confere se outra pessoa mexeu, o Histórico registra a ida e a volta
+async function casoGravar(k, muda, msg){
+  const antes = Object.fromEntries(Object.keys(muda).map(c=>[c, k[c] ?? null]));
+  const grava = async v => { await patchCaso(k.id, v); histCaso(k, v); Object.assign(k, v); montarSidebar(); if(clienteAberto) repintarFicha(); else render(); };
+  try{ await grava(muda); }catch(e){ aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); return false; }
+  avisoDesfazer(msg, ()=>grava(antes));
+  return true;
+}
+async function passarCasoA(casoId, para){
+  const k = D.casoPorId.get(casoId), de = (D.atrDoCaso.get(casoId)||[])[0]||null; if(!k || para===de) return;
+  const volta = await passarComDesfazer(k, para, de).catch(()=>null); if(!volta) return aviso("Não gravou: tente de novo");
+  edRepinta(); avisoDesfazer(`Atribuído a ${D.colPorId.get(para).nome.split(" ")[0]}`, async()=>{ await volta(); edRepinta(); });
+}
+// muda o caso com a anotação que registra o ato; devolve a volta, que repõe os campos e retira a anotação
+async function casoComRegistro(k, muda, texto){
+  const antes = Object.fromEntries(Object.keys(muda).map(c=>[c, k[c] ?? null]));
+  const grava = async v => { await patchCaso(k.id, v); histCaso(k, v); Object.assign(k, v); };
+  await grava(muda);
+  const [reg] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto})}).catch(()=>[]) || [];
+  return async()=>{ await grava(antes);
+    if(reg) await api(`/rest/v1/andamentos?id=eq.${reg.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluir:true})});
+    fecharJanela(); montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render(); };
+}
+// apaga a linha e a devolve inteira, com o mesmo id, no Desfazer
+async function edApagar(tab, l, msg, tira, poe, depois){
+  try{ await api(`/rest/v1/${tab}?id=eq.${l.id}`,{method:"DELETE",headers:{Prefer:"return=minimal"}}); }catch(e){ return aviso("Não foi possível excluir: tente de novo"); }
+  tira(); await depois();
+  avisoDesfazer(msg, async ()=>{
+    await api(`/rest/v1/${tab}`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(Object.fromEntries(Object.entries(l).filter(([k])=>!k.startsWith("_"))))});
+    poe(); await depois(); });
+}
+const edRepinta = () => { montarSidebar(); if(clienteAberto) repintarFicha(); else render(); };
+
+// ── rotina do escritório
+const ROT_QUANDO = [["dia","todo dia"],["uteis","todo dia útil"],["1","toda segunda-feira"],["2","toda terça-feira"],["3","toda quarta-feira"],["4","toda quinta-feira"],["5","toda sexta-feira"],["mes","uma vez por mês"]];
+const rotinaQuando = (q, dia) => ({dias_semana: q==="dia"||q==="mes" ? [] : q==="uteis" ? [1,2,3,4,5] : [+q], dia_mes: q==="mes" ? Math.min(31, Math.max(1, +dia||1)) : null});
+async function editarRotina(id){
+  const r = (D.rotinas||[]).find(x=>x.id===id); if(!r) return;
+  const ds = r.dias_semana||[], atual = r.dia_mes ? "mes" : !ds.length ? "dia" : ds.length===1 ? String(ds[0]) : "uteis";
+  const v = await pedirPc("Editar a rotina", edCampo("O que precisa ser feito","titulo",r.titulo,"required") + edCampo("Observação","detalhe",r.detalhe)
+    + edEscolha("Quem faz","resp",edQuem(r.responsavel_id,"todos"),r.responsavel_id) + edEscolha("Quando","quando",ROT_QUANDO,atual)
+    + edCampo("Dia do mês, se for mensal","dia",r.dia_mes||5,'type="number" min="1" max="31"'), "Gravar");
+  if(!v) return;
+  // a combinação de dias que a lista não representa (segunda e quarta, por exemplo) só muda quando a pessoa troca o Quando
+  await edGravar("rotinas", r, {titulo:v.titulo, detalhe:v.detalhe||null, responsavel_id:v.resp||null, ...(v.quando===atual && atual!=="mes" ? {} : rotinaQuando(v.quando, v.dia))}, "Rotina alterada", edRepinta);
+}
+async function apagarRotina(id){
+  const r = (D.rotinas||[]).find(x=>x.id===id); if(!r) return;
+  const muda = async ativo => { await api(`/rest/v1/rotinas?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({ativo})});
+    r.ativo = ativo; D.rotinas = D.rotinas.filter(x=>x.id!==id); if(ativo) D.rotinas.push(r); edRepinta(); };
+  try{ await muda(false); }catch(e){ return aviso("Não foi possível excluir: tente de novo"); }
+  avisoDesfazer("Rotina excluída", ()=>muda(true));
+}
+
+// ── frase pronta e modelo de documento
+async function editarFrase(id, casoId){
+  const f = (D.frases||[]).find(x=>x.id===id); if(!f) return;
+  const v = await pedirPc("Editar a frase pronta", `<label class="adr-campo"><span>Frase</span><textarea data-pcm="texto" rows="3" required>${esc(f.texto)}</textarea></label>`, "Gravar");
+  if(!v) return;
+  await edGravar("frases_prontas", f, {texto:v.texto}, "Frase alterada", ()=>{ D.frases.sort((a,b)=>a.texto<b.texto?-1:1); if(document.getElementById("lbm-texto")) lbRender(casoId); });
+}
+async function excluirModeloDoc(id){
+  const m = (D.docModelos||[]).find(x=>x.id===id); if(!m) return;
+  await edApagar("modelos_documento", m, `Modelo "${m.titulo}" excluído`, ()=>{ D.docModelos = D.docModelos.filter(x=>x!==m); }, ()=>{ D.docModelos.push(m); }, ()=>{ montarSidebar(); if(visao==="docmodelos") renderModelosDoc(); });
+}
+
+// ── parente anotado, vínculo com outro cliente e observação: moram em clientes.campos (os dois anotados) e em vinculos
+async function gravarListaCampos(c, chave, lista){
+  const antes = c.campos, campos = {...(c.campos||{}), [chave]:lista};
+  c.campos = campos;
+  try{ await api(`/rest/v1/clientes?id=eq.${c.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos})}); }
+  catch(e){ c.campos = antes; throw e; }
+  repintarFicha();
+}
+async function mudarListaCampos(cliId, chave, i, novo, msg){   // novo nulo exclui
+  const c = D.cliPorId.get(cliId), ls = ((c&&c.campos)||{})[chave]||[], era = ls[i]; if(!era) return false;
+  const troca = ls.slice(); novo ? troca.splice(i, 1, novo) : troca.splice(i, 1);
+  try{ await gravarListaCampos(c, chave, troca); }catch(e){ aviso("Não gravou: tente de novo"); return false; }
+  avisoDesfazer(msg, async ()=>{ const at = (((c.campos||{})[chave])||[]).slice(), n = novo ? at.indexOf(novo) : -1;
+    novo ? at.splice(n<0 ? i : n, 1, era) : at.splice(Math.min(i, at.length), 0, era);
+    await gravarListaCampos(c, chave, at); if(era.importante_por){ await estrelaSincronizar(cliId); montarSidebar(); } });
+  if(era.importante_por){ await estrelaSincronizar(cliId); montarSidebar(); }
+  return true;
+}
+async function editarParente(cliId, i){
+  const p = parentesDe(D.cliPorId.get(cliId)||{})[i]; if(!p) return;
+  const v = await pedirPc("Editar parente ou amigo", edCampo("Nome","nome",p.nome,"required") + edCampo("Relação","relacao",p.relacao) + edCampo("Telefone","telefone",p.telefone,'type="tel"'), "Gravar");
+  if(v) await mudarListaCampos(cliId, "parentes", i, {...p, nome:v.nome, relacao:v.relacao||null, telefone:v.telefone||null}, "Parente alterado");
+}
+const tirarParente = (cliId, i) => mudarListaCampos(cliId, "parentes", i, null, "Parente excluído");
+async function editarRegistroAvulso(cliId, i){
+  const r = ((((D.cliPorId.get(cliId)||{}).campos)||{}).registros||[])[i]; if(!r) return;
+  if(r.quem!==eu.id) return aviso("Só quem registrou edita");
+  const v = await pedirPc("Editar a observação", `<label class="adr-campo"><span>Observação</span><textarea data-pcm="texto" rows="5" required>${esc(r.texto||"")}</textarea></label>`, "Gravar");
+  if(v && v.texto!==r.texto) await mudarListaCampos(cliId, "registros", i, {...r, texto:v.texto, editado_em:new Date().toISOString()}, "Observação alterada");
+}
+async function apagarRegistroAvulso(cliId, i){
+  const r = ((((D.cliPorId.get(cliId)||{}).campos)||{}).registros||[])[i]; if(!r) return;
+  if(r.quem!==eu.id) return aviso("Só quem registrou apaga");
+  await mudarListaCampos(cliId, "registros", i, null, "Observação excluída");
+}
+const vincDaFicha = id => ((D._ficha||{}).vincs||[]).find(v=>v.id===id);
+async function editarVinculo(id){
+  const v0 = vincDaFicha(id); if(!v0) return;
+  const v = await pedirPc("Editar a relação", edCampo("Relação","relacao",v0.relacao,'placeholder="esposa, filho, indicou"'), "Gravar");
+  if(v) await edGravar("vinculos", v0, {relacao:v.relacao||null}, "Relação alterada", repintarFicha);
+}
+async function removerVinculo(id){
+  const v = vincDaFicha(id); if(!v) return;
+  await edApagar("vinculos", v, "Vínculo excluído", ()=>{ D._ficha.vincs = D._ficha.vincs.filter(x=>x.id!==id); }, ()=>{ D._ficha.vincs.push(v); }, repintarFicha);
+}
+
+// ── lembrete da ficha
+// a janela Aposentadorias futuras reabre depois do formulário, que ocupa o lugar dela (F1549)
+const voltaApos = () => { const a = document.querySelector("#modal .apos-modal"), i = a && a.dataset.cli; return () => i && verAposFuturas(i); };
+async function editarLembrete(id){
+  const l = (D.lembretes||[]).find(x=>x.id===id); if(!l) return;
+  const d = l.detalhes||{}, gps = l.tipo==="contribuicao", volta = voltaApos();
+  const v = await pedirPc("Editar o lembrete", edCampo("Título","titulo",l.titulo,"required")
+    + edEscolha("Repetição","int",[["","aviso único"],["1","todo mês"],["2","a cada 2 meses"],["3","a cada 3 meses"],["6","a cada 6 meses"],["12","uma vez por ano"]],l.intervalo_meses)
+    + edEscolha("Responsável","resp",edQuem(l.responsavel_id,"sem responsável"),l.responsavel_id)
+    + (gps ? edEscolha("Categoria da GPS","codigo",[["","sem categoria"],...GPS_CATEGORIAS],d.codigo) + edCampo("Valor em R$","valor",d.valor,'type="number" step="0.01" min="0"') + edCampo("Dia do vencimento","dia",d.dia||15,'type="number" min="1" max="28"') : ""), "Gravar");
+  volta(); if(!v) return;
+  await edGravar("lembretes", l, {titulo:v.titulo, intervalo_meses:v.int ? +v.int : null, responsavel_id:v.resp||null,
+    ...(gps ? {detalhes:{...d, codigo:v.codigo||null, valor:v.valor||null, dia:v.dia||null}} : {})}, "Lembrete alterado", edRepinta);
+}
+async function desligarLembrete(id){
+  const l = (D.lembretes||[]).find(x=>x.id===id); if(!l) return;
+  await edGravar("lembretes", l, {ativo:false}, `Lembrete "${l.titulo}" desligado. O histórico de avisos fica guardado.`, edRepinta);
+}
+
+// ── aposentadoria provável e análise de direito
+async function editarApos(id){
+  const a = (D.apos||[]).find(x=>x.id===id), volta = voltaApos(); if(!a) return;
+  const v = await pedirPc("Editar a aposentadoria", edCampo("Data do direito","data",a.data,'type="date" required') + edCampo("Espécie","especie",a.especie,"required"), "Gravar");
+  volta(); if(v) await edGravar("aposentadorias", a, {data:v.data, especie:v.especie}, "Aposentadoria alterada", edRepinta);
+}
+async function apagarApos(id){
+  const a = (D.apos||[]).find(x=>x.id===id); if(!a) return;
+  await edApagar("aposentadorias", a, "Data da aposentadoria excluída", ()=>{ D.apos = D.apos.filter(x=>x!==a); }, ()=>{ D.apos.push(a); }, edRepinta);
+}
+async function editarAnalise(id){
+  const a = (D.analises||[]).find(x=>x.id===id); if(!a) return;
+  const v = await pedirPc("Editar a análise", edCampo("Data da análise","data",a.data_analise,'type="date" required') + `<label class="adr-campo"><span>Texto</span><textarea data-pcm="contexto" rows="6">${esc(a.contexto||"")}</textarea></label>`, "Gravar");
+  if(v) await edGravar("analises_direito", a, {data_analise:v.data, contexto:v.contexto||null}, "Análise alterada", edRepinta);
+}
+async function apagarAnalise(id){
+  const a = (D.analises||[]).find(x=>x.id===id); if(!a) return;
+  const refaz = lista => { D.analises = lista; const as = lista.filter(x=>x.cliente_id===a.cliente_id); as.length ? D.analisesPorCliente.set(a.cliente_id, as) : D.analisesPorCliente.delete(a.cliente_id); };
+  await edApagar("analises_direito", a, "Análise excluída. Os comentários já gravados nos casos ficam.", ()=>{ refaz(D.analises.filter(x=>x.id!==id)); _analisesGravadas.delete(id); }, ()=>refaz([a, ...D.analises]), edRepinta);
+}
+
+// ── lista de espera e Atendimento 2027
+const repintaListas = async t => { await (t==="agenda_espera" ? carregarEspera(true) : carregar2027()); if(visao==="agendaq") pintarAgenda(); };
+async function editarNaLista(tab, id){
+  const esp = tab==="agenda_espera", e = ((esp ? agq.espera : agq.l2027)||[]).find(x=>x.id===id); if(!e) return;
+  const tem = (l, x) => !(l||[]).length || l.includes(x);   // sem preferência gravada, todas vêm marcadas
+  const pares = [["manha","manhã"],["tarde","tarde"]], marca = (nome, v, on, rot) => `<label class="aq-ck"><input type="checkbox" data-pcm="${nome}" value="${v}"${on?" checked":""}> ${rot}</label>`;
+  const v = await pedirPc(`Editar ${e.nome}`, edCampo("Nome","nome",e.nome,"required") + edCampo("Telefone com DDD","tel",fmtTelBR(e.telefone||""),'inputmode="tel" oninput="mascararTel(this)"')
+    + (esp ? `<div class="aq-semana">${PROFS_AGENDA.map(p=>marca("profs", p, tem(e.profs, p), esc(nomeProf(p)))).join("")}</div>
+      <div class="aq-semana">${[1,2,3,4,5].map(n=>marca("dias", n, tem(e.dias, n), DIA_EXTENSO[n].replace("-feira",""))).join("")}</div>
+      <div class="aq-semana">${pares.map(([p, r])=>marca("periodos", p, tem(e.periodos, p), r)).join("")}</div>` + edCampo("Até","ate",e.ate,'type="date"') : "")
+    + edCampo("Observação","obs",e.obs), "Gravar");
+  if(!v) return;
+  const tel = v.tel.replace(/\D/g,""); if(tel.length<10 && (tel || e.telefone)) return aviso("Informe o telefone com o DDD.");
+  if(esp && !(v.profs && v.dias && v.periodos)) return aviso("Escolha ao menos um profissional, um dia e um período.");
+  await edGravar(tab, e, {nome:v.nome, telefone:tel||null, obs:v.obs||null, ...(esp ? {profs:v.profs.split(","), dias:v.dias.split(",").map(Number), periodos:v.periodos.split(","), ate:v.ate||null} : {})}, `${v.nome}: dados alterados`, ()=>repintaListas(tab));
+}
+async function retirarEspera(id){
+  const e = (agq.espera||[]).find(x=>x.id===id);
+  if(e) await edGravar("agenda_espera", e, {estado:"retirado"}, `${e.nome} saiu da lista de espera`, ()=>repintaListas("agenda_espera"));
+}
+async function mudar2027(id, estado){
+  const e = (agq.l2027||[]).find(x=>x.id===id);
+  if(e) await edGravar("agenda_2027", e, {estado}, estado==="retirado" ? `${e.nome} saiu da lista Atendimento 2027` : `${e.nome}: ${EST2027[estado]}`, ()=>repintaListas("agenda_2027"));
+}
+
+// ── prospecto, etiqueta do WhatsApp, regras das Configurações e sugestões recebidas
+async function excluirLead(id){
+  const l = D.leads.find(x=>x.id===id); if(!l) return;
+  await edApagar("leads", l, "Prospecto excluído", ()=>{ D.leads = D.leads.filter(x=>x!==l); }, ()=>{ D.leads.unshift(l); }, ()=>{ if(visao==="vendas") renderVendas(); });
+}
+async function editarEtiqueta(id){   // sem id cria
+  const e = id ? zapAux.etiquetas.find(x=>x.id===id) : null;
+  const v = await pedirPc(e ? "Editar a etiqueta" : "Nova etiqueta", edCampo("Texto","texto",e&&e.texto,'required maxlength="24"') + edCampo("Cor","cor",(e&&e.cor)||"#cfe3d6",'type="color"')
+    + (e ? `<label class="adr-campo ins-ex"><input type="checkbox" data-pcm="excluir" value="1"> <span>Excluir a etiqueta de todas as conversas</span></label>` : ""), "Gravar");
+  if(v){
+    const pinta = ()=>{ pintarConversaGuardando(); pintarListaZap(); };
+    if(e && v.excluir){
+      const convs = [...zapAux.convEtq].filter(([, ls])=>ls.includes(id)).map(([c])=>c);
+      try{ await api(`/rest/v1/zap_conversa_etiquetas?etiqueta_id=eq.${id}`,{method:"DELETE",headers:{Prefer:"return=minimal"}}); }catch(x){ return aviso("Não foi possível excluir: tente de novo"); }
+      await edApagar("zap_etiquetas", e, "Etiqueta excluída", ()=>{ zapAux.etiquetas = zapAux.etiquetas.filter(x=>x!==e); convs.forEach(c=>zapAux.convEtq.set(c, zapAux.convEtq.get(c).filter(x=>x!==id))); },
+        ()=>{ zapAux.etiquetas.push(e); convs.forEach(c=>zapAux.convEtq.set(c, [...(zapAux.convEtq.get(c)||[]), id]));
+          if(convs.length) api(`/rest/v1/zap_conversa_etiquetas`,{method:"POST",headers:{Prefer:"return=minimal,resolution=ignore-duplicates"},body:JSON.stringify(convs.map(c=>({conversa_id:c, etiqueta_id:id})))}).catch(()=>{}); }, pinta);
+    } else if(e){ let lista = true;   // a lista reabre antes do aviso, que assim mostra o Desfazer por cima dela
+      if(await edGravar("zap_etiquetas", e, {texto:v.texto, cor:v.cor}, "Etiqueta alterada", ()=>{ pinta(); if(lista){ lista = false; editarEtiquetas(); } })) return; }
+    else try{ const [n] = await api(`/rest/v1/zap_etiquetas`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({texto:v.texto, cor:v.cor, ordem:zapAux.etiquetas.length})}); zapAux.etiquetas.push(n); }
+      catch(x){ return aviso("Não gravou: tente de novo"); }
+  }
+  if(!(v && v.excluir)) editarEtiquetas();
+}
+const cfgApagarRegra = bt => { bt.closest(".cfg-regra").remove(); return mudouRegra(false, "Regra excluída"); };
+const cfgApagarModelo = bt => { bt.closest(".cfg-modelo").remove(); return mudouModelo("Modelo excluído"); };
+async function excluirSugestao(id){
+  if(!await confirmar("Excluir esta sugestão recebida? Ela não volta.")) return;
+  try{ await api(`/rest/v1/sugestoes_equipe?id=eq.${id}`,{method:"DELETE",headers:{Prefer:"return=minimal"}}); }catch(e){ return aviso("Não foi possível excluir: tente de novo"); }
+  aviso("Sugestão excluída", false); carregarSugestoes();
+}
+
+// ── pedido de retificação do PPP registrado por engano
+async function excluirPedidoPpp(id, casoId){
+  const x = ((_pppEmp||{}).ped||[]).find(r=>r.id===id), k = D.casoPorId.get(casoId); if(!x) return;
+  await edApagar("ppp_pedidos", x, "Pedido do PPP excluído. A anotação e as cobranças ficam no caso.", ()=>{ _pppEmp.ped = _pppEmp.ped.filter(r=>r!==x); }, ()=>{ _pppEmp.ped.push(x); }, ()=>{ if(k) repintaExt(k); });
+}
+
+// ── perícia: cancelar, compareceu, faltou e remarcar deixam o Desfazer, que devolve o evento, a etapa e a anotação criada
+async function desfazerEvento(e, antes, k, etapa, criados, novoEv){
+  await api(`/rest/v1/eventos?id=eq.${e.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(antes)}); Object.assign(e, antes);
+  for(const a of criados) if(a){ await api(`/rest/v1/andamentos?id=eq.${a.id}`,{method:"DELETE",headers:{Prefer:"return=minimal"}});
+    if(D.tarefasPorCaso && k.id) D.tarefasPorCaso.set(k.id, (D.tarefasPorCaso.get(k.id)||[]).filter(t=>t.andamento_id!==a.id)); }
+  if(novoEv){ await api(`/rest/v1/eventos?id=eq.${novoEv.id}`,{method:"DELETE",headers:{Prefer:"return=minimal"}}); D.eventos = D.eventos.filter(x=>x!==novoEv); }
+  if(etapa && k.etapa!==etapa.etapa){ await patchCaso(k.id, etapa); Object.assign(k, etapa); }
+  repintarEventos();
+}
+
+// ── configurações e números: toda gravação automática oferece Desfazer (F1549) ──
+async function cfgGrava(grava, novo, antes, msg, fica){   // fica: na falha, o texto escrito continua na tela
+  const tela = () => { if(visao==="config") renderConfig(); };
+  if(JSON.stringify(novo)===JSON.stringify(antes)) return false;
+  try{ await grava(novo); }catch(e){ aviso("Não gravou: "+msgErro(e)); if(!fica) tela(); return false; }
+  avisoDesfazer(msg, async ()=>{ await grava(antes); tela(); });
+  return true;
+}
+const cfgPatch = (tab, filtro) => v => api(`/rest/v1/${tab}?${filtro}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(v)});
+// o número que muda também a etapa do caso: um só Desfazer volta os dois
+async function numComDesfazer(k, campos, faz, msg){
+  await casoInteiro(k);
+  const antes = Object.fromEntries(campos.map(c=>[c, k[c] ?? (["processos","crps_nups"].includes(c) ? [] : null)])), era = _desfazer;
+  if(await faz()===false) return false;
+  const etapa = _desfazer!==era ? _desfazer : null;
+  avisoDesfazer(msg, async ()=>{ if(etapa) await etapa(); await patchCaso(k.id, antes); histCaso(k, antes); Object.assign(k, antes); montarSidebar(); if(clienteAberto) repintarFicha(); });
+  return true;
+}
+const CAMPOS_PROC = ["processos","processo","classe_judicial","orgao_judicial","ajuizado_em","datajud"];
 </script>
 </body>
 </html>

@@ -521,6 +521,7 @@ function avisoDesfazer(msg, voltar){
   // F876 · barra que esvazia mostra o tempo restante; mouse ou foco no aviso pausa a contagem
   el.innerHTML = `${htmlAviso(msg)}<button class="aviso-bt" onclick="desfazerAgora()">Desfazer</button><span class="aviso-tempo" style="animation-duration:${ms}ms"></span>`;
   el.classList.add("on","com-bt"); el.classList.remove("erro"); el.setAttribute("role","status");
+  el.classList.toggle("na-caixa", !!document.querySelector("#modal .modal-fundo"));   // F1549 · o ato feito dentro da janela oferece ali mesmo o Desfazer
   el.style.pointerEvents = "none";   // VIS-03 · o Desfazer fica na tela por 30 s: só o botão recebe clique, o resto não tapa a tela
   let resta = ms, ini = Date.now();
   const pausa = ()=>{ if(!_desfazer) return; clearTimeout(_desfazerTimer); resta -= Date.now()-ini; el.classList.add("pausa"); };
@@ -1111,7 +1112,7 @@ async function criarTarefa(corpo){
     if(!corpo.papel || !/PGRST204|42703|does not exist|schema cache/i.test(String((e&&e.message)||e))) throw e;
     const {papel, ...sem} = corpo;
     const [tf]=await post(sem);
-    if(papel==="revisa") aviso("A tarefa gravou sem o papel de revisor — rode schema_papel_tarefa.sql no Supabase", false);
+    if(papel==="revisa") aviso("A tarefa gravou sem o papel de revisor; tente de novo", false);
     return tf;
   }
 }
@@ -1142,6 +1143,8 @@ function seletorRevisor(id, atual){
 }
 function cfgApp(chave){ return (D.config||new Map()).get(chave); }
 async function guardarCfgApp(chave, valor){
+  // F1549 · null devolve a configuração ao padrão: a linha sai (o Desfazer da primeira gravação)
+  if(valor===null){ await api(`/rest/v1/config_app?chave=eq.${encodeURIComponent(chave)}`,{method:"DELETE",headers:{Prefer:"return=minimal"}}); if(D.config) D.config.delete(chave); return; }
   await api(`/rest/v1/config_app`,{method:"POST",
     headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
     body:JSON.stringify({chave, valor})});

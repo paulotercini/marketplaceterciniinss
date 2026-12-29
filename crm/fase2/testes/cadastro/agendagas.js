@@ -46,7 +46,7 @@ function criarAgenda(tokens, op={}){
   const evento = (data, hi, hf, titulo, extra={}) => eventos.push({ id:"m"+(++seq), calendario:"primary", status:"confirmed", summary:titulo,
     start:{dateTime:`${data}T${hi}:00-03:00`}, end:{dateTime:`${data}T${hf}:00-03:00`}, ...extra });
   const diaInteiro = (cal, data, titulo) => eventos.push({ id:"d"+(++seq), calendario:cal, status:"confirmed", summary:titulo, start:{date:data}, end:{date:data} });
-  return { chamar, evento, diaInteiro, eventos };
+  return { chamar, evento, diaInteiro, eventos, props };
 }
 // as próximas quartas, em AAAA-MM-DD
 function quartas(n){ const r=[]; const d=new Date(Date.now()-3*3600e3); d.setUTCHours(12);

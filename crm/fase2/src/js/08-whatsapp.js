@@ -186,18 +186,18 @@ function linhasCfgRegras(rs){
       <input data-r="tarefa" aria-label="tarefa" value="${esc(r.tarefa)}" style="flex:1;min-width:180px" onchange="mudouRegra()">
       <select data-r="quem" aria-label="para quem" onchange="mudouRegra()">${QUEM_REGRA.map(([v,t])=>`<option value="${v}"${v===r.quem?" selected":""}>${t}</option>`).join("")}</select>
       <label>em <input data-r="dias" type="number" min="0" max="60" value="${+r.dias||0}" style="width:56px" onchange="mudouRegra()"> dias úteis</label>
-      <button class="btn-mini" onclick="this.closest('.cfg-regra').remove();mudouRegra()" aria-label="apagar a regra" title="apagar a regra">✕</button></div>`).join("")
+      <button class="btn-mini" onclick="cfgApagarRegra(this)" aria-label="apagar a regra" title="apagar a regra">✕</button></div>`).join("")
     + `<button class="btn-mini" onclick="novaRegra()">+ Regra<span class="sr-only"> nova</span></button>`;
 }
 function regrasDaTela(){
   return [...document.querySelectorAll(".cfg-regra")].map(l=>{ const v = n => (l.querySelector(`[data-r="${n}"]`)||{}).value||"";
     return {id:l.dataset.rid, fase:v("fase"), etapa:v("etapa"), tarefa:v("tarefa").trim(), quem:v("quem"), dias:Math.max(0, Math.round(+v("dias"))||0)}; });
 }
-async function gravarRegras(rs){ try{ await guardarCfgApp("regras_etapa", JSON.stringify(rs)); aviso("Regras guardadas", false); }catch(e){ aviso("Não foi possível guardar"); } }
-function mudouRegra(repinta){
+const gravarRegras = (rs, msg) => cfgGrava(v=>guardarCfgApp("regras_etapa", v), JSON.stringify(rs), cfgApp("regras_etapa") ?? null, msg || "Regras guardadas", !msg);   // F1549 · com Desfazer
+function mudouRegra(repinta, msg){
   const rs = regrasDaTela().map(r=>({...r, etapa:(ETAPAS_POR_FASE[r.fase]||[]).includes(r.etapa) ? r.etapa : (ETAPAS_POR_FASE[r.fase]||[])[0]||""}));
   if(repinta){ const cx = document.getElementById("cfg-regras"); if(cx) cx.innerHTML = linhasCfgRegras(rs); }
-  return gravarRegras(rs.filter(r=>r.tarefa));
+  return gravarRegras(rs.filter(r=>r.tarefa), msg);
 }
 function novaRegra(){
   const rs = [...regrasDaTela(), {id:"r"+Date.now().toString(36), fase:"inss", etapa:ETAPAS_POR_FASE.inss[0], tarefa:"", quem:"responsavel", dias:2}];
@@ -207,16 +207,14 @@ function linhasCfgModelos(ms){
   return ms.map(m=>`<div class="cfg-linha cfg-modelo" style="flex-wrap:wrap;gap:6px;align-items:flex-start">
       <input data-m="nome" aria-label="nome do modelo" value="${esc(m.nome)}" style="width:180px" onchange="mudouModelo()">
       <textarea data-m="etapas" aria-label="etapas, uma por linha" rows="${Math.max(3, m.etapas.length)}" style="flex:1;min-width:220px" onchange="mudouModelo()">${esc(m.etapas.join("\n"))}</textarea>
-      <button class="btn-mini" onclick="this.closest('.cfg-modelo').remove();mudouModelo()" aria-label="apagar o modelo" title="apagar o modelo">✕</button></div>`).join("")
+      <button class="btn-mini" onclick="cfgApagarModelo(this)" aria-label="apagar o modelo" title="apagar o modelo">✕</button></div>`).join("")
     + `<button class="btn-mini" onclick="novoModeloEtapa()">Modelo<span class="sr-only"> novo</span></button>`;
 }
 function modelosDaTela(){
   return [...document.querySelectorAll(".cfg-modelo")].map(l=>({nome:(l.querySelector('[data-m="nome"]').value||"").trim(),
     etapas:(l.querySelector('[data-m="etapas"]').value||"").split("\n").map(x=>x.trim()).filter(Boolean)}));
 }
-async function mudouModelo(){
-  try{ await guardarCfgApp("modelos_etapas", JSON.stringify(modelosDaTela().filter(m=>m.nome && m.etapas.length))); aviso("Modelos guardados", false); }catch(e){ aviso("Não foi possível guardar"); }
-}
+const mudouModelo = msg => cfgGrava(v=>guardarCfgApp("modelos_etapas", v), JSON.stringify(modelosDaTela().filter(m=>m.nome && m.etapas.length)), cfgApp("modelos_etapas") ?? null, msg || "Modelos guardados", !msg);
 function novoModeloEtapa(){ const cx = document.getElementById("cfg-modelos"); if(cx) cx.innerHTML = linhasCfgModelos([...modelosDaTela(), {nome:"", etapas:[]}]); }
 
 // ── F445 · as ideias do Trello, segunda leva (aprovadas pelo Paulo em 08.11.2026) ─────────
@@ -644,17 +642,15 @@ async function renderPericiasAviso(){
     const tb = t.closest("[data-t]"); if(tb){ _perTipo = _perTipo===tb.dataset.t ? null : tb.dataset.t; renderPericiasAviso(); return; }
     const ls = t.closest("#sw-d7,#sw-d1,#sw-out");
     if(ls){ if(!adm) return; const L = perLembretes(), k = ls.id.slice(3);
-      try{
-        if(k==="out") await guardarCfgApp("pericia_aviso_outra", L.out ? "0" : String(Math.min(30, Math.max(2, +meio.querySelector("#n-outra").value||3))));
-        else await guardarCfgApp("pericia_aviso_"+k, L[k] ? "nao" : "sim");
-      }catch(err){ aviso("Não foi possível salvar: "+(err && err.message || err)); }
-      renderPericiasAviso(); return; }
+      await perCfg("pericia_aviso_"+(k==="out" ? "outra" : k), k!=="out" ? (L[k] ? "nao" : "sim") : L.out ? "0" : String(Math.min(30, Math.max(2, +meio.querySelector("#n-outra").value||3))));
+      return; }
     const ln = t.closest(".linha"); if(ln && !t.closest("button")){ abrir(ln.dataset.id); return; }
   };
+  // F1549 · o lembrete ligado ou desligado por engano volta no Desfazer
+  const perCfg = (chave, v) => cfgGrava(async x=>{ await guardarCfgApp(chave, x); renderPericiasAviso(); }, v, cfgApp(chave) ?? null, "Lembrete da perícia alterado");
   const no = meio.querySelector("#n-outra");
   if(no) no.onchange = async ()=>{ const v = parseInt(no.value,10); if(!(v>=2 && v<=30) || !perLembretes().out) return renderPericiasAviso();
-    try{ await guardarCfgApp("pericia_aviso_outra", String(v)); }catch(err){ aviso("Não foi possível salvar: "+(err && err.message || err)); }
-    renderPericiasAviso(); };
+    await perCfg("pericia_aviso_outra", String(v)); };
 }
 function renderTabela(){
   tituloLista("▦ Tabela");
@@ -845,7 +841,7 @@ function renderVendas(){
           <div class="meta">${l.beneficio_interesse?`<span class="chip ben">${esc(l.beneficio_interesse)}</span>`:""}
             ${l.origem?`<span class="chip neutro">${esc(l.origem)}</span>`:""}
             ${l.ultimo_contato?`<span class="chip per" title="quem chega pelo SMBot vem sem o texto: a conversa se lê no painel deles">${quandoFalou(l.ultimo_contato)}${l.contatos>1?` · ${l.contatos}×`:""}</span>`:""}</div>
-          <div class="acao"><button class="btn-mini" onclick="editarLead('${l.id}')" title="Editar o prospecto">Editar</button></div>
+          <div class="acao"><button class="btn-mini" onclick="editarLead('${l.id}')" title="Editar o prospecto e a etapa">Editar</button> <button class="btn-mini" onclick="excluirLead('${l.id}')" title="Excluir o prospecto">Excluir</button></div>
           ${l.telefone?`<div class="acao"><a class="btn-mini" target="_blank" rel="noopener" style="text-decoration:none" href="https://wa.me/55${l.telefone.replace(/\D/g,"")}">chamar</a></div>`:""}
           ${e==="fechado"&&!l.cliente_id?`<div class="acao"><button class="btn-mini" onclick="leadParaCliente('${l.id}')" title="→ virar cliente"><span aria-hidden="true">→ Cadastrar</span><span class="sr-only">→ virar cliente</span></button></div>`:""}
           ${e==="fechado"&&l.cliente_id?`<div class="acao"><button class="btn-mini" onclick="abrirFicha('${l.cliente_id}')" title="ficha do cliente"><span aria-hidden="true">Ficha</span><span class="sr-only">ficha do cliente</span></button></div>`:""}
@@ -862,12 +858,9 @@ function renderVendas(){
       e.preventDefault(); col.classList.remove("solta");
       const id=e.dataTransfer.getData("text/lead"); if(!id) return;
       const l=D.leads.find(x=>x.id===id); if(!l || l.etapa===col.dataset.etapa) return;
-      l.etapa=col.dataset.etapa;
-      if(l.etapa==="perdido") l.motivo_perda=((await pedirPc("Motivo da perda", `<label>Motivo (opcional) <input type="text" data-pcm="m"></label>`, "Gravar"))||{}).m||null;
-      await api(`/rest/v1/leads?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-        body:JSON.stringify({etapa:l.etapa, motivo_perda:l.motivo_perda||null,
-          atualizado_em:new Date().toISOString()})});
-      montarSidebar(); renderVendas();
+      const etapa=col.dataset.etapa;   // F1549 · grava antes de mostrar, com Desfazer
+      const motivo_perda = etapa==="perdido" ? ((await pedirPc("Motivo da perda", `<label>Motivo (opcional) <input type="text" data-pcm="m"></label>`, "Gravar"))||{}).m||null : l.motivo_perda||null;
+      await edGravar("leads", l, {etapa, motivo_perda, atualizado_em:new Date().toISOString()}, "Prospecto mudou de etapa", ()=>{ montarSidebar(); if(visao==="vendas") renderVendas(); });
     };
   });
 }
@@ -876,10 +869,11 @@ async function editarLead(id){
   const l = D.leads.find(x=>x.id===id); if(!l) return;
   const v = await pedirPc("Editar o prospecto", `<label>Nome <input type="text" data-pcm="nome" required value="${esc(l.nome||"")}"></label>
     <label>Telefone <input type="tel" data-pcm="telefone" value="${esc(l.telefone||"")}"></label>
-    <label>Benefício de interesse <input type="text" data-pcm="beneficio_interesse" value="${esc(l.beneficio_interesse||"")}"></label>`, "Gravar");
+    <label>Benefício de interesse <input type="text" data-pcm="beneficio_interesse" value="${esc(l.beneficio_interesse||"")}"></label>`
+    + edEscolha("Origem","origem",ORIGENS_CLIENTE.some(o=>o[0]===(l.origem||"")) ? ORIGENS_CLIENTE : [[l.origem||"", l.origem||"não informada"], ...ORIGENS_CLIENTE],l.origem) + edEscolha("Etapa","etapa",ETAPAS.map(([e, r])=>[e, semEmoji(r)]),l.etapa), "Gravar");
   if(!v) return; if(!(v.nome||"").trim()) return aviso("O nome não pode ficar vazio");
-  const novo = {nome:v.nome.trim(), telefone:(v.telefone||"").trim()||null, beneficio_interesse:(v.beneficio_interesse||"").trim()||null};
-  const antes = {nome:l.nome, telefone:l.telefone||null, beneficio_interesse:l.beneficio_interesse||null};
+  const novo = {nome:v.nome.trim(), telefone:(v.telefone||"").trim()||null, beneficio_interesse:(v.beneficio_interesse||"").trim()||null, origem:v.origem||null, etapa:v.etapa||l.etapa};
+  const antes = {nome:l.nome, telefone:l.telefone||null, beneficio_interesse:l.beneficio_interesse||null, origem:l.origem||null, etapa:l.etapa};
   const grava = async c => { await api(`/rest/v1/leads?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(c)}); Object.assign(l, c); renderVendas(); };
   try{ await grava(novo); }catch(e){ return aviso("Não gravou: tente de novo"); }
   avisoDesfazer("Prospecto alterado", ()=>grava(antes));

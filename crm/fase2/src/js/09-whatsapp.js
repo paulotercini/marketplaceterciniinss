@@ -129,8 +129,8 @@ function quemConversa(){
     const rel = document.getElementById("zq-rel").value || null;
     fecharCaixa();
     await mudarConversa(outro ? {contato_nome:nome, contato_relacao:rel}
-                              : {contato_nome:null, contato_relacao:null});
-    aviso(outro ? `Anotado: quem conversa é ${nome} ✔` : "Anotado: quem conversa é o próprio cliente ✔", false);
+                              : {contato_nome:null, contato_relacao:null},
+      outro ? `Anotado: quem conversa é ${nome}` : "Anotado: quem conversa é o próprio cliente");
   };
 }
 
@@ -143,8 +143,7 @@ function nomearConversa(){
     <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="zn-ok">Guardar</button></div>`);
   const i = document.getElementById("zn-nome"); i.focus();
   const ok = async () => { const nome = i.value.trim(); fecharCaixa();
-    await mudarConversa({contato_nome:nome||null});
-    aviso(nome ? `Nome do contato: ${nome} ✔` : "Nome do WhatsApp restaurado ✔", false); };
+    await mudarConversa({contato_nome:nome||null}, nome ? `Nome do contato: ${nome}` : "Nome do WhatsApp restaurado"); };
   document.getElementById("zn-ok").onclick = ok;
   i.onkeydown = e => { if(e.key==="Enter") ok(); };
 }
@@ -426,7 +425,8 @@ ${dz.sub}             <button class="zt-curto zt-cli${cli?"":" zt-cli-sem"}" onc
                ${fim||!pode?"":`<button class="zt-cel zt-trans" onclick="this.closest('details').open=false;transferirConversa()">Transferir</button>`}
                ${fim||pode||!deOutro?"":`<button class="zt-cel zt-trans" onclick="this.closest('details').open=false;pedirTransferencia()">Pedir<span class="sr-only"> transferência</span></button>`}
                ${pode?`<button class="zt-cel zt-fim" onclick="this.closest('details').open=false;${fim?"reabrirConversa()":"encerrarConversa()"}">${fim?"Reabrir":"Encerrar"}</button>`:""}
-               ${cli?`<button onclick="quemConversa()" title="dizer se quem escreve é o próprio cliente ou outra pessoa por ele">Identificar quem escreve</button>`:`<button onclick="vincularConversa()" title="Vincular a um cliente">Vincular<span class="sr-only"> a um cliente</span></button>
+               ${cli?`<button onclick="quemConversa()" title="dizer se quem escreve é o próprio cliente ou outra pessoa por ele">Identificar quem escreve</button>
+               <button onclick="this.closest('details').open=false;vincularConversa()" title="Trocar o cliente desta conversa ou desfazer o vínculo">Cliente<span class="sr-only"> da conversa: trocar ou desvincular</span></button>`:`<button onclick="vincularConversa()" title="Vincular a um cliente">Vincular<span class="sr-only"> a um cliente</span></button>
                <button onclick="this.closest('details').open=false;nomearConversa()" title="Alterar o nome do contato"><span aria-hidden="true">Renomear</span><span class="sr-only">Alterar o nome do contato</span></button>
                <button onclick="this.closest('details').open=false;contatoDaConversa()" title="Salvar este número como contato que não é cliente"><span aria-hidden="true">Contato</span><span class="sr-only">Salvar como contato que não é cliente</span></button>`}
                <button onclick="this.closest('details').open=false;verFavoritasZap()">Mensagens favoritas${zapMsgs.some(m=>m.favorita_em)?` (${zapMsgs.filter(m=>m.favorita_em).length})`:""}</button>
@@ -1426,7 +1426,8 @@ async function renderSugestoesDia(){
           <button type="button" class="btn-mini" data-ac="ia-descartar">Descartar</button></div></div>`).join("") : ""}
     ${secaoColab(colab)}`;
   meio.onchange = async ev=>{ const k = ev.target.dataset && ev.target.dataset.cfg; if(!k) return;
-    try{ await guardarCfgApp(k, ev.target.checked ? "sim" : "nao"); aviso("Gravado"); }catch(e){ ev.target.checked = !ev.target.checked; aviso(msgErro(e)); } };
+    const el = ev.target, v = el.checked;
+    if(!await cfgGrava(async x=>{ await guardarCfgApp(k, x ? "sim" : "nao"); el.checked = x; }, v, !v, "Configuração guardada")) el.checked = !v; };
   const enviar = async (s, txt) => {
     await api(`/rest/v1/zap_mensagens`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({conversa_id:s.conversa_id, direcao:"saida", autor_id:eu.id, texto:txt, status:"fila"})});

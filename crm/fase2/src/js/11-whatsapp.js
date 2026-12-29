@@ -400,14 +400,15 @@ function vincularConversa(preId){
   const sug = sugestoesVinculo(c);
   caixa(`<h3>Vincular a conversa a cliente(s)</h3>
     <p class="meio-sub">Marque um ou mais. O primeiro fica como dono da conversa; nos outros, o número
-       ${esc(foneZap(c.telefone))} entra na lista de telefones da ficha, com a observação abaixo.</p>
+       ${esc(foneZap(c.telefone))} entra na lista de telefones da ficha, com a observação abaixo.${c.cliente_id?" Vínculo errado: desmarque o cliente e grave.":""}</p>
+    ${c.cliente_id&&D.cliPorId.get(c.cliente_id)?`<p class="zx-rot">Cliente atual</p><div class="zv-lista">${item(D.cliPorId.get(c.cliente_id))}</div>`:""}
     ${sug.length?`<p class="zx-rot">Sugestões pelo nome do contato (${esc(c.nome_perfil||"")})</p><div class="zv-lista">${sug.map(item).join("")}</div>`:""}
     <p class="zx-rot">Buscar</p>
     <input id="zv-busca" placeholder="nome ou CPF" style="width:100%" autocomplete="off">
     <div id="zv-res" class="zv-lista"></div>
     <p class="zx-rot">Marcados</p><div id="zv-sel" class="meio-sub"></div>
     <input id="zv-obs" placeholder="observação do número nas outras fichas (ex.: é a namorada, cuida do benefício)" style="width:100%;margin-top:6px">
-    <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="zv-ok">Vincular</button></div>`);
+    <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="zv-ok">${c.cliente_id?"Gravar":"Vincular"}</button></div>`);
   const inp = document.getElementById("zv-busca"), res = document.getElementById("zv-res");
   const pintaSel = () => {
     document.getElementById("zv-sel").innerHTML = sel.length
@@ -424,23 +425,25 @@ function vincularConversa(preId){
   };
   ligar(); pintaSel(); inp.focus();
   document.getElementById("zv-ok").onclick = async ()=>{
-    if(!sel.length) return aviso("Marque ao menos um cliente");
+    if(!sel.length && !c.cliente_id) return aviso("Marque ao menos um cliente");
     const obs = (document.getElementById("zv-obs").value||"").trim() || `WhatsApp de ${c.nome_perfil||"outra pessoa"}`;
     fecharCaixa();
+    // F1549 · troca ou desfaz o vínculo errado; o Desfazer devolve o dono da conversa e os telefones das outras fichas
+    const id = c.id, dono = {cliente_id:c.cliente_id||null, lead_id:c.lead_id||null}, fones = [];
+    const liga = v => api(`/rest/v1/zap_conversas?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify(v)});
     try{
-      if(c.cliente_id!==sel[0])
-        await api(`/rest/v1/zap_conversas?id=eq.${zapAberta}`,{method:"PATCH",
-          headers:{Prefer:"return=minimal"}, body:JSON.stringify({cliente_id:sel[0], lead_id:null})});
+      if(dono.cliente_id!==(sel[0]||null)) await liga({cliente_id:sel[0]||null, lead_id:null});
       const chave = String(c.telefone||"").replace(/\D/g,"").slice(-8);
       for(const id of sel.slice(1)){
         const cli = D.cliPorId.get(id); if(!cli) continue;
         const lista = telefonesDe(cli);
         if(lista.some(t=>String(t.numero||"").replace(/\D/g,"").slice(-8)===chave)) continue;
-        await salvarTelefones(id, [...lista, {numero:foneZap(c.telefone), obs, zap:false}]);
+        await salvarTelefones(id, [...lista, {numero:foneZap(c.telefone), obs, zap:false}], ""); fones.push([id, lista]);
       }
     }catch(e){ return aviso(msgErro(e)); }
-    aviso(sel.length>1 ? `Conversa ligada a ${sel.length} clientes ✔` : `Conversa vinculada a ${D.cliPorId.get(sel[0])?.nome||"cliente"} ✔`);
     await recarregarZap();
+    avisoDesfazer(!sel.length ? "Conversa sem cliente" : sel.length>1 ? `Conversa ligada a ${sel.length} clientes` : `Conversa vinculada a ${D.cliPorId.get(sel[0])?.nome||"cliente"}`,
+      async ()=>{ await liga(dono); for(const [cid, l] of fones) await salvarTelefones(cid, l, ""); await recarregarZap(); });
   };
 }
 
@@ -469,10 +472,10 @@ function cfgDuracoes(){
     <div class="cfg-cx">${durTabela().map(x=>`<label class="cfg-linha"><b style="min-width:190px">${esc(x.rot)}</b><input type="number" min="1" max="600" value="${x.min}" data-dur="${x.id}" style="width:80px" onchange="gravarDuracao(this)"> min</label>`).join("")}</div>`;
 }
 async function gravarDuracao(inp){
-  const o = Object.fromEntries(durTabela().map(x=>[x.id, x.min])), v = Math.round(+inp.value);
+  const o = Object.fromEntries(durTabela().map(x=>[x.id, x.min])), v = Math.round(+inp.value), antes = cfgApp("dur_tarefas") ?? null;
   if(!(v>0 && v<=600)) return aviso("Escreva um número de 1 a 600");
   o[inp.dataset.dur] = v;
-  try{ await guardarCfgApp("dur_tarefas", JSON.stringify(o)); aviso("Tempo guardado"); }catch(e){ aviso("Não foi possível guardar"); }
+  await cfgGrava(x=>guardarCfgApp("dur_tarefas", x), JSON.stringify(o), antes, "Tempo guardado");
 }
 async function renderConfig(){
   tituloLista("⚙️ Configurações");
@@ -739,19 +742,16 @@ function ligarConfig(){
   // quem atende
   guarda("[data-atende]", el => el.onchange = async ()=>{
     const c = D.colPorId.get(el.dataset.atende);
-    await api(`/rest/v1/colaboradores?id=eq.${el.dataset.atende}`,{method:"PATCH",
-      headers:{Prefer:"return=minimal"}, body:JSON.stringify({atende_zap:el.checked})});
+    await cfgGrava(cfgPatch("colaboradores", `id=eq.${el.dataset.atende}`), {atende_zap:el.checked}, {atende_zap:!el.checked}, el.checked?"Passa a receber conversas":"Deixa de receber conversas");
     if(c) c.atende_zap = el.checked;
-    aviso(el.checked?"Passa a receber conversas 💬":"Deixa de receber conversas", false);
   });
   // quem é avisado de caso novo: a lista inteira vai para uma chave só, para
   // não precisar de coluna nova em colaboradores
   guarda("[data-casonovo]", el => el.onchange = async ()=>{
     const marcados = [...document.querySelectorAll("[data-casonovo]")]
       .filter(x=>x.checked).map(x=>x.dataset.casonovo);
-    await guardarCfgApp("avisar_caso_novo", marcados.join(","));
-    aviso(marcados.length ? `${marcados.length} pessoa(s) avisadas de caso novo`
-                          : "Ninguém será avisado de caso novo", false);
+    await cfgGrava(v=>guardarCfgApp("avisar_caso_novo", v), marcados.join(","), cfgApp("avisar_caso_novo") ?? null,
+      marcados.length ? `${marcados.length} pessoa(s) avisadas de caso novo` : "Ninguém será avisado de caso novo");
   });
   guarda("[data-email]", el => el.onchange = async ()=>{
     const c = D.colPorId.get(el.dataset.email);
@@ -763,21 +763,15 @@ function ligarConfig(){
     if(c) c.email = email;
     aviso("E-mail guardado ✔ — crie o usuário com esse e-mail no Supabase (Authentication → Users) e o login liga sozinho", false);
   });
+  const colGrava = id => async v => { await cfgPatch("colaboradores", `id=eq.${id}`)(v); const c = D.colPorId.get(id); if(c) Object.assign(c, v); };
   // F188 · como a pessoa assina no WhatsApp ("*Dr. Paulo Tercini:*")
   guarda("[data-assin]", el => el.onchange = async ()=>{
     const c = D.colPorId.get(el.dataset.assin), v = (el.value||"").trim() || null;
-    try{ await api(`/rest/v1/colaboradores?id=eq.${el.dataset.assin}`,{method:"PATCH",
-      headers:{Prefer:"return=minimal"}, body:JSON.stringify({assinatura_zap:v})}); }
-    catch(e){ return aviso("Não gravou — só o gestor altera a equipe."); }
-    if(c) c.assinatura_zap = v;
-    aviso(`Assinatura guardada ✔ — o cliente verá "${v || (c&&c.nome)}:" em cima das mensagens`, false);
+    await cfgGrava(colGrava(el.dataset.assin), {assinatura_zap:v}, {assinatura_zap:(c||{}).assinatura_zap||null}, `Assinatura guardada: o cliente verá "${v || (c&&c.nome)}:" em cima das mensagens`);
   });
   guarda("[data-cargo]", el => el.onchange = async ()=>{
     const c = D.colPorId.get(el.dataset.cargo);
-    await api(`/rest/v1/colaboradores?id=eq.${el.dataset.cargo}`,{method:"PATCH",
-      headers:{Prefer:"return=minimal"}, body:JSON.stringify({cargo:el.value||null})});
-    if(c) c.cargo = el.value||null;
-    aviso("Cargo guardado ✔", false);
+    await cfgGrava(colGrava(el.dataset.cargo), {cargo:el.value||null}, {cargo:(c||{}).cargo||null}, "Cargo guardado");
   });
   // F187 · papel (gestor/atendente) e setores de cada pessoa
   guarda("[data-papel]", el => el.onchange = async ()=>{
@@ -788,27 +782,21 @@ function ligarConfig(){
     // F368 · gestor do WhatsApp (gestor_zap) sem ser administrador do CRM
     const corpo = el.value==="admin" ? {papel:"admin"}
       : {papel: c && c.papel!=="admin" ? c.papel : "colaborador", gestor_zap: el.value==="gestor"};
-    try{
-      await api(`/rest/v1/colaboradores?id=eq.${el.dataset.papel}`,{method:"PATCH",
-        headers:{Prefer:"return=minimal"}, body:JSON.stringify(corpo)});
-    }catch(e){ el.value = c ? (c.papel==="admin"?"admin":c.gestor_zap?"gestor":"colaborador") : el.value; return aviso("Não gravou: apenas o administrador altera a equipe."); }
-    if(c) Object.assign(c, corpo);
-    aviso(`${c?c.nome:"A pessoa"} agora é ${el.value==="admin"?"administrador":el.value==="gestor"?"gestor":"atendente"} ✔`, false);
+    await cfgGrava(colGrava(el.dataset.papel), corpo, {papel:(c||{}).papel, gestor_zap:!!(c||{}).gestor_zap}, `${c?c.nome:"A pessoa"} agora é ${el.value==="admin"?"administrador":el.value==="gestor"?"gestor":"atendente"}`);
   });
   guarda("[data-cs]", el => el.onchange = async ()=>{
     const [colab, setor] = el.dataset.cs.split("|");
     try{
-      if(el.checked) await api(`/rest/v1/colaborador_setores`,{method:"POST",
-        headers:{Prefer:"resolution=ignore-duplicates,return=minimal"}, body:JSON.stringify({colaborador_id:colab, setor_id:setor})});
-      else await api(`/rest/v1/colaborador_setores?colaborador_id=eq.${colab}&setor_id=eq.${setor}`,{method:"DELETE",
+      const pertence = v => v ? api(`/rest/v1/colaborador_setores`,{method:"POST",
+        headers:{Prefer:"resolution=ignore-duplicates,return=minimal"}, body:JSON.stringify({colaborador_id:colab, setor_id:setor})})
+        : api(`/rest/v1/colaborador_setores?colaborador_id=eq.${colab}&setor_id=eq.${setor}`,{method:"DELETE",
         headers:{Prefer:"return=minimal"}});
+      await cfgGrava(pertence, el.checked, !el.checked, el.checked ? "Entrou no setor" : "Saiu do setor");
     }catch(e){ el.checked = !el.checked; return aviso(msgErro(e)); }
-    aviso(el.checked ? "Entrou no setor ✔" : "Saiu do setor", false);
   });
   const mudarSetor = async (id, campos) => {
-    try{ await api(`/rest/v1/zap_setores?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(campos)}); }
-    catch(e){ return aviso(msgErro(e)); }
-    aviso("Setor guardado ✔", false);
+    const s = cfgSetores.find(x=>x.id===id) || {}, antes = Object.fromEntries(Object.keys(campos).map(c=>[c, s[c] ?? null]));
+    if(await cfgGrava(cfgPatch("zap_setores", `id=eq.${id}`), campos, antes, "Setor guardado")) Object.assign(s, campos);
   };
   guarda("[data-stnome]", el => el.onchange = ()=> el.value.trim() && mudarSetor(el.dataset.stnome, {nome:el.value.trim()}));
   guarda("[data-stcor]", el => el.onchange = ()=> mudarSetor(el.dataset.stcor, {cor:el.value}));
@@ -825,7 +813,7 @@ function ligarConfig(){
   // horário e interruptores
   const cfgSalva = (id, chave, valor) => {
     const el = document.getElementById(id); if(!el) return;
-    el.onchange = async ()=>{ await guardarCfgApp(chave, valor(el)); aviso("Guardado ✔", false); };
+    el.onchange = ()=>cfgGrava(v=>guardarCfgApp(chave, v), valor(el), cfgApp(chave) ?? null, "Configuração guardada");
   };
   // salvar o crachá do CRPS: vai para o cofre (RPC), nunca para uma coluna lida
   const btCrps = document.getElementById("cf-crps-salvar");
@@ -878,17 +866,15 @@ function ligarConfig(){
   guarda("[data-dia]", el => el.onchange = async ()=>{
     const dias = [...document.querySelectorAll("[data-dia]")].filter(x=>x.checked)
                    .map(x=>x.dataset.dia).join(",");
-    await guardarCfgApp("zap_dias_uteis", dias);
-    aviso(dias?"Dias de atendimento guardados ✔":"Sem dia marcado: nada dispara", false);
+    await cfgGrava(v=>guardarCfgApp("zap_dias_uteis", v), dias, cfgApp("zap_dias_uteis") ?? null, dias?"Dias de atendimento guardados":"Sem dia marcado: nada dispara");
   });
   // avisos e passos do robô — a chave é o id, então dá para tratar igual
   const linha = (attr, tabela, campo, ler) => guarda(`[${attr}]`, el => {
-    const evento = el.tagName==="TEXTAREA" ? "onblur" : "onchange";
-    el[evento] = async ()=>{
-      await api(`/rest/v1/${tabela}?chave=eq.${encodeURIComponent(el.getAttribute(attr))}`,
-        {method:"PATCH", headers:{Prefer:"return=minimal"},
-         body:JSON.stringify({[campo]: ler(el)})});
-      aviso("Guardado ✔", false);
+    let era = ler(el);
+    el.onchange = async ()=>{
+      const v = ler(el), antes = era;
+      if(!await cfgGrava(cfgPatch(tabela, `chave=eq.${encodeURIComponent(el.getAttribute(attr))}`), {[campo]:v}, {[campo]:antes}, "Configuração guardada")) return;
+      era = v;
       if(campo==="ativo") el.closest(".cfg-reg").classList.toggle("off", !el.checked);
     };
   });

@@ -2474,7 +2474,7 @@
   .cl .box{display:inline-block;width:15px;height:15px;border:2px solid var(--cinza);border-radius:4px;flex:none}
   .cl.feito .box{background:var(--verde);border-color:var(--verde)}
   .cl.feito span:last-child{text-decoration:line-through;color:var(--cinza)}
-  .kanban{display:flex;gap:10px;overflow-x:auto;align-items:flex-start;padding-bottom:10px}
+  .kanban{position:relative;display:flex;gap:10px;overflow-x:auto;align-items:flex-start;padding-bottom:10px}
   .coluna{background:var(--lateral);border:1px solid var(--borda);border-radius:10px;padding:10px;min-width:225px;flex:1}
   .coluna h4{font-size:12px;color:var(--p-azul-15);margin-bottom:8px;display:flex;justify-content:space-between}
   .coluna.solta{outline:2px dashed var(--azul);outline-offset:-2px}
@@ -2573,7 +2573,8 @@
   .aviso.com-bt{display:flex;align-items:center;gap:12px}
   .aviso.com-bt{overflow:hidden}
   .aviso.com-bt .aviso-bt{pointer-events:auto}
-  body:has(#modal .modal-fundo) .aviso.com-bt{visibility:hidden}   /* VIS-03 · a caixa aberta não fica coberta pelo Desfazer; ele volta ao fechar */
+  body:has(#modal .modal-fundo) .aviso.com-bt:not(.na-caixa){visibility:hidden}   /* VIS-03 · a caixa aberta não fica coberta pelo Desfazer; ele volta ao fechar */
+  body:has(#modal .modal-fundo) .aviso.na-caixa ~ .aviso-extra{top:64px}
   .aviso-tempo{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--p-azul-17);
     transform-origin:left;animation:aviso-esvazia linear forwards}
   .aviso.pausa .aviso-tempo{animation-play-state:paused}

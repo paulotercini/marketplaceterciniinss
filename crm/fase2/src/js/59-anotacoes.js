@@ -431,7 +431,7 @@ async function anReagendar(casoId, id, d){
 // F1392 · sem linha própria no banco (a do To Do e o prazo fatal anotado), quem faz é o atribuído do caso
 async function anAtribuir(k, t, id){
   if(!_TQ.has(k.id)) await tqCarregar(k);
-  if((t.r.ids||[]).length){ if(!await tqAtribuir(t.r, id)) return; }
+  if((t.r.ids||[]).length){ if(!await tqAtribuir(t.r, id, async ()=>{ await tqCarregar(k); anRepintar(k); })) return; }
   else {
     const antes = D.atrDoCaso.get(k.id)||[], sai = antes.includes(id), nome = anPes(id).nome;
     if(sai && antes.length===1) return aviso("A tarefa precisa de ao menos uma pessoa: marque antes quem entra");

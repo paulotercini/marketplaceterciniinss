@@ -20,7 +20,9 @@ function gsBuscar(txt){
 // ── caso: levar a outro cliente ────────────────────────────────────────
 async function gsGravarClienteDoCaso(casoId, cliId){
   await api(`/rest/v1/casos?id=eq.${casoId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({cliente_id:cliId})});
-  await api(`/rest/v1/anexos?caso_id=eq.${casoId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({cliente_id:cliId})}).catch(()=>{});
+  // F1549 · vai junto tudo o que é do caso e guarda também o cliente: honorário, tarefa, plano, pedido de PPP e análise
+  for(const t of ["anexos","pagamentos","tarefas","qualidade_planos","ppp_pedidos","analises_ia"])
+    await api(`/rest/v1/${t}?caso_id=eq.${casoId}&cliente_id=not.is.null`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({cliente_id:cliId})}).catch(()=>{});
 }
 function levarCaso(casoId){
   const k = D.casoPorId.get(casoId); if(!k || !podeEstrutural()) return;
@@ -33,8 +35,8 @@ async function levarCasoOk(cliId){
   const de = k.cliente_id;
   try{ await gsGravarClienteDoCaso(k.id, cliId); }catch(e){ return aviso("Não foi possível levar o caso. Tente de novo."); }
   await histRegistrar("caso", k.id, "mover", {cliente_id:de}, {cliente_id:cliId}, "cliente");
-  fecharCaixa(); await carregar(); montarSidebar(); abrirFicha(cliId);
-  avisoDesfazer(`Caso levado a ${c.nome}.`, async()=>{ await gsGravarClienteDoCaso(k.id, de); await carregar(); montarSidebar(); abrirFicha(de); });
+  fecharCaixa(); await carregar(); montarSidebar(); casoSel = k.id; await abrirFicha(cliId, k.id);
+  avisoDesfazer(`Caso levado a ${c.nome}.`, async()=>{ await gsGravarClienteDoCaso(k.id, de); await carregar(); montarSidebar(); abrirFicha(de, k.id); });
 }
 HIST_REVERTER["caso:mover"] = async h => { await gsGravarClienteDoCaso(h.registro_id, h.antes.cliente_id); await carregar(); montarSidebar(); };
 
@@ -50,8 +52,6 @@ async function juntarCadastroOk(destId){
   if(!await confirmar(`Juntar ${c.nome} em ${d.nome}?\n\nPassam ${n} caso(s), as anotações, os telefones e as conversas. O cadastro de ${c.nome} sai da pesquisa.`)) return;
   fecharCaixa();
   if(!await juntarFichas(c.id, d.id)) return;
-  await histRegistrar("cliente", d.id, "fundir", {cliente_id:c.id, nome:c.nome}, {cliente_id:d.id}, "cadastro");
-  await histRegistrar("cliente", c.id, "fundir", {cliente_id:c.id}, {cliente_id:d.id, nome:d.nome}, "cadastro");
   montarSidebar(); abrirFicha(d.id);
 }
 
@@ -129,7 +129,7 @@ async function dividirCasoOk(id){
   const ids = [...sel, ...(D._andsFicha||[]).filter(a=>sel.includes(a.responde_a)).map(a=>a.id)];
   let novo;
   try{ [novo] = await api(`/rest/v1/casos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({cliente_id:k.cliente_id, titulo, fase:k.fase, beneficio:k.beneficio||null, especie:k.especie||null, area:k.area||null})}) || [];
+      body:JSON.stringify({cliente_id:k.cliente_id, titulo, fase:k.fase, beneficio:k.beneficio||null, especie:k.especie||null, area:areaDe(k)})}) || [];
     if(!novo) throw new Error("sem caso");
     for(const cid of (D.atrDoCaso.get(k.id)||[])) await api(`/rest/v1/atribuicoes`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({caso_id:novo.id, colaborador_id:cid})}).catch(()=>{});
@@ -137,7 +137,7 @@ async function dividirCasoOk(id){
   catch(e){ return aviso("Não foi possível dividir. Tente de novo."); }
   const antes = {novo:novo.id, ids};
   await histRegistrar("caso", k.id, "dividir", antes, {caso_id:novo.id}, titulo);
-  fecharCaixa(); await carregar(); montarSidebar(); casoSel = novo.id; await abrirFicha(k.cliente_id);
+  fecharCaixa(); await carregar(); montarSidebar(); casoSel = novo.id; await abrirFicha(k.cliente_id, novo.id);
   avisoDesfazer("Caso dividido.", ()=>HIST_REVERTER["caso:dividir"]({registro_id:k.id, antes}));
 }
 HIST_REVERTER["caso:dividir"] = async h => {

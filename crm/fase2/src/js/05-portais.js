@@ -339,7 +339,7 @@ async function aplicarPjeProc(coletaId){
   marcarEtapasVelhas([...(plano.andamentos||[]), ...(plano.fichas||[])].map(a=>a.caso_id)).catch(()=>{});   // F236
   if(falhas.length){
     console.warn("falhas do histórico PJe:", falhas);
-    aviso(`${feitos} gravados; ${falhas.length} falharam${ficou?" — a coleta ficou na fila para tentar de novo":""} — se o banco recusou a origem 'pje', rode o schema_por_em_dia.sql`);
+    aviso(`${feitos} gravados; ${falhas.length} falharam${ficou?" — a coleta ficou na fila para tentar de novo":""}`);
   }else aviso(feitos||fichas||docsGravados
     ?`✔ histórico do processo na ficha: ${feitos} movimento(s)${docsGravados?`, ${docsGravados} documento(s) (o texto é lido em seguida)`:""}${fichas?`, ficha completada (classe/órgão)`:""} — o que é antigo NÃO passa pelas Novidades`
     :"Nada novo a gravar — a ficha já tinha essa história");
@@ -362,7 +362,7 @@ async function aplicarPje(coletaId){
   }
   // falha silenciosa aqui era o "117 fichas a completar" voltando toda vez:
   // o banco sem as colunas novas recusava o PATCH e ninguém ficava sabendo
-  if(fichasFalha) aviso(`⚠ ${fichasFalha} ficha(s) não gravaram (classe/ajuizamento/órgão/link) — rode o schema_por_em_dia.sql no Supabase`);
+  if(fichasFalha) aviso(`⚠ ${fichasFalha} ficha(s) não gravaram (classe/ajuizamento/órgão/link), confira e tente de novo`);
   const numDe = new Map(plano.andamentos.map(a=>[a.origem_id, a.numero]));
   const r = await gravarEmLote("andamentos", plano.andamentos.map(a=>({caso_id:a.caso_id, autor_id:eu.id, origem:"pje",
     origem_id:a.origem_id, publico:false, texto:a.texto})));
@@ -379,7 +379,7 @@ async function aplicarPje(coletaId){
   marcarEtapasVelhas([...(plano.andamentos||[]), ...(plano.fichas||[])].map(a=>a.caso_id)).catch(()=>{});   // F236
   if(falhas.length){
     console.warn("falhas do PJe:", falhas);
-    aviso(`${feitos} gravados; ${falhas.length} falharam — se o banco recusou a origem 'pje', rode o schema_por_em_dia.sql`);
+    aviso(`${feitos} gravados; ${falhas.length} falharam`);
   }else aviso(feitos||fichas
     ?`✔ ${feitos} movimento(s) do PJe${fichas?`; ${fichas} ficha(s) completadas (classe/ajuizamento/órgão)`:""} — veja em 📣 Novidades`
     :"Nada novo a gravar");

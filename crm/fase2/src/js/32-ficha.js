@@ -198,12 +198,12 @@ async function salvarCrpsNup(casoId, elId, valor){
     if(modo!=="junto") return;
   }
   const nova = [...jaTem, v];
-  histCaso(k, {crps_nups:nova, crps_nup:null});
-  k.crps_nups = nova; k.crps_nup = null;
-  await patchCaso(casoId, {crps_nups:nova, crps_nup:null});
-  await andarEtapa(casoId, "🖥 Conselho de Recursos", "recurso com número no e-Sisrec", "recurso protocolado");
-  aviso(`Recurso ${jaTem.length?"acrescentado":"vinculado"} ✔ — o robô consulta na próxima rodada`, false);
-  abrirFicha(clienteAberto);
+  try{ await numComDesfazer(k, ["crps_nups","crps_nup","etapa"], async ()=>{
+    await patchCaso(casoId, {crps_nups:nova, crps_nup:null}); histCaso(k, {crps_nups:nova, crps_nup:null});
+    k.crps_nups = nova; k.crps_nup = null;
+    await andarEtapa(casoId, "🖥 Conselho de Recursos", "recurso com número no e-Sisrec", "recurso protocolado");
+  }, `Recurso ${jaTem.length?"acrescentado":"vinculado"}: a consulta sai na próxima rodada`); }catch(e){ return aviso("Não gravou: tente de novo"); }
+  repintarFicha();
 }
 function perguntarNovoCaso(k, nup){
   return new Promise(resolve=>{
@@ -472,13 +472,12 @@ async function salvarProcessos(casoId, lista, principalNum){
 }
 async function tornarPrincipal(casoId, numero){
   const k = D.casoPorId.get(casoId); if(!k) return;
-  if(await salvarProcessos(casoId, processosDoCaso(k), numero))
-    aviso(`${fmtProc(numero)} passou a ser o processo principal do caso`, false);
+  await numComDesfazer(k, CAMPOS_PROC, ()=>salvarProcessos(casoId, processosDoCaso(k), numero), `${fmtProc(numero)} passou a ser o processo principal do caso`);
 }
 async function mudarPapelProcesso(casoId, numero, papel){
   const k = D.casoPorId.get(casoId); if(!k || !PAPEIS_PROCESSO[papel]) return;
-  await salvarProcessos(casoId, processosDoCaso(k).map(p=>
-    soDig(p.numero)===soDig(numero) ? {...p, papelFixo:papel} : p));
+  await numComDesfazer(k, CAMPOS_PROC, ()=>salvarProcessos(casoId, processosDoCaso(k).map(p=>
+    soDig(p.numero)===soDig(numero) ? {...p, papelFixo:papel} : p)), "Papel do processo alterado");
 }
 async function acrescentarProcesso(casoId, valor){
   const inp = document.getElementById("proc-novo-"+casoId) || {value:""};
@@ -488,14 +487,15 @@ async function acrescentarProcesso(casoId, valor){
   const lista = processosDoCaso(k);
   if(lista.some(p=>soDig(p.numero)===soDig(n))) return aviso("Esse processo já está no caso");
   inp.value="";
-  await salvarProcessos(casoId, [...lista, {numero:fmtProc(n), nosso:true, acompanhar:true}]);
-  if(!await andarEtapa(casoId, "👪 Judicial", "processo acrescentado, o DataJud consulta na próxima rodada", "ação distribuída"))
-    aviso("Processo acrescentado — o DataJud consulta na próxima rodada", false);
+  await numComDesfazer(k, [...CAMPOS_PROC, "etapa"], async ()=>{
+    if(!await salvarProcessos(casoId, [...lista, {numero:fmtProc(n), nosso:true, acompanhar:true}])) return false;
+    await andarEtapa(casoId, "👪 Judicial", "processo acrescentado", "ação distribuída");
+  }, "Processo acrescentado: o DataJud consulta na próxima rodada");
 }
 async function alternarNossoProcesso(casoId, numero){
   const k = D.casoPorId.get(casoId); if(!k) return;
-  await salvarProcessos(casoId, processosDoCaso(k).map(p=>
-    soDig(p.numero)===soDig(numero) ? {...p, nosso:!p.nosso} : p));
+  await numComDesfazer(k, CAMPOS_PROC, ()=>salvarProcessos(casoId, processosDoCaso(k).map(p=>
+    soDig(p.numero)===soDig(numero) ? {...p, nosso:!p.nosso} : p)), "Condução do processo alterada");
 }
 async function removerProcesso(casoId, numero){
   const k = D.casoPorId.get(casoId); if(!k) return;

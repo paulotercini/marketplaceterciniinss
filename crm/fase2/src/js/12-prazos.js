@@ -64,7 +64,7 @@ async function salvarFundo(chave, valor){
     await api(`/rest/v1/lista_pref`,{method:"POST",
       headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
       body:JSON.stringify({chave, fundo:valor||null})});
-  }catch(e){ return aviso("Rode o schema.sql mais novo no Supabase para usar os fundos"); }
+  }catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   const p=(D.prefPorLista||new Map()).get(chave)||{chave};
   p.fundo=valor||null; D.prefPorLista.set(chave,p);
   // fecharCaixa, não fecharEscolha: trocar papel de parede não pode derrubar
@@ -192,7 +192,7 @@ async function reordenarListas(origem, destino){
   try{
     await api(`/rest/v1/lista_pref`,{method:"POST",
       headers:{Prefer:"resolution=merge-duplicates,return=minimal"}, body:JSON.stringify(linhas)});
-  }catch(e){ return aviso("Rode o schema.sql mais novo no Supabase para reordenar as listas"); }
+  }catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   linhas.forEach(l=>{ const p=D.prefPorLista.get(l.chave)||{chave:l.chave};
     p.ordem=l.ordem; D.prefPorLista.set(l.chave,p); });
   montarSidebar();
@@ -922,7 +922,7 @@ async function gravarLembrar(id, campos, msg){
       headers:{Prefer:"return=minimal"}, body:JSON.stringify(campos)});
   }catch(e){
     return aviso(/lembrar_hora|iniciada_em|etapas/.test(String(e.message||e))
-      ? "⚠ O banco ainda não tem esta coluna: execute o schema_funcoes_todo.sql no Supabase"
+      ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador."
       : "Não foi possível gravar o lembrete");
   }
   // a ficha e a faixa de prazos guardam cópias separadas da tarefa: as duas recebem a mudança
@@ -1092,7 +1092,7 @@ async function marcarLido(andId, jaLi){
       await api(`/rest/v1/andamentos_lidos`,{method:"POST",
         headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
         body:JSON.stringify({andamento_id:andId, colaborador_id:eu.id})});
-    }catch(e){ return aviso("Rode o schema.sql mais novo no Supabase para usar o visto"); }
+    }catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
     if(a) (a.andamentos_lidos=lidosDe(a)).push({colaborador_id:eu.id, lido_em:agora});
     // marcar que leu já baixa a menção deste comentário: um controle só
     const m=(D.mencoes||[]).find(x=>x.andamento_id===andId && x.para_id===eu.id && !x.lida_em);
@@ -1190,7 +1190,8 @@ function renderRotinas(){
       </div>
       ${co?`<span class="equipe-chip on"><span class="avatar mini" style="background:${co.cor}">${esc(co.inicial)}</span>${esc(co.nome)}</span>`
           :`<span class="meio-sub">sem responsável</span>`}
-      <button class="btn-mini" onclick="apagarRotina('${r.id}')" title="tirar da rotina">✕</button>
+      <button class="btn-mini" onclick="editarRotina('${r.id}')" title="Editar a rotina">Editar</button>
+      <button class="btn-mini" onclick="apagarRotina('${r.id}')" title="Excluir a rotina">Excluir</button>
     </div>`;
   }).join("") || "<p class='meio-sub'>Nenhuma rotina cadastrada ainda.</p>";
   document.getElementById("conteudo-meio").innerHTML = linhas + `

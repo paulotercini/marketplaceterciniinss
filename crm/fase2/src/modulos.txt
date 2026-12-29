@@ -66,4 +66,5 @@ js/60-estrela.js
 js/61-semtodo.js
 js/62-ficha.js
 js/63-insumos.js
+js/64-autonomia.js
 html/fim.html

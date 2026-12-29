@@ -1028,7 +1028,7 @@ async function extReagendar(x, data, aoDesfazer){   // F1338 · aoDesfazer: reti
   const tinha = !!it.data, m = moverData(it, data);
   try{ await m.p; }catch(e){ await m.undo(); return aviso("Não gravou: tente de novo"); }
   repintaExt(k);
-  avisoDesfazer(`${tinha ? "Reagendado para" : "Data definida:"} ${fmtBarra(data)}`, async ()=>{ await m.undo(); if(aoDesfazer) aoDesfazer(); repintaExt(k); if(_TQ.has(k.id)) tqCarregar(k); aviso("Reagendamento desfeito", false); }, 30000);
+  avisoDesfazer(`${tinha ? "Reagendado para" : "Data definida:"} ${fmtBarra(data)}`, async ()=>{ await m.undo(); if(aoDesfazer) aoDesfazer(); repintaExt(k); if(k && _TQ.has(k.id)) tqCarregar(k); aviso("Reagendamento desfeito", false); }, 30000);
 }
 // concluir o retorno tira a data do caso; o despacho marcado "concluido" leva a data apagada ao To Do (ponte_despacho.py).
 // F1543 · também pelo Concluir da aba Lembretes (repinta: o que redesenhar depois)
@@ -1645,20 +1645,22 @@ function pclAtribTarefa(r){
 }
 async function pcliAtribTarefa(id){
   const tq = _pcli && _pcli.tq, r = tq && tq.it.tc; if(!r || !podeGravarCaso()) return;
-  if(!await tqAtribuir(r, id)) return;
-  const kc = D.casoPorId.get(tq.casoId); if(kc) await tqCarregar(kc); pcliMontar();
+  const pinta = async ()=>{ const kc = D.casoPorId.get(tq.casoId); if(kc) await tqCarregar(kc); pcliMontar(); };
+  if(await tqAtribuir(r, id, pinta)) await pinta();
 }
 // F1392 · põe ou tira a pessoa da tarefa do CRM; o painel da tarefa e o cartão na anotação usam a mesma regra
-async function tqAtribuir(r, id){
+async function tqAtribuir(r, id, repinta){
   const i = r.quem.indexOf(id), nm = (D.colPorId.get(id)||{nome:""}).nome.split(" ")[0];
   try{
     if(i >= 0){
       if(r.quem.length===1) return aviso("A tarefa precisa de ao menos uma pessoa");
-      const rid = r.ids[i];
+      const rid = r.ids[i], linha = (await api(`/rest/v1/andamento_tarefas?id=eq.${rid}&select=*`))[0];
       await api(`/rest/v1/andamento_tarefas?id=eq.${rid}`,{method:"DELETE"});
       r.ids.splice(i,1); r.quem.splice(i,1); if(r.id===rid) r.id = r.ids[0];
       D.tarefasPorCaso.set(r.caso_id, (D.tarefasPorCaso.get(r.caso_id)||[]).filter(x=>x.id!==rid));
-      aviso(`${nm} saiu da tarefa`, false);
+      avisoDesfazer(`${nm} saiu da tarefa`, async ()=>{
+        await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(linha)});
+        tarefaNaMemoria(linha); r.ids.push(rid); r.quem.push(id); if(repinta) await repinta(); });
     } else {
       const tf = await criarTarefa({andamento_id:r.andamento_id, caso_id:r.caso_id, colaborador_id:id, atribuido_por:eu.id, lembrar_em:r.lembrar_em,
         natureza:r.natureza, ...(r.papel ? {papel:r.papel} : {}), ...(r.titulo ? {titulo:r.titulo} : {}), importante:!!r.importante});
@@ -1666,7 +1668,10 @@ async function tqAtribuir(r, id){
       const cli = D.cliPorId.get((D.casoPorId.get(r.caso_id)||{}).cliente_id) || {};
       if(id!==eu.id) api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"}, body:JSON.stringify({de_id:eu.id, para_id:id, caso_id:r.caso_id,
         texto:`👤 ${(eu.nome||"").split(" ")[0]} atribuiu a você uma tarefa de ${cli.nome||"cliente"} para ${fmtBarra(r.lembrar_em)}: ${String(r.desc||"").slice(0,140)}`})}).catch(()=>{});
-      aviso(`Tarefa atribuída também a ${nm}`, false);
+      avisoDesfazer(`Tarefa atribuída também a ${nm}`, async ()=>{
+        await api(`/rest/v1/andamento_tarefas?id=eq.${tf.id}`,{method:"DELETE"});
+        r.ids = r.ids.filter(x=>x!==tf.id); r.quem = r.quem.filter(x=>x!==id);
+        D.tarefasPorCaso.set(r.caso_id, (D.tarefasPorCaso.get(r.caso_id)||[]).filter(x=>x.id!==tf.id)); if(repinta) await repinta(); });
     }
     return true;
   }catch(e){ aviso("Não gravou: tente de novo"); }

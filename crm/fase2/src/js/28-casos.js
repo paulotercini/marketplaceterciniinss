@@ -132,10 +132,7 @@ async function lcGuardarData(casoId){
     if(campo==="dcb"){ corpo.dcb_prorrogacao_pedida = false; corpo.dcb_prorrogar_em = diaDoLembreteDcb(valor); }
     if(noCartao && !datasCartao(k).includes(campo)) corpo.trilha = {...trilhaDe(k), datas_cartao:[...datasCartao(k), campo]};
   }
-  try{ await patchCaso(casoId, corpo); histCaso(k, corpo); }
-  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
-  Object.assign(k, corpo); fecharCaixa();
-  aviso(`${rot} guardada ✔`, false); repintarFicha();
+  if(await casoGravar(k, corpo, `${rot} guardada`)) fecharCaixa();
 }
 // leva ao cartão principal ou tira dele uma data (campo do caso ou id de data de nome livre)
 async function lcDataCartao(casoId, chave){
@@ -144,17 +141,22 @@ async function lcDataCartao(casoId, chave){
   const corpo = {trilha:{...trilhaDe(k), datas_cartao:cartao}};
   await patchCaso(casoId, corpo); histCaso(k, corpo); Object.assign(k, corpo); repintarFicha();
 }
+// F1549 · a data de nome livre tinha apenas Retirar: nome e dia se corrigem na mesma janela
+async function lcEditarDataOutra(casoId, id){
+  const k = D.casoPorId.get(casoId), d = k && datasOutras(k).find(x=>x.id===id); if(!d) return;
+  const v = await pedirPc("Editar a data", edCampo("Nome da data","rot",d.rot,"required") + edCampo("Data","data",String(d.data||"").slice(0,10),'type="date" required'), "Gravar"); if(!v) return;
+  await casoGravar(k, {trilha:{...trilhaDe(k), datas_outras:datasOutras(k).map(x=>x.id===id ? {...x, rot:v.rot.trim(), data:v.data} : x)}}, "Data corrigida");
+}
 async function lcApagarDataOutra(casoId, id){
   const k = D.casoPorId.get(casoId); if(!k) return;
   const corpo = {trilha:{...trilhaDe(k), datas_outras:datasOutras(k).filter(x=>x.id!==id), datas_cartao:datasCartao(k).filter(x=>x!==id)}};
-  await patchCaso(casoId, corpo); histCaso(k, corpo); Object.assign(k, corpo);
-  aviso("Data retirada: o Histórico do caso tem Reverter", false); repintarFicha();
+  await casoGravar(k, corpo, "Data retirada");
 }
 // a data de nome livre, no mesmo formato do campo do caso
 function lcCampoOutra(k, d, naGestao){
   return `<span class="lc-f" title="data acrescentada ao caso"><span class="lc-k">${esc(d.rot)}</span>
     <span class="cop lc-num" data-cop="${fmtBarra(d.data)}" data-cop-msg="${esc(d.rot)} copiada" title="clique para copiar">${fmtBarra(d.data)}</span>
-    ${naGestao ? `<button class="btn-mini" onclick="lcApagarDataOutra('${k.id}','${d.id}')" title="retirar esta data do caso">Retirar</button>` : ""}</span>`;
+    ${naGestao ? `<button class="btn-mini" onclick="lcEditarDataOutra('${k.id}','${d.id}')" title="corrigir o nome ou o dia desta data">Editar</button> <button class="btn-mini" onclick="lcApagarDataOutra('${k.id}','${d.id}')" title="retirar esta data do caso">Retirar</button>` : ""}</span>`;
 }
 const lcBotaoCartao = (k, chave) => `<button class="btn-mini" onclick="lcDataCartao('${k.id}','${chave}')" title="mostrar ou não esta data no cartão principal do caso">${datasCartao(k).includes(chave) ? "Tirar do cartão" : "No cartão"}</button>`;
 function lcGestao(k){
@@ -178,6 +180,8 @@ function lcGestao(k){
     <div class="lc-linha"><span class="lc-k">Cartões</span>${(()=>{ const mao = trilhaDe(k).cartoes||{};
       return CARTOES_CASO.map(([f, r])=>`<button class="chip-acomp ${mao[f]===true?"on":""}" onclick="alternarCartao('${k.id}','${f}')"
         title="clique para alternar entre automático, ligado e desligado">${r}: ${f in mao ? (mao[f] ? "ligado" : "desligado") : "automático"}</button>`).join(""); })()}</div>
+    ${k.fase==="encerrado" ? "" : `<div class="lc-linha"><span class="lc-k">Exigência</span>${k.exigencia_prazo ? `<span>até ${fmt(k.exigencia_prazo)}${k.exigencia_descricao ? ` · ${esc(cortaFrase(k.exigencia_descricao, 80))}` : ""}</span><button class="btn-mini" onclick="editarExigencia('${k.id}')">Editar</button><button class="btn-mini" onclick="cumprirExigencia('${k.id}')">Cumprida</button>` : `<button class="btn-mini" onclick="editarExigencia('${k.id}')" title="Registrar uma exigência do INSS neste caso">Registrar</button>`}</div>
+    <div class="lc-linha"><span class="lc-k">Atribuído a</span>${/* F1549 · a troca também na Gestão, e não apenas no painel das listas */equipeAtiva().map(c=>`<button class="chip-acomp ${(D.atrDoCaso.get(k.id)||[])[0]===c.id?"on":""}" onclick="passarCasoA('${k.id}','${c.id}')" title="Passar o caso a ${esc(c.nome)}">${esc(c.nome.split(" ")[0])}</button>`).join("")}</div>`}
     <div class="lc-linha"><span class="lc-k">Comentário fixo</span>${fx.texto
       ? `<span class="lc-fixo-txt">${esc(fx.texto)}</span>${fx.lembrar_em?`<span class="lc-papel">lembrar ${fmtBarra(fx.lembrar_em)}</span>`:""}
          <button class="btn-mini" onclick="lcEditarFixo('${k.id}')">✎ editar</button>`
@@ -520,6 +524,7 @@ function linhaCaso(k, ia=""){
         ${ehPreCaso(k) && podeAtender() ? `<button type="button" class="lc5-lugar lc5-lista" aria-haspopup="menu" onclick="menuLista(event,'${k.id}')" title="lista do pré-caso. Clique para trocar de lista">${esc(listaNoSeletor(k)==="—" ? "🙋 Escritório" : listaNoSeletor(k)).replace(/^\S+\s/, "")}<span class="lc5-seta" aria-hidden="true">▾</span></button><button type="button" class="lc-criar" onclick="moverPreCaso('${k.cliente_id}','${k.id}','caso')" title="criar o caso: escolher a fase de início (INSS, Conselho de Recursos ou Judicial), o número e a data">Criar caso</button>` /* F1530 · lista à vista e Criar caso em destaque (pedido do Paulo, 28.12.2026) */
           : k.fase!=="encerrado" && !ehPreCaso(k) ? `<button type="button" class="lc5-lugar lc5-lista" aria-haspopup="menu" onclick="menuLista(event,'${k.id}')" title="${esc(dica ? `lista: ${dica}. ` : "")}Clique para trocar de lista">${prev ? `Fase atual: <b>${esc(fasesAtivas(k, lugar))}</b>` : esc(lugar)}<span class="lc5-seta" aria-hidden="true">▾</span></button>` /* F1494 · a Fase atual troca de lista (Paulo, 26.12.2026) */
           : `<span class="lc5-lugar" title="${esc(dica ? `lista: ${dica}` : "onde o caso está agora")}">${prev ? `Fase atual: <b>${esc(fasesAtivas(k, lugar))}</b>` : esc(lugar)}</span>`}
+        ${/* F1549 · a exigência registrada fica à vista no cartão e se edita no clique */exigAberta(k) ? `<button type="button" class="lc5-lugar lc5-lista" onclick="editarExigencia('${k.id}')" title="${esc(k.exigencia_descricao||"Exigência do INSS")}. Clique para editar">Exigência até <b>${fmt(k.exigencia_prazo)}</b></button>` : ""}
         ${/* F1099 · Gestão do caso no canto direito do cartão, abre números, gestão e ações (pedido do Paulo, 05.12.2026) */""}<button type="button" class="lc-mais lc-dobra lc-gestao-bt" onclick="lcAbrir('${k.id}',${n?0:2})" aria-expanded="${n?"true":"false"}"
           title="${n?"fechar a gestão do caso":"tramitação, números do caso (NB, e-Sisrec, processo judicial), gestão, ações e cadastro"}"><span>Gestão do caso</span>${setaAlca(!n)}</button>
         
@@ -1221,9 +1226,7 @@ async function lcGuardarNb(casoId){
   const v = (document.getElementById("lc-nb-inp").value||"").trim(); if(!v) return;
   if(nbsDoCaso(k).some(n=>soDig(n)===soDig(v))) return aviso("Este NB já está no caso");
   const corpo = k.nb ? {nbs:[...(Array.isArray(k.nbs)?k.nbs:[]), v]} : {nb:v};
-  try{ await patchCaso(casoId, corpo); histCaso(k, corpo); }
-  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
-  Object.assign(k, corpo); fecharCaixa(); aviso("NB guardado ✔", false); repintarFicha();
+  if(await casoGravar(k, corpo, "NB guardado")) fecharCaixa();
 }
 function lcNovoNup(casoId){
   caixa(`<h3 style="margin:0 0 6px">＋ Recurso (e-Sisrec)</h3>
@@ -1266,11 +1269,7 @@ async function lcGuardarFixo(casoId){
   const texto = (document.getElementById("lc-fx-texto").value||"").trim();
   const lembrar_em = document.getElementById("lc-fx-data").value || null;
   const fixo = texto ? {texto, lembrar_em, por:eu.id, em:new Date().toISOString()} : null;
-  try{ await patchCaso(casoId, {fixo}); histCaso(k, {fixo}); }
-  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
-  k.fixo = fixo; fecharCaixa();
-  aviso(fixo?"Comentário fixado no caso":"Comentário fixo retirado", false);
-  repintarFicha();
+  if(await casoGravar(k, {fixo}, fixo ? "Comentário fixado no caso" : "Comentário fixo retirado")) fecharCaixa();
 }
 // o comentário fixo em destaque, acima dos prazos — só existe preenchido
 function faixaFixo(k){
@@ -1400,7 +1399,8 @@ function blocoFatos(k){
       ${chipExig(k)}
       ${k.parceria?`<span class="chip ben">${esc(k.parceria)}</span>`:""}
       ${k.exigencia_prazo?`<button class="btn-mini" onclick="copiarMsgExigencia('${k.id}')" title="msg ao cliente"><span aria-hidden="true">Mensagem</span><span class="sr-only">msg ao cliente</span></button>
-        <button class="btn-mini" onclick="cumprirExigencia('${k.id}')">✔ cumprida</button>`:""}
+        <button class="btn-mini" onclick="cumprirExigencia('${k.id}')">✔ cumprida</button>
+        <button class="btn-mini" onclick="editarExigencia('${k.id}')" title="Editar ou excluir a exigência">Editar</button>`:""}
     </div>
     ${linhaNatureza(k)}
     ${temaV10()?"":linhaEtapaClassica(k)}
