@@ -1,4 +1,4 @@
-// F1565 · dia fechado no CRM aparece fechado no Google; reaberto, a vaga volta a "Livre"
+// F1567 · dia fechado no CRM aparece fechado no Google; reaberto, a vaga volta a "Livre"
 const assert = require("assert");
 const { criarAgenda, quartas } = require("./agendagas");
 const g = criarAgenda({ "t-adm": { nome: "Paulo", papel: "admin" } }, { aberta: true });
@@ -20,4 +20,4 @@ const g2 = criarAgenda({ "t-adm": { nome: "Paulo", papel: "admin" } }, { aberta:
 g2.evento(quartas(3)[2], "09:00", "09:45", "001 - Livre (anote o telefone)", { colorId: "9", transparency: "transparent" });
 g2.chamar(JSON.stringify({ token: "t-adm", acao: "quemSouEu" }));
 assert(/^Fechado · /.test(g2.eventos.find(e => e.summary.indexOf("001") >= 0).summary), "13/01 fechado no Google");
-console.log("PASSOU  dia fechado no CRM fecha a vaga no Google e reabre (F1565)\n1/1 passaram");
+console.log("PASSOU  dia fechado no CRM fecha a vaga no Google e reabre (F1567)\n1/1 passaram");
