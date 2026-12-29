@@ -154,10 +154,8 @@ function editarPasta(cliId){
 }
 async function salvarPasta(cliId){
   const c=D.cliPorId.get(cliId), v=document.getElementById("pd-url").value.trim();
-  c.campos={...(c.campos||{}), pasta_drive:v||undefined};
-  await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({campos:c.campos})});
-  fecharCaixa(); aviso(v?"Pasta vinculada":"Vínculo removido: a busca volta a ser pelo nome", false); repintarFicha();
+  if(await edGravar("clientes", c, {campos:{...(c.campos||{}), pasta_drive:v||undefined}}, v ? "Pasta vinculada" : "Vínculo removido: a busca volta a ser pelo nome", repintarFicha)
+    || v===((c.campos||{}).pasta_drive||"")) fecharCaixa();
 }
 
 // checklist-modelo por benefício -> caso novo já nasce com o passo a passo
@@ -315,10 +313,11 @@ function editarCad(campo, cliId){
 }
 async function guardarCad(campo, cliId){
   const inp = document.getElementById("cad-ed"); if(!inp) return;
-  const ok = await salvarCliCampo(cliId, campo, (inp.value||"").trim());
-  if(!ok) return;
-  aviso(`${(CAD_CAMPOS[campo]||{}).rot||campo} guardado`, false);
+  const era = String(valCli(D.cliPorId.get(cliId), campo)), novo = (inp.value||"").trim();
+  if(!await salvarCliCampo(cliId, campo, novo)) return;
   abrirFicha(cliId);
+  const rot = (CAD_CAMPOS[campo]||{}).rot||campo;   // F1549
+  era===novo ? aviso(`${rot} guardado`, false) : avisoDesfazer(`${rot} guardado`, async ()=>{ if(await salvarCliCampo(cliId, campo, era)) abrirFicha(cliId); });
 }
 // ── telefones em lista ────────────────────────────────────────────────────
 // `telefone` continua sendo o principal (é dele que o WhatsApp sai); a lista
@@ -337,8 +336,9 @@ function telefonesDe(c){
   }
   return out;
 }
-async function salvarTelefones(cliId, lista){
+async function salvarTelefones(cliId, lista, msg="Telefones alterados"){
   const c = D.cliPorId.get(cliId); if(!c) return;
+  const antes = telefonesDe(c);
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({telefones:lista})});
@@ -356,6 +356,7 @@ async function salvarTelefones(cliId, lista){
   if(p && p.numero !== c.telefone) await salvarCliCampo(cliId, "telefone", p.numero);
   reindexarCliente(c);
   abrirFicha(cliId);
+  if(msg) avisoDesfazer(msg, ()=>salvarTelefones(cliId, antes, ""));   // F1549
 }
 function novoTelefone(cliId){
   if(semCadastro()) return;   // F396
@@ -370,7 +371,7 @@ function removerTelefone(cliId, i){
   if(semCadastro()) return;   // F396
   const c = D.cliPorId.get(cliId); if(!c) return;
   const lista = telefonesDe(c).filter((_,n)=>n!==i);
-  salvarTelefones(cliId, lista);
+  salvarTelefones(cliId, lista, "Telefone excluído");
 }
 // o telefone se corrige no lugar: número e de quem é
 function editarTelefone(cliId, i){
@@ -689,10 +690,11 @@ async function guardarEndereco(cliId){
                  complemento:val("end-complemento"), bairro:val("end-bairro"),
                  cidade:val("end-cidade"), uf:val("end-uf"), cep:soDig(val("end-cep"))};
   if(dados.cep && dados.cep.length!==8) return aviso("O CEP tem 8 dígitos");
+  const v = civilDe(D.cliPorId.get(cliId)||{}), antes = Object.fromEntries(Object.keys(dados).map(k=>[k, v[k]||""]));
   if(!await gravarEnderecoCli(cliId, dados))
     return aviso("Não foi possível guardar o endereço — tente de novo");
-  aviso(enderecoMontado(dados) ? "Endereço guardado" : "Endereço apagado", false);
   abrirFicha(cliId);
+  avisoDesfazer(enderecoMontado(dados) ? "Endereço guardado" : "Endereço apagado", async ()=>{ await gravarEnderecoCli(cliId, antes); abrirFicha(cliId); });
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -817,14 +819,8 @@ async function guardarRepresentante(cliId, tirar){
   if(!tirar && cpf && cpf.length!==11) return aviso("O CPF tem 11 dígitos");
   const campos = {...(c.campos||{})};
   if(nome) campos.representante = {nome, cpf, qualidade, ...(prova && {prova})}; else delete campos.representante;
-  try{
-    await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({campos})});
-  }catch(e){ return aviso("Não foi possível guardar o representante — tente de novo"); }
-  c.campos = campos;
+  await edGravar("clientes", c, {campos}, nome ? "Representante legal guardado" : "Representante retirado", ()=>abrirFicha(cliId));
   if(nome) await lembretesDaIdade(c);
-  aviso(nome ? "Representante legal guardado" : "Representante retirado", false);
-  abrirFicha(cliId);
 }
 
 // ── importação em massa ───────────────────────────────────────────────────
@@ -949,19 +945,6 @@ function cadCampoPasta(c){
 // F23 → F127 · a parceria passou a ser escolhida na lista de parceiros
 // (definirParceriaCliente), ao lado do nome e na Análise de Direito
 // F35 · a regra da volta: registro avulso do próprio autor se apaga
-async function apagarRegistroAvulso(cliId, idx){
-  const c=D.cliPorId.get(cliId); if(!c) return;
-  const rs=[...(((c.campos||{}).registros)||[])];
-  const r=rs[idx]; if(!r) return;
-  if(r.quem!==eu.id) return aviso("Só quem registrou apaga");
-  if(!await confirmar(`Apagar este registro seu?\n\n"${(r.texto||"").slice(0,120)}"`)) return;
-  rs.splice(idx,1);
-  c.campos={...(c.campos||{}), registros:rs};
-  await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({campos:c.campos})}).catch(()=>{});
-  if(r.importante_por) await estrelaSincronizar(cliId);
-  aviso("Registro apagado", false); repintarFicha();
-}
 async function novoRegistroAvulso(cliId){
   const el = document.getElementById("ra-texto");
   const texto = (el && el.value || "").trim();
@@ -1011,16 +994,16 @@ async function definirParceriaCliente(cliId, nome){
     const lista = parceiros();
     if(!lista.includes(nome)){ try{ await guardarCfgApp("parceiros", lista.concat([nome])); }catch(e){} }
   }
-  c.campos = {...(c.campos||{}), parceria: nome||null};
-  try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({campos:c.campos})}); }
-  catch(e){ return aviso("Não foi possível gravar a parceria — tente de novo"); }
-  for(const k of (D.casosDoCliente.get(cliId)||[]).filter(x=>x.fase!=="encerrado")){
-    try{ await patchCaso(k.id, {parceria: nome||null}); k.parceria = nome||null; }catch(e){}
-  }
-  reindexarCliente(c);
-  aviso(nome ? `Parceria com ${nome} registrada ✔` : "Parceria retirada", false);
-  repintarFicha(); montarSidebar();
+  const ks = (D.casosDoCliente.get(cliId)||[]).filter(x=>x.fase!=="encerrado"), era = (c.campos||{}).parceria||null, eraK = new Map(ks.map(k=>[k.id, k.parceria||null]));
+  const grava = async (v, doCaso) => {
+    const campos = {...(c.campos||{}), parceria:v};
+    await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos})});
+    c.campos = campos;
+    for(const k of ks){ const p = doCaso ? doCaso.get(k.id) : v; if((k.parceria||null)!==p){ await patchCaso(k.id, {parceria:p}); k.parceria = p; } }
+    reindexarCliente(c); repintarFicha(); montarSidebar();
+  };
+  try{ await grava(nome||null); }catch(e){ repintarFicha(); return aviso("Não foi possível gravar a parceria: tente de novo"); }
+  avisoDesfazer(nome ? `Parceria com ${nome} registrada` : "Parceria retirada", ()=>grava(era, eraK));   // F1549
 }
 function seletorParceria(c, ks, id){
   const atual = parceriaDe(c, ks);
@@ -1055,7 +1038,7 @@ function cartaoObservacoes(c){
   return `<section class="idf-card idf-obs" aria-labelledby="idf-obs"><h3 class="adr-h" id="idf-obs">Observações</h3>
     ${anEscrever("Escrever observação", `id="ra-texto" title="Observação do cliente, que não é de caso nenhum"`, `onclick="novoRegistroAvulso('${c.id}')"`)}
     ${rs.length ? anHtml("reg-"+c.id, ()=>anDeLista(rs.map((r, i)=>({...r, autor_id:r.quem,
-      est:anEstJs(c.id, "registros", r, i), itens:r.quem===eu.id ? [anIt("Apagar", `apagarRegistroAvulso('${c.id}',${i})`, " perigo")] : []}))), {casos:[], dias:AN_DIAS}) : ""}</section>`;
+      est:anEstJs(c.id, "registros", r, i), itens:r.quem===eu.id ? [anIt("Editar", `editarRegistroAvulso('${c.id}',${i})`), anIt("Apagar", `apagarRegistroAvulso('${c.id}',${i})`, " perigo")] : []}))), {casos:[], dias:AN_DIAS}) : ""}</section>`;
 }
 function fichaIdentificacao(c, creds, btAtend=""){
   const falta = cadFaltandoChaves(c);
@@ -1202,10 +1185,12 @@ function blocoParentes(c, vincs, pref){
     const o = D.cliPorId.get(outroId); if(!o) return "";
     return `<div class="par-it"><span class="chip neutro" title="cliente do escritório">${CAD_IC.pessoa} ${cadCop(o.nome, o.nome, "Nome copiado")}${v.relacao?" · "+esc(v.relacao):""}</span>
       <button type="button" class="btn-mini" onclick="abrirFicha('${o.id}')" aria-label="Abrir a ficha de ${esc(o.nome)}">Abrir</button>
-      <button class="cad-lap" title="desvincular" onclick="removerVinculo('${v.id}')">${CAD_IC.fechar}</button></div>`;
+      <button type="button" class="btn-mini" onclick="editarVinculo('${v.id}')" aria-label="Editar a relação com ${esc(o.nome)}">Editar</button>
+      <button class="cad-lap" title="desvincular" aria-label="Desvincular ${esc(o.nome)}" onclick="removerVinculo('${v.id}')">${CAD_IC.fechar}</button></div>`;
   }).join("");
   const livres = parentesDe(c).map((p,i)=>`<div class="par-it"><span class="chip neutro" title="anotado à mão${p.quem?` por ${esc(p.quem)}`:""}">${cadCop(p.nome, p.nome, "Nome copiado")}${p.relacao?" · "+esc(p.relacao):""}${p.telefone?" · "+cadCop(p.telefone, p.telefone, "Telefone copiado"):""}</span>
-      <button class="cad-lap" title="tirar" onclick="tirarParente('${c.id}',${i})">${CAD_IC.fechar}</button></div>`).join("");
+      <button type="button" class="btn-mini" onclick="editarParente('${c.id}',${i})" aria-label="Editar ${esc(p.nome)}">Editar</button>
+      <button class="cad-lap" title="tirar" aria-label="Excluir ${esc(p.nome)}" onclick="tirarParente('${c.id}',${i})">${CAD_IC.fechar}</button></div>`).join("");
   return `<div class="parentes-cx">
     <div class="parentes-lista">${[lig, livres].join("") || `<span class="meio-sub">nenhum parente ou amigo anotado</span>`}</div>
     <div class="form-linha" style="margin-top:6px">
@@ -1240,15 +1225,6 @@ async function novoParente(cliId, pref){
     body:JSON.stringify({campos:c.campos})}); }
   catch(e){ return aviso("Não foi possível guardar — tente de novo"); }
   aviso("Anotado ✔", false); repintarFicha();
-}
-async function tirarParente(cliId, i){
-  const c = D.cliPorId.get(cliId); if(!c) return;
-  const parentes = parentesDe(c).filter((_,n)=>n!==i);
-  c.campos = {...(c.campos||{}), parentes};
-  try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({campos:c.campos})}); }
-  catch(e){ return aviso("Não foi possível guardar — tente de novo"); }
-  repintarFicha();
 }
 // o texto de uma linha, para a triagem e a análise
 function parentesTexto(c, vincs){

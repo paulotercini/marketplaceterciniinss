@@ -362,7 +362,7 @@ async function salvarCadunico(casoId, valor){
   k.cadunico = valor || null;
   try{
     await patchCaso(casoId, {cadunico:k.cadunico});
-  }catch(e){ return aviso("Rode o schema.sql mais novo no Supabase para usar o CadÚnico"); }
+  }catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   const l = await sincronizarLembreteCadunico(k);
   const v=renovaCadunico(k);
   aviso(v ? `CadÚnico guardado — ${l?"lembrete de 2 anos criado, renovar até":"renovar até"} ${fmt(v)}`

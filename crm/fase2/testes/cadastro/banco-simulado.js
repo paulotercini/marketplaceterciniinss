@@ -186,7 +186,7 @@ class Banco {
       const conflito = ((params.find(p => p[0] === "on_conflict") || [])[1] || "").split(",").filter(Boolean);
       const out = [];
       for (const c of lista) {
-        const chave = conflito.length ? conflito : (c.id ? ["id"] : []);
+        const chave = conflito.length ? conflito : (this.pk || {})[tab] || (c.id ? ["id"] : []);
         const exist = chave.length ? linhas.find(l => chave.every(k => texto(l[k]) === texto(c[k]))) : null;
         if (exist) {
           if (/ignore-duplicates/.test(prefer)) continue;

@@ -1426,7 +1426,8 @@ async function renderSugestoesDia(){
           <button type="button" class="btn-mini" data-ac="ia-descartar">Descartar</button></div></div>`).join("") : ""}
     ${secaoColab(colab)}`;
   meio.onchange = async ev=>{ const k = ev.target.dataset && ev.target.dataset.cfg; if(!k) return;
-    try{ await guardarCfgApp(k, ev.target.checked ? "sim" : "nao"); aviso("Gravado"); }catch(e){ ev.target.checked = !ev.target.checked; aviso(msgErro(e)); } };
+    const el = ev.target, v = el.checked;
+    if(!await cfgGrava(async x=>{ await guardarCfgApp(k, x ? "sim" : "nao"); el.checked = x; }, v, !v, "Configuração guardada")) el.checked = !v; };
   const enviar = async (s, txt) => {
     await api(`/rest/v1/zap_mensagens`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({conversa_id:s.conversa_id, direcao:"saida", autor_id:eu.id, texto:txt, status:"fila"})});

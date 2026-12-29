@@ -10,16 +10,9 @@ async function novaRotina(){
     const [r]=await api(`/rest/v1/rotinas`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify(corpo)});
     if(r) (D.rotinas=D.rotinas||[]).push(r);
-  }catch(e){ return aviso("Rode o schema.sql mais novo no Supabase para usar a rotina"); }
+  }catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   aviso("🔁 Rotina criada — aparece no Meu Dia no dia programado");
   montarSidebar(); render();
-}
-async function apagarRotina(id){
-  if(!await confirmar("Tirar esta tarefa da rotina?")) return;
-  await api(`/rest/v1/rotinas?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({ativo:false})});
-  D.rotinas=(D.rotinas||[]).filter(r=>r.id!==id);
-  aviso("Rotina removida"); montarSidebar(); render();
 }
 
 // ── qual processo? ────────────────────────────────────────────────────────
@@ -384,7 +377,7 @@ function preCarregarFicha(cliId){
   // não guarda mais que 6: quem passa o mouse pela lista inteira não enche a memória
   if(preFicha.size>6) preFicha.delete(preFicha.keys().next().value);
 }
-async function abrirFicha(cliId){
+async function abrirFicha(cliId, casoId){   // F1549 · casoId: quem acabou de agir em um caso volta a ele, sem a pergunta "em qual caso?"
   if(_pcli) fecharPainelCli();   // F685 · ficha e painel lateral não ficam abertos juntos
   // F262 · a conversa ao lado acompanha a ficha nas abas (INSS, Conselho, Judicial); trocar de CLIENTE fecha a do anterior
   if(painelZapCli && painelZapCli!==cliId) fecharPainelPrazo();
@@ -392,7 +385,7 @@ async function abrirFicha(cliId){
   if(!c) return aviso("Cliente ainda carregando — tente de novo em instantes");
   const trocouCliente = clienteAberto !== cliId;
   if(trocouCliente){
-    casoSel = "__auto__"; celCasoG = false; celVolta = "";   // F1477
+    casoSel = casoId || "__auto__"; celCasoG = false; celVolta = "";   // F1477
     mesaAberta.clear(); // F55 · ficha nova, mesa arrumada de novo
     // cliente novo: abre no 1º caso ativo — mas quem ainda não tem caso está
     // EM ATENDIMENTO, e a aba Casos abriria vazia; para esse, o começo é o
@@ -883,7 +876,7 @@ function pintarFicha(){
       // F247 · os botões de um clique do campo fechado não abrem o campo: abrir empurrava o botão antes do clique
       // F1390 · no celular o campo abre depois do toque terminar: aberto antes, o toque caía no botão do pé (Pedir) que surgia sob o dedo
       const abrirNoToque = ()=>{ celular() ? setTimeout(abrirEsc) : abrirEsc(); };
-      const abrirSeNaoUmClique = e=>{ if(!(e.target.closest && e.target.closest(".tipo-sr,.tipo-pc,.esc-reg,.esc-grav"))) abrirNoToque(); };
+      const abrirSeNaoUmClique = e=>{ if(!(e.target.closest && e.target.closest(".tipo-sr,.tipo-pc,.esc-reg,.esc-grav,#exig-box,#preenche-box,#lembrar-box"))) abrirNoToque(); };
       cxEsc.addEventListener("mousedown", abrirSeNaoUmClique);
       campoAnd.addEventListener("focus", abrirNoToque);
       // 150ms: tempo de o clique terminar (mouseup + click) antes de decidir
@@ -937,9 +930,7 @@ function pintarFicha(){
     } else aviso("Resultado registrado");
   });
   document.querySelectorAll("[data-prazo]").forEach(i=>i.onchange=async()=>{
-    const k=D.casoPorId.get(i.dataset.prazo); histCaso(k, {prazo:i.value||null}); k.prazo=i.value||null;
-    await patchCaso(k.id, {prazo:k.prazo});
-    aviso("Data de lembrar atualizada 🗓"); montarSidebar();
+    await casoGravar(D.casoPorId.get(i.dataset.prazo), {prazo:i.value||null}, "Data de lembrar atualizada");   // F1549 · com Desfazer
   });
   document.querySelectorAll("[data-eq]").forEach(ch=>ch.onclick=async()=>{
     const colId=ch.dataset.eq, casosAtivos=ks.filter(k=>k.fase!=="encerrado");

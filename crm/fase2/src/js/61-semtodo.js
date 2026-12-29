@@ -69,8 +69,7 @@ function renderSemTodo(){
 // Fundir: o fundirCasos confere e abre a ficha do destino; o Desfazer devolve o caso com o histórico que a fusão levou
 async function semTodoFundir(aId, dId){
   if(!podeEstrutural()) return aviso("Fundir casos é do administrador e do gestor");
-  const reg = await fundirCasos(aId, dId);
-  if(reg) avisoDesfazer("Caso fundido", async ()=>{ await desfazerFusao(reg); await carregar(); montarSidebar(); render(); return true; });
+  await fundirCasos(aId, dId);
 }
 // Encerrar: o pré-caso arquiva com o motivo "Virou caso"; o caso abre a janela do resultado (o Reabrir é a volta)
 async function semTodoEncerrar(id){

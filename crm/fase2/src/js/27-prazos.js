@@ -435,7 +435,7 @@ async function gravarInicioPrazo(casoId, data){
   histCaso(k, {prazo_inicio: data || null});
   try{ await patchCaso(casoId, {prazo_inicio: data || null}); }
   catch(e){ return aviso(/prazo_inicio/.test(String(e.message||e))
-    ? "⚠ O banco ainda não guarda o início: execute o schema_funcoes_todo.sql no Supabase" : "Não foi possível gravar o início"); }
+    ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador." : "Não foi possível gravar o início"); }
   k.prazo_inicio = data || null;
   aviso(data ? `Começar em ${fmtBarra(data)}` : "Prazo sem data de início", false);
   if(clienteAberto) abrirFicha(clienteAberto); else render();
@@ -1063,7 +1063,7 @@ async function definirNatureza(casoId, slug){
   catch(e){
     k.natureza=antes; abrirFicha(clienteAberto);
     return aviso(/42703|natureza/.test(String(e.message||e))
-      ? "A coluna natureza ainda n\u00e3o existe no banco \u2014 rode crm/fase2/schema_natureza.sql no Supabase"
+      ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador."
       : "N\u00e3o gravou: "+String(e.message||e).slice(0,90));
   }
   aviso(nova?`Natureza: ${rotNatureza(nova)}`:"Natureza retirada", false);
@@ -1122,7 +1122,7 @@ async function alternarMarcador(casoId, slug){
     // 42703 é o "column does not exist" do PostgreSQL: dizer isso com todas as
     // letras poupa a caçada, porque a correção não está no app, está no banco
     aviso(/42703|marcadores/.test(e.message)
-      ? "O banco ainda não tem a coluna dos marcadores — rode o schema.sql no Supabase."
+      ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador."
       : "Não foi possível gravar o marcador. Tente de novo.");
     return;
   }
@@ -1161,7 +1161,7 @@ function alternarAcompanhar(casoId, numero){
   const k=D.casoPorId.get(casoId); if(!k) return;
   const lista=processosDoCaso(k).map(p=>
     soDig(p.numero)===soDig(numero) ? {...p, acompanhar:!p.acompanhar} : p);
-  salvarProcessos(casoId, lista);
+  return numComDesfazer(k, CAMPOS_PROC, ()=>salvarProcessos(casoId, lista), "Acompanhamento do processo alterado");
 }
 function ramoRecurso(k, nup, i){
   const b=(crpsBlocos(k)||[]).find(x=>soDig(x.nup)===soDig(nup)) || {};
@@ -1218,7 +1218,7 @@ function trilhaProcessual(k){
 async function mudarAcomp(casoId, modo){
   const k=D.casoPorId.get(casoId); if(!k) return;
   try{ await patchCaso(casoId, {acompanhamento:modo}); }
-  catch(e){ return aviso("Não gravou — rode o schema_acompanhamento.sql no Supabase"); }
+  catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   k.acompanhamento=modo;
   montarSidebar(); repintarFicha();
 }
@@ -1226,7 +1226,7 @@ async function checarAcomp(casoId){
   const k=D.casoPorId.get(casoId); if(!k) return;
   const corpo={checado_em:new Date().toISOString(), checado_por:eu.id};
   try{ await patchCaso(casoId, corpo); }
-  catch(e){ return aviso("Não gravou — rode o schema_acompanhamento.sql no Supabase"); }
+  catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   Object.assign(k, corpo);
   aviso("✔ Checagem registrada", false);
   repintarFicha();

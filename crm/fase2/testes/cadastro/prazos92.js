@@ -136,10 +136,10 @@ const SUPA = "https://ficticio.supabase.co";
   // ── Configurações: o campo dos feriados locais existe e guarda só datas ──
   await p.evaluate(() => { visao = "config"; render(); });
   await p.waitForSelector("#cf-feriados");
-  await p.evaluate(() => { const el = document.getElementById("cf-feriados"); el.value = "09/07, lixo, 15/08/2026"; el.dispatchEvent(new Event("change")); });
+  await p.evaluate(() => { const el = document.getElementById("cf-feriados"); el.value = "10/07, lixo, 15/08/2026"; el.dispatchEvent(new Event("change")); });
   await p.waitForTimeout(300);
   conf("o campo de feriados locais grava só o que tem cara de data",
-    escritos.some(e => e.t === "config_app" && /"feriados_extra"/.test(e.corpo) && /"09\/07, 15\/08\/2026"/.test(e.corpo)));
+    escritos.some(e => e.t === "config_app" && /"feriados_extra"/.test(e.corpo) && /"10\/07, 15\/08\/2026"/.test(e.corpo)));
 
   for (const [n, v] of ok) console.log(`${v ? "PASSOU" : "FALHOU"}  ${n}`);
   console.log(`erros de console: ${erros.length ? erros.join(" | ") : "nenhum"}`);

@@ -668,11 +668,11 @@ function escolherSetor(){
 }
 
 function editarEtiquetas(){
-  if(!zapAux.etiquetas.length) return aviso("Nenhuma etiqueta cadastrada ainda");
   const tem = new Set(zapAux.convEtq.get(zapAberta)||[]);
   caixa(`<h3>Etiquetas</h3><p class="meio-sub">Clique para pôr ou tirar.</p>
     <div class="form-linha" style="flex-wrap:wrap;gap:6px">${zapAux.etiquetas.map(e=>
-      `<button data-ze="${e.id}" class="zap-etq" style="background:${esc(e.cor)};border:0;cursor:pointer;opacity:${tem.has(e.id)?1:.35};font-size:12px;padding:3px 9px">${tem.has(e.id)?"✓ ":""}${esc(e.texto)}</button>`).join("")}</div>`);
+      `<button data-ze="${e.id}" class="zap-etq" style="background:${esc(e.cor)};border:0;cursor:pointer;opacity:${tem.has(e.id)?1:.35};font-size:12px;padding:3px 9px">${tem.has(e.id)?"✓ ":""}${esc(e.texto)}</button><button type="button" class="btn-mini" onclick="editarEtiqueta('${e.id}')" aria-label="Editar a etiqueta ${esc(e.texto)}">Editar</button>`).join("") || `<p class="meio-sub">Nenhuma etiqueta cadastrada.</p>`}</div>
+    <div class="form-linha"><button type="button" class="btn-rap" onclick="editarEtiqueta()">Criar<span class="sr-only"> etiqueta</span></button></div>`);
   document.querySelectorAll("[data-ze]").forEach(b=>b.onclick=async()=>{
     const id = b.dataset.ze, por = !tem.has(id);
     if(por) await api(`/rest/v1/zap_conversa_etiquetas`,{method:"POST",headers:{Prefer:"return=minimal,resolution=ignore-duplicates"},

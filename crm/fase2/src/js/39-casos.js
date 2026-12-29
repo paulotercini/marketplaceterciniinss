@@ -192,7 +192,12 @@ async function tirarPreCaso(cliId, pcId){
   // F35 · a regra da volta: o removido vai para a lixeira do cadastro, e a
   // mesa oferece restaurar — por erro ou por vontade
   if(tirado) c.campos = {...(c.campos||{}), pc_lixeira:{pc:tirado, em:hoje(), quem:eu.id}};
-  if(await gravarPrecasos(cliId, pcs)) repintarFicha();
+  if(!await gravarPrecasos(cliId, pcs)) return;
+  montarSidebar(); repintarFicha();
+  // F1549 · a mesma linha reabre: não nasce outro pré-caso
+  const k = tirado && D.casoPorId.get(tirado.caso_id);
+  if(k) avisoDesfazer("Pré-caso retirado", async ()=>{ const v = {fase:"escritorio", encerrado_em:null}; await patchCaso(k.id, v); Object.assign(k, v);
+    await gravarCamposBalcao(c, x=>{ delete x.pc_lixeira; return x; }); montarSidebar(); repintarFicha(); });
 }
 async function restaurarPreCaso(cliId){
   const c = D.cliPorId.get(cliId);
@@ -245,7 +250,7 @@ async function preCasoParaLembrete(cliId, pcId){
         detalhes:{origem:"precaso", precaso_id:pcId},
         proximo_em:data, responsavel_id:resp, criado_por:eu.id, ativo:true})});
     if(l) (D.lembretes=D.lembretes||[]).push(l);
-  }catch(e){ return aviso("Rode o schema_por_em_dia.sql no Supabase — falta a tabela 'lembretes'"); }
+  }catch(e){ return aviso("Não foi possível gravar. Tente de novo; se repetir, avise o administrador."); }
   const pcs = precasosDe(D.cliPorId.get(cliId)).map(p=>p.id===pcId?{...p, so_lembrete:true}:p);
   await gravarPrecasos(cliId, pcs);
   // F30 · o atendimento se encerra: as Anotações se recolhem e as anotações
@@ -603,7 +608,7 @@ async function criarCasoEscritorio(cliId){
   }
   await avisarCasoNovo(k.id, cliId, "criado a partir do Escritório");
   aviso(`Caso criado — ${nome}`, false);
-  montarSidebar(); casoSel=k.id; abaAtiva=2; abrirFicha(cliId);
+  montarSidebar(); casoSel=k.id; abaAtiva=2; abrirFicha(cliId, k.id);
 }
 // anexo do pré-caso: o arquivo do cliente que ainda não tem caso
 async function anexarPreCaso(cliId, inpId){
@@ -624,7 +629,7 @@ async function anexarPreCaso(cliId, inpId){
     repintarFicha();
   }catch(e){
     aviso(/40[34]|bucket/i.test(e.message)
-      ? "Rode o schema.sql mais novo no Supabase para usar os anexos"
+      ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador."
       : "Não foi possível enviar o arquivo — tente de novo");
   }
 }
@@ -703,7 +708,7 @@ async function salvarNotaAtendimento2(cliId){
             titulo:`Anotação: ${t.slice(0,60)}`, detalhes:{origem:"anotacao"},
             proximo_em:lembrar, responsavel_id:dono, criado_por:eu.id, ativo:true})});
         if(l) (D.lembretes=D.lembretes||[]).push(l);
-      }catch(e){ aviso("A anotação vale, mas o lembrete não gravou (rode o schema_por_em_dia.sql)"); break; }
+      }catch(e){ aviso("A anotação vale, mas o lembrete não gravou"); break; }
     }
   }
   const notas=[...((c.campos||{}).atendimento||[]), nota];
@@ -1041,7 +1046,7 @@ async function salvarSugestao(){
     await api(`/rest/v1/sugestoes_equipe`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({tipo, texto:t, tela:telaAtual().slice(0,300), autor:eu.id, arquivos})});
     fecharCaixa(); aviso("Sugestão enviada ao Paulo");
-  }catch(e){ aviso(e.status===404 ? "Falta rodar o schema_sugestoes.sql no Supabase" : "Não foi possível enviar: "+e.message); }
+  }catch(e){ aviso(e.status===404 ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador." : "Não foi possível enviar: "+e.message); }
 }
 async function carregarSugestoes(){
   const div = document.getElementById("sug-lista"); if(!div) return;
@@ -1053,6 +1058,7 @@ async function carregarSugestoes(){
     const a = D.colPorId && D.colPorId.get(x.autor);
     return `<div class="sug-it${x.lida_em?"":" nova"}"><b>${esc(rot[x.tipo]||x.tipo)}</b> · ${esc(a?a.nome:"?")} · ${esc(new Date(x.criado_em).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"}))}
       ${x.lida_em?"":`<button class="btn-mini" onclick="lerSugestao('${x.id}')" title="marcar como lida"><span aria-hidden="true">Lida</span><span class="sr-only">marcar como lida</span></button>`}
+      <button class="btn-mini" onclick="excluirSugestao('${x.id}')" title="Excluir a sugestão">Excluir</button>
       <div style="white-space:pre-wrap">${esc(x.texto)}</div>
       ${(x.arquivos||[]).map(a=>`<button class="btn-mini" onclick="abrirAnexoSug('${esc(a.caminho)}')">📎 ${esc(a.nome)}</button>`).join(" ")}
       <div class="meio-sub">${esc(x.tela||"")}</div></div>`;

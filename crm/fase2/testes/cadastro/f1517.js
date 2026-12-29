@@ -59,7 +59,8 @@ const montar = () => {
     C("a senha longa cabe na coluna", await P.evaluate(e => { const q = e.querySelector(".pcl-senha"), d = q.closest(".pcl-d").getBoundingClientRect(), r = q.getBoundingClientRect(); return r.right <= d.right + 1 && e.scrollWidth <= e.clientWidth + 1; }));
     if(cel) C("alvo do toque com 40 px ou mais", (await S.boundingBox()).height >= 40);
     await painel(c2); C("cliente sem senha: o painel diz sem senha", /sem senha/.test(await txt()) && !await S.count());
-    await p.evaluate(([i, cr]) => { window.prompt = () => "Nova@Ficticia2"; return trocarSenha(i, "meu_inss", cr); }, [c1.id, T.credenciais[0].id]); await p.waitForTimeout(600);
+    await p.evaluate(([i, cr]) => { trocarSenha(i, "meu_inss", cr); }, [c1.id, T.credenciais[0].id]);
+    await p.fill('#modal [data-pcm="senha"]', "Nova@Ficticia2"); await p.click('#modal button:has-text("Gravar")'); await p.waitForTimeout(600);
     await painel(c1); C("a senha trocada aparece na hora", (await S.innerText()) === "Nova@Ficticia2");
     await ctx.close();
   }

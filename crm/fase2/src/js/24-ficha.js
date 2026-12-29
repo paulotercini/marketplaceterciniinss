@@ -924,7 +924,7 @@ function caixaApos(cli){
         ${a.automatica
           ? `<button class="btn-mini" onclick="novaApos('${cli.id}','${a.data}','${escJs(a.especie)}')"
                title="gravar com ajuste">ajustar</button>`
-          : `<button class="apaga-arq" onclick="apagarApos('${a.id}')" title="apagar">✕</button>`}
+          : `<button class="btn-mini" onclick="editarApos('${a.id}')" title="Editar a data e a espécie">Editar</button><button class="apaga-arq" onclick="apagarApos('${a.id}')" title="apagar">✕</button>`}
       </div>`).join("")
       : `<div class="meio-sub">${jaPassou ? "Sem data futura."
           : "Sem data ainda" + (dnIso(cli.dn)?"":" — falta a data de nascimento") + "."}</div>`}
@@ -1077,8 +1077,7 @@ async function salvarQualidade(cliId, id, onde){
     aviso_zap:!!(document.getElementById("mq-zap")||{}).checked, ativo:true, ...(an ? {analise_id:an.id} : {}),
     finalidade: v("mq-fim-de") || "qualidade", ...(_qPre && _qPre.lembrete_id ? {lembrete_id:_qPre.lembrete_id} : {})};
   try{
-    if(id){ await api(`/rest/v1/qualidade_planos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)});
-      Object.assign((D.qualidade||[]).find(x=>x.id===id)||{}, corpo); }
+    if(id){ fecharCaixa(); return void await edGravar("qualidade_planos", (D.qualidade||[]).find(x=>x.id===id), corpo, "Plano alterado", edRepinta); }   // F1549 · com Desfazer
     else { const [q] = await api(`/rest/v1/qualidade_planos`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify(corpo)});
       if(q) (D.qualidade = D.qualidade||[]).push(q); novo = q||null; }
   }catch(e){ return aviso(/qualidade_planos|pagar_ate|finalidade|lembrete_id|modalidade_check|42P01|42703|PGRST20[45]/.test(String(e.message||e)) ? "Não gravou. Tente de novo; se repetir, avise o administrador." : "Não foi possível guardar o plano — tente de novo"); }
@@ -1091,7 +1090,8 @@ async function encerrarQualidade(id){
   try{ await api(`/rest/v1/qualidade_planos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({ativo:false})}); }
   catch(e){ return aviso("Não foi possível encerrar — tente de novo"); }
   const q = (D.qualidade||[]).find(x=>x.id===id); if(q) q.ativo = false;
-  fecharCaixa(); aviso("Plano encerrado", false); if(clienteAberto) repintarFicha();
+  fecharCaixa(); if(clienteAberto) repintarFicha();
+  avisoDesfazer("Plano encerrado", async ()=>{ await api(`/rest/v1/qualidade_planos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({ativo:true})}); if(q) q.ativo = true; if(clienteAberto) repintarFicha(); });
 }
 async function alternarZapQualidade(id, ligado){
   try{ await api(`/rest/v1/qualidade_planos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({aviso_zap:ligado})}); }
@@ -1141,7 +1141,7 @@ function caixaAposCadastro(c){
   // teste 11.88, TRI-06: o Criar aposentadoria futura grava o card e o lembrete com a mesma data; fica a linha do card
   const linhas = lista.filter(a=>a.automatica || !cards.some(l=>(l.crm||{}).data_direito===a.data)).map(a=>`<li class="ac-it"><b>${a.automatica ? "Aposentadoria por idade" : esc(a.especie)}</b><span class="ac-data">${fmt(a.data)}</span>
       <small>${kA ? `em caso: ${esc(tituloCaso(kA))} · ${esc(NOME_FASE[kA.fase]||kA.fase||"")}` : a.data<=hoje() ? "já tem direito" : `aviso em ${fmt(avisoDe(a))}`}</small>${a.automatica ? ""
-        : `<button class="cad-lap" title="apagar" aria-label="apagar ${esc(a.especie)}" onclick="apagarApos('${a.id}')">${CAD_IC.fechar}</button>`}</li>`)
+        : `<button class="cad-lap" title="Editar" aria-label="Editar ${esc(a.especie)}" onclick="editarApos('${a.id}')">${CAD_IC.lapis}</button><button class="cad-lap" title="apagar" aria-label="apagar ${esc(a.especie)}" onclick="apagarApos('${a.id}')">${CAD_IC.fechar}</button>`}</li>`)
     .concat(cards.map(l=>`<li class="ac-it"><b>${esc(l.titulo||"Aposentadoria futura")}</b>
       <span class="ac-data">${(l.crm||{}).data_direito ? fmt(l.crm.data_direito) : ""}</span><small>${l.proximo_em ? `aviso em ${fmt(l.proximo_em)}` : "sem aviso"}</small></li>`));
   const nota = c.aposentado===true ? "Já aposentado."

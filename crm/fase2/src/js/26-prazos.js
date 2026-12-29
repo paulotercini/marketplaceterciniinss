@@ -1342,7 +1342,8 @@ function linhasDeDatas(cliId){
               ${dilig ? ((D._andsFicha||[]).some(a=>a.caso_id===x.id && !a.excluir && /^📄 Diligência do CRPS/.test(a.texto||"")) ? ""
                 : `<button class="btn-mini" onclick="fecharCaixa();tarefasDaDiligencia('${x.id}')" title="cria para quem cuida do caso as tarefas de pedir os papéis à cliente e de protocolar a resposta"><span aria-hidden="true">＋ Diligência</span><span class="sr-only">＋ tarefas da diligência</span></button>`)
                 : `<button class="btn-mini" onclick="copiarPedidoProrrogacaoExig('${x.id}')" title="texto do pedido de prorrogação do prazo por igual período (IN 128/2022, art. 566, § 2º)"><span aria-hidden="true">Prorrogação</span><span class="sr-only">pedido de prorrogação</span></button>`}
-              <button class="btn-mini" onclick="cumprirExigencia('${x.id}')" title="registra a exigência como cumprida">✔ cumprida</button>`};
+              <button class="btn-mini" onclick="cumprirExigencia('${x.id}')" title="registra a exigência como cumprida">✔ cumprida</button>
+              ${x.exigencia_prazo ? `<button class="btn-mini" onclick="editarExigencia('${x.id}')" title="Editar ou excluir a exigência">Editar</button>` : ""}`};
       if(igualA==="exig") tambem(l);
       linhas.push(l);
     }

@@ -133,7 +133,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("Editar grava valor, vencimento, quem e quando", +pa.valor === 550 && pa.vencimento === iso(25) && pa.editado_por === PAULO && pa.editado_em);
   await p.click(`tr[data-pg="${PG_AB}"] button:has-text("Cancelar")`);
   await p.click('#modal button:has-text("Cancelar")'); await p.waitForTimeout(200);
-  conf("Cancelar sem motivo não grava", T.pagamentos.find(x => x.id === PG_AB).status === "aberto" && /motivo/.test(await aviso()));
+  conf("Cancelar sem motivo não grava", T.pagamentos.find(x => x.id === PG_AB).status === "aberto" && /motivo/.test(await aviso() + await p.evaluate(() => (document.getElementById("aviso-extra") || {}).textContent || "")));
   await p.fill("#cc-motivo", "lançado em dobro");
   await p.click('#modal button:has-text("Cancelar")'); await p.waitForTimeout(400);
   const pc = T.pagamentos.find(x => x.id === PG_AB);

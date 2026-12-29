@@ -120,8 +120,8 @@ async function insEditar(id){
   const c = v.excluir ? {excluido_em:new Date().toISOString()} : {nome:v.nome, local:v.local||null, quantidade:v.quantidade||null, responsavel_id:v.responsavel_id||null};
   try{
     await api(`/rest/v1/insumos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(c)});
-    Object.assign(i, c);
-    if(v.excluir) avisoDesfazer(`${i.nome} excluído`, async ()=>{ await api(`/rest/v1/insumos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluido_em:null})}); i.excluido_em = null; montarSidebar(); render(); });
+    const antes = Object.fromEntries(Object.keys(c).map(k=>[k, i[k]??null])); Object.assign(i, c);
+    avisoDesfazer(v.excluir ? `${i.nome} excluído` : `${i.nome} alterado`, async ()=>{ await api(`/rest/v1/insumos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(antes)}); Object.assign(i, antes); montarSidebar(); render(); });
   }catch(e){ aviso("Não gravou: tente de novo"); }
   montarSidebar(); renderInsumos(false);
 }

@@ -138,7 +138,8 @@ function painelLembretes(c, naJanela){
         ${c.telefone ? btEnviarZap(c.id, `'${l.id}'`, "btn-mini", "enviarAvisoLembrete") : ""}
         <button class="btn-mini" onclick="copiar(${esc(JSON.stringify(msgLembrete(l,c)))},'Mensagem copiada 💬')" title="copiar msg"><span aria-hidden="true">Copiar</span><span class="sr-only">copiar msg</span></button>
         <span class="lembrar-caixa">adiar para <input type="date" min="${hoje()}" onchange="this.value>hoje()&&adiarLembrete('${l.id}',this.value)"></span>
-        <button class="btn-mini" style="margin-left:auto" onclick="desligarLembrete('${l.id}')"
+        <button class="btn-mini" style="margin-left:auto" onclick="editarLembrete('${l.id}')" title="Editar o título, a repetição e o responsável">Editar</button>
+        <button class="btn-mini" onclick="desligarLembrete('${l.id}')"
           title="desliga sem apagar — o histórico de avisos fica guardado">✕ desligar</button>
       </div>
       ${avisos.length?`<div class="meio-sub" style="margin-top:4px">último aviso: ${fmtTS(ult.em)}${uco?` por ${esc(uco.nome.split(" ")[0])}`:""}${ult.canal==="zap"?" (WhatsApp)":""} · ${avisos.length} aviso(s) registrados</div>`:""}
@@ -279,15 +280,6 @@ async function adiarLembrete(id, data){
   l.proximo_em=data;
   if(l.todo_prazo) l.todo_prazo=data;   // F1461 · Prazos e tarefas exibe a data nova na hora; a ponte a grava no To Do em até 10 minutos (F1220)
   aviso(`🗓 Adiado para ${fmt(data)}${(l.detalhes||{}).todo_task_id ? ". O To Do recebe a data em até 10 minutos" : ""}`, false);
-  montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
-}
-async function desligarLembrete(id){
-  const l=(D.lembretes||[]).find(x=>x.id===id); if(!l) return;
-  if(!await confirmar(`Desligar o lembrete "${l.titulo}"? O histórico de avisos fica guardado.`)) return;
-  await api(`/rest/v1/lembretes?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({ativo:false})});
-  l.ativo=false;
-  aviso("Lembrete desligado", false);
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
 }
 // ── anotação do To Do (🙏 Aposentadorias Futuras) -> andamento de um caso ──
@@ -494,7 +486,8 @@ function cartaoAnalise(a){
       ${cs.length?`<div class="ad-cens">${cs.map(x=>cartaoCenario(x, a.cliente_id)).join("")}</div>`:""}
       <div class="form-linha" style="margin-top:6px">
         <button class="btn-mini" onclick="copiarAnalise('${a.id}')">copiar</button>
-        <button class="btn-mini" style="margin-left:auto" onclick="apagarAnalise('${a.id}')"
+        <button class="btn-mini" style="margin-left:auto" onclick="editarAnalise('${a.id}')" title="Editar a data e o texto da análise">Editar</button>
+        <button class="btn-mini" onclick="apagarAnalise('${a.id}')"
           title="apaga a análise (os comentários já gravados nos casos ficam)">🗑</button>
       </div>
     </div>
@@ -956,17 +949,6 @@ function adColherDetalhes(){
     d.levados = itensLevados(cAd, ks).map(({k, txt, fonte})=>({k, txt, fonte})); }
   return d;
 }
-async function apagarAnalise(id){
-  const a=(D.analises||[]).find(x=>x.id===id); if(!a) return;
-  if(!await confirmar("Apagar esta análise? Os comentários já gravados nos casos ficam.")) return;
-  try{ await api(`/rest/v1/analises_direito?id=eq.${id}`,{method:"DELETE"}); }
-  catch(e){ return aviso("Não foi possível apagar — tente de novo."); }
-  D.analises=D.analises.filter(x=>x.id!==id); _analisesGravadas.delete(id);
-  const as=(D.analisesPorCliente.get(a.cliente_id)||[]).filter(x=>x.id!==id);
-  if(as.length) D.analisesPorCliente.set(a.cliente_id, as); else D.analisesPorCliente.delete(a.cliente_id);
-  aviso("Análise apagada", false);
-  montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
-}
 function notaViraAnalise(lembId, i){
   const l=(D.lembretes||[]).find(x=>x.id===lembId); if(!l) return;
   const n=((l.detalhes||{}).anotacoes||[])[i]; if(!n) return;
@@ -1184,6 +1166,7 @@ function fichaDaAnalise(a){
     <div class="adr-cab"><h2 class="adr-h" id="adr-t-ficha">${esc(sv.nome||"Análise de direito")}</h2>
       <span class="adr-chip">${fonte} · ${esc(fmt(a.data_analise))}${co?` · ${esc(co.nome.split(" ")[0])}`:""}</span>
       <span class="adr-acoes"><button type="button" class="adr-bt" onclick="copiarAnalise('${a.id}')">copiar</button>
+        <button type="button" class="adr-bt" onclick="editarAnalise('${a.id}')" title="Editar a data e o texto da análise">editar</button>
         <button type="button" class="adr-bt" onclick="apagarAnalise('${a.id}')" title="apaga a análise (os comentários já gravados nos casos ficam)">apagar</button></span></div>
     <div class="ad-idade">${idade==null?"Idade na data da análise: sem data de nascimento na ficha":`Idade na data da análise: <b>${idade} anos</b>`}</div>
     ${a.contexto?`<div class="ad-contexto">${esc(a.contexto)}</div>`:""}

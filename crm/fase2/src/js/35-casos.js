@@ -164,11 +164,13 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
     for(const x of (D.anexos||[])) if(x.caso_id===a.id) x.caso_id = d.id;
     return registro;
   }
-  aviso(`⇄ Fundido em "${tituloCaso(d)}"${falhas.length?` (atenção: falhou em ${falhas.join(", ")})`:""}`);
   await carregar();
   montarSidebar(); casoSel=destinoId; abaAtiva=2;
-  await abrirFicha(d.cliente_id);
+  await abrirFicha(d.cliente_id, destinoId);
   if(_orgReabrir===d.cliente_id) organizarCasos(d.cliente_id);
+  // F1549 · o Desfazer prometido na confirmação só existia no Histórico
+  avisoDesfazer(`Fundido em "${tituloCaso(d)}"${falhas.length?` (atenção: falhou em ${falhas.join(", ")})`:""}`, async ()=>{
+    await desfazerFusao(registro); await carregar(); montarSidebar(); casoSel = a.id; await abrirFicha(a.cliente_id, a.id); aviso("Fusão desfeita", false); });
   return registro;
 }
 // F1425 · tabelas que a fusão também leva ao destino (com o id guardado para o Desfazer)
@@ -1226,12 +1228,16 @@ async function levarAndamento(andId, paraId){
   catch(e){ return aviso("Não foi possível levar a anotação — o outro caso já tem este mesmo andamento?"); }
   await api(`/rest/v1/anexos?andamento_id=in.(${ids})`, mudar).catch(()=>{});
   await api(`/rest/v1/andamento_tarefas?andamento_id=in.(${ids})`, mudar).catch(()=>{});
-  await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:deId, autor_id:eu.id,
-    texto:`⇄ A anotação de ${fmtTS(a.criado_em)} foi levada ao caso "${tituloCaso(para)}".`})}).catch(()=>{});
+  const [reg] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({caso_id:deId, autor_id:eu.id,
+    texto:`⇄ A anotação de ${fmtTS(a.criado_em)} foi levada ao caso "${tituloCaso(para)}".`})}).catch(()=>[]) || [];
   for(const x of (D._andsFicha||[])) if(ids.split(",").includes(x.id)) x.caso_id = paraId;
   histRegistrar("anotacao", deId, "mover", {ids:ids.split(","), caso_id:deId}, {caso_id:paraId}, trechoAnot(a.texto));
-  aviso(`Anotação levada ao caso ${rotCurtoCaso(para)} ✔`, false);
   casoSel = paraId; await abrirFicha(para.cliente_id);
+  avisoDesfazer(`Anotação levada ao caso ${rotCurtoCaso(para)}`, async()=>{   // F1549
+    await gsLevarAnds(ids.split(","), deId);
+    if(reg) await api(`/rest/v1/andamentos?id=eq.${reg.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluir:true})});
+    histRegistrar("anotacao", deId, "mover", {ids:ids.split(","), caso_id:paraId}, {caso_id:deId}, trechoAnot(a.texto));
+    casoSel = deId; await abrirFicha(para.cliente_id); });
 }
 
 // ══════════════════════════════════════════════════════════════════════════

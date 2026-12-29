@@ -403,8 +403,7 @@ async function salvarEdicaoPgto(pgId){
   const p = (D.pagamentos||[]).find(x=>x.id===pgId); if(!p) return;
   const valor = +((document.getElementById("ed-valor")||{}).value||0), venc = (document.getElementById("ed-venc")||{}).value || null;
   if(!(valor>0)) return aviso("Informe o valor");
-  if(!await gravarPgto(p, {valor, vencimento:venc, editado_por:eu.id, editado_em:new Date().toISOString()}, "Não gravei a edição — tente de novo")) return;
-  fecharCaixa(); aviso("Lançamento editado", false); repintarFicha();
+  if(await edGravar("pagamentos", p, {valor, vencimento:venc, editado_por:eu.id, editado_em:new Date().toISOString()}, "Lançamento editado", repintarFicha)) fecharCaixa();
 }
 function cancelarPgto(pgId){
   const p = (D.pagamentos||[]).find(x=>x.id===pgId); if(!p || p.status!=="aberto") return;
@@ -417,10 +416,12 @@ async function confirmarCancelPgto(pgId){
   const p = (D.pagamentos||[]).find(x=>x.id===pgId); if(!p) return;
   const motivo = ((document.getElementById("cc-motivo")||{}).value||"").trim();
   if(!motivo) return aviso("Escreva o motivo do cancelamento");
+  const era = p.status;
   if(!await gravarPgto(p, {status:"cancelado", cancelado_motivo:motivo, cancelado_por:eu.id, cancelado_em:new Date().toISOString()}, "Não cancelei — tente de novo")) return;
   fecharCaixa();
   await desligarLembreteCobranca(D.cliPorId.get(p.cliente_id || (D.casoPorId.get(p.caso_id)||{}).cliente_id), p.id);
-  aviso("Lançamento cancelado", false); repintarFicha();
+  repintarFicha();
+  avisoDesfazer("Lançamento cancelado", async ()=>{ if(await gravarPgto(p, {status:era, cancelado_motivo:null, cancelado_por:null, cancelado_em:null}, "Não desfiz: tente de novo")) repintarFicha(); });
 }
 async function desfazerPgto(pgId){
   const p = (D.pagamentos||[]).find(x=>x.id===pgId); if(!p || p.status!=="recebido") return;
@@ -831,7 +832,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
       <section class="adr-card adr-col-larga hon-lanc" aria-labelledby="hon-lanc-t">
         <div class="adr-cab"><h3 class="adr-h" id="hon-lanc-t">Lançamentos</h3></div>
         ${/* E2.6 · a tabela inteira (conferir, editar, desfazer) fica recolhida em "Em ordem"; a escolha vale até fechar o CRM */""}
-        ${linhas.length ? `<details class="em-ordem"${_pcfAb.get("hon-lanc") || linhas.some(p=>p.recebido_por && p.status==="recebido" && !(p.conferencias||[]).some(cf=>cf.c===eu.id)) ? " open" : ""} ontoggle="_pcfAb.set('hon-lanc',this.open)"><summary>Em ordem: ${recebidos.length} ${recebidos.length===1 ? "parcela recebida" : "parcelas recebidas"} · ${moeda(soma(recebidos))}</summary><div class="hon-tab-cx"><table class="hon-tab">
+        ${linhas.length ? `<details class="em-ordem"${_pcfAb.get("hon-lanc") || linhas.some(p=>p.recebido_por && p.status==="recebido" && !(p.conferencias||[]).some(cf=>cf.c===eu.id)) ? " open" : ""} ontoggle="_pcfAb.set('hon-lanc',this.open)"><summary>Em ordem: ${recebidos.length} ${recebidos.length===1 ? "parcela recebida" : "parcelas recebidas"} · ${moeda(soma(recebidos))}${/* F1549 · Editar e Cancelar moram aqui: o resumo diz que há o que abrir */(n=>n ? ` · ${n} a receber, para editar ou cancelar` : "")(linhas.filter(p=>p.status==="aberto").length)}</summary><div class="hon-tab-cx"><table class="hon-tab">
           <thead><tr><th scope="col">Data</th><th scope="col">Origem</th><th scope="col" class="hon-num">Valor</th>
             <th scope="col">Situação</th><th scope="col"><span class="sr-so">Ação</span></th></tr></thead>
           <tbody>${linhas.map(p=>{
@@ -1044,10 +1045,6 @@ function menuProcessos(ev, ks){
   setTimeout(()=>document.addEventListener("click", fecharMenuProcessos, {once:true}));
 }
 
-async function removerVinculo(vid){
-  await api(`/rest/v1/vinculos?id=eq.${vid}`,{method:"DELETE"});
-  aviso("Vínculo removido"); abaAtiva=0; abrirFicha(clienteAberto);
-}
 
 // identidade didática do caso: "o que é" (benefício) + "onde está" (fase)
 function nomeDaEspecie(cod){
@@ -1204,14 +1201,14 @@ function dataDoTexto(txt, livre){
 function sugestoes(k){
   const itens = [];
   const vistos = new Set();
-  const juntar = (txt, acao) => {
+  const juntar = (txt, acao, daEquipe=true) => {
     const t = (txt||"").trim();
     if(!t || vistos.has(dsa(t))) return;
-    vistos.add(dsa(t)); itens.push({texto:t, acao});
+    vistos.add(dsa(t)); itens.push({texto:t, acao, daEquipe});
   };
   // motivos do Lembrar que combinam com a lista deste processo, e as frases
   lbMotivos().filter(m=>!(m.listas||[]).length || (m.listas||[]).includes(k.fase))
-    .forEach(m=>juntar(m.texto));
+    .forEach(m=>juntar(m.texto, "", false));
   D.frases.forEach(f=>juntar(f.texto));
   juntar("Exigência do INSS — registrar com prazo", "exigencia");
   return itens;
@@ -1278,8 +1275,10 @@ function pintarSugestoes(k, forcar){
   // vazia. Clicar no botão é pedir o catálogo inteiro, não filtrar.
   const q = forcar ? "" : (catalogo.some(s=>dsa(s.texto)===dsa(ultima)) ? "" : dsa(ultima.trim()));
   if(!q && !forcar && cx.style.display==="none") return;
-  const todas = q ? catalogo : proprias;
-  const lista=(q ? todas.filter(s=>dsa(s.texto).includes(q)) : todas).slice(0, q?6:ANOTACOES.length);
+  // F1549 · a lista pedida traz também as frases da equipe e a exigência com prazo: a frase recém-criada não aparecia
+  const jaTem = new Set(proprias.map(s=>dsa(s.texto)));
+  const todas = q ? catalogo : [...proprias, ...sugestoes(k).filter(s=>s.daEquipe && !jaTem.has(dsa(s.texto)))];
+  const lista=(q ? todas.filter(s=>dsa(s.texto).includes(q)) : todas).slice(0, q?6:undefined);
   if(q) cx.style.display = lista.length ? "flex" : "none";
   // botão de verdade, não <span>: entra na ordem do Tab e o leitor de tela o
   // anuncia como algo clicável (eram 22 frases inalcançáveis pelo teclado)
