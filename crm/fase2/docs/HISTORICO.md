@@ -2985,3 +2985,4 @@ O botão registrava a oferta e abria a conversa com o texto pronto; quem não o 
 - `vagaLivre` (zap_plantao) procura no dia da vaga, e não nos próximos 15 dias: o aceite de data mais distante recebia "horário preenchido".
 - Celular: texto na linha inteira e botões abaixo, na Lista de espera e em Atendimento 2027; os botões flutuantes se recolhem no ⋯ também na Agenda.
 - Provas: `testes/zap_f1562.sql`, `testes/cadastro/f456.js`.
+- Workflow manual `portal-cliente.yml`: desmarcado, apenas confere e conta; com `publicar`, grava e publica o site. As fichas da lista Escritório, que podem ser novas, dependem também de `escritorio`.
