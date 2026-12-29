@@ -1100,6 +1100,8 @@ async function criarTarefa(corpo){
     body:JSON.stringify(c)});
   try{ const [tf]=await post(corpo); return tf; }
   catch(e){
+    // F1557 · banco ainda sem a coluna oque (o nome da tarefa): a tarefa grava sem o nome
+    if(corpo.oque && /PGRST204|42703|does not exist|schema cache/i.test(String((e&&e.message)||e))){ const {oque, ...sem} = corpo; return criarTarefa(sem); }
     // F1342 · banco ainda sem a coluna caminho (a migração sobe junto com o app): a tarefa grava sem ela
     if(corpo.caminho && /PGRST204|42703|does not exist|schema cache/i.test(String((e&&e.message)||e))){
       const {caminho, ...sem} = corpo; return criarTarefa(sem);
@@ -1120,17 +1122,17 @@ async function criarTarefa(corpo){
 // as tarefas que nascem de um 📌 ou de uma anotação: os executores na data
 // escolhida e, se houver, o revisor na mesma data. O banco tem UMA tarefa por
 // pessoa e andamento, então quem executa não entra de novo como revisor.
-async function criarTarefasDe(andId, casoId, executores, revisor, dia, natureza, repetir, caminho){
+async function criarTarefasDe(andId, casoId, executores, revisor, dia, natureza, repetir, caminho, oque){
   const feitas=[];
   for(const pid of executores){
     const tf = await criarTarefa({andamento_id:andId, caso_id:casoId, colaborador_id:pid,
       atribuido_por:eu.id, lembrar_em:dia, ...(natureza?{natureza}:{}),
-      ...(repetir && natureza!=="fatal" ? {repetir} : {}), ...(caminho ? {caminho} : {})});
+      ...(repetir && natureza!=="fatal" ? {repetir} : {}), ...(caminho ? {caminho} : {}), ...(oque ? {oque} : {})});
     tarefaNaMemoria(tf); feitas.push(tf);
   }
   if(revisor && !executores.includes(revisor)){
     const tf = await criarTarefa({andamento_id:andId, caso_id:casoId, colaborador_id:revisor,
-      atribuido_por:eu.id, lembrar_em:dia, papel:"revisa", ...(natureza?{natureza}:{}), ...(caminho ? {caminho} : {})});
+      atribuido_por:eu.id, lembrar_em:dia, papel:"revisa", ...(natureza?{natureza}:{}), ...(caminho ? {caminho} : {}), ...(oque ? {oque} : {})});
     tarefaNaMemoria(tf); feitas.push(tf);
   }
   return feitas;

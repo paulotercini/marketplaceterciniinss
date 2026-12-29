@@ -4090,10 +4090,10 @@ html .timeline.tl-fixos .tl-pz-pill{color:var(--dk-fatal,var(--p-vermelho-19))}
 #pcli .pcl-tipo.fatal{background:var(--p-vermelho-21);color:var(--p-branco);border-color:var(--p-vermelho-21)}
 #pcli .pcl-mais{margin-left:auto;background:none;border:1px solid var(--borda,var(--p-cinza-2));border-radius:6px;width:26px;height:26px;font-size:16px;cursor:pointer;color:var(--p-petroleo-9)}
 #pcli .pcl-n{margin-left:6px}
-:is(#pcli,.esc-v12,.zp-notas) .pcl-seg{display:flex;gap:8px;flex-wrap:nowrap}
-:is(#pcli,.esc-v12,.zp-notas) .pcl-seg button{width:34px;height:34px;flex:none;border:0;border-radius:8px;background:var(--p-cinza-2);color:var(--p-cinza-23);font:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:background .15s,box-shadow .15s}
-:is(#pcli,.esc-v12,.zp-notas) .pcl-seg button:hover{color:var(--p-petroleo-14)}
-:is(#pcli,.esc-v12,.zp-notas) .pcl-seg button.on{background:var(--av);color:var(--p-branco);box-shadow:0 0 0 2px var(--p-branco),0 0 0 4px var(--av)}
+:is(#pcli,.esc-v12,.zp-notas,.tm-fop) .pcl-seg{display:flex;gap:8px;flex-wrap:nowrap}
+:is(#pcli,.esc-v12,.zp-notas,.tm-fop) .pcl-seg button{width:34px;height:34px;flex:none;border:0;border-radius:8px;background:var(--p-cinza-2);color:var(--p-cinza-23);font:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:background .15s,box-shadow .15s}
+:is(#pcli,.esc-v12,.zp-notas,.tm-fop) .pcl-seg button:hover{color:var(--p-petroleo-14)}
+:is(#pcli,.esc-v12,.zp-notas,.tm-fop) .pcl-seg button.on{background:var(--av);color:var(--p-branco);box-shadow:0 0 0 2px var(--p-branco),0 0 0 4px var(--av)}
 #pcli .pcl-d{display:grid;grid-template-columns:1fr auto;padding:6px 0;border-top:1px solid var(--p-ambar-3)}
 #pcli h3 .pcl-n{font-weight:400}
 #pcli .pcl-r{grid-column:1;font-size:12px;color:var(--p-cinza-26)}
@@ -4105,9 +4105,9 @@ html .timeline.tl-fixos .tl-pz-pill{color:var(--dk-fatal,var(--p-vermelho-19))}
 #pcli .pcl-tt{margin:0 0 6px}
 #pcli .pcl-venc{margin:0 0 8px;font-weight:700;font-size:16px}
 #pcli .pcl-venc.venc{color:var(--p-vermelho-21)}
-:is(#pcli,.esc-v12,.zp-notas,.seg-v2) .pcl-dias{display:flex;flex-wrap:wrap;gap:6px}
-:is(#pcli,.esc-v12,.zp-notas,.seg-v2) .pcl-dias .esp-it{width:auto;border:1px solid var(--borda,var(--p-cinza-2));border-radius:999px;padding:4px 12px;cursor:pointer}
-:is(#pcli,.esc-v12,.zp-notas,.seg-v2) .pcl-dias .esp-it:hover{background:var(--p-ambar-3)}
+:is(#pcli,.esc-v12,.zp-notas,.seg-v2,.tm-fop) .pcl-dias{display:flex;flex-wrap:wrap;gap:6px}
+:is(#pcli,.esc-v12,.zp-notas,.seg-v2,.tm-fop) .pcl-dias .esp-it{width:auto;border:1px solid var(--borda,var(--p-cinza-2));border-radius:999px;padding:4px 12px;cursor:pointer}
+:is(#pcli,.esc-v12,.zp-notas,.seg-v2,.tm-fop) .pcl-dias .esp-it:hover{background:var(--p-ambar-3)}
 @media (min-width:1100px){body.pcli-aberto main.meio{margin-right:460px}}
 #pcli .mcal{max-width:none}
 /* F1384 · o calendário abre pelo Outra também no computador (painel mostra mais sem rolar) */
@@ -4126,7 +4126,7 @@ html[data-so-leitura] .pzc-lk,
 html[data-so-leitura] [data-pc="anotar"], html[data-so-leitura] [data-pc="dia"], html[data-so-leitura] [data-pc="anexar"],
 html[data-so-leitura] [onclick*="concluir" i], html[data-so-leitura] [onclick*="adiar" i], html[data-so-leitura] [onclick*="reagendar" i],
 html[data-so-leitura] [onclick*="comentar" i], html[data-so-leitura] [onclick*="anotar" i], html[data-so-leitura] .pcl-cx .ae-nota, html[data-so-leitura] .pcl-cx .pcl-fim{display:none!important}
-:is(#pcli,.esc-v12,.zp-notas) .pcl-rot{align-self:center;font-size:13px;color:var(--p-cinza-24);margin-right:4px}
+:is(#pcli,.esc-v12,.zp-notas,.tm-fop) .pcl-rot{align-self:center;font-size:13px;color:var(--p-cinza-24);margin-right:4px}
 html .linha-caso.lc5 .lc5-etapa{cursor:pointer;white-space:nowrap}
 html .linha-caso.lc5 .lc5-fase{font:500 12px/1.4 var(--f-ui);white-space:nowrap;align-self:center}
 /* F669 · mini agenda do cliente, abaixo do quadro da espécie */
@@ -4961,7 +4961,7 @@ html .tl-tarefa .tf-prog{padding-left:calc(10px + 26px * var(--ponta-k));padding
 :is(#painel-prazo,#painel-prazo-esq) .zl-acoes button{padding-left:calc(8px + 26px * var(--ponta-k));padding-right:calc(8px + 26px * var(--ponta-k))}
 html[data-tema="v10"] .caso-esq .lc-gestao .chip-acomp{padding-left:calc(8px + 20px * var(--ponta-k));padding-right:calc(8px + 20px * var(--ponta-k))}
 html[data-tema="v10"] .esc-v12 .esc-pnl .esc-pill{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
-:is(#pcli,.esc-v12,.zp-notas,.seg-v2) .pcl-dias .esp-it{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
+:is(#pcli,.esc-v12,.zp-notas,.seg-v2,.tm-fop) .pcl-dias .esp-it{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
 html[data-tema="v10"] .cx-topo .lc5-grade>.lc-conferir{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
 .conf-ficha{padding-left:calc(8px + 28px * var(--ponta-k));padding-right:calc(8px + 28px * var(--ponta-k))}
 .conf-rot{padding-left:calc(6px + 20px * var(--ponta-k));padding-right:calc(6px + 20px * var(--ponta-k))}
@@ -5425,6 +5425,41 @@ html[data-tema] .anots .an-imp:is(button,span,#z):has(+.an-mais){margin-right:0}
 .an-ac{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:12px}.an-ac button{padding:0 10px}.an-ac .an-bt{margin-left:auto}
 .an-reag{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:8px}.an-reag-bts{display:flex;gap:4px;flex-wrap:wrap}.an-tq.an-atr{margin:4px 0;padding:0;border:0;background:none}.an-atr .an-m{flex-wrap:wrap}#pcli .an-reag .mcal,.an-reag .mcal{display:block;flex:1 0 100%;max-width:320px}.anots .an-reag .mcal-g button{min-width:0}
 .an-quem{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.an-campo:has(.an-rq){flex-wrap:wrap}.an-rq{flex:1 1 100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0;font-size:12px;color:var(--cinza)}:is(.an-quem,.an-rq) button{width:32px;height:32px;border:0;border-radius:8px;background:var(--p-cinza-2);color:var(--p-cinza-23);font-size:13px;font-weight:600;cursor:pointer}
+/* F1557 · várias tarefas por caso: as opções abrem com o campo, abaixo do texto; a pergunta, a frase e o cartão da tarefa */
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa).escrevendo .tm-op,:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa).modo-tf .tm-op{display:flex}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .tm-op.tm-op{background:var(--placa);border-color:var(--borda)}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .tm-op.tm-op .pcl-dias .esp-it.on:not(.pa-fatal){background:var(--p-petroleo-14)}
+.tm-ops{display:contents}
+body:has(.app.celular) .esc-v12 .tm-op.tm-op{max-height:40dvh;overflow-y:auto;overscroll-behavior:contain}
+.app.celular .esc-v12.esc-mais-on:has(.tm-op) .tm-op.tm-op.tm-op{max-height:20dvh}.app.celular .esc-v12.esc-mais-on:has(.tm-op) .esc-barra.esc-barra{max-height:24dvh}   /* com o Mais aberto, o campo e o Anotar seguem na tela */
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa):has(.tm-op) .pa-res{font-size:13px;font-weight:500;line-height:1.4;color:var(--texto)}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pa-res.tm-falta.tm-falta,.tm-fr.tm-falta{color:var(--venc);font-weight:600}
+html .tm-perg .pcl-rot:is(span,#z){align-self:flex-start;text-align:left}
+.tm-op .pcl-rot,.tm-fop .pcl-rot,.tm-perg .pcl-rot{margin:0;font-size:12px;font-weight:600;color:var(--cinza)}
+.tm-perg{display:flex;flex-direction:column;gap:6px}.tm-porta{margin:8px 0}
+html[data-tema] .tm-alvo:is(button,#z){display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;height:auto;min-height:32px;margin:0;padding:6px 10px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);color:var(--texto);font:inherit;font-size:13px;text-align:left;white-space:normal;cursor:pointer}
+html[data-tema] .tm-alvo:is(button,#z):hover{border-color:var(--cinza)}
+html[data-tema] .tm-alvo.on:is(button,#z){border-color:var(--p-petroleo-14);box-shadow:inset 0 0 0 1px var(--p-petroleo-14)}
+.tm-alvo b{font-weight:600}.tm-alvo span{font-size:12px;color:var(--cinza)}
+#modal:has(#seg-fatal.on) .tm-porta{display:none}
+.tm-din:empty{display:none}.tm-din{display:flex;flex-direction:column;gap:6px}
+.tm-nomel .tm-nome{flex:1 1 200px;min-width:0;height:32px;margin:0;padding:0 10px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);font:inherit;font-size:13px;color:var(--texto)}
+.tm-cal .mcal{max-width:280px}#pcli .tm-cal .mcal{display:block}
+html .esc-v12 .tm-cal .mcal button:is(button,#z){padding:0;border:1px solid transparent;border-radius:4px;background:none;color:var(--texto);font-weight:400}
+html .esc-v12 .tm-cal .mcal button:is(.mcal-nav,.hj,#z){border-color:var(--borda)}html .esc-v12 .tm-cal .mcal button:is(.hj,#z){border-color:var(--verde,var(--p-verde-25))}html .esc-v12 .tm-cal .mcal button:is(.nu,#z){color:var(--cinza)}
+html .esc-v12 .tm-cal .mcal button:is(.sel,#z){background:var(--verde,var(--p-verde-25));color:var(--p-branco)}
+.tm-op .pa-lk{padding:0;border:0;background:none;font:inherit;font-size:12px;font-weight:600;color:var(--cinza);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.tm-nm{margin:4px 0 0;font-size:14px;font-weight:600;color:var(--texto);overflow-wrap:anywhere}
+.tm-tq .an-m{gap:6px;margin-top:8px}.tm-tq .an-lk{color:var(--ct);text-decoration:underline;text-underline-offset:4px}.tm-tq .tm-avs{display:inline-flex;min-width:0;align-items:center;gap:4px;text-decoration:none}
+.tm-tq .an-conv .an-t{font-weight:400}.tm-tq .an-conv .an-lk{color:var(--cinza)}
+.tm-form{margin-top:8px}.tm-fop{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.tm-fop .pa-lin{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.tm-fop .pcl-dias .esp-it.on{background:var(--p-petroleo-14);color:var(--p-branco);border-color:transparent}
+.tm-fop input[type=date]{height:32px;margin:0;padding:0 8px;border:1px solid var(--borda);border-radius:8px;font:inherit;font-size:13px}
+.tm-fr{font-size:13px;line-height:1.4;color:var(--texto)}.tm-rasc{font-size:12px;color:var(--cinza);overflow-wrap:anywhere}
+.tm-pe{display:flex;align-items:center;gap:8px}.tm-esp{flex:1}
+html[data-tema] .anots .tm-tq .btn-mini:is(button,#z){height:32px;min-height:32px;margin:0;padding:0 12px;font-size:13px}
+body:has(.app.celular) .tm-alvo{min-height:44px}body:has(.app.celular) .tm-nomel .tm-nome,body:has(.app.celular) .tm-fop input[type=date]{height:44px;font-size:16px}
+html[data-tema] body:has(.app.celular) .anots .tm-tq .btn-mini:is(button,#z){height:44px;min-height:44px}
 /* tarefa concluída e registro automático: uma linha cinza que abre no clique */
 .anots :is(.an-hist,.an-auto,.an-autos)>summary{display:flex;align-items:center;gap:8px;min-height:32px;list-style:none;cursor:pointer;font-size:12px;color:var(--cinza)}
 .anots summary::-webkit-details-marker{display:none}

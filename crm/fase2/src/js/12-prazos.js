@@ -822,7 +822,10 @@ async function concluirDeVez(id, txt, prot){
   const [and]=await api(`/rest/v1/andamentos`,{method:"POST",
     headers:{Prefer:"return=representation"},
     body:JSON.stringify({caso_id:t.caso_id, autor_id:eu.id, texto:corpo,
-                         responde_a:t.andamento_id, ao_todo:true})}).catch(()=>[]);   // F1032 · vai ao To Do
+                         responde_a:t.andamento_id, ao_todo:true})}).catch(async e=>{   // F1032 · vai ao To Do
+    if(!modeloTf()) return [];   // F1557 · sem o ✔ gravado, a tarefa volta a aberta: a resposta não se perde e a rodada seguinte não deixa de nascer
+    await api(`/rest/v1/andamento_tarefas?id=in.(${[id, ...idsIrmas].join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:null})}).catch(()=>{});
+    [...(D.tarefasFicha||[]), ...irmas].forEach(x=>{ if(idsIrmas.includes(x.id)) x.concluida_em = null; }); ctRep = null; aviso("Não gravou: tente de novo"); throw e; });
   if(and) await api(`/rest/v1/andamentos_lidos`,{method:"POST",
     headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
     body:JSON.stringify({andamento_id:and.id, colaborador_id:eu.id})}).catch(()=>{});
@@ -849,7 +852,7 @@ async function concluirDeVez(id, txt, prot){
     try{
       const tf = await criarTarefa({andamento_id:and.id, caso_id:t.caso_id,
         colaborador_id: regra ? t.colaborador_id : eu.id, atribuido_por:eu.id, lembrar_em:prox,
-        ...(regra ? {repetir:regra, ...(t.natureza?{natureza:t.natureza}:{}), ...(t.papel?{papel:t.papel}:{})} : {})});
+        ...(regra ? {repetir:regra, ...(t.natureza?{natureza:t.natureza}:{}), ...(t.papel?{papel:t.papel}:{}), ...(t.oque || modeloTf() ? {oque:t.oque || tmNome({r:t})} : {})} : {})});
       tarefaNaMemoria(tf);
     }catch(e){ aviso("⚠ a nova rodada não gravou: "+String(e.message||e).slice(0,80)); }
   }

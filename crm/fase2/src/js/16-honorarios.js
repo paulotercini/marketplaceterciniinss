@@ -1331,7 +1331,7 @@ function pintarPrazoDoTexto(k){
   const chip=document.getElementById("and-prazo-chip"); if(!chip) return;
   const inp=document.getElementById("and-texto");
   const cap = capturaDoTexto(inp ? inp.value : "");
-  if(prazoCancelado) cap.data = null;
+  if(prazoCancelado || modeloTf()) cap.data = null;   // F1557 · a data do texto apenas sugere, junto do Concluir em
   const achado = cap.data;
   prazoDetectado = achado ? achado.iso : null;
   chip.innerHTML = capChips(cap, "and", prazoDespachar ? "volta à fila" : cap.quem && cap.quem.id!==eu.id ? "tarefa" : "lembrete")

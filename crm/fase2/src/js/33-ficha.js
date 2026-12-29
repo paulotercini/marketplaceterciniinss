@@ -1216,7 +1216,7 @@ function retornoDaLinha(casoId){
   return rs.filter(t=>t.lembrar_em===d);
 }
 function linhaPassoHtml(k){
-  const rs = retornoDaLinha(k.id); if(!rs.length) return "";
+  const rs = modeloTf() ? [] : retornoDaLinha(k.id); if(!rs.length) return "";   // F1557 · nenhuma tarefa conclui outra
   const d = rs[0].lembrar_em, outras = retornosAbertos(k.id).length - rs.length;
   const quem = [...new Set(rs.map(t=>((D.colPorId.get(t.colaborador_id)||{}).nome||"").split(" ")[0]).filter(Boolean))].join(", ");
   return `<span class="rotulo-rap esc-passo-rot">Retorno aberto</span><span class="esc-pes esc-passo">
@@ -1241,10 +1241,11 @@ async function concluirRetornos(rs){
 // F1285 · a mesma escolha nas outras portas da anotação (anotação rápida, WhatsApp): caixa Concluir; a data nova também conclui.
 // O retorno é lido ANTES de gravar, para a tarefa nova não ser confundida com o retorno anterior
 function passoCkHtml(casoId, id){
+  if(modeloTf()) return tmAlvoHtml(casoId, id, id==="ar-passo-ck", id==="za-passo-ck" && zapAnot && zapAnot.r ? zapAnot.r.alvo : undefined);   // F1557 · tarefa nova ou uma das abertas
   const rs = soAnotacao() || !casoId ? [] : retornoDaLinha(casoId); if(!rs.length) return "";
   return `<label class="conta-ck passo-ck"><input type="checkbox" id="${id}"> Concluir o retorno aberto de ${fmtBarra(rs[0].lembrar_em)}<small class="meio-sub"> (a nova data também o conclui)</small></label>`;
 }
-function passoPendente(casoId, id){ const ck = document.getElementById(id); return {rs: soAnotacao() || !casoId ? [] : retornoDaLinha(casoId), conc: !!(ck && ck.checked)}; }
+function passoPendente(casoId, id){ const ck = document.getElementById(id); return {rs: modeloTf() || soAnotacao() || !casoId ? [] : retornoDaLinha(casoId), conc: !!(ck && ck.checked)}; }
 const passoAplicar = (p, novaData) => p.rs.length && (p.conc || novaData) ? concluirRetornos(p.rs) : 0;
 function tfNat(v, bt){
   tfTocado = true;
@@ -1337,7 +1338,7 @@ function fraseRegistro(){
   return p.join(", ");
 }
 function pintarFrase(){
-  const el = document.getElementById("esc-frase"); if(!el || el.closest(".modo-tf")) return;
+  const el = document.getElementById("esc-frase"); if(!el || el.closest(".modo-tf") || modeloTf()) return;   // F1557 · a frase do campo é a da tarefa
   const f = fraseRegistro();   // F1391 · a anotação simples não diz nada, como no painel lateral
   el.innerHTML = f==="anota no Escritório" ? "" : `Ao anotar: <b>${esc(f)}</b>`;
 }
@@ -1347,7 +1348,8 @@ function escMais(on){
   if(on===undefined) on = !cx.classList.contains("esc-mais-on");
   cx.classList.toggle("esc-mais-on", on); if(on) cx.classList.add("esc-aberto","escrevendo");
   if(b){ b.classList.toggle("on", on); b.setAttribute("aria-expanded", String(on)); }
-  if(on && cx.classList.contains("modo-tf")){ Object.assign(_escPa.pa, {quem:[], data:"", fatal:false}); pclPaPintar(cx); }   // F1427 · o Mais tem Atribuir a e Prazo fatal próprios
+  if(on && !modeloTf() && cx.classList.contains("modo-tf")){ Object.assign(_escPa.pa, TM_LIMPO()); pclPaPintar(cx); }   // F1427 · o Mais tem Atribuir a e Prazo fatal próprios
+  if(modeloTf()) tmPintar(cx);
   folgaComposer();
 }
 // pula também o feriado nacional e o do escritório (teste 11.88, JUR-02/04/05: 20/11 e 02/11 passavam)

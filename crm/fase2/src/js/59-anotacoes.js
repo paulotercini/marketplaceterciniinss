@@ -205,6 +205,7 @@ function anCampo(ch, o, semTf, tq){
     return `<button type="button" data-a="rq" data-p="${c.id}" aria-pressed="${on}" aria-label="${esc(anPes(c.id).nome)}" title="${esc(anPes(c.id).nome)}"${on ? ` style="background:${esc(c.cor)};color:${anLum(c.cor)>.21 ? "#1b1f27" : "#fff"}"` : ""}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div>` : ""}</div>`;
 }
 function anTarefaAberta(t, n, o, comTexto){
+  if(modeloTf() && !t.todo && !t.sem) return tmCartao(t, n, o, comTexto);   // F1557
   const k = D.casoPorId.get(t.casoId), cor = anCor(t.prazo, t.fatal), g = anPode(), so = soAnotacao();
   const por = t.r.atribuido_por, avs = t.para.slice(0, 3).map(id=>anAv(id, "an-avm", por ? `, solicitada por ${anNome(por)}` : "")).join("") + (t.para.length>3 ? ` +${t.para.length-3}` : "");
   // a tarefa sem texto próprio é a anotação: a primeira fala é a tarefa; as falas seguintes do mesmo texto são respostas do dia
@@ -240,8 +241,8 @@ function anTarefaFeita(t, n){
   const resultado = res && !/^✔ Tarefa concluída/.test(res.texto) ? res.texto.replace(/^✔ /, "") : "";
   const l = [`${anDm(anD(t.r.criado_em || n.em))} · ${esc(t.r.atribuido_por ? anPes(t.r.atribuido_por).nome : anPes(n.autor).nome)} criou, para ${esc(quem)}`]
     .concat(t.resps.filter(r=>r!==res).map(r=>`${anDm(anD(r.em))} · ${esc(anPes(r.autor).nome)}: ${esc(r.texto)}`));
-  return `<details class="an-hist" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}"><summary><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Tarefa de ${esc(quem)} concluída em ${anDm(feita)}${resultado ? ` · ${esc(resultado.slice(0, 80))}` : ""}</span></summary>
-    <div class="an-hl">${t.texto ? `<div class="an-ht">${esc(t.texto)}</div>` : ""}${l.map(x=>`<div>${x}</div>`).join("")}<div class="an-hd"></div><div>${anDm(feita)} · ${res ? `${esc(anPes(res.autor).nome)} concluiu${resultado ? `: ${esc(resultado)}` : ""}` : "concluída"}</div></div></details>`;
+  return `<details class="an-hist" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}"><summary><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>${modeloTf() ? `${esc(tmNome(t))} · ` : ""}Tarefa de ${esc(quem)} concluída em ${anDm(feita)}${resultado ? ` · ${esc(resultado.slice(0, 80))}` : ""}</span></summary>
+    <div class="an-hl">${t.texto ? `<div class="an-ht">${esc(t.texto)}</div>` : ""}${l.map(x=>`<div>${x}</div>`).join("")}<div class="an-hd"></div><div>${anDm(feita)} · ${res ? `${esc(anPes(res.autor).nome)} concluiu${resultado ? `: ${esc(resultado)}` : ""}` : "concluída"}</div>${modeloTf() && tmPodeReabrir(t) ? anBt("tm-reabrir", "Reabrir", "an-lk") : ""}</div></details>`;
 }
 const anAbertas = n => n.tfs.filter(t=>!t.feita).sort((a, b)=>(b.fatal - a.fatal) || (a.prazo||"9").localeCompare(b.prazo||"9"));
 const anFeitas = n => n.tfs.filter(t=>t.feita).map(t=>anTarefaFeita(t, n)).join("");
@@ -389,6 +390,7 @@ const anAVista = e => { anMedir(e); anLer(e); };
 const _anRO = typeof ResizeObserver==="function" ? new ResizeObserver(es=>es.forEach(e=>anAVista(e.target))) : null;
 function anDepois(){
   document.querySelectorAll(".anots").forEach(e=>{ anAVista(e); if(_anRO) _anRO.observe(e); });
+  tmDepois();
   // a tela repintou com o cursor no campo: o foco volta ao mesmo campo
   if(!_anFoco || (document.activeElement && document.activeElement!==document.body)) return;
   const i = [...document.querySelectorAll(".an-campo")].find(x=>x.dataset.ras===_anFoco.ch && !x.hidden)?.querySelector("input");
@@ -470,6 +472,7 @@ async function anResponder(o, casoId, andId, txt, t){
 async function anClique(b, raiz){
   const a = b.dataset.a, ch = raiz.dataset.an, o = (_AN.get(ch)||{o:{}}).o, tq = b.closest(".an-tq"), casa = b.closest("[data-id]"), nota = b.closest(".an-nota");
   const mn = b.closest("details.tl-mais"); if(mn) mn.open = false;
+  if(a.startsWith("tm-")) return tmClique(b, a, raiz);   // F1557 · o cartão da tarefa
   if(a==="tudo"){ b.textContent = b.previousElementSibling.classList.toggle("an-cl") ? "Ver tudo" : "Ver menos"; return; }
   if(a==="resps"){ const c = b.parentElement; c.querySelectorAll(":scope>[hidden]").forEach(r=>r.hidden = false); c.querySelectorAll("[data-dup]").forEach(r=>r.remove()); b.remove(); return anMedir(raiz); }
   if(a==="anteriores" || a==="recolher"){ a==="recolher" ? _anLim.delete(ch) : _anLim.set(ch, (_anLim.get(ch) || o.dias) + 10); anPintar(ch); return raiz.querySelector(".an-pe button")?.focus({preventScroll:true}); }
