@@ -538,6 +538,7 @@ function renderBase(){
   if(visao==="rotinas") return renderRotinas();
   if(visao==="extensoes") return renderExtensoes();
   if(visao==="planejado") return renderPlanejado();
+  if(visao==="minhas" && !emTransicaoTodo()) return renderAtribuido();   // F1558
   if(visao==="agendaq") return renderAgendaQuarta();
   if(visao==="recebimentos") return renderRecebimentos();   // F236 · o dinheiro, parcela por parcela, sem filtro por pessoa
   let casosSel, titulo, subt="Clique no cliente para abrir a ficha completa.";
@@ -658,7 +659,7 @@ function renderBase(){
   document.querySelectorAll("[data-fesp]").forEach(b=>b.onclick=()=>{ const e=b.dataset.fesp; if(!e) filtroEsp.clear(); else filtroEsp.has(e)?filtroEsp.delete(e):filtroEsp.add(e); render(); });
   ligarCartoes();
   // F236 · a linha diz o próximo passo: o texto da tarefa vem do banco na primeira vez
-  buscarTextosAgenda(casosSel.map(k=>(agendaPorCaso().get(k.id)||{}).andId).filter(Boolean));
+  buscarTextosAgenda(casosSel.map(k=>(agendaPorCaso().get(k.id)||{}).andId).concat(noModelo(casosSel.flatMap(k=>D.tarefasPorCaso.get(k.id)||[]).filter(t=>!t.oque).map(t=>t.andamento_id), [])).filter(Boolean));
 }
 
 // ── Meu Dia (com filtro por colaborador) ──────────────────────────────────

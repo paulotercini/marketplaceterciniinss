@@ -1351,7 +1351,7 @@ function pclLista(cli){
 }
 function pclConta(p){
   const c = p.querySelector(".an-cnt"), x = c && anConta((_pcli.casos||"").split(",").map(id=>D.casoPorId.get(id)).filter(Boolean)); if(!x) return;
-  c.hidden = !x.n; c.className = "an-cnt "+x.cor; c.textContent = x.txt;
+  c.hidden = !x.n; c.className = "an-cnt "+x.cor; c.textContent = x.txt; ltContaPoe(p);
 }
 // F1126 · o quadro de anotações nunca fica no esqueleto: banco lento ou fora do ar desiste em 15 s e oferece Tentar de novo
 function pclCarregarUlt(p, cid){
@@ -1421,7 +1421,7 @@ function pclPaOp(pa, mais, semFatal){
 }
 function pclAnotHtml(k, cli){
   const un = !k && _pcli.card, g = pclGrava() && !!(k || un), pa = k ? pclPa(k) : un ? (_pcli.pa = unPa(cli.id)) : null, tf = g && pa.modo==="tf";
-  return `<section class="pcl-cx pa-sec${tf ? " modo-tf" : ""}"><h3>Anotações<span class="an-cnt" hidden></span></h3>
+  return `<section class="pcl-cx pa-sec${tf ? " modo-tf" : ""}"><h3>Anotações${noModelo(`<button type="button" class="an-cnt" data-lt="conta" aria-expanded="false" aria-controls="an-tfs" hidden></button></h3><div class="an-tfs" id="an-tfs" hidden></div>`, `<span class="an-cnt" hidden></span></h3>`)}
     ${pclEscrever(k ? "Escrever no caso" : un ? "Escrever sobre o cliente" : "Escrever no atendimento", "Anotar", ` onfocus="this.closest('.pa-sec').classList.add('escrevendo')"`, "pcl-"+(k||cli).id)}
     ${g ? pclPaOp(pa, "", !k) : ""}
     <div class="pa-lista">${pclLista(cli)}</div></section>`;

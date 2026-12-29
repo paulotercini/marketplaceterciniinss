@@ -321,8 +321,8 @@ function anPintar(ch){ document.querySelectorAll(".anots").forEach(e=>{ if(e.dat
 function anRefazer(k){ for(const e of document.querySelectorAll(".anots")){ const x = _AN.get(e.dataset.an); if(x && (x.o.casos||[]).includes(k.id)) anPintar(e.dataset.an); } }
 // "tarefa aberta" no título do painel
 function anConta(ks){
-  const ts = ks.flatMap(anTarefas).filter(t=>!t.feita && !t.sem), v = ts.filter(t=>t.prazo && t.prazo<hoje()).length;
-  return {n:ts.length, v, cor:v ? "venc" : ts.some(t=>anCor(t.prazo, t.fatal)==="perto") ? "perto" : "ok", txt:`${ts.length} ${ts.length===1 ? "tarefa aberta" : "tarefas abertas"}${v ? ` · ${v} ${v===1 ? "vencida" : "vencidas"}` : ""}`};
+  const ts = ks.flatMap(anTarefas).filter(t=>!t.feita && !t.sem), v = ts.filter(t=>t.prazo && t.prazo<hoje()).length, f = emTransicaoTodo() ? 0 : ts.filter(tmFt).length;
+  return {n:ts.length, v, cor:v ? "venc" : ts.some(t=>anCor(t.prazo, t.fatal)==="perto") ? "perto" : "ok", txt:`${ts.length} ${ts.length===1 ? "tarefa aberta" : "tarefas abertas"}${v ? ` · ${v} ${v===1 ? "vencida" : "vencidas"}` : ""}${f ? ` · ${f} ${f===1 ? "prazo fatal" : "prazos fatais"}` : ""}`};
 }
 
 // ── o campo de escrever ─────────────────────────────────────────────────
@@ -382,13 +382,14 @@ function anMedir(raiz){ raiz.querySelectorAll(".an-cl").forEach(e=>{ const b = e
 // a leitura grava quando o selo está de fato à vista (a aba escondida não conta); a menção continua na caixa até ser resolvida
 function anLer(raiz){
   const ids = [...raiz.querySelectorAll("[data-novas]")].filter(e=>e.getClientRects().length).flatMap(e=>e.dataset.novas.split(",")).filter(id=>!_anVista.has(id)); if(!ids.length) return;
-  ids.forEach(id=>_anVista.set(id, Date.now()));
+  ids.forEach(id=>_anVista.set(id, Date.now())); rspSair(ids);
   api(`/rest/v1/andamentos_lidos`, {method:"POST", headers:{Prefer:"return=minimal,resolution=ignore-duplicates"}, body:JSON.stringify(ids.map(id=>({andamento_id:id, colaborador_id:eu.id})))})
     .catch(()=>ids.forEach(id=>_anVista.delete(id)));
 }
 const anAVista = e => { anMedir(e); anLer(e); };
 const _anRO = typeof ResizeObserver==="function" ? new ResizeObserver(es=>es.forEach(e=>anAVista(e.target))) : null;
 function anDepois(){
+  ltProcurar();   // F1558
   document.querySelectorAll(".anots").forEach(e=>{ anAVista(e); if(_anRO) _anRO.observe(e); });
   tmDepois();
   // a tela repintou com o cursor no campo: o foco volta ao mesmo campo
