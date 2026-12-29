@@ -1419,6 +1419,7 @@ async function aplicarDecisaoNaEtapa(k, p){
 }
 function avisarDecisoesNaEtapa(feitos, tit = "Etapa atualizada pela decisão"){
   if(!feitos.length) return;
+  if(_desfazer) return setTimeout(()=>avisarDecisoesNaEtapa(feitos, tit), 3000);   // F1546 · a etapa automática espera: não toma o Desfazer de quem acabou de agir
   montarSidebar(); render(); if(clienteAberto) repintarFicha();
   const quem = feitos.length===1 ? `“${feitos[0].k.etapa}”` : `${feitos.length} casos`;
   avisoDesfazer(`${tit}: ${quem}`, async () => {

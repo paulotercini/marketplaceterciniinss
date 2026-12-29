@@ -1513,7 +1513,7 @@ function pcliTarefa(el){
     <section class="pcl-cx"><h3>Lista</h3><div class="pcl-dias">${listasPessoais().map(l=>pil("lista", l, semEmoji(l), t.lista===l)).join("")}${pil("lista", "+", "Outra")}</div></section>` : ""}
     <section class="pcl-cx pa-sec"><h3>Anotações</h3>${pclEscrever("Escrever na tarefa", "Anotar", "", "tf-"+t.id)}
       <div class="pa-lista">${anHtml("tarefa-"+t.id, ()=>anDeLista(notas), {casos:[], dias:AN_DIAS, vazio:"Sem anotação.", grava:(txt, ref)=>anotar(txt, ref)})}</div></section>
-    ${minha ? `<button type="button" class="pa-lk mtf-exc" data-pc="excluir" title="Excluir a tarefa">Excluir</button>` : ""}`;
+    ${minha ? `<button type="button" class="pa-lk" data-pc="renomear" title="Mudar o texto da tarefa">Editar</button><button type="button" class="pa-lk mtf-exc" data-pc="excluir" title="Excluir a tarefa">Excluir</button>` : ""}`;
   Object.assign(p, {_it:it, _el:el});
   // F1484 · grava a mudança, repinta e oferece o Desfazer
   const mudar = async (c, msg) => { const antes = Object.fromEntries(Object.keys(c).map(x=>[x, t[x]??null]));
@@ -1528,6 +1528,8 @@ function pcliTarefa(el){
     if(a==="ficha"){ fecharPainelCli(); return abrirFicha(cliT ? cliT.id : t.cliente_id); }
     if(a==="concluir") return pcliConcluir(p);   // F1484 · o botão existia sem ação
     if(a==="reabrir") return mudar({concluida:false, concluida_em:null}, "Reaberta");
+    if(a==="renomear"){ const v = (((await pedirPc("Editar a tarefa", `<label>Texto <input type="text" data-pcm="t" required value="${esc(t.titulo||"")}"></label>`, "Gravar"))||{}).t||"").trim();   // F1546 · a tarefa pessoal só tinha Excluir
+      if(!v || v===t.titulo) return; return mudar({titulo:v}, "Tarefa alterada"); }
     if(a==="repetir"){ const un = b.dataset.val; if(un===(rep.un||"")) return;
       if(!un) return mudar({repetir:null}, "Não repete mais");
       const d = t.prazo || (un==="u" ? proxDiaUtil(hoje()) : hoje());
