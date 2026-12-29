@@ -1276,6 +1276,7 @@ const SUBESPECIES = {
        ["B94.OCUP","Auxílio-acidente acidentário por doença ocupacional"]],
   B41:[["B41","Aposentadoria por idade urbana"],
        ["B41.RURAL","Aposentadoria por idade rural (segurado especial)"],
+       ["B41.RURAL.EMP","Aposentadoria por idade rural (empregado rural)"],   // F1552 · pedido do Paulo (29.12.2026)
        ["B41.HIBRIDA","Aposentadoria por idade híbrida (tempo urbano e rural)"],
        ["B41.PCD","Aposentadoria por idade da pessoa com deficiência (LC 142/2013)"],
        ["B41.ESP","Aposentadoria por idade urbana com períodos especiais"],
