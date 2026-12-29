@@ -749,3 +749,146 @@ def test_falha_no_meio_da_escrita_nao_destroi_a_ficha_publicada(tmp_path):
         pass
     assert json.loads(alvo.read_text(encoding="utf-8"))["nome"] == "ficha boa"
     assert alvo.stat().st_size > 0
+
+
+@pytest.mark.parametrize("nota", [
+    "Benefício concedido até 10/03/2027. Verificar hiscre.",
+    "Benefício concedido até 10/03/2027. Em 05/01/2027 verificar hiscre e avisar o cliente.",
+    "Benefício concedido até 10/03/2027. (P): Amanda, solicitar prorrogação a partir de 23/02/2027",
+    "Benefício concedido até 10/03/2027 (comunicado em anexo). Hiscre ainda não está disponível",
+    "Benefício concedido - cessação em 10/03/2027. Já foi avisada!",
+    "Benefício concedido. Verificar se disponibilizou o hiscre e agendar atendimento.",
+    "Benefício concedido. RMI R$ 1.518,00",
+    "Benefício concedido de 01/12/2026 a 10/03/2027. Mas deixei anotado no dia 20/02/2027 para relembrar",
+    "Benefício concedido por análise documental até 10/03/2027",
+    "Benefício implantado. Ingrid, agenda atendimento",
+])
+def test_a_providencia_na_mesma_nota_nao_esconde_a_decisao(nota):
+    assert [e["tipo"] for e in build_timeline(f"28.12.2026: {nota}", "🌻 INSS")] == ["Benefício deferido pelo INSS"]
+
+
+@pytest.mark.parametrize("nota", [
+    "Benefício concedido. Verificar se foi concedido mesmo", "Benefício concedido. Verificar por que foi cancelado",
+    "Benefício concedido. (P): Amanda, não foi", "Benefício concedido. Verificar se é da esposa",
+    "Benefício concedido. Avisar a cliente de que foi engano", "Benefício concedido. Já avisei que cessou",
+    "Benefício concedido. Cancelamento já informado", "Benefício concedido. Informar que o juiz revogou",
+    "Benefício concedido. (P): Indeferido, fazer recurso",
+    "Benefício concedido. Fazer o pedido, ainda não protocolado", "Benefício concedido em anexo da mãe",
+])
+def test_a_duvida_na_mesma_nota_esconde_a_decisao(nota):
+    assert build_timeline(f"28.12.2026: {nota}", "🌻 INSS") == []
+
+
+@pytest.mark.parametrize("nota", ["Petição inicial protocolada. Deixar pronto para distribuir", "Recurso protocolado. Aguardar para protocolar",
+                                  "Perícia médica agendada para 10/01/2027. Pedir para remarcar"])
+def test_a_ordem_de_praticar_o_ato_desmente_o_ato(nota):
+    assert build_timeline(f"28.12.2026: {nota}", "👪 Judicial") == []
+
+
+def test_beneficio_prorrogado_e_decisao_do_inss():
+    corpo = "28.12.2026: Benefício prorrogado até 10/03/2027"
+    assert [e["tipo"] for e in build_timeline(corpo, "🌻 INSS")] == ["Benefício prorrogado"]
+    assert build_timeline(corpo, "👪 Judicial") == []
+
+
+def test_lembrete_da_pericia_confirma_a_marcada():
+    marcada = "\n10.12.2026: Perícia médica agendada para 10/01/2027"
+    assert build_timeline("28.12.2026: Foi instruído sobre a perícia" + marcada)
+    assert build_timeline("28.12.2026: Instruí sobre a perícia, que foi desmarcada" + marcada) == []
+    assert build_timeline("28.12.2026: Orientei sobre a nova data da perícia" + marcada) == []
+
+
+def test_a_negativa_anterior_a_acao_e_do_inss():
+    corpo = "20.12.2026: Benefício negado\n10.12.2026: Petição inicial protocolada\n01.11.2026: Benefício indeferido. Fazer inicial"
+    assert [e["tipo"] for e in build_timeline(corpo, "👪 Judicial")] == ["Petição inicial protocolada", "Indeferimento do INSS"]
+    assert len(build_timeline(corpo + "\n01.10.2026: Sentença publicada", "👪 Judicial")) == 1
+
+
+I, J, C = "🌻 INSS", "👪 Judicial", "🖥 Conselho de Recursos"
+
+
+# frases achadas na revisão de 29.12: a nota inteira nega, adia ou é de outra pessoa
+@pytest.mark.parametrize("lista, nota", [
+    (I, "Benefício implantado\n10.12.2026: Sentença procedente"),
+    (I, "Benefício implantado. Avisar que foi por ordem judicial"),
+    (J, "Recurso não provido. Avisar a cliente que ganhamos"),
+    (I, "Benefício concedido. Cliente foi informada pelo 135 que ainda está em análise"),
+    (I, "Benefício concedido. Ver com INSS pois está em exigência"),
+    (I, "Benefício concedido. Aguardar a conclusão da análise pelo INSS"),
+    (I, "Benefício concedido. Orientar que foi recusado"),
+    (I, "Benefício indeferido. Avisar que o INSS reconsiderou"),
+    (I, "BPC concedido. Avisar que saiu o do filho"),
+    (I, "Benefício concedido. Verificar NB da filha"),
+    (I, "Benefício concedido - cessação em 10/09/2018. Verificar hiscre"),
+    (I, "Benefício concedido. DIB 10/03/2018 e DCB 10/09/2018"),
+    (I, "Benefício concedido (de 10/03/2018 a 10/09/2018)"),
+    (I, "Benefício concedido. Já foi avisada em 15/05/2025"),
+    (I, "DCB em 10/01/2027. Avisar que prorrogou até 10/06/2027"),
+    (I, "INSS negou a prorrogação\n27.12.2026: Benefício prorrogado"),
+    (I, "Não prorrogou\n27.12.2026: Benefício prorrogado"),
+    (I, "Benefício não foi prorrogado\n27.12.2026: Benefício prorrogado"),
+    (I, "Perícia médica realizada. Já avisei que o perito faltou e vai ter que voltar"),
+    (J, "Sessão de julgamento agendada para 10/01/2027. Avisar que foi retirado de pauta"),
+    (I, "Recurso administrativo protocolado. Aguardar procuração assinada para dar entrada"),
+    (I, "Lancei na ficha errada\n27.12.2026: Benefício concedido"),
+    (I, "B31 concedido em 2018"),
+    (I, "Benefício (B31) da mãe concedido"),
+    (I, "Pedido de prorrogação deferido até 10/03/2019"),
+    (I, "INSS concedeu o benefício por engano"),
+    (I, "Avisada que a perícia mudou para 15/01/2027\n10.12.2026: Perícia médica agendada para 10/01/2027"),
+    (I, "Cliente avisou que faltou à perícia\n10.12.2026: Perícia médica agendada para 10/01/2027"),
+    (I, "Benefício concedido. Recusa já informada"),
+    (I, "Cliente fez perícia em 2018"),
+    ("🌻 INSS", "Benefício concedido. Aguardar concessão"),
+    ("🌻 INSS", "Benefício concedido. Aguardar o resultado"),
+    ("🌻 INSS", "Benefício concedido. Solicitar o benefício"),
+    ("🌻 INSS", "Benefício indeferido. Avisar concessão"),
+])
+def test_nota_que_nao_sustenta_o_fato_nada_publica(lista, nota):
+    assert build_timeline(f"28.12.2026: {nota}", lista) == []
+
+
+# e as formas usuais de registrar o fato, que a regra estreita deixava de fora
+@pytest.mark.parametrize("lista, nota", [
+    (I, "Benefício concedido até 10/03/2027.\n(P): Amanda, verificar hiscre"),
+    (I, "Benefício concedido\nAmanda, verificar hiscre"),
+    (I, "Benefício concedido. DIB: 01/12/2026. RMI: R$ 1.518,00"),
+    (I, "Benefício concedido - DCB: 10/03/2027"),
+    (I, "Benefício concedido. NB: 31/123.456.789-0"),
+    (I, "Benefício indeferido. Protocolar recurso"),
+    (I, "Benefício indeferido. Entrar com ação judicial"),
+    (I, "Benefício indeferido. Verificar se cabe recurso"),
+    (I, "Benefício concedido. Em 05/01/2027, verificar hiscre"),
+    (I, "Perícia agendada para 10/01/2027 às 14h30"),
+    (J, "Réplica protocolada. Aguardar sentença"),
+    (I, "B31 concedido até 10/03/2027"),
+    (I, "Auxílio-doença (B31) concedido até 10/03/2027"),
+    (I, "INSS concedeu o benefício"),
+    (I, "Concedido o benefício"),
+    (I, "Benefício concedido até dia 10/03/2027"),
+    (I, "Benefício concedido com cessação em 10/03/2027"),
+    (I, "Benefício concedido por 90 dias"),
+    (I, "Prorrogação deferida até 10/03/2027"),
+    (C, "14ª Junta deu provimento ao recurso"),
+    (C, "14ª JR negou provimento ao recurso"),
+    (C, "Recurso conhecido e provido"),
+    (I, "Avisei a cliente da perícia\n10.12.2026: Perícia médica agendada para 10/01/2027"),
+    (I, "Aguardando perícia\n10.12.2026: Perícia médica agendada para 10/01/2027"),
+    (I, "Benefício concedido. Agendei atendimento para 05/01/2027"),
+    (I, "BPC concedido. Avisar a mãe"),
+    (I, "Benefício concedido até 10/03/2027. Avisar a cliente da data da cessação"),
+    (I, "Cliente passou por perícia"),
+    (I, "Benefício concedido ✅"),
+    (I, "- Benefício concedido"),
+    (I, "Benefício concedido até 10/03/2027. Maria já avisada"),
+])
+def test_formas_usuais_de_registrar_o_fato(lista, nota):
+    assert build_timeline(f"28.12.2026: {nota}", lista)
+
+
+def test_antes_da_inicial_a_decisao_e_do_inss_salvo_juizo_anterior():
+    def tipos(decisao, antes):
+        return [e["tipo"] for e in build_timeline(
+            f"20.12.2026: Petição inicial protocolada\n01.11.2026: {decisao}\n01.10.2026: {antes}", J)]
+    assert "Indeferimento do INSS" in tipos("Indeferido. Fazer inicial no JEF", "Ok")
+    assert "Benefício deferido pelo INSS" not in tipos("Benefício concedido", "Perícia judicial realizada")

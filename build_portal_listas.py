@@ -65,19 +65,23 @@ ESCRITORIO = "🙋 Escritório"     # refeito pelo build_portal_escritorio.py, q
 # antes: "recurso inominado será protocolado", "Benefício concedido, erro do sistema", "Negado
 # provimento ao recurso. Recorrente: INSS". Na dúvida, o portal omite. Os padrões leem o texto sem
 # acento, com cada número trocado por "#".
-_NUMERO = re.compile(r"\d[\d/:.-]*(?<![:.-])(\s?(h(oras|s)?|min))?\b")
+_NUMERO = re.compile(r"\d[\d/:.-]*(?<![:.-])(\s?(h(oras|s|\d\d(min)?)?|min))?\b")
 
 
 def _simples(texto):
     # "distribuí" é fato; "distribui", sem acento, é ordem à equipe
     t = re.sub(r"\bdistribuí(?!\w)", "distribuimos", texto.lower())
     t = "".join(c for c in unicodedata.normalize("NFD", t) if not unicodedata.combining(c))
+    t = re.sub(r"[\u200b-\u200d\ufeff\ufe0f*\"“”✅]|^\s*[-•–]\s+", "", t)
     t = _NUMERO.sub("#", t)
     return re.sub(r"\s+", " ", t).strip(" .!")
 
 
 def _oracoes(texto):
-    partes = re.split(r"[.;,:()!]|\s[-–—]\s", _simples(re.sub(r"\n\s*", ". ", texto.strip())))
+    t = _simples(re.sub(r"\n\s*", ". ", texto.strip()))
+    t = re.sub(r"\b(dib|dip|dcb|cessacao|rmi|valor|nb|protocolo|processo|prazo para (?:o )?recurso):\s*", r"\1 ", t)
+    t = re.sub(r"\((b ?#)\)", r"\1", t)       # "Auxílio-doença (B31) concedido"
+    partes = re.split(r"[.;,:()!]|\s[-–—]\s", t)
     return [o.strip() for o in partes if o.strip()] or [""]
 
 
@@ -90,7 +94,9 @@ _RESTO = re.compile(
     r"(?:numero |n[o.º°]? ?)?(?:do |de )?(?:processo|protocolo|nb|beneficio)(?: n[o.º°]?)? ?#|(?:cnis/beneficios)|"
     r"(?:comunicado|comprovante)(?: em anexo| anexado| no drive)?|em analise|"
     r"(?:ver|verificar|conferir|relembrar|lembrar|acompanhar|aguardar|retornar)(?: hiscre)?(?: (?:em|ate|dia|no dia) #)*|"
-    r"aguardando|(?:aguardando|aguardar) (?:o |a )?(?:julgamento|decisao|analise|resultado|data)|"
+    r"aguardando|(?:aguardando|aguardar) (?:o |a )?(?:julgamento|decisao|analise|resultado|data|sentenca|laudo|"
+    r"distribuicao|implantacao(?: do beneficio)?|analise do (?:inss|juiz)|despacho(?: do juiz)?)|"
+    r"(?:avisar|avisei|informar|informei) (?:a |o )(?:mae|pai|responsavel)|"
     r"(?:o |a )?cliente (?:foi )?(?:avisad[oa]|informad[oa]|ciente)|avisad[oa]|avisei (?:o |a )?cliente|"
     r"(?:apresentar|fazer|preparar|elaborar|montar) (?:o |a )?(?:ms|mandado de seguranca|(?:peticao )?inicial|"
     r"recurso(?: administrativo| ordinario| especial| inominado)?)(?: ate #)?|"
@@ -100,23 +106,64 @@ _RESTO = re.compile(
     r"nao cabe outro(?: recurso)?|(?:falta )?(?:calcular|cobrar) honorarios|chegar antes|nao esquecer (?:os )?documentos|"
     rf"(?:vai|sera) ser julgado em #|avaliacao social agendada(?: para)?(?: (?:o )?dia)?(?: #)*|# {_LOCAL}|{_LOCAL}")
 
+# a próxima providência, o aviso ao cliente e o papel anexado, que no escritório vêm na mesma nota do
+# fato ("Benefício concedido até <data>. Verificar hiscre e avisar a cliente"). O complemento só tem
+# palavras desta lista: fora dela ("avisar que...", "verificar o da filha"), a nota não se publica
+_MIUDO = (r"(?:a|o|e|as|os|de|do|da|dos|das|no|na|nos|em|ao|para|pra|com|por|pelo|pela|ate|dia|data|#|hoje|amanha|ja|tambem|"
+          r"novo|sobre|via|depois|apos|antes|partir|inicio|final|semana|mes|dias|hiscre|cliente|ele|ela|carta|concessao|"
+          r"extrato|pagamentos?|recebimento|valor|resultado|relatorios?|medic[oa]s?|documentos?|documentacao|atestado|exames|"
+          r"atendimento|telefone|whatsapp|mensagem|contato|drive|pasta|comunicado|comprovante|prorrogacao|renovacao|beneficio|"
+          r"prazo|honorarios|andamento|pericia|meu|inss|cnis|agenda|horario|favor|psiquiatra|ortopedista)")
+_VERBO = (r"(?:ver|verifi(?:car|ca|que|carmos)|confer(?:ir|e)|relembrar|lembrar|avis(?:ar|a|e)|inform(?:ar|a|e)|orientar|"
+          r"solicit(?:ar|a|e)|pedir|pede|fazer|agend(?:ar|a|ei)|marcar|marca|aguard(?:ar|a|ando)|acompanhar|retornar|ligar|liga|"
+          r"liguei para|entrar em contato|entra em contato|conversar|cobrar|calcular|baixar|baixei|salvei|anexei|avisei|informei|"
+          r"orientei|comuniquei|instrui|atendimento agendado)")
+_PROVIDENCIA = re.compile(rf"(?:(?:e|ja|mas|depois|apenas|por|favor|tambem|preciso|deixei|anotei|agendei|anotado|marcado|a|o|data|"
+                          rf"de|do|dia|no|em|partir|ate|para|#) )*{_VERBO}(?: (?:{_VERBO}|{_MIUDO}))*")
+_AVISADO = re.compile(rf"(?:(?:o|a) )?(?:(?:cliente|ele|ela|[a-z]+(?= ja (?:foi )?avisad)) )?(?:ja )?(?:foi )?(?:(?:avisad|orientad|instruid|"
+                      rf"informad|comunicad)[oa]|ciente)(?: {_MIUDO})*")
+_PAPEL = re.compile(r"(?=.*\b(?:hiscre|carta|extrato)\b)(?:(?:o|a|e|ainda|nao|ha|tem|sem|falta|hiscre|carta|de|concessao|extrato|pagamento|"
+                    r"ja|esta|foi|disponivel|disponibilizado|disponibilizou|anexad[oa]|adicionad[oa]|em|anexo|no|drive)(?: |$))+|"
+                    r"(?=.*\b(?:anexo|anexad[oa]s?|drive)\b)(?:(?:o|a|e|os|comunicado|comprovante|documentos|docs|processo|"
+                    r"administrativo|ja|esta|foi|anexad[oa]s?|em|anexo|no|drive)(?: |$))+")
+_DADO = re.compile(r"(?:com )?(?:a )?(?:data (?:de|da) )?(?:cessacao|dcb|dib|dip)(?: (?:prevista|fixada|marcada|em|para|no|dia|de|e))* #|"
+                   r"(?:rmi|valor|renda mensal)(?: (?:de|e))? ?(?:r\$ ?)?#|r\$ ?#|dib(?: em)? # e dcb(?: em)? #|de # a #|ate(?: o)?(?: dia)? #")
+# depois da negativa, o recurso ou a ação é o passo seguinte, e não o desmentido
+_RECORRER = re.compile(r"(?:vamos )?(?:protocolar|interpor|ajuizar|entrar com|fazer|preparar) (?:o |a )?(?:recurso(?: administrativo| ordinario|"
+                       r" especial| inominado| a junta)?|acao(?: judicial)?|ms|mandado de seguranca|(?:peticao )?inicial(?: no jef)?)|judicializar|"
+                       r"(?:ver|verificar|analisar) (?:o )?(?:motivo|caso|se cabe (?:recurso|acao))")
+_NEGOU = re.compile(r"\b(?:indeferi[du]|negad|negou|improvid|desprovid|nao (?:foi )?provid)")
+# decidido o pedido, esperar a decisão ou fazer o pedido mostra que ela não veio; nem há concessão depois da negativa
+_DECIDIU = re.compile(r"\b(?:deferid|concedid|deferiu|concedeu|indeferid|indeferiu|negad|negou|prorrogad|implantad)")
+_SEM_DECISAO = re.compile(r"\baguard\w+ (?:a |o )?(?:concessao|prorrogacao|resultado|inss|pericia|decisao|analise|julgamento|beneficio)\b|"
+                          r"\b(?:solicit|ped)\w+ (?:o |a )?(?:beneficio|concessao)\b")
+
+
+def _acessoria(o):
+    """A oração que segue o fato e não o altera."""
+    o = re.sub(r" se (?:ja )?(?:(?:foi )?disponibiliz(?:ou|ado)(?: o)?(?: hiscre)?|(?:o )?hiscre (?:ja )?(?:esta|foi) dispon\w+|"
+               r"(?:saiu|ha|tem)(?: o)? hiscre)", " hiscre", o)
+    o = re.sub(r"\b(?:data|antes) da cessacao\b", "data", o)
+    return any(x.fullmatch(o) for x in (_RESTO, _PAPEL, _DADO, _PROVIDENCIA, _AVISADO))
+
+
 # do fato consumado: sem "até", "para" nem mês solto, que fazem dele prazo ou plano
 _QUANDO = r"(?: (?:em|no|na|o|dia|as|a|de|#|hoje|ontem))*"
 _MARCADO = (r"(?: (?:para|em|no|na|o|dia|as|a|de|#|"
             r"janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro))*")
-_ONDE = (rf"(?: no jef(?: de {_CIDADE})?)?" r"(?: (?:no prazo(?: legal)?|dentro do prazo|nos autos|no processo|no (?:meu )?inss|junto ao inss|"
+_ONDE = (rf"(?: no jef(?: de {_CIDADE})?)?" r"(?: (?:no prazo(?: legal)?|dentro do prazo|nos autos|no processo|na junta(?: de recursos)?|no crps|no pje|no (?:meu )?inss|junto ao inss|"
          r"(?:a|para a) (?:caj|tnu|junta de recursos|camara de julgamento|turma recursal)))?" + _QUANDO)
 _FEITO = r"(?:foi |foram )?(?:protocola|protocoliza|apresenta|interpos|opos|ajuiza|distribui)[dt][oa]s?"
 _FIZ = (r"(?:protocolei|protocolamos|protocolizei|protocolizamos|apresentei|apresentamos|interpus|interpusemos|"
         r"opus|opusemos|ajuizei|ajuizamos|distribuimos|entrei com|entramos com)")
 _BENEF = (r"(?:o |a )?(?:beneficio de )?(?:beneficio(?: por incapacidade(?: temporaria| permanente)?| assistencial)?|"
           r"auxilio[- ](?:doenca|acidente|reclusao)|auxilio por incapacidade(?: temporaria)?|"
-          r"aposentadoria(?: por (?:idade|tempo de contribuicao|invalidez|incapacidade permanente))?"
-          r"(?: rural| urbana| hibrida| especial)?|pensao(?: por morte)?|(?:bpc|loas|bpc/loas)|salario[- ]maternidade)")
+          r"aposentadoria(?: por (?:idade|tempo de contribuicao|tc|invalidez|incapacidade permanente))?"
+          r"(?: rural| urbana| hibrida| especial)?|pensao(?: por morte)?|(?:bpc|loas|bpc/loas)|salario[- ]maternidade|b ?#)(?: b ?#)?")
 _MOTIVO = (r"(?:(?:por|devido a|em razao d[aeo]) (?:falta|ausencia|perda|renda|nao (?:constatacao|comprovacao|cumprimento|"
            r"reconhecimento|comparecimento|apresentacao))\b(?!.*\b(?:juiz|juizo|vara|sentenca|tutela|mas|depois|ja|engano|erro)\b).{0,70}|"
            r"pela pericia(?: medica)?)")
-_JULGOU = r"(?:(?:o |a )?(?:acordao|turma|turma recursal|junta|junta de recursos|camara|camara de julgamento) )?"
+_JULGOU = r"(?:(?:o |a )?(?:#[ªa]? |\d+[ªa] )?(?:jr|acordao|turma|turma recursal|junta|junta de recursos|camara|camara de julgamento) )?"
 _AO_REC = r"(?: ao (?:nosso )?recurso(?: ordinario| especial| inominado)?)?"
 _REC = r"(?:o )?(?:nosso )?recurso(?: ordinario| especial| inominado)? "
 
@@ -133,7 +180,7 @@ REGRAS = [(tipo, desc, re.compile(padrao)) for tipo, desc, padrao in [
     ("Acórdão: negou provimento ao recurso", "Acórdão: recurso não provido.",
         rf"{_JULGOU}(?:negou|negaram|(?:foi )?negado) provimento{_AO_REC}|{_REC}(?:nao (?:foi )?provido|(?:foi )?(?:im|des)provido)"),
     ("Acórdão: deu provimento ao recurso", "Acórdão: recurso provido.",
-        rf"{_JULGOU}(?:deu|deram|(?:foi )?dado) provimento{_AO_REC}|{_REC}(?:foi )?provido"),
+        rf"{_JULGOU}(?:deu|deram|(?:foi )?dado) provimento{_AO_REC}|{_REC}(?:foi )?(?:conhecido e )?provido(?: por unanimidade)?"),
     ("Embargos de declaração interpostos", "Embargos de declaração interpostos.",
         _peca(r"embargos (?:de declaracao|declaratorios)")),
     ("Recurso inominado interposto", "Recurso inominado interposto.", _peca("recurso inominado")),
@@ -152,15 +199,19 @@ REGRAS = [(tipo, desc, re.compile(padrao)) for tipo, desc, padrao in [
         _peca("(?:acao(?: judicial| previdenciaria)?|processo judicial)")),
     ("Cessação programada (DCB)", "Cessação programada do benefício (DCB).",
         r"(?:com )?dcb (?:prevista |marcada |fixada )?(?:em |para |dia |o )*#"),
+    ("Benefício prorrogado", "Benefício prorrogado pelo INSS.",
+        rf"(?:{_BENEF} (?:foi )?prorrogad[oa]|(?:o )?(?:pedido de )?prorrogacao (?:do beneficio )?(?:foi )?(?:deferid|concedid)[oa])"
+        rf"(?: pelo inss)?(?: ate(?: o)?(?: dia)? #|{_QUANDO})"),
     ("Prorrogação", "Pedido de prorrogação do benefício.",
         rf"(?:o )?(?:pedido de )?prorrogacao (?:foi )?(?:solicitad|requerid|protocolad|feit)[oa]{_ONDE}|"
         rf"(?:solicitei|requeri|protocolei|(?:foi )?solicitad[oa]) (?:o |a )?(?:pedido de )?prorrogacao(?: do beneficio)?{_ONDE}"),
     ("Indeferimento do INSS", "Pedido indeferido pelo INSS.",
         rf"(?:{_BENEF}|(?:o )?(?:pedido|requerimento)(?: de {_BENEF})?) (?:foi )?(?:indeferid|negad)[oa](?: pelo inss)?{_QUANDO}"
-        rf"(?: {_MOTIVO})?"),
+        rf"(?: {_MOTIVO})?|(?:o )?inss (?:indeferiu|negou) {_BENEF}{_QUANDO}"),
     ("Benefício deferido pelo INSS", "Benefício deferido pelo INSS.",
-        rf"{_BENEF} (?:foi )?(?:deferid|concedid)[oa](?: pelo inss)?"
-        rf"(?: ate(?: o dia)? #| de # (?:a|ate) #| com dcb(?: em| para)? #|{_QUANDO})"),
+        rf"(?:(?:(?:o )?(?:pedido|requerimento) de )?{_BENEF} (?:foi )?(?:deferid|concedid)[oa]|(?:foi )?(?:deferid|concedid)[oa] {_BENEF}|"
+        rf"(?:o )?inss (?:deferiu|concedeu) {_BENEF})(?: pelo inss)?(?: por analise documental)?"
+        rf"(?: ate(?: o)?(?: dia)? #| de # (?:a|ate) #| com (?:dcb|cessacao)(?: em| para)? #| (?:por|pelo periodo de) # (?:dias|meses)|{_QUANDO})"),
     ("Pedido protocolado no INSS", "Pedido de benefício protocolado junto ao INSS.",
         rf"{_BENEF} (?:foi )?(?:solicitad|requerid)[oa]{_ONDE}|"
         rf"(?:solicitei|requeri|solicitamos|requeremos|(?:foi )?(?:solicitad|requerid)[oa])(?: novamente)? {_BENEF}{_ONDE}|"
@@ -187,6 +238,7 @@ REGRAS = [(tipo, desc, re.compile(padrao)) for tipo, desc, padrao in [
 _SO_NO_INSS = [
     ("Indeferimento do INSS", re.compile(rf"(?:foi )?indeferid[oa]{_QUANDO}(?: {_MOTIVO})?")),
     ("Benefício deferido pelo INSS", re.compile(r"(?:foi )?(?:deferid|concedid)[oa](?: ate(?: o dia)? #| de # (?:a|ate) #|" + _QUANDO + ")")),
+    ("Benefício deferido pelo INSS", re.compile(rf"{_BENEF} (?:foi )?implantad[oa]{_QUANDO}")),
     ("Pedido protocolado no INSS", re.compile(rf"(?:pedido|requerimento) protocolad[oa]{_QUANDO}|"
                                               rf"(?:protocolei|protocolad[oa]) o (?:pedido|requerimento){_QUANDO}")),
 ]
@@ -214,6 +266,7 @@ ALTA_CONFIANCA = {
     "Exigência cumprida",
     "Cessação programada (DCB)",
     "Prorrogação",
+    "Benefício prorrogado",
     "Indeferimento do INSS",
     "Benefício deferido pelo INSS",
     "Pedido protocolado no INSS",
@@ -226,7 +279,7 @@ ALTA_CONFIANCA = {
 
 
 # sem o INSS na frase, a decisão ou o pedido pode ser do juiz, do tribunal ou de prazo processual
-_SO_INSS_OU_DITO = {"Benefício deferido pelo INSS": "inss", "Prorrogação": "inss|beneficio",
+_SO_INSS_OU_DITO = {"Benefício deferido pelo INSS": "inss", "Prorrogação": "inss|beneficio", "Benefício prorrogado": "inss",
                     "Indeferimento do INSS": rf"inss|{_BENEF}.* indeferid"}
 
 
@@ -235,7 +288,9 @@ def _frase(texto):
     if "?" in texto or len(texto) > 400:
         return None
     o, *resto = _oracoes(texto)
-    return o if all(_RESTO.fullmatch(x) for x in resto) else None
+    if _DECIDIU.search(o) and any(_SEM_DECISAO.search(x) or _NEGOU.search(o) and re.search(r"\b(?:concessao|hiscre)\b", x) for x in resto):
+        return None
+    return o if all(_acessoria(x) or _NEGOU.search(o) and _RECORRER.fullmatch(x) for x in resto) else None
 
 
 def classify(texto, lista=None):
@@ -287,19 +342,30 @@ def _data_do_fato(tipo, texto, dt):
     primeira, *resto = _oracoes(texto)
     citados, datas = (m.group() for m in _NUMERO.finditer(texto)), []
     futuro = tipo in _FUTURO
+    antigo = dt - datetime.timedelta(days=60)
     for i, o in enumerate([primeira, *resto]):
         daqui = [next(citados, "") for _ in range(o.count("#"))]
-        if i == 0 or re.fullmatch(r"(?:em |no dia |dia |o dia )?#(?: (?:as )?#)*", o):
+        seguinte = resto[i] if i < len(resto) else ""
+        # "Em 05/01, verificar hiscre": a data é da providência que vem depois da vírgula
+        if i == 0 or re.fullmatch(r"(?:em |no dia |dia |o dia )?#(?: (?:as )?#)*", o) and not _PROVIDENCIA.fullmatch(seguinte):
             try:
                 datas += [d for d in (_dia(c, dt, futuro) for c in daqui) if d]
             except ValueError:
                 return None
+        elif not re.fullmatch(r"(?:com )?(?:dib|dip)\b[^#]*#|.*\b(?:nb|beneficio|processo|protocolo)\b[^#]*#", o):
+            # "Benefício concedido. DCB em 10/09/2018": a decisão é antiga, e não de hoje
+            for c in daqui:
+                try:
+                    d = _dia(c, dt, False)
+                except ValueError:
+                    d = None
+                if d and d < antigo:
+                    return None
     if not datas:
         return dt
-    antigo = dt - datetime.timedelta(days=60)
     if futuro:
         return dt if min(datas) >= dt else None
-    if re.search(r"\bate\b|\bde # a\b|\bdcb\b", primeira):      # "concedido até <data>": a data é o fim
+    if re.search(r"\bate\b|\bde # a\b|\bdcb\b|\bcessacao\b", primeira):      # "concedido até <data>": a data é o fim
         return dt if max(datas) >= antigo else None
     if min(datas) < antigo or max(datas) > dt:
         return None
@@ -331,6 +397,8 @@ _INSTRUCAO = re.compile(
 _TERCEIRO = re.compile(r"\b(marido|espos[oa]|irm[ãa]o?|m[ãa]e|pai|c[ôo]njuge|companheir[oa]|cunhad[oa]|vizinh[oa]|"
                        r"outr[oa] (processo|cliente|pessoa|a[çc][ãa]o)|processo anterior)\b", re.I)
 
+_AVISO_AOS_PAIS = re.compile(r"\b(?:avisar|avisei|informar|informei) (?:a mãe|a mae|o pai)(?=\s*(?:[.,;!]|$))")
+
 
 def is_internal(h):
     """True se o cabeçalho for ruído (status quo) ou nota interna do escritório —
@@ -342,7 +410,7 @@ def is_internal(h):
         return True
     if "ouvidoria" in low or "senha" in low:
         return True
-    if _INSTRUCAO.match(low) or _TERCEIRO.search(low):
+    if _INSTRUCAO.match(low) or _TERCEIRO.search(_AVISO_AOS_PAIS.sub("", low)):
         return True
     # nota endereçada a um membro da equipe: "Amanda, ...", "Marcão, ..."
     if re.match(r"^(?!(?i:(in)?deferid|concedid|negad|protocolad|exig|agendad))[A-ZÀ-Ú][a-zà-úA-ZÀ-Ú']+,\s", h.strip()):
@@ -354,7 +422,7 @@ _PERICIA = r"(?:a |nova )?(pericia(?: medica)?(?: judicial| federal| presencial)
 _P_AGENDADA = re.compile(rf"{_PERICIA} (?:foi )?(?:re)?(?:agendada|marcada|designada){_MARCADO}(?: {_LOCAL})?{_MARCADO}|"
                          rf"(?:foi )?(?:re)?(?:agendada|marcada|designada|agendei|marquei) {_PERICIA}{_MARCADO}(?: {_LOCAL})?")
 _P_REALIZADA = re.compile(rf"{_PERICIA} (?:foi )?realizada{_QUANDO}|"
-                          rf"(?:(?:o |a )?cliente |el[ea] )?(?:compareceu a|passou (?:na|pela)|realizou a) {_PERICIA}{_QUANDO}")
+                          rf"(?:(?:o |a )?cliente |el[ea] )?(?:compareceu a|passou (?:na|pela|por)|realizou(?: a)?|fez(?: a)?) {_PERICIA}{_QUANDO}")
 _P_NEGATIVA = re.compile(r"(?:a )?pericia(?: medica)?(?: judicial| federal)? nao reconheceu (?:a )?(?:sua )?"
                          r"incapacidade(?: laborativa| para o trabalho)?")
 
@@ -383,18 +451,21 @@ _AGENDADO = [(re.compile(r"pericia|agendamento"), "Perícia médica agendada"),
              (re.compile(r"avaliacao social|agendamento"), "Avaliação social agendada"),
              (re.compile(r"\b(pauta|sessao|julgamento)\b"), "Sessão de julgamento agendada")]
 _ROTINA = re.compile(r"(ainda |segue |continua )*(sem (alteracao|movimentacao|novidade)|nao houve (alteracao|movimentacao)|em analise)")
+_LEMBRETE = re.compile(r"\b(?:instru|relembr|lembr|orient|avis|inform|aguard|ciente|resultado)[^#]*\bpericia$")
 # do fato consumado, o desmentido expresso
 _ERRATA = re.compile(r"(errata|correcao|retificando|corrigindo|desconsider\w+)\b(?! (monetaria|do cnis|do ppp|de))|"
-                     r".*\b((lancei|anotei|lancad[oa]|anotad[oa]) (errad[oa]|por engano)|desconsider\w+ (a |o )?(anotacao|nota|anterior))")
+                     r".*\b((lancei|anotei|lancad[oa]|anotad[oa]) (errad[oa]|por engano|n[oa] (?:ficha|cliente|caso|cartao) errad[oa])|(?:nota|anotacao) (?:e |era )?de outr[oa]\b|desconsider\w+ (a |o )?(anotacao|nota|anterior))")
 _NAO = r"nao (?:foi |foram |tinha sido |havia sido )?(?:ainda )?"
 _NEGADO = [
     (r"recurso|embargos|inicial|acao|replica|peticao|documentos|prorrogacao|pedido|beneficio|requerimento",
      _NAO + r"(?:protocolad|interpost|apresentad|distribuid|ajuizad|enviad|juntad|solicitad|requerid|opost)",
      re.compile(r"interpost|protocolad|Juntada|Prorrogação")),
+    (r"prorrog|nao prorrog", rf"{_NAO}prorrog|prorrogacao (?:foi )?(?:negad|indeferid)|(?:negou|indeferiu) (?:a |o pedido de )?prorrogacao",
+     re.compile("Benefício prorrogado")),
     (r"exigencia", _NAO + r"cumpri", re.compile("Exigência")),
     (r"pericia|avaliacao", _NAO + r"(?:realizad|compareceu|passou|houve|ocorreu|aconteceu)", re.compile(r"(?:Perícia|Avaliação).* realizada")),
     (r"beneficio|aposentadoria|auxilio|pensao|bpc|loas|concess", rf"{_NAO}(?:conced|deferi)|\b(?:cancelou|cancelad|cessou|cessad|suspendeu|"
-     r"suspens|cortou|cortad|revogad|anulad)", re.compile("deferido pelo INSS")),
+     r"suspens|cortou|cortad|revogad|anulad)", re.compile("deferido pelo INSS|prorrogado")),
 ]
 _EVITAR = re.compile(r"\bnao (?:ser|seja)\b|\bevitar\b|\bse for\b|\bpara nao\b")
 # o recurso julgado pode ser o do INSS: o cliente leria a vitória como derrota
@@ -402,12 +473,19 @@ _INSS_RECORREU = re.compile(r"\b(inss|autarquia|reu|uniao|procuradoria)\b[^.;]{0
                             r"\b(recurso|embargos|apelacao)\b[^.;]{0,25} (do|da|pelo|pela) (inss|autarquia|reu|uniao|parte re)\b|contrarrazo")
 
 
+def _so_lembra(nota):
+    """Aviso ou espera da perícia marcada: confirma a data, em vez de mudá-la."""
+    oracoes = _oracoes(nota[:400])
+    return (len(nota) <= 400 and any(_LEMBRETE.search(o) for o in oracoes)
+            and all(_acessoria(o) or re.fullmatch(r"(?:ainda )?aguarda(?:r|ndo) (?:a )?pericia", o) for o in oracoes))
+
+
 def _retira(nota, vale):
     """Os tipos que a nota derruba: conjunto de nomes e a palavra "tudo" na errata."""
     r = _simples(nota[:2000])
     if _ERRATA.match(r):
         return {"tudo"}
-    fora = set() if _ROTINA.match(r) else {tipo for assunto, tipo in _AGENDADO if assunto.search(r)}
+    fora = set() if _ROTINA.match(r) or _so_lembra(nota) else {tipo for assunto, tipo in _AGENDADO if assunto.search(r)}
     for frase in re.split(r"[.;!]\s|\n", nota[:2000]):
         f = _simples(frase)
         for assunto, sinal, tipos in _NEGADO:
@@ -424,6 +502,9 @@ _LABELS = {
 }
 
 
+_EQUIPE = r"(?:Amanda|Ingrid|Paulo|Marcos|Marcão|Pedro|Ana)"
+
+
 def anotacao(texto):
     """As linhas do bloco sem o marcador de autor ('A):', 'P):'). Quando a
     primeira linha é só um rótulo ('Último andamento:', 'Houve alteração no
@@ -431,6 +512,11 @@ def anotacao(texto):
     linhas = []
     for line in (texto or "").splitlines():
         s = re.sub(r"^\s*\(?[A-Z]{0,2}\)\s*:?\s*", "", line.strip())
+        # "Benefício concedido. (P): Amanda, verificar hiscre": a resposta é outra oração, sem o marcador nem o nome
+        s = re.sub(rf"\([A-Z]{{1,2}}\)\s*:\s*(?:{_EQUIPE},?\s+)?", ". ", s)
+        s = re.sub(rf"(?<=[.!]\s){_EQUIPE}[,:]\s+", "", s)
+        if linhas:      # a primeira linha fica inteira: "Amanda, ..." no começo é nota interna
+            s = re.sub(rf"^{_EQUIPE}[,:]\s+", "", s)
         if s:
             linhas.append(s)
     corpo = list(itertools.dropwhile(lambda x: x.lower().rstrip(": ").strip() in _LABELS, linhas))
@@ -448,9 +534,26 @@ def _fato(nota, lista):
     return pericia_evento(nota) or classify(nota, lista)
 
 
+_NUNCA = re.compile(r"(?!)")
+_INICIO = {"👪 Judicial": re.compile(r"^(Petição inicial|Ação judicial)"),
+           "🖥 Conselho de Recursos": re.compile(r"^Recurso (Ordinário|administrativo|protocolado)")}
+_EM_JUIZO = re.compile(r"\b(sentenc|acordao|juiz|juizo|vara|tutela|liminar|turma|processo judicial|trf|jef|replica|contesta|audiencia|impetr|relator|junta\b)|\bpericia judicial|\blaudo pericial|\bacordo homolog|\btransito em julgado|\bsessao de julg")
+
+
+def em_juizo(nota):
+    # a ordem de preparar a inicial ou o recurso prova que ainda não há processo
+    return bool(_EM_JUIZO.search(re.sub(r"\b(?:fazer|preparar|elaborar|montar|protocolar) (?:o |a )?(?:peticao inicial|inicial|recurso)[^.;]*", "",
+                                        _simples(nota[:2000]))))
+
+
 def build_timeline(body, lista=None):
     """Retorna lista de eventos canonicos (mais novo primeiro)."""
-    blocos = [(dt, nota, *_fato(nota, lista)) for dt, nota in ((d, anotacao(t)) for d, t in split_blocks(body))]
+    notas = [(d, anotacao(t)) for d, t in split_blocks(body)]
+    blocos = [(dt, nota, *_fato(nota, lista)) for dt, nota in notas]
+    # antes da ação ou do recurso, quem decidiu foi o INSS, ainda que a nota não o diga
+    inicio = min((dt for dt, _, tipo, _ in blocos if tipo and _INICIO.get(lista, _NUNCA).search(tipo)), default=None)
+    if inicio and not any(dt < inicio and em_juizo(nota) for dt, nota in notas):
+        blocos = [(dt, nota, *(_fato(nota, "🌻 INSS") if dt < inicio else (tipo, desc))) for dt, nota, tipo, desc in blocos]
     do_inss = any(_INSS_RECORREU.search(_simples(nota[:2000])) for _, nota, *_ in blocos)
     # vale a data, e não a posição: as notas do To Do do mesmo dia têm todas a mesma hora
     caiu = {}
@@ -459,7 +562,11 @@ def build_timeline(body, lista=None):
             # a remarcação derruba as anteriores, e não a si mesma
             caiu[t] = max(caiu.get(t, datetime.date.min), dt - datetime.timedelta(days=t == tipo))
     eventos, vistos = [], set()
+    houve_juizo = any(em_juizo(nota) for _, nota in notas)
     for dt, nota, tipo, desc in blocos:
+        # implantar também é cumprir decisão do juiz
+        if tipo == "Benefício deferido pelo INSS" and houve_juizo and "implantad" in _simples(nota):
+            continue
         if not tipo or dt <= max(caiu.get(t, datetime.date.min) for t in (tipo, "tudo")):
             continue
         if do_inss and tipo.startswith("Acórdão") and "nosso recurso" not in _simples(nota):
@@ -503,7 +610,7 @@ def status_line(timeline, pericia):
 _LOCAL_NEUTRO = {"🌻 INSS": "No INSS", "👪 Judicial": "Na Justiça", "🖥 Conselho de Recursos": "No Conselho de Recursos",
                  "🗓 Tarefas com Prazo": "Com o escritório"}
 _ETAPA_DECIDIDA = {"decidido", "julgado", "sentença publicada"} | ETAPAS_POR_FASE["pagamento"]
-_DECISAO = re.compile(r"Acórdão|Indeferimento|deferido")
+_DECISAO = re.compile(r"Acórdão|Indeferimento|deferido|prorrogado")
 _PEDIDO = {"🌻 INSS": re.compile(r"Pedido protocolado|Exigência cumprida|Prorrogação"),
            "🖥 Conselho de Recursos": re.compile(r"^Recurso (Ordinário|Especial|administrativo|protocolado)|Processo distribuído"),
            "👪 Judicial": re.compile(r"^(Petição|Réplica|Ação|Recurso (inominado|protocolado)|Embargos|Laudo)"),

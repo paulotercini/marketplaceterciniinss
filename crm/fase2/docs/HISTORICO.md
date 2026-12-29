@@ -2969,6 +2969,7 @@ Paulo, 29.12.2026: "Erros da IA" (duas conversas: "Obrigada por avisar", depois 
 As fichas do portal eram montadas à mão, a partir do To Do, que deixa de alimentar o CRM em 04/01/2027.
 - `portal_common.coletar_crm()` lê casos abertos, anotações da equipe e perícias ligadas; a lista sai da fase do caso (`lista_do_caso`).
 - `build_portal_listas.py` afirma um andamento apenas quando a anotação é conhecida por inteiro: a primeira oração é uma das frases com que o escritório registra fato consumado (`REGRAS`), e cada oração seguinte é rotina que não muda o fato (`_RESTO`). Na dúvida, o portal omite. Frase nova entra em `REGRAS` ou `_RESTO`, com teste em `tests/test_extracao.py`.
+- A providência e o aviso ao cliente na mesma nota ("Verificar hiscre e avisar a cliente") não escondem a decisão, desde que todas as palavras constem de lista fechada (`_MIUDO`). Decisão anterior à inicial ou ao recurso é do INSS, salvo sinal de juízo ou de Junta em nota mais antiga (`em_juizo`).
 - A data publicada é a do fato, quando a anotação a traz, e tem de casar com a da anotação (`_data_do_fato`). Nota posterior sobre a perícia ou a sessão retira a marcada; errata ou negação expressa retira o fato consumado (`_retira`). A situação do Escritório segue a mesma regra.
 - "Aguardando decisão" sai apenas com etapa declarada anterior a ela ou com o pedido ou recurso na nota mais recente (`localizacao_for`).
 - Data e hora de perícia vêm apenas do evento ligado, agendado e não remarcado, e vão no quadro do alto da ficha (`proximo_evento`).
