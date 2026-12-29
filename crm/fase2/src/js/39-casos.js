@@ -942,7 +942,7 @@ const AJUDA = {
     <p>No caso do INSS, do Conselho e do Judicial, <b>Em análise</b> registra que o portal não mudou e <b>Movimentou</b> registra o que aconteceu.</p>`],
   "caso:cartao": ["Cartão do caso", `<p>Mostra a espécie, a fase e a tramitação; a tramitação é o link do portal. A seta no pé abre os números do caso (NB, protocolo, processo) e a gestão.</p>`],
   "caso:etapas": ["Fases e etapas", `<p>A faixa mostra as fases do caso e a etapa atual. Quando um fato novo contradiz a etapa, aparece a sugestão com <b>Aceitar</b>. A etapa é a que o cliente lê no portal.</p>`],
-  "caso:escrever": ["Escrever no caso", `<p>Escreva a anotação e escolha o tipo. Uma data escrita no texto vira lembrete. Escreva @ e o nome para avisar um colega.</p>
+  "caso:escrever": ["Escrever no caso", `<p>Escreva a anotação e escolha o tipo. Uma data escrita no texto vira lembrete.</p>
     <p><b>Sem resposta</b> registra a tentativa de contato e marca a próxima. <b>Pedir ao cliente</b> registra o documento pedido e a data de entrega.</p>`],
   "caso:concluir": ["Concluir por hoje", `<p>Use quando terminou o que havia a fazer no caso hoje. Escolha quando o cliente volta à fila (amanhã, próxima semana, 15 dias, um mês ou uma data); a estrela fica e, se quiser, o caso passa a outra pessoa.</p>`],
   "caso:conferir": ["Conferir o caso", `<p><b>Em análise</b>: o portal não mudou; o CRM anota e marca nova conferência (a seta ▾ escolhe 3, 7, 15 ou 30 dias). <b>Movimentou</b>: houve exigência, perícia, decisão ou implantação; escolha o que aconteceu e o CRM grava a anotação, a etapa e o lembrete.</p>`],
@@ -964,6 +964,30 @@ const AJUDA = {
   atalhos: ["Atalhos de teclado", `<p>No computador, <b>Ctrl+K</b> abre a paleta: escreva parte do nome de uma lista, de uma ação ou de um cliente e tecle Enter. As setas escolhem e Esc fecha.</p>
     <p><b>N</b> abre a anotação rápida (com a ficha aberta, já para aquele cliente), <b>/</b> vai à pesquisa, <b>G</b> e depois <b>D</b> vai ao Meu Dia, <b>G</b> e depois <b>P</b> vai ao Planejado, e <b>?</b> mostra a lista dos atalhos. Os atalhos de uma tecla não valem dentro de um campo de texto.</p>`],
 };
+// F1559 · os textos do modelo de várias tarefas por caso, que valem no lugar dos de cima com o fim da transição do To Do
+const AJUDA_TAREFAS = {
+  meudia: ["Meu Dia", `<p>Reúne o que você deve fazer hoje: as tarefas que vencem hoje, os prazos dos tribunais, as perícias sem confirmação e os avisos (prazo fatal, perícia, possível golpe, conversa transferida, remarcação e falha da ponte).</p>
+    <p>As vencidas ficam no Planejado e as respostas dos colegas, em <b>Atribuído a mim</b>; o link com a quantidade aparece no alto. Clique no nome do cliente para abrir a ficha. Use os botões das pessoas para ver o dia de outro colega.</p>`],
+  minhas: ["Atribuído a mim", `<p>Lista todas as suas tarefas abertas, por data: vencidas, hoje, próximos sete dias e mais tarde.</p><ul>
+    <li><b>Respostas novas</b>, no alto: o que os colegas responderam ou concluíram. A linha sai quando você a abre.</li>
+    <li><b>Passadas a colegas</b>: o que você solicitou e o que já foi concluído nos últimos 15 dias.</li>
+    <li><b>Casos sem tarefa aberta</b>: os casos sob sua responsabilidade que não têm tarefa.</li></ul>`],
+  importante: [AJUDA.importante[0], AJUDA.importante[1].replace("Concluir por hoje", "Adiar")],
+  "ficha:caso": [AJUDA["ficha:caso"][0], AJUDA["ficha:caso"][1].replace("Ao terminar o que havia a fazer hoje, use <b>Concluir por hoje</b> e escolha", "Se o caso deve ficar para outro dia, use <b>Adiar</b> e escolha")],
+  "caso:prazos": [AJUDA["caso:prazos"][0], AJUDA["caso:prazos"][1].replace("Anotação com ⏰ cria o prazo fatal; anotação com data cria o lembrete; Concluir por hoje marca a volta à fila.",
+    "O Anotar cria a tarefa e o prazo fatal; Adiar marca a volta à fila. Para concluir, abra a linha e clique em Responder.")],
+  "caso:escrever": ["Como anotar", `<ul>
+    <li><b>Apenas registrar</b>: escreva e clique em <b>Anotar</b>. Nenhuma tarefa é criada.</li>
+    <li><b>Criar tarefa</b>: escreva, escolha <b>Atribuído a</b> e <b>Concluir em</b> e clique em Anotar. Sem a pessoa, a tarefa é sua; sem a data, vence hoje (após as 20h, amanhã).</li>
+    <li><b>Mudar a pessoa ou a data</b>: toque no avatar ou na data da própria tarefa. As outras tarefas do caso não mudam.</li>
+    <li><b>Terminar</b>: clique em <b>Responder</b> na tarefa e depois em <b>Concluir</b>. As outras tarefas continuam abertas.</li>
+    <li><b>Ver tudo</b>: as tarefas do caso, na contagem ao lado de Anotações; as suas, em <b>Atribuído a mim</b>.</li></ul>
+    <p>A frase abaixo do campo informa, antes do clique, o que será gravado. Se o caso já tem tarefa, escolha se é uma tarefa nova ou se é sobre uma das abertas. Depois de gravar, <b>Desfazer</b> anula.</p>
+    <p>Quem recebe a tarefa a vê em Atribuído a mim e, com o celular cadastrado, recebe o aviso no WhatsApp. A resposta aparece para você em <b>Respostas novas</b>.</p>
+    <p>O <b>Prazo fatal</b> é criado, alterado e concluído apenas pelo advogado. A tarefa que a recepção atribui a advogado vence sempre hoje.</p>`],
+  "caso:concluir": ["Adiar", `<p>Use quando o caso deve ficar para outro dia. Escolha quando o cliente volta à fila (amanhã, próxima semana, 15 dias, um mês ou uma data); a estrela fica e, se quiser, o caso passa a outra pessoa.</p><p>Adiar não conclui tarefa nenhuma. Para concluir, clique em Responder na tarefa.</p>`],
+};
+const ajudaDe = k => (!emTransicaoTodo() && AJUDA_TAREFAS[k]) || AJUDA[k];
 // os grupos da lista de assuntos, na ordem em que se aprende
 const AJUDA_GRUPOS = [
   ["O dia", ["meudia","novidades","planejado","pessoas","agendaq","minhas","importante","particulares","insumos","calendario","agenda"]],
@@ -988,11 +1012,11 @@ function ajudaChave(){
 }
 function ajuda(chave, ev){
   if(ev){ ev.preventDefault(); ev.stopPropagation(); }
-  const k = AJUDA[chave] ? chave : ajudaChave(), [t, x] = AJUDA[k];
+  const k = AJUDA[chave] ? chave : ajudaChave(), [t, x] = ajudaDe(k);
   caixa(`<h3 style="margin:0 0 6px">Ajuda: ${esc(t)}</h3><div class="ajuda-txt">${x}</div>
     <details class="ajuda-outros"><summary>Outros assuntos</summary>${AJUDA_GRUPOS.map(([g, ks])=>
       `<p class="meio-sub" style="margin:8px 0 4px">${g}</p><div class="ajuda-lista">${ks.map(c=>
-        `<button class="btn-mini${c===k?" on":""}" onclick="ajuda('${c}')">${esc(AJUDA[c][0])}</button>`).join("")}</div>`).join("")}</details>`);
+        `<button class="btn-mini${c===k?" on":""}" onclick="ajuda('${c}')">${esc(ajudaDe(c)[0])}</button>`).join("")}</div>`).join("")}</details>`);
 }
 // o "?" fica fora das abas do caso, do campo de escrever, do cartão do caso, dos botões de conferir e da faixa
 // das fases (que já tem o seu): lá ele virava aba, alongava o campo fixo do celular ou quebrava a linha; esses

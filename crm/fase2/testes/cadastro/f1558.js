@@ -139,6 +139,14 @@ const FOTOS = process.env.FOTOS;
     await p.evaluate(kid => despachar(kid), k1.id); await p.locator("#desp-ok").waitFor();
     conf("a janela se chama Adiar", /^Adiar/.test(await tx(p.locator("#desp-ok").locator("xpath=ancestor::*[.//h3][1]").locator("h3").first())) && (await tx(p.locator("#desp-ok"))) === "Adiar");
     await foto(p, "7-adiar");
+    // F1559 · o guia da equipe: o "?" do quadro aberto e os textos do modelo
+    await p.evaluate(() => fecharCaixa()); await painel(p, c1); const aj = p.locator("#pcli .pa-fim .ajuda-bt"), ta = p.locator("#pcli .an-esc textarea").first();
+    conf("guia: fora do quadro fechado", !(await aj.isVisible())); await ta.click(); await ta.fill("Pedir o laudo"); await foto(p, "8-quadro"); await aj.click();
+    const g = await tx(p.locator("#modal")); conf("guia: o ? do Anotar abre Como anotar", /Ajuda: Como anotar/.test(g) && /Sem a pessoa, a tarefa é sua; sem a data, vence hoje/.test(g) && /Responder na tarefa e depois em Concluir/.test(g), g.slice(0, 200));
+    await foto(p, "9-guia"); await p.evaluate(() => fecharCaixa()); conf("guia: o texto escrito continua no campo", (await ta.inputValue()) === "Pedir o laudo");
+    const aju = await p.evaluate(() => Object.keys(AJUDA).map(k => ajudaDe(k)));
+    conf("ajuda: nenhum texto com os nomes antigos", !aju.some(([t, x]) => /Concluir por hoje|Atribuídas a mim|lembrete\. Escreva/.test(t + x)), aju.filter(([t, x]) => /Concluir por hoje|Atribuídas a mim/.test(t + x)).map(x => x[0]));
+    conf("ajuda: todo texto do modelo tem assunto e não tem travessão", await p.evaluate(() => Object.entries(AJUDA_TAREFAS).every(([k, [t, x]]) => AJUDA[k] && !/—/.test(t + x))));
   }
   if (PARTE === "cel") {
     const p = await abrir(CEL, 1); await p.waitForFunction(() => (_rsp || []).length > 0); await ir(p, "minhas");
@@ -148,6 +156,8 @@ const FOTOS = process.env.FOTOS;
     await ir(p, "minhas"); await p.locator(".rsp-lin").first().tap(); await p.waitForFunction(() => document.querySelector("#pcli .lt-foco")).catch(() => {});
     conf("celular: o toque abre a tarefa", await p.evaluate(() => !!document.querySelector("#pcli .an-tq"))); await foto(p, "c3-painel");
     await p.locator("#pcli button.an-cnt").tap(); const bx = await p.locator("#pcli .lt-tf").first().evaluate(e => ({ height: e.offsetHeight, m: getComputedStyle(e).minHeight })); conf("celular: linhas da contagem com 44", bx.height >= 44 && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), JSON.stringify(bx)); await foto(p, "c4-contagem");
+    await p.locator("#pcli button.an-cnt").tap(); const ta = p.locator("#pcli .an-esc textarea").first(); await ta.tap(); await ta.fill("Pedir o laudo"); await foto(p, "c5-quadro");
+    await p.locator("#pcli .pa-fim .ajuda-bt").tap(); conf("celular: o ? abre o guia, sem rolagem lateral", /Ajuda: Como anotar/.test(await tx(p.locator("#modal"))) && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await foto(p, "c6-guia");
   }
   if (PARTE === "rec") {
     const rq = and(k3, 0, "Pode conferir?", { responde_a: nX.id, h: "11:00" });
@@ -201,6 +211,7 @@ const FOTOS = process.env.FOTOS;
     conf("transição: o menu não muda", /Atribuídas a mim/.test(await mn.innerText()), await mn.innerText()); await ir(p, "minhas");
     conf("transição: a tela não muda", /Atribuídas a mim/.test(await tx(p.locator("#titulo-lista"))) && (await p.locator(".rsp-lin,.lt-f,.md-n").count()) === 0 && (await p.evaluate(() => _rsp.length)) === 0);
     await painel(p, c1); conf("transição: contagem sem botão", (await p.locator("#pcli span.an-cnt").count()) === 1 && (await p.locator("#pcli button.an-cnt").count()) === 0);
+    conf("transição: a ajuda não muda", (await p.locator("#pcli .pa-fim .ajuda-bt").count()) === 0 && await p.evaluate(() => Object.keys(AJUDA).every(k => ajudaDe(k) === AJUDA[k])));
     await p.evaluate(kid => despachar(kid), k1.id); await p.locator("#desp-ok").waitFor(); conf("transição: Concluir por hoje continua", /Concluir/.test(await tx(p.locator("#desp-ok"))));
     await p.evaluate(([kid, a]) => janelaPrazoCumprido(kid, a), [k1.id, nF.id]); conf("transição: o comprovante continua", (await p.locator("#pz-arq").count()) === 1);
     await p.evaluate(() => fecharJanela()); await p.evaluate(async cid => { await abrirFicha(cid); const b = [...document.querySelectorAll("button,[role=tab]")].find(e => /^Lembretes/.test(e.textContent.trim()) && e.offsetParent); if(b) b.click(); }, c1.id); await p.locator(".pzc-ok").first().waitFor();
