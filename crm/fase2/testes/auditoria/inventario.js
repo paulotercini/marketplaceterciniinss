@@ -3,14 +3,17 @@
 // o estado conferido é o do banco simulado, que recusa o que o banco real recusaria (esquema.js). A nota é itens aprovados
 // ÷ itens do inventário; o que não chega a rodar conta como reprovado.
 // FALHAR=1: as gravações passam a ser recusadas (internet fora do ar): a tela tem de avisar, sem erro solto e sem gravar pela metade.
-// Uso: [PAPEL=colab] [CELULAR=1] [FALHAR=1] node inventario.js [saida.json] [regex do registro]
+// Uso: [PAPEL=recepcao|advogado] [CELULAR=1] [FALHAR=1] node inventario.js [saida.json] [regex do registro]
 const path = require("path"), http = require("http"), fs = require("fs");
 const { chromium } = require("playwright");
 const CAD = path.join(__dirname, "..", "cadastro");
 const { SESSAO } = require(path.join(CAD, "fixturas"));
 const { Banco, instalarBanco } = require(path.join(CAD, "banco-simulado"));
-const { comEsquema } = require("./esquema"), { montarDados, dia } = require("./dados");
+const { comEsquema } = require("./esquema"), { montarDados, comPapel, dia } = require("./dados");
 const SUPA = "https://ficticio.supabase.co", APP = process.env.APP_HTML || path.join(__dirname, "..", "..", "app.html");
+// F1551 · restrições de desenho do CRM por perfil (podeExcluir, podeEstrutural, souAdmin e podeAtender)
+const PAP = process.env.PAPEL || "", SO_ADMIN = /^(Rotina do escritório|Modelo de |Regra da etapa|Setor do WhatsApp|Prospecto|Colaborador|Duração da agenda|Expediente|Feriado|Instruções da IA|Cadastro repetido)|^Caso · (desfazer )?(dividir|excluir|levar)|^Cliente · (desfazer )?excluir/,
+  SO_ADV = /^(Exigência|Frase pronta|Pré-caso) · /, restrito = n => !!PAP && (SO_ADMIN.test(n) || (PAP === "recepcao" && SO_ADV.test(n)));   // a recepção registra a exigência pela Gestão do caso (gestao-itens.js)
 const SAIDA = process.argv[2] || "", RX = new RegExp(process.argv[3] || ".", "i"), VER = process.env.VER === "1", FALHAR = process.env.FALHAR === "1";
 const ITENS = require(process.env.ITENS ? path.resolve(process.env.ITENS) : "./inventario-itens");
 (async () => {
@@ -21,8 +24,8 @@ const ITENS = require(process.env.ITENS ? path.resolve(process.env.ITENS) : "./i
   // quatro registros de cada vez, cada um com a sua página e o seu banco
   const fila = ITENS.filter(i => RX.test(i.nome)); await Promise.all([1, 2, 3, 4].map(async () => { let it; while ((it = fila.shift())) await rodar(it); }));
   async function rodar(it) {
-    const banco = comEsquema(new Banco(montarDados()));
-    if (process.env.PAPEL === "colab") Object.assign(banco.tabela("colaboradores")[0], { papel: "colab", gestor_zap: false });
+    const dados = montarDados(), quem = comPapel(dados, process.env.PAPEL), banco = comEsquema(new Banco(dados)); banco.quem = quem;
+    banco.rpc = { zap_assumir: a => { Object.assign(banco.tabela("zap_conversas").find(c => c.id === a.p_conversa) || {}, { atendente_id: quem && quem.id, bot_ativo: false }); return null; } };
     const ctx = await nav.newContext(process.env.CELULAR ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 } });
     await ctx.addInitScript(([u, ss]) => {
       localStorage.setItem("crm_cfg", JSON.stringify({ url: u, key: "a".repeat(60) })); localStorage.setItem("crm_sessao", JSON.stringify(ss));
@@ -80,6 +83,9 @@ const ITENS = require(process.env.ITENS ? path.resolve(process.env.ITENS) : "./i
       erros = []; banco.recusas.length = 0; const rep = it.repor === "sempre" || it.repor === passo, antes = rep ? JSON.parse(JSON.stringify(banco.t)) : null;
       const agEv = rep ? JSON.stringify(agenda.eventos) : null, agPr = { ...agenda.props };
       try {
+        // o que é do administrador e do gestor: ao colaborador, o comando não aparece ou é recusado, e nada se grava
+        if (restrito(`${it.nome} · ${passo}`)) { let fez = true; p.setDefaultTimeout(900); try { if (it.abrir) await it.abrir(T); await f(T); } catch (e) { fez = false; } p.setDefaultTimeout(4000);
+          if (fez) throw new Error("o perfil executou um comando restrito"); reg(passo + " (restrito ao administrador)", true); await entrar(); continue; }
         if (it.abrir) await it.abrir(T); if (FALHAR) { await falhaAvisa(it, f, rep); throw null; } await f(T);
         if (erros.length) throw new Error("erro de página: " + erros[0]);
         const rec = banco.recusas.filter(r => r.metodo !== "GET"); if (rec.length) throw new Error("o banco recusaria: " + rec[0].er.join("; "));

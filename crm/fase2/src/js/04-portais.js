@@ -290,7 +290,7 @@ async function alternarCartao(id, f){
   // automático → ligado → desligado → automático
   if(!(f in mao)) mao[f] = true; else if(mao[f]) mao[f] = false; else delete mao[f];
   const trilha = {...trilhaDe(k), cartoes:mao};
-  await patchCaso(id, {trilha}); k.trilha = trilha; repintarFicha();
+  await casoGravar(k, {trilha}, `Cartão ${(CARTOES_CASO.find(c=>c[0]===f)||[])[1]||""}: ${f in mao ? (mao[f] ? "ligado" : "desligado") : "automático"}`);
 }
 // F1441 · botão Cartões ao lado do Encerrar (pedido do Paulo, 24.12.2026): liga e desliga os cartões INSS, CRPS e Judicial
 // do caso e, quando há mais de um pedido no mesmo órgão, cada pedido. Desligar só esconde: andamentos, documentos e coleta
@@ -643,7 +643,9 @@ function renderBase(){
             // F1544 · a ordem é a da data que a linha mostra (a da agenda, como no Planejado), e não a do prazo fatal guardado no caso
             const m=ks=>ks.map(k=>itemDaLista(null, k).data).filter(Boolean).sort()[0]||"9999";
             return m(x[1]).localeCompare(m(y[1])); }); return gs; })(grupoClientes(casosSel, filtroColab)))
-      || (emAtend.length?"":vazioAcao("Nenhum cliente aqui.", document.getElementById("btn-novo-cli")?"Novo cliente":"", "document.getElementById('btn-novo-cli').click()")));
+      || (emAtend.length?"":filtroColab && nTodos   /* F1551 · a lista não está vazia: o filtro da pessoa escondeu os casos dos colegas */
+        ? vazioAcao(`Nenhum caso de ${esc((D.colPorId.get(filtroColab)||{}).nome?.split(" ")[0]||"quem está no filtro")} nesta lista.`, `Ver ${nTodos===1?"o caso":`os ${nTodos} casos`} da equipe`, "document.querySelector('[data-fcol=&quot;&quot;]').click()")
+        : vazioAcao("Nenhum cliente aqui.", document.getElementById("btn-novo-cli")?"Novo cliente":"", "document.getElementById('btn-novo-cli').click()")));
     if(visao==="importante"){
       const v = document.getElementById("ver-novidades");
       if(v) v.onclick = () => { visao="novidades"; render(); };

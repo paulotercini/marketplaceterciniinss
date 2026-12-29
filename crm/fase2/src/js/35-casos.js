@@ -78,13 +78,16 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
   // atribuições: quem já está no destino não entra duas vezes
   const atrA=await api(`/rest/v1/atribuicoes?caso_id=eq.${absorvidoId}&select=colaborador_id`).catch(()=>[])||[];
   const atrD=new Set(D.atrDoCaso.get(destinoId)||[]);
+  const segD = new Set((D.seguidores||[]).filter(x=>x.caso_id===destinoId).map(x=>x.colaborador_id));
+  // F1551 · quem passou ao destino volta com o Desfazer: sem este registro, o caso reaberto ficava sem atribuído
+  registro.atr = atrA.map(r=>r.colaborador_id).filter(c=>!atrD.has(c));
+  registro.seg = (D.seguidores||[]).filter(x=>x.caso_id===absorvidoId && !segD.has(x.colaborador_id)).map(x=>x.colaborador_id);
   for(const r of atrA)
     if(!atrD.has(r.colaborador_id))   // F844 · quem já está no destino fica também na casca: nada se apaga
       await t("atribuição", ()=>api(`/rest/v1/atribuicoes?caso_id=eq.${absorvidoId}&colaborador_id=eq.${r.colaborador_id}`,
         {method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:destinoId})}));
 
   // F1425 · quem segue o caso incorporado passa a seguir o destino (o caso criado no CRM é apagado e levaria a lista junto)
-  const segD = new Set((D.seguidores||[]).filter(x=>x.caso_id===destinoId).map(x=>x.colaborador_id));
   for(const r of (D.seguidores||[]).filter(x=>x.caso_id===absorvidoId && !segD.has(x.colaborador_id)))
     await t("seguidor", ()=>api(`/rest/v1/caso_seguidores?caso_id=eq.${absorvidoId}&colaborador_id=eq.${r.colaborador_id}`,
       {method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:destinoId})}));
@@ -197,6 +200,8 @@ async function desfazerFusao(r){
   for(const [tab, ids] of Object.entries(r.ids))
     for(let i=0; i<ids.length; i+=80)
       await api(`/rest/v1/${tab}?id=in.(${ids.slice(i, i+80).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:r.de})}).catch(()=>{});
+  for(const [tab, cols] of [["atribuicoes", r.atr], ["caso_seguidores", r.seg]])
+    if((cols||[]).length) await api(`/rest/v1/${tab}?caso_id=eq.${r.para}&colaborador_id=in.(${cols.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:r.de})}).catch(()=>{});
   const a = D.casoPorId.get(r.de) || {};
   const arq = {...(a.arquivados||{})}; delete arq.fundido;
   await patchCaso(r.de, {fase:r.fase||"inss", encerrado_em:null, encerrado_por:null, arquivados:arq}).catch(()=>{});
@@ -462,7 +467,8 @@ async function moverNumero(tipo, d, deId, paraId, opts={}){
     if(!nbsDoCaso(para).some(n=>soDig(n)===d)){ if(!para.nb) cPara.nb = orig; else cPara.nbs = [...lista(para.nbs), orig]; }
   } else if(tipo==="prot"){
     cDe.protocolos = (de.protocolos||[]).filter(p=>soDig(p)!==d); delete mDe[`add:prot:${d}`];
-    cPara.protocolos = [...new Set([...(para.protocolos||[]), d])]; mPara[`add:prot:${d}`] = {de:deId, por:eu.id, em:agora};
+    cPara.protocolos = (para.protocolos||[]).filter(p=>soDig(p)!==d); cPara.protocolos.splice(opts.pos>=0 ? opts.pos : cPara.protocolos.length, 0, d);   // F1551 · o Desfazer devolve à posição de antes
+     mPara[`add:prot:${d}`] = {de:deId, por:eu.id, em:agora};
     // F374 · a tela do PAT do protocolo vai junto
     if(de.pat && de.pat[d]){ const {[d]:tela, ...resto} = de.pat; cDe.pat = resto; cPara.pat = {...(para.pat||{}), [d]: tela}; }
     ands = (D._andsFicha||[]).filter(a=>a.caso_id===deId && a.origem==="pat" && protDoAnd(de, a)===d);   // F1495 · o comentário do PAT sem o protocolo no origem_id também vai
@@ -489,7 +495,7 @@ async function moverNumero(tipo, d, deId, paraId, opts={}){
     if(tipo==="proc"){
       const p = processosDoCaso(de).find(x=>soDig(x.numero)===d);
       await salvarProcessos(deId, processosDoCaso(de).filter(x=>soDig(x.numero)!==d));
-      if(!processosDoCaso(para).some(x=>soDig(x.numero)===d)) await salvarProcessos(paraId, [...processosDoCaso(para), {...p, principal:false}]);
+      if(!processosDoCaso(para).some(x=>soDig(x.numero)===d)) { const ps = processosDoCaso(para).slice(); ps.splice(opts.pos>=0 ? opts.pos : ps.length, 0, {...p, principal:false}); await salvarProcessos(paraId, ps); }
     }
   }catch(e){ if(!opts.quieto) aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); return false; }
   // os andamentos do número vão com ele, e os documentos e as tarefas desses andamentos também;

@@ -8,11 +8,14 @@ const insAtivos = () => (D.insumos||[]).filter(i=>!i.excluido_em);
 // a tarefa concluída em Minhas Tarefas vale na hora, antes de a tela reler o banco
 const insFalta = i => i.situacao==="falta" && !(i.tarefa_id && (D.tarefas||[]).some(t=>t.id===i.tarefa_id && t.concluida));
 const contaInsumos = () => insAtivos().filter(insFalta).length;
+// devolve se algo mudou: sem novidade no banco a tela não se refaz à vista (F1551)
 async function insRecarregar(){
+  const antes = JSON.stringify([D.insumos||[], D.insumosMov||[]]);
   try{
     const [is, ms] = await Promise.all([todas("insumos","select=*&order=nome"), todas("insumos_mov","select=*&order=em.desc&limit=60")]);
     D.insumos = is||[]; D.insumosMov = ms||[];
   }catch(e){}
+  return JSON.stringify([D.insumos||[], D.insumosMov||[]]) !== antes;
 }
 function insLinha(i){
   const f = insFalta(i), quem = D.colPorId.get(f ? (D.tarefas||[]).find(t=>t.id===i.tarefa_id)?.particular_de || i.responsavel_id : i.responsavel_id);
@@ -33,7 +36,7 @@ async function renderInsumos(primeira=true){
   const hist = (D.insumosMov||[]).slice(0,60).map(m=>{ const i = (D.insumos||[]).find(x=>x.id===m.insumo_id);
     return `<li class="ins-h"><span>${fmtBarra(dataSP(m.em)).slice(0,5)}</span><b>${esc(i ? i.nome : "item excluído")}</b><em>${m.tipo==="falta" ? "faltou" : "comprado"}${m.por ? " · "+esc(nome(m.por)) : ""}</em></li>`; }).join("");
   document.getElementById("conteudo-meio").innerHTML =
-    `<div class="nova ins-nova"><input id="ins-novo" aria-label="Adicionar ou buscar item" placeholder="${celular() ? "O que está faltando?" : "O que está faltando? Escreva o item e tecle Enter"}" value="${esc(insBusca)}" autocomplete="off">
+    `<div class="nova ins-nova"><input id="ins-novo" aria-label="Adicionar ou buscar item" placeholder="${celular() ? "O que falta?" : "O que está faltando? Escreva o item e tecle Enter"}" value="${esc(insBusca)}" autocomplete="off">
        <select id="ins-quem" aria-label="Quem compra" title="quem compra o item novo; o item já cadastrado vai a quem compra ele (clique no nome do item para trocar)">${eq.map(c=>`<option value="${c.id}"${c.id===insQuem ? " selected" : ""}>${esc(c.nome.split(" ")[0])}</option>`).join("")}</select>
        <button id="ins-add">Faltando</button></div>`
     + (faltam.length ? `<h3 class="mtf-h venc">Faltam<em>${faltam.length}</em></h3>${ul(faltam)}` : "")
@@ -48,7 +51,7 @@ async function renderInsumos(primeira=true){
   document.querySelectorAll("[data-ins-falta]").forEach(x=>x.onclick=()=>insMarcarFalta(x.dataset.insFalta));
   document.querySelectorAll("[data-ins-ok]").forEach(x=>x.onclick=()=>insComprado(x.dataset.insOk));
   document.querySelectorAll("[data-ins-ed]").forEach(x=>x.onclick=()=>insEditar(x.dataset.insEd));
-  if(primeira){ await insRecarregar(); if(visao==="insumos" && !document.querySelector("#modal .adr-modal")) renderInsumos(false); }
+  if(primeira){ const mudou = await insRecarregar(); if(mudou && visao==="insumos" && !document.querySelector("#modal .adr-modal")) renderInsumos(false); }
 }
 async function insIncluir(){
   const tx = (document.getElementById("ins-novo")||{}).value?.trim(); if(!tx){ document.getElementById("ins-novo")?.focus(); return aviso("Escreva o item que está faltando"); }   // F1546
