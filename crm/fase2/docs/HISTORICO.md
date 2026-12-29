@@ -2892,3 +2892,5 @@ Paulo, 29.12.2026: "Faça uma busca mais ampla que irá encontrar mais erros", "
 - **Mensagens**: a falha de gravação mandava "rodar o schema.sql"; agora diz que não gravou e o que fazer.
 - **Virada do ano**: a suíte roda com o relógio em janeiro de 2027; `f236-rotina.js` deixou de depender do ano corrente (mesma correção do PR 1298).
 - Fora do alcance dos robôs: envio real de WhatsApp, ponte, extensões, portais e aparelho físico. Teste `f1549.js` (amostra do inventário).
+## F1548 · Ficha: BPC/LOAS no contrato do grupo da aposentadoria (29.12.2026, v17.44)
+Decisão do Paulo (19.12): BPC/LOAS cobra os 3 primeiros benefícios no INSS e, em recurso ou judicial, 3 primeiros e 30% dos atrasados (variante `padrao`; antes caía em incapacidade). O combinado gravado sob `incapacidade` (honor_estrut e honor_ajuste) continua valendo no BPC (chavesHon). Teste f1359 (20). Substitui o PR 1095, que não entrou na main.
