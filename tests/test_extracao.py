@@ -263,6 +263,74 @@ def test_fato_consumado_continua_no_portal(nota, tipo):
     "Cliente perdeu a perícia agendada",
     "Perícia será realizada em 10/02/2027",
     "Perícia precisa ser marcada",
+    # terceira revisão: o resto da anotação nega, restringe ou muda o dono do fato, ou a data não é a da nota
+    "Benefício concedido: não",
+    "Benefício concedido, erro do sistema",
+    "Benefício concedido. Correção: indeferido",
+    "Exigência cumprida, em parte",
+    "Perícia realizada, mas o perito não atendeu",
+    "Sessão de julgamento agendada. Cancelada",
+    "() Deferido (x) Indeferido",
+    "Recurso ordinário protocolado (rascunho, não enviado)",
+    "Negou provimento ao recurso\nRecorrente: INSS",
+    "Negou provimento ao recurso da parte ré",
+    "Negou provimento ao recurso, sentença de procedência mantida",
+    "Deu provimento ao recurso, em parte",
+    "Negou provimento ao recurso (voto do relator), pedido de vista",
+    "Recurso inominado protocolado (INSS)",
+    "Embargos de declaração opostos\nEmbargante: INSS",
+    "Petição de contestação da autarquia protocolada",
+    "Requerimento indeferido pela turma",
+    "Pedido negado pela magistrada",
+    "Benefício implantado por tutela",
+    "Benefício concedido, liminar",
+    "Deferido: pedido de cópia do processo",
+    "Deferido (remarcação da perícia)",
+    "Concedido - prazo de 30 dias para cumprir exigência",
+    "Indeferido: pedido de cópia",
+    "Indeferido por enquanto só o pedido de cópia",
+    "Pedido protocolado, cópia do processo administrativo",
+    "Requerimento protocolado no INSS - desistência do benefício",
+    "Entramos com recurso até 10/01/2027",
+    "Protocolamos a inicial dia 10/01/2027",
+    "Protocolamos o recurso em janeiro",
+    "Requeremos aposentadoria em março",
+    "Inicial protocolada até dia 15/01/2027",
+    "Exigência cumprida até 10/01/2027",
+    "Perícia realizada em 10/02/2027",
+    "Benefício indeferido em 2018",
+    "Benefício solicitado em 2019",
+    "Cliente passou na perícia em 2015",
+    "Ação previdenciária ajuizada em 2010",
+    "DCB 10/03/2020",
+    "Benefício indeferido por engano e depois concedido",
+    "Benefício indeferido por erro e já corrigido",
+    "Benefício indeferido por falta de carência, mas já corrigido",
+    "Perícia agendada em 10/02 não ocorreu",
+    "Perícia agendada para 10/02 na verdade não existe",
+    "Perícia marcada pelo perito será redesignada",
+    "Perícia agendada no processo da filha",
+    "Perícia agendada em nome de outro segurado",
+    "Perícia agendada na ação trabalhista",
+    "Perícia não reconheceu o nexo com o trabalho",
+    "Benefício concedido, do filho dela",
+    "Benefício concedido (filho)",
+    "Aposentadoria deferida, mas é do falecido",
+    "Benefício concedido\nErrata: era do filho",
+    "Recurso protocolado, no processo da filha",
+    "DCB 10/03/2027 (do benefício do filho)",
+    "Ação judicial protocolada, trabalhista",
+    "Ação ajuizada (divórcio)",
+    "Pensão concedida (alimentos)",
+    "Sessão de julgamento agendada, Tema 1102 no STF",
+    "Petição protocolada, no processo errado",
+    "Petição de dilação pra deixar protocolada",
+    "Petição de juntada quase protocolada",
+    "Petição para ação trabalhista protocolada",
+    "Prorrogação solicitada, do prazo da exigência",
+    "Prorrogação solicitada (prazo para juntar documentos)",
+    "Laudo anexado ao processo (ortopedista particular)",
+    "Recurso distribuído ao relator errado e devolvido",
 ])
 @pytest.mark.parametrize("lista", ["🌻 INSS", "👪 Judicial"])
 def test_bug_o_que_nao_ocorreu_nao_vira_andamento(nota, lista):
@@ -291,11 +359,11 @@ def test_bug_o_que_nao_ocorreu_nao_vira_andamento(nota, lista):
     ("Distribuí a petição inicial", "Petição inicial protocolada"),
     ("Réplica à contestação protocolada", "Réplica protocolada"),
     ("Foi dado parcial provimento ao recurso", "Acórdão: deu provimento parcial ao recurso"),
-    ("Pautado para julgamento em 12/06/2026 14:00", "Sessão de julgamento agendada"),
-    ("Incluído em pauta, vai ser julgado em 12/06/2026", "Sessão de julgamento agendada"),
+    ("Pautado para julgamento em 12/02/2027 14:00", "Sessão de julgamento agendada"),
+    ("Incluído em pauta, vai ser julgado em 12/02/2027", "Sessão de julgamento agendada"),
     ("Distribuído ao Conselheiro Relator", "Processo distribuído ao relator"),
-    ("Perícia agendada para o dia 12/06/2026 às 10:30min, chegar antes, não esquecer documentos", "Perícia médica agendada"),
-    ("Designada perícia médica judicial para o dia 12/06/2026 às 14h", "Perícia médica agendada"),
+    ("Perícia agendada para o dia 12/02/2027 às 10:30min, chegar antes, não esquecer documentos", "Perícia médica agendada"),
+    ("Designada perícia médica judicial para o dia 12/02/2027 às 14h", "Perícia médica agendada"),
     ("Perícia médica realizada, avaliação social agendada", "Perícia médica realizada"),
 ])
 def test_frase_do_escritorio_continua_no_portal(nota, tipo):
@@ -312,7 +380,46 @@ def test_decisao_escrita_sozinha_so_vale_no_inss():
 def test_pericia_desmarcada_retira_a_agendada_anterior():
     body = ("10.12.2026: Perícia desmarcada pelo INSS\n\n05.12.2026: Perícia médica agendada para 10/01/2027\n\n"
             "01.02.2026: Perícia agendada")
-    assert [e["data_br"] for e in build_timeline(body)] == ["01/02/2026"]
+    assert build_timeline(body) == []       # na dúvida sobre qual delas caiu, nenhuma fica
+
+
+@pytest.mark.parametrize("nova,velha", [
+    ("Perícia médica cancelada, avaliação social mantida", "Perícia médica agendada para 10/01/2027"),
+    ("Perícia médica e avaliação social canceladas pelo INSS", "Avaliação social agendada para 11/01/2027"),
+    ("Perícia não será realizada", "Perícia médica agendada para 10/01/2027"),
+    ("INSS cancelou o agendamento", "Perícia médica agendada para 10/01/2027"),
+    ("Cliente avisado.\nA perícia foi cancelada pelo INSS", "Perícia médica agendada para 10/01/2027"),
+    ("Processo retirado de pauta", "Incluído em pauta de julgamento 10/01/2027"),
+    ("Errata: o benefício não foi concedido", "Benefício concedido"),
+    ("O INSS cancelou o benefício", "Benefício concedido"),
+])
+def test_nota_posterior_derruba_o_fato_superado(nova, velha):
+    repetida = f"20.12.2026: {velha}\n15.12.2026: {velha}"
+    assert build_timeline(repetida, "🌻 INSS")
+    assert build_timeline(f"28.12.2026: {nova}\n{repetida}", "🌻 INSS") == []
+    # as notas do To Do do mesmo dia têm a mesma hora: a ordem entre elas não decide
+    assert build_timeline(f"20.12.2026: {velha}\n20.12.2026: {nova}", "🌻 INSS") == []
+
+
+def test_fora_do_inss_a_concessao_precisa_dizer_que_e_do_inss():
+    for lista in ("👪 Judicial", "🖥 Conselho de Recursos"):
+        assert build_timeline("28.12.2026: Benefício concedido", lista) == []
+        assert build_timeline("28.12.2026: Benefício concedido pelo INSS", lista)
+    assert build_timeline("28.12.2026: Processo distribuído ao relator", "👪 Judicial") == []
+
+
+@pytest.mark.parametrize("cauda", [" (P): Ok", ". Verificar em 12/01/2027", "\nNúmero processo 5000000-00.2026.4.03.6314",
+                                   ". Fazer recurso administrativo", " 28/12/2026"])
+def test_rotina_depois_do_fato_nao_o_esconde(cauda):
+    assert len(build_timeline(f"28.12.2026: Benefício indeferido{cauda}", "🌻 INSS")) == 1
+
+
+def test_anotacao_anormal_nao_trava():
+    import time
+    t = time.time()
+    build_timeline("28.12.2026: " + "1" * 20000 + "x" + "\n" * 20000 + "x")
+    infer_status("28.12.2026: " + "1" * 20000 + "x")
+    assert time.time() - t < 5
 
 
 def test_imperativo_de_pericia_nao_vira_evento():
@@ -352,6 +459,23 @@ def test_pendencia_real_do_cliente_e_detectada():
     "Não vou fazer petição inicial, caso sem direito",
     "Cliente desistiu da petição inicial",
     "Petição inicial distribuída em 2023, extinta",
+    "Cliente ficou de trazer o PPP e já trouxe",
+    "Cliente ficou de trazer o RG, trouxe hoje",
+    "Aguardando documento chegou, seguir",
+    "Falta documento? Não, está completo",
+    "Falta documento nenhum",
+    "Verificar se falta documento",
+    "Se falta documento, avisar",
+    "Aguardando documentos do ex-empregador",
+    "Aguardando documentos do sindicato",
+    "Aguardando documentos, INSS ficou de enviar o PA",
+    "Empresa ficou de trazer o PPP",
+    "Escritório deve enviar o documento ao cliente",
+    "Inicial pronta e protocolada hoje",
+    "Em vez de fazer a inicial, arquivar",
+    "Aguardando assinatura da procuração pelo cliente",
+    "Laudo em elaboração pelo perito",
+    "Cliente trouxe o RG, documentação completa\n28.12.2026: Aguardando o cliente trazer o RG",
 ])
 def test_bug_situacao_do_escritorio_na_duvida_e_neutra(nota):
     assert infer_status(f"28.12.2026: {nota}") == "Em análise pelo escritório"

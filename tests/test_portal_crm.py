@@ -184,3 +184,29 @@ def test_escritorio_atualiza_a_etapa_ja_publicada(banco, pasta, monkeypatch):
     monkeypatch.setattr(sys, "argv", ["x"])
     bl.main(); esc.main()
     assert _ficha(pasta)["processos"][0]["etapa"] == "Aguardando o cliente"
+
+
+def test_pericia_ligada_aparece_no_alto_mesmo_com_andamento_e_em_outro_caso(banco, pasta, monkeypatch):
+    """O app só mostra o status sem andamento: a perícia vai em proximo_evento, do Escritório inclusive."""
+    ts = datetime.datetime.combine(pc.HOJE + datetime.timedelta(days=30), datetime.time(12, 20)).isoformat() + "+00:00"
+    def aviso(caso):
+        return {"data_aprovada": ts, "evento": {"caso_id": caso, "tipo": "Perícia", "data_hora": ts, "status": "agendada"}}
+    banco([_cli("c1")], [_caso("k1"), _caso("k2"), _caso("k3", fase="escritorio")],
+          [_nota("k1", "2026-12-20T15:00:00+00:00", "Benefício solicitado")], [aviso("k2"), aviso("k3")])
+    monkeypatch.setattr(sys, "argv", ["x"])
+    bl.main(); esc.main()
+    esperado = {"tipo": "Perícia médica", "data_br": f"{pc.HOJE + datetime.timedelta(days=30):%d/%m/%Y}", "hora": "09:20"}
+    processos = _ficha(pasta)["processos"]
+    assert processos[0]["timeline"] and [p["proximo_evento"] for p in processos] == [esperado, esperado]
+
+
+@pytest.mark.parametrize("lista,etapa,nota,local", [
+    ("🌻 INSS", "decidido", "Idem", "No INSS"),
+    ("🌻 INSS", None, "Benefício deferido pelo INSS", "No INSS"),
+    ("🖥 Conselho de Recursos", "julgado", "Idem", "No Conselho de Recursos"),
+    ("👪 Judicial", "sentença publicada", "Idem", "Na Justiça"),
+    ("🌻 INSS", None, "Benefício solicitado", "Aguardando decisão do INSS"),
+])
+def test_localizacao_nao_contradiz_a_decisao(lista, etapa, nota, local):
+    p = bl.montar_processo_safe({"nome": "Cliente Teste", "lista": lista, "body": f"28.12.2026: {nota}", "crm": {"etapa": etapa}})
+    assert p["localizacao"] == local

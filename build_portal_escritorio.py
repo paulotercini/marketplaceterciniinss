@@ -19,66 +19,34 @@ Rode depois do build_portal_listas.py. Com --conferir, conta sem gravar.
 import json, datetime, re, sys
 from portal_common import (gravar_json, DATA_DIR, coletar_crm, split_blocks,
                            derivar, ler_ficha, gravar_ficha, frase_da_etapa)
+from build_portal_listas import _RESTO, _oracoes, anotacao, proximo_evento
 
 LISTA_ESCRITORIO = "🙋 Escritório"
 
 
-# Frases que indicam, SEM ambiguidade, uma pendência ABERTA do lado do cliente.
-# Propositalmente específicas (exigem "cliente"/"documento"/"falta"): evita os
-# falsos positivos do match solto antigo ('trazer ', 'procuração', e 'trouxe' —
-# que significa o OPOSTO, o cliente já trouxe).
-_AGUARDA_CLIENTE = (
-    "aguardando documento", "aguardando o cliente", "aguardando a cliente",
-    "aguardando providência do cliente", "aguardando providencia do cliente",
-    "cliente vai trazer", "cliente irá trazer", "cliente ira trazer",
-    "cliente vai enviar", "cliente irá enviar", "cliente ira enviar",
-    "cliente precisa trazer", "cliente precisa enviar", "cliente vai providenciar",
-    "precisa trazer o", "falta o cliente", "falta a cliente", "falta documento",
-    "falta o documento", "faltam documentos", "falta o comprovante",
-    "pendente com o cliente", "pendência do cliente", "pendencia do cliente",
-    "aguardando o cliente trazer", "cliente ficou de trazer", "ficou de trazer",
-    "trazer o comprovante", "enviar o documento", "passar para buscar",
-)
-# Frases que indicam trabalho EM ANDAMENTO no escritório (petição em elaboração,
-# pronta, a protocolar/distribuir) — não é culpa/pendência do cliente.
-_ELABORACAO = (
-    "montar a inicial", "fazer a inicial", "redigir", "minutar",
-    "elaborar a", "inicial pronta",
-    "inicial concluíd", "inicial concluido", "pronto para distribuir",
-    "pronta para distribuir", "pronto para protocolar", "pronta para protocolar",
-    "aguardando assinatura", "revisão/assinatura", "revisão e assinatura",
-    "deixar pronto", "deixa pronto", "em elaboração",
-)
-
-
-def _texto_recente(body):
-    """Decide o status pela nota MAIS RECENTE (estado atual do caso), não pelo
-    histórico inteiro — assim notas antigas de 'cliente vai trazer X' não
-    contaminam um caso que já avançou."""
-    blocks = split_blocks(body)
-    if blocks:
-        topo = blocks[0][0]                      # data mais recente
-        return " \n ".join(t for d, t in blocks if d == topo
-                            and not re.match(r"\W*(mensagem|whatsapp)", t, re.I)).lower()
-    return (body or "").lower()
-
-
-# F1561 · "não falta documento" e "falta documento do INSS" não são pendência do cliente
-_NEGA = re.compile(r"\b(n[ãa]o|nem|sem|j[áa]|desist\w+)\b[^.;,\n]{0,30}$")
-_DE_OUTREM = re.compile(r"^[^.;,\n]{0,15}\b(inss|empresa|hospital|m[ée]dic|cart[óo]rio|banco|prefeitura)")
-
-
-def _afirma(frases, texto):
-    return any(not _NEGA.search(texto[:m.start()]) and not _DE_OUTREM.search(texto[m.end():])
-               for f in frases for m in re.finditer(re.escape(f), texto))
+# F1561 · como na linha do tempo, a situação só sai da nota conhecida por inteiro. O trecho solto
+# imputava ao cliente pendência já cumprida, de terceiro ou apenas a verificar ("ficou de trazer e já
+# trouxe", "aguardando documentos do sindicato", "verificar se falta documento").
+_COISA = r"(?:(?:o|a|os|as|com|e|de|do|da) |documentos?|relatorios?|laudos?|exames?|comprovantes?|endereco|residencia|medicos?|rg|cpf|ctps|cnis|ppp|carteira|trabalho|procuracao|assinad[oa]s?| )+"
+_AGUARDA_CLIENTE = re.compile(
+    rf"aguardando (?:os )?documentos?(?: d[oa] cliente)?|aguardando (?:o |a )?cliente(?: (?:trazer|enviar|providenciar|retornar) {_COISA})?|"
+    rf"(?:o |a )?cliente (?:vai|ira|precisa|ficou de) (?:trazer|enviar|providenciar) {_COISA}|falta(?:m)? (?:o |os )?documentos?(?: d[oa] cliente)?")
+_ELABORACAO = re.compile(
+    r"(?:montar|fazer|redigir|minutar|elaborar|preparar) (?:a )?(?:peticao )?inicial|"
+    r"(?:peticao )?inicial (?:pronta|concluida|em elaboracao)(?: para (?:distribuir|protocolar))?")
+_RESTO_ELABORACAO = re.compile(r"pront[oa] para (?:distribuir|protocolar)|falta (?:so |somente |apenas )?(?:a )?revisao/assinatura(?: do paulo)?")
 
 
 def infer_status(body):
-    b = _texto_recente(body)
-    if _afirma(_AGUARDA_CLIENTE, b):
-        return "Aguardando documento/providência do cliente"
-    if _afirma(_ELABORACAO, b):
-        return "Em elaboração de petição pelo escritório"
+    """A situação pela nota mais recente que não seja mensagem do WhatsApp."""
+    notas = (anotacao(t) for _, t in split_blocks(body))
+    nota = next((n for n in notas if n and not re.match(r"\W*(mensagem|whatsapp)", n, re.I)), "")[:400]
+    primeira, *resto = _oracoes(nota)
+    if "?" not in nota and all(_RESTO.fullmatch(x) or _RESTO_ELABORACAO.fullmatch(x) for x in resto):
+        if _AGUARDA_CLIENTE.fullmatch(primeira):
+            return "Aguardando documento/providência do cliente"
+        if _ELABORACAO.fullmatch(primeira):
+            return "Em elaboração de petição pelo escritório"
     return "Em análise pelo escritório"
 
 
@@ -92,7 +60,8 @@ def main():
     by_cpf = {}
     for e in casos:
         if e["lista"] == LISTA_ESCRITORIO and e["cpf"] in cpf2dn:
-            by_cpf.setdefault(e["cpf"], e)
+            mostrado = by_cpf.setdefault(e["cpf"], dict(e))
+            mostrado["pericia"] = min((p for p in (mostrado["pericia"], e["pericia"]) if p), default=None)
 
     agora = datetime.datetime.now().strftime("%d/%m/%Y às %H:%M")
     gerados = 0
@@ -107,7 +76,7 @@ def main():
             # F120 · a etapa declarada no CRM fala mais que a frase fixa
             "status": etapa or "Em atendimento pelo escritório",
             "etapa": etapa or None,
-            "proximo_evento": None,
+            "proximo_evento": proximo_evento(e["pericia"]),
             "timeline": [],
             "notas_publicas": [],
             "links_externos": [{
@@ -137,7 +106,7 @@ def main():
                 if p.get("origem") == "curado":
                     processos.append(p)            # curado à mão: não toca
                 else:
-                    p.update({c: esc_proc[c] for c in ("localizacao", "status", "etapa")})
+                    p.update({c: esc_proc[c] for c in ("localizacao", "status", "etapa", "proximo_evento")})
                     p.setdefault("origem", "auto")
                     processos.append(p)
             else:
