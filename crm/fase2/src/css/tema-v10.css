@@ -5800,5 +5800,33 @@ html[data-tema="v10"] .app.celular .ltc.jn-l{grid-template-columns:minmax(0,1fr)
 html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab > .lc-cab{flex:1 1 calc(100% - 180px);min-width:0}
 html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab > :not(.lc-sobre-l,.lc-cab,.lc-menu,.ia-barra){order:1}
 html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab > .ia-barra{order:2}
+/* F1558 · as listas do modelo de várias tarefas por caso */
+.rsp-lin{cursor:pointer}
+.rsp-lin .rsp-q{font-size:12px;color:var(--cinza)}
+.app:not(.celular) #conteudo-meio .md-lista>.rsp-lin{grid-template-columns:48px minmax(0,1fr) 24px}
+.app.celular #conteudo-meio .md-lista>.rsp-lin{grid-template-columns:44px minmax(0,1fr)}
+#conteudo-meio .md-lista>.rsp-lin+.rsp-lin{border-top:1px solid var(--placa)}
+.rsp-lin:focus-visible,button.an-cnt:focus-visible,.lt-tf:focus-visible{outline:2px solid var(--azul);outline-offset:-2px}
+.md-n{display:inline-block;padding:0 4px;border-radius:4px;background:var(--placa);color:var(--texto);font-size:11px;font-weight:600}
+/* a coluna estreita dos Lembretes (com o calendário ao lado): a natureza e os botões descem para a segunda linha, e o nome aparece inteiro */
+.app:not(.celular) .pzc-col{container:pzcol/inline-size}
+body.pcli-aberto .pzc-grade{grid-template-columns:minmax(0,1fr)}
+@container pzcol (max-width:560px){.pzc-col .pzc-lin{grid-template-columns:48px minmax(0,1fr) auto auto;grid-auto-flow:row;row-gap:4px}
+  .pzc-col .pzc-dia{grid-row:1/3}.pzc-col .pzc-o{grid-area:1/2/2/4}.pzc-col .pzc-quem{grid-area:1/4;justify-self:end}.pzc-col .pzc-nat{grid-area:2/2;justify-self:start}.pzc-col .pzc-ok{grid-area:2/3}.pzc-col .pzc-abrir{grid-area:2/4}}
+.app.mini-lateral .sidebar .rsp-n{display:none}
+.lt-h{margin:12px 14px 4px;font-size:12px;font-weight:600;color:var(--cinza)}
+.lt-f{margin-top:12px}
+.lt-f[data-lt=sem] .pzc-nat{visibility:hidden}
+.rsp-n{margin-left:4px;padding:0 6px;border-radius:4px;background:var(--azul);color:var(--p-branco);font-size:11px;font-weight:600;line-height:18px}
+button.an-cnt{border:0;cursor:pointer;font-family:inherit}
+.an-tfs{display:grid;gap:4px;margin:0 0 8px}
+.an-tfs[hidden]{display:none}
+.lt-tf{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:32px;padding:4px 8px;border:1px solid var(--placa);border-radius:6px;background:transparent;color:var(--texto);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.lt-tf b{font-weight:500}
+.lt-tf span{flex:none;color:var(--cinza)}
+.lt-tf.venc span{color:var(--venc)}
+.lt-foco{outline:2px solid var(--azul);outline-offset:2px}
+@media (pointer:coarse){.lt-tf{min-height:44px}}
+@media (hover:hover) and (pointer:fine){.rsp-lin:hover,.lt-tf:hover{background:var(--placa)}}
 </style>
 </head>

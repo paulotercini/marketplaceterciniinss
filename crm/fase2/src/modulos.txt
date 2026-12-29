@@ -68,4 +68,5 @@ js/62-ficha.js
 js/63-insumos.js
 js/64-autonomia.js
 js/65-tarefas.js
+js/66-listas-tarefas.js
 html/fim.html

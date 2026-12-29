@@ -36,6 +36,7 @@ function mudouNoBanco(d){
   const cli = r.cliente_id || (k && k.cliente_id) || (d.table==="casos" && r.cliente_id);
   if(clienteAberto && cli===clienteAberto) _rtPend.ficha = true;
   else _rtPend.lista = true;
+  if(d.table==="andamentos" && r.origem==="app" && r.responde_a) _rtPend.resp = true;   // F1558
   if(d.table==="andamentos" && ["pat","crps","dou","pje"].includes(r.origem)) _rtPend.novid = true;
   clearTimeout(_rtT); _rtT = setTimeout(aplicarTempoReal, 2500);   // uma rajada da extensão vira uma busca só
 }
@@ -57,6 +58,7 @@ async function aplicarTempoReal(){
       if(fichaOcupada()){ _rtPend.ficha = true; _rtT = setTimeout(aplicarTempoReal, 10000); }   // espera o texto ser gravado
       else await reBuscarFicha(clienteAberto); }
     if(p.lista) await vigiarMudancas();
+    if(p.resp) await rspCarregar();
   }catch(e){ console.warn("[tempo real]", e); }
 }
 // busca de novo os dados da ficha aberta e repinta mantendo aba, rolagem e o que estava aberto
