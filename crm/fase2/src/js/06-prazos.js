@@ -941,7 +941,7 @@ function linhaDia(it){
 }
 // F1088 · o caso (ou o cliente sem caso) de qualquer lista vira o item da linha única: o da agenda, quando há, senão o prazo
 function itemDaLista(c, k){
-  const a = k && agendaPorCaso().get(k.id), av = k && avisoPorCaso().get(k.id);
+  const a = k && agendaPorCaso(visao==="importante" ? null : filtroColab).get(k.id), av = k && avisoPorCaso().get(k.id);
   // F1486 · o prazo fora do To Do aparece escrito na linha ("Exigência até 18/11"), sem a data vermelha de vencido
   const extra = av ? `${av.fatal && !av.selo ? "Prazo fatal" : av.selo} ${av.data<hoje() ? "venceu em" : "até"} ${fmtBarra(av.data).slice(0,5)}` : "";
   const it = a ? {...a} : {k, cli:c, data: k && k.prazo && (!PZ_SO_TODO || prazoDoTodo(k)) ? k.prazo : "",

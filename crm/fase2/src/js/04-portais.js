@@ -605,10 +605,10 @@ function renderBase(){
     const topoCel = !cel ? chipsCol : chipsEsp ? chipsEsp.replace('aria-label="Filtrar por espécie">', 'aria-label="Filtrar por espécie">' + btExig) : `<div class="filtros filtro-esp">${btExig}</div>`;
     meio.innerHTML = topoCel + chipExigencia
       + `<h3 class="secao" style="color:var(--vermelho)">Em exigência: prazo de 30 dias (${emExig.length})${cel && nSemPz ? `<span class="exig-sem-pz" title="vieram do INSS sem prazo anotado: abra e registre a exigência"> · ${nSemPz} sem prazo anotado</span>` : ""}</h3>`
-      + ((temaV10() ? listaUnica(grupoClientes(emExig)) : grupoClientes(emExig).map(([c,ks])=>cartaoCliente(c,ks)).join(""))
+      + ((temaV10() ? listaUnica(grupoClientes(emExig, filtroColab)) : grupoClientes(emExig, filtroColab).map(([c,ks])=>cartaoCliente(c,ks)).join(""))
          || "<p class='meio-sub'>Nenhuma exigência aberta. 👏</p>")
       + (soExigencia ? "" : `<h3 class="secao">Demais requerimentos (${resto.length})</h3>`
-        + (temaV10() ? listaUnica(grupoClientes(resto)) : grupoClientes(resto).map(([c,ks])=>cartaoCliente(c,ks)).join("")));
+        + (temaV10() ? listaUnica(grupoClientes(resto, filtroColab)) : grupoClientes(resto, filtroColab).map(([c,ks])=>cartaoCliente(c,ks)).join("")));
     const ce = document.getElementById("chip-exig");
     if(ce) ce.onclick = () => { soExigencia = !soExigencia; render(); };
   } else {
@@ -640,8 +640,9 @@ function renderBase(){
           if(agr!=="data" && !(agr==="lista" && visao.startsWith("fase:"))) return emGrupos(gs, ([c,ks])=>chaveGrupo(agr, ks[0],
             (D.atrDoCaso.get(ks[0].id)||[]).map(id=>D.colPorId.get(id)).filter(Boolean)), ([c,ks])=>cartaoCliente(c,ks));
           return temaV10() ? listaUnica(gs) : gs.map(([c,ks])=>cartaoCliente(c,ks)).join(""); })((gs=>{ if(visao==="fase:prazo" && opcLista("ordem")==="prazo") gs.sort((x,y)=>{
-            const m=ks=>ks.map(k=>k.prazo).filter(Boolean).sort()[0]||"9999";
-            return m(x[1]).localeCompare(m(y[1])); }); return gs; })(grupoClientes(casosSel)))
+            // F1544 · a ordem é a da data que a linha mostra (a da agenda, como no Planejado), e não a do prazo fatal guardado no caso
+            const m=ks=>ks.map(k=>itemDaLista(null, k).data).filter(Boolean).sort()[0]||"9999";
+            return m(x[1]).localeCompare(m(y[1])); }); return gs; })(grupoClientes(casosSel, filtroColab)))
       || (emAtend.length?"":vazioAcao("Nenhum cliente aqui.", document.getElementById("btn-novo-cli")?"Novo cliente":"", "document.getElementById('btn-novo-cli').click()")));
     if(visao==="importante"){
       const v = document.getElementById("ver-novidades");

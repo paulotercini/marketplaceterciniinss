@@ -791,7 +791,7 @@ function exigAberta(k){
 const emExigencia = k => !!(k && (exigAberta(k) || k.situacao_inss === "Em exigência"));
 let soExigencia = false;                 // o filtro da lista INSS
 
-function grupoClientes(casosSel){
+function grupoClientes(casosSel, col){   // F1544 · col: o filtro por pessoa da lista, para a ordem seguir a data que a linha mostra
   const porCli = new Map();
   // F226 · cada pré-caso é um cartão próprio (D1 do docs/PRE-CASOS.md): o mesmo
   // cliente buscando dois benefícios aparece duas vezes no 🙋 Escritório
@@ -801,11 +801,11 @@ function grupoClientes(casosSel){
   let pares = [...porCli].map(([,ks])=>[D.cliPorId.get(ks[0].cliente_id),ks]).filter(p=>p[0]);
   const ord = document.getElementById("ordem").value;
   if(ord==="alfa") pares.sort((a,b)=>a[0].nome.localeCompare(b[0].nome,"pt"));
-  else if(ord==="imp") pares.sort((a,b)=>{ const pa=dataQueCobra(a[1]), pb=dataQueCobra(b[1]);
+  else if(ord==="imp") pares.sort((a,b)=>{ const pa=dataQueCobra(a[1], col), pb=dataQueCobra(b[1], col);
     return (b[1].some(k=>k.importante)?1:0)-(a[1].some(k=>k.importante)?1:0) || (pa<pb?-1:pa>pb?1:0); });
   // F236 · "Data mais próxima" é a data que cobra, da mesma conta da agenda (prazo fatal, tarefa,
   // prazo do tribunal, recurso, exigência, perícia), e não só o prazo fatal do caso
-  else pares.sort((a,b)=>{ const pa=dataQueCobra(a[1]), pb=dataQueCobra(b[1]); return pa<pb?-1:pa>pb?1:0; });
+  else pares.sort((a,b)=>{ const pa=dataQueCobra(a[1], col), pb=dataQueCobra(b[1], col); return pa<pb?-1:pa>pb?1:0; });
   // 🔥 urgentes sempre no topo, independente da ordenação escolhida
   pares.sort((a,b)=>(b[1].some(k=>k.urgente)?1:0)-(a[1].some(k=>k.urgente)?1:0));
   return pares;

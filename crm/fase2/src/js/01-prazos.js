@@ -312,28 +312,36 @@ function cardVivo(l){
 // F236 · o próximo compromisso de cada caso, da mesma conta da agenda: é a data que a linha da lista
 // mostra e a ordem "Data mais próxima" usa (vencido primeiro)
 let _agPorCaso = null;
-function agendaPorCaso(){
+// F1544 · com o filtro por pessoa (col), a linha mostra o item dessa pessoa (dono nulo = de todos), e não o de um colega
+function agendaPorCaso(col){
+  if(col){ agendaPorCaso(); let m = _agPorCasoDe.get(col);
+    if(!m){ _agPorCasoDe.set(col, m = new Map());
+      for(const i of itensAgenda(null)){ if(!i.k || (i.donos && !i.donos.includes(col)) || (PZ_SO_TODO && !vencidaDoTodo(i))) continue;
+        const a = m.get(i.k.id); if(!a || (PZ_SO_TODO && i.data<a.data)) m.set(i.k.id, i); } }
+    return m; }
   if(!_agPorCaso){
-    _agPorCaso = new Map();
+    _agPorCaso = new Map(); _agPorCasoDe = new Map();
     queueMicrotask(()=>{ _agPorCaso = null; });   // shortcut: vale a passada síncrona da tela; qualquer espera refaz a conta
     // F1486 · REGRA ÚNICA DA DATA (Paulo, 25.12.2026: a lista INSS dizia vencido o que o Planejado não tinha). Na transição a
     // data da linha é o item mais cedo que o Planejado mostra (vencidaDoTodo); o prazo real fora do To Do (exigência, recurso,
     // mandado de segurança, prazo fatal) fica em avisoPorCaso, com rótulo próprio e sem aparência de vencido
     _avPorCaso = new Map(); _donosPorCaso = new Map();
     for(const i of itensAgenda(null)){ if(!i.k) continue;
-      const dn = _donosPorCaso.get(i.k.id) || new Set(); (i.donos || [null]).forEach(d=>dn.add(d)); _donosPorCaso.set(i.k.id, dn);
+      // F1544 · o dono conta só pelo que a linha pode mostrar: na transição, o item do To Do e o prazo real (a perícia de fevereiro,
+      // de todos os atribuídos do caso, punha nas "minhas" do Paulo a linha da tarefa do Marcos)
+      if(!PZ_SO_TODO || vencidaDoTodo(i) || i.prazo || i.fatal){ const dn = _donosPorCaso.get(i.k.id) || new Set(); (i.donos || [null]).forEach(d=>dn.add(d)); _donosPorCaso.set(i.k.id, dn); }
       if(PZ_SO_TODO && !vencidaDoTodo(i)){ if(i.prazo || i.fatal){ const a = _avPorCaso.get(i.k.id); if(!a || i.data<a.data) _avPorCaso.set(i.k.id, i); } continue; }
       const a = _agPorCaso.get(i.k.id); if(!a || (PZ_SO_TODO && i.data<a.data)) _agPorCaso.set(i.k.id, i); }
   }
   return _agPorCaso;
 }
-let _avPorCaso = new Map(), _donosPorCaso = new Map();
+let _avPorCaso = new Map(), _donosPorCaso = new Map(), _agPorCasoDe = new Map();
 // F1510 · O FILTRO POR PESSOA DAS LISTAS SEGUE O DONO DO QUE A LINHA COBRA (Paulo, 27.12.2026: passou a tarefa ao Marcos e o caso
 // continuou nas "somente as minhas" porque ele seguia atribuído ao caso). Com item na agenda, é de quem o item cobra (dono nulo = de
 // todos); sem item, vale a regra da F236 (ehDoColab)
 const ehDaListaDe = (k, col) => { agendaPorCaso(); const d = _donosPorCaso.get(k.id); return d ? d.has(null) || d.has(col) : ehDoColab(k, col); };
 const avisoPorCaso = () => (agendaPorCaso(), _avPorCaso);
-const dataQueCobra = ks => ks.map(k=>(agendaPorCaso().get(k.id)||{}).data || (!PZ_SO_TODO && k.prazo)).filter(Boolean).sort()[0] || "9999";
+const dataQueCobra = (ks, col) => ks.map(k=>(agendaPorCaso(col).get(k.id)||{}).data || (k.prazo && (!PZ_SO_TODO || prazoDoTodo(k)) ? k.prazo : "")).filter(Boolean).sort()[0] || "9999";
 // chip de prazo estilo semáforo 🚦
 function chipPrazo(prazo, motivo){
   if(!prazo) return "";
