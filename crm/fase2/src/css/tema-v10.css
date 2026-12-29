@@ -5725,5 +5725,16 @@ html .lc-informar{background:none;border:0;padding:0;font:inherit;color:inherit;
 html .lc-informar:is(:hover,:focus-visible){text-decoration:underline}
 /* F1530 · Criar caso em destaque no cabeçalho do pré-caso */
 html[data-tema] .cx-ia.cx-topo.cx-topo .linha-caso.lc5.lc5.lc5 .lc5-cab .lc-criar.lc-criar{font-weight:700;color:var(--lc-cor);border-color:var(--p-branco);box-shadow:0 0 0 2px color-mix(in srgb,var(--p-branco) 60%,transparent)}
+/* F1542 · o calendário do Reagendar da tarefa (anotação única) ocupa a largura do cartão: na coluna flex alinhada à esquerda ele
+   encolhia ao conteúdo, com as colunas apertadas e o mês encostado nas setas (Paulo, 28.12.2026: "o calendário também tem erro de página") */
+.an-reag .mcal{align-self:stretch;max-width:none}
+/* F1542 · a linha do aviso no Meu Dia em fila simples (caixa, data, texto, Conversa e estrela): na grade da LINHA C a caixa ia para a direita
+   e o Conversa cobria a data e a caixa */
+html[data-tema="v10"] #conteudo-meio .md-avisos h3.secao{position:static}   /* o título fixo, sem fundo, cobria a linha ao rolar */
+html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha{display:flex;align-items:flex-start;gap:10px}
+html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha > *{order:0;grid-area:auto;margin:0}
+html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha > .ag-data{flex:none;min-width:40px;text-align:left;white-space:nowrap}
+html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha > .ag-txt{flex:1 1 auto;min-width:0}
+html[data-tema="v10"] #conteudo-meio .md-avisos .ag-linha > .acoes{flex:none;display:flex;align-items:center;gap:4px}
 </style>
 </head>

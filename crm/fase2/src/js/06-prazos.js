@@ -705,7 +705,7 @@ function itensAgendaTodos(){
     const cli=D.cliPorId.get(t.cliente_id||(k&&k.cliente_id))||null;
     // F236 · a tarefa solta é de quem ela nomeia; sem nome, de quem responde pelo caso (ou pelo
     // cliente); só a tarefa sem caso nem cliente continua sendo de todos
-    por({data:t.prazo, k, cli, t, resumo:t.titulo}, t.particular_de ? [t.particular_de] : k ? donosDoCaso(k) : cli ? donosDoCliente(cli.id) : null);
+    por({data:t.prazo, k, cli, t, resumo:t.titulo, ...(k && !t.virtual ? {selo:"Tarefa"} : {})}, t.particular_de ? [t.particular_de] : k ? donosDoCaso(k) : cli ? donosDoCliente(cli.id) : null);
   });
   // F236 · o honorário vencido vai a quem cobra: o advogado do caso da parcela (ou do cliente). O de
   // caso encerrado fica no 💰 Recebimentos, para a lista do dia não virar o arquivo morto
@@ -884,7 +884,9 @@ function linhaDia(it){
   const esp = k ? [fe!=="outro" ? NOME_FASE[fe] : lst && lst!=="—" ? lst : NOME_FASE[fe], k.especie, visao==="importante" && typeof tarefaImportante==="function" && tarefaImportante(k) ? "⭐ tarefa" : ""].filter(Boolean).join(" · ") : "";   // F1089 · a lista e depois a espécie; F1108 · no Importante, a estrela da tarefa aparece ao lado da do caso
   const doc = t && /^📄/.test(t.titulo||"") && cli;   // o documento pedido: âmbar, e a ação é cobrar
   const pc = k && ehPreCaso(k);   // F1088 · o pré-caso e a checagem manual seguem ditos na linha única
-  const sub = [pc ? `Pré-caso · ${passoDoPreCaso(k)}` : "", k && k.acompanhamento==="manual" ? "Manual" : "", esp, d && d<hj ? `há ${-diasAte(d)} ${diasAte(d)===-1?"dia":"dias"}` : "",
+  // F1542 · a tarefa solta do caso (tarefas) diz o que é: antes a linha mostrava apenas "INSS · B31" e o selo Lembrete
+  const sub = [pc ? `Pré-caso · ${passoDoPreCaso(k)}` : "", k && k.acompanhamento==="manual" ? "Manual" : "", esp,
+    t && cli && t.titulo ? cortaFrase(String(t.titulo).replace(/\s+/g, " ").trim(), 90) : "", d && d<hj ? `há ${-diasAte(d)} ${diasAte(d)===-1?"dia":"dias"}` : "",
     tc && tc.iniciada_em && !tc.concluida_em ? "em andamento" : "", tc && Array.isArray(tc.etapas) && tc.etapas.length ? `etapas ${tc.etapas.filter(e=>e.feito).length}/${tc.etapas.length}` : "",
     tc && tc.papel==="revisa" ? "revisa" : "", it.extra||"",
     horaEscolhida(it) && atendimentosHoje(eu.id).some(a=>a.hora===horaEscolhida(it)) ? "mesmo horário de atendimento" : ""].filter(Boolean).join(" · ");
