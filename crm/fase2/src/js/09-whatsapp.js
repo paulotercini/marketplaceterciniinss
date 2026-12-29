@@ -452,9 +452,9 @@ ${dz.sub}             <button class="zt-curto zt-cli${cli?"":" zt-cli-sem"}" onc
        ${faixaAguardaIndicar(c)}
        ${faixaConfAgendaZap(c)}
        ${alertaSemFicha(c, zapMsgs)}
-       ${c.sem_ia&&cfgApp("zap_ia_plantao")==="sim"?`<p class="zt-pergunta">A IA não responde esta conversa.
+       ${c.sem_ia&&!c.equipe&&cfgApp("zap_ia_plantao")==="sim"?`<p class="zt-pergunta">A IA não responde esta conversa.
           <button class="zl-link" onclick="mudarConversa({sem_ia:false})" title="Voltar a responder"><span aria-hidden="true">Retomar</span><span class="sr-only">Voltar a responder</span></button></p>`:""}
-       ${c.automatica?`<p class="zt-pergunta">Mensagem automática de outra empresa: a conversa fica fora da fila e o robô não responde.
+       ${c.equipe?`<p class="zt-pergunta">Conversa da equipe: recebe os avisos de tarefa, fica fora da fila e a IA não responde.</p>`:c.automatica?`<p class="zt-pergunta">Mensagem automática de outra empresa: a conversa fica fora da fila e o robô não responde.
           <button class="zl-link" onclick="naoEhAutomatica()" title="Não é automática"><span aria-hidden="true">Humana</span><span class="sr-only">Não é automática</span></button></p>`:""}
        ${nomeDiferente(c)?`<p class="zt-pergunta">No WhatsApp o contato se chama “${esc(c.nome_perfil)}”, e o cliente é ${esc(cli.nome)}.
           É outra pessoa que fala por ${civilDe(cli).sexo==="F"?"ela":"ele"}? <button class="zl-link" onclick="quemConversa()" title="Informar quem conversa"><span aria-hidden="true">Identificar</span><span class="sr-only">Informar quem conversa</span></button></p>`:""}

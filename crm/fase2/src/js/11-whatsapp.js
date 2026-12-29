@@ -464,7 +464,12 @@ const mesPorExtenso = iso => new Date(iso+"T12:00:00")
 // Está tudo numa tela só de propósito — são as coisas que se ajustam uma vez
 // e se esquece, e caçá-las espalhadas pelo sistema seria pior.
 const DIAS_CFG = [["1","seg"],["2","ter"],["3","qua"],["4","qui"],["5","sex"],["6","sáb"],["7","dom"]];
-let cfgAvisos = [], cfgPassos = [], cfgSetores = [], cfgColabSet = [];
+let cfgAvisos = [], cfgPassos = [], cfgSetores = [], cfgColabSet = [], cfgFones = [];
+// F1556 · o celular que recebe o aviso de tarefa pelo WhatsApp do escritório; o banco só entrega o próprio, e todos ao administrador
+const foneDigitos = t => { const d = String(t||"").replace(/\D/g,""); return d.length>11 && d.startsWith("55") ? d.slice(2) : d; };
+const gravarFoneEquipe = id => v => v ? api(`/rest/v1/equipe_fones?on_conflict=colaborador_id`,{method:"POST",
+    headers:{Prefer:"resolution=merge-duplicates,return=minimal"}, body:JSON.stringify({colaborador_id:id, fone:v.fone, ativo:v.ativo})})
+  : api(`/rest/v1/equipe_fones?colaborador_id=eq.${id}`,{method:"DELETE", headers:{Prefer:"return=minimal"}});
 
 // F436 · a tabela do tempo estimado da conta do Meu Dia, em minutos, para o escritório inteiro
 function cfgDuracoes(){
@@ -483,11 +488,12 @@ async function renderConfig(){
     "Quem atende, o que o robô diz e quando os avisos saem. Vale para o escritório inteiro.";
   const meio = document.getElementById("conteudo-meio");
   meio.innerHTML = `<div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div>`;
-  [cfgAvisos, cfgPassos, cfgSetores, cfgColabSet] = await Promise.all([
+  [cfgAvisos, cfgPassos, cfgSetores, cfgColabSet, cfgFones] = await Promise.all([
     todas("zap_avisos","select=*&order=ordem").catch(()=>[]),
     todas("zap_bot_passos","select=*&order=ordem").catch(()=>[]),
     todas("zap_setores","select=*&order=ordem,nome").catch(()=>[]),
     todas("colaborador_setores","select=colaborador_id,setor_id").catch(()=>[]),
+    todas("equipe_fones","select=colaborador_id,fone,ativo&order=colaborador_id").catch(()=>[]),
   ]);
   const setAtivos = cfgSetores.filter(x=>x.ativo);
   const ehMembro = (c, st) => cfgColabSet.some(x=>x.colaborador_id===c && x.setor_id===st);
@@ -507,6 +513,8 @@ async function renderConfig(){
      <p class="meio-sub">Não é cadastro novo: é a mesma equipe do CRM. Quem não
         estiver marcado nunca recebe conversa, e quem já cuida do cliente tem
         preferência sobre o setor.</p>
+     <p class="meio-sub">No celular de cada pessoa, o WhatsApp do escritório avisa a tarefa atribuída a ela e a resposta à tarefa que
+        solicitou, em dia útil, das 8h às 19h. Sem celular, ninguém é avisado. O número é visto apenas aqui e pela própria pessoa.</p>
      <div class="cfg-cx">${equipeAtiva().map(c=>
        `<div class="cfg-linha">
           <span class="eq-ini ${c.atende_zap?"on":""}" style="--cor-eq:${c.cor}">${esc(c.inicial)}</span>
@@ -526,6 +534,10 @@ async function renderConfig(){
           <input type="email" data-email="${c.id}" value="${esc(c.email||"")}" placeholder="e-mail de login"
             title="o mesmo e-mail cadastrado em Authentication → Users no Supabase; ao criar o usuário lá, o CRM liga sozinho"
             style="min-width:200px">
+          ${(f=>`<input type="tel" data-efone="${c.id}" value="${esc(f?fmtTelBR(f.fone):"")}" placeholder="celular dos avisos"
+            aria-label="Celular dos avisos de ${esc(c.nome)}" style="min-width:150px">
+          <label class="cfg-ck" title="avisar tarefa e resposta no WhatsApp desta pessoa"><input type="checkbox" data-eavisa="${c.id}"
+            ${f&&f.ativo?"checked":""} ${f?"":"disabled"}> avisar</label>`)(cfgFones.find(x=>x.colaborador_id===c.id))}
           <span class="meio-sub" title="${c.auth_id?"login ligado":"sem login ainda"}">${c.auth_id?"🔑":"—"}</span>
           <select data-cargo="${c.id}" aria-label="Cargo">
             <option value="">cargo…</option>
@@ -769,6 +781,15 @@ function ligarConfig(){
     const c = D.colPorId.get(el.dataset.assin), v = (el.value||"").trim() || null;
     await cfgGrava(colGrava(el.dataset.assin), {assinatura_zap:v}, {assinatura_zap:(c||{}).assinatura_zap||null}, `Assinatura guardada: o cliente verá "${v || (c&&c.nome)}:" em cima das mensagens`);
   });
+  // F1556 · o celular dos avisos de tarefa e o liga/desliga
+  const foneCfg = async (id, novo, msg) => { const f = cfgFones.find(x=>x.colaborador_id===id);
+    await cfgGrava(gravarFoneEquipe(id), novo, f ? {fone:f.fone, ativo:f.ativo} : null, msg); renderConfig(); };
+  guarda("[data-efone]", el => el.onchange = ()=>{ const id = el.dataset.efone, d = foneDigitos(el.value), f = cfgFones.find(x=>x.colaborador_id===id);
+    if(d && d.length!==10 && d.length!==11){ el.focus(); return aviso("Escreva o celular com DDD"); }
+    if(!d && !f) return;
+    foneCfg(id, d ? {fone:d, ativo:f ? f.ativo : true} : null, d ? "Celular guardado: os avisos de tarefa chegam nele" : "Celular retirado: os avisos param"); });
+  guarda("[data-eavisa]", el => el.onchange = ()=>{ const id = el.dataset.eavisa, f = cfgFones.find(x=>x.colaborador_id===id);
+    foneCfg(id, {fone:f.fone, ativo:el.checked}, el.checked ? "Avisos de tarefa ligados" : "Avisos de tarefa desligados"); });
   guarda("[data-cargo]", el => el.onchange = async ()=>{
     const c = D.colPorId.get(el.dataset.cargo);
     await cfgGrava(colGrava(el.dataset.cargo), {cargo:el.value||null}, {cargo:(c||{}).cargo||null}, "Cargo guardado");

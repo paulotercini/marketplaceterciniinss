@@ -43,6 +43,16 @@ async function abrirAtendimentoDe(cliId, pcId){
   if(!precasosDe(c).some(p=>!p.so_lembrete)) return novoAtendimento(cliId);
   abaAtiva = 0; _atendAberto.add(cliId); irSubCad("pa");
 }
+// F1556 · o link do aviso pelo WhatsApp (?tarefa=<id>): a anotação da tarefa no caso, ou as Minhas Tarefas quando ela não tem caso
+async function abrirTarefaDoAviso(id){
+  if(!/^[\da-f-]{36}$/i.test(id)) return;
+  let t; try{ t = (await api(`/rest/v1/andamento_tarefas?id=eq.${id}&select=caso_id,andamento_id`))[0]; }
+  catch(e){ return aviso("Não abriu a tarefa: "+msgErro(e)); }
+  const k = t && D.casoPorId.get(t.caso_id);
+  if(k) return abrirCasoDaMencao(k.cliente_id, k.id, t.andamento_id);
+  if((D.tarefas||[]).some(x=>x.id===id)) return irPara("particulares");
+  aviso("Esta tarefa não está mais aberta");
+}
 async function abrirCasoDaMencao(cliId, casoId, andId){
   await abrirFicha(cliId);
   document.getElementById("modal").style.display = "none";   // a escolha do processo, quando o cliente tem vários

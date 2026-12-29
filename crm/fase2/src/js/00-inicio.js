@@ -916,6 +916,7 @@ async function iniciar(){
   const zq = new URLSearchParams(location.search).get("zap");
   const qs = new URLSearchParams(location.search);
   if(zq){ history.replaceState(null, "", location.pathname); abrirConversaDaMencao(zq, qs.get("acao"), qs.get("m")); }
+  else if(qs.get("tarefa")){ history.replaceState(null, "", location.pathname); abrirTarefaDoAviso(qs.get("tarefa")); }   // F1556
   else if(qs.get("mencoes")){ history.replaceState(null, "", location.pathname); irPara(visaoAvisos()); }
   else if(qs.get("portais")){ history.replaceState(null, "", location.pathname); irPara("portais"); }   // F989
   if(!presencaLigada){ presencaLigada = true;

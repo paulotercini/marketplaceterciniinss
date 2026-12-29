@@ -8896,7 +8896,7 @@ html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab > .ia-barra{order:2
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.51</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.52</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -9923,6 +9923,7 @@ async function iniciar(){
   const zq = new URLSearchParams(location.search).get("zap");
   const qs = new URLSearchParams(location.search);
   if(zq){ history.replaceState(null, "", location.pathname); abrirConversaDaMencao(zq, qs.get("acao"), qs.get("m")); }
+  else if(qs.get("tarefa")){ history.replaceState(null, "", location.pathname); abrirTarefaDoAviso(qs.get("tarefa")); }   // F1556
   else if(qs.get("mencoes")){ history.replaceState(null, "", location.pathname); irPara(visaoAvisos()); }
   else if(qs.get("portais")){ history.replaceState(null, "", location.pathname); irPara("portais"); }   // F989
   if(!presencaLigada){ presencaLigada = true;
@@ -23135,9 +23136,9 @@ ${dz.sub}             <button class="zt-curto zt-cli${cli?"":" zt-cli-sem"}" onc
        ${faixaAguardaIndicar(c)}
        ${faixaConfAgendaZap(c)}
        ${alertaSemFicha(c, zapMsgs)}
-       ${c.sem_ia&&cfgApp("zap_ia_plantao")==="sim"?`<p class="zt-pergunta">A IA não responde esta conversa.
+       ${c.sem_ia&&!c.equipe&&cfgApp("zap_ia_plantao")==="sim"?`<p class="zt-pergunta">A IA não responde esta conversa.
           <button class="zl-link" onclick="mudarConversa({sem_ia:false})" title="Voltar a responder"><span aria-hidden="true">Retomar</span><span class="sr-only">Voltar a responder</span></button></p>`:""}
-       ${c.automatica?`<p class="zt-pergunta">Mensagem automática de outra empresa: a conversa fica fora da fila e o robô não responde.
+       ${c.equipe?`<p class="zt-pergunta">Conversa da equipe: recebe os avisos de tarefa, fica fora da fila e a IA não responde.</p>`:c.automatica?`<p class="zt-pergunta">Mensagem automática de outra empresa: a conversa fica fora da fila e o robô não responde.
           <button class="zl-link" onclick="naoEhAutomatica()" title="Não é automática"><span aria-hidden="true">Humana</span><span class="sr-only">Não é automática</span></button></p>`:""}
        ${nomeDiferente(c)?`<p class="zt-pergunta">No WhatsApp o contato se chama “${esc(c.nome_perfil)}”, e o cliente é ${esc(cli.nome)}.
           É outra pessoa que fala por ${civilDe(cli).sexo==="F"?"ela":"ele"}? <button class="zl-link" onclick="quemConversa()" title="Informar quem conversa"><span aria-hidden="true">Identificar</span><span class="sr-only">Informar quem conversa</span></button></p>`:""}
@@ -25398,7 +25399,8 @@ function estadoZap(){
 // F399 · o horário dos avisos no aparelho, de cada pessoa (colaboradores.push_de e push_ate; vazio = a qualquer hora)
 const hhmm = t => (t||"").slice(0,5);
 function horaAvisosTxt(){ return eu && eu.push_de && eu.push_ate ? `${hhmm(eu.push_de)} às ${hhmm(eu.push_ate)}` : "a qualquer hora"; }
-function horarioAvisos(){
+async function horarioAvisos(){
+  const meu = ((await api(`/rest/v1/equipe_fones?colaborador_id=eq.${eu.id}&select=fone,ativo`).catch(()=>null))||[])[0] || null;   // F1556
   const tem = !!(eu.push_de && eu.push_ate);
   caixa(`<h3>Horário dos avisos</h3>
     <p class="meio-sub">Fora do horário, mensagem e menção não avisam no aparelho; quando ele abre, chega o resumo do que veio. Com horário, só de segunda a sexta, sem feriado. A perícia, a audiência e a tarefa com hora avisam na véspera às 8h, 2 horas antes e 30 minutos antes, também só dentro do horário.</p>
@@ -25407,13 +25409,20 @@ function horarioAvisos(){
       <label>Das <input type="time" id="zh-de" value="${hhmm(eu.push_de)||"08:00"}"${tem?"":" disabled"}></label>
       <label>às <input type="time" id="zh-ate" value="${hhmm(eu.push_ate)||"18:00"}"${tem?"":" disabled"}></label>
     </div>
+    <h3 class="secao">Aviso de tarefa no WhatsApp</h3>
+    <p class="meio-sub">O WhatsApp do escritório avisa a tarefa atribuída a você e a resposta à tarefa que você solicitou, em dia útil, das 8h às 19h.</p>
+    <div class="form-linha"><label>Meu celular <input type="tel" id="zh-fone" value="${esc(meu?fmtTelBR(meu.fone):"")}" placeholder="com DDD"></label>
+      <label><input type="checkbox" id="zh-avisa"${!meu||meu.ativo?" checked":""}> Avisar</label></div>
     <div class="form-linha" style="margin-top:10px"><button class="btn-sal" id="zh-ok" title="Salvar o horário dos avisos">Salvar</button></div>`);
   const b = id => document.getElementById(id);
   b("zh-livre").onchange = () => { b("zh-de").disabled = b("zh-ate").disabled = b("zh-livre").checked; };
   b("zh-ok").onclick = async () => {
     const livre = b("zh-livre").checked, de = b("zh-de").value, ate = b("zh-ate").value;
     if(!livre && !(de && ate && de < ate)) return aviso("O início precisa vir antes do fim", true);
-    try{ await api(`/rest/v1/rpc/push_meu_horario`,{method:"POST", body:JSON.stringify({p_de: livre?null:de, p_ate: livre?null:ate})}); }
+    const d = foneDigitos(b("zh-fone").value), novo = d ? {fone:d, ativo:b("zh-avisa").checked} : null;
+    if(d && d.length!==10 && d.length!==11) return aviso("Escreva o celular com DDD", true);
+    try{ await api(`/rest/v1/rpc/push_meu_horario`,{method:"POST", body:JSON.stringify({p_de: livre?null:de, p_ate: livre?null:ate})});
+      if(JSON.stringify(novo)!==JSON.stringify(meu)) await gravarFoneEquipe(eu.id)(novo); }
     catch(e){ return aviso("Não gravou: tente de novo"); }
     eu.push_de = livre ? null : de; eu.push_ate = livre ? null : ate;
     fecharCaixa(); pintarListaZap();
@@ -26363,7 +26372,12 @@ const mesPorExtenso = iso => new Date(iso+"T12:00:00")
 // Está tudo numa tela só de propósito — são as coisas que se ajustam uma vez
 // e se esquece, e caçá-las espalhadas pelo sistema seria pior.
 const DIAS_CFG = [["1","seg"],["2","ter"],["3","qua"],["4","qui"],["5","sex"],["6","sáb"],["7","dom"]];
-let cfgAvisos = [], cfgPassos = [], cfgSetores = [], cfgColabSet = [];
+let cfgAvisos = [], cfgPassos = [], cfgSetores = [], cfgColabSet = [], cfgFones = [];
+// F1556 · o celular que recebe o aviso de tarefa pelo WhatsApp do escritório; o banco só entrega o próprio, e todos ao administrador
+const foneDigitos = t => { const d = String(t||"").replace(/\D/g,""); return d.length>11 && d.startsWith("55") ? d.slice(2) : d; };
+const gravarFoneEquipe = id => v => v ? api(`/rest/v1/equipe_fones?on_conflict=colaborador_id`,{method:"POST",
+    headers:{Prefer:"resolution=merge-duplicates,return=minimal"}, body:JSON.stringify({colaborador_id:id, fone:v.fone, ativo:v.ativo})})
+  : api(`/rest/v1/equipe_fones?colaborador_id=eq.${id}`,{method:"DELETE", headers:{Prefer:"return=minimal"}});
 
 // F436 · a tabela do tempo estimado da conta do Meu Dia, em minutos, para o escritório inteiro
 function cfgDuracoes(){
@@ -26382,11 +26396,12 @@ async function renderConfig(){
     "Quem atende, o que o robô diz e quando os avisos saem. Vale para o escritório inteiro.";
   const meio = document.getElementById("conteudo-meio");
   meio.innerHTML = `<div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div>`;
-  [cfgAvisos, cfgPassos, cfgSetores, cfgColabSet] = await Promise.all([
+  [cfgAvisos, cfgPassos, cfgSetores, cfgColabSet, cfgFones] = await Promise.all([
     todas("zap_avisos","select=*&order=ordem").catch(()=>[]),
     todas("zap_bot_passos","select=*&order=ordem").catch(()=>[]),
     todas("zap_setores","select=*&order=ordem,nome").catch(()=>[]),
     todas("colaborador_setores","select=colaborador_id,setor_id").catch(()=>[]),
+    todas("equipe_fones","select=colaborador_id,fone,ativo&order=colaborador_id").catch(()=>[]),
   ]);
   const setAtivos = cfgSetores.filter(x=>x.ativo);
   const ehMembro = (c, st) => cfgColabSet.some(x=>x.colaborador_id===c && x.setor_id===st);
@@ -26406,6 +26421,8 @@ async function renderConfig(){
      <p class="meio-sub">Não é cadastro novo: é a mesma equipe do CRM. Quem não
         estiver marcado nunca recebe conversa, e quem já cuida do cliente tem
         preferência sobre o setor.</p>
+     <p class="meio-sub">No celular de cada pessoa, o WhatsApp do escritório avisa a tarefa atribuída a ela e a resposta à tarefa que
+        solicitou, em dia útil, das 8h às 19h. Sem celular, ninguém é avisado. O número é visto apenas aqui e pela própria pessoa.</p>
      <div class="cfg-cx">${equipeAtiva().map(c=>
        `<div class="cfg-linha">
           <span class="eq-ini ${c.atende_zap?"on":""}" style="--cor-eq:${c.cor}">${esc(c.inicial)}</span>
@@ -26425,6 +26442,10 @@ async function renderConfig(){
           <input type="email" data-email="${c.id}" value="${esc(c.email||"")}" placeholder="e-mail de login"
             title="o mesmo e-mail cadastrado em Authentication → Users no Supabase; ao criar o usuário lá, o CRM liga sozinho"
             style="min-width:200px">
+          ${(f=>`<input type="tel" data-efone="${c.id}" value="${esc(f?fmtTelBR(f.fone):"")}" placeholder="celular dos avisos"
+            aria-label="Celular dos avisos de ${esc(c.nome)}" style="min-width:150px">
+          <label class="cfg-ck" title="avisar tarefa e resposta no WhatsApp desta pessoa"><input type="checkbox" data-eavisa="${c.id}"
+            ${f&&f.ativo?"checked":""} ${f?"":"disabled"}> avisar</label>`)(cfgFones.find(x=>x.colaborador_id===c.id))}
           <span class="meio-sub" title="${c.auth_id?"login ligado":"sem login ainda"}">${c.auth_id?"🔑":"—"}</span>
           <select data-cargo="${c.id}" aria-label="Cargo">
             <option value="">cargo…</option>
@@ -26668,6 +26689,15 @@ function ligarConfig(){
     const c = D.colPorId.get(el.dataset.assin), v = (el.value||"").trim() || null;
     await cfgGrava(colGrava(el.dataset.assin), {assinatura_zap:v}, {assinatura_zap:(c||{}).assinatura_zap||null}, `Assinatura guardada: o cliente verá "${v || (c&&c.nome)}:" em cima das mensagens`);
   });
+  // F1556 · o celular dos avisos de tarefa e o liga/desliga
+  const foneCfg = async (id, novo, msg) => { const f = cfgFones.find(x=>x.colaborador_id===id);
+    await cfgGrava(gravarFoneEquipe(id), novo, f ? {fone:f.fone, ativo:f.ativo} : null, msg); renderConfig(); };
+  guarda("[data-efone]", el => el.onchange = ()=>{ const id = el.dataset.efone, d = foneDigitos(el.value), f = cfgFones.find(x=>x.colaborador_id===id);
+    if(d && d.length!==10 && d.length!==11){ el.focus(); return aviso("Escreva o celular com DDD"); }
+    if(!d && !f) return;
+    foneCfg(id, d ? {fone:d, ativo:f ? f.ativo : true} : null, d ? "Celular guardado: os avisos de tarefa chegam nele" : "Celular retirado: os avisos param"); });
+  guarda("[data-eavisa]", el => el.onchange = ()=>{ const id = el.dataset.eavisa, f = cfgFones.find(x=>x.colaborador_id===id);
+    foneCfg(id, {fone:f.fone, ativo:el.checked}, el.checked ? "Avisos de tarefa ligados" : "Avisos de tarefa desligados"); });
   guarda("[data-cargo]", el => el.onchange = async ()=>{
     const c = D.colPorId.get(el.dataset.cargo);
     await cfgGrava(colGrava(el.dataset.cargo), {cargo:el.value||null}, {cargo:(c||{}).cargo||null}, "Cargo guardado");
@@ -65822,6 +65852,16 @@ async function abrirAtendimentoDe(cliId, pcId){
   if(!podeAtender()) return;   // F277 · a recepção vê a ficha; o atendimento é do advogado
   if(!precasosDe(c).some(p=>!p.so_lembrete)) return novoAtendimento(cliId);
   abaAtiva = 0; _atendAberto.add(cliId); irSubCad("pa");
+}
+// F1556 · o link do aviso pelo WhatsApp (?tarefa=<id>): a anotação da tarefa no caso, ou as Minhas Tarefas quando ela não tem caso
+async function abrirTarefaDoAviso(id){
+  if(!/^[\da-f-]{36}$/i.test(id)) return;
+  let t; try{ t = (await api(`/rest/v1/andamento_tarefas?id=eq.${id}&select=caso_id,andamento_id`))[0]; }
+  catch(e){ return aviso("Não abriu a tarefa: "+msgErro(e)); }
+  const k = t && D.casoPorId.get(t.caso_id);
+  if(k) return abrirCasoDaMencao(k.cliente_id, k.id, t.andamento_id);
+  if((D.tarefas||[]).some(x=>x.id===id)) return irPara("particulares");
+  aviso("Esta tarefa não está mais aberta");
 }
 async function abrirCasoDaMencao(cliId, casoId, andId){
   await abrirFicha(cliId);
