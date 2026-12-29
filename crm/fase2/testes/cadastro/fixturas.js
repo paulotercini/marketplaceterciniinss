@@ -49,7 +49,8 @@ const FIX = {
       categoria: "geral", conteudo: "Eu, {nome}, CPF {cpf}, residente em {endereco}…" },
   ],
   agenda_2027: [],   // F1061
-  config_app: [{ chave: "todo_sync_em", valor: new Date().toISOString(), atualizado: new Date().toISOString() }],
+  config_app: [{ chave: "todo_sync_em", valor: new Date().toISOString(), atualizado: new Date().toISOString() },
+    { chave: "todo_transicao_ate", valor: "2099-12-31" }],   // F1557 · a data real não troca o modelo das tarefas no meio dos testes; f1557.js liga o novo
 };
 
 const VAZIAS = ["tarefas", "eventos", "pagamentos", "meu_dia", "andamentos", "sugestoes",

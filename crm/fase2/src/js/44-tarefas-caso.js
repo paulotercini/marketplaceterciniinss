@@ -20,7 +20,7 @@ function quadroTarefas(k){
 
 async function tqCarregar(k){
   const sel = "select=*,andamentos(id,texto,criado_em,autor_id,responde_a)";
-  let rows = [], fatal = null;
+  let rows = [], fatal = null, falhou = false;
   try{
     rows = await api(`/rest/v1/andamento_tarefas?caso_id=eq.${k.id}&or=(titulo.not.is.null,lembrar_em.not.is.null)&${sel}&order=lembrar_em`) || [];
     if(k.prazo){
@@ -28,8 +28,8 @@ async function tqCarregar(k){
       if(a && !rows.some(r=>r.natureza==="fatal" && !r.concluida_em && r.lembrar_em===k.prazo))
         fatal = {id:`fatal-${k.id}`, natureza:"fatal", lembrar_em:k.prazo, colaborador_id:a.autor_id, andamentos:a};
     }
-  }catch(e){ rows = []; }
-  const lin = r=>({...r, desc: r.titulo || tqDaAnotacao(r), ids: r.ids || [], quem: r.quem || [r.colaborador_id].filter(Boolean)});
+  }catch(e){ if(modeloTf() && _TQ.has(k.id)) return; rows = []; falhou = true; }   // F1557 · sem conexão, a lista que está na tela continua
+  const lin = r=>({...r, desc: r.oque || r.titulo || tqDaAnotacao(r), ids: r.ids || [], quem: r.quem || [r.colaborador_id].filter(Boolean)});
   rows = tqJuntar(rows);
   // F1009 · o "Concluir em" do Microsoft To Do (casos.todo_prazo) entra como linha própria quando nenhuma tarefa do CRM tem a mesma data
   // F1230 · a data reagendada no CRM (casos.prazo de hoje em diante, a caminho do To Do pela ponte) vale na hora; com prazo fatal
@@ -43,7 +43,11 @@ async function tqCarregar(k){
   const abertas = rows.filter(r=>!r.concluida_em && r.lembrar_em).concat(fatal ? [fatal] : [], todo ? [todo] : []).map(lin)
     .sort((x,y)=>x.lembrar_em.localeCompare(y.lembrar_em) || (y.natureza==="fatal") - (x.natureza==="fatal"));
   const feitas = rows.filter(r=>r.concluida_em).map(lin).sort((x,y)=>y.concluida_em.localeCompare(x.concluida_em)).slice(0, 10);
-  _TQ.set(k.id, {abertas, feitas, verFeitas:false});
+  if(modeloTf()) ((_TQ.get(k.id)||{}).abertas||[]).forEach(a=>{   // F1557 · o colega passou a tarefa a outra pessoa: a linha é outra, e a resposta em rascunho segue com ela
+    if(!a.andamento_id || abertas.concat(feitas).some(n=>n.id===a.id)) return;
+    const n = abertas.find(n=>n.andamento_id===a.andamento_id && n.natureza===a.natureza && (n.papel||"executa")===(a.papel||"executa")); if(!n) return;
+    tmIdTroca(a.id, n.id); const q = _pcli && _pcli.tq; if(q && q.it.tc && q.it.tc.id===a.id){ q.it.tc = q.r = n; q.it.data = n.lembrar_em; } });
+  _TQ.set(k.id, {abertas, feitas, verFeitas:false, falhou});
   tqDesenhar(k.id);
   anRefazer(k);   // F1386 · as listas de anotações que mostram o caso acompanham as tarefas
   zpPrazosPintar(k.cliente_id);   // F1395 · e o cartão Prazos e tarefas do painel do WhatsApp
@@ -201,13 +205,13 @@ async function acompanharCaso(casoId){
 }
 // F990 · Concluir na linha, com desfazer; o prazo fatal do caso segue a janela do Cumprido, e a tarefa que repete, a regra dela
 const _tqConcluindo = new Set();   // o clique duplo no círculo não conclui duas vezes
-async function tqConcluir(casoId, id, feita, jaAnotou){
+async function tqConcluir(casoId, id, feita, jaAnotou, pronto){
   if(String(id).startsWith("fatal-")) return janelaPrazoCumprido(casoId);
   const k = D.casoPorId.get(casoId), q = _TQ.get(casoId), r = q && q.abertas.concat(q.feitas).find(x=>x.id===id || (x.ids||[]).includes(id));
   // F1259 · a conclusão pede o resultado (opcional, vira anotação) e o próximo passo (Paulo, 14.12.2026)
   let passo = null;
   if(feita && r && !r.repetir && k && r.natureza!=="todo" && r.natureza!=="fatal"){
-    passo = await tqPedirPasso(r, jaAnotou);
+    passo = pronto || await tqPedirPasso(r, jaAnotou);
     if(!passo) return;
   }
   const grava = async v => {
@@ -229,10 +233,11 @@ async function tqConcluir(casoId, id, feita, jaAnotou){
         const faltam = r.ids.filter(i=>!naMem(i));
         if(faltam.length) try{ (await api(`/rest/v1/andamento_tarefas?id=in.(${faltam.join(",")})&select=*`) || []).forEach(tarefaNaMemoria); }catch(e){}
         if(!naMem(alvo)) return aviso("Não encontrei a tarefa: abra o caso de novo");
-        await concluirDeVez(alvo, ""); if(k) await tqCarregar(k); }finally{ _tqConcluindo.delete(r.id); }   // a trava fica até a linha ser redesenhada
+        await concluirDeVez(alvo, pronto && pronto.dito || ""); if(k) await tqCarregar(k); }finally{ _tqConcluindo.delete(r.id); }   // a trava fica até a linha ser redesenhada
       if(clienteAberto) repintarFicha(); else if(document.querySelector(".md-lista")) render(); return; }
     await grava(feita ? new Date().toISOString() : null);
     const extra = passo ? await tqGravarPasso(k, r, passo) : {desfaz:[], msg:""};
+    if(passo && passo.desfaz) extra.desfaz.push(...passo.desfaz);   // F1557 · a resposta gravada antes de concluir sai no mesmo Desfazer
     // F1347 · o núcleo que o círculo do Meu Dia tinha (concluirDeVez): sem resultado escrito, o ✔ do que foi feito vai ao To Do;
     // a tarefa do [PRAZO] baixa o prazo do caso (F64); o "📞 Avisar" concluído marca a perícia como avisada; as menções da própria tarefa baixam
     const orig = r && (r.andamento_id || (r.andamentos && r.andamentos.id)) || null;
@@ -253,8 +258,8 @@ async function tqConcluir(casoId, id, feita, jaAnotou){
       }
       if(clienteAberto) repintarFicha();
     }
-    const av = feita && r && k ? tqAvisarAutor(k, r, `✔ ${(eu.nome||"").split(" ")[0]} concluiu a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"}: ${String(r.desc||"").slice(0,120)}${passo && passo.resultado ? ` · ${passo.resultado.slice(0,120)}` : ""}${passo && passo.data ? ` · próximo passo em ${fmtBarra(passo.data)}` : ""}`) : null;
-    if(feita) avisoDesfazer("Tarefa concluída"+extra.msg, async ()=>{
+    const av = feita && r && k ? tqAvisarAutor(k, r, `✔ ${(eu.nome||"").split(" ")[0]} concluiu a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"}: ${String(r.desc||"").slice(0,120)}${passo && (passo.resultado || passo.dito) ? ` · ${(passo.resultado || passo.dito).slice(0,120)}` : ""}${passo && passo.data ? ` · próximo passo em ${fmtBarra(passo.data)}` : ""}`) : null;
+    if(feita) avisoDesfazer((modeloTf() && r ? `${tmNome({r})}: tarefa concluída.${tmNaoMudam(k, r.id)}` : "Tarefa concluída")+extra.msg, async ()=>{
       for(const f of extra.desfaz) await f().catch(()=>{});
       tqApagarAviso(av);
       await grava(null).catch(()=>aviso("Não foi possível desfazer")); if(extra.desfaz.length) montarSidebar(); });
@@ -302,7 +307,7 @@ async function postTarefas(linhas){
   try{ return await post(linhas) || []; }
   catch(e){
     if(!/PGRST204|42703|does not exist|schema cache/i.test(String((e&&e.message)||e))) throw e;
-    return await post(linhas.map(({caminho, ...l})=>l)) || [];
+    return await post(linhas.map(({caminho, oque, ...l})=>l)) || [];
   }
 }
 async function tqGravarPasso(k, r, v){

@@ -903,6 +903,7 @@ function pintarFicha(){
         campoAnd.value=rasc;
         if(cxEsc) cxEsc.classList.add("esc-aberto","escrevendo");   // com texto, as ferramentas ficam à mão
         pintarPrazoDoTexto(kAtual); pintarSugestoes(kAtual);
+        if(modeloTf() && cxEsc) tmPintar(cxEsc);   // F1557 · a frase e a sugestão de data do texto que voltou
       }
       verDescartar(); crescer();
     }

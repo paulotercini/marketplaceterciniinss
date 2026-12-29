@@ -3,7 +3,8 @@ function atualizarFraseSeg(){
   const el=document.getElementById("seg-frase"); if(!el||!segAberto) return;
   const v=id=>{const e=document.getElementById(id);return e?e.value:"";};
   const mv = segAberto.lista && segAberto.lista!==segAberto.listaAtual;
-  el.innerHTML = fraseAcao({quem:[...segAberto.quem], lembrar:v("seg-data"), prazo:segAberto.fatal ? v("seg-data") : ""})
+  const porta = !segAberto.fatal && document.querySelector("#seg-alvo.tm-porta");   // F1557 · a tarefa é dita na própria pergunta
+  el.innerHTML = fraseAcao(porta ? {} : {quem:[...segAberto.quem], lembrar:v("seg-data"), prazo:segAberto.fatal ? v("seg-data") : ""})
     .replace("registra a anotação","registra a anotação no caso")
     .replace(/\.$/, mv ? `; move o caso para <b>${esc(segAberto.lista)}</b>.` : ".");
 }
@@ -98,25 +99,30 @@ async function salvarSeguimento(){
   // F1494 · como o Anotar: só a pessoa, lembrar hoje (amanhã depois das 20h)
   if(pessoas.length && !dia) dia = pclPaDataPadrao();
   if(pessoas.length && !nota && !mudaLista) return aviso("Tarefa para alguém precisa da anotação do que fazer");
+  // F1557 · tarefa nova ou uma das abertas; o prazo fatal é sempre novo
+  const pt = modeloTf() && nota && !prazo ? await tmPorta(s.casoId, "seg-alvo", !!(pessoas.length || dia)) : null; if(modeloTf() && nota && !prazo && !pt) return;
+  if(pt && pt.nova) dia = pt.data;
+  if(modeloTf() && prazo && !s.conf){ s.conf = true; segConf(); return aviso(`Criar este prazo fatal em ${fmtBarra(prazo)}? Clique em Confirmar`); }
   // sem pessoa mas com data: o lembrete é de quem registrou (regra da casa)
-  const alvos = pessoas.length ? pessoas : (dia && nota ? [eu.id] : []);
+  const alvos = pt ? (pt.nova ? pt.quem : []) : pessoas.length ? pessoas : (dia && nota ? [eu.id] : []);
   // F160 · o revisor entra na mesma data, com o papel marcado
   const revisor = (document.getElementById("seg-rev")||{}).value||"";
   if(revisor && !alvos.length) return aviso("Revisor sem executor não existe — preencha Atribuído a e Concluir em");
-  const feito=[];
+  const feito=[]; let mudou = true;
   try{
     let novo=null;
     if(nota){
       [novo]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
         body:JSON.stringify({caso_id:s.casoId, autor_id:eu.id, texto:nota, origem:"app",
-          publico:false, ...(s.andId?{responde_a:s.andId}:{})})})||[];
+          publico:false, ...(pt && pt.t && pt.t.andId ? {responde_a:pt.t.andId} : s.andId?{responde_a:s.andId}:{})})})||[];
       feito.push("anotado");
     }
     // F1494 · a lista escolhida antes do prazo fatal: o 🗓 Tarefas com Prazo guarda a nova lista como a de volta
     const k = D.casoPorId.get(s.casoId);
     if(k && mudaLista){ await gravarMover(k, s.lista); feito.push(`movido para ${s.lista}`); }
-    if(prazo){ await marcarTarefaComPrazo(s.casoId, prazo); feito.push(`⏰ prazo ${fmt(prazo)}`); }
-    if(alvos.length && novo) await criarTarefasDe(novo.id, s.casoId, alvos, revisor, dia, prazo ? "fatal" : undefined);
+    if(prazo){ await marcarTarefaComPrazo(s.casoId, modeloTf() && k ? tmFatalMin(k, prazo, "") : prazo); feito.push(`⏰ prazo ${fmt(prazo)}`); }
+    if(alvos.length && novo) await criarTarefasDe(novo.id, s.casoId, alvos, revisor, dia, prazo ? "fatal" : undefined, null, "", modeloTf() ? tmProvidencia(s.fatal ? nota.replace(/^.*?\] */, "") : nota) : "");
+    if(novo && pt && pt.t){ if(tmMudanca(pt.t, pt.quem, pt.data)) mudou = await tmMudar(k, pt.t, pt); feito.push(tmNome(pt.t)); }
     if(alvos.length && novo) feito.push(`tarefa ${fmt(dia)} (${alvos.map(id=>(D.colPorId.get(id)||{}).inicial||"?").join(",")}${
       revisor && !alvos.includes(revisor) ? ` · ${(D.colPorId.get(revisor)||{}).inicial||"?"} revisa` : ""})`);
     if(agendar && !evJaAgendado(s.casoId, s.ev.data)){
@@ -137,7 +143,7 @@ async function salvarSeguimento(){
     if(s.deNovidade && s.andId) await marcarLidas([s.andId]);
     fecharCaixa(); segAberto=null;
     if(k && mudaLista && s.lista===LISTA_CONTRIB && !temPlano(k) && typeof verQualidade==="function") verQualidade(k.cliente_id);
-    plim(); aviso(`✔ Seguimento: ${feito.join(" · ")}`, false);
+    plim(); aviso(mudou ? `✔ Seguimento: ${feito.join(" · ")}` : TM_NAO_MUDOU, false);
     montarSidebar();
     if(clienteAberto) abrirFicha(clienteAberto); else render();
   }catch(e){ aviso("Não foi possível registrar o seguimento: "+String(e.message||e).slice(0,120)); }
@@ -910,7 +916,7 @@ function linhaDia(it){
   // F1342 · a tarefa do CRM no desenho do protótipo aprovado (pedido do Paulo, 17.12.2026): o dia (ou a hora do
   // Meu Dia), o cliente em negrito com "o que fazer · pedido por X em dd/mm" embaixo e quem faz à direita; o clique abre a tarefa
   if(tc && k && cli && !tc.concluida_em){
-    const tx = String(tc.titulo || textoDoAndamento(tc.andamento_id) || "");
+    const tx = String(tc.oque || tc.titulo || textoDoAndamento(tc.andamento_id) || "");
     const oq = tx ? tqDaAnotacao({andamentos:{texto:tx}}) : resumo;
     const nm = id => id===eu.id ? "você" : ((D.colPorId.get(id)||{}).nome||"").split(" ")[0];
     // os outros atribuídos da mesma tarefa, pela mesma regra do concluirDeVez (sem anotação não há irmãs)

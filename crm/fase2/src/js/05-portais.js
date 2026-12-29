@@ -1159,6 +1159,8 @@ function alternarVerComo(){
   montarSidebar(); render();
 }
 let segAberto = null;
+// F1557 · o prazo fatal pede o segundo clique, como no Anotar
+const segConf = () => { const b = document.querySelector('[onclick="salvarSeguimento()"]'); if(b) b.textContent = segAberto && segAberto.conf ? "Confirmar" : "Registrar"; };
 // F1494 · a data escolhida (atalho ou calendário) marca o atalho e o dia do mês; o mesmo toque desmarca
 function segData(d, manter){
   const i=document.getElementById("seg-data"); if(!i || !segAberto) return;
@@ -1170,6 +1172,7 @@ function segData(d, manter){
 }
 function segFatal(on){
   if(!segAberto) return; const i=document.getElementById("seg-data");
+  segAberto.conf = false; segConf();
   segAberto.fatal = !!on && !(typeof soAnotacao==="function" && soAnotacao());
   if(segAberto.fatal && i && !i.value) return segData(pclPaDataPadrao(), true);
   const b=document.getElementById("seg-fatal"); if(b){ b.classList.toggle("on", segAberto.fatal); b.setAttribute("aria-pressed", String(segAberto.fatal)); }
@@ -1217,6 +1220,7 @@ function abrirSeguimento(i){
         .map(([r,d])=>`<button type="button" class="esp-it btn-mini seg-dia" data-d="${d}" title="${fmtBarra(d)}">${r}</button>`).join(""):""}${pclTfDias().map(([r,d])=>`<button type="button" class="esp-it seg-dia" data-d="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}${soAnotacao()?"":`<button type="button" class="esp-it seg-fatal" id="seg-fatal" aria-pressed="false" title="Marca a data escolhida como prazo fatal: a anotação sai com [PRAZO] e o caso vai para 🗓 Tarefas com Prazo">Prazo fatal</button>`}</span>
       ${miniCal(hoje(), ev?(ev.tipo==="Julgamento"?proxDiaUtil(somaDias(ev.data,1)):hoje()):"")}
     </div>
+    ${modeloTf() ? tmAlvoHtml(s.casoId, "seg-alvo") : ""}
     <p class="frase-viva" id="seg-frase" style="display:block;margin:8px 0 0"></p>
     ${(ev&&!ehJulg)?roteiroPericiaHtml(ev, s.texto, k):""}
     <div class="form-linha" style="margin-top:12px">

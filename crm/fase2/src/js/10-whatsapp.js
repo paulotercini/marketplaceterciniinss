@@ -289,6 +289,12 @@ async function providenciaZap(){
   if(casoSel!==p.caso_id) return;
   setTimeout(()=>{
     const tx = document.getElementById("and-texto"); if(!tx) return aviso("Abra o caso no Escritório para registrar");
+    const cx = modeloTf() && tx.closest(".esc-v12");   // F1557 · a sugestão preenche o texto e a data do Anotar; a pergunta e a confirmação são as de sempre
+    if(cx && _escPa.pa){
+      if(!tx.value.trim()) tx.value = `${p.rotulo}.`;
+      Object.assign(_escPa.pa, TM_LIMPO(), {data:p.data, fatal:p.tipo==="prazo" && !soAnotacao()}); cx.classList.add("esc-aberto","escrevendo"); tmPintar(cx);
+      tx.focus(); return tx.scrollIntoView({block:"center"});
+    }
     escMais(true);
     if(p.tipo==="prazo"){
       const ck = document.getElementById("and-prazo-ck"); if(!ck) return;
@@ -1617,14 +1623,14 @@ function cardAnotZap(c, ks, k){
   const r = a.r, atr = (D.atrDoCaso.get(r.caso_id)||[])[0] || eu.id;
   return `<div class="zp-anot"><h4>Resumo do WhatsApp</h4>
     <label class="zp-sub" for="za-caso">Caso</label>
-    <select id="za-caso" onchange="zapAnot.r.caso_id=this.value;document.getElementById('za-passo').innerHTML=passoCkHtml(this.value,'za-passo-ck')">${ks.map(k=>`<option value="${k.id}" ${k.id===r.caso_id?"selected":""}>${esc(k.beneficio||k.titulo||"Caso")}${ehPreCaso(k)?" (pré-caso)":""}</option>`).join("")}</select>
+    <select id="za-caso" onchange="zapAnot.r.caso_id=this.value;zapAnot.r.alvo='';document.getElementById('za-passo').innerHTML=passoCkHtml(this.value,'za-passo-ck')">${ks.map(k=>`<option value="${k.id}" ${k.id===r.caso_id?"selected":""}>${esc(k.beneficio||k.titulo||"Caso")}${ehPreCaso(k)?" (pré-caso)":""}</option>`).join("")}</select>
     <label class="zp-sub" for="za-txt">Resumo</label>
     <textarea id="za-txt" rows="6" oninput="zapAnot.r.texto=this.value">${esc(r.texto)}</textarea>
     <label class="zp-sub" for="za-data">Concluir em (sem data, fica apenas a anotação)</label>
     <input type="date" id="za-data" value="${r.retorno||""}" min="${hoje()}" onchange="zapAnot.r.retorno=this.value;document.getElementById('za-atr-l').hidden=!this.value">
     <div id="za-passo">${passoCkHtml(r.caso_id, "za-passo-ck")}</div>
     <div id="za-atr-l" ${r.retorno?"":"hidden"}><label class="zp-sub" for="za-atr">Atribuído a</label>
-      <select id="za-atr">${equipeAtiva().map(co=>`<option value="${co.id}" ${co.id===atr?"selected":""}>${esc(co.nome)}</option>`).join("")}</select></div>
+      <select id="za-atr"${modeloTf() ? ` onchange="zapAnot.r.atr=this.value"` : ""}>${modeloTf() ? `<option value="">Sem escolha</option>` : ""}${equipeAtiva().map(co=>`<option value="${co.id}" ${co.id===(modeloTf() ? r.atr : atr)?"selected":""}>${esc(co.nome)}</option>`).join("")}</select></div>
     <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button><button class="btn-rap" onclick="zapAnot.fase='sel';pintarConversaGuardando();pintarPainelZap(zapConvs.find(x=>x.id===zapAberta))">Refazer</button>
       <button class="zt-btn zt-assumir zp-anot-bt" style="margin-left:auto" onclick="gravarAnotZap()">Anotar</button></div></div>`;
 }
@@ -1660,13 +1666,17 @@ async function gravarAnotZap(comTarefa){
   const a = zapAnot; if(!a || !a.r || a.gravando) return;   // o clique duplo não grava a anotação duas vezes
   const casoId = a.r.caso_id, texto = String(a.r.texto||"").trim(), data = comTarefa ? "" : a.r.retorno || "";
   if(!texto) return aviso("O resumo está vazio");
-  a.gravando = true;
+  const pt = modeloTf() ? await tmPorta(casoId, "za-passo-ck", !!data) : null; if(modeloTf() && !pt) return;   // F1557
+  if(a.gravando) return; a.gravando = true;
   const atr0 = (document.getElementById("za-atr")||{}).value || "", quem = data ? atr0 || eu.id : null, pp = passoPendente(casoId, "za-passo-ck");   // F1285
-  let and;
+  let and, mudou = true;
   try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:`WhatsApp · manual\n${texto}`, ao_todo:true})}) || []; }   // vai ao To Do, como o Escrever
+    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:`WhatsApp · manual\n${texto}`, ao_todo:true, ...(pt && pt.t && pt.t.andId ? {responde_a:pt.t.andId} : {})})}) || []; }   // vai ao To Do, como o Escrever
   catch(e){ a.gravando = false; return aviso("Não foi possível anotar: "+msgErro(e)); }
-  if(data && and){
+  if(pt){
+    if(and && pt.nova) try{ await criarTarefasDe(and.id, casoId, pt.quem, "", pt.data, "compromisso", null, "whatsapp", tmProvidencia(texto)); }catch(e){ aviso("⚠ a tarefa não gravou: "+msgErro(e)); }
+    if(and && pt.t && tmMudanca(pt.t, pt.quem, pt.data)) mudou = await tmMudar(D.casoPorId.get(casoId), pt.t, pt);
+  }else if(data && and){
     try{ await criarTarefasDe(and.id, casoId, [quem], "", data, "compromisso", null, "whatsapp"); }catch(e){ aviso("⚠ a tarefa não gravou: "+msgErro(e)); }
     try{ await atribuirSo(casoId, quem); }catch(e){ aviso("⚠ a atribuição não gravou: "+msgErro(e)); }
   }
@@ -1679,7 +1689,7 @@ async function gravarAnotZap(comTarefa){
   zapAnot = null; repintarAnotZap();
   const kA = D.casoPorId.get(casoId); if(kA) tqCarregar(kA).catch(()=>{}).then(()=>zpAtualizar(kA));   // F1395 · o que foi gravado aparece nas anotações e nos prazos do painel
   if(!marcou) aviso("Anotado, mas não foi possível marcar as mensagens");
-  else aviso((data ? "Anotado no caso, com tarefa ✔" : "Anotado no caso ✔") + (nPasso ? " · retorno anterior concluído" : ""), false);
+  else aviso(!mudou ? TM_NAO_MUDOU : (pt ? pt.t ? `Anotado em ${tmNome(pt.t)}` : pt.nova ? "Anotado no caso, com tarefa ✔" : "Anotado no caso ✔" : data ? "Anotado no caso, com tarefa ✔" : "Anotado no caso ✔") + (nPasso ? " · retorno anterior concluído" : ""), false);
   // o + Tarefa abre com o Retorno e a Atribuição já escolhidos; criada a tarefa, a data nova conclui o retorno anterior, como no Anotar
   // criada a tarefa, a data nova conclui o retorno anterior e a Atribuição escolhida vale para o caso, como no Anotar; o Desfazer reabre o retorno
   // a Atribuição só aparece com o Retorno: sem ele, o campo oculto não decide quem faz nem reatribui o caso

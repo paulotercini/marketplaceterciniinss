@@ -332,6 +332,7 @@ async function novoAndamento(casoUnico){
   const capE = soAnotacao() ? {estrela:capturaDoTexto(inp.value).estrela} : capturaDoTexto(inp.value);   // F446 · o @ de quem faz e o * da estrela
   const texto=semEstrela(inp.value);
   if(!texto) return;
+  if(modeloTf()){ const x = tmExtra(); if(x.repetir || x.revisor) return aviso("Repetir e Revisa pertencem à tarefa: escolha a pessoa ou a data"); }   // F1557
   const imp = anImp(inp) || !!capE.estrela;   // F1397 · a estrela do campo e o * marcam a anotação, que acende a do cliente
   // a escolha é OBRIGATÓRIA — mas só onde a caixa de escolha existe
   // F990 · a atribuição escolhida e as outras providências, lidas antes de a trava zerar a escolha
@@ -341,7 +342,7 @@ async function novoAndamento(casoUnico){
   const atrNova = tfAtrMudou && !(D.atrDoCaso.get(casoId)||[]).length ? quemSel : null;
   const provs = painel ? provsLer() : [];
   // F1259 · os retornos abertos ANTES desta anotação; a recepção (anotação simples) não mexe neles
-  const passoRs = painel && !soAnotacao() ? retornoDaLinha(casoId) : [], passo = escPassoV;
+  const passoRs = painel && !modeloTf() && !soAnotacao() ? retornoDaLinha(casoId) : [], passo = escPassoV;
   if(provs.some(p=>!p.txt || !p.d)) return aviso("Cada providência precisa do texto e da data");
   if(document.getElementById("tf-box")){
     // F182 · chaves desligadas = sem tarefa; lembrete sem pessoa é para quem escreve
@@ -385,7 +386,7 @@ async function novoAndamento(casoUnico){
   if(prazoCk && prazoCk.checked && prazoData) await marcarTarefaComPrazo(casoId, prazoData);
   // F326 · o prazo fatal nasce com a tarefa de quem faz (natureza fatal) e a revisão: é ela que diz cumprido
   const pzQ = prazoCk && prazoCk.checked && prazoData && and && document.querySelector("#esc-pnl-pz .pzx-q.on");
-  if(pzQ){ try{ await criarTarefasDe(and.id, casoId, [pzQ.dataset.pzq], (document.getElementById("pz-rev")||{}).value||"", prazoData, "fatal"); }
+  if(pzQ){ try{ await criarTarefasDe(and.id, casoId, [pzQ.dataset.pzq], (document.getElementById("pz-rev")||{}).value||"", prazoData, "fatal", null, "", modeloTf() ? tmProvidencia(texto) : ""); }
     catch(e){ aviso("⚠ a tarefa do prazo não gravou: "+String(e.message||e).slice(0,80)); } }
   // data sem pessoa: quem escreveu "cobrar em 30 dias" quer ELE MESMO lembrar
   let tfCriouLembrete = false;   // F73: o detector do texto não duplica o tf-box
@@ -398,7 +399,7 @@ async function novoAndamento(casoUnico){
     // F160 · o revisor escolhido ao lado dos executores entra com papel próprio
     const revisor = pessoas.length ? ((document.getElementById("tf-rev")||{}).value||"") : "";
     const repetir = tfNatureza && tfData ? regraRepetir((document.getElementById("tf-rep")||{}).value, (document.getElementById("tf-rep-apos")||{}).checked) : null;
-    try{ await criarTarefasDe(and.id, casoId, pessoas, revisor, tfData, tfNatureza, repetir, "escrever"); }
+    try{ await criarTarefasDe(and.id, casoId, pessoas, revisor, tfData, tfNatureza, repetir, "escrever", modeloTf() ? tmProvidencia(texto) : ""); }
     catch(e){ aviso("⚠ a tarefa do lembrete não gravou: "+String(e.message||e).slice(0,80)); }
     // F990 · cada providência é resposta da anotação, com a tarefa dela; a linha do To Do é a da anotação principal
     for(const [i, p] of provs.entries()) try{

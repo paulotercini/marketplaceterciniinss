@@ -26,7 +26,7 @@ insert into r select 'a4 sem aviso antes, sem orientação', not exists (select 
 create function pg_temp.tarefa(x int, para text, por text, nat text, dia date, nome text default null) returns uuid language plpgsql as $$
 declare a uuid; t uuid; begin
   insert into andamentos (caso_id, autor_id, texto) values (pg_temp.i('caso'), pg_temp.i(por), 'Sigiloso ' || x) returning id into a;
-  insert into andamento_tarefas (andamento_id, caso_id, colaborador_id, atribuido_por, lembrar_em, natureza, titulo)
+  insert into andamento_tarefas (andamento_id, caso_id, colaborador_id, atribuido_por, lembrar_em, natureza, oque)
   values (a, pg_temp.i('caso'), pg_temp.i(para), pg_temp.i(por), dia, nat, nome) returning id into t; return t; end $$;
 -- quarta-feira 13/01/2027, 10h em São Paulo
 \set quarta '''2027-01-13 13:00:00+00'''
