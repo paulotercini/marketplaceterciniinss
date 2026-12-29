@@ -1036,12 +1036,15 @@ async function concluirRetornoDoCaso(casoId, txt, andId, repinta){
   const k = D.casoPorId.get(casoId); if(!k) return;
   repinta = repinta || (()=>{ if(painelPz) fecharPainelPrazo(); repintarFicha(); });
   const antes = {prazo:k.prazo||null, ronda:k.ronda||{}};
-  const muda = {prazo:null, ronda:{...(k.ronda||{}), despacho:{em:new Date().toISOString(), por:eu.id, prazo:null, concluido:true}}};
-  let undoNota = null;
-  try{ await patchCaso(k.id, muda); Object.assign(k, muda); undoNota = await notaNoCaso(k, "✔ " + (txt || "Concluído"), andId); }
-  catch(e){ aviso("⚠ Não gravou tudo: "+String(e.message||e).slice(0,80)); }
+  const seg = modeloTf() && emTransicaoTodo() && !!k.todo_task_id, eraT = k.todo_prazo||null; let undoNota = null, p = null;   // F1564 · havendo outra tarefa aberta, a data dela passa a ser a do caso
+  const anota = async () => { undoNota = await notaNoCaso(k, "✔ " + (txt || "Concluído"), andId); };
+  try{ if(seg){ p = await tmProxima(k); await anota(); } const muda = tmDespacho(k, p); await patchCaso(k.id, muda); Object.assign(k, muda, p ? {todo_prazo:p} : {}); if(!seg) await anota(); }
+  catch(e){
+    if(seg){ if(undoNota) await undoNota(); aviso("Não gravou: tente de novo"); repinta(); return; }
+    aviso("⚠ Não gravou tudo: "+String(e.message||e).slice(0,80)); }
+  if(p && _TQ.has(k.id)) await tqCarregar(k);
   plim(); repinta();
-  return avisoDesfazer("Concluído · sem data", async ()=>{ await patchCaso(k.id, antes).catch(()=>{}); Object.assign(k, antes);
+  return avisoDesfazer(p ? `Concluído · próxima data em ${fmtBarra(p)}` : "Concluído · sem data", async ()=>{ await patchCaso(k.id, antes).catch(()=>{}); Object.assign(k, antes, {todo_prazo:eraT});
     if(undoNota) await undoNota(); repinta(); if(_TQ.has(k.id)) tqCarregar(k); aviso("Conclusão desfeita", false); }, 30000);
 }
 async function extConcluir(x, andId){   // F1392 · andId: a anotação a que o ✔ responde
@@ -1421,7 +1424,7 @@ function pclPaOp(pa, mais, semFatal){
 }
 function pclAnotHtml(k, cli){
   const un = !k && _pcli.card, g = pclGrava() && !!(k || un), pa = k ? pclPa(k) : un ? (_pcli.pa = unPa(cli.id)) : null, tf = g && pa.modo==="tf";
-  return `<section class="pcl-cx pa-sec${tf ? " modo-tf" : ""}"><h3>Anotações${noModelo(`<button type="button" class="an-cnt" data-lt="conta" aria-expanded="false" aria-controls="an-tfs" hidden></button></h3><div class="an-tfs" id="an-tfs" hidden></div>`, `<span class="an-cnt" hidden></span></h3>`)}
+  return `<section class="pcl-cx pa-sec${tf ? " modo-tf" : ""}"><h3>Anotações${modeloTf() ? `<button type="button" class="an-cnt" data-lt="conta" aria-expanded="false" aria-controls="an-tfs" hidden></button></h3><div class="an-tfs" id="an-tfs" hidden></div>` : `<span class="an-cnt" hidden></span></h3>`}
     ${pclEscrever(k ? "Escrever no caso" : un ? "Escrever sobre o cliente" : "Escrever no atendimento", "Anotar", ` onfocus="this.closest('.pa-sec').classList.add('escrevendo')"`, "pcl-"+(k||cli).id)}
     ${g ? pclPaOp(pa, "", !k) : ""}
     <div class="pa-lista">${pclLista(cli)}</div></section>`;

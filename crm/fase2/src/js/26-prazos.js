@@ -257,7 +257,7 @@ const prazoEhRetorno = k => !!(k && k.prazo && (k.todo_prazo===k.prazo || listaD
 // para quem cuida do caso. Quem recebeu a tarefa sem cuidar do caso continua a vê-la
 const igualDoPrazo = (k, d) => !d ? "" : recorrerAte(k)===d ? "rec" : exigAberta(k) && k.exigencia_prazo===d ? "exig"
   : (PZ_SO_TODO ? [] : k.prazos_tribunal||[]).some(p=>p.fim===d && dataDoPrazo(p) && !atoFavoravelDoPrazo(k, p) && !respostaAoPrazo(k, p)) ? "trib" : "";
-const viradaIgual = (k, t) => emTransicaoTodo() || t.caminho!=="virada_todo" || t.natureza==="fatal" || !donosDoCaso(k).includes(t.colaborador_id) ? "" : igualDoPrazo(k, t.lembrar_em);
+const viradaIgual = (k, t) => (emTransicaoTodo() && !modeloTf()) || t.caminho!=="virada_todo" || t.natureza==="fatal" || !donosDoCaso(k).includes(t.colaborador_id) ? "" : igualDoPrazo(k, t.lembrar_em);
 // F1560 · depois da chave, a data do caso é a mais próxima entre a dele e as das tarefas abertas
 const dataDoCaso = k => emTransicaoTodo() ? k.prazo : [k.prazo, ...(D.tarefasPorCaso.get(k.id)||[]).map(t=>t.concluida_em ? "" : t.lembrar_em)].filter(Boolean).sort()[0] || null;
 const pedidoDecidido = k => !!(k.resultado || (k.decisao_em && (!k.der || k.decisao_em >= k.der)) || k.dib

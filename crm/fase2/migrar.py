@@ -1287,16 +1287,18 @@ def manter_dados_do_banco(mapa, banco, tabela="clientes", campos=("telefone", "d
                 linha[campo] = v
 
 
-def datas_mudadas_no_todo(mapa, banco):
+def datas_mudadas_no_todo(mapa, banco, novo=False):
     """(caso_id, data antiga, data nova) dos casos cujo "Concluir em" mudou no To Do desde a rodada anterior.
-    F1257 · data apagada no To Do entra com nova = None: para o Paulo, tirar a data é concluir o retorno."""
+    F1257 · data apagada no To Do entra com nova = None: para o Paulo, tirar a data é concluir o retorno.
+    F1564 · com o novo Anotar (novo), a data que o próprio CRM levou ao To Do não é mudança: cada tarefa guarda a sua."""
     por_id = {b["id"]: b for b in banco or []}
     out = []
     for k in mapa.get("casos") or []:
         if "todo_prazo" not in k:
             continue
-        velha, nova = (por_id.get(k.get("id")) or {}).get("todo_prazo"), k.get("todo_prazo")
-        if velha and velha != nova:
+        b = por_id.get(k.get("id")) or {}
+        velha, nova = b.get("todo_prazo"), k.get("todo_prazo")
+        if velha and velha != nova and not (novo and nova and nova == b.get("prazo")):
             out.append((k["id"], velha, nova))
     return out
 
@@ -2056,7 +2058,7 @@ def subir_rest(mapa):
                     "&or=(prazo.not.is.null,importante.is.true,todo_importante.not.is.null,beneficio.not.is.null)"
                     "&select=id,prazo,todo_prazo,importante,todo_importante,beneficio")
     manter_dados_do_banco(mapa, banco_casos, "casos", ("prazo", "importante", "beneficio"))
-    mapa["datas_mudadas_todo"] = datas_mudadas_no_todo(mapa, banco_casos)
+    mapa["datas_mudadas_todo"] = datas_mudadas_no_todo(mapa, banco_casos, str(_cfg_ler(url, chave, "anotar_novo")) == "1")
     sem_hora = sorted({e["caso_id"] for e in mapa.get("eventos") or [] if e["data_hora"][11:16] == "00:00"})
     banco_ev = []
     for i in range(0, len(sem_hora), 100):

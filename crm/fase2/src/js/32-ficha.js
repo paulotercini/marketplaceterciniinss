@@ -891,7 +891,7 @@ function semNovidadeMenu(casoId, ev){
 }
 // F1560 · a tarefa que a virada do To Do criou É a data do caso: o que mudava casos.prazo passa a mudar a data dela
 async function moverViradas(k, data, vale){
-  const ts = emTransicaoTodo() ? [] : (D.tarefasPorCaso.get(k.id)||[]).filter(t=>!t.concluida_em && t.caminho==="virada_todo" && t.natureza!=="fatal" && t.lembrar_em && vale(t));
+  const ts = emTransicaoTodo() && !modeloTf() ? [] : (D.tarefasPorCaso.get(k.id)||[]).filter(t=>!t.concluida_em && t.caminho==="virada_todo" && t.natureza!=="fatal" && t.lembrar_em && vale(t));
   const volta = []; let falha = "";
   for(const t of ts){ const de = t.lembrar_em, m = moverData({tc:t}, data);
     try{ await m.p; volta.push(m.undo); }catch(e){ t.lembrar_em = de; falha = msgErro(e); } }
@@ -1054,7 +1054,7 @@ async function aplicarDespacho(k, s, nota, lote){
   // F1560 · a data do To Do que virou tarefa anda com o Adiar, como andava em casos.prazo: não fica vencida ao lado da volta
   const viradas = await moverViradas(k, s.data, t=>t.lembrar_em<s.data);
   if(viradas.falha){ await viradas.undo(); return lote ? null : aviso("Não foi possível gravar agora. Tente de novo."); }
-  const muda = {prazo: !viradas.n ? s.data : prazoEhRetorno(k) ? null : k.prazo||null, ronda};   // F373 · a ⭐ fica (decisão do Paulo, 02.11.2026)
+  const muda = {prazo: !viradas.n || emTransicaoTodo() ? s.data : prazoEhRetorno(k) ? null : k.prazo||null, ronda};   // F373 · a ⭐ fica (decisão do Paulo, 02.11.2026)
   try{ await patchCaso(k.id, muda); }catch(e){ await viradas.undo(); return lote ? null : aviso("Não gravou — tente de novo"); }
   Object.assign(k, muda);
   const dias = (D.meudia||[]).filter(x=>x.caso_id===k.id && x.colaborador_id===eu.id);

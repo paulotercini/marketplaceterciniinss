@@ -2977,6 +2977,24 @@ As fichas do portal eram montadas à mão, a partir do To Do, que deixa de alime
 - Workflow manual `portal-cliente.yml`: desmarcado, apenas confere e conta; com `publicar`, grava e publica o site. O cliente da lista Escritório que ainda não tem ficha só a recebe com `escritorio`; a etapa do Escritório roda sempre, porque completa a ficha do caso que voltou a essa lista.
 - Workflow manual `portal-cliente.yml`: desmarcado, apenas confere e conta; com `publicar`, grava e publica o site.
 
+## F1564 · O novo Anotar liga antes do fim do To Do (29.12.2026) · v17.59
+
+Pedido do Paulo, 29.12.2026, 18h40: "Pelo menos é possível ligar a parte estrutural das anotações que definimos hoje?". O quadro do Anotar,
+o cartão da tarefa, as várias tarefas por caso, a contagem do painel e a ajuda (F1557, F1558 e F1559) passam a valer pela chave própria
+`config_app.anotar_novo = '1'`, com o To Do ainda em sincronia. Voltar ao modo anterior: `update config_app set valor = '0' where chave = 'anotar_novo'`.
+
+- `modeloTf()` liga pela chave nova ou pelo fim da transição. `noModelo()`, Atribuído a mim, Respostas novas, Adiar e os textos do fim do To Do
+  seguem `todo_transicao_ate` (04/01/2027).
+- O To Do guarda uma data por caso. A data dele que ainda não é tarefa do CRM aparece no cartão novo ("Tarefa do Microsoft To Do") e vira
+  tarefa, pela função `todo_vira_tarefa`, antes de outra entrar no caso ou mudar de data (`tmGuardaTodo`, `tmDoTodo`).
+- Ao concluir ou remarcar a tarefa que dava a data ao caso, `casos.prazo` acompanha a próxima tarefa aberta (`tmProxima`, `tmSegueTodo`).
+- O gatilho `caso_cumprimento_pelo_todo`, com a chave ligada, conclui apenas a tarefa que passou.
+- Também passam a levar a tarefa que veio do To Do, ainda na transição: passar o caso a outra pessoa, Concluir por hoje, Nada de novo, Reabrir,
+  Dar seguimento com prazo fatal e a rodada nova da tarefa que se repete. Reagendar em lote e as telas antigas seguem a regra de antes (F1222).
+- Ponte (`migrar.py`, `datas_mudadas_no_todo`): com a chave ligada, a data que o próprio CRM levou ao To Do não conclui nem move outras tarefas.
+- Limite até 03/01: o To Do, o Meu Dia e o Planejado apresentam uma data por caso, a mais próxima; as demais ficam na ficha e no painel.
+- Testes: `f1564.js` (tela, com e sem a chave), `colab_f1564_anotar_novo.sql` (banco) e `test_datas_mudadas_no_todo` (ponte).
+
 ## F1563 · Lista de espera exige o nome completo (29.12.2026) · v17.58
 
 Pessoa incluída na lista apenas com o primeiro nome aceitou a vaga e não foi agendada: a agenda (Code.gs, `agendar_`) recusa

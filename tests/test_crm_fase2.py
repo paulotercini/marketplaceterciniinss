@@ -1825,6 +1825,12 @@ def test_datas_mudadas_no_todo():
     assert migrar.datas_mudadas_no_todo(mapa, banco) == [("a", "2026-12-10", "2026-12-15"), ("c", "2026-12-10", None)]
     # caso sem a chave todo_prazo (leitura parcial) não conta como data apagada
     assert migrar.datas_mudadas_no_todo({"casos": [{"id": "a"}]}, banco) == []
+    # F1564 · a data que o CRM levou ao To Do não é mudança, apenas com o novo Anotar
+    levou = [{"id": "a", "todo_prazo": "2026-12-10", "prazo": "2026-12-15"}]
+    assert migrar.datas_mudadas_no_todo(mapa, levou, True) == []
+    assert migrar.datas_mudadas_no_todo(mapa, levou) == [("a", "2026-12-10", "2026-12-15")]
+    apagou = [{"id": "c", "todo_prazo": "2026-12-10", "prazo": None}]
+    assert migrar.datas_mudadas_no_todo(mapa, apagou, True) == [("c", "2026-12-10", None)]
 
 
 def test_sem_data_no_todo():
