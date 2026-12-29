@@ -366,7 +366,7 @@ def gerar_relatorio(analise: dict, data: datetime.date, data_alvo: datetime.date
 # ---------------------------------------------------------------------------
 
 def tarefa_crm(analise: dict, data: datetime.date, admin: str):
-    """F1560 · a mesma tarefa em Minhas Tarefas do administrador; o id sai da data, e a segunda rodada do dia regrava a mesma linha."""
+    """F1560 · a mesma tarefa em Minhas Tarefas do administrador; o id sai da data, e a segunda rodada do dia não repete nem desfaz o que a equipe mudou."""
     titulo, body, relevante = montar_tarefa(analise, data)
     return {"id": str(uuid.uuid5(uuid.NAMESPACE_URL, f"dou-{data}")), "titulo": titulo, "lista": "DOU", "particular_de": admin,
             "prazo": data.isoformat() if relevante else None, "anotacoes_todo": [{"data": data.isoformat(), "inicial": None, "texto": body}]}
@@ -415,7 +415,7 @@ def main():
     from crm.fase2 import todo_em_uso as tu
     if not tu.vale_hoje():
         admin = tu.rest("colaboradores?select=id&papel=eq.admin&ativo=is.true&limit=1")[0]["id"]
-        tu.rest("tarefas?on_conflict=id", tarefa_crm(analise, data, admin), {"Prefer": "resolution=merge-duplicates,return=minimal"})
+        tu.rest("tarefas?on_conflict=id", tarefa_crm(analise, data, admin), {"Prefer": "resolution=ignore-duplicates,return=minimal"})
         print("Tarefa criada em Minhas Tarefas, no CRM.")
         return salvar_relatorio(analise, data, data_alvo)
 

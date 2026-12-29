@@ -5,9 +5,11 @@
 -- Desfazer (sem apagar nada): adiar a chave, repetir os dois cron.schedule do schema_disparo.sql e o desta migração, e rodar, nesta ordem
 -- (volta a data atual da tarefa, se ela mudou depois da virada; o que a equipe já concluiu ou encerrou não volta):
 --   update casos k set prazo = x.dia from todo_virada_copia c cross join lateral (select min(t.lembrar_em) dia from andamento_tarefas t where t.caso_id = c.caso_id
---     and t.concluida_em is null and case when c.situacao = 'coberto' then t.lembrar_em = coalesce(c.prazo, c.todo_prazo) else t.id = any(c.tarefas) end) x
+--     and t.concluida_em is null and t.id = any(c.tarefas || c.cobertas)) x
 --     where c.caso_id = k.id and c.situacao in ('convertido', 'coberto') and x.dia is not null and k.prazo is null and k.fase <> 'encerrado';
+--   update todo_virada_copia set desfeito_em = now() where desfeito_em is null;
 --   update andamento_tarefas t set concluida_em = now() from todo_virada_copia c where t.id = any(c.tarefas) and t.concluida_em is null;
+-- Com a chave vencida de novo, a virada refaz os casos desfeitos e reabre as mesmas tarefas.
 create table if not exists public.todo_virada_copia (
   caso_id      uuid primary key,
   situacao     text not null check (situacao in ('convertido', 'coberto', 'fatal')),
@@ -16,6 +18,8 @@ create table if not exists public.todo_virada_copia (
   todo_task_id text,
   pessoas      uuid[] not null default '{}',
   tarefas      uuid[] not null default '{}',
+  cobertas     uuid[] not null default '{}',   -- as que já existiam na data
+  desfeito_em  timestamptz,
   em           timestamptz not null default now()
 );
 alter table public.todo_virada_copia enable row level security;
@@ -30,14 +34,14 @@ language plpgsql security definer set search_path to 'public' as $$
 declare
   v_hoje date := (now() at time zone 'America/Sao_Paulo')::date;
   r record; v_quem uuid[]; v_lista text; v_dono uuid; v_admin uuid; v_fatal boolean; v_data date; v_sit text;
-  v_and uuid; v_raiz uuid; v_pai uuid; v_ids uuid[]; v_id uuid; q uuid; n int := 0; v_total int := 0;
+  v_and uuid; v_raiz uuid; v_pai uuid; v_ids uuid[]; v_cob uuid[]; v_desf timestamptz; v_id uuid; q uuid; n int := 0; v_total int := 0;
 begin
   if v_hoje <= todo_transicao_ate() then return jsonb_build_object('antes_da_chave', true); end if;
   select id into v_admin from colaboradores where papel = 'admin' and ativo order by nome limit 1;
 
   for r in select k.* from casos k
            where k.fase <> 'encerrado' and k.excluido is null and (k.prazo is not null or k.todo_prazo is not null)
-             and not exists (select 1 from todo_virada_copia c where c.caso_id = k.id)
+             and not exists (select 1 from todo_virada_copia c where c.caso_id = k.id and c.desfeito_em is null)
            order by k.id for update loop
     v_lista := coalesce(r.mover_para, r.origem_lista, '');
     v_dono := null;
@@ -47,8 +51,12 @@ begin
     -- concluído no CRM, com a data do To Do ainda por sair
     continue when r.prazo is null and coalesce(r.ronda->'despacho'->>'concluido', '') = 'true';
 
+    select c.desfeito_em into v_desf from todo_virada_copia c where c.caso_id = r.id;
+
+    -- a data que nasceu no CRM, na lista dos prazos, a tela já trata como fatal (prazoEhRetorno); a volta à fila, não
     v_fatal := r.prazo is not null and (
-      exists (select 1 from andamento_tarefas t where t.caso_id = r.id and t.natureza = 'fatal' and t.concluida_em is null and t.lembrar_em = r.prazo)
+      (v_lista = '🗓 Tarefas com Prazo' and r.prazo is distinct from r.todo_prazo and coalesce(r.ronda->'despacho'->>'prazo', '') <> r.prazo::text)
+      or exists (select 1 from andamento_tarefas t where t.caso_id = r.id and t.natureza = 'fatal' and t.concluida_em is null and t.lembrar_em = r.prazo)
       or exists (select 1 from andamentos a where a.caso_id = r.id and a.excluir is not true and position('[PRAZO ' || to_char(r.prazo, 'DD.MM.YYYY') || ']' in a.texto) > 0));
     if v_fatal then
       v_data := nullif(r.todo_prazo, r.prazo); v_sit := 'fatal';   -- o fatal fica onde está; a outra data, a do To Do, vira tarefa
@@ -62,7 +70,8 @@ begin
 
     v_ids := '{}';
     -- a tarefa aberta na mesma data já é a do To Do; a de outra data é outra tarefa, e a do To Do não se perde
-    if v_data is not null and exists (select 1 from andamento_tarefas t where t.caso_id = r.id and t.concluida_em is null and t.lembrar_em = v_data) then
+    select coalesce(array_agg(t.id), '{}') into v_cob from andamento_tarefas t where t.caso_id = r.id and t.concluida_em is null and t.lembrar_em = v_data;
+    if v_cob <> '{}' then
       if v_sit = 'convertido' then v_sit := 'coberto'; end if;
     elsif v_data is not null then
       select a.id into v_and from andamentos a left join colaboradores c on c.id = a.autor_id
@@ -78,21 +87,27 @@ begin
         exit when v_pai is null; v_raiz := v_pai;
       end loop;
       -- uma linha por pessoa em cada anotação (andamento_tarefas_andamento_id_colaborador_id_key)
-      if exists (select 1 from andamento_tarefas t where t.andamento_id = v_raiz and t.colaborador_id = any(v_quem)) then v_raiz := v_and; end if;
-      if exists (select 1 from andamento_tarefas t where t.andamento_id = v_raiz and t.colaborador_id = any(v_quem)) then v_raiz := null; end if;
+      foreach v_pai in array array[v_and, null] loop   -- a linha da própria pessoa, de uma virada desfeita, é a que vai reabrir
+        exit when not exists (select 1 from andamento_tarefas t where t.andamento_id = v_raiz and t.colaborador_id = any(v_quem) and t.id <> md5('virada-todo:' || r.id || ':' || t.colaborador_id)::uuid);
+        v_raiz := v_pai;
+      end loop;
       -- shortcut: sem anotação, cada pessoa ganha o próprio cartão; em 29/12 havia um caso assim, com uma pessoa
       foreach q in array v_quem loop
         v_id := md5('virada-todo:' || r.id || ':' || q)::uuid;
-        insert into andamento_tarefas (id, andamento_id, caso_id, colaborador_id, lembrar_em, natureza, oque, caminho, todo_lembrar)
+        insert into andamento_tarefas as t (id, andamento_id, caso_id, colaborador_id, lembrar_em, natureza, oque, caminho, todo_lembrar)
           values (v_id, v_raiz, r.id, q, v_data, 'compromisso', case when v_raiz is null then 'Verificar o caso' end, 'virada_todo', v_data)
-          on conflict (id) do nothing;
+          on conflict (id) do update set andamento_id = excluded.andamento_id, colaborador_id = excluded.colaborador_id, lembrar_em = excluded.lembrar_em, oque = excluded.oque,
+            todo_lembrar = excluded.todo_lembrar, concluida_em = null
+            where t.concluida_em >= v_desf or t.lembrar_em <> excluded.lembrar_em;   -- a que a equipe concluiu nessa data não volta
         v_ids := v_ids || v_id;
       end loop;
       n := n + 1;
     end if;
 
-    insert into todo_virada_copia (caso_id, situacao, prazo, todo_prazo, todo_task_id, pessoas, tarefas)
-      values (r.id, v_sit, r.prazo, r.todo_prazo, r.todo_task_id, v_quem, v_ids);
+    insert into todo_virada_copia (caso_id, situacao, prazo, todo_prazo, todo_task_id, pessoas, tarefas, cobertas)
+      values (r.id, v_sit, r.prazo, r.todo_prazo, r.todo_task_id, v_quem, v_ids, v_cob)
+      on conflict (caso_id) do update set situacao = excluded.situacao, prazo = excluded.prazo, todo_prazo = excluded.todo_prazo, todo_task_id = excluded.todo_task_id,
+        pessoas = excluded.pessoas, tarefas = excluded.tarefas, cobertas = excluded.cobertas, em = now(), desfeito_em = null;
     if v_sit in ('convertido', 'coberto') and r.prazo is not null then update casos set prazo = null where id = r.id; end if;
     v_total := v_total + 1;
   end loop;

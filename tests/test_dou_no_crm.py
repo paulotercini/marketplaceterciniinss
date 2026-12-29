@@ -21,10 +21,11 @@ def test_rotina_no_crm_nao_toca_o_todo(monkeypatch, tmp_path):
     chamadas = []
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(tu, "vale_hoje", lambda: False)
-    monkeypatch.setattr(tu, "rest", lambda c, corpo=None, cab=None: chamadas.append((c, corpo)) or [{"id": "adm"}])
+    monkeypatch.setattr(tu, "rest", lambda c, corpo=None, cab=None: chamadas.append((c, corpo, cab)) or [{"id": "adm"}])
     monkeypatch.setattr(dou, "buscar_edicao", lambda d: "")
     monkeypatch.setattr(dou, "verificar_disponibilidade", lambda h, d: True)
     monkeypatch.setattr(dou, "buscar_secoes", lambda d: [])
     monkeypatch.setattr(dou.gc, "list_lists", lambda: (_ for _ in ()).throw(AssertionError("chamou o To Do")))
     dou.main()
     assert chamadas[1][0].startswith("tarefas?") and chamadas[1][1]["particular_de"] == "adm" and list(tmp_path.glob("relatorio_dou_*"))
+    assert "ignore-duplicates" in chamadas[1][2]["Prefer"]   # a segunda rodada não desfaz a data nem a pessoa que a equipe mudou

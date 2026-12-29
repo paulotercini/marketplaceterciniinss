@@ -298,7 +298,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
 
   server.registerTool("agenda", {
     title: "Agenda e prazos",
-    description: "O que tem data num período: tarefas abertas (de quem e o que fazer, com o tarefa_id para concluir ou reagendar), prazos fatais anotados no CRM, as datas do Microsoft To Do (retorno à fila, nunca prazo fatal) e os atendimentos do Google Agenda (inclusive os lançados direto lá), perícias, audiências e julgamentos agendados. Por padrão, as tarefas de quem pergunta, de hoje a 7 dias, incluindo as vencidas. Traz até 200 tarefas, das mais antigas para as mais novas: para as vencidas recentes, use desde.",
+    description: "O que tem data num período: tarefas abertas (de quem e o que fazer, com o tarefa_id para concluir ou reagendar), prazos fatais anotados no CRM, as datas do Microsoft To Do (retorno à fila, nunca prazo fatal) e os atendimentos do Google Agenda (inclusive os lançados direto lá), perícias, audiências e julgamentos agendados. Por padrão, as tarefas de quem pergunta, de hoje a 7 dias, incluindo as vencidas. Vai das mais antigas para as mais novas; se a resposta avisar que foi cortada, use desde ou menos dias.",
     inputSchema: z.object({
       dias: z.number().int().min(0).max(90).default(7).describe("quantos dias à frente"),
       quem: z.string().default("eu").describe("'eu', 'todos' ou o nome ou a inicial de um colaborador"),
@@ -331,7 +331,8 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
       const ch = `${t.andamento_id || `${t.caso_id}|${t.oque}`}|${t.lembrar_em}|${tipo}`;   // F1560 · sem anotação, a tarefa é a do caso com o mesmo nome
       const ja = juntas.get(ch);
       if (ja) { ja.quem += `, ${quem}`; (ja.tarefa_ids ||= [ja.tarefa_id]).push(t.id); continue; }
-      const it: any = { data: t.lembrar_em, hora: t.lembrar_hora ? String(t.lembrar_hora).slice(0, 5) : undefined, tipo,   // F1260 cliente: clientes.get(k?.cliente_id) || "", caso: k?.titulo || "", quem,
+      const it: any = { data: t.lembrar_em, hora: t.lembrar_hora ? String(t.lembrar_hora).slice(0, 5) : undefined, tipo,   // F1260
+        cliente: clientes.get(k?.cliente_id) || "", caso: k?.titulo || "", quem,
         o_que: oQue(t).slice(0, 240), caso_id: t.caso_id, tarefa_id: t.id };
       juntas.set(ch, it); itens.push(it);
     }
@@ -672,12 +673,12 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     inputSchema: z.object({ caso_id: ID }),
     annotations: leitura,
   }, async ({ caso_id }) => {
-    const tfs = await db(`andamento_tarefas?select=id,andamento_id,colaborador_id,lembrar_em,lembrar_hora,natureza,papel&caso_id=eq.${caso_id}&concluida_em=is.null&order=lembrar_em`);
+    const tfs = await db(`andamento_tarefas?select=id,andamento_id,colaborador_id,lembrar_em,lembrar_hora,natureza,papel,oque&caso_id=eq.${caso_id}&concluida_em=is.null&order=lembrar_em`);
     if (!tfs.length) return texto("Nenhuma tarefa aberta neste caso.");
-    const textos = new Map((await db(`andamentos?select=id,texto&id=in.${lista(tfs.map((t: any) => t.andamento_id))}`)).map((a: any) => [a.id, a.texto]));
+    const nomeDe = await textosDe(tfs);
     const out = [];
     for (const t of tfs) out.push({ tarefa_id: t.id, quem: await nomeCol(t.colaborador_id), papel: t.papel, natureza: t.natureza,
-      data: br(t.lembrar_em), hora: t.lembrar_hora ? String(t.lembrar_hora).slice(0, 5) : undefined, vencida: t.lembrar_em < hojeSP() || undefined, o_que: String(textos.get(t.andamento_id) || "").slice(0, 300) });
+      data: br(t.lembrar_em), hora: t.lembrar_hora ? String(t.lembrar_hora).slice(0, 5) : undefined, vencida: t.lembrar_em < hojeSP() || undefined, o_que: nomeDe(t).slice(0, 300) });
     return texto(out);
   });
 
@@ -706,7 +707,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
       if (!ps.includes(prot)) { await db(`casos?id=eq.${t.caso_id}`, { protocolos: [...ps, prot] }, "PATCH"); extra = ` O protocolo ${prot} entrou na ficha.`; }
     }
     // o vínculo com o prazo fatal (F64) mexe na lista do To Do: fica no CRM
-    const [orig] = await db(`andamentos?select=texto&id=eq.${t.andamento_id}`);
+    const [orig] = t.andamento_id ? await db(`andamentos?select=texto&id=eq.${t.andamento_id}`) : [];
     const [cp] = await db(`casos?select=prazo&id=eq.${t.caso_id}`);
     if (cp?.prazo && String(orig?.texto || "").includes(`[PRAZO ${br(cp.prazo).replace(/\//g, ".")}]`))
       extra += ` O prazo fatal de ${br(cp.prazo)} continua no caso; dê a baixa dele pelo CRM.`;

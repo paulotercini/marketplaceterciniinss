@@ -61,8 +61,9 @@ const c6 = cli("Cliente Teste Seis"), k6 = caso(c6, { fase: "judicial", origem_l
 const extra = (n, d, kO, tO) => { const c = cli("Cliente Teste " + n), k = caso(c, kO); T.atribuicoes.push({ id: id("a"), caso_id: k.id, colaborador_id: PAULO });
   const a = and(k, -2, "Tarefa " + n), t = LIG && d != null && tarefa(a, PAULO, iso(d), { caminho: "virada_todo", ...tO }); return { c, k, t }; };
 const x7 = extra("Sete", 4, { exigencia_em: iso(-3), exigencia_prazo: iso(4) }), x8 = extra("Oito", 6, { fase: "outro", origem_lista: "Mercado" }),
-  x9 = extra("Nove", -1, {}), x10 = extra("Dez", 0, {}), x11 = extra("Onze", null, { fase: "judicial", origem_lista: "🗓 Tarefas com Prazo", todo_prazo: iso(30), prazo: iso(2), ronda: { despacho: { em: ts(0), por: PAULO, prazo: iso(2) } } });
+  x9 = extra("Nove", -1, {}), x10 = extra("Dez", 0, {}), x12 = extra("Doze", 0, {}), x11 = extra("Onze", null, { fase: "judicial", origem_lista: "🗓 Tarefas com Prazo", todo_prazo: iso(30), prazo: iso(2), ronda: { despacho: { em: ts(0), por: PAULO, prazo: iso(2) } } });
 
+if (LIG) tarefa({ id: x12.t.andamento_id, caso_id: x12.k.id, criado_em: ts(-2) }, AMANDA, iso(20));
 const ok = [], conf = (nome, v, x) => { ok.push(!!v); console.log((v ? "PASSOU  " : "FALHOU  ") + nome + (v || !x ? "" : ` [${x}]`)); };
 const FOTOS = process.env.FOTOS;
 (async () => {
@@ -120,6 +121,13 @@ const FOTOS = process.env.FOTOS;
     await p.evaluate(([k, d]) => aplicarDespacho(D.casoPorId.get(k), { data: d }, ""), [x10.k.id, iso(9)]); const dez = () => [T.andamento_tarefas.find(t => t.id === x10.t.id).lembrar_em, T.casos.find(k => k.id === x10.k.id).prazo];
     conf("Adiar leva a tarefa convertida, sem segunda data", dez()[0] === iso(9) && !dez()[1], JSON.stringify(dez()));
     await p.locator("button:visible", { hasText: /^Desfazer$/ }).last().click(); await p.waitForTimeout(700); conf("e o Desfazer a devolve ao dia", dez()[0] === iso(0) && !dez()[1], JSON.stringify(dez()));
+    const pas = (k, d) => p.evaluate(([k, d, para]) => aplicarDespacho(D.casoPorId.get(k), { data: d, para }, ""), [k, d, AMANDA]), quem = k => T.andamento_tarefas.filter(t => t.caso_id === k && !t.concluida_em).map(t => [t.colaborador_id === AMANDA ? "A" : "P", t.lembrar_em, t.oque || ""].join(" ")).sort();
+    const vis = k => p.evaluate(([k, a]) => itensAgendaTodos().filter(i => i.k && i.k.id === k && (i.donos || (i.tc ? [i.tc.colaborador_id] : [])).includes(a)).length, [k, AMANDA]);
+    const desf = async () => { await p.locator("button:visible", { hasText: /^Desfazer$/ }).last().click(); await p.waitForTimeout(700); };
+    await pas(x10.k.id, iso(9)); conf("Adiar com Passar a leva a tarefa à pessoa nova", quem(x10.k.id).join() === `A ${iso(9)} ` && await vis(x10.k.id) === 1, JSON.stringify([quem(x10.k.id), await vis(x10.k.id)]));
+    await desf(); conf("e o Desfazer a devolve a quem passou", quem(x10.k.id).join() === `P ${iso(0)} `, quem(x10.k.id).join());
+    await pas(x12.k.id, iso(9)); conf("quem já tinha outra tarefa na anotação recebe a dela com nome", quem(x12.k.id).join() === `A ${iso(9)} Verificar o caso,A ${iso(20)} `, quem(x12.k.id).join());
+    await desf(); conf("e o Desfazer repõe a anotação", quem(x12.k.id).join() === `A ${iso(20)} ,P ${iso(0)} ` && !!T.andamento_tarefas.find(t => t.id === x12.t.id).andamento_id, quem(x12.k.id).join());
     await p.evaluate(([c, k]) => { moverPreCaso(c, k, "futuro", {}); }, [c4.id, k4.id]); await p.locator('[data-pcm="data"]').fill(iso(300)); await p.getByRole("button", { name: "Futura", exact: true }).last().click();
     await p.waitForFunction(() => /Pré-caso em Futuro/.test(document.body.innerText)); await p.waitForTimeout(400);
     const nv = T.lembretes.filter(l => l.cliente_id === c4.id), pc = T.casos.find(k => k.id === k4.id);
