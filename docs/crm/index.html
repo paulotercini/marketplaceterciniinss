@@ -63303,7 +63303,7 @@ Escritório Paulo Roberto Tercini Filho`},
   guia: {rot:"Guia do Cliente", titulo:"GUIA DO CLIENTE", texto:
 `Cliente: <NOMESEGURADO>.<GUIA_CASO>
 
-Seja bem-vindo(a). Este guia mostra o caminho do seu processo, quem decide em cada fase, o que nós fazemos por você, quanto tempo costuma levar e quanto custa. Guarde-o para consultar sempre que tiver dúvida.
+Seja bem-vindo(a). Este guia mostra o caminho do seu processo, quem decide em cada fase, o que nós fazemos por você, quanto tempo costuma levar e quanto custa. Leia com calma e, se quiser, com a sua família. Guarde-o para consultar sempre que tiver dúvida.
 
 ¤B Cuidado com o golpe do falso advogado | Criminosos usam a foto do escritório ou dos nossos advogados, enviam cópias verdadeiras do processo e exigem um Pix com urgência, para "liberar" dinheiro ou para uma audiência. | O nosso único WhatsApp é o (16) 98140-9271, e o telefone fixo é o (16) 3242-2908. Ninguém precisa pagar para liberar dinheiro do INSS ou da Justiça. | Recebeu contato de outro número em nosso nome? Não pague, não envie documentos e avise-nos.
 
@@ -63323,7 +63323,11 @@ QUEM É QUEM NESSE CAMINHO
 
 <GUIA_ORGAOS>
 
-VOCÊ NÃO ESTÁ SOZINHO
+COMO ACOMPANHAR O ANDAMENTO
+
+<GUIA_ANDAMENTO>
+
+QUANDO NÓS PROCURAMOS VOCÊ
 
 <GUIA_ACOMPANHA>
 
@@ -63335,6 +63339,8 @@ VOU TER AUDIÊNCIA?
 
 <GUIA_AUDIENCIA>
 
+<GUIA_DINHEIRO>
+
 QUANTO CUSTA O NOSSO TRABALHO
 
 <GUIA_HONORARIOS>
@@ -63343,6 +63349,7 @@ COMO FALAR CONOSCO
 
 - WhatsApp (16) 98140-9271: respondemos em até 1 dia útil. Mensagem enviada à noite, no fim de semana ou em feriado conta a partir do dia útil seguinte.
 - A primeira resposta pode vir da nossa assistente virtual, que encaminha a sua dúvida à equipe. Ela não dá parecer jurídico.
+- Você pode perguntar pelo andamento sempre que quiser. Toda dúvida merece resposta.
 - Assunto urgente, como perícia ou audiência próxima: ligue para (16) 3242-2908.
 - Conversa com o advogado: com horário agendado, no escritório ou por vídeo.
 - Horário: de segunda a sexta-feira, das 7h às 17h.
@@ -63355,14 +63362,18 @@ QUEM CUIDA DO SEU CASO
 - Dra. Amanda Cristiane Carneiro Garcez, OAB/SP 511.528.
 - Recepção: Ingrid e Meissa, que recebem documentos, agendam atendimentos e levam as suas dúvidas ao advogado.
 
-O QUE DEPENDE DE VOCÊ
+CHAME SEM ESPERAR
 
-- Avise-nos se mudar de telefone ou de endereço.
-- Avise-nos de toda carta, SMS, ligação ou mensagem do INSS.
-- Não faça pedidos no Meu INSS sem falar antes com o escritório.
-- Não deixe de pagar o INSS sem nos consultar.
-- Não falte à perícia nem à audiência. A falta pode encerrar o processo. Se tiver um impedimento, avise-nos antes.
-- Continue o tratamento médico e envie-nos os laudos, exames e receitas novos.
+- Você mudou de telefone ou de endereço.
+- Chegou carta, SMS, ligação ou mensagem do INSS ou da Justiça.
+- Você recebeu aviso de perícia ou de audiência, ou não poderá comparecer.
+- A sua saúde piorou, ou você tem laudo, exame ou receita nova.
+- Você começou a trabalhar, saiu do emprego ou deixou de pagar o INSS.
+- Alguém pediu dinheiro, senha ou assinatura em nome do escritório, do INSS ou da Justiça. Não pague, não assine e fale conosco.
+
+O COMBINADO ENTRE NÓS
+
+<GUIA_COMBINADO>
 
 PALAVRAS QUE VOCÊ VAI OUVIR
 
@@ -63570,12 +63581,45 @@ function guiaOrgaos({p, trabalho, via}){
       : "¤E just | Justiça Federal | Juiz: ouve as partes e dá a sentença | Turma Recursal ou Tribunal Regional Federal: julga o recurso | Tribunais de Brasília: apenas questões de lei, em poucos casos");
   return e.join("\n");
 }
-const guiaAcompanha = ({p, via}) => `${via==="so_inss" || p==="servico" ? "O escritório acompanha o seu pedido até a decisão." : via==="crps" ? "O escritório acompanha o seu recurso até a decisão final do Conselho." : "O escritório acompanha o seu processo até a decisão final e o pagamento."} Você tem advogados que conhecem o seu caso e respondem por ele.
-- Consultamos o andamento nos sistemas ${via==="so_inss" || p==="servico" ? "do INSS" : via==="crps" ? "do INSS e do Conselho" : via==="judicial" ? "da Justiça" : "do INSS, do Conselho e da Justiça"} e controlamos os prazos.
-- Avisamos você de cada decisão, perícia, audiência ou documento que faltar.
-- Explicamos toda decisão com palavras simples e dizemos qual é o próximo passo.
-- Se o pedido for negado, analisamos o motivo e dizemos, com franqueza, se vale a pena continuar.
-- Haverá meses sem novidade. Isso é comum e não quer dizer que o processo foi esquecido. Se quiser saber como ele está, pergunte.`;
+const guiaSoInss = ({p, via}) => via==="so_inss" || p==="servico";
+function guiaAndamento(g){
+  const {trabalho, via} = g, so = guiaSoInss(g), just = !so && via!=="crps", inss = via!=="judicial" || so;
+  return [`Você não precisa vigiar o processo, porque essa tarefa é nossa. Consultamos o andamento nos sistemas ${so ? "do INSS" : via==="crps" ? "do INSS e do Conselho" : via==="judicial" ? "da Justiça" : "do INSS, do Conselho e da Justiça"} e controlamos os prazos. Se quiser ver por conta própria, também pode.`,
+    inss && `¤P Onde vejo o ${via==="crps" && !so ? "recurso" : "pedido ao INSS"}? | No aplicativo ou no site Meu INSS, em "Consultar Pedidos", com o seu CPF e a sua senha gov.br. Use apenas para consultar. Não faça pedido novo nem responda a exigência sem falar conosco, e não passe a senha a ninguém fora do escritório.`,
+    just && `¤P Onde vejo o processo na Justiça? | No site do tribunal, ${trabalho ? "tjsp.jus.br, em Consulta de Processos" : "trf3.jus.br, em Consulta Processual"}, com o número do processo, que nós lhe passamos.`,
+    just ? '¤P Aparecem muitas movimentações. Todas são importantes? | Quase todas são rotina do cartório e não mudam nada. "Conclusos", por exemplo, quer dizer apenas que o processo está com o juiz para decidir.'
+      : '¤P O pedido continua "em análise". É problema? | Não. Quer dizer apenas que ainda não foi decidido. Se aparecer "exigência", falta algum documento, e nós cuidamos da resposta com você.',
+    `¤P Vi a decisão antes de o escritório me avisar. Por quê? | O sistema mostra o resultado na hora${just ? ", às vezes antes da publicação oficial, que é a que abre o prazo" : ""}. Nós lemos a decisão inteira antes de explicá-la a você.${just ? "" : " Se o pedido foi negado, avise-nos mesmo assim, porque há prazo para recorrer."}`,
+    just && "¤P Posso usar aplicativos de aviso, como o Jusbrasil? | Pode. Não é preciso nos enviar cada aviso, porque já acompanhamos o processo. Se algum deles preocupar você, pergunte."].filter(Boolean).join("\n");
+}
+function guiaAcompanha(g){
+  const so = guiaSoInss(g), crps = g.via==="crps" && !so, just = !so && !crps;
+  return `Você tem advogados que conhecem o seu caso e respondem por ele até ${so ? "a decisão" : crps ? "a decisão final do Conselho" : "a decisão final e o pagamento"}. Nós procuramos você quando:
+- faltar documento ou informação;
+- for marcada perícia ou audiência, para preparar você antes;
+- ${so ? "o INSS decidir" : crps ? "a Junta ou a Câmara julgar o recurso" : "sair decisão, sentença ou julgamento de recurso"}. Explicamos tudo com palavras simples e dizemos qual é o próximo passo;${just ? `
+- o INSS propuser acordo. Nenhum acordo é fechado sem a sua autorização;
+- o dinheiro for depositado.` : `
+- o benefício ou o pedido for liberado.`}
+
+Se o resultado for negativo, analisamos o motivo e dizemos, com franqueza, se vale a pena continuar. Haverá meses sem novidade. Isso é comum e não quer dizer que o seu processo foi esquecido.`;
+}
+function guiaDinheiro(g){
+  if(g.p==="servico") return "";
+  const so = guiaSoInss(g), crps = g.via==="crps", just = !so && !crps, viz = "¤P Por que o meu vizinho recebeu antes? | Cada caso tem provas, juiz ou servidor e recursos diferentes. O tempo de outra pessoa não serve de medida para o seu.";
+  return "QUANDO O DINHEIRO CHEGA\n\n" + (just ? [
+    g.via==="inss" && "¤P E se o próprio INSS aceitar o pedido? | O INSS passa a pagar o benefício todo mês, no banco que ele indicar, e deposita os atrasados, em geral na mesma conta.",
+    "¤P Ganhei na sentença. Já recebo? | Em regra, ainda não. O INSS pode recorrer, e os atrasados são pagos depois que não couber mais recurso e que o cálculo for aprovado. O benefício mensal pode começar antes, se o juiz determinar.",
+    `¤P Como recebo os atrasados? | Por RPV ou precatório, conforme o valor. O dinheiro é depositado em banco oficial, no seu nome, e nós avisamos você e explicamos como sacar. Ninguém cobra taxa para liberar o depósito.`, viz]
+    : [`¤P ${crps ? "Ganhei o recurso" : "O pedido foi aceito"}. Quando recebo? | ${crps ? "Quando o INSS cumprir a decisão do Conselho. Antes disso, ele ainda pode recorrer. Nós cobramos o cumprimento." : "O INSS informa a data e o banco do primeiro pagamento, e nós repassamos a você."}`,
+      "¤P Como recebo os atrasados? | O próprio INSS deposita, em geral na mesma conta do benefício. Ninguém cobra taxa para liberar o depósito.", viz]).filter(Boolean).join("\n");
+}
+const guiaCombinado = g => `|#Nós | Você
+| Estudamos o caso e defendemos o seu direito nas fases contratadas. | Conta a verdade, inclusive o que parece ruim para o caso, e entrega os documentos que solicitarmos.
+| Controlamos os prazos e avisamos você das decisões. | Mantém o telefone e o endereço atualizados e responde às nossas mensagens.
+| Preparamos você antes da perícia e da audiência, quando houver. | Comparece à perícia e à audiência ou avisa antes. A falta pode encerrar o processo.
+| Respondemos em até 1 dia útil, com palavras simples. | Não faz pedido no Meu INSS nem deixa de pagar o INSS sem nos consultar.
+| Dizemos a verdade sobre as suas chances, mesmo quando ela não agrada. | ${["incapacidade","acidente","pcd","bpc"].includes(g.p) ? "Continua o tratamento médico e envia os laudos e exames novos." : "Guarda os documentos originais e pergunta sempre que tiver dúvida."}`;
 const GUIA_PERICIA = {
   incapacidade:`Sim, na maior parte dos casos. O médico perito avalia se a doença impede você de trabalhar.
 - No INSS: o pedido pode ser decidido apenas pelos laudos, sem você sair de casa. Se isso não bastar, há perícia médica, na agência ou por vídeo.
@@ -63659,11 +63703,12 @@ Este é um resumo. Em caso de dúvida, vale o que está escrito no contrato, que
 }
 const guiaMapa = (c, especie) => { const via = guiaVia(c, especie), g = {...guiaPerfil(especie), via}, nome = String((ESPECIES.find(e=>e[0]===especie)||[])[1] || especie || "").replace(" — ", ", ");
   return {"<GUIA_CASO>": `${nome ? `\nSeu caso: ${nome}${g.p==="servico" || via==="inss" ? "" : `. ${GUIA_VIAS[via]}`}.` : ""}${guiaResponsavel(c)}`, "<GUIA_DECIDE>": guiaDecide(g), "<GUIA_FASES>": guiaFases(g), "<GUIA_TEMPOS>": guiaTempos(g),
-    "<GUIA_ORGAOS>": guiaOrgaos(g), "<GUIA_ACOMPANHA>": guiaAcompanha(g), "<GUIA_PERICIA>": guiaPericia(g), "<GUIA_AUDIENCIA>": guiaAudiencia(g), "<GUIA_HONORARIOS>": guiaHonorarios(c, especie)}; };
+    "<GUIA_ORGAOS>": guiaOrgaos(g), "<GUIA_ACOMPANHA>": guiaAcompanha(g), "<GUIA_ANDAMENTO>": guiaAndamento(g), "<GUIA_DINHEIRO>": guiaDinheiro(g), "<GUIA_COMBINADO>": guiaCombinado(g), "<GUIA_PERICIA>": guiaPericia(g), "<GUIA_AUDIENCIA>": guiaAudiencia(g), "<GUIA_HONORARIOS>": guiaHonorarios(c, especie)}; };
 // a linha do tempo, a sequência de órgãos e o quadro de alerta, em blocos que o PDF não parte ao meio
 function guiaLinha(t){
   const [tipo, x] = [t[1], t.slice(2).split(" | ").map(y=>esc(y.trim()))];
   if(tipo==="F") return `<div class="gl gl-f"><i></i>${x[0]}</div>`;
+  if(tipo==="P") return `<div class="gl-p"><b>${x[0]}</b><div>${x[1]}</div></div>`;
   if(tipo==="B") return `<div class="gl-b"><b>${x[0]}</b>${x.slice(1).map(y=>`<div>${y}</div>`).join("")}</div>`;
   if(tipo==="E") return `<div class="gl-e gl-${x[0]}"><b>${x[1]}</b><div class="gl-es">${x.slice(2).map(y=>{ const i=y.indexOf(": "); return `<div><b>${y.slice(0,i)}</b><span>${y.slice(i+2)}</span></div>`; }).join('<em>▸</em>')}</div></div>`;
   const [cor, n, tit, quem, oque, nos, tempo] = x;
@@ -63846,7 +63891,8 @@ function htmlImpressao(titulo, folhas){
     .gl-b{border:1.5pt solid #b3261e;background:#fdf1f0;border-radius:2mm;padding:3mm 4mm;margin:8pt 0;font-size:10.5pt}.gl-b>b{color:#b3261e;font-size:12pt}.gl-b>div{margin-top:2pt}
     .gl-e{margin:3pt 0 9pt}.gl-e>b{color:var(--c);font-size:10.5pt}.gl-es{display:flex;align-items:stretch;gap:1.5mm;margin-top:2pt}.gl-es>div{flex:1;background:var(--f);border-top:2.5pt solid var(--c);padding:2mm;font-size:9.5pt;line-height:1.3}
     .gl-es>div>b{display:block}.gl-es>em{align-self:center;font-style:normal;color:var(--c)}
-    .gl,.gl-b,.gl-e{break-inside:avoid;page-break-inside:avoid}
+    .gl-p{margin:5pt 0;padding-left:3mm;border-left:2pt solid #b9b4ae}
+    .gl,.gl-b,.gl-e,.gl-p{break-inside:avoid;page-break-inside:avoid}
     p.sub{text-align:center;text-indent:0;font-weight:bold;margin-top:12pt}
     p.assin{text-align:center;text-indent:0;margin:26pt 0 0}
     p.quem{text-align:center;text-indent:0;margin:0}
@@ -64010,7 +64056,7 @@ async function pdfDoGerado(html){
       sec.style.margin="0"; sec.style.boxShadow="none";
       const cv=await window.html2canvas(sec, {scale:2, backgroundColor:"#fff"});
       const r=sec.getBoundingClientRect(), k=cv.width/r.width, mm=cv.width/210, folha=297*mm, margem=16*mm;
-      const fins=[...sec.querySelectorAll("p:not(.sub):not(.sub+.vazio),h1,div:not(.gl *):not(.gl-b *):not(.gl-e *),tr")].map(e=>(e.getBoundingClientRect().bottom-r.top)*k).sort((x,y)=>x-y);
+      const fins=[...sec.querySelectorAll("p:not(.sub):not(.sub+.vazio),h1,div:not(.gl *):not(.gl-b *):not(.gl-e *):not(.gl-p *),tr:not(.doc-guia tr)")].map(e=>(e.getBoundingClientRect().bottom-r.top)*k).sort((x,y)=>x-y);
       for(let y=0; y < cv.height-1; ){
         const topo = y ? margem : 0;
         let fim = y + folha - topo;

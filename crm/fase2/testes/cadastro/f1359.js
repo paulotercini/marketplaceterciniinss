@@ -165,6 +165,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     && g("Aposentadoria por tempo de contribuição da pessoa com deficiência", /Avaliação social: [\s\S]*não entram com você na perícia[\s\S]*no escritório ou por telefone/)
     && g("B88", /Não há perícia médica/) && g("B42", /Perícia médica, não/) && !g("B42", /não entram com você/) && g("B94", /Justiça Estadual/) && g("B31", /Justiça Federal/)
     && g("Aposentadoria por idade rural (segurado especial)", /É provável/) && g("Aposentadoria especial", /PPP/) && !g("Aposentadoria por idade rural (segurado especial)", /PPP/));
+  const vp = gs.vias;
+  conf("29 · andamento, contato do escritório e pagamento mudam com a via, sem limite de perguntas", /trf3\.jus\.br/.test(vp.judicial) && !/Meu INSS, em/.test(vp.judicial) && /Meu INSS, em/.test(vp.crps) && !/Jusbrasil/.test(vp.crps)
+    && /tjsp\.jus\.br/.test(gs.o.B94) && /RPV ou precatório, conforme/.test(vp.judicial) && !/RPV ou precatório, conforme/.test(vp.so_inss) && !/propuser acordo/.test(vp.crps) && /Nenhum acordo é fechado sem/.test(vp.inss)
+    && Object.values(vp).every(x => /class="gl-p"/.test(x) && /<th>Você<\/th>/.test(x) && /sempre que quiser/.test(x)) && !/QUANDO O DINHEIRO/.test(gs.o.IIR));
   conf("26 · as porcentagens do guia são as do contrato, em cada variante", gs.dif.length === 0);
   conf("27 · o combinado do atendimento e o contrato só do INSS prevalecem no guia", /25%/.test(gs.comb) && !/30% dos atrasados/.test(gs.comb) && /entrada de teste/.test(gs.comb) && /novo contrato/.test(gs.so) && !/Justiça, a parte/.test(gs.so));
   await p.evaluate(i => { fecharCaixa(); abrirGeradorDoc(i, "proc_judicial"); }, B); await p.waitForTimeout(700);
