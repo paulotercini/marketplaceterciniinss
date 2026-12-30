@@ -3044,6 +3044,19 @@ na troca de dia e uma vez por dia nos 90 dias seguintes (até 150 vagas por cham
 Atendimento criado no Google sem cor, em dia em que o Paulo não atende, ia para a coluna do Paulo e não aparecia na agenda de quem atende.
 `disponibilidade_` devolve `semCor` (data e hora, sem nome) e soma ao alerta da agenda o pedido de escolher o advogado pelo Remarcar. Teste em `f1568.js`.
 
+## F1570 · Geral: data livre no campo de data do Anotar (29.12.2026) · v17.64
+
+Pedido do Paulo ("Data livre", 29.12, após a análise do vídeo de @jorgedaweb): o campo de data aceita texto, além do calendário.
+- Anotar atual: o Outra abre um campo de texto ao lado do calendário; "12/08", "em 30 dias", "amanhã", "hoje" e "sexta" trocam a data enquanto se escreve.
+- Novo Anotar e todo calendário pequeno (`miniCal`: Reagendar, Concluir em da tarefa, agenda): campo "Escreva: …" acima do calendário; grava no Enter ou ao sair do campo, para "12/1" não virar data antes de "12/10".
+- `dataLivreDoCampo` usa o `dataDoTexto` das anotações e recusa data passada; texto que não é data fica com o contorno vermelho e não grava. Campo vazio nunca grava (cuidado da F1399).
+- Teste: `f1570.js` (11 provas, Anotar atual e novo); `f645.js` aceita o campo de texto no Reagendar.
+
+## F1572 · Geral: um só botão cheio no painel lateral (29.12.2026) · v17.64
+
+Pedido do Paulo ("Um botão cheio", 29.12, após a análise do vídeo de @ux_snacks, regra 7): o painel lateral tinha Abrir, Anotar, Cumprido e Concluir em vermelho cheio.
+- Fica cheio apenas o Anotar. O Abrir do cabeçalho do painel e o Cumprido e o Concluir da anotação passam a contorno vermelho, com fundo branco.
+- `.an-bt` é do componente único da anotação, então o contorno vale em toda tela com anotação. O painel só da tarefa já tinha apenas o ✓ Concluir cheio.
 ## F1569 · O aviso à equipe pelo WhatsApp sai também no recesso (29.12.2026) · v17.60
 
 Paulo: "Liberar no recesso". O aviso de tarefa e de resposta (F1556) ficava retido enquanto o escritório estava fechado (24/12 a 03/01) e

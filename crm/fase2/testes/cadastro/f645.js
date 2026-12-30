@@ -76,7 +76,7 @@ FIX.andamentos = (FIX.andamentos || []).concat([{ id: "a454", caso_id: RET, auto
   conf("tarefa vencida em vermelho", await pc.locator(".an-tq.venc").count() === 1);
   // F1392 · a data e a atribuição do To Do estão na tarefa, dentro da anotação, e não mais no alto do painel
   await pc.locator('.an-tq [data-a="reagendar"]').click();
-  conf("Hoje, Amanhã, +7 dias e o calendário no Reagendar (F1399)", (await pc.locator(".an-reag [data-a=data]").allInnerTexts()).join("|") === "Hoje|Amanhã|+7 dias" && await pc.locator(".an-reag .mcal").isVisible() && await pc.locator(".an-reag input").count() === 0 && await pc.locator(".pcl-para").count() === 0);
+  conf("Hoje, Amanhã, +7 dias e o calendário no Reagendar (F1399)", (await pc.locator(".an-reag [data-a=data]").allInnerTexts()).join("|") === "Hoje|Amanhã|+7 dias" && await pc.locator(".an-reag .mcal").isVisible() && await pc.locator(".an-reag input:not(.mcal-tx)").count() === 0 && await pc.locator(".pcl-para").count() === 0);
   conf("última anotação", (await pc.locator(".pa-lista").textContent()).includes("aguardar a carta"));
   const alvo = await p.evaluate(() => { const d = new Date(hoje() + "T12:00:00"); d.setMonth(d.getMonth() + 1, 10); return d.toLocaleDateString("sv"); });
   await pc.locator('.an-reag [data-nav="1"]').click(); await pc.locator(`.an-reag [data-d="${alvo}"]`).click(); await p.waitForTimeout(500);
