@@ -58,11 +58,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForSelector("#app.logado", { timeout: 15000 });
   await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
 
-  // 1 · atendimento: Outra matéria (Dr. Marcos) cria o caso sem espécie, na lista dele
+  // 1 · atendimento: Outra matéria cria o caso sem espécie, na lista dele
   await p.evaluate(a => gravarPrecasos(a, precasosDe(D.cliPorId.get(a))), A);
   await p.evaluate(a => { abrirFicha(a); _atendAberto.add(a); irSubCad("documentos"); }, A);
   await p.waitForTimeout(900);
-  conf("o Criar caso oferece Outra matéria (Dr. Marcos)", await p.evaluate(() => [...document.querySelectorAll("#cc-inicio option")].some(o => o.value === "outra")));
+  conf("o Criar caso oferece Outra matéria", await p.evaluate(() => [...document.querySelectorAll("#cc-inicio option")].some(o => o.value === "outra")));
   conf("sem espécie, o botão começa desligado", await p.evaluate(() => document.getElementById("cc-criar").disabled));
   await p.selectOption("#cc-inicio", "outra");
   conf("Outra matéria mostra a matéria e liga o botão", await p.evaluate(() => !document.getElementById("cc-area-l").hidden && !document.getElementById("cc-criar").disabled));
