@@ -112,6 +112,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.screenshot({ path: path.join(OUT, "5-inventario.png") });
   conf(`F1592 · a janela oferece Extrajudicial e Judicial, sem INSS nem data do requerimento (${modal && modal.ops.join(",")})`,
     modal && modal.ops.join(",") === "extrajudicial,judicial" && !/INSS|requerimento/.test(modal.txt));
+  // F1596 · a troca entre as duas janelas, quando o texto da espécie engana
+  await p.selectOption('[data-pcm="area"]', "previdenciaria"); await p.waitForTimeout(300);
+  conf("F1596 · Previdenciária na matéria abre a janela do INSS", await p.evaluate(() => !!document.querySelector('[data-pcm="inicio"]') && !document.querySelector('[data-pcm="via"]')));
+  await p.selectOption('[data-pcm="inicio"]', "outra"); await p.waitForTimeout(300);
+  conf("F1596 · Outra matéria volta à janela Extrajudicial ou Judicial, em Cível", await p.evaluate(() => (document.querySelector('[data-pcm="via"]')||{}).value === "extrajudicial" && document.querySelector('[data-pcm="area"]').value === "civil"));
   await p.click("#pcm-ok"); await p.waitForTimeout(700);
   const assim2 = await p.$("button:has-text('Criar o caso assim mesmo')"); if (assim2) { await assim2.click(); }
   await p.waitForTimeout(1500);
@@ -119,6 +124,18 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf(`F1592 · o caso nasce cível, extrajudicial, na ☕ Marcos, com o título da espécie e sem DER (${kE && [kE.area, kE.origem_lista, kE.beneficio, kE.der, kE.processo].join(" | ")})`,
     kE && kE.area === "civil" && kE.origem_lista === "☕ Marcos" && kE.beneficio === "Inventário Extrajudicial" && !kE.der && !kE.processo);
   conf("F1592 · o andamento diz extrajudicial", T.andamentos.some(a => a.caso_id === (kE || {}).id && /cível, extrajudicial, na lista do Dr\. Marcos/.test(a.texto || "")));
+
+  // 6 · F1596 · Desfazer devolve o pré-caso com a matéria e a espécie de antes
+  await p.evaluate(() => { const b = [...document.querySelectorAll("button")].find(x => /^Desfazer/.test(x.textContent.trim())); if (b) b.click(); }); await p.waitForTimeout(800);
+  const kD = T.casos.find(k => k.id === kE0.id);
+  conf(`F1596 · Desfazer volta a pré-caso, com a matéria e a espécie (${[kD.pre_caso, kD.area, kD.beneficio].join(" | ")})`, kD.pre_caso === true && kD.area === "previdenciaria" && kD.beneficio === "Inventário Extrajudicial");
+  // 7 · F1596 · a classificação das espécies escritas à mão, com as formas curtas que o To Do trouxe
+  const erradas = await p.evaluate(() => {
+    const prev = ["Apos. por Idade", "Apos. Especial", "Apos. Tempo de Contribuição", "Aux. Acidente", "Aux. Incapacidade Temporária", "Rural", "Espécie 94", "B94", "Acerto de CNIS", "Revisão",
+      "BPC/LOAS", "Pensão por Morte", ...ESPECIES.map(e => e[1]), ...ESPECIES.map(e => e[0]), ...Object.values(SUBESPECIES).flat().map(e => e[1])];
+    const fora = ["Inventário Extrajudicial", "Divórcio", "Pensão alimentícia", "Revisão de alimentos", "Revisional de contrato", "Acidente de trânsito", "Execução de título extrajudicial", "Usucapião rural", "Reclamação trabalhista"];
+    return [...prev.filter(e => especieNaoPrev({ especie: e })), ...fora.filter(e => !especieNaoPrev({ especie: e }))]; });
+  conf(`F1596 · nenhuma espécie classificada errado (${erradas.join(", ") || "ok"})`, erradas.length === 0);
 
   conf("sem erro na página", erros.length === 0);
   if (erros.length) console.log(erros);

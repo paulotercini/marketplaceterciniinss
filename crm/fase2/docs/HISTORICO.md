@@ -3181,6 +3181,10 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
+## F1596 · Criar caso: formas curtas da espécie seguem previdenciárias (30.12.2026, v17.79)
+
+Conferência pedida pelo Paulo. A regra da F1592 tratava "Apos. por Idade", "Apos. Especial", "Rural" e "Espécie 94" (17 pré-casos abertos vindos do To Do) como não previdenciárias, e tratava "Pensão alimentícia" e "Acidente de trânsito" como previdenciárias. `especiePrev` reconhece as formas curtas e os nomes do catálogo, e `RE_CIVIL_ESP` retira as expressões civis antes do teste. As duas janelas do Criar caso agora se trocam: "Previdenciária" na matéria abre a do INSS, e "Outra matéria (Dr. Marcos)" no início abre a de Extrajudicial ou Judicial (`pcmTrocar`). O Desfazer devolve também a matéria e a espécie. Pré-caso levado à lista Judicial pelo menu abre com Judicial escolhido. Teste f1590.js.
+
 ## F1595 · IA do WhatsApp: 👍 na pergunta dos documentos e atendimento no nome de quem será atendido (30.12.2026) · v17.78
 
 - Relato do titular (30.12, 12h33): a IA agendou, perguntou dos documentos e não respondeu ao 👍. A reação fica em `zap_reacoes` e não chegava à IA; a figurinha seguinte foi tratada como cortesia.
