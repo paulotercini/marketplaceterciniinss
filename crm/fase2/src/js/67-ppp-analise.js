@@ -761,7 +761,7 @@ function pppQuadro(trId, casoId){
     <p class="ppa-frase">${ppaMelhor(tr, fr)}</p>
     ${aceitas ? `<p class="ppa-okk">Aceita em todas as instâncias: ${aceitas}.</p>` : ""}
     ${barradas ? `<p class="ppa-sem"><b>Aceita pelo agente, com obstáculo</b> (${esc(ppaBarraTxt(an, comBarra))}): ${barradas}.</p>` : ""}
-    ${ppaSemJuntos(sem).map(f=>`<p class="ppa-sem"><b>${esc(f.agente)}, ${ppaFaixas(f.fs)}</b>: ${f.livre ? escolha(f) : `${f.fora ? `${ppaForaRot(f).toLowerCase()}. ` : ""}${esc(f.fora ? f.nota[0].toUpperCase() + f.nota.slice(1) : f.nota)}`}${ppaMedidas(f)}</p>`).join("")}
+    ${ppaSemJuntos(sem).map(f=>`<p class="ppa-sem"><b>${esc(f.agente)}, ${ppaFaixas(f.fs)}</b>: ${f.livre ? escolha(f) : `${f.fora ? `${ppaForaRot(f).replace(/^Não/, "não")}. ` : ""}${esc(f.fora ? f.nota[0].toUpperCase() + f.nota.slice(1) : f.nota)}`}${ppaMedidas(f)}</p>`).join("")}
     ${avisos.map(t=>`<p class="ppa-sem">${esc(t)}</p>`).join("")}
     ${tabela(diverso) || (fr.length ? "" : `<p class="meio-sub">Sem fração calculada.</p>`)}
     ${fazer ? `<p class="gd-esp">O que fazer</p><ul class="ppp-canais ppa-fazer">${fazer}</ul>` : ""}
