@@ -3181,6 +3181,14 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
+## F1599 · Enquadramento: todos os PPPs lidos em uma tela, com as cartas de retificação prontas (30.12.2026) · v17.82
+Pedido do Paulo (30.12, 14h14): um botão que reúna os PPPs lidos em tabela, com cada período e o enquadramento em cada instância, o que retificar e os documentos prontos.
+- Botão **Enquadramento** no cartão Tempo especial (e no Quadro), a partir de um PPP lido. `pppTodos` (67-ppp-analise.js): um bloco por PPP, do mais antigo ao mais recente, uma linha por período e as seis instâncias em colunas. A instância que aceita o agente e nega pelo obstáculo (EPI, responsável pelos registros) mostra "Obstáculo", e não "Aceita".
+- Por PPP: o que retificar, "Carta pronta" ou o que falta, Ver carta/Completar, Quadro e Conferir. PPP sem conferência aparece marcado e sem carta. PPP em branco e leituras pendentes ficam no alto, com Pedir e Ler agora.
+- **Imprimir retificações (n)**: carta de cada PPP pronto e uma procuração por empresa, geradas em memória (`ppaCliCarta`), sem trocar a carta que está em `campos.ppp`. Guarda em Documentos.
+- A carta passa a existir por PPP: ao abrir a de outro PPP, a anterior vai para `campos.ppp_outras[anexo_id]` e volta com o texto da pessoa. A confirmação permanece apenas para dados preenchidos à mão, sem PPP de origem.
+- Interno: fora do portal, da peça e da mensagem ao cliente. Teste `f1599.js`; ajuste do item 33 do `f1580.js`.
+
 ## F1598 · Leitura do PPP: uma rodada por vez e PPP reservado (30.12.2026) · v17.82
 
 - Cinco cliques seguidos em Segunda leitura iniciavam cinco rodadas, e todas recebiam os mesmos PPPs da fila. A que terminava depois tinha a gravação recusada, e a leitura se perdia.
