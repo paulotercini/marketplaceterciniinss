@@ -193,6 +193,7 @@ async function tmPrazoDoCaso(k, t, era, data){
 }
 
 // ── o Anotar: opções abaixo do campo ────────────────────────────────────
+const tmDias = () => { const d = proxSegunda(), l = pclTfDias(); return l.some(x=>x[1]===d) ? l : [...l, [`Segunda, ${fmtBarra(d).slice(0, 5)}`, d]]; };   // F1573 · os atalhos do protótipo aprovado (29.12.2026)
 const tmBt = (pc, r, on, mais, cls) => `<button type="button" class="esp-it${on ? " on" : ""}${cls||""}" data-pc="${pc}" aria-pressed="${!!on}"${mais||""}>${r}</button>`;
 const tmPessoas = (a, quem, at) => `<div class="pcl-seg" role="group" aria-label="Atribuído a">${pessoasQueFazem().map(c=>{ const on = quem.includes(c.id), n = esc(c.nome.split(" ")[0]);
   return `<button type="button" ${at}="${a}" data-id="${c.id}" title="${n}" aria-label="${n}" aria-pressed="${on}" style="--av:${c.cor}"${on ? ` class="on"` : ""}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div>`;
@@ -206,12 +207,11 @@ function tmDin(k, pa, txt){   // muda com o texto: a data sugerida e o nome da t
   return h.join("");
 }
 function tmMiolo(k, pa, txt){
-  const ab = tmComuns(k), outra = !!pa.data && !pclTfDias().some(([,d])=>d===pa.data), perg = pclPaTf(pa) && !pa.fatal && ab.length;
+  const ab = tmComuns(k), outra = !!pa.data && !tmDias().some(([,d])=>d===pa.data), perg = pclPaTf(pa) && !pa.fatal && ab.length;
   const op = (v, r, s) => `<button type="button" class="tm-alvo${pa.alvo===v ? " on" : ""}" data-pc="pa-alvo" data-v="${esc(v)}" aria-pressed="${pa.alvo===v}"><b>${esc(r)}</b>${s ? `<span>${esc(s)}</span>` : ""}</button>`;
   return `<div class="pa-lin"><span class="pcl-rot">Atribuído a:</span>${tmPessoas("pa-quem", pa.quem, "data-pc")}${pa.quem.length ? `<span class="pcl-dias">${tmBt("pa-inc", "Incluir outra", pa.inc)}</span>` : ""}</div>
-    <div class="pa-lin pcl-dias" role="group" aria-label="Concluir em"><span class="pcl-rot">Concluir em:</span>${pclTfDias().map(([r, d])=>tmBt("pa-dia", r, d===pa.data, ` data-data="${d}" title="${fmtBarra(d)}"`)).join("")}${tmBt("pa-cal", outra ? esc(anDm(pa.data)) : "Outra", outra, ` aria-expanded="${!!pa.cal}"`)}</div>
+    <div class="pa-lin pcl-dias" role="group" aria-label="Concluir em"><span class="pcl-rot">Concluir em:</span>${tmDias().map(([r, d])=>tmBt("pa-dia", r, d===pa.data, ` data-data="${d}" title="${fmtBarra(d)}"`)).join("")}${tmBt("pa-cal", outra ? esc(anDm(pa.data)) : "Outra", outra, ` aria-expanded="${!!pa.cal}"`)}${soAnotacao() ? "" : tmBt("pa-fatal", "Prazo fatal", pa.fatal, ` title="Marca a data escolhida como prazo fatal (apenas no CRM)"`, " pa-fatal")}</div>
     ${pa.cal ? `<div class="tm-cal">${miniCal(hoje(), pa.data)}</div>` : ""}
-    ${soAnotacao() ? "" : `<div class="pa-lin pcl-dias">${tmBt("pa-fatal", "Prazo fatal", pa.fatal, ` title="Marca a data escolhida como prazo fatal (apenas no CRM)"`, " pa-fatal")}</div>`}
     ${perg ? `<div class="tm-perg" role="group" aria-label="É uma tarefa nova ou é sobre uma destas?"><span class="pcl-rot">É uma tarefa nova ou é sobre uma destas?</span>${op("nova", "Tarefa nova")}${ab.map(t=>op(t.id, tmNomeOp(t), `${tmMai(tmPes(t.para) || "ninguém")}, ${t.prazo ? tmAte(t.prazo) : "sem data"}`)).join("")}</div>` : ""}
     <div class="tm-din">${tmDin(k, pa, txt)}</div>`;
 }
@@ -337,10 +337,10 @@ function tmFraseR(k, t){
   return p.conclui ? `Enviar mantém ${tmFt(t) ? "o prazo aberto" : "a tarefa aberta"}, com a mesma pessoa e a mesma data. Concluir encerra ${tmFt(t) ? "o prazo" : t.fatal ? "a revisão" : "a tarefa"}.` : `Enviar grava a resposta. ${tmFt(t) ? "O prazo continua aberto" : "A tarefa continua aberta"}.`;
 }
 function tmForm(k, t){
-  const {r, mud} = tmLido(t), p = tmPode(t), outra = !!r.data && !pclTfDias().some(([,d])=>d===r.data);
+  const {r, mud} = tmLido(t), p = tmPode(t), outra = !!r.data && !tmDias().some(([,d])=>d===r.data);
   const bt = (a, x, on, mais) => `<button type="button" class="esp-it${on ? " on" : ""}" data-a="${a}" aria-pressed="${!!on}"${mais||""}>${x}</button>`;
   return `<div class="tm-ops">${p.muda ? `<div class="pa-lin"><span class="pcl-rot">Atribuído a:</span>${tmPessoas("tm-quem", r.quem, "data-a")}${r.quem.length ? `<span class="pcl-dias">${bt("tm-inc", "Incluir outra", r.inc)}</span>` : ""}</div>
-    <div class="pa-lin pcl-dias" role="group" aria-label="Concluir em"><span class="pcl-rot">Concluir em:</span>${pclTfDias().map(([x, d])=>bt("tm-dia", x, d===r.data, ` data-d="${d}" title="${fmtBarra(d)}"`)).join("")}${bt("tm-cal", outra ? esc(anDm(r.data)) : "Outra", outra, ` aria-expanded="${!!r.cal}"`)}</div>
+    <div class="pa-lin pcl-dias" role="group" aria-label="Concluir em"><span class="pcl-rot">Concluir em:</span>${tmDias().map(([x, d])=>bt("tm-dia", x, d===r.data, ` data-d="${d}" title="${fmtBarra(d)}"`)).join("")}${bt("tm-cal", outra ? esc(anDm(r.data)) : "Outra", outra, ` aria-expanded="${!!r.cal}"`)}</div>
     ${r.cal ? `<div class="tm-cal">${miniCal(hoje(), r.data || t.prazo)}</div>` : ""}` : ""}
     ${r.conf==="concluir" ? `<label class="pa-lin"><span class="pcl-rot">Cumprido em:</span><input type="date" class="tm-cumpr" max="${hoje()}" value="${r.cumpr || hoje()}"></label>` : ""}</div>
     <div class="tm-fr${r.falta || r.conf ? " tm-falta" : ""}" aria-live="polite">${esc(tmFraseR(k, t))}</div>
