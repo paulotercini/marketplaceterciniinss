@@ -247,6 +247,8 @@ function pcmInicio(sel){
   if(num) num.placeholder = ROT_NUM_INICIO[sel.value] || ROT_NUM_INICIO.inss;
   if(rot) rot.textContent = ROT_DATA_INICIO[sel.value] || ROT_DATA_INICIO.inss;
 }
+// F1596 · troca a janela do Criar caso entre a do INSS e a de outra matéria, quando o texto da espécie engana
+function pcmTrocar(cliId, casoId, naoPrev){ fecharCaixa(); setTimeout(()=>moverPreCaso(cliId, casoId, "caso", {naoPrev}), 0); }
 function pcmNumero(inp){
   const ini = inicioDoNumero(inp.value), sel = document.querySelector('[data-pcm="inicio"]');
   if(ini && sel && sel.value!==ini){ sel.value = ini; pcmInicio(sel); }
@@ -1331,7 +1333,7 @@ function pedirPc(titulo, corpo, ok, cls){
 async function moverPreCaso(cliId, casoId, estado, sug){
   const k = D.casoPorId.get(casoId); if(!k || !podeAtender()) return;
   const antes = {fase:k.fase, pre_caso:k.pre_caso, precaso:k.precaso||{}, mover_para:k.mover_para||null, encerrado_em:k.encerrado_em||null,
-    ...(estado==="caso" ? {der:k.der||null, protocolos:k.protocolos||[], processo:k.processo||null, processos:k.processos||[], ajuizado_em:k.ajuizado_em||null, crps_nups:k.crps_nups||[], etapa:k.etapa||null, origem_lista:k.origem_lista||null, arquivados:k.arquivados||{}, ro_protocolado_em:k.ro_protocolado_em||null, nb:k.nb||null, nbs:k.nbs||[], dib:k.dib||null, dcb:k.dcb||null, dip:k.dip||null, decisao_em:k.decisao_em||null, resultado:k.resultado||null, dcb_prorrogar_em:k.dcb_prorrogar_em||null, dcb_prorrogacao_pedida:!!k.dcb_prorrogacao_pedida} : {})};   // F1526
+    ...(estado==="caso" ? {area:areaDe(k), beneficio:k.beneficio||null, especie:k.especie||null, der:k.der||null, protocolos:k.protocolos||[], processo:k.processo||null, processos:k.processos||[], ajuizado_em:k.ajuizado_em||null, crps_nups:k.crps_nups||[], etapa:k.etapa||null, origem_lista:k.origem_lista||null, arquivados:k.arquivados||{}, ro_protocolado_em:k.ro_protocolado_em||null, nb:k.nb||null, nbs:k.nbs||[], dib:k.dib||null, dcb:k.dcb||null, dip:k.dip||null, decisao_em:k.decisao_em||null, resultado:k.resultado||null, dcb_prorrogar_em:k.dcb_prorrogar_em||null, dcb_prorrogacao_pedida:!!k.dcb_prorrogacao_pedida} : {})};   // F1526
   const p = {...antes.precaso}, sem = o => { const n = {...o}; delete n.so_lembrete; delete n.lembrete_id; delete n.arquivo; return n; };
   // o Desfazer que devolve a Orientação ou a Futura volta à aba da etapa
   let voltar = async () => { try{ await patchCaso(casoId, antes); }catch(e){ aviso("Não desfiz — tente de novo"); return false; }
@@ -1443,14 +1445,16 @@ async function moverPreCaso(cliId, casoId, estado, sug){
     // a tarefa do retorno é do CRM (não vai ao To Do): fica no Prazos e tarefas da Orientação
     msg = (temTf && !PC_MOVER_LIGADO ? "Orientação registrada: conclua a tarefa da lista 🙋 Escritório no Microsoft To Do" : "Orientação registrada: o cliente sai da lista Escritório")
       + (tf ? `; o retorno de ${fmtBarra(v.retomar)} fica como tarefa do CRM` : "");
-  } else if(estado==="caso" && especieNaoPrev({...p, especie:k.beneficio||p.especie})){
+  } else if(estado==="caso" && ((sug||{}).naoPrev ?? especieNaoPrev({...p, especie:k.beneficio||p.especie}))){
     // F1592 · espécie não previdenciária (pedido do Paulo, 30.12.2026): início Extrajudicial ou Judicial, a matéria e, no
     // judicial, o processo e o ajuizamento; sem protocolo nem data do requerimento do INSS. O caso nasce na lista do Dr. Marcos
+    // F1596 · "Previdenciária" na matéria troca para a janela do INSS (e "Outra matéria", na do INSS, para esta)
+    const jud0 = (sug||{}).inicio ? sug.inicio==="judicial" : p.outra_via==="judicial";
     const v = await pedirPc("Criar o caso", `<label>Início <select data-pcm="via" onchange="this.closest('.adr-modal').querySelectorAll('.pcm-jud').forEach(l=>l.hidden=this.value!=='judicial')">
-        <option value="extrajudicial"${p.outra_via!=="judicial"?" selected":""}>Extrajudicial</option><option value="judicial"${p.outra_via==="judicial"?" selected":""}>Judicial</option></select></label>
-      <label>Matéria <select data-pcm="area">${Object.entries(AREAS).filter(([a])=>a!=="previdenciaria").map(([a,r])=>`<option value="${a}"${(p.area||"civil")===a?" selected":""}>${r}</option>`).join("")}</select></label>
-      <label class="pcm-jud"${p.outra_via==="judicial"?"":" hidden"}>Número <input type="text" data-pcm="numero" placeholder="${esc(ROT_NUM_INICIO.outra)}"></label>
-      <label class="pcm-jud"${p.outra_via==="judicial"?"":" hidden"}>Data do ajuizamento <input type="date" data-pcm="der"></label>`, "Criar");
+        <option value="extrajudicial"${jud0?"":" selected"}>Extrajudicial</option><option value="judicial"${jud0?" selected":""}>Judicial</option></select></label>
+      <label>Matéria <select data-pcm="area" onchange="if(this.value==='previdenciaria') pcmTrocar('${cliId}','${casoId}',false)">${[...Object.entries(AREAS).slice(1), ["previdenciaria", AREAS.previdenciaria]].map(([a,r])=>`<option value="${a}"${(p.area||"civil")===a?" selected":""}>${r}</option>`).join("")}</select></label>
+      <label class="pcm-jud"${jud0?"":" hidden"}>Número <input type="text" data-pcm="numero" placeholder="${esc(ROT_NUM_INICIO.outra)}"></label>
+      <label class="pcm-jud"${jud0?"":" hidden"}>Data do ajuizamento <input type="date" data-pcm="der"></label>`, "Criar");
     if(!v) return;
     if(p.so_lembrete || p.arquivo || k.fase!=="escritorio"){
       const ativo = {fase:"escritorio", pre_caso:true, encerrado_em:null, precaso:sem(p)};
@@ -1463,8 +1467,8 @@ async function moverPreCaso(cliId, casoId, estado, sug){
     avisoDesfazer("Caso gerado do pré-caso, na lista do Dr. Marcos", voltar, 30000);
     return;
   } else if(estado==="caso"){
-    const v = await pedirPc("Criar o caso", `<label>Início <select data-pcm="inicio" onchange="pcmInicio(this)">${Object.keys(INICIO_FASE).map(x=>
-        `<option value="${x}"${x===(sug||{}).inicio ? " selected" : ""}>${{inss:"INSS",conselho:"Conselho de Recursos",judicial:"Judicial"}[x]}</option>`).join("")}</select></label>
+    const v = await pedirPc("Criar o caso", `<label>Início <select data-pcm="inicio" onchange="this.value==='outra' ? pcmTrocar('${cliId}','${casoId}',true) : pcmInicio(this)">${Object.keys(INICIO_FASE).map(x=>
+        `<option value="${x}"${x===(sug||{}).inicio ? " selected" : ""}>${{inss:"INSS",conselho:"Conselho de Recursos",judicial:"Judicial"}[x]}</option>`).join("")}<option value="outra">Outra matéria (Dr. Marcos)</option></select></label>
       <label>Número <input type="text" data-pcm="numero" oninput="pcmNumero(this)" placeholder="${esc(ROT_NUM_INICIO[(sug||{}).inicio] || ROT_NUM_INICIO.inss)}"></label>
       <label><span id="pcm-der-rot">${ROT_DATA_INICIO[(sug||{}).inicio] || ROT_DATA_INICIO.inss}</span> <input type="date" data-pcm="der" value="${hoje()}"></label>`, "Criar");   // F1526 · F1530
     if(!v) return;
@@ -1473,7 +1477,7 @@ async function moverPreCaso(cliId, casoId, estado, sug){
       await patchCaso(casoId, ativo); Object.assign(k, ativo);
     }
     const pcId = (k.precaso||{}).id || k.id;
-    await mudarPreCasoCampos(cliId, pcId, x=>{ x.inicio = v.inicio; x.numero = v.numero; x.via = v.inicio==="judicial" ? "jud" : "adm"; x.der = v.der || null; });
+    await mudarPreCasoCampos(cliId, pcId, x=>{ delete x.area; delete x.outra_via; x.inicio = v.inicio; x.numero = v.numero; x.via = v.inicio==="judicial" ? "jud" : "adm"; x.der = v.der || null; });
     await gerarCasoDoPre(cliId, pcId);
     if(k.pre_caso) return;   // o gerarCasoDoPre recusou (espécie ou via a definir) e já avisou
     avisoDesfazer("Caso gerado do pré-caso", voltar, 30000);
