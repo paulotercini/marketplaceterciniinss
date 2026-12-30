@@ -253,10 +253,17 @@ const prazoEhRetorno = k => !!(k && k.prazo && (k.todo_prazo===k.prazo || listaD
     || (!emTransicaoTodo() && ((k.ronda||{}).despacho||{}).prazo===k.prazo))   // F1560 · o adiado também não é prazo fatal
   && !(D.tarefasPorCaso.get(k.id)||[]).some(t=>t.natureza==="fatal" && !t.concluida_em && t.lembrar_em===k.prazo)
   && !prazoCarimbado(k));
+// F1230/F1331/F1574 · as tarefas abertas que cobrem a data do caso (uma linha só): a do mesmo dia e, com o To Do em uso, a de hoje em diante (a ponte
+// leva o To Do à mais próxima). Nas telas novas, a de outro dia cobre quando é de quem cuida do caso ou quando saiu dessa mesma data
+function cobreData(k, ts, data){ return ts.filter(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===data
+  || (emTransicaoTodo() && !t.titulo && t.lembrar_em>=hoje() && (!telasNovas() || t.todo_lembrar===data || donosDoCaso(k).includes(t.colaborador_id))))); }
+// F1574 · no dia da data do To Do, o aviso do PJe dá lugar a ela (ou à tarefa desse dia de quem cuida do caso). Coberta apenas por outra tarefa, o aviso fica
+function avisoNoTodo(k, p, ts){ if(!p.fim || p.fim!==k.prazo || !prazoDoTodo(k)) return false;
+  const c = cobreData(k, ts || D.tarefasPorCaso.get(k.id) || [], k.prazo); return !c.length || c.some(t=>t.lembrar_em===k.prazo && donosDoCaso(k).includes(t.colaborador_id)); }
 // F1560 · a tarefa que a virada criou no dia de um prazo que o CRM já conhece é ESSE prazo (a regra da F236): um item só,
 // para quem cuida do caso. Quem recebeu a tarefa sem cuidar do caso continua a vê-la
 const igualDoPrazo = (k, d) => !d ? "" : recorrerAte(k)===d ? "rec" : exigAberta(k) && k.exigencia_prazo===d ? "exig"
-  : (PZ_SO_TODO ? [] : k.prazos_tribunal||[]).some(p=>p.fim===d && dataDoPrazo(p) && !atoFavoravelDoPrazo(k, p) && !respostaAoPrazo(k, p)) ? "trib" : "";
+  : (PZ_SO_TODO ? [] : k.prazos_tribunal||[]).some(p=>p.fim===d && !avisoNoTodo(k, p) && dataDoPrazo(p) && !atoFavoravelDoPrazo(k, p) && !respostaAoPrazo(k, p)) ? "trib" : "";
 // F1564 · com o To Do em uso, as listas só trazem o prazo que é a data do To Do: fora dela, a tarefa não se esconde. A ficha traz todos
 const viradaIgual = (k, t, ficha) => (emTransicaoTodo() && !(modeloTf() && (ficha || (t.lembrar_em===k.prazo && prazoDoTodo(k))))) || t.caminho!=="virada_todo" || t.natureza==="fatal" || !donosDoCaso(k).includes(t.colaborador_id) ? "" : igualDoPrazo(k, t.lembrar_em);
 // F1560 · depois da chave, a data do caso é a mais próxima entre a dele e as das tarefas abertas
@@ -1317,11 +1324,11 @@ function linhasDeDatas(cliId){
     // recurso, o prazo de análise, a DCB e a prorrogação, os honorários e o comentário fixo (moravam só no tema v10, F84),
     // e o "Recorrer até" ficava no ➕. Cada linha diz do que é (rotulo e resumo) e de onde veio (o rot, no "saber mais").
     const fe=faseEfetiva(x), tit=esc(tituloCaso(x));
-    const rec=recorrerAte(x);
+    const rec=recorrerAte(x), tfsX = clienteAberto===cliId ? (D.tarefasFicha||[]).filter(t=>t.caso_id===x.id) : (D.tarefasPorCaso.get(x.id)||[]);
     // F236 · o prazo do tribunal já respondido (a peça protocolada anotada depois da ciência) vira registro (resp)
     const tribs=(PZ_SO_TODO ? [] : x.prazos_tribunal||[]).map(   // F857 · na transição, sem os avisos do PJe
       p=>({p, dt:dataDoPrazo(p), fav:atoFavoravelDoPrazo(x, p)})).filter(t=>t.dt)
-      .map(t=>({...t, resp: !t.fav && respostaAoPrazo(x, t.p)}));
+      .map(t=>({...t, resp: !t.fav && respostaAoPrazo(x, t.p)})).filter(t=>t.fav || t.resp || !avisoNoTodo(x, t.p, tfsX));
     // o "Concluir em" do To Do com a data de um prazo que o CRM já conhece é ESSE prazo: uma linha só
     const igualA = !x.prazo ? "" : rec===x.prazo ? "rec" : exigAberta(x) && x.exigencia_prazo===x.prazo ? "exig"
       : tribs.some(t=>t.p.fim===x.prazo && !t.fav && !t.resp) ? "trib" : "";
@@ -1526,15 +1533,15 @@ function linhasDeDatas(cliId){
     const desp = x.prazo && ((x.ronda||{}).despacho||{}).prazo===x.prazo ? x.ronda.despacho : null;
     if(desp){
       const por = D.colPorId.get(desp.por);
-      linhas.push({data:x.prazo, ico:"↩", natureza:"lembrete", casoId:x.id, cru:true, rotulo:"Volta à fila", resumo:`${noModelo("adiado", "concluído por hoje")}${por?` por ${por.nome.split(" ")[0]}`:""}`,
+      linhas.push({data:x.prazo, ico:"↩", natureza:"lembrete", casoId:x.id, cru:true, rotulo:"Volta à fila", resumo:`${nasTelas("adiado", "concluído por hoje")}${por?` por ${por.nome.split(" ")[0]}`:""}`,
         rot:`<b>Volta à fila: ${tit}</b>
-                  <small class="qd-de">${noModelo("Adiado", "Concluído por hoje")}${por?` por ${esc(por.nome.split(" ")[0])}`:""} em ${fmt(String(desp.em||"").slice(0,10))}</small>`,
+                  <small class="qd-de">${nasTelas("Adiado", "Concluído por hoje")}${por?` por ${esc(por.nome.split(" ")[0])}`:""} em ${fmt(String(desp.em||"").slice(0,10))}</small>`,
         edita:`onchange="qdMudarPrazo('${x.id}',this.value)"`});
     }
     // 02.11.2026 · o "Concluir em" do To Do fora do 🗓 Tarefas com Prazo é retorno, e não prazo fatal (prazoEhRetorno)
     else if(x.prazo && !igualA && prazoEhRetorno(x)){
-      // F1230 · com tarefa aberta do caso nessa data, ou de hoje em diante, a data do To Do é a dela: uma linha só (tqCobreTodo)
-      if(!tqCobreTodo(clienteAberto===cliId ? (D.tarefasFicha||[]).filter(t=>t.caso_id===x.id) : (D.tarefasPorCaso.get(x.id)||[]), x.prazo))
+      // F1230 · com tarefa aberta do caso nessa data, ou de hoje em diante, a data do To Do é a dela: uma linha só (cobreData)
+      if(!cobreData(x, tfsX, x.prazo).length)
       linhas.push({data:x.prazo, ico:"↩", natureza:"lembrete", casoId:x.id, cru:true, rotulo:rotTodo(), todo:prazoDoTodo(x),
         resumo:og?cortaFrase(fraseDaData(og.texto, x.prazo), 70):"", andId:og?og.id:null,
         rot:`<b>${rotTodo()}: ${og ? esc(og.texto.slice(0,110))+(og.texto.length>110?"…":"") : tit}</b>

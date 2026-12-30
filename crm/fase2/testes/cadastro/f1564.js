@@ -99,6 +99,11 @@ const FOTOS = process.env.FOTOS;
     await poe(p, "Enviar a declaração"); await cx(p).locator(`.tm-op [data-pc=pa-quem][data-id="${AMANDA}"]`).click(); await cx(p).locator(".tm-op [data-pc=pa-dia]").nth(1).click(); await espera(p);
     conf("o Anotar oferece a do To Do entre as tarefas abertas", /To Do/.test((await cx(p).locator(".tm-alvo").allInnerTexts()).join("|")), (await cx(p).locator(".tm-alvo").allInnerTexts()).join("|"));
     await cx(p).locator(".tm-alvo", { hasText: "Tarefa nova" }).click(); await foto(cx(p), "anotar");
+    // F1573 · os atalhos de data e a ajuda como no protótipo aprovado
+    const dias = await cx(p).locator(".tm-op [aria-label='Concluir em'] .esp-it").allInnerTexts(), seg = await p.evaluate(() => [proxSegunda(), maisDias(1)]), rs = `Segunda, ${seg[0].slice(8)}/${seg[0].slice(5, 7)}`;
+    conf("Concluir em: Hoje, Amanhã, a próxima segunda (uma vez só), Outra e Prazo fatal na mesma linha", dias.join("|") === ["Hoje", "Amanhã", ...(seg[0] === seg[1] ? [] : [rs]), "Outra", "Prazo fatal"].join("|"), dias.join("|"));
+    const aj = await cx(p).locator(".ajuda-bt").evaluate(e => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return [r.width, r.height, c.borderRadius, c.paddingLeft].join(); });
+    conf("a ajuda do campo é o botão redondo, sem corte", aj === "24,24,50%,0px", aj);
     const RT = /rpc\/todo_vira_tarefa/, n0 = linhas().length; await p.route(RT, x => x.fulfill({ status: 400, contentType: "application/json", body: "{\"message\":\"fora do ar\"}" })); await bt(cx(p), "Anotar").click(); await p.waitForTimeout(2500);
     conf("falha na conversão: nada é criado e o texto permanece", linhas().length === n0 && await cx(p).locator("#and-texto").inputValue() === "Enviar a declaração", linhas().length - n0);
     await p.unroute(RT); await bt(cx(p), "Anotar").click(); await espera(p); await espera(p);

@@ -38,7 +38,7 @@ async function tqCarregar(k){
   const dTodo = !pzFatal && k.prazo && (k.prazo>=hoje() || !emTransicaoTodo() || (modeloTf() && ((k.ronda||{}).despacho||{}).prazo===k.prazo)) ? k.prazo : emTransicaoTodo() ? k.todo_prazo : null;   // F1560 · depois da chave, a data do To Do não conta
   // F1392 · concluída no CRM: a data já saiu do caso e a do To Do sai na próxima rodada da ponte
   const baixou = !k.prazo && !!((k.ronda||{}).despacho||{}).concluido;
-  const todo = (k.todo_task_id || !emTransicaoTodo()) && dTodo && !baixou && k.fase!=="encerrado" && !tqCobreTodo(rows, dTodo) && !(fatal && fatal.lembrar_em===dTodo)
+  const todo = (k.todo_task_id || !emTransicaoTodo()) && dTodo && !baixou && k.fase!=="encerrado" && !cobreData(k, rows, dTodo).length && !(fatal && fatal.lembrar_em===dTodo)
     ? {id:`todo-${k.id}`, natureza:"todo", lembrar_em:dTodo, soTodo:!!pzFatal, quem:[...(D.atrDoCaso && D.atrDoCaso.get(k.id)||[])], titulo:noModelo("Retorno ao caso", "Concluir em do Microsoft To Do")} : null;
   const abertas = rows.filter(r=>!r.concluida_em && r.lembrar_em).concat(fatal ? [fatal] : [], todo ? [todo] : []).map(lin)
     .sort((x,y)=>x.lembrar_em.localeCompare(y.lembrar_em) || (y.natureza==="fatal") - (x.natureza==="fatal"));
@@ -53,9 +53,6 @@ async function tqCarregar(k){
   zpPrazosPintar(k.cliente_id);   // F1395 · e o cartão Prazos e tarefas do painel do WhatsApp
 }
 
-// F1230 · a data do Microsoft To Do é a da tarefa aberta do caso: com tarefa aberta nessa data, ou com tarefa de anotação de hoje em
-// diante (a ponte leva o To Do à mais próxima, F1222), a linha do To Do não se repete nem mostra a data da tarefa que já recebeu baixa
-const tqCobreTodo = (ts, data) => ts.some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===data || (emTransicaoTodo() && !t.titulo && t.lembrar_em>=hoje())));
 // o item que o painel e o Reagendar usam: a tarefa do CRM, o prazo fatal ou a data do caso (a linha do To Do)
 function tqItem(k, r){
   const base = {k, cli:D.cliPorId.get(k.cliente_id), data:r.lembrar_em, quem:[]};
@@ -504,7 +501,7 @@ const USO_ROT = {tarefa:"+ Tarefa", escrever:"Escrever (Atribuído a e Concluir 
   whatsapp:"Retorno do Anotar no WhatsApp", passo:"Próximo passo do Concluir", conector:"Conector do Claude"};
 function cfgUsoTarefas(){
   return `<div class="cfg-linha"><b>Uso das tarefas</b>
-      <span class="meio-sub" id="cfg-uso-tf">Tarefas criadas por caminho nos últimos 30 dias (contadas desde a versão 15.97, de 17/12/2026), para decidir após 04/01 a retirada do Atribuído a e do Concluir em do Escrever.</span>
+      <span class="meio-sub" id="cfg-uso-tf">Tarefas criadas por caminho nos últimos 30 dias (contadas desde a versão 15.97, de 17/12/2026), para decidir após o fim da transição a retirada do Atribuído a e do Concluir em do Escrever.</span>
       <button class="btn-rap" onclick="contarUsoTarefas()">Contar</button></div>`;
 }
 async function contarUsoTarefas(){

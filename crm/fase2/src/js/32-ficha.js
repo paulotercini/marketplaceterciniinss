@@ -998,7 +998,7 @@ function despachar(casoId, ev, lote){
   const ja = k && k.prazo && k.prazo > hoje() ? k.prazo : null;
   _desp = {casoId, data:ja, para:null, lote:lote||null};
   const eq = equipeAtiva().filter(c=>c.id!==eu.id);
-  caixa(`<h3 style="margin:0 0 4px">${noModelo("Adiar", "✔ Concluir por hoje")} <small class="meio-sub">· ${k ? `${esc(cli.nome||"")} · ${esc(tituloCaso(k))}` : `${lote} ${lote===1?"caso":"casos"}`}</small></h3>
+  caixa(`<h3 style="margin:0 0 4px">${nasTelas("Adiar", "✔ Concluir por hoje")} <small class="meio-sub">· ${k ? `${esc(cli.nome||"")} · ${esc(tituloCaso(k))}` : `${lote} ${lote===1?"caso":"casos"}`}</small></h3>
     <p class="meio-sub" style="margin:0 0 10px">Quando o cliente volta à fila? Ele sai do seu Meu Dia.</p>
     <div class="desp-datas">${DESP_DATAS.map(([r,f])=>{ const d=f();
       return `<button type="button" class="btn-mini${d===ja?" on":""}" data-dd="${d}" onclick="despData(this.dataset.dd,this)">${r}<small>${fmtBarra(d).slice(0,5)}</small></button>`; }).join("")}
@@ -1007,7 +1007,7 @@ function despachar(casoId, ev, lote){
       `<button type="button" class="btn-mini" data-p="${c.id}" onclick="despPara(this.dataset.p,this)">${esc(c.nome.split(" ")[0])}</button>`).join("")}</div>` : ""}
     <textarea id="desp-nota" rows="2" oninput="despNota(this.value)" placeholder="anotação (opcional): o que foi feito e o que se espera; &quot;aguardar até 30/11&quot; já escolhe a data"></textarea>
     <div class="form-linha"><button class="btn-rap" onclick="fecharCaixa()">cancelar</button>
-      <button class="btn-mini" id="desp-ok" style="margin-left:auto" onclick="gravarDespacho()" title="${noModelo("Adiar", "✔ Concluir por hoje")}">${noModelo("Adiar", `✔ Concluir<span class="sr-only"> por hoje</span>`)}</button></div>`);
+      <button class="btn-mini" id="desp-ok" style="margin-left:auto" onclick="gravarDespacho()" title="${nasTelas("Adiar", "✔ Concluir por hoje")}">${nasTelas("Adiar", `✔ Concluir<span class="sr-only"> por hoje</span>`)}</button></div>`);
 }
 function despData(v, el){
   if(!_desp) return;
@@ -1047,7 +1047,7 @@ function fatalAbertoDe(k){
 }
 async function aplicarDespacho(k, s, nota, lote){
   const fat = fatalAbertoDe(k);
-  if(!lote && fat && s.data > fat && !await confirmar(`O prazo fatal deste caso vence em ${fmtBarra(fat)}, antes da volta à fila em ${fmtBarra(s.data)}. ${noModelo("Adiar", "Concluir por hoje")} assim mesmo?`)) return;
+  if(!lote && fat && s.data > fat && !await confirmar(`O prazo fatal deste caso vence em ${fmtBarra(fat)}, antes da volta à fila em ${fmtBarra(s.data)}. ${nasTelas("Adiar", "Concluir por hoje")} assim mesmo?`)) return;
   const cli = D.cliPorId.get(k.cliente_id) || {};
   const antes = {prazo:k.prazo||null, ronda:k.ronda||{}};
   const ronda = {...(k.ronda||{}), despacho:{em:new Date().toISOString(), por:eu.id, prazo:s.data, ...(s.para?{para:s.para}:{})}};

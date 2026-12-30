@@ -1,14 +1,14 @@
 // ═══ F1558 · AS LISTAS DO MODELO DE VÁRIAS TAREFAS POR CASO (etapa 3, aprovada pelo Paulo em 29.12.2026) ═══
 // Respostas novas, Atribuído a mim por data, "+2" na linha do caso, a contagem do painel que abre a lista e o Concluir dos Lembretes
-// dentro do Responder. Tudo desligado durante a transição do To Do (emTransicaoTodo). O menu chama estas funções na primeira carga:
+// dentro do Responder. Tudo desligado até o início das telas novas (telasNovas, F1574). O menu chama estas funções na primeira carga:
 // por isso funções declaradas e estado em var
 var _rsp = [], _rspN = 0, _ltAb = {}, _ltFeitas = null, _ltConta = "", _tmVer = null;
 const LT_REG = /^(?:🗓|📅|⏰|↪|👤|📌)/u;   // registro automático não é resposta (a mesma regra do aviso por WhatsApp)
 
 // ── Respostas novas: o que colega respondeu ou concluiu nas minhas tarefas e nas que passei, enquanto não abro ──
 async function rspCarregar(){
-  if(emTransicaoTodo() || !eu || !D || !D.casoPorId) return;
-  const de = [somaDias(hoje(), -60), somaDias(transicaoTodoAte(), -7)].sort().pop(), lote = async (tab, sel, campo, ids) => { let r = [];
+  if(!telasNovas() || !eu || !D || !D.casoPorId) return;
+  const de = [somaDias(hoje(), -60), somaDias(telasNovasDe(), -7)].sort().pop(), lote = async (tab, sel, campo, ids) => { let r = [];
     for(let i = 0; i<ids.length; i += 100) r = r.concat(await api(`/rest/v1/${tab}?select=${sel}&${campo}=in.(${ids.slice(i, i+100).join(",")})`) || []); return r; };
   const vez = ++_rspN;   // a carga mais antiga não desfaz a mais nova
   try{
@@ -81,9 +81,12 @@ function ltProcurar(){
 }
 
 // ── Atribuído a mim ──────────────────────────────────────────────────────
-function ltRotMinhas(){ return emTransicaoTodo() ? "👤 Atribuídas a mim" : "👤 Atribuído a mim"; }
+function ltRotMinhas(){ return telasNovas() ? "👤 Atribuído a mim" : "👤 Atribuídas a mim"; }
 function ltMinhas(){ const out = []; for(const k of ativos()) for(const t of (D.tarefasPorCaso.get(k.id)||[])) if(t.colaborador_id===eu.id && !t.concluida_em) out.push({k, t}); return out; }
-function ltNumMenu(){ const n = ltMinhas().length, r = rspLinhas().length;
+// F1574 · com o To Do ainda em uso, a data do caso sem tarefa no CRM também é tarefa minha (em 11/01 a virada a converte). doCaso marca, em
+// itensAgendaTodos, a única linha dessa data: a perícia, o aviso e a prorrogação do mesmo dia não contam
+function ltDoTodo(){ return emTransicaoTodo() ? itensAgenda(eu.id).filter(i=>i.doCaso && (i.donos||[]).includes(eu.id)) : []; }
+function ltNumMenu(){ const n = ltMinhas().length + ltDoTodo().length, r = rspLinhas().length;
   return (n ? `<span class="cont" title="${n} ${n===1 ? "tarefa aberta" : "tarefas abertas"}">${n}</span>` : "") + (r ? `<span class="rsp-n" title="${r} ${r===1 ? "resposta nova" : "respostas novas"}">${r}</span>` : ""); }
 const ltItem = (k, t) => ({data:t.lembrar_em||"", k, cli:D.cliPorId.get(k.cliente_id), tc:t, andId:t.andamento_id, fatal:t.natureza==="fatal", quem:[D.colPorId.get(t.colaborador_id)].filter(Boolean)});
 const ltChave = t => t.andamento_id || t.titulo ? [t.andamento_id, t.titulo, t.lembrar_em, t.natureza, t.papel].join("|") : t.id;   // a mesma tarefa de várias pessoas conta uma vez
@@ -92,10 +95,10 @@ const ltPorData = (a, b) => (a.data||"9").localeCompare(b.data||"9") || !!b.fata
 function renderAtribuido(){
   tituloLista(ltRotMinhas()); _agIt.clear(); document.querySelector(".ordenar").style.display = "none";
   document.getElementById("sub-lista").textContent = `Todas as tarefas de ${eu.nome.split(" ")[0]}, por data.`;
-  const hj = hoje(), d7 = somaDias(hj, 7), its = ltMinhas().map(({k, t})=>ltItem(k, t)).filter(i=>i.cli).sort(ltPorData);
+  const hj = hoje(), d7 = somaDias(hj, 7), doTodo = ltDoTodo(), comTodo = new Set(doTodo.map(i=>i.k.id)), its = ltMinhas().map(({k, t})=>ltItem(k, t)).concat(doTodo).filter(i=>i.cli).sort(ltPorData);
   const grupo = (tit, g, tom) => g.length ? `<section class="pl-grupo" data-tom="${tom}"><h3 class="secao">${tit} <span class="pl-n">${g.length}</span></h3>${ulDia(g.map(linhaDia).join(""))}</section>` : "";
   const pass = ltUma(ativos().flatMap(k=>(D.tarefasPorCaso.get(k.id)||[]).filter(t=>t.atribuido_por===eu.id && t.colaborador_id!==eu.id && !t.concluida_em))).map(t=>ltItem(D.casoPorId.get(t.caso_id), t)).filter(i=>i.cli).sort(ltPorData);
-  const sem = ativos().filter(k=>(D.atrDoCaso.get(k.id)||[]).includes(eu.id) && !(D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em) && D.cliPorId.get(k.cliente_id))
+  const sem = ativos().filter(k=>(D.atrDoCaso.get(k.id)||[]).includes(eu.id) && !comTodo.has(k.id) && !(D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em) && D.cliPorId.get(k.cliente_id))
     .map(k=>[D.cliPorId.get(k.cliente_id), [k]]).sort((a, b)=>(a[0].nome||"").localeCompare(b[0].nome||"", "pt-BR"));
   const dobra = (id, tit, n, corpo) => `<details class="mtf-f lt-f" data-lt="${id}"${_ltAb[id] ? " open" : ""}><summary>${tit}<em>${n}</em></summary>${_ltAb[id] ? corpo() : ""}</details>`;
   document.getElementById("conteudo-meio").innerHTML = `<div id="rsp-grupo">${rspGrupo()}</div>`
@@ -132,7 +135,7 @@ function ltMaisHtml(it){ return it.mais ? `<span class="md-n" title="${esc(it.ma
 
 // ── Meu Dia: o que ficou fora da lista de hoje ───────────────────────────
 function ltMeuDia(){
-  if(emTransicaoTodo()) return "";
+  if(!telasNovas()) return "";
   const nv = itensAgenda(filtroDia).filter(i=>i.data && i.data<hoje()).length, nr = rspLinhas().length;
   const lk = (js, n, r1, r2) => n ? ` <a href="#" class="ag-link" onclick="event.preventDefault();${js}">${n} ${n===1 ? r1 : r2}</a>` : "";
   return lk("filtroPlanColab=filtroDia;irPara('planejado')", nv, "vencida no Planejado", "vencidas no Planejado") + lk("irPara('minhas')", nr, "resposta nova em Atribuído a mim", "respostas novas em Atribuído a mim");

@@ -3044,7 +3044,7 @@ na troca de dia e uma vez por dia nos 90 dias seguintes (até 150 vagas por cham
 Atendimento criado no Google sem cor, em dia em que o Paulo não atende, ia para a coluna do Paulo e não aparecia na agenda de quem atende.
 `disponibilidade_` devolve `semCor` (data e hora, sem nome) e soma ao alerta da agenda o pedido de escolher o advogado pelo Remarcar. Teste em `f1568.js`.
 
-## F1570 · Geral: data livre no campo de data do Anotar (29.12.2026) · v17.60
+## F1570 · Geral: data livre no campo de data do Anotar (29.12.2026) · v17.64
 
 Pedido do Paulo ("Data livre", 29.12, após a análise do vídeo de @jorgedaweb): o campo de data aceita texto, além do calendário.
 - Anotar atual: o Outra abre um campo de texto ao lado do calendário; "12/08", "em 30 dias", "amanhã", "hoje" e "sexta" trocam a data enquanto se escreve.
@@ -3052,8 +3052,45 @@ Pedido do Paulo ("Data livre", 29.12, após a análise do vídeo de @jorgedaweb)
 - `dataLivreDoCampo` usa o `dataDoTexto` das anotações e recusa data passada; texto que não é data fica com o contorno vermelho e não grava. Campo vazio nunca grava (cuidado da F1399).
 - Teste: `f1570.js` (11 provas, Anotar atual e novo); `f645.js` aceita o campo de texto no Reagendar.
 
-## F1572 · Geral: um só botão cheio no painel lateral (29.12.2026) · v17.60
+## F1572 · Geral: um só botão cheio no painel lateral (29.12.2026) · v17.64
 
 Pedido do Paulo ("Um botão cheio", 29.12, após a análise do vídeo de @ux_snacks, regra 7): o painel lateral tinha Abrir, Anotar, Cumprido e Concluir em vermelho cheio.
 - Fica cheio apenas o Anotar. O Abrir do cabeçalho do painel e o Cumprido e o Concluir da anotação passam a contorno vermelho, com fundo branco.
 - `.an-bt` é do componente único da anotação, então o contorno vale em toda tela com anotação. O painel só da tarefa já tinha apenas o ✓ Concluir cheio.
+## F1569 · O aviso à equipe pelo WhatsApp sai também no recesso (29.12.2026) · v17.60
+
+Paulo: "Liberar no recesso". O aviso de tarefa e de resposta (F1556) ficava retido enquanto o escritório estava fechado (24/12 a 03/01) e
+apenas o prazo fatal de hoje ou de amanhã saía. `equipe_no_expediente` substitui `push_no_expediente` em `equipe_avisos_vez`: dia útil,
+das 8h às 19h, sem sábado, domingo e feriado. As demais rotinas seguem fechadas no recesso. Teste em `zap_f1556_aviso_equipe.sql` (b4a a b4c).
+
+## F1571 · O To Do segue sincronizando até 10/01/2027 (29.12.2026) · v17.61
+
+Paulo: "é algo viável de nós deixarmos funcionando, pelo menos na primeira semana de janeiro, porque os colaboradores precisam se acostumar
+com o sistema". O último dia do To Do (`config_app.todo_transicao_ate`) passa de 03/01 para domingo, 10/01. Tudo o que dependia de 04/01
+vai para 11/01: conversão das datas em tarefas (F1560, 0h40), fim da sincronização, Atribuído a mim com Respostas novas e Adiar (F1558),
+Meu Dia e Planejado com todas as datas do CRM. Para prorrogar de novo: Configurações, Transição do Microsoft To Do, até 10/01.
+
+## F1573 · Campo das anotações conferido com o protótipo aprovado (29.12.2026) · v17.62
+
+Paulo (23h18): "O campo das anotações do crm está do jeito que planejamos?". Conferência da versão no ar com o protótipo, no computador e
+no celular. Três diferenças corrigidas: o atalho da próxima segunda-feira em Concluir em, no Anotar e no Responder (`tmDias`, 65-tarefas.js;
+some quando amanhã já é segunda); o Prazo fatal na mesma linha das datas; e o botão de ajuda do caso, que herdava o vermelho e o recuo dos
+botões do quadro e aparecia cortado (`:not(.ajuda-bt)` em base.css). Teste em `f1564.js`.
+
+## F1574 · As telas novas das listas começam em 04/01, com o To Do ainda em uso (29.12.2026) · v17.63
+
+Paulo (23h21): "Me preocupa o fato de em uma semana depois já mudar tudo". Cartão respondido em 29.12, 23h42: "Antecipar para 04/01". Em 11/01
+muda apenas o To Do, que deixa de sincronizar.
+
+- Chave `config_app.telas_novas_de` (2027-01-04), com campo em Configurações, Transição do Microsoft To Do. Sem a chave, ou inválida, as telas
+  começam com o fim da transição.
+- `telasNovas()` (00-inicio.js) passa a decidir: Atribuído a mim, Respostas novas, "+2", Adiar, Responder nos Lembretes, comprovante do prazo
+  fatal, Meu Dia e Planejado com todas as datas (`PZ_SO_TODO`), contadores do menu e ajuda. `emTransicaoTodo()` continua a decidir o que é do To Do.
+- A data que existe apenas no To Do entra em Atribuído a mim (`ltDoTodo`, 66-listas-tarefas.js), porque ainda não é tarefa do CRM.
+- Revisão antes de publicar: `doCaso` marca a única linha da data do caso em `itensAgendaTodos`, e a perícia, o aviso do PJe e a prorrogação do mesmo
+  dia não contam como tarefa; no dia do PJe a linha é a do To Do, que conclui por `concluirRetornoDoCaso` e chega à ponte; da lista pessoal entra apenas
+  a data do To Do; `cobreData` (26-prazos.js, no lugar de tqCobreTodo) diz que tarefa cobre a data do caso, e a de
+  colega em outro dia não a esconde; com a data coberta apenas por colega, o aviso do PJe fica para quem cuida do caso (`avisoNoTodo`);
+  cumprido esse aviso, o To Do passa à data da tarefa que resta (registrarCumprimento grava o despacho), e o aviso sai da lista na hora; `rotTodo()` passa a "Retorno ao caso" com as telas novas.
+- Voltar atrás: adiar a data em Configurações.
+- Teste f1574.js: as provas do f1558 com a transição em vigor e as partes "ant" e "dia".

@@ -6,7 +6,7 @@ import sys
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
 
-PADRAO = date(2027, 1, 3)
+PADRAO = date(2027, 1, 10)   # F1571
 
 
 def em_uso(ultimo, hoje):

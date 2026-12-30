@@ -40,6 +40,12 @@ update equipe_avisos set criado_em = :quarta::timestamptz - interval '1 minute';
 insert into r select 'b2 espera 2 minutos', equipe_avisos_vez(:quarta) = 0;
 insert into r select 'b3 fora do expediente aguarda', equipe_avisos_vez('2027-01-14 01:00:00+00') = 0;
 insert into r select 'b4 fim de semana aguarda', equipe_avisos_vez('2027-01-16 13:00:00+00') = 0;
+-- F1569 · o recesso não retém o aviso; o feriado retém
+insert into config_app(chave, valor) values ('escritorio_fechado_desde','2027-01-13'),('escritorio_fechado_ate','2027-01-13')
+  on conflict (chave) do update set valor = excluded.valor;
+insert into r select 'b4a recesso fecha o escritório', not push_no_expediente(:quarta);
+insert into r select 'b4b no recesso, fora do horário aguarda', equipe_avisos_vez('2027-01-14 01:00:00+00') = 0;
+insert into r select 'b4c feriado aguarda', not equipe_no_expediente('2027-01-01 13:00:00+00');
 insert into r select 'b5 sai no expediente', equipe_avisos_vez(:quarta::timestamptz + interval '5 minutes') = 1;
 create temp view m as select m.*, c.chave, c.equipe from zap_mensagens m join zap_conversas c on c.id = m.conversa_id where m.aviso_chave = 'equipe:aviso';
 insert into r select 'b6 texto', (select texto = 'CRM: nova tarefa de Pedro. Solicitar documentos …, Cliente, até 20/01. Abrir: https://paulotercini.github.io/marketplaceterciniinss/crm/?tarefa=' || (select id from t where n = 't1') from m);
