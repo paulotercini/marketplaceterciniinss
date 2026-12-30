@@ -3181,6 +3181,16 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
+## F1610 · IA do WhatsApp: envio automático, temas em rascunho e comando da gerência (30.12.2026) · v17.91
+
+- Pedido do titular (30.12, 17h26). Conversa em que ninguém da equipe escreveu: a IA envia e mantém a conversa até o fim. Conversa assumida: rascunho, salvo a chave F1207 do advogado.
+- `zap_ia_atribuiu`: a atribuição feita pela própria IA deixa de contar como conversa assumida. `zap_ia_segue` devolvia nulo quando `agendar.estado` faltava, e a resposta saía em conversa assumida; agora devolve falso.
+- Regras em `regrasF1610` (não valem para parceiro): atraso e falta, familiar (só na ficha, por `zap_ficha_contato`), outras áreas ao Dr. Marcos, notícia do cliente gravada na ficha (`zap_noticia_registrar`), perícia e audiência, valores registrados (`valoresDaFicha`, só ao próprio cliente), assinatura e documento, anotação interna não reproduzida.
+- "Falar com o advogado" (`fluxoAdvogado`): presencial ou WhatsApp; no WhatsApp, só com o Dr. Paulo ou a Dra. Amanda; ao final, transferência com o que a pessoa precisa.
+- Rascunho (`paraRascunho`): honorários do contrato, direito, laudo, senha do gov.br, trabalho, empréstimo, pensão e decisão contrária ainda não informada na conversa. O texto fica pronto em `sugestao_ia`.
+- Gerência: ferramenta `enviar_whatsapp` do conector, por `zap_gerencia_enviar`. DESLIGADA (`zap_gerencia_envio` = 'nao'; só administrador altera). Uma conversa por vez, com fala do cliente nas últimas 24 horas, sem resposta da equipe, fora da lista de contato, uma correção por fala e até 10 por dia.
+- Testes: `zap_envio_automatico.sql`, `zap_plantao.test.mjs`, `mcp/teste.ts`. Conferência pela assinatura: 80/80 (22 casos novos); `IA_PRONTA=nao` confere com a configuração da produção. Restauração do zap_plantao: main ddb035e.
+
 ## F1609 · IA do WhatsApp: demora e gíria de dinheiro são pergunta sobre o processo (30.12.2026) · v17.90
 
 - Ocorrência (30.12, 9h20): "vai demorar sair os cascalho" ficou sem resposta. O modelo entendeu a pergunta e a situação, mas escolheu "equipe", o que apaga o texto (F893), e `perguntaProcesso` não reconheceu a frase, de modo que nem o texto do recesso (F1537) saiu.

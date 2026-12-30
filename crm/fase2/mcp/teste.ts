@@ -84,6 +84,9 @@ const fake = Deno.serve({ port: 0, onListen() {} }, async (req) => {
     T[t] = (T[t] || []).filter((r) => !fora.includes(r));
     return Response.json(fora);
   }
+  if (req.method === "POST" && u.pathname.endsWith("/rpc/zap_gerencia_enviar")) {   // F1610 · as travas têm prova própria (zap_envio_automatico.sql)
+    (T.gerencia ||= []).push(await req.json()); return Response.json((globalThis as any).gerencia || "desligado");
+  }
   if (req.method === "POST" && u.pathname.endsWith("/rpc/zap_abrir")) {
     const b = await req.json(), id = crypto.randomUUID();
     T.zap_conversas.push({ id, telefone: b.p_telefone, chave: String(b.p_telefone).replace(/\D/g, "").slice(-8), nome_perfil: b.p_nome,
@@ -141,8 +144,8 @@ const ini = await rpc("initialize", { protocolVersion: "2025-06-18", capabilitie
 conf("initialize responde com o nome do servidor", ini.corpo?.result?.serverInfo?.name === "crm-tercini");
 const tl = await rpc("tools/list", {}, "tok-bom", 2);
 const nomes = (tl.corpo?.result?.tools || []).map((t: any) => t.name).sort();
-conf(`as trinta e duas ferramentas (${nomes.join(",")})`, JSON.stringify(nomes) === JSON.stringify(["agenda", "analises_caso", "anotacoes_caso", "atualizar_caso", "buscar_clientes", "casos_com_decisao_sem_resultado", "casos_para_completar", "completar_cadastro", "concluir_tarefa", "conversas_whatsapp", "criar_tarefa", "descartar_rascunho_whatsapp", "documentos_caso", "documentos_drive", "encerrar_caso", "equipe", "ficha_cliente", "gravar_ppp", "ler_conversa_whatsapp", "ler_documento", "novidades", "ppps_a_ler", "processo_inteiro", "rascunhar_whatsapp", "reagendar_tarefa", "registrar_analise", "registrar_anotacao", "retorno_whatsapp", "tarefas_caso", "tarefas_do_dia", "transferir_whatsapp", "whatsapp_para_anotacao"]));
-const ESCREVE = ["atualizar_caso", "completar_cadastro", "concluir_tarefa", "criar_tarefa", "descartar_rascunho_whatsapp", "encerrar_caso", "gravar_ppp", "rascunhar_whatsapp", "reagendar_tarefa", "registrar_analise", "registrar_anotacao", "retorno_whatsapp", "transferir_whatsapp", "whatsapp_para_anotacao"];
+conf(`as trinta e três ferramentas (${nomes.join(",")})`, JSON.stringify(nomes) === JSON.stringify(["agenda", "analises_caso", "anotacoes_caso", "atualizar_caso", "buscar_clientes", "casos_com_decisao_sem_resultado", "casos_para_completar", "completar_cadastro", "concluir_tarefa", "conversas_whatsapp", "criar_tarefa", "descartar_rascunho_whatsapp", "documentos_caso", "documentos_drive", "encerrar_caso", "enviar_whatsapp", "equipe", "ficha_cliente", "gravar_ppp", "ler_conversa_whatsapp", "ler_documento", "novidades", "ppps_a_ler", "processo_inteiro", "rascunhar_whatsapp", "reagendar_tarefa", "registrar_analise", "registrar_anotacao", "retorno_whatsapp", "tarefas_caso", "tarefas_do_dia", "transferir_whatsapp", "whatsapp_para_anotacao"]));
+const ESCREVE = ["atualizar_caso", "completar_cadastro", "concluir_tarefa", "criar_tarefa", "descartar_rascunho_whatsapp", "encerrar_caso", "enviar_whatsapp", "gravar_ppp", "rascunhar_whatsapp", "reagendar_tarefa", "registrar_analise", "registrar_anotacao", "retorno_whatsapp", "transferir_whatsapp", "whatsapp_para_anotacao"];
 conf("leitura marcada só leitura e escrita marcada não destrutiva", (tl.corpo?.result?.tools || []).every((t: any) =>
   ESCREVE.includes(t.name) ? t.annotations?.readOnlyHint === false && t.annotations?.destructiveHint === false : t.annotations?.readOnlyHint));
 
@@ -371,6 +374,11 @@ await call("rascunhar_whatsapp", { cliente_id: CLI, texto: "Segunda versão." })
 conf("o rascunho novo substitui o anterior", T.zap_mensagens.filter((m) => m.status === "rascunho").length === 1 && T.zap_mensagens.at(-1).texto === "Segunda versão.");
 conf("texto acima de 400 caracteres é recusado", (await call("rascunhar_whatsapp", { cliente_id: CLI, texto: "a".repeat(401) })).includes("400 caracteres"));
 conf("descartar apaga os rascunhos da conversa", (await call("descartar_rascunho_whatsapp", { cliente_id: CLI })).includes("1 rascunho") && !T.zap_mensagens.some((m) => m.status === "rascunho"));
+// F1610 · a correção da gerência passa pela função do banco, que recusa enquanto o comando está desligado
+conf("enviar_whatsapp desligado não envia", (await call("enviar_whatsapp", { cliente_id: CLI, texto: "A perícia é no dia 12." })).includes("Nada foi enviado: desligado") && T.zap_mensagens.length === nz);
+(globalThis as any).gerencia = "enviada";
+conf("enviar_whatsapp ligado envia uma mensagem à conversa certa", (await call("enviar_whatsapp", { cliente_id: CLI, texto: "A perícia é no dia 12." })).includes("Mensagem enviada") && T.gerencia.at(-1).p_conversa === ZAP);
+conf("enviar_whatsapp recusa texto longo sem ir ao banco", (await call("enviar_whatsapp", { cliente_id: CLI, texto: "a".repeat(401) })).includes("Nada foi enviado") && T.gerencia.length === 2);
 const CLI2 = "c0000000-0000-0000-0000-000000000002";
 conf("cliente sem telefone e sem conversa não grava", (await call("rascunhar_whatsapp", { cliente_id: CLI2, texto: "oi" })).includes("não tem telefone") && T.zap_mensagens.length === nz);
 T.clientes[1].telefone = "(16) 98888-0002";
@@ -406,7 +414,7 @@ await call("registrar_anotacao", { caso_id: CASO, texto: "🔎 Conferência de c
 conf("cliente conferido sai da fila por 90 dias", !(await call("casos_para_completar", {})).includes("Aurélia"));
 
 conf("a escrita só toca andamentos, tarefas, casos, cadastro e rascunho do WhatsApp", pedidos.filter((p) => !p.startsWith("GET")).every((p) =>
-  /^POST \/rest\/v1\/(andamentos|andamento_tarefas|zap_mensagens|rpc\/zap_virar_andamento|rpc\/zap_abrir|zap_retornos)$/.test(p) || /^PATCH \/rest\/v1\/(andamento_tarefas|casos|clientes)\?id=eq\./.test(p)
+  /^POST \/rest\/v1\/(andamentos|andamento_tarefas|zap_mensagens|rpc\/zap_virar_andamento|rpc\/zap_abrir|rpc\/zap_gerencia_enviar|zap_retornos)$/.test(p) || /^PATCH \/rest\/v1\/(andamento_tarefas|casos|clientes)\?id=eq\./.test(p)
   || /^DELETE \/rest\/v1\/zap_mensagens\?conversa_id=eq\.[0-9a-f-]+&status=eq\.rascunho$/.test(p)
   || p.startsWith("POST /functions/v1/ppp_transcricao")   // F1586 · a escrita do PPP é da função
   || /^DELETE \/rest\/v1\/andamentos\?id=eq\.[0-9a-f-]+$/.test(p)));   // F1342 · só o ↳ que o próprio criar_tarefa gravou, quando a tarefa falha
@@ -415,7 +423,7 @@ conf("a escrita só toca andamentos, tarefas, casos, cadastro e rascunho do What
 T.colaboradores[0].papel = "assistente_ia";
 const tlr = await rpc("tools/list", {}, "tok-bom", 8);
 const nr = (tlr.corpo?.result?.tools || []).map((t: any) => t.name);
-conf("a conta do assistente fica sem concluir, reagendar e criar tarefa, e mantém anotar, atualizar, completar e a leitura do PPP", nr.length === 29 && nr.includes("ppps_a_ler") && nr.includes("gravar_ppp")
+conf("a conta do assistente fica sem concluir, reagendar e criar tarefa, e mantém anotar, atualizar, completar e a leitura do PPP", nr.length === 30 && nr.includes("enviar_whatsapp") && nr.includes("ppps_a_ler") && nr.includes("gravar_ppp")
   && !nr.includes("concluir_tarefa") && !nr.includes("reagendar_tarefa") && nr.includes("atualizar_caso") && nr.includes("completar_cadastro")
   && nr.includes("registrar_anotacao") && !nr.includes("criar_tarefa"));
 { const n0 = T.andamentos.length;

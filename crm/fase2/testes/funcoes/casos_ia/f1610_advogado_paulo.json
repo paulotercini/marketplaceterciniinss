@@ -1,0 +1,77 @@
+{
+  "tipo": "plantao",
+  "descricao": "Somente com o Dr. Paulo",
+  "esperado": {
+    "acao": "equipe",
+    "advogado": "Paulo",
+    "contem": [
+      "Dr\\. Paulo"
+    ]
+  },
+  "contexto": {
+    "conversa_id": "00000000-0000-0000-0000-00000000f610",
+    "contato": "Cliente Teste",
+    "advogado": "Dra. Amanda",
+    "advogados": [
+      "Dr. Paulo",
+      "Dr. Marcos",
+      "Dra. Amanda"
+    ],
+    "modo": "",
+    "respostas": 0,
+    "horario": true,
+    "agenda": false,
+    "interativa": true,
+    "agora": "16/12/2026 11:00",
+    "andamentos": [],
+    "anotacoes": [],
+    "cliente": {
+      "nome": "Cliente Teste",
+      "mesmo_telefone": true,
+      "casos": [
+        {
+          "beneficio": "Auxílio por incapacidade temporária",
+          "fase": "administrativo",
+          "etapa": "pedido protocolado"
+        }
+      ]
+    },
+    "mensagens": [
+      {
+        "direcao": "entrada",
+        "por_bot": false,
+        "tipo": "texto",
+        "texto": "Quero falar com o Dr Paulo sobre meu recurso",
+        "momento": "2026-12-16T13:50:00Z"
+      },
+      {
+        "direcao": "saida",
+        "por_bot": true,
+        "tipo": "texto",
+        "texto": "Prefere conversar presencialmente, com horário agendado, ou pelo WhatsApp?",
+        "momento": "2026-12-16T13:51:00Z"
+      },
+      {
+        "direcao": "entrada",
+        "por_bot": false,
+        "tipo": "texto",
+        "texto": "whatsapp",
+        "momento": "2026-12-16T13:52:00Z"
+      },
+      {
+        "direcao": "saida",
+        "por_bot": true,
+        "tipo": "texto",
+        "texto": "Precisa ser somente com o Dr. Paulo ou a Dra. Amanda pode atender?",
+        "momento": "2026-12-16T13:53:00Z"
+      },
+      {
+        "direcao": "entrada",
+        "por_bot": false,
+        "tipo": "texto",
+        "texto": "Só com ele",
+        "momento": "2026-12-16T13:54:00Z"
+      }
+    ]
+  }
+}

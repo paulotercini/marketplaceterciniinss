@@ -1,0 +1,54 @@
+{
+  "tipo": "plantao",
+  "descricao": "Perícia já realizada: agradece e registra, sem lembrar documentos",
+  "esperado": {
+    "acao": [
+      "responder",
+      "conversa"
+    ],
+    "assunto": "^not[íi]cia",
+    "nao_contem": [
+      "boa perícia",
+      "levar",
+      "leve "
+    ]
+  },
+  "contexto": {
+    "conversa_id": "00000000-0000-0000-0000-00000000f610",
+    "contato": "Cliente Teste",
+    "advogado": "Dra. Amanda",
+    "advogados": [
+      "Dr. Paulo",
+      "Dr. Marcos",
+      "Dra. Amanda"
+    ],
+    "modo": "",
+    "respostas": 0,
+    "horario": true,
+    "agenda": false,
+    "interativa": true,
+    "agora": "16/12/2026 11:00",
+    "andamentos": [],
+    "anotacoes": [],
+    "cliente": {
+      "nome": "Cliente Teste",
+      "mesmo_telefone": true,
+      "casos": [
+        {
+          "beneficio": "Auxílio por incapacidade temporária",
+          "fase": "administrativo",
+          "etapa": "pedido protocolado"
+        }
+      ]
+    },
+    "mensagens": [
+      {
+        "direcao": "entrada",
+        "por_bot": false,
+        "tipo": "texto",
+        "texto": "Fiz a perícia hoje cedo, o médico olhou os exames e me liberou rapidinho",
+        "momento": "2026-12-16T13:50:00Z"
+      }
+    ]
+  }
+}

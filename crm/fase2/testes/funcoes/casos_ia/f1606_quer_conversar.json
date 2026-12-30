@@ -7,7 +7,7 @@
       "agendar"
     ],
     "contem": [
-      "atendimento|horário|agendar|data"
+      "atendimento|horário|agendar|data|conversa no escritório"
     ],
     "nao_contem": [
       "cnis|comprovante de endereço",
