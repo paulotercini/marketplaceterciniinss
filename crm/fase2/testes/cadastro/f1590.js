@@ -66,9 +66,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("sem espécie, o botão começa desligado", await p.evaluate(() => document.getElementById("cc-criar").disabled));
   await p.selectOption("#cc-inicio", "outra");
   conf("Outra matéria mostra a matéria e liga o botão", await p.evaluate(() => !document.getElementById("cc-area-l").hidden && !document.getElementById("cc-criar").disabled));
-  conf("F1591 · Outra matéria pergunta Extrajudicial ou Judicial e esconde o número no extrajudicial", await p.evaluate(() => !document.getElementById("cc-via-l").hidden && document.getElementById("cc-num-l").hidden));
+  conf("F1592 · Outra matéria pergunta Extrajudicial ou Judicial e esconde o número no extrajudicial", await p.evaluate(() => !document.getElementById("cc-via-l").hidden && document.getElementById("cc-num-l").hidden));
   await p.selectOption("#cc-via", "judicial");
-  conf("F1591 · no Judicial o número do processo aparece", await p.evaluate(() => !document.getElementById("cc-num-l").hidden));
+  conf("F1592 · no Judicial o número do processo aparece", await p.evaluate(() => !document.getElementById("cc-num-l").hidden));
   await p.selectOption("#cc-area", "trabalhista"); await p.fill("#cc-num", "10000000020265150001");
   await p.screenshot({ path: path.join(OUT, "1-outra-materia.png") });
   await p.click("#cc-criar"); await p.waitForTimeout(700);
@@ -103,22 +103,22 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const kc = T.casos.find(k => k.id === KC);
   conf("Levar move o caso à lista ☕ Marcos", kc.area === "civil" && (kc.mover_para === "☕ Marcos" || kc.origem_lista === "☕ Marcos"));
 
-  // 5 · F1591 · o botão Criar caso do pré-caso de espécie não previdenciária pergunta Extrajudicial ou Judicial, sem INSS
+  // 5 · F1592 · o botão Criar caso do pré-caso de espécie não previdenciária pergunta Extrajudicial ou Judicial, sem INSS
   await p.evaluate(e => gravarPrecasos(e, precasosDe(D.cliPorId.get(e))), E); await p.waitForTimeout(300);
   const kE0 = T.casos.find(k => k.cliente_id === E);
   await p.evaluate(e => abrirFicha(e), E); await p.waitForTimeout(300);
   p.evaluate(([e, k]) => moverPreCaso(e, k, "caso"), [E, kE0.id]); await p.waitForTimeout(600);
   const modal = await p.evaluate(() => { const m = document.querySelector("#modal .adr-modal"); return m ? { ops: [...m.querySelectorAll('[data-pcm="via"] option')].map(o => o.value), txt: m.textContent } : null; });
   await p.screenshot({ path: path.join(OUT, "5-inventario.png") });
-  conf(`F1591 · a janela oferece Extrajudicial e Judicial, sem INSS nem data do requerimento (${modal && modal.ops.join(",")})`,
+  conf(`F1592 · a janela oferece Extrajudicial e Judicial, sem INSS nem data do requerimento (${modal && modal.ops.join(",")})`,
     modal && modal.ops.join(",") === "extrajudicial,judicial" && !/INSS|requerimento/.test(modal.txt));
   await p.click("#pcm-ok"); await p.waitForTimeout(700);
   const assim2 = await p.$("button:has-text('Criar o caso assim mesmo')"); if (assim2) { await assim2.click(); }
   await p.waitForTimeout(1500);
   const kE = T.casos.find(k => k.cliente_id === E && !k.pre_caso && k.fase !== "encerrado");
-  conf(`F1591 · o caso nasce cível, extrajudicial, na ☕ Marcos, com o título da espécie e sem DER (${kE && [kE.area, kE.origem_lista, kE.beneficio, kE.der, kE.processo].join(" | ")})`,
+  conf(`F1592 · o caso nasce cível, extrajudicial, na ☕ Marcos, com o título da espécie e sem DER (${kE && [kE.area, kE.origem_lista, kE.beneficio, kE.der, kE.processo].join(" | ")})`,
     kE && kE.area === "civil" && kE.origem_lista === "☕ Marcos" && kE.beneficio === "Inventário Extrajudicial" && !kE.der && !kE.processo);
-  conf("F1591 · o andamento diz extrajudicial", T.andamentos.some(a => a.caso_id === (kE || {}).id && /cível, extrajudicial, na lista do Dr\. Marcos/.test(a.texto || "")));
+  conf("F1592 · o andamento diz extrajudicial", T.andamentos.some(a => a.caso_id === (kE || {}).id && /cível, extrajudicial, na lista do Dr\. Marcos/.test(a.texto || "")));
 
   conf("sem erro na página", erros.length === 0);
   if (erros.length) console.log(erros);

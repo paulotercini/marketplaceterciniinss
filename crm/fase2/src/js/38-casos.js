@@ -258,7 +258,7 @@ function ccInicio(sel){
   if(al) al.hidden = v!=="outra";
   const vl = document.getElementById("cc-via-l"), nl = document.getElementById("cc-num-l"), via = (document.getElementById("cc-via")||{}).value;
   if(vl) vl.hidden = v!=="outra";
-  if(nl) nl.hidden = v==="outra" && via!=="judicial";   // F1591 · extrajudicial não tem número de processo
+  if(nl) nl.hidden = v==="outra" && via!=="judicial";   // F1592 · extrajudicial não tem número de processo
   if(bt) bt.disabled = v!=="outra" && !bt.dataset.prevOk;
 }
 async function criarCasoDoAtend(cliId){
@@ -1444,7 +1444,7 @@ async function moverPreCaso(cliId, casoId, estado, sug){
     msg = (temTf && !PC_MOVER_LIGADO ? "Orientação registrada: conclua a tarefa da lista 🙋 Escritório no Microsoft To Do" : "Orientação registrada: o cliente sai da lista Escritório")
       + (tf ? `; o retorno de ${fmtBarra(v.retomar)} fica como tarefa do CRM` : "");
   } else if(estado==="caso" && especieNaoPrev({...p, especie:k.beneficio||p.especie})){
-    // F1591 · espécie não previdenciária (pedido do Paulo, 30.12.2026): início Extrajudicial ou Judicial, a matéria e, no
+    // F1592 · espécie não previdenciária (pedido do Paulo, 30.12.2026): início Extrajudicial ou Judicial, a matéria e, no
     // judicial, o processo e o ajuizamento; sem protocolo nem data do requerimento do INSS. O caso nasce na lista do Dr. Marcos
     const v = await pedirPc("Criar o caso", `<label>Início <select data-pcm="via" onchange="this.closest('.adr-modal').querySelectorAll('.pcm-jud').forEach(l=>l.hidden=this.value!=='judicial')">
         <option value="extrajudicial"${p.outra_via!=="judicial"?" selected":""}>Extrajudicial</option><option value="judicial"${p.outra_via==="judicial"?" selected":""}>Judicial</option></select></label>
