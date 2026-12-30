@@ -637,7 +637,7 @@ function itensAgendaTodos(){
   const evPorCaso = new Map();
   for(const e of (D.eventos||[])) if(e.status==="agendada"){ if(!evPorCaso.has(e.caso_id)) evPorCaso.set(e.caso_id,[]); evPorCaso.get(e.caso_id).push(e); }
   for(const k of ativos()){
-    const cli=D.cliPorId.get(k.cliente_id), fora = foraDoFluxo(k) && !(PZ_SO_TODO && prazoDoTodo(k)); if(!cli) continue;   // F870 · a tarefa com data no To Do entra, venha da lista que vier
+    const cli=D.cliPorId.get(k.cliente_id), fora = foraDoFluxo(k) && !(!window.PZ_TODOS_TIPOS && prazoDoTodo(k)); if(!cli) continue;   // F870 · a tarefa com data no To Do entra, venha da lista que vier
     const iguais = new Set();
     for(const t of (D.tarefasPorCaso.get(k.id)||[])){
       if(!t.lembrar_em || (fora && (emTransicaoTodo() || t.caminho!=="virada_todo"))) continue;   // F1560 · da lista pessoal, depois da chave, a data que virou tarefa
@@ -958,7 +958,7 @@ function itemDaLista(c, k){
   const it = a ? {...a} : {k, cli:c, data: k && k.prazo && (!PZ_SO_TODO || prazoDoTodo(k)) ? k.prazo : "",
     quem: k ? (D.atrDoCaso.get(k.id)||[]).map(id=>D.colPorId.get(id)).filter(Boolean) : []};
   if(extra) it.extra = [it.extra, extra].filter(Boolean).join(" · ");
-  if(k && !emTransicaoTodo()) ltMais(it, k, av);   // F1558
+  if(k && telasNovas()) ltMais(it, k, av);   // F1558
   return it;
 }
 const listaUnica = gs => ulDia(gs.flatMap(([c,ks])=>(ks&&ks.length ? ks : [null]).map(k=>linhaDia(itemDaLista(c,k)))).join(""));
@@ -1054,13 +1054,13 @@ function renderAgendaV10(qual){
   const nItens = `<b class="${nV?"ag-venc":"ag-n"}" title="${esc(fraseTxt[0].toUpperCase()+fraseTxt.slice(1) + (nAt ? ` e ${nAt} ${nAt===1?"atendimento":"atendimentos"} da Agenda` : ""))}">${nTot} ${nTot===1?"item":"itens"}</b>`;
   // E3.1f · no celular o #sub-lista fica oculto: o dia e o total vão numa linha curta acima da faixa do prazo fatal
   // F1470 · no celular a data, com o ano, vai em letra menor ao lado do título, e o total aparece uma vez, no grupo "Hoje" (Paulo, 25.12)
-  const cabMob = !planej && celular() && !emTransicaoTodo() ? `<p class="meio-sub" id="lt-md">${ltMeuDia()}</p>` : "";   // F1558 · as vencidas e as respostas novas
+  const cabMob = !planej && celular() && telasNovas() ? `<p class="meio-sub" id="lt-md">${ltMeuDia()}</p>` : "";   // F1558 · as vencidas e as respostas novas
   { const h1 = document.getElementById("titulo-lista"); h1?.querySelector(".md-tit-data")?.remove();
     if(h1 && !planej && celular()) h1.insertAdjacentHTML("beforeend", `<small class="md-tit-data">${new Date(hj+"T12:00:00").toLocaleDateString(IDIOMA,{weekday:"long", day:"numeric", month:"long", year:"numeric"}).replace(/^([^,]+,) (.+)$/, "<span>$1</span> <span>$2</span>")}</small>`); }
   document.getElementById("sub-lista").innerHTML = `${dia[0].toUpperCase()+dia.slice(1)}. ${planej
     ? (frase.startsWith("<") ? frase : frase[0].toUpperCase()+frase.slice(1))
     : nItens}.${
-    podePlan ? !emTransicaoTodo() ? (celular() ? "" : `<span id="lt-md">${ltMeuDia()}</span>`) : ` <a href="#" class="ag-link" onclick="event.preventDefault();filtroPlanColab=filtroDia;irPara('planejado')">ver no Planejado</a>` : ""}`;
+    podePlan ? telasNovas() ? (celular() ? "" : `<span id="lt-md">${ltMeuDia()}</span>`) : ` <a href="#" class="ag-link" onclick="event.preventDefault();filtroPlanColab=filtroDia;irPara('planejado')">ver no Planejado</a>` : ""}`;
   const nomes = equipeAtiva();
   document.getElementById("topo-extra").innerHTML = segColab("agcol", col);
   // F437 · a ordem escolhida no ⋯ (Data é a ordem da agenda); a ⭐ do caso ou o nome do cliente
@@ -1227,10 +1227,10 @@ function pintarSel(){
   let b = document.getElementById("sel-barra");
   if(!_sel.size){ if(b) b.remove(); return; }
   if(!b){ b = document.createElement("div"); b.id = "sel-barra"; b.setAttribute("role","toolbar"); b.setAttribute("aria-label","Ações nas linhas selecionadas"); document.body.appendChild(b); }
-  const n = _sel.size, tar = !emTransicaoTodo() && [..._sel.values()].some(x=>x.it && x.it.tc), bt = (f, r, t) => `<button type="button" onclick="${f}()" title="${t}"><span aria-hidden="true">${r}</span><span class="sr-only">${t}</span></button>`;
+  const n = _sel.size, tar = telasNovas() && [..._sel.values()].some(x=>x.it && x.it.tc), bt = (f, r, t) => `<button type="button" onclick="${f}()" title="${t}"><span aria-hidden="true">${r}</span><span class="sr-only">${t}</span></button>`;
   b.innerHTML = `<span class="sel-n" aria-live="polite">${n} ${n===1?"selecionada":"selecionadas"}</span>`
     // F1558 · Adiar e Passar agem no caso; a linha que é tarefa muda pela data (Reagendar) ou pelo cartão dela
-    + (tar ? "" : bt("loteConcluir",noModelo("Adiar","Concluir"),noModelo("Adiar os casos selecionados: escolher quando voltam à fila","Concluir por hoje os casos selecionados")) + bt("lotePassar","Passar","Passar os casos selecionados a outra pessoa"))
+    + (tar ? "" : bt("loteConcluir",nasTelas("Adiar","Concluir"),nasTelas("Adiar os casos selecionados: escolher quando voltam à fila","Concluir por hoje os casos selecionados")) + bt("lotePassar","Passar","Passar os casos selecionados a outra pessoa"))
     + (visao==="quadro" ? bt("loteEtapa","Etapa","Declarar a etapa dos casos selecionados") : "")
     + bt("loteEstrela","Estrela","Marcar ou desmarcar a estrela dos casos selecionados") + bt("loteData","Reagendar","Mudar a data dos retornos e lembretes selecionados")
     + `<button type="button" class="sel-x" onclick="limparSel()" title="Limpar a seleção (Esc)" aria-label="Limpar a seleção">✕</button>`;
@@ -1404,7 +1404,7 @@ function blocoOntem(){
   if(!r.n && !r.desp.length) return "";
   const rot = dia===somaDias(hoje(), -1) ? "Ontem" : `${SIGLA_DIA[new Date(dia+"T12:00:00").getDay()]}, ${dia.slice(8,10)}/${dia.slice(5,7)}`;
   const partes = [r.n ? `${r.n} ${r.n===1?"anotação":"anotações"} em ${r.clis} ${r.clis===1?"cliente":"clientes"}` : "",
-    r.desp.length ? `${r.desp.length} ${noModelo(r.desp.length===1?"adiado":"adiados", `${r.desp.length===1?"concluído":"concluídos"} por hoje`)}` : ""].filter(Boolean).join(" · ");
+    r.desp.length ? `${r.desp.length} ${nasTelas(r.desp.length===1?"adiado":"adiados", `${r.desp.length===1?"concluído":"concluídos"} por hoje`)}` : ""].filter(Boolean).join(" · ");
   const linha = k => { const c = D.cliPorId.get(k.cliente_id), d = (k.ronda||{}).despacho||{};
     return `<div class="cartao ag-linha"${c?` data-cli="${c.id}"`:""}><span class="ag-slot"></span>
       <span class="ag-data">${d.prazo?`${d.prazo.slice(8,10)}/${d.prazo.slice(5,7)}`:""}</span>
@@ -1412,5 +1412,5 @@ function blocoOntem(){
         d.para && d.para!==eu.id ? ` com ${esc(((D.colPorId.get(d.para)||{}).nome||"").split(" ")[0])}` : ""}</span></div>
       <span class="ag-selos"><span class="ag-tipo">${esc(k.especie||NOME_FASE[k.fase]||"")}</span></span><span class="acoes">${estrelaDaLinha(k, null, c)}</span></div>`; };
   return `<details class="pl-grupo pl-dobra md-ontem" data-tom="ontem"><summary><h3 class="secao">${rot} <span class="pl-n">${partes}</span></h3></summary>`
-    + (r.desp.length ? r.desp.map(linha).join("") : `<p class="meio-sub">Nenhum cliente ${noModelo("adiado", "concluído por hoje")} nesse dia.</p>`) + `</details>`;
+    + (r.desp.length ? r.desp.map(linha).join("") : `<p class="meio-sub">Nenhum cliente ${nasTelas("adiado", "concluído por hoje")} nesse dia.</p>`) + `</details>`;
 }

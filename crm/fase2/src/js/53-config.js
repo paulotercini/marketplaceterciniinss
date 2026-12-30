@@ -120,11 +120,23 @@ function cfgTransicaoTodo(){
       <div class="cfg-linha"><label class="cfg-ck">Último dia da transição
         <input type="date" id="cfg-trans-ate" value="${esc(ate)}" onchange="gravarTransicaoTodo(this.value)"></label>
         <span class="meio-sub">${emTransicaoTodo() ? "transição em curso" : "transição encerrada"}</span></div>
+      <div class="cfg-linha"><label class="cfg-ck">Primeiro dia das telas novas
+        <input type="date" id="cfg-telas-de" value="${esc(telasNovasDe())}" onchange="gravarTelasNovas(this.value)"></label>
+        <span class="meio-sub">Atribuído a mim, Respostas novas, Adiar e todas as datas no Meu Dia e no Planejado: ${telasNovas() ? "em uso" : "aguardando"}</span></div>
       <div class="cfg-linha"><b>Trava de criação em massa</b>
         <span class="meio-sub">${esc(travaResumo())}</span>
         <button class="btn-rap" onclick="liberarTravaHoje()"${lib ? ` disabled data-falta="Já liberada hoje"` : ""}>Liberar</button></div>
       ${cfgUsoTarefas()}
     </div>`;
+}
+async function gravarTelasNovas(v){   // F1574
+  const el = document.getElementById("cfg-telas-de"), volta = m => { if(el) el.value = telasNovasDe(); if(m) aviso(m); };
+  if(!emTransicaoTodo()) return volta("A transição já terminou, e as telas novas já estão em uso.");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v||"")) return volta("Data inválida.");
+  if(!(await confirmar(`As telas novas começam em ${fmt(v)} para todos?`))) return volta();
+  try{ await guardarCfgApp("telas_novas_de", v); }catch(e){ return volta("Não foi possível gravar agora."); }
+  aviso(`Telas novas a partir de ${fmt(telasNovasDe())}.`, false);
+  montarSidebar(); renderConfig(); rspCarregar();
 }
 async function gravarTransicaoTodo(v){
   const el = document.getElementById("cfg-trans-ate");

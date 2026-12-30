@@ -1337,7 +1337,7 @@ function pintarPrazoDoTexto(k){
   chip.innerHTML = capChips(cap, "and", prazoDespachar ? "volta à fila" : cap.quem && cap.quem.id!==eu.id ? "tarefa" : "lembrete")
     + (achado && achado.iso>hoje() ? `
         <button type="button" class="btn-mini chip-desp${prazoDespachar?" on":""}" aria-pressed="${prazoDespachar}" onclick="chipDespachar()"
-          title="ao registrar, ${noModelo("adia o caso", "conclui por hoje")}: a data vira o Concluir em e o cliente sai do seu Meu Dia">${noModelo("Adiar", `<span aria-hidden="true">✔ Concluir</span><span class="sr-only">✔ e concluir por hoje</span>`)}</button>` : "");
+          title="ao registrar, ${nasTelas("adia o caso", "conclui por hoje")}: a data vira o Concluir em e o cliente sai do seu Meu Dia">${nasTelas("Adiar", `<span aria-hidden="true">✔ Concluir</span><span class="sr-only">✔ e concluir por hoje</span>`)}</button>` : "");
 }
 // ══════════════════════════════════════════════════════════════════════════
 // F832 · RPV E PRECATÓRIO NO CASO JUDICIAL (ordem do Paulo, 27.11.2026, melhoria 5 da auditoria). A requisição

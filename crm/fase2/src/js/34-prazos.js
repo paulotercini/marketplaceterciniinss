@@ -279,7 +279,7 @@ function janelaPrazoCumprido(casoId, andId){
     <textarea id="pz-txt" rows="2" placeholder="O que foi feito: protocolo, número, resultado"></textarea>
     <div class="pzj-lin">
       <label class="pzj-campo">Cumprido em <input type="date" id="pz-data" value="${hoje()}" max="${hoje()}"></label>
-      ${emTransicaoTodo() ? `<label class="pzj-campo pzj-arq">Comprovante <input type="file" id="pz-arq" accept="application/pdf,image/*"></label>` : ""}
+      ${!telasNovas() ? `<label class="pzj-campo pzj-arq">Comprovante <input type="file" id="pz-arq" accept="application/pdf,image/*"></label>` : ""}
     </div>
     ${exec.length ? `<label class="pzj-ck"><input type="checkbox" id="pz-concluir" checked>Concluir a tarefa de ${esc(ex)}${rv ? ` e avisar ${esc(rv)}, que revisa` : ""}</label>` : ""}
     ${naFila ? `<label class="pzj-campo">O caso sai de 🗓 Tarefas com Prazo e volta para <select id="pz-volta">${LISTAS_VOLTA.map(([l])=>

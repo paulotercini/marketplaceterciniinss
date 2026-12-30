@@ -317,8 +317,8 @@ let _agPorCaso = null;
 function agendaPorCaso(col){
   if(col){ agendaPorCaso(); let m = _agPorCasoDe.get(col);
     if(!m){ _agPorCasoDe.set(col, m = new Map());
-      for(const i of itensAgenda(null)){ if(!i.k || (i.antes && !emTransicaoTodo()) || (i.donos && !i.donos.includes(col)) || (PZ_SO_TODO && !vencidaDoTodo(i))) continue;
-        const a = m.get(i.k.id); if(!a || ((PZ_SO_TODO || !emTransicaoTodo()) && i.data<a.data)) m.set(i.k.id, i); } }
+      for(const i of itensAgenda(null)){ if(!i.k || (i.antes && telasNovas()) || (i.donos && !i.donos.includes(col)) || (PZ_SO_TODO && !vencidaDoTodo(i))) continue;
+        const a = m.get(i.k.id); if(!a || ((PZ_SO_TODO || telasNovas()) && i.data<a.data)) m.set(i.k.id, i); } }
     return m; }
   if(!_agPorCaso){
     _agPorCaso = new Map(); _agPorCasoDe = new Map();
@@ -333,8 +333,8 @@ function agendaPorCaso(col){
       // de todos os atribuídos do caso, punha nas "minhas" do Paulo a linha da tarefa do Marcos)
       if(!PZ_SO_TODO || vencidaDoTodo(i) || i.prazo || i.fatal){ const dn = _donosPorCaso.get(i.k.id) || new Set(); (i.donos || [null]).forEach(d=>dn.add(d)); _donosPorCaso.set(i.k.id, dn); }
       if(PZ_SO_TODO && !vencidaDoTodo(i)){ if(i.prazo || i.fatal){ avisa(i); } continue; }
-      if(!emTransicaoTodo()){ if(i.antes) continue; if((i.prazo || i.fatal) && !i.tc) avisa(i); }   // F1558 · o aviso antecipado não é data do caso
-      const a = _agPorCaso.get(i.k.id); if(!a || ((PZ_SO_TODO || !emTransicaoTodo()) && i.data<a.data)) _agPorCaso.set(i.k.id, i); }
+      if(telasNovas()){ if(i.antes) continue; if((i.prazo || i.fatal) && !i.tc) avisa(i); }   // F1558 · o aviso antecipado não é data do caso
+      const a = _agPorCaso.get(i.k.id); if(!a || ((PZ_SO_TODO || telasNovas()) && i.data<a.data)) _agPorCaso.set(i.k.id, i); }
   }
   return _agPorCaso;
 }
@@ -1634,6 +1634,7 @@ function contaZapResumo(zs){ return (zs||[]).filter(z=>z.status!=="resolvida" &&
 function todoCfg(ch){ try{ return JSON.parse(D.config.get(ch)||"null"); }catch(e){ return null; } }
 function contTodo(id){
   if(!emTransicaoTodo()) return null;   // AGD-04 · depois da transição o menu conta o CRM
+  if(telasNovas() && ["meudia","minhas","planejado"].includes(id)) return null;   // F1574 · estas três telas já contam o CRM
   if(id==="meudia"){ const m=todoCfg("todo_meu_dia"); return m && m.dia===hoje() && Array.isArray(m.ids) ? m.ids.length : null; }
   if(id==="minhas") return D.atrTodo ? new Set(D.atrTodo.map(x=>x.todo_task_id)).size : null;
   const c = todoCfg("todo_contagem"); if(!c) return null;
@@ -1723,7 +1724,7 @@ function montarSidebar(){
   document.getElementById("grupo-dinamicas").innerHTML = din.map(([id,rot,n])=>
     `<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}`+
     (n==="🔒"?`<span class="priv">só você</span>`
-      :id==="minhas" && !emTransicaoTodo() ? ltNumMenu()
+      :id==="minhas" && telasNovas() ? ltNumMenu()
       // Meu Dia com vencidas e nada de hoje: o contador mostra as vencidas (em
       // vermelho no tema v10), porque prazo passado é o que mais cobra alguém
       :(id==="meudia"&&nVenc)?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""}">${n||nVenc}</span>`
@@ -1742,9 +1743,9 @@ function montarSidebar(){
         ["contatos","📇 Contatos", (D.clientes||[]).filter(ehContato).length||null]]   // F250 · a lista de todos os clientes (nível 0)
       .filter(([id])=>pode.includes(id) && !["particulares","rotinas","insumos"].includes(id))
       // F1328 · lote G4 (NAV-07/16, VIS-31; Paulo, 15.12): até 8 telas à vista; Clientes e Importante sempre; o resto vai ao "Mais"
-      .filter(([id])=>{ const v=MENU_COLAB_VISTA.includes(id) || (id==="minhas" && !emTransicaoTodo()); if(!v) maisColab.push(id); return v; })
+      .filter(([id])=>{ const v=MENU_COLAB_VISTA.includes(id) || (id==="minhas" && telasNovas()); if(!v) maisColab.push(id); return v; })
       .map(([id,rot,n])=>`<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}${
-        id==="minhas" && !emTransicaoTodo() ? ltNumMenu() : (id==="meudia"&&nVenc)?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${n||0} hoje">${n?`${nVenc} · ${n}`:nVenc}</span>`:n?`<span class="cont">${n}</span>`:""}</div>`).join("");   // F236 · vencidas · hoje, como a tela
+        id==="minhas" && telasNovas() ? ltNumMenu() : (id==="meudia"&&nVenc)?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${n||0} hoje">${n?`${nVenc} · ${n}`:nVenc}</span>`:n?`<span class="cont">${n}</span>`:""}</div>`).join("");   // F236 · vencidas · hoje, como a tela
     document.getElementById("grupo-fases").innerHTML =
       din.filter(([id])=>["particulares","rotinas","insumos"].includes(id) && (id!=="insumos" || pode.includes(id)) && !(soLeitura() && !pode.includes(id))).map(([id,rot,n])=>
         `<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}${n==="🔒"?`<span class="priv">só você</span>`:n?`<span class="cont">${n}</span>`:""}</div>`).join("")
@@ -1818,7 +1819,7 @@ function montarSidebar(){
       + ((ns, np)=>item("novidades","📣 Novidades", ns.length, np ? `<span class="cont venc" title="${np} pede${np>1?"m":""} ação (perícia, audiência ou julgamento a agendar) · ${ns.length} ao todo">${np} · ${ns.length}</span>` : ""))(novidades(), novidades().filter(a=>novPede(a)).length)   // F236 · o que pede ação à frente do total
       + item("planejado","🗓️ Planejado",dd.planejado[2])
       + item("agendaq","📅 Agenda",dd.agendaq[2])
-      + item("minhas",ltRotMinhas(),emTransicaoTodo() ? dd.minhas[2] : 0,emTransicaoTodo() ? "" : ltNumMenu())
+      + item("minhas",ltRotMinhas(),telasNovas() ? 0 : dd.minhas[2],telasNovas() ? ltNumMenu() : "")
       + item("insumos","🛒 Insumos",dd.insumos[2]);   // F1532
     const visiveis = ["prazo","escritorio","inss","conselho","judicial","peticao_inicial","aposentadoria_futura"];
     const rotV = {};   // F236 · os nomes das listas são os mesmos para todos (os da barra do colaborador)
