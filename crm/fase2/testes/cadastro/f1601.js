@@ -1,5 +1,5 @@
-// F1599 · Enquadramento: todos os PPPs lidos do cliente em uma tela, com a posição de cada instância por período, o que retificar e as cartas prontas.
-// PPPs fictícios já transcritos; não abre PDF. Uso: node f1599.js [fotos]
+// F1601 · Enquadramento: todos os PPPs lidos do cliente em uma tela, com a posição de cada instância por período, o que retificar e as cartas prontas.
+// PPPs fictícios já transcritos; não abre PDF. Uso: node f1601.js [fotos]
 const { chromium } = require("playwright");
 const http = require("http");
 const fs = require("fs");
@@ -8,7 +8,7 @@ const { execFileSync } = require("child_process");
 const { FIX, SESSAO } = require("./fixturas");
 const { Banco, instalarBanco } = require("./banco-simulado");
 const SUPA = "https://ficticio.supabase.co";
-const OUT = process.argv[2] || "/tmp/f1599";
+const OUT = process.argv[2] || "/tmp/f1601";
 fs.mkdirSync(OUT, { recursive: true });
 
 const MATRIZ = JSON.parse(execFileSync("python3", [path.join(__dirname, "../../matriz_agentes.py"), "--json"], { encoding: "utf-8" }));
@@ -70,7 +70,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const p = await ctx.newPage(); p.setDefaultTimeout(8000);
   p.on("pageerror", e => erros.push(e.message)); const dialogos = []; p.on("dialog", d => { dialogos.push(d.message()); d.accept(); });
   const abre = async () => { await p.waitForSelector(".ppa-lin"); };
-  // F1599 · Enquadramento: todos os PPPs lidos em uma tela, com as correções e as cartas prontas
+  // F1601 · Enquadramento: todos os PPPs lidos em uma tela, com as correções e as cartas prontas
   { const A2 = "a2000000-0000-0000-0000-000000001599", A3 = "a3000000-0000-0000-0000-000000001599", tr = T.ppp_transcricoes[0], c0 = T.clientes.find(x => x.id === B), L = (v, pg = 1) => ({ valor: v, pagina: pg, estado: "lido" });
     const cop = (id, an, emp, cnpj, ini, fim, estado) => { const d = JSON.parse(JSON.stringify(tr.dados)); Object.assign(d.cadastro, { empresa: L(emp), cnpj: L(cnpj), admissao: L(ini), emissao: L("10/10/2026") }); d.periodos = [{ ...d.periodos[0], inicio: L(ini), fim: L(fim), intensidade: L("93,0 dB(A)"), responsavel_periodo: L("01/01/2000 a " + fim) }];
       T.anexos.push({ ...T.anexos.find(x => x.id === A_DIG), id: an, nome: `PPP ${emp}.pdf` }); T.ppp_transcricoes.push({ ...JSON.parse(JSON.stringify(tr)), id, anexo_id: an, dados: d, conferencia: {}, analise: {}, estado }); };

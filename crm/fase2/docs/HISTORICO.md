@@ -3186,14 +3186,15 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - A letra do tipo escondia o código do agente e a ausência de agente nocivo no texto do dossiê e no Quadro (`semTipo`, `PPA_SEM`).
 - A migração `f999zzzzzzz_f1600_ppp_falsas_divergencias.sql` refaz as divergências já gravadas; sem nenhuma restante, o PPP fica conferido. Teste em ppp_transcricao.test.mjs.
 
-## F1599 · Enquadramento: todos os PPPs lidos em uma tela, com as cartas de retificação prontas (30.12.2026) · v17.82
+## F1601 · Enquadramento: todos os PPPs lidos em uma tela, com as cartas de retificação prontas (30.12.2026) · v17.82
 Pedido do Paulo (30.12, 14h14): um botão que reúna os PPPs lidos em tabela, com cada período e o enquadramento em cada instância, o que retificar e os documentos prontos.
 - Botão **Enquadramento** no cartão Tempo especial (e no Quadro), a partir de um PPP lido. `pppTodos` (67-ppp-analise.js): uma única tabela, do PPP mais antigo ao mais recente, com as seis instâncias em colunas.
 - Versão enxuta (Paulo, 30.12, 14h28: "A tela ainda está com muitas informações. Precisamos ser mais precisos"): três respostas (Aceita, Nega, Depende), "em todas" quando a resposta é unânime, frações seguidas com as mesmas respostas em uma linha, e uma linha Retificar por PPP em poucas palavras. O obstáculo, a medida completa e o texto do vício ficam na dica; fundamento, melhor posição e avisos ficam no Quadro. A instância que aceita o agente e nega pelo obstáculo diz Depende, e não Aceita.
 - Por PPP: Quadro ou Conferir, e Ver carta ou Completar carta. PPP em branco e leituras pendentes ficam em uma linha no alto, com Pedir e Ler agora.
 - **Imprimir cartas (n)**: carta de cada PPP pronto e uma procuração por empresa, geradas em memória (`ppaCliCarta`), sem trocar a carta que está em `campos.ppp`. Guarda em Documentos.
 - A carta passa a existir por PPP: ao abrir a de outro PPP, a anterior vai para `campos.ppp_outras[anexo_id]` e volta com o texto da pessoa. A confirmação permanece apenas para dados preenchidos à mão, sem PPP de origem.
-- Interno: fora do portal, da peça e da mensagem ao cliente. Teste `f1599.js`; ajuste do item 33 do `f1580.js`.
+- Interno: fora do portal, da peça e da mensagem ao cliente. Teste `f1601.js`; ajuste do item 33 do `f1580.js`.
+
 ## F1599 · Caso não previdenciário: lista escolhida, documentos e contrato próprios (30.12.2026, v17.82)
 
 - Pedidos do titular (30.12, 13h56 a 13h58): o Inventário não é do Dr. Marcos; usar o modelo de procuração e de declaração de pobreza do escritório, com a alteração apenas do necessário; o contrato também se ajusta, com os valores informados pelo advogado.

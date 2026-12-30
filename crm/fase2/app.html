@@ -76649,7 +76649,7 @@ async function ppaRetificar(trId, casoId){
   ppaRenderPagina();
   if(mudou) gdDepois("Pedido preenchido com os dados do PPP", ()=>gravarCamposCli(c, {ppp:antes, ppp_outras:outras}));
 }
-// F1599 · todos os PPPs lidos do cliente em uma tela: cada período com a posição de cada instância, o que corrigir e as cartas prontas
+// F1601 · todos os PPPs lidos do cliente em uma tela: cada período com a posição de cada instância, o que corrigir e as cartas prontas
 const ppaRascunho = (c, tr) => { const p = pppDe(c); return ppaMesma(p, tr) ? p : ((c.campos||{}).ppp_outras||{})[tr.anexo_id] || {}; };
 // o cliente com os dados da carta deste PPP, em memória: as folhas saem dele sem trocar a carta que está na tela
 const ppaCliCarta = (c, tr) => ({...c, campos:{...(c.campos||{}), ppp:ppaPreencher(c, tr, ppaRascunho(c, tr))}});
