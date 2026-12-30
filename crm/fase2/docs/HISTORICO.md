@@ -3181,6 +3181,11 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
+## F1600 · Dupla leitura do PPP: a grafia não é divergência (30.12.2026) · v17.82
+- Das 68 divergências gravadas, 64 eram grafia: letra do tipo no agente ("F - 02.01.001"), nome repetido ("Ruído Ruido"), SIM por S e norma já escrita na técnica. `igualar`, `igual` e `mesmaNorma` (ppp_transcricao) deixam de contá-las. A norma que apenas uma leitura viu, a resposta oposta e o código diverso continuam a exigir decisão.
+- A letra do tipo escondia o código do agente e a ausência de agente nocivo no texto do dossiê e no Quadro (`semTipo`, `PPA_SEM`).
+- A migração `f999zzzzzzz_f1600_ppp_falsas_divergencias.sql` refaz as divergências já gravadas; sem nenhuma restante, o PPP fica conferido. Teste em ppp_transcricao.test.mjs.
+
 ## F1599 · Enquadramento: todos os PPPs lidos em uma tela, com as cartas de retificação prontas (30.12.2026) · v17.82
 Pedido do Paulo (30.12, 14h14): um botão que reúna os PPPs lidos em tabela, com cada período e o enquadramento em cada instância, o que retificar e os documentos prontos.
 - Botão **Enquadramento** no cartão Tempo especial (e no Quadro), a partir de um PPP lido. `pppTodos` (67-ppp-analise.js): um bloco por PPP, do mais antigo ao mais recente, uma linha por período e as seis instâncias em colunas. A instância que aceita o agente e nega pelo obstáculo (EPI, responsável pelos registros) mostra "Obstáculo", e não "Aceita".

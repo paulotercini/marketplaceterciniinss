@@ -113,6 +113,24 @@ test("F1596 · diverge a casa decimal, o sinal, o não lido e a negação, com o
   assert.equal(dif("atividades", C("Opera a prensa hidráulica e abastece a linha de produção"), C("Opera prensa hidráulica e abastece a linha de produção.")).length, 0);
 });
 
+test("F1600 · a letra do tipo, o nome repetido, SIM por S e a norma já escrita na técnica não são divergência", () => {
+  const dif = (x, y) => { const a = structuredClone(FICTICIO), b = structuredClone(FICTICIO); Object.assign(a.periodos[0], x); Object.assign(b.periodos[0], y); return m.comparar(a, b).divergencias.map((d) => d.k.split(".")[2]); };
+  const t = (tecnica, norma) => ({ tecnica: C(tecnica), norma: norma ? C(norma) : C(null, "ausente") });
+  assert.deepEqual(dif({ agente: C("F - 02.01.001 - Ruído Ruido"), epi_eficaz: C("SIM") }, { agente: C("02.01.001 - Ruído"), epi_eficaz: C("S") }), []);
+  assert.deepEqual(dif({ agente: C("F - 02.01.014 - Trabalhos com calor da NR-15 Trabalhos com calor da NR-15.") }, { agente: C("02.01.014 - Trabalhos com calor da NR-15") }), []);
+  assert.deepEqual(dif({ agente: C("02.01.014 - Calor") }, { agente: C("02.01.001 - Calor") }), ["agente"]);
+  assert.match(m.montar({ ...FICTICIO, periodos: [{ ...FICTICIO.periodos[0], agente: C("NA - 09.01.001 - Ausência de agente nocivo") }] }), /Sem agente nocivo - Ausência/);
+  assert.deepEqual(dif(t("NHO 01 Fundacentro"), t("NHO 01 Fundacentro", "NHO 01 Fundacentro")), []);
+  assert.deepEqual(dif(t("NHO-01 NR-15 - Anexo 01", "NR-15 - Anexo 01"), t("NHO-01 NR-15 - Anexo 01", "NHO-01 NR-15 - Anexo 01")), []);
+  // a norma que apenas uma leitura viu, a outra norma, a resposta oposta e o agente diverso continuam a decidir
+  assert.deepEqual(dif(t("Avaliação quantitativa"), t("Avaliação quantitativa", "NR-15")), ["norma"]);
+  assert.deepEqual(dif(t("Dosimetria NHO-01", "NR-15 - Anexo 1"), t("Dosimetria NHO-01", "NR-15 - Anexo 11")), ["norma"]);
+  assert.deepEqual(dif({ epi_eficaz: C("S") }, { epi_eficaz: C("NA") }), ["epi_eficaz"]);
+  assert.deepEqual(dif({ epi_eficaz: C("S") }, { epi_eficaz: C("Não") }), ["epi_eficaz"]);
+  assert.deepEqual(dif({ agente: C("Ruído") }, { agente: C("Ruído de impacto") }), ["agente"]);
+  assert.equal(m.semTipo("NA - 09.01.001 - Ausência de agente nocivo"), "09.01.001 - Ausência de agente nocivo"); assert.equal(m.semTipo("Frio"), "Frio");
+});
+
 test("F1596 · as linhas se alinham pela data e pelo agente, em qualquer ordem, e a que falta em uma leitura é decidida", () => {
   const l = (inicio, fim, agente, intensidade) => periodo({ inicio: C(inicio), fim: C(fim), agente: C(agente), intensidade: C(intensidade) });
   const A = [l("01/01/2005", "31/12/2005", "Ruído", "88 dB"), l("01/01/2005", "31/12/2005", "Calor", "27 °C"), l("01/01/2006", "31/12/2006", "Ruído", "88 dB")];

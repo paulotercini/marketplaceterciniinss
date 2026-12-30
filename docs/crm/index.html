@@ -76395,7 +76395,7 @@ function ppaCruzar(tr){
     if(!ini || !ag) categoria();
     if(!ini || !ag) return faltas.push(["agente", `Período ${i+1} sem ${!ini ? "data de início" : "agente"} legível: a fração não se calcula`, `Período ${i+1} sem ${!ini ? "data de início" : "agente"}`]);
     if(fim < ini) return faltas.push(["agente", `Período ${i+1} com o fim (${ppaBr(fim)}) anterior ao início (${ppaBr(ini)}): a fração não se calcula`, `Período ${i+1} com o fim (${ppaBr(fim)}) anterior ao início (${ppaBr(ini)})`, "Datas corretas do período"]);
-    if(PPA_SEM.test(ppaPlano(ag))){ categoria(); fr.push({k:`${i}|${ini}`, i, a:ini, b:fim, agente:ag, medida:"", cand:[], id:"", fora:true, nota:"o PPP declara não haver agente nocivo", obst:[], falta:[]}); return; }
+    if(PPA_SEM.test(ppaPlano(ag).replace(/^(?:(?:na|[fqbema])\s*-\s*)?(?:\d\d\.\d\d\.\d{3}\s*-\s*)?/, ""))){ categoria(); fr.push({k:`${i}|${ini}`, i, a:ini, b:fim, agente:ag, medida:"", cand:[], id:"", fora:true, nota:"o PPP declara não haver agente nocivo", obst:[], falta:[]}); return; }
     const plano = ppaPlano(ag), ruido = /ruido|pressao sonora/.test(plano), bio = PPA_BIO.test(plano), eletr = /eletric|tensao/.test(plano), nv = ppaNivel(P("intensidade"));
     const tec = [P("tecnica"), P("norma"), P("intensidade")].join(" "), epi = /^s/i.test(P("epi_eficaz")), ca = P("ca"), resp = P("responsavel") || P("conselho"), respQ = P("responsavel_periodo");
     const cita = c => P(c) ? `“${P(c)}”` : "em branco";
