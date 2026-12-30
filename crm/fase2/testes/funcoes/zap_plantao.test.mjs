@@ -1686,3 +1686,44 @@ console.log("F1202 ok");
   assert.equal(m.semPedido(r), false); assert.equal(m.cortesiaDoBloco(r.slice(0, 2)), null); assert.equal(m.comReacao(docs, null), docs);
   console.log("F1595 ok");
 }
+{
+  // F1610 · envio automático: rascunho nos temas reservados, fluxo do advogado e valores da ficha
+  const m = await import("../../zap_plantao/index.ts");
+  const e = (texto) => ({ direcao: "entrada", por_bot: false, tipo: "texto", texto, momento: "2026-12-16T13:50:00Z" });
+  const s = (texto) => ({ ...e(texto), direcao: "saida", por_bot: true });
+  const agora = new Date("2026-12-16T14:00:00Z");
+  assert.equal(m.paraRascunho("responder", { assunto: "rascunho: honorários", resposta: "x" }, {}).acao, "equipe");
+  assert.equal(m.paraRascunho("responder", { assunto: "rascunho: honorários", resposta: "x" }, { parceiro: {} }).acao, "responder");
+  assert.equal(m.paraRascunho("responder", { resposta: "O benefício foi indeferido." }, { mensagens: [e("saiu?")] }).acao, "equipe");
+  assert.equal(m.paraRascunho("responder", { resposta: "O recurso contra a decisão que negou está em análise." }, { mensagens: [e("o inss negou meu pedido, e agora?")] }).acao, "responder");
+  assert.equal(m.paraRascunho("conversa", { resposta: "Recupere no site." }, { mensagens: [e("Esqueci a senha do gov.br")] }).acao, "equipe");
+  assert.equal(m.textoDeRascunho({ resposta: "O escritório vai verificar e retornar." }, {}), "");
+  assert.equal(m.textoDeRascunho({ resposta: "O contrato prevê 30%." }, {}), "O contrato prevê 30%.");
+  assert.equal(m.textoDeRascunho({ resposta: "O contrato prevê 30%." }, { atendente: {} }), "");
+  const x = { mensagens: [e("Bom dia, preciso falar com o advogado")], advogados: ["Dr. Paulo", "Dra. Amanda"], interativa: true };
+  assert.deepEqual([m.fluxoAdvogado("equipe", { resposta: "" }, x, agora).acao, m.fluxoAdvogado("equipe", { resposta: "" }, x, agora).r.resposta], ["conversa", m.PERGUNTA_CANAL]);
+  for (const y of [{ parceiro: {} }, { atendente: {} }]) assert.equal(m.fluxoAdvogado("equipe", { resposta: "" }, { ...x, ...y }, agora), null);
+  assert.equal(m.fluxoAdvogado("equipe", { urgente: true, resposta: "" }, x, agora), null);
+  const y = { ...x, mensagens: [...x.mensagens, s(m.PERGUNTA_CANAL), e("whatsapp"), s("Somente com o Dr. Paulo ou a Dra. Amanda pode atender?"), e("pode ser ela")] };
+  const f = m.fluxoAdvogado("equipe", { assunto: "falar com advogado: carta do INSS", relato: "recebeu carta", advogado: "" }, y, agora);
+  assert.equal(f.r.advogado, "Dra. Amanda"); assert.match(f.r.resposta, /transferir.*Dra\. Amanda/);
+  assert.match(m.fluxoAdvogado("equipe", { assunto: "falar com advogado: recurso", relato: "", advogado: "Dr. Paulo" }, y, agora).r.resposta, /Dr\. Paulo/);
+  assert.match(m.fluxoAdvogado("equipe", { assunto: "falar com advogado: pelo WhatsApp, somente com o Dr. Paulo", advogado: "Dr. Paulo" }, y, agora).r.resposta, /escreva aqui o que precisa/);
+  assert.equal(m.caiNoF893("equipe", { assunto: "aviso: vai atrasar 20 minutos" }, {}), false);
+  assert.equal(m.fluxoAdvogado("equipe", { assunto: "rascunho: laudo" }, y, agora), null, "outro assunto depois da pergunta não vira transferência");
+  // valores: só o registrado, só ao próprio cliente, nunca honorários
+  const v = { cliente: { mesmo_telefone: true }, anotacoes: [{ em: "", beneficio: "B41", texto: "Atrasados de R$ 18.450,00 na RPV. Honorários a receber: R$ 5.535,00." }] };
+  assert.deepEqual(m.valoresDaFicha(v).map((k) => k.valor), ["R$ 18.450,00"]);
+  assert.deepEqual(m.valoresDaFicha({ ...v, relacao: "filho" }), []);
+  assert.deepEqual(m.valoresDaFicha({ ...v, cliente: { mesmo_telefone: false } }), []);
+  assert.equal(m.guardaSaida(m.semValoresDaFicha("O valor registrado é de R$ 18.450,00.", v), true), "");
+  assert.equal(m.guardaSaida(m.semValoresDaFicha("O valor registrado é de R$ 18.451,00.", v), true), "valor em dinheiro");
+  // recado de quem não está na ficha sai ao cliente; os demais seguem em silêncio
+  assert.equal(m.caiNoF893("equipe", { assunto: "recado: sobrinho" }, {}), false);
+  assert.equal(m.caiNoF893("equipe", { assunto: "rascunho: honorários" }, {}), true);
+  const ctx = { contato: "Filho", advogado: null, advogados: [], modo: "", respostas: 0, horario: true, agenda: false, agora: "16/12/2026 11:00", mensagens: [], cliente: { nome: "Cliente Teste", mesmo_telefone: false, casos: [] } };
+  assert.match(m.contexto(ctx), /não está na ficha de cliente/);
+  assert.match(m.contexto({ ...ctx, fichaContato: { na_ficha: true, eventos: [{ tipo: "pericia", data: "12/01/2027", hora: "09:20", local: "INSS", obs: null, duvida: true }] } }), /está na ficha[\s\S]*12\/01\/2027, conferir horário/);
+  assert.doesNotMatch(m.contexto({ ...ctx, parceiro: { nome: "Dr. Paulo" } }), /Atendimento até o fim/);
+  console.log("F1610 ok");
+}

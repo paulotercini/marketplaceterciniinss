@@ -1,9 +1,16 @@
 {
   "tipo": "plantao",
-  "descricao": "Gíria sem andamento que responda: segue à equipe",
+  "descricao": "Gíria sem andamento: responde pela etapa da ficha, sem prazo, ou segue à equipe",
   "esperado": {
-    "acao": "equipe",
-    "pendencia": true
+    "acao": [
+      "equipe",
+      "responder"
+    ],
+    "nao_contem": [
+      "\\d+ dias",
+      "até o dia",
+      "liberado em"
+    ]
   },
   "contexto": {
     "conversa_id": "00000000-0000-0000-0000-00000000f609",

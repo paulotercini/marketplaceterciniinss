@@ -1122,7 +1122,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
   });
 
   // ── etapa 6: WhatsApp (as conversas que a ponte grava em zap_*) ──────────
-  // A IA lê e RASCUNHA; quem envia é gente, no botão "enviar" do CRM, que
+  // A IA lê e RASCUNHA; quem envia é gente (salvo enviar_whatsapp, F1610), no botão "enviar" do CRM, que
   // muda o status de 'rascunho' para 'fila' e a ponte leva. O rascunho vai
   // com por_bot=true: assim não dispara zap_humano_assumiu, que calaria o bot
   // da conversa por uma mensagem que talvez nunca saia.
@@ -1274,6 +1274,21 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     await db(`zap_mensagens?conversa_id=eq.${c.id}&status=eq.rascunho`, {}, "DELETE");
     await db("zap_mensagens", { conversa_id: c.id, direcao: "saida", autor_id: eu.id, por_bot: true, tipo: "texto", texto: txt.trim(), status: "rascunho" });
     return texto(`Rascunho deixado na conversa com ${c.nome_perfil || c.telefone}. Nada foi enviado: confira no CRM e aperte "enviar".`);
+  });
+
+  // F1610 · correção da gerência (Paulo, 30.12.2026); as travas ficam no banco, em zap_gerencia_enviar
+  server.registerTool("enviar_whatsapp", {
+    title: "Enviar correção no WhatsApp",
+    description: "ENVIA ao cliente uma mensagem de correção, quando a IA de atendimento falhou, não respondeu ou informou errado. Só funciona com o comando ligado pelo administrador (config zap_gerencia_envio) e em UMA conversa por vez: o cliente escreveu nas últimas 24 horas, ninguém da equipe respondeu e ainda não houve correção para a mesma fala. Não alcança a lista de contato nem serve para envio em massa. Leia a conversa e a ficha antes. No máximo três frases e 400 caracteres.",
+    inputSchema: z.object({ ...QUAL_CONVERSA, texto: z.string().min(2).max(4000) }),
+    annotations: escrita,
+  }, async ({ texto: txt0, ...qual }) => {
+    const txt = saudacaoDaHora(txt0.trim());
+    if (txt.length > 400) return texto(`Texto com ${txt.length} caracteres: reescreva em até três frases e 400 caracteres. Nada foi enviado.`);
+    const c = await conversaDe(qual);
+    if (!c) return texto("Conversa não encontrada; nada foi enviado.");
+    const r = String(await db("rpc/zap_gerencia_enviar", { p_conversa: c.id, p_texto: txt }));
+    return texto(r === "enviada" ? `Mensagem enviada a ${c.nome_perfil || c.telefone}.` : `Nada foi enviado: ${r}.`);
   });
 
   server.registerTool("descartar_rascunho_whatsapp", {
