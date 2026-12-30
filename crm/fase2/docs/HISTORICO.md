@@ -3181,6 +3181,13 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
+## F1603 · PPP: resposta definida no lugar de "Condicional" (30.12.2026) · v17.86
+Pedido do Paulo (30.12, 15h17): "está tudo como condicional e isso não me ajuda em nada".
+- Causa: todo ruído em dB(C) ia para a linha RU-15 (ruído de impacto), condicional em quase todas as instâncias. Na dosimetria sem menção a impacto, o dB(C) é defeito de unidade (NR-15, Anexo 1: circuito de compensação "A"; o dB(C) é do Anexo 2, com limite de 120 dB(C)). A resposta passa a "não enquadra", e a carta pede o nível em dB(A), com o NEN pela NHO-01. O impacto declarado continua na RU-15.
+- Calor depois de 05/03/1997 com o "Limite de Tolerância aplicável" escrito no PPP: a medida que não o supera sai da lista de linhas a escolher e diz que não enquadra. Acima do limite, segue na matriz.
+- `ppaDepois`: no ruído acima de 85 dB(A) com defeito de medição, desde 01/01/2004, o cartão, o Quadro e o Enquadramento dizem o efeito da retificação (linha RU-05), se o NEN superar 85 dB(A).
+- "Condicional" passa a "Exige prova", o sentido da legenda da matriz (LTCAT, perícia ou impugnação). A matriz não mudou. Teste em f1601.js (54 a 54c).
+
 ## F1602 · Dupla leitura do PPP: a grafia não é divergência (30.12.2026) · v17.85
 - Das 68 divergências gravadas, 64 eram grafia: letra do tipo no agente ("F - 02.01.001"), nome repetido ("Ruído Ruido"), SIM por S e norma já escrita na técnica. `igualar`, `igual` e `mesmaNorma` (ppp_transcricao) deixam de contá-las. A norma que apenas uma leitura viu, a resposta oposta e o código diverso continuam a exigir decisão.
 - A letra do tipo escondia o código do agente e a ausência de agente nocivo no texto do dossiê e no Quadro (`semTipo`, `PPA_SEM`).

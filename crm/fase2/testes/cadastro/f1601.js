@@ -106,7 +106,21 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     conf(`51 · abrir a carta de outro PPP guarda a primeira, sem pergunta, e ela volta com o texto da pessoa (${outra})`, outra === "Empresa Teste Ltda" && dialogos.length === d0 && c0.campos.ppp.razao === "Segunda Empresa Teste Ltda" && c0.campos.ppp.vicios[v.slice(6)].esta === "Redação da pessoa");
     await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(([c, k]) => pppTodos(c, k), [B, KB]); await p.waitForTimeout(600);
     conf("52 · no celular, a tabela rola dentro dela, sem alargar a janela", await p.evaluate(() => { const m = document.querySelector("#modal .modal-cx"); return m.scrollWidth <= m.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1; }));
-    await p.screenshot({ path: path.join(OUT, "19-enquadramento-celular.png") }); await p.evaluate(() => fecharCaixa()); }
+    await p.screenshot({ path: path.join(OUT, "19-enquadramento-celular.png") }); await p.evaluate(() => fecharCaixa());
+    // F1603 · resposta definida: ruído em dB(C) por dosimetria e calor até o limite escrito no PPP não enquadram; o ruído indica o efeito da retificação
+    await p.setViewportSize({ width: 1440, height: 900 });
+    const usa = (ps) => p.evaluate(([t, k, ps]) => { const tr = ppaTr(t), l = v => ({ valor: v, pagina: 1, estado: "lido" }); tr.dados = { cadastro: { ...tr.dados.cadastro }, periodos: ps.map(([a, b, ag, i, te]) => ({ ...tr.dados.periodos[0], inicio: l(a), fim: l(b), agente: l(ag), intensidade: l(i), tecnica: l(te), norma: { valor: null, pagina: null, estado: "em branco" }, epi_eficaz: l("S") })) }; tr.conferencia = {}; tr.analise = {}; pppQuadro(t, k); return ppaCruzar(tr).fr.map(f => ({ id: f.id, fora: !!f.fora, livre: !!f.livre, nota: f.nota })); }, [tr.id, KB, ps]);
+    const P = ["01/01/2023", "31/12/2024"], CAL = "Temperaturas anormais (calor)", LT = (m, l) => `${m} grau Celsius (ºC) (Limite de Tolerância aplicável: ${l})`;
+    let r = await usa([[...P, "Ruído", "87.5 decibel (C) (dB(C))", "DOSIMETRIA"], [...P, CAL, LT("24.3", "26.7"), "AVALIACAO QUANTITATIVA"]]); await p.waitForTimeout(300);
+    let q = await p.locator(".ppa-quadro").innerText();
+    conf("54 · ruído em dB(C) e calor até o limite têm resposta definida, sem condicional nem linha a escolher", r.length === 2 && r.every(f => f.fora && !f.id && !f.livre) && /nenhum período enquadra pelo agente\./.test(q) && !/Condicional|Exige prova|Escolha a linha|EPI eficaz/.test(q));
+    conf("54a · o quadro diz o motivo, o efeito da retificação e a medição a corrigir", /dB\(C\), e a norma exige dB\(A\)/.test(q) && /sem superar o limite de 26,7 °C/.test(q) && /Com o PPP retificado, o ruído é aceito em todas as instâncias, se o NEN superar 85 dB\(A\)/.test(q) && /Ruído em dB\(C\)/.test(q));
+    await p.screenshot({ path: path.join(OUT, "20-quadro-definido.png") });
+    await p.evaluate(([c, k]) => pppTodos(c, k), [B, KB]); await p.waitForSelector(".ppa-geral"); await p.waitForTimeout(300);
+    { const l = p.locator(`.ppa-um[data-tr='${tr.id}']`), t = await l.innerText(); conf("54b · o Enquadramento traz a mesma resposta", (t.match(/Não enquadra/g) || []).length === 2 && /Com o PPP retificado/.test(t)); await l.scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(OUT, "21-enquadramento-definido.png") }); }
+    r = await usa([[...P, "Ruído de impacto", "125 dB(C)", "NR-15, Anexo 2"], [...P, CAL, LT("29.2", "28.5"), "AVALIACAO QUANTITATIVA"], [...P, "Ruído", "84 dB(C)", "DOSIMETRIA"]]);
+    conf("54c · o ruído de impacto declarado e o calor acima do limite seguem na matriz; abaixo de 85 em dB(C), sem promessa de retificação", r[0].id === "RU-15" && !r[1].fora && r[2].fora && !/dB\(C\)/.test(r[2].nota));
+    await p.evaluate(() => fecharCaixa()); }
   conf("53 · sem erro de página", !erros.length); if (erros.length) console.log(erros);
   await nav.close(); s.close();
   process.exit(ok.every(x => x[1]) ? 0 : 1);
