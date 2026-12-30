@@ -3154,3 +3154,8 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Advogado constituído com processo em andamento: R$ 300,00 e concordância; se desistir, a IA concorda e orienta a procurar o próprio advogado. Processo encerrado é atendimento comum. O número do processo é solicitado uma vez, sem insistência.
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
+
+## F1587 · "Ver tudo" apenas em anotação muito grande (30.12.2026) · v17.70
+
+- Paulo (30.12, 9h51): "Esse botão ver tudo deve aparecer somente se o texto for muito grande".
+- O texto da anotação e da tarefa aparece inteiro até 20 linhas (eram 6), em todas as telas que usam o componente único; acima disso, corta e oferece "Ver tudo". Regra em tema-v10.css (`.an-txt.an-cl`), prova em f1386.js.
