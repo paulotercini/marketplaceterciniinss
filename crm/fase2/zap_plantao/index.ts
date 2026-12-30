@@ -928,6 +928,17 @@ const REGRAS_F1565 = `Regras que prevalecem sobre as demais:\n` +
   `- Documento que a pessoa acaba de enviar: confirme o recebimento; não peça de novo o que ela enviou nem pergunte se já o tem.\n` +
   `- Como criar ou recuperar a senha gov.br: pelo aplicativo gov.br, em "Esqueci minha senha", com o reconhecimento facial ou pelo banco. Não peça a senha pela conversa.\n` +
   `- Se a pessoa avisa que já resolveu, agradeça o aviso em uma frase, sem perguntar mais nada.\n`;
+// F1587 · a oferta da lista de espera com o prazo vencido não chega mais ao responderEspera: a resposta tardia vem para cá.
+// A vaga pode já ter sido ocupada, e a regra da retomada mandaria não falar do horário (Paulo, 30.12.2026)
+export function ofertaVencida(msgs: Msg[] = []) {
+  const k = msgs.map((m) => m.direcao === "saida" && !!m.texto).lastIndexOf(true);
+  if (k < 0 || !/surgiu um horário/i.test(String(msgs[k].texto)) || !msgs.slice(k + 1).some((m) => m.direcao === "entrada")) return "";
+  return `Oferta de horário com o prazo de resposta vencido (prevalece sobre a retomada): a última mensagem do escritório ofereceu um horário, que foi liberado por falta de resposta. ` +
+    `Se a pessoa aceitar ou perguntar por ele, encaminhe ao Agendador neste turno e peça que confira se esse mesmo horário ainda está livre. Livre: agende-o. ` +
+    `Ocupado: diga que o horário já foi preenchido e ofereça as vagas livres mais próximas com o mesmo advogado. Nunca diga que está agendado antes de o Agendador concluir. ` +
+    `Se a conversa mostrar que o atendimento é para outra pessoa (o marido, por exemplo), informe ao Agendador o nome dela e agende em nome dela. ` +
+    `Se a pessoa recusar, agradeça em uma frase, sem oferecer outro horário.\n`;
+}
 export function contexto(x: Contexto) {
   // F689 · advogado em férias: a IA não o nomeia como quem vai responder nem oferece as datas dele (Paulo, 23.11.2026)
   const ferias = (x.ferias || []).map((f) => `${f.nome} está ausente do WhatsApp até ${f.ate}: não diga que vai encaminhar a ele nem que ele vai responder ` +
@@ -953,7 +964,7 @@ export function contexto(x: Contexto) {
   // F1018 · a foto ilegível é pedida de novo pela própria IA, sem encaminhar à equipe
   const ileg = x.imagemIlegivel ? `Uma foto de documento enviada pelo cliente há pouco está ilegível. Responda o restante do pedido normalmente ` +
     `(se ele escolheu um horário oferecido, agende) e, na mesma resposta, peça uma nova fotografia do documento, nítida, com boa luz e o documento inteiro.\n` : "";
-  return ferias + marcado + ileg + PRAZO_F1021 + REGRAS_F1565 + regrasF1585(x) + `Nome de tratamento de quem escreve: ${trato || "nenhum; escreva sem nome"}.\n` + `Agora: ${x.agora} (horário de Brasília). ${x.horario ? "O escritório está no horário de atendimento." : "O escritório está fora do horário de atendimento."}\n` +
+  return ferias + marcado + ileg + PRAZO_F1021 + REGRAS_F1565 + regrasF1585(x) + ofertaVencida(x.mensagens) + `Nome de tratamento de quem escreve: ${trato || "nenhum; escreva sem nome"}.\n` + `Agora: ${x.agora} (horário de Brasília). ${x.horario ? "O escritório está no horário de atendimento." : "O escritório está fora do horário de atendimento."}\n` +
     `Modo: ${x.interativa ? "conversa na hora (ninguém da equipe está na conversa)" : "plantão (a equipe está na conversa e ainda não respondeu)"}.\n` +
     `Advogados: ${advs}. As estagiárias (Ingrid, Meissa) também respondem, mas quem é avisado é o advogado.\n` +
     `Advogado indicado para esta conversa: ${x.advogado || "a equipe"}.\n${ficha}\n` +
