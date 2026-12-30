@@ -3049,3 +3049,10 @@ Atendimento criado no Google sem cor, em dia em que o Paulo não atende, ia para
 Paulo: "Liberar no recesso". O aviso de tarefa e de resposta (F1556) ficava retido enquanto o escritório estava fechado (24/12 a 03/01) e
 apenas o prazo fatal de hoje ou de amanhã saía. `equipe_no_expediente` substitui `push_no_expediente` em `equipe_avisos_vez`: dia útil,
 das 8h às 19h, sem sábado, domingo e feriado. As demais rotinas seguem fechadas no recesso. Teste em `zap_f1556_aviso_equipe.sql` (b4a a b4c).
+
+## F1571 · O To Do segue sincronizando até 10/01/2027 (29.12.2026) · v17.61
+
+Paulo: "é algo viável de nós deixarmos funcionando, pelo menos na primeira semana de janeiro, porque os colaboradores precisam se acostumar
+com o sistema". O último dia do To Do (`config_app.todo_transicao_ate`) passa de 03/01 para domingo, 10/01. Tudo o que dependia de 04/01
+vai para 11/01: conversão das datas em tarefas (F1560, 0h40), fim da sincronização, Atribuído a mim com Respostas novas e Adiar (F1558),
+Meu Dia e Planejado com todas as datas do CRM. Para prorrogar de novo: Configurações, Transição do Microsoft To Do, até 10/01.

@@ -236,7 +236,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     let trans = "";
     try { trans = String((await db("config_app?select=valor&chave=eq.todo_transicao_ate"))[0]?.valor || "").replace(/"/g, "").trim(); }
     catch (_e) { trans = ""; }   // leitura falha: vale o padrão, sem derrubar a agenda
-    return hojeSP() <= (/^\d{4}-\d{2}-\d{2}$/.test(trans) ? trans : "2027-01-03");
+    return hojeSP() <= (/^\d{4}-\d{2}-\d{2}$/.test(trans) ? trans : "2027-01-10");
   };
   const todas = async (q: string) => { const out: any[] = []; for (let i = 0; ; i += 1000) {
     const l = await db(`${q}&offset=${i}&limit=1000`); out.push(...l); if (l.length < 1000) return out; } };
