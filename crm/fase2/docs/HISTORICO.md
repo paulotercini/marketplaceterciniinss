@@ -3181,7 +3181,7 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
-## F1597 · Botão principal maior e em lugar fixo (30.12.2026) · v17.80
+## F1597 · Botão principal maior e em lugar fixo (30.12.2026) · v17.81
 
 Plano aprovado pelo Paulo ("aplicar"), depois de recusar o aumento de todos os alvos de toque: apenas o principal cresce, e Ajuda, filtros e letras seguem pequenos.
 - Principal (vermelho cheio, 40 px no computador e 48 px no celular, 104 px ou mais de largura): Anotar em todo campo Escrever, + Agendar, Seguir e Concluir do Novo Cliente (`.principal`, `--ctl-p`). É a exceção à medida única do F1476.
@@ -3189,6 +3189,16 @@ Plano aprovado pelo Paulo ("aplicar"), depois de recusar o aumento de todos os a
 - Lugar fixo no celular: Anotar do painel lateral no rodapé (`.pa-rod`), como no caso; + Agendar no rodapé da Agenda, acima da barra.
 - Teste f1597.js; f1476, f1386, f1390, f290, f298 e f558 ajustados à regra nova.
 ## F1596 · Criar caso: formas curtas da espécie seguem previdenciárias (30.12.2026, v17.79)
+## F1596 · Conferência do PPP por dupla leitura independente (30.12.2026) · v17.80
+
+- Pedido do titular (30.12, 13h28): confirmar datas, intensidade e técnica período por período era inviável (um PPP com 48 linhas exigia mais de 140 cliques), e a hipótese dele era a dupla verificação independente.
+- Cada PPP é lido duas vezes pela rotina, em execuções diferentes. `ppp_segunda_fila` entrega o PPP já lido depois de 1 hora (na hora, se pedido), e a ferramenta `ppps_a_ler` não diz se a leitura é a primeira ou a segunda, para que quem lê não consulte a anterior. Ordem: pedido na hora, segundas leituras, ainda não lidos.
+- `comparar` alinha as linhas pela data e pelo agente e confronta todos os campos, sem distinguir acento, maiúscula ou pontuação, mas com a casa decimal e o sinal. Tudo igual: o PPP fica "Conferido por dupla leitura", sem clique. Se diverge, a tela traz apenas as divergências, reunidas quando a mesma dúvida se repete em vários períodos, com a página ao lado. A linha que apenas uma leitura encontrou é mantida ou excluída.
+- Sem a segunda leitura, a conferência manual passa a uma confirmação por página. Saiu a confirmação individual (`INDIVIDUAIS`, `PPA_INDIV`). Novidades lista apenas os PPPs com divergência. Botão 2ª leitura agora no cartão; o Ler agora inicia as duas.
+- Quadro de PPP longo: o mesmo agente com as mesmas linhas possíveis é uma só escolha, com as medidas à vista (o período que destoa se ajusta no Aprofundar), e os anos na mesma linha da matriz formam uma coluna; o mesmo erro do PPP é um só item, com o intervalo inteiro. Com mais de 4 períodos, o cartão traz a melhor posição e indica o Quadro.
+- Limite: um erro idêntico nas duas leituras não é detectado. Editar reabre o PPP conferido.
+- Testes: `ppp_transcricao.test.mjs`, `f1580.js` (9 a 11, 22 a 25, 42 a 48), `f1586.js`.
+## F1596 · Criar caso: formas curtas da espécie seguem previdenciárias (30.12.2026, v17.80)
 
 Conferência pedida pelo Paulo. A regra da F1592 tratava "Apos. por Idade", "Apos. Especial", "Rural" e "Espécie 94" (17 pré-casos abertos vindos do To Do) como não previdenciárias, e tratava "Pensão alimentícia" e "Acidente de trânsito" como previdenciárias. `especiePrev` reconhece as formas curtas e os nomes do catálogo, e `RE_CIVIL_ESP` retira as expressões civis antes do teste. As duas janelas do Criar caso agora se trocam: "Previdenciária" na matéria abre a do INSS, e "Outra matéria (Dr. Marcos)" no início abre a de Extrajudicial ou Judicial (`pcmTrocar`). O Desfazer devolve também a matéria e a espécie. Pré-caso levado à lista Judicial pelo menu abre com Judicial escolhido. Teste f1590.js.
 

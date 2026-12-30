@@ -2,13 +2,14 @@
 //
 // Quem lê o PPP é a rotina agendada do Claude, pela assinatura do escritório: esta função não chama IA. Ela entrega a fila
 // (view ppp_fila) com o endereço temporário de cada PDF e as regras, e grava a transcrição campo a campo, com a página e o
-// estado de cada campo. A transcrição nasce "a conferir"; a conferência é do colaborador, no CRM, e "concluir" a encerra.
+// estado de cada campo. F1596 · cada PPP é lido duas vezes, em execuções diferentes, e quem lê não sabe se é a primeira ou a segunda
+// vez: o que as duas leituras têm igual vale como conferido, e o colaborador decide, no CRM, apenas o que diverge.
 // Somente colaborador ativo. As ferramentas ppps_a_ler e gravar_ppp do conector mcp-crm chegam aqui.
 //
 // Pedido: POST { acao: "fila", limite } → { na_fila, regras, ppps } · { acao: "gravar", anexo_id, cadastro, periodos, observacao, falta_pagina } → { id }
 //   { acao: "gravar", anexo_id, nao_lido: "motivo" } → { ok } · { acao: "concluir", id } → { ok }
 //   { acao: "gravar", anexo_id, partes: [{ empresa, emissao, paginas }] } → { separados } (F1594: o arquivo com vários PPPs vira um PDF por PPP, no alto da fila)
-//   { acao: "agora", anexo_id } → { iniciada } · Resposta de erro: { erro }
+//   { acao: "agora", anexo_id } → { iniciada } · { acao: "segunda", id } → { iniciada } · Resposta de erro: { erro }
 
 // "agora": o botão Ler agora inicia a tarefa agendada na hora, pela chave dela (segredos PPP_ROTINA_URL e PPP_ROTINA_TOKEN). A chave
 // apenas inicia aquela tarefa e consome a assinatura. O corpo vai vazio: a tarefa do projeto recusa texto adicional (F1591), e o pedido já está no alto da fila.
@@ -21,8 +22,6 @@ const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { sta
 export const CADASTRO = ["empresa", "cnpj", "admissao", "emissao", "representante_legal", "observacoes"];
 export const PERIODO = ["inicio", "fim", "setor", "cargo", "funcao", "cbo", "gfip", "atividades", "agente", "intensidade",
   "tecnica", "norma", "epc_eficaz", "epi_eficaz", "ca", "epi_requisitos", "responsavel", "conselho", "responsavel_periodo"];
-// a conferência individual de cada período: as datas (início e fim juntos), a intensidade e a técnica
-export const INDIVIDUAIS = ["datas", "intensidade", "tecnica"];
 
 const ESTADOS = ["lido", "ilegível", "cortado", "em branco"];
 
@@ -43,7 +42,9 @@ Transcreva, não interprete. Regras:
 
 type Campo = { valor: string | null; pagina: number | null; estado: string };
 type Dados = { cadastro: Record<string, Campo>; periodos: Record<string, Campo>[]; observacao?: string; falta_pagina?: string };
-type Conf = Record<string, { ok?: boolean; ia?: string | null; valor?: string | null; por?: string; em?: string }>;
+type Conf = Record<string, { ok?: boolean; ia?: string | null; valor?: string | null; por?: string; em?: string; excluir?: boolean }>;
+// k: o campo que diverge, com o valor da segunda leitura em b; ou a linha (periodos.N.linha) que apenas a leitura "so" encontrou
+type Div = { k: string; b?: string; so?: 1 | 2 };
 
 // a transcrição que chega de fora: todos os campos, com o estado válido; o que não foi lido não leva valor
 export function validar(o: { cadastro?: unknown; periodos?: unknown; observacao?: unknown; falta_pagina?: unknown }): Dados {
@@ -103,9 +104,48 @@ export function validarPartes(ps: unknown, total: number): Parte[] {
   });
 }
 
-// o que falta confirmar um a um antes de concluir
-export function pendentes(d: Dados, conf: Conf) {
-  return d.periodos.flatMap((_, i) => INDIVIDUAIS.map((k) => `periodos.${i}.${k}`)).filter((k) => !conf[k]?.ok);
+// F1596 · a comparação das duas leituras: ignora acento, maiúscula, espaço e pontuação, mas não a casa decimal nem o sinal
+const igualar = (k: string, c: Campo | undefined) => {
+  const t = (c?.valor || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (k === "cnpj") return t.replace(/\D/g, "");
+  if (k === "epi_requisitos") return (t.match(/\b(s|n|sim|nao)\b/g) || []).map((x) => x[0]).join("");   // os itens são resumidos por quem lê: valem as respostas
+  return t.replace(/(\d)\s*[.,]\s*(?=\d)/g, "$1.").replace(/(^|\s)-(?=\d)/g, "$1~").replace(/[^a-z0-9.~<>≤≥]|\.(?!\d)|(?<!\d)\./g, "");
+};
+const palavras = (c: Campo) => new Set((c.valor || "").toLowerCase().match(/[\p{L}\d]+/gu) || []);
+const igual = (k: string, a: Campo, b: Campo) => {
+  if (igualar(k, a) === igualar(k, b)) return true;
+  if (k !== "atividades") return false;
+  const x = palavras(a), y = palavras(b);   // a descrição longa não entra no quadro: basta que 8 em cada 10 palavras coincidam
+  return 2 * [...x].filter((w) => y.has(w)).length >= 0.8 * (x.size + y.size);
+};
+export function comparar(a: Dados, b: Dados): { dados: Dados; divergencias: Div[] } {
+  const dif = (g: string, ks: string[], x: Record<string, Campo>, y: Record<string, Campo>) => ks.filter((k) => !igual(k, x[k], y[k])).map((k): Div => ({ k: `${g}.${k}`, b: y[k].valor || "" }));
+  const divergencias = dif("cadastro", CADASTRO, a.cadastro, b.cadastro);
+  // cada linha com a sua par: mesma data de início ou de fim, e ao menos dois dos quatro dados iguais; as mais parecidas primeiro
+  const pares = a.periodos.flatMap((x, i) => b.periodos.map((y, j) => {
+    const e = ["inicio", "fim", "agente", "intensidade"].map((k) => igualar(k, x[k]) === igualar(k, y[k]));
+    return { i, j, n: e[0] || e[1] ? e.filter(Boolean).length : 0 };
+  })).filter((p) => p.n >= 2).sort((p, q) => q.n - p.n || Math.abs(p.i - p.j) - Math.abs(q.i - q.j));
+  const de = new Map<number, number>(), usadas = new Set<number>();
+  for (const p of pares) if (!de.has(p.i) && !usadas.has(p.j)) { de.set(p.i, p.j); usadas.add(p.j); }
+  a.periodos.forEach((x, i) => divergencias.push(...(de.has(i) ? dif(`periodos.${i}`, PERIODO, x, b.periodos[de.get(i)!]) : [{ k: `periodos.${i}.linha`, so: 1 as const }])));
+  const novas = b.periodos.filter((_, j) => !usadas.has(j));
+  novas.forEach((_, n) => divergencias.push({ k: `periodos.${a.periodos.length + n}.linha`, so: 2 }));
+  return { dados: { ...a, periodos: [...a.periodos, ...novas], falta_pagina: a.falta_pagina || b.falta_pagina }, divergencias };
+}
+
+// a linha que o colaborador excluiu sai da transcrição, e as chaves das seguintes acompanham a nova posição
+export function semExcluidas(d: Dados, conf: Conf, div: Div[] | null) {
+  const ficam = d.periodos.map((_, i) => i).filter((i) => !conf[`periodos.${i}.linha`]?.excluir);
+  const nova = (k: string) => { const m = k.match(/^periodos\.(\d+)\.(.+)$/); if (!m) return k; const n = ficam.indexOf(+m[1]); return n < 0 ? null : `periodos.${n}.${m[2]}`; };
+  return { dados: { ...d, periodos: ficam.map((i) => d.periodos[i]) }, conferencia: Object.fromEntries(Object.entries(conf).flatMap(([k, v]) => { const n = nova(k); return n ? [[n, v]] : []; })) as Conf,
+    divergencias: div && div.flatMap((x) => { const n = nova(x.k); return n ? [{ ...x, k: n }] : []; }) };
+}
+
+// o que falta antes de concluir: as divergências entre as duas leituras; sem a segunda leitura, cada página
+export function pendentes(d: Dados, conf: Conf, div: Div[] | null = null) {
+  const ks = div ? div.map((x) => x.k) : [...new Set([d.cadastro, ...d.periodos].flatMap((g) => Object.values(g).map((c) => c.pagina)))].filter(Boolean).map((p) => `pagina.${p}`);
+  return ks.filter((k) => !conf[k]?.ok);
 }
 
 if (typeof Deno !== "undefined") {
@@ -125,20 +165,33 @@ if (typeof Deno !== "undefined") {
     if (!eu[0] || eu[0].ativo === false) return json({ erro: "só colaborador ativo do escritório" }, 403);
     const m = await req.json().catch(() => ({}));
     const uuid = /^[0-9a-f-]{36}$/i;
+    const iniciar = async () => {
+      const url = env("PPP_ROTINA_URL"), chave = env("PPP_ROTINA_TOKEN");
+      if (!url || !chave) return false;
+      const r = await fetch(url, { method: "POST", signal: AbortSignal.timeout(20000), headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json",
+        "anthropic-version": "2023-06-01", "anthropic-beta": "experimental-cc-routine-2026-04-01" }, body: "{}" }).catch(() => null);
+      if (!r?.ok) console.error("tarefa de leitura não iniciada", r?.status);
+      return !!r?.ok;
+    };
     try {
       if (m.acao === "concluir") {
         if (!uuid.test(String(m.id))) return json({ erro: "transcrição inválida" }, 400);
-        const [t] = (await db(`ppp_transcricoes?select=id,dados,conferencia&id=eq.${m.id}`)) as { dados: Dados; conferencia: Conf }[];
+        const [t] = (await db(`ppp_transcricoes?select=id,dados,conferencia,divergencias&id=eq.${m.id}`)) as { dados: Dados; conferencia: Conf; divergencias: Div[] | null }[];
         if (!t) return json({ erro: "transcrição não encontrada" }, 404);
-        const falta = pendentes(t.dados, t.conferencia || {});
+        const falta = pendentes(t.dados, t.conferencia || {}, t.divergencias);
         if (falta.length) return json({ erro: `confirme antes: ${falta.join(", ")}` }, 400);
-        await db(`ppp_transcricoes?id=eq.${m.id}`, { method: "PATCH", body: JSON.stringify({ estado: "conferido", conferido_por: eu[0].id,
-          conferido_em: new Date().toISOString(), texto: montar(t.dados, t.conferencia || {}, true) }) });
+        const f = semExcluidas(t.dados, t.conferencia || {}, t.divergencias);
+        await db(`ppp_transcricoes?id=eq.${m.id}`, { method: "PATCH", body: JSON.stringify({ ...f, estado: "conferido", conferido_por: eu[0].id,
+          conferido_em: new Date().toISOString(), texto: montar(f.dados, f.conferencia, true) }) });
         return json({ ok: true });
       }
       if (m.acao === "fila") {
         const n = Math.min(Math.max(Number(m.limite) || 10, 1), 20);
-        const fila = (await db("ppp_fila?select=id,nome,caminho,tamanho,paginas,ppp_pedido_em&order=ppp_pedido_em.desc.nullslast,criado_em.desc")) as { id: string; nome: string; caminho: string; tamanho: number | null; paginas: number | null }[];
+        type Item = { id: string; nome: string; caminho: string; tamanho: number | null; paginas: number | null; ppp_pedido_em?: string | null };
+        const [prim, seg] = await Promise.all([db("ppp_fila?select=id,nome,caminho,tamanho,paginas,ppp_pedido_em&order=ppp_pedido_em.desc.nullslast,criado_em.desc"),
+          db("ppp_segunda_fila?select=id,nome,caminho,tamanho,paginas&order=segunda_pedida_em.desc.nullslast,criado_em")]) as [Item[], Item[]];
+        // o pedido na hora, depois as segundas leituras, que liberam o PPP para uso, e por fim os ainda não lidos. A resposta não diz qual é qual
+        const fila = [...prim.filter((a) => a.ppp_pedido_em), ...seg, ...prim.filter((a) => !a.ppp_pedido_em)];
         const ppps = await Promise.all(fila.slice(0, n).map(async (a) => {
           // o PDF sai do Storage com o acesso de quem pediu, por um endereço que vence em 1 hora
           const r = await fetch(`${URL_SB}/storage/v1/object/sign/anexos/${a.caminho.split("/").map(encodeURIComponent).join("/")}`, { method: "POST",
@@ -154,18 +207,33 @@ if (typeof Deno !== "undefined") {
         await db(`anexos?id=eq.${m.anexo_id}`, { method: "PATCH", body: JSON.stringify({ ppp_pedido_em: new Date().toISOString(), ppp_nao_lido: null }) });
         const [a] = (await db(`ppp_fila?select=id&id=eq.${m.anexo_id}`)) as { id: string }[];
         if (!a) return json({ erro: "este documento não está na fila de leitura" }, 409);
-        const url = env("PPP_ROTINA_URL"), chave = env("PPP_ROTINA_TOKEN");
-        if (!url || !chave) return json({ iniciada: false });
-        const r = await fetch(url, { method: "POST", signal: AbortSignal.timeout(20000), headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json",
-          "anthropic-version": "2023-06-01", "anthropic-beta": "experimental-cc-routine-2026-04-01" }, body: "{}" }).catch(() => null);
-        if (!r?.ok) console.error("tarefa de leitura não iniciada", r?.status);
-        return json({ iniciada: !!r?.ok });
+        return json({ iniciada: await iniciar() });
+      }
+      if (m.acao === "segunda") {
+        if (!uuid.test(String(m.id))) return json({ erro: "transcrição inválida" }, 400);
+        const t = (await db(`ppp_transcricoes?id=eq.${m.id}&estado=eq.a%20conferir&segunda=is.null`, { method: "PATCH", body: JSON.stringify({ segunda_pedida_em: new Date().toISOString() }) })) as unknown[];
+        if (!t.length) return json({ erro: "este PPP já tem a segunda leitura ou já foi conferido" }, 409);
+        return json({ iniciada: await iniciar() });
       }
       if (m.acao !== "gravar") return json({ erro: "ação desconhecida" }, 400);
       if (!uuid.test(String(m.anexo_id))) return json({ erro: "documento inválido" }, 400);
       // fora da fila não grava: o PPP já lido e conferido não se perde sem que alguém peça outra leitura no CRM
-      const [a] = (await db(`ppp_fila?select=id,caso_id,cliente_id,paginas&id=eq.${m.anexo_id}`)) as { id: string; caso_id: string | null; cliente_id: string | null; paginas: number | null }[];
-      if (!a) return json({ erro: "este documento não está na fila de leitura (já lido ou não encontrado)" }, 409);
+      const [a] = (await db(`ppp_fila?select=id,caso_id,cliente_id,paginas,ppp_pedido_em&id=eq.${m.anexo_id}`)) as { id: string; caso_id: string | null; cliente_id: string | null; paginas: number | null; ppp_pedido_em: string | null }[];
+      if (!a) {
+        const [s] = (await db(`ppp_segunda_fila?select=transcricao_id&id=eq.${m.anexo_id}`)) as { transcricao_id: string }[];
+        if (!s) return json({ erro: "este documento não está na fila de leitura (já lido ou não encontrado)" }, 409);
+        let v: Record<string, unknown>;
+        if (m.nao_lido || m.partes) v = { segunda: { nao_lido: m.partes ? "o arquivo reúne mais de um PPP" : String(m.nao_lido).slice(0, 200) } };
+        else {
+          let segunda: Dados;
+          try { segunda = validar(m); } catch (e) { return json({ erro: (e as Error).message }, 400); }
+          const [t] = (await db(`ppp_transcricoes?select=dados,conferencia&id=eq.${s.transcricao_id}`)) as { dados: Dados; conferencia: Conf }[];
+          const c = comparar(t.dados, segunda), conf = t.conferencia || {}, ok = !pendentes(c.dados, conf, c.divergencias).length;
+          v = { ...c, segunda, texto: montar(c.dados, conf, ok), ...(ok ? { estado: "conferido", conferido_por: null, conferido_em: new Date().toISOString() } : {}) };
+        }
+        const g = (await db(`ppp_transcricoes?id=eq.${s.transcricao_id}&segunda=is.null&estado=eq.a%20conferir`, { method: "PATCH", body: JSON.stringify(v) })) as unknown[];
+        return g.length ? json({ id: s.transcricao_id }) : json({ erro: "este documento não está na fila de leitura (já lido)" }, 409);
+      }
       if (m.nao_lido) {
         await db(`anexos?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ ppp_nao_lido: String(m.nao_lido).slice(0, 200), ppp_pedido_em: null }) });
         return json({ ok: true });
@@ -210,7 +278,9 @@ if (typeof Deno !== "undefined") {
       try { dados = validar(m); } catch (e) { return json({ erro: (e as Error).message }, 400); }
       const [t] = (await db("ppp_transcricoes?on_conflict=anexo_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" },
         body: JSON.stringify({ anexo_id: a.id, caso_id: a.caso_id, cliente_id: a.cliente_id, dados, texto: montar(dados), paginas: a.paginas,
-          estado: "a conferir", conferencia: {}, conferido_por: null, conferido_em: null, analise: null, criado_por: eu[0].id, criado_em: new Date().toISOString() }) })) as { id: string }[];
+          estado: "a conferir", conferencia: {}, conferido_por: null, conferido_em: null, analise: null, segunda: null, divergencias: null, segunda_pedida_em: a.ppp_pedido_em && new Date().toISOString(), criado_por: eu[0].id, criado_em: new Date().toISOString() }) })) as { id: string }[];
+      // o PPP pedido na hora recebe já a segunda leitura, em outra execução; ela começa uma só vez, depois do último pedido
+      if (a.ppp_pedido_em && !((await db("ppp_fila?select=id&ppp_pedido_em=not.is.null&limit=1")) as unknown[]).length) await iniciar();
       return json({ id: t.id });
     } catch (e) { return json({ erro: String(e).slice(0, 300) }, 500); }
   });

@@ -5877,6 +5877,8 @@ button.an-cnt{border:0;cursor:pointer;font-family:inherit}
 .ppa-corr{outline:2px solid var(--p-azul-18)}
 .ppa-est{font-weight:600;color:var(--vermelho)}
 .ppa-ind{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.ppa-div{margin:6px 0;padding:8px}
+.ppa-todos{margin-top:12px}
 .ppa-okk{color:var(--verde);font-size:13px}
 .ppa-rodape{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}
 .ppa-falta{background:var(--p-ambar-5);border:1px solid var(--p-ambar-7);border-radius:8px;padding:6px 8px;margin:8px 0;color:inherit}

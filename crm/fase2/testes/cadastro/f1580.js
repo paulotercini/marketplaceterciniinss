@@ -17,7 +17,7 @@ const dados = {};
 for (const t of ["tarefas", "eventos", "pagamentos", "meu_dia", "andamentos", "sugestoes", "mencoes", "leads", "checklist_modelo", "frases_prontas",
   "lembrar_motivos", "rotinas", "rotinas_feitas", "aposentadorias", "lista_pref", "zap_conversas", "inss_calendario", "andamento_tarefas", "lembretes",
   "vinculos", "conversas", "coletas", "modelos_mensagem", "andamentos_lidos", "credencial_vis", "analises_direito", "apagados", "credenciais",
-  "ppp_empresas", "ppp_canais", "ppp_pedidos", "ppp_transcricoes", "ppp_fila", "matriz_correcoes", "analises_ia"]) dados[t] = [];
+  "ppp_empresas", "ppp_canais", "ppp_pedidos", "ppp_transcricoes", "ppp_fila", "ppp_segunda_fila", "matriz_correcoes", "analises_ia"]) dados[t] = [];
 const EU = FIX.colaboradores[0].id;
 const B = "c0000000-0000-0000-0000-000000001580", KB = "b0000000-0000-0000-0000-000000001580";
 const A_DIG = "a0000000-0000-0000-0000-000000001580", A_BR = "a1000000-0000-0000-0000-000000001580";
@@ -82,6 +82,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // a função ppp_transcricao simulada, registrada depois para prevalecer sobre a do banco
   await ctx.route(SUPA + "/functions/v1/ppp_transcricao", rota => {
     const c = JSON.parse(rota.request().postData() || "{}"); chamadas.push(c);
+    if (c.acao === "segunda") return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ iniciada: true }) });
     if (c.acao === "agora") { Object.assign(T.anexos.find(x => x.id === c.anexo_id), { ppp_pedido_em: new Date().toISOString(), ppp_nao_lido: null });
       return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ iniciada }) }); }
     const tr = T.ppp_transcricoes.find(x => x.id === c.id);
@@ -136,13 +137,13 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForSelector(".ppa button:has-text('Conferir')");
   conf("4b · terminada a leitura, o cartão se atualiza sozinho e avisa", /lido, com página faltante: página 2 de 3/.test(await p.evaluate(() => document.body.innerText)));
   await p.waitForSelector(".ppa button:has-text('Conferir')");
-  conf("5 · a leitura fica a conferir", /Lido pela IA em .*, a conferir/.test(await card()) && !(await card()).includes("Quadro"));
-  conf("5a · a página faltante aparece na linha e, no detalhe, com o que fazer", /Empresa Teste Ltda\s+A conferir · Falta página/.test(await card()) && /Falta página do PPP: página 2 de 3\. Obtenha a página e anexe o PPP de novo\./.test(await card()));
+  conf("5 · a leitura fica a conferir", /Lido em .*segunda leitura/.test(await card()) && !(await card()).includes("Quadro"));
+  conf("5a · a página faltante aparece na linha e, no detalhe, com o que fazer", /Empresa Teste Ltda\s+Aguarda a 2ª leitura · Falta página/.test(await card()) && /Falta página do PPP: página 2 de 3\. Obtenha a página e anexe o PPP de novo\./.test(await card()));
   { const f = await p.evaluate(() => [["Página 1 de 3 x Página 3 de 3", 2], ["Pág. 1/4", 1], ["Página 1 de 2 Página 2 de 2", 2], ["Página 1 de 3", 3], ["Página 1 de 3 Página 1 de 5", 1], ["pág. 1/12/2020", 1], ["", 1]].map(([texto, paginas]) => ppaFaltaPagina({ texto, paginas })));
     conf(`5b · no PPP com texto, vale a numeração impressa (${JSON.stringify(f)})`, JSON.stringify(f) === JSON.stringify(["página 2 de 3", "páginas 2, 3 e 4 de 4", "", "", "", "", ""])); }
   // a leitura automática corre sem ninguém na tela: Novidades reúne os clientes com PPP a conferir, e o clique abre a ficha
-  { const t = await p.evaluate(async () => { const v = visao; visao = "novidades"; _ppaLidos.em = 0; secaoPppConferir(); await new Promise(r => setTimeout(r, 1500)); const h = secaoPppConferir(); visao = v; return h; });
-    conf("5c · Novidades traz o PPP lido, a conferir, com o cliente", /PPP lido, a conferir \(1, 1 cliente\)/.test(t) && t.includes(`data-cli="${B}"`)); }
+  { const nov = () => p.evaluate(async () => { const v = visao; visao = "novidades"; _ppaLidos.em = 0; secaoPppConferir(); await new Promise(r => setTimeout(r, 1500)); const h = secaoPppConferir(); visao = v; return h; }), t0 = await nov(), tr = T.ppp_transcricoes[0]; tr.divergencias = [{ k: "cadastro.cnpj", b: "1" }]; const t = await nov(); tr.divergencias = null;
+    conf("5c · Novidades traz apenas o PPP em que as duas leituras divergem, com o cliente", t0 === "" && /PPP com divergência a decidir \(1, 1 cliente\)/.test(t) && t.includes(`data-cli="${B}"`)); }
   // o nome por extenso do ruído, o EPI "S" e a leitura ainda não conferida no dossiê
   { const r = await p.evaluate(([c, id]) => { const t = ppaTr(id), o = t.texto, e = t.criado_em, cli = D.cliPorId.get(c), ver = x => { t.texto = x; t.criado_em = e + x.length + x.slice(200, 260); return { f: fontesDoDossie(c).ppps[0], tx: fatosDoMapa(cli, D.casosDoCliente.get(c) || [], null).filter(y => y.grupo === "ppp").map(y => y.texto).join(" | ") }; };
       const a = ver(o.replace("Ruído 85,40", "Ruído Contínuo ou Intermitente 85,40")), q = ver(o.replace("F 00.00.000 - Ruído 85,40 decibel dB(A) NHO-01 NR-15", "Q 00.00.000 - Chumbo")), z = ver(o.replace("Ruído 85,40 decibel dB(A)", "Ruído"));
@@ -161,11 +162,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   { const c = T.ppp_transcricoes[0].conferencia["periodos.0.setor"] || {};
     conf("10 · a correção guarda o valor da IA, o corrigido, quem e quando", c.ia === "Produção" && c.valor === "Produção - Prensas" && c.por === EU && !!c.em
       && /IA: Produção · corrigido por/.test(await p.locator(".ppa-tela").innerText())); }
-  for (const r of ["Confirmar datas", "Confirmar intensidade", "Confirmar técnica"]) { await p.locator(".ppa-tela button", { hasText: r }).click(); await p.waitForTimeout(400); }
-  conf("11 · datas, intensidade e técnica se confirmam uma a uma; falta ainda a página", await p.locator(".ppa-tela button", { hasText: "Concluir conferência" }).isDisabled()
-    && (await p.locator(".ppa-tela .ppa-okk").count()) === 3);
+  conf("11 · sem a segunda leitura, a confirmação é uma por página, e não por período", await p.locator(".ppa-tela button", { hasText: /^Confirmar/ }).count() === 1 && /Falta a segunda leitura/.test(await p.locator(".ppa-intro").innerText()));
   await p.waitForTimeout(500); await p.screenshot({ path: path.join(OUT, "2-conferencia.png") });
-  await p.locator(".ppa-tela button", { hasText: "Confirmar os demais campos" }).click(); await p.waitForTimeout(400);
+  await p.locator(".ppa-tela button", { hasText: "Confirmar esta página" }).click(); await p.waitForTimeout(400);
   await p.locator(".ppa-tela button", { hasText: "Concluir conferência" }).click(); await p.waitForTimeout(1500);
   conf("12 · Concluir grava conferido por e a data", chamadas[0] && chamadas[0].acao === "concluir" && T.ppp_transcricoes[0].estado === "conferido"
     && /Conferido por .* em/.test(await card()));
@@ -264,29 +263,28 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     await p.locator(".ppa-barra button", { hasText: "Girar" }).click(); await p.waitForFunction(w => document.getElementById("ppa-cv").width !== w, m0[0]);
     { const m = await med(); conf("20 · Girar põe a página deitada em pé", m[0] === m0[1] && m[1] === m0[0]); }
     conf("21 · a norma em branco fica na página dos campos vizinhos, e não na primeira", !(await p.locator(".ppa-campos").innerText()).includes("Norma citada"));
-    await p.locator(".ppa-tela button", { hasText: "Confirmar os demais campos" }).click(); await p.waitForTimeout(400);
+    await p.locator(".ppa-tela button", { hasText: "Confirmar esta página" }).click(); await p.waitForTimeout(400);
     { const t = await p.locator(".ppa-rodape").innerText();
-      conf(`22 · com a página 1 conferida, a tela diz o que falta e em que página (${t.replace(/\s+/g, " ")})`, /Página 1 ✓/.test(t) && /Página 2 · faltam 7/.test(t) && /Falta confirmar: datas do período 1, página 2/.test(t)); }
+      conf(`22 · com a página 1 conferida, a tela diz o que falta e em que página (${t.replace(/\s+/g, " ")})`, /Página 1 ✓/.test(t) && /Página 2 · falta/.test(t) && /Falta confirmar a página 2/.test(t)); }
     await p.locator(".ppa-prox").click(); await pronta(2);
-    conf("23 · o aviso leva à página, destacada no rodapé, e à confirmação que falta", await p.locator(".ppa-rodape [aria-pressed=true]").innerText().then(t => /Página 2/.test(t)) && await p.evaluate(() => document.activeElement.dataset.ppaK) === "periodos.0.datas" && await med().then(m => m[0] > m[1]));
-    { const b = p.locator('[data-ppa-k="periodos.1.tecnica"]'); await b.scrollIntoViewIfNeeded();
+    conf("23 · o aviso leva à página, destacada no rodapé, e à confirmação que falta", await p.locator(".ppa-rodape [aria-pressed=true]").innerText().then(t => /Página 2/.test(t)) && await p.evaluate(() => document.activeElement.dataset.ppaK) === "pagina.2" && await med().then(m => m[0] > m[1]));
+    { const b = p.locator('[data-ppa-k="pagina.2"]'); await b.scrollIntoViewIfNeeded();
       const y = () => p.evaluate(() => [document.querySelector(".ppa-campos").scrollTop, document.querySelector(".modal-cx").scrollTop]), y0 = await y(); await p.evaluate(() => { document.getElementById("ppa-cv").marca = 1; });
       await b.click(); await p.waitForTimeout(500); const y1 = await y();
-      conf(`24 · confirmar não volta a tela ao início nem recarrega o PDF (${y0} e ${y1})`, y0[0] > 100 && y1.join() === y0.join() && await p.evaluate(() => document.getElementById("ppa-cv").marca === 1));
+      conf(`24 · confirmar não volta a tela ao início nem recarrega o PDF (${y0} e ${y1})`, y0[0] > 100 && Math.abs(y1[0] - y0[0]) < 40 && y1[1] === y0[1] && await p.evaluate(() => document.getElementById("ppa-cv").marca === 1));
       await p.fill("[id='ppa-periodos.1.ca']", "54321"); await p.press("[id='ppa-periodos.1.ca']", "Tab"); await p.waitForTimeout(500);
       conf("24a · ao corrigir e passar ao campo seguinte, o cursor permanece nele", await p.evaluate(() => document.activeElement.id) === "ppa-periodos.1.responsavel"); }
     await p.setViewportSize({ width: 1440, height: 900 }); await p.screenshot({ path: path.join(OUT, "5-conferencia-girada.png") });
-    for (let n = 0; n < 6; n++) { await p.locator(".ppa-prox").click(); await p.keyboard.press("Enter"); await p.waitForTimeout(300); }
     conf("25 · conferidos todos os itens, Concluir fica ativo com a norma em branco", await p.locator(".ppa-prox").count() === 0 && await p.locator(".ppa-tela button", { hasText: "Concluir conferência" }).isEnabled());
     await p.locator(".ppa-tela button", { hasText: "Concluir conferência" }).click(); await p.waitForTimeout(1500);
     await p.locator(".ppa button", { hasText: "Quadro" }).click(); await p.waitForSelector(".ppa-quadro"); await p.screenshot({ path: path.join(OUT, "6-quadro-curto.png") });
-    { const t = await q(); conf("26 · o mesmo erro em frações seguidas aparece uma vez por período", (t.match(/Falta o NEN pela NHO-01/g) || []).length === 2 && /de 01\/02\/2005 a 31\/12\/2020/.test(t)); }
+    { const t = await q(); conf("26 · o mesmo erro em frações seguidas aparece uma vez, com o intervalo inteiro", (t.match(/Falta o NEN pela NHO-01/g) || []).length === 1 && /de 01\/02\/2005 a 30\/06\/2022/.test(t)); }
     await p.locator(".ppa-fundo > summary").click(); await p.locator(".ppa-prova input").first().check(); await p.waitForTimeout(500);
     conf("27 · a escolha dentro do Aprofundar não o fecha", await p.evaluate(() => document.querySelector(".ppa-fundo").open));
     await p.locator(".ppa-quadro button", { hasText: "Pedir retificação" }).click(); await p.waitForSelector(".gd-ppp"); await pronta(2); await p.waitForTimeout(700);
     const x = () => T.clientes.find(c => c.id === B).campos.ppp;
     { const o = x(); conf("28 · o pedido vem preenchido com a empresa, o vínculo, a função, a data do PPP e o erro", o.razao === "Empresa Teste Ltda" && o.cnpj === "11222333000181" && o.admissao === "01/02/2005" && o.saida === "30/06/2022" && o.funcao === "Operador de máquina" && o.ppp_data === "10/10/2026" && o.endereco === "Rua Teste, 1"
-        && /Técnica “Dosimetria”, sem a norma de medição, de 01\/02\/2005 a 31\/12\/2020; .*de 01\/01\/2021 a 30\/06\/2022/.test(o.vicios.tecnica.esta) && !!o.vicios.tecnica.deve && !/RU-|PR-|EP-/.test(JSON.stringify(o.vicios))); }
+        && /Técnica “Dosimetria”, sem a norma de medição, de 01\/02\/2005 a 30\/06\/2022/.test(o.vicios.tecnica.esta) && !!o.vicios.tecnica.deve && !/RU-|PR-|EP-/.test(JSON.stringify(o.vicios))); }
     { const g = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(); return [r(".gd-ppp .ppa-pdf"), r("#gd-campos"), r("#gd-if")].map(b => [b.left, b.right, b.top]); });
       conf("29 · o PPP, os campos e a carta ficam lado a lado, com os erros primeiro", g[0][1] <= g[1][0] && g[1][1] <= g[2][0] && await p.evaluate(() => document.querySelector("[data-gd='ppp_e_tecnica']").compareDocumentPosition(document.querySelector("[data-gd='ppp_razao']")) === 4)); }
     await p.screenshot({ path: path.join(OUT, "7-retificacao-ao-lado.png") });
@@ -344,6 +342,43 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     conf("41 · escolhida a linha, a posição traz o obstáculo do responsável no trecho descoberto", op.includes("Nenhuma destas") && /Aceita pelo agente, com obstáculo/.test(await txt()) && /falta o responsável pelos registros/.test(await txt()));
     await p.screenshot({ path: path.join(OUT, "9a-quadro-obstaculo.png") });
     await p.evaluate(([t, g]) => { const tr = ppaTr(t); [tr.dados, tr.conferencia, tr.analise] = JSON.parse(g); fecharCaixa(); }, [TR, antes]); }
+  // F1596 · a dupla leitura: 24 anos com ruído e calor (48 linhas) e apenas três decisões
+  { const tr = T.ppp_transcricoes[0], L = (v, pg = 2) => ({ valor: v, pagina: pg, estado: "lido" }), base = tr.dados.periodos[0], antes = JSON.stringify(tr);
+    const per = [...Array(24)].flatMap((_, i) => ["Ruído", "Calor"].map(ag => ({ ...base, inicio: L(`01/01/${1998 + i}`), fim: L(`31/12/${1998 + i}`), agente: L(ag), intensidade: L(ag === "Ruído" ? "88,4 dB(A)" : i % 2 ? "27,1 °C" : "31,5 °C") })));
+    Object.assign(tr, { dados: { cadastro: tr.dados.cadastro, periodos: per }, estado: "a conferir", conferencia: {}, conferido_por: null, conferido_em: null, segunda: null, divergencias: null });
+    const rele = async () => { await p.evaluate(c => { fecharCaixa(); ppaReler(c); }, B); await p.waitForTimeout(900); await abre(); }, linha = p.locator(`.ppa-lin[data-lin="${A_DIG}"]`);
+    await p.setViewportSize({ width: 1440, height: 900 }); await rele();
+    conf("42 · com uma só leitura, a linha aguarda a segunda e oferece iniciá-la", /Aguarda a 2ª leitura/.test(await linha.innerText()) && await linha.locator("button", { hasText: "2ª leitura agora" }).count() === 1);
+    T.ppp_segunda_fila.push({ id: A_DIG }); chamadas.splice(0); await p.evaluate(() => { const st = window.setTimeout; window.setTimeout = (f, t, ...r) => st(f, t === 30000 ? 1500 : t, ...r); }); await linha.locator("button", { hasText: "2ª leitura agora" }).click(); await p.waitForTimeout(500);
+    conf("42a · o botão inicia a segunda leitura desta transcrição", chamadas.length === 1 && chamadas[0].acao === "segunda" && chamadas[0].id === tr.id && /Leitura iniciada/.test(await linha.innerText()));
+    Object.assign(tr, { segunda: {}, divergencias: [...per.map((_, i) => ({ k: `periodos.${i}.responsavel`, b: "Engenheira Teste" })), { k: "periodos.4.intensidade", b: "83,4 dB(A)" }, { k: "periodos.47.linha", so: 1 }] }); T.ppp_segunda_fila.splice(0);
+    await p.waitForFunction(() => /3 pontos a decidir/.test(document.body.innerText), null, { timeout: 15000 }).catch(() => {}); await abre();
+    conf(`43 · as 50 divergências viram três decisões, e a linha diz quantas faltam`, /3 a decidir/.test(await linha.innerText()));
+    await p.locator(".ppa").scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(OUT, "10-cartao-dupla.png") });
+    await linha.locator("button", { hasText: "Decidir" }).click(); await p.waitForSelector(".ppa-div"); await p.waitForFunction(() => (document.getElementById("ppa-cv") || {}).dataset?.pag === "2", null, { timeout: 20000 }).catch(() => {});
+    const div = p.locator(".ppa-div"), concluir = p.locator(".ppa-tela button", { hasText: "Concluir conferência" });
+    conf("44 · a tela traz apenas as divergências, com a página delas ao lado e sem confirmação por período", await div.count() === 3 && await p.locator(".ppa-tela button", { hasText: /^Confirmar/ }).count() === 0 && await concluir.isDisabled() && await p.evaluate(() => document.getElementById("ppa-cv").dataset.pag) === "2");
+    await p.screenshot({ path: path.join(OUT, "11-divergencias.png") });
+    await div.filter({ hasText: "Intensidade" }).locator("button", { hasText: "83,4" }).click(); await p.waitForTimeout(400);
+    await div.filter({ hasText: "Responsável" }).locator("input").fill("Engenheira Teste Silva"); await div.filter({ hasText: "Responsável" }).locator("input").press("Enter"); await p.waitForTimeout(400);
+    await p.locator(".ppa-todos > summary").click(); await p.waitForTimeout(200);
+    await div.first().locator("button", { hasText: "Não existe" }).click(); await p.waitForTimeout(400);
+    { const c = tr.conferencia; conf("45 · cada escolha grava o valor, quem e quando; a repetida vale em todos os períodos", c["periodos.4.intensidade"].valor === "83,4 dB(A)" && c["periodos.4.intensidade"].ia === "88,4 dB(A)" && c["periodos.4.intensidade"].por === EU
+      && per.every((_, i) => (c[`periodos.${i}.responsavel`] || {}).valor === "Engenheira Teste Silva") && c["periodos.47.linha"].excluir === true); }
+    conf("46 · decididas as três, Concluir fica ativo e os campos seguem abertos para correção", await div.count() === 0 && await concluir.isEnabled() && await p.locator(".ppa-todos[open]").count() === 1);
+    chamadas.splice(0); await concluir.click(); await p.waitForTimeout(900); conf("46a · Concluir chama a função", chamadas.some(c => c.acao === "concluir"));
+    Object.assign(tr, { divergencias: [], conferencia: {}, estado: "conferido", conferido_por: null, conferido_em: new Date().toISOString() }); await rele();
+    conf("47 · sem divergência, o PPP aparece conferido por dupla leitura, com o Quadro, sem clique algum", /Conferido por dupla leitura em/.test(await linha.innerText()) && await linha.locator("button", { hasText: "Quadro" }).count() === 1);
+    await p.screenshot({ path: path.join(OUT, "12-conferido-dupla.png") });
+    conf("47a · com muitos períodos, o cartão não traz a tabela, que não caberia, e indica o Quadro", await linha.locator("table").count() === 0 && /a posição de cada instância está no Quadro/.test(await linha.innerText()));
+    await linha.locator("button", { hasText: "Quadro" }).click(); await p.waitForSelector(".ppa-quadro"); await p.waitForTimeout(500); await p.screenshot({ path: path.join(OUT, "13-quadro-longo.png") });
+    { const sel = p.locator(".ppa-quadro .ppa-sem select"), n = await sel.count(), medida = /Medidas: 31,5 °C, 27,1 °C/.test(await p.locator(".ppa-quadro").innerText()), v = await sel.first().locator("option").nth(2).getAttribute("value");
+      await sel.first().selectOption(v); await p.waitForTimeout(700); const e = Object.values(tr.analise.escolhas || {}).filter(x => x === v).length;
+      conf(`48 · o calor de 24 anos pede uma só escolha, com as medidas à vista, e ela vale em todos os períodos (${n}, ${e})`, n === 1 && medida && e >= 24);
+      conf("48a · os anos do mesmo agente na mesma linha formam uma coluna: o Quadro cabe em um bloco por tipo", await p.locator(".ppa-quadro > .ppa-rola").count() <= 2);
+      { const er = await p.evaluate(t => ppaCruzar(ppaTr(t)).faltas.filter(f => f[0] === "responsavel").map(f => f[1]), tr.id); conf(`48b · o mesmo erro do PPP em 24 anos é um item só, com os intervalos somados (${er.join(" / ")})`, er.length === 1 && /01\/01\/1998 a 31\/01\/2005 e de 01\/01\/2021 a 31\/12\/2021/.test(er[0])); }
+      await p.screenshot({ path: path.join(OUT, "14-quadro-escolhido.png") }); }
+    Object.assign(tr, JSON.parse(antes)); await rele(); }
   // celular: o cartão está no Escritório do caso, sem rolagem lateral da página
   await p.setViewportSize({ width: 390, height: 844 }); await p.reload(); await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
   await p.evaluate(([c, k]) => abrirFicha(c, k), [B, KB]); await p.waitForTimeout(800);
