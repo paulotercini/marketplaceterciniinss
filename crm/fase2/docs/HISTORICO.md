@@ -3181,6 +3181,13 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
+## F1598 · Leitura do PPP: uma rodada por vez e PPP reservado (30.12.2026) · v17.82
+
+- Cinco cliques seguidos em Segunda leitura iniciavam cinco rodadas, e todas recebiam os mesmos PPPs da fila. A que terminava depois tinha a gravação recusada, e a leitura se perdia.
+- O PPP entregue a uma rodada fica reservado por 1 hora (anexos.ppp_lendo_em), o prazo do endereço do PDF; as outras recebem os seguintes. A gravação libera a reserva para a segunda leitura.
+- O pedido feito até 3 minutos depois de outro ainda não entregue aproveita a rodada já iniciada (rodadaVindo). O Ler agora libera a reserva, porque o cliente está no atendimento.
+- ppps_a_ler recebe ja_lidos, para que a mesma execução não receba a segunda leitura do que acabou de ler. Testes: ppp_transcricao.test.mjs e mcp/teste.ts.
+
 ## F1597 · Botão principal maior e em lugar fixo (30.12.2026) · v17.81
 
 Plano aprovado pelo Paulo ("aplicar"), depois de recusar o aumento de todos os alvos de toque: apenas o principal cresce, e Ajuda, filtros e letras seguem pequenos.
