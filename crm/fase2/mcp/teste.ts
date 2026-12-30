@@ -63,7 +63,7 @@ const fake = Deno.serve({ port: 0, onListen() {} }, async (req) => {
     if (c === "fichas/rg.png") return new Response(new Uint8Array([137, 80, 78, 71]), { headers: { "content-type": "image/png" } });
     return new Response("no", { status: 404 });
   }
-  if (u.pathname === "/functions/v1/ppp_transcricao") {   // F1585 · a função de verdade tem prova própria (funcoes/ppp_transcricao.test.mjs)
+  if (u.pathname === "/functions/v1/ppp_transcricao") {   // F1586 · a função de verdade tem prova própria (funcoes/ppp_transcricao.test.mjs)
     const b = await req.json(); (globalThis as any).pppPedido = { ...b, token: req.headers.get("authorization") };
     return b.acao === "fila" ? Response.json({ na_fila: 1, regras: "Transcreva", ppps: [{ anexo_id: "e0000000-0000-0000-0000-000000000002", url: "https://exemplo.test/ppp.pdf" }] })
       : b.anexo_id.endsWith("3") ? Response.json({ erro: "este documento não está na fila" }, { status: 409 }) : Response.json({ id: "x" });
@@ -334,7 +334,7 @@ const lt = await call("ler_documento", { caso_id: CASO, documento: "anexo:e00000
 conf("PPP digitalizado volta pela transcrição, com o aviso de conferência", lt.includes("[transcrito pela IA, a conferir]") && lt.includes("85,40 decibel"));
 const ls = await call("ler_documento", { caso_id: CASO, documento: "anexo:e0000000-0000-0000-0000-000000000003" });
 conf("digitalizado sem transcrição segue recusado e indica a leitura automática", ls.includes("digitalizado, sem texto") && ls.includes("leitura automática"));
-// F1585 · leitura automática do PPP, com o token de quem pediu
+// F1586 · leitura automática do PPP, com o token de quem pediu
 const fp = await call("ppps_a_ler", { limite: 5 });
 conf("ppps_a_ler traz a fila, o endereço do PDF e as regras", fp.includes("na_fila") && fp.includes("exemplo.test/ppp.pdf") && fp.includes("Transcreva")
   && (globalThis as any).pppPedido.limite === 5 && (globalThis as any).pppPedido.token === "Bearer tok-bom");
@@ -408,7 +408,7 @@ conf("cliente conferido sai da fila por 90 dias", !(await call("casos_para_compl
 conf("a escrita só toca andamentos, tarefas, casos, cadastro e rascunho do WhatsApp", pedidos.filter((p) => !p.startsWith("GET")).every((p) =>
   /^POST \/rest\/v1\/(andamentos|andamento_tarefas|zap_mensagens|rpc\/zap_virar_andamento|rpc\/zap_abrir|zap_retornos)$/.test(p) || /^PATCH \/rest\/v1\/(andamento_tarefas|casos|clientes)\?id=eq\./.test(p)
   || /^DELETE \/rest\/v1\/zap_mensagens\?conversa_id=eq\.[0-9a-f-]+&status=eq\.rascunho$/.test(p)
-  || p.startsWith("POST /functions/v1/ppp_transcricao")   // F1585 · a escrita do PPP é da função
+  || p.startsWith("POST /functions/v1/ppp_transcricao")   // F1586 · a escrita do PPP é da função
   || /^DELETE \/rest\/v1\/andamentos\?id=eq\.[0-9a-f-]+$/.test(p)));   // F1342 · só o ↳ que o próprio criar_tarefa gravou, quando a tarefa falha
 
 // a conta do assistente não conclui, não reagenda e não altera o caso

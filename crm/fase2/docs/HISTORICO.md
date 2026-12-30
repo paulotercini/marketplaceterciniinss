@@ -3095,7 +3095,7 @@ muda apenas o To Do, que deixa de sincronizar.
 - Voltar atrás: adiar a data em Configurações.
 - Teste f1574.js: as provas do f1558 com a transição em vigor e as partes "ant" e "dia".
 
-## F1585 · Leitura automática do PPP, sem a API (30.12.2026) · v17.69
+## F1586 · Leitura automática do PPP, sem a API (30.12.2026) · v17.69
 
 Pedido do titular: a leitura do PPP não usa a API e ocorre sem clique. Revoga a regra "IA apenas pelo botão Ler PPP".
 
@@ -3103,9 +3103,10 @@ Pedido do titular: a leitura do PPP não usa a API e ocorre sem clique. Revoga a
 - Fila: view `ppp_fila` (PDF chamado PPP, ou cujo texto começa pelo título do PPP, de cliente com caso aberto e sem leitura). O PPP em branco não entra.
 - `ppp_transcricao` não chama mais IA nem usa ANTHROPIC_API_KEY: ação `fila` (regras e endereço de 1 hora de cada PDF) e ação `gravar` (confere campo a campo e grava "a conferir"). Fora da fila, `gravar` recusa: a leitura conferida não é substituída sem pedido.
 - Conector mcp-crm 0.14.0: ferramentas `ppps_a_ler` e `gravar_ppp`.
-- Cartão Tempo especial por instância: "na fila da leitura automática", o motivo quando não foi lido e os botões Ler e Ler de novo, que gravam `anexos.ppp_pedido_em` e põem o documento no início da fila.
+- Cartão Tempo especial por instância: "na fila da leitura automática", o motivo quando não foi lido e os botões Ler agora e Ler de novo.
+- Ler agora (pedido do titular, para o cliente em atendimento): põe o documento no início da fila (`anexos.ppp_pedido_em`) e inicia a tarefa agendada na hora, pela chave dela (segredos PPP_ROTINA_URL e PPP_ROTINA_TOKEN; até 30 acionamentos por hora). Sem a chave, o PPP fica em primeiro na fila.
 - Voltar atrás: pausar a rotina; as leituras gravadas permanecem.
-- Testes: colab_f1585.sql, ppp_transcricao.test.mjs, mcp/teste.ts, f1580.js (itens 2 a 4, 18) e f1584.js (10).
+- Testes: colab_f1586.sql, ppp_transcricao.test.mjs, mcp/teste.ts, f1580.js (itens 2 a 4, 18) e f1584.js (10).
 
 ## F1584 · Reunir PPP: fotos do WhatsApp e PDFs avulsos em um só arquivo (30.12.2026) · v17.68
 

@@ -1,4 +1,4 @@
--- F1585 · a leitura do PPP passa a ser automática, pela rotina do Claude (assinatura), sem a API (pedido do Paulo, 30.12.2026).
+-- F1586 · a leitura do PPP passa a ser automática, pela rotina do Claude (assinatura), sem a API (pedido do Paulo, 30.12.2026).
 -- ppp_pedido_em: leitura pedida à mão no CRM (outra leitura, ou documento que a fila não pega sozinha)
 -- ppp_nao_lido: o motivo de a rotina não ter transcrito (não é PPP, arquivo que não abre); tira o documento da fila
 alter table public.anexos add column if not exists ppp_pedido_em timestamptz, add column if not exists ppp_nao_lido text;

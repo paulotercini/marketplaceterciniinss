@@ -1,4 +1,4 @@
-// LEITURA DO PPP · Edge Function `ppp_transcricao` (F1580; F1585, sem a API, pedido do Paulo em 30.12.2026)
+// LEITURA DO PPP · Edge Function `ppp_transcricao` (F1580; F1586, sem a API, pedido do Paulo em 30.12.2026)
 //
 // Quem lê o PPP é a rotina agendada do Claude, pela assinatura do escritório: esta função não chama IA. Ela entrega a fila
 // (view ppp_fila) com o endereço temporário de cada PDF e as regras, e grava a transcrição campo a campo, com a página e o
@@ -6,8 +6,11 @@
 // Somente colaborador ativo. As ferramentas ppps_a_ler e gravar_ppp do conector mcp-crm chegam aqui.
 //
 // Pedido: POST { acao: "fila", limite } → { na_fila, regras, ppps } · { acao: "gravar", anexo_id, cadastro, periodos, observacao } → { id }
-//   { acao: "gravar", anexo_id, nao_lido: "motivo" } → { ok } · { acao: "concluir", id } → { ok } · Resposta de erro: { erro }
+//   { acao: "gravar", anexo_id, nao_lido: "motivo" } → { ok } · { acao: "concluir", id } → { ok }
+//   { acao: "agora", anexo_id } → { iniciada } · Resposta de erro: { erro }
 
+// "agora": o botão Ler agora inicia a tarefa agendada na hora, pela chave dela (segredos PPP_ROTINA_URL e PPP_ROTINA_TOKEN). A chave
+// apenas inicia aquela tarefa e consome a assinatura; o corpo leva o id do documento, nunca dado do cliente.
 const env = (k: string) => (typeof Deno !== "undefined" ? Deno.env.get(k) : undefined) || "";
 const URL_SB = env("SUPABASE_URL").replace(/\/$/, "");
 const ANON = env("SUPABASE_ANON_KEY");
@@ -120,6 +123,19 @@ if (typeof Deno !== "undefined") {
           return { anexo_id: a.id, nome: a.nome, paginas: a.paginas, tamanho: a.tamanho, url: u ? `${URL_SB}/storage/v1${u}` : null, erro: u ? undefined : `arquivo indisponível (${r.status})` };
         }));
         return json({ na_fila: fila.length, regras: REGRAS, ppps });
+      }
+      if (m.acao === "agora") {
+        if (!uuid.test(String(m.anexo_id))) return json({ erro: "documento inválido" }, 400);
+        // a hora do pedido é a do servidor, a mesma de criado_em da leitura, e não a do computador de quem clicou
+        await db(`anexos?id=eq.${m.anexo_id}`, { method: "PATCH", body: JSON.stringify({ ppp_pedido_em: new Date().toISOString(), ppp_nao_lido: null }) });
+        const [a] = (await db(`ppp_fila?select=id&id=eq.${m.anexo_id}`)) as { id: string }[];
+        if (!a) return json({ erro: "este documento não está na fila de leitura" }, 409);
+        const url = env("PPP_ROTINA_URL"), chave = env("PPP_ROTINA_TOKEN");
+        if (!url || !chave) return json({ iniciada: false });
+        const r = await fetch(url, { method: "POST", signal: AbortSignal.timeout(20000), headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json",
+          "anthropic-version": "2023-06-01", "anthropic-beta": "experimental-cc-routine-2026-04-01" }, body: JSON.stringify({ text: `Leitura imediata do anexo ${a.id}` }) }).catch(() => null);
+        if (!r?.ok) console.error("tarefa de leitura não iniciada", r?.status);
+        return json({ iniciada: !!r?.ok });
       }
       if (m.acao !== "gravar") return json({ erro: "ação desconhecida" }, 400);
       if (!uuid.test(String(m.anexo_id))) return json({ erro: "documento inválido" }, 400);

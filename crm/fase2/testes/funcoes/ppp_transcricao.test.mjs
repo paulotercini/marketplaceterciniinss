@@ -17,7 +17,7 @@ export const FICTICIO = {
 
 test("a leitura não chama a API de IA, e as regras citam todos os campos", () => {
   const src = fs.readFileSync(new URL("../../ppp_transcricao/index.ts", import.meta.url), "utf8");
-  assert.ok(!/anthropic|ANTHROPIC|claude-[a-z]+-\d/.test(src));
+  assert.ok(!/ANTHROPIC_API_KEY|x-api-key|v1\/messages|claude-[a-z]+-\d/.test(src));
   for (const k of [...m.CADASTRO, ...m.PERIODO]) assert.ok(m.REGRAS.includes(k), k);
 });
 
