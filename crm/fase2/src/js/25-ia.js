@@ -209,10 +209,12 @@ async function apagarAnexo(id){
   const a=(D.anexos||[]).find(x=>x.id===id); if(!a) return;
   if(!await confirmar(`Apagar "${a.nome}"? O arquivo sai do sistema.`)) return;
   // F1549 · o arquivo sai do armazenamento depois do prazo do Desfazer; antes disso, a linha volta com o mesmo arquivo
+  const [lt] = await api(`/rest/v1/ppp_transcricoes?select=*&anexo_id=eq.${id}`).catch(()=>[]) || [];   // F1580 · a leitura do PPP sai com o arquivo e volta com ele
   let volta = false; const tela = ()=>{ if(clienteAberto) return abrirFicha(clienteAberto); };
   await edApagar("anexos", a, "Arquivo apagado", ()=>{ D.anexos=D.anexos.filter(x=>x.id!==id);
     setTimeout(()=>{ if(!volta) api(`/storage/v1/object/${BUCKET}/${a.caminho}`,{method:"DELETE"}).catch(()=>{}); }, 90000); },
-    ()=>{ volta = true; D.anexos.push(a); }, tela);
+    ()=>{ volta = true; D.anexos.push(a);
+      if(lt) api("/rest/v1/ppp_transcricoes", {method:"POST", headers:{Prefer:"return=minimal"}, body:JSON.stringify(lt)}).then(()=>ppaReler(a.cliente_id), ()=>aviso("O arquivo voltou sem a leitura do PPP: leia de novo")); }, tela);
 }
 const tamArq = n => n==null ? "" : n>=1048576 ? (n/1048576).toFixed(1).replace(".",",")+" MB"
                                               : Math.max(1,Math.round(n/1024))+" KB";
@@ -307,8 +309,9 @@ function documentosDoCaso(k){
   const andPorId = new Map((D._andsFicha||[]).map(a=>[a.id, a]));
   // onda 0 do dossiê · o documento preso ao CLIENTE (dossiê, anexo do pré-caso)
   // vale para todo caso dele: entra no .zip, no pacote e no pedido ao Claude
+  const trPpp = new Map(pppTrDoCliente(k.cliente_id).map(t=>[t.anexo_id, t.texto]));   // F1580 · o PPP digitalizado leva a leitura ao pacote do Claude
   const docs = (D.anexos||[]).filter(a=>a.caso_id===k.id || (!a.caso_id && a.cliente_id===k.cliente_id)).map(a=>({
-    id:a.id, nome:a.nome, caminho:a.caminho, tipo:a.tipo, tamanho:a.tamanho, texto:a.texto,
+    id:a.id, nome:a.nome, caminho:a.caminho, tipo:a.tipo, tamanho:a.tamanho, texto:a.texto || trPpp.get(a.id) || a.texto,
     paginas:a.paginas, paginas_imagem:a.paginas_imagem,
     origem:a.origem||"escritorio",
     // a data do MOVIMENTO, quando o documento é de um; senão a do upload
@@ -1192,7 +1195,7 @@ function caixaArquivos(k){
         <button class="arq-abrir" onclick="abrirAnexo('${a.id}')" title="abrir o arquivo">
           ${(a.tipo||"").startsWith("image/")?"🖼":"📄"} ${esc(a.nome)}</button>
         <span class="meio-sub">${co?esc(co.nome)+" · ":""}${fmtTS(a.criado_em)}${a.tamanho?" · "+tamArq(a.tamanho):""}</span>
-        ${botoesArq(a)}${a.autor_id===eu.id||podeExcluir()?`<button class="apaga-arq" title="apagar" onclick="apagarAnexo('${a.id}')">✕</button>`:""}
+        ${pppBotaoLer(a) /* F1580 */}${botoesArq(a)}${a.autor_id===eu.id||podeExcluir()?`<button class="apaga-arq" title="apagar" onclick="apagarAnexo('${a.id}')">✕</button>`:""}
       </div>`;}).join("")}
   </section>`;
 }

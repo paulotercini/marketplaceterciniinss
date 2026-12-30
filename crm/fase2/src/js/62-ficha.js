@@ -15,6 +15,9 @@ const PPP_VICIOS = [
   ["setor","13.3 e 14.2 Setor e atividades","Descrição genérica","Setor e tarefas efetivas, conforme o laudo"],
   ["responsavel","Responsável pelos registros ambientais","Ausente no período","Nome, conselho de classe e período do profissional legalmente habilitado"],
   ["cadastro","Dados cadastrais","Dado incorreto","Dado correto, conforme o documento"],
+  // F1580 · o PPP eletrônico entregue com os campos vazios e a cópia ilegível ou cortada
+  ["em_branco","Preenchimento do PPP","Formulário entregue sem período, agente nem responsável preenchidos","Preencher todos os campos, conforme o laudo"],
+  ["legivel","Legibilidade do PPP","Campo ilegível ou cortado na cópia entregue","Nova via legível e completa"],
 ];
 const PPP_RUIDO = ["ruido_nen","epi_desc","tecnica"];
 const PPP_CAMPOS = [["razao","Razão social da empresa"],["cnpj","CNPJ"],["endereco","Endereço completo da empresa"],["email","E-mail da empresa"],
@@ -167,7 +170,7 @@ function pppCarregar(){
   _pppEmp = {emp:[], can:[], ped:[], carregando:true};   // a busca sai uma vez; sem a tabela, a aba segue sem canais
   return _pppProm = Promise.all([todas("ppp_empresas","select=*"), todas("ppp_canais","select=*&order=criado_em"), todas("ppp_pedidos","select=*&order=criado_em")])
     .then(([emp, can, ped])=>Object.assign(_pppEmp, {emp, can, ped}), ()=>{ _pppEmp.erro = true; })
-    .then(()=>{ _pppEmp.carregando = false; gdRefazer(); document.querySelectorAll(".pcf-ppp-slot").forEach(el=>{ const k = D.casoPorId.get(el.dataset.caso); el.outerHTML = k ? pppCartaoCaso(k) : ""; }); });
+    .then(()=>{ _pppEmp.carregando = false; gdRefazer(); document.querySelectorAll(".pcf-ppp-slot").forEach(el=>{ const k = D.casoPorId.get(el.dataset.caso); el.outerHTML = k ? pppCartaoCaso(k) : ""; }); document.querySelectorAll(".bt-especial").forEach(el=>{ const k = D.casoPorId.get(el.dataset.caso); if(k) el.outerHTML = botaoEspecial(k); }); });
 }
 // sem CNPJ no cadastro, a empresa se acha pela primeira palavra da razão social
 const pppPalavra = t => (semAcento(String(t||"")).toUpperCase().match(/[A-Z]{4,}/)||[""])[0];
@@ -242,7 +245,8 @@ const PPP_FIM = {corrigido:["PPP corrigido","Confira o PPP novo antes de usar. L
 let _pppSug = [];
 // o PPP do dossiê da mesma empresa (raiz do CNPJ): ruído sem NEN depois de 2004, responsável ausente e períodos sem PPP
 function pppConferir(c){
-  const p = pppDe(c), raiz = soDig(p.cnpj||"").slice(0,8), out = [];
+  const p = pppDe(c), raiz = soDig(p.cnpj||"").slice(0,8);
+  const out = typeof pppConfAnalise==="function" ? pppConfAnalise(c.id, raiz.length===8 ? raiz : "") : [];   // F1580 · em branco e conferência do PPP lido pela IA
   if(raiz.length!==8 || typeof fontesDoDossie!=="function") return out;
   const ppps = fontesDoDossie(c.id).ppps.filter(x=>soDig(x.cnpj||"").slice(0,8)===raiz); if(!ppps.length) return out;   // sem PPP no dossiê, nada a conferir
   const rs = ppps.flatMap(x=>x.riscos||[]), depois = (r, iso) => (isoBr(r.fim||"") || hoje()) > iso;
@@ -335,20 +339,22 @@ async function pppRegistrar(){
 function pppAbrir(cliId, casoId){ abrirGeradorDoc(cliId, "ppp_carta"); if(_gd) _gd.casoId = casoId; }
 // o cartão aparece no caso de tempo especial, com PPP no dossiê, com vínculo de exposição informada (IEAN) ou com pedido registrado
 function pppCartaoCaso(k){
+  const mao = ppaMao(k); if(mao===false) return "";
   const c = D.cliPorId.get(k.cliente_id); if(!c) return "";
   if(!_pppEmp || _pppEmp.carregando){ pppCarregar(); return `<div class="pcf-ppp-slot" data-caso="${k.id}"></div>`; }   // a busca termina e o cartão entra no lugar, sem repintar a ficha
   if(_pppEmp.erro) return "";
   const ps = _pppEmp.ped.filter(x=>x.cliente_id===k.cliente_id), nome = id => ((_pppEmp.emp.find(e=>e.id===id)||{}).razao) || "empresa";
   const especial = /especial/i.test(semAcento([k.beneficio, k.especie, k.titulo].join(" ")));
+  if(!mao && !ppaEspecie(k) && !ps.some(x=>x.caso_id===k.id) && !ppaDocs(k).length) return "";   // F1580 · fora da aposentadoria e da revisão, só com PPP ou pedido do próprio caso
   const dossie = typeof fontesDoDossie==="function" && fontesDoDossie(c.id).ppps.length;
-  if(!ps.length && !especial && !dossie && !pppVinculos(c).some(v=>v.iean)) return "";
+  if(!mao && !ps.length && !especial && !dossie && !pppVinculos(c).some(v=>v.iean)) return "";
   const linha = x => { const fim = x.desfecho && PPP_FIM[x.desfecho];
     return `<li><b>${esc(nome(x.empresa_id))}</b>: ${x.enviado_em ? `Enviado em ${fmtBarra(x.enviado_em)} (${esc(PPP_TIPO[x.forma]||"")})` : "Rascunho"}${x.situacao!=="enviado" && x.situacao!=="rascunho" ? ` · ${PPP_PED[x.situacao]||x.situacao}` : ""}${["enviado","recebido"].includes(x.situacao) && x.cobrar_em ? ` · resposta até ${fmtBarra(x.cobrar_em)}` : ""}
       ${fim ? `<br><span class="meio-sub">${esc(fim[0])}: ${esc(fim[1])}</span>` : `<br>${["recebido","respondido","recusado","sem_resposta"].filter(s=>s!==x.situacao).map(s=>`<button type="button" class="btn-mini" onclick="pppSituacao('${x.id}','${s}','${k.id}')">${PPP_PED[s]}</button>`).join(" ")}
         ${x.situacao!=="enviado" ? `<select aria-label="Desfecho do pedido" onchange="pppSituacao('${x.id}','','${k.id}',this.value)"><option value="">Desfecho</option>${Object.entries(PPP_FIM).map(([v,[r]])=>`<option value="${v}">${r}</option>`).join("")}</select>` : ""}`}
       <button type="button" class="btn-mini" onclick="excluirPedidoPpp('${x.id}','${k.id}')" title="Excluir o pedido registrado por engano">Excluir</button></li>`; };
   const vicio = !ps.length && especial && pppConferir(c).length;
-  return `<section class="db pcf pcf-ppp" aria-label="Retificação do PPP"><div class="db-cab"><h3>Retificação do PPP</h3><button type="button" class="btn-mini" onclick="pppAbrir('${k.cliente_id}','${k.id}')" title="Pedir retificação do PPP e entrega do LTCAT">Pedir</button></div>
+  return `<section class="db pcf pcf-ppp" data-caso="${k.id}" aria-label="Retificação do PPP"><div class="db-cab"><h3>Retificação do PPP</h3><button type="button" class="btn-mini" onclick="pppAbrir('${k.cliente_id}','${k.id}')" title="Pedir retificação do PPP e entrega do LTCAT">Pedir</button></div>
     ${ps.length || vicio ? `<ul class="ppp-canais ppp-caso">${ps.map(linha).join("")}${vicio ? `<li class="ruim">PPP com vício e sem pedido de retificação registrado: peça a retificação antes da ação de tempo especial.</li>` : ""}</ul>` : `<p class="meio-sub">Nenhum pedido registrado.</p>`}</section>`;
 }
 async function pppSituacao(id, sit, casoId, desfecho){

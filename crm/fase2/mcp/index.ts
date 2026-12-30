@@ -959,6 +959,12 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     const [c] = await db(`clientes?select=campos&id=eq.${k.cliente_id}`);
     return { k, docs, drive: c?.campos?.pasta_drive || null };
   };
+  // F1580 · o PPP digitalizado lido pelo botão Ler PPP do CRM: a transcrição gravada, com o aviso de conferência
+  const transcricaoDe = async (documento: string) => {
+    if (!/^anexo:/.test(documento)) return "";
+    const [t] = await db(`ppp_transcricoes?select=texto,estado&anexo_id=eq.${documento.slice(6)}`).catch(() => []);
+    return t?.texto ? `[transcrito pela IA, ${t.estado === "conferido" ? "conferido" : "a conferir"}]\n${t.texto}` : "";
+  };
 
   server.registerTool("documentos_caso", {
     title: "Documentos do caso",
@@ -1011,7 +1017,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
 
   server.registerTool("ler_documento", {
     title: "Ler documento do caso",
-    description: "Lê um documento listado por documentos_caso. PDF com texto volta como texto (em partes de 40 mil caracteres; use 'inicio' para continuar); imagem volta como imagem. PDF digitalizado sem camada de texto não é lido aqui.",
+    description: "Lê um documento listado por documentos_caso. PDF com texto volta como texto (em partes de 40 mil caracteres; use 'inicio' para continuar); imagem volta como imagem. PDF digitalizado sem camada de texto não é lido aqui, salvo o PPP já lido pelo botão Ler PPP do CRM, que volta pela transcrição com o aviso conferido ou a conferir.",
     inputSchema: z.object({ caso_id: ID, documento: z.string().regex(/^(anexo|crps):.+/), inicio: z.number().int().min(0).default(0) }),
     annotations: leitura,
   }, async ({ caso_id, documento, inicio }) => {
@@ -1032,7 +1038,11 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     }
     const { text, totalPages } = await extractText(await getDocumentProxy(bytes), { mergePages: true });
     const t = String(text || "").trim();
-    if (t.length < 50) return texto(`O PDF "${d.nome}" (${totalPages} página(s)) é digitalizado, sem texto. Abra pelo CRM ou pela pasta do Drive.`);
+    if (t.length < 50) {
+      const tr = await transcricaoDe(documento);
+      if (tr) return texto(`${d.nome} · ${totalPages} página(s) · PDF digitalizado\n\n${tr}`);
+      return texto(`O PDF "${d.nome}" (${totalPages} página(s)) é digitalizado, sem texto. Se for PPP, use o botão Ler PPP no CRM; senão, abra pelo CRM ou pela pasta do Drive.`);
+    }
     const parte = t.slice(inicio, inicio + 40000);
     return texto(`${d.nome} · ${totalPages} página(s) · caracteres ${inicio + 1} a ${inicio + parte.length} de ${t.length}`
       + (inicio + parte.length < t.length ? ` · continue com inicio=${inicio + parte.length}` : "") + `\n\n${parte}`);
@@ -1069,6 +1079,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
           await doc.destroy?.();
         }
       } catch { /* a peça que não abre fica no índice com o aviso */ }
+      if (pg && !pulou && t.length < 50) t = await transcricaoDe(d.documento);   // F1580 · PPP digitalizado já transcrito
       const f = pg ? (pg > 1 ? `fls. ${fls}-${fls + pg - 1}` : `fl. ${fls}`) : "folhas não lidas";
       fls += pg;
       const aviso = !pg ? " (não foi possível abrir)" : (pulou && !t) ? "" : t.length < 50 ? " (digitalizado, sem texto)" : "";

@@ -3095,7 +3095,7 @@ muda apenas o To Do, que deixa de sincronizar.
 - Voltar atrás: adiar a data em Configurações.
 - Teste f1574.js: as provas do f1558 com a transição em vigor e as partes "ant" e "dia".
 
-## F1582 · WhatsApp: enviar a outro número do cliente e trocar o telefone na ficha (30.12.2026) · v17.65
+## F1582 · WhatsApp: enviar a outro número do cliente e trocar o telefone na ficha (30.12.2026) · v17.66
 
 - Pedido do Paulo: a mensagem que não sai por erro no telefone pode ir a outro número do mesmo cliente, que substitui o antigo na ficha.
 - Onde: botão Reenviar na mensagem que falhou e na que está sem entrega há mais de 24 h; "outro número" na agendada (09-whatsapp.js, `outroNumeroZap`).
@@ -3106,3 +3106,18 @@ muda apenas o To Do, que deixa de sincronizar.
 - Desfazer: devolve a ficha, as agendadas e o estado da conversa, e retira a cópia que ainda não saiu.
 - A mensagem com erro de número passa a dizer "sem WhatsApp", sem repetir "não enviou".
 - Testes: cadastro/f1582.js e zap_f1582_outro_numero.sql.
+## F1580 · Análise do PPP por instância: leitura pela IA, conferência e quadro (30.12.2026) · v17.65
+Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizado, conferir os dados, cruzar com a matriz de agentes e mostrar a posição de cada instância por período. IA apenas pelo botão Ler PPP; tela antes do merge.
+- Etapa 1: tabelas `matriz_agentes` e `matriz_versao`, carregadas por `matriz_agentes.py` (migração idempotente gerada do JSON da skill auditoria-ppp, período pela regra `intervalo()` de tabela_caso.py; `--conferir` e `--json`). O CRM só lê a matriz.
+- Etapa 2: Edge Function `ppp_transcricao` (PDF como documento, JSON estruturado campo a campo com página e estado lido/ilegível/cortado/em branco, sem deduzir nem arredondar; grava `ppp_transcricoes` "a conferir" e o texto no formato de `lerPppTexto`). ler_documento e processo_inteiro devolvem a transcrição com o aviso "a conferir"/"conferido"; sem ela, a recusa indica o botão. PPP eletrônico em branco vira vício "PPP em branco" sem IA. O botão mostra o número de páginas antes de enviar.
+- Etapa 3: conferência com a página do PDF ao lado; datas, intensidade e técnica de cada período confirmadas uma a uma, o resto por página; correção guarda IA, corrigido, quem e quando; concluir grava conferido por e data. Faltas vão aos vícios da retificação (F1511: `em_branco`, `legivel` e os da conferência).
+- Etapas 4 e 5: frações em 05/03/1997, 18/11/2003, 31/12/2003, 13/11/2019 e 31/12/2022; linha que cobre a fração inteira, escolha quando há duas, obstáculos, "-" com "pesquisar antes de usar"; quadro "Tempo especial por instância" (6 instâncias, até 4 frações por tabela), frase da melhor posição, motivos de Diverge/Condicional, correção de célula com motivo e fonte em `matriz_correcoes` ("Correções da matriz a fazer", sem dado de cliente), Gravar análise em `analises_ia`. Interno: não vai ao portal.
+- Testes: colab_f1580.sql, funcoes/ppp_transcricao.test.mjs, mcp/teste.ts, tests/test_matriz_agentes.py, cadastro/f1580.js (PPP fictício em imagem, GFIP cortado, 85,40 dB).
+
+**Revisão estrutural (30.12.2026, pedido do titular antes de publicar).**
+- Lugar: na coluna do caso, Tempo especial por instância vem depois de Arquivos e antes da Retificação do PPP (ler, conferir, cruzar, retificar). O cartão traz a melhor posição e uma linha por instância; Quadro abre o detalhe. No celular, a grade do caso ganhou o cartão Tempo especial, que abre também a Retificação, antes sem acesso ali.
+- `ppp_transcricao`: resposta em espera (`emEspera`, um espaço a cada 10 s e o JSON no fim), porque o Supabase devolve 504 em 150 s sem resposta e a leitura leva de 1 a 3 min. PDF acima de 22 MB é recusado (a API aceita 32 MB já em base64).
+- Ligações: `pppTrDoCliente` carrega a leitura sozinho (o dossiê e a retificação dependiam de o cartão ter sido aberto) e despreza documento oculto ou apagado; o pacote do Claude leva o texto transcrito; o gatilho `ppp_transcricao_segue_anexo` faz a leitura acompanhar o arquivo (mover, levar o caso, fundir, juntar fichas e desfazer); Desfazer da exclusão devolve a leitura; juntar fichas leva `ppp_pedidos` e `analises_ia`, que ficavam na ficha antiga.
+- Conferência: Reabrir corrige um campo sem nova chamada à IA; Ler de novo avisa que substitui a conferência; correção da matriz tem Feita, com Desfazer, e perde a marca quando a matriz nova já traz o valor.
+- Espécie (pedido do titular, 30.12): os cartões Tempo especial por instância e Retificação do PPP aparecem nas aposentadorias (menos a por incapacidade), nas revisões e no caso sem espécie. Noutra espécie, apenas com PPP guardado no próprio caso ou pedido de PPP registrado nele (`ppaEspecie`). O botão Especial, ao lado do Encerrar, liga e desliga os dois à mão (`trilha.cartoes.ppp`); Automático, na janela Cartões, devolve a escolha à espécie.
+- RU-14 (as duas normas citadas juntas) também aponta o que falta no PPP. "PPP_empresa.pdf" é reconhecido.
