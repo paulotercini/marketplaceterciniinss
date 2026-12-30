@@ -8308,11 +8308,13 @@ html[data-tema] .modal-cx .form-linha>button:is(.adr-bt:not(.adr-primario),.btn-
 #dica.baixo::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--texto)}
 @media (prefers-reduced-motion:reduce){#dica{transition:none;transform:none}}
 /* F1351 · Medidor de prazo (Meter da BoardUI) na linha do cartão Prazos e tarefas: enche com o tempo consumido, muda de tom perto da data */
-.tq-med{display:block;height:4px;margin-top:6px;border-radius:2px;background:var(--placa);overflow:hidden;max-width:220px}
-.tq-med::before{content:"";display:block;height:100%;width:var(--m);border-radius:2px;background:var(--feito);transition:width 300ms ease}
-.tq-med-p::before{background:var(--prox)}
-.tq-med-v::before{background:var(--venc)}
-@media (prefers-reduced-motion:reduce){.tq-med::before{transition:none}}
+.tq-med{display:block;max-width:220px;margin-top:8px;font-style:normal}
+.tq-med-r{position:relative;display:block;height:2px;border-radius:2px;background:var(--borda);--tom:var(--feito)}
+.tq-med-p .tq-med-r{--tom:var(--prox)}
+.tq-med-v .tq-med-r{--tom:var(--venc)}
+.tq-med-r::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--m);border-radius:2px;background:var(--tom)}
+.tq-med-r::after{content:"";position:absolute;top:-4px;left:var(--m);width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:var(--p-branco);border:2px solid var(--tom);transform:translateX(-50%)}
+.tq-med-d{display:flex;justify-content:space-between;margin-top:4px;font-size:12px;line-height:1.2;color:var(--cinza-claro)}
 /* F1353 · Menu do botão direito (Context Menu da BoardUI): itens de 32 px, Mover para… em submenu ao lado */
 html[data-tema] #menu-mover{max-height:none;overflow:visible;min-width:220px;padding:4px;border-radius:10px}
 html[data-tema] #menu-mover .mm-it{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;font-size:13px;border-radius:6px;outline:0}
@@ -71089,7 +71091,9 @@ function tqLinha(casoId, r, feita, pw){
   // F1351 · medidor (Meter da BoardUI): parte do tempo já consumida entre o pedido e a data; sem início conhecido, janela de 30 dias
   const ini = !feita && iso && (r.criado_em || (r.andamentos||{}).criado_em) ? dataSP(r.criado_em || r.andamentos.criado_em) : null;
   const tot = ini ? Math.max(1, Math.round((new Date(iso+"T12:00:00") - new Date(ini+"T12:00:00")) / 864e5)) : 30;
-  const med = feita || n===null ? "" : `<i class="tq-med ${{venc:"tq-med-v", perto:"tq-med-p"}[anCor(iso, fat)] || "tq-med-ok"}" style="--m:${Math.round(Math.min(1, Math.max(.04, 1 - n/tot))*100)}%" aria-hidden="true"></i>`;
+  // F1599 · régua com marcador (Paulo, 30.12.2026, variante C do protótipo): linha do pedido à data, marcador no dia de hoje; vencida fica no fim
+  const fr = n===null ? 0 : Math.round(Math.min(1, Math.max(0, 1 - n/tot)) * 100);
+  const med = feita || n===null ? "" : `<i class="tq-med ${{venc:"tq-med-v", perto:"tq-med-p"}[anCor(iso, fat)] || "tq-med-ok"}" style="--m:${fr}%" title="${ini ? `pedido em ${fmtBarra(ini).slice(0,5)} · ` : ""}prazo ${fmtBarra(iso).slice(0,5)} · ${n<0 ? `vencida há ${-n} dia${n<-1?"s":""}` : n===0 ? "vence hoje" : `faltam ${n} de ${tot} dias`}" aria-hidden="true"><span class="tq-med-r"></span><span class="tq-med-d"><span>${ini ? fmtBarra(ini).slice(0,5) : ""}</span><span>${fmtBarra(iso).slice(0,5)}</span></span></i>`;
   const abre = feita ? "" : pw ? pw.abre : r.soTodo ? `window.open('${escJs(linkTodo(k))}','_blank','noopener')` : `tqAbrir('${casoId}','${r.id}',this)`;
   return `<div class="tq-it tq-l3${feita?" tq-feita":""}${fat?" pzc-c-fatal":""}${venc?" tq-vencida":""}${!feita && n===0?" tq-hoje":""}${!feita && n!==null && n>0 && n<=3?" tq-urg":""}" data-tq="${r.id}"${abre ? ` onclick="${abre}" title="${pw ? "Ver do que se trata e a atribuição" : r.soTodo ? "Abrir a tarefa no Microsoft To Do" : "Abrir a tarefa"}"` : ""}>
     ${circ}

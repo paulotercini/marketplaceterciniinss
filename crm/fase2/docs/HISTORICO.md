@@ -3189,6 +3189,19 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - `docNaoPrev` adapta a procuração judicial e a declaração de endereço; a de pobreza não muda. Procuração administrativa, termo do INSS, declaração de beneficiário e PPP não são oferecidos (`docsDaMateria`).
 - Limite: os honorários ficam por cliente; dois casos não previdenciários do mesmo cliente dividem os mesmos valores.
 - Testes: `f1590.js` (parte 8) e `test_f1599_caso_gerado_que_fica_no_escritorio_nao_volta_a_precaso`.
+## F1599 · Medidor de prazo em régua com marcador no cartão Prazos e tarefas (30.12.2026, v17.80)
+
+- Paulo (30.12): "Quero idealizar melhor essa barra que é mostrada", com o BoardUI como referência. A barra da F1351 ficava cheia no dia do prazo e não dizia o que media.
+- Protótipo com três desenhos (traços por dia, barra com leitura, régua): https://claude.ai/artifact/UBJ8AS9znxPyV1h3jYNgR8. Paulo escolheu a régua (variante C): linha fina do pedido à data, preenchida até hoje, marcador redondo no dia de hoje e as duas datas embaixo; vencida põe o marcador no fim. Tons da F1386 mantidos.
+- Dica no medidor: "pedido em dd/mm · prazo dd/mm · faltam N de M dias". Código em `tqLinha` (44-tarefas-caso.js) e `.tq-med` (tema-v10.css); prova em f1351.js.
+
+## F1598 · Leitura do PPP: uma rodada por vez e PPP reservado (30.12.2026) · v17.82
+
+- Cinco cliques seguidos em Segunda leitura iniciavam cinco rodadas, e todas recebiam os mesmos PPPs da fila. A que terminava depois tinha a gravação recusada, e a leitura se perdia.
+- O PPP entregue a uma rodada fica reservado por 1 hora (anexos.ppp_lendo_em), o prazo do endereço do PDF; as outras recebem os seguintes. A gravação libera a reserva para a segunda leitura.
+- O pedido feito até 3 minutos depois de outro ainda não entregue aproveita a rodada já iniciada (rodadaVindo). O Ler agora libera a reserva, porque o cliente está no atendimento.
+- ppps_a_ler recebe ja_lidos, para que a mesma execução não receba a segunda leitura do que acabou de ler. Testes: ppp_transcricao.test.mjs e mcp/teste.ts.
+
 ## F1597 · Botão principal maior e em lugar fixo (30.12.2026) · v17.81
 
 Plano aprovado pelo Paulo ("aplicar"), depois de recusar o aumento de todos os alvos de toque: apenas o principal cresce, e Ajuda, filtros e letras seguem pequenos.

@@ -143,3 +143,22 @@ test("F1591 · o PPP eletrônico: o código do fator é o do documento e a unida
   assert.deepEqual([r.codigo, r.fator, r.db], ["02.01.001", "Ruído", 93.69]);
   assert.doesNotMatch(t, /decibel decibel/);
 });
+
+test("F1598 · rodadas simultâneas recebem PPPs diferentes, e a reserva vencida volta à fila", async () => {
+  const fila = Array.from({ length: 7 }, (_, i) => ({ id: `p${i}` })), dono = new Set();
+  const pegar = async (ids) => { await null; return ids.filter((i) => !dono.has(i) && dono.add(i)); };
+  const r = await Promise.all([1, 2, 3].map(() => m.reservar(fila, 3, pegar)));
+  assert.deepEqual(r.flat().map((a) => a.id).sort(), fila.map((a) => a.id));
+  assert.ok(r[0].length === 3 && r[1].length === 3);
+  const t = Date.parse("2026-12-30T17:00:00Z"), h = (min) => new Date(t + min * 60e3).toISOString();
+  assert.equal(m.livre({ id: "a", ppp_lendo_em: h(-59) }, t), false);
+  assert.ok(m.livre({ id: "a", ppp_lendo_em: h(-61) }, t) && m.livre({ id: "a", ppp_lendo_em: null }, t));
+});
+
+test("F1598 · cinco cliques seguidos iniciam uma rodada; o pedido já entregue ou antigo não impede outra", () => {
+  const t = Date.parse("2026-12-30T17:00:00Z"), h = (s) => new Date(t + s * 1e3).toISOString();
+  const cliques = [0, 2, 5, 8, 10].map((s) => ({ em: h(s), ppp_lendo_em: null }));
+  assert.equal(cliques.filter((_, i) => !m.rodadaVindo(cliques.slice(0, i + 1), Date.parse(cliques[i].em))).length, 1);
+  assert.equal(m.rodadaVindo([{ em: h(-60), ppp_lendo_em: h(-20) }], t), false);
+  assert.equal(m.rodadaVindo([{ em: h(-200), ppp_lendo_em: null }], t), false);
+});
