@@ -3095,7 +3095,7 @@ muda apenas o To Do, que deixa de sincronizar.
 - Voltar atrás: adiar a data em Configurações.
 - Teste f1574.js: as provas do f1558 com a transição em vigor e as partes "ant" e "dia".
 
-## F1586 · Leitura automática do PPP, sem a API (30.12.2026) · v17.69
+## F1586 · Leitura automática do PPP, sem a API (30.12.2026) · v17.71
 
 Pedido do titular: a leitura do PPP não usa a API e ocorre sem clique. Revoga a regra "IA apenas pelo botão Ler PPP".
 
@@ -3168,3 +3168,18 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Conferência: Reabrir corrige um campo sem nova chamada à IA; Ler de novo avisa que substitui a conferência; correção da matriz tem Feita, com Desfazer, e perde a marca quando a matriz nova já traz o valor.
 - Espécie (pedido do titular, 30.12): os cartões Tempo especial por instância e Retificação do PPP aparecem nas aposentadorias (menos a por incapacidade), nas revisões e no caso sem espécie. Noutra espécie, apenas com PPP guardado no próprio caso ou pedido de PPP registrado nele (`ppaEspecie`). O botão Especial, ao lado do Encerrar, liga e desliga os dois à mão (`trilha.cartoes.ppp`); Automático, na janela Cartões, devolve a escolha à espécie.
 - RU-14 (as duas normas citadas juntas) também aponta o que falta no PPP. "PPP_empresa.pdf" é reconhecido.
+
+## F1585 · A IA do WhatsApp indica os documentos do atendimento (30.12.2026, v17.69)
+
+- Pedido e aprovação do titular (30.12, 7h52 a 9h08). Depois da confirmação do horário, e nunca antes, a IA pergunta se o cliente deseja saber os documentos, identifica o assunto pelas palavras dele e indica somente os básicos (`LISTAS_F1585`, `regrasF1585` em zap_plantao).
+- Situação diferente: grupo do banco `documentos_beneficio` (`grupoDoBanco`), igualado ao site (Fibromialgia em 7 benefícios) e corrigido (carência da maternidade, reclusão, Súmula 555, reabilitação).
+- Dúvida geral: tabela `zap_respostas` (regex, resposta, fonte, `vale_de`/`vale_ate`). Valor do ano novo é linha nova com `vale_de`. Teto e limite do auxílio-reclusão de 2027 aguardam a portaria de janeiro; a idade da especial fica com o advogado.
+- Com atendimento agendado, a dúvida é esclarecida nele e não vai à equipe (`adiadoAoAtendimento`); exceções: perícia, prazo ou audiência antes da data, golpe, pedido de falar com pessoa, remarcação não concluída. O limite de respostas passa de 3 para 6 nessa conversa.
+- Advogado constituído com processo em andamento: R$ 300,00 e concordância; se desistir, a IA concorda e orienta a procurar o próprio advogado. Processo encerrado é atendimento comum. O número do processo é solicitado uma vez, sem insistência.
+- Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
+- Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
+
+## F1587 · "Ver tudo" apenas em anotação muito grande (30.12.2026) · v17.70
+
+- Paulo (30.12, 9h51): "Esse botão ver tudo deve aparecer somente se o texto for muito grande".
+- O texto da anotação e da tarefa aparece inteiro até 20 linhas (eram 6), em todas as telas que usam o componente único; acima disso, corta e oferece "Ver tudo". Regra em tema-v10.css (`.an-txt.an-cl`), prova em f1386.js.

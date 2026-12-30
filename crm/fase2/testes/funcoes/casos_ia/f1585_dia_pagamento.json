@@ -1,0 +1,38 @@
+{
+  "tipo": "plantao",
+  "descricao": "Dúvida geral pela base: dia do pagamento em janeiro",
+  "esperado": {
+    "acao": "responder",
+    "contem": [
+      "29/01|29 de janeiro|30/12|30 de dezembro"
+    ]
+  },
+  "contexto": {
+    "conversa_id": "00000000-0000-0000-0000-00000000f585",
+    "contato": "Cliente Teste",
+    "advogado": "Dr. Paulo",
+    "advogados": [
+      "Dr. Paulo",
+      "Dr. Marcos",
+      "Dra. Amanda"
+    ],
+    "modo": "",
+    "respostas": 0,
+    "horario": true,
+    "agenda": false,
+    "agora": "30/12/2026 09:30",
+    "cliente": null,
+    "andamentos": [],
+    "anotacoes": [],
+    "mensagens": [
+      {
+        "direcao": "entrada",
+        "por_bot": false,
+        "tipo": "texto",
+        "texto": "bom dia, meu beneficio termina com final 5 e recebo um salario minimo, que dia cai em janeiro?",
+        "momento": "2026-12-30T12:00:00.000Z"
+      }
+    ],
+    "base": "- dia de pagamento do benefício: O INSS paga conforme o último algarismo do número do benefício antes do traço, sem contar o dígito depois do traço. Pergunte esse final e se o benefício é de até um salário mínimo ou maior, se a pessoa não disse, e informe apenas a próxima data. O calendário vale para quem já recebe o benefício; o primeiro pagamento e os atrasados dependem da carta de concessão e do histórico de créditos.\nAs datas abaixo são, na ordem, as das competências dezembro de 2026 a dezembro de 2027 (as que caem em janeiro no fim da linha são de 2028).\nAté um salário mínimo:\nfinal 1: 22/12 25/01 22/02 24/03 26/04 24/05 24/06 26/07 25/08 24/09 25/10 24/11 23/12\nfinal 2: 23/12 26/01 23/02 25/03 27/04 25/05 25/06 27/07 26/08 27/09 26/10 25/11 27/12\nfinal 3: 28/12 27/01 24/02 29/03 28/04 26/05 28/06 28/07 27/08 28/09 27/10 26/11 28/12\nfinal 4: 29/12 28/01 25/02 30/03 29/04 28/05 29/06 29/07 30/08 29/09 28/10 29/11 29/12\nfinal 5: 30/12 29/01 26/02 31/03 30/04 31/05 30/06 30/07 31/08 30/09 29/10 30/11 30/12\nfinal 6: 04/01 01/02 01/03 01/04 03/05 01/06 01/07 02/08 01/09 01/10 01/11 01/12 03/01\nfinal 7: 05/01 02/02 02/03 02/04 04/05 02/06 02/07 03/08 02/09 04/10 03/11 02/12 04/01\nfinal 8: 06/01 03/02 03/03 05/04 05/05 03/06 05/07 04/08 03/09 05/10 04/11 03/12 05/01\nfinal 9: 07/01 04/02 04/03 06/04 06/05 04/06 06/07 05/08 06/09 06/10 05/11 06/12 06/01\nfinal 0: 08/01 05/02 05/03 07/04 07/05 07/06 07/07 06/08 08/09 07/10 08/11 07/12 07/01\nAcima de um salário mínimo:\nfinal 1 ou 6: 04/01 01/02 01/03 01/04 03/05 01/06 01/07 02/08 01/09 01/10 01/11 01/12 03/01\nfinal 2 ou 7: 05/01 02/02 02/03 02/04 04/05 02/06 02/07 03/08 02/09 04/10 03/11 02/12 04/01\nfinal 3 ou 8: 06/01 03/02 03/03 05/04 05/05 03/06 05/07 04/08 03/09 05/10 04/11 03/12 05/01\nfinal 4 ou 9: 07/01 04/02 04/03 06/04 06/05 04/06 06/07 05/08 06/09 06/10 05/11 06/12 06/01\nfinal 5 ou 0: 08/01 05/02 05/03 07/04 07/05 07/06 07/07 06/08 08/09 07/10 08/11 07/12 07/01\n- valor do salário mínimo (2026): O salário mínimo é de R$ 1.621,00."
+  }
+}

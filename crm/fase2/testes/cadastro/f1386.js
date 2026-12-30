@@ -48,7 +48,7 @@ const nF = and(k1, -20, "Conferir a procuração", {}); tarefa(nF, RECEP, iso(-1
 and(k1, -9, "Exigência cumprida pelo Meu INSS.", { autor_id: AMANDA });
 and(k1, -10, "Conferido o portal: sem novidade", { autor_id: ROBO }); and(k1, -11, "Conferida a pasta do Drive", { autor_id: ROBO });
 and(k1, -12, "Imprimir a carta. (ME): Ok, pronto. (P): Avisado. (x): isto fica", { origem: "todo" });
-and(k1, -30, Array.from({ length: 14 }, (_, i) => `Linha ${i + 1} do atendimento, com o número 0000000-00.2026.4.03.0000`).join("\n"), {});
+and(k1, -30, Array.from({ length: 26 }, (_, i) => `Linha ${i + 1} do atendimento, com o número 0000000-00.2026.4.03.0000`).join("\n"), {});
 and(k1, -40, "Documentos recebidos.", {}); and(k1, -41, "Primeiro contato.", {});
 // pré-caso, cliente sem caso, futura
 const c2 = cli("Cliente Teste Pre"), k2 = caso(c2, { pre_caso: true, fase: "escritorio", origem_lista: "🙋 Escritório", precaso: { id: "pc_2", especie: "Aposentadoria por idade" } });
@@ -122,8 +122,11 @@ const FOTOS = process.env.FOTOS;
   const me = db.locator(".an-dia", { hasText: "Imprimir a carta" });
   conf("caso · (ME) abre fala e (x) permanece no texto", (await me.locator(".an-avf").allInnerTexts()).join() === "P,ME,P" && /\(x\): isto fica/.test(await tx(me)));
   const lg = db.locator(".an-dia", { hasText: "Linha 1 do" });
-  conf("caso · texto longo recolhe em 6 linhas com Ver tudo", await lg.locator("[data-a=tudo]").isVisible()); await lg.locator("[data-a=tudo]").click();
+  conf("caso · texto longo recolhe em 20 linhas com Ver tudo", await lg.locator("[data-a=tudo]").isVisible()); await lg.locator("[data-a=tudo]").click();
   conf("caso · Ver tudo abre o texto inteiro", await lg.locator(".an-txt").evaluate(e => e.scrollHeight <= e.clientHeight + 1));
+  await lg.locator("[data-a=tudo]").click();
+  conf("caso · texto de 14 linhas aparece inteiro, sem Ver tudo", await lg.locator(".an-txt").evaluate(e => { const t = [...e.childNodes]; e.textContent = Array(14).fill("Linha comum").join("\n"); anMedir(e.parentElement);
+    const ok = e.classList.contains("an-cl") && e.nextElementSibling.hidden && e.scrollHeight <= e.clientHeight + 1; e.replaceChildren(...t); anMedir(e.parentElement); return ok; }));
   const ht = db.locator(".an-hist");
   conf("caso · a concluída é uma linha cinza com a data", new RegExp(`Tarefa de Ingrid concluída em ${dm(-19)}`).test(await tx(ht.locator("summary")))); await ht.locator("summary").click(); await p.waitForTimeout(300);
   conf("caso · o clique abre o histórico", /Paulo criou, para Ingrid/.test(await tx(ht))); await foto(p.locator(".db-desp"), "caso-aberto");

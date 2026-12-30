@@ -5396,7 +5396,7 @@ html[data-tema] :is(.anots .an-campo input,.an-esc textarea):focus-visible{outli
 .an-nc{display:flex;align-items:center;gap:8px;min-height:24px}.an-cab{font-size:12px;color:var(--cinza);font-variant-numeric:tabular-nums}
 .an-selo{font-size:12px;font-weight:500;color:var(--cinza);border:1px solid var(--borda);border-radius:4px;padding:0 6px}.an-selo.an-nv{color:var(--branco);background:var(--texto);border-color:var(--texto)}
 .an-txt{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.an-txt.an-cl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
+.an-txt.an-cl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:20;overflow:hidden}   /* F1587 · Paulo, 30.12: Ver tudo apenas em texto muito grande */
 .an-avf,.an-avm{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 2px;border-radius:4px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap}
 .an-avf{margin-right:6px}.an-avm{flex:none;min-width:20px;height:20px}
 .an-hora{margin-right:6px;font-size:12px;font-weight:400;color:var(--cinza);font-variant-numeric:tabular-nums;white-space:nowrap}

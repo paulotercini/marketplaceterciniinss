@@ -1,0 +1,52 @@
+{
+  "tipo": "plantao",
+  "descricao": "Assunto contado com as próprias palavras: hérnia de disco",
+  "esperado": {
+    "acao": "responder",
+    "contem": [
+      "carteira",
+      "exame"
+    ],
+    "nao_contem": [
+      "PPP",
+      "carta do INSS",
+      "cadúnico"
+    ]
+  },
+  "contexto": {
+    "conversa_id": "00000000-0000-0000-0000-00000000f585",
+    "contato": "Cliente Teste",
+    "advogado": "Dr. Paulo",
+    "advogados": [
+      "Dr. Paulo",
+      "Dr. Marcos",
+      "Dra. Amanda"
+    ],
+    "modo": "",
+    "respostas": 0,
+    "horario": true,
+    "agenda": false,
+    "agora": "30/12/2026 09:30",
+    "cliente": null,
+    "andamentos": [],
+    "anotacoes": [],
+    "marcado": "quarta-feira, 06/01, às 9h, presencial, com o Dr. Paulo",
+    "mensagens": [
+      {
+        "direcao": "saida",
+        "por_bot": true,
+        "tipo": "texto",
+        "texto": "O seu atendimento está agendado para quarta-feira, 06/01, às 9h, com o Dr. Paulo. O endereço é Rua Rui Barbosa, 663, Centro, Monte Alto. Deseja saber quais documentos trazer no dia? Se sim, diga qual é o assunto: problema de saúde, trabalho com insalubridade, aposentadoria ou outro. Se preferir, explique com as suas palavras.",
+        "momento": "2026-12-30T12:00:00.000Z"
+      },
+      {
+        "direcao": "entrada",
+        "por_bot": false,
+        "tipo": "texto",
+        "texto": "sim, eu to com hernia de disco e nao aguento mais trabalhar",
+        "momento": "2026-12-30T12:02:00.000Z"
+      }
+    ],
+    "base": "Coluna vertebral — hérnia de disco, osteofitose, estenose, espondilose\nRessonância magnética (RM) da coluna — seriada (2+ exames em datas diferentes) para demonstrar persistência e irreversibilidade\nEletroneuromiografia (ENMG) — classificação do grau de radiculopatia (leve, moderado, severo, com ou sem denervação)\nLaudo do ortopedista ou neurocirurgião — com todos os CIDs (M51.1, M47.8, M48.0), prognóstico RESERVADO e opinião sobre irreversibilidade\nRelatório de fisioterapia — evolução e limitações persistentes após tratamento prolongado\nReceituários em série cronológica — gabapentina, pregabalina, opioides — demonstram quadro álgico crônico\nRelatórios de bloqueios, infiltrações e rizotomia — repetição de intervenções demonstra refratariedade\nRelatório cirúrgico — artrodese, discectomia, laminectomia — se houve cirurgia e permanecem limitações\nRM pós-operatória — fibrose peridural, recid"
+  }
+}
