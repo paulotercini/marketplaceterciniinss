@@ -330,15 +330,16 @@ async function gerarCasoDoPre(cliId, pcId){
   // (a coluna subespecie vem do schema_linha_caso.sql; sem ela, vai sem)
   const base = {cliente_id:cliId, titulo:c.nome,
     beneficio:pc.especie, fase, especie:pc.cod||null,
-    origem_lista:outra ? LISTA_MARCOS : (LISTAS_MOVER.find(([,f])=>f===fase)||["🙋 Escritório"])[0], ...(outra ? {area:pc.area, beneficio:null, especie:null} : {})};
+    origem_lista:outra ? LISTA_MARCOS : (LISTAS_MOVER.find(([,f])=>f===fase)||["🙋 Escritório"])[0], ...(outra ? {area:pc.area, beneficio:(!pc.cod && pc.especie) || null, especie:null} : {})};   // F1591 · o texto da espécie (ex.: Inventário Extrajudicial) fica como título
   // F277 · o número do Criar caso: o processo no judicial, o NUP no Conselho de Recursos, o protocolo no INSS
   const linha0 = pc.caso_id && D.casoPorId.get(pc.caso_id), num = String(pc.numero||"").trim();
-  if(num && (pc.inicio==="judicial" || outra)) Object.assign(base, {processo:fmtProc(num), processos:[{numero:fmtProc(num), nosso:true, acompanhar:true}]});
+  if(num && (pc.inicio==="judicial" || (outra && pc.outra_via!=="extrajudicial"))) Object.assign(base, {processo:fmtProc(num), processos:[{numero:fmtProc(num), nosso:true, acompanhar:true}]});
   else if(num && pc.inicio==="conselho") base.crps_nups = [...new Set([...((linha0||{}).crps_nups||[]), num])];
   else if(num) base.protocolos = [...new Set([...((linha0||{}).protocolos||[]), num])];
   // F1526 · a data do requerimento vira a DER; o processo judicial de OUTRO caso do cliente, lido da tarefa do To Do, não passa ao caso administrativo
   // F1530 · a data da janela vai ao campo da fase de início: DER no INSS, recurso no Conselho, ajuizamento no Judicial com número
-  if(pc.der) Object.assign(base, pc.inicio==="judicial" ? (num ? {ajuizado_em:pc.der} : {}) : pc.inicio==="conselho" ? {ro_protocolado_em:pc.der} : {der:pc.der});
+  if(outra){ if(pc.der && num && pc.outra_via==="judicial") base.ajuizado_em = pc.der; }   // F1591 · no não previdenciário a data é só o ajuizamento
+  else if(pc.der) Object.assign(base, pc.inicio==="judicial" ? (num ? {ajuizado_em:pc.der} : {}) : pc.inicio==="conselho" ? {ro_protocolado_em:pc.der} : {der:pc.der});
   const dono = linha0 && pc.inicio && pc.inicio!=="judicial" && linha0.processo
     && (D.casosDoCliente.get(cliId)||[]).find(x=>x.id!==linha0.id && soDig(x.processo||"")===soDig(linha0.processo));
   // F1527 · a marca "mov:proc" impede a sincronização do To Do de devolver o processo a este caso
@@ -379,7 +380,7 @@ async function gerarCasoDoPre(cliId, pcId){
   const marcas = Object.entries(pc.marc||{}).filter(([,v])=>v).map(([m])=>m);
   await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({caso_id:k.id, autor_id:eu.id,
-      texto:(outra ? `[DECISÃO] Caso gerado do pré-caso: matéria ${AREAS[pc.area].toLowerCase()}, na lista do Dr. Marcos` : `[DECISÃO] Caso gerado do pré-caso: ${pc.especie} · natureza ${nat}`)
+      texto:(outra ? `[DECISÃO] Caso gerado do pré-caso: matéria ${AREAS[pc.area].toLowerCase()}${pc.outra_via ? `, ${pc.outra_via}${pc.numero ? ` nº ${pc.numero}` : ""}` : ""}, na lista do Dr. Marcos` : `[DECISÃO] Caso gerado do pré-caso: ${pc.especie} · natureza ${nat}`)
         + (pc.inicio && !outra ? ` · início ${({inss:"INSS", conselho:"Conselho de Recursos", judicial:"Judicial"})[pc.inicio]}${pc.numero ? ` nº ${pc.numero}` : ""}` : "")
         + (pc.via?` · via ${pc.via==="adm"?"administrativa":"judicial"}`:"")
         + (marcas.length?` · envolve ${marcas.join(", ")}`:"")

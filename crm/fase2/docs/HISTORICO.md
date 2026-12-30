@@ -3187,6 +3187,10 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - O PPP eletrônico do Meu INSS traz o registro no conselho e deixa o nome do responsável em branco. O quadro apontava "Sem responsável" e levava a falta à retificação. O registro agora identifica o responsável, pelo período dele.
 - O texto montado leva o código do fator que o PPP traz (02.01.001) e não repete a palavra decibel.
 - Ler agora inicia a tarefa sem texto adicional, porque a tarefa que abre thread no projeto não o aceita. O documento pedido já está no alto da fila.
+## F1591 · Criar caso de espécie não previdenciária com início Extrajudicial ou Judicial (30.12.2026, v17.74)
+
+Pedido do Paulo (30.12.2026): quando a espécie do pré-caso não é previdenciária (ex.: "Inventário Extrajudicial", escrita à mão, sem código do catálogo), o Criar caso pergunta o início como Extrajudicial ou Judicial, e não INSS. `especieNaoPrev` (01-prazos.js) decide: matéria não previdenciária no pré-caso, ou espécie sem código cujo texto não traz termo previdenciário (`RE_PREV_ESP`). A janela "Criar o caso" do botão do alto (moverPreCaso) mostra Início (Extrajudicial ou Judicial) e Matéria (padrão Cível); só no Judicial aparecem o número do processo e a data do ajuizamento; não há protocolo nem data do requerimento. No atendimento, "Outra matéria (Dr. Marcos)" já vem escolhida para essas espécies e ganhou o campo Via, com o número apenas no Judicial. O caso nasce na ☕ Marcos, fase outro, com o texto da espécie como título; a data vira `ajuizado_em` apenas no Judicial com número; o [DECISÃO] diz a via. Teste f1590.js (17 conferências).
+
 ## F1590 · Caso não previdenciário do Dr. Marcos pelo atendimento e pelo Novo caso (30.12.2026, v17.73)
 
 - Pedido do titular (30.12, 10h59): o processo não previdenciário, em regra do Dr. Marcos, deve funcionar no início do uso do CRM.
