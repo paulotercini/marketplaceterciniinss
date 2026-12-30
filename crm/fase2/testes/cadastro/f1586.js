@@ -12,7 +12,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const dados = {};
 for (const t of ["tarefas", "eventos", "pagamentos", "meu_dia", "andamentos", "sugestoes", "mencoes", "leads", "checklist_modelo", "frases_prontas",
   "lembrar_motivos", "rotinas", "rotinas_feitas", "aposentadorias", "lista_pref", "zap_conversas", "inss_calendario", "andamento_tarefas", "lembretes",
-  "vinculos", "anexos", "conversas", "coletas", "modelos_mensagem", "andamentos_lidos", "credencial_vis", "analises_direito", "apagados", "credenciais", "ppp_empresas", "ppp_canais", "ppp_pedidos", "ppp_transcricoes", "ppp_fila", "matriz_correcoes", "analises_ia", "matriz_agentes", "matriz_versao", "zap_mensagens"]) dados[t] = [];
+  "vinculos", "anexos", "conversas", "coletas", "modelos_mensagem", "andamentos_lidos", "credencial_vis", "analises_direito", "apagados", "credenciais", "ppp_empresas", "ppp_canais", "ppp_pedidos", "ppp_transcricoes", "ppp_fila", "ppp_segunda_fila", "matriz_correcoes", "analises_ia", "matriz_agentes", "matriz_versao", "zap_mensagens"]) dados[t] = [];
 Object.assign(dados, { colaboradores: FIX.colaboradores, clientes: JSON.parse(JSON.stringify(FIX.clientes)), casos: JSON.parse(JSON.stringify(FIX.casos)),
   atribuicoes: FIX.atribuicoes, documentos_beneficio: FIX.documentos_beneficio || [], modelos_documento: FIX.modelos_documento, config_app: FIX.config_app });
 const A = "c0000000-0000-0000-0000-000000001586", K1 = "b0000000-0000-0000-0000-000000001586";
@@ -78,7 +78,7 @@ const adDe = k => p.evaluate(id => { const k = D.casoPorId.get(id); return JSON.
   T.ppp_transcricoes.push({ id: "f0000000-0000-0000-0000-000000001586", anexo_id: an.id, cliente_id: A, caso_id: K1, paginas: 1, texto: "x", estado: "a conferir", conferencia: {}, analise: {}, criado_por: FIX.colaboradores[0].id, criado_em: new Date().toISOString(),
     dados: { cadastro: { empresa: L("Empresa Teste Ltda") }, periodos: [], falta_pagina: "página 2 de 2" } });
   await p.waitForFunction(() => /Falta página/.test((document.querySelector("#paq-escolha .ppa-lin") || {}).textContent || ""), null, { timeout: 15000 });
-  conf("4 · terminada a leitura, a linha traz a empresa e a página faltante, sem sair do atendimento", /Empresa Teste Ltda\s+A conferir · Falta página/.test(await lin.innerText()));
+  conf("4 · terminada a leitura, a linha traz a empresa e a página faltante, sem sair do atendimento", /Empresa Teste Ltda\s+Aguarda a 2ª leitura · Falta página/.test(await lin.innerText()));
   await lin.locator("summary").click(); await p.waitForTimeout(300);
   conf("5 · o clique abre o detalhe, com o que fazer e o Conferir", /Obtenha a página/.test(await lin.innerText()) && await lin.locator("button", { hasText: "Conferir" }).isVisible());
   await slot.scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(OUT, "3-lido.png") });

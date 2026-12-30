@@ -90,9 +90,42 @@ test("a correção da conferência vale no texto e o conferido muda o aviso", ()
   assert.equal(ctx.lerPppTexto(t).riscos[0].db, 86.1);
 });
 
-test("concluir exige as datas, a intensidade e a técnica de cada período", () => {
-  assert.deepEqual(m.pendentes(FICTICIO, {}), ["periodos.0.datas", "periodos.0.intensidade", "periodos.0.tecnica"]);
-  assert.deepEqual(m.pendentes(FICTICIO, { "periodos.0.datas": { ok: true }, "periodos.0.intensidade": { ok: true }, "periodos.0.tecnica": { ok: true } }), []);
+test("F1596 · sem a segunda leitura, concluir exige cada página", () => {
+  assert.deepEqual(m.pendentes(FICTICIO, {}), ["pagina.1"]);
+  assert.deepEqual(m.pendentes(FICTICIO, { "pagina.1": { ok: true } }), []);
+});
+
+test("F1596 · duas leituras iguais, com grafia diferente, não divergem", () => {
+  const b = structuredClone(FICTICIO), p = b.periodos[0];
+  p.intensidade.valor = "85.40 db (a)"; p.setor.valor = "PRODUCAO"; p.tecnica.valor = "NHO 01"; b.cadastro.cnpj.valor = "00000000000100"; p.gfip = C(null, "ilegível");
+  const c = m.comparar(FICTICIO, b);
+  assert.deepEqual(c.divergencias, []);
+  assert.deepEqual(m.pendentes(c.dados, {}, c.divergencias), []);
+});
+
+test("F1596 · diverge a casa decimal, o sinal, o não lido e a negação, com o valor da segunda leitura", () => {
+  const dif = (k, x, y) => { const a = structuredClone(FICTICIO), b = structuredClone(FICTICIO); a.periodos[0][k] = x; b.periodos[0][k] = y; return m.comparar(a, b).divergencias; };
+  assert.deepEqual(dif("intensidade", C("85,4 dB"), C("854 dB")), [{ k: "periodos.0.intensidade", b: "854 dB" }]);
+  assert.equal(dif("intensidade", C("-5 °C"), C("5 °C")).length, 1);
+  assert.deepEqual(dif("tecnica", C("NHO-01"), C(null, "ilegível")), [{ k: "periodos.0.tecnica", b: "" }]);
+  assert.equal(dif("epi_requisitos", C("proteção coletiva S; troca N"), C("prot. coletiva S; troca S")).length, 1);
+  assert.equal(dif("epi_requisitos", C("proteção coletiva S; troca N"), C("coletiva: S; periodicidade da troca: N")).length, 0);
+  assert.equal(dif("atividades", C("Opera a prensa hidráulica e abastece a linha de produção"), C("Opera prensa hidráulica e abastece a linha de produção.")).length, 0);
+});
+
+test("F1596 · as linhas se alinham pela data e pelo agente, em qualquer ordem, e a que falta em uma leitura é decidida", () => {
+  const l = (inicio, fim, agente, intensidade) => periodo({ inicio: C(inicio), fim: C(fim), agente: C(agente), intensidade: C(intensidade) });
+  const A = [l("01/01/2005", "31/12/2005", "Ruído", "88 dB"), l("01/01/2005", "31/12/2005", "Calor", "27 °C"), l("01/01/2006", "31/12/2006", "Ruído", "88 dB")];
+  const B = [A[1], l("01/01/2006", "31/12/2006", "Ruído", "83 dB"), A[0], l("01/01/2006", "31/12/2006", "Calor", "28 °C")];
+  const c = m.comparar({ ...FICTICIO, periodos: A }, { ...FICTICIO, periodos: B, falta_pagina: "página 2" });
+  assert.deepEqual(c.divergencias, [{ k: "periodos.2.intensidade", b: "83 dB" }, { k: "periodos.3.linha", so: 2 }]);
+  assert.equal(c.dados.periodos.length, 4); assert.equal(c.dados.falta_pagina, "página 2");
+  assert.deepEqual(m.comparar({ ...FICTICIO, periodos: A }, { ...FICTICIO, periodos: A.slice(1) }).divergencias, [{ k: "periodos.0.linha", so: 1 }]);
+  // a linha excluída sai, e a correção da seguinte acompanha a nova posição
+  const e = m.semExcluidas({ ...FICTICIO, periodos: A }, { "periodos.0.linha": { ok: true, excluir: true }, "periodos.2.intensidade": { ok: true, valor: "83 dB" }, "cadastro.cnpj": { ok: true } }, [{ k: "periodos.0.linha", so: 1 }, { k: "periodos.2.intensidade", b: "83 dB" }]);
+  assert.equal(e.dados.periodos.length, 2);
+  assert.deepEqual(Object.keys(e.conferencia), ["periodos.1.intensidade", "cadastro.cnpj"]);
+  assert.deepEqual(e.divergencias, [{ k: "periodos.1.intensidade", b: "83 dB" }]);
 });
 
 test("o nome do agente como o PPP o escreve chega ao dossiê: ruído por extenso, ergonômico e ausência de agente", () => {
@@ -109,4 +142,23 @@ test("F1591 · o PPP eletrônico: o código do fator é o do documento e a unida
   const t = m.montar(d), r = ctx.lerPppTexto(t).riscos[0];
   assert.deepEqual([r.codigo, r.fator, r.db], ["02.01.001", "Ruído", 93.69]);
   assert.doesNotMatch(t, /decibel decibel/);
+});
+
+test("F1598 · rodadas simultâneas recebem PPPs diferentes, e a reserva vencida volta à fila", async () => {
+  const fila = Array.from({ length: 7 }, (_, i) => ({ id: `p${i}` })), dono = new Set();
+  const pegar = async (ids) => { await null; return ids.filter((i) => !dono.has(i) && dono.add(i)); };
+  const r = await Promise.all([1, 2, 3].map(() => m.reservar(fila, 3, pegar)));
+  assert.deepEqual(r.flat().map((a) => a.id).sort(), fila.map((a) => a.id));
+  assert.ok(r[0].length === 3 && r[1].length === 3);
+  const t = Date.parse("2026-12-30T17:00:00Z"), h = (min) => new Date(t + min * 60e3).toISOString();
+  assert.equal(m.livre({ id: "a", ppp_lendo_em: h(-59) }, t), false);
+  assert.ok(m.livre({ id: "a", ppp_lendo_em: h(-61) }, t) && m.livre({ id: "a", ppp_lendo_em: null }, t));
+});
+
+test("F1598 · cinco cliques seguidos iniciam uma rodada; o pedido já entregue ou antigo não impede outra", () => {
+  const t = Date.parse("2026-12-30T17:00:00Z"), h = (s) => new Date(t + s * 1e3).toISOString();
+  const cliques = [0, 2, 5, 8, 10].map((s) => ({ em: h(s), ppp_lendo_em: null }));
+  assert.equal(cliques.filter((_, i) => !m.rodadaVindo(cliques.slice(0, i + 1), Date.parse(cliques[i].em))).length, 1);
+  assert.equal(m.rodadaVindo([{ em: h(-60), ppp_lendo_em: h(-20) }], t), false);
+  assert.equal(m.rodadaVindo([{ em: h(-200), ppp_lendo_em: null }], t), false);
 });

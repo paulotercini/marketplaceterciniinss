@@ -723,7 +723,7 @@ function renderNovoCliente(){
         <span class="meio-sub">sem o dossiê, o extrato lido aqui fica guardado na ficha</span>
       </div>
       <div class="form-linha" style="justify-content:space-between"><button class="btn-mini btn-sec" onclick="_ncl.etapa=1;renderNovoCliente()">Voltar</button>
-        <button onclick="criarCliente()" title="Concluir cadastro">Concluir<span class="sr-only"> cadastro</span></button></div>
+        <button class="principal" onclick="criarCliente()" title="Concluir cadastro">Concluir<span class="sr-only"> cadastro</span></button></div>
       <p style="font-size:12px;color:var(--cinza);margin-top:8px">O cliente vai à lista Escritório.</p>
     </div>` : `
     <div class="caso ncl-larga">${passos}
@@ -732,7 +732,7 @@ function renderNovoCliente(){
         <input id="ncl-cpf" placeholder="CPF (só números) *" maxlength="14" oninput="conferirCpfNovo()">
         <input id="ncl-senha" placeholder="Senha Meu INSS" autocomplete="off"
           title="fica guardada com registro de quem copia ou vê, como na ficha">
-        <button type="button" class="btn-mini" onclick="nclSenhaPadrao()" title="preenche a senha padrão do escritório, guardada neste computador">Senha<span class="sr-only"> padrão</span></button>
+        <button type="button" class="btn-mini btn-sec" onclick="nclSenhaPadrao()" title="preenche a senha padrão do escritório, guardada neste computador">Senha<span class="sr-only"> padrão</span></button>
         <input id="ncl-tel" placeholder="Telefone/WhatsApp" value="(16) " oninput="nclConferirTel()" title="o DDD 16 é o padrão do escritório; troque-o se o número for de outra região">
       </div>
       <p id="ncl-cpf-recado" class="meio-sub" style="margin:0 0 6px"></p>
@@ -756,11 +756,11 @@ function renderNovoCliente(){
       <div class="ncl-dossie">
         <b>Baixe o dossiê:</b> com o gov.br do segurado logado, clique para abrir cada portal numa guia nova e rode a extensão
         do dossiê (🔁 Rodar todos os portais). O dossiê traz CNIS, RAIS, CAGED, seguro-desemprego, pedidos, laudos, exames e CNPJs, e a etapa 2 vira só conferência.
-        <div class="form-linha" style="margin-top:8px;flex-wrap:wrap"><button type="button" class="ncl-todos" onclick="nclTodosPortais()" title="Abrir as seis guias"><span aria-hidden="true">Portais</span><span class="sr-only">Abrir as seis guias</span></button>${NCL_PORTAIS.map(([r,u])=>
+        <div class="form-linha" style="margin-top:8px;flex-wrap:wrap"><button type="button" class="ncl-todos btn-sec" onclick="nclTodosPortais()" title="Abrir as seis guias"><span aria-hidden="true">Portais</span><span class="sr-only">Abrir as seis guias</span></button>${NCL_PORTAIS.map(([r,u])=>
           `<a class="cad-mini ncl-portal" href="${u}" target="_blank" rel="noopener" onclick="return nclPortal()">Abrir ${r}</a>`).join("")}</div>
         <span class="meio-sub" id="ncl-ficha-recado">${_ncl.id ? "Ficha criada ✔: o dossiê baixado agora se prende a ela." : "O primeiro portal aberto já cria a ficha pelo CPF, para o dossiê se prender a ela. Sem a senha do gov.br, siga direto para a etapa 2."}</span>
       </div>
-      <div class="form-linha" style="justify-content:flex-end"><button onclick="nclEtapa1()" title="Gravar e seguir para a etapa 2"><span aria-hidden="true">Seguir</span><span class="sr-only">Gravar e seguir para a etapa 2</span></button></div>
+      <div class="form-linha" style="justify-content:flex-end"><button class="principal" onclick="nclEtapa1()" title="Gravar e seguir para a etapa 2"><span aria-hidden="true">Seguir</span><span class="sr-only">Gravar e seguir para a etapa 2</span></button></div>
     </div>`;
   if(e2) nclPreencher();
 }
