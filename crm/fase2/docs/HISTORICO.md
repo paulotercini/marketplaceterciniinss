@@ -3155,11 +3155,19 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
-## F1589 · Resposta à oferta de horário depois do prazo (30.12.2026, v17.71)
+## F1589 · Resposta à oferta de horário depois do prazo (30.12.2026, v17.72)
 
 - Pedido do titular (30.12, 10h01): sem resposta à oferta da lista de espera, a vaga é liberada; se a pessoa retornar, a IA confere se a vaga continua livre e, se não estiver, oferece outra.
 - `ofertaVencida()` em zap_plantao/index.ts entra no contexto quando a última mensagem do escritório é a oferta ("Surgiu um horário") e a pessoa responde fora do prazo do `responderEspera`. Atendimento para outra pessoa é agendado em nome dela. A recusa recebe agradecimento, sem nova oferta.
 - Conferência pela assinatura: 38/38 (36 prompts idênticos aos da F1585, respostas reaproveitadas; 2 casos novos). A consulta da agenda real não é simulada. Restauração: main 6320d19.
+## F1588 · Data da tarefa em dois cliques (30.12.2026) · v17.71
+
+Pedido do Paulo (30.12, 10h07): "eu só gostaria de trocar a data da conclusão que está para hoje. Algo rápido, mas está pedindo para responder, atribuir, etc".
+
+- O clique em "Concluir em" no cartão da tarefa abre apenas os atalhos e o calendário (`tmDataHtml`), e o dia escolhido grava na hora (`tmGravaData`), com Desfazer, sem resposta nem pessoa. Esc ou novo clique fecha. O prazo fatal continua a pedir Confirmar.
+- Causa da mensagem "Escreva a resposta ou mude a pessoa ou a data": o caso tinha duas tarefas abertas, e a de hoje era outra, mais abaixo. O calendário e o formulário agora dizem "A tarefa de hoje é outra: ...", com o botão que abre a data dela (`tmAntesDela`).
+- Atalho escolhido legível com o cursor sobre ele. Prova em `f1557.js` (partes pc e cel).
+
 ## F1587 · "Ver tudo" apenas em anotação muito grande (30.12.2026) · v17.70
 
 - Paulo (30.12, 9h51): "Esse botão ver tudo deve aparecer somente se o texto for muito grande".

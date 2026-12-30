@@ -319,6 +319,7 @@ document.addEventListener("keydown", e=>{   // Enter no nome grava, como no text
 // ── o cartão da tarefa: nome, conversa, Atribuído a e Concluir em, Responder ──
 const _tmR = new Map();   // id da tarefa -> o que está no formulário; o rascunho segue guardado ao cancelar, no Esc e ao abrir outra
 let _tmAb = "", _tmFoco = null;   // um formulário aberto por vez
+let _tmDt = "";   // F1588 · a tarefa com o calendário aberto pelo clique na data: escolher o dia grava, sem resposta (Paulo, 30.12.2026)
 const tmR = id => { if(!_tmR.has(id)) _tmR.set(id, {txt:"", quem:[], data:"", inc:false, cal:false, conf:"", cumpr:"", falta:""}); return _tmR.get(id); };
 const tmPode = t => { const k = D.casoPorId.get(t.casoId), g = anPode() && !!k && !t.r.soTodo, linha = !!(t.r.ids||[]).length, so = soAnotacao(); return {
   muda: g && (linha || tmTodo(t)) && (!t.fatal || !so),   // o prazo fatal, apenas o advogado altera e conclui
@@ -329,8 +330,26 @@ function tmEstado(t){
     + (t.r.papel==="revisa" ? " · Revisão" : "") + (t.todo ? " · To Do" : "") + ((D.colPorId.get(t.r.atribuido_por)||{}).papel==="assistente_ia" ? " (automática)" : "");
 }
 function tmLido(t){ const r = tmR(t.id), tr = tmTroca(t, r), mud = tmMudanca(t, tr.quem, tr.data); return {r, ...tr, mud}; }
+// F1588 · o caso tem outra tarefa aberta que vence antes desta: quem veio pela data dela está no cartão errado
+const tmAntesDela = (k, t) => anTarefas(k).filter(x=>!x.feita && !x.sem && x.id!==t.id && x.prazo && x.prazo<t.prazo && tmPode(x).muda).sort((a, b)=>a.prazo.localeCompare(b.prazo))[0];
+const tmOutraTx = x => `A tarefa ${x.prazo===hoje() ? "de hoje" : `de ${anDm(x.prazo)}`} é outra: ${tmNome(x)}.`;
+function tmDataHtml(k, t){
+  const x = tmAntesDela(k, t);
+  return `<div class="tm-fop tm-dt">${x ? `<div class="tm-fr">${esc(tmOutraTx(x))} <button type="button" class="an-lk" data-a="tm-data" data-outra="${esc(x.id)}">Mudar a data dela</button></div>` : ""}
+    <div class="pa-lin pcl-dias" role="group" aria-label="Nova data">${tmDias().map(([r, d])=>`<button type="button" class="esp-it${d===t.prazo ? " on" : ""}" data-a="tm-dia-ja" data-d="${d}" aria-pressed="${d===t.prazo}" title="${fmtBarra(d)}">${r}</button>`).join("")}</div>
+    <div class="tm-cal">${miniCal(hoje(), t.prazo)}</div></div>`;
+}
+async function tmGravaData(k, t, d){
+  if(_anGravando) return; _tmDt = "";
+  if(d===t.prazo){ anRefazer(k); const x = tmAntesDela(k, t); return aviso(`Esta tarefa já está para ${anDm(d)}.${x ? " "+tmOutraTx(x) : ""}`); }
+  if(tmFt(t)){ Object.assign(tmR(t.id), {data:d, quem:[], conf:"mudar", falta:""}); _tmAb = t.id; return anRefazer(k); }   // o prazo fatal continua com a confirmação
+  _anGravando = true; let ok = false;
+  try{ ok = await tmMudar(k, t, {quem:t.para.slice(), data:d}); }finally{ _anGravando = false; }
+  if(!ok) anRefazer(k);
+}
 function tmFraseR(k, t){
   const {r, mud, trava} = tmLido(t), p = tmPode(t);
+  if(r.falta && r.data && r.data===t.prazo){ const x = tmAntesDela(k, t); return `Esta tarefa já está para ${anDm(r.data)}.${x ? " "+tmOutraTx(x) : ""}`; }
   if(r.falta) return p.muda ? "Escreva a resposta ou mude a pessoa ou a data." : "Escreva a resposta.";
   if(r.conf==="concluir") return "O prazo fatal foi cumprido? Confira a data do cumprimento e clique em Concluir de novo.";
   if(mud) return (t.fatal && !tmFt(t) ? `Altera a revisão: ${mud}. O prazo fatal não muda.` : t.fatal ? `${r.conf ? "Confirmar a alteração do" : "Altera o"} prazo fatal: ${mud}.${r.conf ? " Clique em Confirmar." : ""}` : `A tarefa muda: ${mud}.${trava ? tmTrava(r) : ""}`) + (t.fatal && !tmFt(t) ? "" : tmResta(k, t, tmLido(t).quem));
@@ -362,13 +381,15 @@ function tmCartao(t, n, o, comTexto){
   const it = (a, r) => `<button type="button" class="tl-mais-it" role="menuitem" data-a="${a}">${r}</button>`;
   const its = (fatalSolta || t.todo ? [] : [it("tq-abrir", "Abrir"), p.muda ? it("tm-renomear", "Renomear") : ""]).concat(ea ? anItens(n, true) : []).filter(Boolean);
   const avs = t.para.slice(0, 3).map(id=>anAv(id, "an-avm", por ? `, solicitada por ${anNome(por)}` : "")).join("") + (t.para.length>3 ? ` +${t.para.length-3}` : "") || "ninguém";
-  const toca = (x, rot, cls) => p.muda && !aberto ? `<button type="button" class="an-lk ${cls}" data-a="tm-resp" title="${rot}" aria-label="${rot}">${x}</button>` : `<span class="${cls}">${x}</span>`;
+  const dt = g && p.muda && !aberto && _tmDt===t.id;
+  const toca = (x, rot, cls, a) => p.muda && !aberto ? `<button type="button" class="an-lk ${cls}" data-a="${a||"tm-resp"}" title="${rot}" aria-label="${rot}"${a ? ` aria-expanded="${dt}"` : ""}>${x}</button>` : `<span class="${cls}">${x}</span>`;
   const r = aberto ? tmR(t.id) : null, rasc = !aberto && (_tmR.get(t.id)||{}).txt;
   return `<div class="an-tq tm-tq ${anCor(t.prazo, t.fatal)}" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}" data-id="${esc(n.row.fixa ? "" : n.id)}">
     <div class="an-tqr"><span>${esc(tmEstado(t))}</span>${ea ? anEst(n, imp) : anEstBt(imp, g && !fatalSolta && !t.todo ? `data-a="tq-imp"` : "")}${its.length ? anPontos(its, "tarefa") : ""}</div>
     ${fs[0] && !t.resps.length && fs.length===1 && so1(fs[0].texto)===so1(nome) ? "" : `<div class="tm-nm">${esc(nome)}</div>`}
     ${tmConversa(fs, t, n)}
-    <div class="an-m">Atribuído a: ${toca(avs, "Mudar a pessoa", "tm-avs")}<span aria-hidden="true">·</span>${toca(esc(anPrazo(t)), "Mudar a data", "an-pz")}</div>
+    <div class="an-m">Atribuído a: ${toca(avs, "Mudar a pessoa", "tm-avs")}<span aria-hidden="true">·</span>${toca(esc(anPrazo(t)), "Mudar a data", "an-pz", "tm-data")}</div>
+    ${dt ? tmDataHtml(k, t) : ""}
     ${aberto ? `<div class="tm-form"><div class="an-esc tm-esc"><textarea rows="1" placeholder="Responder…" aria-label="Responder: ${esc(nome)}">${esc(r.txt)}</textarea>${AN_MIC}</div><div class="tm-fop">${tmForm(k, t)}</div></div>`
       : g ? `<div class="an-ac">${anBt("tm-resp", "Responder", "btn-mini forte")}${rasc ? `<span class="tm-rasc">Resposta não enviada: ${esc(rasc.slice(0, 40))}${rasc.length>40 ? "…" : ""}</span>` : ""}</div>` : ""}
   </div>`;
@@ -387,12 +408,15 @@ const tmDoCaso = (casoId, id) => { const k = D.casoPorId.get(casoId); return k ?
 async function tmClique(b, a, raiz){
   const casa = b.closest("[data-t]"), casoId = casa.dataset.caso, k = D.casoPorId.get(casoId); let id = casa.dataset.t; if(!k) return;
   const ch = raiz.dataset.an, acha = () => [...document.querySelectorAll(".anots")].filter(e=>e===raiz || e.dataset.an===ch).map(e=>e.querySelector(`.an-tq[data-t="${CSS.escape(_tmAb || id)}"]`)).find(Boolean);
-  if(a==="tm-resp"){ tmR(id).falta = ""; _tmAb = id; anRefazer(k); const ta = (acha()||raiz).querySelector(".tm-form textarea"); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+  if(a==="tm-data"){ id = b.dataset.outra || id; _tmDt = _tmDt===id ? "" : id; if(!_TQ.has(casoId)) await tqCarregar(k); anRefazer(k);
+    const x = raiz.isConnected && raiz.querySelector(`.an-tq[data-t="${CSS.escape(id)}"]`); if(x){ x.querySelector("[data-a=tm-data]").focus({preventScroll:true}); x.scrollIntoView({block:"nearest"}); } return; }
+  if(a==="tm-resp"){ _tmDt = ""; tmR(id).falta = ""; _tmAb = id; anRefazer(k); const ta = (acha()||raiz).querySelector(".tm-form textarea"); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
     if(!_TQ.has(casoId)) await tqCarregar(k); return; }
   if(a==="tm-cancelar"){ const r = tmR(id); Object.assign(r, {quem:[], data:"", inc:false, cal:false, conf:"", falta:""}); if(!r.txt.trim()) _tmR.delete(id); const tq = acha(); _tmAb = ""; _tmFoco = null; anRefazer(k); void tq;
     const x = raiz.querySelector(`.an-tq[data-t="${CSS.escape(id)}"] .an-ac [data-a=tm-resp]`); if(x) x.focus({preventScroll:true}); return; }
   if(!_TQ.has(casoId)) await tqCarregar(k);
   const t = tmDoCaso(casoId, id); if(!t) return; if(t.todo) t.andId = casa.dataset.id || null;   // a do To Do está presa à última anotação da equipe
+  if(a==="tm-dia-ja") return tmGravaData(k, t, b.dataset.d);
   if(a==="tm-reabrir"){ b.disabled = true; await tqConcluir(casoId, id, false); const v = tmDoCaso(casoId, id); if(!v || v.feita){ anRepintar(k); return; }   // não reabriu: o aviso de erro já está na tela
     if(tmFt(t) && t.prazo && (!k.prazo || (t.prazo<k.prazo && k.prazo===tmFatalMin(k, "", id)))) await marcarTarefaComPrazo(casoId, t.prazo); await tqCarregar(k); anRepintar(k); return aviso(`${tmNome(t)}: tarefa reaberta`, false); }
   if(a==="tm-renomear"){
@@ -464,6 +488,7 @@ document.addEventListener("input", e=>{
 document.addEventListener("focusin", e=>{ if(e.target.matches && e.target.matches(".tm-form textarea")) _tmFoco = {id:e.target.closest(".an-tq").dataset.t, p:e.target.selectionStart}; });
 document.addEventListener("focusout", e=>{ const t = e.target; if(t.matches && t.matches(".tm-form textarea")) setTimeout(()=>{ if(t.isConnected && document.activeElement!==t) _tmFoco = null; }, 0); });
 document.addEventListener("keydown", e=>{
+  const c = e.key==="Escape" && _tmDt && e.target.closest && e.target.closest(".an-tq"), l = c && c.querySelector(".tm-dt") && c.querySelector("[data-a=tm-data]"); if(l){ e.preventDefault(); e.stopImmediatePropagation(); return l.click(); }   // o Esc fecha o calendário, sem fechar o painel
   const f = e.target.closest && e.target.closest(".tm-form"); if(!f || e.isComposing) return;
   if(e.key==="Enter" && !e.shiftKey && e.target.matches("textarea")){ e.preventDefault(); e.stopImmediatePropagation(); if(!e.repeat) f.querySelector("[data-a=tm-enviar]").click(); }
   if(e.key==="Escape"){ e.preventDefault(); e.stopImmediatePropagation(); f.querySelector("[data-a=tm-cancelar]").click(); }
@@ -473,6 +498,7 @@ document.addEventListener("mousedown", e=>{ if(e.target.closest && e.target.clos
 function tmDepois(){
   document.querySelectorAll(".pa-sec").forEach(s=>{ if(s.querySelector(".tm-op")) tmPintar(s.closest("#pcli") || s); });   // o Anotar redesenhado volta a responder, com a frase do texto que está no campo
   document.querySelectorAll(".tm-fop .mcal").forEach(m=>{ const tq = m.closest(".an-tq"), k = D.casoPorId.get(tq.dataset.caso), t = tmDoCaso(tq.dataset.caso, tq.dataset.t);
+    if(!m.onclick && t && m.closest(".tm-dt")) return ligarMiniCal(m, d=>{ if(t.todo) t.andId = tq.dataset.id || null; tmGravaData(k, t, d); });
     if(!m.onclick && t) ligarMiniCal(m, d=>{ const r = tmR(t.id); r.data = d; r.cal = false; r.conf = ""; r.falta = ""; tmFopPintar(tq, k, t); }); });
   if(!_tmFoco || (document.activeElement && document.activeElement!==document.body)) return;
   const ta = document.querySelector(`.an-tq[data-t="${CSS.escape(_tmFoco.id)}"] .tm-form textarea`);
