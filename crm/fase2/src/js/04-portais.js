@@ -313,18 +313,18 @@ function janelaCartoes(id){
     const subs = on && gs.length>1 ? `<ul class="jc-peds">${gs.map(g=>{ const c = chavePedido(f, g), pon = ped[c] !== false, rot = g.rot || "Principal";
       return `<li><span class="jc-nome" title="${esc(g.dica||rot)}">${esc(rot)}</span>${swCartao(pon, `definirPedido('${id}','${c}',${!pon})`, `${r}: ${rot}`)}</li>`; }).join("")}</ul>` : "";
     return `<li class="jc-lin"><div class="jc-cab"><b class="jc-nome">${r}</b>${swCartao(on, `definirCartao('${id}','${f}',${!on})`, `Cartão ${r}`)}${modo}</div>${subs}</li>`;
-  }).join("");
+  }).join("") + (on=>`<li class="jc-lin"><div class="jc-cab"><b class="jc-nome">Tempo especial</b>${swCartao(on, `definirCartao('${id}','ppp',${!on})`, "Cartões de tempo especial")}${"ppp" in mao ? `<button type="button" class="btn-mini" onclick="definirCartao('${id}','ppp',null)" title="Devolver ao CRM a escolha, pela espécie do caso">Automático</button>` : `<span class="jc-modo">automático, pela espécie do caso</span>`}</div></li>`)(ppaVisivel(k));   // F1580
   caixa(`<div role="dialog" aria-labelledby="jc-t"><h3 id="jc-t" class="jc-tit">Cartões do caso</h3>
     <p class="meio-sub">Desligar tira o cartão da tela; andamentos, documentos e coleta continuam guardados. Com mais de um pedido no mesmo órgão, cada pedido tem a própria chave.</p>
     <ul class="jc-lista">${linhas}</ul></div>`);
 }
-async function gravarTrilhaCartoes(id, mudar){
+async function gravarTrilhaCartoes(id, mudar, semJanela){
   const k = D.casoPorId.get(id); if(!k) return;
   const corpo = {trilha:{...trilhaDe(k), ...mudar(trilhaDe(k))}};
-  await patchCaso(id, corpo); histCaso(k, corpo); Object.assign(k, corpo); repintarFicha(); janelaCartoes(id);
+  await patchCaso(id, corpo); histCaso(k, corpo); Object.assign(k, corpo); repintarFicha(); if(!semJanela) janelaCartoes(id);
 }
-function definirCartao(id, f, v){
-  return gravarTrilhaCartoes(id, t=>{ const mao = {...(t.cartoes||{})}; if(v===null) delete mao[f]; else mao[f] = v; return {cartoes:mao}; });
+function definirCartao(id, f, v, semJanela){
+  return gravarTrilhaCartoes(id, t=>{ const mao = {...(t.cartoes||{})}; if(v===null) delete mao[f]; else mao[f] = v; return {cartoes:mao}; }, semJanela);
 }
 function definirPedido(id, c, v){
   return gravarTrilhaCartoes(id, t=>{ const ped = {...(t.cartoes_ped||{})}; if(v) delete ped[c]; else ped[c] = false; return {cartoes_ped:ped}; });
@@ -1496,7 +1496,7 @@ function cartaoDocsImprimir(k){
 function botaoEncerrarEsq(k){
   if(!k || k.fase==="encerrado" || k.fase==="pagamento") return "";
   if(ehPreCaso(k)) return podeAtender() ? `<div class="esq-encerrar"><button type="button" class="btn-mini" onclick="moverPreCaso('${k.cliente_id}','${k.id}','arquivo')" title="encerrar o pré-caso sem gerar caso, com o motivo">Encerrar<span class="sr-only"> o pré-caso</span></button></div>` : "";
-  return `<div class="esq-encerrar"><button type="button" class="btn-mini" onclick="janelaEncerrar('${k.id}')" title="encerrar: resultado, motivo e honorários">Encerrar<span class="sr-only"> o caso</span></button>${botaoCartoes(k)}</div>`;
+  return `<div class="esq-encerrar"><button type="button" class="btn-mini" onclick="janelaEncerrar('${k.id}')" title="encerrar: resultado, motivo e honorários">Encerrar<span class="sr-only"> o caso</span></button>${botaoCartoes(k)}${botaoEspecial(k)}</div>`;
 }
 function incluirModeloFormacao(){
   caixa(`<div class="adr-modal" role="dialog" aria-labelledby="mf-t">

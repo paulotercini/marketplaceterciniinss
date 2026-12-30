@@ -170,7 +170,7 @@ function pppCarregar(){
   _pppEmp = {emp:[], can:[], ped:[], carregando:true};   // a busca sai uma vez; sem a tabela, a aba segue sem canais
   return _pppProm = Promise.all([todas("ppp_empresas","select=*"), todas("ppp_canais","select=*&order=criado_em"), todas("ppp_pedidos","select=*&order=criado_em")])
     .then(([emp, can, ped])=>Object.assign(_pppEmp, {emp, can, ped}), ()=>{ _pppEmp.erro = true; })
-    .then(()=>{ _pppEmp.carregando = false; gdRefazer(); document.querySelectorAll(".pcf-ppp-slot").forEach(el=>{ const k = D.casoPorId.get(el.dataset.caso); el.outerHTML = k ? pppCartaoCaso(k) : ""; }); });
+    .then(()=>{ _pppEmp.carregando = false; gdRefazer(); document.querySelectorAll(".pcf-ppp-slot").forEach(el=>{ const k = D.casoPorId.get(el.dataset.caso); el.outerHTML = k ? pppCartaoCaso(k) : ""; }); document.querySelectorAll(".bt-especial").forEach(el=>{ const k = D.casoPorId.get(el.dataset.caso); if(k) el.outerHTML = botaoEspecial(k); }); });
 }
 // sem CNPJ no cadastro, a empresa se acha pela primeira palavra da razão social
 const pppPalavra = t => (semAcento(String(t||"")).toUpperCase().match(/[A-Z]{4,}/)||[""])[0];
@@ -339,13 +339,15 @@ async function pppRegistrar(){
 function pppAbrir(cliId, casoId){ abrirGeradorDoc(cliId, "ppp_carta"); if(_gd) _gd.casoId = casoId; }
 // o cartão aparece no caso de tempo especial, com PPP no dossiê, com vínculo de exposição informada (IEAN) ou com pedido registrado
 function pppCartaoCaso(k){
+  const mao = ppaMao(k); if(mao===false) return "";
   const c = D.cliPorId.get(k.cliente_id); if(!c) return "";
   if(!_pppEmp || _pppEmp.carregando){ pppCarregar(); return `<div class="pcf-ppp-slot" data-caso="${k.id}"></div>`; }   // a busca termina e o cartão entra no lugar, sem repintar a ficha
   if(_pppEmp.erro) return "";
   const ps = _pppEmp.ped.filter(x=>x.cliente_id===k.cliente_id), nome = id => ((_pppEmp.emp.find(e=>e.id===id)||{}).razao) || "empresa";
   const especial = /especial/i.test(semAcento([k.beneficio, k.especie, k.titulo].join(" ")));
+  if(!mao && !ppaEspecie(k) && !ps.some(x=>x.caso_id===k.id) && !ppaDocs(k).length) return "";   // F1580 · fora da aposentadoria e da revisão, só com PPP ou pedido do próprio caso
   const dossie = typeof fontesDoDossie==="function" && fontesDoDossie(c.id).ppps.length;
-  if(!ps.length && !especial && !dossie && !pppVinculos(c).some(v=>v.iean)) return "";
+  if(!mao && !ps.length && !especial && !dossie && !pppVinculos(c).some(v=>v.iean)) return "";
   const linha = x => { const fim = x.desfecho && PPP_FIM[x.desfecho];
     return `<li><b>${esc(nome(x.empresa_id))}</b>: ${x.enviado_em ? `Enviado em ${fmtBarra(x.enviado_em)} (${esc(PPP_TIPO[x.forma]||"")})` : "Rascunho"}${x.situacao!=="enviado" && x.situacao!=="rascunho" ? ` · ${PPP_PED[x.situacao]||x.situacao}` : ""}${["enviado","recebido"].includes(x.situacao) && x.cobrar_em ? ` · resposta até ${fmtBarra(x.cobrar_em)}` : ""}
       ${fim ? `<br><span class="meio-sub">${esc(fim[0])}: ${esc(fim[1])}</span>` : `<br>${["recebido","respondido","recusado","sem_resposta"].filter(s=>s!==x.situacao).map(s=>`<button type="button" class="btn-mini" onclick="pppSituacao('${x.id}','${s}','${k.id}')">${PPP_PED[s]}</button>`).join(" ")}

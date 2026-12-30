@@ -175,6 +175,27 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     conf(`16d · período longo: seis frações nos cinco marcos, e 90,00 dB não passa de "superior a 90" (${JSON.stringify(r.longo)})`, r.longo.map(y => y[0]).join() === "1997-03-05,2003-11-18,2003-12-31,2019-11-13,2022-12-31,2023-12-31" && r.longo[1][1] === "RU-03" && r.longo[0][1] === "RU-01");
     conf(`16e · duas linhas possíveis ficam à escolha, sem decisão automática (${JSON.stringify(r.q)})`, r.q[0][0] > 1 && r.q[0][1] === "");
     conf("16f · agente fora da matriz: sem linha e com o aviso de pesquisar", r.x[0][0] === "" && r.x[0][1] === "pesquisar antes de usar"); }
+  // a espécie do caso decide se o PPP solto na ficha do cliente abre os dois cartões
+  { const r = await p.evaluate(k => { const e = x => ppaEspecie({ ...x }), base = D.casoPorId.get(k), a = D.anexos.find(x => x.cliente_id === base.cliente_id && ppaEhPpp(x)), de = a.caso_id;
+      const n = (esp, caso) => { a.caso_id = caso; const c = { ...base, id: "outro", beneficio: "", especie: esp }; return [ppaDocs(c).some(x => x === a), !!pppCartaoCaso(c)]; };
+      const s = { sim: ["B41", "B42", "B46", "B57", "REV", ""].map(x => e({ especie: x })), nao: ["B31", "B32", "B92", "B94", "B87", "B88", "B21", "B80", "B29", "B04"].map(x => e({ especie: x })), rural: e({ especie: "B31", subespecie: "B31.RURAL" }), pre: e({ precaso: { especie: "B87" } }),
+        apos: n("B42", null), bpc: n("B87", null), bpcProprio: n("B87", "outro") }; a.caso_id = de; return s; }, KB);
+    conf(`16g · os cartões seguem a espécie: aposentadoria e revisão sim, incapacidade, BPC e pensão não (${JSON.stringify(r)})`, r.sim.every(Boolean) && !r.nao.some(Boolean) && !r.rural && !r.pre);
+    conf("16h · no BPC, o PPP solto do cliente não abre os cartões, e o PPP do próprio caso abre", r.apos.join() === "true,true" && r.bpc.join() === "false,false" && r.bpcProprio.join() === "true,true"); }
+  // o botão Especial, ao lado do Encerrar, liga e desliga os dois cartões à mão; o caso passa a BPC para a prova
+  { const bt = p.locator(".esq-encerrar .bt-especial"), n = () => p.locator(".pcf.ppa, .pcf-ppp").count(), pr = () => bt.getAttribute("aria-pressed");
+    const antes = await p.evaluate(k => { const c = D.casoPorId.get(k), a = D.anexos.find(x => x.cliente_id === c.cliente_id && ppaEhPpp(x)), g = [c.especie, a.caso_id]; c.especie = "B87"; a.caso_id = null; repintarFicha(); return g; }, KB);
+    await p.waitForTimeout(300); conf("16i · no BPC, os cartões saem e o botão Especial aparece desligado, ao lado do Encerrar", await n() === 0 && await pr() === "false" && await p.locator(".esq-encerrar button", { hasText: "Encerrar" }).count() === 1);
+    await p.screenshot({ path: path.join(OUT, "5-especial-desligado.png") });
+    await bt.click(); await p.waitForTimeout(500);
+    conf("16j · Especial liga os dois cartões à mão e grava no caso", await n() === 2 && await pr() === "true" && T.casos.find(c => c.id === KB).trilha.cartoes.ppp === true);
+    await p.evaluate(() => { document.querySelectorAll(".toast, #toast").forEach(x => x.remove()); document.querySelector(".bt-especial").scrollIntoView({ block: "end" }); }); await p.mouse.move(1300, 700); await p.waitForTimeout(500);
+    await p.screenshot({ path: path.join(OUT, "6-especial-ligado.png") });
+    await bt.click(); await p.waitForTimeout(500); conf("16k · o segundo clique desliga", await n() === 0 && await pr() === "false");
+    await p.locator('.esq-encerrar button:has-text("Cartões")').click(); await p.waitForTimeout(300);
+    await p.locator(".jc-lin", { hasText: "Tempo especial" }).locator("button", { hasText: "Automático" }).click(); await p.waitForTimeout(500);
+    conf("16l · Automático, na janela Cartões, devolve a escolha à espécie", !("ppp" in T.casos.find(c => c.id === KB).trilha.cartoes));
+    await p.evaluate(([k, g]) => { document.querySelector("#modal, .modal")?.remove(); const c = D.casoPorId.get(k); c.especie = g[0]; D.anexos.find(x => x.cliente_id === c.cliente_id && ppaEhPpp(x)).caso_id = g[1]; }, [KB, antes]); }
   // celular: o cartão está no Escritório do caso, sem rolagem lateral da página
   await p.setViewportSize({ width: 390, height: 844 }); await p.reload(); await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
   await p.evaluate(([c, k]) => abrirFicha(c, k), [B, KB]); await p.waitForTimeout(800);

@@ -57,8 +57,20 @@ const ppaLinha = id => ((_ppaMz||{}).linhas||[]).find(l=>l.id===id) || null;
 const ppaEhPdf = a => /pdf/i.test(a.tipo||"") || /\.pdf$/i.test(a.nome||"");
 const PPA_NOME = /(^|[^a-zà-ú])ppp(?![a-zà-ú])|profissiogr/i;   // "PPP_empresa.pdf" também: o \b não separa o sublinhado
 const ppaEhPpp = a => ppaEhPdf(a) && (PPA_NOME.test(a.nome||"") || PPA_CAB.test(a.texto||""));
+// o tempo especial interessa à aposentadoria (menos a por incapacidade) e à revisão; o caso ainda sem espécie também conta
+function ppaEspecie(k){
+  const e = (k.precaso||{}).especie, t = semAcento([especieDoCaso(k), (ESPECIES.find(x=>x[0]===e)||[])[1] || e || ""].join(" ")).toLowerCase().trim();
+  return !t || /revis|tempo especial|^especial/.test(t) || (/aposentadoria/.test(t) && !/incapacidade|invalidez/.test(t));
+}
+// ligado (true) ou desligado (false) à mão pelo botão Especial; undefined segue a espécie e os documentos
+const ppaMao = k => (trilhaDe(k).cartoes||{}).ppp;
+const ppaVisivel = k => { const m = ppaMao(k); return m!==undefined ? m : !!ppaDocs(k).length || pppCartaoCaso(k).includes("<section"); };
+const botaoEspecial = k => { const on = ppaVisivel(k); return `<button type="button" class="btn-mini bt-especial${on ? " on" : ""}" data-caso="${k.id}" aria-pressed="${on}" onclick="alternarEspecial('${k.id}')" title="${on ? "Desligar os cartões Tempo especial por instância e Retificação do PPP: saem da tela, os dados ficam" : "Ligar os cartões Tempo especial por instância e Retificação do PPP neste caso"}">Especial</button>`; };
+const alternarEspecial = id => { const k = D.casoPorId.get(id); return k && definirCartao(id, "ppp", !ppaVisivel(k), true); };
+// noutra espécie, vale apenas o PPP guardado no próprio caso, e não o que está solto na ficha do cliente
 function ppaDocs(k){
-  return (D.anexos||[]).filter(a=>a.cliente_id===k.cliente_id && (!a.caso_id || a.caso_id===k.id) && !a.oculto && ppaEhPpp(a));
+  const solto = ppaMao(k)===true || ppaEspecie(k);
+  return (D.anexos||[]).filter(a=>a.cliente_id===k.cliente_id && (a.caso_id ? a.caso_id===k.id : solto) && !a.oculto && ppaEhPpp(a));
 }
 // o PPP eletrônico com texto e com os campos vazios: o leitor devolve só os títulos. É vício, sem chamar a IA
 function pppEmBranco(t){
@@ -94,7 +106,7 @@ const pppBotaoLer = a => ppaEhPdf(a) && PPA_NOME.test(a.nome||"") && !pppEmBranc
 
 // ── o cartão do caso ──────────────────────────────────────────────────────
 function pppAnaliseCaso(k){
-  if(!ppaDocs(k).length) return "";
+  if(ppaMao(k)===false || (!ppaDocs(k).length && !ppaMao(k))) return "";
   return `<div class="ppa-slot" data-caso="${k.id}">${ppaCartao(k)}</div>`;
 }
 function ppaCartao(k){
@@ -113,7 +125,7 @@ function ppaCartao(k){
       ${conf ? `<button type="button" class="btn-mini" onclick="pppQuadro('${tr.id}','${k.id}')" title="Posição de cada instância por período">Quadro</button>` : ""}
       <button type="button" class="btn-mini" onclick="pppLer('${a.id}')" title="Ler de novo pela IA (a conferência recomeça)">Ler de novo</button>${conf ? ppaResumo(tr) : ""}</li>`;
   };
-  return `<section class="db pcf ppa" aria-label="Tempo especial por instância">${cab}<ul class="ppp-canais ppp-caso">${ppaDocs(k).map(li).join("")}</ul></section>`;
+  return `<section class="db pcf ppa" aria-label="Tempo especial por instância">${cab}<ul class="ppp-canais ppp-caso">${ppaDocs(k).map(li).join("") || `<li>Nenhum PPP entre os arquivos do cliente. Inclua o PDF no cartão Arquivos para a leitura.</li>`}</ul></section>`;
 }
 
 // o quadro no próprio cartão: a melhor posição e uma linha por instância; Quadro abre o detalhe

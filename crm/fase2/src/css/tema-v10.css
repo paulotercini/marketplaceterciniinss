@@ -797,7 +797,7 @@ html[data-tema="v10"] .ag-slot{flex:none;width:24px;display:inline-flex;justify-
 html[data-tema="v10"] .caso-esq .lc-sobre{white-space:nowrap}
 @media (hover:hover) and (pointer:fine){.desp-bt:hover{border-color:var(--azul)}}
 .desp-datas,.desp-quem{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
-.desp-datas .btn-mini.on,.desp-quem .btn-mini.on,.chip-desp.on{background:var(--azul);color:var(--p-branco);border-color:var(--azul)}
+.desp-datas .btn-mini.on,.desp-quem .btn-mini.on,.chip-desp.on,.btn-mini.bt-especial.on{background:var(--azul);color:var(--p-branco);border-color:var(--azul)}
 .mz-grade{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
 .mz-q{border:1px solid var(--borda,var(--p-azul-6));border-radius:10px;padding:10px 12px;background:var(--fundo-card,var(--p-branco));min-width:0}
 .mz-q[data-tom="venc"]{border-color:var(--p-vermelho-10)}.mz-q[data-tom="hoje"]{border-color:var(--p-laranja-15)}

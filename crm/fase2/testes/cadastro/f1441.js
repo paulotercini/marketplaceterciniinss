@@ -70,7 +70,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("3 · o botão Cartões fica ao lado do Encerrar", await bt.count() >= 1 && await p.locator('.esq-encerrar button:has-text("Encerrar")').count() >= 1);
   await bt.first().click(); await p.waitForTimeout(300);
   const m = p.locator("#modal");
-  conf("4 · a janela lista INSS, CRPS e Judicial, e uma chave por protocolo", await m.locator(".jc-lin").count() === 3 && await m.locator(".jc-peds li").count() === 2);
+  conf("4 · a janela lista INSS, CRPS, Judicial e Tempo especial, e uma chave por protocolo", await m.locator(".jc-lin").count() === 4 && await m.locator(".jc-peds li").count() === 2);
   await p.screenshot({ path: path.join(OUT, "1-janela.png") });
   await m.locator(".jc-peds li").first().locator("button[role=switch]").click(); await p.waitForTimeout(500);
   conf("5 · desligar um pedido tira apenas o cartão dele", await cartoes() === 1

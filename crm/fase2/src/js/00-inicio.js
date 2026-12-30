@@ -376,7 +376,7 @@ function celGradeHtml(c, k, o){
       vis.cnj && ["cnj", "Judicial", (n=>n ? `${n} andamento${n>1?"s":""}` : "Sem andamento")(andamentosPje(ands).length), "celGradeIr('casos','cnj')"],
       vis.crps && ["crps", "CRPS", (n=>n ? `${n} evento${n>1?"s":""}` : "Sem evento")(crpsTotalEventos(k)), "celGradeIr('casos','crps')"],
       vis.inss && ["inss", "INSS", (n=>n ? `${n} andamento${n>1?"s":""}` : "Sem andamento")(comentariosPat(ands).length), "celGradeIr('casos','inss')"],
-      ppaDocs(k).length && ["ppp", "Tempo especial", "PPP por instância e retificação", "celIr('casos',0,'ppp');celVolta='caso'", 0, 0, "inss"],   // F1580
+      ppaVisivel(k) && ["ppp", "Tempo especial", "PPP por instância e retificação", "celIr('casos',0,'ppp');celVolta='caso'", 0, 0, "inss"],   // F1580
       perC,
       (pz.length || venc) && ["pz", "Lembretes", venc ? `${venc} vencido${venc>1?"s":""}` : `${pz.length} data${pz.length>1?"s":""}`, "celGradeIr('pz')", venc]
     ].filter(Boolean);

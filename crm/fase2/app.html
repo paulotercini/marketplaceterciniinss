@@ -3897,7 +3897,7 @@ html[data-tema="v10"] .ag-slot{flex:none;width:24px;display:inline-flex;justify-
 html[data-tema="v10"] .caso-esq .lc-sobre{white-space:nowrap}
 @media (hover:hover) and (pointer:fine){.desp-bt:hover{border-color:var(--azul)}}
 .desp-datas,.desp-quem{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
-.desp-datas .btn-mini.on,.desp-quem .btn-mini.on,.chip-desp.on{background:var(--azul);color:var(--p-branco);border-color:var(--azul)}
+.desp-datas .btn-mini.on,.desp-quem .btn-mini.on,.chip-desp.on,.btn-mini.bt-especial.on{background:var(--azul);color:var(--p-branco);border-color:var(--azul)}
 .mz-grade{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
 .mz-q{border:1px solid var(--borda,var(--p-azul-6));border-radius:10px;padding:10px 12px;background:var(--fundo-card,var(--p-branco));min-width:0}
 .mz-q[data-tom="venc"]{border-color:var(--p-vermelho-10)}.mz-q[data-tom="hoje"]{border-color:var(--p-laranja-15)}
@@ -9484,7 +9484,7 @@ function celGradeHtml(c, k, o){
       vis.cnj && ["cnj", "Judicial", (n=>n ? `${n} andamento${n>1?"s":""}` : "Sem andamento")(andamentosPje(ands).length), "celGradeIr('casos','cnj')"],
       vis.crps && ["crps", "CRPS", (n=>n ? `${n} evento${n>1?"s":""}` : "Sem evento")(crpsTotalEventos(k)), "celGradeIr('casos','crps')"],
       vis.inss && ["inss", "INSS", (n=>n ? `${n} andamento${n>1?"s":""}` : "Sem andamento")(comentariosPat(ands).length), "celGradeIr('casos','inss')"],
-      ppaDocs(k).length && ["ppp", "Tempo especial", "PPP por instância e retificação", "celIr('casos',0,'ppp');celVolta='caso'", 0, 0, "inss"],   // F1580
+      ppaVisivel(k) && ["ppp", "Tempo especial", "PPP por instância e retificação", "celIr('casos',0,'ppp');celVolta='caso'", 0, 0, "inss"],   // F1580
       perC,
       (pz.length || venc) && ["pz", "Lembretes", venc ? `${venc} vencido${venc>1?"s":""}` : `${pz.length} data${pz.length>1?"s":""}`, "celGradeIr('pz')", venc]
     ].filter(Boolean);
@@ -16049,18 +16049,18 @@ function janelaCartoes(id){
     const subs = on && gs.length>1 ? `<ul class="jc-peds">${gs.map(g=>{ const c = chavePedido(f, g), pon = ped[c] !== false, rot = g.rot || "Principal";
       return `<li><span class="jc-nome" title="${esc(g.dica||rot)}">${esc(rot)}</span>${swCartao(pon, `definirPedido('${id}','${c}',${!pon})`, `${r}: ${rot}`)}</li>`; }).join("")}</ul>` : "";
     return `<li class="jc-lin"><div class="jc-cab"><b class="jc-nome">${r}</b>${swCartao(on, `definirCartao('${id}','${f}',${!on})`, `Cartão ${r}`)}${modo}</div>${subs}</li>`;
-  }).join("");
+  }).join("") + (on=>`<li class="jc-lin"><div class="jc-cab"><b class="jc-nome">Tempo especial</b>${swCartao(on, `definirCartao('${id}','ppp',${!on})`, "Cartões de tempo especial")}${"ppp" in mao ? `<button type="button" class="btn-mini" onclick="definirCartao('${id}','ppp',null)" title="Devolver ao CRM a escolha, pela espécie do caso">Automático</button>` : `<span class="jc-modo">automático, pela espécie do caso</span>`}</div></li>`)(ppaVisivel(k));   // F1580
   caixa(`<div role="dialog" aria-labelledby="jc-t"><h3 id="jc-t" class="jc-tit">Cartões do caso</h3>
     <p class="meio-sub">Desligar tira o cartão da tela; andamentos, documentos e coleta continuam guardados. Com mais de um pedido no mesmo órgão, cada pedido tem a própria chave.</p>
     <ul class="jc-lista">${linhas}</ul></div>`);
 }
-async function gravarTrilhaCartoes(id, mudar){
+async function gravarTrilhaCartoes(id, mudar, semJanela){
   const k = D.casoPorId.get(id); if(!k) return;
   const corpo = {trilha:{...trilhaDe(k), ...mudar(trilhaDe(k))}};
-  await patchCaso(id, corpo); histCaso(k, corpo); Object.assign(k, corpo); repintarFicha(); janelaCartoes(id);
+  await patchCaso(id, corpo); histCaso(k, corpo); Object.assign(k, corpo); repintarFicha(); if(!semJanela) janelaCartoes(id);
 }
-function definirCartao(id, f, v){
-  return gravarTrilhaCartoes(id, t=>{ const mao = {...(t.cartoes||{})}; if(v===null) delete mao[f]; else mao[f] = v; return {cartoes:mao}; });
+function definirCartao(id, f, v, semJanela){
+  return gravarTrilhaCartoes(id, t=>{ const mao = {...(t.cartoes||{})}; if(v===null) delete mao[f]; else mao[f] = v; return {cartoes:mao}; }, semJanela);
 }
 function definirPedido(id, c, v){
   return gravarTrilhaCartoes(id, t=>{ const ped = {...(t.cartoes_ped||{})}; if(v) delete ped[c]; else ped[c] = false; return {cartoes_ped:ped}; });
@@ -17232,7 +17232,7 @@ function cartaoDocsImprimir(k){
 function botaoEncerrarEsq(k){
   if(!k || k.fase==="encerrado" || k.fase==="pagamento") return "";
   if(ehPreCaso(k)) return podeAtender() ? `<div class="esq-encerrar"><button type="button" class="btn-mini" onclick="moverPreCaso('${k.cliente_id}','${k.id}','arquivo')" title="encerrar o pré-caso sem gerar caso, com o motivo">Encerrar<span class="sr-only"> o pré-caso</span></button></div>` : "";
-  return `<div class="esq-encerrar"><button type="button" class="btn-mini" onclick="janelaEncerrar('${k.id}')" title="encerrar: resultado, motivo e honorários">Encerrar<span class="sr-only"> o caso</span></button>${botaoCartoes(k)}</div>`;
+  return `<div class="esq-encerrar"><button type="button" class="btn-mini" onclick="janelaEncerrar('${k.id}')" title="encerrar: resultado, motivo e honorários">Encerrar<span class="sr-only"> o caso</span></button>${botaoCartoes(k)}${botaoEspecial(k)}</div>`;
 }
 function incluirModeloFormacao(){
   caixa(`<div class="adr-modal" role="dialog" aria-labelledby="mf-t">
@@ -51955,7 +51955,7 @@ function blocoFatos(k){
     <div class="fatos-topo">
       <h3>${esc(tituloCaso(k))}</h3>
       ${/* F1229 · o Encerrar no alto do caso, ao lado do título (pedido do Paulo, 13.12) */""}${k.fase!=="encerrado" && !ehPreCaso(k) && k.fase!=="pagamento"
-        ? `<button class="btn-mini" onclick="janelaEncerrar('${k.id}')" title="encerrar: resultado, motivo e honorários">Encerrar<span class="sr-only"> o caso</span></button>${botaoCartoes(k)}` : ""}
+        ? `<button class="btn-mini" onclick="janelaEncerrar('${k.id}')" title="encerrar: resultado, motivo e honorários">Encerrar<span class="sr-only"> o caso</span></button>${botaoCartoes(k)}${botaoEspecial(k)}` : ""}
       ${/* F69 · a espécie mora NA FRENTE do nome (só o B+número), com o ✎
            abrindo a lista das espécies cabíveis — o quadro ESPÉCIE saiu */""}
       <span class="esp-cod" id="fx-especie-${k.id}">${k.especie
@@ -74256,7 +74256,7 @@ function pppCarregar(){
   _pppEmp = {emp:[], can:[], ped:[], carregando:true};   // a busca sai uma vez; sem a tabela, a aba segue sem canais
   return _pppProm = Promise.all([todas("ppp_empresas","select=*"), todas("ppp_canais","select=*&order=criado_em"), todas("ppp_pedidos","select=*&order=criado_em")])
     .then(([emp, can, ped])=>Object.assign(_pppEmp, {emp, can, ped}), ()=>{ _pppEmp.erro = true; })
-    .then(()=>{ _pppEmp.carregando = false; gdRefazer(); document.querySelectorAll(".pcf-ppp-slot").forEach(el=>{ const k = D.casoPorId.get(el.dataset.caso); el.outerHTML = k ? pppCartaoCaso(k) : ""; }); });
+    .then(()=>{ _pppEmp.carregando = false; gdRefazer(); document.querySelectorAll(".pcf-ppp-slot").forEach(el=>{ const k = D.casoPorId.get(el.dataset.caso); el.outerHTML = k ? pppCartaoCaso(k) : ""; }); document.querySelectorAll(".bt-especial").forEach(el=>{ const k = D.casoPorId.get(el.dataset.caso); if(k) el.outerHTML = botaoEspecial(k); }); });
 }
 // sem CNPJ no cadastro, a empresa se acha pela primeira palavra da razão social
 const pppPalavra = t => (semAcento(String(t||"")).toUpperCase().match(/[A-Z]{4,}/)||[""])[0];
@@ -74425,13 +74425,15 @@ async function pppRegistrar(){
 function pppAbrir(cliId, casoId){ abrirGeradorDoc(cliId, "ppp_carta"); if(_gd) _gd.casoId = casoId; }
 // o cartão aparece no caso de tempo especial, com PPP no dossiê, com vínculo de exposição informada (IEAN) ou com pedido registrado
 function pppCartaoCaso(k){
+  const mao = ppaMao(k); if(mao===false) return "";
   const c = D.cliPorId.get(k.cliente_id); if(!c) return "";
   if(!_pppEmp || _pppEmp.carregando){ pppCarregar(); return `<div class="pcf-ppp-slot" data-caso="${k.id}"></div>`; }   // a busca termina e o cartão entra no lugar, sem repintar a ficha
   if(_pppEmp.erro) return "";
   const ps = _pppEmp.ped.filter(x=>x.cliente_id===k.cliente_id), nome = id => ((_pppEmp.emp.find(e=>e.id===id)||{}).razao) || "empresa";
   const especial = /especial/i.test(semAcento([k.beneficio, k.especie, k.titulo].join(" ")));
+  if(!mao && !ppaEspecie(k) && !ps.some(x=>x.caso_id===k.id) && !ppaDocs(k).length) return "";   // F1580 · fora da aposentadoria e da revisão, só com PPP ou pedido do próprio caso
   const dossie = typeof fontesDoDossie==="function" && fontesDoDossie(c.id).ppps.length;
-  if(!ps.length && !especial && !dossie && !pppVinculos(c).some(v=>v.iean)) return "";
+  if(!mao && !ps.length && !especial && !dossie && !pppVinculos(c).some(v=>v.iean)) return "";
   const linha = x => { const fim = x.desfecho && PPP_FIM[x.desfecho];
     return `<li><b>${esc(nome(x.empresa_id))}</b>: ${x.enviado_em ? `Enviado em ${fmtBarra(x.enviado_em)} (${esc(PPP_TIPO[x.forma]||"")})` : "Rascunho"}${x.situacao!=="enviado" && x.situacao!=="rascunho" ? ` · ${PPP_PED[x.situacao]||x.situacao}` : ""}${["enviado","recebido"].includes(x.situacao) && x.cobrar_em ? ` · resposta até ${fmtBarra(x.cobrar_em)}` : ""}
       ${fim ? `<br><span class="meio-sub">${esc(fim[0])}: ${esc(fim[1])}</span>` : `<br>${["recebido","respondido","recusado","sem_resposta"].filter(s=>s!==x.situacao).map(s=>`<button type="button" class="btn-mini" onclick="pppSituacao('${x.id}','${s}','${k.id}')">${PPP_PED[s]}</button>`).join(" ")}
@@ -75619,8 +75621,20 @@ const ppaLinha = id => ((_ppaMz||{}).linhas||[]).find(l=>l.id===id) || null;
 const ppaEhPdf = a => /pdf/i.test(a.tipo||"") || /\.pdf$/i.test(a.nome||"");
 const PPA_NOME = /(^|[^a-zà-ú])ppp(?![a-zà-ú])|profissiogr/i;   // "PPP_empresa.pdf" também: o \b não separa o sublinhado
 const ppaEhPpp = a => ppaEhPdf(a) && (PPA_NOME.test(a.nome||"") || PPA_CAB.test(a.texto||""));
+// o tempo especial interessa à aposentadoria (menos a por incapacidade) e à revisão; o caso ainda sem espécie também conta
+function ppaEspecie(k){
+  const e = (k.precaso||{}).especie, t = semAcento([especieDoCaso(k), (ESPECIES.find(x=>x[0]===e)||[])[1] || e || ""].join(" ")).toLowerCase().trim();
+  return !t || /revis|tempo especial|^especial/.test(t) || (/aposentadoria/.test(t) && !/incapacidade|invalidez/.test(t));
+}
+// ligado (true) ou desligado (false) à mão pelo botão Especial; undefined segue a espécie e os documentos
+const ppaMao = k => (trilhaDe(k).cartoes||{}).ppp;
+const ppaVisivel = k => { const m = ppaMao(k); return m!==undefined ? m : !!ppaDocs(k).length || pppCartaoCaso(k).includes("<section"); };
+const botaoEspecial = k => { const on = ppaVisivel(k); return `<button type="button" class="btn-mini bt-especial${on ? " on" : ""}" data-caso="${k.id}" aria-pressed="${on}" onclick="alternarEspecial('${k.id}')" title="${on ? "Desligar os cartões Tempo especial por instância e Retificação do PPP: saem da tela, os dados ficam" : "Ligar os cartões Tempo especial por instância e Retificação do PPP neste caso"}">Especial</button>`; };
+const alternarEspecial = id => { const k = D.casoPorId.get(id); return k && definirCartao(id, "ppp", !ppaVisivel(k), true); };
+// noutra espécie, vale apenas o PPP guardado no próprio caso, e não o que está solto na ficha do cliente
 function ppaDocs(k){
-  return (D.anexos||[]).filter(a=>a.cliente_id===k.cliente_id && (!a.caso_id || a.caso_id===k.id) && !a.oculto && ppaEhPpp(a));
+  const solto = ppaMao(k)===true || ppaEspecie(k);
+  return (D.anexos||[]).filter(a=>a.cliente_id===k.cliente_id && (a.caso_id ? a.caso_id===k.id : solto) && !a.oculto && ppaEhPpp(a));
 }
 // o PPP eletrônico com texto e com os campos vazios: o leitor devolve só os títulos. É vício, sem chamar a IA
 function pppEmBranco(t){
@@ -75656,7 +75670,7 @@ const pppBotaoLer = a => ppaEhPdf(a) && PPA_NOME.test(a.nome||"") && !pppEmBranc
 
 // ── o cartão do caso ──────────────────────────────────────────────────────
 function pppAnaliseCaso(k){
-  if(!ppaDocs(k).length) return "";
+  if(ppaMao(k)===false || (!ppaDocs(k).length && !ppaMao(k))) return "";
   return `<div class="ppa-slot" data-caso="${k.id}">${ppaCartao(k)}</div>`;
 }
 function ppaCartao(k){
@@ -75675,7 +75689,7 @@ function ppaCartao(k){
       ${conf ? `<button type="button" class="btn-mini" onclick="pppQuadro('${tr.id}','${k.id}')" title="Posição de cada instância por período">Quadro</button>` : ""}
       <button type="button" class="btn-mini" onclick="pppLer('${a.id}')" title="Ler de novo pela IA (a conferência recomeça)">Ler de novo</button>${conf ? ppaResumo(tr) : ""}</li>`;
   };
-  return `<section class="db pcf ppa" aria-label="Tempo especial por instância">${cab}<ul class="ppp-canais ppp-caso">${ppaDocs(k).map(li).join("")}</ul></section>`;
+  return `<section class="db pcf ppa" aria-label="Tempo especial por instância">${cab}<ul class="ppp-canais ppp-caso">${ppaDocs(k).map(li).join("") || `<li>Nenhum PPP entre os arquivos do cliente. Inclua o PDF no cartão Arquivos para a leitura.</li>`}</ul></section>`;
 }
 
 // o quadro no próprio cartão: a melhor posição e uma linha por instância; Quadro abre o detalhe
