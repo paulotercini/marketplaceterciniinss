@@ -3,7 +3,7 @@
 // cada parte com o seu banco, ao mesmo tempo: computador, celular, recepção, Lembretes, a chave desligada e os casos-limite da revisão
 if (!process.env.PARTE) {
   const { spawn } = require("child_process");
-  Promise.all(["pc", "cel", "rec", "lem", process.env.ANTES ? "ant" : "off", "rev"].map(x => new Promise(r => { let s = ""; const f = spawn(process.execPath, [__filename], { env: { ...process.env, PARTE: x } });
+  Promise.all(["pc", "cel", "rec", "lem", ...(process.env.ANTES ? ["ant", "dia"] : ["off"]), "rev"].map(x => new Promise(r => { let s = ""; const f = spawn(process.execPath, [__filename], { env: { ...process.env, PARTE: x } });
     f.stdout.on("data", d => s += d); f.stderr.on("data", d => s += d); f.on("close", c => { console.log(s.trim()); r(c); }); }))).then(cs => process.exit(cs.some(Boolean) ? 1 : 0));
   return;
 }
@@ -59,9 +59,18 @@ tarefa(nX, RECEP, iso(9), { atribuido_por: AMANDA, oque: "Assunto entre as duas"
 const c4 = cli("Cliente Teste Quatro"), k4 = caso(c4, { ronda: {} });
 
 let kT;   // F1574 · datas que existem apenas no To Do
-if (PARTE === "ant") {
+const kD = {};
+if (PARTE === "ant" || PARTE === "dia") {
   const doTodo = (nome, quem, n, o = {}) => { const k = caso(cli(nome), { todo_task_id: "t-" + nome, prazo: iso(n), todo_prazo: iso(n), ...o }); T.atribuicoes.push({ id: id("a"), caso_id: k.id, colaborador_id: quem }); return k; };
-  kT = doTodo("Cliente Do To Do", PAULO, 3); doTodo("Cliente De Colega", AMANDA, 3); doTodo("Cliente Da Lista Pessoal", PAULO, 0, { fase: "outro", origem_lista: "Lista pessoal" });
+  if (PARTE === "ant") { kT = doTodo("Cliente Do To Do", PAULO, 3); doTodo("Cliente De Colega", AMANDA, 3); doTodo("Cliente Da Lista Pessoal", PAULO, 0, { fase: "outro", origem_lista: "Lista pessoal" }); }
+  else {
+    const k = doTodo("Cliente Da Perícia", PAULO, 4); T.eventos.push({ id: id("9"), caso_id: k.id, cliente_id: k.cliente_id, tipo: "Perícia médica", data_hora: ts(4, "14:00"), status: "agendada", local: "" });
+    kD.pje = doTodo("Cliente Do PJe", PAULO, 4, { prazos_tribunal: [{ sistema: "pje", numero: "1", ato: "Intimação", fim: iso(4), situacao: "aberto" }] });
+    doTodo("Cliente Reagendado", PAULO, 9, { todo_prazo: iso(4) });
+    const kc = doTodo("Cliente Com Colega", PAULO, -2); tarefa(and(kc, -1, "Pedir o laudo"), AMANDA, iso(10), { oque: "Pedir o laudo" });
+    kD.pessoal = doTodo("Cliente Pessoal", PAULO, 4, { fase: "outro", origem_lista: "Lista pessoal", exigencia_em: iso(-20), exigencia_prazo: iso(-3), exigencia_descricao: "Juntar a carteira", prazos_tribunal: [{ sistema: "pje", numero: "1", ato: "Intimação", fim: iso(2), situacao: "aberto" }] });
+    const kp = caso(cli("Cliente Do Pacote"), {}); T.atribuicoes.push({ id: id("a"), caso_id: kp.id, colaborador_id: PAULO }); tarefa(and(kp, -1, "Perícia agendada"), PAULO, iso(1), { titulo: "Orientar o cliente para a perícia" });
+  }
 }
 const ok = [], conf = (nome, v, x) => { ok.push(!!v); console.log((v ? "PASSOU  " : "FALHOU  ") + nome + (v || !x ? "" : ` [${x}]`)); };
 const FOTOS = process.env.FOTOS;
@@ -224,6 +233,24 @@ const FOTOS = process.env.FOTOS;
     conf("a ajuda é a nova e diz que o To Do segue", await p.evaluate(() => /Respostas novas/.test(ajudaDe("minhas")[1]) && /Microsoft To Do está em uso/.test(ajudaDe("caso:escrever")[1])));
     const v = d => p.evaluate(d => { D.config.set("telas_novas_de", d); return [ltRotMinhas(), PZ_SO_TODO, nasTelas("Adiar", "Concluir")].join("|"); }, d);
     conf("a véspera ainda é a tela antiga", await v(iso(1)) === "👤 Atribuídas a mim|true|Concluir"); conf("no dia marcado, a nova", await v(iso(0)) === "👤 Atribuído a mim|false|Adiar"); conf("chave inválida espera o fim do To Do", await v("logo") === "👤 Atribuídas a mim|true|Concluir");
+  }
+  // F1574 · no mesmo caso, a data do To Do com outras datas: uma linha só, e o que é da tela antiga não se perde
+  if (PARTE === "dia") {
+    const p = await abrir(PC); await p.waitForFunction(() => (_rsp || []).length > 0); await ir(p, "minhas");
+    const linhas = nome => p.locator("#conteudo-meio .pl-grupo .cartao, #conteudo-meio .pl-grupo li").filter({ hasText: nome }).evaluateAll(es => es.filter(e => !es.some(o => o !== e && o.contains(e))).map(e => e.innerText.replace(/\s+/g, " ")));
+    const um = async (nome, d, rx) => { const l = await linhas(nome); conf(`${nome}: uma linha em Atribuído a mim`, l.length === 1 && l[0].startsWith(d) && (!rx || rx.test(l[0])), l); };
+    await um("Cliente Da Perícia", iso(4).slice(8), /Retorno ao caso/); await um("Cliente Do PJe", iso(4).slice(8), /Retorno ao caso/); await um("Cliente Reagendado", iso(9).slice(8)); await um("Cliente Com Colega", iso(-2).slice(8)); await um("Cliente Do Pacote", iso(1).slice(8), /Orientar o cliente/);
+    const sem = await p.evaluate(() => { _ltAb.sem = true; renderAtribuido(); return document.querySelector('details[data-lt="sem"]').innerText; });
+    conf("nenhum deles consta como sem tarefa", !/Da Perícia|Do PJe|Reagendado|Com Colega|Do Pacote/.test(sem), sem);
+    const nm = +(/Atribuído a mim (\d+)/.exec(await tx(p.locator('.lista-item[data-v="minhas"]').first())) || [])[1], nt = (await grupos(p)).filter(g => !/^Respostas/.test(g)).reduce((n, g) => n + +g.split(" ").pop(), 0);
+    conf("o menu conta o que a tela traz", nm === nt && nm > 5, [nm, nt]);
+    const ag = await p.evaluate(id => itensAgendaTodos().filter(i => i.k && i.k.id === id).map(i => [i.data, i.selo].join(" ")), kD.pessoal.id);
+    conf("da lista pessoal, apenas a data do To Do", ag.length === 1 && ag[0].startsWith(iso(4)), ag);
+    conf("a data do To Do no dia do PJe se reagenda", await p.evaluate(id => itensAgendaTodos().filter(i => i.k && i.k.id === id).every(i => i.selo === rotTodo() && reagendavel(i)), kD.pje.id));
+    await p.evaluate(async ([cid, kid]) => { await abrirFicha(cid); _pzCli = prazosDoCliente(cid).lista; abrirPainelPrazo(_pzCli.findIndex(x => x.casoId === kid), "cli"); }, [kD.pje.cliente_id, kD.pje.id]);
+    conf("ficha: uma data no dia do PJe", await p.evaluate(d => _pzCli.filter(x => x.data === d).length, iso(4)) === 1);
+    await p.locator(".pp-pri", { hasText: "Responder" }).first().click(); await p.fill("#pp-com", "Feito"); await p.locator("#lb-conc").click(); await p.waitForTimeout(700);
+    conf("concluir grava o que a ponte leva ao To Do", !kD.pje.prazo && ((kD.pje.ronda || {}).despacho || {}).concluido === true, [kD.pje.prazo, kD.pje.ronda]);
   }
   if (PARTE === "off") {
     const p = await abrir(PC); await p.waitForTimeout(600); const mn = p.locator('.lista-item[data-v="minhas"]').first();

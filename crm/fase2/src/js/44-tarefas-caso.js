@@ -55,7 +55,7 @@ async function tqCarregar(k){
 
 // F1230 · a data do Microsoft To Do é a da tarefa aberta do caso: com tarefa aberta nessa data, ou com tarefa de anotação de hoje em
 // diante (a ponte leva o To Do à mais próxima, F1222), a linha do To Do não se repete nem mostra a data da tarefa que já recebeu baixa
-const tqCobreTodo = (ts, data) => ts.some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===data || (emTransicaoTodo() && !t.titulo && t.lembrar_em>=hoje())));
+const tqCobreTodo = (ts, data) => ts.some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===data || (!telasNovas() && !t.titulo && t.lembrar_em>=hoje())));
 // o item que o painel e o Reagendar usam: a tarefa do CRM, o prazo fatal ou a data do caso (a linha do To Do)
 function tqItem(k, r){
   const base = {k, cli:D.cliPorId.get(k.cliente_id), data:r.lembrar_em, quem:[]};

@@ -9194,9 +9194,10 @@ function telasNovasDe(){
 const telasNovas = () => hoje() >= telasNovasDe();
 const nasTelas = (novo, antigo) => telasNovas() ? novo : antigo;   // o texto muda com as telas novas; noModelo, com o fim do To Do
 const noModelo = (novo, antigo) => emTransicaoTodo() ? antigo : novo;   // F1558 · o texto muda com o modelo de várias tarefas
-// as linhas espelhadas do To Do (com titulo ou todo_task_id) ficam fora das listas enquanto ele vale: a data dele está no caso
-const tfsDaLista = ts => emTransicaoTodo() ? ts.filter(t=>!t.titulo && !t.todo_task_id) : ts;
-const rotTodo = () => noModelo("Retorno ao caso", "Prazo do Microsoft To Do");   // F1560 · a data do caso (casos.prazo): depois da chave, é o dia de voltar a ele, dado no CRM
+// as linhas espelhadas do To Do (todo_task_id) ficam fora das listas enquanto ele vale: a data dele está no caso. Nas telas novas (F1574),
+// a tarefa com título que o próprio CRM cria (o pacote da perícia, F1310) aparece
+const tfsDaLista = ts => emTransicaoTodo() ? ts.filter(t=>!t.todo_task_id && (telasNovas() || !t.titulo)) : ts;
+const rotTodo = () => nasTelas("Retorno ao caso", "Prazo do Microsoft To Do");   // F1560 · a data do caso (casos.prazo). F1574 · nas telas novas o nome vale para a data do To Do e para a do CRM, e não muda em 11/01
 // F1320 · a faixa "repita a troca no To Do" acompanha a chave (também quando o administrador a muda na sessão)
 // achado 3 da revisão de 25.12.2026 · a faixa aparece só por 15 s depois de uma troca de atribuição gravada (não fica fixa em toda tela)
 let atribTrocouEm = 0, atribFaixaTimer;
@@ -19126,18 +19127,19 @@ function itensAgendaTodos(){
     // F236 · o "Concluir em" do To Do no dia de um prazo que o CRM já conhece (recorrer até, exigência, prazo do tribunal
     // ainda não respondido) é ESSE prazo: um item só, o do prazo conhecido, com o selo de prazo fatal, como no quadro
     // do caso ("também no To Do"); antes o recurso especial da Luzia aparecia duas vezes no dia 27
-    const rec = recorrerAte(k);
-    const igual = !k.prazo ? "" : rec===k.prazo ? "rec" : exigAberta(k) && k.exigencia_prazo===k.prazo ? "exig"
-      : (PZ_SO_TODO ? [] : k.prazos_tribunal||[]).some(p=>p.fim===k.prazo && dataDoPrazo(p) && !respostaAoPrazo(k, p)) ? "trib" : "";
+    const rec = recorrerAte(k), pessoal = telasNovas() && foraDoFluxo(k);   // F1574 · da lista pessoal entra apenas a data do To Do
+    const igual = !k.prazo || pessoal ? "" : rec===k.prazo ? "rec" : exigAberta(k) && k.exigencia_prazo===k.prazo ? "exig"
+      : (PZ_SO_TODO || prazoDoTodo(k) ? [] : k.prazos_tribunal||[]).some(p=>p.fim===k.prazo && dataDoPrazo(p) && !respostaAoPrazo(k, p)) ? "trib" : "";
     const volta = k.prazo && ((k.ronda||{}).despacho||{}).prazo===k.prazo;   // F291 · a volta à fila não é prazo fatal
     // o prazo fatal anotado com tarefa já entra pela tarefa (acima): o casos.prazo do mesmo dia não repete o item a quem a tem
     const comTf = k.prazo && !volta ? (D.tarefasPorCaso.get(k.id)||[]).filter(t=>t.natureza==="fatal" && !t.concluida_em && t.lembrar_em===k.prazo).map(t=>t.colaborador_id) : [];
     const donosPz = comTf.length ? (donos||[]).filter(d=>!comTf.includes(d)) : donos;
     // F1331 · com tarefa aberta do caso nessa data, ou de hoje em diante, a data do To Do é a dela: uma linha só (tqCobreTodo, como na F1230)
-    const cobre = (volta || prazoEhRetorno(k)) && (D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===k.prazo || (emTransicaoTodo() && !t.titulo && t.lembrar_em>=hj)));   // a regra da tqCobreTodo (44), escrita aqui: a const de lá ainda não existe na primeira carga
-    if(k.prazo && !igual && !cobre && (!comTf.length || donosPz.length)) por(volta ? {data:k.prazo, k, cli, selo:"Volta à fila", resumo:k.lembrar_motivo||tituloCaso(k)}
-      : prazoEhRetorno(k) ? {data:k.prazo, k, cli, selo:rotTodo(), resumo:k.lembrar_motivo||ultPz.get(k.id)||tituloCaso(k), todoSemMotivo:!k.lembrar_motivo}
-      : {data:k.prazo, k, cli, fatal:true, resumo:motivoDoPrazo(k)||tituloCaso(k), motivo:motivoDoPrazo(k)}, donosPz);
+    const cobre = (volta || prazoEhRetorno(k)) && (D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===k.prazo || (!telasNovas() && !t.titulo && t.lembrar_em>=hj)));   // a regra da tqCobreTodo (44), escrita aqui: a const de lá ainda não existe na primeira carga
+    if(k.prazo && !igual && !cobre && (!comTf.length || donosPz.length)) por(volta ? {doCaso:true, data:k.prazo, k, cli, selo:"Volta à fila", resumo:k.lembrar_motivo||tituloCaso(k)}
+      : prazoEhRetorno(k) ? {doCaso:true, data:k.prazo, k, cli, selo:rotTodo(), resumo:k.lembrar_motivo||ultPz.get(k.id)||tituloCaso(k), todoSemMotivo:!k.lembrar_motivo}
+      : {doCaso:true, data:k.prazo, k, cli, fatal:true, resumo:motivoDoPrazo(k)||tituloCaso(k), motivo:motivoDoPrazo(k)}, donosPz);
+    if(pessoal) continue;
     // a data de início do Planner: o prazo fatal entra na agenda também no dia de começar
     if(k.prazo && k.prazo_inicio && k.prazo_inicio<k.prazo) por({data:k.prazo_inicio<hj ? hj : k.prazo_inicio, k, cli, selo:"Começar",
       resumo:`começar: prazo fatal em ${fmt(k.prazo)} (${k.lembrar_motivo||tituloCaso(k)})`}, donos);
@@ -19167,10 +19169,10 @@ function itensAgendaTodos(){
     // F832 · a RPV registrada e ainda não paga: o tribunal paga em até 60 dias da entrega da requisição (Lei 10.259/2001, art. 17)
     for(const r of reqsDoCaso(k)){ const pz = !r.pago_em && prazoRpv(r);
       if(pz) por({data:pz, k, cli, selo:"RPV", resumo:`${pz<hj ? "cobrar o pagamento" : "conferir o pagamento"} da RPV de ${moedaTxt(r.valor)}: 60 dias da ${r.entrega ? "entrega da requisição" : "expedição"} (Lei 10.259/2001, art. 17)`}, donos); }
-    if(rec) por({data:rec, k, cli, prazo:true, avisa:true, fatal: igual==="rec" || iguais.has("rec"), selo:"Prazo do recurso",
+    if(rec) por({doCaso:igual==="rec", data:rec, k, cli, prazo:true, avisa:true, fatal: igual==="rec" || iguais.has("rec"), selo:"Prazo do recurso",
       resumo:`recorrer da decisão de ${fmt(k.decisao_em)} (recurso ${k.fase==="conselho"?"especial":"ordinário"})`}, donos);
     // F236 · a descrição da exigência cortada na palavra, com reticências (cortava no meio: "Tecelagem Fictícia São Jos")
-    if(exigAberta(k)) por({data:k.exigencia_prazo, k, cli, prazo:true, avisa:true, fatal: igual==="exig" || iguais.has("exig"), selo:k.fase==="conselho"?"Diligência":"Exigência",
+    if(exigAberta(k)) por({doCaso:igual==="exig", data:k.exigencia_prazo, k, cli, prazo:true, avisa:true, fatal: igual==="exig" || iguais.has("exig"), selo:k.fase==="conselho"?"Diligência":"Exigência",
       resumo:`cumprir a ${k.fase==="conselho"?"diligência do CRPS":"exigência do INSS"}${k.exigencia_descricao?`: ${cortaFrase(String(k.exigencia_descricao).replace(/\s*·\s*prazo estimado:[\s\S]*$/i,"").replace(/\s+/g," ").trim(), 70)}`:""}`}, donos);
     // P1 · o mandado de segurança contra o indeferimento: avisa a 5, 2 e 1 dia útil
     const msd = msAte(k);
@@ -48862,7 +48864,7 @@ function linhasDeDatas(cliId){
     const fe=faseEfetiva(x), tit=esc(tituloCaso(x));
     const rec=recorrerAte(x);
     // F236 · o prazo do tribunal já respondido (a peça protocolada anotada depois da ciência) vira registro (resp)
-    const tribs=(PZ_SO_TODO ? [] : x.prazos_tribunal||[]).map(   // F857 · na transição, sem os avisos do PJe
+    const tribs=(PZ_SO_TODO ? [] : x.prazos_tribunal||[]).filter(p=>!(p.fim && p.fim===x.prazo && prazoDoTodo(x))).map(   // F857 · na transição, sem os avisos do PJe; F1574 · no dia do To Do, a linha é a dele
       p=>({p, dt:dataDoPrazo(p), fav:atoFavoravelDoPrazo(x, p)})).filter(t=>t.dt)
       .map(t=>({...t, resp: !t.fav && respostaAoPrazo(x, t.p)}));
     // o "Concluir em" do To Do com a data de um prazo que o CRM já conhece é ESSE prazo: uma linha só
@@ -70702,7 +70704,7 @@ async function tqCarregar(k){
 
 // F1230 · a data do Microsoft To Do é a da tarefa aberta do caso: com tarefa aberta nessa data, ou com tarefa de anotação de hoje em
 // diante (a ponte leva o To Do à mais próxima, F1222), a linha do To Do não se repete nem mostra a data da tarefa que já recebeu baixa
-const tqCobreTodo = (ts, data) => ts.some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===data || (emTransicaoTodo() && !t.titulo && t.lembrar_em>=hoje())));
+const tqCobreTodo = (ts, data) => ts.some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===data || (!telasNovas() && !t.titulo && t.lembrar_em>=hoje())));
 // o item que o painel e o Reagendar usam: a tarefa do CRM, o prazo fatal ou a data do caso (a linha do To Do)
 function tqItem(k, r){
   const base = {k, cli:D.cliPorId.get(k.cliente_id), data:r.lembrar_em, quem:[]};
@@ -72481,7 +72483,7 @@ async function liberarTravaHoje(){
 function cfgTransicaoTodo(){
   const ate = transicaoTodoAte(), lib = travaLiberadaHoje();
   return `<h3 class="secao">Transição do Microsoft To Do</h3>
-    <p class="meio-sub">Até o último dia da transição, o To Do é a fonte das datas, do Meu Dia, do Planejado e das
+    <p class="meio-sub">Até o último dia da transição, o To Do é a fonte das datas${telasNovas() ? "" : ", do Meu Dia, do Planejado"} e das
       atribuições. No dia seguinte, o CRM passa a valer sozinho e as datas do To Do voltam a ser editáveis aqui.</p>
     <div class="cfg-cx">
       <div class="cfg-linha"><label class="cfg-ck">Último dia da transição
@@ -75382,8 +75384,9 @@ function ltProcurar(){
 // ── Atribuído a mim ──────────────────────────────────────────────────────
 function ltRotMinhas(){ return telasNovas() ? "👤 Atribuído a mim" : "👤 Atribuídas a mim"; }
 function ltMinhas(){ const out = []; for(const k of ativos()) for(const t of (D.tarefasPorCaso.get(k.id)||[])) if(t.colaborador_id===eu.id && !t.concluida_em) out.push({k, t}); return out; }
-// F1574 · com o To Do ainda em uso, a data que existe apenas nele também é tarefa minha (em 11/01 a virada a converte)
-function ltDoTodo(){ return emTransicaoTodo() ? itensAgenda(eu.id).filter(i=>i.k && !i.tc && i.data===i.k.prazo && prazoDoTodo(i.k) && (i.donos||[]).includes(eu.id)) : []; }
+// F1574 · com o To Do ainda em uso, a data do caso sem tarefa no CRM também é tarefa minha (em 11/01 a virada a converte). doCaso marca, em
+// itensAgendaTodos, a única linha dessa data: a perícia, o aviso e a prorrogação do mesmo dia não contam
+function ltDoTodo(){ return emTransicaoTodo() ? itensAgenda(eu.id).filter(i=>i.doCaso && (i.donos||[]).includes(eu.id)) : []; }
 function ltNumMenu(){ const n = ltMinhas().length + ltDoTodo().length, r = rspLinhas().length;
   return (n ? `<span class="cont" title="${n} ${n===1 ? "tarefa aberta" : "tarefas abertas"}">${n}</span>` : "") + (r ? `<span class="rsp-n" title="${r} ${r===1 ? "resposta nova" : "respostas novas"}">${r}</span>` : ""); }
 const ltItem = (k, t) => ({data:t.lembrar_em||"", k, cli:D.cliPorId.get(k.cliente_id), tc:t, andId:t.andamento_id, fatal:t.natureza==="fatal", quem:[D.colPorId.get(t.colaborador_id)].filter(Boolean)});

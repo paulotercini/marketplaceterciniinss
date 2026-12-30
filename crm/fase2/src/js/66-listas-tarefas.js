@@ -83,8 +83,9 @@ function ltProcurar(){
 // ── Atribuído a mim ──────────────────────────────────────────────────────
 function ltRotMinhas(){ return telasNovas() ? "👤 Atribuído a mim" : "👤 Atribuídas a mim"; }
 function ltMinhas(){ const out = []; for(const k of ativos()) for(const t of (D.tarefasPorCaso.get(k.id)||[])) if(t.colaborador_id===eu.id && !t.concluida_em) out.push({k, t}); return out; }
-// F1574 · com o To Do ainda em uso, a data que existe apenas nele também é tarefa minha (em 11/01 a virada a converte)
-function ltDoTodo(){ return emTransicaoTodo() ? itensAgenda(eu.id).filter(i=>i.k && !i.tc && i.data===i.k.prazo && prazoDoTodo(i.k) && (i.donos||[]).includes(eu.id)) : []; }
+// F1574 · com o To Do ainda em uso, a data do caso sem tarefa no CRM também é tarefa minha (em 11/01 a virada a converte). doCaso marca, em
+// itensAgendaTodos, a única linha dessa data: a perícia, o aviso e a prorrogação do mesmo dia não contam
+function ltDoTodo(){ return emTransicaoTodo() ? itensAgenda(eu.id).filter(i=>i.doCaso && (i.donos||[]).includes(eu.id)) : []; }
 function ltNumMenu(){ const n = ltMinhas().length + ltDoTodo().length, r = rspLinhas().length;
   return (n ? `<span class="cont" title="${n} ${n===1 ? "tarefa aberta" : "tarefas abertas"}">${n}</span>` : "") + (r ? `<span class="rsp-n" title="${r} ${r===1 ? "resposta nova" : "respostas novas"}">${r}</span>` : ""); }
 const ltItem = (k, t) => ({data:t.lembrar_em||"", k, cli:D.cliPorId.get(k.cliente_id), tc:t, andId:t.andamento_id, fatal:t.natureza==="fatal", quem:[D.colPorId.get(t.colaborador_id)].filter(Boolean)});

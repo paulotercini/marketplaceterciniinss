@@ -114,7 +114,7 @@ async function liberarTravaHoje(){
 function cfgTransicaoTodo(){
   const ate = transicaoTodoAte(), lib = travaLiberadaHoje();
   return `<h3 class="secao">Transição do Microsoft To Do</h3>
-    <p class="meio-sub">Até o último dia da transição, o To Do é a fonte das datas, do Meu Dia, do Planejado e das
+    <p class="meio-sub">Até o último dia da transição, o To Do é a fonte das datas${telasNovas() ? "" : ", do Meu Dia, do Planejado"} e das
       atribuições. No dia seguinte, o CRM passa a valer sozinho e as datas do To Do voltam a ser editáveis aqui.</p>
     <div class="cfg-cx">
       <div class="cfg-linha"><label class="cfg-ck">Último dia da transição
