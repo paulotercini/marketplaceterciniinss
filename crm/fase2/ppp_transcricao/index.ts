@@ -1,17 +1,16 @@
-// LEITURA DO PPP DIGITALIZADO · Edge Function `ppp_transcricao` (F1580, pedido do Paulo em 30.12.2026)
+// LEITURA DO PPP · Edge Function `ppp_transcricao` (F1580; F1585, sem a API, pedido do Paulo em 30.12.2026)
 //
-// A IA lê o PDF do PPP como documento (sem conversão) e devolve a transcrição campo a campo, com a página e o estado
-// de cada campo ("lido", "ilegível", "cortado", "em branco"), sem deduzir, arredondar nem converter unidade. A
-// transcrição nasce "a conferir"; a conferência campo a campo é do colaborador, no CRM, e "concluir" a encerra.
-// Somente colaborador ativo; roda apenas pelo botão Ler PPP (nunca de forma automática).
+// Quem lê o PPP é a rotina agendada do Claude, pela assinatura do escritório: esta função não chama IA. Ela entrega a fila
+// (view ppp_fila) com o endereço temporário de cada PDF e as regras, e grava a transcrição campo a campo, com a página e o
+// estado de cada campo. A transcrição nasce "a conferir"; a conferência é do colaborador, no CRM, e "concluir" a encerra.
+// Somente colaborador ativo. As ferramentas ppps_a_ler e gravar_ppp do conector mcp-crm chegam aqui.
 //
-// Pedido: POST { acao: "ler", anexo_id } → { id, paginas } · { acao: "concluir", id } → { ok } · Resposta de erro: { erro }
+// Pedido: POST { acao: "fila", limite } → { na_fila, regras, ppps } · { acao: "gravar", anexo_id, cadastro, periodos, observacao } → { id }
+//   { acao: "gravar", anexo_id, nao_lido: "motivo" } → { ok } · { acao: "concluir", id } → { ok } · Resposta de erro: { erro }
 
 const env = (k: string) => (typeof Deno !== "undefined" ? Deno.env.get(k) : undefined) || "";
 const URL_SB = env("SUPABASE_URL").replace(/\/$/, "");
 const ANON = env("SUPABASE_ANON_KEY");
-const CHAVE_IA = env("ANTHROPIC_API_KEY");
-const MODELO = env("CASO_CLAUDE_MODELO") || "claude-sonnet-5-6";   // a mesma constante do caso_claude
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json", ...cors } });
 
@@ -21,14 +20,9 @@ export const PERIODO = ["inicio", "fim", "setor", "cargo", "funcao", "cbo", "gfi
 // a conferência individual de cada período: as datas (início e fim juntos), a intensidade e a técnica
 export const INDIVIDUAIS = ["datas", "intensidade", "tecnica"];
 
-const campo = { type: "object", additionalProperties: false, required: ["valor", "pagina", "estado"], properties: {
-  valor: { type: ["string", "null"] }, pagina: { type: ["integer", "null"] },
-  estado: { type: "string", enum: ["lido", "ilegível", "cortado", "em branco"] } } };
-const obj = (ks: string[]) => ({ type: "object", additionalProperties: false, required: ks, properties: Object.fromEntries(ks.map((k) => [k, { $ref: "#/$defs/campo" }])) });
-export const ESQUEMA = { type: "object", additionalProperties: false, required: ["cadastro", "periodos", "observacao"], $defs: { campo },
-  properties: { cadastro: obj(CADASTRO), periodos: { type: "array", items: obj(PERIODO) }, observacao: { type: "string" } } };
+const ESTADOS = ["lido", "ilegível", "cortado", "em branco"];
 
-export const SISTEMA = `Você transcreve um Perfil Profissiográfico Previdenciário (PPP) para a equipe de um escritório de advocacia previdenciária.
+export const REGRAS = `Você transcreve um Perfil Profissiográfico Previdenciário (PPP) para a equipe de um escritório de advocacia previdenciária.
 Transcreva, não interprete. Regras:
 - Cada campo leva o valor exatamente como está escrito no PPP, a página em que aparece e o estado.
 - Estado "lido": o valor está inteiro e legível. "ilegível": há texto, mas não se lê com segurança. "cortado": a digitalização cortou o campo (margem, dobra, página). "em branco": o campo existe e está vazio. Campo ilegível, cortado ou em branco leva valor null.
@@ -37,31 +31,24 @@ Transcreva, não interprete. Regras:
 - intensidade: o número com a unidade escrita. tecnica: a técnica de medição escrita (dosimetria, NHO-01, NR-15). norma: a norma citada. epc_eficaz e epi_eficaz: "S" ou "N" como marcados. ca: os números de CA dos EPI, separados por vírgula.
 - O PDF pode reunir fotos do mesmo PPP, com página fora de ordem, repetida ou partida em duas fotos. O período que aparece em mais de uma foto é transcrito uma única vez.
 - Datas no formato dd/mm/aaaa, como estão. Sem período de exposição preenchido, devolva a lista vazia.
+- cadastro tem os campos ${CADASTRO.join(", ")}. Cada período tem os campos ${PERIODO.join(", ")}. Todo campo é { valor, pagina, estado }, e nenhum pode faltar.
 - observacao: uma ou duas frases sobre o que impediu a leitura, como página cortada ou digitalização ruim; vazia se nada impediu.`;
 
 type Campo = { valor: string | null; pagina: number | null; estado: string };
 type Dados = { cadastro: Record<string, Campo>; periodos: Record<string, Campo>[]; observacao?: string };
 type Conf = Record<string, { ok?: boolean; ia?: string | null; valor?: string | null; por?: string; em?: string }>;
 
-export function corpo(b64: string) {
-  return {
-    model: MODELO, max_tokens: 32000, fallbacks: "default", output_config: { effort: "medium", format: { type: "json_schema", schema: ESQUEMA } },
-    system: SISTEMA,
-    messages: [{ role: "user", content: [
-      { type: "document", source: { type: "base64", media_type: "application/pdf", data: b64 } },
-      { type: "text", text: "Transcreva este PPP conforme as regras." }] }],
-  };
-}
-
-// a resposta da IA: o JSON do último bloco de texto, depois de conferir o motivo da parada
-export function leitura(d: { stop_reason?: string; content?: { type: string; text?: string }[] }): Dados {
-  if (d.stop_reason === "refusal") throw new Error("a IA recusou a leitura deste documento");
-  if (d.stop_reason === "max_tokens") throw new Error("o PPP é longo demais para uma leitura; divida o PDF");
-  if (d.stop_reason === "schema_enforcement_failed") throw new Error("a IA não devolveu a transcrição no formato; tente de novo");
-  const t = (d.content || []).filter((c) => c.type === "text").pop()?.text || "";
-  const o = JSON.parse(t);
-  if (!o || !o.cadastro || !Array.isArray(o.periodos)) throw new Error("transcrição incompleta; tente de novo");
-  return o;
+// a transcrição que chega de fora: todos os campos, com o estado válido; o que não foi lido não leva valor
+export function validar(o: { cadastro?: unknown; periodos?: unknown; observacao?: unknown }): Dados {
+  const grupo = (g: unknown, ks: string[], onde: string) => Object.fromEntries(ks.map((k) => {
+    const c = (g as Record<string, Campo> | null)?.[k];
+    if (!c || typeof c !== "object" || !ESTADOS.includes(c.estado)) throw new Error(`${onde}.${k}: falta o campo ou o estado (${ESTADOS.join(", ")})`);
+    const v = c.valor == null ? "" : String(c.valor).trim();
+    if (c.estado === "lido" && !v) throw new Error(`${onde}.${k}: estado "lido" sem valor`);
+    return [k, { valor: c.estado === "lido" ? v.slice(0, 4000) : null, pagina: Number.isInteger(c.pagina) ? c.pagina : null, estado: c.estado }];
+  }));
+  if (!Array.isArray(o.periodos)) throw new Error("periodos: falta a lista");
+  return { cadastro: grupo(o.cadastro, CADASTRO, "cadastro"), periodos: o.periodos.map((p, i) => grupo(p, PERIODO, `periodos.${i}`)), observacao: String(o.observacao || "").slice(0, 1000) };
 }
 
 // o valor que vale: o corrigido na conferência, ou o da IA
@@ -87,24 +74,6 @@ export function montar(d: Dados, conf: Conf = {}, conferido = false) {
   });
   ls.push("16 - RESPONSÁVEL PELOS REGISTROS AMBIENTAIS:", ...(resp.length ? resp : ["(em branco)"]));
   return ls.join("\n");
-}
-
-// a leitura passa do limite de espera do Supabase (150 s sem resposta dá 504): a resposta começa já, um espaço a cada 10 s a
-// mantém aberta (o JSON aceita espaço antes) e o resultado ou { erro } vem no fim. waitUntil: fechar a tela não perde a leitura
-export function emEspera(tarefa: Promise<unknown>, passo = 10000) {
-  const fim = tarefa.catch((e) => ({ erro: String((e && e.message) || e).slice(0, 300) }));
-  // deno-lint-ignore no-explicit-any
-  (globalThis as any).EdgeRuntime?.waitUntil?.(fim);
-  const enc = new TextEncoder();
-  let t: ReturnType<typeof setInterval>;
-  return new Response(new ReadableStream({
-    start(c) {
-      c.enqueue(enc.encode(" "));
-      t = setInterval(() => c.enqueue(enc.encode(" ")), passo);
-      fim.then((o) => { clearInterval(t); try { c.enqueue(enc.encode(JSON.stringify(o))); c.close(); } catch { /* a tela foi fechada */ } });
-    },
-    cancel() { clearInterval(t); },
-  }), { headers: { "Content-Type": "application/json", ...cors } });
 }
 
 // o que falta confirmar um a um antes de concluir
@@ -140,26 +109,33 @@ if (typeof Deno !== "undefined") {
           conferido_em: new Date().toISOString(), texto: montar(t.dados, t.conferencia || {}, true) }) });
         return json({ ok: true });
       }
+      if (m.acao === "fila") {
+        const n = Math.min(Math.max(Number(m.limite) || 10, 1), 20);
+        const fila = (await db("ppp_fila?select=id,nome,caminho,tamanho,paginas,ppp_pedido_em&order=ppp_pedido_em.desc.nullslast,criado_em.desc")) as { id: string; nome: string; caminho: string; tamanho: number | null; paginas: number | null }[];
+        const ppps = await Promise.all(fila.slice(0, n).map(async (a) => {
+          // o PDF sai do Storage com o acesso de quem pediu, por um endereço que vence em 1 hora
+          const r = await fetch(`${URL_SB}/storage/v1/object/sign/anexos/${a.caminho.split("/").map(encodeURIComponent).join("/")}`, { method: "POST",
+            headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ expiresIn: 3600 }) });
+          const u = r.ok ? (await r.json()).signedURL : null;
+          return { anexo_id: a.id, nome: a.nome, paginas: a.paginas, tamanho: a.tamanho, url: u ? `${URL_SB}/storage/v1${u}` : null, erro: u ? undefined : `arquivo indisponível (${r.status})` };
+        }));
+        return json({ na_fila: fila.length, regras: REGRAS, ppps });
+      }
+      if (m.acao !== "gravar") return json({ erro: "ação desconhecida" }, 400);
       if (!uuid.test(String(m.anexo_id))) return json({ erro: "documento inválido" }, 400);
-      if (!CHAVE_IA) return json({ erro: "falta o segredo ANTHROPIC_API_KEY na função" }, 500);
-      const [a] = (await db(`anexos?select=id,caso_id,cliente_id,caminho,tipo,paginas&id=eq.${m.anexo_id}`)) as { id: string; caso_id: string | null; cliente_id: string | null; caminho: string; tipo: string; paginas: number | null }[];
-      if (!a) return json({ erro: "documento não encontrado" }, 404);
-      return emEspera((async () => {
-        const f = await fetch(`${URL_SB}/storage/v1/object/anexos/${a.caminho.split("/").map(encodeURIComponent).join("/")}`, { headers: auth });
-        if (!f.ok) throw new Error(`não abri o PDF (${f.status})`);
-        const bytes = new Uint8Array(await f.arrayBuffer());
-        if (bytes.length > 22 * 1024 * 1024) throw new Error("PDF acima de 22 MB; divida o arquivo");   // a API aceita 32 MB já em base64
-        let b64 = ""; for (let i = 0; i < bytes.length; i += 0x8000) b64 += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-        const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST",
-          headers: { "x-api-key": CHAVE_IA, "anthropic-version": "2023-06-01", "anthropic-beta": "server-side-fallback-2026-07-01", "content-type": "application/json" },
-          body: JSON.stringify(corpo(btoa(b64))) });
-        if (!r.ok) throw new Error(`IA: ${r.status} ${(await r.text()).slice(0, 300)}`);
-        const dados = leitura(await r.json());
-        const [t] = (await db("ppp_transcricoes?on_conflict=anexo_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" },
-          body: JSON.stringify({ anexo_id: a.id, caso_id: a.caso_id, cliente_id: a.cliente_id, dados, texto: montar(dados), paginas: a.paginas,
-            estado: "a conferir", conferencia: {}, conferido_por: null, conferido_em: null, analise: null, criado_por: eu[0].id, criado_em: new Date().toISOString() }) })) as { id: string }[];
-        return { id: t.id, paginas: a.paginas };
-      })());
+      // fora da fila não grava: o PPP já lido e conferido não se perde sem que alguém peça outra leitura no CRM
+      const [a] = (await db(`ppp_fila?select=id,caso_id,cliente_id,paginas&id=eq.${m.anexo_id}`)) as { id: string; caso_id: string | null; cliente_id: string | null; paginas: number | null }[];
+      if (!a) return json({ erro: "este documento não está na fila de leitura (já lido ou não encontrado)" }, 409);
+      if (m.nao_lido) {
+        await db(`anexos?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ ppp_nao_lido: String(m.nao_lido).slice(0, 200), ppp_pedido_em: null }) });
+        return json({ ok: true });
+      }
+      let dados: Dados;
+      try { dados = validar(m); } catch (e) { return json({ erro: (e as Error).message }, 400); }
+      const [t] = (await db("ppp_transcricoes?on_conflict=anexo_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+        body: JSON.stringify({ anexo_id: a.id, caso_id: a.caso_id, cliente_id: a.cliente_id, dados, texto: montar(dados), paginas: a.paginas,
+          estado: "a conferir", conferencia: {}, conferido_por: null, conferido_em: null, analise: null, criado_por: eu[0].id, criado_em: new Date().toISOString() }) })) as { id: string }[];
+      return json({ id: t.id });
     } catch (e) { return json({ erro: String(e).slice(0, 300) }, 500); }
   });
 }

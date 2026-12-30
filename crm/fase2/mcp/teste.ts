@@ -19,7 +19,7 @@ const T: Record<string, any[]> = {
     crps: [{ nup: "44000.000001/2026-01", eventos: [{ data: "2026-08-20", arquivos: [{ nome: "Acórdão 1ª JR", storage: "crps/ficticio/acordao.pdf", decide: true, resumo: { linhas: ["Recurso provido."], origem: "regras" } }] }] }] },
     { id: "b0000000-0000-0000-0000-000000000002", cliente_id: "c0000000-0000-0000-0000-000000000002", titulo: "BPC ao idoso", especie: "B88", fase: "inss", prazo: hj, todo_prazo: "2026-01-02", resultado: null, protocolos: [] }],
   anexos: [{ id: "e0000000-0000-0000-0000-000000000001", caso_id: CASO, cliente_id: CLI, nome: "rg.png", caminho: "fichas/rg.png", tipo: "image/png", tamanho: 4, criado_em: "2026-09-01T12:00:00Z" },
-    // F1580 · PPP digitalizado (sem texto) lido pelo botão Ler PPP
+    // F1580 · PPP digitalizado (sem texto) lido pela rotina do Claude
     { id: "e0000000-0000-0000-0000-000000000002", caso_id: CASO, cliente_id: CLI, nome: "PPP Empresa Teste.pdf", caminho: "fichas/ppp.pdf", tipo: "application/pdf", tamanho: 300, criado_em: "2026-09-02T12:00:00Z" },
     { id: "e0000000-0000-0000-0000-000000000003", caso_id: CASO, cliente_id: CLI, nome: "Laudo digitalizado.pdf", caminho: "fichas/laudo.pdf", tipo: "application/pdf", tamanho: 300, criado_em: "2026-09-03T12:00:00Z" }],
   andamentos: [{ id: "a1", caso_id: CASO, autor_id: EU, origem: "app", excluir: false, criado_em: new Date().toISOString(), texto: "Pedir as notas de produtor de 2019." },
@@ -62,6 +62,11 @@ const fake = Deno.serve({ port: 0, onListen() {} }, async (req) => {
     if (c === "fichas/ppp.pdf" || c === "fichas/laudo.pdf") return new Response(PDF_SEM_TEXTO, { headers: { "content-type": "application/pdf" } });
     if (c === "fichas/rg.png") return new Response(new Uint8Array([137, 80, 78, 71]), { headers: { "content-type": "image/png" } });
     return new Response("no", { status: 404 });
+  }
+  if (u.pathname === "/functions/v1/ppp_transcricao") {   // F1585 · a função de verdade tem prova própria (funcoes/ppp_transcricao.test.mjs)
+    const b = await req.json(); (globalThis as any).pppPedido = { ...b, token: req.headers.get("authorization") };
+    return b.acao === "fila" ? Response.json({ na_fila: 1, regras: "Transcreva", ppps: [{ anexo_id: "e0000000-0000-0000-0000-000000000002", url: "https://exemplo.test/ppp.pdf" }] })
+      : b.anexo_id.endsWith("3") ? Response.json({ erro: "este documento não está na fila" }, { status: 409 }) : Response.json({ id: "x" });
   }
   if (req.method === "PATCH") {
     const t = u.pathname.replace("/rest/v1/", ""), b = await req.json(), id = (u.searchParams.get("id") || "").replace("eq.", "");
@@ -136,8 +141,8 @@ const ini = await rpc("initialize", { protocolVersion: "2025-06-18", capabilitie
 conf("initialize responde com o nome do servidor", ini.corpo?.result?.serverInfo?.name === "crm-tercini");
 const tl = await rpc("tools/list", {}, "tok-bom", 2);
 const nomes = (tl.corpo?.result?.tools || []).map((t: any) => t.name).sort();
-conf(`as trinta ferramentas (${nomes.join(",")})`, JSON.stringify(nomes) === JSON.stringify(["agenda", "analises_caso", "anotacoes_caso", "atualizar_caso", "buscar_clientes", "casos_com_decisao_sem_resultado", "casos_para_completar", "completar_cadastro", "concluir_tarefa", "conversas_whatsapp", "criar_tarefa", "descartar_rascunho_whatsapp", "documentos_caso", "documentos_drive", "encerrar_caso", "equipe", "ficha_cliente", "ler_conversa_whatsapp", "ler_documento", "novidades", "processo_inteiro", "rascunhar_whatsapp", "reagendar_tarefa", "registrar_analise", "registrar_anotacao", "retorno_whatsapp", "tarefas_caso", "tarefas_do_dia", "transferir_whatsapp", "whatsapp_para_anotacao"]));
-const ESCREVE = ["atualizar_caso", "completar_cadastro", "concluir_tarefa", "criar_tarefa", "descartar_rascunho_whatsapp", "encerrar_caso", "rascunhar_whatsapp", "reagendar_tarefa", "registrar_analise", "registrar_anotacao", "retorno_whatsapp", "transferir_whatsapp", "whatsapp_para_anotacao"];
+conf(`as trinta e duas ferramentas (${nomes.join(",")})`, JSON.stringify(nomes) === JSON.stringify(["agenda", "analises_caso", "anotacoes_caso", "atualizar_caso", "buscar_clientes", "casos_com_decisao_sem_resultado", "casos_para_completar", "completar_cadastro", "concluir_tarefa", "conversas_whatsapp", "criar_tarefa", "descartar_rascunho_whatsapp", "documentos_caso", "documentos_drive", "encerrar_caso", "equipe", "ficha_cliente", "gravar_ppp", "ler_conversa_whatsapp", "ler_documento", "novidades", "ppps_a_ler", "processo_inteiro", "rascunhar_whatsapp", "reagendar_tarefa", "registrar_analise", "registrar_anotacao", "retorno_whatsapp", "tarefas_caso", "tarefas_do_dia", "transferir_whatsapp", "whatsapp_para_anotacao"]));
+const ESCREVE = ["atualizar_caso", "completar_cadastro", "concluir_tarefa", "criar_tarefa", "descartar_rascunho_whatsapp", "encerrar_caso", "gravar_ppp", "rascunhar_whatsapp", "reagendar_tarefa", "registrar_analise", "registrar_anotacao", "retorno_whatsapp", "transferir_whatsapp", "whatsapp_para_anotacao"];
 conf("leitura marcada só leitura e escrita marcada não destrutiva", (tl.corpo?.result?.tools || []).every((t: any) =>
   ESCREVE.includes(t.name) ? t.annotations?.readOnlyHint === false && t.annotations?.destructiveHint === false : t.annotations?.readOnlyHint));
 
@@ -328,7 +333,15 @@ conf("imagem volta como imagem", li.corpo?.result?.content?.[0]?.type === "image
 const lt = await call("ler_documento", { caso_id: CASO, documento: "anexo:e0000000-0000-0000-0000-000000000002" });
 conf("PPP digitalizado volta pela transcrição, com o aviso de conferência", lt.includes("[transcrito pela IA, a conferir]") && lt.includes("85,40 decibel"));
 const ls = await call("ler_documento", { caso_id: CASO, documento: "anexo:e0000000-0000-0000-0000-000000000003" });
-conf("digitalizado sem transcrição segue recusado e indica o botão Ler PPP", ls.includes("digitalizado, sem texto") && ls.includes("Ler PPP"));
+conf("digitalizado sem transcrição segue recusado e indica a leitura automática", ls.includes("digitalizado, sem texto") && ls.includes("leitura automática"));
+// F1585 · leitura automática do PPP, com o token de quem pediu
+const fp = await call("ppps_a_ler", { limite: 5 });
+conf("ppps_a_ler traz a fila, o endereço do PDF e as regras", fp.includes("na_fila") && fp.includes("exemplo.test/ppp.pdf") && fp.includes("Transcreva")
+  && (globalThis as any).pppPedido.limite === 5 && (globalThis as any).pppPedido.token === "Bearer tok-bom");
+const cp = { valor: "85,40 dB(A)", pagina: 1, estado: "lido" };
+conf("gravar_ppp grava a leitura a conferir", (await call("gravar_ppp", { anexo_id: "e0000000-0000-0000-0000-000000000002", cadastro: {}, periodos: [{ intensidade: cp }] })).includes("a conferir")
+  && (globalThis as any).pppPedido.periodos[0].intensidade.valor === "85,40 dB(A)");
+conf("gravar_ppp devolve a recusa da função", (await call("gravar_ppp", { anexo_id: "e0000000-0000-0000-0000-000000000003", cadastro: {}, periodos: [] })).includes("Nada foi gravado: este documento"));
 const pi = await call("processo_inteiro", { caso_id: CASO });
 conf("processo_inteiro traz o índice com as folhas e o texto", pi.includes("ÍNDICE") && pi.includes("fl. 1") && pi.includes("DAR PROVIMENTO"));
 conf("processo_inteiro inclui a transcrição do PPP digitalizado", pi.includes("[transcrito pela IA, a conferir]") && pi.includes("(digitalizado, sem texto)"));
@@ -395,13 +408,14 @@ conf("cliente conferido sai da fila por 90 dias", !(await call("casos_para_compl
 conf("a escrita só toca andamentos, tarefas, casos, cadastro e rascunho do WhatsApp", pedidos.filter((p) => !p.startsWith("GET")).every((p) =>
   /^POST \/rest\/v1\/(andamentos|andamento_tarefas|zap_mensagens|rpc\/zap_virar_andamento|rpc\/zap_abrir|zap_retornos)$/.test(p) || /^PATCH \/rest\/v1\/(andamento_tarefas|casos|clientes)\?id=eq\./.test(p)
   || /^DELETE \/rest\/v1\/zap_mensagens\?conversa_id=eq\.[0-9a-f-]+&status=eq\.rascunho$/.test(p)
+  || p.startsWith("POST /functions/v1/ppp_transcricao")   // F1585 · a escrita do PPP é da função
   || /^DELETE \/rest\/v1\/andamentos\?id=eq\.[0-9a-f-]+$/.test(p)));   // F1342 · só o ↳ que o próprio criar_tarefa gravou, quando a tarefa falha
 
 // a conta do assistente não conclui, não reagenda e não altera o caso
 T.colaboradores[0].papel = "assistente_ia";
 const tlr = await rpc("tools/list", {}, "tok-bom", 8);
 const nr = (tlr.corpo?.result?.tools || []).map((t: any) => t.name);
-conf("a conta do assistente fica sem concluir, reagendar e criar tarefa, e mantém anotar, atualizar e completar", nr.length === 27
+conf("a conta do assistente fica sem concluir, reagendar e criar tarefa, e mantém anotar, atualizar, completar e a leitura do PPP", nr.length === 29 && nr.includes("ppps_a_ler") && nr.includes("gravar_ppp")
   && !nr.includes("concluir_tarefa") && !nr.includes("reagendar_tarefa") && nr.includes("atualizar_caso") && nr.includes("completar_cadastro")
   && nr.includes("registrar_anotacao") && !nr.includes("criar_tarefa"));
 { const n0 = T.andamentos.length;

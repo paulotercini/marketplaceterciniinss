@@ -3095,6 +3095,18 @@ muda apenas o To Do, que deixa de sincronizar.
 - Voltar atrás: adiar a data em Configurações.
 - Teste f1574.js: as provas do f1558 com a transição em vigor e as partes "ant" e "dia".
 
+## F1585 · Leitura automática do PPP, sem a API (30.12.2026) · v17.69
+
+Pedido do titular: a leitura do PPP não usa a API e ocorre sem clique. Revoga a regra "IA apenas pelo botão Ler PPP".
+
+- Quem lê é a rotina agendada do Claude, pela assinatura, com o usuário Claude do CRM. O botão Ler PPP deixa de existir nos arquivos.
+- Fila: view `ppp_fila` (PDF chamado PPP, ou cujo texto começa pelo título do PPP, de cliente com caso aberto e sem leitura). O PPP em branco não entra.
+- `ppp_transcricao` não chama mais IA nem usa ANTHROPIC_API_KEY: ação `fila` (regras e endereço de 1 hora de cada PDF) e ação `gravar` (confere campo a campo e grava "a conferir"). Fora da fila, `gravar` recusa: a leitura conferida não é substituída sem pedido.
+- Conector mcp-crm 0.14.0: ferramentas `ppps_a_ler` e `gravar_ppp`.
+- Cartão Tempo especial por instância: "na fila da leitura automática", o motivo quando não foi lido e os botões Ler e Ler de novo, que gravam `anexos.ppp_pedido_em` e põem o documento no início da fila.
+- Voltar atrás: pausar a rotina; as leituras gravadas permanecem.
+- Testes: colab_f1585.sql, ppp_transcricao.test.mjs, mcp/teste.ts, f1580.js (itens 2 a 4, 18) e f1584.js (10).
+
 ## F1584 · Reunir PPP: fotos do WhatsApp e PDFs avulsos em um só arquivo (30.12.2026) · v17.68
 
 Pedido do titular: o PPP enviado por fotos fica em vários arquivos, e o Ler PPP lê um PDF por vez.

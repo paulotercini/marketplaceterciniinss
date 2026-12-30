@@ -1,8 +1,8 @@
 // ════════════════════════════════════════════════════════════════════════
 // F1580 · ANÁLISE DO PPP POR INSTÂNCIA (pedido do Paulo, 30.12.2026)
 // ════════════════════════════════════════════════════════════════════════
-// Etapa 2: o botão Ler PPP envia o PDF à IA (função ppp_transcricao), só por clique, com a contagem de páginas antes; o PPP com
-// texto e sem período, agente nem responsável é marcado "PPP em branco", sem IA. Etapa 3: a conferência mostra a página ao lado
+// Etapa 2: a rotina do Claude (assinatura, sem a API) lê sozinha os PPPs da fila (view ppp_fila, F1585); o PPP com
+// texto e sem período, agente nem responsável é marcado "PPP em branco", sem leitura. Etapa 3: a conferência mostra a página ao lado
 // dos campos dela; datas, intensidade e técnica de cada período se confirmam uma a uma, o resto em bloco, e a correção guarda o
 // valor da IA, o corrigido, quem e quando. Etapa 4: cada período se divide nas datas de corte e cada fração busca as linhas da
 // matriz de agentes (regra do tabela_caso.py: a linha tem de cobrir a fração inteira). Etapa 5: o quadro "Tempo especial por
@@ -31,9 +31,9 @@ function ppaMatriz(){
 }
 function ppaCarregar(cliId){
   const m = _ppaTr.get(cliId); if(m && (m.carregando || Date.now() - m.em < 300000)) return m;   // 5 min, como o cartão Análises
-  const novo = {carregando:true, itens:(m||{}).itens||[], em:Date.now(), lida:!!(m && m.lida)}; _ppaTr.set(cliId, novo);
-  Promise.all([todas("ppp_transcricoes", `select=*&cliente_id=eq.${cliId}&order=criado_em`), ppaMatriz()])
-    .then(([it])=>{ novo.itens = it||[]; }, ()=>{ novo.erro = true; })
+  const novo = {carregando:true, itens:(m||{}).itens||[], fila:(m||{}).fila||new Set(), em:Date.now(), lida:!!(m && m.lida)}; _ppaTr.set(cliId, novo);
+  Promise.all([todas("ppp_transcricoes", `select=*&cliente_id=eq.${cliId}&order=criado_em`), ppaMatriz(), api(`/rest/v1/ppp_fila?select=id&cliente_id=eq.${cliId}`).catch(()=>[])])
+    .then(([it, , f])=>{ novo.itens = it||[]; novo.fila = new Set((f||[]).map(x=>x.id)); }, ()=>{ novo.erro = true; })
     .then(()=>{ novo.carregando = false; novo.lida = true; ppaRepintar(cliId); });
   return novo;
 }
@@ -80,29 +80,17 @@ function pppEmBranco(t){
 }
 const ppaDigitalizado = a => String(a.texto||"").trim().length < 50;
 
-async function ppaContarPaginas(a){
-  const lib = await carregarPdfJs(), r = await baixarArquivo(a.caminho);
-  const doc = await lib.getDocument({data:new Uint8Array(await r.arrayBuffer()), isEvalSupported:false}).promise;
-  const n = doc.numPages; doc.destroy && doc.destroy(); return n;
-}
-const _ppaLendo = new Set();
-async function pppLer(anexoId){
+// F1585 · a rotina roda em dias úteis; o pedido à mão põe o documento no início da fila. A leitura anterior vale até a nova chegar
+const PPA_ROTINA = "O Claude lê os PPPs em dias úteis, às 7h, 10h, 13h e 16h";
+async function pppPedir(anexoId){
   const a = (D.anexos||[]).find(x=>x.id===anexoId); if(!a) return;
-  if(_ppaLendo.has(anexoId)) return aviso("Este PPP já está em leitura", false);
-  if(!ppaDigitalizado(a) && pppEmBranco(a.texto)) return aviso("PPP em branco: não há o que ler; peça a retificação");
-  let n = a.paginas; if(n==null) n = await ppaContarPaginas(a).catch(()=>null);
-  if(!await confirmar(`Enviar o PPP "${a.nome}" à IA para leitura? O PDF tem ${n!=null ? `${n} página${n===1 ? "" : "s"}` : "número de páginas não contado"}.${((_ppaTr.get(a.cliente_id)||{}).itens||[]).some(t=>t.anexo_id===anexoId) ? " A leitura anterior, com a conferência e as correções dela, será substituída." : ""}`)) return;
-  _ppaLendo.add(anexoId); ppaRepintar(a.cliente_id);
-  aviso("Lendo o PPP pela IA. A leitura leva de 1 a 3 minutos.", false);
-  try{
-    const r = await api("/functions/v1/ppp_transcricao", {method:"POST", body:JSON.stringify({acao:"ler", anexo_id:anexoId})});
-    if(!r || r.erro) throw new Error((r && r.erro) || "sem resposta");
-  }catch(e){ const m = String(e.message||e).match(/"erro":"([^"]+)"/); _ppaLendo.delete(anexoId); ppaRepintar(a.cliente_id); return aviso(`Leitura não concluída: ${m ? m[1] : e.message}`); }
-  _ppaLendo.delete(anexoId); ppaReler(a.cliente_id);
-  aviso("PPP lido: confira os campos", false);
+  if(((_ppaTr.get(a.cliente_id)||{}).itens||[]).some(t=>t.anexo_id===anexoId)
+    && !await confirmar(`Pedir nova leitura do PPP "${a.nome}"? Quando ela chegar, a leitura anterior, com a conferência e as correções dela, será substituída.`)) return;
+  const v = {ppp_pedido_em:new Date().toISOString(), ppp_nao_lido:null};
+  try{ await api(`/rest/v1/anexos?id=eq.${anexoId}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify(v)}); }
+  catch(e){ return aviso("Leitura não pedida: " + e.message); }
+  Object.assign(a, v); ppaReler(a.cliente_id); aviso(`Leitura pedida. ${PPA_ROTINA}.`, false);
 }
-const pppBotaoLer = a => ppaEhPdf(a) && PPA_NOME.test(a.nome||"") && !pppEmBranco(a.texto)
-  ? `<button type="button" class="btn-mini" onclick="pppLer('${a.id}')" title="Enviar o PPP à IA para leitura (só por este botão)">Ler PPP</button>` : "";
 
 // ── F1584 · o PPP em vários arquivos (fotos do WhatsApp, PDFs avulsos): as páginas escolhidas viram um PDF do caso ──
 // a foto é lida do CRM (zap_mensagens.midia_url), e não da cópia no Drive; a que está só na pasta entra pelo botão Computador
@@ -218,7 +206,7 @@ async function ppaRGravar(){
   try{
     const {bytes, paginas} = await ppaRMontar(r.sel.map(id=>r.itens.find(x=>x.id===id)));
     const an = await anexarArquivo(r.casoId, r.cliId, new File([bytes], `PPP ${emp || "reunido em " + new Date().toLocaleDateString("pt-BR").replace(/\//g, ".")}.pdf`, {type:"application/pdf"}));
-    if(an){ if(_ppaR===r && document.querySelector("#modal .ppa-reunir")) fecharCaixa(); return aviso(`PPP reunido em um PDF de ${paginas} página${paginas===1 ? "" : "s"}. Use Ler PPP para a leitura.`, false); }
+    if(an){ if(_ppaR===r && document.querySelector("#modal .ppa-reunir")) fecharCaixa(); ppaReler(r.cliId); return aviso(`PPP reunido em um PDF de ${paginas} página${paginas===1 ? "" : "s"}. A leitura é automática.`, false); }
   }catch(e){ aviso("PPP não reunido: " + (e.message||e)); }
   r.gravando = false; ppaRSel();
 }
@@ -236,13 +224,14 @@ function ppaCartao(k){
   const li = a => {
     const tr = st.itens.find(t=>t.anexo_id===a.id), nome = `<button type="button" class="arq-abrir" onclick="abrirAnexo('${a.id}')" title="abrir o PDF">${esc(a.nome)}</button>`;
     if(!ppaDigitalizado(a) && pppEmBranco(a.texto)) return `<li class="ruim">${nome}<br><b>PPP em branco</b>: sem período, agente nem responsável preenchidos. Vício: peça a retificação do PPP. <button type="button" class="btn-mini" onclick="pppAbrir('${k.cliente_id}','${k.id}')" title="Abrir a carta de retificação do PPP">Pedir</button></li>`;
-    if(_ppaLendo.has(a.id)) return `<li>${nome}<br><span class="meio-sub" role="status">Lendo pela IA, de 1 a 3 minutos</span></li>`;
-    if(!tr) return `<li>${nome}<br><span class="meio-sub">${ppaDigitalizado(a) ? "Digitalizado, sem texto" : "Com texto"}${a.paginas!=null ? ` · ${a.paginas} página${a.paginas===1 ? "" : "s"}` : ""}</span> <button type="button" class="btn-mini" onclick="pppLer('${a.id}')" title="Enviar o PPP à IA para leitura (só por este botão)">Ler PPP</button></li>`;
+    const fila = st.fila.has(a.id), naFila = `<span class="meio-sub" title="${PPA_ROTINA}">na fila da leitura automática</span>`;
+    const pedir = (rot, dica) => `<button type="button" class="btn-mini" onclick="pppPedir('${a.id}')" title="${dica}">${rot}</button>`;
+    if(!tr) return `<li>${nome}<br><span class="meio-sub">${a.ppp_nao_lido && !fila ? `Não lido: ${esc(a.ppp_nao_lido)}` : ppaDigitalizado(a) ? "Digitalizado, sem texto" : "Com texto"}${a.paginas!=null ? ` · ${a.paginas} página${a.paginas===1 ? "" : "s"}` : ""}${fila ? " · " : ""}</span>${fila ? naFila : " " + pedir("Ler", "Pedir a leitura deste documento, que não entra sozinho na fila")}</li>`;
     const conf = tr.estado==="conferido";
     return `<li>${nome}<br><span class="meio-sub">${conf ? `Conferido por ${esc(col(tr.conferido_por))} em ${fmtTS(tr.conferido_em)}` : `Lido pela IA em ${fmtTS(tr.criado_em)}, a conferir`}</span>
       <button type="button" class="btn-mini" onclick="pppConferirTr('${tr.id}','${k.id}')">${conf ? "Ver leitura" : "Conferir"}</button>
       ${conf ? `<button type="button" class="btn-mini" onclick="pppQuadro('${tr.id}','${k.id}')" title="Posição de cada instância por período">Quadro</button>` : ""}
-      <button type="button" class="btn-mini" onclick="pppLer('${a.id}')" title="Ler de novo pela IA (a conferência recomeça)">Ler de novo</button>${conf ? ppaResumo(tr) : ""}</li>`;
+      ${fila ? naFila : pedir("Ler de novo", "Pedir outra leitura (a conferência recomeça)")}${conf ? ppaResumo(tr) : ""}</li>`;
   };
   return `<section class="db pcf ppa" aria-label="Tempo especial por instância">${cab}<ul class="ppp-canais ppp-caso">${ppaDocs(k).map(li).join("") || `<li>Nenhum PPP entre os arquivos do cliente. Inclua o PDF no cartão Arquivos. Se o PPP veio em fotos pelo WhatsApp, use Reunir PPP.</li>`}</ul></section>`;
 }

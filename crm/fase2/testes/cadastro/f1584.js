@@ -10,7 +10,7 @@ const dados = {};
 for (const t of ["tarefas", "eventos", "pagamentos", "meu_dia", "andamentos", "sugestoes", "mencoes", "leads", "checklist_modelo", "frases_prontas",
   "lembrar_motivos", "rotinas", "rotinas_feitas", "aposentadorias", "lista_pref", "zap_conversas", "zap_mensagens", "inss_calendario", "andamento_tarefas", "lembretes",
   "vinculos", "conversas", "coletas", "modelos_mensagem", "andamentos_lidos", "credencial_vis", "analises_direito", "apagados", "credenciais", "anexos",
-  "ppp_empresas", "ppp_canais", "ppp_pedidos", "ppp_transcricoes", "matriz_correcoes", "matriz_agentes", "matriz_versao", "analises_ia"]) dados[t] = [];
+  "ppp_empresas", "ppp_canais", "ppp_pedidos", "ppp_transcricoes", "ppp_fila", "matriz_correcoes", "matriz_agentes", "matriz_versao", "analises_ia"]) dados[t] = [];
 const EU = FIX.colaboradores[0].id, B = "c0000000-0000-0000-0000-000000001584", KB = "b0000000-0000-0000-0000-000000001584", Z = "d0000000-0000-0000-0000-000000001584";
 const M = n => `e000000${n}-0000-0000-0000-000000001584`;
 Object.assign(dados, { colaboradores: FIX.colaboradores, clientes: JSON.parse(JSON.stringify(FIX.clientes)), casos: JSON.parse(JSON.stringify(FIX.casos)),
@@ -40,6 +40,8 @@ const ok = [], conf = (nome, v) => { ok.push(!!v); console.log((v ? "PASSOU  " :
   await ctx.addInitScript(([u, ss]) => { localStorage.setItem("crm_cfg", JSON.stringify({ url: u, key: "a".repeat(60) })); localStorage.setItem("crm_sessao", JSON.stringify(ss));
     localStorage.setItem("crm_passos_tudo", "1"); localStorage.setItem("crm_tema", "v10"); localStorage.setItem("crm_dash_caso", "1"); }, [SUPA, SESSAO]);
   await instalarBanco(ctx, { SUPA, SESSAO, banco });
+  // a view ppp_fila, aqui: o PDF do cliente chamado PPP
+  await ctx.route(SUPA + "/rest/v1/ppp_fila**", r => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(T.anexos.filter(a => /ppp/i.test(a.nome)).map(a => ({ id: a.id }))) }));
   let enviado = null, falhar = false, ia = 0;
   await ctx.route(SUPA + "/storage/v1/object/anexos/**", r => { if (r.request().method() !== "POST") return r.fallback(); if (falhar) return r.fulfill({ status: 500, body: "erro" });
     enviado = r.request().postDataBuffer(); return r.fulfill({ status: 200, contentType: "application/json", body: "{}" }); });
@@ -73,7 +75,7 @@ const ok = [], conf = (nome, v) => { ok.push(!!v); console.log((v ? "PASSOU  " :
   conf("8 · um único PDF com as quatro páginas na ordem, e a foto girada deitada", pg.length === 4 && pg[0][0] < pg[0][1] && pg[1][0] > pg[1][1]);
   conf("9 · o arquivo entra no caso com nome de PPP, sem chamar a IA", T.anexos.length === 1 && T.anexos[0].nome === "PPP Empresa Teste.pdf" && T.anexos[0].caso_id === KB && ia === 0);
   await p.evaluate(k => { casoSel = k; abaAtiva = 2; repintarFicha(); }, KB); await p.waitForTimeout(900);
-  conf("10 · o cartão Tempo especial aparece com Ler PPP e Reunir PPP", await p.locator(".ppa li button", { hasText: "Ler PPP" }).count() === 1 && await p.locator(".ppa .db-cab button", { hasText: "Reunir PPP" }).count() === 1);
+  conf("10 · o cartão Tempo especial mostra o PPP reunido na fila da leitura automática e o Reunir PPP", /na fila da leitura automática/.test(await p.locator(".ppa").innerText()) && await p.locator(".ppa .db-cab button", { hasText: "Reunir PPP" }).count() === 1);
   await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(k => pppReunir(k), KB); await p.waitForSelector(".ppa-r-it"); await p.waitForTimeout(900);
   await it(M(1)).locator(".ppa-r-foto").click(); await p.waitForTimeout(300);
   conf("11 · no celular, a janela cabe na tela, com os botões à vista", await p.evaluate(() => { const m = document.querySelector(".modal-cx"), x = m.getBoundingClientRect(); const ok = document.getElementById("ppa-r-ok").getBoundingClientRect(); return ok.bottom <= x.bottom && m.scrollWidth - m.clientWidth <= 1 && x.right <= innerWidth + 1 && [...m.querySelectorAll("button")].every(b => { const r = b.getBoundingClientRect(); return r.left >= x.left - 1 && r.right <= x.right + 1; }); }));

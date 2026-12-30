@@ -1,4 +1,4 @@
-// F1580 · leitura do PPP digitalizado: pedido à IA, resposta, texto para o lerPppTexto e conferência obrigatória
+// F1580 · leitura do PPP digitalizado: transcrição validada, texto para o lerPppTexto e conferência obrigatória
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -15,31 +15,25 @@ export const FICTICIO = {
   observacao: "margem direita da página 1 cortada",
 };
 
-test("o PDF vai como documento, com a saída presa ao esquema e a mesma constante de modelo", () => {
-  const c = m.corpo("QUJD");
-  assert.equal(c.messages[0].content[0].type, "document");
-  assert.equal(c.messages[0].content[0].source.media_type, "application/pdf");
-  assert.equal(c.output_config.format.type, "json_schema");
-  assert.equal(c.model, "claude-sonnet-5-6");
-  assert.ok(!("thinking" in c) || c.thinking.type !== "disabled");
+test("a leitura não chama a API de IA, e as regras citam todos os campos", () => {
   const src = fs.readFileSync(new URL("../../ppp_transcricao/index.ts", import.meta.url), "utf8");
-  assert.equal((src.match(/claude-[a-z]+-\d/g) || []).length, 1, "um único nome de modelo, o mesmo do caso_claude");
+  assert.ok(!/anthropic|ANTHROPIC|claude-[a-z]+-\d/.test(src));
+  for (const k of [...m.CADASTRO, ...m.PERIODO]) assert.ok(m.REGRAS.includes(k), k);
 });
 
-test("o esquema não usa palavra que a API recusa e fecha cada objeto", () => {
-  const s = JSON.stringify(m.ESQUEMA);
-  assert.ok(!/nullable|minimum|maxLength/.test(s));
-  const fechar = (o) => { if (o && typeof o === "object") { if (o.type === "object") assert.equal(o.additionalProperties, false); Object.values(o).forEach(fechar); } };
-  fechar(m.ESQUEMA);
-  assert.deepEqual(m.ESQUEMA.$defs.campo.properties.estado.enum, ["lido", "ilegível", "cortado", "em branco"]);
-});
-
-test("leitura confere o motivo da parada antes de ler o JSON", () => {
-  assert.throws(() => m.leitura({ stop_reason: "refusal", content: [] }), /recusou/);
-  assert.throws(() => m.leitura({ stop_reason: "schema_enforcement_failed", content: [] }), /formato/);
-  assert.throws(() => m.leitura({ stop_reason: "max_tokens", content: [] }), /longo/);
-  const d = m.leitura({ stop_reason: "end_turn", content: [{ type: "thinking", thinking: "" }, { type: "text", text: JSON.stringify(FICTICIO) }] });
+test("validar aceita a transcrição completa e não guarda valor do que não foi lido", () => {
+  const d = m.validar({ ...FICTICIO, periodos: [{ ...FICTICIO.periodos[0], gfip: { valor: "04", pagina: 1, estado: "cortado" } }] });
   assert.equal(d.periodos[0].intensidade.valor, "85,40 dB(A)");
+  assert.equal(d.periodos[0].gfip.valor, null);
+  assert.deepEqual(m.validar({ cadastro: FICTICIO.cadastro, periodos: [] }).periodos, []);
+});
+
+test("validar recusa campo ausente, estado desconhecido e lido sem valor", () => {
+  const p = FICTICIO.periodos[0], { cbo: _, ...semCbo } = p;
+  assert.throws(() => m.validar({ cadastro: FICTICIO.cadastro, periodos: [semCbo] }), /periodos\.0\.cbo/);
+  assert.throws(() => m.validar({ cadastro: FICTICIO.cadastro, periodos: [{ ...p, ca: { valor: "1", pagina: 1, estado: "ok" } }] }), /periodos\.0\.ca/);
+  assert.throws(() => m.validar({ cadastro: { ...FICTICIO.cadastro, cnpj: { valor: " ", pagina: 1, estado: "lido" } }, periodos: [] }), /sem valor/);
+  assert.throws(() => m.validar({ cadastro: FICTICIO.cadastro }), /periodos/);
 });
 
 // o texto montado passa pelo lerPppTexto do CRM sem perder a casa decimal
@@ -73,17 +67,4 @@ test("a correção da conferência vale no texto e o conferido muda o aviso", ()
 test("concluir exige as datas, a intensidade e a técnica de cada período", () => {
   assert.deepEqual(m.pendentes(FICTICIO, {}), ["periodos.0.datas", "periodos.0.intensidade", "periodos.0.tecnica"]);
   assert.deepEqual(m.pendentes(FICTICIO, { "periodos.0.datas": { ok: true }, "periodos.0.intensidade": { ok: true }, "periodos.0.tecnica": { ok: true } }), []);
-});
-
-test("a leitura longa mantém a resposta aberta e entrega o JSON ou o erro no fim", async () => {
-  // a tarefa só termina depois de três espaços recebidos: a prova não depende da velocidade da máquina
-  const ler = async (falha) => {
-    let fim; const tarefa = new Promise((ok, no) => { fim = () => (falha ? no(new Error("PDF acima")) : ok({ id: "x" })); });
-    const r = m.emEspera(tarefa, 5).body.getReader(), dec = new TextDecoder(); let t = "";
-    for (let n = 1; ; n++) { const { done, value } = await r.read(); if (done) return t; t += dec.decode(value); if (n === 3) fim(); }
-  };
-  const a = await ler(false);
-  assert.ok(/^ {3,}\{/.test(a), "espaços antes do JSON");
-  assert.deepEqual(JSON.parse(a), { id: "x" });
-  assert.deepEqual(JSON.parse(await ler(true)), { erro: "PDF acima" });
 });
