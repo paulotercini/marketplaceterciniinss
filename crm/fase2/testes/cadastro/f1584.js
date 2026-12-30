@@ -10,7 +10,7 @@ const dados = {};
 for (const t of ["tarefas", "eventos", "pagamentos", "meu_dia", "andamentos", "sugestoes", "mencoes", "leads", "checklist_modelo", "frases_prontas",
   "lembrar_motivos", "rotinas", "rotinas_feitas", "aposentadorias", "lista_pref", "zap_conversas", "zap_mensagens", "inss_calendario", "andamento_tarefas", "lembretes",
   "vinculos", "conversas", "coletas", "modelos_mensagem", "andamentos_lidos", "credencial_vis", "analises_direito", "apagados", "credenciais", "anexos",
-  "ppp_empresas", "ppp_canais", "ppp_pedidos", "ppp_transcricoes", "ppp_fila", "matriz_correcoes", "matriz_agentes", "matriz_versao", "analises_ia"]) dados[t] = [];
+  "ppp_empresas", "ppp_canais", "ppp_pedidos", "ppp_transcricoes", "ppp_fila", "ppp_segunda_fila", "matriz_correcoes", "matriz_agentes", "matriz_versao", "analises_ia"]) dados[t] = [];
 const EU = FIX.colaboradores[0].id, B = "c0000000-0000-0000-0000-000000001584", KB = "b0000000-0000-0000-0000-000000001584", Z = "d0000000-0000-0000-0000-000000001584";
 const M = n => `e000000${n}-0000-0000-0000-000000001584`;
 Object.assign(dados, { colaboradores: FIX.colaboradores, clientes: JSON.parse(JSON.stringify(FIX.clientes)), casos: JSON.parse(JSON.stringify(FIX.casos)),
