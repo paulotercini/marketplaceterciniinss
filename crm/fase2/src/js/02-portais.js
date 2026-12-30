@@ -15,6 +15,7 @@ function montarConta(){
       + op("semtodo","Casos sem tarefa no To Do", (n=>n?`${n} caso(s) a decidir`:"nenhum")(contaSemTodo()))   // F1496
       + (d=>d && !d.desfeito && (d.itens||[]).length ? op("desfazeraud", "Desfazer a correção da auditoria", `${d.itens.length} item(ns) em ${fmtTS(d.rodada)}`) : "")(audDesfazer())   // F1072
       + op("trava", "Liberar a criação de casos hoje", travaResumo()))   // T2 · TDO-02: a trava da sincronização se libera aqui; F1560 · as opções do To Do saem com ele
+      + op("contatar","Lista de contato","mensagens da IA às pendências")   // F1606
       + op("config","Configurações") + `<hr>` : "")
     + op("push", "Aviso no celular", pushZapLigado()?"ligado neste aparelho":"desligado neste aparelho")   // F1293 (ACE-01)
     + op("saude", "Saúde das integrações", resumoSaude())
@@ -33,6 +34,7 @@ function montarConta(){
        trava: ()=>liberarTravaHoje(),
        auditoria: ()=>{ audLista=null; audLinhas=null; irPara("auditoria"); },
        semtodo: ()=>irPara("semtodo"),
+       contatar: ()=>{ ctLista=null; irPara("contatar"); },
        som: ()=>document.getElementById("btn-som").click(),
        push: ()=>alternarPushZap().then(montarConta),
        saude: ()=>janelaSaude(),

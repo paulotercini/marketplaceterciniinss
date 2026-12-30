@@ -3181,11 +3181,22 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
-## F1607 · IA do WhatsApp: quem solicita consulta recebe o horário, ainda que diga que precisa falar com o Dr. (30.12.2026) · v17.89
+## F1607 · IA do WhatsApp: quem solicita consulta recebe o horário, ainda que diga que precisa falar com o Dr. (30.12.2026) · v17.90
 
 - Relato do titular (30.12, 15h55): a pessoa escreveu "agendar uma consulta para segunda ou quarta, preciso falar com Dr". A IA preparou a oferta de 06/01, e a regra da F1020 (pedido de falar com o advogado) a substituiu pelo aviso de retorno.
 - Com pedido de horário nas falas ainda não respondidas (`pedeHorario`), a resposta da IA é mantida. A oferta com hora e pergunta (`ofereceHorario`) também não é apagada pela F893 e segue com a IA, que agenda quando a pessoa escolher. Urgência, golpe e promessa de retorno continuam com a equipe. O pedido puro de falar com o advogado não mudou.
-- Conferência pela assinatura: 39/39. Restauração do zap_plantao: main c8ad9ef.
+- Conferência pela assinatura: 54/54. Restauração do zap_plantao: main 11210ed.
+## F1606 · Contatar clientes: lista aprovada, envio em lote e tratamento da resposta pela IA (30.12.2026) · v17.89
+
+Pedido do titular (30.12, 15h07): a IA entra em contato com cada cliente que tem pendência na data marcada, trata a resposta e agenda ou direciona.
+
+- **Ficha** (`contato_pendencias`): destinatário (cliente, familiar ou advogado parceiro), o que falta, o que o escritório já tem, respostas previstas, o que não dizer, prazo e mensagem. Fichas da mesma pessoa saem em uma mensagem (`junto_de`).
+- **Tela "Contatar clientes"** (`68-contatos.js`, administrador): conferir, editar, aprovar e retirar. Nada sai sem aprovação, e a chave `contato_lista_ligada` nasce em "nao".
+- **Envio** (`contato_vez`, pelo cron): dias úteis, em horário comercial, com limite diário (`contato_lista_max_dia`, 10).
+- **Resposta** (`contatoPendencia` em `zap_plantao`): confirma o documento e diz o que falta, aceita entrega parcial, oferece substituto, agenda, registra data futura; recusa, óbito e "já entreguei" vão à equipe. O parceiro trata apenas dos clientes indicados na ficha dele.
+- Gatilho novo `zap_v_contato_ins`, antes do plantão, de propósito (`zap_gatilhos_ordem.sql`).
+- Testes: `zap_contato_lista.sql`, `f1606.js` e 15 conversas `f1606_*` na conferência pela assinatura (54/54, depois de corrigidos dois casos do próprio teste: agenda ligada em "quer conversar" e "sinto muito" aceito como condolência).
+- Restauração do `zap_plantao`: main 3c675c6.
 
 ## F1604 · PPP: o período após 13/11/2019 segue a espécie do caso (30.12.2026) · v17.87
 Pedido do Paulo: o período posterior à EC 103/2019 só enquadra se o pedido for de aposentadoria especial, e o CRM deve ver isso.

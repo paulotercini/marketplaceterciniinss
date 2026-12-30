@@ -70,4 +70,5 @@ js/64-autonomia.js
 js/65-tarefas.js
 js/66-listas-tarefas.js
 js/67-ppp-analise.js
+js/68-contatos.js
 html/fim.html

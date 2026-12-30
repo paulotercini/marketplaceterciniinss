@@ -198,6 +198,8 @@ export function primeiraPessoa(a?: Atendente | null) {
 }
 
 type Caso = { beneficio: string | null; fase: string; etapa: string | null };
+export type Pendente = { cliente: string; beneficio: string | null; para: string | null; relacao: string | null; tratamento: string; enviada: string; retorno: string | null;
+  ficha: { situacao?: string; pendencias?: { item: string; estado?: string; substituto?: string | null }[]; ja_temos?: string[]; respostas?: { se: string; entao: string }[]; nao_dizer?: string; prazo?: string } };
 export type Contexto = {
   ferias?: { nome: string; ate: string; cobre: string | null }[];   // F689 · advogados em férias no WhatsApp
   conversa_id?: string; contato: string; relacao?: string | null; advogado: string | null; advogados: string[] | null; modo: string; respostas: number;
@@ -219,6 +221,7 @@ export type Contexto = {
   agendar?: { quando: string; prof: string; motivo: string; data?: string | null; hora?: string | null; por?: string | null } | null
   pericia?: { tipo: string; data: string; hora: string; local: string | null; profissional: string; ate_hora: string; limite_presenca: string; telefone_em: string; atendido?: string | null } | null;
   perguntaPronta?: boolean;   // F1258 · chave zap_ia_pergunta_pronta
+  contatoLista?: Pendente[] | null;   // F1606 · fichas da lista de contato enviadas nesta conversa
   base?: string;   // F1585 · respostas vigentes e grupo do banco de documentos ligados ao que a pessoa escreveu
 };
 
@@ -952,6 +955,37 @@ export function ofertaVencida(msgs: Msg[] = []) {
     `Se a conversa mostrar que o atendimento é para outra pessoa (o marido, por exemplo), informe ao Agendador o nome dela e agende em nome dela. ` +
     `Se a pessoa recusar, agradeça em uma frase, sem oferecer outro horário.\n`;
 }
+// F1606 · o escritório escreveu primeiro, para regularizar a pendência do caso: a IA trata a resposta pela ficha, sem repassar à equipe
+// o que ela própria resolve (Paulo, 30.12.2026)
+export function contatoPendencia(ps?: Pendente[] | null) {
+  if (!ps?.length) return "";
+  return `Contato do escritório para regularizar pendências (prevalece sobre as demais regras, salvo golpe, urgência e pedido expresso de falar com uma pessoa). ` +
+    `O escritório escreveu primeiro a ${ps[0].para || "esta pessoa"} nesta conversa; a resposta dela trata destas fichas:\n` +
+    ps.map((p) => {
+      const f = p.ficha || {}, falta = (f.pendencias || []).filter((d) => d.estado !== "recebido");
+      return `Ficha de ${p.cliente}${p.beneficio ? `, ${p.beneficio}` : ""}. Quem responde: ${p.para || p.cliente}${p.relacao && p.relacao !== "proprio" ? ` (${p.relacao})` : ""}. Mensagem enviada em ${p.enviada}.\n` +
+        (f.situacao ? `Situação (uso interno, não transcreva): ${f.situacao}\n` : "") +
+        (falta.length ? `Falta: ${falta.map((d) => `${d.item}${d.substituto ? ` (se não tiver: ${d.substituto})` : ""}`).join("; ")}.\n` : "") +
+        (f.ja_temos?.length ? `O escritório já tem, não solicite: ${f.ja_temos.join("; ")}.\n` : "") +
+        (f.respostas?.length ? `Conforme a resposta: ${f.respostas.map((q) => `se "${q.se}", ${q.entao}`).join("; ")}.\n` : "") +
+        (f.nao_dizer ? `Não diga: ${f.nao_dizer}\n` : "") + (f.prazo ? `Prazo (uso interno): ${f.prazo}\n` : "") +
+        (p.retorno ? `Já respondido antes: ${p.retorno}\n` : "");
+    }).join("") +
+    `Como tratar:\n` +
+    `- Enviou documento: confirme o recebimento e diga, em uma frase, o que ainda falta da lista; se nada falta, agradeça e diga que o escritório dará andamento. acao "responder".\n` +
+    `- Tem só parte dos documentos: aceite o que tiver agora e diga que o restante pode vir depois. acao "responder".\n` +
+    `- Não tem ou não consegue o documento: ofereça o substituto da ficha; sem substituto, explique em uma frase onde se obtém ou ofereça um atendimento para resolver, sem repassar à equipe.\n` +
+    `- Informou uma data futura ("vou ao médico dia 20"): agradeça, registre a data no relato e diga que o escritório aguarda. acao "responder".\n` +
+    `- Quer conversar, tem dúvida sobre o caso ou a questão é complexa: ofereça atendimento e consulte o Agendador neste turno.\n` +
+    `- Diz que já entregou: agradeça, diga que o escritório vai conferir e use acao "equipe".\n` +
+    `- Recusa, desistência, reclamação, outro advogado ou notícia grave (óbito, internação, perícia ou prazo próximo): resposta breve e respeitosa, com acao "equipe".\n` +
+    `- Pergunta se é cobrança ou golpe: diga que não há cobrança, que o escritório não solicita Pix nem senha de banco e que a pessoa pode confirmar pelo telefone ou no próprio escritório.\n` +
+    `- Uma pergunta por mensagem; não repita a lista inteira nem a abertura; não solicite de novo o que ela acabou de enviar; não prometa resultado nem prazo.\n` +
+    (ps.some((p) => p.tratamento === "contatar_parceiro")
+      ? `- Quem escreve é o advogado parceiro: trate por doutor ou doutora; pode tratar do caso destes clientes, e somente deles; não ofereça atendimento de cliente. O número não estar ligado a ficha não impede a resposta.\n`
+      : ps.some((p) => p.tratamento === "contatar_familiar") ? `- Quem escreve é o familiar indicado para este caso: pode tratar da pendência; não informe número de processo.\n` : "") +
+    `O assunto começa por "pendência: " e o relato resume o que a pessoa respondeu, com datas e documentos.\n`;
+}
 export function contexto(x: Contexto) {
   // F689 · advogado em férias: a IA não o nomeia como quem vai responder nem oferece as datas dele (Paulo, 23.11.2026)
   const ferias = (x.ferias || []).map((f) => `${f.nome} está ausente do WhatsApp até ${f.ate}: não diga que vai encaminhar a ele nem que ele vai responder ` +
@@ -977,7 +1011,7 @@ export function contexto(x: Contexto) {
   // F1018 · a foto ilegível é pedida de novo pela própria IA, sem encaminhar à equipe
   const ileg = x.imagemIlegivel ? `Uma foto de documento enviada pelo cliente há pouco está ilegível. Responda o restante do pedido normalmente ` +
     `(se ele escolheu um horário oferecido, agende) e, na mesma resposta, peça uma nova fotografia do documento, nítida, com boa luz e o documento inteiro.\n` : "";
-  return ferias + marcado + ileg + PRAZO_F1021 + REGRAS_F1565 + regrasF1585(x) + ofertaVencida(x.mensagens) + `Nome de tratamento de quem escreve: ${trato || "nenhum; escreva sem nome"}.\n` + `Agora: ${x.agora} (horário de Brasília). ${x.horario ? "O escritório está no horário de atendimento." : "O escritório está fora do horário de atendimento."}\n` +
+  return ferias + marcado + ileg + PRAZO_F1021 + REGRAS_F1565 + regrasF1585(x) + ofertaVencida(x.mensagens) + contatoPendencia(x.contatoLista) + `Nome de tratamento de quem escreve: ${trato || "nenhum; escreva sem nome"}.\n` + `Agora: ${x.agora} (horário de Brasília). ${x.horario ? "O escritório está no horário de atendimento." : "O escritório está fora do horário de atendimento."}\n` +
     `Modo: ${x.interativa ? "conversa na hora (ninguém da equipe está na conversa)" : "plantão (a equipe está na conversa e ainda não respondeu)"}.\n` +
     `Advogados: ${advs}. As estagiárias (Ingrid, Meissa) também respondem, mas quem é avisado é o advogado.\n` +
     `Advogado indicado para esta conversa: ${x.advogado || "a equipe"}.\n${ficha}\n` +
@@ -2822,6 +2856,7 @@ if (typeof Deno !== "undefined") {
       if (x.conversa_id) x.agendar = await rpc("agendar_contexto", { p_conversa: x.conversa_id }).catch(() => null);   // F845
       if (x.conversa_id) x.marcado = await marcadoDaConversa(x.conversa_id).catch(() => null);   // F899
       x.base = await baseDaConversa(x.mensagens).catch((e) => { console.error("zap_plantao base:", String(e)); return ""; });   // F1585
+      if (x.conversa_id) x.contatoLista = await rpc("contato_contexto", { p_conversa: x.conversa_id }).catch(() => null);   // F1606
       if (x.conversa_id) x.pericia = await rpc("pericia_contexto", { p_conversa: x.conversa_id }).catch(() => null);   // F549
       if (x.pericia) x.pericia.atendido = await atendidoHaPouco(x.cliente?.nome).catch(() => null);   // F661
       // F633 · os andamentos dos portais, só para o telefone principal da ficha
@@ -3014,7 +3049,7 @@ if (typeof Deno !== "undefined") {
       let varSolta = temVariavel(resposta);
       if (varSolta) { acao = "equipe"; r = { ...r, assunto: r.assunto || "resposta com variável sem preencher" }; }
       else if (acao !== "nada" && !ehGolpe({ ...r, acao }, x.mensagens) && iaNoLimite(x.mensagens) &&
-        (iaNoLimite(x.mensagens, Date.now(), 6) || !(temAtendimento(x) || (x.conversa_id && await agendouAgora(x.conversa_id).catch(() => false))))) {
+        (iaNoLimite(x.mensagens, Date.now(), 6) || !(temAtendimento(x) || x.contatoLista?.length || (x.conversa_id && await agendouAgora(x.conversa_id).catch(() => false))))) {
         acao = "equipe"; varSolta = true; r = { ...r, assunto: "limite da IA: 3 respostas em 10 minutos" };
       }
       else if (acao !== "nada" && resposta && !ehGolpe({ ...r, acao }, x.mensagens) && guardaSaida(resposta, processoLiberado(x), x.base)) {
@@ -3037,6 +3072,8 @@ if (typeof Deno !== "undefined") {
       if (!varSolta && resposta && x.conversa_id && /^(documentos para o atendimento|advogado constitu[ií]do):/i.test(String(r.assunto || "")))
         await rpc("zap_nota_sistema", { p_conversa: x.conversa_id, p_autor: null, p_texto: `IA · ${String(r.assunto).slice(0, 200)}\nInformado ao cliente: ${resposta.slice(0, 600)}` })
           .catch((e) => console.error("zap_plantao nota:", String(e)));
+      if (x.contatoLista?.length && acao !== "nada")   // F1606 · o que a pessoa respondeu fica na ficha
+        await rpc("contato_retorno", { p_conversa: x.conversa_id, p_texto: String(r.relato || r.assunto || "") }).catch((e) => console.error("zap_plantao contato:", String(e)));
       // F1258 · a conversa que a IA passou à equipe sem responder (F893) guarda a pergunta pronta para o Indicar à IA
       // F1265 · com a pergunta pronta, também a urgente e o golpe (que respondem ao cliente) guardam a pendência
       // F1339 · ZAP-08: toda passagem à equipe vira retorno com dono e prazo de 2 horas úteis; o relógio realerta ao vencer
