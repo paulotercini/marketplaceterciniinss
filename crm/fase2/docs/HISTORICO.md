@@ -3181,6 +3181,12 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
+## F1604 · PPP: o período após 13/11/2019 segue a espécie do caso (30.12.2026) · v17.87
+Pedido do Paulo: o período posterior à EC 103/2019 só enquadra se o pedido for de aposentadoria especial, e o CRM deve ver isso.
+- `ppaDestino` lê a espécie do caso (sem aposentadoria nele, a dos casos abertos do cliente; a especial prevalece). `ppaNoCaso` aplica o corte: fora da especial, a fração posterior a 13/11/2019 passa a "Não converte. Serve apenas à aposentadoria especial", com a posição que teria nela. O que não enquadra em nenhum benefício mantém o próprio motivo.
+- Aposentadoria da pessoa com deficiência: mesma data (IN 128, art. 310, § 1º), com o aviso de conferir a decisão da 9ª Turma do TRF3 registrada na TS-02. Sem espécie definida: a posição permanece, com a condição escrita.
+- Vale no cartão, no Quadro, no Enquadramento e na análise gravada. O Aprofundar mantém as linhas da matriz de todas as frações. A matriz não mudou. Teste: `f1601.js`, itens 55 a 55g.
+
 ## F1603 · PPP: resposta definida no lugar de "Condicional" (30.12.2026) · v17.86
 Pedido do Paulo (30.12, 15h17): "está tudo como condicional e isso não me ajuda em nada".
 - Causa: todo ruído em dB(C) ia para a linha RU-15 (ruído de impacto), condicional em quase todas as instâncias. Na dosimetria sem menção a impacto, o dB(C) é defeito de unidade (NR-15, Anexo 1: circuito de compensação "A"; o dB(C) é do Anexo 2, com limite de 120 dB(C)). A resposta passa a "não enquadra", e a carta pede o nível em dB(A), com o NEN pela NHO-01. O impacto declarado continua na RU-15.

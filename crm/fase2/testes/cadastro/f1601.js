@@ -120,6 +120,26 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     { const l = p.locator(`.ppa-um[data-tr='${tr.id}']`), t = await l.innerText(); conf("54b · o Enquadramento traz a mesma resposta", (t.match(/Não enquadra/g) || []).length === 2 && /Com o PPP retificado/.test(t)); await l.scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(OUT, "21-enquadramento-definido.png") }); }
     r = await usa([[...P, "Ruído de impacto", "125 dB(C)", "NR-15, Anexo 2"], [...P, CAL, LT("29.2", "28.5"), "AVALIACAO QUANTITATIVA"], [...P, "Ruído", "84 dB(C)", "DOSIMETRIA"]]);
     conf("54c · o ruído de impacto declarado e o calor acima do limite seguem na matriz; abaixo de 85 em dB(C), sem promessa de retificação", r[0].id === "RU-15" && !r[1].fora && r[2].fora && !/dB\(C\)/.test(r[2].nota));
+    // F1604 · após 13/11/2019 o tempo especial serve apenas à aposentadoria especial: a resposta segue a espécie do caso
+    const esp = (e, sub) => p.evaluate(([k, e, sub]) => { const c = D.casoPorId.get(k); c.especie = e; c.subespecie = sub; }, [KB, e, sub]), quadro = async () => { await p.evaluate(([t, k]) => pppQuadro(t, k), [tr.id, KB]); await p.waitForTimeout(300); return p.locator(".ppa-quadro").innerText(); };
+    const NEN = [["01/01/2015", "31/12/2024", "Ruído", "NEN 95 dB(A)", "NHO-01"], [...P, "Ruído", "79 dB(A)", "NHO-01"], [...P, "Hidrocarbonetos", "", ""]];
+    await usa(NEN); q = await quadro();
+    conf("55 · na aposentadoria especial, o período após a reforma conta por inteiro", !/Não converte|13\/11\/2019 não converte/i.test(q) && /aceita em todas as instâncias/.test(q));
+    await esp("B42", "B42.ESP"); q = await quadro(); const frase = await p.locator(".ppa-quadro .ppa-frase").innerText();
+    conf("55a · na de tempo de contribuição, a melhor posição termina em 13/11/2019 e o período posterior não converte", /Melhor posição: 01\/01\/2015 a 13\/11\/2019/.test(frase) && /após 13\/11\/2019 não converte em tempo comum/.test(frase) && /não converte\. Serve apenas à aposentadoria especial \(aceita em todas as instâncias\)/i.test(q) && !/pessoa com deficiência/.test(frase));
+    conf("55b · o que não enquadra em nenhum benefício mantém o próprio motivo", /não enquadra\. Nível abaixo do limite/i.test(q));
+    conf("55c · o texto da análise gravada traz a mesma conclusão", await p.evaluate(([t, k]) => /Não converte: serve apenas à aposentadoria especial/.test(ppaTexto(ppaTr(t), k)), [tr.id, KB]));
+    await p.screenshot({ path: path.join(OUT, "22-quadro-ec103.png") });
+    await usa([[...P, "Ruído", "87.5 decibel (C) (dB(C))", "DOSIMETRIA"], [...P, CAL, LT("24.3", "26.7"), "AVALIACAO QUANTITATIVA"]]); await esp("B42", "B42.PCD.ESP"); q = await quadro();
+    conf("55d · na da pessoa com deficiência, a mesma data e a decisão a conferir; a retificação serve à especial", /IN 128, art\. 310/.test(q) && /após a retificação do PPP/.test(q) && !/Com o PPP retificado, o ruído é aceito/.test(q));
+    await p.screenshot({ path: path.join(OUT, "23-quadro-pcd.png") });
+    await p.evaluate(([c, k]) => pppTodos(c, k), [B, KB]); await p.waitForSelector(".ppa-geral"); await p.waitForTimeout(300);
+    { const l = p.locator(`.ppa-um[data-tr='${tr.id}']`), t = await l.innerText(); conf("55e · o Enquadramento e o cartão dizem Não converte", /Não converte/.test(t) && /A retificação aproveita apenas à aposentadoria especial/.test(t) && await p.evaluate(([t, k]) => /Não converte/.test(ppaResumo(ppaTr(t), k)), [tr.id, KB])); await l.scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(OUT, "24-enquadramento-ec103.png") }); }
+    conf("55f · a espécie decide: texto livre, conversão, caso sem aposentadoria e caso indefinido", await p.evaluate(([c, k]) => { const d = (o) => ppaDestino({ id: "z", cliente_id: "nenhum", ...o }), t = b => d({ beneficio: b }), x = D.casoPorId.get(k), v = [x.especie, x.subespecie];
+      x.especie = "B46"; x.subespecie = null; const s = ppaDestino({ id: "z", cliente_id: c, especie: "B31" }); [x.especie, x.subespecie] = v;
+      return [t("Aposentadoria especial"), d({ especie: "B46" }), d({ especie: "B46", subespecie: "B46.CONV" }), t("Aposentadoria por idade"), d({ especie: "B57" }), d({ especie: "B41", subespecie: "B41.PCD" }), t("Aposentadoria"), d({ especie: "B31" }), d({ especie: "B32" }), s].join() === "especial,especial,comum,comum,comum,pcd,,,,especial"; }, [B, KB]));
+    await esp(null, null); await p.evaluate(k => { D.casoPorId.get(k).beneficio = ""; }, KB); await usa(NEN); q = await quadro();
+    conf("55g · sem espécie, o quadro mantém a posição e avisa a condição", /aceita em todas as instâncias/.test(q) && /Após 13\/11\/2019, o período serve apenas à aposentadoria especial/.test(q));
     await p.evaluate(() => fecharCaixa()); }
   conf("53 · sem erro de página", !erros.length); if (erros.length) console.log(erros);
   await nav.close(); s.close();
