@@ -1532,6 +1532,19 @@ console.log("F1202 ok");
   assert.match(textoDeSaida(r, []), /está em recesso e retorna no dia 04\/01/);
   assert.equal(respostaRecesso("04/01", [{ direcao: "saida", por_bot: true, tipo: "texto", texto: r, momento: "2026-12-28T17:01:00Z" }]), "", "não repete");
   console.log("F1537 ok; promete:", promete(r));
+  // F1609 · demora e gíria de dinheiro são pergunta sobre o processo; com os dados do caso, a resposta sai junto da data de retorno
+  const { comRecesso } = await import("../../zap_plantao/index.ts");
+  for (const t of ["Bom dia vai demorar sair os cascalho", "Vai demorar muito?", "quando cai a grana", "E o dinheiro, já saiu?", "vai demorar pra receber o din din"]) assert.ok(perguntaProcesso(ent(t)), t);
+  for (const t of ["Vai demorar para me atender?", "Vai demorar para responder?", "Posso pagar em dinheiro?", "Me ligaram falando que o dinheiro foi liberado, é verdade?",
+    "Recebi mensagem dizendo que o dinheiro saiu, é golpe?", "Vou demorar um pouco", "Quando cai a perícia? vai demorar?"]) assert.ok(!perguntaProcesso(ent(t)), t);
+  const fato = { resposta: "Ainda não há valor liberado. O processo aguarda a decisão do Tribunal.", assunto: "situação" };
+  const c = comRecesso("responder", fato, "04/01");
+  assert.equal(c.acao, "responder");
+  assert.match(c.r.resposta, /^Ainda não há valor liberado[\s\S]+está em recesso e retorna no dia 04\/01\.$/);
+  assert.equal(comRecesso("responder", fato, "04/01", [{ direcao: "saida", texto: c.r.resposta }]).r.resposta, fato.resposta, "o recesso não se repete");
+  for (const [a, resposta] of [["equipe", ""], ["responder", ""], ["responder", "O advogado vai conferir."]]) {
+    const e = comRecesso(a, { resposta }, "04/01"); assert.equal(e.acao, "equipe"); assert.equal(e.r.resposta, r); }
+  console.log("F1609 ok");
 }
 {
   // F1538 · agradecimento e votos depois do alerta em lote não são pergunta sobre o processo

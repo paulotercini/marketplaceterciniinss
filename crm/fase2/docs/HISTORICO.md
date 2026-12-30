@@ -3181,6 +3181,13 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
+## F1609 · IA do WhatsApp: demora e gíria de dinheiro são pergunta sobre o processo (30.12.2026) · v17.90
+
+- Ocorrência (30.12, 9h20): "vai demorar sair os cascalho" ficou sem resposta. O modelo entendeu a pergunta e a situação, mas escolheu "equipe", o que apaga o texto (F893), e `perguntaProcesso` não reconheceu a frase, de modo que nem o texto do recesso (F1537) saiu.
+- `perguntaProcesso` reconhece "vai demorar" e gíria de dinheiro ligada a recebimento. As instruções dizem que não saber data nem valor não é motivo para passar à equipe quando os andamentos mostram a situação.
+- Recesso (`comRecesso`): havendo resposta com os dados do caso, ela sai com "O escritório está em recesso e retorna no dia 04/01."; sem os dados, vale o texto da F1537 e a conversa vai à equipe.
+- Conferência pela assinatura: 58/58 (4 casos novos, em três rodadas). Restauração do zap_plantao: main 0fae697.
+
 ## F1607 · IA do WhatsApp: quem solicita consulta recebe o horário, ainda que diga que precisa falar com o Dr. (30.12.2026) · v17.90
 
 - Relato do titular (30.12, 15h55): a pessoa escreveu "agendar uma consulta para segunda ou quarta, preciso falar com Dr". A IA preparou a oferta de 06/01, e a regra da F1020 (pedido de falar com o advogado) a substituiu pelo aviso de retorno.
