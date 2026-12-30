@@ -199,6 +199,7 @@ async function anexarArquivo(casoId, cliId, arq, nome=arq.name){
     if(an) (D.anexos=D.anexos||[]).unshift(an);
     aviso("📎 Arquivo anexado");
     if(clienteAberto) abrirFicha(clienteAberto);
+    return an;
   }catch(e){
     aviso(/40[34]|bucket/i.test(e.message)
       ? "Não foi possível gravar. Tente de novo; se repetir, avise o administrador."
@@ -1188,7 +1189,7 @@ function caixaArquivos(k){
     <div class="rotulo-caso arq-cab">📎 Arquivos (${as.length})
       <span class="bgrupo" role="group" aria-label="Arquivos do caso"><button type="button" onclick="${celular()?"abrirDrive":"abrirExplorer"}('${k.cliente_id}')" title="${celular()?"abrir a pasta do cliente no Google Drive":"abrir a pasta do cliente no Windows Explorer (requer o atalho instalado)"}">Pasta</button>
       <input type="file" id="arq-inp-cx" accept="image/*,application/pdf" style="display:none" onchange="anexar('${k.id}','${k.cliente_id}','arq-inp-cx')">
-      <button type="button" onclick="document.getElementById('arq-inp-cx').click()" title="adicionar documento a este caso">Adicionar</button></span></div>
+      <button type="button" onclick="document.getElementById('arq-inp-cx').click()" title="adicionar documento a este caso">Adicionar</button>${pppBotaoReunir(k) /* F1584 */}</span></div>
     ${as.length ? "" : `<p class="meio-sub" style="margin:4px 0 0">Nenhum arquivo neste caso.</p>`}
     ${as.map(a=>{ const co=D.colPorId.get(a.autor_id);
       return `<div class="arq-it">

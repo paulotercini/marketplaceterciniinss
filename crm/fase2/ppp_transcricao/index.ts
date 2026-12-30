@@ -35,6 +35,7 @@ Transcreva, não interprete. Regras:
 - Nunca deduza um valor de outro campo, nunca complete data, número ou código e nunca arredonde. "85,40 dB(A)" é "85,40 dB(A)", e não "85 dB"; "superior a 90 dB" é "superior a 90 dB", e não "90 dB". Não converta unidade.
 - Um período de exposição por linha da seção 15 (fator de risco). Repita em cada período o setor, o cargo, a função, o CBO e o código GFIP da seção 13 que cobre aquelas datas, e o responsável pelos registros ambientais da seção 16 do mesmo período, com o conselho (CREA, CRM) e o período dele.
 - intensidade: o número com a unidade escrita. tecnica: a técnica de medição escrita (dosimetria, NHO-01, NR-15). norma: a norma citada. epc_eficaz e epi_eficaz: "S" ou "N" como marcados. ca: os números de CA dos EPI, separados por vírgula.
+- O PDF pode reunir fotos do mesmo PPP, com página fora de ordem, repetida ou partida em duas fotos. O período que aparece em mais de uma foto é transcrito uma única vez.
 - Datas no formato dd/mm/aaaa, como estão. Sem período de exposição preenchido, devolva a lista vazia.
 - observacao: uma ou duas frases sobre o que impediu a leitura, como página cortada ou digitalização ruim; vazia se nada impediu.`;
 

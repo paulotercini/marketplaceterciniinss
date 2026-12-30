@@ -3095,6 +3095,17 @@ muda apenas o To Do, que deixa de sincronizar.
 - Voltar atrás: adiar a data em Configurações.
 - Teste f1574.js: as provas do f1558 com a transição em vigor e as partes "ant" e "dia".
 
+## F1584 · Reunir PPP: fotos do WhatsApp e PDFs avulsos em um só arquivo (30.12.2026) · v17.68
+
+Pedido do titular: o PPP enviado por fotos fica em vários arquivos, e o Ler PPP lê um PDF por vez.
+
+- Botão Reunir PPP no cartão Arquivos (espécie de tempo especial, PPP guardado ou botão Especial ligado) e no cartão Tempo especial por instância.
+- A janela traz as fotos e os PDFs recebidos do cliente pelo WhatsApp, lidos do próprio CRM, e as imagens e PPPs dos arquivos do caso: o dia mais recente primeiro e, no mesmo dia, na ordem do envio. Computador ou Drive inclui vários arquivos de uma vez, na ordem do nome.
+- O clique numera a página, com Ver e Girar. Reunir grava um PDF nos arquivos do caso (até 20 MB), com o nome "PPP Empresa.pdf". As fotos originais permanecem. A IA segue apenas pelo Ler PPP.
+- ppp_transcricao: a instrução prevê fotos fora de ordem, repetidas ou parciais, sem repetir o período.
+- Voltar atrás: apagar o PDF reunido no cartão Arquivos.
+- Teste f1584.js, 12 itens.
+
 ## F1583 · Análise do PPP: giro, posição da tela, quadro curto e retificação ao lado do PPP (30.12.2026) · v17.67
 
 Pedido do titular após a primeira leitura real, que funcionou.
