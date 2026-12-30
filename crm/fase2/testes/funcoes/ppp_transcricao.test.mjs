@@ -85,3 +85,12 @@ test("concluir exige as datas, a intensidade e a técnica de cada período", () 
   assert.deepEqual(m.pendentes(FICTICIO, {}), ["periodos.0.datas", "periodos.0.intensidade", "periodos.0.tecnica"]);
   assert.deepEqual(m.pendentes(FICTICIO, { "periodos.0.datas": { ok: true }, "periodos.0.intensidade": { ok: true }, "periodos.0.tecnica": { ok: true } }), []);
 });
+
+test("o nome do agente como o PPP o escreve chega ao dossiê: ruído por extenso, ergonômico e ausência de agente", () => {
+  const com = (agente, intensidade = "Lavg: 88,7 dB(A)") => { const d = structuredClone(FICTICIO), p = d.periodos[0]; p.agente.valor = agente; p.intensidade.valor = intensidade; return ctx.lerPppTexto(m.montar(d)).riscos; };
+  assert.equal(com("Ruído Contínuo ou Intermitente")[0].db, 88.7);
+  assert.equal(com("Nível de pressão sonora")[0].db, 88.7);
+  assert.equal(com("Ruído", "Não informada")[0].db, null);
+  for (const [ag, tipo] of [["Postura inadequada", "E"], ["Risco de queda", "M"], ["Eletricidade", "F"], ["Óleo de corte", "Q"], ["Vírus e bactérias", "B"]]) assert.equal(com(ag, "")[0].tipo, tipo, ag);
+  for (const ag of ["Ausência de agente nocivo", "Não há", "Inexistente"]) assert.equal(com(ag, "").length, 0, ag);
+});

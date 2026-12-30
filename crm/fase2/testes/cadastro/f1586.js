@@ -78,7 +78,7 @@ const adDe = k => p.evaluate(id => { const k = D.casoPorId.get(id); return JSON.
   T.ppp_transcricoes.push({ id: "f0000000-0000-0000-0000-000000001586", anexo_id: an.id, cliente_id: A, caso_id: K1, paginas: 1, texto: "x", estado: "a conferir", conferencia: {}, analise: {}, criado_por: FIX.colaboradores[0].id, criado_em: new Date().toISOString(),
     dados: { cadastro: { empresa: L("Empresa Teste Ltda") }, periodos: [], falta_pagina: "página 2 de 2" } });
   await p.waitForFunction(() => /Falta página/.test((document.querySelector("#paq-escolha .ppa-lin") || {}).textContent || ""), null, { timeout: 15000 });
-  conf("4 · terminada a leitura, a linha traz a empresa e a página faltante, sem sair do atendimento", /Empresa Teste Ltda\s+Falta página/.test(await lin.innerText()));
+  conf("4 · terminada a leitura, a linha traz a empresa e a página faltante, sem sair do atendimento", /Empresa Teste Ltda\s+A conferir · Falta página/.test(await lin.innerText()));
   await lin.locator("summary").click(); await p.waitForTimeout(300);
   conf("5 · o clique abre o detalhe, com o que fazer e o Conferir", /Obtenha a página/.test(await lin.innerText()) && await lin.locator("button", { hasText: "Conferir" }).isVisible());
   await slot.scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(OUT, "3-lido.png") });

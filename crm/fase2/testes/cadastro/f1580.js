@@ -136,9 +136,18 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("4b · terminada a leitura, o cartão se atualiza sozinho e avisa", /lido, com página faltante: página 2 de 3/.test(await p.evaluate(() => document.body.innerText)));
   await p.waitForSelector(".ppa button:has-text('Conferir')");
   conf("5 · a leitura fica a conferir", /Lido pela IA em .*, a conferir/.test(await card()) && !(await card()).includes("Quadro"));
-  conf("5a · a página faltante aparece na linha e, no detalhe, com o que fazer", /Empresa Teste Ltda\s+Falta página/.test(await card()) && /Falta página do PPP: página 2 de 3\. Obtenha a página e reúna o PPP de novo\./.test(await card()));
+  conf("5a · a página faltante aparece na linha e, no detalhe, com o que fazer", /Empresa Teste Ltda\s+A conferir · Falta página/.test(await card()) && /Falta página do PPP: página 2 de 3\. Obtenha a página e reúna o PPP de novo\./.test(await card()));
   { const f = await p.evaluate(() => [["Página 1 de 3 x Página 3 de 3", 2], ["Pág. 1/4", 1], ["Página 1 de 2 Página 2 de 2", 2], ["Página 1 de 3", 3], ["Página 1 de 3 Página 1 de 5", 1], ["pág. 1/12/2020", 1], ["", 1]].map(([texto, paginas]) => ppaFaltaPagina({ texto, paginas })));
     conf(`5b · no PPP com texto, vale a numeração impressa (${JSON.stringify(f)})`, JSON.stringify(f) === JSON.stringify(["página 2 de 3", "páginas 2, 3 e 4 de 4", "", "", "", "", ""])); }
+  // a leitura automática corre sem ninguém na tela: Novidades reúne os clientes com PPP a conferir, e o clique abre a ficha
+  { const t = await p.evaluate(async () => { const v = visao; visao = "novidades"; _ppaLidos.em = 0; secaoPppConferir(); await new Promise(r => setTimeout(r, 1500)); const h = secaoPppConferir(); visao = v; return h; });
+    conf("5c · Novidades traz o PPP lido, a conferir, com o cliente", /PPP lido, a conferir \(1, 1 cliente\)/.test(t) && t.includes(`data-cli="${B}"`)); }
+  // o nome por extenso do ruído, o EPI "S" e a leitura ainda não conferida no dossiê
+  { const r = await p.evaluate(([c, id]) => { const t = ppaTr(id), o = t.texto, e = t.criado_em, cli = D.cliPorId.get(c), ver = x => { t.texto = x; t.criado_em = e + x.length + x.slice(200, 260); return { f: fontesDoDossie(c).ppps[0], tx: fatosDoMapa(cli, D.casosDoCliente.get(c) || [], null).filter(y => y.grupo === "ppp").map(y => y.texto).join(" | ") }; };
+      const a = ver(o.replace("Ruído 85,40", "Ruído Contínuo ou Intermitente 85,40")), q = ver(o.replace("F 00.00.000 - Ruído 85,40 decibel dB(A) NHO-01 NR-15", "Q 00.00.000 - Chumbo")), z = ver(o.replace("Ruído 85,40 decibel dB(A)", "Ruído"));
+      t.texto = o; t.criado_em = e; return { db: a.f.riscos[0].db, a: a.tx, q: q.tx, z: z.tx }; }, [B, T.ppp_transcricoes[0].id]);
+    conf(`5d · o dossiê lê o nível do ruído escrito por extenso e avisa que a leitura está a conferir (${r.db})`, r.db === 85.4 && /lido pela IA, a conferir/.test(r.a) && /85,4 dB/.test(r.a));
+    conf("5e · o químico com EPI eficaz S e o ruído sem nível não entram como especial", /com EPI eficaz, o INSS não conta/.test(r.q) && /ruído sem o nível/.test(r.z) && !/, conta como especial:/.test(r.q + r.z)); }
   await p.locator(".ppa button", { hasText: "Conferir" }).click();
   await p.waitForSelector(".ppa-tela"); await p.waitForFunction(() => (document.getElementById("ppa-cv") || {}).dataset?.pronta === "1", null, { timeout: 20000 }).catch(() => {});
   conf("8a · a conferência repete o aviso da página faltante", /Falta página do PPP/.test(await p.locator(".ppa-tela").innerText()));

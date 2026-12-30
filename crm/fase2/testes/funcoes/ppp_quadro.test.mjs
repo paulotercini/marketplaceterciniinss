@@ -114,3 +114,8 @@ test("requisito do EPI negado, exposição eventual e data invertida são avisad
   assert.doesNotMatch(caso(e, { observacoes: "Exposição habitual e permanente, não ocasional nem intermitente" }).avisos, /permanência/);
   assert.match(caso({ inicio: "01/01/2023", fim: "31/12/2014" }).faltas, /anterior ao início/);
 });
+
+test("vibração sem medição entra na retificação, e a medida não", () => {
+  assert.match(caso({ agente: "Vibração de corpo inteiro", intensidade: "Qualitativa" }).faltas, /Falta a medição da vibração/);
+  assert.doesNotMatch(caso({ agente: "Vibração de corpo inteiro", intensidade: "1,2 m/s²" }).faltas, /vibração/);
+});

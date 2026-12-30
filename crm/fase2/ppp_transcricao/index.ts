@@ -61,7 +61,9 @@ export function validar(o: { cadastro?: unknown; periodos?: unknown; observacao?
 
 // o valor que vale: o corrigido na conferência, ou o da IA
 const val = (c: Campo | undefined, k: string, conf: Conf) => (k in conf && conf[k].valor !== undefined ? conf[k].valor : c?.estado === "lido" ? c.valor : null) || "";
-const tipoDe = (ag: string) => /ru[íi]do|calor|frio|vibra|radia|press/i.test(ag) ? "F" : /biol|v[íi]rus|bact|fung|paras/i.test(ag) ? "B" : "Q";
+// ergonômico (E) e acidente (M) não são agente do Anexo IV: o dossiê e a contagem não os tratam como tempo especial
+const SEM_AGENTE = /^\s*(aus[êe]ncia|inexist|nenhum|n[ãa]o (h[áa](?![a-zà-ú])|houve|existe|se aplica|identific)|sem (exposi|agente|fator|risco)|n\/?a\s*$)/i;
+const tipoDe = (ag: string) => /ru[íi]do|calor|\bfrio|vibra|radia|press[ãa]o|eletric|tens[ãa]o|umid/i.test(ag) ? "F" : /biol|v[íi]rus|bact|fung|paras/i.test(ag) ? "B" : /ergon|postur|esfor[çc]o|levantamento|repetitiv/i.test(ag) ? "E" : /acident|queda|altura/i.test(ag) ? "M" : "Q";
 
 // o texto no formato que lerPppTexto lê (dossiê, retificação do PPP, ler_documento e processo_inteiro)
 export function montar(d: Dados, conf: Conf = {}, conferido = false) {
@@ -73,8 +75,9 @@ export function montar(d: Dados, conf: Conf = {}, conferido = false) {
   const resp: string[] = [];
   d.periodos.forEach((p, i) => {
     const v = (k: string) => val(p[k], `periodos.${i}.${k}`, conf);
-    const ag = v("agente") || "Agente não lido", it = v("intensidade"), n = /ru[íi]do/i.test(ag) && it.match(/\d+(?:[.,]\d+)?/);
-    ls.push(`${tipoDe(ag)} 00.00.000 - ${ag} ${n ? `${n[0]} decibel ${it.replace(n[0], "").trim()}` : it} ${v("tecnica")} ${v("norma")} EPC ${v("epc_eficaz") || "?"} CA ${v("ca") || "?"} ${v("epi_eficaz") || "?"}`.replace(/\s+/g, " "),
+    const ag = v("agente") || "Agente não lido", it = v("intensidade"), n = /ru[íi]do|press[ãa]o sonora/i.test(ag) && it.match(/\d+(?:[.,]\d+)?/);
+    // "não há", "ausência": a linha não leva o código do fator, e o dossiê não conta o período como especial
+    ls.push(`${SEM_AGENTE.test(ag) ? "Sem agente nocivo" : `${tipoDe(ag)} 00.00.000`} - ${ag} ${n ? `${n[0]} decibel ${it.replace(n[0], "").trim()}` : it} ${v("tecnica")} ${v("norma")} EPC ${v("epc_eficaz") || "?"} CA ${v("ca") || "?"} ${v("epi_eficaz") || "?"}`.replace(/\s+/g, " "),
       `${v("inicio") || "?"} a ${v("fim") || "?"}`,
       `Setor: ${v("setor") || "?"} · Cargo: ${v("cargo") || "?"} · Função: ${v("funcao") || "?"} · CBO: ${v("cbo") || "?"} · GFIP: ${v("gfip") || "?"}`);
     const r = [v("responsavel"), v("conselho"), v("responsavel_periodo")].filter(Boolean).join(" · ");

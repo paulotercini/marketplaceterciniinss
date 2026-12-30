@@ -18993,7 +18993,7 @@ function renderNovidades(){
     document.getElementById("conteudo-meio").innerHTML = (semCaso ||
       ((_docsNovos||[]).length   // F982 · com documentos novos abaixo, o cabeçalho não diz que a caixa está vazia
         ? "<p class='meio-sub'>Nenhum andamento novo para ler. Abaixo, os documentos que os portais baixaram nas últimas 24 horas.</p>"
-        : "<p class='meio-sub'>Caixa vazia. 👏 Rode a extensão para buscar o que mudou hoje.</p>")) + secaoDocsNovos();
+        : "<p class='meio-sub'>Caixa vazia. 👏 Rode a extensão para buscar o que mudou hoje.</p>")) + secaoPppConferir() + secaoDocsNovos();
     document.querySelectorAll(".nov-cli[data-cli]").forEach(el=>el.onclick=()=>{
       if(el.dataset.cli) abrirFicha(el.dataset.cli); });
     return;
@@ -19022,7 +19022,7 @@ function renderNovidades(){
     `<div class="filtros"><button class="fchip" onclick="comProgresso(this,'Buscando…',buscarDjenAgora)" title="busca agora as intimações das OABs no DJEN; a busca automática roda nos dias úteis às 07:30 e 13:30">Buscar DJEN</button>${info.length?`<button class="fchip" id="ler-tudo" title="o que pede agenda continua na lista até alguém dar seguimento">✔ marcar as informativas como lidas (${info.length})</button>`:""}${
       nLinks?`<button class="fchip" id="abrir-tudo" title="abre o processo de cada novidade numa aba — PJe ou PAT, conforme a origem">↗ abrir todos os links (${nLinks})</button>`:""}${
       nPer?`<button class="fchip" id="agendar-tudo" title="para cada perícia/audiência detectada: agenda na aba 🩺 e cria o aviso 3 dias úteis antes (seg–sex)">agendar ${nPer} perícia(s) + avisos</button>`:""}</div>`
-    + semCaso + topo + corpo + secaoDocsNovos();
+    + semCaso + topo + corpo + secaoPppConferir() + secaoDocsNovos();
   const bAbrir=document.getElementById("abrir-tudo");
   if(bAbrir) bAbrir.onclick=abrirTodasNovidades;
   const bAg=document.getElementById("agendar-tudo");
@@ -37788,7 +37788,8 @@ function lerPppTexto(txt){
       if(a){ ini = a[1]; fim = a[2] || ""; }
       else if(ini && /^\d{2}\/\d{2}\/\d{4}$/.test(ls[j])) fim = ls[j];
     }
-    const db = m[3].match(/Ru[íi]do\s+([\d.,]+)\s*decibel/i), toks = m[3].trim().split(/\s+/);
+    // F1586 · o PPP escreve "Ruído contínuo ou intermitente 88,7 decibel": o nível não vem sempre colado na palavra ruído
+    const db = m[3].match(/(?:Ru[íi]do|press[ãa]o sonora)\b.*?([\d.,]+)\s*decibel/i), toks = m[3].trim().split(/\s+/);
     riscos.push({tipo:m[1], codigo:m[2], fator: m[3].replace(/\s+[\d.,]+\s+(decibel|metro|grau|ppm|mg|f\/cm).*$/i, "").replace(/(\s+(NA|SIM|N[ÃA]O)){2,}$/, "").trim(),
       // F235 · a técnica do ruído (NEN ou NHO-01): desde 2004 o INSS só enquadra com ela (IN 128, art. 292, IV e § 1º)
       db: db ? +db[1].replace(",", ".") : null, epi: toks[toks.length-1], ini, fim, nen: db ? /\bNEN\b|NHO[- ]?0?1/i.test(m[3]) : null});
@@ -38829,9 +38830,11 @@ function fatosDoMapa(c, ks, fam){
     const lac = lacs.find(l=>l.raiz && l.raiz===raizCnpj(pp.cnpj||""));
     const falta = lac ? `. O CNIS mostra exposição informada pelo empregador de ${fmtBarra(lac.de)} a ${fmtBarra(lac.ate)}: falta o PPP de ${ivsTxt(lac.falta)}, a pedir ao ${lac.onde}` : "";
     // a conclusão vem logo depois da empresa (o cartão da escolha corta em 110 letras); as frases de antes seguem no corpo
-    const pre = v => `PPP de ${emp}, ${lac ? `falta o PPP de ${ivsTxt(lac.falta)}` : v}: `;
+    const pre = v => `PPP de ${emp}${pp.transcrito==="a conferir" ? " (lido pela IA, a conferir)" : ""}, ${lac ? `falta o PPP de ${ivsTxt(lac.falta)}` : v}: `;
     const a0 = isoBr(r.ini||""), b0 = isoBr(r.fim||"") || hoje();
-    if(r.db==null){ const epiTira = r.epi==="SIM" && b0 >= "1998-12-03";
+    if(r.db==null){ if(/^[EM]$/.test(r.tipo||"")) continue;   // ergonômico e mecânico não são agentes do Anexo IV
+      if(/ru[íi]do|press[ãa]o sonora/i.test(r.fator||"")){ out.push({grupo:"ppp", est:"warn", fonte:"PPP", anexo:pp.anexo.id, texto:pre("ruído sem o nível") + `${r.fator} ${per}, sem o nível em dB(A) legível: confira no PPP` + falta}); continue; }
+      const epiTira = /^S(IM)?$/i.test(r.epi||"") && b0 >= "1998-12-03";
       out.push({grupo:"ppp", est: falta || epiTira ? "warn" : "ok", fonte:"PPP", anexo:pp.anexo.id,
         texto:pre(epiTira ? "com EPI eficaz, o INSS não conta como especial" : "conta como especial") + `${r.fator} ${per}`
           + (epiTira ? ", com EPI declarado eficaz: desde 03/12/1998 o INSS não conta como especial, salvo prova de que o EPI não protegia" : ` (agente de 25 anos)${a0 ? ganho([[a0, b0]]) : ""}`) + falta}); continue; }
@@ -38843,7 +38846,7 @@ function fatosDoMapa(c, ks, fam){
       texto:pre(!tr.length ? "período não lido" : !nao.length ? "conta como especial" : !sim.length ? "não conta como especial" : "só em parte especial")
         + `ruído de ${db} dB(A) ${per}, `
         + (!nao.length ? (lims.includes(" e ") ? `acima dos limites de ${lims.replace(/ e (?=.* e )/g, ", ")} dB(A) das épocas` : `acima do limite de ${lims} dB(A) da época`) : !sim.length ? `abaixo do limite de ${lims} dB(A) da época` : "acima do limite da época só em parte do período")
-        + (sim.length && r.epi==="SIM" ? "; o EPI declarado eficaz não afasta o ruído acima do limite (Tema 555 do STF)" : "")
+        + (sim.length && /^S(IM)?$/i.test(r.epi||"") ? "; o EPI declarado eficaz não afasta o ruído acima do limite (Tema 555 do STF)" : "")
         + (sim.length && nao.length ? `; não conta ${trTxt(nao)}; conta ${trTxt(sim)}` : "")
         + ganho(sim.map(x=>[x.de, x.ate])) + falta
         + (noPedido ? `; o INSS recebeu este PPP no pedido de ${noPedido.entrada||"concessão"}${naoEnq ? " e não enquadrou o período por causa do EPI" : ""}` : /trazid/i.test(pp.anexo.nome||"") ? "; trazido pelo cliente: o dossiê não mostra que o INSS o recebeu" : "")});
@@ -40061,17 +40064,17 @@ function temposAutomaticos(x){
     }
     // F235 · todos os PPPs da empresa: o de papel e o eletrônico do Meu INSS cobrem períodos diferentes (só o primeiro entrava)
     const pps = raiz ? ppps.filter(p=>raizCnpj(p.cnpj||"")===raiz) : [];
-    if(!prof.length) for(const r of pps.flatMap(p=>p.riscos||[])){
+    if(!prof.length) for(const r of pps.flatMap(p=>(p.riscos||[]).map(r=>({...r, doc:p.transcrito==="a conferir" ? "PPP lido pela IA, a conferir" : "PPP"})))){
       const ri = isoBr(r.ini||""); if(!ri) continue;
       const rf = isoBr(r.fim||"") || ate || x.hoje;
       if(r.db!=null){
         for(const [a, b, lim] of [["0000-01-01","1997-03-05",80],["1997-03-06","2003-11-18",90],["2003-11-19","9999-12-31",85]]){
           const i0 = ri > a ? ri : a, f0 = rf < b ? rf : b;
-          if(i0 <= f0 && r.db > lim) segs = cortarTempos(segs, i0, f0, {nat:"especial", esp:"25", prova:`PPP: ruído de ${String(r.db).replace(".", ",")} dB, acima do limite da época (${lim} dB); confirme`});
+          if(i0 <= f0 && r.db > lim) segs = cortarTempos(segs, i0, f0, {nat:"especial", esp:"25", prova:`${r.doc}: ruído de ${String(r.db).replace(".", ",")} dB, acima do limite da época (${lim} dB); confirme`});
         }
       } else if(/^[BQ]$/.test(r.tipo||"") && (!/^S(IM)?$/i.test(r.epi||"") || ri < "1998-12-03"))
         segs = cortarTempos(segs, ri, rf < "1998-12-02" || !/^S(IM)?$/i.test(r.epi||"") ? rf : "1998-12-02",
-          {nat:"especial", esp:"25", prova:`PPP: ${String(r.fator||"agente").toLowerCase()}; confirme a exposição habitual`});
+          {nat:"especial", esp:"25", prova:`${r.doc}: ${String(r.fator||"agente").toLowerCase()}; confirme a exposição habitual`});
     }
     if(did) segs = segs.flatMap(s=>s.nat!=="comum" || (s.ate && s.ate < did) ? [s]
       : s.de >= did ? [{...s, nat:"defic", prova:`${s.prova}; depois da DID (${fmtBarra(did)})`}]
@@ -75723,7 +75726,7 @@ function ppaRepintar(cliId){
 function ppaSlots(cliId){
   document.querySelectorAll(".ppa-slot").forEach(el=>{ const k = ppaCasoPa(el.dataset.cli, el.dataset.caso); if(k.cliente_id && (!cliId || k.cliente_id===cliId)) el.innerHTML = ppaCartao(k, !!el.dataset.pa); });
 }
-const ppaReler = cliId => { const m = _ppaTr.get(cliId); if(m) m.em = 0; ppaCarregar(cliId); };
+const ppaReler = cliId => { _ppaLidos.em = 0; const m = _ppaTr.get(cliId); if(m) m.em = 0; ppaCarregar(cliId); };
 // fontesDoDossie, a retificação do PPP e o pacote do Claude; a leitura do documento oculto ou apagado não conta
 function pppTrDoCliente(cliId){
   const ids = new Set((D.anexos||[]).filter(a=>a.cliente_id===cliId && !a.oculto && ppaEhPpp(a)).map(a=>a.id)); if(!ids.size) return [];
@@ -75731,6 +75734,18 @@ function pppTrDoCliente(cliId){
 }
 const ppaTr = id => { for(const m of _ppaTr.values()){ const t = (m.itens||[]).find(x=>x.id===id); if(t) return t; } return null; };
 const ppaLinha = id => ((_ppaMz||{}).linhas||[]).find(l=>l.id===id) || null;
+
+// F1586 · a leitura automática corre sem ninguém na tela: em Novidades, os clientes com PPP lido e ainda não conferido
+let _ppaLidos = {em:0, ls:[]};
+function secaoPppConferir(){
+  if(Date.now()-_ppaLidos.em > 3e5){ _ppaLidos.em = Date.now();
+    todas("ppp_transcricoes", "select=anexo_id,cliente_id&estado=eq.a%20conferir&order=criado_em").then(ls=>{ _ppaLidos.ls = ls||[]; if(visao==="novidades" && _ppaLidos.ls.length) render(); }, ()=>{}); }
+  const n = new Map(); for(const t of _ppaLidos.ls) if(D.cliPorId.has(t.cliente_id)) n.set(t.cliente_id, (n.get(t.cliente_id)||0) + 1);
+  if(!n.size) return "";
+  const tot = [...n.values()].reduce((a, b)=>a + b, 0);
+  return `<details class="docs-novos"${window._ppaConfAberto ? " open" : ""} ontoggle="window._ppaConfAberto=this.open"><summary class="secao">PPP lido, a conferir (${tot}, ${n.size} cliente${n.size>1 ? "s" : ""})</summary>${[...n].map(([id, q])=>
+    `<div class="nov"><div class="nov-corpo"><div class="nov-cli" data-cli="${esc(id)}"><span class="nov-nome">${esc(D.cliPorId.get(id).nome)}</span></div><div class="nov-txt">${q} PPP${q>1 ? "s" : ""} no cartão Tempo especial</div></div></div>`).join("")}</details>`;
+}
 
 // ── os PPPs do caso e o PPP em branco ─────────────────────────────────────
 const ppaEhPdf = a => /pdf/i.test(a.tipo||"") || /\.pdf$/i.test(a.nome||"");
@@ -75955,7 +75970,7 @@ function ppaLinhaDoc(k, a, st){
     return lin(agora ? "Lendo" : nao ? "Não lido" : falta ? "Falta página" : fila ? "Na fila" : "Sem leitura", nao || falta ? "crit" : "", `<p><span class="meio-sub"${fila ? ` title="${PPA_ROTINA}"` : ""}>${nao ? `Não lido: ${esc(a.ppp_nao_lido)}` : ppaDigitalizado(a) ? "Digitalizado, sem texto" : "Com texto"}${a.paginas!=null ? ` · ${a.paginas} página${a.paginas===1 ? "" : "s"}` : ""}${agora ? " · " : fila ? " · na fila da leitura automática" : ""}</span> ${ler("Ler agora", "Iniciar a leitura deste PPP agora, sem esperar a fila")}</p>${ppaAvisoPagina(a, null, true)}`);
   }
   const conf = tr.estado==="conferido";
-  return lin(agora ? "Lendo" : falta ? "Falta página" : conf ? "Conferido" : "A conferir", falta ? "crit" : conf ? "ok" : "", `<p class="meio-sub">${conf ? `Conferido por ${esc(col(tr.conferido_por))} em ${fmtTS(tr.conferido_em)}` : `Lido pela IA em ${fmtTS(tr.criado_em)}, a conferir`}</p>
+  return lin(agora ? "Lendo" : `${conf ? "Conferido" : "A conferir"}${falta ? " · Falta página" : ""}`, falta ? "crit" : conf ? "ok" : "", `<p class="meio-sub">${conf ? `Conferido por ${esc(col(tr.conferido_por))} em ${fmtTS(tr.conferido_em)}` : `Lido pela IA em ${fmtTS(tr.criado_em)}, a conferir`}</p>
     <p class="ppa-ind"><button type="button" class="btn-mini" onclick="pppConferirTr('${tr.id}','${k.id}')">${conf ? "Ver leitura" : "Conferir"}</button>
     ${conf ? `<button type="button" class="btn-mini" onclick="pppQuadro('${tr.id}','${k.id}')" title="Posição de cada instância por período">Quadro</button>` : ""}
     ${ler("Ler de novo", "Fazer outra leitura agora (a conferência recomeça)")}</p>${ppaAvisoPagina(a, tr, true)}${conf ? ppaResumo(tr) : ""}`);
@@ -76234,6 +76249,7 @@ function ppaCruzar(tr){
       if(id==="QU-04") pede("agente", "Falta a medição do agente pela NR-15, Anexo 11", `Agente ${cita("agente")}, sem a medição`, "Concentração medida do agente, conforme o laudo (NR-15, Anexo 11)");
       if(id==="CA-04") pede("agente", "Falta o IBUTG e a taxa metabólica do calor", `Agente ${cita("agente")}, sem o IBUTG nem a taxa metabólica`, "IBUTG e taxa metabólica da atividade, conforme o laudo (NR-15, Anexo 3)");
       if(eletr && ppaVolts(`${ag} ${P("intensidade")}`)==null) pede("agente", "Falta a tensão elétrica, em volts", `Agente ${cita("agente")}, sem a tensão`, "Tensão elétrica da exposição, em volts, conforme o laudo");
+      if(/vibra/.test(plano) && b>"1997-03-05" && !/\d/.test(P("intensidade"))) pede("agente", "Falta a medição da vibração (aren e VDVR no corpo inteiro; aren nas mãos e nos braços)", `Agente ${cita("agente")}, intensidade ${cita("intensidade")}, sem a medição`, "Valores medidos da vibração, em aren (m/s²) e, no corpo inteiro, também em VDVR (m/s^1,75), conforme o laudo");
       if(epi && !ca && b>"1998-12-02") pede("epi_ca", "EPI eficaz “S” sem o número do CA", "EPI eficaz “S”, sem o número do CA");
       if(semResp && exige) pede("responsavel", "Sem responsável pelos registros ambientais", "Sem responsável pelos registros ambientais");
       else if(resp && est("responsavel_periodo")==="em branco" && exige) pede("responsavel", "Responsável pelos registros sem o período de atuação", "Responsável pelos registros sem o período de atuação");

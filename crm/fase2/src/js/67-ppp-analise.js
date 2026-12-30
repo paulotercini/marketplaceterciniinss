@@ -48,7 +48,7 @@ function ppaRepintar(cliId){
 function ppaSlots(cliId){
   document.querySelectorAll(".ppa-slot").forEach(el=>{ const k = ppaCasoPa(el.dataset.cli, el.dataset.caso); if(k.cliente_id && (!cliId || k.cliente_id===cliId)) el.innerHTML = ppaCartao(k, !!el.dataset.pa); });
 }
-const ppaReler = cliId => { const m = _ppaTr.get(cliId); if(m) m.em = 0; ppaCarregar(cliId); };
+const ppaReler = cliId => { _ppaLidos.em = 0; const m = _ppaTr.get(cliId); if(m) m.em = 0; ppaCarregar(cliId); };
 // fontesDoDossie, a retificação do PPP e o pacote do Claude; a leitura do documento oculto ou apagado não conta
 function pppTrDoCliente(cliId){
   const ids = new Set((D.anexos||[]).filter(a=>a.cliente_id===cliId && !a.oculto && ppaEhPpp(a)).map(a=>a.id)); if(!ids.size) return [];
@@ -56,6 +56,18 @@ function pppTrDoCliente(cliId){
 }
 const ppaTr = id => { for(const m of _ppaTr.values()){ const t = (m.itens||[]).find(x=>x.id===id); if(t) return t; } return null; };
 const ppaLinha = id => ((_ppaMz||{}).linhas||[]).find(l=>l.id===id) || null;
+
+// F1586 · a leitura automática corre sem ninguém na tela: em Novidades, os clientes com PPP lido e ainda não conferido
+let _ppaLidos = {em:0, ls:[]};
+function secaoPppConferir(){
+  if(Date.now()-_ppaLidos.em > 3e5){ _ppaLidos.em = Date.now();
+    todas("ppp_transcricoes", "select=anexo_id,cliente_id&estado=eq.a%20conferir&order=criado_em").then(ls=>{ _ppaLidos.ls = ls||[]; if(visao==="novidades" && _ppaLidos.ls.length) render(); }, ()=>{}); }
+  const n = new Map(); for(const t of _ppaLidos.ls) if(D.cliPorId.has(t.cliente_id)) n.set(t.cliente_id, (n.get(t.cliente_id)||0) + 1);
+  if(!n.size) return "";
+  const tot = [...n.values()].reduce((a, b)=>a + b, 0);
+  return `<details class="docs-novos"${window._ppaConfAberto ? " open" : ""} ontoggle="window._ppaConfAberto=this.open"><summary class="secao">PPP lido, a conferir (${tot}, ${n.size} cliente${n.size>1 ? "s" : ""})</summary>${[...n].map(([id, q])=>
+    `<div class="nov"><div class="nov-corpo"><div class="nov-cli" data-cli="${esc(id)}"><span class="nov-nome">${esc(D.cliPorId.get(id).nome)}</span></div><div class="nov-txt">${q} PPP${q>1 ? "s" : ""} no cartão Tempo especial</div></div></div>`).join("")}</details>`;
+}
 
 // ── os PPPs do caso e o PPP em branco ─────────────────────────────────────
 const ppaEhPdf = a => /pdf/i.test(a.tipo||"") || /\.pdf$/i.test(a.nome||"");
@@ -280,7 +292,7 @@ function ppaLinhaDoc(k, a, st){
     return lin(agora ? "Lendo" : nao ? "Não lido" : falta ? "Falta página" : fila ? "Na fila" : "Sem leitura", nao || falta ? "crit" : "", `<p><span class="meio-sub"${fila ? ` title="${PPA_ROTINA}"` : ""}>${nao ? `Não lido: ${esc(a.ppp_nao_lido)}` : ppaDigitalizado(a) ? "Digitalizado, sem texto" : "Com texto"}${a.paginas!=null ? ` · ${a.paginas} página${a.paginas===1 ? "" : "s"}` : ""}${agora ? " · " : fila ? " · na fila da leitura automática" : ""}</span> ${ler("Ler agora", "Iniciar a leitura deste PPP agora, sem esperar a fila")}</p>${ppaAvisoPagina(a, null, true)}`);
   }
   const conf = tr.estado==="conferido";
-  return lin(agora ? "Lendo" : falta ? "Falta página" : conf ? "Conferido" : "A conferir", falta ? "crit" : conf ? "ok" : "", `<p class="meio-sub">${conf ? `Conferido por ${esc(col(tr.conferido_por))} em ${fmtTS(tr.conferido_em)}` : `Lido pela IA em ${fmtTS(tr.criado_em)}, a conferir`}</p>
+  return lin(agora ? "Lendo" : `${conf ? "Conferido" : "A conferir"}${falta ? " · Falta página" : ""}`, falta ? "crit" : conf ? "ok" : "", `<p class="meio-sub">${conf ? `Conferido por ${esc(col(tr.conferido_por))} em ${fmtTS(tr.conferido_em)}` : `Lido pela IA em ${fmtTS(tr.criado_em)}, a conferir`}</p>
     <p class="ppa-ind"><button type="button" class="btn-mini" onclick="pppConferirTr('${tr.id}','${k.id}')">${conf ? "Ver leitura" : "Conferir"}</button>
     ${conf ? `<button type="button" class="btn-mini" onclick="pppQuadro('${tr.id}','${k.id}')" title="Posição de cada instância por período">Quadro</button>` : ""}
     ${ler("Ler de novo", "Fazer outra leitura agora (a conferência recomeça)")}</p>${ppaAvisoPagina(a, tr, true)}${conf ? ppaResumo(tr) : ""}`);
@@ -559,6 +571,7 @@ function ppaCruzar(tr){
       if(id==="QU-04") pede("agente", "Falta a medição do agente pela NR-15, Anexo 11", `Agente ${cita("agente")}, sem a medição`, "Concentração medida do agente, conforme o laudo (NR-15, Anexo 11)");
       if(id==="CA-04") pede("agente", "Falta o IBUTG e a taxa metabólica do calor", `Agente ${cita("agente")}, sem o IBUTG nem a taxa metabólica`, "IBUTG e taxa metabólica da atividade, conforme o laudo (NR-15, Anexo 3)");
       if(eletr && ppaVolts(`${ag} ${P("intensidade")}`)==null) pede("agente", "Falta a tensão elétrica, em volts", `Agente ${cita("agente")}, sem a tensão`, "Tensão elétrica da exposição, em volts, conforme o laudo");
+      if(/vibra/.test(plano) && b>"1997-03-05" && !/\d/.test(P("intensidade"))) pede("agente", "Falta a medição da vibração (aren e VDVR no corpo inteiro; aren nas mãos e nos braços)", `Agente ${cita("agente")}, intensidade ${cita("intensidade")}, sem a medição`, "Valores medidos da vibração, em aren (m/s²) e, no corpo inteiro, também em VDVR (m/s^1,75), conforme o laudo");
       if(epi && !ca && b>"1998-12-02") pede("epi_ca", "EPI eficaz “S” sem o número do CA", "EPI eficaz “S”, sem o número do CA");
       if(semResp && exige) pede("responsavel", "Sem responsável pelos registros ambientais", "Sem responsável pelos registros ambientais");
       else if(resp && est("responsavel_periodo")==="em branco" && exige) pede("responsavel", "Responsável pelos registros sem o período de atuação", "Responsável pelos registros sem o período de atuação");

@@ -3118,6 +3118,8 @@ Pedido do titular: a leitura do PPP não usa a API e ocorre sem clique. Revoga a
 - Correção no celular: o atendimento aberto ficava oculto atrás dos dados do Principal.
 - Voltar atrás: pausar a rotina; as leituras gravadas permanecem.
 - Testes: colab_f1586.sql, ppp_transcricao.test.mjs, mcp/teste.ts, f1580.js (itens 2 a 4, 18) e f1584.js (10) e f1586.js (primeiro atendimento).
+- Nova verificação das ligações (30.12.2026): o dossiê, a contagem e a retificação perdiam o nível do ruído escrito por extenso ("Ruído contínuo ou intermitente"), não reconheciam o EPI eficaz "S" da leitura e tomavam o ruído sem nível, o ergonômico e a "ausência de agente" por tempo especial. Corrigido em `lerPppTexto`, `fatosDoMapa` e `montar`. A leitura não conferida leva o aviso "lido pela IA, a conferir" no dossiê e na prova da contagem.
+- Vibração sem medição entra na retificação (aren e VDVR). A linha do PPP mostra o estado junto de "Falta página". Novidades traz o grupo recolhido "PPP lido, a conferir", com o clique para a ficha.
 
 ## F1584 · Reunir PPP: fotos do WhatsApp e PDFs avulsos em um só arquivo (30.12.2026) · v17.68
 
