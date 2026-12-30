@@ -9013,6 +9013,31 @@ button.an-cnt{border:0;cursor:pointer;font-family:inherit}
 :is(.pa-data-tx,.mcal-tx).ruim{border-color:var(--p-vermelho-20)!important}
 /* F1572 · um só botão cheio no painel lateral (Paulo, 29.12): o Abrir do cabeçalho passa a contorno, como o Cumprido e o Concluir da anotação */
 #pcli .pcl-acoes .btn-mini.forte{background:var(--p-branco);border-color:var(--sist);color:var(--sist)}
+/* F1597 · hierarquia dos botões (plano aprovado pelo Paulo, 30.12.2026): um principal por tela, maior que os demais (40 px no computador, 48 px no
+   celular, largura mínima de 104) e em lugar fixo; os outros seguem a medida única do F1476. Principal: Anotar, + Agendar, Seguir e Concluir do Novo Cliente */
+:root{--ctl-p:40px}
+body:has(.app.celular){--ctl-p:48px}
+html[data-tema] :is(.an-esc .btn-mini,.form-linha>button.principal,.aq-agendar):is(button,#z):is(button,#z){min-width:104px;height:auto;min-height:var(--ctl-p)!important;padding:4px 16px!important;border-radius:var(--r-ctl)!important;font-size:14px;font-weight:500}
+html[data-tema] body:has(.app.celular) :is(.an-esc .btn-mini,.form-linha>button.principal,.aq-agendar):is(button,#z):is(button,#z){font-size:16px}
+html[data-tema] .an-esc textarea:is(textarea,#z){min-height:var(--ctl-p);padding-top:10px;padding-bottom:10px}
+html[data-tema] body:has(.app.celular) .an-esc textarea:is(textarea,#z){min-height:var(--ctl-p);padding:14px 8px}
+html[data-tema] .an-esc :is(.an-est,.an-mic,.esc-grav):is(button,#z){margin:4px 0}
+html[data-tema] body:has(.app.celular) .an-esc :is(.an-est,.an-mic,.esc-grav):is(button,#z){margin:2px 0}
+/* sem o vermelho: + Honorários com contorno; Sugestões em lápis pequeno, e no celular dentro do ⋯ */
+html[data-tema="v10"] #btn-v10-hon{background:var(--p-branco);color:var(--sist);border-color:var(--sist)}
+html[data-tema="v10"] .app:not(.celular) ~ .fab-sug{right:24px;width:32px;height:32px;padding:0;border:1px solid var(--borda);border-radius:50%;background:var(--p-branco);color:var(--cinza)}
+.app:not(.celular) ~ .fab-sug .fab-sug-t{display:none}
+.app.celular:not(.fabs-on) ~ #fab-sug{display:none}
+#zap-ag{bottom:112px}
+.app.celular:not(.fabs-on,.detalhe-aberto,.zap-conv-aberta) ~ #zap-ag{bottom:calc(118px + env(safe-area-inset-bottom))}   /* 8 px acima do raio, no lugar que era das Sugestões (F307) */
+/* lugar fixo no celular: o Anotar do painel no rodapé, como no caso, e o + Agendar acima da barra */
+body:has(.app.celular) #pcli:has(.pa-rod){padding-bottom:96px}
+body:has(.app.celular) #pcli .pa-rod{position:fixed;left:0;right:0;bottom:0;z-index:var(--z-pagina);max-height:70dvh;overflow-y:auto;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--p-branco);box-shadow:0 -4px 14px rgba(0,0,0,.14)}
+html[data-so-leitura] #pcli .pa-rod{display:none}
+.app.celular .aq-agendar{position:fixed;left:12px;right:76px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:calc(var(--z-painel) + 9);box-shadow:var(--sombra-janela)}
+.app.celular.menu-aberto .aq-agendar,body:has(#modal .modal-fundo) .app.celular .aq-agendar{visibility:hidden}
+.app.celular .meio:has(.aq-agendar) #conteudo-meio{padding-bottom:64px}
+.app.celular:has(.aq-agendar) ~ .aviso{bottom:calc(124px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -9044,7 +9069,7 @@ button.an-cnt{border:0;cursor:pointer;font-family:inherit}
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.80</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.81</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -15465,8 +15490,8 @@ function pclPaOp(pa, mais, semFatal){
 function pclAnotHtml(k, cli){
   const un = !k && _pcli.card, g = pclGrava() && !!(k || un), pa = k ? pclPa(k) : un ? (_pcli.pa = unPa(cli.id)) : null, tf = g && pa.modo==="tf";
   return `<section class="pcl-cx pa-sec${tf ? " modo-tf" : ""}"><h3>Anotações${modeloTf() ? `<button type="button" class="an-cnt" data-lt="conta" aria-expanded="false" aria-controls="an-tfs" hidden></button></h3><div class="an-tfs" id="an-tfs" hidden></div>` : `<span class="an-cnt" hidden></span></h3>`}
-    ${pclEscrever(k ? "Escrever no caso" : un ? "Escrever sobre o cliente" : "Escrever no atendimento", "Anotar", ` onfocus="this.closest('.pa-sec').classList.add('escrevendo')"`, "pcl-"+(k||cli).id)}
-    ${g ? pclPaOp(pa, "", !k) : ""}
+    <div class="pa-rod">${pclEscrever(k ? "Escrever no caso" : un ? "Escrever sobre o cliente" : "Escrever no atendimento", "Anotar", ` onfocus="this.closest('.pa-sec').classList.add('escrevendo')"`, "pcl-"+(k||cli).id)}
+    ${g ? pclPaOp(pa, "", !k) : ""}</div>
     <div class="pa-lista">${pclLista(cli)}</div></section>`;
 }
 // liga e desliga o modo, quem faz e a data sem redesenhar o painel (o texto escrito fica)
@@ -15570,7 +15595,7 @@ function pcliTarefa(el){
       ${mov && !t.concluida ? `<div class="pcl-dias"><span class="pcl-rot">Outra data:</span>${op.map(([r,d])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button></div>${miniCal(hoje(), it.data)}` : ""}</section>
     ${minha && !t.concluida ? `<section class="pcl-cx"><h3>Repetir</h3><div class="pcl-dias">${[["","Não"],["u","Dia útil"],["d","Semana"],["m","Mês"]].map(([v,r])=>pil("repetir", v, r, (rep.un||"")===v)).join("")}</div></section>
     <section class="pcl-cx"><h3>Lista</h3><div class="pcl-dias">${listasPessoais().map(l=>pil("lista", l, semEmoji(l), t.lista===l)).join("")}${pil("lista", "+", "Outra")}</div></section>` : ""}
-    <section class="pcl-cx pa-sec"><h3>Anotações</h3>${pclEscrever("Escrever na tarefa", "Anotar", "", "tf-"+t.id)}
+    <section class="pcl-cx pa-sec"><h3>Anotações</h3><div class="pa-rod">${pclEscrever("Escrever na tarefa", "Anotar", "", "tf-"+t.id)}</div>
       <div class="pa-lista">${anHtml("tarefa-"+t.id, ()=>anDeLista(notas), {casos:[], dias:AN_DIAS, vazio:"Sem anotação.", grava:(txt, ref)=>anotar(txt, ref)})}</div></section>
     ${minha ? `<button type="button" class="pa-lk" data-pc="renomear" title="Mudar o texto da tarefa">Editar</button><button type="button" class="pa-lk mtf-exc" data-pc="excluir" title="Excluir a tarefa">Excluir</button>` : ""}`;
   Object.assign(p, {_it:it, _el:el});
@@ -20725,7 +20750,7 @@ function renderNovoCliente(){
         <span class="meio-sub">sem o dossiê, o extrato lido aqui fica guardado na ficha</span>
       </div>
       <div class="form-linha" style="justify-content:space-between"><button class="btn-mini btn-sec" onclick="_ncl.etapa=1;renderNovoCliente()">Voltar</button>
-        <button onclick="criarCliente()" title="Concluir cadastro">Concluir<span class="sr-only"> cadastro</span></button></div>
+        <button class="principal" onclick="criarCliente()" title="Concluir cadastro">Concluir<span class="sr-only"> cadastro</span></button></div>
       <p style="font-size:12px;color:var(--cinza);margin-top:8px">O cliente vai à lista Escritório.</p>
     </div>` : `
     <div class="caso ncl-larga">${passos}
@@ -20734,7 +20759,7 @@ function renderNovoCliente(){
         <input id="ncl-cpf" placeholder="CPF (só números) *" maxlength="14" oninput="conferirCpfNovo()">
         <input id="ncl-senha" placeholder="Senha Meu INSS" autocomplete="off"
           title="fica guardada com registro de quem copia ou vê, como na ficha">
-        <button type="button" class="btn-mini" onclick="nclSenhaPadrao()" title="preenche a senha padrão do escritório, guardada neste computador">Senha<span class="sr-only"> padrão</span></button>
+        <button type="button" class="btn-mini btn-sec" onclick="nclSenhaPadrao()" title="preenche a senha padrão do escritório, guardada neste computador">Senha<span class="sr-only"> padrão</span></button>
         <input id="ncl-tel" placeholder="Telefone/WhatsApp" value="(16) " oninput="nclConferirTel()" title="o DDD 16 é o padrão do escritório; troque-o se o número for de outra região">
       </div>
       <p id="ncl-cpf-recado" class="meio-sub" style="margin:0 0 6px"></p>
@@ -20758,11 +20783,11 @@ function renderNovoCliente(){
       <div class="ncl-dossie">
         <b>Baixe o dossiê:</b> com o gov.br do segurado logado, clique para abrir cada portal numa guia nova e rode a extensão
         do dossiê (🔁 Rodar todos os portais). O dossiê traz CNIS, RAIS, CAGED, seguro-desemprego, pedidos, laudos, exames e CNPJs, e a etapa 2 vira só conferência.
-        <div class="form-linha" style="margin-top:8px;flex-wrap:wrap"><button type="button" class="ncl-todos" onclick="nclTodosPortais()" title="Abrir as seis guias"><span aria-hidden="true">Portais</span><span class="sr-only">Abrir as seis guias</span></button>${NCL_PORTAIS.map(([r,u])=>
+        <div class="form-linha" style="margin-top:8px;flex-wrap:wrap"><button type="button" class="ncl-todos btn-sec" onclick="nclTodosPortais()" title="Abrir as seis guias"><span aria-hidden="true">Portais</span><span class="sr-only">Abrir as seis guias</span></button>${NCL_PORTAIS.map(([r,u])=>
           `<a class="cad-mini ncl-portal" href="${u}" target="_blank" rel="noopener" onclick="return nclPortal()">Abrir ${r}</a>`).join("")}</div>
         <span class="meio-sub" id="ncl-ficha-recado">${_ncl.id ? "Ficha criada ✔: o dossiê baixado agora se prende a ela." : "O primeiro portal aberto já cria a ficha pelo CPF, para o dossiê se prender a ela. Sem a senha do gov.br, siga direto para a etapa 2."}</span>
       </div>
-      <div class="form-linha" style="justify-content:flex-end"><button onclick="nclEtapa1()" title="Gravar e seguir para a etapa 2"><span aria-hidden="true">Seguir</span><span class="sr-only">Gravar e seguir para a etapa 2</span></button></div>
+      <div class="form-linha" style="justify-content:flex-end"><button class="principal" onclick="nclEtapa1()" title="Gravar e seguir para a etapa 2"><span aria-hidden="true">Seguir</span><span class="sr-only">Gravar e seguir para a etapa 2</span></button></div>
     </div>`;
   if(e2) nclPreencher();
 }

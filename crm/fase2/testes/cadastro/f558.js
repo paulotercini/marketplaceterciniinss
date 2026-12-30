@@ -84,20 +84,20 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   // 2 · celular, toque
   const c = await abrir({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  const t0 = await caixa(c, "#fab-sug");
+  const t0 = await caixa(c, "#fab-rapida");
   const cdp = await c.context().newCDPSession(c);
   const toque = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
   let x = t0.x + t0.w / 2, y = t0.y + t0.h / 2;
   await toque("touchStart", x, y);
   for (let i = 1; i <= 8; i++) await toque("touchMove", x - i * 20, y - i * 30);
   await c.waitForTimeout(300); await toque("touchEnd"); await c.waitForTimeout(200);  // o dedo para antes de soltar, sem fling que engula o toque seguinte
-  const t1 = await caixa(c, "#fab-sug");
-  conf("no celular, o toque arrasta o ✎ Sugestões", t0.y - t1.y > 180 && t0.x - t1.x > 120);
-  conf("o arrasto do toque não abre as Sugestões", !(await modal(c)));
+  const t1 = await caixa(c, "#fab-rapida");
+  conf("no celular, o toque arrasta o ⚡ (F1597: Sugestões fica no ⋯)", t0.y - t1.y > 180 && t0.x - t1.x > 120);
+  conf("o arrasto do toque não abre a Anotação rápida", !(await modal(c)));
   const pc = await c.evaluate(() => [JSON.parse(localStorage.getItem("crm_fab_pos_cel") || "{}"), JSON.parse(localStorage.getItem("crm_fab_pos") || "{}")]);
-  conf("o celular guarda a posição à parte (crm_fab_pos_cel)", Array.isArray(pc[0]["fab-sug"]) && !pc[1]["fab-sug"]);
-  await c.waitForTimeout(400); await c.tap("#fab-sug"); await c.waitForTimeout(900);
-  conf("o toque simples continua abrindo as Sugestões", await modal(c)) || console.log(await c.evaluate(() => { const r = document.querySelector("#fab-sug").getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width/2, r.top + r.height/2); return [r.left, r.top, r.width, e && (e.id || e.className), document.getElementById("modal").innerHTML.length, getComputedStyle(document.getElementById("modal")).display]; }));
+  conf("o celular guarda a posição à parte (crm_fab_pos_cel)", Array.isArray(pc[0]["fab-rapida"]) && !pc[1]["fab-rapida"]);
+  await c.waitForTimeout(400); await c.tap("#fab-rapida"); await c.waitForTimeout(900);
+  conf("o toque simples continua abrindo a Anotação rápida", await modal(c)) || console.log(await c.evaluate(() => { const r = document.querySelector("#fab-rapida").getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width/2, r.top + r.height/2); return [r.left, r.top, r.width, e && (e.id || e.className), document.getElementById("modal").innerHTML.length, getComputedStyle(document.getElementById("modal")).display]; }));
 
   conf("sem erro de página", !erros.length) || console.log(erros);
   await nav.close(); s.close();

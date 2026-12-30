@@ -46,8 +46,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   conf("o botão aparece no Meu Dia", await p.locator("#fab-sug").isVisible());
   const [bs, bf] = await p.evaluate(() => [document.getElementById("fab-sug").getBoundingClientRect(),
-    document.getElementById("fab-rapida").getBoundingClientRect()].map(r => ({ top: r.top, bottom: r.bottom, right: r.right })));
-  conf("fica acima do ⚡, no canto direito", bs.bottom <= bf.top && Math.abs(bs.right - bf.right) < 2);
+    document.getElementById("fab-rapida").getBoundingClientRect()].map(r => ({ left: r.left, top: r.top, bottom: r.bottom, right: r.right })));
+  conf("fica acima do ⚡, no mesmo eixo", bs.bottom <= bf.top && Math.abs(bs.left + bs.right - bf.left - bf.right) < 3);
   await p.evaluate(() => abrirFicha(D.clientes[0].id));
   conf("o botão aparece com a ficha aberta", await p.locator("#fab-sug").isVisible());
   for (const n of ["0", "1", "2"]) {
