@@ -9042,7 +9042,7 @@ button.an-cnt{border:0;cursor:pointer;font-family:inherit}
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.76</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.77</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -75838,7 +75838,8 @@ function secaoPppConferir(){
 const ppaEhPdf = a => /pdf/i.test(a.tipo||"") || /\.pdf$/i.test(a.nome||"");
 const PPA_NOME = /(^|[^a-zà-ú])ppp(?![a-zà-ú])|profissiogr/i;   // "PPP_empresa.pdf" também: o \b não separa o sublinhado
 // F1593 · o título no começo do texto, como na fila (ppp_fila): o processo ou a petição que apenas cita o PPP não é o PPP
-const ppaEhPpp = a => ppaEhPdf(a) && (PPA_NOME.test(a.nome||"") || PPA_CAB.test((a.texto||"").slice(0, 400)));
+const ppaSep = a => /^separado em/.test(a.ppp_nao_lido||"");   // F1594 · o arquivo que reunia vários PPPs: valem os PDFs gerados, um por PPP
+const ppaEhPpp = a => ppaEhPdf(a) && !ppaSep(a) && (PPA_NOME.test(a.nome||"") || PPA_CAB.test((a.texto||"").slice(0, 400)));
 // o tempo especial interessa à aposentadoria (menos a por incapacidade) e à revisão; o caso ainda sem espécie também conta
 function ppaEspecie(k){
   const e = (k.precaso||{}).especie, t = semAcento([especieDoCaso(k), (ESPECIES.find(x=>x[0]===e)||[])[1] || e || ""].join(" ")).toLowerCase().trim();
@@ -75869,7 +75870,7 @@ function ppaFaltaPagina(a, tr){
   const f = Array.from({length:tot}, (_, i)=>i+1).filter(n=>!ns.some(([x])=>x===n));
   return f.length ? `página${f.length>1 ? "s" : ""} ${f.join(", ").replace(/, (\d+)$/, " e $1")} de ${tot}` : "";
 }
-const ppaAvisoPagina = (a, tr, bt) => { const f = ppaFaltaPagina(a, tr); return f ? `<p class="ppa-falta" role="note"><b>Falta página do PPP</b>: ${esc(f.replace(/\.$/, ""))}. ${bt ? `Obtenha a página e reúna o PPP de novo.${tr ? ` <button type="button" class="btn-mini" onclick="ppaCompleto('${tr.id}')" title="Conferi o documento: não falta página">Está completo</button>` : ""}` : "O quadro considera apenas as páginas existentes."}</p>` : ""; };
+const ppaAvisoPagina = (a, tr, bt) => { const f = ppaFaltaPagina(a, tr); return f ? `<p class="ppa-falta" role="note"><b>Falta página do PPP</b>: ${esc(f.replace(/\.$/, ""))}. ${bt ? `Obtenha a página e anexe o PPP de novo.${tr ? ` <button type="button" class="btn-mini" onclick="ppaCompleto('${tr.id}')" title="Conferi o documento: não falta página">Está completo</button>` : ""}` : "O quadro considera apenas as páginas existentes."}</p>` : ""; };
 async function ppaCompleto(trId){
   const tr = ppaTr(trId); if(!tr) return;
   const v = {conferencia:{...(tr.conferencia||{}), completo:{ok:true, por:eu.id, em:new Date().toISOString()}}, texto:String(tr.texto||"").replace(/ · Falta página: .*/, "")};
@@ -75905,7 +75906,13 @@ function ppaEsperar(a, faltam){
     _ppaAgora.delete(a.id);
     if(!f || f.length){ ppaReler(a.cliente_id); return aviso(`A leitura do PPP "${a.nome}" ainda não terminou. Ele continua na fila.`); }
     const [n] = await api(`/rest/v1/anexos?select=ppp_nao_lido&id=eq.${a.id}`).catch(()=>[]) || [];
-    a.ppp_nao_lido = n ? n.ppp_nao_lido : null; ppaReler(a.cliente_id);
+    a.ppp_nao_lido = n ? n.ppp_nao_lido : null;
+    if(ppaSep(a)){   // os PDFs gerados entram no cartão e são acompanhados até a leitura
+      const nv = await api(`/rest/v1/anexos?select=*&caminho=like.${encodeURIComponent(`${a.cliente_id}/${a.id}-*`)}`).catch(()=>[]) || [];
+      for(const x of nv){ if(!(D.anexos||[]).some(y=>y.id===x.id)) (D.anexos = D.anexos||[]).unshift(x); if(!_ppaAgora.has(x.id)){ _ppaAgora.set(x.id, new Date()); ppaEsperar(x, 40); } }
+      ppaReler(a.cliente_id); return aviso(`"${a.nome}" foi ${a.ppp_nao_lido}. A leitura de cada um continua.`, false);
+    }
+    ppaReler(a.cliente_id);
     const [t] = a.ppp_nao_lido ? [] : await api(`/rest/v1/ppp_transcricoes?select=dados&anexo_id=eq.${a.id}`).catch(()=>[]) || [], falta = t ? ppaFaltaPagina(a, t) : "";
     aviso(a.ppp_nao_lido ? `PPP "${a.nome}" não lido: ${a.ppp_nao_lido}` : falta ? `PPP "${a.nome}" lido, com página faltante: ${falta}` : `PPP "${a.nome}" lido: confira os campos`, false);
   }, 30000);
@@ -75915,22 +75922,23 @@ function ppaEsperar(a, faltam){
 // a foto é lida do CRM (zap_mensagens.midia_url), e não da cópia no Drive; a que está só na pasta entra pelo botão Computador
 let _ppaR = null;
 const PPA_R_LOTE = 40;
-// no primeiro atendimento (pa), o cliente está presente: incluído o PPP, a leitura começa na hora
+// F1594 · Anexar PPP: qualquer arquivo do computador, do Drive, do WhatsApp ou já guardado na ficha, e a leitura começa na hora (Paulo, 30.12.2026)
 const pppBotaoReunir = (k, pa) => podeGravarCaso() && (pa || ppaMao(k)===true || ppaEspecie(k) || ppaDocs(k).length)
-  ? `<button type="button" onclick="pppReunir('${k.id}'${pa ? `,'${k.cliente_id}'` : ""})" title="${pa ? "Incluir o PPP, em fotos ou PDF, e iniciar a leitura" : "Reunir as fotos ou os PDFs de um mesmo PPP em um só arquivo"}">${pa ? "Incluir" : "Reunir"} PPP</button>` : "";
+  ? `<button type="button" onclick="pppReunir('${k.id}'${pa ? `,'${k.cliente_id}'` : ""})" title="Escolher o PPP no computador, no Drive, no WhatsApp ou nos arquivos do cliente e iniciar a leitura">Anexar PPP</button>` : "";
 async function pppReunir(casoId, paCli){
   const k = ppaCasoPa(paCli, casoId); if(!k.cliente_id || !podeGravarCaso()) return;
-  const r = _ppaR = {casoId:k.id||null, cliId:k.cliente_id, pa:!!paCli, itens:[], sel:[], ate:PPA_R_LOTE, estado:"Carregando as fotos do WhatsApp…"};
-  caixa(`<div class="exp-tela ppa-tela ppa-reunir"><h3 style="margin:0 0 8px">Reunir as páginas do PPP</h3>
-    <p class="meio-sub" style="margin:0 0 8px">Clique nas páginas na ordem do PPP. O número indica a página; clique de novo para retirar.</p>
+  const r = _ppaR = {casoId:k.id||null, cliId:k.cliente_id, q:"", itens:[], sel:[], ate:PPA_R_LOTE, estado:"Carregando as fotos do WhatsApp…"};
+  caixa(`<div class="exp-tela ppa-tela ppa-reunir"><h3 style="margin:0 0 8px">Anexar PPP</h3>
+    <p class="meio-sub" style="margin:0 0 8px">Escolha o arquivo do PPP. Se o PPP estiver em vários, clique na ordem das páginas: eles formam um só PDF.</p>
     <div class="ppa-barra"><input type="file" id="ppa-r-arq" accept="image/*,application/pdf" multiple hidden onchange="ppaRArquivos(this)">
-      <button type="button" class="btn-mini" onclick="document.getElementById('ppa-r-arq').click()" title="Escolher fotos ou PDFs no computador ou na pasta do cliente no Drive">Computador ou Drive</button></div>
+      <button type="button" class="btn-mini" onclick="document.getElementById('ppa-r-arq').click()" title="Escolher fotos ou PDFs no computador ou na pasta do cliente no Drive">Computador ou Drive</button>
+      <input type="search" id="ppa-r-q" placeholder="Buscar pelo nome" aria-label="Buscar pelo nome do arquivo" autocomplete="off" oninput="_ppaR.q=this.value;ppaRPintar()"></div>
     <div class="ppa-r-itens"></div>
     <div class="ppa-rodape"><label class="ppa-cp">Empresa do PPP (opcional)<input id="ppa-r-emp" maxlength="60"></label>
-      <button type="button" class="btn-mini forte" id="ppa-r-ok" disabled onclick="ppaRGravar()">Reunir</button></div></div>`);
+      <button type="button" class="btn-mini forte" id="ppa-r-ok" disabled onclick="ppaRGravar()">Anexar</button></div></div>`);
   ppaRPintar();
-  const docs = (D.anexos||[]).filter(a=>a.cliente_id===k.cliente_id && !a.oculto && a.caminho && (!a.caso_id || a.caso_id===casoId) && (/^image\//.test(a.tipo||"") || ppaEhPpp(a) || (ppaEhPdf(a) && PPA_CAB.test(a.texto||""))))
-    .map(a=>({id:a.id, nome:a.nome||"Arquivo", em:a.criado_em, caminho:a.caminho, mime:a.tipo||"application/pdf"}));
+  const docs = (D.anexos||[]).filter(a=>a.cliente_id===k.cliente_id && !a.oculto && a.caminho && (/^image\//.test(a.tipo||"") || ppaEhPdf(a)))
+    .map(a=>({id:a.id, fim:!(/^image\//.test(a.tipo||"") || ppaEhPpp(a) || PPA_CAB.test(a.texto||"")), nome:a.nome||"Arquivo", em:a.criado_em, caminho:a.caminho, mime:a.tipo||"application/pdf"}));
   let zap = [];
   try{
     const cs = await todas("zap_conversas", `select=id&cliente_id=eq.${k.cliente_id}`);
@@ -75943,20 +75951,20 @@ async function pppReunir(casoId, paCli){
   const dia = x => fmtTS(x.em).slice(0, 10), todos = [...zap, ...docs].filter(x=>!vistos.has(x.caminho) && vistos.add(x.caminho)).sort((a, b)=>a.em<b.em ? 1 : -1);
   // o dia mais recente primeiro e, no mesmo dia, na ordem do envio: é a ordem em que o cliente fotografou
   const dias = new Map(); for(const x of todos){ const d = dia(x); (dias.get(d) || dias.set(d, []).get(d)).unshift(x); }
-  r.itens.push(...[...dias.values()].flat());
+  const l = [...dias.values()].flat(); r.itens.push(...l.filter(x=>!x.fim), ...l.filter(x=>x.fim));   // o PDF que não menciona o PPP fica no fim da lista
   if(_ppaR===r) ppaRPintar();
 }
 const ppaRPdf = x => /pdf/i.test(x.mime);
 function ppaRPintar(){
   const r = _ppaR, cx = document.querySelector("#modal .ppa-r-itens"); if(!r || !cx) return;
-  const vis = r.itens.filter((x, i)=>i<r.ate || r.sel.includes(x.id));
+  const q = dsa(r.q||"").trim(), ach = q ? r.itens.filter(x=>dsa(x.nome).includes(q) || r.sel.includes(x.id)) : r.itens, vis = ach.filter((x, i)=>i<r.ate || r.sel.includes(x.id));
   cx.innerHTML = vis.map(x=>`<div class="ppa-r-it" data-r="${esc(x.id)}"><button type="button" class="ppa-r-foto" aria-pressed="false" onclick="ppaRMarcar('${esc(x.id)}')">
       ${x.mini ? `<img src="${x.mini}" alt="">` : ppaRPdf(x) ? `<span class="ppa-r-pdf">PDF</span>` : `<img class="zap-mini" data-mini="${esc(x.caminho)}" alt="">`}<b class="ppa-r-n"></b>
       <span class="ppa-r-nome">${esc(x.nome)}</span><span class="meio-sub">${x.em ? fmtTS(x.em) : "do computador"}</span></button>
       <span class="ppa-ind"><button type="button" class="btn-mini" onclick="ppaRVer('${esc(x.id)}')" title="Abrir em tamanho real">Ver</button><button type="button" class="btn-mini" onclick="ppaRGirar('${esc(x.id)}')" title="Girar 90 graus">Girar</button></span>
       ${ppaRPdf(x) ? `<label class="ppa-cp">Páginas<input value="${esc(x.pgs||"")}" placeholder="todas" title="Apenas algumas páginas do PDF, por exemplo 1-4, 7" oninput="_ppaR.itens.find(i=>i.id==='${esc(x.id)}').pgs=this.value"></label>` : ""}</div>`).join("")
-    + (r.itens.length>vis.length ? `<button type="button" class="btn-mini" onclick="_ppaR.ate+=PPA_R_LOTE;ppaRPintar()">Mostrar mais ${Math.min(PPA_R_LOTE, r.itens.length - vis.length)}</button>` : "")
-    + (r.estado || !r.itens.length ? `<p class="meio-sub" role="status">${esc(r.estado || "Nenhuma foto nem PDF recebido deste cliente pelo WhatsApp. Use o botão Computador ou Drive.")}</p>` : "");
+    + (ach.length>vis.length ? `<button type="button" class="btn-mini" onclick="_ppaR.ate+=PPA_R_LOTE;ppaRPintar()">Mostrar mais ${Math.min(PPA_R_LOTE, ach.length - vis.length)}</button>` : "")
+    + (r.estado || !ach.length ? `<p class="meio-sub" role="status">${esc(r.estado || (q ? "Nenhum arquivo com esse nome." : "Nenhuma foto nem PDF deste cliente no CRM. Use o botão Computador ou Drive."))}</p>` : "");
   ppaRSel(); carregarMinis(cx);
 }
 function ppaRSel(){
@@ -75966,7 +75974,7 @@ function ppaRSel(){
     b.setAttribute("aria-pressed", String(!!n)); b.setAttribute("aria-label", `${x.nome}${n ? `, ordem ${n}` : ""}`); el.querySelector(".ppa-r-n").textContent = n || "";
     if(im) im.style.transform = x.giro ? `rotate(${x.giro}deg)` : "";
   });
-  const ok = document.getElementById("ppa-r-ok"); if(ok && !r.gravando){ ok.disabled = !r.sel.length; ok.textContent = r.sel.length ? `Reunir ${r.sel.length} arquivo${r.sel.length===1 ? "" : "s"}` : "Reunir"; }
+  const ok = document.getElementById("ppa-r-ok"); if(ok && !r.gravando){ ok.disabled = !r.sel.length; ok.textContent = r.sel.length>1 ? `Anexar ${r.sel.length} em um PDF` : "Anexar"; }
 }
 function ppaRMarcar(id){
   const r = _ppaR; if(!r || r.gravando) return;
@@ -75996,7 +76004,7 @@ function ppaRArquivos(inp){
   const semExt = f => f.name.replace(/\.[^.]+$/, "");   // "PPP" antes de "PPP (2)"
   const nv = [...inp.files].filter(f=>/^image\/|pdf/.test(f.type)).sort((a, b)=>semExt(a).localeCompare(semExt(b), "pt-BR", {numeric:true}))
     .map(f=>({id:"pc" + crypto.randomUUID(), nome:f.name, arq:f, mime:f.type, mini:/^image\//.test(f.type) ? URL.createObjectURL(f) : ""}));
-  if(nv.length<inp.files.length) aviso("Apenas fotos e PDFs podem ser reunidos");
+  if(nv.length<inp.files.length) aviso("Apenas fotos e PDFs podem ser anexados");
   inp.value = ""; r.itens.unshift(...nv); r.ate += nv.length; r.sel.push(...nv.map(x=>x.id)); ppaRPintar(); nv.forEach(ppaRMini);
 }
 // F1593 · "1-4, 7": o PDF que reúne mais de um PPP é separado em um arquivo por PPP. Vazio, todas as páginas
@@ -76029,17 +76037,22 @@ async function ppaRMontar(itens){
       doc.addPage([j.width*e, j.height*e]).drawImage(j, {x:0, y:0, width:j.width*e, height:j.height*e});
     }catch(e){ throw new Error(faixa || `"${x.nome}" não pôde ser lido; retire-o ou envie em outro formato`); }
   }
-  return {bytes:await doc.save(), paginas:doc.getPageCount()};
+  return doc.save();
 }
 async function ppaRGravar(){
   const r = _ppaR, bt = document.getElementById("ppa-r-ok"); if(!r || r.gravando || !r.sel.length) return;
-  r.gravando = true; bt.disabled = true; bt.textContent = "Reunindo…";
+  r.gravando = true; bt.disabled = true; bt.textContent = "Anexando…";
   const emp = document.getElementById("ppa-r-emp").value.replace(/[\\/:*?"<>|]+/g, " ").trim();
+  const itens = r.sel.map(id=>r.itens.find(x=>x.id===id)), x = itens[0], um = itens.length===1 && ppaRPdf(x), inteiro = um && !x.giro && !String(x.pgs||"").trim();
+  const fim = id => { if(_ppaR===r && document.querySelector("#modal .ppa-reunir")) fecharCaixa(); ppaReler(r.cliId); return pppAgora(id); };
+  // o PPP que já está neste cartão não é copiado: apenas a leitura começa
+  if(inteiro && !emp && ppaDocs(ppaCasoPa(r.cliId, r.casoId)).some(a=>a.id===x.id)) return fim(x.id);
+  const base = um ? x.nome.replace(/\.pdf$/i, "") : "", nome = emp ? `PPP ${emp}` : base ? (PPA_NOME.test(base) ? base : `PPP ${base}`) : `PPP reunido em ${new Date().toLocaleDateString("pt-BR").replace(/\//g, ".")}`;
   try{
-    const {bytes, paginas} = await ppaRMontar(r.sel.map(id=>r.itens.find(x=>x.id===id)));
-    const an = await anexarArquivo(r.casoId, r.cliId, new File([bytes], `PPP ${emp || "reunido em " + new Date().toLocaleDateString("pt-BR").replace(/\//g, ".")}.pdf`, {type:"application/pdf"}));
-    if(an){ if(_ppaR===r && document.querySelector("#modal .ppa-reunir")) fecharCaixa(); ppaReler(r.cliId); if(r.pa) return pppAgora(an.id); return aviso(`PPP reunido em um PDF de ${paginas} página${paginas===1 ? "" : "s"}. A leitura é automática.`, false); }
-  }catch(e){ aviso("PPP não reunido: " + (e.message||e)); }
+    // o PDF inteiro segue sem alteração, inclusive o protegido contra edição
+    const an = await anexarArquivo(r.casoId, r.cliId, new File([inteiro ? await ppaRBytes(x) : await ppaRMontar(itens)], `${nome}.pdf`, {type:"application/pdf"}));
+    if(an) return fim(an.id);
+  }catch(e){ aviso("PPP não anexado: " + (e.message||e)); }
   r.gravando = false; ppaRSel();
 }
 
@@ -76058,7 +76071,7 @@ function ppaCartao(k, pa){
   const st = ppaCarregar(k.cliente_id); if(st.erro) return "";
   const cab = `<div class="db-cab"><h3>Tempo especial</h3>${pppBotaoReunir(k, pa).replace("<button ", `<button class="btn-mini" `)}</div>`;
   if(st.carregando && !st.lida) return `<section class="db pcf ppa" aria-label="Tempo especial">${cab}<p class="meio-sub">Carregando…</p></section>`;
-  return `<section class="db pcf ppa" aria-label="Tempo especial">${cab}${docs.map(a=>ppaLinhaDoc(k, a, st)).join("") || `<p class="meio-sub" title="Inclua o PDF nos arquivos do cliente ou reúna as fotos do WhatsApp">Nenhum PPP nos arquivos do cliente.</p>`}${ret}</section>`;
+  return `<section class="db pcf ppa" aria-label="Tempo especial">${cab}${docs.map(a=>ppaLinhaDoc(k, a, st)).join("") || `<p class="meio-sub" title="Use o botão Anexar PPP">Nenhum PPP nos arquivos do cliente.</p>`}${ret}</section>`;
 }
 function ppaLinhaDoc(k, a, st){
   const col = id => ((D.colPorId && D.colPorId.get(id))||{}).nome || "colaborador", tr = st.itens.find(t=>t.anexo_id===a.id), agora = _ppaAgora.get(a.id), fila = st.fila.has(a.id), falta = ppaFaltaPagina(a, tr);

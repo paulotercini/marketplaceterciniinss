@@ -62,9 +62,9 @@ const adDe = k => p.evaluate(id => { const k = D.casoPorId.get(id); return JSON.
   const slot = p.locator("#paq-escolha .ppa-slot"), lin = p.locator("#paq-escolha .ppa-lin");
   conf("1 · sem tempo especial escolhido e sem PPP, o atendimento não traz o cartão", await slot.count() === 0);
   await p.locator('[data-periodo="especial"]').click(); await p.waitForTimeout(700);
-  conf("2 · escolhido o tempo especial, o cartão aparece no passo dos benefícios, com Incluir PPP", await slot.count() === 1 && await slot.locator("button", { hasText: "Incluir PPP" }).count() === 1 && /Nenhum PPP/.test(await slot.innerText()));
+  conf("2 · escolhido o tempo especial, o cartão aparece no passo dos benefícios, com Anexar PPP", await slot.count() === 1 && await slot.locator("button", { hasText: "Anexar PPP" }).count() === 1 && /Nenhum PPP/.test(await slot.innerText()));
   await slot.scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(OUT, "1-atendimento.png") });
-  await slot.locator("button", { hasText: "Incluir PPP" }).click(); await p.waitForSelector(".ppa-reunir");
+  await slot.locator("button", { hasText: "Anexar PPP" }).click(); await p.waitForSelector(".ppa-reunir");
   const pdf = await nav.newPage(); await pdf.setContent("<h2>PPP fictício · página 1 de 2</h2><p>Empresa Teste</p>"); const corpo = await pdf.pdf({ format: "A4" }); await pdf.close();
   await p.setInputFiles("#ppa-r-arq", { name: "PPP.pdf", mimeType: "application/pdf", buffer: corpo }); await p.waitForTimeout(900);
   await p.fill("#ppa-r-emp", "Empresa Teste"); await p.locator("#ppa-r-ok").click();

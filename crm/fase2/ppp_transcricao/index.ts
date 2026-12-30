@@ -7,6 +7,7 @@
 //
 // Pedido: POST { acao: "fila", limite } → { na_fila, regras, ppps } · { acao: "gravar", anexo_id, cadastro, periodos, observacao, falta_pagina } → { id }
 //   { acao: "gravar", anexo_id, nao_lido: "motivo" } → { ok } · { acao: "concluir", id } → { ok }
+//   { acao: "gravar", anexo_id, partes: [{ empresa, emissao, paginas }] } → { separados } (F1594: o arquivo com vários PPPs vira um PDF por PPP, no alto da fila)
 //   { acao: "agora", anexo_id } → { iniciada } · Resposta de erro: { erro }
 
 // "agora": o botão Ler agora inicia a tarefa agendada na hora, pela chave dela (segredos PPP_ROTINA_URL e PPP_ROTINA_TOKEN). A chave
@@ -33,7 +34,7 @@ Transcreva, não interprete. Regras:
 - Um período de exposição por linha da seção 15 (fator de risco). Repita em cada período o setor, o cargo, a função, o CBO e o código GFIP da seção 13 que cobre aquelas datas, e o responsável pelos registros ambientais da seção 16 do mesmo período, com o conselho (CREA, CRM) e o período dele. Se mais de um responsável cobre o período, escreva todos, na mesma ordem nos três campos, separados por ponto e vírgula.
 - intensidade: o número com a unidade escrita. tecnica: a técnica de medição escrita (dosimetria, NHO-01, NR-15). norma: a norma citada. epc_eficaz e epi_eficaz: "S" ou "N" como marcados. ca: os números de CA dos EPI, separados por vírgula. epi_requisitos: o campo 15.9, "Atendimento aos requisitos das NR-06 e NR-09", com cada item resumido e a resposta marcada, como "proteção coletiva S; funcionamento S; validade do CA S; troca N; higienização S".
 - observacoes: o campo Observações do próprio PPP, ao fim do formulário. É diferente de observacao, que trata da qualidade da leitura.
-- Se o arquivo reúne PPPs diferentes (outra empresa, outra admissão ou outra data de emissão), não transcreva nenhum: devolva nao_lido com "mais de um PPP no arquivo: separar em um PDF por PPP".
+- Se o arquivo reúne PPPs diferentes (outra empresa, outra admissão ou outra data de emissão), não transcreva nenhum: devolva apenas anexo_id e partes, um item por PPP, com empresa, emissao (dd/mm/aaaa, ou vazio) e paginas, a lista dos números das páginas do arquivo na ordem daquele PPP. Percorra o arquivo inteiro antes: nenhuma página de PPP fica fora, e a que não é de PPP não entra. O CRM gera um PDF para cada um, no alto da fila. Folhas ou versões do mesmo PPP, com a mesma empresa, admissão e emissão, são um só PPP.
 - O PDF pode reunir fotos do mesmo PPP, com página fora de ordem, repetida ou partida em duas fotos. O período que aparece em mais de uma foto é transcrito uma única vez.
 - Datas no formato dd/mm/aaaa, como estão. Sem período de exposição preenchido, devolva a lista vazia.
 - cadastro tem os campos ${CADASTRO.join(", ")}. Cada período tem os campos ${PERIODO.join(", ")}. Todo campo é { valor, pagina, estado }, e nenhum pode faltar.
@@ -85,6 +86,21 @@ export function montar(d: Dados, conf: Conf = {}, conferido = false) {
   });
   ls.push("16 - RESPONSÁVEL PELOS REGISTROS AMBIENTAIS:", ...(resp.length ? resp : ["(em branco)"]), ...(c("observacoes") ? [`Observações: ${c("observacoes").replace(/\s+/g, " ")}`] : []));
   return ls.join("\n");
+}
+
+// F1594 · o arquivo com vários PPPs: as páginas de cada um, conferidas com o total do PDF
+type Parte = { nome: string; paginas: number[] };
+export function validarPartes(ps: unknown, total: number): Parte[] {
+  if (!Array.isArray(ps) || ps.length < 2 || ps.length > 30) throw new Error("partes: informe de 2 a 30 PPPs");
+  const nomes = new Set<string>();
+  return ps.map((p, i) => {
+    const pg = p?.paginas;
+    if (!Array.isArray(pg) || !pg.length || new Set(pg).size !== pg.length || pg.some((n) => !Number.isInteger(n) || n < 1 || n > total)) throw new Error(`partes.${i}: páginas inválidas; o arquivo tem ${total}`);
+    const limpo = (v: unknown) => String(v || "").replace(/\//g, ".").replace(/[\\:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+    const base = `PPP ${limpo(p.empresa) || `${i + 1}`}${limpo(p.emissao) ? ` (emissão ${limpo(p.emissao)})` : ""}`;
+    let nome = base; for (let n = 2; nomes.has(nome); n++) nome = `${base} ${n}`;
+    nomes.add(nome); return { nome: `${nome}.pdf`, paginas: pg };
+  });
 }
 
 // o que falta confirmar um a um antes de concluir
@@ -153,6 +169,42 @@ if (typeof Deno !== "undefined") {
       if (m.nao_lido) {
         await db(`anexos?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ ppp_nao_lido: String(m.nao_lido).slice(0, 200), ppp_pedido_em: null }) });
         return json({ ok: true });
+      }
+      if (m.partes) {
+        const [o] = (await db(`anexos?select=caminho&id=eq.${a.id}`)) as { caminho: string }[];
+        const arq = (c: string) => `${URL_SB}/storage/v1/object/anexos/${c.split("/").map(encodeURIComponent).join("/")}`;
+        const r = await fetch(arq(o.caminho), { headers: auth });
+        if (!r.ok) return json({ erro: `arquivo indisponível (${r.status})` }, 502);
+        const { PDFDocument } = await import("npm:pdf-lib@1.17.1");
+        const orig = await PDFDocument.load(await r.arrayBuffer()).catch(() => null);
+        if (!orig) { // PDF protegido: resta separar pela tela
+          await db(`anexos?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ ppp_nao_lido: "mais de um PPP no arquivo, que é protegido e não pôde ser separado", ppp_pedido_em: null }) });
+          return json({ erro: "PDF protegido: retirado da fila, para a equipe separar" }, 422);
+        }
+        let partes: Parte[];
+        try { partes = validarPartes(m.partes, orig.getPageCount()); } catch (e) { return json({ erro: (e as Error).message }, 400); }
+        // a marca vem antes: duas execuções ao mesmo tempo não separam o mesmo arquivo duas vezes
+        const dono = (await db(`anexos?id=eq.${a.id}&ppp_nao_lido=is.null`, { method: "PATCH", body: JSON.stringify({ ppp_nao_lido: `separado em ${partes.length} PPPs`, ppp_pedido_em: null }) })) as unknown[];
+        if (!dono.length) return json({ erro: "este documento não está na fila de leitura (já separado)" }, 409);
+        const feitos: string[] = [];
+        try {
+          const linhas = [];
+          for (const [i, p] of partes.entries()) {
+            const d = await PDFDocument.create();
+            for (const pg of await d.copyPages(orig, p.paginas.map((n) => n - 1))) d.addPage(pg);
+            const bytes = await d.save(), caminho = `${a.cliente_id}/${a.id}-${crypto.randomUUID()}-ppp-${i + 1}.pdf`;
+            const s = await fetch(arq(caminho), { method: "POST", headers: { ...auth, "Content-Type": "application/pdf" }, body: bytes as BodyInit });
+            if (!s.ok) throw new Error(`envio do PDF: ${s.status}`);
+            feitos.push(caminho);
+            linhas.push({ caso_id: a.caso_id, cliente_id: a.cliente_id, autor_id: eu[0].id, nome: p.nome, caminho, tipo: "application/pdf", tamanho: bytes.length, paginas: p.paginas.length, ppp_pedido_em: new Date().toISOString() });
+          }
+          const nv = (await db("anexos", { method: "POST", body: JSON.stringify(linhas) })) as unknown[];
+          return json({ separados: nv.length });
+        } catch (e) { // nada pela metade: os PDFs saem e o arquivo volta à fila
+          for (const c of feitos) await fetch(arq(c), { method: "DELETE", headers: auth }).catch(() => null);
+          await db(`anexos?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ ppp_nao_lido: null, ppp_pedido_em: new Date().toISOString() }) });
+          throw e;
+        }
       }
       let dados: Dados;
       try { dados = validar(m); } catch (e) { return json({ erro: (e as Error).message }, 400); }

@@ -50,13 +50,13 @@ const ok = [], conf = (nome, v) => { ok.push(!!v); console.log((v ? "PASSOU  " :
   await p.goto(`http://127.0.0.1:${s.address().port}/app.html`);
   await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
   await p.evaluate(([c, k]) => { abrirFicha(c).then(() => { casoSel = k; abaAtiva = 2; repintarFicha(); }); }, [B, KB]);
-  const bt = p.locator(".caso-arq button", { hasText: "Reunir PPP" }); await bt.waitFor();
-  conf("1 · o botão Reunir PPP está no cartão Arquivos do caso, mesmo sem PPP guardado", await bt.count() === 1);
+  const bt = p.locator(".caso-arq button", { hasText: "Anexar PPP" }); await bt.waitFor();
+  conf("1 · o botão Anexar PPP está no cartão Arquivos do caso, mesmo sem PPP guardado", await bt.count() === 1);
   await p.screenshot({ path: path.join(OUT, "1-arquivos.png") });
   await bt.click(); await p.waitForSelector(".ppa-r-it"); await p.waitForTimeout(900);
   const ids = () => p.evaluate(() => [...document.querySelectorAll(".ppa-r-it")].map(e => e.dataset.r));
   conf("2 · traz as fotos recebidas, o dia mais recente primeiro e na ordem do envio; sem apagada, enviada nem planilha", JSON.stringify(await ids()) === JSON.stringify([M(1), M(2), M(3)]));
-  conf("3 · as miniaturas carregam e o botão Reunir espera a escolha", await p.evaluate(() => [...document.querySelectorAll(".ppa-r-it img")].every(i => i.naturalWidth > 0)) && await p.locator("#ppa-r-ok").isDisabled());
+  conf("3 · as miniaturas carregam e o botão Anexar espera a escolha", await p.evaluate(() => [...document.querySelectorAll(".ppa-r-it img")].every(i => i.naturalWidth > 0)) && await p.locator("#ppa-r-ok").isDisabled());
   const it = n => p.locator(`.ppa-r-it[data-r="${n}"]`), num = async n => it(n).locator(".ppa-r-n").innerText();
   await it(M(3)).locator(".ppa-r-foto").click(); await it(M(2)).locator(".ppa-r-foto").click(); await it(M(1)).locator(".ppa-r-foto").click();
   conf("4 · o número segue a ordem dos cliques", await num(M(3)) === "1" && await num(M(2)) === "2" && await num(M(1)) === "3");
@@ -73,22 +73,41 @@ const ok = [], conf = (nome, v) => { ok.push(!!v); console.log((v ? "PASSOU  " :
   await p.waitForFunction(() => !document.querySelector(".ppa-reunir"), null, { timeout: 20000 }); await p.waitForTimeout(1200);
   const pg = await p.evaluate(async b => { const d = await PDFLib.PDFDocument.load(Uint8Array.from(b)); return d.getPages().map(x => [x.getWidth(), x.getHeight()]); }, [...enviado]);
   conf("8 · um único PDF com as quatro páginas na ordem, e a foto girada deitada", pg.length === 4 && pg[0][0] < pg[0][1] && pg[1][0] > pg[1][1]);
-  conf("9 · o arquivo entra no caso com nome de PPP, sem chamar a IA", T.anexos.length === 1 && T.anexos[0].nome === "PPP Empresa Teste.pdf" && T.anexos[0].caso_id === KB && ia === 0);
+  conf("9 · o arquivo entra no caso com nome de PPP, e a leitura começa na hora", T.anexos.length === 1 && T.anexos[0].nome === "PPP Empresa Teste.pdf" && T.anexos[0].caso_id === KB && ia === 1);
   await p.evaluate(k => { casoSel = k; abaAtiva = 2; repintarFicha(); }, KB); await p.waitForTimeout(900);
   await p.locator(".ppa-lin > summary").first().click(); await p.waitForTimeout(200);
-  conf("10 · o cartão Tempo especial mostra o PPP reunido na fila da leitura automática e o Reunir PPP", /na fila da leitura automática/.test(await p.locator(".ppa").innerText()) && await p.locator(".ppa .db-cab button", { hasText: "Reunir PPP" }).count() === 1);
+  conf("10 · o cartão Tempo especial mostra o PPP reunido na fila da leitura automática e o Anexar PPP", /na fila da leitura automática/.test(await p.locator(".ppa").innerText()) && await p.locator(".ppa .db-cab button", { hasText: "Anexar PPP" }).count() === 1);
   await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(k => pppReunir(k), KB); await p.waitForSelector(".ppa-r-it"); await p.waitForTimeout(900);
   await it(M(1)).locator(".ppa-r-foto").click(); await p.waitForTimeout(300);
   conf("11 · no celular, a janela cabe na tela, com os botões à vista", await p.evaluate(() => { const m = document.querySelector(".modal-cx"), x = m.getBoundingClientRect(); const ok = document.getElementById("ppa-r-ok").getBoundingClientRect(); return ok.bottom <= x.bottom && m.scrollWidth - m.clientWidth <= 1 && x.right <= innerWidth + 1 && [...m.querySelectorAll("button")].every(b => { const r = b.getBoundingClientRect(); return r.left >= x.left - 1 && r.right <= x.right + 1; }); }));
   await p.screenshot({ path: path.join(OUT, "3-celular.png") });
   // F1593 · o PDF com mais de um PPP: apenas as páginas escolhidas
   const faixa = async t => p.evaluate(async t => { const { PDFDocument } = PDFLib, d = await PDFDocument.create(); for (let i = 0; i < 5; i++) d.addPage([100 + i, 200]);
-    return ppaRMontar([{ id: "x", nome: "PPPs.pdf", mime: "application/pdf", pgs: t, arq: new Blob([await d.save()]) }]).then(async r => (await PDFDocument.load(r.bytes)).getPages().map(x => x.getWidth()).join(), e => e.message); }, t);
+    return ppaRMontar([{ id: "x", nome: "PPPs.pdf", mime: "application/pdf", pgs: t, arq: new Blob([await d.save()]) }]).then(async r => (await PDFDocument.load(r)).getPages().map(x => x.getWidth()).join(), e => e.message); }, t);
   conf("13 · no PDF, o campo Páginas separa o PPP escolhido e recusa a página que não existe", await faixa("2-3, 5") === "101,102,104" && /tem 5/.test(await faixa("4-9")));
   await p.evaluate(() => { _ppaR.itens.unshift({ id: "pdf1", nome: "PPPs.pdf", mime: "application/pdf", arq: new Blob([]) }); ppaRPintar(); });
   await p.locator('.ppa-r-it[data-r="pdf1"] input').fill("1-2"); await p.evaluate(() => ppaRPintar());
   conf("14 · as páginas digitadas permanecem quando a lista se refaz", await p.locator('.ppa-r-it[data-r="pdf1"] input').inputValue() === "1-2" && await p.locator(".ppa-r-it input").count() === 2);
   await p.locator(".ppa-r-itens").evaluate(e => e.scrollTop = 0); await p.screenshot({ path: path.join(OUT, "4-paginas.png") });
+  // F1594 · qualquer PDF do cliente: o que não se chama PPP entra inteiro, com o nome de PPP; o PPP que já está no cartão não é copiado
+  await p.setViewportSize({ width: 1440, height: 900 }); banco.arquivos.set("anexos/x/laudo.pdf", { tipo: "application/pdf", corpo: pdfAvulso });
+  const L = { id: M(8), nome: "Digitalização 12.pdf", caminho: "x/laudo.pdf", tipo: "application/pdf", cliente_id: B, caso_id: null, criado_em: "2026-12-30T12:00:00Z" }, ja = T.anexos[0].id;
+  T.anexos.push(L); await p.evaluate(([k, l]) => { fecharCaixa(); D.anexos.push(l); return pppReunir(k); }, [KB, L]);
+  conf("15 · o PDF com outro nome também está na lista, depois dos PPPs e das fotos", (await ids()).at(-1) === L.id);
+  await p.fill("#ppa-r-q", "digitalizacao"); conf("16 · a busca pelo nome, sem acento, deixa apenas o arquivo procurado", JSON.stringify(await ids()) === JSON.stringify([L.id]));
+  await it(L.id).locator(".ppa-r-foto").click(); await p.waitForTimeout(900); await p.screenshot({ path: path.join(OUT, "5-qualquer.png") });
+  const n = T.anexos.length; ia = 0; await p.locator("#ppa-r-ok").click(); await p.waitForFunction(() => !document.querySelector(".ppa-reunir"), null, { timeout: 20000 }); await p.waitForTimeout(700);
+  { const a = T.anexos.find(x => x.nome === "PPP Digitalização 12.pdf"); conf("17 · ele entra no caso com o nome de PPP, sem alteração no conteúdo, e a leitura começa", T.anexos.length === n + 1 && !!a && a.caso_id === KB && enviado.includes(pdfAvulso) && ia === 1); }
+  await p.evaluate(k => pppReunir(k), KB); await it(ja).locator(".ppa-r-foto").click(); await p.locator("#ppa-r-ok").click(); await p.waitForFunction(() => !document.querySelector(".ppa-reunir")); await p.waitForTimeout(700);
+  conf("18 · o PPP que já está no cartão não é copiado: apenas a leitura começa", T.anexos.length === n + 1 && ia === 2);
+  // F1594 · a leitura separou o arquivo com vários PPPs: cada um tem a sua linha, em leitura, e o arquivo de origem sai do cartão
+  { const N = n => ({ id: `e000001${n}-0000-0000-0000-000000001584`, nome: `PPP Empresa Teste ${n}.pdf`, caminho: `${B}/${ja}-${n}.pdf`, tipo: "application/pdf", paginas: 2, cliente_id: B, caso_id: KB, oculto: false, criado_em: "2026-12-30T12:10:00Z" });
+    T.anexos.push(N(1), N(2)); T.anexos.find(x => x.id === ja).ppp_nao_lido = "separado em 2 PPPs"; await ctx.unroute(SUPA + "/rest/v1/ppp_fila**");
+    await ctx.route(SUPA + "/rest/v1/ppp_fila**", r => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(/id=eq/.test(r.request().url()) && r.request().url().includes(ja) ? [] : [{ id: N(1).id }, { id: N(2).id }]) }));
+    await p.evaluate(j => { const st = window.setTimeout; window.setTimeout = (f, t, ...r) => st(f, t === 30000 && !window.feito ? (window.feito = 1, 200) : t, ...r); ppaEsperar(D.anexos.find(x => x.id === j), 40); }, ja); await p.waitForTimeout(1500);
+    const l = await p.evaluate(() => [...document.querySelectorAll(".ppa-lin > summary")].map(e => e.innerText.replace(/\s+/g, " ")));
+    conf("19 · separados os PPPs, cada um aparece em leitura e o arquivo de origem sai do cartão", l.filter(x => /Empresa Teste [12]\.pdf Lendo/.test(x)).length === 2 && !l.some(x => /PPP Empresa Teste\.pdf/.test(x))); if (!l.length) console.log(l);
+    await p.locator(".ppa").scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(OUT, "6-separados.png") }); }
   conf("12 · sem erro de página", !erros.length); if (erros.length) console.log(erros);
   await nav.close(); s.close(); process.exit(ok.every(Boolean) ? 0 : 1);
 })();
