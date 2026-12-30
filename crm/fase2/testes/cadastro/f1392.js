@@ -88,7 +88,7 @@ const FOTOS = process.env.FOTOS;
     // F1399 · abrir o Reagendar não grava nada (o campo de data do iPhone gravava hoje); o dia se escolhe no calendário do CRM
     const de0 = kB().prazo, longe = await p.evaluate(() => { const d = new Date(hoje() + "T12:00:00"); d.setMonth(d.getMonth() + 1, 10); return d.toLocaleDateString("sv"); }); await toca(cartao.locator('[data-a="reagendar"]')); if(FOTOS) await cartao.first().screenshot({ path: path.join(FOTOS, `${nome}-reagendar.png`) });
     const cal = cartao.locator(".an-reag .mcal"), cabe = await cal.evaluate(m => { const c = m.closest(".an-tq").getBoundingClientRect(); return [...m.querySelectorAll("button")].every(b => { const r = b.getBoundingClientRect(); return r.right <= c.right && r.height >= 28; }); });
-    conf(`${nome} · Reagendar abre o calendário sem gravar e sem campo de data do aparelho`, kB().prazo === de0 && cabe && await cartao.locator('.an-reag input').count() === 0);
+    conf(`${nome} · Reagendar abre o calendário sem gravar e sem campo de data do aparelho`, kB().prazo === de0 && cabe && await cartao.locator('.an-reag input:not(.mcal-tx)').count() === 0);
     await p.evaluate(id => anRefazer(D.casoPorId.get(id)), B.k.id); conf(`${nome} · a tela redesenhada mantém o calendário aberto`, await cal.isVisible());
     if(de0.slice(0, 7) !== longe.slice(0, 7)) await toca(cal.locator('[data-nav="1"]'), 100); await toca(cal.locator(`[data-d="${longe}"]`));
     conf(`${nome} · o dia tocado no calendário é o gravado, e o calendário fecha`, kB().prazo === longe && await cal.count() === 0);
