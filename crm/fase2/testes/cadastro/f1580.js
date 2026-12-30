@@ -278,13 +278,13 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     conf("25 · conferidos todos os itens, Concluir fica ativo com a norma em branco", await p.locator(".ppa-prox").count() === 0 && await p.locator(".ppa-tela button", { hasText: "Concluir conferência" }).isEnabled());
     await p.locator(".ppa-tela button", { hasText: "Concluir conferência" }).click(); await p.waitForTimeout(1500);
     await p.locator(".ppa button", { hasText: "Quadro" }).click(); await p.waitForSelector(".ppa-quadro"); await p.screenshot({ path: path.join(OUT, "6-quadro-curto.png") });
-    { const t = await q(); conf("26 · o mesmo erro em frações seguidas aparece uma vez por período", (t.match(/Falta o NEN pela NHO-01/g) || []).length === 2 && /de 01\/02\/2005 a 31\/12\/2020/.test(t)); }
+    { const t = await q(); conf("26 · o mesmo erro em frações seguidas aparece uma vez, com o intervalo inteiro", (t.match(/Falta o NEN pela NHO-01/g) || []).length === 1 && /de 01\/02\/2005 a 30\/06\/2022/.test(t)); }
     await p.locator(".ppa-fundo > summary").click(); await p.locator(".ppa-prova input").first().check(); await p.waitForTimeout(500);
     conf("27 · a escolha dentro do Aprofundar não o fecha", await p.evaluate(() => document.querySelector(".ppa-fundo").open));
     await p.locator(".ppa-quadro button", { hasText: "Pedir retificação" }).click(); await p.waitForSelector(".gd-ppp"); await pronta(2); await p.waitForTimeout(700);
     const x = () => T.clientes.find(c => c.id === B).campos.ppp;
     { const o = x(); conf("28 · o pedido vem preenchido com a empresa, o vínculo, a função, a data do PPP e o erro", o.razao === "Empresa Teste Ltda" && o.cnpj === "11222333000181" && o.admissao === "01/02/2005" && o.saida === "30/06/2022" && o.funcao === "Operador de máquina" && o.ppp_data === "10/10/2026" && o.endereco === "Rua Teste, 1"
-        && /Técnica “Dosimetria”, sem a norma de medição, de 01\/02\/2005 a 31\/12\/2020; .*de 01\/01\/2021 a 30\/06\/2022/.test(o.vicios.tecnica.esta) && !!o.vicios.tecnica.deve && !/RU-|PR-|EP-/.test(JSON.stringify(o.vicios))); }
+        && /Técnica “Dosimetria”, sem a norma de medição, de 01\/02\/2005 a 30\/06\/2022/.test(o.vicios.tecnica.esta) && !!o.vicios.tecnica.deve && !/RU-|PR-|EP-/.test(JSON.stringify(o.vicios))); }
     { const g = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(); return [r(".gd-ppp .ppa-pdf"), r("#gd-campos"), r("#gd-if")].map(b => [b.left, b.right, b.top]); });
       conf("29 · o PPP, os campos e a carta ficam lado a lado, com os erros primeiro", g[0][1] <= g[1][0] && g[1][1] <= g[2][0] && await p.evaluate(() => document.querySelector("[data-gd='ppp_e_tecnica']").compareDocumentPosition(document.querySelector("[data-gd='ppp_razao']")) === 4)); }
     await p.screenshot({ path: path.join(OUT, "7-retificacao-ao-lado.png") });
@@ -376,6 +376,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
       await sel.first().selectOption(v); await p.waitForTimeout(700); const e = Object.values(tr.analise.escolhas || {}).filter(x => x === v).length;
       conf(`48 · o calor de 24 anos pede uma só escolha, com as medidas à vista, e ela vale em todos os períodos (${n}, ${e})`, n === 1 && medida && e >= 24);
       conf("48a · os anos do mesmo agente na mesma linha formam uma coluna: o Quadro cabe em um bloco por tipo", await p.locator(".ppa-quadro > .ppa-rola").count() <= 2);
+      { const er = await p.evaluate(t => ppaCruzar(ppaTr(t)).faltas.filter(f => f[0] === "responsavel").map(f => f[1]), tr.id); conf(`48b · o mesmo erro do PPP em 24 anos é um item só, com os intervalos somados (${er.join(" / ")})`, er.length === 1 && /01\/01\/1998 a 31\/01\/2005 e de 01\/01\/2021 a 31\/12\/2021/.test(er[0])); }
       await p.screenshot({ path: path.join(OUT, "14-quadro-escolhido.png") }); }
     Object.assign(tr, JSON.parse(antes)); await rele(); }
   // celular: o cartão está no Escritório do caso, sem rolagem lateral da página

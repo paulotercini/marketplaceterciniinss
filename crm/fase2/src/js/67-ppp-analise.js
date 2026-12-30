@@ -583,7 +583,7 @@ function ppaFaixas(fs){
   return out.map(([a, b])=>`${ppaBr(a)} a ${ppaBr(b)}`).join(" e de ");
 }
 function ppaCruzar(tr){
-  const an = tr.analise||{}, d = tr.dados||{}, fr = [], avisos = [], faltas = [], v = k => ppaV(tr, k);
+  const an = tr.analise||{}, d = tr.dados||{}, fr = [], avisos = [], faltas = [], v = k => ppaV(tr, k), grupo = new Map();   // o mesmo vício é um só no PPP inteiro, com os intervalos somados
   const hojeIso = hoje(), emissao = isoBr(v("cadastro.emissao")) || hojeIso;
   // o campo ilegível ou cortado que a conferência não corrigiu pede nova via
   ppaCampos(tr).filter(x=>x.f && /ilegível|cortado/.test(x.f.estado) && !((tr.conferencia||{})[x.k]||{}).valor)
@@ -597,7 +597,7 @@ function ppaCruzar(tr){
     if(PPA_SEM.test(ppaPlano(ag))){ categoria(); fr.push({k:`${i}|${ini}`, i, a:ini, b:fim, agente:ag, medida:"", cand:[], id:"", fora:true, nota:"o PPP declara não haver agente nocivo", obst:[], falta:[]}); return; }
     const plano = ppaPlano(ag), ruido = /ruido|pressao sonora/.test(plano), bio = PPA_BIO.test(plano), eletr = /eletric|tensao/.test(plano), nv = ppaNivel(P("intensidade"));
     const tec = [P("tecnica"), P("norma"), P("intensidade")].join(" "), epi = /^s/i.test(P("epi_eficaz")), ca = P("ca"), resp = P("responsavel") || P("conselho"), respQ = P("responsavel_periodo");
-    const cita = c => P(c) ? `“${P(c)}”` : "em branco", grupo = new Map();   // o mesmo vício em frações seguidas é um só, com o intervalo inteiro
+    const cita = c => P(c) ? `“${P(c)}”` : "em branco";
     const est = c => { const f = ppaCampoIa(tr, `periodos.${i}.${c}`); return f && !P(c) ? f.estado : ""; }, ruim = c => /ilegível|cortado/.test(est(c));
     const negaReq = /(^|[^a-z])n(ao)?(?![a-z])/.test(ppaPlano(P("epi_requisitos")));   // algum item do campo 15.9 respondido "N"
     // F1591 · o PPP eletrônico do Meu INSS traz o registro no conselho e deixa o nome em branco: o registro identifica o responsável
@@ -621,7 +621,7 @@ function ppaCruzar(tr){
       if(semResp && exige) toca("PR-02");
       PPA_PROVA.forEach(([x])=>{ if((an.prova||{})[x]) toca(x); });
       toca("TS-02");
-      const falta = f.falta = [], pede = (chave, texto, esta, deve) => { falta.push(texto); const g = grupo.get(chave + texto) || {chave, texto, esta, deve, fs:[]}; g.fs.push({a, b}); grupo.set(chave + texto, g); };
+      const falta = f.falta = [], pede = (chave, texto, esta, deve) => { falta.push(texto); const c = [chave, texto, esta, deve].join("|"), g = grupo.get(c) || {chave, texto, esta, deve, fs:[]}; g.fs.push({a, b}); grupo.set(c, g); };
       // o NEN é exigível desde 01/01/2004; antes, o PPP informa o valor da medição (IN 128, art. 292, I a IV e § 2º)
       if(f.misto || (id==="RU-11" && b<="2003-12-31")) pede("ruido_nen", "Falta o histograma ou a memória de cálculo do ruído", `Intensidade ${cita("intensidade")}, sem o histograma nem a memória de cálculo`, "Histograma ou memória de cálculo da medição, conforme o laudo");
       else if(id==="RU-10" && b<="2003-12-31") pede("ruido_nen", "Falta o valor medido do ruído, em dB(A)", `Intensidade ${cita("intensidade")}`, "Valor da medição do ruído em dB(A), conforme o laudo");
@@ -651,9 +651,10 @@ function ppaCruzar(tr){
     if(!ruido && epi && negaReq && fim>"1998-12-02") avisos.push(`Período ${i+1}: o campo 15.9 nega requisito do EPI, o que permite impugnar a eficácia.`);
     if(fim>"1995-04-28" && /\b(eventual|eventualmente|intermitente|ocasional|ocasionalmente|esporadic\w*)\b/.test(ppaPlano(`${P("atividades")} . ${v("cadastro.observacoes")}`).replace(/\bnao[\s-]+(ocasional|eventual|intermitente)(\s*(,|nem|e|ou)+\s*(nao\s+)?(intermitente|eventual|ocasional))*/g, " ")))
       avisos.push(`Período ${i+1}: as atividades ou as observações mencionam exposição eventual ou intermitente. Conferir a permanência.`);
-    for(const g of grupo.values()){ const q = ppaFaixas(g.fs); faltas.push([g.chave, `${g.texto}, de ${q}`, `${g.esta}, de ${q}`, g.deve]); }
   });
-  return {fr, avisos:[...new Set(avisos)], faltas:faltas.filter((x, j, s)=>s.findIndex(y=>y[1]===x[1])===j)};
+  // na lista, um item por vício, ainda que a medida mude; na carta, cada valor com o seu intervalo
+  for(const g of grupo.values()) faltas.push([g.chave, `${g.texto}, de ${ppaFaixas([...grupo.values()].filter(x=>x.texto===g.texto).flatMap(x=>x.fs))}`, `${g.esta}, de ${ppaFaixas(g.fs)}`, g.deve]);
+  return {fr, avisos:[...new Set(avisos)], faltas:faltas.filter((x, j, s)=>s.findIndex(y=>y[1]===x[1] && y[2]===x[2])===j)};
 }
 // a conferência concluída entra na retificação do PPP (F1511): os pontos que faltam e o PPP em branco
 function pppConfAnalise(cliId, raiz){
@@ -723,7 +724,7 @@ function pppQuadro(trId, casoId){
     ${avisos.map(t=>`<p class="ppa-sem">${esc(t)}</p>`).join("")}
     ${tabela(diverso) || (fr.length ? "" : `<p class="meio-sub">Sem fração calculada.</p>`)}
     ${fazer ? `<p class="gd-esp">O que fazer</p><ul class="ppp-canais ppa-fazer">${fazer}</ul>` : ""}
-    ${faltas.length ? `<p class="gd-esp">Erros do PPP a corrigir</p><ul class="ppp-canais">${faltas.map(([, t])=>`<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+    ${faltas.length ? `<p class="gd-esp">Erros do PPP a corrigir</p><ul class="ppp-canais">${[...new Set(faltas.map(([, t])=>t))].map(t=>`<li>${esc(t)}</li>`).join("")}</ul>` : ""}
     <details class="ppa-fundo"${_ppaFundo ? " open" : ""} ontoggle="_ppaFundo=this.open"><summary class="btn-mini">Aprofundar</summary>
       <fieldset class="ppa-prova"><legend>Situação da prova</legend>${PPA_PROVA.map(([id, r])=>`<label class="ppp-chk"><input type="checkbox" ${(an.prova||{})[id] ? "checked" : ""} onchange="ppaProva('${tr.id}','${id}',this.checked,'${casoId}')"> ${r} (${id})</label>`).join("")}</fieldset>
       <p class="gd-esp">Frações e linhas da matriz</p>
@@ -831,7 +832,7 @@ function ppaTexto(tr){
   }
   const fp = ppaFaltaPagina(null, tr); if(fp) ls.push(`Falta página do PPP: ${fp}. A análise considera apenas as páginas existentes.`, "");
   if(avisos.length) ls.push("A conferir:", ...avisos.map(t=>`- ${t}`), "");
-  if(faltas.length) ls.push("Vícios para a retificação do PPP:", ...faltas.map(([, t])=>`- ${t}`));
+  if(faltas.length) ls.push("Vícios para a retificação do PPP:", ...new Set(faltas.map(([, t])=>`- ${t}`)));
   return ls.join("\n").trim();
 }
 async function ppaGravarAnalise(trId, casoId){
