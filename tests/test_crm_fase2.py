@@ -1424,6 +1424,18 @@ def test_caso_gerado_no_crm_entrega_ao_todo_quando_a_tarefa_chega_a_lista_de_fas
     assert limpar == [k["id"]] and k["fase"] == "judicial"
 
 
+def test_f1599_caso_gerado_que_fica_no_escritorio_nao_volta_a_precaso():
+    m = migrar.mapear(crm_json([t("🙋 Escritório", "Cliente Teste #00000000191", cpf="00000000191", id="a"),
+                                t("🙋 Escritório", "Outro Teste #00000000272", cpf="00000000272", id="b")]))
+    ka, kb = (next(k for k in m["casos"] if k["todo_task_id"] == x) for x in "ab")
+    # a ponte já limpou o mover_para do gerado; o outro voltou a pré-caso pelo Desfazer (sem desfecho)
+    movidos = [{"id": ka["id"], "mover_para": None, "fase": "escritorio", "precaso": _GERADO},
+               {"id": kb["id"], "mover_para": None, "fase": "escritorio", "precaso": {"id": "pc-b"}}]
+    assert migrar.respeitar_movidos(m, movidos) == []
+    assert (ka["fase"], ka["pre_caso"]) == ("escritorio", False)
+    assert kb["pre_caso"] is True
+
+
 def test_tarefa_movida_no_todo_com_outro_titulo_adota_o_caso_gerado_no_crm():
     m = migrar.mapear(crm_json([
         t("🌻 INSS", "Cliente Teste #00000000191 #B41", cpf="00000000191", id="tarefa-nova")]))

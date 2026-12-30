@@ -3188,6 +3188,14 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Usam a régua: cartão Prazos e tarefas (F1599), faixa do próximo prazo fatal e painel do prazo (aba Prazos), prazo do caso e prazo no andamento. As barras próprias dessas telas saíram do CSS. Barras de percentual (cadastro, Meu Dia, relatórios) não medem prazo e seguem iguais.
 - Prova em f1351.js.
 
+## F1599 · Caso não previdenciário: lista escolhida, documentos e contrato próprios (30.12.2026, v17.82)
+
+- Pedidos do titular (30.12, 13h56 a 13h58): o Inventário não é do Dr. Marcos; usar o modelo de procuração e de declaração de pobreza do escritório, com a alteração apenas do necessário; o contrato também se ajusta, com os valores informados pelo advogado.
+- Criar caso em Outra matéria (atendimento e botão do pré-caso) traz a Lista: Marcos, marcada, ou Escritório. O caso do Escritório nasce com `fase=escritorio` e `pre_caso=false`; `respeitar_movidos` (migrar.py) e `patch_do_caso` (ponte_precaso.py) deixaram de devolvê-lo a pré-caso na sincronização do To Do.
+- Variante de contrato `outra` (`variantePorEspecie`): objeto pela matéria e pelo processo, sem os parágrafos de RPV e de novo benefício e sem a cláusula do Meu INSS. Os valores (fixo, entrada, parcelas e percentual do proveito econômico) se preenchem na aba Contrato do gerador e ficam em `campos.honor_estrut.outra`; sem valor, a linha sai em branco.
+- `docNaoPrev` adapta a procuração judicial e a declaração de endereço; a de pobreza não muda. Procuração administrativa, termo do INSS, declaração de beneficiário e PPP não são oferecidos (`docsDaMateria`).
+- Limite: os honorários ficam por cliente; dois casos não previdenciários do mesmo cliente dividem os mesmos valores.
+- Testes: `f1590.js` (parte 8) e `test_f1599_caso_gerado_que_fica_no_escritorio_nao_volta_a_precaso`.
 ## F1599 · Medidor de prazo em régua com marcador no cartão Prazos e tarefas (30.12.2026, v17.80)
 
 - Paulo (30.12): "Quero idealizar melhor essa barra que é mostrada", com o BoardUI como referência. A barra da F1351 ficava cheia no dia do prazo e não dizia o que media.

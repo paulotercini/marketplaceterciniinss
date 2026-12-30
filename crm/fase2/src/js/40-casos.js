@@ -281,7 +281,7 @@ function caixaAtendimento(c, ks){
         <p class="meio-sub" style="margin:10px 0 6px">Combinado em campos — substitui a cláusula padrão no contrato;
           valor fixo com datas vira lançamento na aba Honorários.</p>
         <div class="adr-campos">
-          ${[["nben","Primeiros benefícios (nº)","number","1"],["pct","% dos atrasados","number","0.5"],
+          ${[...(vr==="outra" ? [["pct","% do proveito econômico","number","0.5"]] : [["nben","Primeiros benefícios (nº)","number","1"],["pct","% dos atrasados","number","0.5"]]),
              ["valor","Valor fixo (R$)","number","0.01"],["entrada","Entrada (R$)","number","0.01"],
              ["entrada_em","Data da entrada","date",""],["parcelas","Parcelas mensais (nº)","number","1"],
              ["primeira_em","1º vencimento","date",""]].map(([k,r,t,st])=>

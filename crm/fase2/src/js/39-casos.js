@@ -150,6 +150,7 @@ async function salvarHonEstrut(cliId, pcId, limpar){
   });
   const pc=pcs.find(p=>p.id===pcId)||{};
   const est={...(((c.campos||{}).honor_estrut)||{})}, vr=variantePorEspecie(pc.especie);
+  if(h && vr==="outra") h.outra=true;   // F1599 · o percentual é do proveito econômico, e não dos atrasados
   if(h) est[vr]=h; else delete est[vr];
   c.campos={...(c.campos||{}), honor_estrut:est};
   if(!await gravarPrecasos(cliId, pcs)) return;
@@ -314,7 +315,9 @@ async function gerarCasoDoPre(cliId, pcId){
   // e nunca "escritorio", que desde a F34 não é lista de casos
   // F277 · o início escolhido no Criar caso manda na lista
   // teste 11.88, TRI-04: o Judicial sem número é a ação ainda por ajuizar, que nasce em Petições Iniciais "a redigir"
-  const fase = outra ? "outro" : (pc.inicio==="judicial" && !soDig(pc.numero||"") ? "peticao_inicial" : INICIO_FASE[pc.inicio]) || (document.getElementById("pcf-"+pcId)||{}).value
+  // F1599 · o não previdenciário que não é do Dr. Marcos nasce no 🙋 Escritório
+  const noEscr = outra && pc.outra_lista==="escritorio";
+  const fase = outra ? (noEscr ? "escritorio" : "outro") : (pc.inicio==="judicial" && !soDig(pc.numero||"") ? "peticao_inicial" : INICIO_FASE[pc.inicio]) || (document.getElementById("pcf-"+pcId)||{}).value
     || (pc.via==="jud" ? "peticao_inicial" : "inss");
   // F235 · os prazos que o Desfecho mostrou, lidos antes de o pré-caso virar caso
   const tarefasDesf = tarefasDoDesfecho(c);
@@ -330,7 +333,7 @@ async function gerarCasoDoPre(cliId, pcId){
   // (a coluna subespecie vem do schema_linha_caso.sql; sem ela, vai sem)
   const base = {cliente_id:cliId, titulo:c.nome,
     beneficio:pc.especie, fase, especie:pc.cod||null,
-    origem_lista:outra ? LISTA_MARCOS : (LISTAS_MOVER.find(([,f])=>f===fase)||["🙋 Escritório"])[0], ...(outra ? {area:pc.area, beneficio:(!pc.cod && pc.especie) || null, especie:null} : {})};   // F1592 · o texto da espécie (ex.: Inventário Extrajudicial) fica como título
+    origem_lista:noEscr ? "🙋 Escritório" : outra ? LISTA_MARCOS : (LISTAS_MOVER.find(([,f])=>f===fase)||["🙋 Escritório"])[0], ...(outra ? {area:pc.area, beneficio:(!pc.cod && pc.especie) || null, especie:null} : {})};   // F1592 · o texto da espécie (ex.: Inventário Extrajudicial) fica como título
   // F277 · o número do Criar caso: o processo no judicial, o NUP no Conselho de Recursos, o protocolo no INSS
   const linha0 = pc.caso_id && D.casoPorId.get(pc.caso_id), num = String(pc.numero||"").trim();
   if(num && (pc.inicio==="judicial" || (outra && pc.outra_via!=="extrajudicial"))) Object.assign(base, {processo:fmtProc(num), processos:[{numero:fmtProc(num), nosso:true, acompanhar:true}]});
@@ -380,7 +383,7 @@ async function gerarCasoDoPre(cliId, pcId){
   const marcas = Object.entries(pc.marc||{}).filter(([,v])=>v).map(([m])=>m);
   await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({caso_id:k.id, autor_id:eu.id,
-      texto:(outra ? `[DECISÃO] Caso gerado do pré-caso: matéria ${AREAS[pc.area].toLowerCase()}${pc.outra_via ? `, ${pc.outra_via}${pc.numero ? ` nº ${pc.numero}` : ""}` : ""}, na lista do Dr. Marcos` : `[DECISÃO] Caso gerado do pré-caso: ${pc.especie} · natureza ${nat}`)
+      texto:(outra ? `[DECISÃO] Caso gerado do pré-caso: matéria ${AREAS[pc.area].toLowerCase()}${pc.outra_via ? `, ${pc.outra_via}${pc.numero ? ` nº ${pc.numero}` : ""}` : ""}, na lista ${noEscr ? "Escritório" : "do Dr. Marcos"}` : `[DECISÃO] Caso gerado do pré-caso: ${pc.especie} · natureza ${nat}`)
         + (pc.inicio && !outra ? ` · início ${({inss:"INSS", conselho:"Conselho de Recursos", judicial:"Judicial"})[pc.inicio]}${pc.numero ? ` nº ${pc.numero}` : ""}` : "")
         + (pc.via?` · via ${pc.via==="adm"?"administrativa":"judicial"}`:"")
         + (marcas.length?` · envolve ${marcas.join(", ")}`:"")
@@ -552,10 +555,11 @@ function novoAndamentoDireito(cliId){
 // procuração administrativa no INSS: saem marcados junto com as procurações
 const PROC_MODELOS = ["proc_adm","proc_judicial","termo","beneficiario","pobreza","contrato"];
 function modalProcuracoes(cliId){
+  const c = D.cliPorId.get(cliId); if(!c) return;
   caixa(`<div class="adr-modal" role="dialog" aria-labelledby="adr-t-proc">
     <h3 id="adr-t-proc">Gerar procurações</h3>
     <p class="meio-sub" style="margin:0">Saem preenchidas com os dados da Identificação, prontas para imprimir.</p>
-    ${PROC_MODELOS.map(ch=>`<label class="adr-ck"><input type="checkbox" class="proc-ck" value="${ch}" ${/^(proc_|termo|beneficiario)/.test(ch)?"checked":""}>
+    ${docsDaMateria(c, PROC_MODELOS).map(ch=>`<label class="adr-ck"><input type="checkbox" class="proc-ck" value="${ch}" ${/^(proc_|termo|beneficiario)/.test(ch)?"checked":""}>
       ${esc(DOCS_ESCRITORIO[ch].rot)}</label>`).join("")}
     <div class="adr-modal-bts">
       <button type="button" class="adr-bt" onclick="fecharCaixa()">Cancelar</button>
