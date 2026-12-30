@@ -3181,6 +3181,12 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
+## F1598 · Medidor de prazo em traços por dia no cartão Prazos e tarefas (30.12.2026, v17.80)
+
+- Paulo (30.12): "Quero idealizar melhor essa barra que é mostrada", com o BoardUI como referência. A barra da F1351 ficava cheia no dia do prazo e não dizia o que media.
+- Protótipo com três desenhos (traços, barra com leitura, régua): https://claude.ai/artifact/UBJ8AS9znxPyV1h3jYNgR8. Implantada a recomendada, o Meter "dashes": um traço por dia entre o pedido e a data, até 14, acesos os dias corridos; vencida acende todos. Tons da F1386 mantidos.
+- Dica no medidor: "pedido em dd/mm · prazo dd/mm · faltam N de M dias". Código em `tqLinha` (44-tarefas-caso.js) e `.tq-med` (tema-v10.css); prova em f1351.js.
+
 ## F1596 · Criar caso: formas curtas da espécie seguem previdenciárias (30.12.2026, v17.79)
 
 Conferência pedida pelo Paulo. A regra da F1592 tratava "Apos. por Idade", "Apos. Especial", "Rural" e "Espécie 94" (17 pré-casos abertos vindos do To Do) como não previdenciárias, e tratava "Pensão alimentícia" e "Acidente de trânsito" como previdenciárias. `especiePrev` reconhece as formas curtas e os nomes do catálogo, e `RE_CIVIL_ESP` retira as expressões civis antes do teste. As duas janelas do Criar caso agora se trocam: "Previdenciária" na matéria abre a do INSS, e "Outra matéria (Dr. Marcos)" no início abre a de Extrajudicial ou Judicial (`pcmTrocar`). O Desfazer devolve também a matéria e a espécie. Pré-caso levado à lista Judicial pelo menu abre com Judicial escolhido. Teste f1590.js.
