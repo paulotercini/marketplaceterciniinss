@@ -75902,7 +75902,7 @@ function ppaCartao(k){
     const fila = st.fila.has(a.id), agora = _ppaAgora.get(a.id);
     const ler = (rot, dica) => agora ? `<span class="meio-sub" role="status">Leitura iniciada às ${agora.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"})}</span>`
       : `<button type="button" class="btn-mini" onclick="pppAgora('${a.id}')" title="${dica}">${rot}</button>`;
-    if(!tr) return `<li>${nome}<br><span class="meio-sub"${fila ? ` title="${PPA_ROTINA}"` : ""}>${a.ppp_nao_lido && !fila ? `Não lido: ${esc(a.ppp_nao_lido)}` : ppaDigitalizado(a) ? "Digitalizado, sem texto" : "Com texto"}${a.paginas!=null ? ` · ${a.paginas} página${a.paginas===1 ? "" : "s"}` : ""}${fila ? " · na fila da leitura automática" : ""}</span> ${ler("Ler agora", "Iniciar a leitura deste PPP agora, sem esperar a fila")}</li>`;
+    if(!tr) return `<li>${nome}<br><span class="meio-sub"${fila ? ` title="${PPA_ROTINA}"` : ""}>${a.ppp_nao_lido && !fila ? `Não lido: ${esc(a.ppp_nao_lido)}` : ppaDigitalizado(a) ? "Digitalizado, sem texto" : "Com texto"}${a.paginas!=null ? ` · ${a.paginas} página${a.paginas===1 ? "" : "s"}` : ""}${agora ? " · " : fila ? " · na fila da leitura automática" : ""}</span> ${ler("Ler agora", "Iniciar a leitura deste PPP agora, sem esperar a fila")}</li>`;
     const conf = tr.estado==="conferido";
     return `<li>${nome}<br><span class="meio-sub">${conf ? `Conferido por ${esc(col(tr.conferido_por))} em ${fmtTS(tr.conferido_em)}` : `Lido pela IA em ${fmtTS(tr.criado_em)}, a conferir`}</span>
       <button type="button" class="btn-mini" onclick="pppConferirTr('${tr.id}','${k.id}')">${conf ? "Ver leitura" : "Conferir"}</button>
