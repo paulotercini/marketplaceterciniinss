@@ -3186,6 +3186,10 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Relato do titular (30.12, 15h55): a pessoa escreveu "agendar uma consulta para segunda ou quarta, preciso falar com Dr". A IA preparou a oferta de 06/01, e a regra da F1020 (pedido de falar com o advogado) a substituiu pelo aviso de retorno.
 - Com pedido de horário nas falas ainda não respondidas (`pedeHorario`), a resposta da IA é mantida. A oferta com hora e pergunta (`ofereceHorario`) também não é apagada pela F893 e segue com a IA, que agenda quando a pessoa escolher. Urgência, golpe e promessa de retorno continuam com a equipe. O pedido puro de falar com o advogado não mudou.
 - Conferência pela assinatura: 54/54. Restauração do zap_plantao: main 11210ed.
+## F1605 · PPP: na aposentadoria da pessoa com deficiência, o INSS nega e o TRF3 diverge após 13/11/2019 (30.12.2026) · v17.88
+Pesquisa no site do TRF3 (30.12), a pedido do Paulo: a frase "serve apenas à aposentadoria especial" (F1604) estava errada para a pessoa com deficiência.
+- 9ª Turma converte: ApCiv 5002763-86.2022.4.03.6113, j. 14/12/2026 (o art. 25, § 2º, da EC 103 não afasta o art. 70-F, § 1º, do Decreto 3.048). Limitam à EC 103: 10ª Turma, ApCiv 5018656-67.2023.4.03.6183, j. 03/12/2026, e Turma Recursal, RecInoCiv 5000266-92.2024.4.03.6319, j. 09/06/2026. Não pesquisadas: 7ª e 8ª Turmas.
+- O Quadro, o cartão e o Enquadramento dizem "INSS não converte", com o TRF3 em "Diverge", e que a retificação também aproveita à da pessoa com deficiência na 9ª Turma. As demais espécies e a matriz não mudaram. Teste: `f1601.js`, itens 55d e 55e.
 ## F1606 · Contatar clientes: lista aprovada, envio em lote e tratamento da resposta pela IA (30.12.2026) · v17.89
 
 Pedido do titular (30.12, 15h07): a IA entra em contato com cada cliente que tem pendência na data marcada, trata a resposta e agenda ou direciona.
