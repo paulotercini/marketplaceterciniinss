@@ -1484,7 +1484,7 @@ function checklistDocsPc(c){
 // "Incluir" guarda um modelo novo em modelos_documento (categoria "formacao"), preenchido como os demais por preencherDoc
 const DOCS_FORMACAO = ["proc_judicial","pobreza","proc_adm","contrato","termo","beneficiario","endereco"];
 const modelosFormacao = () => (D.docModelos||[]).filter(m=>m.categoria==="formacao");
-function baixarTodosFormacao(ci){ gerarTodosDocs(ci, DOCS_FORMACAO); modelosFormacao().forEach(m=>gerarDocumento(m.id, ci)); }
+function baixarTodosFormacao(ci){ gerarTodosDocs(ci, docsDaMateria(D.cliPorId.get(ci), DOCS_FORMACAO)); modelosFormacao().forEach(m=>gerarDocumento(m.id, ci)); }
 // F1359 · o cartão tem um botão só (Gerar), que abre o gerador com abas; Todos, os modelos incluídos e Incluir moram lá
 function cartaoDocsImprimir(k){
   const c = D.cliPorId.get(k.cliente_id), falta = c ? faltaParaDocs(c) : [];

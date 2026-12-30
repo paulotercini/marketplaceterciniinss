@@ -12,10 +12,11 @@ let _gd = null;   // {cliId, chave, editado:{chave: html da folha editada}}
 // lado = {trId, casoId}: a retificação aberta pelo quadro do PPP traz a página dele ao lado (67-ppp-analise.js)
 function abrirGeradorDoc(cliId, chave, lado){
   const c = D.cliPorId.get(cliId); if(!c) return;
-  _gd = {cliId, chave: DOCS_ESCRITORIO[chave] ? chave : DOCS_FORMACAO[0], editado:{}, ...lado};
+  const abas = lado ? DOCS_PPP : docsDaMateria(c, [...DOCS_FORMACAO, "ata", ...DOCS_PPP]);   // F1599 · fora do previdenciário, sem os papéis do INSS
+  _gd = {cliId, chave: abas.includes(chave) || (chave==="b31_proc" || chave==="b31_contrato") && DOCS_ESCRITORIO[chave] ? chave : abas[0], editado:{}, ...lado};
   caixa(`<div class="gd${lado ? " gd-ppp" : ""}" role="dialog" aria-labelledby="gd-t">
     <h3 id="gd-t">${lado ? `<button type="button" class="btn-mini" onclick="pppQuadro('${lado.trId}','${lado.casoId}')" title="Voltar à posição por instância">Voltar ao PPP</button> Retificação do PPP de ` : "Documentos de "}${esc(c.nome||"")}</h3>
-    <div class="gd-abas" role="tablist">${(lado ? DOCS_PPP : [...DOCS_FORMACAO, "ata", ...DOCS_PPP]).map(ch=>`<button type="button" role="tab" class="gd-aba" data-gd-aba="${ch}">${esc(DOCS_ESCRITORIO[ch].rot)}</button>`).join("")}</div>
+    <div class="gd-abas" role="tablist">${abas.map(ch=>`<button type="button" role="tab" class="gd-aba" data-gd-aba="${ch}">${esc(DOCS_ESCRITORIO[ch].rot)}</button>`).join("")}</div>
     <div class="gd-corpo">${lado ? ppaLadoHtml(ppaTr(lado.trId)) : ""}<div class="gd-campos" id="gd-campos"></div>
       <div class="gd-folha"><p class="gd-ed" id="gd-ed" hidden>A folha tem edição manual. <button type="button" class="btn-mini" onclick="gdRefazer(true)">Refazer</button> aplica o cadastro e descarta a edição.</p>
         <iframe id="gd-if" title="Prévia do documento" sandbox="allow-same-origin" srcdoc=""></iframe></div></div>
@@ -35,9 +36,15 @@ function gdCampos(c){
   const v = civilDe(c), falta = gdFalta(c), ks = D.casosDoCliente.get(c.id)||[], esp = especieDoContrato(c, ks);
   const inp = (campo, rot, val, o="") => `<label class="gd-c${!val && CAD_PRECISA.includes(campo==="logradouro" ? "endereco" : campo) ? " gd-falta" : ""}"><span>${rot}</span><input data-gd="${campo}" value="${esc(val||"")}" ${o}></label>`;
   const ec = CAD_CAMPOS.estado_civil;
-  const contrato = ["contrato","termo"].includes(_gd.chave) ? `<p class="gd-esp">Espécie: <b>${esc(esp||"a definir")}</b> <span class="meio-sub">(vem do caso)</span></p>` : "";
+  const contrato = ["contrato","termo"].includes(_gd.chave) ? `<p class="gd-esp">${variantePorEspecie(esp)==="outra" ? "Matéria" : "Espécie"}: <b>${esc(esp||"a definir")}</b> <span class="meio-sub">(vem do caso)</span></p>` : "";
   const fase = _gd.chave==="contrato" && variantePorEspecie(esp)==="incapacidade" ? `<label class="gd-c gd-larga"><span>Fase do contrato</span><select data-gd="contrato_fase">
       <option value="">INSS, recurso administrativo e judicial</option><option value="inss"${(c.campos||{}).contrato_fase==="inss"?" selected":""}>Só a fase do INSS (B31)</option></select></label>` : "";
+  // F1599 · fora do previdenciário, os valores do contrato são os que o advogado informa aqui
+  const hv = honorEstrutDe(c, esp) || {}, hin = (k, rot, tp, st) => `<label class="gd-c"><span>${rot}</span><input data-gd="hon_${k}" type="${tp}" ${st ? `min="0" step="${st}"` : ""} value="${esc(String(hv[k]??""))}"></label>`;
+  const valores = _gd.chave==="contrato" && variantePorEspecie(esp)==="outra" ? `<p class="gd-esp">Honorários</p>
+    <div class="gd-par">${hin("valor","Valor fixo (R$)","number","0.01")}${hin("pct","% do proveito econômico","number","0.5")}</div>
+    <div class="gd-par">${hin("entrada","Entrada (R$)","number","0.01")}${hin("entrada_em","Data da entrada","date")}</div>
+    <div class="gd-par">${hin("parcelas","Parcelas mensais (nº)","number","1")}${hin("primeira_em","1º vencimento","date")}</div>` : "";
   const ajuste = _gd.chave==="contrato" ? `<label class="gd-c gd-larga"><span>Ajuste de honorários (disposição expressa em contrário)</span>
       <textarea data-gd="ajuste" rows="3">${esc(honorAjusteDe(c, esp))}</textarea></label>` : "";
   const decl = (c.campos||{}).declarante || {};
@@ -46,7 +53,7 @@ function gdCampos(c){
   const outros = _gd.chave==="termo" ? `<label class="gd-c gd-larga"><span>Outros serviços (sai marcado com X)</span>
       <input data-gd="termo_outros" value="${esc((c.campos||{}).termo_outros||"")}"></label>` : "";
   return `<p class="gd-faltam ${falta.length ? "ruim" : "bom"}">${falta.length ? `Faltam: ${esc(falta.join(", "))}` : "Cadastro completo"}</p>
-    ${contrato}${DOCS_PPP.includes(_gd.chave) ? pppCampos(c, _gd.chave) + `<p class="gd-esp">Cliente</p>` : ""}
+    ${contrato}${valores}${DOCS_PPP.includes(_gd.chave) ? pppCampos(c, _gd.chave) + `<p class="gd-esp">Cliente</p>` : ""}
     ${inp("nome","Nome completo",c.nome)}
     <div class="gd-par">${inp("cpf","CPF",c.cpf ? fmtCpf(c.cpf) : "", 'inputmode="numeric"')}${inp("dn","Nascimento",dnIso(c.dn)||"", 'type="date"')}</div>
     <div class="gd-par"><label class="gd-c${!v.estado_civil ? " gd-falta" : ""}"><span>Estado civil</span><select data-gd="estado_civil"><option value="">—</option>
@@ -98,6 +105,16 @@ async function gdGravar(campo, el){
     aj[variantePorEspecie(esp)] = v;
     if(!await gravarCamposCli(c, {honor_ajuste:aj})) return;
     return gdDepois("Ajuste de honorários guardado", ()=>gravarCamposCli(c, {honor_ajuste:antes}));
+  }
+  if(campo.startsWith("hon_")){
+    const esp = especieDoContrato(c, D.casosDoCliente.get(c.id)||[]), vr = variantePorEspecie(esp), est = ((c.campos||{}).honor_estrut)||{}, antes = {...est};
+    const k = campo.slice(4), h = {...(est[vr]||{}), outra:true};
+    if(v && (el.type==="date" || +v>0)) h[k] = el.type==="date" ? v : +v; else delete h[k];
+    if(h.pct>100) return aviso("O percentual não pode passar de 100%");
+    if(h.valor && h.entrada>h.valor) return aviso("A entrada não pode passar do valor fixo");
+    const novo = {...est, [vr]:h}; if(Object.keys(h).length===1) delete novo[vr];
+    if(!await gravarCamposCli(c, {honor_estrut:novo})) return;
+    return gdDepois("Honorários guardados", ()=>gravarCamposCli(c, {honor_estrut:antes}));
   }
   if(campo==="contrato_fase"){
     const antes = (c.campos||{}).contrato_fase || "";

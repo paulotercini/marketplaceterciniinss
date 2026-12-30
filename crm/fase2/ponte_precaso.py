@@ -55,7 +55,8 @@ def patch_do_caso(k, alvo, novo_tid):
     elif alvo == ESCR:
         p.pop("so_lembrete", None)
         p.pop("lembrete_id", None)
-        muda.update(fase="escritorio", pre_caso=True, encerrado_em=None)
+        # F1599 · o caso gerado no CRM (precaso.desfecho) segue caso no 🙋 Escritório
+        muda.update(fase="escritorio", pre_caso=(p.get("desfecho") or {}).get("tipo") != "caso", encerrado_em=None)
     else:
         p.pop("so_lembrete", None)
         p.pop("lembrete_id", None)

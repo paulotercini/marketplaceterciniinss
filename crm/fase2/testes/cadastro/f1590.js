@@ -58,17 +58,18 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForSelector("#app.logado", { timeout: 15000 });
   await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
 
-  // 1 · atendimento: Outra matéria (Dr. Marcos) cria o caso sem espécie, na lista dele
+  // 1 · atendimento: Outra matéria cria o caso sem espécie, na lista dele
   await p.evaluate(a => gravarPrecasos(a, precasosDe(D.cliPorId.get(a))), A);
   await p.evaluate(a => { abrirFicha(a); _atendAberto.add(a); irSubCad("documentos"); }, A);
   await p.waitForTimeout(900);
-  conf("o Criar caso oferece Outra matéria (Dr. Marcos)", await p.evaluate(() => [...document.querySelectorAll("#cc-inicio option")].some(o => o.value === "outra")));
+  conf("o Criar caso oferece Outra matéria", await p.evaluate(() => [...document.querySelectorAll("#cc-inicio option")].some(o => o.value === "outra")));
   conf("sem espécie, o botão começa desligado", await p.evaluate(() => document.getElementById("cc-criar").disabled));
   await p.selectOption("#cc-inicio", "outra");
   conf("Outra matéria mostra a matéria e liga o botão", await p.evaluate(() => !document.getElementById("cc-area-l").hidden && !document.getElementById("cc-criar").disabled));
   conf("F1592 · Outra matéria pergunta Extrajudicial ou Judicial e esconde o número no extrajudicial", await p.evaluate(() => !document.getElementById("cc-via-l").hidden && document.getElementById("cc-num-l").hidden));
   await p.selectOption("#cc-via", "judicial");
   conf("F1592 · no Judicial o número do processo aparece", await p.evaluate(() => !document.getElementById("cc-num-l").hidden));
+  conf("F1599 · a Lista aparece com o Dr. Marcos marcado e o Escritório como opção", await p.evaluate(() => { const l = document.getElementById("cc-ol"); return !document.getElementById("cc-ol-l").hidden && /Marcos/.test(l.selectedOptions[0].textContent) && [...l.options].some(o => /Escritório/.test(o.textContent)); }));
   await p.selectOption("#cc-area", "trabalhista"); await p.fill("#cc-num", "10000000020265150001");
   await p.screenshot({ path: path.join(OUT, "1-outra-materia.png") });
   await p.click("#cc-criar"); await p.waitForTimeout(700);
@@ -136,6 +137,38 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     const fora = ["Inventário Extrajudicial", "Divórcio", "Pensão alimentícia", "Revisão de alimentos", "Revisional de contrato", "Acidente de trânsito", "Execução de título extrajudicial", "Usucapião rural", "Reclamação trabalhista"];
     return [...prev.filter(e => especieNaoPrev({ especie: e })), ...fora.filter(e => !especieNaoPrev({ especie: e }))]; });
   conf(`F1596 · nenhuma espécie classificada errado (${erradas.join(", ") || "ok"})`, erradas.length === 0);
+
+  // 8 · F1599 · o mesmo pré-caso, agora na lista Escritório, e os documentos sem o que é do INSS
+  await p.evaluate(e => abrirFicha(e), E); await p.waitForTimeout(300);
+  p.evaluate(([e, k]) => moverPreCaso(e, k, "caso"), [E, kE0.id]); await p.waitForTimeout(600);
+  conf("F1599 · a janela traz a Lista com o Dr. Marcos marcado", await p.evaluate(() => /Marcos/.test(document.querySelector('[data-pcm="lista"]').selectedOptions[0].textContent)));
+  await p.selectOption('[data-pcm="lista"]', "escritorio"); await p.screenshot({ path: path.join(OUT, "8-lista.png") });
+  await p.click("#pcm-ok"); await p.waitForTimeout(700);
+  const assim3 = await p.$("button:has-text('Criar o caso assim mesmo')"); if (assim3) { await assim3.click(); }
+  await p.waitForTimeout(1500);
+  const kF = T.casos.find(k => k.cliente_id === E && !k.pre_caso && k.fase !== "encerrado");
+  conf(`F1599 · o caso nasce no 🙋 Escritório, e não como pré-caso (${kF && [kF.area, kF.origem_lista, kF.fase, kF.mover_para].join(" | ")})`,
+    kF && kF.area === "civil" && kF.origem_lista === "🙋 Escritório" && kF.fase === "escritorio" && kF.pre_caso === false);
+  conf("F1599 · o andamento diz a lista Escritório", T.andamentos.some(a => a.caso_id === (kF || {}).id && /cível, extrajudicial, na lista Escritório/.test(a.texto || "")));
+  const doc = ch => p.evaluate(([e, ch]) => { const c = D.cliPorId.get(e); return corpoDoDoc(ch, c, especieDoContrato(c, D.casosDoCliente.get(e) || [])).corpo; }, [E, ch]);
+  await p.evaluate(([c, k]) => { abrirFicha(c); casoSel = k; repintarFicha(); abrirGeradorDoc(c, "contrato"); }, [E, (kF || {}).id]); await p.waitForTimeout(600);
+  const abas = await p.evaluate(() => [...document.querySelectorAll("[data-gd-aba]")].map(b => b.dataset.gdAba));
+  conf(`F1599 · o gerador oferece apenas os documentos da matéria (${abas.join(",")})`, ["proc_judicial", "contrato", "pobreza"].every(x => abas.includes(x)) && !abas.some(x => /proc_adm|termo|beneficiario|b31|ppp/.test(x)));
+  const semInss = t => !/INSS|PREVIDENCI[ÁA]RI|GOV\.BR|benef[íi]cio/i.test(t);
+  const pj = await doc("proc_judicial"), pob = await doc("pobreza"), en = await doc("endereco"), c0 = await doc("contrato");
+  conf("F1599 · a procuração nomeia a matéria, sem ação previdenciária", /para atuar em INVENTÁRIO EXTRAJUDICIAL/.test(pj) && semInss(pj));
+  conf("F1599 · a declaração de pobreza e a de endereço não citam o INSS", semInss(pob.replace("benefícios da Justiça Gratuita", "")) && semInss(en));
+  conf("F1599 · o contrato tem o objeto da matéria, sem INSS, com as cláusulas em sequência e os valores em branco",
+    /em INVENTÁRIO EXTRAJUDICIAL;/.test(c0) && semInss(c0) && !/DÉCIMA QUARTA/.test(c0) && /DÉCIMA SEGUNDA: Os canais/.test(c0) && /DÉCIMA TERCEIRA: Estipulam/.test(c0) && /R\$ ____/.test(c0));
+  for (const [k, v] of [["valor", "5000"], ["pct", "10"], ["entrada", "1000"]]) {
+    await p.fill(`[data-gd="hon_${k}"]`, v); await p.press(`[data-gd="hon_${k}"]`, "Tab"); await p.waitForTimeout(500); }
+  await p.screenshot({ path: path.join(OUT, "8-contrato.png") });
+  const c1 = await doc("contrato");
+  conf("F1599 · os valores informados pelo advogado entram no contrato", /5\.000,00/.test(c1) && /1\.000,00/.test(c1) && /10% .*proveito econômico/.test(c1) && !/R\$ ____/.test(c1) && semInss(c1));
+  conf("F1599 · os valores ficam gravados no cliente", (((T.clientes.find(c => c.id === E).campos || {}).honor_estrut || {}).outra || {}).valor === 5000);
+  const prev = await p.evaluate(() => ({ t: textoContrato("padrao"), v: ["Aposentadoria por idade", "CTC", "Revisão de benefício", "Rural"].map(variantePorEspecie) }));
+  conf(`F1599 · o contrato previdenciário segue igual (${prev.v.join(",")})`, /PEDIDO ADMINISTRATIVO/.test(prev.t) && /GOV\.BR/.test(prev.t) && /DÉCIMA QUARTA/.test(prev.t) && !prev.v.includes("outra"));
+  fs.writeFileSync(path.join(OUT, "contrato.txt"), [pj, pob, c1].join("\n\n=====\n\n"));
 
   conf("sem erro na página", erros.length === 0);
   if (erros.length) console.log(erros);
