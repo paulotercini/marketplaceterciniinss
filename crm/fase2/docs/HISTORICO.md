@@ -3181,6 +3181,13 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
+## F1593 · PPP digitalizado marcado em branco por engano e PDF com mais de um PPP (30.12.2026) · v17.76
+
+- Relato do titular (30.12, 12h21): PPP legível marcado "Em branco", sem o botão de leitura. O texto do PDF digitalizado trazia "à" entre as datas; 14 PPPs preenchidos estavam fora da fila.
+- Em branco é apenas o PPP com título, sem período e com menos de cinco datas, na tela (`pppEmBranco`) e na fila (`ppp_fila`). A linha em branco ganha o Ler agora, e a marca sai quando há leitura.
+- O processo ou a petição que apenas cita o PPP (título fora dos primeiros 400 caracteres) sai do cartão Tempo especial e da carta de retificação; continua no Reunir PPP.
+- Reunir PPP: campo Páginas em cada PDF ("1-4, 7"), para separar o arquivo que reúne mais de um PPP. A linha "Não lido" com esse motivo tem o botão Separar.
+
 ## F1591 · PPP eletrônico: responsável pelo registro no conselho (30.12.2026) · v17.74
 
 - Conferência da primeira leitura automática com o PDF (41 páginas): seção 15 (datas, níveis, técnicas, EPI e CA) e seção 16 sem divergência.

@@ -12,8 +12,8 @@ const linhas = ler(`migracoes/${mig}`).split("\n").filter((l) => l.startsWith(" 
 
 const ctx = vm.createContext({ console, D: { anexos: [], colPorId: new Map(), casoPorId: new Map(), cliPorId: new Map() }, esc: (x) => String(x), soDig: (x) => String(x).replace(/\D/g, ""), hoje: () => "2026-12-30",
   semAcento: (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), fmtBarra: (i) => i.split("-").reverse().join("/"),
-  isoBr: (b) => { const m = String(b || "").match(/(\d{2})\/(\d{2})\/(\d{4})/); return m ? `${m[3]}-${m[2]}-${m[1]}` : ""; }, LINHAS: linhas });
-vm.runInContext(ler("src/js/67-ppp-analise.js") + "\n;_ppaMz = {linhas:LINHAS, correcoes:[]}; this.cruzar = ppaCruzar; this.melhor = ppaMelhor;", ctx);
+  isoBr: (b) => { const m = String(b || "").match(/(\d{2})\/(\d{2})\/(\d{4})/); return m ? `${m[3]}-${m[2]}-${m[1]}` : ""; }, LINHAS: linhas, lerPppTexto: () => ({ riscos: [], resp: "" }) });
+vm.runInContext(ler("src/js/67-ppp-analise.js") + "\n;_ppaMz = {linhas:LINHAS, correcoes:[]}; this.cruzar = ppaCruzar; this.melhor = ppaMelhor; this.branco = pppEmBranco; this.ehPpp = ppaEhPpp; this.faixa = ppaRFaixa;", ctx);
 
 const L = (v) => v ? { valor: v, pagina: 1, estado: "lido" } : { valor: null, pagina: 1, estado: "em branco" };
 const BASE = { inicio: "01/01/2010", fim: "31/12/2012", agente: "Ruído", epi_eficaz: "N", responsavel: "Responsável Teste", responsavel_periodo: "01/01/1980 a 31/12/2025" };
@@ -126,4 +126,20 @@ test("F1591 · PPP eletrônico: o registro no conselho, com o nome em branco, id
   assert.match(caso({ ...e, conselho: "CREA - SP 0000000000", responsavel_periodo: "01/01/2011 a 31/12/2012" }).faltas, /Sem responsável/);
   assert.match(caso({ ...e, conselho: null, responsavel_periodo: null }).faltas, /Sem responsável/);
   assert.doesNotMatch(caso({ ...e, conselho: { valor: null, pagina: 1, estado: "ilegível" }, responsavel_periodo: null }).faltas, /Sem responsável/);
+});
+
+test("F1593 · em branco é apenas o PPP sem período nem datas; o processo que cita o PPP não é PPP", () => {
+  const T = "Perfil Profissiográfico Previdenciário - PPP\n";
+  assert.equal(ctx.branco(T + "15.1 - Período 15.2 - Tipo\nData 01/01/2026"), true);
+  assert.equal(ctx.branco(T + "01/06/1998 à 20/04/1999"), false, "digitalizado, com crase");
+  assert.equal(ctx.branco(T + "01/06/1998\n".repeat(5)), false, "datas fora de ordem");
+  const pdf = (nome, texto) => ctx.ehPpp({ nome, texto, tipo: "application/pdf" });
+  assert.equal(pdf("Processo.pdf", "x".repeat(450) + T), false);
+  assert.equal(pdf("Digitalização.pdf", T), true);
+  assert.equal(pdf("PPP.pdf", ""), true);
+});
+test("F1593 · as páginas escolhidas do PDF que reúne mais de um PPP", () => {
+  assert.deepEqual([...ctx.faixa("", 3)], [0, 1, 2]);
+  assert.deepEqual([...ctx.faixa("1-2, 4", 5)], [0, 1, 3]);
+  for (const t of ["0", "3-2", "2-9", "abc"]) assert.throws(() => ctx.faixa(t, 5), /páginas/);
 });

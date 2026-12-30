@@ -72,7 +72,8 @@ function secaoPppConferir(){
 // ── os PPPs do caso e o PPP em branco ─────────────────────────────────────
 const ppaEhPdf = a => /pdf/i.test(a.tipo||"") || /\.pdf$/i.test(a.nome||"");
 const PPA_NOME = /(^|[^a-zà-ú])ppp(?![a-zà-ú])|profissiogr/i;   // "PPP_empresa.pdf" também: o \b não separa o sublinhado
-const ppaEhPpp = a => ppaEhPdf(a) && (PPA_NOME.test(a.nome||"") || PPA_CAB.test(a.texto||""));
+// F1593 · o título no começo do texto, como na fila (ppp_fila): o processo ou a petição que apenas cita o PPP não é o PPP
+const ppaEhPpp = a => ppaEhPdf(a) && (PPA_NOME.test(a.nome||"") || PPA_CAB.test((a.texto||"").slice(0, 400)));
 // o tempo especial interessa à aposentadoria (menos a por incapacidade) e à revisão; o caso ainda sem espécie também conta
 function ppaEspecie(k){
   const e = (k.precaso||{}).especie, t = semAcento([especieDoCaso(k), (ESPECIES.find(x=>x[0]===e)||[])[1] || e || ""].join(" ")).toLowerCase().trim();
@@ -92,7 +93,8 @@ function ppaDocs(k){
 function pppEmBranco(t){
   if(!PPA_CAB.test(t||"")) return false;
   const p = lerPppTexto(t);
-  return !!p && !p.riscos.length && p.resp!=="sim" && !/\d{2}\/\d{2}\/\d{4}\s+a\b/.test(t);
+  // F1593 · o PDF digitalizado traz "à" entre as datas, ou as datas fora de ordem: com cinco datas, há dado preenchido (mesma regra em ppp_fila)
+  return !!p && !p.riscos.length && p.resp!=="sim" && !/\d{2}\/\d{2}\/\d{4}\s+[aà](?=\s|$)/.test(t) && (t.match(/\d{2}\/\d{2}\/\d{4}/g)||[]).length<5;
 }
 // a página que falta: a leitura informa; no PPP com texto e sem leitura, vale a numeração impressa ("Página 1 de 3")
 function ppaFaltaPagina(a, tr){
@@ -162,7 +164,7 @@ async function pppReunir(casoId, paCli){
     <div class="ppa-rodape"><label class="ppa-cp">Empresa do PPP (opcional)<input id="ppa-r-emp" maxlength="60"></label>
       <button type="button" class="btn-mini forte" id="ppa-r-ok" disabled onclick="ppaRGravar()">Reunir</button></div></div>`);
   ppaRPintar();
-  const docs = (D.anexos||[]).filter(a=>a.cliente_id===k.cliente_id && !a.oculto && a.caminho && (!a.caso_id || a.caso_id===casoId) && (/^image\//.test(a.tipo||"") || ppaEhPpp(a)))
+  const docs = (D.anexos||[]).filter(a=>a.cliente_id===k.cliente_id && !a.oculto && a.caminho && (!a.caso_id || a.caso_id===casoId) && (/^image\//.test(a.tipo||"") || ppaEhPpp(a) || (ppaEhPdf(a) && PPA_CAB.test(a.texto||""))))
     .map(a=>({id:a.id, nome:a.nome||"Arquivo", em:a.criado_em, caminho:a.caminho, mime:a.tipo||"application/pdf"}));
   let zap = [];
   try{
@@ -186,7 +188,8 @@ function ppaRPintar(){
   cx.innerHTML = vis.map(x=>`<div class="ppa-r-it" data-r="${esc(x.id)}"><button type="button" class="ppa-r-foto" aria-pressed="false" onclick="ppaRMarcar('${esc(x.id)}')">
       ${x.mini ? `<img src="${x.mini}" alt="">` : ppaRPdf(x) ? `<span class="ppa-r-pdf">PDF</span>` : `<img class="zap-mini" data-mini="${esc(x.caminho)}" alt="">`}<b class="ppa-r-n"></b>
       <span class="ppa-r-nome">${esc(x.nome)}</span><span class="meio-sub">${x.em ? fmtTS(x.em) : "do computador"}</span></button>
-      <span class="ppa-ind"><button type="button" class="btn-mini" onclick="ppaRVer('${esc(x.id)}')" title="Abrir em tamanho real">Ver</button><button type="button" class="btn-mini" onclick="ppaRGirar('${esc(x.id)}')" title="Girar 90 graus">Girar</button></span></div>`).join("")
+      <span class="ppa-ind"><button type="button" class="btn-mini" onclick="ppaRVer('${esc(x.id)}')" title="Abrir em tamanho real">Ver</button><button type="button" class="btn-mini" onclick="ppaRGirar('${esc(x.id)}')" title="Girar 90 graus">Girar</button></span>
+      ${ppaRPdf(x) ? `<label class="ppa-cp">Páginas<input value="${esc(x.pgs||"")}" placeholder="todas" title="Apenas algumas páginas do PDF, por exemplo 1-4, 7" oninput="_ppaR.itens.find(i=>i.id==='${esc(x.id)}').pgs=this.value"></label>` : ""}</div>`).join("")
     + (r.itens.length>vis.length ? `<button type="button" class="btn-mini" onclick="_ppaR.ate+=PPA_R_LOTE;ppaRPintar()">Mostrar mais ${Math.min(PPA_R_LOTE, r.itens.length - vis.length)}</button>` : "")
     + (r.estado || !r.itens.length ? `<p class="meio-sub" role="status">${esc(r.estado || "Nenhuma foto nem PDF recebido deste cliente pelo WhatsApp. Use o botão Computador ou Drive.")}</p>` : "");
   ppaRSel(); carregarMinis(cx);
@@ -231,15 +234,26 @@ function ppaRArquivos(inp){
   if(nv.length<inp.files.length) aviso("Apenas fotos e PDFs podem ser reunidos");
   inp.value = ""; r.itens.unshift(...nv); r.ate += nv.length; r.sel.push(...nv.map(x=>x.id)); ppaRPintar(); nv.forEach(ppaRMini);
 }
+// F1593 · "1-4, 7": o PDF que reúne mais de um PPP é separado em um arquivo por PPP. Vazio, todas as páginas
+function ppaRFaixa(t, tot){
+  const v = String(t||"").trim(); if(!v) return Array.from({length:tot}, (_, i)=>i);
+  return v.split(/[,;]/).flatMap(f=>{
+    const m = f.trim().match(/^(\d+)(?:\s*(?:-|–|a)\s*(\d+))?$/), a = m && +m[1], b = m && +(m[2]||m[1]);
+    if(!m || a<1 || b<a || b>tot) throw new Error(`páginas "${v}" não existem no PDF, que tem ${tot}; escreva, por exemplo, 1-4`);
+    return Array.from({length:b-a+1}, (_, i)=>a-1+i);
+  });
+}
 async function ppaRMontar(itens){
   await cdnScript("https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js", "PDFLib");
   const {PDFDocument, degrees} = window.PDFLib, doc = await PDFDocument.create();
   for(const x of itens){
+    let faixa = "";
     try{
       const b = await ppaRBytes(x), g = x.giro||0;
       if(ppaRPdf(x)){
         const o = await PDFDocument.load(await b.arrayBuffer());
-        for(const p of await doc.copyPages(o, o.getPageIndices())){ p.setRotation(degrees((p.getRotation().angle + g) % 360)); doc.addPage(p); }
+        let ix; try{ ix = ppaRFaixa(x.pgs, o.getPageCount()); }catch(e){ faixa = e.message; throw e; }
+        for(const p of await doc.copyPages(o, ix)){ p.setRotation(degrees((p.getRotation().angle + g) % 360)); doc.addPage(p); }
         continue;
       }
       // pelo canvas: respeita a orientação gravada pela câmera, aplica o giro e aceita PNG e WebP
@@ -248,7 +262,7 @@ async function ppaRMontar(itens){
       ct.translate(cv.width/2, cv.height/2); ct.rotate(g * Math.PI/180); ct.drawImage(im, -w/2, -h/2, w, h);
       const j = await doc.embedJpg(await (await new Promise(ok=>cv.toBlob(ok, "image/jpeg", .9))).arrayBuffer()), e = 842 / Math.max(j.width, j.height);
       doc.addPage([j.width*e, j.height*e]).drawImage(j, {x:0, y:0, width:j.width*e, height:j.height*e});
-    }catch(e){ throw new Error(`"${x.nome}" não pôde ser lido; retire-o ou envie em outro formato`); }
+    }catch(e){ throw new Error(faixa || `"${x.nome}" não pôde ser lido; retire-o ou envie em outro formato`); }
   }
   return {bytes:await doc.save(), paginas:doc.getPageCount()};
 }
@@ -284,12 +298,12 @@ function ppaCartao(k, pa){
 function ppaLinhaDoc(k, a, st){
   const col = id => ((D.colPorId && D.colPorId.get(id))||{}).nome || "colaborador", tr = st.itens.find(t=>t.anexo_id===a.id), agora = _ppaAgora.get(a.id), fila = st.fila.has(a.id), falta = ppaFaltaPagina(a, tr);
   const lin = (st1, tom, corpo) => ppaLin(a.id, (tr && ppaV(tr, "cadastro.empresa")) || a.nome, st1, tom, `<button type="button" class="arq-abrir" onclick="abrirAnexo('${a.id}')" title="abrir o PDF">${esc(a.nome)}</button>${corpo}`);
-  if(!ppaDigitalizado(a) && pppEmBranco(a.texto)) return lin("Em branco", "crit", `<p><b>PPP em branco</b>: sem período, agente nem responsável preenchidos. Vício: peça a retificação do PPP. <button type="button" class="btn-mini" onclick="pppAbrir('${k.cliente_id}','${k.id}')" title="Abrir a carta de retificação do PPP">Pedir</button></p>`);
   const ler = (rot, dica) => agora ? `<span class="meio-sub" role="status">Leitura iniciada às ${agora.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"})}</span>`
     : `<button type="button" class="btn-mini" onclick="pppAgora('${a.id}')" title="${dica}">${rot}</button>`;
+  if(!tr && !ppaDigitalizado(a) && pppEmBranco(a.texto)) return lin(agora ? "Lendo" : "Em branco", agora ? "" : "crit", `<p><b>PPP em branco</b>: sem período, agente nem responsável preenchidos. Vício: peça a retificação do PPP. <button type="button" class="btn-mini" onclick="pppAbrir('${k.cliente_id}','${k.id}')" title="Abrir a carta de retificação do PPP">Pedir</button> ${ler("Ler agora", "Se o PDF está preenchido, iniciar a leitura deste PPP")}</p>`);
   if(!tr){
     const nao = a.ppp_nao_lido && !fila;
-    return lin(agora ? "Lendo" : nao ? "Não lido" : falta ? "Falta página" : fila ? "Na fila" : "Sem leitura", nao || falta ? "crit" : "", `<p><span class="meio-sub"${fila ? ` title="${PPA_ROTINA}"` : ""}>${nao ? `Não lido: ${esc(a.ppp_nao_lido)}` : ppaDigitalizado(a) ? "Digitalizado, sem texto" : "Com texto"}${a.paginas!=null ? ` · ${a.paginas} página${a.paginas===1 ? "" : "s"}` : ""}${agora ? " · " : fila ? " · na fila da leitura automática" : ""}</span> ${ler("Ler agora", "Iniciar a leitura deste PPP agora, sem esperar a fila")}</p>${ppaAvisoPagina(a, null, true)}`);
+    return lin(agora ? "Lendo" : nao ? "Não lido" : falta ? "Falta página" : fila ? "Na fila" : "Sem leitura", nao || falta ? "crit" : "", `<p><span class="meio-sub"${fila ? ` title="${PPA_ROTINA}"` : ""}>${nao ? `Não lido: ${esc(a.ppp_nao_lido)}` : ppaDigitalizado(a) ? "Digitalizado, sem texto" : "Com texto"}${a.paginas!=null ? ` · ${a.paginas} página${a.paginas===1 ? "" : "s"}` : ""}${agora ? " · " : fila ? " · na fila da leitura automática" : ""}</span> ${ler("Ler agora", "Iniciar a leitura deste PPP agora, sem esperar a fila")}${nao && /mais de um PPP/i.test(a.ppp_nao_lido) ? ` <button type="button" class="btn-mini" onclick="pppReunir('${k.id}','${k.semCaso ? k.cliente_id : ""}')" title="Gerar um PDF para cada PPP: escolha este arquivo e informe as páginas">Separar</button>` : ""}</p>${ppaAvisoPagina(a, null, true)}`);
   }
   const conf = tr.estado==="conferido";
   return lin(agora ? "Lendo" : `${conf ? "Conferido" : "A conferir"}${falta ? " · Falta página" : ""}`, falta ? "crit" : conf ? "ok" : "", `<p class="meio-sub">${conf ? `Conferido por ${esc(col(tr.conferido_por))} em ${fmtTS(tr.conferido_em)}` : `Lido pela IA em ${fmtTS(tr.criado_em)}, a conferir`}</p>
@@ -596,7 +610,7 @@ function ppaCruzar(tr){
 // a conferência concluída entra na retificação do PPP (F1511): os pontos que faltam e o PPP em branco
 function pppConfAnalise(cliId, raiz){
   const out = [];
-  for(const a of (D.anexos||[]).filter(x=>x.cliente_id===cliId && x.texto && pppEmBranco(x.texto))){
+  for(const a of (D.anexos||[]).filter(x=>x.cliente_id===cliId && !x.oculto && ppaEhPpp(x) && pppEmBranco(x.texto) && !pppTrDoCliente(cliId).some(t=>t.anexo_id===x.id))){
     const p = lerPppTexto(a.texto)||{}, r = soDig(p.cnpj||"").slice(0, 8);
     if(!raiz || !r || r===raiz) out.push(["em_branco", `PPP ${a.nome ? `"${a.nome}" ` : ""}em branco: sem período, agente nem responsável preenchidos`]);
   }
