@@ -5936,5 +5936,11 @@ html[data-so-leitura] #pcli .pa-rod{display:none}
 .app.celular.menu-aberto .aq-agendar,body:has(#modal .modal-fundo) .app.celular .aq-agendar{visibility:hidden}
 .app.celular .meio:has(.aq-agendar) #conteudo-meio{padding-bottom:64px}
 .app.celular:has(.aq-agendar) ~ .aviso{bottom:calc(124px + env(safe-area-inset-bottom))}
+/* F1606 · lista de contato */
+.ct-lin summary{cursor:pointer}
+.ct-lin ul{margin:4px 0 8px;padding-left:20px}
+.ct-cp{display:block;margin:8px 0;font-size:13px;font-weight:600}
+.ct-cp input,.ct-cp textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);color:var(--texto);font:inherit;font-weight:400;line-height:1.5}
+.ct-falta{color:var(--venc-tinta,var(--p-vermelho-19))}
 </style>
 </head>

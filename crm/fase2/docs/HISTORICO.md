@@ -3185,6 +3185,17 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 Pesquisa no site do TRF3 (30.12), a pedido do Paulo: a frase "serve apenas à aposentadoria especial" (F1604) estava errada para a pessoa com deficiência.
 - 9ª Turma converte: ApCiv 5002763-86.2022.4.03.6113, j. 14/12/2026 (o art. 25, § 2º, da EC 103 não afasta o art. 70-F, § 1º, do Decreto 3.048). Limitam à EC 103: 10ª Turma, ApCiv 5018656-67.2023.4.03.6183, j. 03/12/2026, e Turma Recursal, RecInoCiv 5000266-92.2024.4.03.6319, j. 09/06/2026. Não pesquisadas: 7ª e 8ª Turmas.
 - O Quadro, o cartão e o Enquadramento dizem "INSS não converte", com o TRF3 em "Diverge", e que a retificação também aproveita à da pessoa com deficiência na 9ª Turma. As demais espécies e a matriz não mudaram. Teste: `f1601.js`, itens 55d e 55e.
+## F1606 · Contatar clientes: lista aprovada, envio em lote e tratamento da resposta pela IA (30.12.2026) · v17.89
+
+Pedido do titular (30.12, 15h07): a IA entra em contato com cada cliente que tem pendência na data marcada, trata a resposta e agenda ou direciona.
+
+- **Ficha** (`contato_pendencias`): destinatário (cliente, familiar ou advogado parceiro), o que falta, o que o escritório já tem, respostas previstas, o que não dizer, prazo e mensagem. Fichas da mesma pessoa saem em uma mensagem (`junto_de`).
+- **Tela "Contatar clientes"** (`68-contatos.js`, administrador): conferir, editar, aprovar e retirar. Nada sai sem aprovação, e a chave `contato_lista_ligada` nasce em "nao".
+- **Envio** (`contato_vez`, pelo cron): dias úteis, em horário comercial, com limite diário (`contato_lista_max_dia`, 10).
+- **Resposta** (`contatoPendencia` em `zap_plantao`): confirma o documento e diz o que falta, aceita entrega parcial, oferece substituto, agenda, registra data futura; recusa, óbito e "já entreguei" vão à equipe. O parceiro trata apenas dos clientes indicados na ficha dele.
+- Gatilho novo `zap_v_contato_ins`, antes do plantão, de propósito (`zap_gatilhos_ordem.sql`).
+- Testes: `zap_contato_lista.sql`, `f1606.js` e 15 conversas `f1606_*` na conferência pela assinatura (54/54, depois de corrigidos dois casos do próprio teste: agenda ligada em "quer conversar" e "sinto muito" aceito como condolência).
+- Restauração do `zap_plantao`: main 3c675c6.
 
 ## F1604 · PPP: o período após 13/11/2019 segue a espécie do caso (30.12.2026) · v17.87
 Pedido do Paulo: o período posterior à EC 103/2019 só enquadra se o pedido for de aposentadoria especial, e o CRM deve ver isso.
