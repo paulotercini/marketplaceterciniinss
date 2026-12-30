@@ -614,7 +614,7 @@ function verDocsDossie(cliId){
       <div class="meio-sub" style="font-weight:600;margin-bottom:4px">${esc(f)} (${ds.length})</div>
       ${ds.map(([a, arq])=>`<div class="arq-it">
         <button class="arq-abrir" onclick="abrirAnexo('${a.id}')" title="abrir o documento">${esc(arq)}</button>
-        <span class="meio-sub">${a.texto ? "com texto" : a.paginas!=null ? "digitalizado" : "em leitura"}</span>${pppBotaoLer(a) /* F1580 */}${botoesArq(a)}</div>`).join("")}
+        <span class="meio-sub">${a.texto ? "com texto" : a.paginas!=null ? "digitalizado" : "em leitura"}</span>${botoesArq(a)}</div>`).join("")}
     </div>`).join("")}`);
 }
 // Onda 0 · a extensão entrega o PDF sem texto. A ficha lê o texto de cada
@@ -1128,7 +1128,8 @@ function lerPppTexto(txt){
       if(a){ ini = a[1]; fim = a[2] || ""; }
       else if(ini && /^\d{2}\/\d{2}\/\d{4}$/.test(ls[j])) fim = ls[j];
     }
-    const db = m[3].match(/Ru[íi]do\s+([\d.,]+)\s*decibel/i), toks = m[3].trim().split(/\s+/);
+    // F1586 · o PPP escreve "Ruído contínuo ou intermitente 88,7 decibel": o nível não vem sempre colado na palavra ruído
+    const db = m[3].match(/(?:Ru[íi]do|press[ãa]o sonora)\b.*?([\d.,]+)\s*decibel/i), toks = m[3].trim().split(/\s+/);
     riscos.push({tipo:m[1], codigo:m[2], fator: m[3].replace(/\s+[\d.,]+\s+(decibel|metro|grau|ppm|mg|f\/cm).*$/i, "").replace(/(\s+(NA|SIM|N[ÃA]O)){2,}$/, "").trim(),
       // F235 · a técnica do ruído (NEN ou NHO-01): desde 2004 o INSS só enquadra com ela (IN 128, art. 292, IV e § 1º)
       db: db ? +db[1].replace(",", ".") : null, epi: toks[toks.length-1], ini, fim, nen: db ? /\bNEN\b|NHO[- ]?0?1/i.test(m[3]) : null});

@@ -422,7 +422,7 @@ function renderNovidades(){
     document.getElementById("conteudo-meio").innerHTML = (semCaso ||
       ((_docsNovos||[]).length   // F982 · com documentos novos abaixo, o cabeçalho não diz que a caixa está vazia
         ? "<p class='meio-sub'>Nenhum andamento novo para ler. Abaixo, os documentos que os portais baixaram nas últimas 24 horas.</p>"
-        : "<p class='meio-sub'>Caixa vazia. 👏 Rode a extensão para buscar o que mudou hoje.</p>")) + secaoDocsNovos();
+        : "<p class='meio-sub'>Caixa vazia. 👏 Rode a extensão para buscar o que mudou hoje.</p>")) + secaoPppConferir() + secaoDocsNovos();
     document.querySelectorAll(".nov-cli[data-cli]").forEach(el=>el.onclick=()=>{
       if(el.dataset.cli) abrirFicha(el.dataset.cli); });
     return;
@@ -451,7 +451,7 @@ function renderNovidades(){
     `<div class="filtros"><button class="fchip" onclick="comProgresso(this,'Buscando…',buscarDjenAgora)" title="busca agora as intimações das OABs no DJEN; a busca automática roda nos dias úteis às 07:30 e 13:30">Buscar DJEN</button>${info.length?`<button class="fchip" id="ler-tudo" title="o que pede agenda continua na lista até alguém dar seguimento">✔ marcar as informativas como lidas (${info.length})</button>`:""}${
       nLinks?`<button class="fchip" id="abrir-tudo" title="abre o processo de cada novidade numa aba — PJe ou PAT, conforme a origem">↗ abrir todos os links (${nLinks})</button>`:""}${
       nPer?`<button class="fchip" id="agendar-tudo" title="para cada perícia/audiência detectada: agenda na aba 🩺 e cria o aviso 3 dias úteis antes (seg–sex)">agendar ${nPer} perícia(s) + avisos</button>`:""}</div>`
-    + semCaso + topo + corpo + secaoDocsNovos();
+    + semCaso + topo + corpo + secaoPppConferir() + secaoDocsNovos();
   const bAbrir=document.getElementById("abrir-tudo");
   if(bAbrir) bAbrir.onclick=abrirTodasNovidades;
   const bAg=document.getElementById("agendar-tudo");

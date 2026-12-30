@@ -3095,6 +3095,32 @@ muda apenas o To Do, que deixa de sincronizar.
 - Voltar atrás: adiar a data em Configurações.
 - Teste f1574.js: as provas do f1558 com a transição em vigor e as partes "ant" e "dia".
 
+## F1586 · Leitura automática do PPP, sem a API (30.12.2026) · v17.73
+
+Pedido do titular: a leitura do PPP não usa a API e ocorre sem clique. Revoga a regra "IA apenas pelo botão Ler PPP".
+
+- Quem lê é a rotina agendada do Claude, pela assinatura, com o usuário Claude do CRM. O botão Ler PPP deixa de existir nos arquivos.
+- Fila: view `ppp_fila` (PDF chamado PPP, ou cujo texto começa pelo título do PPP, de cliente com caso aberto e sem leitura). O PPP em branco não entra.
+- `ppp_transcricao` não chama mais IA nem usa ANTHROPIC_API_KEY: ação `fila` (regras e endereço de 1 hora de cada PDF) e ação `gravar` (confere campo a campo e grava "a conferir"). Fora da fila, `gravar` recusa: a leitura conferida não é substituída sem pedido.
+- Conector mcp-crm 0.14.0: ferramentas `ppps_a_ler` e `gravar_ppp`.
+- Cartão Tempo especial por instância: "na fila da leitura automática", o motivo quando não foi lido e os botões Ler agora e Ler de novo.
+- Ler agora (pedido do titular, para o cliente em atendimento): põe o documento no início da fila (`anexos.ppp_pedido_em`) e inicia a tarefa agendada na hora, pela chave dela (segredos PPP_ROTINA_URL e PPP_ROTINA_TOKEN; até 30 acionamentos por hora). Sem a chave, o PPP fica em primeiro na fila.
+- Página faltante (pedido do titular): a leitura diz qual página falta (`falta_pagina`, obrigatória, vazia quando completo); a linha do PPP traz "Falta página", e o botão Está completo dispensa o aviso.
+- Cartão enxuto (pedido do titular: "mostre menos informações e que ao clicar possamos ir acessando"): um cartão só, Tempo especial, com uma linha por PPP (empresa e situação) e uma linha da retificação; botões, avisos e quadro abrem no clique. Reunir PPP aparece em um lugar só.
+- Primeiro atendimento: escolhido benefício ou período de tempo especial, o cartão aparece no passo dos benefícios, com Incluir PPP; o documento vai ao caso em formação e a leitura começa na hora.
+- Revisão por especialista em tempo especial (pedido do titular), sobre defeitos que já estavam no F1580:
+  - A posição separa o que o agente alcança do que falta (responsável, EPI): "aceita pelo agente, com obstáculo". "Nenhuma fração é aceita" apenas quando toda fração tem linha.
+  - Ruído: NEN exigido apenas desde 2004; NHO-01 sem NEN pede a jornada de 8 horas (IN 128, art. 292, § 1º); níveis acima e abaixo do limite vão ao histograma; trecho sem linha na matriz é dito.
+  - Químicos, biológicos, calor, radiação e eletricidade: a linha é sempre escolhida pela pessoa, entre as que o nome do agente e a data permitem; trechos seguidos com as mesmas linhas têm uma escolha só.
+  - Responsável pelos registros conferido por data; dispensa até 13/10/1996, salvo ruído (art. 281, § 4º-A). EPI eficaz não pesa sobre ruído, cancerígeno e eletricidade.
+  - Avisos de categoria profissional até 28/04/1995, exposição eventual e requisito do EPI negado no campo 15.9. A leitura passa a trazer as Observações do PPP e o campo 15.9.
+  - Prova nova: ppp_quadro.test.mjs, com a matriz real.
+- Correção no celular: o atendimento aberto ficava oculto atrás dos dados do Principal.
+- Voltar atrás: pausar a rotina; as leituras gravadas permanecem.
+- Testes: colab_f1586.sql, ppp_transcricao.test.mjs, mcp/teste.ts, f1580.js (itens 2 a 4, 18) e f1584.js (10) e f1586.js (primeiro atendimento).
+- Nova verificação das ligações (30.12.2026): o dossiê, a contagem e a retificação perdiam o nível do ruído escrito por extenso ("Ruído contínuo ou intermitente"), não reconheciam o EPI eficaz "S" da leitura e tomavam o ruído sem nível, o ergonômico e a "ausência de agente" por tempo especial. Corrigido em `lerPppTexto`, `fatosDoMapa` e `montar`. A leitura não conferida leva o aviso "lido pela IA, a conferir" no dossiê e na prova da contagem.
+- Vibração sem medição entra na retificação (aren e VDVR). A linha do PPP mostra o estado junto de "Falta página". Novidades traz o grupo recolhido "PPP lido, a conferir", com o clique para a ficha.
+
 ## F1584 · Reunir PPP: fotos do WhatsApp e PDFs avulsos em um só arquivo (30.12.2026) · v17.68
 
 Pedido do titular: o PPP enviado por fotos fica em vários arquivos, e o Ler PPP lê um PDF por vez.

@@ -933,17 +933,17 @@ function temposAutomaticos(x){
     }
     // F235 · todos os PPPs da empresa: o de papel e o eletrônico do Meu INSS cobrem períodos diferentes (só o primeiro entrava)
     const pps = raiz ? ppps.filter(p=>raizCnpj(p.cnpj||"")===raiz) : [];
-    if(!prof.length) for(const r of pps.flatMap(p=>p.riscos||[])){
+    if(!prof.length) for(const r of pps.flatMap(p=>(p.riscos||[]).map(r=>({...r, doc:p.transcrito==="a conferir" ? "PPP lido pela IA, a conferir" : "PPP"})))){
       const ri = isoBr(r.ini||""); if(!ri) continue;
       const rf = isoBr(r.fim||"") || ate || x.hoje;
       if(r.db!=null){
         for(const [a, b, lim] of [["0000-01-01","1997-03-05",80],["1997-03-06","2003-11-18",90],["2003-11-19","9999-12-31",85]]){
           const i0 = ri > a ? ri : a, f0 = rf < b ? rf : b;
-          if(i0 <= f0 && r.db > lim) segs = cortarTempos(segs, i0, f0, {nat:"especial", esp:"25", prova:`PPP: ruído de ${String(r.db).replace(".", ",")} dB, acima do limite da época (${lim} dB); confirme`});
+          if(i0 <= f0 && r.db > lim) segs = cortarTempos(segs, i0, f0, {nat:"especial", esp:"25", prova:`${r.doc}: ruído de ${String(r.db).replace(".", ",")} dB, acima do limite da época (${lim} dB); confirme`});
         }
       } else if(/^[BQ]$/.test(r.tipo||"") && (!/^S(IM)?$/i.test(r.epi||"") || ri < "1998-12-03"))
         segs = cortarTempos(segs, ri, rf < "1998-12-02" || !/^S(IM)?$/i.test(r.epi||"") ? rf : "1998-12-02",
-          {nat:"especial", esp:"25", prova:`PPP: ${String(r.fator||"agente").toLowerCase()}; confirme a exposição habitual`});
+          {nat:"especial", esp:"25", prova:`${r.doc}: ${String(r.fator||"agente").toLowerCase()}; confirme a exposição habitual`});
     }
     if(did) segs = segs.flatMap(s=>s.nat!=="comum" || (s.ate && s.ate < did) ? [s]
       : s.de >= did ? [{...s, nat:"defic", prova:`${s.prova}; depois da DID (${fmtBarra(did)})`}]

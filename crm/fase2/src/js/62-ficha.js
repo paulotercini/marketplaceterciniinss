@@ -171,7 +171,7 @@ function pppCarregar(){
   _pppEmp = {emp:[], can:[], ped:[], carregando:true};   // a busca sai uma vez; sem a tabela, a aba segue sem canais
   return _pppProm = Promise.all([todas("ppp_empresas","select=*"), todas("ppp_canais","select=*&order=criado_em"), todas("ppp_pedidos","select=*&order=criado_em")])
     .then(([emp, can, ped])=>Object.assign(_pppEmp, {emp, can, ped}), ()=>{ _pppEmp.erro = true; })
-    .then(()=>{ _pppEmp.carregando = false; gdRefazer(); document.querySelectorAll(".pcf-ppp-slot").forEach(el=>{ const k = D.casoPorId.get(el.dataset.caso); el.outerHTML = k ? pppCartaoCaso(k) : ""; }); document.querySelectorAll(".bt-especial").forEach(el=>{ const k = D.casoPorId.get(el.dataset.caso); if(k) el.outerHTML = botaoEspecial(k); }); });
+    .then(()=>{ _pppEmp.carregando = false; gdRefazer(); ppaSlots(); document.querySelectorAll(".bt-especial").forEach(el=>{ const k = D.casoPorId.get(el.dataset.caso); if(k) el.outerHTML = botaoEspecial(k); }); });
 }
 // sem CNPJ no cadastro, a empresa se acha pela primeira palavra da razão social
 const pppPalavra = t => (semAcento(String(t||"")).toUpperCase().match(/[A-Z]{4,}/)||[""])[0];
@@ -359,7 +359,7 @@ function pppAbrir(cliId, casoId){ abrirGeradorDoc(cliId, "ppp_carta"); if(_gd) _
 function pppCartaoCaso(k){
   const mao = ppaMao(k); if(mao===false) return "";
   const c = D.cliPorId.get(k.cliente_id); if(!c) return "";
-  if(!_pppEmp || _pppEmp.carregando){ pppCarregar(); return `<div class="pcf-ppp-slot" data-caso="${k.id}"></div>`; }   // a busca termina e o cartão entra no lugar, sem repintar a ficha
+  if(!_pppEmp || _pppEmp.carregando){ pppCarregar(); return ""; }   // a busca termina e a linha entra no cartão Tempo especial (ppaSlots), sem repintar a ficha
   if(_pppEmp.erro) return "";
   const ps = _pppEmp.ped.filter(x=>x.cliente_id===k.cliente_id), nome = id => ((_pppEmp.emp.find(e=>e.id===id)||{}).razao) || "empresa";
   const especial = /especial/i.test(semAcento([k.beneficio, k.especie, k.titulo].join(" ")));
@@ -372,8 +372,9 @@ function pppCartaoCaso(k){
         ${x.situacao!=="enviado" ? `<select aria-label="Desfecho do pedido" onchange="pppSituacao('${x.id}','','${k.id}',this.value)"><option value="">Desfecho</option>${Object.entries(PPP_FIM).map(([v,[r]])=>`<option value="${v}">${r}</option>`).join("")}</select>` : ""}`}
       <button type="button" class="btn-mini" onclick="excluirPedidoPpp('${x.id}','${k.id}')" title="Excluir o pedido registrado por engano">Excluir</button></li>`; };
   const vicio = !ps.length && especial && pppConferir(c).length;
-  return `<section class="db pcf pcf-ppp" data-caso="${k.id}" aria-label="Retificação do PPP"><div class="db-cab"><h3>Retificação do PPP</h3><button type="button" class="btn-mini" onclick="pppAbrir('${k.cliente_id}','${k.id}')" title="Pedir retificação do PPP e entrega do LTCAT">Pedir</button></div>
-    ${ps.length || vicio ? `<ul class="ppp-canais ppp-caso">${ps.map(linha).join("")}${vicio ? `<li class="ruim">PPP com vício e sem pedido de retificação registrado: peça a retificação antes da ação de tempo especial.</li>` : ""}</ul>` : `<p class="meio-sub">Nenhum pedido registrado.</p>`}</section>`;
+  const u = ps.filter(x=>!x.desfecho), st = vicio ? "Falta pedir" : u.length ? (u.length>1 ? `${u.length} pedidos` : u[0].situacao==="enviado" && u[0].cobrar_em ? `Resposta até ${fmtBarra(u[0].cobrar_em)}` : PPP_PED[u[0].situacao]||"Rascunho") : ps.length ? "Encerrada" : "Sem pedido";
+  return ppaLin("ret-" + k.id, "Retificação do PPP", st, vicio || u.some(x=>x.situacao==="enviado" && x.cobrar_em && x.cobrar_em<hoje()) ? "crit" : "", `<p><button type="button" class="btn-mini" onclick="pppAbrir('${k.cliente_id}','${k.id}')" title="Pedir retificação do PPP e entrega do LTCAT">Pedir</button></p>
+    ${ps.length || vicio ? `<ul class="ppp-canais ppp-caso">${ps.map(linha).join("")}${vicio ? `<li class="ruim">PPP com vício e sem pedido de retificação registrado: peça a retificação antes da ação de tempo especial.</li>` : ""}</ul>` : `<p class="meio-sub">Nenhum pedido registrado.</p>`}`, "pcf-ppp");
 }
 async function pppSituacao(id, sit, casoId, desfecho){
   const x = ((_pppEmp||{}).ped||[]).find(r=>r.id===id), k = D.casoPorId.get(casoId); if(!x) return;
