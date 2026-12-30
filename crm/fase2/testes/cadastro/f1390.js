@@ -126,10 +126,10 @@ const FOTOS = process.env.FOTOS;
       ["mesma caixa em volta (traço, canto e fundo)", m => m.caixa.replace(/^rgb\([^)]*\) /, "") === M.caixa.replace(/^rgb\([^)]*\) /, "")], ["convite \"Escrever…\" com o mesmo nome para o leitor de tela", m => m.convite === m.rotulo + "…"],
       ["mesma letra na lista", m => !m.lista || m.lista === M.lista], ["título Anotações", m => m.titulos.some(t => /^Anota(ções|ção rápida)/.test(t)) || m.convite === "Escrever no atendimento…" || m.titulos[0] === "Caso 1"]])
       { const x = fora(f); conf(`${nome}: ${q}${x.length ? " · fora: " + x.map(n => n + " " + JSON.stringify(telas[n])).join(" | ").slice(0, 400) : ""}`, !x.length); }
-    conf(`${nome}: o campo tem ${cel ? "44 px e letra de 16 px (o iPhone não amplia a tela)" : "32 px"}`, M.campo.startsWith(cel ? "44 16px" : "32 14px"));
+    conf(`${nome}: o campo tem ${cel ? "48 px e letra de 16 px (o iPhone não amplia a tela)" : "40 px"}`, M.campo.startsWith(cel ? "48 16px" : "40 14px"));
     // F1391 · o campo ABERTO do caso é o do painel lateral (Paulo, 21.12.2026): mesmos controles, medidas e ordem, com e sem + Tarefa; a mais, o microfone e o Mais
     const toca = async l => { await l.scrollIntoViewIfNeeded(); cel ? await l.tap() : await l.click(); await p.waitForTimeout(250); };
-    const aberto = sel => p.locator(sel).evaluate(r => [...r.querySelectorAll(":scope > .an-esc textarea, button, .pcl-rot, .pa-res, input")].filter(e => e.offsetParent && !e.closest(".pa-lista") && !e.matches(".esc-mais-bt,.esc-grav") && (e.tagName !== "SPAN" || e.innerText.trim()))
+    const aberto = sel => p.locator(sel).evaluate(r => [...r.querySelectorAll(".an-esc textarea, button, .pcl-rot, .pa-res, input")].filter(e => e.offsetParent && !e.closest(".pa-lista") && !e.matches(".esc-mais-bt,.esc-grav") && (e.tagName !== "SPAN" || e.innerText.trim()))
       .map(e => { const S = getComputedStyle(e), R = e.getBoundingClientRect(); return [e.tagName, e.placeholder || e.innerText.trim(), e.matches(".pa-res") ? "" : Math.round(R.height), S.fontSize, S.fontWeight, S.color, S.backgroundColor, S.borderTopLeftRadius, S.borderTopWidth, S.paddingLeft].join(" "); }));
     const PN = "#pcli .pa-sec", CS = ".escrever.esc-v12", ver = async (qual, sel) => { const r = {};
       await toca(p.locator(sel + " .an-esc textarea")); r.escrevendo = await aberto(sel); if(FOTOS) await p.locator(sel).screenshot({ path: path.join(FOTOS, `${nome}-aberto-${qual}.png`) });
