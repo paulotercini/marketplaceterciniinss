@@ -491,6 +491,12 @@ async function gravarArea(casoId, area){
   try{ await patchCaso(casoId, {area}); histCaso(k, {area}); }catch(e){ return aviso("Não gravou — tente de novo"); }
   k.area = area; fecharCaixa(); repintarSusp();
   avisoDesfazer(`Matéria: ${AREAS[area]}`, async ()=>{ k.area = antes; await patchCaso(casoId, {area:antes}).catch(()=>{}); aviso("Desfeito"); repintarSusp(); });
+  // F1590 · o caso não previdenciário costuma ser do Dr. Marcos: oferece levá-lo à lista dele, sem obrigar
+  if(area!=="previdenciaria" && !listaMarcos(k) && D.colaboradores.some(c=>/^marcos\b/i.test(c.nome||"") && c.ativo!==false))
+    caixa(`<div class="adr-modal" role="dialog" aria-labelledby="area-marcos"><h3 id="area-marcos">Levar o caso à lista do Dr. Marcos?</h3>
+      <p class="meio-sub" style="margin:0">O caso de matéria ${esc(AREAS[area].toLowerCase())} costuma ser dele. Na lista ${esc(LISTA_MARCOS)}, ele é o responsável.</p>
+      <div class="adr-modal-bts"><button type="button" class="adr-bt" onclick="fecharCaixa()">Manter<span class="sr-only"> na lista atual</span></button>
+      <button type="button" class="adr-bt adr-primario" onclick="fecharCaixa();moverCaso('${casoId}', LISTA_MARCOS)">Levar<span class="sr-only"> à lista do Dr. Marcos</span></button></div></div>`);
 }
 // F1099 · O CARTÃO DO CASO (pedido do Paulo, 05.12.2026): a espécie, os dados principais e a Gestão do caso em cima,
 // as etapas e o resumo, num cartão só que atravessa a tela.

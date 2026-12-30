@@ -3187,6 +3187,15 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - O PPP eletrônico do Meu INSS traz o registro no conselho e deixa o nome do responsável em branco. O quadro apontava "Sem responsável" e levava a falta à retificação. O registro agora identifica o responsável, pelo período dele.
 - O texto montado leva o código do fator que o PPP traz (02.01.001) e não repete a palavra decibel.
 - Ler agora inicia a tarefa sem texto adicional, porque a tarefa que abre thread no projeto não o aceita. O documento pedido já está no alto da fila.
+## F1590 · Caso não previdenciário do Dr. Marcos pelo atendimento e pelo Novo caso (30.12.2026, v17.73)
+
+- Pedido do titular (30.12, 10h59): o processo não previdenciário, em regra do Dr. Marcos, deve funcionar no início do uso do CRM.
+- Atendimento: o Criar caso ganha o início "Outra matéria (Dr. Marcos)", com a matéria (cível, trabalhista, família, criminal, tributária) e o número do processo opcional. O caso nasce sem espécie, na lista ☕ Marcos, fase outro, com `casos.area`; não passa pelas perguntas do INSS (espécie, via, divergência da análise) e não encerra pré-caso "repetido". O [DECISÃO] diz a matéria.
+- Novo caso da ficha: seletor da matéria; fora da previdenciária o caso nasce na lista ☕ Marcos (`LISTA_MARCOS`, 01-prazos.js).
+- Listas: a linha do caso não previdenciário diz a lista e a matéria (antes, o processo fazia dizer "Judicial"); a linha enxuta mostra o selo da matéria ou "Matéria?" no caso da lista do Dr. Marcos sem espécie.
+- Trocar a matéria para não previdenciária fora da lista do Dr. Marcos pergunta se leva o caso a ela (Levar/Manter); o responsável não é obrigatório.
+- Teste: testes/cadastro/f1590.js (12 provas); f226.js atualizado com a opção nova.
+- Pendente de decisão: 180 casos abertos na lista ☕ Marcos seguem como previdenciários (153 sem espécie); a matéria se escolhe no cartão ("Matéria?").
 
 ## F1589 · Resposta à oferta de horário depois do prazo (30.12.2026, v17.72)
 
