@@ -3187,8 +3187,9 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cada PPP é lido duas vezes pela rotina, em execuções diferentes. `ppp_segunda_fila` entrega o PPP já lido depois de 1 hora (na hora, se pedido), e a ferramenta `ppps_a_ler` não diz se a leitura é a primeira ou a segunda, para que quem lê não consulte a anterior. Ordem: pedido na hora, segundas leituras, ainda não lidos.
 - `comparar` alinha as linhas pela data e pelo agente e confronta todos os campos, sem distinguir acento, maiúscula ou pontuação, mas com a casa decimal e o sinal. Tudo igual: o PPP fica "Conferido por dupla leitura", sem clique. Se diverge, a tela traz apenas as divergências, reunidas quando a mesma dúvida se repete em vários períodos, com a página ao lado. A linha que apenas uma leitura encontrou é mantida ou excluída.
 - Sem a segunda leitura, a conferência manual passa a uma confirmação por página. Saiu a confirmação individual (`INDIVIDUAIS`, `PPA_INDIV`). Novidades lista apenas os PPPs com divergência. Botão 2ª leitura agora no cartão; o Ler agora inicia as duas.
+- Quadro de PPP longo: o mesmo agente com as mesmas linhas possíveis é uma só escolha, com as medidas à vista (o período que destoa se ajusta no Aprofundar), e os anos na mesma linha da matriz formam uma coluna. Com mais de 4 períodos, o cartão traz a melhor posição e indica o Quadro.
 - Limite: um erro idêntico nas duas leituras não é detectado. Editar reabre o PPP conferido.
-- Testes: `ppp_transcricao.test.mjs`, `f1580.js` (9 a 11, 22 a 25, 42 a 47), `f1586.js`.
+- Testes: `ppp_transcricao.test.mjs`, `f1580.js` (9 a 11, 22 a 25, 42 a 48), `f1586.js`.
 ## F1595 · IA do WhatsApp: 👍 na pergunta dos documentos e atendimento no nome de quem será atendido (30.12.2026) · v17.78
 
 - Relato do titular (30.12, 12h33): a IA agendou, perguntou dos documentos e não respondeu ao 👍. A reação fica em `zap_reacoes` e não chegava à IA; a figurinha seguinte foi tratada como cortesia.

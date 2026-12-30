@@ -344,7 +344,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     await p.evaluate(([t, g]) => { const tr = ppaTr(t); [tr.dados, tr.conferencia, tr.analise] = JSON.parse(g); fecharCaixa(); }, [TR, antes]); }
   // F1596 · a dupla leitura: 24 anos com ruído e calor (48 linhas) e apenas três decisões
   { const tr = T.ppp_transcricoes[0], L = (v, pg = 2) => ({ valor: v, pagina: pg, estado: "lido" }), base = tr.dados.periodos[0], antes = JSON.stringify(tr);
-    const per = [...Array(24)].flatMap((_, i) => ["Ruído", "Calor"].map(ag => ({ ...base, inicio: L(`01/01/${1998 + i}`), fim: L(`31/12/${1998 + i}`), agente: L(ag), intensidade: L(ag === "Ruído" ? "88,4 dB(A)" : "27,1 °C") })));
+    const per = [...Array(24)].flatMap((_, i) => ["Ruído", "Calor"].map(ag => ({ ...base, inicio: L(`01/01/${1998 + i}`), fim: L(`31/12/${1998 + i}`), agente: L(ag), intensidade: L(ag === "Ruído" ? "88,4 dB(A)" : i % 2 ? "27,1 °C" : "31,5 °C") })));
     Object.assign(tr, { dados: { cadastro: tr.dados.cadastro, periodos: per }, estado: "a conferir", conferencia: {}, conferido_por: null, conferido_em: null, segunda: null, divergencias: null });
     const rele = async () => { await p.evaluate(c => { fecharCaixa(); ppaReler(c); }, B); await p.waitForTimeout(900); await abre(); }, linha = p.locator(`.ppa-lin[data-lin="${A_DIG}"]`);
     await p.setViewportSize({ width: 1440, height: 900 }); await rele();
@@ -370,6 +370,13 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     Object.assign(tr, { divergencias: [], conferencia: {}, estado: "conferido", conferido_por: null, conferido_em: new Date().toISOString() }); await rele();
     conf("47 · sem divergência, o PPP aparece conferido por dupla leitura, com o Quadro, sem clique algum", /Conferido por dupla leitura em/.test(await linha.innerText()) && await linha.locator("button", { hasText: "Quadro" }).count() === 1);
     await p.screenshot({ path: path.join(OUT, "12-conferido-dupla.png") });
+    conf("47a · com muitos períodos, o cartão não traz a tabela, que não caberia, e indica o Quadro", await linha.locator("table").count() === 0 && /a posição de cada instância está no Quadro/.test(await linha.innerText()));
+    await linha.locator("button", { hasText: "Quadro" }).click(); await p.waitForSelector(".ppa-quadro"); await p.waitForTimeout(500); await p.screenshot({ path: path.join(OUT, "13-quadro-longo.png") });
+    { const sel = p.locator(".ppa-quadro .ppa-sem select"), n = await sel.count(), medida = /Medidas: 31,5 °C, 27,1 °C/.test(await p.locator(".ppa-quadro").innerText()), v = await sel.first().locator("option").nth(2).getAttribute("value");
+      await sel.first().selectOption(v); await p.waitForTimeout(700); const e = Object.values(tr.analise.escolhas || {}).filter(x => x === v).length;
+      conf(`48 · o calor de 24 anos pede uma só escolha, com as medidas à vista, e ela vale em todos os períodos (${n}, ${e})`, n === 1 && medida && e >= 24);
+      conf("48a · os anos do mesmo agente na mesma linha formam uma coluna: o Quadro cabe em um bloco por tipo", await p.locator(".ppa-quadro > .ppa-rola").count() <= 2);
+      await p.screenshot({ path: path.join(OUT, "14-quadro-escolhido.png") }); }
     Object.assign(tr, JSON.parse(antes)); await rele(); }
   // celular: o cartão está no Escritório do caso, sem rolagem lateral da página
   await p.setViewportSize({ width: 390, height: 844 }); await p.reload(); await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);

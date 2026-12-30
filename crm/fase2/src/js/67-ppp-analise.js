@@ -356,8 +356,8 @@ function ppaMelhor(tr, fr){
 function ppaResumo(tr){
   if(!_ppaMz || !_ppaMz.linhas.length) return "";
   const {fr, avisos} = ppaCruzar(tr); if(!fr.length) return "";
-  return `<p class="ppa-frase">${ppaMelhor(tr, fr)}</p>${avisos.length ? `<p class="meio-sub">Conferir: ${avisos.length} ${avisos.length>1 ? "pontos" : "ponto"} no Quadro.</p>` : ""}<div class="ppa-rola" tabindex="0" role="region" aria-label="Posição de cada instância por período"><table class="ppa-q"><thead><tr><th>Instância</th>${fr.map(f=>`<th>${ppaBr(f.a)} a ${ppaBr(f.b)}</th>`).join("")}</tr></thead><tbody>${PPA_INST.map(([x, n])=>
-    `<tr><th scope="row">${n}</th>${fr.map(f=>{ const v = f.id ? ppaValor(tr.analise||{}, f.id, x).v : ""; return `<td>${v ? `<span class="ppa-cel ppa-${ppaPlano(v).replace(/\s+/g, "-")}">${PPA_CEL[v]||esc(v)}</span>` : "-"}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
+  return `<p class="ppa-frase">${ppaMelhor(tr, fr)}</p>${avisos.length ? `<p class="meio-sub">Conferir: ${avisos.length} ${avisos.length>1 ? "pontos" : "ponto"} no Quadro.</p>` : ""}${fr.length>4 ? `<p class="meio-sub">${fr.length} períodos: a posição de cada instância está no Quadro.</p>` : `<div class="ppa-rola" tabindex="0" role="region" aria-label="Posição de cada instância por período"><table class="ppa-q"><thead><tr><th>Instância</th>${fr.map(f=>`<th>${ppaBr(f.a)} a ${ppaBr(f.b)}</th>`).join("")}</tr></thead><tbody>${PPA_INST.map(([x, n])=>
+    `<tr><th scope="row">${n}</th>${fr.map(f=>{ const v = f.id ? ppaValor(tr.analise||{}, f.id, x).v : ""; return `<td>${v ? `<span class="ppa-cel ppa-${ppaPlano(v).replace(/\s+/g, "-")}">${PPA_CEL[v]||esc(v)}</span>` : "-"}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`}`;
 }
 
 // ── etapa 3: conferência ──────────────────────────────────────────────────
@@ -692,14 +692,15 @@ function pppQuadro(trId, casoId){
   const rotFr = f => `${ppaBr(f.a)} a ${ppaBr(f.b)}`, un = id => ppaUnanime(an, id), nomes = (id, v) => PPA_INST.filter(([x])=>ppaValor(an, id, x).v===v).map(([, n])=>n).join(", ");
   const faz = id => { const t = ppaLinha(id).providencia||""; return /^nenhuma/i.test(t) ? "" : ` ${esc(t)}`; };
   const escolha = f => `<select aria-label="Linha da matriz" onchange="ppaEscolher('${tr.id}','${(f.ks||[f.k]).join(";")}',this.value,'${casoId}')"><option value="">Escolha a linha</option><option value="-"${(an.escolhas||{})[f.k]==="-" ? " selected" : ""}>Nenhuma destas</option>${f.cand.map(id=>`<option value="${id}"${id===f.id ? " selected" : ""}>${id}: ${esc(ppaLinha(id).agente)}</option>`).join("")}</select>`;
-  // trechos seguidos do mesmo período com as mesmas linhas possíveis: uma escolha vale para todos
-  const semJuntos = l => l.reduce((js, f)=>{ const u = js[js.length-1], igual = u && f.livre && u.livre && u.agente===f.agente && u.k.split("|")[0]===f.k.split("|")[0] && u.nota===f.nota && u.cand.join()===f.cand.join();
-    if(igual){ u.b = f.b; u.ks.push(f.k); } else js.push({...f, ks:[f.k]}); return js; }, []);
+  // o mesmo agente com as mesmas linhas possíveis é uma decisão só, em qualquer período; as medidas ficam à vista, e o período que destoa se ajusta no Aprofundar
+  const semJuntos = l => [...l.reduce((m, f)=>{ const k = [f.agente, f.livre, f.nota, f.cand.join()].join("|"), u = m.get(k); if(u){ u.ks.push(f.k); u.fs.push(f); } else m.set(k, {...f, ks:[f.k], fs:[f]}); return m; }, new Map()).values()];
+  const medidas = f => { const ms = [...new Set(f.fs.map(x=>x.medida.split(" · ")[0]).filter(Boolean))]; return f.livre && ms.length>1 ? `<br><span class="meio-sub">Medidas: ${ms.map(esc).join(", ")}. A escolha vale para todos os períodos; o que destoar se ajusta em Aprofundar.</span>` : ""; };
   const linhas4 = fr.map(f=>`<tr><td>${rotFr(f)}</td><td>${esc(f.agente)}${f.medida ? `<br><span class="meio-sub">${esc(f.medida)}</span>` : ""}</td><td>${f.livre ? escolha(f) : f.id ? `${f.id}: ${esc(ppaLinha(f.id).agente)}` : `- <span class="meio-sub">${esc(f.nota)}</span>`}</td>
       <td>${f.obst.filter(id=>un(id)!=="ACEITA").map(id=>`<span title="${esc(ppaLinha(id).agente)} (${esc(ppaLinha(id).periodo)})">${id}</span>`).join(", ") || "-"}</td><td>${f.falta.map(esc).join("<br>") || "-"}</td></tr>`).join("");
-  const tabela = fs => { let h = ""; for(let j = 0; j < fs.length; j += PPA_POR_QUADRO){
+  // a posição depende da linha da matriz: os períodos do mesmo agente na mesma linha formam uma coluna
+  const tabela = todas => { let h = ""; const fs = [...todas.reduce((m, f)=>{ const k = `${f.agente}|${f.id}`; m.has(k) ? m.get(k).fs.push(f) : m.set(k, {...f, fs:[f]}); return m; }, new Map()).values()]; for(let j = 0; j < fs.length; j += PPA_POR_QUADRO){
     const bl = fs.slice(j, j + PPA_POR_QUADRO);
-    h += `<div class="ppa-rola"><table class="ppa-q"><thead><tr><th>Instância</th>${bl.map(f=>`<th>${rotFr(f)}<br><span class="meio-sub">${esc(f.agente)}</span></th>`).join("")}</tr></thead><tbody>
+    h += `<div class="ppa-rola"><table class="ppa-q"><thead><tr><th>Instância</th>${bl.map(f=>`<th>${ppaFaixas(f.fs)}<br><span class="meio-sub">${esc(f.agente)}</span></th>`).join("")}</tr></thead><tbody>
       ${PPA_INST.map(([x, n])=>`<tr><th scope="row">${n}</th>${bl.map(f=>{ const {v, c} = ppaValor(an, f.id, x);
         return `<td><button type="button" class="ppa-cel ppa-${ppaPlano(v).replace(/\s+/g, "-")}${c ? " ppa-corr" : ""}" onclick="ppaCorrigirCel('${tr.id}','${f.id}','${x}','${casoId}')"
           title="${c ? `Corrigida: ${esc(c.motivo)} (${esc(c.fonte)})` : "Corrigir esta célula"}">${PPA_CEL[v]||esc(v)}${c ? " *" : ""}</button></td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`; } return h; };
@@ -718,7 +719,7 @@ function pppQuadro(trId, casoId){
     <p class="ppa-frase">${ppaMelhor(tr, fr)}</p>
     ${aceitas ? `<p class="ppa-okk">Aceita em todas as instâncias: ${aceitas}.</p>` : ""}
     ${barradas ? `<p class="ppa-sem"><b>Aceita pelo agente, com obstáculo</b> (${esc(ppaBarraTxt(an, comBarra))}): ${barradas}.</p>` : ""}
-    ${semJuntos(sem).map(f=>`<p class="ppa-sem"><b>${esc(f.agente)}, ${rotFr(f)}</b>: ${f.livre ? escolha(f) : esc(f.nota)}</p>`).join("")}
+    ${semJuntos(sem).map(f=>`<p class="ppa-sem"><b>${esc(f.agente)}, ${ppaFaixas(f.fs)}</b>: ${f.livre ? escolha(f) : esc(f.nota)}${medidas(f)}</p>`).join("")}
     ${avisos.map(t=>`<p class="ppa-sem">${esc(t)}</p>`).join("")}
     ${tabela(diverso) || (fr.length ? "" : `<p class="meio-sub">Sem fração calculada.</p>`)}
     ${fazer ? `<p class="gd-esp">O que fazer</p><ul class="ppp-canais ppa-fazer">${fazer}</ul>` : ""}
