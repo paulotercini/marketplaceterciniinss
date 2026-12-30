@@ -3051,3 +3051,9 @@ Pedido do Paulo ("Data livre", 29.12, após a análise do vídeo de @jorgedaweb)
 - Novo Anotar e todo calendário pequeno (`miniCal`: Reagendar, Concluir em da tarefa, agenda): campo "Escreva: …" acima do calendário; grava no Enter ou ao sair do campo, para "12/1" não virar data antes de "12/10".
 - `dataLivreDoCampo` usa o `dataDoTexto` das anotações e recusa data passada; texto que não é data fica com o contorno vermelho e não grava. Campo vazio nunca grava (cuidado da F1399).
 - Teste: `f1570.js` (11 provas, Anotar atual e novo); `f645.js` aceita o campo de texto no Reagendar.
+
+## F1572 · Geral: um só botão cheio no painel lateral (29.12.2026) · v17.60
+
+Pedido do Paulo ("Um botão cheio", 29.12, após a análise do vídeo de @ux_snacks, regra 7): o painel lateral tinha Abrir, Anotar, Cumprido e Concluir em vermelho cheio.
+- Fica cheio apenas o Anotar. O Abrir do cabeçalho do painel e o Cumprido e o Concluir da anotação passam a contorno vermelho, com fundo branco.
+- `.an-bt` é do componente único da anotação, então o contorno vale em toda tela com anotação. O painel só da tarefa já tinha apenas o ✓ Concluir cheio.

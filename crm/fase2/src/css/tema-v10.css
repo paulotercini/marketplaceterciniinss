@@ -5381,7 +5381,7 @@ html[data-tema] :is(.anots .an-campo input,.an-esc textarea):focus-visible{outli
 /* botões: 32 px; no celular, 44 px */
 .an-gb,.an-bt{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 12px;border-radius:8px;font-size:12px;font-weight:500;white-space:nowrap}
 .an-gb{background:var(--p-branco);border:1px solid var(--borda);color:var(--texto)}.an-gb:hover{background:var(--placa)}
-.an-bt{background:var(--sist);border:1px solid var(--sist);color:var(--p-branco)}
+.an-bt{background:var(--p-branco);border:1px solid var(--sist);color:var(--sist)}.an-bt:hover{background:var(--placa)}   /* F1572 · um só botão cheio por tela: o Anotar (Paulo, 29.12) */
 .an-lk,.an-vt{display:inline-flex;align-items:center;min-width:32px;height:32px;padding:0;border:0;background:none;font-size:12px;font-weight:500;color:var(--cinza)}
 .an-lk:hover{color:var(--texto);text-decoration:underline}.an-vt{color:var(--azul);margin-top:-4px}
 .anots button:focus-visible,.anots summary:focus-visible{outline:2px solid var(--azul);outline-offset:1px}
@@ -5834,5 +5834,7 @@ button.an-cnt{border:0;cursor:pointer;font-family:inherit}
 .pa-data-tx{width:16ch;flex:0 0 16ch}
 .mcal-tx{display:block;width:100%;box-sizing:border-box;margin:0 0 8px;font:inherit;padding:4px 8px;border:1px solid var(--borda);border-radius:var(--r-ctl,8px)}
 :is(.pa-data-tx,.mcal-tx).ruim{border-color:var(--p-vermelho-20)!important}
+/* F1572 · um só botão cheio no painel lateral (Paulo, 29.12): o Abrir do cabeçalho passa a contorno, como o Cumprido e o Concluir da anotação */
+#pcli .pcl-acoes .btn-mini.forte{background:var(--p-branco);border-color:var(--sist);color:var(--sist)}
 </style>
 </head>
