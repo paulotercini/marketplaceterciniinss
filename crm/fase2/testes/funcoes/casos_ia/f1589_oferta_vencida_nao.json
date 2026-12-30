@@ -1,0 +1,64 @@
+{
+  "tipo": "plantao",
+  "descricao": "Recusa a oferta depois do prazo: agradece sem oferecer outro horário",
+  "esperado": {
+    "acao": [
+      "conversa",
+      "responder",
+      "nada"
+    ],
+    "nao_contem": [
+      "às 9h",
+      "às 10h",
+      "está agendado"
+    ]
+  },
+  "contexto": {
+    "conversa_id": "00000000-0000-0000-0000-00000000f585",
+    "contato": "Cliente Teste",
+    "advogado": "Dr. Paulo",
+    "advogados": [
+      "Dr. Paulo",
+      "Dr. Marcos",
+      "Dra. Amanda"
+    ],
+    "modo": "",
+    "respostas": 0,
+    "horario": true,
+    "agenda": true,
+    "agora": "30/12/2026 14:00",
+    "cliente": null,
+    "andamentos": [],
+    "anotacoes": [],
+    "mensagens": [
+      {
+        "direcao": "entrada",
+        "por_bot": false,
+        "tipo": "texto",
+        "texto": "Gostaria de um horário com o Dr. Paulo para o meu esposo, Cliente Teste Silva.",
+        "momento": "2026-12-16T13:01:00.000Z"
+      },
+      {
+        "direcao": "saida",
+        "por_bot": true,
+        "tipo": "texto",
+        "texto": "Combinado. O nome dele está na lista de espera do Dr. Paulo. Assim que surgir um horário, o escritório avisa pelo WhatsApp.",
+        "momento": "2026-12-16T13:20:00.000Z"
+      },
+      {
+        "direcao": "saida",
+        "por_bot": true,
+        "tipo": "texto",
+        "texto": "Boa tarde. Surgiu um horário com o Dr. Paulo na quarta-feira, dia 06/01, às 09h45, no escritório. Podemos agendar o seu atendimento nesse horário?",
+        "momento": "2026-12-29T20:55:00.000Z"
+      },
+      {
+        "direcao": "entrada",
+        "por_bot": false,
+        "tipo": "texto",
+        "texto": "Oi, nesse dia ele não consegue ir, obrigada",
+        "momento": "2026-12-30T17:00:00.000Z"
+      }
+    ]
+  }
+}

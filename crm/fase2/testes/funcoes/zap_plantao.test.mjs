@@ -1619,3 +1619,13 @@ console.log("F1202 ok");
   const bot = [0, 1, 2].map((i) => s("x", i)); assert.equal(m.iaNoLimite(bot, t0 + 3e5), true); assert.equal(m.iaNoLimite(bot, t0 + 3e5, 6), false);
   console.log("F1585 ok");
 }
+{ // F1589 · resposta à oferta da lista de espera depois do prazo: confere a vaga antes de agendar
+  const m = await import("../../zap_plantao/index.ts");
+  const s = (texto, direcao = "saida") => ({ direcao, tipo: "texto", texto, momento: "2026-12-29T20:55:00Z" });
+  const of = s("Boa tarde, Cliente. Surgiu um horário com o Dr. Paulo na quarta-feira, dia 06/01, às 09h45, no escritório. Podemos agendar o seu atendimento nesse horário?");
+  const sim = s("Sim", "entrada");
+  assert.ok(m.ofertaVencida([of, sim]).includes("ainda está livre")); assert.ok(m.contexto({ mensagens: [of, sim] }).includes("prazo de resposta vencido"));
+  assert.ok(m.ofertaVencida([of, s("lista de espera", "interna"), sim]));
+  assert.equal(m.ofertaVencida([of]), ""); assert.equal(m.ofertaVencida([of, sim, s("Agendado."), sim]), ""); assert.equal(m.ofertaVencida([]), "");
+  console.log("F1589 ok");
+}
