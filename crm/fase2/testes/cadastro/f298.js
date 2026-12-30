@@ -90,7 +90,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const topo = await box(".det-topo"), voltar = await box(".cel-voltar"), nome = await box(".cli-bloco");
   conf("o voltar e o nome na mesma linha", Math.abs(voltar.t - nome.t) < 30);
   conf("o cabeçalho da ficha ocupa menos de um terço da tela", topo.h < 844 / 3);
-  const esc = await box(".escrever"), fab = await box("#fab-juntos");   // F1596: no celular, Sugestões fica dentro do ⋯
+  const esc = await box(".escrever"), fab = await box("#fab-juntos");   // F1597: no celular, Sugestões fica dentro do ⋯
   conf("fechado, o campo de escrever tem uma linha", (await box("#and-texto")).h <= 48);
   conf("o ⋯ das Sugestões fica acima do campo de escrever", fab.b <= esc.t);
   // F299 · a trilha e a placa do caso fechadas até o toque

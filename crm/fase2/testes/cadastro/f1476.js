@@ -37,7 +37,7 @@ const prova = (nome, ruins) => { if (ruins.length) falhas++; console.log((ruins.
           const h = Math.round(b.height), raio = cs.borderTopLeftRadius, ficha = `${el.tagName.toLowerCase()}.${String(el.className).trim().split(/\s+/).slice(0, 2).join(".")} ${h}/${raio}`;
           const caixa = cs.backgroundColor !== "rgba(0, 0, 0, 0)" || parseFloat(cs.borderTopWidth) > 0;
           const umaLinha = b.height < alt + 14;   // rótulo em duas linhas cresce; a medida vale para o de uma linha
-          if (el.matches(".an-esc .btn-mini,.form-linha>button.principal,.aq-agendar")) { o.n++; if (h !== (cel ? 48 : 40) || raio !== "8px") o.botao.push("principal " + ficha); }   // F1596: o principal da tela é maior
+          if (el.matches(".an-esc .btn-mini,.form-linha>button.principal,.aq-agendar")) { o.n++; if (h !== (cel ? 48 : 40) || raio !== "8px") o.botao.push("principal " + ficha); }   // F1597: o principal da tela é maior
           else if (el.matches(UNICO) && !el.matches(".modal-cab *")) { o.n++; const canto = raio === "8px" || el.matches(".btn-rap");   // pílula: ponta conferida por f1335.js
             if ((umaLinha && h !== alt) || !canto) o.botao.push(ficha); }
           else if (!cel && el.matches("button") && caixa && b.width > b.height && el.textContent.trim() && h <= 60 && !el.matches(EXCETO) && h !== alt) o.botao.push(ficha + " " + el.textContent.trim().slice(0, 16));

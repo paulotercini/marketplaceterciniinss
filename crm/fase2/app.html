@@ -9011,11 +9011,11 @@ button.an-cnt{border:0;cursor:pointer;font-family:inherit}
 :is(.pa-data-tx,.mcal-tx).ruim{border-color:var(--p-vermelho-20)!important}
 /* F1572 · um só botão cheio no painel lateral (Paulo, 29.12): o Abrir do cabeçalho passa a contorno, como o Cumprido e o Concluir da anotação */
 #pcli .pcl-acoes .btn-mini.forte{background:var(--p-branco);border-color:var(--sist);color:var(--sist)}
-/* F1596 · hierarquia dos botões (plano aprovado pelo Paulo, 30.12.2026): um principal por tela, maior que os demais (40 px no computador, 48 px no
+/* F1597 · hierarquia dos botões (plano aprovado pelo Paulo, 30.12.2026): um principal por tela, maior que os demais (40 px no computador, 48 px no
    celular, largura mínima de 104) e em lugar fixo; os outros seguem a medida única do F1476. Principal: Anotar, + Agendar, Seguir e Concluir do Novo Cliente */
 :root{--ctl-p:40px}
 body:has(.app.celular){--ctl-p:48px}
-html[data-tema] :is(.an-esc .btn-mini,.form-linha>button.principal,.aq-agendar):is(button,#z):is(button,#z){min-width:104px;height:auto;min-height:var(--ctl-p)!important;padding:4px 16px!important;border-radius:var(--r-ctl)!important;font-size:14px;font-weight:600}
+html[data-tema] :is(.an-esc .btn-mini,.form-linha>button.principal,.aq-agendar):is(button,#z):is(button,#z){min-width:104px;height:auto;min-height:var(--ctl-p)!important;padding:4px 16px!important;border-radius:var(--r-ctl)!important;font-size:14px;font-weight:500}
 html[data-tema] body:has(.app.celular) :is(.an-esc .btn-mini,.form-linha>button.principal,.aq-agendar):is(button,#z):is(button,#z){font-size:16px}
 html[data-tema] .an-esc textarea:is(textarea,#z){min-height:var(--ctl-p);padding-top:10px;padding-bottom:10px}
 html[data-tema] body:has(.app.celular) .an-esc textarea:is(textarea,#z){min-height:var(--ctl-p);padding:14px 8px}

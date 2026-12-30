@@ -1,5 +1,5 @@
-// F1596 · botão principal maior e em lugar fixo; Sugestões, + Honorários, Senha e Portais sem o vermelho (Paulo, 30.12.2026).
-// Dados fictícios. Uso: node f1596.js [pasta das fotos]
+// F1597 · botão principal maior e em lugar fixo; Sugestões, + Honorários, Senha e Portais sem o vermelho (Paulo, 30.12.2026).
+// Dados fictícios. Uso: node f1597.js [pasta das fotos]
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const { FIX, SESSAO } = require("./fixturas");

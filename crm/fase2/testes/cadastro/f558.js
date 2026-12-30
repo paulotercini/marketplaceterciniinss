@@ -92,7 +92,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   for (let i = 1; i <= 8; i++) await toque("touchMove", x - i * 20, y - i * 30);
   await c.waitForTimeout(300); await toque("touchEnd"); await c.waitForTimeout(200);  // o dedo para antes de soltar, sem fling que engula o toque seguinte
   const t1 = await caixa(c, "#fab-rapida");
-  conf("no celular, o toque arrasta o ⚡ (F1596: Sugestões fica no ⋯)", t0.y - t1.y > 180 && t0.x - t1.x > 120);
+  conf("no celular, o toque arrasta o ⚡ (F1597: Sugestões fica no ⋯)", t0.y - t1.y > 180 && t0.x - t1.x > 120);
   conf("o arrasto do toque não abre a Anotação rápida", !(await modal(c)));
   const pc = await c.evaluate(() => [JSON.parse(localStorage.getItem("crm_fab_pos_cel") || "{}"), JSON.parse(localStorage.getItem("crm_fab_pos") || "{}")]);
   conf("o celular guarda a posição à parte (crm_fab_pos_cel)", Array.isArray(pc[0]["fab-rapida"]) && !pc[1]["fab-rapida"]);
