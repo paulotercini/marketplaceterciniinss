@@ -388,7 +388,7 @@ const AREAS = {previdenciaria:"Previdenciária", civil:"Cível", trabalhista:"Tr
 const areaDe = k => (k && AREAS[k.area] && k.area) || "previdenciaria";
 const ehPrev = k => areaDe(k)==="previdenciaria";
 const LISTA_MARCOS = "☕ Marcos";
-// F1591 · espécie fora do previdenciário (ex.: "Inventário Extrajudicial", escrita à mão, sem código do catálogo): o Criar caso
+// F1592 · espécie fora do previdenciário (ex.: "Inventário Extrajudicial", escrita à mão, sem código do catálogo): o Criar caso
 // pergunta Extrajudicial ou Judicial em vez de INSS; o texto com termo previdenciário segue previdenciário
 const RE_PREV_ESP = /aposentad|auxilio|beneficio|pensao|bpc|loas|inss|incapacidade|invalidez|maternidade|reclusao|cnis|ctc|tempo de contribuicao|contribuic|previdenci|acidente|deficien|revis|restabelec|defeso|amparo|crps|recurso ordinario|justificacao/;
 const especieNaoPrev = pc => !!pc && ((AREAS[pc.area] && pc.area!=="previdenciaria") || (!pc.cod && !!String(pc.especie||"").trim() && !RE_PREV_ESP.test(dsa(pc.especie))));   // F1590 · a lista onde nasce o caso não previdenciário (dono: Dr. Marcos)
