@@ -1629,3 +1629,26 @@ console.log("F1202 ok");
   assert.equal(m.ofertaVencida([of]), ""); assert.equal(m.ofertaVencida([of, sim, s("Agendado."), sim]), ""); assert.equal(m.ofertaVencida([]), "");
   console.log("F1589 ok");
 }
+{ // F1595 · atendimento de outra pessoa no nome dela, e o 👍 na pergunta dos documentos
+  const m = await import("../../zap_plantao/index.ts");
+  const msg = (direcao, texto, tipo = "texto", momento = "2026-12-30T14:39:00Z") => ({ direcao, tipo, texto, momento });
+  const perg = msg("saida", "Sim, o horário é para o seu esposo. Qual é o nome completo dele?");
+  assert.equal(m.nomeInformado([perg, msg("entrada", "Sim,pode"), msg("entrada", "Beltrano Teste da Silva.")]), "Beltrano Teste da Silva");
+  for (const t of ["Sim, pode", "Muito obrigada", "Bom dia", "Beltrano Teste\nmas na verdade é para mim"]) assert.equal(m.nomeInformado([perg, msg("entrada", t)]), "", t);
+  assert.equal(m.nomeInformado([msg("entrada", "Beltrano Teste")]), "");
+  for (const [tipos, nome] of [[["001", "002"], undefined], [["002"], undefined], [["002"], "Beltrano Teste"], [["002"], "Cliente Teste"]]) {
+    const ch = [], bco = [];
+    const ag = async (a, c) => { ch.push([a, c]); return a === "disponibilidade" ? { ok: true, dias: [{ data: "2027-01-06", livres: Object.fromEntries(tipos.map((t) => [t, [{ inicio: "09:45", eventoId: "v1" }]])) }] }
+      : a === "agendamentosFuturos" ? { ok: true, agendamentos: [] } : { ok: true }; };
+    const bc = async (n, c) => { bco.push([n, c]); return n === "zap_plantao_agenda" ? { telefone: "5500000000031", cliente_id: "fx", cliente_numero: "fx", nome_ficha: "Cliente Teste", nome_numero: "Cliente Teste", ligada: true } : null; };
+    await m.ferramentasDaConversa("c", ag, bc, undefined, [perg, msg("entrada", "Beltrano Teste")]).marcar_atendimento({ eventoId: "v1", profissional: "paulo", tipo: "002", nome, assunto: "x" });
+    const a = ch.find((c) => c[0] === "agendar")[1];
+    assert.deepEqual([a.nome, a.clienteId, bco.find((b) => b[0] === "zap_plantao_marcado")[1].p_para], ["Beltrano Teste", undefined, "Beltrano Teste"]);
+  }
+  const docs = [msg("saida", m.PERGUNTA_DOCS, "texto", "2026-12-30T14:40:00Z"), msg("entrada", null, "figurinha", "2026-12-30T14:41:00Z")];
+  assert.equal(m.semPedido(docs), true, "a figurinha sozinha segue sem resposta");
+  const r = m.comReacao(docs, "2026-12-30T14:40:38+00:00");
+  assert.deepEqual(r.map((x) => x.tipo), ["texto", "texto", "figurinha"]);
+  assert.equal(m.semPedido(r), false); assert.equal(m.cortesiaDoBloco(r.slice(0, 2)), null); assert.equal(m.comReacao(docs, null), docs);
+  console.log("F1595 ok");
+}

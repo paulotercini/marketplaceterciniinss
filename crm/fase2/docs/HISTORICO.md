@@ -3181,6 +3181,12 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
+## F1595 · IA do WhatsApp: 👍 na pergunta dos documentos e atendimento no nome de quem será atendido (30.12.2026) · v17.78
+
+- Relato do titular (30.12, 12h33): a IA agendou, perguntou dos documentos e não respondeu ao 👍. A reação fica em `zap_reacoes` e não chegava à IA; a figurinha seguinte foi tratada como cortesia.
+- 👍 à última mensagem do escritório, quando ela é a pergunta dos documentos, vale como "sim": o gatilho `zap_docs_reacao` chama a IA, e `comReacao` põe a resposta na conversa. Com o assunto já dito, os documentos saem sem nova pergunta. 👎, reação a outra mensagem e figurinha sozinha seguem sem resposta.
+- O atendimento do marido saiu no nome da esposa, dona da ficha: a vaga que só existe como 002 devolvia o nome da ficha, e o Agendador podia omitir o nome dito. Agora vale o nome respondido à pergunta "nome completo" (`nomeInformado`), também na confirmação, sem vínculo à ficha dela.
+- Conferência pela assinatura: 39/39 (1 caso novo). Restauração do zap_plantao: main cf0cc50.
 ## F1594 · Anexar qualquer PPP e separar sozinho o PDF com vários PPPs (30.12.2026) · v17.77
 
 - Pedidos do titular (30.12): "Deve ser possível que eu anexe o PPP que eu quiser" (12h27) e, sobre o PDF com vários PPPs, "O correto é fazer a separação de cada um e fazer a leitura" (12h29).

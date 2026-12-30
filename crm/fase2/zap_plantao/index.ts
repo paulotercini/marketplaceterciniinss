@@ -1611,6 +1611,10 @@ const semAssunto = (m: Msg) => {
   const resto = t.replace(RX_URL, " ").replace(/\[mídia não baixada\]|#[\p{L}\p{N}_]+|\*?(?:acho que você vai adorar|olha só|veja|confira|assista(?: a)?) est[ea] (?:vídeo|post|publicação|reel)[!.:]?\*?/giu, " ").trim();
   return soSaudacao(resto) || !!m.encaminhada && (RX_DEVOCAO.test(resto) || RX_FESTA.test(resto)) && !RX_PEDIDO.test(resto);
 };
+// F1595 · o 👍 do cliente na pergunta dos documentos é um "sim" (Paulo, 30.12.2026): entra na conversa como a resposta dele
+export const comReacao = (msgs: Msg[] = [], em: string | null): Msg[] => em
+  ? [...msgs, { direcao: "entrada", tipo: "texto", texto: "Sim, desejo saber quais documentos trazer.", momento: em } as Msg]
+    .sort((a, b) => Date.parse(a.momento || "") - Date.parse(b.momento || "")) : msgs;
 export const semPedido = (msgs: Msg[] = []) => {
   const i = msgs.map((m) => m.direcao).lastIndexOf("entrada");
   let j = i;
@@ -1949,7 +1953,17 @@ export function mesmoNome(dito: unknown, doEvento: unknown) {
   const d = pal(dito), e = new Set(pal(doEvento));
   return d.length >= 2 && e.has(d[0]) && e.has(d[d.length - 1]);
 }
-export function ferramentasDaConversa(conversa: string, chamar = agenda, banco = rpc, quem?: string) {
+// F1595 · o escritório perguntou o nome completo de quem será atendido e a pessoa respondeu: vale esse nome, mesmo que o
+// Agendador não o informe (o atendimento do marido saiu no nome da esposa, dona da ficha, em 30.12.2026)
+export function nomeInformado(msgs: Msg[] = []) {
+  const k = msgs.map((m) => m.direcao === "saida" && /nome completo[^?\n]*\?/i.test(String(m.texto || ""))).lastIndexOf(true);
+  if (k < 0) return "";
+  const ditas = msgs.slice(k + 1).filter((m) => m.direcao === "entrada" && m.tipo === "texto").map((m) => String(m.texto || "").trim());
+  if (ditas.some((t) => /\b(?:para|pra|pro) mim\b|\bsou eu\b/i.test(t))) return "";
+  return ditas.flatMap((t) => t.split("\n")).map((t) => t.replace(/[.,!]+$/, "").trim())
+    .find((t) => /^\p{Lu}[\p{L}']+(?: (?:d[aeo]s?|e|\p{Lu}[\p{L}']+)){1,6}$/u.test(t) && !soSaudacao(t)) || "";
+}
+export function ferramentasDaConversa(conversa: string, chamar = agenda, banco = rpc, quem?: string, msgs: Msg[] = []) {
   let dados: Record<string, any> | null = null;
   const conv = async () => (dados ||= await banco("zap_plantao_agenda", { p_conversa: conversa }) || {});
   // F422p · quem escreve por outra pessoa (contato_relacao) agenda 001 para si e 002 para a pessoa da ficha do número
@@ -2016,18 +2030,21 @@ export function ferramentasDaConversa(conversa: string, chamar = agenda, banco =
       if (!PROFS.includes(i.profissional)) return { erro: "profissional inválido" };
       // outro nome que não o da ficha do número é atendimento novo (001)
       const primeiro = (n: unknown) => String(n || "").trim().split(/\s+/)[0].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-      const nomeDito = String(i.nome || "").trim() || (c.cliente_numero ? quem || "" : "");
+      let nomeDito = String(i.nome || "").trim() || (c.cliente_numero ? quem || "" : "");
       // F885 · telefone do casal: o nome dito (ou de quem escreve) diferente da ficha prevalece sobre o tipo 002 pedido
       const ficha = c.nome_ficha || c.nome_numero;
+      if (ficha && (!nomeDito || primeiro(nomeDito) === primeiro(ficha))) nomeDito = nomeInformado(msgs) || nomeDito;   // F1595
       const outro = (c.cliente_id || c.cliente_numero) && ficha && nomeDito && primeiro(nomeDito) !== primeiro(ficha);
       const pedido = outro ? "001" : i.tipo;
       // F1086 · o horário reservado pelo advogado no botão Agendar vale mesmo fora das vagas "Livre"
       const v = i.reservado ? { profissional: i.profissional, data: String(i.reservado.data), inicio: String(i.reservado.inicio), tipo: tipo(c, pedido) }
         : await vaga(c, String(i.eventoId || ""), [i.profissional], pedido);
       if (!v) return { erro: "esta vaga não está mais livre: consulte de novo e ofereça outra" };
+      // F1595 · a vaga que só existe como 002 não devolve o atendimento ao nome da ficha quando ele é de outra pessoa
+      const daFicha = v.tipo === "002" && !outro;
       const r = await chamar("agendar", {
-        profissional: v.profissional, tipo: v.tipo, nome: (v.tipo === "002" ? c.nome_ficha || c.nome_numero : null) || nomeDito, telefone: foneAgenda(c.telefone),
-        data: v.data, inicio: v.inicio, eventoId: i.eventoId || undefined, foraDaVaga: !i.eventoId && !!i.reservado, clienteId: v.tipo === "002" ? c.cliente_id || c.cliente_numero || undefined : undefined, orientacoesConfirmadas: true,
+        profissional: v.profissional, tipo: v.tipo, nome: (daFicha ? c.nome_ficha || c.nome_numero : null) || nomeDito, telefone: foneAgenda(c.telefone),
+        data: v.data, inicio: v.inicio, eventoId: i.eventoId || undefined, foraDaVaga: !i.eventoId && !!i.reservado, clienteId: daFicha ? c.cliente_id || c.cliente_numero || undefined : undefined, orientacoesConfirmadas: true,
         observacoes: `Marcado pela assistente virtual do WhatsApp. Modalidade: ${i.modalidade === "remoto" ? "remoto" : "presencial"}.` +
           `${i.acompanhante ? " Outra pessoa será atendida junto." : ""} Assunto: ${String(i.assunto || "").slice(0, 300)}`,
       });
@@ -2035,7 +2052,7 @@ export function ferramentasDaConversa(conversa: string, chamar = agenda, banco =
       if (!r.ok) return { erro: String(r.erro || r.codigo || "erro da agenda") };
       if (confirmaJa(v.data) && r.evento?.id) await chamar("confirmar", { eventId: r.evento.id }).catch(() => null);
       // F422q · a confirmação diz de quem é o atendimento quando quem escreve agenda para outra pessoa
-      const para = v.tipo === "002" ? c.nome_ficha || c.nome_numero : (c.cliente_id || c.cliente_numero) ? nomeDito : null;
+      const para = daFicha ? c.nome_ficha || c.nome_numero : (c.cliente_id || c.cliente_numero) ? nomeDito : null;
       const conf = { p_conversa: conversa, p_rotulo: rotulo(v.data, v.inicio, COM[v.profissional]),
         p_modalidade: i.modalidade === "remoto" ? "remoto" : "presencial", p_assunto: String(i.assunto || "") };
       // shortcut: sem a migração f422q no banco, a versão de 4 argumentos confirma; sai quando ela for aplicada
@@ -2576,7 +2593,7 @@ async function decidirPorAgente(x: Contexto) {
   // a sessão fica presa à versão do agente em que nasceu: versão nova recomeça a sessão
   const viva = s?.id && s.v === versao && Date.now() - Date.parse(s.em) < MA_SESSAO_DIAS * 864e5;
   let r: Record<string, any> | null = null, id = viva ? s!.id : "", em = viva ? s!.em : "";
-  const fer = semAgendarSeAssumida(TOKEN_AGENDA && x.conversa_id ? ferramentasDaConversa(x.conversa_id, agenda, rpc, x.relacao ? x.contato || undefined : undefined) : {}, !!x.atendente);
+  const fer = semAgendarSeAssumida(TOKEN_AGENDA && x.conversa_id ? ferramentasDaConversa(x.conversa_id, agenda, rpc, x.relacao ? x.contato || undefined : undefined, x.mensagens) : {}, !!x.atendente);
   const guarda = guardaDoTexto([...msgs].reverse().find((m) => m.direcao === "entrada")?.texto, enviados(msgs).pop());
   if (viva) {
     try { r = await turno(id, textoDoTurno(x, msgs.filter((m) => m.momento > s!.ate), false), fetch, fer, guarda); }
@@ -2781,6 +2798,7 @@ if (typeof Deno !== "undefined") {
     try {
       const x = await rpc("zap_plantao_pegar", { p_msg: msg });
       if (!x) return json({ acao: null, aviso: "mensagem já lida ou vencida" });
+      if (x.conversa_id) x.mensagens = comReacao(x.mensagens, await rpc("zap_docs_reacao", { p_conversa: x.conversa_id }).catch(() => null));   // F1595
       x.pagamento = await cfg("zap_dados_pagamento");   // F484 · fica no banco, porque o repositório é público
       x.perguntaPronta = (await cfg("zap_ia_pergunta_pronta").catch(() => "")) === "sim";   // F1258
       x.ferias = await emFerias().catch(() => []);
