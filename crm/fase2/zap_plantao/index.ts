@@ -664,6 +664,19 @@ const RX_FALAR_ADV = /\b(falar|conversar|fala)\b.{0,25}\b(dr\.?|dra\.?|doutor[a]
 // F1202 · "não vou poder ir amanhã falar com o dr Paulo" recusa horário, não pede o advogado (conversa de 08.12.2026)
 const RX_NAO_FALAR = /\bn[aã]o\b.{0,40}\b(falar|conversar|fala)\b/i;
 export function pedeAdvogado(texto: string | null | undefined): boolean { const t = String(texto || ""); return RX_FALAR_ADV.test(t) && !RX_NAO_FALAR.test(t); }
+// F1607 · "queria agendar uma consulta, preciso falar com o Dr." solicita horário: a oferta da IA não dá lugar ao aviso de
+// retorno do F1020 nem ao silêncio do F893 (Paulo, 30.12.2026)
+const RX_PEDE_HORARIO = /\b(?:agendar|agendamento|agende|remarcar|marcar|marque|hor[aá]rios?|vagas?|encaix\w*)(?![\wà-ú])|\b(?:uma|fazer|passar (?:em|por)) (?:consulta|atendimento)\b/i;
+const RX_HORA_DITA = /\b\d{1,2}\s*(?:h(?:oras?)?(?:\d{2})?|:\d{2})(?![\wà-ú])/i;
+export function pedeHorario(ms: Msg[] = []): boolean {
+  const ult = (ms || []).map((m) => m.direcao).lastIndexOf("saida");
+  return (ms || []).slice(ult + 1).some((m) => m.direcao === "entrada" && RX_PEDE_HORARIO.test(String(m.texto || "")));
+}
+export const ofereceHorario = (r: Record<string, any>, ms: Msg[] = []): boolean =>
+  pedeHorario(ms) && RX_HORA_DITA.test(String(r?.resposta || "")) && /\?/.test(String(r?.resposta || ""));
+// sem outra pendência na resposta, a oferta segue com a IA, que agenda quando a pessoa escolher
+export const acaoDaOferta = (acao: string, r: Record<string, any>, interativa?: boolean): string =>
+  acao === "equipe" && r?.urgente !== true && !promete(String(r?.resposta || "")) ? (interativa ? "conversa" : "responder") : acao;
 function pascoa(a: number) {
   const b = a % 19, c = Math.floor(a / 100), d = a % 100, e = Math.floor(c / 4), f = c % 4, g = Math.floor((c + 8) / 25), h = Math.floor((c - g + 1) / 3);
   const i = (19 * b + c - e - h + 15) % 30, k = Math.floor(d / 4), l = (32 + 2 * f + 2 * k - i - (d % 4)) % 7, m = Math.floor((b + 11 * i + 22 * l) / 451);
@@ -2990,7 +3003,9 @@ if (typeof Deno !== "undefined") {
       r = urgenteComMotivo(acao, r, x.mensagens);   // F1268
       // a regra da cidade distante (F-cidade) não decide o canal pelo advogado que já conduz a conversa (5ª rodada)
       if (x.parceiro) r = { ...r, resposta: semCanalDecidido(String(r.resposta || "")) };
-      if (caiNoF893(acao, r, x)) r = { ...r, resposta: "" };
+      const oferta = ofereceHorario(r, x.mensagens) && !ehGolpe({ ...r, acao }, x.mensagens);   // F1607
+      if (oferta) acao = acaoDaOferta(acao, r, x.interativa);
+      else if (caiNoF893(acao, r, x)) r = { ...r, resposta: "" };
       // F1020 · pedido de falar com o advogado: resposta fixa conforme o expediente e aviso ao advogado (nunca o silêncio do F893)
       const golpeAgora = ehGolpe({ ...r, acao }, x.mensagens);
       // F1537 · só a cliente do escritório e sem urgência; vale antes do pedido de falar com o advogado
@@ -2998,6 +3013,7 @@ if (typeof Deno !== "undefined") {
         ? retornoRecesso(new Date(), await lerFechamento()) : null;
       if (recesso) { acao = "equipe"; r = { ...r, resposta: respostaRecesso(recesso, x.mensagens), assunto: "pergunta sobre o processo no recesso" }; }
       const fa = !recesso && ultimaEnt?.tipo === "texto" && pedeAdvogado(ultimaEnt.texto) && !golpeAgora && !avisouConstituido(x.mensagens)
+        && !(pedeHorario(x.mensagens) && String(r.resposta || "").trim())   // F1607
         ? respostaFalarAdvogado(String(ultimaEnt.texto), x.advogado, x.advogados || [], new Date(), await lerFechamento()) : null;
       if (fa) { acao = "equipe"; r = { ...r, resposta: fa.resposta, advogado: fa.assinatura, assunto: r.assunto || "pediu para falar com o advogado" }; }
       // F521 · o golpe sempre recebe resposta, também na conversa assumida e com o atendente Offline

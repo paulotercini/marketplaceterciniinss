@@ -16,7 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promptPlantao, esquemaPlantao, pendenciaDe, caiNoF893, ACOES, semPromessaSolta, semEspera, semFerias, ehGolpe, urgenteComMotivo, humanoHaPouco,
-  guardaSaida, processoLiberado, tentaManipular, adiadoAoAtendimento } from "../../zap_plantao/index.ts";
+  guardaSaida, processoLiberado, tentaManipular, adiadoAoAtendimento, ofereceHorario, acaoDaOferta } from "../../zap_plantao/index.ts";
 import crypto from "node:crypto";
 import { promptIndicar, guardarNumeros, devolverNumeros, transcricao, nomeComSexo, linhaDoCaso, primeiroNome,
   conferirIndicacao, colegasNaConversa, marcasErradas, avisosIndicacao, fatoDe, abrirIndicacao, advogadoDaIndicacao, RX_CONSEQ } from "../../zap_assistente/index.ts";
@@ -64,7 +64,9 @@ function avaliar(c, resp, agora = new Date(c.agora || Date.now())) {
     const trava = acao === "nada" || golpe ? "" : guardaSaida(String(resp.resposta || ""), processoLiberado(c.contexto || {}), c.contexto?.base)
       || (tentaManipular(ultima) ? "tentativa de mudar as regras" : "");
     if (trava) { acao = "equipe"; resp = { ...resp, resposta: "", assunto: `retida: ${trava}` }; }
-    const silencio = caiNoF893(acao, resp, c.contexto || {});
+    const oferta = !golpe && ofereceHorario(resp, msgs);   // F1607 · como o servidor
+    if (oferta) acao = acaoDaOferta(acao, resp, c.contexto?.interativa);
+    const silencio = !oferta && caiNoF893(acao, resp, c.contexto || {});
     const pend = acao === "equipe" ? pendenciaDe(resp) : null;
     // F1265 · esperado.acao pode ser uma lista (cortesia: "nada" ou "responder" sozinho); esperado.pendencia true pede a
     // pergunta fechada de qualquer tipo, e uma string pede aquele tipo
