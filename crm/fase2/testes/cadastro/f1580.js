@@ -137,7 +137,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("4b · terminada a leitura, o cartão se atualiza sozinho e avisa", /lido, com página faltante: página 2 de 3/.test(await p.evaluate(() => document.body.innerText)));
   await p.waitForSelector(".ppa button:has-text('Conferir')");
   conf("5 · a leitura fica a conferir", /Lido pela IA em .*, a conferir/.test(await card()) && !(await card()).includes("Quadro"));
-  conf("5a · a página faltante aparece na linha e, no detalhe, com o que fazer", /Empresa Teste Ltda\s+A conferir · Falta página/.test(await card()) && /Falta página do PPP: página 2 de 3\. Obtenha a página e reúna o PPP de novo\./.test(await card()));
+  conf("5a · a página faltante aparece na linha e, no detalhe, com o que fazer", /Empresa Teste Ltda\s+A conferir · Falta página/.test(await card()) && /Falta página do PPP: página 2 de 3\. Obtenha a página e anexe o PPP de novo\./.test(await card()));
   { const f = await p.evaluate(() => [["Página 1 de 3 x Página 3 de 3", 2], ["Pág. 1/4", 1], ["Página 1 de 2 Página 2 de 2", 2], ["Página 1 de 3", 3], ["Página 1 de 3 Página 1 de 5", 1], ["pág. 1/12/2020", 1], ["", 1]].map(([texto, paginas]) => ppaFaltaPagina({ texto, paginas })));
     conf(`5b · no PPP com texto, vale a numeração impressa (${JSON.stringify(f)})`, JSON.stringify(f) === JSON.stringify(["página 2 de 3", "páginas 2, 3 e 4 de 4", "", "", "", "", ""])); }
   // a leitura automática corre sem ninguém na tela: Novidades reúne os clientes com PPP a conferir, e o clique abre a ficha

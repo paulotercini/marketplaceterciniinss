@@ -41,7 +41,16 @@ test("as Observações do PPP entram no texto, sem mexer na leitura dos riscos",
   const t = m.montar({ ...FICTICIO, cadastro: { ...FICTICIO.cadastro, observacoes: C("Exposição habitual\ne permanente") } });
   assert.match(t, /^Observações: Exposição habitual e permanente$/m);
   assert.equal(ctx.lerPppTexto(t).riscos.length, 1);
-  assert.match(m.REGRAS, /mais de um PPP no arquivo/); assert.match(m.REGRAS, /assinatura manuscrita/);
+  assert.match(m.REGRAS, /Se o arquivo reúne PPPs diferentes/); assert.match(m.REGRAS, /assinatura manuscrita/);
+});
+
+test("F1594 · o arquivo com vários PPPs é separado pelas páginas de cada um, conferidas com o total do PDF", () => {
+  assert.deepEqual(m.validarPartes([{ empresa: "Empresa Teste S/A", emissao: "10/10/2026", paginas: [1, 2] }, { empresa: "Outra Teste", paginas: [4, 3] }, { empresa: "Outra Teste", paginas: [5] }], 5),
+    [{ nome: "PPP Empresa Teste S.A (emissão 10.10.2026).pdf", paginas: [1, 2] }, { nome: "PPP Outra Teste.pdf", paginas: [4, 3] }, { nome: "PPP Outra Teste 2.pdf", paginas: [5] }]);
+  const p = (paginas) => () => m.validarPartes([{ empresa: "A", paginas: [1] }, { empresa: "B", paginas }], 5);
+  for (const x of [[], [6], [0], [2, 2], ["2"], undefined]) assert.throws(p(x), /o arquivo tem 5/);
+  assert.throws(() => m.validarPartes([{ empresa: "A", paginas: [1] }], 5), /2 a 30/);
+  assert.match(m.REGRAS, /devolva apenas anexo_id e partes/);
 });
 
 test("validar recusa campo ausente, estado desconhecido e lido sem valor", () => {

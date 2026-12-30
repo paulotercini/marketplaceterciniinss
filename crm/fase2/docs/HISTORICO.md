@@ -3187,6 +3187,12 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - 👍 à última mensagem do escritório, quando ela é a pergunta dos documentos, vale como "sim": o gatilho `zap_docs_reacao` chama a IA, e `comReacao` põe a resposta na conversa. Com o assunto já dito, os documentos saem sem nova pergunta. 👎, reação a outra mensagem e figurinha sozinha seguem sem resposta.
 - O atendimento do marido saiu no nome da esposa, dona da ficha: a vaga que só existe como 002 devolvia o nome da ficha, e o Agendador podia omitir o nome dito. Agora vale o nome respondido à pergunta "nome completo" (`nomeInformado`), também na confirmação, sem vínculo à ficha dela.
 - Conferência pela assinatura: 39/39 (1 caso novo). Restauração do zap_plantao: main cf0cc50.
+## F1594 · Anexar qualquer PPP e separar sozinho o PDF com vários PPPs (30.12.2026) · v17.77
+
+- Pedidos do titular (30.12): "Deve ser possível que eu anexe o PPP que eu quiser" (12h27) e, sobre o PDF com vários PPPs, "O correto é fazer a separação de cada um e fazer a leitura" (12h29).
+- O botão Anexar PPP substitui o Reunir PPP e o Incluir PPP: arquivo do computador, do Drive, do WhatsApp ou qualquer PDF já guardado do cliente, com busca pelo nome. A leitura começa na hora. O PDF inteiro entra sem alteração, com nome de PPP; o PPP que já está no cartão não é copiado.
+- `ppp_transcricao`, ação gravar com `partes`: a leitura informa as páginas de cada PPP, a função gera um PDF por PPP (pdf-lib), cada um no alto da fila, e marca o arquivo de origem como "separado em N PPPs", que sai do cartão e continua nos documentos. Falha no meio: nada fica pela metade. PDF protegido: "Não lido", com o botão Separar.
+- `mcp`: `gravar_ppp` recebe `partes`. Testes: `ppp_transcricao.test.mjs`, `f1584.js` (15 a 19).
 
 ## F1593 · PPP digitalizado marcado em branco por engano e PDF com mais de um PPP (30.12.2026) · v17.76
 
