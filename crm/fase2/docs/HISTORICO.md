@@ -3181,6 +3181,13 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
+## F1591 · PPP eletrônico: responsável pelo registro no conselho (30.12.2026) · v17.74
+
+- Conferência da primeira leitura automática com o PDF (41 páginas): seção 15 (datas, níveis, técnicas, EPI e CA) e seção 16 sem divergência.
+- O PPP eletrônico do Meu INSS traz o registro no conselho e deixa o nome do responsável em branco. O quadro apontava "Sem responsável" e levava a falta à retificação. O registro agora identifica o responsável, pelo período dele.
+- O texto montado leva o código do fator que o PPP traz (02.01.001) e não repete a palavra decibel.
+- Ler agora inicia a tarefa sem texto adicional, porque a tarefa que abre thread no projeto não o aceita. O documento pedido já está no alto da fila.
+
 ## F1589 · Resposta à oferta de horário depois do prazo (30.12.2026, v17.72)
 
 - Pedido do titular (30.12, 10h01): sem resposta à oferta da lista de espera, a vaga é liberada; se a pessoa retornar, a IA confere se a vaga continua livre e, se não estiver, oferece outra.

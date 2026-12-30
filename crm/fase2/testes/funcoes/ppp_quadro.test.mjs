@@ -17,7 +17,7 @@ vm.runInContext(ler("src/js/67-ppp-analise.js") + "\n;_ppaMz = {linhas:LINHAS, c
 
 const L = (v) => v ? { valor: v, pagina: 1, estado: "lido" } : { valor: null, pagina: 1, estado: "em branco" };
 const BASE = { inicio: "01/01/2010", fim: "31/12/2012", agente: "Ruído", epi_eficaz: "N", responsavel: "Responsável Teste", responsavel_periodo: "01/01/1980 a 31/12/2025" };
-const CAMPOS = "inicio fim cargo atividades agente intensidade tecnica norma epi_eficaz ca epi_requisitos responsavel responsavel_periodo".split(" ");
+const CAMPOS = "inicio fim cargo atividades agente intensidade tecnica norma epi_eficaz ca epi_requisitos responsavel conselho responsavel_periodo".split(" ");
 function caso(o, extra = {}) {
   const p = { ...BASE, ...o }, tr = { id: "x", conferencia: {}, analise: extra.analise || {}, dados: { cadastro: { emissao: L("30/12/2025"), observacoes: L(extra.observacoes) },
     periodos: [Object.fromEntries(CAMPOS.map((k) => [k, typeof p[k] === "object" ? p[k] : L(p[k])]))] } };
@@ -118,4 +118,12 @@ test("requisito do EPI negado, exposição eventual e data invertida são avisad
 test("vibração sem medição entra na retificação, e a medida não", () => {
   assert.match(caso({ agente: "Vibração de corpo inteiro", intensidade: "Qualitativa" }).faltas, /Falta a medição da vibração/);
   assert.doesNotMatch(caso({ agente: "Vibração de corpo inteiro", intensidade: "1,2 m/s²" }).faltas, /vibração/);
+});
+
+test("F1591 · PPP eletrônico: o registro no conselho, com o nome em branco, identifica o responsável", () => {
+  const e = { intensidade: "93.69 decibel (A) (dB(A))", tecnica: "NHO-01", responsavel: null };
+  assert.doesNotMatch(caso({ ...e, conselho: "CREA - SP 0000000000" }).faltas, /responsável/i);
+  assert.match(caso({ ...e, conselho: "CREA - SP 0000000000", responsavel_periodo: "01/01/2011 a 31/12/2012" }).faltas, /Sem responsável/);
+  assert.match(caso({ ...e, conselho: null, responsavel_periodo: null }).faltas, /Sem responsável/);
+  assert.doesNotMatch(caso({ ...e, conselho: { valor: null, pagina: 1, estado: "ilegível" }, responsavel_periodo: null }).faltas, /Sem responsável/);
 });

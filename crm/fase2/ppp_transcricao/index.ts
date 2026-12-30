@@ -10,7 +10,7 @@
 //   { acao: "agora", anexo_id } → { iniciada } · Resposta de erro: { erro }
 
 // "agora": o botão Ler agora inicia a tarefa agendada na hora, pela chave dela (segredos PPP_ROTINA_URL e PPP_ROTINA_TOKEN). A chave
-// apenas inicia aquela tarefa e consome a assinatura; o corpo leva o id do documento, nunca dado do cliente.
+// apenas inicia aquela tarefa e consome a assinatura. O corpo vai vazio: a tarefa do projeto recusa texto adicional (F1591), e o pedido já está no alto da fila.
 const env = (k: string) => (typeof Deno !== "undefined" ? Deno.env.get(k) : undefined) || "";
 const URL_SB = env("SUPABASE_URL").replace(/\/$/, "");
 const ANON = env("SUPABASE_ANON_KEY");
@@ -75,9 +75,9 @@ export function montar(d: Dados, conf: Conf = {}, conferido = false) {
   const resp: string[] = [];
   d.periodos.forEach((p, i) => {
     const v = (k: string) => val(p[k], `periodos.${i}.${k}`, conf);
-    const ag = v("agente") || "Agente não lido", it = v("intensidade"), n = /ru[íi]do|press[ãa]o sonora/i.test(ag) && it.match(/\d+(?:[.,]\d+)?/);
+    const [, cod = "00.00.000", ag] = (v("agente") || "Agente não lido").match(/^(?:(\d{2}\.\d{2}\.\d{3})\s*-\s*)?(.*)$/s)!, it = v("intensidade"), n = /ru[íi]do|press[ãa]o sonora/i.test(ag) && it.match(/\d+(?:[.,]\d+)?/);
     // "não há", "ausência": a linha não leva o código do fator, e o dossiê não conta o período como especial
-    ls.push(`${SEM_AGENTE.test(ag) ? "Sem agente nocivo" : `${tipoDe(ag)} 00.00.000`} - ${ag} ${n ? `${n[0]} decibel ${it.replace(n[0], "").trim()}` : it} ${v("tecnica")} ${v("norma")} EPC ${v("epc_eficaz") || "?"} CA ${v("ca") || "?"} ${v("epi_eficaz") || "?"}`.replace(/\s+/g, " "),
+    ls.push(`${SEM_AGENTE.test(ag) ? "Sem agente nocivo" : `${tipoDe(ag)} ${cod}`} - ${ag} ${n ? `${n[0]} decibel ${it.replace(n[0], "").replace(/^\s*decib[eé](?:l|is)/i, "").trim()}` : it} ${v("tecnica")} ${v("norma")} EPC ${v("epc_eficaz") || "?"} CA ${v("ca") || "?"} ${v("epi_eficaz") || "?"}`.replace(/\s+/g, " "),
       `${v("inicio") || "?"} a ${v("fim") || "?"}`,
       `Setor: ${v("setor") || "?"} · Cargo: ${v("cargo") || "?"} · Função: ${v("funcao") || "?"} · CBO: ${v("cbo") || "?"} · GFIP: ${v("gfip") || "?"}`);
     const r = [v("responsavel"), v("conselho"), v("responsavel_periodo")].filter(Boolean).join(" · ");
@@ -141,7 +141,7 @@ if (typeof Deno !== "undefined") {
         const url = env("PPP_ROTINA_URL"), chave = env("PPP_ROTINA_TOKEN");
         if (!url || !chave) return json({ iniciada: false });
         const r = await fetch(url, { method: "POST", signal: AbortSignal.timeout(20000), headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json",
-          "anthropic-version": "2023-06-01", "anthropic-beta": "experimental-cc-routine-2026-04-01" }, body: JSON.stringify({ text: `Leitura imediata do anexo ${a.id}` }) }).catch(() => null);
+          "anthropic-version": "2023-06-01", "anthropic-beta": "experimental-cc-routine-2026-04-01" }, body: "{}" }).catch(() => null);
         if (!r?.ok) console.error("tarefa de leitura não iniciada", r?.status);
         return json({ iniciada: !!r?.ok });
       }
