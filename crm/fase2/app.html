@@ -8997,7 +8997,7 @@ button.an-cnt{border:0;cursor:pointer;font-family:inherit}
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.65</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.66</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -24020,7 +24020,7 @@ function bolhaZap(m, cli, seguida){
     ${citada?`<div class="zap-cit" onclick="irParaMsg('${citada.id}')">${esc(textoCurto(citada))}</div>`
       : m.responde_a||m.responde_externo?`<div class="zap-cit">mensagem citada (antiga)</div>`:""}
     ${m.status==="agendada"?`<div class="zap-ag">${zic("agenda",14)}Agendada para ${diaZap(m.enviar_em)}, ${horaSP(m.enviar_em)}
-        ${m.midia_url?"":`<button class="zl-link" onclick="editarAgendada('${m.id}')">editar</button> · `}<button class="zl-link" onclick="cancelarAgendada('${m.id}')">cancelar</button></div>`:""}
+        ${m.midia_url?"":`<button class="zl-link" onclick="editarAgendada('${m.id}')">editar</button> · `}<button class="zl-link" onclick="cancelarAgendada('${m.id}')">cancelar</button>${podeOutroNumero(m,cli)?` · <button class="zl-link" onclick="outroNumeroZap('${m.id}')" title="enviar a outro número deste cliente e trocar o telefone na ficha">outro número</button>`:""}</div>`:""}
     ${lk?previaHtml(limpaLink(lk)):""}
     ${apag}<div class="txt">${corpo}</div>
     ${m.status==="rascunho"?`<div class="zap-rev">
@@ -24039,9 +24039,10 @@ function bolhaZap(m, cli, seguida){
       ${m.favorita_em?`<span class="zap-fav" title="favorita${m.favorita_por?" de "+esc((D.colPorId.get(m.favorita_por)||{}).nome||""):""}" aria-label="Favorita">★</span>`:""}
       ${m.editada_em?`<span class="zap-edit" title="${esc("Antes: "+(m.texto_antes||""))}">Editada</span>`:""}
       ${horaSP(m.quando_wa||m.criado_em)}
-      <span id="zs-${m.id}" data-st="${m.direcao==="saida"?esc(m.status||""):""}">${seloZap(m)}</span>
-      ${m.status==="erro"?`<span title="${esc(m.erro||"")}">não enviou</span>`:""}
-      ${m.status==="erro"&&/^confirmacao:/.test(m.aviso_chave||"")?`<button class="btn-mini" onclick="reenviarConfZap('${m.id}')" title="mandar esta confirmação a outro número">Reenviar</button>`:""}
+      <span id="zs-${m.id}" data-st="${m.direcao==="saida"?esc(m.status||""):""}">${m.status==="erro"?"":seloZap(m)}</span>
+      ${m.status==="erro"?`<span title="${esc(m.erro||"")}">${/não tem WhatsApp/.test(m.erro||"")?"sem WhatsApp":"não enviou"}</span>`:""}
+      ${m.status!=="agendada"&&podeOutroNumero(m,cli)?`<button class="btn-mini" onclick="outroNumeroZap('${m.id}')" title="enviar a outro número deste cliente e trocar o telefone na ficha">Reenviar</button>`:""}
+      ${m.status==="erro"&&!cli&&/^confirmacao:/.test(m.aviso_chave||"")?`<button class="btn-mini" onclick="reenviarConfZap('${m.id}')" title="mandar esta confirmação a outro número">Reenviar</button>`:""}
       ${m.alterar&&m.alterar.status==="fila"?`<span>${m.alterar.acao==="apagar"?"apagando…":"editando…"}</span>`:""}
       ${m.alterar&&m.alterar.status==="erro"?`<span title="${esc(m.alterar.erro||"")}">${m.alterar.acao==="apagar"?"não apagou":"não editou"}</span>`:""}
       ${cli&&podeGravarCaso()?`<button class="virar" onclick="virarAndamento('${m.id}')"
@@ -24350,6 +24351,47 @@ async function reenviarConfZap(id){
     const r = await api(`/rest/v1/rpc/zap_conf_reenviar`,{method:"POST", body:JSON.stringify({p_msg:id, p_telefone:tel})});
     aviso(r==="ja" ? "Esse número já recebeu a confirmação." : "Confirmação reenviada.");
   }catch(e){ aviso("Não reenviou: "+(e.message||e)); }
+}
+
+// F1582 · a mensagem que falhou, que está sem entrega há mais de um dia ou que ainda vai sair pode ir a outro número do cliente,
+// que substitui o antigo na ficha (pedido do Paulo, 30.12.2026). Trocado o número, o botão some da conversa antiga.
+function podeOutroNumero(m, cli){
+  if(!cli || m.direcao!=="saida" || m.apagada_em || !podeCadastrar()) return false;
+  const parada = m.status==="enviada" && Date.now() - Date.parse(m.enviada_em||m.quando_wa||m.criado_em) > 864e5;
+  const c = zapConvs.find(x=>x.id===m.conversa_id);
+  return (parada || m.status==="erro" || m.status==="agendada") && !!c && telefonesDe(cli).some(t=>fim8(t.numero)===fim8(c.telefone));
+}
+async function outroNumeroZap(id){
+  if(semCadastro()) return;
+  const m = zapMsgs.find(x=>x.id===id), c = m && zapConvs.find(x=>x.id===m.conversa_id), cli = clienteDaConversa(c); if(!cli) return;
+  const outros = telefonesDe(cli).filter(t=>fim8(t.numero)!==fim8(c.telefone)), pend = m.status==="agendada";
+  const v = await pedirPc("Enviar a outro número", `<p class="meio-sub">O número novo substitui ${esc(foneZap(c.telefone))} na ficha de ${esc(cli.nome)}. ${pend
+      ? "As mensagens agendadas desta conversa passam a ele, na mesma data." : "A mensagem sai em até dois minutos, e as agendadas desta conversa também passam a ele."}</p>
+    <label>Número com DDD <input type="tel" data-pcm="tel" required autofocus data-enter-ok value="${esc(outros.length===1?foneZap(outros[0].numero):"")}"></label>
+    ${outros.length>1?`<div class="form-linha">${outros.map(t=>`<button type="button" class="adr-bt" onclick="document.querySelector('[data-pcm=tel]').value=this.dataset.n" data-n="${esc(foneZap(t.numero))}">${esc(foneZap(t.numero))}${t.obs?` · ${esc(t.obs)}`:""}</button>`).join("")}</div>`:""}`,
+    pend?"Trocar":"Enviar");
+  if(!v) return;
+  const tel = foneZapNovo(v.tel); if(!tel) return aviso("Número inválido: escreva o DDD e o telefone");
+  const pede = mesmo => api(`/rest/v1/rpc/zap_outro_numero`,{method:"POST", body:JSON.stringify({p_msg:id, p_telefone:tel, p_mesmo_de_outro:mesmo})});
+  let r; try{
+    r = await pede(false);
+    if(r.outro){ if(!await confirmar(`${foneZap(tel)} já é o telefone de ${r.outro}. Usar também para ${cli.nome}?`)) return; r = await pede(true); }
+  }catch(e){ return aviso("Não foi possível trocar o número: "+msgErro(e)); }
+  const ficha = f => { cli.telefone = f.telefone; cli.telefones = f.telefones; reindexarCliente(cli); };
+  ficha(r);
+  await recarregarZap(true).catch(()=>{});
+  await abrirConversa(r.conversa, true);
+  avisoDesfazer("Número trocado na ficha", async ()=>{
+    const hdr = {Prefer:"return=minimal"}, muda = (cam, corpo)=>api(cam,{method:"PATCH",headers:hdr,body:JSON.stringify(corpo)});
+    try{
+      if(r.copia) await api(`/rest/v1/zap_mensagens?id=eq.${r.copia}&status=eq.agendada`,{method:"DELETE",headers:hdr});
+      if(r.movidas.length) await muda(`/rest/v1/zap_mensagens?id=in.(${r.movidas.join(",")})&status=in.(agendada,rascunho)`, {conversa_id:r.antiga});
+      await muda(`/rest/v1/clientes?id=eq.${r.cliente}`, r.antes); ficha(r.antes);
+      await muda(`/rest/v1/zap_conversas?id=eq.${r.antiga}`, {status:r.antiga_status});
+    }catch(e){ return aviso("Não foi possível desfazer tudo: "+msgErro(e)); }
+    await recarregarZap(true).catch(()=>{});
+    await abrirConversa(r.antiga, true);
+  });
 }
 
 // F901: menus do compositor do WhatsApp (+, emojis, ⋯) fecham ao tocar fora ou com Esc
