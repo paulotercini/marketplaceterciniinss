@@ -87,7 +87,7 @@ jobs:
           fi
 
       # F1560 (decisão do Paulo de 29.12.2026): depois do último dia do To Do (config_app.todo_transicao_ate) nada mais vai nem vem dele;
-      # seguem o crachá da Microsoft, que o monitor do DOU usa, e o rito pelos dados. Data ilegível = 03/01/2027.
+      # seguem o crachá da Microsoft, que o monitor do DOU usa, e o rito pelos dados. Data ilegível = 10/01/2027.
       - name: To Do ainda em uso
         id: virada
         if: steps.seg.outputs.tem == 'true'

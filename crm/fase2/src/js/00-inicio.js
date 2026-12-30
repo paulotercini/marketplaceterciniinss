@@ -107,7 +107,7 @@ const hoje = () => {
 // AGD-04 (lote T2) · chave única da transição To Do → CRM: config_app.todo_transicao_ate é o último dia em que o
 // To Do vale. Lida a cada desenho, no dia seguinte mudam juntos o Meu Dia e o Planejado (PZ_SO_TODO), os contadores
 // do menu, o aviso da atribuição e a data editável do To Do. No banco, a mesma chave encerra a ponte F859.
-const TRANSICAO_TODO_PADRAO = "2027-01-03";
+const TRANSICAO_TODO_PADRAO = "2027-01-10";   // F1571
 function transicaoTodoAte(){
   let v = ""; try{ v = String(cfgApp("todo_transicao_ate")||"").replace(/"/g,"").trim(); }catch(e){}
   return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : TRANSICAO_TODO_PADRAO;
