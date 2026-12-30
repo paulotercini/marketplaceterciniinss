@@ -81,6 +81,14 @@ const ok = [], conf = (nome, v) => { ok.push(!!v); console.log((v ? "PASSOU  " :
   await it(M(1)).locator(".ppa-r-foto").click(); await p.waitForTimeout(300);
   conf("11 · no celular, a janela cabe na tela, com os botões à vista", await p.evaluate(() => { const m = document.querySelector(".modal-cx"), x = m.getBoundingClientRect(); const ok = document.getElementById("ppa-r-ok").getBoundingClientRect(); return ok.bottom <= x.bottom && m.scrollWidth - m.clientWidth <= 1 && x.right <= innerWidth + 1 && [...m.querySelectorAll("button")].every(b => { const r = b.getBoundingClientRect(); return r.left >= x.left - 1 && r.right <= x.right + 1; }); }));
   await p.screenshot({ path: path.join(OUT, "3-celular.png") });
+  // F1593 · o PDF com mais de um PPP: apenas as páginas escolhidas
+  const faixa = async t => p.evaluate(async t => { const { PDFDocument } = PDFLib, d = await PDFDocument.create(); for (let i = 0; i < 5; i++) d.addPage([100 + i, 200]);
+    return ppaRMontar([{ id: "x", nome: "PPPs.pdf", mime: "application/pdf", pgs: t, arq: new Blob([await d.save()]) }]).then(async r => (await PDFDocument.load(r.bytes)).getPages().map(x => x.getWidth()).join(), e => e.message); }, t);
+  conf("13 · no PDF, o campo Páginas separa o PPP escolhido e recusa a página que não existe", await faixa("2-3, 5") === "101,102,104" && /tem 5/.test(await faixa("4-9")));
+  await p.evaluate(() => { _ppaR.itens.unshift({ id: "pdf1", nome: "PPPs.pdf", mime: "application/pdf", arq: new Blob([]) }); ppaRPintar(); });
+  await p.locator('.ppa-r-it[data-r="pdf1"] input').fill("1-2"); await p.evaluate(() => ppaRPintar());
+  conf("14 · as páginas digitadas permanecem quando a lista se refaz", await p.locator('.ppa-r-it[data-r="pdf1"] input').inputValue() === "1-2" && await p.locator(".ppa-r-it input").count() === 2);
+  await p.locator(".ppa-r-itens").evaluate(e => e.scrollTop = 0); await p.screenshot({ path: path.join(OUT, "4-paginas.png") });
   conf("12 · sem erro de página", !erros.length); if (erros.length) console.log(erros);
   await nav.close(); s.close(); process.exit(ok.every(Boolean) ? 0 : 1);
 })();

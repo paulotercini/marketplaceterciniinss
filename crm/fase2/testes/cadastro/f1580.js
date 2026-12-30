@@ -109,9 +109,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await abre();
   { const t = await card();
     conf("1 · o PPP eletrônico em branco aparece como vício no cartão, sem chamar a IA", /PPP em branco/.test(t) && /peça a retificação/.test(t) && chamadas.length === 0);
-    conf("2 · o PPP digitalizado sem texto está na fila da leitura automática, com o Ler agora, e nada é chamado sozinho", /Digitalizado, sem texto · 1 página · na fila da leitura automática/.test(t) && await p.locator(".ppa-lin button", { hasText: "Ler agora" }).count() === 1 && chamadas.length === 0); }
+    conf("2 · o PPP digitalizado sem texto está na fila da leitura automática, com o Ler agora, e nada é chamado sozinho", /Digitalizado, sem texto · 1 página · na fila da leitura automática/.test(t) && await p.locator(".ppa-lin button", { hasText: "Ler agora" }).count() === 2 && chamadas.length === 0); }
   { const o = await p.evaluate(() => [...document.querySelectorAll(".caso-esq .caso-arq, .caso-esq .ppa, .caso-esq .pcf-ppp")].map(e => ({ c: e.className, y: e.getBoundingClientRect() })).map(x => [x.c, x.y.top, x.y.bottom]));
     conf("2a · na coluna do caso: Arquivos e, abaixo, um só cartão Tempo especial, com a retificação dentro dele", o.length === 3 && /caso-arq/.test(o[0][0]) && /\bppa\b/.test(o[1][0]) && /pcf-ppp/.test(o[2][0]) && o[1][1] - o[0][2] >= 8 && o[2][2] <= o[1][2]);
+    conf("2c · o PPP marcado em branco também tem o Ler agora", await p.locator(".ppa-lin:not(.pcf-ppp)", { has: p.locator("button", { hasText: "Pedir" }) }).locator("button", { hasText: "Ler agora" }).count() === 1);
     conf("2b · o PPP em branco leva à carta de retificação, e o cartão Arquivos não tem mais o Ler PPP", await p.locator(".ppa-lin:not(.pcf-ppp) button", { hasText: "Pedir" }).count() === 1 && await p.locator(".caso-arq button", { hasText: "Ler PPP" }).count() === 0);
     conf("2c · PPP_empresa.pdf é reconhecido e APPPLICA.pdf não", await p.evaluate(() => PPA_NOME.test("PPP_empresa.pdf") && PPA_NOME.test("doc_ppp.pdf") && !PPA_NOME.test("applppplo.pdf"))); }
   await p.locator(".ppa").scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(OUT, "1-cartao.png") });
@@ -121,13 +122,13 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     conf("3 · fora da fila, o cartão traz o motivo e o Ler agora", /Não lido: arquivo que não abre/.test(await card()));
     await p.screenshot({ path: path.join(OUT, "1a-nao-lido.png") });
     T.ppp_fila.push({ id: A_DIG, cliente_id: B });   // a view, depois do pedido
-    await p.locator(".ppa-lin button", { hasText: "Ler" }).click(); await p.waitForFunction(() => /na fila/.test(document.querySelector(".ppa").innerText));
+    await p.locator(`.ppa-lin[data-lin="${A_DIG}"] button`, { hasText: "Ler" }).click(); await p.waitForFunction(() => /na fila/.test(document.querySelector(".ppa").innerText));
     await p.waitForFunction(() => /em primeiro lugar na fila/.test(document.body.innerText));
     conf("4 · sem a tarefa disponível, o Ler agora deixa o PPP em primeiro lugar na fila e avisa", !!a.ppp_pedido_em && a.ppp_nao_lido === null && chamadas.length === 1 && chamadas[0].acao === "agora" && chamadas[0].anexo_id === A_DIG);
     // com a tarefa: o cartão mostra a hora do início e, ao sair da fila, a leitura aparece com o aviso
     iniciada = true; await p.evaluate(() => { const st = window.setTimeout; window.setTimeout = (f, t, ...r) => st(f, t === 30000 ? 1500 : t, ...r); });
-    await p.locator(".ppa-lin button", { hasText: "Ler agora" }).click(); await p.waitForSelector(".ppa-lin [role=status]");
-    conf("4a · com a tarefa, o cartão mostra a leitura iniciada e o botão sai", /Leitura iniciada às \d\d:\d\d/.test(await card()) && await p.locator(".ppa-lin button", { hasText: "Ler agora" }).count() === 0);
+    await p.locator(`.ppa-lin[data-lin="${A_DIG}"] button`, { hasText: "Ler agora" }).click(); await p.waitForSelector(".ppa-lin [role=status]");
+    conf("4a · com a tarefa, o cartão mostra a leitura iniciada e o botão sai", /Leitura iniciada às \d\d:\d\d/.test(await card()) && await p.locator(`.ppa-lin[data-lin="${A_DIG}"] button`, { hasText: "Ler agora" }).count() === 0);
     await p.screenshot({ path: path.join(OUT, "1c-lendo.png") }); chamadas.splice(0); }
   // a rotina do Claude grava a leitura (gravar_ppp)
   T.ppp_fila.splice(0); T.ppp_transcricoes.push({ id: "f0000000-0000-0000-0000-000000001580", anexo_id: A_DIG, cliente_id: B, caso_id: KB, dados: LEITURA,
