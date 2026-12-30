@@ -3181,6 +3181,12 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
+## F1599 · Medidor de prazo em régua com marcador no cartão Prazos e tarefas (30.12.2026, v17.80)
+
+- Paulo (30.12): "Quero idealizar melhor essa barra que é mostrada", com o BoardUI como referência. A barra da F1351 ficava cheia no dia do prazo e não dizia o que media.
+- Protótipo com três desenhos (traços por dia, barra com leitura, régua): https://claude.ai/artifact/UBJ8AS9znxPyV1h3jYNgR8. Paulo escolheu a régua (variante C): linha fina do pedido à data, preenchida até hoje, marcador redondo no dia de hoje e as duas datas embaixo; vencida põe o marcador no fim. Tons da F1386 mantidos.
+- Dica no medidor: "pedido em dd/mm · prazo dd/mm · faltam N de M dias". Código em `tqLinha` (44-tarefas-caso.js) e `.tq-med` (tema-v10.css); prova em f1351.js.
+
 ## F1598 · Leitura do PPP: uma rodada por vez e PPP reservado (30.12.2026) · v17.82
 
 - Cinco cliques seguidos em Segunda leitura iniciavam cinco rodadas, e todas recebiam os mesmos PPPs da fila. A que terminava depois tinha a gravação recusada, e a leitura se perdia.
