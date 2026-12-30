@@ -1179,6 +1179,27 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
 }
 console.log("F1020 ok");
 {
+  // F1607 · solicita horário e diz que precisa falar com o Dr.: a oferta da IA é mantida
+  const m = await import("../../zap_plantao/index.ts");
+  const e = (texto) => ({ direcao: "entrada", tipo: "texto", texto }), sai = (texto) => ({ direcao: "saida", texto });
+  const pede = [e("Boa tarde, gostaria de saber se teria como agendar uma consulta para segunda ou quarta, preciso falar com Dr tirar umas dúvidas")];
+  const r = { resposta: "O Dr. Paulo atende na quarta-feira, 06/01, às 11h30 ou às 14h45. Qual horário prefere?" };
+  assert.ok(m.pedeAdvogado(pede[0].texto) && m.pedeHorario(pede) && m.ofereceHorario(r, pede));
+  assert.ok(m.pedeHorario([e("Quero marcar um horário"), e("preciso falar com o Dr. Paulo")]), "solicitação em duas mensagens");
+  assert.ok(!m.pedeHorario([e("quero agendar"), sai("Agendado."), e("quero falar com o Dr. Paulo")]), "solicitação já respondida");
+  for (const t of ["Quero falar com o Dr. Paulo", "Minha consulta foi agendada, quero falar com o Dr. Paulo"]) assert.ok(!m.pedeHorario([e(t)]), t);
+  assert.ok(!m.ofereceHorario({ resposta: "A equipe foi avisada." }, pede) && !m.ofereceHorario({ resposta: "" }, pede));
+  assert.equal(m.acaoDaOferta("equipe", r, true), "conversa");
+  assert.equal(m.acaoDaOferta("equipe", r, false), "responder");
+  assert.equal(m.acaoDaOferta("equipe", { ...r, urgente: true }, true), "equipe");
+  assert.equal(m.acaoDaOferta("equipe", { resposta: r.resposta + " O Dr. Paulo foi avisado da dúvida." }, true), "equipe", "com promessa, a equipe acompanha");
+  // no servidor, as duas travas consultam a solicitação de horário
+  const fonte = (await import("node:fs")).readFileSync(new URL("../../zap_plantao/index.ts", import.meta.url), "utf8");
+  assert.match(fonte, /pedeAdvogado\(ultimaEnt\.texto\)[^;]*!\(pedeHorario\(x\.mensagens\)/);
+  assert.match(fonte, /else if \(caiNoF893\(acao, r, x\)\)/);
+  console.log("F1607 ok");
+}
+{
   // F1060 · o fechamento vem de config_app; sem ele, o recesso fixo
   const { respostaFalarAdvogado: f, diaUtil } = await import("../../zap_plantao/index.ts");
   const advs = ["*Dr. Paulo Tercini:*"];

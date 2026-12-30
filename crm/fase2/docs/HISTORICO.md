@@ -3181,6 +3181,12 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
+## F1607 · IA do WhatsApp: quem solicita consulta recebe o horário, ainda que diga que precisa falar com o Dr. (30.12.2026) · v17.89
+
+- Relato do titular (30.12, 15h55): a pessoa escreveu "agendar uma consulta para segunda ou quarta, preciso falar com Dr". A IA preparou a oferta de 06/01, e a regra da F1020 (pedido de falar com o advogado) a substituiu pelo aviso de retorno.
+- Com pedido de horário nas falas ainda não respondidas (`pedeHorario`), a resposta da IA é mantida. A oferta com hora e pergunta (`ofereceHorario`) também não é apagada pela F893 e segue com a IA, que agenda quando a pessoa escolher. Urgência, golpe e promessa de retorno continuam com a equipe. O pedido puro de falar com o advogado não mudou.
+- Conferência pela assinatura: 39/39. Restauração do zap_plantao: main c8ad9ef.
+
 ## F1604 · PPP: o período após 13/11/2019 segue a espécie do caso (30.12.2026) · v17.87
 Pedido do Paulo: o período posterior à EC 103/2019 só enquadra se o pedido for de aposentadoria especial, e o CRM deve ver isso.
 - `ppaDestino` lê a espécie do caso (sem aposentadoria nele, a dos casos abertos do cliente; a especial prevalece). `ppaNoCaso` aplica o corte: fora da especial, a fração posterior a 13/11/2019 passa a "Não converte. Serve apenas à aposentadoria especial", com a posição que teria nela. O que não enquadra em nenhum benefício mantém o próprio motivo.
