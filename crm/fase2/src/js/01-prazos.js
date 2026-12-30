@@ -387,6 +387,7 @@ const movidoNoCrm = k => emTransicaoTodo() && !!k.mover_para && k.mover_para!==k
 const AREAS = {previdenciaria:"Previdenciária", civil:"Cível", trabalhista:"Trabalhista", familia:"Família", criminal:"Criminal", tributaria:"Tributária"};
 const areaDe = k => (k && AREAS[k.area] && k.area) || "previdenciaria";
 const ehPrev = k => areaDe(k)==="previdenciaria";
+const LISTA_MARCOS = "☕ Marcos";   // F1590 · a lista onde nasce o caso não previdenciário (dono: Dr. Marcos)
 const listaMarcos = k => !!k && semAcento(String(listaDe(k))).toLowerCase().replace(/[^a-z]/g, "")==="marcos";
 // o caso da lista Marcos sem espécie ainda não disse a matéria: o cartão pede a escolha, e o banco não chuta
 const areaAEscolher = k => ehPrev(k) && listaMarcos(k) && !k.especie && !k.beneficio;

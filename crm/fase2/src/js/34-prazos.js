@@ -853,9 +853,12 @@ async function novoCaso(cliId){
   const fase=document.getElementById("nk-fase").value;
   const prazo=document.getElementById("nk-prazo").value||null;
   const c=D.cliPorId.get(cliId);
+  // F1590 · fora da previdenciária o caso nasce na lista do Dr. Marcos, com a matéria
+  const area=AREAS[(document.getElementById("nk-area")||{}).value] ? document.getElementById("nk-area").value : "previdenciaria";
+  const lista = area!=="previdenciaria" ? LISTA_MARCOS : (LISTAS_MOVER.find(([,f])=>f===fase)||["🙋 Escritório"])[0];
   const [k]=await api(`/rest/v1/casos`,{method:"POST",headers:{Prefer:"return=representation"},
     body:JSON.stringify({cliente_id:cliId, titulo:c.nome,
-      beneficio:ben, fase, prazo, origem_lista:(LISTAS_MOVER.find(([,f])=>f===fase)||["🙋 Escritório"])[0]})});
+      beneficio:ben, fase:area!=="previdenciaria" ? "outro" : fase, prazo, origem_lista:lista, ...(area!=="previdenciaria"?{area}:{})})});
   D.casos.push(k); D.casoPorId.set(k.id,k);
   if(!D.casosDoCliente.has(cliId)) D.casosDoCliente.set(cliId,[]);
   D.casosDoCliente.get(cliId).push(k);
