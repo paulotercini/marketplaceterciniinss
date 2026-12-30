@@ -3095,6 +3095,16 @@ muda apenas o To Do, que deixa de sincronizar.
 - Voltar atrás: adiar a data em Configurações.
 - Teste f1574.js: as provas do f1558 com a transição em vigor e as partes "ant" e "dia".
 
+## F1583 · Análise do PPP: giro, posição da tela, quadro curto e retificação ao lado do PPP (30.12.2026) · v17.67
+
+Pedido do titular após a primeira leitura real, que funcionou.
+
+- Conferência: botões Girar (90 graus, vale para o PPP inteiro) e Ampliar. A confirmação troca apenas os campos, sem refazer a janela, e a tela permanece na mesma posição.
+- Concluir conferência ficava desativado porque faltavam confirmações em outra página, e não por causa da norma em branco. Cada página mostra quantas faltam, e o aviso "Falta confirmar" leva ao item. O campo em branco vai para a página dos campos vizinhos.
+- Quadro: à vista ficam a tabela por instância, a providência em uma linha e os erros do PPP. Prova, frações, fundamento, obstáculos e correções da matriz ficam em Aprofundar. O obstáculo aceito nas seis instâncias (ruído com EPI, por exemplo) não aparece nem na análise gravada.
+- Pedir retificação abre a carta com o PPP ao lado, preenchida com empresa, vínculo, função, data do PPP e erros verificados, com Desfazer e Voltar ao PPP. O texto escrito ou desmarcado pela pessoa não é substituído; dados de outra empresa são trocados apenas com confirmação.
+- Teste: `f1580.js`, itens 13a, 13b e 20 a 33.
+
 ## F1582 · WhatsApp: enviar a outro número do cliente e trocar o telefone na ficha (30.12.2026) · v17.66
 
 - Pedido do Paulo: a mensagem que não sai por erro no telefone pode ir a outro número do mesmo cliente, que substitui o antigo na ficha.

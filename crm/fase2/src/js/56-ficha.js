@@ -9,13 +9,14 @@ const GD_CSS = `.gd-dado{background:#fdf3c4;text-decoration:underline;text-decor
   .gd-lac{background:#fbe0dc}section[contenteditable]:focus{outline:none}body{padding:12px 0}`;
 let _gd = null;   // {cliId, chave, editado:{chave: html da folha editada}}
 
-function abrirGeradorDoc(cliId, chave){
+// lado = {trId, casoId}: a retificação aberta pelo quadro do PPP traz a página dele ao lado (67-ppp-analise.js)
+function abrirGeradorDoc(cliId, chave, lado){
   const c = D.cliPorId.get(cliId); if(!c) return;
-  _gd = {cliId, chave: DOCS_ESCRITORIO[chave] ? chave : DOCS_FORMACAO[0], editado:{}};
-  caixa(`<div class="gd" role="dialog" aria-labelledby="gd-t">
-    <h3 id="gd-t">Documentos de ${esc(c.nome||"")}</h3>
-    <div class="gd-abas" role="tablist">${[...DOCS_FORMACAO, "ata", ...DOCS_PPP].map(ch=>`<button type="button" role="tab" class="gd-aba" data-gd-aba="${ch}">${esc(DOCS_ESCRITORIO[ch].rot)}</button>`).join("")}</div>
-    <div class="gd-corpo"><div class="gd-campos" id="gd-campos"></div>
+  _gd = {cliId, chave: DOCS_ESCRITORIO[chave] ? chave : DOCS_FORMACAO[0], editado:{}, ...lado};
+  caixa(`<div class="gd${lado ? " gd-ppp" : ""}" role="dialog" aria-labelledby="gd-t">
+    <h3 id="gd-t">${lado ? `<button type="button" class="btn-mini" onclick="pppQuadro('${lado.trId}','${lado.casoId}')" title="Voltar à posição por instância">Voltar ao PPP</button> Retificação do PPP de ` : "Documentos de "}${esc(c.nome||"")}</h3>
+    <div class="gd-abas" role="tablist">${(lado ? DOCS_PPP : [...DOCS_FORMACAO, "ata", ...DOCS_PPP]).map(ch=>`<button type="button" role="tab" class="gd-aba" data-gd-aba="${ch}">${esc(DOCS_ESCRITORIO[ch].rot)}</button>`).join("")}</div>
+    <div class="gd-corpo">${lado ? ppaLadoHtml(ppaTr(lado.trId)) : ""}<div class="gd-campos" id="gd-campos"></div>
       <div class="gd-folha"><p class="gd-ed" id="gd-ed" hidden>A folha tem edição manual. <button type="button" class="btn-mini" onclick="gdRefazer(true)">Refazer</button> aplica o cadastro e descarta a edição.</p>
         <iframe id="gd-if" title="Prévia do documento" sandbox="allow-same-origin" srcdoc=""></iframe></div></div>
     <div class="gd-bts"><span class="gd-mais"><button type="button" class="btn-mini" onclick="baixarTodosFormacao('${c.id}')" title="Imprimir todos os documentos">Todos</button>
@@ -67,7 +68,7 @@ function gdRefazer(descartar){
   const c = D.cliPorId.get(_gd.cliId), box = document.getElementById("gd-campos"); if(!c || !box) return;
   if(descartar) delete _gd.editado[_gd.chave];
   document.querySelectorAll("[data-gd-aba]").forEach(b=>b.setAttribute("aria-selected", String(b.dataset.gdAba===_gd.chave)));
-  box.innerHTML = gdCampos(c);
+  const topo = box.scrollTop; box.innerHTML = gdCampos(c); box.scrollTop = topo;
   box.querySelectorAll("[data-gd]").forEach(el=>el.onchange=()=>gdGravar(el.dataset.gd, el));
   const ed = _gd.editado[_gd.chave];
   document.getElementById("gd-ed").hidden = !ed;

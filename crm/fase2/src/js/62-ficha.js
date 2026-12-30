@@ -122,7 +122,8 @@ function pppCampos(c, chave){
     : `<p class="meio-sub">Sem CNIS carregado: preencha a empresa à mão.</p>`;
   const sv = vs.find(v=>String(v.seq)===String(p.vinculo_seq)), semFim = sv && !sv.fim && !(p.saida||"").trim()
     ? `<p class="meio-sub gd-faltam ruim">O CNIS não traz a saída nem remuneração recente: confira na CTPS.</p>` : "";
-  return `<p class="gd-esp">Empresa${chave==="ppp_carta" ? " e vínculo" : ""}</p>${vinc}${semFim}${so.map(([k,r])=>inp(k,r)).join("")}${pppEmpresaHtml(c)}${chave==="ppp_carta" ? pppConfHtml(c) + pontos + (_pppEmp && !_pppEmp.erro && !_pppEmp.carregando ? pppEnvioHtml(c) : "") : ""}`;
+  const antes = _gd.trId ? pontos : "", depois = _gd.trId ? "" : pontos;   // com o PPP ao lado, os erros vêm primeiro
+  return `${antes}<p class="gd-esp">Empresa${chave==="ppp_carta" ? " e vínculo" : ""}</p>${vinc}${semFim}${so.map(([k,r])=>inp(k,r)).join("")}${pppEmpresaHtml(c)}${chave==="ppp_carta" ? pppConfHtml(c) + depois + (_pppEmp && !_pppEmp.erro && !_pppEmp.carregando ? pppEnvioHtml(c) : "") : ""}`;
 }
 // F1505 · os vínculos de empregado do CNIS carregado; os com exposição informada pelo empregador (IEAN) vêm primeiro
 function pppVinculos(c){
@@ -270,7 +271,7 @@ function pppConfHtml(c){
 async function pppMarcar(i){
   const c = D.cliPorId.get(_gd.cliId), s = _pppSug[i]; if(!c || !s) return;
   const antes = JSON.parse(JSON.stringify(pppDe(c))), p = JSON.parse(JSON.stringify(antes)), base = PPP_VICIOS.find(x=>x[0]===s[0]);
-  (p.vicios = p.vicios||{})[s[0]] = {esta:s[1], deve:base[3]};
+  (p.vicios = p.vicios||{})[s[0]] = {esta:s[2]||s[1], deve:s[3]||base[3]};   // a carta leva o "como está" do PPP, sem o texto interno
   if(!await gravarCamposCli(c, {ppp:p})) return;
   gdDepois("Ponto marcado", ()=>gravarCamposCli(c, {ppp:antes}));
 }

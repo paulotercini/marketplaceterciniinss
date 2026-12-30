@@ -145,6 +145,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.locator(".ppa button", { hasText: "Quadro" }).click(); await p.waitForSelector(".ppa-tela .ppa-q"); await p.waitForTimeout(500);
   const q = () => p.locator(".modal-cx, #caixa, .caixa").last().innerText();
   { const t = await q();
+    conf("13a · à vista, o quadro traz a diferença entre as instâncias e a providência, sem código de linha nem fundamento", /O que fazer/.test(t) && /Condicional: INSS\./.test(t) && /Pedir que o PPP escreva/.test(t) && !/RU-1[24]|Fundamento|versão/.test(t));
+    await p.screenshot({ path: path.join(OUT, "3a-quadro-curto.png") });
+    await p.locator(".ppa-fundo > summary").click(); await p.waitForTimeout(300);
+    conf("13b · Aprofundar traz o fundamento, e o ruído com EPI, aceito em todas as instâncias, não aparece", /Fundamento de cada linha/.test(await q()) && !/RU-12/.test(await q())); }
+  { const t = await q();
     conf("13 · o período se divide em 13/11/2019 e cada fração tem a linha que a cobre (ruído de 85,40 com NHO-01: RU-14, pois o PPP cita a NHO-01 e a NR-15)",
       /01\/02\/2005 a 13\/11\/2019/.test(t) && /14\/11\/2019 a 31\/12\/2020/.test(t) && /RU-14/.test(t) && /85,40 dB\(A\) · NHO-01/.test(t) && !/85,4(?!0)|86 dB/.test(t));
     conf("14 · o quadro tem as seis instâncias", ["INSS", "CRPS", "Catanduva", "Turmas Recursais", "TNU", "TRF3"].every(x => t.includes(x)));
@@ -196,6 +201,65 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     await p.locator(".jc-lin", { hasText: "Tempo especial" }).locator("button", { hasText: "Automático" }).click(); await p.waitForTimeout(500);
     conf("16l · Automático, na janela Cartões, devolve a escolha à espécie", !("ppp" in T.casos.find(c => c.id === KB).trilha.cartoes));
     await p.evaluate(([k, g]) => { document.querySelector("#modal, .modal")?.remove(); const c = D.casoPorId.get(k); c.especie = g[0]; D.anexos.find(x => x.cliente_id === c.cliente_id && ppaEhPpp(x)).caso_id = g[1]; }, [KB, antes]); }
+  // F1583 · PPP de duas páginas digitalizado de lado: posição da tela, giro, pendência indicada e a retificação ao lado
+  { const TR = "f1000000-0000-0000-0000-000000001583";
+    const pg = await nav.newPage();
+    await pg.setContent(`<style>section{height:1040px;page-break-after:always;font:16px Arial}div{transform:rotate(-90deg);transform-origin:0 0;position:absolute;left:20px;top:940px;width:900px}</style>
+      <section style="position:relative"><div><h2>PPP · página 1</h2><p>Empresa Teste Ltda · 11.222.333/0001-81</p><p>13 - Setor Produção · Cargo Operador</p></div></section>
+      <section style="position:relative"><div><h2>PPP · página 2</h2><p>15 - 01/02/2005 a 31/12/2020 · Ruído · 92,3 dB(A) · Dosimetria · EPI S</p></div></section>`);
+    banco.arquivos.set("anexos/fichas/ppp-1580.pdf", { tipo: "application/pdf", corpo: await pg.pdf({ format: "A4" }) }); await pg.close();
+    const per = { inicio: L("01/02/2005", 2), fim: L("31/12/2020", 2), setor: L("Produção"), cargo: L("Operador"), funcao: L("Operador de máquina"), cbo: L("7842-05"), gfip: L("04"), atividades: L("Opera a prensa"), agente: L("Ruído", 2),
+      intensidade: L("92,3 dB(A)", 2), tecnica: L("Dosimetria", 2), norma: { valor: null, pagina: null, estado: "em branco" }, epc_eficaz: L("N", 2), epi_eficaz: L("S", 2), ca: L("12345", 2), responsavel: L("Engenheiro Teste", 2), conselho: L("CREA 0", 2), responsavel_periodo: L("01/02/2005 a 31/12/2020", 2) };
+    T.ppp_transcricoes.splice(0); T.ppp_transcricoes.push({ id: TR, anexo_id: A_DIG, cliente_id: B, caso_id: KB, dados: { cadastro: LEITURA.cadastro, periodos: [per, { ...per, inicio: L("01/01/2021", 2), fim: L("30/06/2022", 2) }] },
+      texto: TXT, paginas: 2, estado: "a conferir", conferencia: {}, analise: {}, criado_por: EU, criado_em: new Date().toISOString() });
+    T.ppp_empresas.push({ id: "e0000000-0000-0000-0000-000000001583", cnpj: "11222333", razao: "EMPRESA TESTE LTDA", endereco: "Rua Teste, 1", situacao: "ativa" });
+    await p.setViewportSize({ width: 1440, height: 640 }); await p.reload(); await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
+    await p.evaluate(([cid, kid]) => { abrirFicha(cid).then(() => { casoSel = kid; abaAtiva = 2; repintarFicha(); }); }, [B, KB]);
+    await p.locator(".ppa button", { hasText: "Conferir" }).click();
+    const pronta = n => p.waitForFunction(x => { const c = document.getElementById("ppa-cv"); return c && c.dataset.pag === String(x); }, n, { timeout: 20000 });
+    await pronta(1);
+    const med = () => p.evaluate(() => { const c = document.getElementById("ppa-cv"); return [c.width, c.height]; }), m0 = await med();
+    await p.locator(".ppa-barra button", { hasText: "Girar" }).click(); await p.waitForFunction(w => document.getElementById("ppa-cv").width !== w, m0[0]);
+    { const m = await med(); conf("20 · Girar põe a página deitada em pé", m[0] === m0[1] && m[1] === m0[0]); }
+    conf("21 · a norma em branco fica na página dos campos vizinhos, e não na primeira", !(await p.locator(".ppa-campos").innerText()).includes("Norma citada"));
+    await p.locator(".ppa-tela button", { hasText: "Confirmar os demais campos" }).click(); await p.waitForTimeout(400);
+    { const t = await p.locator(".ppa-rodape").innerText();
+      conf(`22 · com a página 1 conferida, a tela diz o que falta e em que página (${t.replace(/\s+/g, " ")})`, /Página 1 ✓/.test(t) && /Página 2 · faltam 7/.test(t) && /Falta confirmar: datas do período 1, página 2/.test(t)); }
+    await p.locator(".ppa-prox").click(); await pronta(2);
+    conf("23 · o aviso leva à página, destacada no rodapé, e à confirmação que falta", await p.locator(".ppa-rodape [aria-pressed=true]").innerText().then(t => /Página 2/.test(t)) && await p.evaluate(() => document.activeElement.dataset.ppaK) === "periodos.0.datas" && await med().then(m => m[0] > m[1]));
+    { const b = p.locator('[data-ppa-k="periodos.1.tecnica"]'); await b.scrollIntoViewIfNeeded();
+      const y = () => p.evaluate(() => [document.querySelector(".ppa-campos").scrollTop, document.querySelector(".modal-cx").scrollTop]), y0 = await y(); await p.evaluate(() => { document.getElementById("ppa-cv").marca = 1; });
+      await b.click(); await p.waitForTimeout(500); const y1 = await y();
+      conf(`24 · confirmar não volta a tela ao início nem recarrega o PDF (${y0} e ${y1})`, y0[0] > 100 && y1.join() === y0.join() && await p.evaluate(() => document.getElementById("ppa-cv").marca === 1));
+      await p.fill("[id='ppa-periodos.1.ca']", "54321"); await p.press("[id='ppa-periodos.1.ca']", "Tab"); await p.waitForTimeout(500);
+      conf("24a · ao corrigir e passar ao campo seguinte, o cursor permanece nele", await p.evaluate(() => document.activeElement.id) === "ppa-periodos.1.responsavel"); }
+    await p.setViewportSize({ width: 1440, height: 900 }); await p.screenshot({ path: path.join(OUT, "5-conferencia-girada.png") });
+    for (let n = 0; n < 6; n++) { await p.locator(".ppa-prox").click(); await p.keyboard.press("Enter"); await p.waitForTimeout(300); }
+    conf("25 · conferidos todos os itens, Concluir fica ativo com a norma em branco", await p.locator(".ppa-prox").count() === 0 && await p.locator(".ppa-tela button", { hasText: "Concluir conferência" }).isEnabled());
+    await p.locator(".ppa-tela button", { hasText: "Concluir conferência" }).click(); await p.waitForTimeout(1500);
+    await p.locator(".ppa button", { hasText: "Quadro" }).click(); await p.waitForSelector(".ppa-quadro"); await p.screenshot({ path: path.join(OUT, "6-quadro-curto.png") });
+    { const t = await q(); conf("26 · o mesmo erro em frações seguidas aparece uma vez por período", (t.match(/Falta o NEN pela NHO-01/g) || []).length === 2 && /de 01\/02\/2005 a 31\/12\/2020/.test(t)); }
+    await p.locator(".ppa-fundo > summary").click(); await p.locator(".ppa-prova input").first().check(); await p.waitForTimeout(500);
+    conf("27 · a escolha dentro do Aprofundar não o fecha", await p.evaluate(() => document.querySelector(".ppa-fundo").open));
+    await p.locator(".ppa-quadro button", { hasText: "Pedir retificação" }).click(); await p.waitForSelector(".gd-ppp"); await pronta(2); await p.waitForTimeout(700);
+    const x = () => T.clientes.find(c => c.id === B).campos.ppp;
+    { const o = x(); conf("28 · o pedido vem preenchido com a empresa, o vínculo, a função, a data do PPP e o erro", o.razao === "Empresa Teste Ltda" && o.cnpj === "11222333000181" && o.admissao === "01/02/2005" && o.saida === "30/06/2022" && o.funcao === "Operador de máquina" && o.ppp_data === "10/10/2026" && o.endereco === "Rua Teste, 1"
+        && /Técnica “Dosimetria”, sem a norma de medição, de 01\/02\/2005 a 31\/12\/2020; .*de 01\/01\/2021 a 30\/06\/2022/.test(o.vicios.tecnica.esta) && !!o.vicios.tecnica.deve && !/RU-|PR-|EP-/.test(JSON.stringify(o.vicios))); }
+    { const g = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(); return [r(".gd-ppp .ppa-pdf"), r("#gd-campos"), r("#gd-if")].map(b => [b.left, b.right, b.top]); });
+      conf("29 · o PPP, os campos e a carta ficam lado a lado, com os erros primeiro", g[0][1] <= g[1][0] && g[1][1] <= g[2][0] && await p.evaluate(() => document.querySelector("[data-gd='ppp_e_tecnica']").compareDocumentPosition(document.querySelector("[data-gd='ppp_razao']")) === 4)); }
+    await p.screenshot({ path: path.join(OUT, "7-retificacao-ao-lado.png") });
+    await p.fill("[data-gd='ppp_e_tecnica']", "Texto da pessoa"); await p.locator("[data-gd='ppp_e_tecnica']").dispatchEvent("change"); await p.waitForTimeout(700);
+    conf("30 · a carta muda ao lado, e a página do PPP permanece", /Texto da pessoa/.test(await p.evaluate(() => document.getElementById("gd-if").contentDocument.body.innerText)) && await p.evaluate(() => document.getElementById("ppa-cv").dataset.pag === "2"));
+    await p.locator(".gd-ppp button", { hasText: "Voltar ao PPP" }).click(); await p.waitForSelector(".ppa-quadro");
+    await p.locator(".ppa-quadro button", { hasText: "Pedir retificação" }).click(); await p.waitForSelector(".gd-ppp"); await p.waitForTimeout(500);
+    conf("31 · Voltar ao PPP retorna ao quadro, e reabrir o pedido não apaga o que a pessoa escreveu", x().vicios.tecnica.esta === "Texto da pessoa");
+    await p.locator("[data-gd='ppp_v_tecnica']").uncheck(); await p.waitForTimeout(500);
+    await p.locator(".gd-ppp button", { hasText: "Voltar ao PPP" }).click(); await p.locator(".ppa-quadro button", { hasText: "Pedir retificação" }).click(); await p.waitForSelector(".gd-ppp"); await p.waitForTimeout(500);
+    conf("32 · o ponto desmarcado pela pessoa não volta sozinho", !x().vicios.tecnica);
+    { const n = dialogos.length; await p.evaluate(([c, a]) => { Object.assign(D.cliPorId.get(c).campos.ppp, { razao: "Outra Empresa", cnpj: "99888777000166", anexo_id: a }); }, [B, "outro"]);
+      await p.locator(".gd-ppp button", { hasText: "Voltar ao PPP" }).click(); await p.locator(".ppa-quadro button", { hasText: "Pedir retificação" }).click(); await p.waitForTimeout(900);
+      conf("33 · dados de outra empresa só são trocados com confirmação", /Trocar os dados da retificação guardada \(Outra Empresa\)/.test(dialogos[n] || "") && x().razao === "Empresa Teste Ltda"); }
+  }
   // celular: o cartão está no Escritório do caso, sem rolagem lateral da página
   await p.setViewportSize({ width: 390, height: 844 }); await p.reload(); await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
   await p.evaluate(([c, k]) => abrirFicha(c, k), [B, KB]); await p.waitForTimeout(800);
