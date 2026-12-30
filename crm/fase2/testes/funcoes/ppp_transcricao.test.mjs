@@ -12,7 +12,7 @@ export const FICTICIO = {
   periodos: [periodo({ inicio: C("01/02/2004"), fim: C("31/12/2010"), setor: C("Produção"), cargo: C("Operador"), gfip: C(null, "cortado"),
     agente: C("Ruído"), intensidade: C("85,40 dB(A)"), tecnica: C("NHO-01"), epi_eficaz: C("S"), ca: C("12345"),
     responsavel: C("Responsável Teste"), conselho: C("CREA 0000000"), responsavel_periodo: C("01/02/2004 a 31/12/2010") })],
-  observacao: "margem direita da página 1 cortada",
+  observacao: "margem direita da página 1 cortada", falta_pagina: "",
 };
 
 test("a leitura não chama a API de IA, e as regras citam todos os campos", () => {
@@ -25,15 +25,25 @@ test("validar aceita a transcrição completa e não guarda valor do que não fo
   const d = m.validar({ ...FICTICIO, periodos: [{ ...FICTICIO.periodos[0], gfip: { valor: "04", pagina: 1, estado: "cortado" } }] });
   assert.equal(d.periodos[0].intensidade.valor, "85,40 dB(A)");
   assert.equal(d.periodos[0].gfip.valor, null);
-  assert.deepEqual(m.validar({ cadastro: FICTICIO.cadastro, periodos: [] }).periodos, []);
+  assert.deepEqual(m.validar({ cadastro: FICTICIO.cadastro, periodos: [], falta_pagina: "" }).periodos, []);
+});
+
+test("a leitura diz sempre se falta página, e o texto do PPP leva o aviso até alguém confirmar que está completo", () => {
+  assert.throws(() => m.validar({ ...FICTICIO, falta_pagina: undefined }), /falta_pagina/);
+  const d = m.validar({ ...FICTICIO, falta_pagina: " página 2\n de 3 " });
+  assert.equal(d.falta_pagina, "página 2 de 3");
+  assert.match(m.montar(d), /Falta página: página 2 de 3$/m);
+  assert.doesNotMatch(m.montar(d, { completo: { ok: true } }), /Falta página/);
+  assert.doesNotMatch(m.montar(FICTICIO), /Falta página/);
 });
 
 test("validar recusa campo ausente, estado desconhecido e lido sem valor", () => {
   const p = FICTICIO.periodos[0], { cbo: _, ...semCbo } = p;
-  assert.throws(() => m.validar({ cadastro: FICTICIO.cadastro, periodos: [semCbo] }), /periodos\.0\.cbo/);
-  assert.throws(() => m.validar({ cadastro: FICTICIO.cadastro, periodos: [{ ...p, ca: { valor: "1", pagina: 1, estado: "ok" } }] }), /periodos\.0\.ca/);
-  assert.throws(() => m.validar({ cadastro: { ...FICTICIO.cadastro, cnpj: { valor: " ", pagina: 1, estado: "lido" } }, periodos: [] }), /sem valor/);
-  assert.throws(() => m.validar({ cadastro: FICTICIO.cadastro }), /periodos/);
+  assert.throws(() => m.validar({ falta_pagina: "", cadastro: FICTICIO.cadastro, periodos: [semCbo] }), /periodos\.0\.cbo/);
+  assert.throws(() => m.validar({ falta_pagina: "", cadastro: FICTICIO.cadastro, periodos: [{ ...p, ca: { valor: "1", pagina: 1, estado: "ok" } }] }), /periodos\.0\.ca/);
+  assert.throws(() => m.validar({ falta_pagina: "", cadastro: { ...FICTICIO.cadastro, cnpj: { valor: " ", pagina: 1, estado: "lido" } }, periodos: [] }), /sem valor/);
+  assert.throws(() => m.validar({ falta_pagina: "", cadastro: FICTICIO.cadastro }), /periodos/);
+  assert.throws(() => m.validar({ cadastro: FICTICIO.cadastro, periodos: FICTICIO.periodos }), /falta_pagina/);
 });
 
 // o texto montado passa pelo lerPppTexto do CRM sem perder a casa decimal

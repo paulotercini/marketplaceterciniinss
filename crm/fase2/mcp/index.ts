@@ -1068,7 +1068,8 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     title: "Gravar a leitura do PPP",
     description: "Grava a transcrição de um PPP da fila de ppps_a_ler, que fica a conferir pela equipe no CRM. Não substitui leitura existente, salvo se alguém pediu outra no CRM. Se o documento não for PPP ou não abrir, envie apenas nao_lido com o motivo, em uma frase curta.",
     inputSchema: z.object({ anexo_id: ID, cadastro: z.record(z.string(), CAMPO_PPP).optional(), periodos: z.array(z.record(z.string(), CAMPO_PPP)).max(200).optional(),
-      observacao: z.string().max(1000).default(""), nao_lido: z.string().max(200).optional() }),
+      observacao: z.string().max(1000).default(""),
+      falta_pagina: z.string().max(300).optional().describe("Obrigatório na transcrição: a página que falta no PPP, ou texto vazio se está inteiro"), nao_lido: z.string().max(200).optional() }),
     annotations: escrita,
   }, async (o) => {
     const r = await db.funcao("ppp_transcricao", { acao: "gravar", ...o });

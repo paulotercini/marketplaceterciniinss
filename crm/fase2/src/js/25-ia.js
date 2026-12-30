@@ -194,7 +194,7 @@ async function anexarArquivo(casoId, cliId, arq, nome=arq.name){
     const [an]=await api(`/rest/v1/anexos`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({caso_id:casoId, cliente_id:cliId, autor_id:eu.id,
         nome, caminho, tipo:arq.type||null, tamanho:arq.size})});
-    await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
+    if(casoId) await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},   // sem caso (primeiro atendimento), o arquivo fica na ficha, sem andamento
       body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:`📎 Anexou: ${nome}`})});
     if(an) (D.anexos=D.anexos||[]).unshift(an);
     aviso("📎 Arquivo anexado");
@@ -1189,7 +1189,7 @@ function caixaArquivos(k){
     <div class="rotulo-caso arq-cab">📎 Arquivos (${as.length})
       <span class="bgrupo" role="group" aria-label="Arquivos do caso"><button type="button" onclick="${celular()?"abrirDrive":"abrirExplorer"}('${k.cliente_id}')" title="${celular()?"abrir a pasta do cliente no Google Drive":"abrir a pasta do cliente no Windows Explorer (requer o atalho instalado)"}">Pasta</button>
       <input type="file" id="arq-inp-cx" accept="image/*,application/pdf" style="display:none" onchange="anexar('${k.id}','${k.cliente_id}','arq-inp-cx')">
-      <button type="button" onclick="document.getElementById('arq-inp-cx').click()" title="adicionar documento a este caso">Adicionar</button>${pppBotaoReunir(k) /* F1584 */}</span></div>
+      <button type="button" onclick="document.getElementById('arq-inp-cx').click()" title="adicionar documento a este caso">Adicionar</button>${ppaMao(k)!==false && ppaDocs(k).length ? "" : pppBotaoReunir(k) /* F1584 · havendo PPP, o botão fica no cartão Tempo especial */}</span></div>
     ${as.length ? "" : `<p class="meio-sub" style="margin:4px 0 0">Nenhum arquivo neste caso.</p>`}
     ${as.map(a=>{ const co=D.colPorId.get(a.autor_id);
       return `<div class="arq-it">

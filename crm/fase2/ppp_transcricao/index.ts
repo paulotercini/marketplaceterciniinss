@@ -5,7 +5,7 @@
 // estado de cada campo. A transcrição nasce "a conferir"; a conferência é do colaborador, no CRM, e "concluir" a encerra.
 // Somente colaborador ativo. As ferramentas ppps_a_ler e gravar_ppp do conector mcp-crm chegam aqui.
 //
-// Pedido: POST { acao: "fila", limite } → { na_fila, regras, ppps } · { acao: "gravar", anexo_id, cadastro, periodos, observacao } → { id }
+// Pedido: POST { acao: "fila", limite } → { na_fila, regras, ppps } · { acao: "gravar", anexo_id, cadastro, periodos, observacao, falta_pagina } → { id }
 //   { acao: "gravar", anexo_id, nao_lido: "motivo" } → { ok } · { acao: "concluir", id } → { ok }
 //   { acao: "agora", anexo_id } → { iniciada } · Resposta de erro: { erro }
 
@@ -35,14 +35,15 @@ Transcreva, não interprete. Regras:
 - O PDF pode reunir fotos do mesmo PPP, com página fora de ordem, repetida ou partida em duas fotos. O período que aparece em mais de uma foto é transcrito uma única vez.
 - Datas no formato dd/mm/aaaa, como estão. Sem período de exposição preenchido, devolva a lista vazia.
 - cadastro tem os campos ${CADASTRO.join(", ")}. Cada período tem os campos ${PERIODO.join(", ")}. Todo campo é { valor, pagina, estado }, e nenhum pode faltar.
+- falta_pagina: confira se o PPP está inteiro. Compare a numeração impressa ("página 1 de 3") com as páginas do arquivo e veja se há as seções 1 a 12 (dados administrativos), 13 (lotação), 14 (profissiografia), 15 (exposição), 16 (responsável pelos registros) e, no fim, a data de emissão e o representante legal, conforme o modelo do formulário. Veja também se uma tabela termina no fim de uma página sem continuar na seguinte. Se falta página, escreva em uma frase curta o que falta e por quê, sem nome de pessoa, como "página 2 de 3" ou "a página das seções 15 e 16; o arquivo termina na seção 14". Seção presente e em branco, ou campo cortado, não é página faltante. PPP inteiro: texto vazio. O campo é obrigatório.
 - observacao: uma ou duas frases sobre o que impediu a leitura, como página cortada ou digitalização ruim; vazia se nada impediu.`;
 
 type Campo = { valor: string | null; pagina: number | null; estado: string };
-type Dados = { cadastro: Record<string, Campo>; periodos: Record<string, Campo>[]; observacao?: string };
+type Dados = { cadastro: Record<string, Campo>; periodos: Record<string, Campo>[]; observacao?: string; falta_pagina?: string };
 type Conf = Record<string, { ok?: boolean; ia?: string | null; valor?: string | null; por?: string; em?: string }>;
 
 // a transcrição que chega de fora: todos os campos, com o estado válido; o que não foi lido não leva valor
-export function validar(o: { cadastro?: unknown; periodos?: unknown; observacao?: unknown }): Dados {
+export function validar(o: { cadastro?: unknown; periodos?: unknown; observacao?: unknown; falta_pagina?: unknown }): Dados {
   const grupo = (g: unknown, ks: string[], onde: string) => Object.fromEntries(ks.map((k) => {
     const c = (g as Record<string, Campo> | null)?.[k];
     if (!c || typeof c !== "object" || !ESTADOS.includes(c.estado)) throw new Error(`${onde}.${k}: falta o campo ou o estado (${ESTADOS.join(", ")})`);
@@ -51,7 +52,9 @@ export function validar(o: { cadastro?: unknown; periodos?: unknown; observacao?
     return [k, { valor: c.estado === "lido" ? v.slice(0, 4000) : null, pagina: Number.isInteger(c.pagina) ? c.pagina : null, estado: c.estado }];
   }));
   if (!Array.isArray(o.periodos)) throw new Error("periodos: falta a lista");
-  return { cadastro: grupo(o.cadastro, CADASTRO, "cadastro"), periodos: o.periodos.map((p, i) => grupo(p, PERIODO, `periodos.${i}`)), observacao: String(o.observacao || "").slice(0, 1000) };
+  if (typeof o.falta_pagina !== "string") throw new Error("falta_pagina: diga o que falta, ou texto vazio se o PPP está inteiro");
+  return { cadastro: grupo(o.cadastro, CADASTRO, "cadastro"), periodos: o.periodos.map((p, i) => grupo(p, PERIODO, `periodos.${i}`)), observacao: String(o.observacao || "").slice(0, 1000),
+    falta_pagina: o.falta_pagina.replace(/\s+/g, " ").trim().slice(0, 300) };
 }
 
 // o valor que vale: o corrigido na conferência, ou o da IA
@@ -63,7 +66,7 @@ export function montar(d: Dados, conf: Conf = {}, conferido = false) {
   const c = (k: string) => val(d.cadastro[k], `cadastro.${k}`, conf);
   const ls = [`Perfil Profissiográfico Previdenciário - PPP (transcrito pela IA, ${conferido ? "conferido" : "a conferir"})`,
     "1 - CNPJ do Domicílio Tributário", `${c("cnpj") || "--------"} ${c("empresa") || "Empresa não lida"} 0000-0/00`,
-    `Admissão: ${c("admissao") || "?"} · Emissão: ${c("emissao") || "?"} · Representante legal: ${c("representante_legal") || "?"}`,
+    `Admissão: ${c("admissao") || "?"} · Emissão: ${c("emissao") || "?"} · Representante legal: ${c("representante_legal") || "?"}${d.falta_pagina && !conf.completo?.ok ? ` · Falta página: ${d.falta_pagina}` : ""}`,
     "15 - EXPOSIÇÃO A FATORES DE RISCOS:"];
   const resp: string[] = [];
   d.periodos.forEach((p, i) => {

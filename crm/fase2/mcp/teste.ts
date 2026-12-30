@@ -339,8 +339,8 @@ const fp = await call("ppps_a_ler", { limite: 5 });
 conf("ppps_a_ler traz a fila, o endereço do PDF e as regras", fp.includes("na_fila") && fp.includes("exemplo.test/ppp.pdf") && fp.includes("Transcreva")
   && (globalThis as any).pppPedido.limite === 5 && (globalThis as any).pppPedido.token === "Bearer tok-bom");
 const cp = { valor: "85,40 dB(A)", pagina: 1, estado: "lido" };
-conf("gravar_ppp grava a leitura a conferir", (await call("gravar_ppp", { anexo_id: "e0000000-0000-0000-0000-000000000002", cadastro: {}, periodos: [{ intensidade: cp }] })).includes("a conferir")
-  && (globalThis as any).pppPedido.periodos[0].intensidade.valor === "85,40 dB(A)");
+conf("gravar_ppp grava a leitura a conferir", (await call("gravar_ppp", { anexo_id: "e0000000-0000-0000-0000-000000000002", cadastro: {}, periodos: [{ intensidade: cp }], falta_pagina: "página 2 de 3" })).includes("a conferir")
+  && (globalThis as any).pppPedido.periodos[0].intensidade.valor === "85,40 dB(A)" && (globalThis as any).pppPedido.falta_pagina === "página 2 de 3");
 conf("gravar_ppp devolve a recusa da função", (await call("gravar_ppp", { anexo_id: "e0000000-0000-0000-0000-000000000003", cadastro: {}, periodos: [] })).includes("Nada foi gravado: este documento"));
 const pi = await call("processo_inteiro", { caso_id: CASO });
 conf("processo_inteiro traz o índice com as folhas e o texto", pi.includes("ÍNDICE") && pi.includes("fl. 1") && pi.includes("DAR PROVIMENTO"));

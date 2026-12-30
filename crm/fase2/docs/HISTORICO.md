@@ -3105,8 +3105,12 @@ Pedido do titular: a leitura do PPP não usa a API e ocorre sem clique. Revoga a
 - Conector mcp-crm 0.14.0: ferramentas `ppps_a_ler` e `gravar_ppp`.
 - Cartão Tempo especial por instância: "na fila da leitura automática", o motivo quando não foi lido e os botões Ler agora e Ler de novo.
 - Ler agora (pedido do titular, para o cliente em atendimento): põe o documento no início da fila (`anexos.ppp_pedido_em`) e inicia a tarefa agendada na hora, pela chave dela (segredos PPP_ROTINA_URL e PPP_ROTINA_TOKEN; até 30 acionamentos por hora). Sem a chave, o PPP fica em primeiro na fila.
+- Página faltante (pedido do titular): a leitura diz qual página falta (`falta_pagina`, obrigatória, vazia quando completo); a linha do PPP traz "Falta página", e o botão Está completo dispensa o aviso.
+- Cartão enxuto (pedido do titular: "mostre menos informações e que ao clicar possamos ir acessando"): um cartão só, Tempo especial, com uma linha por PPP (empresa e situação) e uma linha da retificação; botões, avisos e quadro abrem no clique. Reunir PPP aparece em um lugar só.
+- Primeiro atendimento: escolhido benefício ou período de tempo especial, o cartão aparece no passo dos benefícios, com Incluir PPP; o documento vai ao caso em formação e a leitura começa na hora.
+- Correção no celular: o atendimento aberto ficava oculto atrás dos dados do Principal.
 - Voltar atrás: pausar a rotina; as leituras gravadas permanecem.
-- Testes: colab_f1586.sql, ppp_transcricao.test.mjs, mcp/teste.ts, f1580.js (itens 2 a 4, 18) e f1584.js (10).
+- Testes: colab_f1586.sql, ppp_transcricao.test.mjs, mcp/teste.ts, f1580.js (itens 2 a 4, 18) e f1584.js (10) e f1586.js (primeiro atendimento).
 
 ## F1584 · Reunir PPP: fotos do WhatsApp e PDFs avulsos em um só arquivo (30.12.2026) · v17.68
 

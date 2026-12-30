@@ -75,6 +75,7 @@ const ok = [], conf = (nome, v) => { ok.push(!!v); console.log((v ? "PASSOU  " :
   conf("8 · um único PDF com as quatro páginas na ordem, e a foto girada deitada", pg.length === 4 && pg[0][0] < pg[0][1] && pg[1][0] > pg[1][1]);
   conf("9 · o arquivo entra no caso com nome de PPP, sem chamar a IA", T.anexos.length === 1 && T.anexos[0].nome === "PPP Empresa Teste.pdf" && T.anexos[0].caso_id === KB && ia === 0);
   await p.evaluate(k => { casoSel = k; abaAtiva = 2; repintarFicha(); }, KB); await p.waitForTimeout(900);
+  await p.locator(".ppa-lin > summary").first().click(); await p.waitForTimeout(200);
   conf("10 · o cartão Tempo especial mostra o PPP reunido na fila da leitura automática e o Reunir PPP", /na fila da leitura automática/.test(await p.locator(".ppa").innerText()) && await p.locator(".ppa .db-cab button", { hasText: "Reunir PPP" }).count() === 1);
   await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(k => pppReunir(k), KB); await p.waitForSelector(".ppa-r-it"); await p.waitForTimeout(900);
   await it(M(1)).locator(".ppa-r-foto").click(); await p.waitForTimeout(300);

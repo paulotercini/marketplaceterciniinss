@@ -43,7 +43,7 @@ const LEITURA = {
   periodos: [{ inicio: L("01/02/2005"), fim: L("31/12/2020"), setor: L("Produção"), cargo: L("Operador"), funcao: L("Operador de máquina"), cbo: L("7842-05"),
     gfip: { valor: null, pagina: 1, estado: "cortado" }, atividades: L("Opera a prensa"), agente: L("Ruído"), intensidade: L("85,40 dB(A)"), tecnica: L("NHO-01"),
     norma: L("NR-15"), epc_eficaz: L("N"), epi_eficaz: L("S"), ca: L("12345"), responsavel: L("Engenheiro Teste"), conselho: L("CREA 0000000000"), responsavel_periodo: L("01/02/2005 a 31/12/2020") }],
-  observacao: "Margem direita cortada na digitalização." };
+  observacao: "Margem direita cortada na digitalização.", falta_pagina: "página 2 de 3" };
 // o texto que a função monta (montar), no formato do lerPppTexto
 const TXT = ["Perfil Profissiográfico Previdenciário - PPP (transcrito pela IA, a conferir)", "1 - CNPJ do Domicílio Tributário", "11.222.333/0001-81 Empresa Teste Ltda 0000-0/00",
   "15 - EXPOSIÇÃO A FATORES DE RISCOS:", "F 00.00.000 - Ruído 85,40 decibel dB(A) NHO-01 NR-15 EPC N CA 12345 S", "01/02/2005 a 31/12/2020", "16 - RESPONSÁVEL PELOS REGISTROS AMBIENTAIS:", "Engenheiro Teste"].join("\n");
@@ -95,14 +95,24 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForSelector("#app.logado", { timeout: 15000 });
   await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
   await p.evaluate(([cid, kid]) => { abrirFicha(cid).then(() => { casoSel = kid; abaAtiva = 2; repintarFicha(); }); }, [B, KB]);
-  await p.waitForSelector(".ppa li"); await p.waitForTimeout(800);
+  await p.waitForSelector(".ppa-lin"); await p.waitForTimeout(800);
   const card = () => p.locator(".ppa").innerText();
+  // o cartão começa recolhido; as linhas abertas continuam abertas quando a tela se refaz
+  const abre = async () => { await p.waitForSelector(".ppa-lin"); await p.evaluate(() => document.querySelectorAll(".ppa-lin").forEach(d => { d.open = true; })); await p.waitForTimeout(200); };
+  { const t = await card();
+    conf(`0 · o cartão traz uma linha por PPP e uma da retificação, sem detalhe nem botão à vista (${t.replace(/\s+/g, " ")})`, await p.locator(".ppa-lin").count() === 3 && /PPP Empresa Teste\.pdf\s+Na fila/.test(t) && /Meu INSS · PPP\s+Em branco/.test(t) && /Retificação do PPP\s+Falta pedir/.test(t)
+      && !/peça a retificação|Digitalizado/.test(t) && await p.locator(".ppa-lin button:visible").count() === 0);
+    const h = await p.evaluate(() => document.querySelector(".ppa").getBoundingClientRect().height); conf(`0a · recolhido, o cartão ocupa pouco da página (${Math.round(h)} px)`, h < 190);
+    await p.locator(".ppa").scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(OUT, "0-recolhido.png") });
+    await p.locator(".ppa-lin > summary").first().click(); await p.waitForTimeout(200);
+    conf("0b · o clique na linha abre o detalhe só dela", await p.locator(".ppa-lin[open]").count() === 1); }
+  await abre();
   { const t = await card();
     conf("1 · o PPP eletrônico em branco aparece como vício no cartão, sem chamar a IA", /PPP em branco/.test(t) && /peça a retificação/.test(t) && chamadas.length === 0);
-    conf("2 · o PPP digitalizado sem texto está na fila da leitura automática, com o Ler agora, e nada é chamado sozinho", /Digitalizado, sem texto · 1 página · na fila da leitura automática/.test(t) && await p.locator(".ppa li button", { hasText: "Ler agora" }).count() === 1 && chamadas.length === 0); }
+    conf("2 · o PPP digitalizado sem texto está na fila da leitura automática, com o Ler agora, e nada é chamado sozinho", /Digitalizado, sem texto · 1 página · na fila da leitura automática/.test(t) && await p.locator(".ppa-lin button", { hasText: "Ler agora" }).count() === 1 && chamadas.length === 0); }
   { const o = await p.evaluate(() => [...document.querySelectorAll(".caso-esq .caso-arq, .caso-esq .ppa, .caso-esq .pcf-ppp")].map(e => ({ c: e.className, y: e.getBoundingClientRect() })).map(x => [x.c, x.y.top, x.y.bottom]));
-    conf("2a · na coluna do caso: Arquivos, Tempo especial e Retificação do PPP, nesta ordem e com espaço entre eles", o.length === 3 && /caso-arq/.test(o[0][0]) && /\bppa\b/.test(o[1][0]) && /pcf-ppp/.test(o[2][0]) && o[1][1] - o[0][2] >= 8 && o[2][1] - o[1][2] >= 8);
-    conf("2b · o PPP em branco leva à carta de retificação, e o cartão Arquivos não tem mais o Ler PPP", await p.locator(".ppa li.ruim button", { hasText: "Pedir" }).count() === 1 && await p.locator(".caso-arq button", { hasText: "Ler PPP" }).count() === 0);
+    conf("2a · na coluna do caso: Arquivos e, abaixo, um só cartão Tempo especial, com a retificação dentro dele", o.length === 3 && /caso-arq/.test(o[0][0]) && /\bppa\b/.test(o[1][0]) && /pcf-ppp/.test(o[2][0]) && o[1][1] - o[0][2] >= 8 && o[2][2] <= o[1][2]);
+    conf("2b · o PPP em branco leva à carta de retificação, e o cartão Arquivos não tem mais o Ler PPP", await p.locator(".ppa-lin:not(.pcf-ppp) button", { hasText: "Pedir" }).count() === 1 && await p.locator(".caso-arq button", { hasText: "Ler PPP" }).count() === 0);
     conf("2c · PPP_empresa.pdf é reconhecido e APPPLICA.pdf não", await p.evaluate(() => PPA_NOME.test("PPP_empresa.pdf") && PPA_NOME.test("doc_ppp.pdf") && !PPA_NOME.test("applppplo.pdf"))); }
   await p.locator(".ppa").scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(OUT, "1-cartao.png") });
   // o documento que a rotina não leu mostra o motivo, e o Ler o põe de volta na fila
@@ -111,23 +121,27 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     conf("3 · fora da fila, o cartão traz o motivo e o Ler agora", /Não lido: arquivo que não abre/.test(await card()));
     await p.screenshot({ path: path.join(OUT, "1a-nao-lido.png") });
     T.ppp_fila.push({ id: A_DIG, cliente_id: B });   // a view, depois do pedido
-    await p.locator(".ppa li button", { hasText: "Ler" }).click(); await p.waitForFunction(() => /na fila/.test(document.querySelector(".ppa").innerText));
+    await p.locator(".ppa-lin button", { hasText: "Ler" }).click(); await p.waitForFunction(() => /na fila/.test(document.querySelector(".ppa").innerText));
     await p.waitForFunction(() => /em primeiro lugar na fila/.test(document.body.innerText));
     conf("4 · sem a tarefa disponível, o Ler agora deixa o PPP em primeiro lugar na fila e avisa", !!a.ppp_pedido_em && a.ppp_nao_lido === null && chamadas.length === 1 && chamadas[0].acao === "agora" && chamadas[0].anexo_id === A_DIG);
     // com a tarefa: o cartão mostra a hora do início e, ao sair da fila, a leitura aparece com o aviso
     iniciada = true; await p.evaluate(() => { const st = window.setTimeout; window.setTimeout = (f, t, ...r) => st(f, t === 30000 ? 1500 : t, ...r); });
-    await p.locator(".ppa li button", { hasText: "Ler agora" }).click(); await p.waitForSelector(".ppa li [role=status]");
-    conf("4a · com a tarefa, o cartão mostra a leitura iniciada e o botão sai", /Leitura iniciada às \d\d:\d\d/.test(await card()) && await p.locator(".ppa li button", { hasText: "Ler agora" }).count() === 0);
+    await p.locator(".ppa-lin button", { hasText: "Ler agora" }).click(); await p.waitForSelector(".ppa-lin [role=status]");
+    conf("4a · com a tarefa, o cartão mostra a leitura iniciada e o botão sai", /Leitura iniciada às \d\d:\d\d/.test(await card()) && await p.locator(".ppa-lin button", { hasText: "Ler agora" }).count() === 0);
     await p.screenshot({ path: path.join(OUT, "1c-lendo.png") }); chamadas.splice(0); }
   // a rotina do Claude grava a leitura (gravar_ppp)
   T.ppp_fila.splice(0); T.ppp_transcricoes.push({ id: "f0000000-0000-0000-0000-000000001580", anexo_id: A_DIG, cliente_id: B, caso_id: KB, dados: LEITURA,
     texto: TXT, paginas: 1, estado: "a conferir", conferencia: {}, criado_por: EU, criado_em: new Date().toISOString() });
   await p.waitForSelector(".ppa button:has-text('Conferir')");
-  conf("4b · terminada a leitura, o cartão se atualiza sozinho e avisa", /lido: confira os campos/.test(await p.evaluate(() => document.body.innerText)));
+  conf("4b · terminada a leitura, o cartão se atualiza sozinho e avisa", /lido, com página faltante: página 2 de 3/.test(await p.evaluate(() => document.body.innerText)));
   await p.waitForSelector(".ppa button:has-text('Conferir')");
   conf("5 · a leitura fica a conferir", /Lido pela IA em .*, a conferir/.test(await card()) && !(await card()).includes("Quadro"));
+  conf("5a · a página faltante aparece na linha e, no detalhe, com o que fazer", /Empresa Teste Ltda\s+Falta página/.test(await card()) && /Falta página do PPP: página 2 de 3\. Obtenha a página e reúna o PPP de novo\./.test(await card()));
+  { const f = await p.evaluate(() => [["Página 1 de 3 x Página 3 de 3", 2], ["Pág. 1/4", 1], ["Página 1 de 2 Página 2 de 2", 2], ["Página 1 de 3", 3], ["Página 1 de 3 Página 1 de 5", 1], ["pág. 1/12/2020", 1], ["", 1]].map(([texto, paginas]) => ppaFaltaPagina({ texto, paginas })));
+    conf(`5b · no PPP com texto, vale a numeração impressa (${JSON.stringify(f)})`, JSON.stringify(f) === JSON.stringify(["página 2 de 3", "páginas 2, 3 e 4 de 4", "", "", "", "", ""])); }
   await p.locator(".ppa button", { hasText: "Conferir" }).click();
   await p.waitForSelector(".ppa-tela"); await p.waitForFunction(() => (document.getElementById("ppa-cv") || {}).dataset?.pronta === "1", null, { timeout: 20000 }).catch(() => {});
+  conf("8a · a conferência repete o aviso da página faltante", /Falta página do PPP/.test(await p.locator(".ppa-tela").innerText()));
   conf("6 · a página do PDF aparece ao lado dos campos", await p.evaluate(() => (document.getElementById("ppa-cv") || {}).dataset?.pronta === "1"));
   { const g = p.locator(".ppa-cp", { has: p.locator("[id='ppa-periodos.0.gfip']") });
     conf("7 · o GFIP cortado vem em destaque, vazio, sem dedução", (await g.getAttribute("class")).includes("ppa-ruim") && /cortado/.test(await g.innerText()) && await p.inputValue("[id='ppa-periodos.0.gfip']") === "");
@@ -161,6 +175,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   { const t = await q();
     conf("13a · à vista, o quadro traz a diferença entre as instâncias e a providência, sem código de linha nem fundamento", /O que fazer/.test(t) && /Condicional: INSS\./.test(t) && /Pedir que o PPP escreva/.test(t) && !/RU-1[24]|Fundamento|versão/.test(t));
     await p.screenshot({ path: path.join(OUT, "3a-quadro-curto.png") });
+    conf("13c · o quadro avisa que considera apenas as páginas existentes", /O quadro considera apenas as páginas existentes/.test(await p.locator(".ppa-quadro").innerText()));
     await p.locator(".ppa-fundo > summary").click(); await p.waitForTimeout(300);
     conf("13b · Aprofundar traz o fundamento, e o ruído com EPI, aceito em todas as instâncias, não aparece", /Fundamento de cada linha/.test(await q()) && !/RU-12/.test(await q())); }
   { const t = await q();
@@ -186,6 +201,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("18 · a tela nunca pede leitura à função: depois da leitura, as chamadas apenas concluem a conferência", chamadas.every(c => c.acao === "concluir"));
   { const n = dialogos.length; await p.locator(".ppa button", { hasText: "Ler de novo" }).click(); await p.waitForTimeout(1200);
     conf("18a · Ler de novo avisa que a conferência será substituída e a mantém até a nova chegar", /será substituída/.test(dialogos[n] || "") && T.ppp_transcricoes[0].estado === "conferido"); }
+  conf("17a · a análise gravada registra a página faltante", /Falta página/i.test((T.analises_ia[0] || {}).texto || ""));
+  await p.locator(".ppa button", { hasText: "Está completo" }).click(); await p.waitForTimeout(800);
+  conf("18c · Está completo retira o aviso, mantém a conferência e registra quem conferiu", !/Falta página/.test(await card()) && T.ppp_transcricoes[0].estado === "conferido" && T.ppp_transcricoes[0].conferencia.completo.por === EU);
   // regras da etapa 4 sobre um período longo: os cinco marcos, o limite sem arredondar e a escolha entre duas linhas
   { const r = await p.evaluate(() => { const L = v => ({ valor: v, pagina: 1, estado: "lido" }), tr = (ag, med, tec, ini, fim) => ({ dados: { cadastro: {}, periodos: [{ inicio: L(ini), fim: L(fim), agente: L(ag), intensidade: L(med), tecnica: L(tec), responsavel: L("Engenheiro Teste") }] } });
       const f = x => ppaCruzar(x).fr;
@@ -202,12 +220,12 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     conf(`16g · os cartões seguem a espécie: aposentadoria e revisão sim, incapacidade, BPC e pensão não (${JSON.stringify(r)})`, r.sim.every(Boolean) && !r.nao.some(Boolean) && !r.rural && !r.pre);
     conf("16h · no BPC, o PPP solto do cliente não abre os cartões, e o PPP do próprio caso abre", r.apos.join() === "true,true" && r.bpc.join() === "false,false" && r.bpcProprio.join() === "true,true"); }
   // o botão Especial, ao lado do Encerrar, liga e desliga os dois cartões à mão; o caso passa a BPC para a prova
-  { const bt = p.locator(".esq-encerrar .bt-especial"), n = () => p.locator(".pcf.ppa, .pcf-ppp").count(), pr = () => bt.getAttribute("aria-pressed");
+  { const bt = p.locator(".esq-encerrar .bt-especial"), n = () => p.locator(".pcf.ppa").count(), pr = () => bt.getAttribute("aria-pressed");
     const antes = await p.evaluate(k => { const c = D.casoPorId.get(k), a = D.anexos.find(x => x.cliente_id === c.cliente_id && ppaEhPpp(x)), g = [c.especie, a.caso_id]; c.especie = "B87"; a.caso_id = null; repintarFicha(); return g; }, KB);
     await p.waitForTimeout(300); conf("16i · no BPC, os cartões saem e o botão Especial aparece desligado, ao lado do Encerrar", await n() === 0 && await pr() === "false" && await p.locator(".esq-encerrar button", { hasText: "Encerrar" }).count() === 1);
     await p.screenshot({ path: path.join(OUT, "5-especial-desligado.png") });
     await bt.click(); await p.waitForTimeout(500);
-    conf("16j · Especial liga os dois cartões à mão e grava no caso", await n() === 2 && await pr() === "true" && T.casos.find(c => c.id === KB).trilha.cartoes.ppp === true);
+    conf("16j · Especial liga o cartão à mão e grava no caso", await n() === 1 && await pr() === "true" && T.casos.find(c => c.id === KB).trilha.cartoes.ppp === true);
     await p.evaluate(() => { document.querySelectorAll(".toast, #toast").forEach(x => x.remove()); document.querySelector(".bt-especial").scrollIntoView({ block: "end" }); }); await p.mouse.move(1300, 700); await p.waitForTimeout(500);
     await p.screenshot({ path: path.join(OUT, "6-especial-ligado.png") });
     await bt.click(); await p.waitForTimeout(500); conf("16k · o segundo clique desliga", await n() === 0 && await pr() === "false");
@@ -229,7 +247,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     T.ppp_empresas.push({ id: "e0000000-0000-0000-0000-000000001583", cnpj: "11222333", razao: "EMPRESA TESTE LTDA", endereco: "Rua Teste, 1", situacao: "ativa" });
     await p.setViewportSize({ width: 1440, height: 640 }); await p.reload(); await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
     await p.evaluate(([cid, kid]) => { abrirFicha(cid).then(() => { casoSel = kid; abaAtiva = 2; repintarFicha(); }); }, [B, KB]);
-    await p.locator(".ppa button", { hasText: "Conferir" }).click();
+    await abre(); await p.locator(".ppa button", { hasText: "Conferir" }).click();
     const pronta = n => p.waitForFunction(x => { const c = document.getElementById("ppa-cv"); return c && c.dataset.pag === String(x); }, n, { timeout: 20000 });
     await pronta(1);
     const med = () => p.evaluate(() => { const c = document.getElementById("ppa-cv"); return [c.width, c.height]; }), m0 = await med();
