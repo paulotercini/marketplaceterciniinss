@@ -3094,3 +3094,15 @@ muda apenas o To Do, que deixa de sincronizar.
   cumprido esse aviso, o To Do passa à data da tarefa que resta (registrarCumprimento grava o despacho), e o aviso sai da lista na hora; `rotTodo()` passa a "Retorno ao caso" com as telas novas.
 - Voltar atrás: adiar a data em Configurações.
 - Teste f1574.js: as provas do f1558 com a transição em vigor e as partes "ant" e "dia".
+
+## F1582 · WhatsApp: enviar a outro número do cliente e trocar o telefone na ficha (30.12.2026) · v17.65
+
+- Pedido do Paulo: a mensagem que não sai por erro no telefone pode ir a outro número do mesmo cliente, que substitui o antigo na ficha.
+- Onde: botão Reenviar na mensagem que falhou e na que está sem entrega há mais de 24 h; "outro número" na agendada (09-whatsapp.js, `outroNumeroZap`).
+  A janela traz os outros números da ficha. Exige permissão de cadastro (`podeCadastrar`). Trocado o número, a opção some da conversa antiga.
+- Banco: `zap_outro_numero(p_msg, p_telefone, p_mesmo_de_outro)`, com a permissão de quem chama. O número novo assume a linha do antigo (ou o antigo sai, se o novo já
+  constava); o telefone principal muda apenas se o antigo era o principal. As agendadas e os rascunhos mudam de conversa com a mesma data (sem envio em dobro); a que falhou
+  ganha uma cópia que espera 30 segundos. Número de outra ficha: a tela pergunta antes. Confirmação de agenda segue por `zap_conf_reenviar` e sai na hora.
+- Desfazer: devolve a ficha, as agendadas e o estado da conversa, e retira a cópia que ainda não saiu.
+- A mensagem com erro de número passa a dizer "sem WhatsApp", sem repetir "não enviou".
+- Testes: cadastro/f1582.js e zap_f1582_outro_numero.sql.
