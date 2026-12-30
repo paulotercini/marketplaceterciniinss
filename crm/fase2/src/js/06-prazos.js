@@ -657,13 +657,13 @@ function itensAgendaTodos(){
     // do caso ("também no To Do"); antes o recurso especial da Luzia aparecia duas vezes no dia 27
     const rec = recorrerAte(k), pessoal = telasNovas() && foraDoFluxo(k);   // F1574 · da lista pessoal entra apenas a data do To Do
     const igual = !k.prazo || pessoal ? "" : rec===k.prazo ? "rec" : exigAberta(k) && k.exigencia_prazo===k.prazo ? "exig"
-      : (PZ_SO_TODO || prazoDoTodo(k) ? [] : k.prazos_tribunal||[]).some(p=>p.fim===k.prazo && dataDoPrazo(p) && !respostaAoPrazo(k, p)) ? "trib" : "";
+      : (PZ_SO_TODO ? [] : k.prazos_tribunal||[]).some(p=>p.fim===k.prazo && !avisoNoTodo(k, p) && dataDoPrazo(p) && !respostaAoPrazo(k, p)) ? "trib" : "";
     const volta = k.prazo && ((k.ronda||{}).despacho||{}).prazo===k.prazo;   // F291 · a volta à fila não é prazo fatal
     // o prazo fatal anotado com tarefa já entra pela tarefa (acima): o casos.prazo do mesmo dia não repete o item a quem a tem
     const comTf = k.prazo && !volta ? (D.tarefasPorCaso.get(k.id)||[]).filter(t=>t.natureza==="fatal" && !t.concluida_em && t.lembrar_em===k.prazo).map(t=>t.colaborador_id) : [];
     const donosPz = comTf.length ? (donos||[]).filter(d=>!comTf.includes(d)) : donos;
-    // F1331 · com tarefa aberta do caso nessa data, ou de hoje em diante, a data do To Do é a dela: uma linha só (tqCobreTodo, como na F1230)
-    const cobre = (volta || prazoEhRetorno(k)) && (D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===k.prazo || (!telasNovas() && !t.titulo && t.lembrar_em>=hj)));   // a regra da tqCobreTodo (44), escrita aqui: a const de lá ainda não existe na primeira carga
+    // F1331 · com tarefa aberta do caso nessa data, ou de hoje em diante, a data do To Do é a dela: uma linha só (cobreData, como na F1230)
+    const cobre = (volta || prazoEhRetorno(k)) && cobreData(k, D.tarefasPorCaso.get(k.id)||[], k.prazo).length>0;
     if(k.prazo && !igual && !cobre && (!comTf.length || donosPz.length)) por(volta ? {doCaso:true, data:k.prazo, k, cli, selo:"Volta à fila", resumo:k.lembrar_motivo||tituloCaso(k)}
       : prazoEhRetorno(k) ? {doCaso:true, data:k.prazo, k, cli, selo:rotTodo(), resumo:k.lembrar_motivo||ultPz.get(k.id)||tituloCaso(k), todoSemMotivo:!k.lembrar_motivo}
       : {doCaso:true, data:k.prazo, k, cli, fatal:true, resumo:motivoDoPrazo(k)||tituloCaso(k), motivo:motivoDoPrazo(k)}, donosPz);
@@ -691,7 +691,7 @@ function itensAgendaTodos(){
       // F236 · o prazo respondido (a peça protocolada anotada depois da ciência) não cobra mais; o do mesmo dia do "Concluir
       // em" do To Do é o item do prazo fatal (acima, um item só)
       const d = dataDoPrazo(p); if(!d || respostaAoPrazo(k, p) || (p.fim && p.fim===k.prazo && igual!=="trib")) continue;
-      por({data:d, k, cli, selo:`Aviso ${ROT_PRAZO[p.sistema]||p.sistema||""}`.trim(),   // F531 · aviso, não prazo
+      por({doCaso:p.fim===k.prazo && igual==="trib", data:d, k, cli, selo:`Aviso ${ROT_PRAZO[p.sistema]||p.sistema||""}`.trim(),   // F531 · aviso, não prazo
         resumo: p.situacao==="findo" ? `venceu sem resposta: ${p.ato||"intimação"}` : `${p.ato||"intimação"}${p.dias?` (${p.dias} dias)`:""}${p.fim?"":", ciência tácita"}`}, donos);
     }
     // F832 · a RPV registrada e ainda não paga: o tribunal paga em até 60 dias da entrega da requisição (Lei 10.259/2001, art. 17)
@@ -831,7 +831,7 @@ function itensAgendaTodos(){
   // o recurso e a exigência também (teste 11.88, JUR-03), mesmo sem o "Concluir em" do To Do na mesma data
   for(const it of out.filter(i=>(i.fatal || i.avisa) && i.data>hj)){
     const n = uteisAte(it.data);
-    if(n===5 || n===2 || n===1) out.push({...it, data:hj, fatal:false, prazo:true, antes:it.data, selo:`Vence em ${n} dia${n>1?"s":""} út${n>1?"eis":"il"}`,
+    if(n===5 || n===2 || n===1) out.push({...it, doCaso:false, data:hj, fatal:false, prazo:true, antes:it.data, selo:`Vence em ${n} dia${n>1?"s":""} út${n>1?"eis":"il"}`,
       resumo:`prazo fatal em ${fmt(it.data).slice(0,5)}: ${it.resumo||(it.k?tituloCaso(it.k):"")}`});
   }
   return out.sort((a,b)=>a.data<b.data?-1:a.data>b.data?1

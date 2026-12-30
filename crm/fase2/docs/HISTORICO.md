@@ -3076,6 +3076,8 @@ muda apenas o To Do, que deixa de sincronizar.
 - A data que existe apenas no To Do entra em Atribuído a mim (`ltDoTodo`, 66-listas-tarefas.js), porque ainda não é tarefa do CRM.
 - Revisão antes de publicar: `doCaso` marca a única linha da data do caso em `itensAgendaTodos`, e a perícia, o aviso do PJe e a prorrogação do mesmo
   dia não contam como tarefa; no dia do PJe a linha é a do To Do, que conclui por `concluirRetornoDoCaso` e chega à ponte; da lista pessoal entra apenas
-  a data do To Do; a tarefa de colega em outro dia não esconde a data do caso; `rotTodo()` passa a "Retorno ao caso" com as telas novas.
+  a data do To Do; `cobreData` (26-prazos.js, no lugar de tqCobreTodo) diz que tarefa cobre a data do caso, e a de
+  colega em outro dia não a esconde; com a data coberta apenas por colega, o aviso do PJe fica para quem cuida do caso (`avisoNoTodo`);
+  cumprido esse aviso, o To Do passa à data da tarefa que resta (registrarCumprimento grava o despacho), e o aviso sai da lista na hora; `rotTodo()` passa a "Retorno ao caso" com as telas novas.
 - Voltar atrás: adiar a data em Configurações.
 - Teste f1574.js: as provas do f1558 com a transição em vigor e as partes "ant" e "dia".

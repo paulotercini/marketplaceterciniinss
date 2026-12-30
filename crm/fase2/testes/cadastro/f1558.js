@@ -69,6 +69,12 @@ if (PARTE === "ant" || PARTE === "dia") {
     doTodo("Cliente Reagendado", PAULO, 9, { todo_prazo: iso(4) });
     const kc = doTodo("Cliente Com Colega", PAULO, -2); tarefa(and(kc, -1, "Pedir o laudo"), AMANDA, iso(10), { oque: "Pedir o laudo" });
     kD.pessoal = doTodo("Cliente Pessoal", PAULO, 4, { fase: "outro", origem_lista: "Lista pessoal", exigencia_em: iso(-20), exigencia_prazo: iso(-3), exigencia_descricao: "Juntar a carteira", prazos_tribunal: [{ sistema: "pje", numero: "1", ato: "Intimação", fim: iso(2), situacao: "aberto" }] });
+    const pje = { prazos_tribunal: [{ sistema: "pje", numero: "1", ato: "Intimação", ciencia_em: iso(-3), fim: iso(4), situacao: "aberto" }] };
+    kD.par = doTodo("Cliente PJe E Colega", PAULO, 4, pje); tarefa(and(kD.par, -1, "Pedir o extrato"), AMANDA, iso(4), { oque: "Pedir o extrato" });
+    kD.vira = doTodo("Cliente PJe Virada", PAULO, 4, pje); tarefa(and(kD.vira, -1, "Concluir em do To Do"), PAULO, iso(4), { caminho: "virada_todo", oque: "Falar com o perito" });
+    kD.velha = doTodo("Cliente Remarcado", PAULO, -1); tarefa(and(kD.velha, -1, "Ligar para o cliente"), PAULO, iso(6), { oque: "Ligar para o cliente" });
+    kD.velhaC = doTodo("Cliente Remarcado Colega", PAULO, -1); tarefa(and(kD.velhaC, -1, "Juntar o extrato"), AMANDA, iso(6), { oque: "Juntar o extrato", todo_lembrar: iso(-1) });
+    for (let n = 1; n <= 9; n++) doTodo("Cliente Exigência " + n, PAULO, n, { exigencia_em: iso(-20), exigencia_prazo: iso(n), exigencia_descricao: "Juntar a carteira" });
     const kp = caso(cli("Cliente Do Pacote"), {}); T.atribuicoes.push({ id: id("a"), caso_id: kp.id, colaborador_id: PAULO }); tarefa(and(kp, -1, "Perícia agendada"), PAULO, iso(1), { titulo: "Orientar o cliente para a perícia" });
   }
 }
@@ -245,6 +251,17 @@ const FOTOS = process.env.FOTOS;
     const nm = +(/Atribuído a mim (\d+)/.exec(await tx(p.locator('.lista-item[data-v="minhas"]').first())) || [])[1], nt = (await grupos(p)).filter(g => !/^Respostas/.test(g)).reduce((n, g) => n + +g.split(" ").pop(), 0);
     conf("o menu conta o que a tela traz", nm === nt && nm > 5, [nm, nt]);
     const ag = await p.evaluate(id => itensAgendaTodos().filter(i => i.k && i.k.id === id).map(i => [i.data, i.selo].join(" ")), kD.pessoal.id);
+    const it = async k => await p.evaluate(id => itensAgendaTodos().filter(i => i.k && i.k.id === id).map(i => [i.tc ? D.colPorId.get(i.tc.colaborador_id).inicial : i.selo, i.data].join(" ")).sort(), k.id);
+    const igual = async (nome, k, v) => { const l = await it(k); conf(nome, JSON.stringify(l) === JSON.stringify(v), l); };
+    await igual("PJe no dia da tarefa de um colega: o aviso fica para quem cuida do caso", kD.par, [`A ${iso(4)}`, `Aviso PJe ${iso(4)}`]);
+    await igual("PJe no dia da tarefa da virada: uma linha, a da tarefa", kD.vira, [`P ${iso(4)}`]);
+    await igual("tarefa remarcada: a data velha não volta", kD.velha, [`P ${iso(6)}`]); await igual("remarcada por colega: a data velha não volta", kD.velhaC, [`A ${iso(6)}`]);
+    conf("o aviso antecipado da exigência não conta de novo", await p.evaluate(() => { const l = ltDoTodo().map(i => i.k.id); return l.length === new Set(l).size && itensAgendaTodos().some(i => i.antes); }));
+    const fic = []; for (const k of [kD.par, kD.vira, kD.velha]) fic.push(await p.evaluate(async ([c, k]) => { await abrirFicha(c); const n = prazosDoCliente(c).lista.filter(x => x.casoId === k).map(x => x.rotulo + " " + x.data); fecharFicha(false); return n; }, [k.cliente_id, k.id]));
+    conf("ficha: as mesmas linhas da lista", fic.map(x => x.length).join() === "2,1,1", JSON.stringify(fic)); await ir(p, "minhas");
+    await p.evaluate(id => registrarCumprimento(id, { concluir: false, texto: "Manifestação protocolada" }), kD.par.id); await p.waitForTimeout(500);
+    const kP = T.casos.find(x => x.id === kD.par.id); conf("aviso do PJe cumprido: o To Do fica com a tarefa do colega", kP.prazo === iso(4) && ((kP.ronda || {}).despacho || {}).prazo === iso(4), JSON.stringify([kP.prazo, kP.ronda]));
+    await igual("aviso do PJe cumprido: resta a tarefa do colega", kD.par, [`A ${iso(4)}`]);
     conf("da lista pessoal, apenas a data do To Do", ag.length === 1 && ag[0].startsWith(iso(4)), ag);
     conf("a data do To Do no dia do PJe se reagenda", await p.evaluate(id => itensAgendaTodos().filter(i => i.k && i.k.id === id).every(i => i.selo === rotTodo() && reagendavel(i)), kD.pje.id));
     await p.evaluate(async ([cid, kid]) => { await abrirFicha(cid); _pzCli = prazosDoCliente(cid).lista; abrirPainelPrazo(_pzCli.findIndex(x => x.casoId === kid), "cli"); }, [kD.pje.cliente_id, kD.pje.id]);

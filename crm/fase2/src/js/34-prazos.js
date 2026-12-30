@@ -211,6 +211,9 @@ async function registrarCumprimento(casoId, o){
     corpo.mover_para = lista;
     corpo.ronda = {...(k.ronda||{})}; delete corpo.ronda.prazo_de;
   }
+  // F1574 · a data que sai é também a do To Do: sem o despacho, a ponte a traria de volta. Com outra tarefa aberta no caso, fica a dela
+  if(corpo.prazo===null && telasNovas() && prazoDoTodo(k) && !exec.length)
+    try{ Object.assign(corpo, tmDespacho({...k, ronda: corpo.ronda||k.ronda}, await tmProxima(k))); }catch(e){ return aviso("Não gravou: tente de novo"); }
   const pre = tipo==="nao" ? "✖ [PRAZO NÃO CUMPRIDO]" : tipo==="nsa" ? "✖ [PRAZO NÃO SE APLICA]" : "✔ [PRAZO CUMPRIDO]";
   const feito = (o.texto||"").trim() || (tipo==="nao" ? "O prazo não foi cumprido" : tipo==="nsa" ? "O prazo não se aplica" : "Prazo cumprido");
   const texto = `${pre} ${feito}${tipo==="cumprido" && o.data && o.data!==hoje() ? ` (cumprido em ${fmtBarra(o.data)})` : ""}${
@@ -221,7 +224,7 @@ async function registrarCumprimento(casoId, o){
     [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({caso_id: k.id, autor_id: eu.id, texto, ao_todo:true, ...(og ? {responde_a: og.id} : {})})});   // F1032 · vai ao To Do
   }catch(e){ return aviso("Não foi possível registrar: " + String(e.message||e).slice(0, 80)); }
-  if(and){ (D._andsFicha = D._andsFicha || []).unshift(and);
+  if(and){ (D._andsFicha = D._andsFicha || []).unshift(and); (_notasCaso.get(k.id)||[]).unshift(and);   // fora da ficha, o aviso do PJe respondido sai da lista na hora
     api(`/rest/v1/andamentos_lidos`,{method:"POST",headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
       body:JSON.stringify({andamento_id: and.id, colaborador_id: eu.id})}).catch(()=>{}); }
   // as tarefas de quem executa saem concluídas, também no não cumprido (o prazo acabou; a resposta diz como); a revisão

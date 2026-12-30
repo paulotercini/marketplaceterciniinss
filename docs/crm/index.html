@@ -19129,13 +19129,13 @@ function itensAgendaTodos(){
     // do caso ("também no To Do"); antes o recurso especial da Luzia aparecia duas vezes no dia 27
     const rec = recorrerAte(k), pessoal = telasNovas() && foraDoFluxo(k);   // F1574 · da lista pessoal entra apenas a data do To Do
     const igual = !k.prazo || pessoal ? "" : rec===k.prazo ? "rec" : exigAberta(k) && k.exigencia_prazo===k.prazo ? "exig"
-      : (PZ_SO_TODO || prazoDoTodo(k) ? [] : k.prazos_tribunal||[]).some(p=>p.fim===k.prazo && dataDoPrazo(p) && !respostaAoPrazo(k, p)) ? "trib" : "";
+      : (PZ_SO_TODO ? [] : k.prazos_tribunal||[]).some(p=>p.fim===k.prazo && !avisoNoTodo(k, p) && dataDoPrazo(p) && !respostaAoPrazo(k, p)) ? "trib" : "";
     const volta = k.prazo && ((k.ronda||{}).despacho||{}).prazo===k.prazo;   // F291 · a volta à fila não é prazo fatal
     // o prazo fatal anotado com tarefa já entra pela tarefa (acima): o casos.prazo do mesmo dia não repete o item a quem a tem
     const comTf = k.prazo && !volta ? (D.tarefasPorCaso.get(k.id)||[]).filter(t=>t.natureza==="fatal" && !t.concluida_em && t.lembrar_em===k.prazo).map(t=>t.colaborador_id) : [];
     const donosPz = comTf.length ? (donos||[]).filter(d=>!comTf.includes(d)) : donos;
-    // F1331 · com tarefa aberta do caso nessa data, ou de hoje em diante, a data do To Do é a dela: uma linha só (tqCobreTodo, como na F1230)
-    const cobre = (volta || prazoEhRetorno(k)) && (D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===k.prazo || (!telasNovas() && !t.titulo && t.lembrar_em>=hj)));   // a regra da tqCobreTodo (44), escrita aqui: a const de lá ainda não existe na primeira carga
+    // F1331 · com tarefa aberta do caso nessa data, ou de hoje em diante, a data do To Do é a dela: uma linha só (cobreData, como na F1230)
+    const cobre = (volta || prazoEhRetorno(k)) && cobreData(k, D.tarefasPorCaso.get(k.id)||[], k.prazo).length>0;
     if(k.prazo && !igual && !cobre && (!comTf.length || donosPz.length)) por(volta ? {doCaso:true, data:k.prazo, k, cli, selo:"Volta à fila", resumo:k.lembrar_motivo||tituloCaso(k)}
       : prazoEhRetorno(k) ? {doCaso:true, data:k.prazo, k, cli, selo:rotTodo(), resumo:k.lembrar_motivo||ultPz.get(k.id)||tituloCaso(k), todoSemMotivo:!k.lembrar_motivo}
       : {doCaso:true, data:k.prazo, k, cli, fatal:true, resumo:motivoDoPrazo(k)||tituloCaso(k), motivo:motivoDoPrazo(k)}, donosPz);
@@ -19163,7 +19163,7 @@ function itensAgendaTodos(){
       // F236 · o prazo respondido (a peça protocolada anotada depois da ciência) não cobra mais; o do mesmo dia do "Concluir
       // em" do To Do é o item do prazo fatal (acima, um item só)
       const d = dataDoPrazo(p); if(!d || respostaAoPrazo(k, p) || (p.fim && p.fim===k.prazo && igual!=="trib")) continue;
-      por({data:d, k, cli, selo:`Aviso ${ROT_PRAZO[p.sistema]||p.sistema||""}`.trim(),   // F531 · aviso, não prazo
+      por({doCaso:p.fim===k.prazo && igual==="trib", data:d, k, cli, selo:`Aviso ${ROT_PRAZO[p.sistema]||p.sistema||""}`.trim(),   // F531 · aviso, não prazo
         resumo: p.situacao==="findo" ? `venceu sem resposta: ${p.ato||"intimação"}` : `${p.ato||"intimação"}${p.dias?` (${p.dias} dias)`:""}${p.fim?"":", ciência tácita"}`}, donos);
     }
     // F832 · a RPV registrada e ainda não paga: o tribunal paga em até 60 dias da entrega da requisição (Lei 10.259/2001, art. 17)
@@ -19303,7 +19303,7 @@ function itensAgendaTodos(){
   // o recurso e a exigência também (teste 11.88, JUR-03), mesmo sem o "Concluir em" do To Do na mesma data
   for(const it of out.filter(i=>(i.fatal || i.avisa) && i.data>hj)){
     const n = uteisAte(it.data);
-    if(n===5 || n===2 || n===1) out.push({...it, data:hj, fatal:false, prazo:true, antes:it.data, selo:`Vence em ${n} dia${n>1?"s":""} út${n>1?"eis":"il"}`,
+    if(n===5 || n===2 || n===1) out.push({...it, doCaso:false, data:hj, fatal:false, prazo:true, antes:it.data, selo:`Vence em ${n} dia${n>1?"s":""} út${n>1?"eis":"il"}`,
       resumo:`prazo fatal em ${fmt(it.data).slice(0,5)}: ${it.resumo||(it.k?tituloCaso(it.k):"")}`});
   }
   return out.sort((a,b)=>a.data<b.data?-1:a.data>b.data?1
@@ -47798,10 +47798,17 @@ const prazoEhRetorno = k => !!(k && k.prazo && (k.todo_prazo===k.prazo || listaD
     || (!emTransicaoTodo() && ((k.ronda||{}).despacho||{}).prazo===k.prazo))   // F1560 · o adiado também não é prazo fatal
   && !(D.tarefasPorCaso.get(k.id)||[]).some(t=>t.natureza==="fatal" && !t.concluida_em && t.lembrar_em===k.prazo)
   && !prazoCarimbado(k));
+// F1230/F1331/F1574 · as tarefas abertas que cobrem a data do caso (uma linha só): a do mesmo dia e, com o To Do em uso, a de hoje em diante (a ponte
+// leva o To Do à mais próxima). Nas telas novas, a de outro dia cobre quando é de quem cuida do caso ou quando saiu dessa mesma data
+function cobreData(k, ts, data){ return ts.filter(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===data
+  || (emTransicaoTodo() && !t.titulo && t.lembrar_em>=hoje() && (!telasNovas() || t.todo_lembrar===data || donosDoCaso(k).includes(t.colaborador_id))))); }
+// F1574 · no dia da data do To Do, o aviso do PJe dá lugar a ela (ou à tarefa desse dia de quem cuida do caso). Coberta apenas por outra tarefa, o aviso fica
+function avisoNoTodo(k, p, ts){ if(!p.fim || p.fim!==k.prazo || !prazoDoTodo(k)) return false;
+  const c = cobreData(k, ts || D.tarefasPorCaso.get(k.id) || [], k.prazo); return !c.length || c.some(t=>t.lembrar_em===k.prazo && donosDoCaso(k).includes(t.colaborador_id)); }
 // F1560 · a tarefa que a virada criou no dia de um prazo que o CRM já conhece é ESSE prazo (a regra da F236): um item só,
 // para quem cuida do caso. Quem recebeu a tarefa sem cuidar do caso continua a vê-la
 const igualDoPrazo = (k, d) => !d ? "" : recorrerAte(k)===d ? "rec" : exigAberta(k) && k.exigencia_prazo===d ? "exig"
-  : (PZ_SO_TODO ? [] : k.prazos_tribunal||[]).some(p=>p.fim===d && dataDoPrazo(p) && !atoFavoravelDoPrazo(k, p) && !respostaAoPrazo(k, p)) ? "trib" : "";
+  : (PZ_SO_TODO ? [] : k.prazos_tribunal||[]).some(p=>p.fim===d && !avisoNoTodo(k, p) && dataDoPrazo(p) && !atoFavoravelDoPrazo(k, p) && !respostaAoPrazo(k, p)) ? "trib" : "";
 // F1564 · com o To Do em uso, as listas só trazem o prazo que é a data do To Do: fora dela, a tarefa não se esconde. A ficha traz todos
 const viradaIgual = (k, t, ficha) => (emTransicaoTodo() && !(modeloTf() && (ficha || (t.lembrar_em===k.prazo && prazoDoTodo(k))))) || t.caminho!=="virada_todo" || t.natureza==="fatal" || !donosDoCaso(k).includes(t.colaborador_id) ? "" : igualDoPrazo(k, t.lembrar_em);
 // F1560 · depois da chave, a data do caso é a mais próxima entre a dele e as das tarefas abertas
@@ -48862,11 +48869,11 @@ function linhasDeDatas(cliId){
     // recurso, o prazo de análise, a DCB e a prorrogação, os honorários e o comentário fixo (moravam só no tema v10, F84),
     // e o "Recorrer até" ficava no ➕. Cada linha diz do que é (rotulo e resumo) e de onde veio (o rot, no "saber mais").
     const fe=faseEfetiva(x), tit=esc(tituloCaso(x));
-    const rec=recorrerAte(x);
+    const rec=recorrerAte(x), tfsX = clienteAberto===cliId ? (D.tarefasFicha||[]).filter(t=>t.caso_id===x.id) : (D.tarefasPorCaso.get(x.id)||[]);
     // F236 · o prazo do tribunal já respondido (a peça protocolada anotada depois da ciência) vira registro (resp)
-    const tribs=(PZ_SO_TODO ? [] : x.prazos_tribunal||[]).filter(p=>!(p.fim && p.fim===x.prazo && prazoDoTodo(x))).map(   // F857 · na transição, sem os avisos do PJe; F1574 · no dia do To Do, a linha é a dele
+    const tribs=(PZ_SO_TODO ? [] : x.prazos_tribunal||[]).map(   // F857 · na transição, sem os avisos do PJe
       p=>({p, dt:dataDoPrazo(p), fav:atoFavoravelDoPrazo(x, p)})).filter(t=>t.dt)
-      .map(t=>({...t, resp: !t.fav && respostaAoPrazo(x, t.p)}));
+      .map(t=>({...t, resp: !t.fav && respostaAoPrazo(x, t.p)})).filter(t=>t.fav || t.resp || !avisoNoTodo(x, t.p, tfsX));
     // o "Concluir em" do To Do com a data de um prazo que o CRM já conhece é ESSE prazo: uma linha só
     const igualA = !x.prazo ? "" : rec===x.prazo ? "rec" : exigAberta(x) && x.exigencia_prazo===x.prazo ? "exig"
       : tribs.some(t=>t.p.fim===x.prazo && !t.fav && !t.resp) ? "trib" : "";
@@ -49078,8 +49085,8 @@ function linhasDeDatas(cliId){
     }
     // 02.11.2026 · o "Concluir em" do To Do fora do 🗓 Tarefas com Prazo é retorno, e não prazo fatal (prazoEhRetorno)
     else if(x.prazo && !igualA && prazoEhRetorno(x)){
-      // F1230 · com tarefa aberta do caso nessa data, ou de hoje em diante, a data do To Do é a dela: uma linha só (tqCobreTodo)
-      if(!tqCobreTodo(clienteAberto===cliId ? (D.tarefasFicha||[]).filter(t=>t.caso_id===x.id) : (D.tarefasPorCaso.get(x.id)||[]), x.prazo))
+      // F1230 · com tarefa aberta do caso nessa data, ou de hoje em diante, a data do To Do é a dela: uma linha só (cobreData)
+      if(!cobreData(x, tfsX, x.prazo).length)
       linhas.push({data:x.prazo, ico:"↩", natureza:"lembrete", casoId:x.id, cru:true, rotulo:rotTodo(), todo:prazoDoTodo(x),
         resumo:og?cortaFrase(fraseDaData(og.texto, x.prazo), 70):"", andId:og?og.id:null,
         rot:`<b>${rotTodo()}: ${og ? esc(og.texto.slice(0,110))+(og.texto.length>110?"…":"") : tit}</b>
@@ -59149,6 +59156,9 @@ async function registrarCumprimento(casoId, o){
     corpo.mover_para = lista;
     corpo.ronda = {...(k.ronda||{})}; delete corpo.ronda.prazo_de;
   }
+  // F1574 · a data que sai é também a do To Do: sem o despacho, a ponte a traria de volta. Com outra tarefa aberta no caso, fica a dela
+  if(corpo.prazo===null && telasNovas() && prazoDoTodo(k) && !exec.length)
+    try{ Object.assign(corpo, tmDespacho({...k, ronda: corpo.ronda||k.ronda}, await tmProxima(k))); }catch(e){ return aviso("Não gravou: tente de novo"); }
   const pre = tipo==="nao" ? "✖ [PRAZO NÃO CUMPRIDO]" : tipo==="nsa" ? "✖ [PRAZO NÃO SE APLICA]" : "✔ [PRAZO CUMPRIDO]";
   const feito = (o.texto||"").trim() || (tipo==="nao" ? "O prazo não foi cumprido" : tipo==="nsa" ? "O prazo não se aplica" : "Prazo cumprido");
   const texto = `${pre} ${feito}${tipo==="cumprido" && o.data && o.data!==hoje() ? ` (cumprido em ${fmtBarra(o.data)})` : ""}${
@@ -59159,7 +59169,7 @@ async function registrarCumprimento(casoId, o){
     [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({caso_id: k.id, autor_id: eu.id, texto, ao_todo:true, ...(og ? {responde_a: og.id} : {})})});   // F1032 · vai ao To Do
   }catch(e){ return aviso("Não foi possível registrar: " + String(e.message||e).slice(0, 80)); }
-  if(and){ (D._andsFicha = D._andsFicha || []).unshift(and);
+  if(and){ (D._andsFicha = D._andsFicha || []).unshift(and); (_notasCaso.get(k.id)||[]).unshift(and);   // fora da ficha, o aviso do PJe respondido sai da lista na hora
     api(`/rest/v1/andamentos_lidos`,{method:"POST",headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
       body:JSON.stringify({andamento_id: and.id, colaborador_id: eu.id})}).catch(()=>{}); }
   // as tarefas de quem executa saem concluídas, também no não cumprido (o prazo acabou; a resposta diz como); a revisão
@@ -70687,7 +70697,7 @@ async function tqCarregar(k){
   const dTodo = !pzFatal && k.prazo && (k.prazo>=hoje() || !emTransicaoTodo() || (modeloTf() && ((k.ronda||{}).despacho||{}).prazo===k.prazo)) ? k.prazo : emTransicaoTodo() ? k.todo_prazo : null;   // F1560 · depois da chave, a data do To Do não conta
   // F1392 · concluída no CRM: a data já saiu do caso e a do To Do sai na próxima rodada da ponte
   const baixou = !k.prazo && !!((k.ronda||{}).despacho||{}).concluido;
-  const todo = (k.todo_task_id || !emTransicaoTodo()) && dTodo && !baixou && k.fase!=="encerrado" && !tqCobreTodo(rows, dTodo) && !(fatal && fatal.lembrar_em===dTodo)
+  const todo = (k.todo_task_id || !emTransicaoTodo()) && dTodo && !baixou && k.fase!=="encerrado" && !cobreData(k, rows, dTodo).length && !(fatal && fatal.lembrar_em===dTodo)
     ? {id:`todo-${k.id}`, natureza:"todo", lembrar_em:dTodo, soTodo:!!pzFatal, quem:[...(D.atrDoCaso && D.atrDoCaso.get(k.id)||[])], titulo:noModelo("Retorno ao caso", "Concluir em do Microsoft To Do")} : null;
   const abertas = rows.filter(r=>!r.concluida_em && r.lembrar_em).concat(fatal ? [fatal] : [], todo ? [todo] : []).map(lin)
     .sort((x,y)=>x.lembrar_em.localeCompare(y.lembrar_em) || (y.natureza==="fatal") - (x.natureza==="fatal"));
@@ -70702,9 +70712,6 @@ async function tqCarregar(k){
   zpPrazosPintar(k.cliente_id);   // F1395 · e o cartão Prazos e tarefas do painel do WhatsApp
 }
 
-// F1230 · a data do Microsoft To Do é a da tarefa aberta do caso: com tarefa aberta nessa data, ou com tarefa de anotação de hoje em
-// diante (a ponte leva o To Do à mais próxima, F1222), a linha do To Do não se repete nem mostra a data da tarefa que já recebeu baixa
-const tqCobreTodo = (ts, data) => ts.some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===data || (!telasNovas() && !t.titulo && t.lembrar_em>=hoje())));
 // o item que o painel e o Reagendar usam: a tarefa do CRM, o prazo fatal ou a data do caso (a linha do To Do)
 function tqItem(k, r){
   const base = {k, cli:D.cliPorId.get(k.cliente_id), data:r.lembrar_em, quem:[]};
