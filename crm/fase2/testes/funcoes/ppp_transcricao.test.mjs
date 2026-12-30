@@ -94,3 +94,10 @@ test("o nome do agente como o PPP o escreve chega ao dossiê: ruído por extenso
   for (const [ag, tipo] of [["Postura inadequada", "E"], ["Risco de queda", "M"], ["Eletricidade", "F"], ["Óleo de corte", "Q"], ["Vírus e bactérias", "B"]]) assert.equal(com(ag, "")[0].tipo, tipo, ag);
   for (const ag of ["Ausência de agente nocivo", "Não há", "Inexistente"]) assert.equal(com(ag, "").length, 0, ag);
 });
+
+test("F1591 · o PPP eletrônico: o código do fator é o do documento e a unidade não se repete", () => {
+  const d = structuredClone(FICTICIO), p = d.periodos[0]; p.agente.valor = "02.01.001 - Ruído"; p.intensidade.valor = "93.69 decibel (A) (dB(A))";
+  const t = m.montar(d), r = ctx.lerPppTexto(t).riscos[0];
+  assert.deepEqual([r.codigo, r.fator, r.db], ["02.01.001", "Ruído", 93.69]);
+  assert.doesNotMatch(t, /decibel decibel/);
+});

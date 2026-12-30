@@ -9042,7 +9042,7 @@ button.an-cnt{border:0;cursor:pointer;font-family:inherit}
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.73</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.74</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -76270,10 +76270,11 @@ function ppaCruzar(tr){
     if(fim < ini) return faltas.push(["agente", `Período ${i+1} com o fim (${ppaBr(fim)}) anterior ao início (${ppaBr(ini)}): a fração não se calcula`, `Período ${i+1} com o fim (${ppaBr(fim)}) anterior ao início (${ppaBr(ini)})`, "Datas corretas do período"]);
     if(PPA_SEM.test(ppaPlano(ag))){ categoria(); fr.push({k:`${i}|${ini}`, i, a:ini, b:fim, agente:ag, medida:"", cand:[], id:"", fora:true, nota:"o PPP declara não haver agente nocivo", obst:[], falta:[]}); return; }
     const plano = ppaPlano(ag), ruido = /ruido|pressao sonora/.test(plano), bio = PPA_BIO.test(plano), eletr = /eletric|tensao/.test(plano), nv = ppaNivel(P("intensidade"));
-    const tec = [P("tecnica"), P("norma"), P("intensidade")].join(" "), epi = /^s/i.test(P("epi_eficaz")), ca = P("ca"), resp = P("responsavel"), respQ = P("responsavel_periodo");
+    const tec = [P("tecnica"), P("norma"), P("intensidade")].join(" "), epi = /^s/i.test(P("epi_eficaz")), ca = P("ca"), resp = P("responsavel") || P("conselho"), respQ = P("responsavel_periodo");
     const cita = c => P(c) ? `“${P(c)}”` : "em branco", grupo = new Map();   // o mesmo vício em frações seguidas é um só, com o intervalo inteiro
     const est = c => { const f = ppaCampoIa(tr, `periodos.${i}.${c}`); return f && !P(c) ? f.estado : ""; }, ruim = c => /ilegível|cortado/.test(est(c));
     const negaReq = /(^|[^a-z])n(ao)?(?![a-z])/.test(ppaPlano(P("epi_requisitos")));   // algum item do campo 15.9 respondido "N"
+    // F1591 · o PPP eletrônico do Meu INSS traz o registro no conselho e deixa o nome em branco: o registro identifica o responsável
     // o trecho que cada responsável cobre; sem a data final, segue até o fim do período
     const cobre = resp && !/^\s*at[ée]\b/i.test(respQ) ? [...respQ.matchAll(/(\d{2}\/\d{2}\/\d{4})(?:\s*(?:a|à|até|-|–)\s*(\d{2}\/\d{2}\/\d{4}))?/gi)].map(m=>[isoBr(m[1]), m[2] ? isoBr(m[2]) : "9999-12-31"]).filter(([x, y])=>x && y) : [];
     if(resp && !cobre.length && (respQ || ruim("responsavel_periodo"))) avisos.push(`Período ${i+1}: conferir se o responsável pelos registros cobre todo o tempo trabalhado (Tema 208/TNU).`);
@@ -76288,7 +76289,7 @@ function ppaCruzar(tr){
     for(const f of minhas){ const {k, a, b, cand} = f;
       const id = f.id = ruido ? cand[0]||"" : esc1[k]==="-" ? "" : cand.includes(esc1[k]) ? esc1[k] : doPeriodo.find(x=>cand.includes(x)) || "";
       const obst = f.obst = [], toca = x => { const l = ppaLinha(x); if(l && ppaToca(l, a, b)) obst.push(x); };
-      const semResp = resp ? cobre.length && !cobre.some(([x, y])=>x<=a && y>=b) : !ruim("responsavel"), exige = ruido || b>"1996-10-13";   // IN 128, art. 281, § 4º-A, I, a
+      const semResp = resp ? cobre.length && !cobre.some(([x, y])=>x<=a && y>=b) : !ruim("responsavel") && !ruim("conselho"), exige = ruido || b>"1996-10-13";   // IN 128, art. 281, § 4º-A, I, a
       if(epi){ if(ruido) toca("RU-12"); else if(bio){ toca("BI-05"); toca("BI-06"); } else { toca("EP-01"); if(!eletr && !PPA_CANC.test(plano) && id!=="QU-05") toca("EP-02"); }
         if(!ruido && (!ca || negaReq)) toca("EP-03"); }
       if(semResp && exige) toca("PR-02");
