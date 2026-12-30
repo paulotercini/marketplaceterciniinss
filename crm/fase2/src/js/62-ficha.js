@@ -352,7 +352,7 @@ function pppCartaoCaso(k){
         ${x.situacao!=="enviado" ? `<select aria-label="Desfecho do pedido" onchange="pppSituacao('${x.id}','','${k.id}',this.value)"><option value="">Desfecho</option>${Object.entries(PPP_FIM).map(([v,[r]])=>`<option value="${v}">${r}</option>`).join("")}</select>` : ""}`}
       <button type="button" class="btn-mini" onclick="excluirPedidoPpp('${x.id}','${k.id}')" title="Excluir o pedido registrado por engano">Excluir</button></li>`; };
   const vicio = !ps.length && especial && pppConferir(c).length;
-  return `<section class="db pcf pcf-ppp" aria-label="Retificação do PPP"><div class="db-cab"><h3>Retificação do PPP</h3><button type="button" class="btn-mini" onclick="pppAbrir('${k.cliente_id}','${k.id}')" title="Pedir retificação do PPP e entrega do LTCAT">Pedir</button></div>
+  return `<section class="db pcf pcf-ppp" data-caso="${k.id}" aria-label="Retificação do PPP"><div class="db-cab"><h3>Retificação do PPP</h3><button type="button" class="btn-mini" onclick="pppAbrir('${k.cliente_id}','${k.id}')" title="Pedir retificação do PPP e entrega do LTCAT">Pedir</button></div>
     ${ps.length || vicio ? `<ul class="ppp-canais ppp-caso">${ps.map(linha).join("")}${vicio ? `<li class="ruim">PPP com vício e sem pedido de retificação registrado: peça a retificação antes da ação de tempo especial.</li>` : ""}</ul>` : `<p class="meio-sub">Nenhum pedido registrado.</p>`}</section>`;
 }
 async function pppSituacao(id, sit, casoId, desfecho){

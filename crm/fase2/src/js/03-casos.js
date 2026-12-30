@@ -945,10 +945,19 @@ function mcalMiolo(min, mes, sel){
 }
 function miniCal(min, sel){
   const mes = (sel && sel >= min ? sel : min).slice(0, 7);
-  return `<div class="mcal" role="group" aria-label="Escolher a data" data-min="${min}" data-mes="${mes}">${mcalMiolo(min, mes, sel||"")}</div>`;
+  // F1570 · data livre acima do calendário (Paulo, 29.12): Enter ou sair do campo grava "12/08", "em 30 dias", "amanhã", "sexta"
+  return `<input type="text" class="mcal-tx" placeholder="Escreva: 12/08, em 30 dias, sexta" aria-label="Escrever a data" autocomplete="off">`
+    + `<div class="mcal" role="group" aria-label="Escolher a data" data-min="${min}" data-mes="${mes}">${mcalMiolo(min, mes, sel||"")}</div>`;
 }
 function ligarMiniCal(el, escolher){
   if(!el) return;
+  const tx = el.previousElementSibling;
+  if(tx && tx.matches(".mcal-tx")){
+    const vale = () => { const d = dataLivreDoCampo(tx.value); tx.classList.toggle("ruim", !!tx.value.trim() && !d); return d; };
+    tx.oninput = () => tx.classList.remove("ruim");
+    tx.onkeydown = e => { if(e.key !== "Enter") return; e.preventDefault(); e.stopPropagation(); const d = vale(); if(d) escolher(d); };
+    tx.onchange = () => { const d = vale(); if(d) escolher(d); };
+  }
   el.onclick = e => {
     const b = e.target.closest("button"); if(!b || b.disabled) return;
     e.stopPropagation();
@@ -1418,7 +1427,7 @@ function pclPaOp(pa, mais, semFatal){
   if(modeloTf() && !semFatal) return tmOp(pa, mais);   // F1557
   const tf = pclPaTf(pa), outra = !!pa.data && !pclTfDias().some(([,d])=>d===pa.data);
   return `<div class="pa-tf-op"><div class="pa-lin"><span class="pcl-rot">Atribuído a:</span><div class="pcl-seg" role="group" aria-label="Atribuído a">${pessoasQueFazem().map(c=>`<button type="button" data-pc="pa-quem" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" aria-pressed="${pa.quem.includes(c.id)}" style="--av:${c.cor}"${pa.quem.includes(c.id) ? ` class="on"` : ""}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></div>
-      <div class="pa-lin pcl-dias" role="group" aria-label="Concluir em"><span class="pcl-rot">Concluir em:</span>${pclTfDias().map(([r, d])=>`<button type="button" class="esp-it${d===pa.data ? " on" : ""}" data-pc="pa-dia" data-data="${d}" aria-pressed="${d===pa.data}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it${outra ? " on" : ""}" data-pc="pa-outra" aria-pressed="${outra}">Outra</button><input type="date" class="pa-data" min="${hoje()}" value="${pa.data||""}" aria-label="Data de Concluir em"${outra ? "" : " hidden"}></div>
+      <div class="pa-lin pcl-dias" role="group" aria-label="Concluir em"><span class="pcl-rot">Concluir em:</span>${pclTfDias().map(([r, d])=>`<button type="button" class="esp-it${d===pa.data ? " on" : ""}" data-pc="pa-dia" data-data="${d}" aria-pressed="${d===pa.data}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it${outra ? " on" : ""}" data-pc="pa-outra" aria-pressed="${outra}">Outra</button><input type="text" class="pa-data-tx" placeholder="12/08, em 30 dias, sexta" aria-label="Escrever a data de Concluir em" autocomplete="off" hidden><input type="date" class="pa-data" min="${hoje()}" value="${pa.data||""}" aria-label="Data de Concluir em"${outra ? "" : " hidden"}></div>
       ${semFatal || (typeof soAnotacao==="function" && soAnotacao()) ? "" : `<div class="pa-lin pcl-dias"><button type="button" class="esp-it pa-fatal${pa.fatal ? " on" : ""}" data-pc="pa-fatal" aria-pressed="${!!pa.fatal}" title="Marca o prazo escolhido como prazo fatal (apenas no CRM)">Prazo fatal</button></div>`}</div>
     <div class="pcl-fim pa-fim"><span class="pa-res"${mais ? ` id="esc-frase"` : ""} aria-live="polite">${tf ? esc(pclPaRes(pa)) : ""}</span><span class="pcl-dias pa-modo">${mais||""}</span></div>`;
 }
@@ -1452,8 +1461,16 @@ async function pclPaAcao(p, b, a){
   if(a==="pa-dia"){ if(!pa) return; pa.data = pa.data===b.dataset.data ? "" : b.dataset.data; if(!pa.data) pa.fatal = false; const i = p.querySelector(".pa-data"); if(i){ i.hidden = true; i.value = pa.data; } return pclPaPintar(p); }
   if(a==="pa-fatal"){ if(!pa) return; pa.fatal = !pa.fatal; if(pa.fatal && !pa.data){ pa.data = pclPaDataPadrao(); const i = p.querySelector(".pa-data"); if(i) i.value = pa.data; } return pclPaPintar(p); }
   if(a==="pa-outra"){ const i = p.querySelector(".pa-data"); if(!i) return; i.hidden = false; i.onchange = ()=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(i.value) && i.value>=hoje()){ pa.data = i.value; pclPaPintar(p); } };
+    // F1570 · data livre (Paulo, 29.12): "12/08", "em 30 dias", "amanhã", "sexta" viram a data; o calendário segue ao lado
+    const tx = p.querySelector(".pa-data-tx");
+    if(tx){ tx.hidden = false; tx.oninput = ()=>{ const d = dataLivreDoCampo(tx.value); tx.classList.toggle("ruim", !!tx.value.trim() && !d);
+      if(d){ pa.data = d; i.value = d; pclPaPintar(p); } }; tx.focus(); return; }
     i.focus(); if(i.showPicker) try{ i.showPicker(); }catch(e){} return; }
 }
+// F1570 · o que se escreve no campo de data: "hoje" e o que dataDoTexto entende; nunca data passada
+function dataLivreDoCampo(v){ const t = dsa(String(v||"")).trim(); if(!t) return "";
+  if(t==="hoje") return hoje();
+  const r = dataDoTexto(t, true); return r && r.iso >= hoje() ? r.iso : ""; }
 // "+ Tarefa" no campo: a anotação é a própria tarefa (como o + Tarefa do cartão sem anotação), com uma linha por quem faz
 async function pclCriarTarefa(p, k, ta, txt){
   const pa = pclPaDe(p), noCaso = p.matches(".esc-v12"), gente = pessoasQueFazem(), imp = anImp(ta), fatal = !!pa.fatal && !(typeof soAnotacao==="function" && soAnotacao());   // a recepção não marca prazo fatal (F1386)

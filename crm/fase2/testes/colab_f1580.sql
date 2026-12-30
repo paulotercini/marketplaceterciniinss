@@ -36,5 +36,18 @@ select set_config('request.jwt.claim.sub','f1580000-0000-0000-0000-0000000000a2'
 insert into t_res select 'colaborador inativo não vê transcrição, matriz nem correções',
   (select count(*)=0 from ppp_transcricoes) and (select count(*)=0 from matriz_agentes) and (select count(*)=0 from matriz_correcoes);
 reset role;
+-- a leitura segue o documento e as fichas juntadas levam também o pedido de PPP e a análise
+insert into clientes(id, nome) values ('f1580000-0000-1000-0000-000000000002','Cliente Teste');
+insert into analises_ia(cliente_id, titulo, texto, hash) values ('f1580000-0000-1000-0000-000000000001','PPP','t','h1580');
+set role authenticated;
+select set_config('request.jwt.claim.sub','f1580000-0000-0000-0000-0000000000a1',false) \g /dev/null
+select juntar_fichas_tabelas('f1580000-0000-1000-0000-000000000001','f1580000-0000-1000-0000-000000000002') \g /dev/null
+insert into t_res select 'juntar fichas leva a leitura do PPP e a análise à ficha de destino',
+  (select cliente_id='f1580000-0000-1000-0000-000000000002' from ppp_transcricoes) and (select cliente_id='f1580000-0000-1000-0000-000000000002' from analises_ia where hash='h1580');
+update anexos set caso_id=null where id='f1580000-0000-3000-0000-000000000001';
+insert into t_res select 'mover o documento de caso muda a leitura', (select caso_id is null from ppp_transcricoes);
+delete from anexos where id='f1580000-0000-3000-0000-000000000001';
+insert into t_res select 'apagar o documento apaga a leitura', (select count(*)=0 from ppp_transcricoes);
+reset role;
 \set QUIET off
 select case when ok then 'ok      ' else 'FALHOU  ' end || nome from t_res;

@@ -55,7 +55,7 @@ async function juntarFichas(preId, cliId){
   setTimeout(()=>avisoDesfazer(`Fichas juntadas na de ${c.nome}`, async ()=>{ await desfazerJuncao(reg); abrirFicha(preId); }), 600);
   return true;
 }
-const JUNTA_TABELAS = ["casos","anexos","credenciais","zap_conversas","aposentadorias","lembretes","tarefas","pagamentos","analises_direito","qualidade_planos","agenda_espera","mencoes","conversas","leads","zap_pedidos_foto"];   // as da função juntar_fichas_tabelas
+const JUNTA_TABELAS = ["casos","anexos","credenciais","zap_conversas","aposentadorias","lembretes","tarefas","pagamentos","analises_direito","qualidade_planos","agenda_espera","mencoes","conversas","leads","zap_pedidos_foto","ppp_pedidos","analises_ia"];   // as da função juntar_fichas_tabelas
 // F1549 · as duas fichas voltam a ser duas: cada linha à sua e, na ficha que ficou, sai o que veio da outra e ninguém alterou depois
 async function desfazerJuncao(reg){
   const c = D.cliPorId.get(reg.para), grava = (id, corpo)=>api(`/rest/v1/clientes?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)});

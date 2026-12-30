@@ -80,3 +80,31 @@ do $$ declare t text; begin
 end $$;
 -- a matriz muda apenas pela migração gerada do repositório, nunca pelo CRM
 revoke insert, update, delete on public.matriz_agentes, public.matriz_versao from authenticated;
+
+-- a leitura acompanha o documento: mover o arquivo, levar o caso, fundir casos, juntar fichas e desfazer mudam o anexo, e a
+-- transcrição muda com ele
+create or replace function public.ppp_transcricao_segue_anexo() returns trigger language plpgsql set search_path to 'public' as $$
+begin
+  update public.ppp_transcricoes set cliente_id = new.cliente_id, caso_id = new.caso_id where anexo_id = new.id;
+  return null;
+end $$;
+drop trigger if exists ppp_transcricao_segue_anexo on public.anexos;
+create trigger ppp_transcricao_segue_anexo after update of cliente_id, caso_id on public.anexos for each row
+  when (old.cliente_id is distinct from new.cliente_id or old.caso_id is distinct from new.caso_id)
+  execute function public.ppp_transcricao_segue_anexo();
+-- juntar fichas leva também o pedido de retificação do PPP e a análise gravada, que ficavam na ficha antiga
+create or replace function public.juntar_fichas_tabelas(p_de uuid, p_para uuid) returns integer
+language plpgsql security invoker set search_path to 'public' as $$
+declare t text; n integer := 0; k integer;
+begin
+  if p_de is null or p_para is null or p_de = p_para then raise exception 'fichas inválidas'; end if;
+  foreach t in array array['casos','anexos','credenciais','zap_conversas','aposentadorias','lembretes','tarefas',
+    'pagamentos','analises_direito','qualidade_planos','agenda_espera','mencoes','conversas','leads','zap_pedidos_foto','ppp_pedidos','analises_ia'] loop
+    if exists (select 1 from information_schema.columns
+               where table_schema = 'public' and table_name = t and column_name = 'cliente_id') then
+      execute format('update public.%I set cliente_id = $1 where cliente_id = $2', t) using p_para, p_de;
+      get diagnostics k = row_count; n := n + k;
+    end if;
+  end loop;
+  return n;
+end $$;

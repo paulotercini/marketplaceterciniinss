@@ -74,3 +74,11 @@ test("concluir exige as datas, a intensidade e a técnica de cada período", () 
   assert.deepEqual(m.pendentes(FICTICIO, {}), ["periodos.0.datas", "periodos.0.intensidade", "periodos.0.tecnica"]);
   assert.deepEqual(m.pendentes(FICTICIO, { "periodos.0.datas": { ok: true }, "periodos.0.intensidade": { ok: true }, "periodos.0.tecnica": { ok: true } }), []);
 });
+
+test("a leitura longa mantém a resposta aberta e entrega o JSON ou o erro no fim", async () => {
+  const lento = (v, falha) => new Promise((ok, no) => setTimeout(() => (falha ? no(new Error(v)) : ok(v)), 40));
+  const a = await (m.emEspera(lento({ id: "x" }), 5)).text();
+  assert.ok(/^ {2,}\{/.test(a), "espaços antes do JSON");
+  assert.deepEqual(JSON.parse(a), { id: "x" });
+  assert.deepEqual(JSON.parse(await m.emEspera(lento("PDF acima", true), 5).text()), { erro: "PDF acima" });
+});

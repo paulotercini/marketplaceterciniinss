@@ -31,24 +31,34 @@ function ppaMatriz(){
 }
 function ppaCarregar(cliId){
   const m = _ppaTr.get(cliId); if(m && (m.carregando || Date.now() - m.em < 300000)) return m;   // 5 min, como o cartão Análises
-  const novo = {carregando:true, itens:[], em:Date.now()}; _ppaTr.set(cliId, novo);
+  const novo = {carregando:true, itens:(m||{}).itens||[], em:Date.now(), lida:!!(m && m.lida)}; _ppaTr.set(cliId, novo);
   Promise.all([todas("ppp_transcricoes", `select=*&cliente_id=eq.${cliId}&order=criado_em`), ppaMatriz()])
     .then(([it])=>{ novo.itens = it||[]; }, ()=>{ novo.erro = true; })
-    .then(()=>{ novo.carregando = false; ppaRepintar(cliId); });
+    .then(()=>{ novo.carregando = false; novo.lida = true; ppaRepintar(cliId); });
   return novo;
 }
 function ppaRepintar(cliId){
-  document.querySelectorAll(".ppa-slot").forEach(el=>{ const k = D.casoPorId.get(el.dataset.caso); if(k && k.cliente_id===cliId) el.innerHTML = ppaCartao(k); });
+  // a leitura chega depois da pintura: o dossiê, a contagem e a retificação se refazem com ela, sem tirar o cursor de quem escreve
+  if(clienteAberto===cliId && pppTrDoCliente(cliId).length && !document.querySelector("#detalhe :is(input,textarea,select,[contenteditable]):focus")) return repintarFicha();
+  const k = x => { const y = D.casoPorId.get(x.dataset.caso); return y && y.cliente_id===cliId ? y : null; };
+  document.querySelectorAll(".ppa-slot").forEach(el=>{ if(k(el)) el.innerHTML = ppaCartao(k(el)); });
+  document.querySelectorAll(".pcf-ppp[data-caso]").forEach(el=>{ if(k(el)) el.outerHTML = pppCartaoCaso(k(el)); });
 }
-const pppTrDoCliente = cliId => ((_ppaTr.get(cliId)||{}).itens||[]).filter(t=>t.texto);   // fontesDoDossie e a retificação do PPP
+const ppaReler = cliId => { const m = _ppaTr.get(cliId); if(m) m.em = 0; ppaCarregar(cliId); };
+// fontesDoDossie, a retificação do PPP e o pacote do Claude; a leitura do documento oculto ou apagado não conta
+function pppTrDoCliente(cliId){
+  const ids = new Set((D.anexos||[]).filter(a=>a.cliente_id===cliId && !a.oculto && ppaEhPpp(a)).map(a=>a.id)); if(!ids.size) return [];
+  return ppaCarregar(cliId).itens.filter(t=>t.texto && ids.has(t.anexo_id));
+}
 const ppaTr = id => { for(const m of _ppaTr.values()){ const t = (m.itens||[]).find(x=>x.id===id); if(t) return t; } return null; };
 const ppaLinha = id => ((_ppaMz||{}).linhas||[]).find(l=>l.id===id) || null;
 
 // ── os PPPs do caso e o PPP em branco ─────────────────────────────────────
 const ppaEhPdf = a => /pdf/i.test(a.tipo||"") || /\.pdf$/i.test(a.nome||"");
+const PPA_NOME = /(^|[^a-zà-ú])ppp(?![a-zà-ú])|profissiogr/i;   // "PPP_empresa.pdf" também: o \b não separa o sublinhado
+const ppaEhPpp = a => ppaEhPdf(a) && (PPA_NOME.test(a.nome||"") || PPA_CAB.test(a.texto||""));
 function ppaDocs(k){
-  return (D.anexos||[]).filter(a=>a.cliente_id===k.cliente_id && (!a.caso_id || a.caso_id===k.id) && !a.oculto && ppaEhPdf(a)
-    && (/\bPPP\b|profissiogr/i.test(a.nome||"") || PPA_CAB.test(a.texto||"")));
+  return (D.anexos||[]).filter(a=>a.cliente_id===k.cliente_id && (!a.caso_id || a.caso_id===k.id) && !a.oculto && ppaEhPpp(a));
 }
 // o PPP eletrônico com texto e com os campos vazios: o leitor devolve só os títulos. É vício, sem chamar a IA
 function pppEmBranco(t){
@@ -63,20 +73,23 @@ async function ppaContarPaginas(a){
   const doc = await lib.getDocument({data:new Uint8Array(await r.arrayBuffer()), isEvalSupported:false}).promise;
   const n = doc.numPages; doc.destroy && doc.destroy(); return n;
 }
+const _ppaLendo = new Set();
 async function pppLer(anexoId){
   const a = (D.anexos||[]).find(x=>x.id===anexoId); if(!a) return;
+  if(_ppaLendo.has(anexoId)) return aviso("Este PPP já está em leitura", false);
   if(!ppaDigitalizado(a) && pppEmBranco(a.texto)) return aviso("PPP em branco: não há o que ler; peça a retificação");
   let n = a.paginas; if(n==null) n = await ppaContarPaginas(a).catch(()=>null);
-  if(!await confirmar(`Enviar o PPP "${a.nome}" à IA para leitura? O PDF tem ${n!=null ? `${n} página${n===1 ? "" : "s"}` : "número de páginas não contado"}.`)) return;
+  if(!await confirmar(`Enviar o PPP "${a.nome}" à IA para leitura? O PDF tem ${n!=null ? `${n} página${n===1 ? "" : "s"}` : "número de páginas não contado"}.${((_ppaTr.get(a.cliente_id)||{}).itens||[]).some(t=>t.anexo_id===anexoId) ? " A leitura anterior, com a conferência e as correções dela, será substituída." : ""}`)) return;
+  _ppaLendo.add(anexoId); ppaRepintar(a.cliente_id);
   aviso("Lendo o PPP pela IA. A leitura leva de 1 a 3 minutos.", false);
   try{
     const r = await api("/functions/v1/ppp_transcricao", {method:"POST", body:JSON.stringify({acao:"ler", anexo_id:anexoId})});
     if(!r || r.erro) throw new Error((r && r.erro) || "sem resposta");
-  }catch(e){ const m = String(e.message||e).match(/"erro":"([^"]+)"/); return aviso(`Leitura não concluída: ${m ? m[1] : e.message}`); }
-  _ppaTr.delete(a.cliente_id); ppaCarregar(a.cliente_id);
+  }catch(e){ const m = String(e.message||e).match(/"erro":"([^"]+)"/); _ppaLendo.delete(anexoId); ppaRepintar(a.cliente_id); return aviso(`Leitura não concluída: ${m ? m[1] : e.message}`); }
+  _ppaLendo.delete(anexoId); ppaReler(a.cliente_id);
   aviso("PPP lido: confira os campos", false);
 }
-const pppBotaoLer = a => ppaEhPdf(a) && /\bPPP\b|profissiogr/i.test(a.nome||"") && !pppEmBranco(a.texto)
+const pppBotaoLer = a => ppaEhPdf(a) && PPA_NOME.test(a.nome||"") && !pppEmBranco(a.texto)
   ? `<button type="button" class="btn-mini" onclick="pppLer('${a.id}')" title="Enviar o PPP à IA para leitura (só por este botão)">Ler PPP</button>` : "";
 
 // ── o cartão do caso ──────────────────────────────────────────────────────
@@ -86,20 +99,35 @@ function pppAnaliseCaso(k){
 }
 function ppaCartao(k){
   const st = ppaCarregar(k.cliente_id), cab = `<div class="db-cab"><h3>Tempo especial por instância</h3></div>`;
-  if(st.carregando) return `<section class="db pcf ppa" aria-label="Tempo especial por instância">${cab}<p class="meio-sub">Carregando…</p></section>`;
+  if(st.carregando && !st.lida) return `<section class="db pcf ppa" aria-label="Tempo especial por instância">${cab}<p class="meio-sub">Carregando…</p></section>`;
   if(st.erro) return "";
   const col = id => ((D.colPorId && D.colPorId.get(id))||{}).nome || "colaborador";
   const li = a => {
     const tr = st.itens.find(t=>t.anexo_id===a.id), nome = `<button type="button" class="arq-abrir" onclick="abrirAnexo('${a.id}')" title="abrir o PDF">${esc(a.nome)}</button>`;
-    if(!ppaDigitalizado(a) && pppEmBranco(a.texto)) return `<li class="ruim">${nome}<br><b>PPP em branco</b>: sem período, agente nem responsável preenchidos. Vício: peça a retificação do PPP.</li>`;
+    if(!ppaDigitalizado(a) && pppEmBranco(a.texto)) return `<li class="ruim">${nome}<br><b>PPP em branco</b>: sem período, agente nem responsável preenchidos. Vício: peça a retificação do PPP. <button type="button" class="btn-mini" onclick="pppAbrir('${k.cliente_id}','${k.id}')" title="Abrir a carta de retificação do PPP">Pedir</button></li>`;
+    if(_ppaLendo.has(a.id)) return `<li>${nome}<br><span class="meio-sub" role="status">Lendo pela IA, de 1 a 3 minutos</span></li>`;
     if(!tr) return `<li>${nome}<br><span class="meio-sub">${ppaDigitalizado(a) ? "Digitalizado, sem texto" : "Com texto"}${a.paginas!=null ? ` · ${a.paginas} página${a.paginas===1 ? "" : "s"}` : ""}</span> <button type="button" class="btn-mini" onclick="pppLer('${a.id}')" title="Enviar o PPP à IA para leitura (só por este botão)">Ler PPP</button></li>`;
     const conf = tr.estado==="conferido";
     return `<li>${nome}<br><span class="meio-sub">${conf ? `Conferido por ${esc(col(tr.conferido_por))} em ${fmtTS(tr.conferido_em)}` : `Lido pela IA em ${fmtTS(tr.criado_em)}, a conferir`}</span>
       <button type="button" class="btn-mini" onclick="pppConferirTr('${tr.id}')">${conf ? "Ver leitura" : "Conferir"}</button>
       ${conf ? `<button type="button" class="btn-mini" onclick="pppQuadro('${tr.id}','${k.id}')" title="Posição de cada instância por período">Quadro</button>` : ""}
-      <button type="button" class="btn-mini" onclick="pppLer('${a.id}')" title="Ler de novo pela IA (a conferência recomeça)">Ler de novo</button></li>`;
+      <button type="button" class="btn-mini" onclick="pppLer('${a.id}')" title="Ler de novo pela IA (a conferência recomeça)">Ler de novo</button>${conf ? ppaResumo(tr) : ""}</li>`;
   };
   return `<section class="db pcf ppa" aria-label="Tempo especial por instância">${cab}<ul class="ppp-canais ppp-caso">${ppaDocs(k).map(li).join("")}</ul></section>`;
+}
+
+// o quadro no próprio cartão: a melhor posição e uma linha por instância; Quadro abre o detalhe
+function ppaMelhor(tr, fr){
+  const aceitas = f => f.id ? PPA_INST.filter(([x])=>ppaValor(tr.analise||{}, f.id, x).v==="ACEITA").map(([, n])=>n) : [];
+  const m = fr.filter(f=>f.id).sort((x, y)=>aceitas(y).length - aceitas(x).length)[0];
+  return m && aceitas(m).length ? `Melhor posição: ${ppaBr(m.a)} a ${ppaBr(m.b)} (${esc(m.agente)}, ${m.id}), aceita por ${aceitas(m).join(", ")}.`
+    : "Nenhuma fração é aceita sem condição em instância alguma.";
+}
+function ppaResumo(tr){
+  if(!_ppaMz || !_ppaMz.linhas.length) return "";
+  const {fr} = ppaCruzar(tr); if(!fr.length) return "";
+  return `<p class="ppa-frase">${ppaMelhor(tr, fr)}</p><div class="ppa-rola" tabindex="0" role="region" aria-label="Posição de cada instância por período"><table class="ppa-q"><thead><tr><th>Instância</th>${fr.map(f=>`<th>${ppaBr(f.a)} a ${ppaBr(f.b)}</th>`).join("")}</tr></thead><tbody>${PPA_INST.map(([x, n])=>
+    `<tr><th scope="row">${n}</th>${fr.map(f=>{ const v = f.id ? ppaValor(tr.analise||{}, f.id, x).v : ""; return `<td>${v ? `<span class="ppa-cel ppa-${ppaPlano(v).replace(/\s+/g, "-")}">${PPA_CEL[v]||esc(v)}</span>` : "-"}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 
 // ── etapa 3: conferência ──────────────────────────────────────────────────
@@ -148,7 +176,7 @@ function ppaConfPintar(){
         ${fechada ? "" : pOk ? `<p class="ppa-okk">✓ Demais campos desta página conferidos</p>` : `<button type="button" class="btn-mini" onclick="ppaConfirmar('${tr.id}','pagina.${c.pag}')">Confirmar os demais campos desta página</button>`}</div></div>
     <div class="ppa-rodape"><span class="bgrupo">${pags.map(p=>`<button type="button" class="btn-mini${p===c.pag ? " ativo" : ""}" onclick="ppaIrPagina(${p})">Página ${p}</button>`).join("")}</span>
       ${tr.dados && tr.dados.observacao ? `<span class="meio-sub">IA: ${esc(tr.dados.observacao)}</span>` : ""}
-      ${fechada ? "" : `<button type="button" class="btn-mini forte" ${falta.length ? `disabled title="Falta conferir: ${esc(falta.join(", "))}"` : ""} onclick="ppaConcluir('${tr.id}')">Concluir conferência</button>`}</div></div>`);
+      ${fechada ? `<button type="button" class="btn-mini" onclick="ppaReabrir('${tr.id}')" title="Corrigir um campo sem nova leitura pela IA">Reabrir</button>` : `<button type="button" class="btn-mini forte" ${falta.length ? `disabled title="Falta conferir: ${esc(falta.join(", "))}"` : ""} onclick="ppaConcluir('${tr.id}')">Concluir conferência</button>`}</div></div>`);
   ppaRenderPagina();
 }
 function ppaIrPagina(p){ if(_ppaConf){ _ppaConf.pag = p; ppaConfPintar(); } }
@@ -181,11 +209,18 @@ function ppaConfirmar(trId, k){
   const tr = ppaTr(trId); if(!tr) return;
   ppaGravarConf(tr, {...(tr.conferencia||{}), [k]:{ok:true, por:eu.id, em:new Date().toISOString()}});
 }
+async function ppaReabrir(trId){
+  const tr = ppaTr(trId); if(!tr) return;
+  const v = {estado:"a conferir", conferido_por:null, conferido_em:null, texto:String(tr.texto||"").replace("(transcrito pela IA, conferido)", "(transcrito pela IA, a conferir)")};
+  try{ await api(`/rest/v1/ppp_transcricoes?id=eq.${trId}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify(v)}); }
+  catch(e){ return aviso("Não foi possível reabrir: tente de novo"); }
+  Object.assign(tr, v); ppaRepintar(tr.cliente_id); ppaConfPintar();
+}
 async function ppaConcluir(trId){
   const tr = ppaTr(trId); if(!tr || ppaFaltaConferir(tr).length) return;
   try{ await api("/functions/v1/ppp_transcricao", {method:"POST", body:JSON.stringify({acao:"concluir", id:trId})}); }
   catch(e){ const m = String(e.message||e).match(/"erro":"([^"]+)"/); return aviso(`Conferência não concluída: ${m ? m[1] : e.message}`); }
-  _ppaTr.delete(tr.cliente_id); ppaCarregar(tr.cliente_id); fecharCaixa();
+  ppaReler(tr.cliente_id); fecharCaixa();
   aviso("Conferência concluída: o quadro por instância está no cartão", false);
 }
 
@@ -249,6 +284,7 @@ function ppaCruzar(tr){
       toca("TS-02");
       const falta = [];
       if(/^RU-(06|07|08|10|11|13)$/.test(id)) falta.push([/^RU-(07|08|10)$/.test(id) && !/nho|nr/.test(ppaPlano(tec)) ? "tecnica" : "ruido_nen", `Falta o NEN pela NHO-01, com a jornada e a norma de medição, de ${ppaBr(a)} a ${ppaBr(b)} (${id})`]);
+      if(id==="RU-14") falta.push(["tecnica", `Falta separar as normas de ${ppaBr(a)} a ${ppaBr(b)}: limite da NR-15, Anexo 1, e dosimetria pela NHO-01, com o NEN ou a jornada (${id})`]);
       if(/^QU-(02|13)$/.test(id)) falta.push(["agente", `Falta o nome e o CAS do agente químico de ${ppaBr(a)} a ${ppaBr(b)} (${id})`]);
       if(id==="QU-04") falta.push(["agente", `Falta a medição do agente pela NR-15, Anexo 11, de ${ppaBr(a)} a ${ppaBr(b)} (${id})`]);
       if(epi && !ca && obst.includes("EP-03")) falta.push(["epi_ca", `EPI eficaz “S” sem o número do CA de ${ppaBr(a)} a ${ppaBr(b)}`]);
@@ -277,7 +313,7 @@ function pppConfAnalise(cliId, raiz){
 // ── etapa 5: o quadro por instância ───────────────────────────────────────
 function ppaValor(an, id, inst){
   const c = (an.correcoes||{})[`${id}|${inst}`], l = ppaLinha(id);
-  return c ? {v:c.valor, c} : {v:l ? l[inst] : "", c:null};
+  return c && !(l && l[inst]===c.valor) ? {v:c.valor, c} : {v:l ? l[inst] : "", c:null};   // a matriz nova que já traz a correção dispensa a marca
 }
 function ppaAtualizarChave(tr){
   const chave = `${tr.conferido_em||""}|${_ppaMz.versao}`, an = tr.analise||{};
@@ -296,11 +332,6 @@ function pppQuadro(trId, casoId){
       : f.id ? `${f.id}: ${esc(ppaLinha(f.id).agente)}` : `- <span class="meio-sub">${esc(f.nota)}</span>`;
     return `<tr><td>${rotFr(f)}</td><td>${esc(f.agente)}${f.medida ? `<br><span class="meio-sub">${esc(f.medida)}</span>` : ""}</td><td>${sel}</td>
       <td>${f.obst.map(id=>`<span title="${esc(ppaLinha(id).agente)} (${esc(ppaLinha(id).periodo)})">${id}</span>`).join(", ") || "-"}</td><td>${f.falta.map(esc).join("<br>") || "-"}</td></tr>`; }).join("");
-  // a melhor posição: a fração aceita pelo maior número de instâncias
-  const aceitas = f => f.id ? PPA_INST.filter(([x])=>ppaValor(an, f.id, x).v==="ACEITA").map(([, n])=>n) : [];
-  const melhor = fr.filter(f=>f.id).sort((x, y)=>aceitas(y).length - aceitas(x).length)[0];
-  const frase = melhor && aceitas(melhor).length ? `Melhor posição: ${rotFr(melhor)} (${esc(melhor.agente)}, ${melhor.id}), aceita por ${aceitas(melhor).join(", ")}.`
-    : "Nenhuma fração é aceita sem condição em instância alguma.";
   let quadros = "";
   for(let j = 0; j < fr.length; j += PPA_POR_QUADRO){
     const bl = fr.slice(j, j + PPA_POR_QUADRO);
@@ -315,10 +346,10 @@ function pppQuadro(trId, casoId){
     return dc.length ? `<li><b>${id}</b> (${dc.join("; ")}). ${esc(ppaLinha(id).fundamento)} <span class="meio-sub">Providência: ${esc(ppaLinha(id).providencia)}</span></li>` : ""; }).join("");
   const obsts = [...new Set(fr.flatMap(f=>f.obst))].map(id=>{ const l = ppaLinha(id);
     return `<li><b>${id}</b>, ${esc(l.agente)} (${esc(l.periodo)}): ${PPA_INST.map(([x, n])=>`${n} ${PPA_CEL[ppaValor(an, id, x).v]||""}`).join(" · ")}</li>`; }).join("");
-  const corr = (_ppaMz.correcoes||[]).map(c=>`<li><b>${esc(c.linha_id)}</b>, ${esc((PPA_INST.find(([x])=>x===c.instancia)||[, c.instancia])[1])}: ${PPA_CEL[c.valor_matriz]||esc(c.valor_matriz)} para ${PPA_CEL[c.valor_proposto]||esc(c.valor_proposto)}. ${esc(c.motivo)} <span class="meio-sub">Fonte: ${esc(c.fonte)}</span></li>`).join("");
-  const vicios = faltas.length ? `<ul class="ppp-canais">${faltas.map(([, t])=>`<li>${esc(t)}</li>`).join("")}</ul>` : `<p class="meio-sub">Nada a pedir na retificação do PPP.</p>`;
+  const corr = (_ppaMz.correcoes||[]).map(c=>`<li><b>${esc(c.linha_id)}</b>, ${esc((PPA_INST.find(([x])=>x===c.instancia)||[, c.instancia])[1])}: ${PPA_CEL[c.valor_matriz]||esc(c.valor_matriz)} para ${PPA_CEL[c.valor_proposto]||esc(c.valor_proposto)}. ${esc(c.motivo)} <span class="meio-sub">Fonte: ${esc(c.fonte)}</span> <button type="button" class="btn-mini" onclick="ppaCorrecaoFeita('${c.id}','${tr.id}','${casoId}')" title="A matriz do repositório já foi corrigida: sai da lista">Feita</button></li>`).join("");
+  const vicios = faltas.length ? `<ul class="ppp-canais">${faltas.map(([, t])=>`<li>${esc(t)}</li>`).join("")}</ul><button type="button" class="btn-mini" onclick="fecharCaixa();pppAbrir('${tr.cliente_id}','${casoId}')" title="Abrir a carta de retificação; os vícios aparecem na conferência automática">Pedir retificação</button>` : `<p class="meio-sub">Nada a pedir na retificação do PPP.</p>`;
   caixa(`<div class="exp-tela ppa-tela"><h3 style="margin:0 0 4px">PPP de ${esc(emp)}: posição de cada instância por período</h3>
-    <p class="ppa-frase">${frase}</p>
+    <p class="ppa-frase">${ppaMelhor(tr, fr)}</p>
     <fieldset class="ppa-prova"><legend>Situação da prova</legend>${PPA_PROVA.map(([id, r])=>`<label class="ppp-chk"><input type="checkbox" ${(an.prova||{})[id] ? "checked" : ""} onchange="ppaProva('${tr.id}','${id}',this.checked,'${casoId}')"> ${r} (${id})</label>`).join("")}</fieldset>
     <p class="gd-esp">Frações e linhas da matriz</p>
     <table class="ppa-q ppa-fr"><thead><tr><th>Fração</th><th>Agente e medida</th><th>Linha da matriz</th><th>Obstáculo</th><th>Falta para fechar a linha</th></tr></thead><tbody>${linhas4}</tbody></table>
@@ -329,6 +360,13 @@ function pppQuadro(trId, casoId){
     ${corr ? `<p class="gd-esp">Correções da matriz a fazer</p><ul class="ppp-canais">${corr}</ul>` : ""}
     <p class="meio-sub ppa-rod">Matriz de agentes, versão ${esc(_ppaMz.versao)}, carregada em ${fmtTS(_ppaMz.carregada_em)} · quadro gerado em ${fmtTS(an.gerado_em)}. Interno: não vai à peça, ao requerimento nem à mensagem ao cliente.</p>
     <div class="ppa-rodape"><span></span><button type="button" class="btn-mini forte" onclick="ppaGravarAnalise('${tr.id}','${casoId}')">Gravar análise</button></div></div>`);
+}
+async function ppaCorrecaoFeita(id, trId, casoId){
+  const grava = feita => api(`/rest/v1/matriz_correcoes?id=eq.${id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({feita})});
+  const c = _ppaMz.correcoes.find(x=>x.id===id); if(!c) return;
+  try{ await grava(true); }catch(e){ return aviso("Não foi possível guardar: tente de novo"); }
+  _ppaMz.correcoes = _ppaMz.correcoes.filter(x=>x!==c); pppQuadro(trId, casoId);
+  avisoDesfazer("Correção retirada da lista", async ()=>{ await grava(false); _ppaMz.correcoes.push(c); }, 30000);
 }
 async function ppaGravarAn(tr, an, casoId){
   const antes = tr.analise; tr.analise = an;

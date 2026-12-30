@@ -88,6 +88,24 @@ export function montar(d: Dados, conf: Conf = {}, conferido = false) {
   return ls.join("\n");
 }
 
+// a leitura passa do limite de espera do Supabase (150 s sem resposta dá 504): a resposta começa já, um espaço a cada 10 s a
+// mantém aberta (o JSON aceita espaço antes) e o resultado ou { erro } vem no fim. waitUntil: fechar a tela não perde a leitura
+export function emEspera(tarefa: Promise<unknown>, passo = 10000) {
+  const fim = tarefa.catch((e) => ({ erro: String((e && e.message) || e).slice(0, 300) }));
+  // deno-lint-ignore no-explicit-any
+  (globalThis as any).EdgeRuntime?.waitUntil?.(fim);
+  const enc = new TextEncoder();
+  let t: ReturnType<typeof setInterval>;
+  return new Response(new ReadableStream({
+    start(c) {
+      c.enqueue(enc.encode(" "));
+      t = setInterval(() => c.enqueue(enc.encode(" ")), passo);
+      fim.then((o) => { clearInterval(t); try { c.enqueue(enc.encode(JSON.stringify(o))); c.close(); } catch { /* a tela foi fechada */ } });
+    },
+    cancel() { clearInterval(t); },
+  }), { headers: { "Content-Type": "application/json", ...cors } });
+}
+
 // o que falta confirmar um a um antes de concluir
 export function pendentes(d: Dados, conf: Conf) {
   return d.periodos.flatMap((_, i) => INDIVIDUAIS.map((k) => `periodos.${i}.${k}`)).filter((k) => !conf[k]?.ok);
@@ -125,20 +143,22 @@ if (typeof Deno !== "undefined") {
       if (!CHAVE_IA) return json({ erro: "falta o segredo ANTHROPIC_API_KEY na função" }, 500);
       const [a] = (await db(`anexos?select=id,caso_id,cliente_id,caminho,tipo,paginas&id=eq.${m.anexo_id}`)) as { id: string; caso_id: string | null; cliente_id: string | null; caminho: string; tipo: string; paginas: number | null }[];
       if (!a) return json({ erro: "documento não encontrado" }, 404);
-      const f = await fetch(`${URL_SB}/storage/v1/object/anexos/${a.caminho.split("/").map(encodeURIComponent).join("/")}`, { headers: auth });
-      if (!f.ok) return json({ erro: `não abri o PDF (${f.status})` }, 502);
-      const bytes = new Uint8Array(await f.arrayBuffer());
-      if (bytes.length > 32 * 1024 * 1024) return json({ erro: "PDF acima de 32 MB" }, 400);
-      let b64 = ""; for (let i = 0; i < bytes.length; i += 0x8000) b64 += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-      const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST",
-        headers: { "x-api-key": CHAVE_IA, "anthropic-version": "2023-06-01", "anthropic-beta": "server-side-fallback-2026-07-01", "content-type": "application/json" },
-        body: JSON.stringify(corpo(btoa(b64))) });
-      if (!r.ok) return json({ erro: `IA: ${r.status} ${(await r.text()).slice(0, 300)}` }, 502);
-      const dados = leitura(await r.json());
-      const [t] = (await db("ppp_transcricoes?on_conflict=anexo_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" },
-        body: JSON.stringify({ anexo_id: a.id, caso_id: a.caso_id, cliente_id: a.cliente_id, dados, texto: montar(dados), paginas: a.paginas,
-          estado: "a conferir", conferencia: {}, conferido_por: null, conferido_em: null, analise: null, criado_por: eu[0].id, criado_em: new Date().toISOString() }) })) as { id: string }[];
-      return json({ id: t.id, paginas: a.paginas });
+      return emEspera((async () => {
+        const f = await fetch(`${URL_SB}/storage/v1/object/anexos/${a.caminho.split("/").map(encodeURIComponent).join("/")}`, { headers: auth });
+        if (!f.ok) throw new Error(`não abri o PDF (${f.status})`);
+        const bytes = new Uint8Array(await f.arrayBuffer());
+        if (bytes.length > 22 * 1024 * 1024) throw new Error("PDF acima de 22 MB; divida o arquivo");   // a API aceita 32 MB já em base64
+        let b64 = ""; for (let i = 0; i < bytes.length; i += 0x8000) b64 += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST",
+          headers: { "x-api-key": CHAVE_IA, "anthropic-version": "2023-06-01", "anthropic-beta": "server-side-fallback-2026-07-01", "content-type": "application/json" },
+          body: JSON.stringify(corpo(btoa(b64))) });
+        if (!r.ok) throw new Error(`IA: ${r.status} ${(await r.text()).slice(0, 300)}`);
+        const dados = leitura(await r.json());
+        const [t] = (await db("ppp_transcricoes?on_conflict=anexo_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+          body: JSON.stringify({ anexo_id: a.id, caso_id: a.caso_id, cliente_id: a.cliente_id, dados, texto: montar(dados), paginas: a.paginas,
+            estado: "a conferir", conferencia: {}, conferido_por: null, conferido_em: null, analise: null, criado_por: eu[0].id, criado_em: new Date().toISOString() }) })) as { id: string }[];
+        return { id: t.id, paginas: a.paginas };
+      })());
     } catch (e) { return json({ erro: String(e).slice(0, 300) }, 500); }
   });
 }
