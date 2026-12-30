@@ -167,6 +167,14 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("18 · a IA foi chamada só pelo botão (uma leitura; as outras chamadas concluem a conferência)", chamadas.filter(c => c.acao === "ler").length === 1);
   { const n = dialogos.length; await p.locator(".ppa button", { hasText: "Ler de novo" }).click(); await p.waitForTimeout(1200);
     conf("18a · Ler de novo avisa que a conferência anterior será substituída", /será substituída/.test(dialogos[n] || "")); }
+  // regras da etapa 4 sobre um período longo: os cinco marcos, o limite sem arredondar e a escolha entre duas linhas
+  { const r = await p.evaluate(() => { const L = v => ({ valor: v, pagina: 1, estado: "lido" }), tr = (ag, med, tec, ini, fim) => ({ dados: { cadastro: {}, periodos: [{ inicio: L(ini), fim: L(fim), agente: L(ag), intensidade: L(med), tecnica: L(tec), responsavel: L("Engenheiro Teste") }] } });
+      const f = x => ppaCruzar(x).fr;
+      return { longo: f(tr("Ruído", "90,00 dB(A)", "NHO-01", "01/01/1997", "31/12/2023")).map(y => [y.b, y.id]), q: f(tr("Hidrocarbonetos aromáticos (benzeno)", "", "", "01/01/2005", "31/12/2010")).map(y => [y.cand.length, y.id]),
+        x: f(tr("Agente inexistente zzzz", "", "", "01/01/2005", "31/12/2010")).map(y => [y.id, y.nota]) }; });
+    conf(`16d · período longo: seis frações nos cinco marcos, e 90,00 dB não passa de "superior a 90" (${JSON.stringify(r.longo)})`, r.longo.map(y => y[0]).join() === "1997-03-05,2003-11-18,2003-12-31,2019-11-13,2022-12-31,2023-12-31" && r.longo[1][1] === "RU-03" && r.longo[0][1] === "RU-01");
+    conf(`16e · duas linhas possíveis ficam à escolha, sem decisão automática (${JSON.stringify(r.q)})`, r.q[0][0] > 1 && r.q[0][1] === "");
+    conf("16f · agente fora da matriz: sem linha e com o aviso de pesquisar", r.x[0][0] === "" && r.x[0][1] === "pesquisar antes de usar"); }
   // celular: o cartão está no Escritório do caso, sem rolagem lateral da página
   await p.setViewportSize({ width: 390, height: 844 }); await p.reload(); await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
   await p.evaluate(([c, k]) => abrirFicha(c, k), [B, KB]); await p.waitForTimeout(800);
