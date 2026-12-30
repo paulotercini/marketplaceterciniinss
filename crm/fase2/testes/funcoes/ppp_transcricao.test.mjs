@@ -76,9 +76,15 @@ test("concluir exige as datas, a intensidade e a técnica de cada período", () 
 });
 
 test("a leitura longa mantém a resposta aberta e entrega o JSON ou o erro no fim", async () => {
-  const lento = (v, falha) => new Promise((ok, no) => setTimeout(() => (falha ? no(new Error(v)) : ok(v)), 40));
-  const a = await (m.emEspera(lento({ id: "x" }), 5)).text();
-  assert.ok(/^ {2,}\{/.test(a), "espaços antes do JSON");
+  // a tarefa só termina depois de três espaços recebidos: a prova não depende da velocidade da máquina
+  const ler = async (falha) => {
+    let fim; const tarefa = new Promise((ok, no) => { fim = () => (falha ? no(new Error("PDF acima")) : ok({ id: "x" })); });
+    const r = m.emEspera(tarefa, 5).body.getReader(), dec = new TextDecoder(); let t = "";
+    for (let n = 1; ; n++) { const { done, value } = await r.read(); if (done) return t; t += dec.decode(value); if (n === 3) fim(); }
+  };
+  const a = await ler(false);
+  assert.ok(/^ {3,}\{/.test(a), "espaços antes do JSON");
   assert.deepEqual(JSON.parse(a), { id: "x" });
-  assert.deepEqual(JSON.parse(await m.emEspera(lento("PDF acima", true), 5).text()), { erro: "PDF acima" });
+  assert.deepEqual(JSON.parse(await ler(true)), { erro: "PDF acima" });
+});
 });
