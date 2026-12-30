@@ -8308,11 +8308,13 @@ html[data-tema] .modal-cx .form-linha>button:is(.adr-bt:not(.adr-primario),.btn-
 #dica.baixo::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--texto)}
 @media (prefers-reduced-motion:reduce){#dica{transition:none;transform:none}}
 /* F1351 · Medidor de prazo (Meter da BoardUI) na linha do cartão Prazos e tarefas: enche com o tempo consumido, muda de tom perto da data */
-.tq-med{display:block;height:4px;margin-top:6px;border-radius:2px;background:var(--placa);overflow:hidden;max-width:220px}
-.tq-med::before{content:"";display:block;height:100%;width:var(--m);border-radius:2px;background:var(--feito);transition:width 300ms ease}
-.tq-med-p::before{background:var(--prox)}
-.tq-med-v::before{background:var(--venc)}
-@media (prefers-reduced-motion:reduce){.tq-med::before{transition:none}}
+.tq-med{display:block;max-width:220px;margin-top:8px;font-style:normal}
+.tq-med-r{position:relative;display:block;height:2px;border-radius:2px;background:var(--borda);--tom:var(--feito)}
+.tq-med-p .tq-med-r{--tom:var(--prox)}
+.tq-med-v .tq-med-r{--tom:var(--venc)}
+.tq-med-r::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--m);border-radius:2px;background:var(--tom)}
+.tq-med-r::after{content:"";position:absolute;top:-4px;left:var(--m);width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:var(--p-branco);border:2px solid var(--tom);transform:translateX(-50%)}
+.tq-med-d{display:flex;justify-content:space-between;margin-top:4px;font-size:12px;line-height:1.2;color:var(--cinza-claro)}
 /* F1353 · Menu do botão direito (Context Menu da BoardUI): itens de 32 px, Mover para… em submenu ao lado */
 html[data-tema] #menu-mover{max-height:none;overflow:visible;min-width:220px;padding:4px;border-radius:10px}
 html[data-tema] #menu-mover .mm-it{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;font-size:13px;border-radius:6px;outline:0}
@@ -9070,7 +9072,7 @@ html[data-so-leitura] #pcli .pa-rod{display:none}
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.81</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.82</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -17304,7 +17306,7 @@ function checklistDocsPc(c){
 // "Incluir" guarda um modelo novo em modelos_documento (categoria "formacao"), preenchido como os demais por preencherDoc
 const DOCS_FORMACAO = ["proc_judicial","pobreza","proc_adm","contrato","termo","beneficiario","endereco"];
 const modelosFormacao = () => (D.docModelos||[]).filter(m=>m.categoria==="formacao");
-function baixarTodosFormacao(ci){ gerarTodosDocs(ci, DOCS_FORMACAO); modelosFormacao().forEach(m=>gerarDocumento(m.id, ci)); }
+function baixarTodosFormacao(ci){ gerarTodosDocs(ci, docsDaMateria(D.cliPorId.get(ci), DOCS_FORMACAO)); modelosFormacao().forEach(m=>gerarDocumento(m.id, ci)); }
 // F1359 · o cartão tem um botão só (Gerar), que abre o gerador com abas; Todos, os modelos incluídos e Incluir moram lá
 function cartaoDocsImprimir(k){
   const c = D.cliPorId.get(k.cliente_id), falta = c ? faltaParaDocs(c) : [];
@@ -32904,9 +32906,10 @@ function concessaoDoCaso(k){
 // F236 · os honorários do CONTRATO para esta concessão: o combinado (honor_estrut) manda; sem ele, o padrão da variante
 // pela via (concessão no INSS, ou em recurso e na Justiça), como está no texto do contrato (CONTRATO_VARIANTES)
 function termosHon(c, k, via){
-  const esp = especieDoCaso(k) || k.beneficio || "", vr = variantePorEspecie(esp);
+  const esp = especieDoDoc(k) || k.beneficio || "", vr = variantePorEspecie(esp);
   const h = honorEstrutDe(c, esp), livre = honorAjusteDe(c, esp), adm = via!=="rec";
-  const T = h ? {nben:+h.nben||0, pctBen:1, pctAtr:+h.pct||0, combinado:true}
+  const T = vr==="outra" ? {nben:0, pctBen:0, pctAtr:0, combinado:!!h}   // F1599 · sem benefício concedido, nada a propor
+    : h ? {nben:+h.nben||0, pctBen:1, pctAtr:+h.pct||0, combinado:true}
     : vr==="servico" ? {nben:0, pctBen:0, pctAtr:0}
     : vr==="incapacidade" ? {nben:6, pctBen:adm?0.2:0.3, pctAtr:adm?0:30}
     : {nben:3, pctBen:1, pctAtr:(vr==="padrao" && adm)?0:30, dif:vr==="revisao"};
@@ -33295,11 +33298,11 @@ function situacaoPgto(p, proxId){
 function contratoDoCliente(c, ks, kSel){
   // F236 · com o caso escolhido, o contrato é o dele (antes valia o do primeiro caso ativo): o pré-caso só responde
   // quando é da mesma variante de contrato
-  const vrK = kSel && !ehPreCaso(kSel) ? variantePorEspecie(especieDoCaso(kSel)) : null;
+  const vrK = kSel && !ehPreCaso(kSel) ? variantePorEspecie(especieDoDoc(kSel)) : null;
   const pcs = c ? precasosDe(c).filter(pc=>!pc.so_lembrete && pc.especie!==ESPECIE_PAGAMENTOS && (!vrK || variantePorEspecie(pc.especie)===vrK)) : [];
   const pc = pcs.find(x=>x.honorarios||x.hon) || pcs[0] || null;
   const k = kSel || (ks||[]).find(x=>x.fase!=="encerrado") || (ks||[])[0];
-  const esp = (pc && pc.especie) || especieDoCaso(k) || "";
+  const esp = (pc && pc.especie) || especieDoDoc(k) || "";
   if(!pc && !k) return null;
   const vr = variantePorEspecie(esp);
   // F181 · o combinado em campos entra junto; sem pré-caso (já virou caso),
@@ -63263,6 +63266,9 @@ ${CONTRATO_ATRASADOS}`, novoBen:true},
     honor:`Pelo serviço contratado, os honorários são de R$ ____________ (________________________), pagos da seguinte forma: ________________________________________.
 
 Havendo valores a receber em razão do serviço (restituição, atrasados ou diferenças), serão devidos ainda ____% (________ por cento) sobre eles, com vencimento na data do recebimento.`, novoBen:false},
+  // F1599 · matéria não previdenciária: os valores são os que o advogado informa (campos do gerador ou da mesa)
+  outra: {rot:"Matéria não previdenciária (honorários informados pelo advogado)",
+    honor:`Pelos serviços contratados, os honorários são de R$ ____________, pagos da seguinte forma: ________________________________________.`, novoBen:false},
   // F1369 · a fase do INSS da revisão, como no modelo Word
   revisao: {rot:"Revisões",
     honor:`Se a revisão do benefício ocorrer quando do pedido junto ao INSS será devido, após a implantação do benefício revisado, o valor correspondente a 3 (três) primeiras diferenças, na forma integral e com valor atualizado, com vencimento na data do recebimento de cada benefício, bem como 30% (trinta por cento) sobre o valor bruto dos atrasados;
@@ -63303,6 +63309,8 @@ CLÁUSULA SEXTA — CANAIS OFICIAIS. São canais oficiais de comunicação do es
 CLÁUSULA SÉTIMA — FORO. Fica eleito o Foro da Comarca de Monte Alto/SP para dirimir quaisquer questões oriundas deste contrato. E, por estarem assim contratados, assinam o presente em 2 (duas) vias de igual teor.
 
 ${CONTRATO_FIM.slice(CONTRATO_FIM.indexOf("<DATAEXTENSO>"))}`;
+const RE_ESP_SERVICO = /certidao de tempo|copia de processo|copia do processo|justificacao administrativa|isencao de imposto|regularizacao de contribuicoes|seguro.?defeso|acerto de cnis|^\s*(copia|ja|ctc|iir|gps|sd|cnis)\s*$/;
+const RE_ESP_MATERIA = /^materia (civel|trabalhista|familia|criminal|tributaria)\b/;
 // qual contrato a espécie pede — a escolha do Paulo, por palavra da espécie
 function variantePorEspecie(especie){
   // F235 · o código do serviço (IIR, CTC…) vale pelo nome do catálogo: a isenção de IR é serviço, e não aposentadoria
@@ -63311,10 +63319,12 @@ function variantePorEspecie(especie){
   if(/^(ctc|gps)$/.test(b.trim())) return "servico";
   if(!b) return "padrao";
   if(/revis|recalcul/.test(b)) return "revisao";
+  // F1599 · fora do previdenciário o contrato não tem benefício nem atrasados do INSS: os honorários são os que o advogado informa
+  if(RE_ESP_MATERIA.test(b) || (!RE_ESP_SERVICO.test(b) && especieNaoPrev({especie}))) return "outra";
   // F235 · o serviço não tem "3 primeiros benefícios": certidão, cópia, justificação, isenção de IR, regularização, seguro-defeso
   if(/^sd$/.test(b)) return "servico";   // F235 · o seguro-defeso pelo código do pré-caso: o contrato padrão cobraria 3 das 4 parcelas
   // F235 · o pré-caso guarda o código (COPIA, JA, CNIS): ele também é serviço, e o acerto de CNIS não tem "3 primeiros benefícios"
-  if(/certidao de tempo|copia de processo|copia do processo|justificacao administrativa|isencao de imposto|regularizacao de contribuicoes|seguro.?defeso|acerto de cnis/.test(b) || /^(copia|ja|ctc|iir|gps|sd|cnis)$/.test(b.trim())) return "servico";
+  if(RE_ESP_SERVICO.test(b)) return "servico";
   if(/acidente/.test(b) && !/auxilio doenca|incapacidade/.test(b)) return "acidente";
   // F1370 · aposentadoria da pessoa com deficiência não é benefício por incapacidade: a por tempo de contribuição
   // tem contrato próprio (30% dos atrasados já no INSS, pedido do Paulo, 18.12.2026); a por idade segue o padrão
@@ -63333,6 +63343,11 @@ function textoContratoB31(ajuste){
 }
 function textoContrato(chave, ajuste){
   const v=CONTRATO_VARIANTES[chave]||CONTRATO_VARIANTES.padrao;
+  // F1599 · sem RPV, benefício nem Meu INSS, os parágrafos e a cláusula que tratam deles saem, e o ajuste vira parágrafo único
+  if(chave==="outra") return `${CONTRATO_PARTES}
+<HONORARIOS>
+${ajuste ? `\nPARÁGRAFO ÚNICO: Fica ajustado entre as partes, prevalecendo sobre esta cláusula no que com ela conflitar: ${ajuste}\n` : ""}
+${CONTRATO_FIM}`;
   const pars=[PAR_BRUTO];
   if(v.novoBen) pars.push(PAR_NOVO_BEN);
   pars.push(`PARÁGRAFO ${v.novoBen?"TERCEIRO":"SEGUNDO"}: Os valores de honorários mencionados nesta cláusula referem-se ao valor bruto do benefício ou dos atrasados, salvo disposição expressa em contrário.`);
@@ -63361,6 +63376,7 @@ function honorAjusteDe(c, especie){
 }
 // os padrões do escritório, resumidos DO PRÓPRIO texto das variantes acima
 const HONOR_RESUMO = {
+  outra:"valores informados pelo advogado",
   padrao:"3 primeiros benefícios (integrais e atualizados) + 30% dos atrasados (RPV/precatório)",
   acidente:"3 primeiros benefícios (integrais e atualizados) + 30% dos atrasados, no INSS, em recurso ou judicial",
   pcd:"3 primeiros benefícios (integrais e atualizados) + 30% dos atrasados, no INSS, em recurso ou judicial",
@@ -63419,7 +63435,7 @@ function resumoHon(h){
   if(!h) return "";
   const p=[], n=+h.nben;
   if(n) p.push(`${n} primeiro${n>1?"s":""} benefício${n>1?"s":""}`);
-  if(+h.pct) p.push(`${String(h.pct).replace(".",",")}% dos atrasados`);
+  if(+h.pct) p.push(`${String(h.pct).replace(".",",")}% ${h.outra ? "do proveito econômico" : "dos atrasados"}`);
   if(+h.valor>0){
     const ms=parcelasHon(h).filter(x=>x.k!=="e");
     p.push(`${moedaTxt(+h.valor)}${+h.entrada>0?` (entrada de ${moedaTxt(+h.entrada)})`:""}`
@@ -63435,7 +63451,8 @@ function clausulaHonorarios(c, especie){
   if(!h) return v.honor;
   const itens=[], dt=iso=>iso?fmtBarra(iso):"data a combinar";
   if(+h.nben) itens.push(`Os ${comExtenso(+h.nben)} primeiros benefícios, na forma integral e com valor atualizado, após a implantação do benefício, com vencimento na data do recebimento de cada benefício`);
-  if(+h.pct) itens.push(`${pctExtenso(+h.pct)} sobre o valor bruto dos atrasados que serão recebidos por meio de Requisição de Pequeno Valor (RPV) ou Precatório, com vencimento na data do recebimento da RPV ou do Precatório`);
+  if(+h.pct && h.outra) itens.push(`${pctExtenso(+h.pct)} sobre o valor bruto do proveito econômico obtido pelo Contratante, com vencimento na data do recebimento`);
+  else if(+h.pct) itens.push(`${pctExtenso(+h.pct)} sobre o valor bruto dos atrasados que serão recebidos por meio de Requisição de Pequeno Valor (RPV) ou Precatório, com vencimento na data do recebimento da RPV ou do Precatório`);
   if(+h.valor>0){
     const ps=parcelasHon(h), ent=ps.find(x=>x.k==="e"), ms=ps.filter(x=>x.k!=="e");
     const soma=ms.reduce((t,x)=>t+x.valor,0);
@@ -63697,10 +63714,17 @@ const especieDoContrato = (c, ks) => especieDoCliente(c, ks, true);
 function especieDoCaso(k){
   return k ? ((k.especie||k.subespecie) ? tituloCaso(k) : (k.beneficio||"")) : "";
 }
+// F1599 · a espécie que o documento lê: fora do previdenciário, o texto do caso ou, sem ele (ou com termo do INSS no texto), a matéria
+const espNaoPrev = (area, txt) => txt && !especiePrev(txt) ? txt : `Matéria ${AREAS[area].toLowerCase()}${txt ? `: ${txt}` : ""}`;
+const especieDoDoc = k => k && !ehPrev(k) ? espNaoPrev(k.area, k.beneficio||"") : especieDoCaso(k);
 function especieDoCliente(c, ks, doc){
+  // F1599 · o caso ou o pré-caso escolhido fora do previdenciário manda no documento, ainda que o cliente tenha caso do INSS
+  const kd = doc && casoDoDoc(c.id), pd = kd && ehPreCaso(kd) ? {...(kd.precaso||{}), especie:kd.beneficio||(kd.precaso||{}).especie||""} : null;
+  if(kd && !ehPrev(kd)) return especieDoDoc(kd);
+  if(pd && especieNaoPrev(pd)) return espNaoPrev(AREAS[pd.area] && pd.area!=="previdenciaria" ? pd.area : "civil", pd.especie);
   // F227 · o pré-caso não responde como caso: vale o caso de verdade, depois o pré-caso escolhido no atendimento
   const sel = casoSel && D.casoPorId.get(casoSel);
-  const vivo = (sel && !ehPreCaso(sel) ? sel : null) || (ks||[]).find(x=>x.fase!=="encerrado" && !ehPreCaso(x));
+  const vivo = (sel && !ehPreCaso(sel) ? sel : null) || (ks||[]).find(x=>x.fase!=="encerrado" && !ehPreCaso(x) && (!kd || ehPrev(x)));
   const pa = !vivo && preCasoAberto(c);
   if(pa && pa.especie) return pa.especie;
   // F235 · o pré-caso sem espécie usa o primeiro benefício marcado no atendimento
@@ -63709,17 +63733,31 @@ function especieDoCliente(c, ks, doc){
   const k = vivo || (ks||[]).find(x=>!ehPreCaso(x));
   // a triagem lê o benefício escrito (ele diz "rural", "híbrida"…); o contrato
   // e o termo leem a espécie do caso (especieDoContrato)
-  if(k && (doc ? especieDoCaso(k) : k.beneficio)) return doc ? especieDoCaso(k) : k.beneficio;
+  if(k && (doc ? especieDoDoc(k) : k.beneficio)) return doc ? especieDoDoc(k) : k.beneficio;
   // F31 · sem caso, a espécie do PRÉ-CASO vivo responde: a procuração e o
   // contrato impressos no fluxo saem da variante certa
   const pcs = precasosDe(c).filter(p=>p.especie && !p.so_lembrete);
   return (pcs[0]||{}).especie || ((c.campos||{}).especie||"");
 }
+// F1599 · fora do previdenciário valem os mesmos modelos, sem o que é do INSS (pedido do Paulo, 30.12.2026)
+const DOCS_INSS = ["proc_adm","termo","beneficiario","b31_proc","b31_contrato"];
+const docsDaMateria = (c, chaves) => variantePorEspecie(especieDoContrato(c, D.casosDoCliente.get(c.id)||[]))==="outra"
+  ? chaves.filter(ch=>!DOCS_INSS.includes(ch) && !DOCS_PPP.includes(ch)) : chaves;
+function docNaoPrev(chave, texto, c, especie){
+  const k = casoDoDoc(c.id), obj = especie.toLocaleUpperCase("pt-BR") + (k && !ehPrev(k) && k.processo ? `, processo nº ${k.processo}` : "");
+  if(chave==="proc_judicial") return texto.replace("para propor AÇÃO PREVIDENCIÁRIA", ()=>`para atuar em ${obj}`);
+  if(chave==="endereco") return texto.replace("perante o INSS e o Poder Judiciário", "perante órgãos públicos e o Poder Judiciário");
+  if(chave!=="contrato") return texto;
+  return texto.replace(/em PEDIDO ADMINISTRATIVO DE[^;]*;/, ()=>`em ${obj};`)
+    .replace("da expedição do respectivo requisitório de pagamento ou precatório,", "da expedição do mandado de levantamento, do requisitório de pagamento ou do precatório, quando houver,")
+    .replace(/CLÁUSULA DÉCIMA SEGUNDA: [^\n]*GOV\.BR[^\n]*\n\n/, "").replace("CLÁUSULA DÉCIMA TERCEIRA", "CLÁUSULA DÉCIMA SEGUNDA").replace("CLÁUSULA DÉCIMA QUARTA", "CLÁUSULA DÉCIMA TERCEIRA");
+}
 function corpoDoDoc(chave, c, especie, marca){
   const m=DOCS_ESCRITORIO[chave]; if(!m) return null;
-  const texto = chave==="contrato"
+  let texto = chave==="contrato"
     ? (contratoSoInss(c, especie) ? textoContratoB31(honorAjusteDe(c, especie))
       : textoContrato(variantePorEspecie(especie), honorAjusteDe(c, especie))) : m.texto;
+  if(variantePorEspecie(especie)==="outra") texto = docNaoPrev(chave, texto, c, especie);
   return {chave, titulo:m.titulo, rot:m.rot, corpo:preencherModeloDoc(texto, c, especie, marca, chave!=="endereco")};
 }
 // timbre em cima e rodapé embaixo, em toda folha: o documento sai com a cara
@@ -64021,11 +64059,15 @@ function caixaDocumentos(c, ks){
   return `<div class="caixa-docs" style="margin-bottom:12px">
     <div class="rotulo-caso">Documentos para o cliente assinar</div>
     <p class="meio-sub" style="margin:2px 0 8px">Saem preenchidos com o cadastro.
-      Contrato e termo de representação seguem a espécie${esp?`: <b>${esc(esp)}</b>, contrato de <b>${esc(vr.rot)}</b>`
+      ${variantePorEspecie(esp)==="outra" ? "O contrato segue a matéria" : "Contrato e termo de representação seguem a espécie"}${esp?`: <b>${esc(esp)}</b>, contrato de <b>${esc(vr.rot)}</b>`
       :` — <b>ainda não definida</b>, o contrato sai no modelo padrão`}.</p>
     ${/* F235 · o contrato de serviço não tem os "3 primeiros benefícios": os honorários saem em branco até o advogado combinar */""}${variantePorEspecie(esp)==="servico" && !honorEstrutDe(c, esp) && !honorAjusteDe(c, esp)
       ? `<p class="meio-sub doc-aviso"><b>Contrato de serviço:</b> os honorários saem em branco. O advogado os combina com o cliente antes de gerar (o pedido no INSS e o que houver a receber, como a devolução do imposto já descontado) e preenche à mão, ou grava o combinado na mesa do atendimento.</p>` : ""}
-    ${(()=>{ // F235 · o B31 tem procuração e contrato próprios: o genérico some, e o que é da Justiça fica à parte
+    ${variantePorEspecie(esp)==="outra" ? (()=>{ // F1599 · fora do previdenciário: procuração, declaração e contrato, sem os papéis do INSS
+      const ls = ["proc_judicial","pobreza","contrato"], f = ls.filter(ch=>!(feito(ch)||{}).assinado);
+      return `${honorEstrutDe(c, esp) || honorAjusteDe(c, esp) ? "" : `<p class="meio-sub doc-aviso"><b>Honorários:</b> saem em branco até o advogado informar os valores. <button type="button" class="btn-mini" onclick="abrirGeradorDoc('${c.id}','contrato')" title="Informar os valores no contrato">Valores</button></p>`}
+        <div class="form-linha" style="flex-wrap:wrap">${ls.map(bt).join("")}${f.length>1 ? `<button onclick="gerarTodosDocs('${c.id}',${JSON.stringify(f).replace(/"/g, "'")})" title="uma janela só, uma folha por documento; o já assinado fica de fora">Gerar os ${f.length}</button>` : ""}</div>`; })()
+    : (()=>{ // F235 · o B31 tem procuração e contrato próprios: o genérico some, e o que é da Justiça fica à parte
       const b31 = /incapacidade tempor|\bB31\b/i.test(esp||"") || opcoesSel(c).some(o=>o.o==="b31");
       const recebe = !!aposentadoriaAtiva(c) || beneficiosDoCnis(cnisDe(c)).some(b=>b.ativo && !/^(36|94)$/.test(b.especie));
       const semDecl = recebe || variantePorEspecie(esp)==="servico" || /revis/.test(dsa(esp||""));
@@ -64877,9 +64919,10 @@ function quadroDesfecho(c){
     <div class="desf-saida ds-caso"><h4>Criar caso</h4>
       <div class="cc-form">
       <label>Início <select id="cc-inicio" onchange="ccInicio(this)">
-        ${[["","escolha…"],["inss","INSS"],["conselho","Conselho de Recursos"],["judicial","Judicial"],["outra","Outra matéria (Dr. Marcos)"]].map(([v,r])=>`<option value="${v}"${(pc.inicio||(especieNaoPrev(pc)?"outra":pc.via==="jud"?"judicial":""))===v?" selected":""}>${r}</option>`).join("")}</select></label>
+        ${[["","escolha…"],["inss","INSS"],["conselho","Conselho de Recursos"],["judicial","Judicial"],["outra","Outra matéria"]].map(([v,r])=>`<option value="${v}"${(pc.inicio||(especieNaoPrev(pc)?"outra":pc.via==="jud"?"judicial":""))===v?" selected":""}>${r}</option>`).join("")}</select></label>
       <label id="cc-via-l"${(pc.inicio||(especieNaoPrev(pc)?"outra":""))==="outra"?"":" hidden"}>Via <select id="cc-via" onchange="ccInicio(document.getElementById('cc-inicio'))">${[["extrajudicial","Extrajudicial"],["judicial","Judicial"]].map(([v,r])=>`<option value="${v}"${pc.outra_via===v?" selected":""}>${r}</option>`).join("")}</select></label>
       <label id="cc-area-l"${(pc.inicio||(especieNaoPrev(pc)?"outra":""))==="outra"?"":" hidden"}>Matéria <select id="cc-area">${Object.entries(AREAS).filter(([a])=>a!=="previdenciaria").map(([a,r])=>`<option value="${a}"${pc.area===a?" selected":""}>${r}</option>`).join("")}</select></label>
+      <label id="cc-ol-l"${(pc.inicio||(especieNaoPrev(pc)?"outra":""))==="outra"?"":" hidden"}>Lista <select id="cc-ol">${opsOutraLista(pc.outra_lista)}</select></label>
       <label id="cc-num-l"${(pc.inicio||(especieNaoPrev(pc)?"outra":""))==="outra" && pc.outra_via!=="judicial"?" hidden":""}><span id="cc-num-rot">${ROT_NUM_INICIO[pc.inicio||(pc.via==="jud"?"judicial":"")] || ROT_NUM_INICIO.inss}</span>
         <input id="cc-num" value="${esc(pc.numero||"")}" placeholder="ex.: 123456789 ou 5001234-56.2026.4.03.6136" autocomplete="off"></label>
       <button type="button" id="cc-criar" class="adr-bt${b.sug==="caso"?" adr-primario":""}" data-falta="Registre a espécie na análise" data-prev-ok="${(!!pc.especie || !!(a && (a.detalhes||{}).servico) || b.linhas.some(l=>l.acao==="caso"))?1:""}" ${(pc.inicio==="outra" || especieNaoPrev(pc) || !!pc.especie || !!(a && (a.detalhes||{}).servico) || b.linhas.some(l=>l.acao==="caso"))?"":"disabled"} onclick="criarCasoDoAtend('${c.id}')"
@@ -64991,13 +65034,15 @@ function pcmNumero(inp){
   const ini = inicioDoNumero(inp.value), sel = document.querySelector('[data-pcm="inicio"]');
   if(ini && sel && sel.value!==ini){ sel.value = ini; pcmInicio(sel); }
 }
-// F1590 · "Outra matéria (Dr. Marcos)": o caso não previdenciário nasce do atendimento sem espécie, na lista do Dr. Marcos
+// F1590 · "Outra matéria": o caso não previdenciário nasce do atendimento sem espécie, na lista escolhida (F1599)
+const opsOutraLista = sel => [["", LISTA_MARCOS], ["escritorio", "🙋 Escritório"]].map(([v,r])=>`<option value="${v}"${(sel||"")===v?" selected":""}>${esc(semEmoji(r))}</option>`).join("");
 function ccInicio(sel){
   const v = sel.value, rot = document.getElementById("cc-num-rot"), al = document.getElementById("cc-area-l"), bt = document.getElementById("cc-criar");
   if(rot) rot.textContent = ROT_NUM_INICIO[v]||ROT_NUM_INICIO.inss;
   if(al) al.hidden = v!=="outra";
   const vl = document.getElementById("cc-via-l"), nl = document.getElementById("cc-num-l"), via = (document.getElementById("cc-via")||{}).value;
   if(vl) vl.hidden = v!=="outra";
+  const ol = document.getElementById("cc-ol-l"); if(ol) ol.hidden = v!=="outra";
   if(nl) nl.hidden = v==="outra" && via!=="judicial";   // F1592 · extrajudicial não tem número de processo
   if(bt) bt.disabled = v!=="outra" && !bt.dataset.prevOk;
 }
@@ -65008,7 +65053,7 @@ async function criarCasoDoAtend(cliId){
     const area = (document.getElementById("cc-area")||{}).value;
     if(!AREAS[area] || area==="previdenciaria") return aviso("Escolha a matéria do caso");
     const ov = (document.getElementById("cc-via")||{}).value==="judicial" ? "judicial" : "extrajudicial";
-    if(!await mudarPreCasoCampos(cliId, pc.id, p=>{ p.inicio = "outra"; p.area = area; p.outra_via = ov; p.numero = ov==="judicial" ? num : ""; p.via = null; })) return;
+    if(!await mudarPreCasoCampos(cliId, pc.id, p=>{ p.inicio = "outra"; p.area = area; p.outra_via = ov; p.outra_lista = (document.getElementById("cc-ol")||{}).value||""; p.numero = ov==="judicial" ? num : ""; p.via = null; })) return;
     _pcNovo.delete(pc.id);
     return desfechoCaso(cliId);
   }
@@ -65986,13 +66031,14 @@ function cartaoAnalisePc(c, k){
 }
 // os documentos para o cliente assinar: o nome abre no editor; Imprimir sai com a conferência das lacunas (F11)
 function cartaoDocsRepPc(c){
+  const dr = docsDaMateria(c, DOCS_REPRESENTACAO);   // F1599
   const feito = docFeitoDe(c, false);
   const lin = ch => { const d = DOCS_ESCRITORIO[ch], f = feito(ch); if(!d) return "";
     return `<li><button type="button" class="pcf-doc" data-doc-editar="${ch}" title="Abrir no editor">${esc(d.rot)}</button>${f ? `<small class="doc-ja-feito">${f.assinado ? "assinado" : "gerado"} ${fmtBarra(f.em).slice(0,5)}</small>` : ""}<button type="button" class="btn-mini" onclick="gerarDocEscritorio('${ch}','${c.id}')">Imprimir</button></li>`; };
-  const nAss = DOCS_REPRESENTACAO.filter(ch=>(feito(ch)||{}).assinado).length;   // F1077 · o cartão diz quanto falta assinar
-  return pcfDobra("pcf-docs", "Assinaturas", `${nAss} de ${DOCS_REPRESENTACAO.length} assinados`, `
-    <ul class="pcf-docs-l">${DOCS_REPRESENTACAO.map(lin).join("")}</ul>
-    <div class="pcf-acoes"><button type="button" class="btn-mini" onclick="gerarTodosDocs('${c.id}',${JSON.stringify(DOCS_REPRESENTACAO).replace(/"/g, "'")})">Imprimir</button></div>`, false);
+  const nAss = dr.filter(ch=>(feito(ch)||{}).assinado).length;   // F1077 · o cartão diz quanto falta assinar
+  return pcfDobra("pcf-docs", "Assinaturas", `${nAss} de ${dr.length} assinados`, `
+    <ul class="pcf-docs-l">${dr.map(lin).join("")}</ul>
+    <div class="pcf-acoes"><button type="button" class="btn-mini" onclick="gerarTodosDocs('${c.id}',${JSON.stringify(dr).replace(/"/g, "'")})">Imprimir</button></div>`, false);
 }
 // F604 · o processo judicial anterior, de outro escritório (pedido do Paulo de 15.11.2026): fica no pré-caso,
 // em casos.precaso.proc_anterior, só no CRM; serve à conferência de litispendência e coisa julgada
@@ -66191,6 +66237,7 @@ async function moverPreCaso(cliId, casoId, estado, sug){
     const v = await pedirPc("Criar o caso", `<label>Início <select data-pcm="via" onchange="this.closest('.adr-modal').querySelectorAll('.pcm-jud').forEach(l=>l.hidden=this.value!=='judicial')">
         <option value="extrajudicial"${jud0?"":" selected"}>Extrajudicial</option><option value="judicial"${jud0?" selected":""}>Judicial</option></select></label>
       <label>Matéria <select data-pcm="area" onchange="if(this.value==='previdenciaria') pcmTrocar('${cliId}','${casoId}',false)">${[...Object.entries(AREAS).slice(1), ["previdenciaria", AREAS.previdenciaria]].map(([a,r])=>`<option value="${a}"${(p.area||"civil")===a?" selected":""}>${r}</option>`).join("")}</select></label>
+      <label>Lista <select data-pcm="lista">${opsOutraLista(p.outra_lista)}</select></label>
       <label class="pcm-jud"${jud0?"":" hidden"}>Número <input type="text" data-pcm="numero" placeholder="${esc(ROT_NUM_INICIO.outra)}"></label>
       <label class="pcm-jud"${jud0?"":" hidden"}>Data do ajuizamento <input type="date" data-pcm="der"></label>`, "Criar");
     if(!v) return;
@@ -66199,14 +66246,14 @@ async function moverPreCaso(cliId, casoId, estado, sug){
       await patchCaso(casoId, ativo); Object.assign(k, ativo);
     }
     const pcId = (k.precaso||{}).id || k.id, jud = v.via==="judicial";
-    await mudarPreCasoCampos(cliId, pcId, x=>{ x.inicio = "outra"; x.area = v.area; x.outra_via = jud ? "judicial" : "extrajudicial"; x.numero = jud ? v.numero : ""; x.via = null; x.der = jud && v.der || null; });
+    await mudarPreCasoCampos(cliId, pcId, x=>{ x.inicio = "outra"; x.area = v.area; x.outra_via = jud ? "judicial" : "extrajudicial"; x.outra_lista = v.lista||""; x.numero = jud ? v.numero : ""; x.via = null; x.der = jud && v.der || null; });
     await gerarCasoDoPre(cliId, pcId);
     if(k.pre_caso) return;
-    avisoDesfazer("Caso gerado do pré-caso, na lista do Dr. Marcos", voltar, 30000);
+    avisoDesfazer(`Caso gerado do pré-caso, na lista ${v.lista==="escritorio" ? "Escritório" : "do Dr. Marcos"}`, voltar, 30000);
     return;
   } else if(estado==="caso"){
     const v = await pedirPc("Criar o caso", `<label>Início <select data-pcm="inicio" onchange="this.value==='outra' ? pcmTrocar('${cliId}','${casoId}',true) : pcmInicio(this)">${Object.keys(INICIO_FASE).map(x=>
-        `<option value="${x}"${x===(sug||{}).inicio ? " selected" : ""}>${{inss:"INSS",conselho:"Conselho de Recursos",judicial:"Judicial"}[x]}</option>`).join("")}<option value="outra">Outra matéria (Dr. Marcos)</option></select></label>
+        `<option value="${x}"${x===(sug||{}).inicio ? " selected" : ""}>${{inss:"INSS",conselho:"Conselho de Recursos",judicial:"Judicial"}[x]}</option>`).join("")}<option value="outra">Outra matéria</option></select></label>
       <label>Número <input type="text" data-pcm="numero" oninput="pcmNumero(this)" placeholder="${esc(ROT_NUM_INICIO[(sug||{}).inicio] || ROT_NUM_INICIO.inss)}"></label>
       <label><span id="pcm-der-rot">${ROT_DATA_INICIO[(sug||{}).inicio] || ROT_DATA_INICIO.inss}</span> <input type="date" data-pcm="der" value="${hoje()}"></label>`, "Criar");   // F1526 · F1530
     if(!v) return;
@@ -66215,7 +66262,7 @@ async function moverPreCaso(cliId, casoId, estado, sug){
       await patchCaso(casoId, ativo); Object.assign(k, ativo);
     }
     const pcId = (k.precaso||{}).id || k.id;
-    await mudarPreCasoCampos(cliId, pcId, x=>{ delete x.area; delete x.outra_via; x.inicio = v.inicio; x.numero = v.numero; x.via = v.inicio==="judicial" ? "jud" : "adm"; x.der = v.der || null; });
+    await mudarPreCasoCampos(cliId, pcId, x=>{ delete x.area; delete x.outra_via; delete x.outra_lista; x.inicio = v.inicio; x.numero = v.numero; x.via = v.inicio==="judicial" ? "jud" : "adm"; x.der = v.der || null; });
     await gerarCasoDoPre(cliId, pcId);
     if(k.pre_caso) return;   // o gerarCasoDoPre recusou (espécie ou via a definir) e já avisou
     avisoDesfazer("Caso gerado do pré-caso", voltar, 30000);
@@ -66425,6 +66472,7 @@ async function salvarHonEstrut(cliId, pcId, limpar){
   });
   const pc=pcs.find(p=>p.id===pcId)||{};
   const est={...(((c.campos||{}).honor_estrut)||{})}, vr=variantePorEspecie(pc.especie);
+  if(h && vr==="outra") h.outra=true;   // F1599 · o percentual é do proveito econômico, e não dos atrasados
   if(h) est[vr]=h; else delete est[vr];
   c.campos={...(c.campos||{}), honor_estrut:est};
   if(!await gravarPrecasos(cliId, pcs)) return;
@@ -66589,7 +66637,9 @@ async function gerarCasoDoPre(cliId, pcId){
   // e nunca "escritorio", que desde a F34 não é lista de casos
   // F277 · o início escolhido no Criar caso manda na lista
   // teste 11.88, TRI-04: o Judicial sem número é a ação ainda por ajuizar, que nasce em Petições Iniciais "a redigir"
-  const fase = outra ? "outro" : (pc.inicio==="judicial" && !soDig(pc.numero||"") ? "peticao_inicial" : INICIO_FASE[pc.inicio]) || (document.getElementById("pcf-"+pcId)||{}).value
+  // F1599 · o não previdenciário que não é do Dr. Marcos nasce no 🙋 Escritório
+  const noEscr = outra && pc.outra_lista==="escritorio";
+  const fase = outra ? (noEscr ? "escritorio" : "outro") : (pc.inicio==="judicial" && !soDig(pc.numero||"") ? "peticao_inicial" : INICIO_FASE[pc.inicio]) || (document.getElementById("pcf-"+pcId)||{}).value
     || (pc.via==="jud" ? "peticao_inicial" : "inss");
   // F235 · os prazos que o Desfecho mostrou, lidos antes de o pré-caso virar caso
   const tarefasDesf = tarefasDoDesfecho(c);
@@ -66605,7 +66655,7 @@ async function gerarCasoDoPre(cliId, pcId){
   // (a coluna subespecie vem do schema_linha_caso.sql; sem ela, vai sem)
   const base = {cliente_id:cliId, titulo:c.nome,
     beneficio:pc.especie, fase, especie:pc.cod||null,
-    origem_lista:outra ? LISTA_MARCOS : (LISTAS_MOVER.find(([,f])=>f===fase)||["🙋 Escritório"])[0], ...(outra ? {area:pc.area, beneficio:(!pc.cod && pc.especie) || null, especie:null} : {})};   // F1592 · o texto da espécie (ex.: Inventário Extrajudicial) fica como título
+    origem_lista:noEscr ? "🙋 Escritório" : outra ? LISTA_MARCOS : (LISTAS_MOVER.find(([,f])=>f===fase)||["🙋 Escritório"])[0], ...(outra ? {area:pc.area, beneficio:(!pc.cod && pc.especie) || null, especie:null} : {})};   // F1592 · o texto da espécie (ex.: Inventário Extrajudicial) fica como título
   // F277 · o número do Criar caso: o processo no judicial, o NUP no Conselho de Recursos, o protocolo no INSS
   const linha0 = pc.caso_id && D.casoPorId.get(pc.caso_id), num = String(pc.numero||"").trim();
   if(num && (pc.inicio==="judicial" || (outra && pc.outra_via!=="extrajudicial"))) Object.assign(base, {processo:fmtProc(num), processos:[{numero:fmtProc(num), nosso:true, acompanhar:true}]});
@@ -66655,7 +66705,7 @@ async function gerarCasoDoPre(cliId, pcId){
   const marcas = Object.entries(pc.marc||{}).filter(([,v])=>v).map(([m])=>m);
   await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({caso_id:k.id, autor_id:eu.id,
-      texto:(outra ? `[DECISÃO] Caso gerado do pré-caso: matéria ${AREAS[pc.area].toLowerCase()}${pc.outra_via ? `, ${pc.outra_via}${pc.numero ? ` nº ${pc.numero}` : ""}` : ""}, na lista do Dr. Marcos` : `[DECISÃO] Caso gerado do pré-caso: ${pc.especie} · natureza ${nat}`)
+      texto:(outra ? `[DECISÃO] Caso gerado do pré-caso: matéria ${AREAS[pc.area].toLowerCase()}${pc.outra_via ? `, ${pc.outra_via}${pc.numero ? ` nº ${pc.numero}` : ""}` : ""}, na lista ${noEscr ? "Escritório" : "do Dr. Marcos"}` : `[DECISÃO] Caso gerado do pré-caso: ${pc.especie} · natureza ${nat}`)
         + (pc.inicio && !outra ? ` · início ${({inss:"INSS", conselho:"Conselho de Recursos", judicial:"Judicial"})[pc.inicio]}${pc.numero ? ` nº ${pc.numero}` : ""}` : "")
         + (pc.via?` · via ${pc.via==="adm"?"administrativa":"judicial"}`:"")
         + (marcas.length?` · envolve ${marcas.join(", ")}`:"")
@@ -66827,10 +66877,11 @@ function novoAndamentoDireito(cliId){
 // procuração administrativa no INSS: saem marcados junto com as procurações
 const PROC_MODELOS = ["proc_adm","proc_judicial","termo","beneficiario","pobreza","contrato"];
 function modalProcuracoes(cliId){
+  const c = D.cliPorId.get(cliId); if(!c) return;
   caixa(`<div class="adr-modal" role="dialog" aria-labelledby="adr-t-proc">
     <h3 id="adr-t-proc">Gerar procurações</h3>
     <p class="meio-sub" style="margin:0">Saem preenchidas com os dados da Identificação, prontas para imprimir.</p>
-    ${PROC_MODELOS.map(ch=>`<label class="adr-ck"><input type="checkbox" class="proc-ck" value="${ch}" ${/^(proc_|termo|beneficiario)/.test(ch)?"checked":""}>
+    ${docsDaMateria(c, PROC_MODELOS).map(ch=>`<label class="adr-ck"><input type="checkbox" class="proc-ck" value="${ch}" ${/^(proc_|termo|beneficiario)/.test(ch)?"checked":""}>
       ${esc(DOCS_ESCRITORIO[ch].rot)}</label>`).join("")}
     <div class="adr-modal-bts">
       <button type="button" class="adr-bt" onclick="fecharCaixa()">Cancelar</button>
@@ -67870,7 +67921,7 @@ function caixaAtendimento(c, ks){
         <p class="meio-sub" style="margin:10px 0 6px">Combinado em campos — substitui a cláusula padrão no contrato;
           valor fixo com datas vira lançamento na aba Honorários.</p>
         <div class="adr-campos">
-          ${[["nben","Primeiros benefícios (nº)","number","1"],["pct","% dos atrasados","number","0.5"],
+          ${[...(vr==="outra" ? [["pct","% do proveito econômico","number","0.5"]] : [["nben","Primeiros benefícios (nº)","number","1"],["pct","% dos atrasados","number","0.5"]]),
              ["valor","Valor fixo (R$)","number","0.01"],["entrada","Entrada (R$)","number","0.01"],
              ["entrada_em","Data da entrada","date",""],["parcelas","Parcelas mensais (nº)","number","1"],
              ["primeira_em","1º vencimento","date",""]].map(([k,r,t,st])=>
@@ -71041,7 +71092,9 @@ function tqLinha(casoId, r, feita, pw){
   // F1351 · medidor (Meter da BoardUI): parte do tempo já consumida entre o pedido e a data; sem início conhecido, janela de 30 dias
   const ini = !feita && iso && (r.criado_em || (r.andamentos||{}).criado_em) ? dataSP(r.criado_em || r.andamentos.criado_em) : null;
   const tot = ini ? Math.max(1, Math.round((new Date(iso+"T12:00:00") - new Date(ini+"T12:00:00")) / 864e5)) : 30;
-  const med = feita || n===null ? "" : `<i class="tq-med ${{venc:"tq-med-v", perto:"tq-med-p"}[anCor(iso, fat)] || "tq-med-ok"}" style="--m:${Math.round(Math.min(1, Math.max(.04, 1 - n/tot))*100)}%" aria-hidden="true"></i>`;
+  // F1599 · régua com marcador (Paulo, 30.12.2026, variante C do protótipo): linha do pedido à data, marcador no dia de hoje; vencida fica no fim
+  const fr = n===null ? 0 : Math.round(Math.min(1, Math.max(0, 1 - n/tot)) * 100);
+  const med = feita || n===null ? "" : `<i class="tq-med ${{venc:"tq-med-v", perto:"tq-med-p"}[anCor(iso, fat)] || "tq-med-ok"}" style="--m:${fr}%" title="${ini ? `pedido em ${fmtBarra(ini).slice(0,5)} · ` : ""}prazo ${fmtBarra(iso).slice(0,5)} · ${n<0 ? `vencida há ${-n} dia${n<-1?"s":""}` : n===0 ? "vence hoje" : `faltam ${n} de ${tot} dias`}" aria-hidden="true"><span class="tq-med-r"></span><span class="tq-med-d"><span>${ini ? fmtBarra(ini).slice(0,5) : ""}</span><span>${fmtBarra(iso).slice(0,5)}</span></span></i>`;
   const abre = feita ? "" : pw ? pw.abre : r.soTodo ? `window.open('${escJs(linkTodo(k))}','_blank','noopener')` : `tqAbrir('${casoId}','${r.id}',this)`;
   return `<div class="tq-it tq-l3${feita?" tq-feita":""}${fat?" pzc-c-fatal":""}${venc?" tq-vencida":""}${!feita && n===0?" tq-hoje":""}${!feita && n!==null && n>0 && n<=3?" tq-urg":""}" data-tq="${r.id}"${abre ? ` onclick="${abre}" title="${pw ? "Ver do que se trata e a atribuição" : r.soTodo ? "Abrir a tarefa no Microsoft To Do" : "Abrir a tarefa"}"` : ""}>
     ${circ}
@@ -73069,10 +73122,11 @@ let _gd = null;   // {cliId, chave, editado:{chave: html da folha editada}}
 // lado = {trId, casoId}: a retificação aberta pelo quadro do PPP traz a página dele ao lado (67-ppp-analise.js)
 function abrirGeradorDoc(cliId, chave, lado){
   const c = D.cliPorId.get(cliId); if(!c) return;
-  _gd = {cliId, chave: DOCS_ESCRITORIO[chave] ? chave : DOCS_FORMACAO[0], editado:{}, ...lado};
+  const abas = lado ? DOCS_PPP : docsDaMateria(c, [...DOCS_FORMACAO, "ata", ...DOCS_PPP]);   // F1599 · fora do previdenciário, sem os papéis do INSS
+  _gd = {cliId, chave: abas.includes(chave) || (chave==="b31_proc" || chave==="b31_contrato") && DOCS_ESCRITORIO[chave] ? chave : abas[0], editado:{}, ...lado};
   caixa(`<div class="gd${lado ? " gd-ppp" : ""}" role="dialog" aria-labelledby="gd-t">
     <h3 id="gd-t">${lado ? `<button type="button" class="btn-mini" onclick="pppQuadro('${lado.trId}','${lado.casoId}')" title="Voltar à posição por instância">Voltar ao PPP</button> Retificação do PPP de ` : "Documentos de "}${esc(c.nome||"")}</h3>
-    <div class="gd-abas" role="tablist">${(lado ? DOCS_PPP : [...DOCS_FORMACAO, "ata", ...DOCS_PPP]).map(ch=>`<button type="button" role="tab" class="gd-aba" data-gd-aba="${ch}">${esc(DOCS_ESCRITORIO[ch].rot)}</button>`).join("")}</div>
+    <div class="gd-abas" role="tablist">${abas.map(ch=>`<button type="button" role="tab" class="gd-aba" data-gd-aba="${ch}">${esc(DOCS_ESCRITORIO[ch].rot)}</button>`).join("")}</div>
     <div class="gd-corpo">${lado ? ppaLadoHtml(ppaTr(lado.trId)) : ""}<div class="gd-campos" id="gd-campos"></div>
       <div class="gd-folha"><p class="gd-ed" id="gd-ed" hidden>A folha tem edição manual. <button type="button" class="btn-mini" onclick="gdRefazer(true)">Refazer</button> aplica o cadastro e descarta a edição.</p>
         <iframe id="gd-if" title="Prévia do documento" sandbox="allow-same-origin" srcdoc=""></iframe></div></div>
@@ -73092,9 +73146,15 @@ function gdCampos(c){
   const v = civilDe(c), falta = gdFalta(c), ks = D.casosDoCliente.get(c.id)||[], esp = especieDoContrato(c, ks);
   const inp = (campo, rot, val, o="") => `<label class="gd-c${!val && CAD_PRECISA.includes(campo==="logradouro" ? "endereco" : campo) ? " gd-falta" : ""}"><span>${rot}</span><input data-gd="${campo}" value="${esc(val||"")}" ${o}></label>`;
   const ec = CAD_CAMPOS.estado_civil;
-  const contrato = ["contrato","termo"].includes(_gd.chave) ? `<p class="gd-esp">Espécie: <b>${esc(esp||"a definir")}</b> <span class="meio-sub">(vem do caso)</span></p>` : "";
+  const contrato = ["contrato","termo"].includes(_gd.chave) ? `<p class="gd-esp">${variantePorEspecie(esp)==="outra" ? "Matéria" : "Espécie"}: <b>${esc(esp||"a definir")}</b> <span class="meio-sub">(vem do caso)</span></p>` : "";
   const fase = _gd.chave==="contrato" && variantePorEspecie(esp)==="incapacidade" ? `<label class="gd-c gd-larga"><span>Fase do contrato</span><select data-gd="contrato_fase">
       <option value="">INSS, recurso administrativo e judicial</option><option value="inss"${(c.campos||{}).contrato_fase==="inss"?" selected":""}>Só a fase do INSS (B31)</option></select></label>` : "";
+  // F1599 · fora do previdenciário, os valores do contrato são os que o advogado informa aqui
+  const hv = honorEstrutDe(c, esp) || {}, hin = (k, rot, tp, st) => `<label class="gd-c"><span>${rot}</span><input data-gd="hon_${k}" type="${tp}" ${st ? `min="0" step="${st}"` : ""} value="${esc(String(hv[k]??""))}"></label>`;
+  const valores = _gd.chave==="contrato" && variantePorEspecie(esp)==="outra" ? `<p class="gd-esp">Honorários</p>
+    <div class="gd-par">${hin("valor","Valor fixo (R$)","number","0.01")}${hin("pct","% do proveito econômico","number","0.5")}</div>
+    <div class="gd-par">${hin("entrada","Entrada (R$)","number","0.01")}${hin("entrada_em","Data da entrada","date")}</div>
+    <div class="gd-par">${hin("parcelas","Parcelas mensais (nº)","number","1")}${hin("primeira_em","1º vencimento","date")}</div>` : "";
   const ajuste = _gd.chave==="contrato" ? `<label class="gd-c gd-larga"><span>Ajuste de honorários (disposição expressa em contrário)</span>
       <textarea data-gd="ajuste" rows="3">${esc(honorAjusteDe(c, esp))}</textarea></label>` : "";
   const decl = (c.campos||{}).declarante || {};
@@ -73103,7 +73163,7 @@ function gdCampos(c){
   const outros = _gd.chave==="termo" ? `<label class="gd-c gd-larga"><span>Outros serviços (sai marcado com X)</span>
       <input data-gd="termo_outros" value="${esc((c.campos||{}).termo_outros||"")}"></label>` : "";
   return `<p class="gd-faltam ${falta.length ? "ruim" : "bom"}">${falta.length ? `Faltam: ${esc(falta.join(", "))}` : "Cadastro completo"}</p>
-    ${contrato}${DOCS_PPP.includes(_gd.chave) ? pppCampos(c, _gd.chave) + `<p class="gd-esp">Cliente</p>` : ""}
+    ${contrato}${valores}${DOCS_PPP.includes(_gd.chave) ? pppCampos(c, _gd.chave) + `<p class="gd-esp">Cliente</p>` : ""}
     ${inp("nome","Nome completo",c.nome)}
     <div class="gd-par">${inp("cpf","CPF",c.cpf ? fmtCpf(c.cpf) : "", 'inputmode="numeric"')}${inp("dn","Nascimento",dnIso(c.dn)||"", 'type="date"')}</div>
     <div class="gd-par"><label class="gd-c${!v.estado_civil ? " gd-falta" : ""}"><span>Estado civil</span><select data-gd="estado_civil"><option value="">—</option>
@@ -73155,6 +73215,16 @@ async function gdGravar(campo, el){
     aj[variantePorEspecie(esp)] = v;
     if(!await gravarCamposCli(c, {honor_ajuste:aj})) return;
     return gdDepois("Ajuste de honorários guardado", ()=>gravarCamposCli(c, {honor_ajuste:antes}));
+  }
+  if(campo.startsWith("hon_")){
+    const esp = especieDoContrato(c, D.casosDoCliente.get(c.id)||[]), vr = variantePorEspecie(esp), est = ((c.campos||{}).honor_estrut)||{}, antes = {...est};
+    const k = campo.slice(4), h = {...(est[vr]||{}), outra:true};
+    if(v && (el.type==="date" || +v>0)) h[k] = el.type==="date" ? v : +v; else delete h[k];
+    if(h.pct>100) return aviso("O percentual não pode passar de 100%");
+    if(h.valor && h.entrada>h.valor) return aviso("A entrada não pode passar do valor fixo");
+    const novo = {...est, [vr]:h}; if(Object.keys(h).length===1) delete novo[vr];
+    if(!await gravarCamposCli(c, {honor_estrut:novo})) return;
+    return gdDepois("Honorários guardados", ()=>gravarCamposCli(c, {honor_estrut:antes}));
   }
   if(campo==="contrato_fase"){
     const antes = (c.campos||{}).contrato_fase || "";

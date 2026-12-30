@@ -3194,6 +3194,19 @@ Pedido do Paulo (30.12, 14h14): um botão que reúna os PPPs lidos em tabela, co
 - **Imprimir cartas (n)**: carta de cada PPP pronto e uma procuração por empresa, geradas em memória (`ppaCliCarta`), sem trocar a carta que está em `campos.ppp`. Guarda em Documentos.
 - A carta passa a existir por PPP: ao abrir a de outro PPP, a anterior vai para `campos.ppp_outras[anexo_id]` e volta com o texto da pessoa. A confirmação permanece apenas para dados preenchidos à mão, sem PPP de origem.
 - Interno: fora do portal, da peça e da mensagem ao cliente. Teste `f1599.js`; ajuste do item 33 do `f1580.js`.
+## F1599 · Caso não previdenciário: lista escolhida, documentos e contrato próprios (30.12.2026, v17.82)
+
+- Pedidos do titular (30.12, 13h56 a 13h58): o Inventário não é do Dr. Marcos; usar o modelo de procuração e de declaração de pobreza do escritório, com a alteração apenas do necessário; o contrato também se ajusta, com os valores informados pelo advogado.
+- Criar caso em Outra matéria (atendimento e botão do pré-caso) traz a Lista: Marcos, marcada, ou Escritório. O caso do Escritório nasce com `fase=escritorio` e `pre_caso=false`; `respeitar_movidos` (migrar.py) e `patch_do_caso` (ponte_precaso.py) deixaram de devolvê-lo a pré-caso na sincronização do To Do.
+- Variante de contrato `outra` (`variantePorEspecie`): objeto pela matéria e pelo processo, sem os parágrafos de RPV e de novo benefício e sem a cláusula do Meu INSS. Os valores (fixo, entrada, parcelas e percentual do proveito econômico) se preenchem na aba Contrato do gerador e ficam em `campos.honor_estrut.outra`; sem valor, a linha sai em branco.
+- `docNaoPrev` adapta a procuração judicial e a declaração de endereço; a de pobreza não muda. Procuração administrativa, termo do INSS, declaração de beneficiário e PPP não são oferecidos (`docsDaMateria`).
+- Limite: os honorários ficam por cliente; dois casos não previdenciários do mesmo cliente dividem os mesmos valores.
+- Testes: `f1590.js` (parte 8) e `test_f1599_caso_gerado_que_fica_no_escritorio_nao_volta_a_precaso`.
+## F1599 · Medidor de prazo em régua com marcador no cartão Prazos e tarefas (30.12.2026, v17.80)
+
+- Paulo (30.12): "Quero idealizar melhor essa barra que é mostrada", com o BoardUI como referência. A barra da F1351 ficava cheia no dia do prazo e não dizia o que media.
+- Protótipo com três desenhos (traços por dia, barra com leitura, régua): https://claude.ai/artifact/UBJ8AS9znxPyV1h3jYNgR8. Paulo escolheu a régua (variante C): linha fina do pedido à data, preenchida até hoje, marcador redondo no dia de hoje e as duas datas embaixo; vencida põe o marcador no fim. Tons da F1386 mantidos.
+- Dica no medidor: "pedido em dd/mm · prazo dd/mm · faltam N de M dias". Código em `tqLinha` (44-tarefas-caso.js) e `.tq-med` (tema-v10.css); prova em f1351.js.
 
 ## F1598 · Leitura do PPP: uma rodada por vez e PPP reservado (30.12.2026) · v17.82
 

@@ -1,3 +1,5 @@
+const RE_ESP_SERVICO = /certidao de tempo|copia de processo|copia do processo|justificacao administrativa|isencao de imposto|regularizacao de contribuicoes|seguro.?defeso|acerto de cnis|^\s*(copia|ja|ctc|iir|gps|sd|cnis)\s*$/;
+const RE_ESP_MATERIA = /^materia (civel|trabalhista|familia|criminal|tributaria)\b/;
 // qual contrato a espécie pede — a escolha do Paulo, por palavra da espécie
 function variantePorEspecie(especie){
   // F235 · o código do serviço (IIR, CTC…) vale pelo nome do catálogo: a isenção de IR é serviço, e não aposentadoria
@@ -6,10 +8,12 @@ function variantePorEspecie(especie){
   if(/^(ctc|gps)$/.test(b.trim())) return "servico";
   if(!b) return "padrao";
   if(/revis|recalcul/.test(b)) return "revisao";
+  // F1599 · fora do previdenciário o contrato não tem benefício nem atrasados do INSS: os honorários são os que o advogado informa
+  if(RE_ESP_MATERIA.test(b) || (!RE_ESP_SERVICO.test(b) && especieNaoPrev({especie}))) return "outra";
   // F235 · o serviço não tem "3 primeiros benefícios": certidão, cópia, justificação, isenção de IR, regularização, seguro-defeso
   if(/^sd$/.test(b)) return "servico";   // F235 · o seguro-defeso pelo código do pré-caso: o contrato padrão cobraria 3 das 4 parcelas
   // F235 · o pré-caso guarda o código (COPIA, JA, CNIS): ele também é serviço, e o acerto de CNIS não tem "3 primeiros benefícios"
-  if(/certidao de tempo|copia de processo|copia do processo|justificacao administrativa|isencao de imposto|regularizacao de contribuicoes|seguro.?defeso|acerto de cnis/.test(b) || /^(copia|ja|ctc|iir|gps|sd|cnis)$/.test(b.trim())) return "servico";
+  if(RE_ESP_SERVICO.test(b)) return "servico";
   if(/acidente/.test(b) && !/auxilio doenca|incapacidade/.test(b)) return "acidente";
   // F1370 · aposentadoria da pessoa com deficiência não é benefício por incapacidade: a por tempo de contribuição
   // tem contrato próprio (30% dos atrasados já no INSS, pedido do Paulo, 18.12.2026); a por idade segue o padrão
@@ -28,6 +32,11 @@ function textoContratoB31(ajuste){
 }
 function textoContrato(chave, ajuste){
   const v=CONTRATO_VARIANTES[chave]||CONTRATO_VARIANTES.padrao;
+  // F1599 · sem RPV, benefício nem Meu INSS, os parágrafos e a cláusula que tratam deles saem, e o ajuste vira parágrafo único
+  if(chave==="outra") return `${CONTRATO_PARTES}
+<HONORARIOS>
+${ajuste ? `\nPARÁGRAFO ÚNICO: Fica ajustado entre as partes, prevalecendo sobre esta cláusula no que com ela conflitar: ${ajuste}\n` : ""}
+${CONTRATO_FIM}`;
   const pars=[PAR_BRUTO];
   if(v.novoBen) pars.push(PAR_NOVO_BEN);
   pars.push(`PARÁGRAFO ${v.novoBen?"TERCEIRO":"SEGUNDO"}: Os valores de honorários mencionados nesta cláusula referem-se ao valor bruto do benefício ou dos atrasados, salvo disposição expressa em contrário.`);
@@ -56,6 +65,7 @@ function honorAjusteDe(c, especie){
 }
 // os padrões do escritório, resumidos DO PRÓPRIO texto das variantes acima
 const HONOR_RESUMO = {
+  outra:"valores informados pelo advogado",
   padrao:"3 primeiros benefícios (integrais e atualizados) + 30% dos atrasados (RPV/precatório)",
   acidente:"3 primeiros benefícios (integrais e atualizados) + 30% dos atrasados, no INSS, em recurso ou judicial",
   pcd:"3 primeiros benefícios (integrais e atualizados) + 30% dos atrasados, no INSS, em recurso ou judicial",
@@ -114,7 +124,7 @@ function resumoHon(h){
   if(!h) return "";
   const p=[], n=+h.nben;
   if(n) p.push(`${n} primeiro${n>1?"s":""} benefício${n>1?"s":""}`);
-  if(+h.pct) p.push(`${String(h.pct).replace(".",",")}% dos atrasados`);
+  if(+h.pct) p.push(`${String(h.pct).replace(".",",")}% ${h.outra ? "do proveito econômico" : "dos atrasados"}`);
   if(+h.valor>0){
     const ms=parcelasHon(h).filter(x=>x.k!=="e");
     p.push(`${moedaTxt(+h.valor)}${+h.entrada>0?` (entrada de ${moedaTxt(+h.entrada)})`:""}`
@@ -130,7 +140,8 @@ function clausulaHonorarios(c, especie){
   if(!h) return v.honor;
   const itens=[], dt=iso=>iso?fmtBarra(iso):"data a combinar";
   if(+h.nben) itens.push(`Os ${comExtenso(+h.nben)} primeiros benefícios, na forma integral e com valor atualizado, após a implantação do benefício, com vencimento na data do recebimento de cada benefício`);
-  if(+h.pct) itens.push(`${pctExtenso(+h.pct)} sobre o valor bruto dos atrasados que serão recebidos por meio de Requisição de Pequeno Valor (RPV) ou Precatório, com vencimento na data do recebimento da RPV ou do Precatório`);
+  if(+h.pct && h.outra) itens.push(`${pctExtenso(+h.pct)} sobre o valor bruto do proveito econômico obtido pelo Contratante, com vencimento na data do recebimento`);
+  else if(+h.pct) itens.push(`${pctExtenso(+h.pct)} sobre o valor bruto dos atrasados que serão recebidos por meio de Requisição de Pequeno Valor (RPV) ou Precatório, com vencimento na data do recebimento da RPV ou do Precatório`);
   if(+h.valor>0){
     const ps=parcelasHon(h), ent=ps.find(x=>x.k==="e"), ms=ps.filter(x=>x.k!=="e");
     const soma=ms.reduce((t,x)=>t+x.valor,0);
@@ -392,10 +403,17 @@ const especieDoContrato = (c, ks) => especieDoCliente(c, ks, true);
 function especieDoCaso(k){
   return k ? ((k.especie||k.subespecie) ? tituloCaso(k) : (k.beneficio||"")) : "";
 }
+// F1599 · a espécie que o documento lê: fora do previdenciário, o texto do caso ou, sem ele (ou com termo do INSS no texto), a matéria
+const espNaoPrev = (area, txt) => txt && !especiePrev(txt) ? txt : `Matéria ${AREAS[area].toLowerCase()}${txt ? `: ${txt}` : ""}`;
+const especieDoDoc = k => k && !ehPrev(k) ? espNaoPrev(k.area, k.beneficio||"") : especieDoCaso(k);
 function especieDoCliente(c, ks, doc){
+  // F1599 · o caso ou o pré-caso escolhido fora do previdenciário manda no documento, ainda que o cliente tenha caso do INSS
+  const kd = doc && casoDoDoc(c.id), pd = kd && ehPreCaso(kd) ? {...(kd.precaso||{}), especie:kd.beneficio||(kd.precaso||{}).especie||""} : null;
+  if(kd && !ehPrev(kd)) return especieDoDoc(kd);
+  if(pd && especieNaoPrev(pd)) return espNaoPrev(AREAS[pd.area] && pd.area!=="previdenciaria" ? pd.area : "civil", pd.especie);
   // F227 · o pré-caso não responde como caso: vale o caso de verdade, depois o pré-caso escolhido no atendimento
   const sel = casoSel && D.casoPorId.get(casoSel);
-  const vivo = (sel && !ehPreCaso(sel) ? sel : null) || (ks||[]).find(x=>x.fase!=="encerrado" && !ehPreCaso(x));
+  const vivo = (sel && !ehPreCaso(sel) ? sel : null) || (ks||[]).find(x=>x.fase!=="encerrado" && !ehPreCaso(x) && (!kd || ehPrev(x)));
   const pa = !vivo && preCasoAberto(c);
   if(pa && pa.especie) return pa.especie;
   // F235 · o pré-caso sem espécie usa o primeiro benefício marcado no atendimento
@@ -404,17 +422,31 @@ function especieDoCliente(c, ks, doc){
   const k = vivo || (ks||[]).find(x=>!ehPreCaso(x));
   // a triagem lê o benefício escrito (ele diz "rural", "híbrida"…); o contrato
   // e o termo leem a espécie do caso (especieDoContrato)
-  if(k && (doc ? especieDoCaso(k) : k.beneficio)) return doc ? especieDoCaso(k) : k.beneficio;
+  if(k && (doc ? especieDoDoc(k) : k.beneficio)) return doc ? especieDoDoc(k) : k.beneficio;
   // F31 · sem caso, a espécie do PRÉ-CASO vivo responde: a procuração e o
   // contrato impressos no fluxo saem da variante certa
   const pcs = precasosDe(c).filter(p=>p.especie && !p.so_lembrete);
   return (pcs[0]||{}).especie || ((c.campos||{}).especie||"");
 }
+// F1599 · fora do previdenciário valem os mesmos modelos, sem o que é do INSS (pedido do Paulo, 30.12.2026)
+const DOCS_INSS = ["proc_adm","termo","beneficiario","b31_proc","b31_contrato"];
+const docsDaMateria = (c, chaves) => variantePorEspecie(especieDoContrato(c, D.casosDoCliente.get(c.id)||[]))==="outra"
+  ? chaves.filter(ch=>!DOCS_INSS.includes(ch) && !DOCS_PPP.includes(ch)) : chaves;
+function docNaoPrev(chave, texto, c, especie){
+  const k = casoDoDoc(c.id), obj = especie.toLocaleUpperCase("pt-BR") + (k && !ehPrev(k) && k.processo ? `, processo nº ${k.processo}` : "");
+  if(chave==="proc_judicial") return texto.replace("para propor AÇÃO PREVIDENCIÁRIA", ()=>`para atuar em ${obj}`);
+  if(chave==="endereco") return texto.replace("perante o INSS e o Poder Judiciário", "perante órgãos públicos e o Poder Judiciário");
+  if(chave!=="contrato") return texto;
+  return texto.replace(/em PEDIDO ADMINISTRATIVO DE[^;]*;/, ()=>`em ${obj};`)
+    .replace("da expedição do respectivo requisitório de pagamento ou precatório,", "da expedição do mandado de levantamento, do requisitório de pagamento ou do precatório, quando houver,")
+    .replace(/CLÁUSULA DÉCIMA SEGUNDA: [^\n]*GOV\.BR[^\n]*\n\n/, "").replace("CLÁUSULA DÉCIMA TERCEIRA", "CLÁUSULA DÉCIMA SEGUNDA").replace("CLÁUSULA DÉCIMA QUARTA", "CLÁUSULA DÉCIMA TERCEIRA");
+}
 function corpoDoDoc(chave, c, especie, marca){
   const m=DOCS_ESCRITORIO[chave]; if(!m) return null;
-  const texto = chave==="contrato"
+  let texto = chave==="contrato"
     ? (contratoSoInss(c, especie) ? textoContratoB31(honorAjusteDe(c, especie))
       : textoContrato(variantePorEspecie(especie), honorAjusteDe(c, especie))) : m.texto;
+  if(variantePorEspecie(especie)==="outra") texto = docNaoPrev(chave, texto, c, especie);
   return {chave, titulo:m.titulo, rot:m.rot, corpo:preencherModeloDoc(texto, c, especie, marca, chave!=="endereco")};
 }
 // timbre em cima e rodapé embaixo, em toda folha: o documento sai com a cara
@@ -716,11 +748,15 @@ function caixaDocumentos(c, ks){
   return `<div class="caixa-docs" style="margin-bottom:12px">
     <div class="rotulo-caso">Documentos para o cliente assinar</div>
     <p class="meio-sub" style="margin:2px 0 8px">Saem preenchidos com o cadastro.
-      Contrato e termo de representação seguem a espécie${esp?`: <b>${esc(esp)}</b>, contrato de <b>${esc(vr.rot)}</b>`
+      ${variantePorEspecie(esp)==="outra" ? "O contrato segue a matéria" : "Contrato e termo de representação seguem a espécie"}${esp?`: <b>${esc(esp)}</b>, contrato de <b>${esc(vr.rot)}</b>`
       :` — <b>ainda não definida</b>, o contrato sai no modelo padrão`}.</p>
     ${/* F235 · o contrato de serviço não tem os "3 primeiros benefícios": os honorários saem em branco até o advogado combinar */""}${variantePorEspecie(esp)==="servico" && !honorEstrutDe(c, esp) && !honorAjusteDe(c, esp)
       ? `<p class="meio-sub doc-aviso"><b>Contrato de serviço:</b> os honorários saem em branco. O advogado os combina com o cliente antes de gerar (o pedido no INSS e o que houver a receber, como a devolução do imposto já descontado) e preenche à mão, ou grava o combinado na mesa do atendimento.</p>` : ""}
-    ${(()=>{ // F235 · o B31 tem procuração e contrato próprios: o genérico some, e o que é da Justiça fica à parte
+    ${variantePorEspecie(esp)==="outra" ? (()=>{ // F1599 · fora do previdenciário: procuração, declaração e contrato, sem os papéis do INSS
+      const ls = ["proc_judicial","pobreza","contrato"], f = ls.filter(ch=>!(feito(ch)||{}).assinado);
+      return `${honorEstrutDe(c, esp) || honorAjusteDe(c, esp) ? "" : `<p class="meio-sub doc-aviso"><b>Honorários:</b> saem em branco até o advogado informar os valores. <button type="button" class="btn-mini" onclick="abrirGeradorDoc('${c.id}','contrato')" title="Informar os valores no contrato">Valores</button></p>`}
+        <div class="form-linha" style="flex-wrap:wrap">${ls.map(bt).join("")}${f.length>1 ? `<button onclick="gerarTodosDocs('${c.id}',${JSON.stringify(f).replace(/"/g, "'")})" title="uma janela só, uma folha por documento; o já assinado fica de fora">Gerar os ${f.length}</button>` : ""}</div>`; })()
+    : (()=>{ // F235 · o B31 tem procuração e contrato próprios: o genérico some, e o que é da Justiça fica à parte
       const b31 = /incapacidade tempor|\bB31\b/i.test(esp||"") || opcoesSel(c).some(o=>o.o==="b31");
       const recebe = !!aposentadoriaAtiva(c) || beneficiosDoCnis(cnisDe(c)).some(b=>b.ativo && !/^(36|94)$/.test(b.especie));
       const semDecl = recebe || variantePorEspecie(esp)==="servico" || /revis/.test(dsa(esp||""));

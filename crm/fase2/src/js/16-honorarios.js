@@ -159,9 +159,10 @@ function concessaoDoCaso(k){
 // F236 · os honorários do CONTRATO para esta concessão: o combinado (honor_estrut) manda; sem ele, o padrão da variante
 // pela via (concessão no INSS, ou em recurso e na Justiça), como está no texto do contrato (CONTRATO_VARIANTES)
 function termosHon(c, k, via){
-  const esp = especieDoCaso(k) || k.beneficio || "", vr = variantePorEspecie(esp);
+  const esp = especieDoDoc(k) || k.beneficio || "", vr = variantePorEspecie(esp);
   const h = honorEstrutDe(c, esp), livre = honorAjusteDe(c, esp), adm = via!=="rec";
-  const T = h ? {nben:+h.nben||0, pctBen:1, pctAtr:+h.pct||0, combinado:true}
+  const T = vr==="outra" ? {nben:0, pctBen:0, pctAtr:0, combinado:!!h}   // F1599 · sem benefício concedido, nada a propor
+    : h ? {nben:+h.nben||0, pctBen:1, pctAtr:+h.pct||0, combinado:true}
     : vr==="servico" ? {nben:0, pctBen:0, pctAtr:0}
     : vr==="incapacidade" ? {nben:6, pctBen:adm?0.2:0.3, pctAtr:adm?0:30}
     : {nben:3, pctBen:1, pctAtr:(vr==="padrao" && adm)?0:30, dif:vr==="revisao"};
@@ -550,11 +551,11 @@ function situacaoPgto(p, proxId){
 function contratoDoCliente(c, ks, kSel){
   // F236 · com o caso escolhido, o contrato é o dele (antes valia o do primeiro caso ativo): o pré-caso só responde
   // quando é da mesma variante de contrato
-  const vrK = kSel && !ehPreCaso(kSel) ? variantePorEspecie(especieDoCaso(kSel)) : null;
+  const vrK = kSel && !ehPreCaso(kSel) ? variantePorEspecie(especieDoDoc(kSel)) : null;
   const pcs = c ? precasosDe(c).filter(pc=>!pc.so_lembrete && pc.especie!==ESPECIE_PAGAMENTOS && (!vrK || variantePorEspecie(pc.especie)===vrK)) : [];
   const pc = pcs.find(x=>x.honorarios||x.hon) || pcs[0] || null;
   const k = kSel || (ks||[]).find(x=>x.fase!=="encerrado") || (ks||[])[0];
-  const esp = (pc && pc.especie) || especieDoCaso(k) || "";
+  const esp = (pc && pc.especie) || especieDoDoc(k) || "";
   if(!pc && !k) return null;
   const vr = variantePorEspecie(esp);
   // F181 · o combinado em campos entra junto; sem pré-caso (já virou caso),

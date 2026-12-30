@@ -5208,11 +5208,13 @@ html[data-tema] .modal-cx .form-linha>button:is(.adr-bt:not(.adr-primario),.btn-
 #dica.baixo::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--texto)}
 @media (prefers-reduced-motion:reduce){#dica{transition:none;transform:none}}
 /* F1351 · Medidor de prazo (Meter da BoardUI) na linha do cartão Prazos e tarefas: enche com o tempo consumido, muda de tom perto da data */
-.tq-med{display:block;height:4px;margin-top:6px;border-radius:2px;background:var(--placa);overflow:hidden;max-width:220px}
-.tq-med::before{content:"";display:block;height:100%;width:var(--m);border-radius:2px;background:var(--feito);transition:width 300ms ease}
-.tq-med-p::before{background:var(--prox)}
-.tq-med-v::before{background:var(--venc)}
-@media (prefers-reduced-motion:reduce){.tq-med::before{transition:none}}
+.tq-med{display:block;max-width:220px;margin-top:8px;font-style:normal}
+.tq-med-r{position:relative;display:block;height:2px;border-radius:2px;background:var(--borda);--tom:var(--feito)}
+.tq-med-p .tq-med-r{--tom:var(--prox)}
+.tq-med-v .tq-med-r{--tom:var(--venc)}
+.tq-med-r::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--m);border-radius:2px;background:var(--tom)}
+.tq-med-r::after{content:"";position:absolute;top:-4px;left:var(--m);width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:var(--p-branco);border:2px solid var(--tom);transform:translateX(-50%)}
+.tq-med-d{display:flex;justify-content:space-between;margin-top:4px;font-size:12px;line-height:1.2;color:var(--cinza-claro)}
 /* F1353 · Menu do botão direito (Context Menu da BoardUI): itens de 32 px, Mover para… em submenu ao lado */
 html[data-tema] #menu-mover{max-height:none;overflow:visible;min-width:220px;padding:4px;border-radius:10px}
 html[data-tema] #menu-mover .mm-it{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;font-size:13px;border-radius:6px;outline:0}
