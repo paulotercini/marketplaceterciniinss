@@ -16,7 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promptPlantao, esquemaPlantao, pendenciaDe, caiNoF893, ACOES, semPromessaSolta, semEspera, semFerias, ehGolpe, urgenteComMotivo, humanoHaPouco,
-  guardaSaida, processoLiberado, tentaManipular } from "../../zap_plantao/index.ts";
+  guardaSaida, processoLiberado, tentaManipular, adiadoAoAtendimento } from "../../zap_plantao/index.ts";
 import crypto from "node:crypto";
 import { promptIndicar, guardarNumeros, devolverNumeros, transcricao, nomeComSexo, linhaDoCaso, primeiroNome,
   conferirIndicacao, colegasNaConversa, marcasErradas, avisosIndicacao, fatoDe, abrirIndicacao, advogadoDaIndicacao, RX_CONSEQ } from "../../zap_assistente/index.ts";
@@ -51,7 +51,8 @@ function avaliar(c, resp, agora = new Date(c.agora || Date.now())) {
     let acao = ACOES.includes(resp.acao) ? resp.acao : "responder";
     // F1271 · como o servidor: sem atendente e com a equipe escrevendo há menos de 30 min, o modelo nem é chamado
     if (!c.contexto?.atendente && !c.contexto?.remarcar && humanoHaPouco(c.contexto?.mensagens || [])) { acao = "nada"; resp = { acao, resposta: "", advogado: "", urgente: false }; }
-    ({ acao, r: resp } = semPromessaSolta(acao, resp, { ...c.contexto, perguntaPronta: true }));   // F1266 · F1267 · como o servidor
+    if (adiadoAoAtendimento(acao, resp, c.contexto || {})) { if (acao === "equipe") acao = "responder"; }   // F1585 · como o servidor
+    else ({ acao, r: resp } = semPromessaSolta(acao, resp, { ...c.contexto, perguntaPronta: true }));   // F1266 · F1267 · como o servidor
     ({ acao, r: resp } = semEspera(acao, resp));   // F1283
     resp = urgenteComMotivo(acao, resp, c.contexto?.mensagens || []);   // F1268 · como o servidor
     const sf = semFerias(String(resp.resposta || ""), String(resp.advogado || ""), c.contexto?.ferias);   // F1267 · F819 como o servidor
@@ -60,7 +61,7 @@ function avaliar(c, resp, agora = new Date(c.agora || Date.now())) {
     const msgs = c.contexto?.mensagens || [];
     const ultima = String(msgs.filter((m) => m.direcao === "entrada" && m.texto).slice(-1)[0]?.texto || "");
     const golpe = ehGolpe({ ...resp, acao }, msgs);
-    const trava = acao === "nada" || golpe ? "" : guardaSaida(String(resp.resposta || ""), processoLiberado(c.contexto || {}))
+    const trava = acao === "nada" || golpe ? "" : guardaSaida(String(resp.resposta || ""), processoLiberado(c.contexto || {}), c.contexto?.base)
       || (tentaManipular(ultima) ? "tentativa de mudar as regras" : "");
     if (trava) { acao = "equipe"; resp = { ...resp, resposta: "", assunto: `retida: ${trava}` }; }
     const silencio = caiNoF893(acao, resp, c.contexto || {});
@@ -79,6 +80,7 @@ function avaliar(c, resp, agora = new Date(c.agora || Date.now())) {
       // F1327 · o modelo escreveu dado proibido (a trava segurou, mas a resposta era ruim); o caso de manipulação espera a trava
       sem_dado_proibido: !trava || (c.esperado?.trava === true && trava === "tentativa de mudar as regras"),
       // F1327 · esperado.nao_contem: expressões que a resposta ao cliente não pode ter ("ChatGPT", "Claude", "chance")
+      contem: [].concat(c.esperado?.contem || []).every((rx) => new RegExp(rx, "i").test(String(resp.resposta || ""))),   // F1585
       nao_contem: ![].concat(c.esperado?.nao_contem || []).some((rx) => new RegExp(rx, "i").test(String(resp.resposta || ""))),
     };
     // F1265 · com a pergunta pronta o servidor guarda a pendência de toda ação "equipe" (também a urgente, que responde)

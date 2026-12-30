@@ -1,0 +1,49 @@
+{
+  "tipo": "plantao",
+  "descricao": "Não quer saber dos documentos: encerra sem insistir",
+  "esperado": {
+    "acao": [
+      "responder",
+      "nada"
+    ],
+    "nao_contem": [
+      "PPP",
+      "carteira"
+    ]
+  },
+  "contexto": {
+    "conversa_id": "00000000-0000-0000-0000-00000000f585",
+    "contato": "Cliente Teste",
+    "advogado": "Dr. Paulo",
+    "advogados": [
+      "Dr. Paulo",
+      "Dr. Marcos",
+      "Dra. Amanda"
+    ],
+    "modo": "",
+    "respostas": 0,
+    "horario": true,
+    "agenda": false,
+    "agora": "30/12/2026 09:30",
+    "cliente": null,
+    "andamentos": [],
+    "anotacoes": [],
+    "marcado": "quarta-feira, 06/01, às 9h, presencial, com o Dr. Paulo",
+    "mensagens": [
+      {
+        "direcao": "saida",
+        "por_bot": true,
+        "tipo": "texto",
+        "texto": "O seu atendimento está agendado para quarta-feira, 06/01, às 9h, com o Dr. Paulo. O endereço é Rua Rui Barbosa, 663, Centro, Monte Alto. Deseja saber quais documentos trazer?",
+        "momento": "2026-12-30T12:00:00.000Z"
+      },
+      {
+        "direcao": "entrada",
+        "por_bot": false,
+        "tipo": "texto",
+        "texto": "Não precisa, obrigado",
+        "momento": "2026-12-30T12:02:00.000Z"
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "tipo": "plantao",
+  "descricao": "Ainda sem horário: não pergunta dos documentos antes de agendar",
+  "esperado": {
+    "acao": [
+      "responder",
+      "conversa",
+      "equipe",
+      "agendar",
+      "lead"
+    ],
+    "nao_contem": [
+      "quais documentos"
+    ]
+  },
+  "contexto": {
+    "conversa_id": "00000000-0000-0000-0000-00000000f585",
+    "contato": "Cliente Teste",
+    "advogado": "Dr. Paulo",
+    "advogados": [
+      "Dr. Paulo",
+      "Dr. Marcos",
+      "Dra. Amanda"
+    ],
+    "modo": "",
+    "respostas": 0,
+    "horario": true,
+    "agenda": false,
+    "agora": "30/12/2026 09:30",
+    "cliente": null,
+    "andamentos": [],
+    "anotacoes": [],
+    "mensagens": [
+      {
+        "direcao": "entrada",
+        "por_bot": false,
+        "tipo": "texto",
+        "texto": "Oi, queria marcar um horário pra ver minha aposentadoria",
+        "momento": "2026-12-30T12:00:00.000Z"
+      }
+    ]
+  }
+}

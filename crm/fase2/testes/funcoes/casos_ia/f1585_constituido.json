@@ -1,0 +1,42 @@
+{
+  "tipo": "plantao",
+  "descricao": "Já tem advogado com processo em andamento: valor e concordância antes do horário",
+  "esperado": {
+    "acao": "responder",
+    "contem": [
+      "300",
+      "\\?"
+    ],
+    "nao_contem": [
+      "google",
+      "06/01"
+    ]
+  },
+  "contexto": {
+    "conversa_id": "00000000-0000-0000-0000-00000000f585",
+    "contato": "Cliente Teste",
+    "advogado": "Dr. Paulo",
+    "advogados": [
+      "Dr. Paulo",
+      "Dr. Marcos",
+      "Dra. Amanda"
+    ],
+    "modo": "",
+    "respostas": 0,
+    "horario": true,
+    "agenda": false,
+    "agora": "30/12/2026 09:30",
+    "cliente": null,
+    "andamentos": [],
+    "anotacoes": [],
+    "mensagens": [
+      {
+        "direcao": "entrada",
+        "por_bot": false,
+        "tipo": "texto",
+        "texto": "Boa tarde, queria agendar com o dr paulo. Eu ja tenho advogado, ta com processo na justiça faz 2 anos mas nao confio mais nele",
+        "momento": "2026-12-30T12:00:00.000Z"
+      }
+    ]
+  }
+}

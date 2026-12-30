@@ -1582,3 +1582,40 @@ console.log("F1202 ok");
   assert.match(m.transcricao([e("Bom dia", "documento")]), /\[documento enviado\] Bom dia/);
   console.log("F1565 ok");
 }
+
+{ // F1585 · documentos do atendimento, base de respostas com validade, advogado constituído
+  const m = await import("../../zap_plantao/index.ts");
+  const t0 = Date.parse("2026-12-30T12:00:00Z"), msg = (direcao, texto, i = 0) => ({ direcao, texto, por_bot: direcao === "saida", tipo: "texto", momento: new Date(t0 + i * 6e4).toISOString() });
+  const e = (t, i) => msg("entrada", t, i), s = (t, i) => msg("saida", t, i);
+  const conf = s("O seu atendimento está agendado para quarta-feira, 06/01, às 9h.");
+  assert.equal(m.temAtendimento({ mensagens: [conf, e("sim", 1)] }), true);
+  assert.equal(m.temAtendimento({ mensagens: [conf, s("O seu atendimento foi cancelado.", 1), e("ok", 2)] }), false);
+  assert.equal(m.temAtendimento({ mensagens: [s("Deseja agendar um atendimento?"), e("sim", 1)] }), false);
+  // validade: a resposta do ano novo entra e a do ano velho sai na data
+  const rs = [{ assunto: "mínimo 2026", chaves: "salario minimo", resposta: "R$ 1.621,00", vale_ate: "2026-12-31" },
+    { assunto: "mínimo 2027", chaves: "salario minimo", resposta: "R$ 1.743,00", vale_de: "2027-01-01" }, { assunto: "ruim", chaves: "(", resposta: "x" }];
+  const ms = [e("Qual o valor do salário mínimo?")];
+  assert.match(m.respostasDaBase(rs, ms, "2026-12-31"), /1\.621/); assert.match(m.respostasDaBase(rs, ms, "2027-01-01"), /1\.743/);
+  assert.equal(m.respostasDaBase(rs, [e("bom dia")], "2027-01-01"), "");
+  // banco de documentos: só o grupo da doença contada, e nunca as listas de uso do advogado
+  const banco = [{ beneficio: "Revisão", extras: "▸ Coluna do teto\nx" }, { beneficio: "Aux. Incapacidade Temporária", extras: "▸ Coluna vertebral — hérnia de disco\nRessonância\n▸ Joelho — menisco\nRaio X" }];
+  assert.match(m.grupoDoBanco(banco, [e("tenho hérnia de disco")]), /^Coluna vertebral[^]*Ressonância$/);
+  assert.match(m.grupoDoBanco(banco, [e("problema no joelho")]), /^Joelho/); assert.equal(m.grupoDoBanco(banco, [e("documentos do trabalho")]), "");
+  // a dúvida deixada para o atendimento não vai à equipe; prazo, perícia, pedido do advogado e golpe seguem para ela
+  const r = { resposta: "Essa dúvida será esclarecida durante o atendimento." }, com = (t) => ({ mensagens: [conf, e(t, 1)] });
+  assert.equal(m.adiadoAoAtendimento("equipe", r, com("não tenho o PPP")), true);
+  for (const t of ["minha perícia é amanhã, o que levo?", "quero falar com o Dr. Paulo", "preciso remarcar", "recebi mensagem do falso advogado, é golpe?"]) assert.equal(m.adiadoAoAtendimento("equipe", r, com(t)), false, t);
+  assert.equal(m.adiadoAoAtendimento("equipe", r, { mensagens: [e("não tenho o PPP")] }), false, "sem atendimento agendado");
+  assert.equal(m.adiadoAoAtendimento("equipe", { resposta: "O Dr. Paulo vai responder." }, com("não tenho o PPP")), false);
+  // regras: as listas só entram com atendimento ou conversa sobre documento
+  assert.ok(m.contexto({ mensagens: [conf, e("sim", 1)] }).includes("Documentos por assunto")); assert.ok(!m.contexto({ mensagens: [e("bom dia")] }).includes("Documentos por assunto"));
+  assert.ok(m.contexto({ mensagens: [e("oi")], base: "- PPP: x" }).includes("Base de respostas do escritório (conferida"));
+  assert.equal(m.avisouConstituido([s("Como já há advogado constituído, a análise do processo é cobrada."), e("vou falar com meu advogado")]), true);
+  // guarda de saída: R$ 300,00 e o que está na base saem; o resto continua retido
+  const g = m.guardaSaida;
+  assert.equal(g("O valor é de R$ 300,00."), ""); assert.ok(g("O valor é de R$ 500,00.")); assert.ok(g("São R$ 3.000,00."));
+  assert.equal(g("O salário mínimo é de R$ 1.743,00.", false, "R$ 1.743,00"), ""); assert.ok(g("O salário mínimo é de R$ 1.743,00."));
+  assert.equal(g("Pode pedir em até 90 dias.", false, "nos 90 dias seguintes"), ""); assert.ok(g("Sai em até 60 dias.", false, "nos 90 dias seguintes"));
+  const bot = [0, 1, 2].map((i) => s("x", i)); assert.equal(m.iaNoLimite(bot, t0 + 3e5), true); assert.equal(m.iaNoLimite(bot, t0 + 3e5, 6), false);
+  console.log("F1585 ok");
+}

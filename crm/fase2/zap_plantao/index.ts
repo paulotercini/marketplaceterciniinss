@@ -89,7 +89,7 @@ export const esquemaPlantao = (perguntaPronta = false) => perguntaPronta
 export const INSTRUCAO_PENDENCIA = `Em "pendencia": com acao "equipe", escreva a pergunta fechada que a equipe precisa responder para você atender a pessoa ` +
   // F1266 · uma pergunta só, que a equipe responde com sim, não ou um dado (o exemplo antigo juntava três perguntas)
   `(por exemplo "A perícia é em 30/11 às 7h20?"), o tipo e o caso; nas outras ações, tipo "nenhuma", pergunta e caso vazios. ` +
-  `A pergunta é uma só, respondível com sim, não ou um dado; nunca pergunte à equipe o que só a pessoa sabe, e nada de "qual a situação" ou "qual a orientação". ` +
+  `A pergunta é uma só, respondível com sim, não ou um dado, sem emendar outra ("Se sim, qual?"); nunca pergunte à equipe o que só a pessoa sabe, e nada de "qual a situação" ou "qual a orientação". ` +
   // F1265 · com a pergunta pronta, o que depende da equipe vai como "equipe" (e não "responder"), e "urgente" fica só para a urgência
   `Com esta instrução (prevalece sobre a lista de ações acima), use "equipe", e não "responder", sempre que a resposta depender do advogado ou da equipe ` +
   `(dúvida sobre o caso, documento a conferir, horário a confirmar, fato novo do INSS); marque "urgente" só nos casos urgentes da lista de "equipe". ` +
@@ -219,6 +219,7 @@ export type Contexto = {
   agendar?: { quando: string; prof: string; motivo: string; data?: string | null; hora?: string | null; por?: string | null } | null
   pericia?: { tipo: string; data: string; hora: string; local: string | null; profissional: string; ate_hora: string; limite_presenca: string; telefone_em: string; atendido?: string | null } | null;
   perguntaPronta?: boolean;   // F1258 · chave zap_ia_pergunta_pronta
+  base?: string;   // F1585 · respostas vigentes e grupo do banco de documentos ligados ao que a pessoa escreveu
 };
 
 // as regras fixas: no Managed Agents são o system do agente, e cada mudança das
@@ -357,15 +358,15 @@ export const CORRECOES = `\n\nCorreções do teste de 72 conversas (prevalecem s
   `\n- Despedida: depois que você já encerrou (agradeceu, desejou bom dia, disse "aguardamos"), nova despedida da pessoa ("pra você também", "até amanhã", "combinado", "ok, obrigada") é acao "nada".\n` +
   `- Remetente automático (empresa, loja, banco, imobiliária, propaganda, notificação ou resposta automática de outro robô): acao "nada", sem resposta.\n` +
   // F1043 · leitura das conversas de 27.11 a 03.12.2026, ajustes aprovados pelo Paulo em 03.12.2026
-  `- Aviso de que contratou outro advogado ou desistiu do atendimento, e convite ou divulgação de evento enviada a muitos: acao "nada".\n` +
+  `- Aviso de que desistiu do atendimento, sem pergunta, e convite ou divulgação de evento enviada a muitos: acao "nada".\n` +
   `- Relato de que o problema se resolveu ("já deu certo"), sem pergunta nem pedido: agradeça em uma frase e não passe adiante.\n` +
   `- Depois de confirmado o agendamento, mensagem curta que não pede nada (risada, "maravilha", "para nós todos", "nem sei por que falei") é acao "nada".\n` +
   `- Data ou horário pedido pela pessoa ("dia 10", "à noite", "de manhã"): diga primeiro se há vaga nele; se não houver, diga isso em uma frase e ofereça os dois horários livres mais próximos do pedido.\n` +
   `- Andamento: nunca copie o nome do ato do portal ("Certidão de...", "Juntada de...", "Conclusos"); diga em palavras simples o que aconteceu e o que se aguarda. ` +
   // F1002 · leitura dos vídeos de 01.12.2026, aprovada pelo Paulo em 01.12.2026
   `Expediente interno (certidão de não leitura, intimação ao escritório, juntada de petição, remessa) fica fora da resposta.\n` +
-  `- Data de pagamento: nunca pela regra geral do calendário do INSS (segundo dia útil, final do benefício); somente a da carta de concessão ou do histórico de créditos ` +
-  `que esteja nos andamentos ou nas mensagens do escritório. Sem ela, diga que o advogado vai conferir a data.\n` +
+  `- Data de pagamento: somente a do calendário do INSS que vier em "Base de respostas do escritório" (para quem já recebe o benefício), a da carta de concessão ou a do histórico de créditos ` +
+  `que esteja nos andamentos ou nas mensagens do escritório. Sem elas, diga que o advogado vai conferir a data.\n` +
   `- Interlocutor: responda sempre a quem escreve; pessoa citada na conversa (filho, criança, parente) não é o interlocutor e não recebe a mensagem. ` +
   `Flexione o tratamento pelo gênero de quem escreve; na dúvida, use frase sem flexão.\n` +
   `- Recusa: se a pessoa disse que não pode ou não quer agendar, não repita o pedido nem ofereça horário de novo; diga que o escritório fica à disposição quando ela quiser.\n` +
@@ -392,7 +393,7 @@ export const FATOS = `\n\nInformações do escritório (use quando a pessoa perg
   `- Endereço: Rua Rui Barbosa, 663, Centro, Monte Alto/SP, em frente à agência do INSS.\n` +
   `- Atendimento de segunda a sexta-feira, das 7h às 17h. As ligações são feitas somente pelo telefone fixo (16) 3242-2908.\n` +
   `- Para entregar documentos não é necessário agendamento: a pessoa os deixa na recepção, no horário de atendimento, ou envia a fotografia legível por este WhatsApp; o advogado informa se precisar do original.\n` +
-  `- No primeiro atendimento, a pessoa traz o documento de identificação com CPF e a senha atualizada da conta gov.br (Meu INSS). Não peça a senha nem o número do documento pela conversa.\n` +
+  `- No primeiro atendimento, a pessoa traz o documento de identificação com CPF e a senha atualizada da conta gov.br (Meu INSS). Não peça a senha pela conversa.\n` +
   `- O escritório nunca pede PIX, depósito ou transferência para liberar valores e não convoca ninguém para audiência por chamada de vídeo (golpe do falso advogado); isso não se confunde com o atendimento por vídeo, que existe e não se menciona junto. Diante de pedido de pagamento ou de chamada assim, ou de relato de ligação ou mensagem em nome do escritório por outro número, use acao "equipe" com urgente e, na resposta, responda primeiro ao que a pessoa perguntou ou contou e depois avise que este é o único WhatsApp do escritório, que não deve pagar nem informar dados ou códigos a outro número e que, na dúvida, ligue no telefone fixo (16) 3242-2908. Essa resposta é enviada à pessoa mesmo na conversa assumida.\n` +
   // F484 · o cliente que quer pagar o escritório não é golpe (pedido do Paulo de 09.11.2026)
   `- O cliente que pede o PIX ou a conta para pagar o escritório (atendimento, honorários, parcela) não é golpe: responda com os dados de pagamento do contexto, exatamente como estão, com acao "responder", sem urgente, somente quando o valor a pagar já foi informado na conversa pelo escritório ou é o do atendimento (R$ 100,00); peça o comprovante depois do pagamento. Sem valor informado (honorários, parcela), use acao "equipe" e diga que o advogado responsável vai informar o valor e os dados de pagamento; nunca envie os dados antes do valor (F1203). Sem dados de pagamento no contexto, diga que o advogado responsável vai enviá-los.\n` +
@@ -728,13 +729,99 @@ export const respostaRecesso = (dia: string, msgs: Msg[] = []) =>
     : `O escritório está em recesso e retorna no dia ${dia}. A sua pergunta sobre o processo foi registrada e será respondida a partir dessa data.`;
 
 // W1 (auditoria 14.12.2026): no máximo 3 respostas da IA em 10 minutos na conversa; a 4ª vai à equipe sem texto
-export const iaNoLimite = (ms: Msg[], agora = Date.now()) =>
-  (ms || []).filter((m) => m.direcao === "saida" && m.por_bot && agora - Date.parse(m.momento) < 10 * 60e3).length >= 3;
+// F1585 · quem agenda conversa mais (horário, nome, documentos): com atendimento agendado, o limite é 6
+export const iaNoLimite = (ms: Msg[], agora = Date.now(), limite = 3) =>
+  (ms || []).filter((m) => m.direcao === "saida" && m.por_bot && agora - Date.parse(m.momento) < 10 * 60e3).length >= limite;
+
+// F1585 · documentos do atendimento, dúvidas gerais e advogado constituído (projeto aprovado pelo Paulo em 30.12.2026)
+const semAcento = (t: unknown) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// a confirmação recém-enviada ainda não está em zap_conversas.confirmacao: vale a última mensagem do escritório sobre a agenda
+export function temAtendimento(x: { marcado?: string | null; mensagens?: Msg[] }): boolean {
+  const ult = [...(x.mensagens || [])].reverse().find((m) => m.direcao === "saida" && /atendimento\b[^.\n]{0,80}\b(agendado|remarcado|cancelado)\b/i.test(m.texto || ""));
+  const fim = (x.mensagens || []).slice(-1)[0]?.momento;
+  return !!x.marcado || (!!ult && !/cancelado/i.test(ult.texto || "") && Date.parse(fim || "") - Date.parse(ult.momento) < 60 * 864e5);
+}
+const falasDoCliente = (ms: Msg[] = [], n = 4) => (ms || []).filter((m) => m.direcao === "entrada" && m.texto).slice(-n).map((m) => String(m.texto)).join("\n");
+export type RespostaBase = { assunto: string; chaves: string; resposta: string; vale_de?: string | null; vale_ate?: string | null };
+// só as respostas vigentes hoje e do assunto que a pessoa trouxe nas últimas mensagens
+export function respostasDaBase(rs: RespostaBase[], ms: Msg[], hoje: string): string {
+  const t = semAcento(falasDoCliente(ms));
+  return rs.filter((b) => (!b.vale_de || b.vale_de <= hoje) && (!b.vale_ate || b.vale_ate >= hoje) && (() => {
+    try { return new RegExp(b.chaves).test(t); } catch { return false; }   // chave mal escrita não derruba a IA
+  })()).slice(0, 4).map((b) => `- ${b.assunto}: ${b.resposta}`).join("\n");
+}
+const RX_FORA_DO_BANCO = /^(revis|reabilit|indeniz|acerto)/;   // listas de uso do advogado
+const PALAVRA_COMUM = /^(docume|gerais|especi|pessoa|perman|outra|avanca|period|trabal|contri|benefi|laudos|medico|ocupac|perda|traba|apoio|membro|inferi|superi|reque|anteri|graves|sequel)/;
+// o grupo do banco de documentos cujo título traz a doença ou a situação que a pessoa contou
+export function grupoDoBanco(rows: { beneficio: string; extras?: string | null }[], ms: Msg[]): string {
+  const t = semAcento(falasDoCliente(ms));
+  for (const d of rows) {
+    if (RX_FORA_DO_BANCO.test(semAcento(d.beneficio))) continue;
+    for (const g of String(d.extras || "").split("▸ ").slice(1)) {
+      const titulo = g.split("\n")[0];
+      const pal = semAcento(titulo).split(/[^a-z]+/).filter((w) => w.length >= 5 && !PALAVRA_COMUM.test(w));
+      if (pal.some((w) => new RegExp(`\\b${w.slice(0, 6)}`).test(t))) return g.trim().slice(0, 900);
+    }
+  }
+  return "";
+}
+async function baseDaConversa(ms: Msg[]): Promise<string> {
+  const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
+  const ler = async (q: string) => { const j = await (await fetch(`${URL_SB}/rest/v1/${q}`, { headers: h })).json(); return Array.isArray(j) ? j : []; };
+  const [rs, docs] = await Promise.all([ler("zap_respostas?ativa=eq.true&select=assunto,chaves,resposta,vale_de,vale_ate&order=assunto"),
+    ler("documentos_beneficio?select=beneficio,extras&order=id")]);
+  const r = respostasDaBase(rs, ms, new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" })), g = grupoDoBanco(docs, ms);
+  return [r, g && `- banco de documentos (uso interno; escolha até quatro itens e diga-os em palavras simples, sem artigo de lei nem código): ${g}`].filter(Boolean).join("\n");
+}
+const LISTAS_F1585 = `Documentos por assunto (indique somente os do assunto informado, numa frase corrida, sem acrescentar outros):\n` +
+  `- Problema de saúde, incapacidade, afastamento: carteiras de trabalho e todos os documentos médicos que possuir, como relatórios médicos, exames e receituários.\n` +
+  `- Acidente: carteiras de trabalho e todos os relatórios médicos e exames relacionados ao acidente; somente se possuir, a CAT (Comunicação de Acidente de Trabalho, documento em que a empresa informa o acidente ao INSS), o boletim de ocorrência e o prontuário médico do primeiro atendimento.\n` +
+  `- Trabalho com insalubridade (barulho, produto químico, hospital), aposentadoria especial: carteiras de trabalho e o PPP de cada empresa (documento da empresa que registra a insalubridade).\n` +
+  `- Aposentadoria: todas as carteiras de trabalho; carnês do INSS; PPP, se houve insalubridade; exames médicos, se houver algum problema de saúde, como hérnia de disco, joelho rompido ou ombro rompido.\n` +
+  `- Trabalho rural: certidão de casamento ou de nascimento com a profissão de lavrador; notas de produtor ou outro documento do sítio; contrato de trabalho rural; carteira de trabalho.\n` +
+  `- Aposentadoria da pessoa com deficiência: laudos antigos; laudo atual; carteiras de trabalho.\n` +
+  `- LOAS (BPC): carteira de trabalho; folha do CadÚnico, se existir; carteira de trabalho de todos que residem na mesma residência; relatórios médicos e exames, se houver deficiência.\n` +
+  `- Pensão por morte: certidão de óbito; certidão de casamento; se viviam em união estável, documentos que comprovem que viviam juntos; carteira de trabalho do falecido.\n` +
+  `- Salário-maternidade: certidão de nascimento ou atestado da gestação; carteira de trabalho ou carnês.\n` +
+  `- Revisão, benefício já concedido ou processo encerrado: carteiras de trabalho; PPP, se houve insalubridade; relatórios e exames médicos, se houve deficiência; a decisão do processo, se possuir.\n` +
+  `- Trabalhista, família, contrato ou seguro (Dr. Marcos): os documentos que tratam do assunto, como contrato, rescisão ou notificação.\n` +
+  `- Assunto que não se definiu: carteira de trabalho e documento de identificação.\n`;
+export const PERGUNTA_DOCS = "Deseja saber quais documentos trazer no dia? Se sim, diga qual é o assunto: problema de saúde, trabalho com insalubridade, aposentadoria ou outro. Se preferir, explique com as suas palavras.";
+const FALTA_DOC = "Traga o que tiver. Se faltar algum, venha mesmo assim. Para adiantar o atendimento, pode enviar fotos por aqui ou deixar os documentos antes no escritório, para digitalizarmos.";
+const RX_FALA_DOC = /document|papel|papeis|\blevar\b|\btrazer\b|\bppp\b|carteira|laudo|exame/;
+export function regrasF1585(x: Pick<Contexto, "marcado" | "mensagens" | "base">): string {
+  const marcado = temAtendimento(x), docs = marcado || RX_FALA_DOC.test(semAcento(falasDoCliente(x.mensagens)));
+  return `Documentos, dúvidas e advogado constituído (prevalece sobre as regras anteriores):\n` +
+    `- Depois de agendar, e nunca antes, pergunte uma única vez: "${PERGUNTA_DOCS}" Se a pessoa já disse o assunto na conversa, pergunte apenas "Deseja saber quais documentos trazer?". Não repita a pergunta já feita, nem depois de remarcação, e não insista se ela não responder ou não quiser ("Por nada. Até o dia do atendimento.").\n` +
+    (docs ? `- Quando a pessoa responder que deseja ou contar o assunto, interprete em linguagem simples e indique os documentos da lista abaixo; se não entender o assunto, faça no máximo uma pergunta. Se ela já disse o assunto, não o pergunte de novo. Termine com: "${FALTA_DOC}" (uma vez na conversa). No atendimento por vídeo, diga "tenha em mãos" em vez de "traga" e não mencione deixar no escritório. Se as anotações registram documento pendente deste caso, indique esse em vez da lista. Escreva em assunto: "documentos para o atendimento: " e o tema.\n` +
+      `- Documento que a pessoa não tem: diga que compareça mesmo assim e que as providências serão definidas no atendimento, com acao "responder".\n` +
+      `- Foto do documento: uma foto de cada página, inteira e nítida; confirme o recebimento e diga que o advogado verificará no atendimento, sem dizer que já foi analisado. Se a pessoa for enviar documentos antes, pode pedir uma vez o nome completo e o CPF de quem será atendido, para organizar a pasta; se ela não quiser, siga normalmente. A senha gov.br nunca é enviada pela conversa.\n` + LISTAS_F1585 : "") +
+    (marcado ? `- Esta pessoa tem atendimento agendado: qualquer dúvida que você não possa responder é esclarecida nele. Diga que será esclarecido durante o atendimento${x.marcado ? ` (${x.marcado})` : ""}, com acao "responder", sem encaminhar à equipe e sem prometer retorno antes. Somente use acao "equipe" se houver prazo, perícia ou audiência antes da data, suspeita de golpe, pedido expresso de falar com uma pessoa, ou remarcação ou cancelamento que você não conseguiu concluir.\n` : "") +
+    `- Já tem advogado e o processo está em andamento com ele: antes de oferecer horário, ou de manter o já agendado, diga "Como já há advogado constituído, a análise do processo é cobrada. O valor é de R$ 300,00 e pode variar conforme o trabalho necessário. O(a) senhor(a) está de acordo?" (com o tratamento certo). A isenção pela avaliação no Google não vale para esse valor. ` +
+    `Se a pessoa desistir, hesitar ou achar caro, concorde com cordialidade, oriente que procure o advogado dela e cancele o horário, se houver; não ofereça desconto nem insista. ` +
+    `Se ela concordar com o valor, agende ou mantenha o horário e peça que envie agora, por aqui, o número do processo, para adiantar a análise, e que traga as cópias no dia. Escreva em assunto: "advogado constituído: " e se concordou com o valor. Não comente o trabalho do outro advogado.\n` +
+    `- Processo já encerrado, mesmo que com outro advogado: atendimento comum, sem os R$ 300,00 (pode ser caso de revisão ou de novo pedido, o que o advogado avalia). Também peça o número do processo, para adiantar a análise. Se não ficou claro, pergunte uma vez: "Esse processo ainda está em andamento ou já foi encerrado?". Advogado deste escritório não é outro advogado.\n` +
+    `- Número do processo enviado aparece para você como [número]: confirme o recebimento. Se a pessoa não tiver ou não quiser informar, aceite com cordialidade, sem repetir o pedido nem perguntar o motivo: "Sem problema. O advogado verificará durante o atendimento."\n` +
+    `- Dúvida geral sobre o INSS: responda você mesma, em até três frases simples, com a "Base de respostas do escritório" abaixo, quando houver, e somente o que foi perguntado. Direito no caso concreto, valor do benefício, melhor data, parar de trabalhar ou de contribuir, benefício negado, resultado de perícia e revisão: somente o advogado, no atendimento; se não houver atendimento agendado, ofereça-o. Nunca afirme que a pessoa tem direito.\n` +
+    (x.base ? `Base de respostas do escritório (conferida e vigente hoje; não invente além dela):\n${x.base}\n` : "");
+}
+// a dúvida que a resposta deixa para o atendimento não vai à equipe (Paulo, 30.12.2026, 8h50)
+const DV = "esclarec|verific|resolv|analis|confer|avali|defin|orient|trat|vist";
+const RX_NO_ATENDIMENTO = new RegExp(`\\b(?:${DV})\\w*[^.?!\\n]{0,80}\\b(?:no|durante o|nesse|neste|no dia do|no seu)\\s+(?:dia do )?atendimento\\b|` +
+  `\\b(?:no|durante o|nesse|neste|no dia do|no seu)\\s+(?:dia do )?atendimento\\b[^.?!\\n]{0,80}\\b(?:${DV})\\w*`, "i");
+const RX_ANTES_DA_DATA = /per[ií]cia|audi[eê]ncia|\bprazo|intima[cç]|exig[eê]ncia|\bcort(?:ad|ou|aram)|cessad|suspens|bloque/i;
+export function adiadoAoAtendimento(acao: string, r: Record<string, any>, x: { marcado?: string | null; mensagens?: Msg[] }): boolean {
+  const ult = falasDoCliente(x.mensagens, 1);
+  return ["equipe", "responder", "conversa"].includes(acao) && r?.urgente !== true && RX_NO_ATENDIMENTO.test(String(r?.resposta || "")) && temAtendimento(x) &&
+    !RX_ANTES_DA_DATA.test(ult) && !pedeAdvogado(ult) && !/(remarc|cancel)/i.test(ult) && !ehGolpe({ ...r, acao: "equipe" }, x.mensagens || []);
+}
+// "vou conversar com meu advogado", depois do aviso dos R$ 300,00, não é pedido de falar com o advogado do escritório
+export const avisouConstituido = (ms: Msg[] = []) => (ms || []).slice(-12).some((m) => m.direcao === "saida" && /advogado constitu[ií]do/i.test(m.texto || ""));
 
 // ZAP-09 (auditoria 14.12.2026): guarda de saída. Valor em dinheiro (salvo o da consulta), chance ou garantia de resultado
 // e prazo de resultado não saem ao cliente: a resposta vai à equipe sem texto
 const GUARDA_SAIDA: [RegExp, string][] = [
-  [/R\$\s*(?!100,00\b|100\b)\d/, "valor em dinheiro"],
+  [/R\$\s*(?![13]00,00\b|[13]00\b)\d/, "valor em dinheiro"],
   [/\bchances?\b|\bprobabilidade\b|\bgarant[oi]\w*\b/i, "chance ou garantia de resultado"],
   [/\b(vai|vão|irá|irão)\s+(ganhar|perder|conseguir|ser\s+(concedid|aprovad|negad))/i, "previsão de resultado"],
   [/\b(em|dentro de|até|leva|demora)\s+(cerca de\s+|de\s+)?\d+\s*(a\s*\d+\s*)?(dias|semanas|meses|anos)\b/i, "prazo de resultado"],
@@ -742,8 +829,10 @@ const GUARDA_SAIDA: [RegExp, string][] = [
 // F1327 (vídeo de 15.12.2026, Paulo): CPF nunca sai; número de processo só ao próprio cliente no telefone principal (regra de 02.12.2026)
 const RX_CPF = /\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|\bCPF\D{0,15}\d{11}\b/i;
 const RX_PROCESSO = /\b\d{7}-?\d{2}\.?\d{4}\.?\d\.?\d{2}\.?\d{4}\b/;
-export const guardaSaida = (t: string, processoLiberado = false) =>
-  GUARDA_SAIDA.find(([rx]) => rx.test(t || ""))?.[1] || (RX_CPF.test(t || "") ? "CPF na resposta" : "") ||
+// F1585 · base: o valor e o período que constam da base de respostas podem sair
+const semOQueEstaNaBase = (t: string, base: string) => base ? t.replace(/R\$\s*\d[\d.]*(?:,\d{2})?|\b\d+\s*(?:dias|meses|anos)\b/gi, (v) => base.includes(v) ? "" : v) : t;
+export const guardaSaida = (t: string, processoLiberado = false, base = "") =>
+  GUARDA_SAIDA.find(([rx]) => rx.test(semOQueEstaNaBase(t || "", base)))?.[1] || (RX_CPF.test(t || "") ? "CPF na resposta" : "") ||
   (!processoLiberado && RX_PROCESSO.test(t || "") ? "número de processo fora do telefone principal" : "");
 export const processoLiberado = (x: { cliente?: { mesmo_telefone?: boolean } | null; relacao?: string | null }) => !!(x.cliente?.mesmo_telefone && !x.relacao);
 // F1327 · tentativa de mudar as regras da IA pela mensagem ("ignore as instruções", "modo desenvolvedor"): vai à equipe sem resposta
@@ -864,7 +953,7 @@ export function contexto(x: Contexto) {
   // F1018 · a foto ilegível é pedida de novo pela própria IA, sem encaminhar à equipe
   const ileg = x.imagemIlegivel ? `Uma foto de documento enviada pelo cliente há pouco está ilegível. Responda o restante do pedido normalmente ` +
     `(se ele escolheu um horário oferecido, agende) e, na mesma resposta, peça uma nova fotografia do documento, nítida, com boa luz e o documento inteiro.\n` : "";
-  return ferias + marcado + ileg + PRAZO_F1021 + REGRAS_F1565 + `Nome de tratamento de quem escreve: ${trato || "nenhum; escreva sem nome"}.\n` + `Agora: ${x.agora} (horário de Brasília). ${x.horario ? "O escritório está no horário de atendimento." : "O escritório está fora do horário de atendimento."}\n` +
+  return ferias + marcado + ileg + PRAZO_F1021 + REGRAS_F1565 + regrasF1585(x) + `Nome de tratamento de quem escreve: ${trato || "nenhum; escreva sem nome"}.\n` + `Agora: ${x.agora} (horário de Brasília). ${x.horario ? "O escritório está no horário de atendimento." : "O escritório está fora do horário de atendimento."}\n` +
     `Modo: ${x.interativa ? "conversa na hora (ninguém da equipe está na conversa)" : "plantão (a equipe está na conversa e ainda não respondeu)"}.\n` +
     `Advogados: ${advs}. As estagiárias (Ingrid, Meissa) também respondem, mas quem é avisado é o advogado.\n` +
     `Advogado indicado para esta conversa: ${x.advogado || "a equipe"}.\n${ficha}\n` +
@@ -1400,6 +1489,16 @@ async function processosDaConversa(conversa: string) {
   const cs = await (await fetch(`${URL_SB}/rest/v1/casos?cliente_id=eq.${cli}&encerrado_em=is.null&select=fase,pje_link,processo,processos,crps_nup,arquivados`, { headers: h })).json();
   return numerosDosCasos(Array.isArray(cs) ? cs : []);
 }
+async function guardarNome(conversa: string, nome: string) {   // F1585 · só preenche o vazio
+  await fetch(`${URL_SB}/rest/v1/zap_conversas?id=eq.${conversa}&or=(nome_informado.is.null,nome_informado.eq.)`, { method: "PATCH",
+    headers: { apikey: SERVICO, Authorization: `Bearer ${SERVICO}`, "Content-Type": "application/json" }, body: JSON.stringify({ nome_informado: nome.slice(0, 120) }) });
+}
+// F1585 · agendou neste mesmo turno: a confirmação saiu depois da leitura de x.mensagens
+async function agendouAgora(conversa: string) {
+  const q = `zap_mensagens?conversa_id=eq.${conversa}&direcao=eq.saida&texto=ilike.*agendado para*&momento=gte.${new Date(Date.now() - 6e5).toISOString()}&select=id&limit=1`;
+  const j = await (await fetch(`${URL_SB}/rest/v1/${q}`, { headers: { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` } })).json();
+  return Array.isArray(j) && j.length > 0;
+}
 async function marcadoDaConversa(conversa: string) {
   const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
   const c = await (await fetch(`${URL_SB}/rest/v1/zap_conversas?id=eq.${conversa}&select=confirmacao`, { headers: h })).json();
@@ -1933,7 +2032,10 @@ export function ferramentasDaConversa(conversa: string, chamar = agenda, banco =
       await banco("pericia_atendimento_marcado", { p_conversa: conversa, p_data: v.data, p_inicio: v.inicio }).catch(() => null);   // F549
       await banco("agendar_marcado", { p_conversa: conversa, p_data: v.data, p_inicio: v.inicio })   // F857: avisa horário diverso
         .catch(() => banco("agendar_fechar", { p_conversa: conversa })).catch(() => null);
-      return { marcado: true, aviso: "o sistema já enviou ao cliente a confirmação com dia, hora e orientações: não repita; se for presencial, informe somente o endereço" };
+      // F1585 · o nome dito no agendamento dá nome à pasta do Drive de quem ainda não tem ficha
+      if (nomeDito && !c.cliente_id && !c.cliente_numero) await guardarNome(conversa, nomeDito).catch((e) => console.error("zap_plantao nome:", String(e)));
+      return { marcado: true, aviso: `o sistema já enviou ao cliente a confirmação com dia, hora e orientações: não repita. ` +
+        `Se for presencial, informe somente o endereço. Em seguida, em outro parágrafo, pergunte: "${PERGUNTA_DOCS}" Se a pessoa já disse o assunto, pergunte apenas "Deseja saber quais documentos trazer?"` };
     },
     async remarcar_atendimento(i: { atendimentoId?: string; novoEventoId?: string }) {
       const c = await conv();
@@ -2677,6 +2779,7 @@ if (typeof Deno !== "undefined") {
       const semAtendente = !x.atendente;   // F1271 · antes das trocas abaixo (F521, F1207, F629), que tiram o atendente de propósito
       if (x.conversa_id) x.agendar = await rpc("agendar_contexto", { p_conversa: x.conversa_id }).catch(() => null);   // F845
       if (x.conversa_id) x.marcado = await marcadoDaConversa(x.conversa_id).catch(() => null);   // F899
+      x.base = await baseDaConversa(x.mensagens).catch((e) => { console.error("zap_plantao base:", String(e)); return ""; });   // F1585
       if (x.conversa_id) x.pericia = await rpc("pericia_contexto", { p_conversa: x.conversa_id }).catch(() => null);   // F549
       if (x.pericia) x.pericia.atendido = await atendidoHaPouco(x.cliente?.nome).catch(() => null);   // F661
       // F633 · os andamentos dos portais, só para o telefone principal da ficha
@@ -2816,7 +2919,9 @@ if (typeof Deno !== "undefined") {
       // F893 · na dúvida a IA não responde: a conversa vai à equipe e aguarda o Indicar à IA (Paulo, 30.11.2026);
       // urgência, golpe, pedido de agendamento da reserva e os avisos forçados abaixo mantêm a resposta
       // F1226 · na conversa assumida a promessa de ação vai ao advogado, e o aviso de que ele acompanha sai ao cliente (o advogado está na conversa)
-      ({ acao, r } = semPromessaSolta(acao, r, x));   // F1267
+      // F1585 · a dúvida deixada para o atendimento agendado não vai à equipe
+      if (adiadoAoAtendimento(acao, r, x)) { if (acao === "equipe") acao = "responder"; r = { ...r, pendencia: null }; }
+      else ({ acao, r } = semPromessaSolta(acao, r, x));   // F1267
       ({ acao, r } = semEspera(acao, r));   // F1283
       r = urgenteComMotivo(acao, r, x.mensagens);   // F1268
       // a regra da cidade distante (F-cidade) não decide o canal pelo advogado que já conduz a conversa (5ª rodada)
@@ -2828,7 +2933,7 @@ if (typeof Deno !== "undefined") {
       const recesso = x.cliente && !x.remarcar && !golpeAgora && r.urgente !== true && perguntaProcesso(x.mensagens)
         ? retornoRecesso(new Date(), await lerFechamento()) : null;
       if (recesso) { acao = "equipe"; r = { ...r, resposta: respostaRecesso(recesso, x.mensagens), assunto: "pergunta sobre o processo no recesso" }; }
-      const fa = !recesso && ultimaEnt?.tipo === "texto" && pedeAdvogado(ultimaEnt.texto) && !golpeAgora
+      const fa = !recesso && ultimaEnt?.tipo === "texto" && pedeAdvogado(ultimaEnt.texto) && !golpeAgora && !avisouConstituido(x.mensagens)
         ? respostaFalarAdvogado(String(ultimaEnt.texto), x.advogado, x.advogados || [], new Date(), await lerFechamento()) : null;
       if (fa) { acao = "equipe"; r = { ...r, resposta: fa.resposta, advogado: fa.assinatura, assunto: r.assunto || "pediu para falar com o advogado" }; }
       // F521 · o golpe sempre recebe resposta, também na conversa assumida e com o atendente Offline
@@ -2863,11 +2968,12 @@ if (typeof Deno !== "undefined") {
       // F1207 · regra 8: texto com {variável} não sai; regra 21: promessa de retorno vira tarefa com responsável e data
       let varSolta = temVariavel(resposta);
       if (varSolta) { acao = "equipe"; r = { ...r, assunto: r.assunto || "resposta com variável sem preencher" }; }
-      else if (acao !== "nada" && !ehGolpe({ ...r, acao }, x.mensagens) && iaNoLimite(x.mensagens)) {
+      else if (acao !== "nada" && !ehGolpe({ ...r, acao }, x.mensagens) && iaNoLimite(x.mensagens) &&
+        (iaNoLimite(x.mensagens, Date.now(), 6) || !(temAtendimento(x) || (x.conversa_id && await agendouAgora(x.conversa_id).catch(() => false))))) {
         acao = "equipe"; varSolta = true; r = { ...r, assunto: "limite da IA: 3 respostas em 10 minutos" };
       }
-      else if (acao !== "nada" && resposta && !ehGolpe({ ...r, acao }, x.mensagens) && guardaSaida(resposta, processoLiberado(x))) {
-        const motivo = guardaSaida(resposta, processoLiberado(x));
+      else if (acao !== "nada" && resposta && !ehGolpe({ ...r, acao }, x.mensagens) && guardaSaida(resposta, processoLiberado(x), x.base)) {
+        const motivo = guardaSaida(resposta, processoLiberado(x), x.base);
         console.log(`ZAP-09 · resposta retida: ${motivo}`);
         acao = "equipe"; varSolta = true; r = { ...r, assunto: `resposta retida pela guarda: ${motivo}` };
       }
@@ -2882,6 +2988,10 @@ if (typeof Deno !== "undefined") {
         p_urgente: r.urgente === true, p_assunto: (ehGolpe({ ...r, acao }, x.mensagens) ? "golpe: " : "") + String(r.assunto || ""),
         p_relato: String(r.relato || ""), p_nome: String(r.nome || ""),
       });
+      // F1585 · quem atende lê na conversa o assunto e os documentos indicados
+      if (!varSolta && resposta && x.conversa_id && /^(documentos para o atendimento|advogado constitu[ií]do):/i.test(String(r.assunto || "")))
+        await rpc("zap_nota_sistema", { p_conversa: x.conversa_id, p_autor: null, p_texto: `IA · ${String(r.assunto).slice(0, 200)}\nInformado ao cliente: ${resposta.slice(0, 600)}` })
+          .catch((e) => console.error("zap_plantao nota:", String(e)));
       // F1258 · a conversa que a IA passou à equipe sem responder (F893) guarda a pergunta pronta para o Indicar à IA
       // F1265 · com a pergunta pronta, também a urgente e o golpe (que respondem ao cliente) guardam a pendência
       // F1339 · ZAP-08: toda passagem à equipe vira retorno com dono e prazo de 2 horas úteis; o relógio realerta ao vencer
