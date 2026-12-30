@@ -320,6 +320,20 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
       await p.evaluate(([t, k]) => pppConferirTr(t, k), [TR, KB]); await p.locator(".ppa-tela button", { hasText: "Voltar ao quadro" }).click(); await p.waitForSelector(".ppa-quadro");
       await p.locator(".ppa-quadro button", { hasText: "Pedir retificação" }).click(); await p.waitForSelector(".gd-ppp"); }
   }
+  // agente químico com EPI eficaz, desde antes de 28/04/1995: a linha é escolha, o obstáculo e a categoria profissional ficam à vista
+  { const TR = T.ppp_transcricoes[0].id; await p.evaluate(() => fecharCaixa()); await p.waitForTimeout(300);
+    const antes = await p.evaluate(([t, k]) => { const tr = ppaTr(t), L = v => ({ valor: v, pagina: 1, estado: "lido" }), g = JSON.stringify([tr.dados, tr.conferencia, tr.analise]);
+      tr.dados = { cadastro: { ...tr.dados.cadastro }, periodos: [{ inicio: L("01/02/1990"), fim: L("31/12/2002"), cargo: L("Soldador"), agente: L("Chumbo"), intensidade: L("qualitativa"), tecnica: L("NR-15, Anexo 13"), epi_eficaz: L("S"), ca: L("12345"),
+        epi_requisitos: L("troca N"), responsavel: L("Engenheiro Teste"), responsavel_periodo: L("01/01/1998 a 31/12/2002") }] }; tr.conferencia = {}; tr.analise = {}; pppQuadro(t, k); return g; }, [TR, KB]);
+    await p.waitForSelector(".ppa-quadro"); const txt = () => p.locator(".ppa-quadro").innerText();
+    conf("40 · com a linha a escolher, o quadro não afirma recusa e avisa a categoria profissional e o requisito do EPI", /linha a escolher/.test(await txt()) && !/Nenhuma fração/.test(await txt()) && /categoria profissional pelo cargo \(Soldador\)/.test(await txt()) && /permite impugnar/.test(await txt()));
+    const sel = await p.evaluate(() => [...document.querySelectorAll(".ppa-quadro .ppa-sem select")].map(x => Math.round(x.getBoundingClientRect().right - x.closest(".ppa-sem").getBoundingClientRect().right)));
+    conf(`40a · trechos com as mesmas linhas têm uma escolha só, e o campo cabe na janela (${sel})`, sel.length === 2 && sel.every(x => x <= 0));
+    await p.screenshot({ path: path.join(OUT, "9-quadro-escolha.png") });
+    const op = await p.locator(".ppa-quadro .ppa-sem select").first().locator("option").allInnerTexts(); await p.locator(".ppa-quadro .ppa-sem select").first().selectOption("QU-01"); await p.waitForTimeout(700);
+    conf("41 · escolhida a linha, a posição traz o obstáculo do responsável no trecho descoberto", op.includes("Nenhuma destas") && /Aceita pelo agente, com obstáculo/.test(await txt()) && /falta o responsável pelos registros/.test(await txt()));
+    await p.screenshot({ path: path.join(OUT, "9a-quadro-obstaculo.png") });
+    await p.evaluate(([t, g]) => { const tr = ppaTr(t); [tr.dados, tr.conferencia, tr.analise] = JSON.parse(g); fecharCaixa(); }, [TR, antes]); }
   // celular: o cartão está no Escritório do caso, sem rolagem lateral da página
   await p.setViewportSize({ width: 390, height: 844 }); await p.reload(); await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
   await p.evaluate(([c, k]) => abrirFicha(c, k), [B, KB]); await p.waitForTimeout(800);

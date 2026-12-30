@@ -17,9 +17,9 @@ const ANON = env("SUPABASE_ANON_KEY");
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json", ...cors } });
 
-export const CADASTRO = ["empresa", "cnpj", "admissao", "emissao", "representante_legal"];
+export const CADASTRO = ["empresa", "cnpj", "admissao", "emissao", "representante_legal", "observacoes"];
 export const PERIODO = ["inicio", "fim", "setor", "cargo", "funcao", "cbo", "gfip", "atividades", "agente", "intensidade",
-  "tecnica", "norma", "epc_eficaz", "epi_eficaz", "ca", "responsavel", "conselho", "responsavel_periodo"];
+  "tecnica", "norma", "epc_eficaz", "epi_eficaz", "ca", "epi_requisitos", "responsavel", "conselho", "responsavel_periodo"];
 // a conferência individual de cada período: as datas (início e fim juntos), a intensidade e a técnica
 export const INDIVIDUAIS = ["datas", "intensidade", "tecnica"];
 
@@ -30,12 +30,14 @@ Transcreva, não interprete. Regras:
 - Cada campo leva o valor exatamente como está escrito no PPP, a página em que aparece e o estado.
 - Estado "lido": o valor está inteiro e legível. "ilegível": há texto, mas não se lê com segurança. "cortado": a digitalização cortou o campo (margem, dobra, página). "em branco": o campo existe e está vazio. Campo ilegível, cortado ou em branco leva valor null.
 - Nunca deduza um valor de outro campo, nunca complete data, número ou código e nunca arredonde. "85,40 dB(A)" é "85,40 dB(A)", e não "85 dB"; "superior a 90 dB" é "superior a 90 dB", e não "90 dB". Não converta unidade.
-- Um período de exposição por linha da seção 15 (fator de risco). Repita em cada período o setor, o cargo, a função, o CBO e o código GFIP da seção 13 que cobre aquelas datas, e o responsável pelos registros ambientais da seção 16 do mesmo período, com o conselho (CREA, CRM) e o período dele.
-- intensidade: o número com a unidade escrita. tecnica: a técnica de medição escrita (dosimetria, NHO-01, NR-15). norma: a norma citada. epc_eficaz e epi_eficaz: "S" ou "N" como marcados. ca: os números de CA dos EPI, separados por vírgula.
+- Um período de exposição por linha da seção 15 (fator de risco). Repita em cada período o setor, o cargo, a função, o CBO e o código GFIP da seção 13 que cobre aquelas datas, e o responsável pelos registros ambientais da seção 16 do mesmo período, com o conselho (CREA, CRM) e o período dele. Se mais de um responsável cobre o período, escreva todos, na mesma ordem nos três campos, separados por ponto e vírgula.
+- intensidade: o número com a unidade escrita. tecnica: a técnica de medição escrita (dosimetria, NHO-01, NR-15). norma: a norma citada. epc_eficaz e epi_eficaz: "S" ou "N" como marcados. ca: os números de CA dos EPI, separados por vírgula. epi_requisitos: o campo 15.9, "Atendimento aos requisitos das NR-06 e NR-09", com cada item resumido e a resposta marcada, como "proteção coletiva S; funcionamento S; validade do CA S; troca N; higienização S".
+- observacoes: o campo Observações do próprio PPP, ao fim do formulário. É diferente de observacao, que trata da qualidade da leitura.
+- Se o arquivo reúne PPPs diferentes (outra empresa, outra admissão ou outra data de emissão), não transcreva nenhum: devolva nao_lido com "mais de um PPP no arquivo: separar em um PDF por PPP".
 - O PDF pode reunir fotos do mesmo PPP, com página fora de ordem, repetida ou partida em duas fotos. O período que aparece em mais de uma foto é transcrito uma única vez.
 - Datas no formato dd/mm/aaaa, como estão. Sem período de exposição preenchido, devolva a lista vazia.
 - cadastro tem os campos ${CADASTRO.join(", ")}. Cada período tem os campos ${PERIODO.join(", ")}. Todo campo é { valor, pagina, estado }, e nenhum pode faltar.
-- falta_pagina: confira se o PPP está inteiro. Compare a numeração impressa ("página 1 de 3") com as páginas do arquivo e veja se há as seções 1 a 12 (dados administrativos), 13 (lotação), 14 (profissiografia), 15 (exposição), 16 (responsável pelos registros) e, no fim, a data de emissão e o representante legal, conforme o modelo do formulário. Veja também se uma tabela termina no fim de uma página sem continuar na seguinte. Se falta página, escreva em uma frase curta o que falta e por quê, sem nome de pessoa, como "página 2 de 3" ou "a página das seções 15 e 16; o arquivo termina na seção 14". Seção presente e em branco, ou campo cortado, não é página faltante. PPP inteiro: texto vazio. O campo é obrigatório.
+- falta_pagina: confira se o PPP está inteiro. Compare a numeração impressa ("página 1 de 3") com as páginas do arquivo e veja se há as seções 1 a 12 (dados administrativos), 13 (lotação), 14 (profissiografia), 15 (exposição), 16 (responsável pelos registros) e, no fim, a data de emissão e o representante legal, conforme o modelo do formulário. Veja também se uma tabela termina no fim de uma página sem continuar na seguinte. Se falta página, escreva em uma frase curta o que falta e por quê, sem nome de pessoa, como "página 2 de 3" ou "a página das seções 15 e 16; o arquivo termina na seção 14". Seção presente e em branco, ou campo cortado, não é página faltante. O PPP eletrônico não traz assinatura manuscrita, e isso também não é página faltante. PPP inteiro: texto vazio. O campo é obrigatório.
 - observacao: uma ou duas frases sobre o que impediu a leitura, como página cortada ou digitalização ruim; vazia se nada impediu.`;
 
 type Campo = { valor: string | null; pagina: number | null; estado: string };
@@ -78,7 +80,7 @@ export function montar(d: Dados, conf: Conf = {}, conferido = false) {
     const r = [v("responsavel"), v("conselho"), v("responsavel_periodo")].filter(Boolean).join(" · ");
     if (r && !resp.includes(r)) resp.push(r);
   });
-  ls.push("16 - RESPONSÁVEL PELOS REGISTROS AMBIENTAIS:", ...(resp.length ? resp : ["(em branco)"]));
+  ls.push("16 - RESPONSÁVEL PELOS REGISTROS AMBIENTAIS:", ...(resp.length ? resp : ["(em branco)"]), ...(c("observacoes") ? [`Observações: ${c("observacoes").replace(/\s+/g, " ")}`] : []));
   return ls.join("\n");
 }
 

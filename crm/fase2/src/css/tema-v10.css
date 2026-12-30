@@ -5848,6 +5848,7 @@ button.an-cnt{border:0;cursor:pointer;font-family:inherit}
 .ppa-prox{color:var(--p-vermelho-19);white-space:normal;text-align:left}
 .ppa-rodape .ppa-prox{margin-left:auto}
 .ppa-sem{font-size:13px;margin:4px 0}
+.ppa-sem select{max-width:100%}
 .ppa-quadro .ppa-rola+.gd-esp{margin-top:12px}
 .ppa-fazer li{margin:4px 0}
 .ppa-fundo{margin-top:12px}.ppa-fundo>summary{display:inline-flex;cursor:pointer;list-style:none}.ppa-fundo>summary::-webkit-details-marker{display:none}.ppa-fundo[open]>summary{background:var(--placa);margin-bottom:8px}

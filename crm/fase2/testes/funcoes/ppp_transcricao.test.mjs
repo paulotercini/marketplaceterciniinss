@@ -8,7 +8,7 @@ const m = await import("../../ppp_transcricao/index.ts");
 const C = (valor, estado = "lido", pagina = 1) => ({ valor: estado === "lido" ? valor : null, pagina, estado });
 const periodo = (o) => Object.fromEntries(m.PERIODO.map((k) => [k, o[k] || C(null, "em branco")]));
 export const FICTICIO = {
-  cadastro: { empresa: C("Empresa Teste Ltda"), cnpj: C("00.000.000/0001-00"), admissao: C("01/02/2004"), emissao: C("10/10/2026"), representante_legal: C("Representante Teste") },
+  cadastro: { empresa: C("Empresa Teste Ltda"), cnpj: C("00.000.000/0001-00"), admissao: C("01/02/2004"), emissao: C("10/10/2026"), representante_legal: C("Representante Teste"), observacoes: C(null, "em branco") },
   periodos: [periodo({ inicio: C("01/02/2004"), fim: C("31/12/2010"), setor: C("Produção"), cargo: C("Operador"), gfip: C(null, "cortado"),
     agente: C("Ruído"), intensidade: C("85,40 dB(A)"), tecnica: C("NHO-01"), epi_eficaz: C("S"), ca: C("12345"),
     responsavel: C("Responsável Teste"), conselho: C("CREA 0000000"), responsavel_periodo: C("01/02/2004 a 31/12/2010") })],
@@ -35,6 +35,13 @@ test("a leitura diz sempre se falta página, e o texto do PPP leva o aviso até 
   assert.match(m.montar(d), /Falta página: página 2 de 3$/m);
   assert.doesNotMatch(m.montar(d, { completo: { ok: true } }), /Falta página/);
   assert.doesNotMatch(m.montar(FICTICIO), /Falta página/);
+});
+
+test("as Observações do PPP entram no texto, sem mexer na leitura dos riscos", () => {
+  const t = m.montar({ ...FICTICIO, cadastro: { ...FICTICIO.cadastro, observacoes: C("Exposição habitual\ne permanente") } });
+  assert.match(t, /^Observações: Exposição habitual e permanente$/m);
+  assert.equal(ctx.lerPppTexto(t).riscos.length, 1);
+  assert.match(m.REGRAS, /mais de um PPP no arquivo/); assert.match(m.REGRAS, /assinatura manuscrita/);
 });
 
 test("validar recusa campo ausente, estado desconhecido e lido sem valor", () => {
