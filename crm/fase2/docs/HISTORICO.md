@@ -3155,6 +3155,14 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
+## F1588 · Data da tarefa em dois cliques (30.12.2026) · v17.71
+
+Pedido do Paulo (30.12, 10h07): "eu só gostaria de trocar a data da conclusão que está para hoje. Algo rápido, mas está pedindo para responder, atribuir, etc".
+
+- O clique em "Concluir em" no cartão da tarefa abre apenas os atalhos e o calendário (`tmDataHtml`), e o dia escolhido grava na hora (`tmGravaData`), com Desfazer, sem resposta nem pessoa. Esc ou novo clique fecha. O prazo fatal continua a pedir Confirmar.
+- Causa da mensagem "Escreva a resposta ou mude a pessoa ou a data": o caso tinha duas tarefas abertas, e a de hoje era outra, mais abaixo. O calendário e o formulário agora dizem "A tarefa de hoje é outra: ...", com o botão que abre a data dela (`tmAntesDela`).
+- Atalho escolhido legível com o cursor sobre ele. Prova em `f1557.js` (partes pc e cel).
+
 ## F1587 · "Ver tudo" apenas em anotação muito grande (30.12.2026) · v17.70
 
 - Paulo (30.12, 9h51): "Esse botão ver tudo deve aparecer somente se o texto for muito grande".
