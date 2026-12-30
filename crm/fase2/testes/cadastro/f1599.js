@@ -84,16 +84,16 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     await p.locator(".ppa button", { hasText: "Enquadramento" }).click(); await p.waitForSelector(".ppa-geral"); await p.waitForTimeout(500);
     const um = p.locator(".ppa-um"), tx = async i => (await um.nth(i).innerText()).replace(/\s+/g, " "), salvo = JSON.stringify(c0.campos.ppp || null);
     const geral = (await p.locator(".ppa-geral").innerText()).replace(/\s+/g, " ");
-    conf(`49 · o botão reúne os três PPPs lidos, do mais antigo ao mais recente, e aponta o PPP em branco`, await um.count() === 3 && /Terceira/.test(await tx(0)) && /Segunda/.test(await tx(1)) && /3 PPPs lidos/.test(geral) && /PPP em branco/i.test(geral));
-    conf("49a · cada período tem uma linha com as seis instâncias", await um.nth(1).locator("tbody tr").count() >= 2 && await um.nth(1).locator("tbody tr").first().locator(".ppa-cel").count() === 6);
-    { const l = await um.nth(1).locator("tbody tr").allInnerTexts(); conf(`49e · com obstáculo que a instância não supera, a célula diz Obstáculo, e não Aceita`, (l[0].match(/Obstáculo/g) || []).length === 5 && (l[0].match(/Aceita/g) || []).length === 1 && !/Obstáculo/.test(l[2])); }
-    conf(`49b · cada PPP traz o que retificar (${(await tx(1)).slice(-260)})`, /A retificar no PPP/i.test(await tx(1)) && /Carta pronta/.test(await tx(1)));
-    conf("49c · o PPP sem conferência aparece com a marca e sem carta", /A conferir/.test(await tx(0)) && /depois da conferência/.test(await tx(0)) && await um.nth(0).locator("button", { hasText: "Conferir" }).count() === 1);
+    conf(`49 · o botão reúne os três PPPs lidos, do mais antigo ao mais recente, e aponta o PPP em branco`, await um.count() === 3 && /Terceira/.test(await tx(0)) && /Segunda/.test(await tx(1)) && /1 em branco/i.test(geral));
+    conf("49a · cada período tem uma linha com as seis instâncias", await um.nth(1).locator("tr:not(.ppa-emp):not(.ppa-ret)").count() >= 3 && await um.nth(1).locator("tr:not(.ppa-emp)").first().locator(".ppa-cel").count() === 6);
+    { const l = await um.nth(1).locator("tr:not(.ppa-emp)").allInnerTexts(); conf(`49e · com obstáculo que a instância não supera, a célula diz Depende, e não Aceita; frações iguais são uma linha, e a resposta unânime, uma célula`, (l[0].match(/Depende/g) || []).length === 5 && (l[0].match(/Aceita/g) || []).length === 1 && /01\/03\/1996 a 31\/12\/1999/.test(l[0]) && /Aceita em todas/.test(l[1])); }
+    conf(`49b · cada PPP traz o que retificar (${(await tx(1)).slice(-260)})`, /Retificar: .*responsável pelos registros/i.test(await tx(1)) && /Ver carta/.test(await tx(1)));
+    conf("49c · o PPP sem conferência aparece com a marca e sem carta", /A conferir/.test(await tx(0)) && !/carta/i.test(await tx(0)) && await um.nth(0).locator("button", { hasText: "Conferir" }).count() === 1);
     await p.screenshot({ path: path.join(OUT, "16-enquadramento.png") });
     await p.locator(".ppa-geral .ppa-rodape").scrollIntoViewIfNeeded(); await p.waitForTimeout(200); await p.screenshot({ path: path.join(OUT, "17-enquadramento-fim.png") });
-    const n = +(/Imprimir retificações \((\d+)\)/.exec(await p.locator(".ppa-geral .ppa-rodape").innerText()) || [])[1];
+    const n = +(/Imprimir cartas \((\d+)\)/.exec(await p.locator(".ppa-geral .ppa-rodape").innerText()) || [])[1];
     await p.evaluate(() => { window._imp = []; janelaImpressao = (t, f) => { window._imp.push(f); }; });
-    await p.locator(".ppa-geral button", { hasText: "Imprimir retificações" }).click(); await p.waitForTimeout(900);
+    await p.locator(".ppa-geral button", { hasText: "Imprimir cartas" }).click(); await p.waitForTimeout(900);
     const f = await p.evaluate(() => window._imp[0] || ""), sec = (f.match(/<section>/g) || []).length;
     conf(`50 · a impressão reúne carta e procuração de cada PPP pronto, sem lacuna (${n} PPP, ${sec} folhas)`, n === 1 && sec === 2 * n && /Segunda Empresa Teste/i.test(f) && !/Terceira Empresa/i.test(f) && !/(?:CNPJ|CPF|CEP|emitido em|de) (?:nº )?_/.test(f));
     conf("50a · gerar as cartas não altera a carta guardada do cliente", JSON.stringify(c0.campos.ppp || null) === salvo);
@@ -101,7 +101,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     await um.nth(1).locator("button", { hasText: "Ver carta" }).click(); await p.waitForSelector(".gd-ppp"); await p.waitForTimeout(700);
     const v = await p.locator("[data-gd^='ppp_e_']").first().getAttribute("data-gd"); await p.fill(`[data-gd='${v}']`, "Redação da pessoa"); await p.locator(`[data-gd='${v}']`).dispatchEvent("change"); await p.waitForTimeout(700);
     await p.screenshot({ path: path.join(OUT, "18-carta-pronta.png") });
-    const volta = async i => { await p.evaluate(([c, k]) => pppTodos(c, k), [B, KB]); await p.waitForSelector(".ppa-geral"); await um.nth(i).locator("button", { hasText: /Ver carta|Completar/ }).click(); await p.waitForSelector(".gd-ppp"); await p.waitForTimeout(700); };
+    const volta = async i => { await p.evaluate(([c, k]) => pppTodos(c, k), [B, KB]); await p.waitForSelector(".ppa-geral"); await um.nth(i).locator("button", { hasText: /Ver carta|Completar carta/ }).click(); await p.waitForSelector(".gd-ppp"); await p.waitForTimeout(700); };
     const d0 = dialogos.length; await volta(2); const outra = c0.campos.ppp.razao; await volta(1);
     conf(`51 · abrir a carta de outro PPP guarda a primeira, sem pergunta, e ela volta com o texto da pessoa (${outra})`, outra === "Empresa Teste Ltda" && dialogos.length === d0 && c0.campos.ppp.razao === "Segunda Empresa Teste Ltda" && c0.campos.ppp.vicios[v.slice(6)].esta === "Redação da pessoa");
     await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(([c, k]) => pppTodos(c, k), [B, KB]); await p.waitForTimeout(600);

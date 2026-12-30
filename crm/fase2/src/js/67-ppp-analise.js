@@ -782,6 +782,7 @@ async function ppaRetificar(trId, casoId){
 const ppaRascunho = (c, tr) => { const p = pppDe(c); return ppaMesma(p, tr) ? p : ((c.campos||{}).ppp_outras||{})[tr.anexo_id] || {}; };
 // o cliente com os dados da carta deste PPP, em memória: as folhas saem dele sem trocar a carta que está na tela
 const ppaCliCarta = (c, tr) => ({...c, campos:{...(c.campos||{}), ppp:ppaPreencher(c, tr, ppaRascunho(c, tr))}});
+const PPA_CURTO = {responsavel:"responsável pelos registros", ruido_nen:"medição do ruído", tecnica:"norma da medição", agente:"dados do agente", epi_ca:"número do CA", legivel:"trecho ilegível"};
 const ppaFaltaCarta = c2 => [...new Set([...faltaParaDocs(c2), ...pppFalta(c2, "ppp_carta")])];
 function ppaTodosDe(cliId, casoId){
   const its = ppaCarregar(cliId).itens, docs = ppaDocs(ppaCasoPa(cliId, casoId)), ini = t => ((t.dados||{}).periodos||[]).map((_, i)=>isoBr(ppaV(t, `periodos.${i}.inicio`))).filter(Boolean).sort()[0] || "9";
@@ -793,30 +794,33 @@ async function pppTodos(cliId, casoId){
   if(_ppaMz.erro || !_ppaMz.linhas.length) return aviso("A matriz de agentes não carregou: recarregue a página");
   await pppCarregar();
   const era = document.querySelector("#modal .ppa-geral"), topo = era ? era.closest(".modal-cx").scrollTop : 0;
-  const {trs, ler, branco} = ppaTodosDe(cliId, casoId); let prontas = 0, total = 0;
+  const {trs, ler, branco} = ppaTodosDe(cliId, casoId), n = PPA_INST.length; let prontas = 0;
+  const maiusc = t => t[0].toUpperCase() + t.slice(1), depois = d => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate()+1); return x.toISOString().slice(0, 10); };
   const blocos = trs.map(tr=>{
-    const conf = tr.estado==="conferido", an = conf ? ppaAtualizarChave(tr) : tr.analise||{}, {fr, faltas, avisos} = ppaCruzar(tr); total += fr.length;
+    const conf = tr.estado==="conferido", an = conf ? ppaAtualizarChave(tr) : tr.analise||{}, {fr, faltas} = ppaCruzar(tr), pag = ppaFaltaPagina(null, tr);
     const falta = conf && faltas.length ? ppaFaltaCarta(ppaCliCarta(c, tr)) : [], pronta = conf && faltas.length && !falta.length; if(pronta) prontas++;
-    const barra = f => ppaBarra(an, f).map(id=>{ const t = PPA_OBST[id] || ppaLinha(id).agente; return esc(t[0].toUpperCase() + t.slice(1)); }).join("<br>") || "-";
-    // a instância que aceita o agente e nega pelo obstáculo não aparece como Aceita
-    const cel = (f, x) => { const {v} = ppaValor(an, f.id, x), ob = v!=="NEGA" && ppaBarra(an, f).some(id=>ppaValor(an, id, x).v==="NEGA"); return `<td><span class="ppa-cel ppa-${ob ? "condicional" : ppaPlano(v).replace(/\s+/g, "-")}">${ob ? "Obstáculo" : PPA_CEL[v]||esc(v)}</span></td>`; };
-    const lin = f => `<tr><th scope="row">${ppaBr(f.a)} a ${ppaBr(f.b)}</th><td>${esc(f.agente)}${f.medida ? `<br><span class="meio-sub">${esc(f.medida)}</span>` : ""}</td>${f.id ? PPA_INST.map(([x])=>cel(f, x)).join("") : `<td colspan="${PPA_INST.length}"><span class="meio-sub">${esc(f.nota[0].toUpperCase() + f.nota.slice(1))}</span></td>`}<td>${barra(f)}</td></tr>`;
-    return `<section class="ppa-um" data-tr="${tr.id}"><h4>${esc(ppaV(tr, "cadastro.empresa") || "Empresa não lida")} <span class="ppa-lin-s ${conf ? "ok" : "crit"}">${conf ? "Conferido" : "A conferir"}</span></h4>
-      ${ppaAvisoPagina(null, tr, false)}${fr.length ? `<p class="ppa-frase">${ppaMelhor(tr, fr)}</p>` : `<p class="meio-sub">Sem período calculado.</p>`}
-      ${ppaSemJuntos(fr.filter(f=>!f.id && f.livre)).map(f=>`<p class="ppa-sem"><b>${esc(f.agente)}, ${ppaFaixas(f.fs)}</b>: ${ppaEscolha(tr, f, casoId)}${ppaMedidas(f)}</p>`).join("")}
-      ${fr.length ? `<div class="ppa-rola" tabindex="0" role="region" aria-label="Períodos do PPP e posição de cada instância"><table class="ppa-q"><thead><tr><th>Período</th><th>Agente e medida</th>${PPA_INST.map(([, n])=>`<th>${n}</th>`).join("")}<th>Obstáculo</th></tr></thead><tbody>${[...fr].sort((x, y)=>x.a < y.a ? -1 : x.a > y.a ? 1 : 0).map(lin).join("")}</tbody></table></div>` : ""}
-      ${avisos.map(t=>`<p class="ppa-sem">${esc(t)}</p>`).join("")}
-      ${faltas.length ? `<p class="gd-esp">A retificar no PPP</p><ul class="ppp-canais">${[...new Set(faltas.map(([, t])=>t))].map(t=>`<li>${esc(t)}</li>`).join("")}</ul>` : `<p class="ppa-okk">Nenhum erro a retificar.</p>`}
-      <p class="ppa-ind">${pronta ? `<span class="ppa-okk">Carta pronta.</span>` : falta.length ? `<span class="ppa-est">Falta para a carta: ${esc(falta.join(", "))}.</span>` : faltas.length ? `<span class="meio-sub">A carta fica pronta depois da conferência da leitura.</span>` : ""}
-        ${conf ? `${faltas.length ? `<button type="button" class="btn-mini" onclick="ppaRetificar('${tr.id}','${casoId}')" title="Abrir a carta já preenchida, ao lado do PPP">${pronta ? "Ver carta" : "Completar"}</button>` : ""}
-        <button type="button" class="btn-mini" onclick="pppQuadro('${tr.id}','${casoId}')" title="Fundamento, providências e correção de cada posição">Quadro</button>` : `<button type="button" class="btn-mini" onclick="pppConferirTr('${tr.id}','${casoId}')">Conferir</button>`}</p></section>`; }).join("");
-  caixa(`<div class="exp-tela ppa-tela ppa-geral"><h3 style="margin:0 0 4px">Enquadramento dos PPPs de ${esc(c.nome)}</h3>
-    <p class="meio-sub">${trs.length} ${trs.length===1 ? "PPP lido" : "PPPs lidos"}, ${total} ${total===1 ? "período" : "períodos"}. Interno: não vai à peça nem ao cliente.</p>
-    ${ler.length ? `<p class="ppa-falta">${ler.length===1 ? "1 PPP ainda não tem" : `${ler.length} PPPs ainda não têm`} as duas leituras. <button type="button" class="btn-mini" onclick="ppaLerFaltam('${cliId}','${casoId}')" title="Iniciar agora a leitura de todos eles">Ler agora</button></p>` : ""}
-    ${branco.map(a=>`<p class="ppa-falta"><b>PPP em branco</b>: ${esc(a.nome)}. <button type="button" class="btn-mini" onclick="pppAbrir('${cliId}','${casoId}')" title="Abrir a carta de retificação do PPP">Pedir</button></p>`).join("")}
-    ${blocos || `<p class="meio-sub">Nenhum PPP lido.</p>`}
-    <div class="ppa-rodape"><span class="meio-sub">Matriz de agentes, versão ${esc(_ppaMz.versao)}</span>
-      <button type="button" class="btn-mini${prontas ? " forte" : ""}" ${prontas ? "" : "disabled"} onclick="ppaImprimirCartas('${cliId}','${casoId}')" title="Imprimir a carta e a procuração de cada PPP com carta pronta, e guardar em Documentos">Imprimir retificações (${prontas})</button></div></div>`);
+    // três respostas: a instância que aceita o agente e nega pelo obstáculo, a que diverge e a condicional dizem Depende; o motivo fica na dica e no Quadro
+    const cel = (f, x) => { const {v} = ppaValor(an, f.id, x), ob = v!=="NEGA" && ppaBarra(an, f).some(id=>ppaValor(an, id, x).v==="NEGA");
+      return ob ? ["Depende", maiusc(ppaBarraTxt(an, [f]))] : v==="ACEITA" || v==="NEGA" ? [PPA_CEL[v], ""] : v==="NÃO LOCALIZADO" ? ["Pesquisar", PPA_CEL[v]] : ["Depende", PPA_CEL[v]||v]; };
+    const nome = t => { const l = t.replace(/^\d\d\.\d\d\.\d{3}\s*-\s*/, ""); return l.length>38 ? l.slice(0, 36).trim() + "…" : l; };
+    const lins = [];   // frações seguidas do mesmo agente com as mesmas respostas são uma linha
+    for(const f of [...fr].sort((x, y)=>x.a < y.a ? -1 : x.a > y.a ? 1 : 0)){
+      const cs = f.id ? PPA_INST.map(([x])=>cel(f, x)) : [], ch = JSON.stringify([f.agente, f.medida, f.id ? cs : f.nota]), u = lins.find(l=>l.ch===ch && depois(l.b)===f.a);
+      if(u) u.b = f.b; else lins.push({ch, f, cs, a:f.a, b:f.b});
+    }
+    const td = ([t, dica], k = 1) => `<td${k>1 ? ` colspan="${k}"` : ""}><span class="ppa-cel ppa-${{Aceita:"aceita", Nega:"nega"}[t]||"condicional"}"${dica ? ` title="${esc(dica)}"` : ""}>${t}${k>1 ? " em todas" : ""}</span></td>`;
+    const lin = ({f, cs, a, b}) => `<tr><th scope="row">${ppaBr(a)} a ${ppaBr(b)}</th><td title="${esc([f.agente, f.medida].filter(Boolean).join(" · "))}">${esc(nome(f.agente))}${/\d/.test(f.medida) ? ` <span class="meio-sub">${esc(f.medida.split(" · ")[0])}</span>` : ""}</td>${
+      !cs.length ? `<td colspan="${n}"><span class="meio-sub" title="${esc(maiusc(f.nota))}">${f.fora ? esc(maiusc(f.nota)) : "Pesquisar"}</span>${conf && f.livre ? ` <button type="button" class="btn-mini" onclick="pppQuadro('${tr.id}','${casoId}')" title="${esc(maiusc(f.nota))}">Escolher</button>` : ""}</td>`
+      : cs.every(x=>x[0]===cs[0][0]) ? td([cs[0][0], [...new Set(cs.map(x=>x[1]).filter(Boolean))].join("; ")], n) : cs.map(x=>td(x)).join("")}</tr>`;
+    const ret = [...new Set(faltas.map(([k])=>PPA_CURTO[k]||k))].join(", ");
+    return `<tbody class="ppa-um" data-tr="${tr.id}"><tr class="ppa-emp"><th scope="rowgroup" colspan="${n+2}"><div><span>${esc(ppaV(tr, "cadastro.empresa") || "Empresa não lida")}${conf && !pag ? "" : ` <span class="ppa-lin-s crit"${pag ? ` title="${esc(pag)}"` : ""}>${[!conf && "A conferir", pag && "Falta página"].filter(Boolean).join(" · ")}</span>`}</span>
+      ${conf ? `<button type="button" class="btn-mini" onclick="pppQuadro('${tr.id}','${casoId}')" title="Fundamento, providências e correção de cada posição">Quadro</button>` : `<button type="button" class="btn-mini" onclick="pppConferirTr('${tr.id}','${casoId}')">Conferir</button>`}</div></th></tr>
+      ${lins.map(lin).join("") || `<tr><td colspan="${n+2}"><span class="meio-sub">Sem período calculado</span></td></tr>`}
+      ${ret ? `<tr class="ppa-ret"><td colspan="${n+2}"><div><span title="${esc([...new Set(faltas.map(([, t])=>t))].join("\n"))}"><b>Retificar</b>: ${esc(ret)}</span>${conf ? `<button type="button" class="btn-mini" onclick="ppaRetificar('${tr.id}','${casoId}')" title="${pronta ? "Carta pronta: abrir ao lado do PPP" : esc(`Falta para a carta: ${falta.join(", ")}`)}">${pronta ? "Ver carta" : "Completar carta"}</button>` : ""}</div></td></tr>` : ""}</tbody>`; }).join("");
+  caixa(`<div class="exp-tela ppa-tela ppa-geral"><h3 style="margin:0 0 8px">Enquadramento dos PPPs</h3>
+    ${ler.length || branco.length ? `<p class="ppa-ind">${ler.length ? `<span>${ler.length} a ler</span><button type="button" class="btn-mini" onclick="ppaLerFaltam('${cliId}','${casoId}')" title="Iniciar agora as leituras que faltam">Ler agora</button>` : ""}${branco.length ? `<span title="${esc(branco.map(a=>a.nome).join("\n"))}">${branco.length} em branco</span><button type="button" class="btn-mini" onclick="pppAbrir('${cliId}','${casoId}')" title="Solicitar o PPP preenchido à empresa">Pedir</button>` : ""}</p>` : ""}
+    ${blocos ? `<div class="ppa-rola" tabindex="0" role="region" aria-label="Períodos de cada PPP e posição de cada instância"><table class="ppa-q"><thead><tr><th>Período</th><th>Agente</th>${PPA_INST.map(([, t])=>`<th title="${t}">${t.replace(/ \(.*/, "").replace("Turmas ", "").replace(", STJ e ", "/STJ/")}</th>`).join("")}</tr></thead>${blocos}</table></div>` : `<p class="meio-sub">Nenhum PPP lido.</p>`}
+    <div class="ppa-rodape"><button type="button" class="btn-mini${prontas ? " forte" : ""} ppa-prox" ${prontas ? "" : "disabled"} onclick="ppaImprimirCartas('${cliId}','${casoId}')" title="Imprimir a carta e a procuração de cada PPP com carta pronta, e guardar em Documentos">Imprimir cartas (${prontas})</button></div></div>`);
   document.querySelector("#modal .modal-cx").scrollTop = topo;
 }
 async function ppaLerFaltam(cliId, casoId){
