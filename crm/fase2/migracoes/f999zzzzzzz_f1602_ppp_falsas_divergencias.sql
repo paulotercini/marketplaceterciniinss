@@ -1,4 +1,4 @@
--- F1600 · as divergências já gravadas que eram apenas grafia (letra do tipo, nome repetido, SIM por S, norma já escrita na técnica) saem.
+-- F1602 · as divergências já gravadas que eram apenas grafia (letra do tipo, nome repetido, SIM por S, norma já escrita na técnica) saem.
 -- As duas leituras permanecem guardadas; sem divergência restante, o PPP fica conferido, como na comparação nova (comparar, em ppp_transcricao)
 with d as (
   select t.id, e.d, e.ord, split_part(e.d->>'k', '.', 3) c, coalesce(p.p->'tecnica'->>'valor', '') tec, t.divergencias,

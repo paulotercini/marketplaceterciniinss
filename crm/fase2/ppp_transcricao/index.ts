@@ -47,7 +47,7 @@ type Conf = Record<string, { ok?: boolean; ia?: string | null; valor?: string | 
 type Div = { k: string; b?: string; so?: 1 | 2 };
 
 // a transcrição que chega de fora: todos os campos, com o estado válido; o que não foi lido não leva valor
-// F1600 · a letra do campo 15.2 (tipo) não faz parte do nome do agente: "NA - 09.01.001 - Ausência" é ausência de agente
+// F1602 · a letra do campo 15.2 (tipo) não faz parte do nome do agente: "NA - 09.01.001 - Ausência" é ausência de agente
 export const semTipo = (v: string) => v.replace(/^(?:NA|[FQBEMA])\s*[-–]\s*(?=\S)/, "");
 export function validar(o: { cadastro?: unknown; periodos?: unknown; observacao?: unknown; falta_pagina?: unknown }): Dados {
   const grupo = (g: unknown, ks: string[], onde: string) => Object.fromEntries(ks.map((k) => {

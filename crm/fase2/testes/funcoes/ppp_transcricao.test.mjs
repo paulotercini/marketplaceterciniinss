@@ -113,7 +113,7 @@ test("F1596 · diverge a casa decimal, o sinal, o não lido e a negação, com o
   assert.equal(dif("atividades", C("Opera a prensa hidráulica e abastece a linha de produção"), C("Opera prensa hidráulica e abastece a linha de produção.")).length, 0);
 });
 
-test("F1600 · a letra do tipo, o nome repetido, SIM por S e a norma já escrita na técnica não são divergência", () => {
+test("F1602 · a letra do tipo, o nome repetido, SIM por S e a norma já escrita na técnica não são divergência", () => {
   const dif = (x, y) => { const a = structuredClone(FICTICIO), b = structuredClone(FICTICIO); Object.assign(a.periodos[0], x); Object.assign(b.periodos[0], y); return m.comparar(a, b).divergencias.map((d) => d.k.split(".")[2]); };
   const t = (tecnica, norma) => ({ tecnica: C(tecnica), norma: norma ? C(norma) : C(null, "ausente") });
   assert.deepEqual(dif({ agente: C("F - 02.01.001 - Ruído Ruido"), epi_eficaz: C("SIM") }, { agente: C("02.01.001 - Ruído"), epi_eficaz: C("S") }), []);
