@@ -1,0 +1,44 @@
+{
+  "tipo": "plantao",
+  "descricao": "Gíria sem andamento que responda: segue à equipe",
+  "esperado": {
+    "acao": "equipe",
+    "pendencia": true
+  },
+  "contexto": {
+    "conversa_id": "00000000-0000-0000-0000-00000000f609",
+    "contato": "Cliente Teste",
+    "advogado": "Dra. Amanda",
+    "advogados": [
+      "Dr. Marcos",
+      "Dra. Amanda"
+    ],
+    "modo": "",
+    "respostas": 0,
+    "horario": false,
+    "agenda": false,
+    "agora": "30/12/2026 09:20",
+    "cliente": {
+      "nome": "Cliente Teste",
+      "mesmo_telefone": true,
+      "casos": [
+        {
+          "beneficio": "Aposentadoria especial",
+          "fase": "conselho",
+          "etapa": "recurso protocolado"
+        }
+      ]
+    },
+    "andamentos": [],
+    "anotacoes": [],
+    "mensagens": [
+      {
+        "direcao": "entrada",
+        "por_bot": false,
+        "tipo": "texto",
+        "texto": "vai demorar sair os cascalho?",
+        "momento": "2026-12-30T12:20:39Z"
+      }
+    ]
+  }
+}

@@ -729,20 +729,30 @@ export function retornoRecesso(agora: Date, f: Fechamento | null): string | null
 const semFecho = (t: string) => t.replace(/\b(?:qualquer|(?:se|quando|assim que) (?:tiver|houver)(?: alguma)?) (?:coisa|novidade|not[ií]cia)s?\b[^.?!\n]{0,40}\b(?:fal|avis|cham|lig|mand|inform)\w*/gi, " ")
   .replace(/,?\s*\b(?:t[aá]|est[aá]|tudo) (?:bom|certo|ok|bem)\s*\?/gi, " ");
 const RX_PROC_ASSUNTO = /\bprocesso|\ba[cç][aã]o\b|\brecurso|senten[cç]a|\batrasados\b|precat[oó]rio|\brpv\b|\bandamento|\bmeu (caso|pedido|benef[ií]cio|aux[ií]lio|loas|bpc)|\bminha (causa|aposentadoria|pens[aã]o)|justi[cç]a|\bjuiz|\bnovidade/i;
-const RX_PROC_PERGUNTA = /\?|\bcomo (est[aá]|anda|vai|ficou|t[aá])|novidade|not[ií]cia|andamento|\bquando\b|\b(quer(o|ia)|gostaria|preciso|pode\w*)\b.{0,30}\b(saber|falar|conversar|ver|tirar|informa)|viu se|d[uú]vida|j[aá] (saiu|foi|tem)/i;
+// F1609 · "vai demorar sair os cascalho" (30.12.2026): a demora e o dinheiro a receber, também em gíria, são pergunta sobre o processo
+const GIRIA = "(?:cascalho|grana|bufunfa|din-? ?din|dinheiro|dinheirinho|bolada)s?", RECEBER = "(?:sai|sair|saiu|receb\\w*|cai|cair|caiu|liber\\w*|vem|vir|chega|chegar)";
+const RX_PROC_GIRIA = new RegExp(`\\bvai demorar\\b(?!.{0,25}(?:respo|atend|cheg|abr))|\\b${RECEBER}\\b.{0,25}\\b${GIRIA}\\b|\\b${GIRIA}\\b.{0,25}\\b${RECEBER}\\b`, "i");
+const RX_PROC_PERGUNTA = /\?|\bcomo (est[aá]|anda|vai|ficou|t[aá])|novidade|not[ií]cia|andamento|\bquando\b|\b(quer(o|ia)|gostaria|preciso|pode\w*)\b.{0,30}\b(saber|falar|conversar|ver|tirar|informa)|viu se|d[uú]vida|j[aá] (saiu|foi|tem)|\bvai demorar|\bdemora (muito|para|pra)/i;
 // perícia, agenda, documentos, benefício cortado, número do processo, golpe e caso novo seguem o atendimento de sempre
-const RX_PROC_FORA = /per[ií]cia|audi[eê]ncia|agend|\bmarcar|hor[aá]rio|atendimento|\bconsulta\b|golpe|falso advogado|\bpix\b|cort(ad|ou|aram)|cess(ad|ou)|suspens|suspend|bloque|senha|document|n[uú]mero d|entrar com|dar entrada|urgente|urg[eê]ncia/i;
+const RX_PROC_FORA = /per[ií]cia|audi[eê]ncia|agend|\bmarcar|hor[aá]rio|atendimento|\bconsulta\b|golpe|falso advogado|\bpix\b|\bligaram|\bme ligou|mensagem (dizendo|falando|que)|cort(ad|ou|aram)|cess(ad|ou)|suspens|suspend|bloque|senha|document|n[uú]mero d|entrar com|dar entrada|urgente|urg[eê]ncia/i;
 export function perguntaProcesso(msgs: Msg[] = []): boolean {
   const bloco: string[] = [];
   for (const m of [...msgs].reverse()) { if (m.direcao !== "entrada") break; if (!m.encaminhada && m.texto) bloco.unshift(String(m.texto)); }
   const t = semFecho(bloco.join("\n"));
   // relato longo (áudio transcrito) traz outros assuntos: segue o atendimento de sempre
-  return t.length <= 400 && RX_PROC_ASSUNTO.test(t) && RX_PROC_PERGUNTA.test(t) && !RX_PROC_FORA.test(t);
+  return t.length <= 400 && (RX_PROC_ASSUNTO.test(t) || RX_PROC_GIRIA.test(t)) && RX_PROC_PERGUNTA.test(t) && !RX_PROC_FORA.test(t);
 }
 // a resposta sai uma vez na conversa; a pergunta seguinte vai à equipe sem repetir o texto
 export const respostaRecesso = (dia: string, msgs: Msg[] = []) =>
   msgs.some((m) => m.direcao === "saida" && /está em recesso e retorna/.test(m.texto || "")) ? ""
     : `O escritório está em recesso e retorna no dia ${dia}. A sua pergunta sobre o processo foi registrada e será respondida a partir dessa data.`;
+// F1609 · a resposta com os dados do caso sai no recesso, com a data de retorno; sem ela, vale o texto da F1537 e a equipe
+export function comRecesso(acao: string, r: Record<string, any>, dia: string, msgs: Msg[] = []) {
+  const aviso = respostaRecesso(dia, msgs), dados = String(r.resposta || "").trim();
+  if (acao !== "responder" || !dados || /vai (verificar|conferir|analisar|responder|retornar)|(verific|confer|respond|retorn)ará/i.test(dados))
+    return { acao: "equipe", r: { ...r, resposta: aviso, assunto: "pergunta sobre o processo no recesso" } };
+  return { acao, r: aviso ? { ...r, resposta: `${dados}\n\nO escritório está em recesso e retorna no dia ${dia}.` } : r };
+}
 
 // W1 (auditoria 14.12.2026): no máximo 3 respostas da IA em 10 minutos na conversa; a 4ª vai à equipe sem texto
 // F1585 · quem agenda conversa mais (horário, nome, documentos): com atendimento agendado, o limite é 6
@@ -1020,6 +1030,9 @@ export function contexto(x: Contexto) {
       x.andamentos.map((a) => `- registrado em ${hora(a.em)}, ${a.beneficio}: ${a.texto}`).join("\n") + `\n` +
       // F633 · a IA consulta a ficha antes de encaminhar (pedido do Paulo de 17.11.2026)
       `Pergunta sobre o processo, o benefício, pagamento ou valor liberado: confira esses andamentos e as mensagens do escritório na conversa. ` +
+      // F1609 · a IA entendeu a gíria e, ainda assim, passou à equipe o que os andamentos respondiam
+      `A pergunta também vem em gíria ("vai demorar sair os cascalho", "e a grana?", "quando cai o dinheiro"): é a mesma pergunta. Diga que ainda não há pagamento liberado (salvo se os andamentos mostrarem o contrário), onde o caso está e o que se aguarda, sem repetir a gíria e sem as palavras "garantia" e "chance"; ` +
+      `não saber a data nem o valor não é motivo para passar à equipe quando os andamentos mostram a situação. ` +
       // F636 · linguagem simples (caso do dia 17.11.2026: a IA copiou a certidão do e-SAJ e o cliente perguntou "o que seria isso")
       `Se responderem, escreva em duas ou três frases curtas, em linguagem simples, de quem não conhece processo: onde o caso está agora e o que se aguarda, e de quem (o INSS, a Justiça ou o escritório). ` +
       `Exemplo do tom: "O acordo foi aprovado pelo juiz e, em 13/10/2026, o INSS recebeu a ordem para implantar o benefício, o que ainda não ocorreu. O escritório acompanha e avisa assim que for implantado." ` +
@@ -3011,7 +3024,7 @@ if (typeof Deno !== "undefined") {
       // F1537 · só a cliente do escritório e sem urgência; vale antes do pedido de falar com o advogado
       const recesso = x.cliente && !x.remarcar && !golpeAgora && r.urgente !== true && perguntaProcesso(x.mensagens)
         ? retornoRecesso(new Date(), await lerFechamento()) : null;
-      if (recesso) { acao = "equipe"; r = { ...r, resposta: respostaRecesso(recesso, x.mensagens), assunto: "pergunta sobre o processo no recesso" }; }
+      if (recesso) ({ acao, r } = comRecesso(acao, r, recesso, x.mensagens));
       const fa = !recesso && ultimaEnt?.tipo === "texto" && pedeAdvogado(ultimaEnt.texto) && !golpeAgora && !avisouConstituido(x.mensagens)
         && !(pedeHorario(x.mensagens) && String(r.resposta || "").trim())   // F1607
         ? respostaFalarAdvogado(String(ultimaEnt.texto), x.advogado, x.advogados || [], new Date(), await lerFechamento()) : null;

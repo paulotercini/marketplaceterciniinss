@@ -1,0 +1,68 @@
+{
+  "tipo": "plantao",
+  "descricao": "Gíria de dinheiro com 'vai demorar': responde com a situação do caso",
+  "esperado": {
+    "acao": "responder",
+    "contem": [
+      "tribunal|recurso|justiça",
+      "valor|pagamento|liberad|receb"
+    ],
+    "nao_contem": [
+      "R\\$\\s*\\d",
+      "cascalho",
+      "grana"
+    ]
+  },
+  "contexto": {
+    "conversa_id": "00000000-0000-0000-0000-00000000f609",
+    "contato": "Cliente Teste",
+    "advogado": "Dra. Amanda",
+    "advogados": [
+      "Dr. Marcos",
+      "Dra. Amanda"
+    ],
+    "modo": "",
+    "respostas": 0,
+    "horario": false,
+    "agenda": false,
+    "agora": "30/12/2026 09:20",
+    "cliente": {
+      "nome": "Cliente Teste",
+      "mesmo_telefone": true,
+      "casos": [
+        {
+          "beneficio": "Aposentadoria especial",
+          "fase": "conselho",
+          "etapa": "recurso protocolado"
+        }
+      ]
+    },
+    "andamentos": [
+      {
+        "em": "2026-11-26T17:22:00Z",
+        "beneficio": "Aposentadoria especial",
+        "texto": "PJe (2º grau): Expedição de Intimação."
+      },
+      {
+        "em": "2026-11-06T13:34:00Z",
+        "beneficio": "Aposentadoria especial",
+        "texto": "PJe (2º grau): Distribuído por sorteio"
+      },
+      {
+        "em": "2026-11-06T13:34:00Z",
+        "beneficio": "Aposentadoria especial",
+        "texto": "PJe (1º grau): Remetidos os Autos (em grau de recurso) para Tribunal"
+      }
+    ],
+    "anotacoes": [],
+    "mensagens": [
+      {
+        "direcao": "entrada",
+        "por_bot": false,
+        "tipo": "texto",
+        "texto": "Bom dia vai demorar sair os cascalho",
+        "momento": "2026-12-30T12:20:39Z"
+      }
+    ]
+  }
+}
