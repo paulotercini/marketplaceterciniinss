@@ -646,7 +646,7 @@ async function api(caminho, opcoes={}, tentativa=0){
 // (quem gravou já atualizou o D): o menu se refaz e, sem ficha nem janela aberta e sem campo em edição na lista, a lista
 // se repinta na mesma rolagem. Com a ficha aberta, a ficha já repinta a lista ao lado (F1540). Vale para as listas que se
 // montam do D; WhatsApp, sugestões, agenda e configurações leem o banco e repintam sozinhos (repintar por cima perdia o que se fazia ali).
-const VISAO_DO_D = /^(fase:|meudia$|importante$|minhas$|particulares$|planejado$|clientes$|vendas$|insumos$|semtodo$|recebimentos$)/;
+const VISAO_DO_D = /^(fase:|meudia$|importante$|minhas$|particulares$|planejado$|clientes$|vendas$|insumos$|semtodo$|contatar$|recebimentos$)/;
 let _aposGravarT = 0;
 function aposGravar(){
   clearTimeout(_aposGravarT);
