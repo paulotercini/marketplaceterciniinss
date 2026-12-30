@@ -148,6 +148,23 @@ export function pendentes(d: Dados, conf: Conf, div: Div[] | null = null) {
   return ks.filter((k) => !conf[k]?.ok);
 }
 
+// F1598 · o PPP entregue a uma rodada fica reservado para ela; a rodada interrompida o devolve quando o endereço do PDF vence
+type Fila = { id: string; ppp_lendo_em?: string | null };
+export const livre = (a: Fila, agora: number) => !a.ppp_lendo_em || Date.parse(a.ppp_lendo_em) < agora - 3600e3;
+// reserva até n PPPs. Quem perde um documento para outra rodada passa aos seguintes
+export async function reservar<T extends Fila>(fila: T[], n: number, pegar: (ids: string[]) => Promise<string[]>) {
+  const meus: T[] = [];
+  for (let i = 0; i < fila.length && meus.length < n;) {
+    const lote = fila.slice(i, i + n - meus.length); i += lote.length;
+    const ids = new Set(await pegar(lote.map((a) => a.id)));
+    meus.push(...lote.filter((a) => ids.has(a.id)));
+  }
+  return meus;
+}
+// o pedido feito há menos de 3 minutos, antes deste e ainda sem rodada, já iniciou a rodada que lerá os dois
+export const rodadaVindo = (pedidos: { em: string; ppp_lendo_em?: string | null }[], meu: number) =>
+  pedidos.some((p) => Date.parse(p.em) < meu && Date.parse(p.em) > meu - 180e3 && livre({ id: "", ppp_lendo_em: p.ppp_lendo_em }, meu));
+
 if (typeof Deno !== "undefined") {
   Deno.serve(async (req) => {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
@@ -173,6 +190,12 @@ if (typeof Deno !== "undefined") {
       if (!r?.ok) console.error("tarefa de leitura não iniciada", r?.status);
       return !!r?.ok;
     };
+    // vários cliques seguidos iniciam uma única rodada
+    const iniciarUma = async (meu: number) => {
+      const [p, s] = await Promise.all([db("ppp_fila?select=em:ppp_pedido_em,ppp_lendo_em&ppp_pedido_em=not.is.null"),
+        db("ppp_segunda_fila?select=em:segunda_pedida_em,ppp_lendo_em&segunda_pedida_em=not.is.null")]) as { em: string; ppp_lendo_em: string | null }[][];
+      return rodadaVindo([...p, ...s], meu) || await iniciar();
+    };
     try {
       if (m.acao === "concluir") {
         if (!uuid.test(String(m.id))) return json({ erro: "transcrição inválida" }, 400);
@@ -186,13 +209,16 @@ if (typeof Deno !== "undefined") {
         return json({ ok: true });
       }
       if (m.acao === "fila") {
-        const n = Math.min(Math.max(Number(m.limite) || 10, 1), 20);
-        type Item = { id: string; nome: string; caminho: string; tamanho: number | null; paginas: number | null; ppp_pedido_em?: string | null };
-        const [prim, seg] = await Promise.all([db("ppp_fila?select=id,nome,caminho,tamanho,paginas,ppp_pedido_em&order=ppp_pedido_em.desc.nullslast,criado_em.desc"),
-          db("ppp_segunda_fila?select=id,nome,caminho,tamanho,paginas&order=segunda_pedida_em.desc.nullslast,criado_em")]) as [Item[], Item[]];
+        const n = Math.min(Math.max(Number(m.limite) || 10, 1), 20), lidos = new Set(Array.isArray(m.ja_lidos) ? m.ja_lidos : []);
+        type Item = Fila & { nome: string; caminho: string; tamanho: number | null; paginas: number | null; ppp_pedido_em?: string | null };
+        const [prim, seg] = await Promise.all([db("ppp_fila?select=id,nome,caminho,tamanho,paginas,ppp_pedido_em,ppp_lendo_em&order=ppp_pedido_em.desc.nullslast,criado_em.desc"),
+          db("ppp_segunda_fila?select=id,nome,caminho,tamanho,paginas,ppp_lendo_em&order=segunda_pedida_em.desc.nullslast,criado_em")]) as [Item[], Item[]];
         // o pedido na hora, depois as segundas leituras, que liberam o PPP para uso, e por fim os ainda não lidos. A resposta não diz qual é qual
-        const fila = [...prim.filter((a) => a.ppp_pedido_em), ...seg, ...prim.filter((a) => !a.ppp_pedido_em)];
-        const ppps = await Promise.all(fila.slice(0, n).map(async (a) => {
+        const fila = [...prim.filter((a) => a.ppp_pedido_em), ...seg, ...prim.filter((a) => !a.ppp_pedido_em)]
+          .filter((a) => livre(a, Date.now()) && !lidos.has(a.id));
+        const meus = await reservar(fila, n, async (ids) => ((await db(`anexos?select=id&id=in.(${ids.join(",")})&or=(ppp_lendo_em.is.null,ppp_lendo_em.lt.${new Date(Date.now() - 3600e3).toISOString()})`,
+          { method: "PATCH", body: JSON.stringify({ ppp_lendo_em: new Date().toISOString() }) })) as { id: string }[]).map((x) => x.id));
+        const ppps = await Promise.all(meus.map(async (a) => {
           // o PDF sai do Storage com o acesso de quem pediu, por um endereço que vence em 1 hora
           const r = await fetch(`${URL_SB}/storage/v1/object/sign/anexos/${a.caminho.split("/").map(encodeURIComponent).join("/")}`, { method: "POST",
             headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ expiresIn: 3600 }) });
@@ -204,16 +230,18 @@ if (typeof Deno !== "undefined") {
       if (m.acao === "agora") {
         if (!uuid.test(String(m.anexo_id))) return json({ erro: "documento inválido" }, 400);
         // a hora do pedido é a do servidor, a mesma de criado_em da leitura, e não a do computador de quem clicou
-        await db(`anexos?id=eq.${m.anexo_id}`, { method: "PATCH", body: JSON.stringify({ ppp_pedido_em: new Date().toISOString(), ppp_nao_lido: null }) });
+        const meu = Date.now();
+        await db(`anexos?id=eq.${m.anexo_id}`, { method: "PATCH", body: JSON.stringify({ ppp_pedido_em: new Date(meu).toISOString(), ppp_nao_lido: null, ppp_lendo_em: null }) });
         const [a] = (await db(`ppp_fila?select=id&id=eq.${m.anexo_id}`)) as { id: string }[];
         if (!a) return json({ erro: "este documento não está na fila de leitura" }, 409);
-        return json({ iniciada: await iniciar() });
+        return json({ iniciada: await iniciarUma(meu) });
       }
       if (m.acao === "segunda") {
         if (!uuid.test(String(m.id))) return json({ erro: "transcrição inválida" }, 400);
-        const t = (await db(`ppp_transcricoes?id=eq.${m.id}&estado=eq.a%20conferir&segunda=is.null`, { method: "PATCH", body: JSON.stringify({ segunda_pedida_em: new Date().toISOString() }) })) as unknown[];
+        const meu = Date.now(), t = (await db(`ppp_transcricoes?id=eq.${m.id}&estado=eq.a%20conferir&segunda=is.null`, { method: "PATCH", body: JSON.stringify({ segunda_pedida_em: new Date(meu).toISOString() }) })) as { anexo_id: string }[];
         if (!t.length) return json({ erro: "este PPP já tem a segunda leitura ou já foi conferido" }, 409);
-        return json({ iniciada: await iniciar() });
+        const [x] = (await db(`anexos?select=id,ppp_lendo_em&id=eq.${t[0].anexo_id}`)) as Fila[];
+        return json({ iniciada: !!x && !livre(x, meu) || await iniciarUma(meu) }); // reservado: uma rodada já o lê
       }
       if (m.acao !== "gravar") return json({ erro: "ação desconhecida" }, 400);
       if (!uuid.test(String(m.anexo_id))) return json({ erro: "documento inválido" }, 400);
@@ -235,7 +263,7 @@ if (typeof Deno !== "undefined") {
         return g.length ? json({ id: s.transcricao_id }) : json({ erro: "este documento não está na fila de leitura (já lido)" }, 409);
       }
       if (m.nao_lido) {
-        await db(`anexos?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ ppp_nao_lido: String(m.nao_lido).slice(0, 200), ppp_pedido_em: null }) });
+        await db(`anexos?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ ppp_nao_lido: String(m.nao_lido).slice(0, 200), ppp_pedido_em: null, ppp_lendo_em: null }) });
         return json({ ok: true });
       }
       if (m.partes) {
@@ -246,13 +274,13 @@ if (typeof Deno !== "undefined") {
         const { PDFDocument } = await import("npm:pdf-lib@1.17.1");
         const orig = await PDFDocument.load(await r.arrayBuffer()).catch(() => null);
         if (!orig) { // PDF protegido: resta separar pela tela
-          await db(`anexos?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ ppp_nao_lido: "mais de um PPP no arquivo, que é protegido e não pôde ser separado", ppp_pedido_em: null }) });
+          await db(`anexos?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ ppp_nao_lido: "mais de um PPP no arquivo, que é protegido e não pôde ser separado", ppp_pedido_em: null, ppp_lendo_em: null }) });
           return json({ erro: "PDF protegido: retirado da fila, para a equipe separar" }, 422);
         }
         let partes: Parte[];
         try { partes = validarPartes(m.partes, orig.getPageCount()); } catch (e) { return json({ erro: (e as Error).message }, 400); }
         // a marca vem antes: duas execuções ao mesmo tempo não separam o mesmo arquivo duas vezes
-        const dono = (await db(`anexos?id=eq.${a.id}&ppp_nao_lido=is.null`, { method: "PATCH", body: JSON.stringify({ ppp_nao_lido: `separado em ${partes.length} PPPs`, ppp_pedido_em: null }) })) as unknown[];
+        const dono = (await db(`anexos?id=eq.${a.id}&ppp_nao_lido=is.null`, { method: "PATCH", body: JSON.stringify({ ppp_nao_lido: `separado em ${partes.length} PPPs`, ppp_pedido_em: null, ppp_lendo_em: null }) })) as unknown[];
         if (!dono.length) return json({ erro: "este documento não está na fila de leitura (já separado)" }, 409);
         const feitos: string[] = [];
         try {
@@ -270,7 +298,7 @@ if (typeof Deno !== "undefined") {
           return json({ separados: nv.length });
         } catch (e) { // nada pela metade: os PDFs saem e o arquivo volta à fila
           for (const c of feitos) await fetch(arq(c), { method: "DELETE", headers: auth }).catch(() => null);
-          await db(`anexos?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ ppp_nao_lido: null, ppp_pedido_em: new Date().toISOString() }) });
+          await db(`anexos?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ ppp_nao_lido: null, ppp_pedido_em: new Date().toISOString(), ppp_lendo_em: null }) });
           throw e;
         }
       }
@@ -279,6 +307,7 @@ if (typeof Deno !== "undefined") {
       const [t] = (await db("ppp_transcricoes?on_conflict=anexo_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" },
         body: JSON.stringify({ anexo_id: a.id, caso_id: a.caso_id, cliente_id: a.cliente_id, dados, texto: montar(dados), paginas: a.paginas,
           estado: "a conferir", conferencia: {}, conferido_por: null, conferido_em: null, analise: null, segunda: null, divergencias: null, segunda_pedida_em: a.ppp_pedido_em && new Date().toISOString(), criado_por: eu[0].id, criado_em: new Date().toISOString() }) })) as { id: string }[];
+      await db(`anexos?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ ppp_lendo_em: null }) }); // livre para a segunda leitura, em outra rodada
       // o PPP pedido na hora recebe já a segunda leitura, em outra execução; ela começa uma só vez, depois do último pedido
       if (a.ppp_pedido_em && !((await db("ppp_fila?select=id&ppp_pedido_em=not.is.null&limit=1")) as unknown[]).length) await iniciar();
       return json({ id: t.id });

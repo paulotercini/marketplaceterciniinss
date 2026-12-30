@@ -335,9 +335,9 @@ conf("PPP digitalizado volta pela transcrição, com o aviso de conferência", l
 const ls = await call("ler_documento", { caso_id: CASO, documento: "anexo:e0000000-0000-0000-0000-000000000003" });
 conf("digitalizado sem transcrição segue recusado e indica a leitura automática", ls.includes("digitalizado, sem texto") && ls.includes("leitura automática"));
 // F1586 · leitura automática do PPP, com o token de quem pediu
-const fp = await call("ppps_a_ler", { limite: 5 });
+const fp = await call("ppps_a_ler", { limite: 5, ja_lidos: ["e0000000-0000-0000-0000-000000000002"] });
 conf("ppps_a_ler traz a fila, o endereço do PDF e as regras", fp.includes("na_fila") && fp.includes("exemplo.test/ppp.pdf") && fp.includes("Transcreva")
-  && (globalThis as any).pppPedido.limite === 5 && (globalThis as any).pppPedido.token === "Bearer tok-bom");
+  && (globalThis as any).pppPedido.limite === 5 && (globalThis as any).pppPedido.ja_lidos.length === 1 && (globalThis as any).pppPedido.token === "Bearer tok-bom");
 const cp = { valor: "85,40 dB(A)", pagina: 1, estado: "lido" };
 conf("gravar_ppp grava a leitura e veda nova leitura na mesma execução", (await call("gravar_ppp", { anexo_id: "e0000000-0000-0000-0000-000000000002", cadastro: {}, periodos: [{ intensidade: cp }], falta_pagina: "página 2 de 3" })).includes("Leitura gravada. Não leia este PPP de novo")
   && (globalThis as any).pppPedido.periodos[0].intensidade.valor === "85,40 dB(A)" && (globalThis as any).pppPedido.falta_pagina === "página 2 de 3");
