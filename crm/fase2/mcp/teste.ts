@@ -18,7 +18,10 @@ const T: Record<string, any[]> = {
     processo: null, nb: "1234567890", prazo: hj, todo_prazo: hj, der: "2026-03-01", lembrar_motivo: "cumprir exigência", etapa: null, resultado: null, decisao_em: null, protocolos: [],
     crps: [{ nup: "44000.000001/2026-01", eventos: [{ data: "2026-08-20", arquivos: [{ nome: "Acórdão 1ª JR", storage: "crps/ficticio/acordao.pdf", decide: true, resumo: { linhas: ["Recurso provido."], origem: "regras" } }] }] }] },
     { id: "b0000000-0000-0000-0000-000000000002", cliente_id: "c0000000-0000-0000-0000-000000000002", titulo: "BPC ao idoso", especie: "B88", fase: "inss", prazo: hj, todo_prazo: "2026-01-02", resultado: null, protocolos: [] }],
-  anexos: [{ id: "e0000000-0000-0000-0000-000000000001", caso_id: CASO, cliente_id: CLI, nome: "rg.png", caminho: "fichas/rg.png", tipo: "image/png", tamanho: 4, criado_em: "2026-09-01T12:00:00Z" }],
+  anexos: [{ id: "e0000000-0000-0000-0000-000000000001", caso_id: CASO, cliente_id: CLI, nome: "rg.png", caminho: "fichas/rg.png", tipo: "image/png", tamanho: 4, criado_em: "2026-09-01T12:00:00Z" },
+    // F1580 · PPP digitalizado (sem texto) lido pelo botão Ler PPP
+    { id: "e0000000-0000-0000-0000-000000000002", caso_id: CASO, cliente_id: CLI, nome: "PPP Empresa Teste.pdf", caminho: "fichas/ppp.pdf", tipo: "application/pdf", tamanho: 300, criado_em: "2026-09-02T12:00:00Z" },
+    { id: "e0000000-0000-0000-0000-000000000003", caso_id: CASO, cliente_id: CLI, nome: "Laudo digitalizado.pdf", caminho: "fichas/laudo.pdf", tipo: "application/pdf", tamanho: 300, criado_em: "2026-09-03T12:00:00Z" }],
   andamentos: [{ id: "a1", caso_id: CASO, autor_id: EU, origem: "app", excluir: false, criado_em: new Date().toISOString(), texto: "Pedir as notas de produtor de 2019." },
     { id: "a2", caso_id: CASO, autor_id: null, origem: "pat", excluir: false, criado_em: new Date().toISOString(), texto: "INSS: exigência emitida." },
     { id: "a3", caso_id: "b0000000-0000-0000-0000-000000000002", autor_id: null, origem: "pat", excluir: false, criado_em: "2026-09-15T12:00:00Z", texto: "INSS: benefício deferido em 12/09/2026." }],
@@ -29,6 +32,8 @@ const T: Record<string, any[]> = {
     atendente_id: null, status: "aberta", nao_lidas: 1, ultima_em: "2026-10-01T13:00:00Z", ultimo_texto: "Chegou carta do INSS", bot_ativo: true }],
   zap_mensagens: [{ id: ZM, conversa_id: ZAP, direcao: "entrada", autor_id: null, por_bot: false, tipo: "texto", texto: "Chegou carta do INSS", status: "enviada", criado_em: "2026-10-01T13:00:00Z" },
     { id: "d0000000-0000-0000-0000-000000000002", conversa_id: ZAP, direcao: "interna", autor_id: EU, por_bot: false, tipo: "texto", texto: "ver exigência", status: "interna", criado_em: "2026-10-01T12:00:00Z" }],
+  ppp_transcricoes: [{ id: "f1580000-0000-0000-0000-000000000001", anexo_id: "e0000000-0000-0000-0000-000000000002", estado: "a conferir",
+    texto: "Perfil Profissiográfico Previdenciário - PPP (transcrito pela IA, a conferir)\nF 00.00.000 - Ruído 85,40 decibel dB(A) NHO-01 S\n01/02/2004 a 31/12/2010" }],
   credenciais: [{ id: "x", cliente_id: CLI, tipo: "meu_inss", valor: "SENHA-NAO-PODE-SAIR" }],
 };
 const pedidos: string[] = [];
@@ -42,12 +47,19 @@ endstream endobj
 5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj
 trailer<</Root 1 0 R>>
 %%EOF`);
+const PDF_SEM_TEXTO = new TextEncoder().encode(`%PDF-1.4
+1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
+2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj
+3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 400 100]>>endobj
+trailer<</Root 1 0 R>>
+%%EOF`);
 const fake = Deno.serve({ port: 0, onListen() {} }, async (req) => {
   const u = new URL(req.url);
   pedidos.push(req.method + " " + u.pathname + u.search);
   if (u.pathname.startsWith("/storage/v1/object/authenticated/anexos/")) {
     const c = decodeURIComponent(u.pathname.split("/anexos/")[1]);
     if (c === "crps/ficticio/acordao.pdf") return new Response(PDF, { headers: { "content-type": "application/pdf" } });
+    if (c === "fichas/ppp.pdf" || c === "fichas/laudo.pdf") return new Response(PDF_SEM_TEXTO, { headers: { "content-type": "application/pdf" } });
     if (c === "fichas/rg.png") return new Response(new Uint8Array([137, 80, 78, 71]), { headers: { "content-type": "image/png" } });
     return new Response("no", { status: 404 });
   }
@@ -313,8 +325,13 @@ const lp = await call("ler_documento", { caso_id: CASO, documento: "crps:crps/fi
 conf("ler_documento extrai o texto do PDF", lp.includes("DAR PROVIMENTO") && lp.includes("1 página"));
 const li = await rpc("tools/call", { name: "ler_documento", arguments: { caso_id: CASO, documento: "anexo:e0000000-0000-0000-0000-000000000001" } }, "tok-bom", 5);
 conf("imagem volta como imagem", li.corpo?.result?.content?.[0]?.type === "image" && li.corpo.result.content[0].mimeType === "image/png");
+const lt = await call("ler_documento", { caso_id: CASO, documento: "anexo:e0000000-0000-0000-0000-000000000002" });
+conf("PPP digitalizado volta pela transcrição, com o aviso de conferência", lt.includes("[transcrito pela IA, a conferir]") && lt.includes("85,40 decibel"));
+const ls = await call("ler_documento", { caso_id: CASO, documento: "anexo:e0000000-0000-0000-0000-000000000003" });
+conf("digitalizado sem transcrição segue recusado e indica o botão Ler PPP", ls.includes("digitalizado, sem texto") && ls.includes("Ler PPP"));
 const pi = await call("processo_inteiro", { caso_id: CASO });
 conf("processo_inteiro traz o índice com as folhas e o texto", pi.includes("ÍNDICE") && pi.includes("fl. 1") && pi.includes("DAR PROVIMENTO"));
+conf("processo_inteiro inclui a transcrição do PPP digitalizado", pi.includes("[transcrito pela IA, a conferir]") && pi.includes("(digitalizado, sem texto)"));
 conf("processo_inteiro filtra pelo número", (await call("processo_inteiro", { caso_id: CASO, processo: "99999999" })).includes("Nenhum PDF deste processo"));
 conf("documento de outro caso é recusado", (await call("ler_documento", { caso_id: "b0000000-0000-0000-0000-000000000002", documento: "crps:crps/ficticio/acordao.pdf" })).includes("não pertence"));
 
