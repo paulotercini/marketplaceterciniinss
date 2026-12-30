@@ -87,4 +87,3 @@ test("a leitura longa mantém a resposta aberta e entrega o JSON ou o erro no fi
   assert.deepEqual(JSON.parse(a), { id: "x" });
   assert.deepEqual(JSON.parse(await ler(true)), { erro: "PDF acima" });
 });
-});
