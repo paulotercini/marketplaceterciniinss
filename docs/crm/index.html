@@ -8959,6 +8959,8 @@ button.an-cnt{border:0;cursor:pointer;font-family:inherit}
 .ppa-campos{overflow-y:auto;padding-right:4px}
 .ppa-cp{display:flex;flex-direction:column;gap:2px;padding:4px 6px;margin:2px 0;border-radius:6px;font-size:13px}
 .ppa-cp input,.ppa-cp select{font:inherit}
+.ppa-cp input{width:100%;box-sizing:border-box}
+.ppp-tx{field-sizing:content;min-height:56px;max-height:160px}
 .ppa-ruim{background:var(--p-ambar-5);border:1px solid var(--p-ambar-7)}
 .ppa-corr{outline:2px solid var(--p-azul-18)}
 .ppa-est{font-weight:600;color:var(--vermelho)}
@@ -72951,6 +72953,7 @@ function abrirGeradorDoc(cliId, chave, lado){
       ${modelosFormacao().map(m=>`<button type="button" class="btn-mini" onclick="gerarDocumento('${m.id}','${c.id}')" title="Modelo incluído">${esc(m.titulo)}</button>`).join("")}
       <button type="button" class="btn-mini" onclick="incluirModeloFormacao()" title="Enviar um novo modelo de documento">Incluir</button></span>
       <button type="button" class="btn-mini gd-ver" onclick="document.querySelector('.gd-folha').scrollIntoView({behavior:'smooth'})">Ver folha</button>
+      <button type="button" class="btn-mini" id="gd-mail" hidden onclick="pppEmailAbrir()" title="Abrir o e-mail à empresa já preenchido">E-mail</button>
       <button type="button" class="btn-mini" onclick="gdSaida('zap')" title="Guardar e mandar pelo WhatsApp em PDF">WhatsApp</button>
       <button type="button" class="btn-mini" onclick="gdSaida('guardar')" title="Guardar a folha em Documentos, sem imprimir">Guardar</button>
       <button type="button" class="btn-rap forte" onclick="gdSaida('imprimir')" title="Imprimir e guardar em Documentos">Imprimir</button></div></div>`);
@@ -72996,6 +72999,7 @@ function gdRefazer(descartar){
   const c = D.cliPorId.get(_gd.cliId), box = document.getElementById("gd-campos"); if(!c || !box) return;
   if(descartar) delete _gd.editado[_gd.chave];
   document.querySelectorAll("[data-gd-aba]").forEach(b=>b.setAttribute("aria-selected", String(b.dataset.gdAba===_gd.chave)));
+  document.getElementById("gd-mail").hidden = _gd.chave!=="ppp_carta";
   const topo = box.scrollTop; box.innerHTML = gdCampos(c); box.scrollTop = topo;
   box.querySelectorAll("[data-gd]").forEach(el=>el.onchange=()=>gdGravar(el.dataset.gd, el));
   const ed = _gd.editado[_gd.chave];
@@ -74260,8 +74264,8 @@ function pppCampos(c, chave){
   const so = chave==="ppp_carta" ? PPP_CAMPOS : PPP_CAMPOS.slice(0,2);
   const pontos = chave!=="ppp_carta" ? "" : `<p class="gd-esp">Pontos do PPP a corrigir <span class="meio-sub">(o pedido é sempre conforme o laudo)</span></p>
     ${PPP_VICIOS.map(([k,campo,esta,deve])=>{ const x = vic[k]; return `<div class="ppp-v"><label class="ppp-chk"><input type="checkbox" data-gd="ppp_v_${k}"${x?" checked":""}> ${esc(campo)}</label>
-      ${x ? `<label class="gd-c${!(x.esta||"").trim()?" gd-falta":""}"><span>Como está</span><input data-gd="ppp_e_${k}" value="${esc(x.esta||"")}" placeholder="${esc(esta)}"></label>
-      <label class="gd-c"><span>Como deve constar</span><input data-gd="ppp_d_${k}" value="${esc(x.deve||deve)}"></label>` : ""}</div>`; }).join("")}
+      ${x ? `<label class="gd-c${!(x.esta||"").trim()?" gd-falta":""}"><span>Como está</span><textarea rows="2" class="ppp-tx" data-gd="ppp_e_${k}" placeholder="${esc(esta)}">${esc(x.esta||"")}</textarea></label>
+      <label class="gd-c"><span>Como deve constar</span><textarea rows="2" class="ppp-tx" data-gd="ppp_d_${k}">${esc(x.deve||deve)}</textarea></label>` : ""}</div>`; }).join("")}
     <p class="meio-sub">A lei não fixa prazo para a retificação: os 30 dias são o prazo que o escritório pede. Até 13/10/1996 não se exige o responsável pelos registros ambientais, salvo ruído; até 03/12/1998 não se exige a informação de EPI (IN 128/2022, art. 281, § 4º-A).</p>`;
   const vs = pppVinculos(c);
   const vinc = vs.length ? `<label class="gd-c gd-larga"><span>Vínculo do CNIS</span><select data-gd="ppp_vinc"><option value="">Escolha a empresa</option>
@@ -74428,10 +74432,27 @@ function pppEmail(c){
   return {assunto:`Solicitação de retificação de PPP e cópia do LTCAT: ${nome}`,
     texto:`Prezados,\n\nRepresento ${nome}, que trabalhou nessa empresa de ${p.admissao||"[data]"} ${/^até/i.test(sai) ? sai : `a ${sai||"[data]"}`}, na função de ${p.funcao||"[função]"}.\n\nEncaminho a solicitação de retificação do Perfil Profissiográfico Previdenciário (PPP) e de entrega da cópia do Laudo Técnico das Condições Ambientais do Trabalho (LTCAT), com a procuração e os documentos do segurado.\n\nPeço a confirmação do recebimento desta mensagem e a resposta por escrito em 30 dias. Se outro setor for o responsável, peço a indicação do contato.\n\nAtenciosamente,\nPaulo Roberto Tercini Filho\nOAB/SP 331.110`};
 }
+// o destinatário do pedido: na massa falida, o administrador judicial; o endereço marcado como inválido não se usa
+function pppDestino(c){
+  const p = pppDe(c), e = pppEmpresa(p.cnpj, p.razao), cs = e ? _pppEmp.can.filter(x=>x.empresa_id===e.id && /@/.test(x.endereco||"")) : [];
+  const bom = t => (cs.find(x=>x.tipo===t && x.situacao!=="invalido")||{}).endereco, meu = (p.email||"").trim();
+  return (e && e.situacao==="falida" && bom("administrador")) || (!cs.some(x=>x.situacao==="invalido" && x.endereco===meu) && meu) || bom("email") || "";
+}
+// abre o programa de e-mail com destinatário, assunto e texto; o CRM não envia, e o link de e-mail não leva anexo
+async function pppEmailAbrir(){
+  const c = D.cliPorId.get(_gd.cliId); if(!c) return;
+  await pppCarregar();
+  const p = pppDe(c), falta = [["admissao","admissão"],["saida","saída"],["funcao","função"]].filter(([k])=>!(p[k]||"").trim()).map(x=>x[1]);
+  if(falta.length) return aviso(`Antes do e-mail, preencha: ${falta.join(", ")}`);
+  const para = pppDestino(c), m = pppEmail(c), e = pppEmpresa(p.cnpj, p.razao);
+  const a = Object.assign(document.createElement("a"), {href:`mailto:${encodeURIComponent(para).replace(/%40/g, "@")}?subject=${encodeURIComponent(m.assunto)}&body=${encodeURIComponent(m.texto.replace(/\n/g, "\r\n"))}`});
+  document.body.append(a); a.click(); a.remove();
+  aviso(!para ? "Sem e-mail da empresa no cadastro: preencha o destinatário. Anexe a carta e a procuração em PDF."
+    : `E-mail para ${para}. Anexe a carta e a procuração em PDF.${e && e.situacao==="falida" ? " Massa falida: confira se é o endereço do administrador judicial." : ""}`, !para);
+}
 function pppCopiar(qual){
   const c = D.cliPorId.get(_gd.cliId); if(!c) return;
-  const p = pppDe(c), e = pppEmpresa(p.cnpj, p.razao), m = pppEmail(c);
-  const t = qual==="para" ? ((p.email||"").trim() || (e && pppEmailDe(e)) || "") : m[qual];
+  const t = qual==="para" ? pppDestino(c) : pppEmail(c)[qual];
   if(!t) return aviso("Sem e-mail da empresa: cadastre um canal");
   navigator.clipboard.writeText(t).then(()=>aviso("Copiado", false), ()=>aviso("Não foi possível copiar", true));
 }
@@ -74439,8 +74460,8 @@ function pppCopiar(qual){
 function pppEnvioHtml(c){
   const p = pppDe(c), e = pppEmpresa(p.cnpj, p.razao); if(!e) return "";
   const forma = e.situacao==="falida" ? "administrador" : "email";
-  return `<p class="gd-esp">E-mail à empresa <span class="meio-sub">(o CRM não envia: copie e envie do seu e-mail, com a carta e a procuração em anexo)</span></p>
-    <div class="gd-par"><button type="button" class="btn-mini" onclick="pppCopiar('para')">Copiar destinatário</button>
+  return `<p class="gd-esp">E-mail à empresa <span class="meio-sub">(o botão E-mail abre a mensagem pronta; anexe a carta e a procuração em PDF; se nada abrir, copie os dados abaixo)</span></p>
+    <div class="ppa-ind"><button type="button" class="btn-mini" onclick="pppCopiar('para')">Copiar destinatário</button>
       <button type="button" class="btn-mini" onclick="pppCopiar('assunto')">Copiar assunto</button>
       <button type="button" class="btn-mini" onclick="pppCopiar('texto')">Copiar texto</button></div>
     <p class="gd-esp">Envio do pedido</p>
@@ -75747,7 +75768,7 @@ function ppaCartao(k){
     if(!tr) return `<li>${nome}<br><span class="meio-sub">${ppaDigitalizado(a) ? "Digitalizado, sem texto" : "Com texto"}${a.paginas!=null ? ` · ${a.paginas} página${a.paginas===1 ? "" : "s"}` : ""}</span> <button type="button" class="btn-mini" onclick="pppLer('${a.id}')" title="Enviar o PPP à IA para leitura (só por este botão)">Ler PPP</button></li>`;
     const conf = tr.estado==="conferido";
     return `<li>${nome}<br><span class="meio-sub">${conf ? `Conferido por ${esc(col(tr.conferido_por))} em ${fmtTS(tr.conferido_em)}` : `Lido pela IA em ${fmtTS(tr.criado_em)}, a conferir`}</span>
-      <button type="button" class="btn-mini" onclick="pppConferirTr('${tr.id}')">${conf ? "Ver leitura" : "Conferir"}</button>
+      <button type="button" class="btn-mini" onclick="pppConferirTr('${tr.id}','${k.id}')">${conf ? "Ver leitura" : "Conferir"}</button>
       ${conf ? `<button type="button" class="btn-mini" onclick="pppQuadro('${tr.id}','${k.id}')" title="Posição de cada instância por período">Quadro</button>` : ""}
       <button type="button" class="btn-mini" onclick="pppLer('${a.id}')" title="Ler de novo pela IA (a conferência recomeça)">Ler de novo</button>${conf ? ppaResumo(tr) : ""}</li>`;
   };
@@ -75792,9 +75813,9 @@ function ppaFaltaConferir(tr){
   const ind = ((tr.dados||{}).periodos||[]).flatMap((_, i)=>Object.keys(PPA_INDIV).map(x=>({k:`periodos.${i}.${x}`, pag:ppaPagInd(cps, i, x), rot:`${ppaRotInd(x)} do período ${i+1}`})));
   return [...ind, ...ppaPaginas(tr).map(p=>({k:`pagina.${p}`, pag:p, rot:"demais campos"}))].filter(x=>!(cf[x.k]||{}).ok).sort((a, b)=>a.pag-b.pag);
 }
-async function pppConferirTr(trId){
+async function pppConferirTr(trId, casoId){
   const tr = ppaTr(trId); if(!tr) return;
-  _ppaConf = {trId, pag:ppaPaginas(tr)[0], doc:null};
+  _ppaConf = {trId, casoId, pag:ppaPaginas(tr)[0], doc:null};
   ppaConfPintar();
 }
 function ppaConfPintar(){
@@ -75819,7 +75840,8 @@ function ppaConfPintar(){
       + (fechada ? "" : pOk ? `<p class="ppa-okk">✓ Demais campos desta página conferidos</p>` : `<button type="button" class="btn-mini" data-ppa-k="pagina.${c.pag}" onclick="ppaConfirmar('${tr.id}','pagina.${c.pag}')">Confirmar os demais campos desta página</button>`),
     ".ppa-rodape": `<span class="bgrupo">${pags.map(p=>`<button type="button" class="btn-mini" aria-pressed="${p===c.pag}" onclick="ppaIrPagina(${p})">Página ${p}${fechada ? "" : nPag(p) ? ` · falta${nPag(p)>1 ? "m" : ""} ${nPag(p)}` : " ✓"}</button>`).join("")}</span>
       ${tr.dados && tr.dados.observacao ? `<span class="meio-sub">IA: ${esc(tr.dados.observacao)}</span>` : ""}
-      ${fechada ? `<button type="button" class="btn-mini" onclick="ppaReabrir('${tr.id}')" title="Corrigir um campo sem nova leitura pela IA">Reabrir</button>`
+      ${fechada ? `<span class="ppa-ind">${c.casoId ? `<button type="button" class="btn-mini" onclick="pppQuadro('${tr.id}','${c.casoId}')" title="Voltar à posição por instância">Voltar ao quadro</button>` : ""}
+        <button type="button" class="btn-mini" onclick="ppaReabrir('${tr.id}')" title="Corrigir um campo sem nova leitura pela IA">Editar</button></span>`
         : `${prox ? `<button type="button" class="btn-mini ppa-prox" onclick="ppaIrFalta()" title="Ir à confirmação que falta">Falta confirmar: ${esc(prox.rot)}, página ${prox.pag}</button>` : ""}<button type="button" class="btn-mini forte" ${falta.length ? "disabled" : ""} onclick="ppaConcluir('${tr.id}')">Concluir conferência</button>`}`};
   // a mesma leitura já aberta: troca apenas os campos, sem refazer a janela, para não voltar ao início nem perder o que se digita
   const tela = document.querySelector(`#modal .ppa-tela[data-conf="${tr.id}"]`);
@@ -76053,7 +76075,7 @@ function pppQuadro(trId, casoId){
       ${obsts ? `<p class="gd-esp">Obstáculos</p><ul class="ppp-canais">${obsts}</ul>` : ""}
       ${corr ? `<p class="gd-esp">Correções da matriz a fazer</p><ul class="ppp-canais">${corr}</ul>` : ""}
       <p class="meio-sub ppa-rod">Matriz de agentes, versão ${esc(_ppaMz.versao)}, carregada em ${fmtTS(_ppaMz.carregada_em)} · quadro gerado em ${fmtTS(an.gerado_em)}. Interno: não vai à peça, ao requerimento nem à mensagem ao cliente.</p></details>
-    <div class="ppa-rodape"><button type="button" class="btn-mini" onclick="pppConferirTr('${tr.id}')" title="Abrir a leitura do PPP ao lado do PDF">Ver leitura</button>
+    <div class="ppa-rodape"><button type="button" class="btn-mini" onclick="pppConferirTr('${tr.id}','${casoId}')" title="Ver ou editar a leitura do PPP ao lado do PDF">Ver leitura</button>
       <span class="ppa-ind"><button type="button" class="btn-mini${faltas.length ? " forte" : ""}" onclick="ppaRetificar('${tr.id}','${casoId}')" title="Abrir a carta já preenchida, ao lado do PPP">Pedir retificação</button>
       <button type="button" class="btn-mini" onclick="ppaGravarAnalise('${tr.id}','${casoId}')">Gravar análise</button></span></div></div>`);
   document.querySelector("#modal .modal-cx").scrollTop = topo;

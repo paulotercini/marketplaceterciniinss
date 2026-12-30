@@ -138,8 +138,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     conf("12b · o dossiê (contagem, análise e retificação) e o pacote do Claude recebem a leitura", r.n === 1 && r.tr === "conferido" && r.db === 85.4 && r.pac); }
   await p.locator(".ppa").scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(OUT, "1b-cartao-conferido.png") });
   // reabrir: a correção de um campo não exige nova leitura pela IA
-  await p.locator(".ppa button", { hasText: "Ver leitura" }).click(); await p.locator(".ppa-tela button", { hasText: "Reabrir" }).click(); await p.waitForTimeout(500);
-  conf("12c · Reabrir volta a leitura a conferir, sem nova chamada à IA e sem perder as confirmações", T.ppp_transcricoes[0].estado === "a conferir" && /a conferir\)/.test(T.ppp_transcricoes[0].texto) && chamadas.length === 2
+  await p.locator(".ppa button", { hasText: "Ver leitura" }).click(); await p.locator(".ppa-tela button", { hasText: "Editar" }).click(); await p.waitForTimeout(500);
+  conf("12c · Editar volta a leitura a conferir, sem nova chamada à IA e sem perder as confirmações", T.ppp_transcricoes[0].estado === "a conferir" && /a conferir\)/.test(T.ppp_transcricoes[0].texto) && chamadas.length === 2
     && await p.locator(".ppa-tela button", { hasText: "Concluir conferência" }).isEnabled());
   await p.locator(".ppa-tela button", { hasText: "Concluir conferência" }).click(); await p.waitForTimeout(1500);
   await p.locator(".ppa button", { hasText: "Quadro" }).click(); await p.waitForSelector(".ppa-tela .ppa-q"); await p.waitForTimeout(500);
@@ -248,6 +248,18 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     { const g = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(); return [r(".gd-ppp .ppa-pdf"), r("#gd-campos"), r("#gd-if")].map(b => [b.left, b.right, b.top]); });
       conf("29 · o PPP, os campos e a carta ficam lado a lado, com os erros primeiro", g[0][1] <= g[1][0] && g[1][1] <= g[2][0] && await p.evaluate(() => document.querySelector("[data-gd='ppp_e_tecnica']").compareDocumentPosition(document.querySelector("[data-gd='ppp_razao']")) === 4)); }
     await p.screenshot({ path: path.join(OUT, "7-retificacao-ao-lado.png") });
+    // o link de e-mail é interceptado: a prova lê o destinatário, o assunto e o texto sem abrir programa algum
+    await p.evaluate(() => { window._mails = []; document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("a[href^='mailto:']"); if (a) { e.preventDefault(); window._mails.push(a.href); } }, true); });
+    const mail = async () => { await p.locator("#gd-mail").click(); await p.waitForTimeout(400); const u = new URL(await p.evaluate(() => window._mails.pop() || "mailto:nada")); return { para: decodeURIComponent(u.pathname), assunto: u.searchParams.get("subject"), texto: u.searchParams.get("body") || "", tam: u.href.length }; };
+    const canal = (tipo, endereco, situacao) => p.evaluate(x => { _pppEmp.can.push({ id: "c" + _pppEmp.can.length, empresa_id: "e0000000-0000-0000-0000-000000001583", ...x }); }, { tipo, endereco, situacao });
+    { const m = await mail(); conf("34 · sem e-mail da empresa, a mensagem abre pronta e o CRM avisa que falta o destinatário", m.para === "" && /Solicitação de retificação de PPP/.test(m.assunto) && /Sem e-mail da empresa/.test(await p.locator("body").innerText())); }
+    await canal("email", "antigo@empresa-teste.invalid", "invalido"); await canal("email", "rh@empresa-teste.invalid", "a_confirmar");
+    { const m = await mail(); conf(`35 · E-mail abre com o endereço válido do cadastro, o assunto e o texto do caso (${m.tam} caracteres)`, m.para === "rh@empresa-teste.invalid" && /CLIENTE TESTE/.test(m.assunto) && /de 01\/02\/2005 a 30\/06\/2022, na função de Operador de máquina/.test(m.texto) && !/\[/.test(m.texto) && m.tam < 2000); }
+    await p.evaluate(() => { _pppEmp.emp.find(e => e.id.endsWith("1583")).situacao = "falida"; }); await canal("administrador", "adm@empresa-teste.invalid", "a_confirmar");
+    { const m = await mail(); conf("36 · na massa falida, o destinatário é o administrador judicial", m.para === "adm@empresa-teste.invalid"); }
+    await p.evaluate(() => { _pppEmp.emp.find(e => e.id.endsWith("1583")).situacao = "ativa"; });
+    await p.locator("[data-gd-aba='ppp_proc']").click(); conf("37 · o botão E-mail aparece apenas na carta", !(await p.locator("#gd-mail").isVisible()));
+    await p.locator("[data-gd-aba='ppp_carta']").click(); await p.waitForTimeout(300);
     await p.fill("[data-gd='ppp_e_tecnica']", "Texto da pessoa"); await p.locator("[data-gd='ppp_e_tecnica']").dispatchEvent("change"); await p.waitForTimeout(700);
     conf("30 · a carta muda ao lado, e a página do PPP permanece", /Texto da pessoa/.test(await p.evaluate(() => document.getElementById("gd-if").contentDocument.body.innerText)) && await p.evaluate(() => document.getElementById("ppa-cv").dataset.pag === "2"));
     await p.locator(".gd-ppp button", { hasText: "Voltar ao PPP" }).click(); await p.waitForSelector(".ppa-quadro");
@@ -259,6 +271,22 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     { const n = dialogos.length; await p.evaluate(([c, a]) => { Object.assign(D.cliPorId.get(c).campos.ppp, { razao: "Outra Empresa", cnpj: "99888777000166", anexo_id: a }); }, [B, "outro"]);
       await p.locator(".gd-ppp button", { hasText: "Voltar ao PPP" }).click(); await p.locator(".ppa-quadro button", { hasText: "Pedir retificação" }).click(); await p.waitForTimeout(900);
       conf("33 · dados de outra empresa só são trocados com confirmação", /Trocar os dados da retificação guardada \(Outra Empresa\)/.test(dialogos[n] || "") && x().razao === "Empresa Teste Ltda"); }
+    // os botões de cada tela, no computador e no celular, sem alargar a janela
+    for (const [w, h, onde] of [[1440, 900, "computador"], [390, 844, "celular"]]) {
+      await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(400);
+      const tela = async (nome, bts) => { await p.waitForTimeout(500); const r = await p.evaluate(() => { const m = document.querySelector(".modal-cx"), x = m.getBoundingClientRect(); return { bts: [...m.querySelectorAll("button,summary")].filter(b => b.offsetWidth).map(b => b.innerText.trim()), largo: m.scrollWidth - m.clientWidth, fora: [...m.querySelectorAll("button")].filter(b => b.offsetWidth && !b.closest(".ppa-rola") && b.getBoundingClientRect().right > x.right + 1).map(b => b.innerText) }; });
+        const falta = bts.filter(b => !r.bts.some(t => t.startsWith(b)));
+        conf(`38 · ${onde}, ${nome}: ${bts.join(", ")}${falta.length ? ` · FALTA ${falta}` : ""}${r.fora.length ? ` · FORA ${r.fora}` : ""}${r.largo > 1 ? ` · LARGO ${r.largo}` : ""}`, !falta.length && !r.fora.length && r.largo <= 1);
+        await p.screenshot({ path: path.join(OUT, `8-${onde}-${nome.split(" ")[0]}.png`) }); };
+      await tela("retificação", ["Voltar ao PPP", "Página 1", "Girar", "Ampliar", "E-mail", "WhatsApp", "Guardar", "Imprimir", "✕"]);
+      await p.locator(".gd-ppp button", { hasText: "Voltar ao PPP" }).click(); await tela("quadro", ["Aprofundar", "Ver leitura", "Pedir retificação", "Gravar análise", "✕"]);
+      await p.locator(".ppa-quadro .ppa-cel:visible").first().click(); await tela("célula da matriz", ["Voltar", "Gravar correção", "✕"]);
+      await p.locator(".modal-cx button", { hasText: /^Voltar$/ }).click(); await p.locator(".ppa-quadro button", { hasText: "Ver leitura" }).click(); await tela("leitura", ["Voltar ao quadro", "Editar", "Girar", "Ampliar", "Página 1", "✕"]);
+      await p.locator(".ppa-tela button", { hasText: "Editar" }).click(); await tela("edição da leitura", ["Concluir conferência", "Girar", "Página 2", "✕"]);
+      conf(`39 · ${onde}: Editar libera os campos`, await p.locator("[id='ppa-cadastro.empresa']").isEnabled());
+      await p.locator(".ppa-tela button", { hasText: "Concluir conferência" }).click(); await p.waitForTimeout(1200);
+      await p.evaluate(([t, k]) => pppConferirTr(t, k), [TR, KB]); await p.locator(".ppa-tela button", { hasText: "Voltar ao quadro" }).click(); await p.waitForSelector(".ppa-quadro");
+      await p.locator(".ppa-quadro button", { hasText: "Pedir retificação" }).click(); await p.waitForSelector(".gd-ppp"); }
   }
   // celular: o cartão está no Escritório do caso, sem rolagem lateral da página
   await p.setViewportSize({ width: 390, height: 844 }); await p.reload(); await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);

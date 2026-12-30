@@ -23,6 +23,7 @@ function abrirGeradorDoc(cliId, chave, lado){
       ${modelosFormacao().map(m=>`<button type="button" class="btn-mini" onclick="gerarDocumento('${m.id}','${c.id}')" title="Modelo incluído">${esc(m.titulo)}</button>`).join("")}
       <button type="button" class="btn-mini" onclick="incluirModeloFormacao()" title="Enviar um novo modelo de documento">Incluir</button></span>
       <button type="button" class="btn-mini gd-ver" onclick="document.querySelector('.gd-folha').scrollIntoView({behavior:'smooth'})">Ver folha</button>
+      <button type="button" class="btn-mini" id="gd-mail" hidden onclick="pppEmailAbrir()" title="Abrir o e-mail à empresa já preenchido">E-mail</button>
       <button type="button" class="btn-mini" onclick="gdSaida('zap')" title="Guardar e mandar pelo WhatsApp em PDF">WhatsApp</button>
       <button type="button" class="btn-mini" onclick="gdSaida('guardar')" title="Guardar a folha em Documentos, sem imprimir">Guardar</button>
       <button type="button" class="btn-rap forte" onclick="gdSaida('imprimir')" title="Imprimir e guardar em Documentos">Imprimir</button></div></div>`);
@@ -68,6 +69,7 @@ function gdRefazer(descartar){
   const c = D.cliPorId.get(_gd.cliId), box = document.getElementById("gd-campos"); if(!c || !box) return;
   if(descartar) delete _gd.editado[_gd.chave];
   document.querySelectorAll("[data-gd-aba]").forEach(b=>b.setAttribute("aria-selected", String(b.dataset.gdAba===_gd.chave)));
+  document.getElementById("gd-mail").hidden = _gd.chave!=="ppp_carta";
   const topo = box.scrollTop; box.innerHTML = gdCampos(c); box.scrollTop = topo;
   box.querySelectorAll("[data-gd]").forEach(el=>el.onchange=()=>gdGravar(el.dataset.gd, el));
   const ed = _gd.editado[_gd.chave];

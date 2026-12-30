@@ -3103,7 +3103,9 @@ Pedido do titular após a primeira leitura real, que funcionou.
 - Concluir conferência ficava desativado porque faltavam confirmações em outra página, e não por causa da norma em branco. Cada página mostra quantas faltam, e o aviso "Falta confirmar" leva ao item. O campo em branco vai para a página dos campos vizinhos.
 - Quadro: à vista ficam a tabela por instância, a providência em uma linha e os erros do PPP. Prova, frações, fundamento, obstáculos e correções da matriz ficam em Aprofundar. O obstáculo aceito nas seis instâncias (ruído com EPI, por exemplo) não aparece nem na análise gravada.
 - Pedir retificação abre a carta com o PPP ao lado, preenchida com empresa, vínculo, função, data do PPP e erros verificados, com Desfazer e Voltar ao PPP. O texto escrito ou desmarcado pela pessoa não é substituído; dados de outra empresa são trocados apenas com confirmação.
-- Teste: `f1580.js`, itens 13a, 13b e 20 a 33.
+- Botão E-mail na carta: abre o programa de e-mail com destinatário, assunto e texto. O endereço vem do cadastro da empresa, sem os inválidos; na massa falida, o do administrador judicial. O anexo é incluído à mão, porque o link de e-mail não o leva.
+- A leitura aberta ganhou Voltar ao quadro, e Reabrir passou a chamar-se Editar.
+- Teste: `f1580.js`, itens 13a, 13b e 20 a 39.
 
 ## F1582 · WhatsApp: enviar a outro número do cliente e trocar o telefone na ficha (30.12.2026) · v17.66
 

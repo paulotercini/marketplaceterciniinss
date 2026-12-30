@@ -5859,6 +5859,8 @@ button.an-cnt{border:0;cursor:pointer;font-family:inherit}
 .ppa-campos{overflow-y:auto;padding-right:4px}
 .ppa-cp{display:flex;flex-direction:column;gap:2px;padding:4px 6px;margin:2px 0;border-radius:6px;font-size:13px}
 .ppa-cp input,.ppa-cp select{font:inherit}
+.ppa-cp input{width:100%;box-sizing:border-box}
+.ppp-tx{field-sizing:content;min-height:56px;max-height:160px}
 .ppa-ruim{background:var(--p-ambar-5);border:1px solid var(--p-ambar-7)}
 .ppa-corr{outline:2px solid var(--p-azul-18)}
 .ppa-est{font-weight:600;color:var(--vermelho)}

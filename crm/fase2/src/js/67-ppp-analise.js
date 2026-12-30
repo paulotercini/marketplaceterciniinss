@@ -121,7 +121,7 @@ function ppaCartao(k){
     if(!tr) return `<li>${nome}<br><span class="meio-sub">${ppaDigitalizado(a) ? "Digitalizado, sem texto" : "Com texto"}${a.paginas!=null ? ` · ${a.paginas} página${a.paginas===1 ? "" : "s"}` : ""}</span> <button type="button" class="btn-mini" onclick="pppLer('${a.id}')" title="Enviar o PPP à IA para leitura (só por este botão)">Ler PPP</button></li>`;
     const conf = tr.estado==="conferido";
     return `<li>${nome}<br><span class="meio-sub">${conf ? `Conferido por ${esc(col(tr.conferido_por))} em ${fmtTS(tr.conferido_em)}` : `Lido pela IA em ${fmtTS(tr.criado_em)}, a conferir`}</span>
-      <button type="button" class="btn-mini" onclick="pppConferirTr('${tr.id}')">${conf ? "Ver leitura" : "Conferir"}</button>
+      <button type="button" class="btn-mini" onclick="pppConferirTr('${tr.id}','${k.id}')">${conf ? "Ver leitura" : "Conferir"}</button>
       ${conf ? `<button type="button" class="btn-mini" onclick="pppQuadro('${tr.id}','${k.id}')" title="Posição de cada instância por período">Quadro</button>` : ""}
       <button type="button" class="btn-mini" onclick="pppLer('${a.id}')" title="Ler de novo pela IA (a conferência recomeça)">Ler de novo</button>${conf ? ppaResumo(tr) : ""}</li>`;
   };
@@ -166,9 +166,9 @@ function ppaFaltaConferir(tr){
   const ind = ((tr.dados||{}).periodos||[]).flatMap((_, i)=>Object.keys(PPA_INDIV).map(x=>({k:`periodos.${i}.${x}`, pag:ppaPagInd(cps, i, x), rot:`${ppaRotInd(x)} do período ${i+1}`})));
   return [...ind, ...ppaPaginas(tr).map(p=>({k:`pagina.${p}`, pag:p, rot:"demais campos"}))].filter(x=>!(cf[x.k]||{}).ok).sort((a, b)=>a.pag-b.pag);
 }
-async function pppConferirTr(trId){
+async function pppConferirTr(trId, casoId){
   const tr = ppaTr(trId); if(!tr) return;
-  _ppaConf = {trId, pag:ppaPaginas(tr)[0], doc:null};
+  _ppaConf = {trId, casoId, pag:ppaPaginas(tr)[0], doc:null};
   ppaConfPintar();
 }
 function ppaConfPintar(){
@@ -193,7 +193,8 @@ function ppaConfPintar(){
       + (fechada ? "" : pOk ? `<p class="ppa-okk">✓ Demais campos desta página conferidos</p>` : `<button type="button" class="btn-mini" data-ppa-k="pagina.${c.pag}" onclick="ppaConfirmar('${tr.id}','pagina.${c.pag}')">Confirmar os demais campos desta página</button>`),
     ".ppa-rodape": `<span class="bgrupo">${pags.map(p=>`<button type="button" class="btn-mini" aria-pressed="${p===c.pag}" onclick="ppaIrPagina(${p})">Página ${p}${fechada ? "" : nPag(p) ? ` · falta${nPag(p)>1 ? "m" : ""} ${nPag(p)}` : " ✓"}</button>`).join("")}</span>
       ${tr.dados && tr.dados.observacao ? `<span class="meio-sub">IA: ${esc(tr.dados.observacao)}</span>` : ""}
-      ${fechada ? `<button type="button" class="btn-mini" onclick="ppaReabrir('${tr.id}')" title="Corrigir um campo sem nova leitura pela IA">Reabrir</button>`
+      ${fechada ? `<span class="ppa-ind">${c.casoId ? `<button type="button" class="btn-mini" onclick="pppQuadro('${tr.id}','${c.casoId}')" title="Voltar à posição por instância">Voltar ao quadro</button>` : ""}
+        <button type="button" class="btn-mini" onclick="ppaReabrir('${tr.id}')" title="Corrigir um campo sem nova leitura pela IA">Editar</button></span>`
         : `${prox ? `<button type="button" class="btn-mini ppa-prox" onclick="ppaIrFalta()" title="Ir à confirmação que falta">Falta confirmar: ${esc(prox.rot)}, página ${prox.pag}</button>` : ""}<button type="button" class="btn-mini forte" ${falta.length ? "disabled" : ""} onclick="ppaConcluir('${tr.id}')">Concluir conferência</button>`}`};
   // a mesma leitura já aberta: troca apenas os campos, sem refazer a janela, para não voltar ao início nem perder o que se digita
   const tela = document.querySelector(`#modal .ppa-tela[data-conf="${tr.id}"]`);
@@ -427,7 +428,7 @@ function pppQuadro(trId, casoId){
       ${obsts ? `<p class="gd-esp">Obstáculos</p><ul class="ppp-canais">${obsts}</ul>` : ""}
       ${corr ? `<p class="gd-esp">Correções da matriz a fazer</p><ul class="ppp-canais">${corr}</ul>` : ""}
       <p class="meio-sub ppa-rod">Matriz de agentes, versão ${esc(_ppaMz.versao)}, carregada em ${fmtTS(_ppaMz.carregada_em)} · quadro gerado em ${fmtTS(an.gerado_em)}. Interno: não vai à peça, ao requerimento nem à mensagem ao cliente.</p></details>
-    <div class="ppa-rodape"><button type="button" class="btn-mini" onclick="pppConferirTr('${tr.id}')" title="Abrir a leitura do PPP ao lado do PDF">Ver leitura</button>
+    <div class="ppa-rodape"><button type="button" class="btn-mini" onclick="pppConferirTr('${tr.id}','${casoId}')" title="Ver ou editar a leitura do PPP ao lado do PDF">Ver leitura</button>
       <span class="ppa-ind"><button type="button" class="btn-mini${faltas.length ? " forte" : ""}" onclick="ppaRetificar('${tr.id}','${casoId}')" title="Abrir a carta já preenchida, ao lado do PPP">Pedir retificação</button>
       <button type="button" class="btn-mini" onclick="ppaGravarAnalise('${tr.id}','${casoId}')">Gravar análise</button></span></div></div>`);
   document.querySelector("#modal .modal-cx").scrollTop = topo;
