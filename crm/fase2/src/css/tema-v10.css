@@ -5328,7 +5328,7 @@ html[data-tema="v10"] .cg-per,html[data-tema="v10"] .cg-hon{--cg:var(--cg-verde)
 :is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa):has(.an-esc textarea:not(:placeholder-shown)) .pa-tf-op{display:flex}
 :is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pa-tf-op .pcl-dias .esp-it.pa-fatal.on{background:var(--p-vermelho-10);color:var(--p-branco)}
 :is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pa-lin{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pa-data{font:inherit;padding:4px 8px;border:1px solid var(--borda,var(--p-cinza-2));border-radius:6px}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) :is(.pa-data,.pa-data-tx){font:inherit;padding:4px 8px;border:1px solid var(--borda,var(--p-cinza-2));border-radius:6px}
 :is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pcl-fim{align-items:center;gap:10px}
 :is(#pcli .pa-sec,.esc-v12,.zp-notas,.un-pa) .pa-res{flex:1;font-size:12px;font-weight:600;color:var(--p-ambar-12)}
 #pcli .pa-lk{background:none;border:0;padding:0;font:inherit;font-size:12px;font-weight:600;color:var(--p-cinza-26);cursor:pointer}
@@ -5832,3 +5832,8 @@ button.an-cnt{border:0;cursor:pointer;font-family:inherit}
 @media (hover:hover) and (pointer:fine){.rsp-lin:hover,.lt-tf:hover{background:var(--placa)}}
 </style>
 </head>
+
+/* F1570 · campo de data livre: largura do exemplo; contorno vermelho enquanto o texto não vira data */
+.pa-data-tx{width:16ch;flex:0 0 16ch}
+.mcal-tx{display:block;width:100%;box-sizing:border-box;margin:0 0 8px;font:inherit;padding:4px 8px;border:1px solid var(--borda);border-radius:var(--r-ctl,8px)}
+:is(.pa-data-tx,.mcal-tx).ruim{border-color:var(--p-vermelho-20)!important}
