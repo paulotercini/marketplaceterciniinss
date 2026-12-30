@@ -5889,6 +5889,7 @@ button.an-cnt{border:0;cursor:pointer;font-family:inherit}
 .ppa-cel.ppa-diverge,.ppa-cel.ppa-condicional{color:var(--laranja)}
 .ppa-cel.ppa-corr{outline:0;text-decoration:underline}
 .ppa-rod{margin-top:8px}
+.ppa-geral .ppa-q th,.ppa-geral .ppa-q td{border-width:0 0 1px;padding:6px 8px}.ppa-geral .ppa-q th[scope=row]{white-space:nowrap;font-weight:500}.ppa-geral .ppa-emp th{padding-top:20px;font-size:14px}.ppa-emp div,.ppa-ret div{display:flex;align-items:center;justify-content:space-between;gap:8px}@media(max-width:700px){.ppa-emp div,.ppa-ret div{position:sticky;left:8px;width:66vw;flex-wrap:wrap}}.ppa-geral .ppa-ind{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}
 .ppa-slot:empty{display:none}
 .ppa-slot[data-pa]{margin-top:12px}
 /* F1586 · uma linha por PPP: nome e situação; o clique abre o detalhe */

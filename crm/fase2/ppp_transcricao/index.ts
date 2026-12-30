@@ -47,13 +47,15 @@ type Conf = Record<string, { ok?: boolean; ia?: string | null; valor?: string | 
 type Div = { k: string; b?: string; so?: 1 | 2 };
 
 // a transcrição que chega de fora: todos os campos, com o estado válido; o que não foi lido não leva valor
+// F1602 · a letra do campo 15.2 (tipo) não faz parte do nome do agente: "NA - 09.01.001 - Ausência" é ausência de agente
+export const semTipo = (v: string) => v.replace(/^(?:NA|[FQBEMA])\s*[-–]\s*(?=\S)/, "");
 export function validar(o: { cadastro?: unknown; periodos?: unknown; observacao?: unknown; falta_pagina?: unknown }): Dados {
   const grupo = (g: unknown, ks: string[], onde: string) => Object.fromEntries(ks.map((k) => {
     const c = (g as Record<string, Campo> | null)?.[k];
     if (!c || typeof c !== "object" || !ESTADOS.includes(c.estado)) throw new Error(`${onde}.${k}: falta o campo ou o estado (${ESTADOS.join(", ")})`);
     const v = c.valor == null ? "" : String(c.valor).trim();
     if (c.estado === "lido" && !v) throw new Error(`${onde}.${k}: estado "lido" sem valor`);
-    return [k, { valor: c.estado === "lido" ? v.slice(0, 4000) : null, pagina: Number.isInteger(c.pagina) ? c.pagina : null, estado: c.estado }];
+    return [k, { valor: c.estado === "lido" ? (k === "agente" ? semTipo(v) : v).slice(0, 4000) : null, pagina: Number.isInteger(c.pagina) ? c.pagina : null, estado: c.estado }];
   }));
   if (!Array.isArray(o.periodos)) throw new Error("periodos: falta a lista");
   if (typeof o.falta_pagina !== "string") throw new Error("falta_pagina: diga o que falta, ou texto vazio se o PPP está inteiro");
@@ -77,7 +79,7 @@ export function montar(d: Dados, conf: Conf = {}, conferido = false) {
   const resp: string[] = [];
   d.periodos.forEach((p, i) => {
     const v = (k: string) => val(p[k], `periodos.${i}.${k}`, conf);
-    const [, cod = "00.00.000", ag] = (v("agente") || "Agente não lido").match(/^(?:(\d{2}\.\d{2}\.\d{3})\s*-\s*)?(.*)$/s)!, it = v("intensidade"), n = /ru[íi]do|press[ãa]o sonora/i.test(ag) && it.match(/\d+(?:[.,]\d+)?/);
+    const [, cod = "00.00.000", ag] = semTipo(v("agente") || "Agente não lido").match(/^(?:(\d{2}\.\d{2}\.\d{3})\s*-\s*)?(.*)$/s)!, it = v("intensidade"), n = /ru[íi]do|press[ãa]o sonora/i.test(ag) && it.match(/\d+(?:[.,]\d+)?/);
     // "não há", "ausência": a linha não leva o código do fator, e o dossiê não conta o período como especial
     ls.push(`${SEM_AGENTE.test(ag) ? "Sem agente nocivo" : `${tipoDe(ag)} ${cod}`} - ${ag} ${n ? `${n[0]} decibel ${it.replace(n[0], "").replace(/^\s*decib[eé](?:l|is)/i, "").trim()}` : it} ${v("tecnica")} ${v("norma")} EPC ${v("epc_eficaz") || "?"} CA ${v("ca") || "?"} ${v("epi_eficaz") || "?"}`.replace(/\s+/g, " "),
       `${v("inicio") || "?"} a ${v("fim") || "?"}`,
@@ -106,7 +108,9 @@ export function validarPartes(ps: unknown, total: number): Parte[] {
 
 // F1596 · a comparação das duas leituras: ignora acento, maiúscula, espaço e pontuação, mas não a casa decimal nem o sinal
 const igualar = (k: string, c: Campo | undefined) => {
-  const t = (c?.valor || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const t = (k === "agente" ? semTipo(c?.valor || "") : c?.valor || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (/^ep[ci]_eficaz$/.test(k) && /^\s*(s|sim|n|nao)\s*$/.test(t)) return t.trim()[0];
+  if (k === "agente") return t.replace(/\b(\w+)(?:\W+\1\b)+/g, "$1").replace(/[^a-z0-9]/g, "");   // "Ruído Ruido" é o nome repetido no formulário
   if (k === "cnpj") return t.replace(/\D/g, "");
   if (k === "epi_requisitos") return (t.match(/\b(s|n|sim|nao)\b/g) || []).map((x) => x[0]).join("");   // os itens são resumidos por quem lê: valem as respostas
   return t.replace(/(\d)\s*[.,]\s*(?=\d)/g, "$1.").replace(/(^|\s)-(?=\d)/g, "$1~").replace(/[^a-z0-9.~<>≤≥]|\.(?!\d)|(?<!\d)\./g, "");
@@ -114,16 +118,26 @@ const igualar = (k: string, c: Campo | undefined) => {
 const palavras = (c: Campo) => new Set((c.valor || "").toLowerCase().match(/[\p{L}\d]+/gu) || []);
 const igual = (k: string, a: Campo, b: Campo) => {
   if (igualar(k, a) === igualar(k, b)) return true;
+  if (k === "agente") { // o mesmo código do eSocial, com a descrição repetida ou incompleta em uma das leituras
+    const x = igualar(k, a), y = igualar(k, b), cod = (c: Campo) => semTipo(c.valor || "").match(/^\d{2}\.\d{2}\.\d{3}\b/)?.[0];
+    return !!cod(a) && cod(a) === cod(b) && (x.startsWith(y) || y.startsWith(x));
+  }
   if (k !== "atividades") return false;
   const x = palavras(a), y = palavras(b);   // a descrição longa não entra no quadro: basta que 8 em cada 10 palavras coincidam
   return 2 * [...x].filter((w) => y.has(w)).length >= 0.8 * (x.size + y.size);
 };
+// a norma escrita dentro da técnica: uma leitura a repete no campo da norma, e a outra não. O quadro lê os dois campos juntos
+const normas = (p: Record<string, Campo>) => [...new Set(`${p.tecnica?.valor || ""} ${p.norma?.valor || ""}`.toLowerCase().replace(/\b(nr|nho)\W*0*(?=\d)/g, "$1").match(/\b(?:nr|nho)\d*/g) || [])].sort().join();
+const mesmaNorma = (x: Record<string, Campo>, y: Record<string, Campo>) => {
+  const t = (c: Campo) => ` ${(c?.valor || "").toLowerCase().replace(/[^\p{L}\d]+/gu, " ").trim()} `.replace(/^ +$/, ""), a = t(x.norma), b = t(y.norma);
+  return (a.includes(b) || b.includes(a)) && igualar("tecnica", x.tecnica) === igualar("tecnica", y.tecnica) && !!normas(x) && normas(x) === normas(y);
+};
 export function comparar(a: Dados, b: Dados): { dados: Dados; divergencias: Div[] } {
-  const dif = (g: string, ks: string[], x: Record<string, Campo>, y: Record<string, Campo>) => ks.filter((k) => !igual(k, x[k], y[k])).map((k): Div => ({ k: `${g}.${k}`, b: y[k].valor || "" }));
+  const dif = (g: string, ks: string[], x: Record<string, Campo>, y: Record<string, Campo>) => ks.filter((k) => !igual(k, x[k], y[k]) && !(k === "norma" && mesmaNorma(x, y))).map((k): Div => ({ k: `${g}.${k}`, b: y[k].valor || "" }));
   const divergencias = dif("cadastro", CADASTRO, a.cadastro, b.cadastro);
   // cada linha com a sua par: mesma data de início ou de fim, e ao menos dois dos quatro dados iguais; as mais parecidas primeiro
   const pares = a.periodos.flatMap((x, i) => b.periodos.map((y, j) => {
-    const e = ["inicio", "fim", "agente", "intensidade"].map((k) => igualar(k, x[k]) === igualar(k, y[k]));
+    const e = ["inicio", "fim", "agente", "intensidade"].map((k) => igual(k, x[k], y[k]));
     return { i, j, n: e[0] || e[1] ? e.filter(Boolean).length : 0 };
   })).filter((p) => p.n >= 2).sort((p, q) => q.n - p.n || Math.abs(p.i - p.j) - Math.abs(q.i - q.j));
   const de = new Map<number, number>(), usadas = new Set<number>();

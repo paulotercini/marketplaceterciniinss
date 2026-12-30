@@ -308,9 +308,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     await p.locator("[data-gd='ppp_v_tecnica']").uncheck(); await p.waitForTimeout(500);
     await p.locator(".gd-ppp button", { hasText: "Voltar ao PPP" }).click(); await p.locator(".ppa-quadro button", { hasText: "Pedir retificação" }).click(); await p.waitForSelector(".gd-ppp"); await p.waitForTimeout(500);
     conf("32 · o ponto desmarcado pela pessoa não volta sozinho", !x().vicios.tecnica);
-    { const n = dialogos.length; await p.evaluate(([c, a]) => { Object.assign(D.cliPorId.get(c).campos.ppp, { razao: "Outra Empresa", cnpj: "99888777000166", anexo_id: a }); }, [B, "outro"]);
+    { const n = dialogos.length; await p.evaluate(([c, a]) => { Object.assign(D.cliPorId.get(c).campos.ppp, { razao: "Outra Empresa", cnpj: "99888777000166", anexo_id: a }); }, [B, ""]);
       await p.locator(".gd-ppp button", { hasText: "Voltar ao PPP" }).click(); await p.locator(".ppa-quadro button", { hasText: "Pedir retificação" }).click(); await p.waitForTimeout(900);
-      conf("33 · dados de outra empresa só são trocados com confirmação", /Trocar os dados da retificação guardada \(Outra Empresa\)/.test(dialogos[n] || "") && x().razao === "Empresa Teste Ltda"); }
+      conf("33 · dados de outra empresa preenchidos à mão só são trocados com confirmação", /Trocar os dados da retificação guardada \(Outra Empresa\)/.test(dialogos[n] || "") && x().razao === "Empresa Teste Ltda"); }
     // os botões de cada tela, no computador e no celular, sem alargar a janela
     for (const [w, h, onde] of [[1440, 900, "computador"], [390, 844, "celular"]]) {
       await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(400);
