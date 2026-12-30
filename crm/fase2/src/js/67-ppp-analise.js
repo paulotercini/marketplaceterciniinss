@@ -104,13 +104,132 @@ async function pppLer(anexoId){
 const pppBotaoLer = a => ppaEhPdf(a) && PPA_NOME.test(a.nome||"") && !pppEmBranco(a.texto)
   ? `<button type="button" class="btn-mini" onclick="pppLer('${a.id}')" title="Enviar o PPP à IA para leitura (só por este botão)">Ler PPP</button>` : "";
 
+// ── F1584 · o PPP em vários arquivos (fotos do WhatsApp, PDFs avulsos): as páginas escolhidas viram um PDF do caso ──
+// a foto é lida do CRM (zap_mensagens.midia_url), e não da cópia no Drive; a que está só na pasta entra pelo botão Computador
+let _ppaR = null;
+const PPA_R_LOTE = 40;
+const pppBotaoReunir = k => podeGravarCaso() && (ppaMao(k)===true || ppaEspecie(k) || ppaDocs(k).length)
+  ? `<button type="button" onclick="pppReunir('${k.id}')" title="Reunir as fotos ou os PDFs de um mesmo PPP em um só arquivo">Reunir PPP</button>` : "";
+async function pppReunir(casoId){
+  const k = D.casoPorId.get(casoId); if(!k || !podeGravarCaso()) return;
+  const r = _ppaR = {casoId, cliId:k.cliente_id, itens:[], sel:[], ate:PPA_R_LOTE, estado:"Carregando as fotos do WhatsApp…"};
+  caixa(`<div class="exp-tela ppa-tela ppa-reunir"><h3 style="margin:0 0 8px">Reunir as páginas do PPP</h3>
+    <p class="meio-sub" style="margin:0 0 8px">Clique nas páginas na ordem do PPP. O número indica a página; clique de novo para retirar.</p>
+    <div class="ppa-barra"><input type="file" id="ppa-r-arq" accept="image/*,application/pdf" multiple hidden onchange="ppaRArquivos(this)">
+      <button type="button" class="btn-mini" onclick="document.getElementById('ppa-r-arq').click()" title="Escolher fotos ou PDFs no computador ou na pasta do cliente no Drive">Computador ou Drive</button></div>
+    <div class="ppa-r-itens"></div>
+    <div class="ppa-rodape"><label class="ppa-cp">Empresa do PPP (opcional)<input id="ppa-r-emp" maxlength="60"></label>
+      <button type="button" class="btn-mini forte" id="ppa-r-ok" disabled onclick="ppaRGravar()">Reunir</button></div></div>`);
+  ppaRPintar();
+  const docs = (D.anexos||[]).filter(a=>a.cliente_id===k.cliente_id && !a.oculto && a.caminho && (!a.caso_id || a.caso_id===casoId) && (/^image\//.test(a.tipo||"") || ppaEhPpp(a)))
+    .map(a=>({id:a.id, nome:a.nome||"Arquivo", em:a.criado_em, caminho:a.caminho, mime:a.tipo||"application/pdf"}));
+  let zap = [];
+  try{
+    const cs = await todas("zap_conversas", `select=id&cliente_id=eq.${k.cliente_id}`);
+    if(cs.length) zap = (await todas("zap_mensagens", `select=id,tipo,texto,midia_url,midia_nome,midia_mime,momento,apagada_em&conversa_id=in.(${cs.map(c=>c.id).join(",")})&direcao=eq.entrada&tipo=in.(imagem,documento)&midia_url=not.is.null&order=momento.desc`))
+      .filter(m=>!m.apagada_em && (m.tipo==="imagem" || /^image\/|pdf/.test(m.midia_mime||"")))
+      .map(m=>({id:m.id, nome:m.tipo==="imagem" ? m.texto||"Foto" : m.midia_nome||"Documento", em:m.momento, caminho:m.midia_url, mime:m.midia_mime||"image/jpeg"}));
+    r.estado = "";
+  }catch(e){ r.estado = "Não foi possível carregar as fotos do WhatsApp. Feche e abra de novo, ou use o botão Computador ou Drive."; }
+  const vistos = new Set();
+  const dia = x => fmtTS(x.em).slice(0, 10), todos = [...zap, ...docs].filter(x=>!vistos.has(x.caminho) && vistos.add(x.caminho)).sort((a, b)=>a.em<b.em ? 1 : -1);
+  // o dia mais recente primeiro e, no mesmo dia, na ordem do envio: é a ordem em que o cliente fotografou
+  const dias = new Map(); for(const x of todos){ const d = dia(x); (dias.get(d) || dias.set(d, []).get(d)).unshift(x); }
+  r.itens.push(...[...dias.values()].flat());
+  if(_ppaR===r) ppaRPintar();
+}
+const ppaRPdf = x => /pdf/i.test(x.mime);
+function ppaRPintar(){
+  const r = _ppaR, cx = document.querySelector("#modal .ppa-r-itens"); if(!r || !cx) return;
+  const vis = r.itens.filter((x, i)=>i<r.ate || r.sel.includes(x.id));
+  cx.innerHTML = vis.map(x=>`<div class="ppa-r-it" data-r="${esc(x.id)}"><button type="button" class="ppa-r-foto" aria-pressed="false" onclick="ppaRMarcar('${esc(x.id)}')">
+      ${x.mini ? `<img src="${x.mini}" alt="">` : ppaRPdf(x) ? `<span class="ppa-r-pdf">PDF</span>` : `<img class="zap-mini" data-mini="${esc(x.caminho)}" alt="">`}<b class="ppa-r-n"></b>
+      <span class="ppa-r-nome">${esc(x.nome)}</span><span class="meio-sub">${x.em ? fmtTS(x.em) : "do computador"}</span></button>
+      <span class="ppa-ind"><button type="button" class="btn-mini" onclick="ppaRVer('${esc(x.id)}')" title="Abrir em tamanho real">Ver</button><button type="button" class="btn-mini" onclick="ppaRGirar('${esc(x.id)}')" title="Girar 90 graus">Girar</button></span></div>`).join("")
+    + (r.itens.length>vis.length ? `<button type="button" class="btn-mini" onclick="_ppaR.ate+=PPA_R_LOTE;ppaRPintar()">Mostrar mais ${Math.min(PPA_R_LOTE, r.itens.length - vis.length)}</button>` : "")
+    + (r.estado || !r.itens.length ? `<p class="meio-sub" role="status">${esc(r.estado || "Nenhuma foto nem PDF recebido deste cliente pelo WhatsApp. Use o botão Computador ou Drive.")}</p>` : "");
+  ppaRSel(); carregarMinis(cx);
+}
+function ppaRSel(){
+  const r = _ppaR; if(!r) return;
+  document.querySelectorAll("#modal .ppa-r-it").forEach(el=>{
+    const x = r.itens.find(i=>i.id===el.dataset.r), n = r.sel.indexOf(x.id) + 1, b = el.querySelector(".ppa-r-foto"), im = el.querySelector("img");
+    b.setAttribute("aria-pressed", String(!!n)); b.setAttribute("aria-label", `${x.nome}${n ? `, ordem ${n}` : ""}`); el.querySelector(".ppa-r-n").textContent = n || "";
+    if(im) im.style.transform = x.giro ? `rotate(${x.giro}deg)` : "";
+  });
+  const ok = document.getElementById("ppa-r-ok"); if(ok && !r.gravando){ ok.disabled = !r.sel.length; ok.textContent = r.sel.length ? `Reunir ${r.sel.length} arquivo${r.sel.length===1 ? "" : "s"}` : "Reunir"; }
+}
+function ppaRMarcar(id){
+  const r = _ppaR; if(!r || r.gravando) return;
+  if(r.sel.includes(id)) r.sel = r.sel.filter(x=>x!==id); else { r.sel.push(id); ppaRMini(r.itens.find(x=>x.id===id)); }
+  ppaRSel();
+}
+function ppaRGirar(id){ const x = _ppaR && !_ppaR.gravando && _ppaR.itens.find(i=>i.id===id); if(x){ x.giro = ((x.giro||0) + 90) % 360; ppaRSel(); } }
+async function ppaRVer(id){
+  const x = _ppaR.itens.find(i=>i.id===id), guia = window.open("", "_blank");
+  try{ const u = x.arq ? URL.createObjectURL(x.arq) : await linkArquivo(x.caminho); if(guia) guia.location = u; else window.location = u; }
+  catch(e){ if(guia) guia.close(); aviso("Não foi possível abrir o arquivo"); }
+}
+const ppaRBytes = async x => x.arq || (await baixarArquivo(x.caminho)).blob();
+// a primeira página do PDF escolhido, para conferir a ordem; sem ela, fica o nome
+async function ppaRMini(x){
+  if(!x || x.mini || !ppaRPdf(x)) return;
+  try{
+    const lib = await carregarPdfJs(), doc = await lib.getDocument({data:new Uint8Array(await (await ppaRBytes(x)).arrayBuffer()), isEvalSupported:false}).promise;
+    const p = await doc.getPage(1), v = p.getViewport({scale:300 / p.getViewport({scale:1}).width}), cv = Object.assign(document.createElement("canvas"), {width:v.width, height:v.height});
+    await p.render({canvasContext:cv.getContext("2d"), viewport:v}).promise; x.mini = cv.toDataURL("image/jpeg", .8); doc.destroy();
+    const el = document.querySelector(`#modal .ppa-r-it[data-r="${x.id}"] .ppa-r-pdf`); if(el) el.outerHTML = `<img src="${x.mini}" alt="">`;
+    ppaRSel();
+  }catch(e){}
+}
+function ppaRArquivos(inp){
+  const r = _ppaR; if(!r || r.gravando) return;
+  const semExt = f => f.name.replace(/\.[^.]+$/, "");   // "PPP" antes de "PPP (2)"
+  const nv = [...inp.files].filter(f=>/^image\/|pdf/.test(f.type)).sort((a, b)=>semExt(a).localeCompare(semExt(b), "pt-BR", {numeric:true}))
+    .map(f=>({id:"pc" + crypto.randomUUID(), nome:f.name, arq:f, mime:f.type, mini:/^image\//.test(f.type) ? URL.createObjectURL(f) : ""}));
+  if(nv.length<inp.files.length) aviso("Apenas fotos e PDFs podem ser reunidos");
+  inp.value = ""; r.itens.unshift(...nv); r.ate += nv.length; r.sel.push(...nv.map(x=>x.id)); ppaRPintar(); nv.forEach(ppaRMini);
+}
+async function ppaRMontar(itens){
+  await cdnScript("https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js", "PDFLib");
+  const {PDFDocument, degrees} = window.PDFLib, doc = await PDFDocument.create();
+  for(const x of itens){
+    try{
+      const b = await ppaRBytes(x), g = x.giro||0;
+      if(ppaRPdf(x)){
+        const o = await PDFDocument.load(await b.arrayBuffer());
+        for(const p of await doc.copyPages(o, o.getPageIndices())){ p.setRotation(degrees((p.getRotation().angle + g) % 360)); doc.addPage(p); }
+        continue;
+      }
+      // pelo canvas: respeita a orientação gravada pela câmera, aplica o giro e aceita PNG e WebP
+      const im = await createImageBitmap(b, {imageOrientation:"from-image"}), f = Math.min(1, 2400 / Math.max(im.width, im.height)), w = im.width*f, h = im.height*f;
+      const cv = Object.assign(document.createElement("canvas"), g % 180 ? {width:h, height:w} : {width:w, height:h}), ct = cv.getContext("2d");
+      ct.translate(cv.width/2, cv.height/2); ct.rotate(g * Math.PI/180); ct.drawImage(im, -w/2, -h/2, w, h);
+      const j = await doc.embedJpg(await (await new Promise(ok=>cv.toBlob(ok, "image/jpeg", .9))).arrayBuffer()), e = 842 / Math.max(j.width, j.height);
+      doc.addPage([j.width*e, j.height*e]).drawImage(j, {x:0, y:0, width:j.width*e, height:j.height*e});
+    }catch(e){ throw new Error(`"${x.nome}" não pôde ser lido; retire-o ou envie em outro formato`); }
+  }
+  return {bytes:await doc.save(), paginas:doc.getPageCount()};
+}
+async function ppaRGravar(){
+  const r = _ppaR, bt = document.getElementById("ppa-r-ok"); if(!r || r.gravando || !r.sel.length) return;
+  r.gravando = true; bt.disabled = true; bt.textContent = "Reunindo…";
+  const emp = document.getElementById("ppa-r-emp").value.replace(/[\\/:*?"<>|]+/g, " ").trim();
+  try{
+    const {bytes, paginas} = await ppaRMontar(r.sel.map(id=>r.itens.find(x=>x.id===id)));
+    const an = await anexarArquivo(r.casoId, r.cliId, new File([bytes], `PPP ${emp || "reunido em " + new Date().toLocaleDateString("pt-BR").replace(/\//g, ".")}.pdf`, {type:"application/pdf"}));
+    if(an){ if(_ppaR===r && document.querySelector("#modal .ppa-reunir")) fecharCaixa(); return aviso(`PPP reunido em um PDF de ${paginas} página${paginas===1 ? "" : "s"}. Use Ler PPP para a leitura.`, false); }
+  }catch(e){ aviso("PPP não reunido: " + (e.message||e)); }
+  r.gravando = false; ppaRSel();
+}
+
 // ── o cartão do caso ──────────────────────────────────────────────────────
 function pppAnaliseCaso(k){
   if(ppaMao(k)===false || (!ppaDocs(k).length && !ppaMao(k))) return "";
   return `<div class="ppa-slot" data-caso="${k.id}">${ppaCartao(k)}</div>`;
 }
 function ppaCartao(k){
-  const st = ppaCarregar(k.cliente_id), cab = `<div class="db-cab"><h3>Tempo especial por instância</h3></div>`;
+  const st = ppaCarregar(k.cliente_id), cab = `<div class="db-cab"><h3>Tempo especial por instância</h3>${pppBotaoReunir(k).replace("<button ", `<button class="btn-mini" `)}</div>`;
   if(st.carregando && !st.lida) return `<section class="db pcf ppa" aria-label="Tempo especial por instância">${cab}<p class="meio-sub">Carregando…</p></section>`;
   if(st.erro) return "";
   const col = id => ((D.colPorId && D.colPorId.get(id))||{}).nome || "colaborador";
@@ -125,7 +244,7 @@ function ppaCartao(k){
       ${conf ? `<button type="button" class="btn-mini" onclick="pppQuadro('${tr.id}','${k.id}')" title="Posição de cada instância por período">Quadro</button>` : ""}
       <button type="button" class="btn-mini" onclick="pppLer('${a.id}')" title="Ler de novo pela IA (a conferência recomeça)">Ler de novo</button>${conf ? ppaResumo(tr) : ""}</li>`;
   };
-  return `<section class="db pcf ppa" aria-label="Tempo especial por instância">${cab}<ul class="ppp-canais ppp-caso">${ppaDocs(k).map(li).join("") || `<li>Nenhum PPP entre os arquivos do cliente. Inclua o PDF no cartão Arquivos para a leitura.</li>`}</ul></section>`;
+  return `<section class="db pcf ppa" aria-label="Tempo especial por instância">${cab}<ul class="ppp-canais ppp-caso">${ppaDocs(k).map(li).join("") || `<li>Nenhum PPP entre os arquivos do cliente. Inclua o PDF no cartão Arquivos. Se o PPP veio em fotos pelo WhatsApp, use Reunir PPP.</li>`}</ul></section>`;
 }
 
 // o quadro no próprio cartão: a melhor posição e uma linha por instância; Quadro abre o detalhe
