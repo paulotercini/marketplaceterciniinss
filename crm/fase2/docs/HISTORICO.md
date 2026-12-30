@@ -3181,6 +3181,14 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
+## F1599 · Caso não previdenciário: lista escolhida, documentos e contrato próprios (30.12.2026, v17.81)
+
+- Pedidos do titular (30.12, 13h56 a 13h58): o Inventário não é do Dr. Marcos; usar o modelo de procuração e de declaração de pobreza do escritório, com a alteração apenas do necessário; o contrato também se ajusta, com os valores informados pelo advogado.
+- Criar caso em Outra matéria (atendimento e botão do pré-caso) traz a Lista: Marcos, marcada, ou Escritório. O caso do Escritório nasce com `fase=escritorio` e `pre_caso=false`; `respeitar_movidos` (migrar.py) e `patch_do_caso` (ponte_precaso.py) deixaram de devolvê-lo a pré-caso na sincronização do To Do.
+- Variante de contrato `outra` (`variantePorEspecie`): objeto pela matéria e pelo processo, sem os parágrafos de RPV e de novo benefício e sem a cláusula do Meu INSS. Os valores (fixo, entrada, parcelas e percentual do proveito econômico) se preenchem na aba Contrato do gerador e ficam em `campos.honor_estrut.outra`; sem valor, a linha sai em branco.
+- `docNaoPrev` adapta a procuração judicial e a declaração de endereço; a de pobreza não muda. Procuração administrativa, termo do INSS, declaração de beneficiário e PPP não são oferecidos (`docsDaMateria`).
+- Limite: os honorários ficam por cliente; dois casos não previdenciários do mesmo cliente dividem os mesmos valores.
+- Testes: `f1590.js` (parte 8) e `test_f1599_caso_gerado_que_fica_no_escritorio_nao_volta_a_precaso`.
 ## F1596 · Conferência do PPP por dupla leitura independente (30.12.2026) · v17.80
 
 - Pedido do titular (30.12, 13h28): confirmar datas, intensidade e técnica período por período era inviável (um PPP com 48 linhas exigia mais de 140 cliques), e a hipótese dele era a dupla verificação independente.

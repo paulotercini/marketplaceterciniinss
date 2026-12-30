@@ -1353,6 +1353,9 @@ ${CONTRATO_ATRASADOS}`, novoBen:true},
     honor:`Pelo serviço contratado, os honorários são de R$ ____________ (________________________), pagos da seguinte forma: ________________________________________.
 
 Havendo valores a receber em razão do serviço (restituição, atrasados ou diferenças), serão devidos ainda ____% (________ por cento) sobre eles, com vencimento na data do recebimento.`, novoBen:false},
+  // F1599 · matéria não previdenciária: os valores são os que o advogado informa (campos do gerador ou da mesa)
+  outra: {rot:"Matéria não previdenciária (honorários informados pelo advogado)",
+    honor:`Pelos serviços contratados, os honorários são de R$ ____________, pagos da seguinte forma: ________________________________________.`, novoBen:false},
   // F1369 · a fase do INSS da revisão, como no modelo Word
   revisao: {rot:"Revisões",
     honor:`Se a revisão do benefício ocorrer quando do pedido junto ao INSS será devido, após a implantação do benefício revisado, o valor correspondente a 3 (três) primeiras diferenças, na forma integral e com valor atualizado, com vencimento na data do recebimento de cada benefício, bem como 30% (trinta por cento) sobre o valor bruto dos atrasados;

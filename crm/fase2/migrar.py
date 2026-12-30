@@ -844,8 +844,13 @@ def respeitar_movidos(mapa, movidos):
     Do não alcança o CRM, vale a fase do mover_para; quando a tarefa chega à
     lista, ou é concluída, o mover_para sai. Devolve os ids a limpar."""
     por_id = {m["id"]: m for m in movidos or [] if m.get("mover_para")}
+    # F1599 · o caso gerado no CRM que fica no 🙋 Escritório (matéria não previdenciária) não volta a pré-caso
+    # depois que a ponte limpa o mover_para; o Desfazer retira o desfecho, e aí a lista volta a mandar
+    gerados = {m["id"] for m in movidos or [] if gerado_no_crm(m)}
     limpar = []
     for k in mapa.get("casos") or []:
+        if k.get("id") in gerados:
+            k["pre_caso"] = False
         m = por_id.get(k.get("id"))
         if not m:
             continue
@@ -2475,7 +2480,7 @@ def subir_rest(mapa):
     # 🗓 Tarefas com Prazo voltava ao Escritório. Agora vêm só os marcados, e
     # todos; se o banco recusar o filtro de jsonb, o antigo, paginado.
     marcados = []
-    for filtro in ("arquivados.neq.%7B%7D", "arquivados.not.is.null"):
+    for filtro in ("precaso-%3Edesfecho-%3E%3Etipo.eq.caso,arquivados.neq.%7B%7D", "arquivados.neq.%7B%7D", "arquivados.not.is.null"):
         try:
             marcados = _rest_todas(url, chave, f"/rest/v1/casos?or=(mover_para.not.is.null,{filtro})"
                                                "&select=id,mover_para,fase,arquivados,precaso")
