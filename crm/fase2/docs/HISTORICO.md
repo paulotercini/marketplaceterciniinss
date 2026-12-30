@@ -3194,6 +3194,12 @@ Pedido do Paulo (30.12, 14h14): um botão que reúna os PPPs lidos em tabela, co
 - **Imprimir cartas (n)**: carta de cada PPP pronto e uma procuração por empresa, geradas em memória (`ppaCliCarta`), sem trocar a carta que está em `campos.ppp`. Guarda em Documentos.
 - A carta passa a existir por PPP: ao abrir a de outro PPP, a anterior vai para `campos.ppp_outras[anexo_id]` e volta com o texto da pessoa. A confirmação permanece apenas para dados preenchidos à mão, sem PPP de origem.
 - Interno: fora do portal, da peça e da mensagem ao cliente. Teste `f1601.js`; ajuste do item 33 do `f1580.js`.
+## F1600 · Régua do prazo com o desenho da linha do tempo do caso, em todo o CRM (30.12.2026, v17.84)
+
+- Paulo (30.12, 14h30), com a imagem da linha do tempo do caso: "Para manter uma uniformidade no CRM podemos pensar em um estilo igual".
+- `reguaTempo` (27-prazos.js) passou a ser a única régua de prazo: linha cheia até hoje e tracejada depois, ponto no início, ponto no vencimento e o alfinete vermelho da linha do tempo em hoje. Vencido, o ponto do vencimento fica antes e a linha segue até hoje. Tons da F1386.
+- Usam a régua: cartão Prazos e tarefas (F1599), faixa do próximo prazo fatal e painel do prazo (aba Prazos), prazo do caso e prazo no andamento. As barras próprias dessas telas saíram do CSS. Barras de percentual (cadastro, Meu Dia, relatórios) não medem prazo e seguem iguais.
+- Prova em f1351.js.
 
 ## F1599 · Caso não previdenciário: lista escolhida, documentos e contrato próprios (30.12.2026, v17.82)
 

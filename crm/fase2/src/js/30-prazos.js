@@ -404,7 +404,7 @@ function faixaPrazoNota(a, e){
     // a barra da intimação ao vencimento), a tarefa de quem faz e os botões Cumprido, Perdido e Abrir
     const tf = tarefasCartao(a), ct = RX_PZ_CONTAGEM.exec(String(a.texto||"").replace(RX_PZ_CARIMBO, "")), pa = pzDoAssistente(a.texto);
     const ini = ct ? isoDoCarimbo(ct[5]) : pa && pa.ini || dataSP(a.criado_em);
-    const barra = barraPz({data: ini, rot: ct || (pa && pa.ini) ? "Intimação" : "Anotação"}, {data: e.data}, "tl-pz");
+    const barra = barraPz({data: ini, rot: ct || (pa && pa.ini) ? "Intimação" : "Anotação"}, {data: e.data, _nat: "fatal"}, "tl-pz");
     return `<div class="tl-pz tl-pz-vivo tl-pz-grade tl-pz-a"><div class="tl-pz-col">${pill}<div class="tl-pz-o"><b class="tl-pz-t">${tit}</b><small class="tl-pz-m">${meta}</small>${barra}</div></div>
       ${tf?`<div class="tl-pz-col"><span class="tl-pz-k">Tarefa</span><div class="tl-pz-tf">${tf}</div></div>`:""}
       <div class="tl-pz-bts"><button type="button" class="tl-pz-cumpri" onclick="cumpriNaNota('${a.id}')" title="Registrar como o prazo foi cumprido">Cumprido</button>

@@ -60,18 +60,24 @@ const natFiltroPz = x => ehRetornoPz(x) ? "retorno" : x._nat;
 const corPz = x => ehRetornoPz(x) ? "ret" : x._nat==="fatal" ? "fatal" : x._nat==="compromisso" ? "comp" : "lemb";
 const pillPz = x => ehRetornoPz(x) || x.rotulo==="Documento pedido" ? `<span class="pz-pill pz-pill-retorno"><i aria-hidden="true"></i>${esc(x.rotulo==="Documento pedido" ? "Documento" : x.rotulo)}</span>${pillTodo(x)}` : pillNat(x._nat) + pillTodo(x);   // E1.2 · o documento pedido é âmbar
 const MES_LONGO = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+// F1600 · A RÉGUA DO PRAZO, uma em todo o CRM (Paulo, 30.12.2026: "manter uma uniformidade"), com o desenho da linha do tempo do caso: linha cheia
+// até hoje e tracejada depois, um ponto no início, outro no vencimento e o alfinete em hoje. Vencido, a linha passa do vencimento e vai até hoje
+function reguaTempo(ini, fim, fatal, datas){   // datas = [início, vencimento] escritas sob os pontos
+  const hj = hoje(), venc = fim<hj, tot = diasEntreIso(ini, venc ? hj : fim), lim = v => Math.max(0, Math.min(100, Math.round(v)));
+  const m = tot>0 ? lim(100*diasEntreIso(ini, hj)/tot) : 100, f = venc ? Math.max(10, Math.min(90, tot>0 ? lim(100*diasEntreIso(ini, fim)/tot) : 10)) : 100;
+  return `<span class="rgt rgt-${anCor(fim, fatal)}${datas ? " rgt-cd" : ""}" style="--m:${m}%;--f:${f}%"><span class="rgt-l"></span><span class="rgt-e"></span><span class="rgt-e rgt-f"></span><span class="rgt-p">${LTC_PIN}</span><span class="rgt-h${m>60 ? " rgt-esq" : ""}">hoje</span>${datas ? datas.map((d,i)=>d ? `<span class="rgt-d${i ? venc ? " rgt-dv" : " rgt-df" : ""}">${fmtBarra(d).slice(0,5)}</span>` : "").join("") : ""}</span>`;
+}
 function barraPz(ini, x, cls, fimLab){
   const hj = hoje();
   if(!ini || !(x.data>ini.data)) return "";
   const pct = Math.max(0, Math.min(100, Math.round(100*diasEntreIso(ini.data, hj)/diasEntreIso(ini.data, x.data))));
-  return `<div class="${cls}-barra" role="progressbar" aria-label="tempo do prazo já passado" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i>${ini.data<=hj && hj<=x.data ? `<em style="left:${pct}%"><span>hoje</span></em>` : ""}</div>
+  return `<div class="${cls}-barra" role="progressbar" aria-label="tempo do prazo já passado" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">${reguaTempo(ini.data, x.data, x._nat==="fatal")}</div>
     <div class="${cls}-bl"><span>${esc(ini.lab || `${ini.rot} · ${diaCurtoPz(ini.data)}`)}</span><span>${esc(fimLab || `Vence · ${diaCurtoPz(x.data)}`)}</span></div>`;
 }
 // a faixa do próximo prazo fatal (Base44, proposta B): o número grande à esquerda, o que é no meio, a barra fina e o Abrir
 function pzHero(x){
   const f = x._f, k = x.casoId && D.casoPorId.get(x.casoId), qid = quemDaLinha(x, _pzCliId), i = _pzCli.indexOf(x);
   const venc = x.data<hoje(), ini = inicioDaLinha(x);
-  const pct = ini && x.data>ini.data ? Math.max(0, Math.min(100, Math.round(100*diasEntreIso(ini.data, hoje())/diasEntreIso(ini.data, x.data)))) : null;
   const meta = [k ? casoCurtoPz(k) : "Do cliente", ini && ini.rot!=="Anotado" ? `${ini.rot==="Intimação" ? "Intimação" : ini.rot==="Contado de" ? "Contado de" : "Ciência em"} ${fmtBarra(ini.data)}`.replace(/^(Intimação|Contado de) /, "$1 em ").replace("Contado de em", "Contado de") : "",
     `${venc ? "Venceu" : "Vence"} em ${fmtBarra(x.data)}, ${DIA_EXT[new Date(x.data+"T12:00:00").getDay()]}`];
   return `<section class="pzc-hero faixa-fatal pzc-u-${f.urg}" aria-label="${venc ? "Prazo fatal vencido" : "Próximo prazo fatal"}">
@@ -79,7 +85,7 @@ function pzHero(x){
     <div class="pzc-hero-txt"><span class="pzc-sobre">${venc ? "Prazo fatal vencido" : "Próximo prazo fatal"}</span>
       <h2>${esc(x._titulo)}</h2>
       <p>${meta.filter(Boolean).map(s=>`<span>${esc(s)}</span>`).join("")}${qid ? avPz(qid) : ""}</p>
-      ${pct!==null ? `<div class="pzc-trilho" title="${esc(`${diasEntreIso(ini.data, hoje())} de ${diasEntreIso(ini.data, x.data)} dias corridos`)}"><i style="width:${pct}%"></i></div>` : ""}</div>
+      ${ini && x.data>ini.data ? `<div class="pzc-trilho" title="${esc(`${diasEntreIso(ini.data, hoje())} de ${diasEntreIso(ini.data, x.data)} dias corridos`)}">${reguaTempo(ini.data, x.data, true)}</div>` : ""}</div>
     <button type="button" class="pzc-pri" onclick="abrirPainelPrazo(${i},'cli')" title="Abrir o prazo">Abrir</button>
   </section>`;
 }

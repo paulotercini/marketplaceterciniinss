@@ -6183,21 +6183,14 @@ html .tl-tarefa .tl-tf-abrir{border:0;background:transparent;padding:0;font:inhe
 .pzc .pzc-hero h2{margin:0;font-family:var(--f-ui,inherit);font-size:16px;line-height:1.3;font-weight:500;color:var(--texto,var(--p-cinza-43));overflow-wrap:anywhere}
 .pzc-hero-txt p{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:12px;color:var(--cinza,var(--p-cinza-34))}
 .pzc-hero-txt p .pz-av{width:22px;height:22px;font-size:12px;border-radius:5px}
-.pzc-trilho{max-width:340px;height:5px;margin-top:6px;border-radius:3px;background:var(--placa,var(--p-ambar-3));overflow:hidden}
-.pzc-trilho i{display:block;height:100%;border-radius:3px;background:var(--azul,var(--p-petroleo-12))}
-.pzc-u-venc .pzc-trilho i,.pzc-u-crit .pzc-trilho i{background:var(--p-vermelho-19)}.pzc-u-hoje .pzc-trilho i,.pzc-u-perto .pzc-trilho i{background:var(--p-laranja-43)}
+.pzc-trilho{width:340px;max-width:100%}
 .pzc-hero-n{display:flex;flex-direction:column;align-items:center;min-width:64px;text-align:center;line-height:1.1}
 .pzc-hero-n small,.pzc-hero-n span{font-size:12px;color:var(--cinza,var(--p-cinza-34))}
 .pzc-hero-n b{font-size:30px;line-height:1;font-weight:500;letter-spacing:-.02em}
 .pzc-u-venc .pzc-hero-n b,.pzc-u-crit .pzc-hero-n b{color:var(--p-vermelho-19)}
 .pzc-u-hoje .pzc-hero-n b,.pzc-u-perto .pzc-hero-n b{color:var(--p-laranja-43)}
 .pzc-u-medio .pzc-hero-n b,.pzc-u-normal .pzc-hero-n b{color:var(--texto,var(--p-cinza-43))}
-:is(.pzc,.ppz-quanto) :is(.pzc-barra,.ppz-barra){position:relative;height:8px;margin-top:18px;border-radius:4px;background:var(--placa,var(--p-ambar-3))}
-:is(.pzc,.ppz-quanto) :is(.pzc-barra,.ppz-barra) i{display:block;height:100%;border-radius:4px;background:var(--azul,var(--p-petroleo-12))}
-:is(.pzc-u-venc,.pzc-u-crit,.ppz-u-venc,.ppz-u-crit) :is(.pzc-barra,.ppz-barra) i{background:var(--p-vermelho-19)}
-:is(.pzc-u-hoje,.pzc-u-perto,.ppz-u-hoje,.ppz-u-perto) :is(.pzc-barra,.ppz-barra) i{background:var(--p-laranja-43)}
-:is(.pzc-barra,.ppz-barra) em{position:absolute;top:-4px;width:2px;height:16px;margin-left:-1px;border-radius:1px;background:var(--texto,var(--p-cinza-43))}
-:is(.pzc-barra,.ppz-barra) em span{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:500;color:var(--texto,var(--p-cinza-43))}
+:is(.pzc,.ppz-quanto) :is(.pzc-barra,.ppz-barra){margin-top:12px}
 :is(.pzc-bl,.ppz-bl){display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:12px;color:var(--cinza-claro,var(--p-cinza-26))}
 .pzc-pri{height:36px;padding:0 16px;border:0;border-radius:8px;background:var(--azul,var(--p-petroleo-12));color:var(--p-branco);font-weight:500;cursor:pointer}
 .pzc-ferr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
@@ -6299,7 +6292,7 @@ html .tl-tarefa .tl-tf-abrir{border:0;background:transparent;padding:0;font:inhe
 :is(#painel-prazo,#painel-prazo-esq).pp-prazo .ppz-sec{display:flex;flex-direction:column;gap:10px}
 :is(#painel-prazo,#painel-prazo-esq).pp-prazo .ppz-h{margin:0;font-family:var(--f-ui,inherit);font-size:12px;font-weight:500;color:var(--cinza-claro,var(--p-cinza-26))}
 :is(#painel-prazo,#painel-prazo-esq).pp-prazo .ppz-quanto{gap:0;padding:16px 18px;border:1px solid var(--borda,var(--p-cinza-2));border-radius:12px}
-:is(#painel-prazo,#painel-prazo-esq).pp-prazo .ppz-quanto .ppz-barra{margin-top:30px}
+:is(#painel-prazo,#painel-prazo-esq).pp-prazo .ppz-quanto .ppz-barra{margin-top:12px}
 .ppz-q-lin{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
 .ppz-q-n{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px}
 .ppz-q-n small{flex-basis:100%;font-size:12px;color:var(--cinza,var(--p-cinza-34))}
@@ -6911,10 +6904,6 @@ html .faixa-prazos .fp3-n{flex:none;text-align:right;color:var(--p-laranja-42);l
 html .faixa-prazos .pz-venceu .fp3-n{color:var(--dk-fatal,var(--p-vermelho-19))}
 html .faixa-prazos .fp3-n strong{display:block;font-size:26px;font-variant-numeric:tabular-nums}
 html .faixa-prazos .fp3-n :is(span,small){display:block;font-size:12px}
-html .faixa-prazos .fp3-barra{position:relative;height:6px;background:var(--p-ambar-3);border-radius:3px}
-html .faixa-prazos .fp3-barra i{display:block;height:100%;background:var(--p-laranja-42);border-radius:3px}
-html .faixa-prazos .fp3-barra em{position:absolute;top:-3px;width:2px;height:12px;background:var(--p-cinza-42)}
-html .faixa-prazos .fp3-barra em span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 html .faixa-prazos .fp3-bl{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--cinza,var(--p-cinza-26));margin:4px 0 8px}
 html .faixa-prazos .fp3-pe{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 html .faixa-prazos .fp3-pri.fp3-pri.fp3-pri.fp3-pri.fp3-pri{margin:0;text-decoration:none;background:var(--p-petroleo-11);color:var(--p-branco);border:0;border-radius:8px;padding:6px 12px;font-weight:500;min-height:32px}
@@ -6971,9 +6960,8 @@ html[data-tema="v10"] .painel[data-p="2"] .timeline .tl-pz-grade .tl-tarefas{mar
 .tl-pz-a .tl-pz-pill,.tl-pz-a .tl-pz-k,html[data-tema="v10"] .painel[data-p="2"] .timeline .tl-pz.tl-pz-a .tl-pz-pill{height:auto;padding:0;background:transparent;color:var(--cinza,var(--p-cinza-34));font-size:12px;font-weight:500}
 .tl-pz-a .tl-pz-m{color:var(--dk-fatal,var(--p-vermelho-19))}
 .tl-pz-a .tl-pz-tf .tl-tarefas{margin:0}
-.tl-pz-barra{position:relative;height:4px;margin-top:6px;border-radius:3px;background:var(--borda,var(--p-cinza-2));overflow:hidden}
-.tl-pz-barra i{display:block;height:100%;background:var(--dk-fatal,var(--p-vermelho-19))}
-.tl-pz-barra em,.tl-pz-bl{display:none}
+.tl-pz-barra{max-width:340px}
+.tl-pz-bl{display:none}
 .tl-pz-bts{flex:none;display:flex;flex-wrap:wrap;gap:6px;margin-left:auto;align-self:center}
 .tl-pz-bts button{height:30px;padding:0 12px;border-radius:7px;font:inherit;font-size:12px;font-weight:500;cursor:pointer}
 .tl-pz-bts .tl-pz-cumpri{border:1px solid var(--dk-fatal,var(--p-vermelho-19));background:var(--dk-fatal,var(--p-vermelho-19));color:var(--p-branco)}
@@ -7078,9 +7066,6 @@ html .faixa-prazos.fp5.fp5.fp5.fp5.fp5 .pz-mais:active{transform:scale(.97)}
 html .faixa-prazos.fp5.fp5.fp5.fp5.fp5 .pz-mais:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){html .faixa-prazos.fp5.fp5.fp5.fp5.fp5 .pz-mais:hover{background:var(--p-ambar-3)}}
 html .faixa-prazos.fp5.fp5.fp5.fp5.fp5 .fp5-linhas + .fp3-barra{margin:12px 14px 0}
-html .faixa-prazos.fp5.fp5.fp5.fp5.fp5 .fp3-barra{position:relative;height:4px;border-radius:2px;background:var(--p-cinza-2);overflow:visible}
-html .faixa-prazos.fp5.fp5.fp5.fp5.fp5 .fp3-barra i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--p-vermelho-19)}
-html .faixa-prazos.fp5.fp5.fp5.fp5.fp5 .fp3-barra em{display:none}
 html .faixa-prazos.fp5.fp5.fp5.fp5.fp5 .fp3-bl{display:flex;justify-content:space-between;gap:8px;margin:4px 14px 12px;font:400 12px/1.3 var(--f-ui);color:var(--p-cinza-30);font-variant-numeric:tabular-nums}
 html .faixa-prazos.fp5.fp5.fp5.fp5.fp5 .fp5-linhas + .fp3-bl{margin-top:12px}
 html .faixa-prazos.fp5.fp5.fp5.fp5.fp5 .fp5-linhas:has(+ :is(.fp3-barra,.fp3-bl)) > .pz:last-child{border-bottom:0}
@@ -7604,7 +7589,6 @@ html[data-tema="v10"] .chip.exig-chip{background:var(--prox-f);color:var(--prox)
 .app.celular .pzc-lin .pzc-abrir{position:static;width:auto;height:auto;min-height:44px;opacity:1;border-radius:8px}
 /* E1.3 · a exceção em faixa vermelha clara com o chip Prazo fatal; "Em ordem" recolhido */
 .faixa-fatal,.pzc-hero.faixa-fatal{background:var(--p-vermelho-2);border-color:var(--p-vermelho-6);border-left-color:var(--venc)}
-.pzc-trilho i{background:var(--cinza-claro)}
 .faixa-fatal .pzc-sobre{display:inline-block;width:max-content;padding:0 8px;border-radius:12px;background:var(--venc);color:var(--p-branco)}
 .em-ordem{margin-top:16px}
 .em-ordem>summary{cursor:pointer;list-style:none;font-size:12px;font-weight:500;color:var(--feito);padding:4px 0}
@@ -8308,13 +8292,24 @@ html[data-tema] .modal-cx .form-linha>button:is(.adr-bt:not(.adr-primario),.btn-
 #dica.baixo::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--texto)}
 @media (prefers-reduced-motion:reduce){#dica{transition:none;transform:none}}
 /* F1351 · Medidor de prazo (Meter da BoardUI) na linha do cartão Prazos e tarefas: enche com o tempo consumido, muda de tom perto da data */
-.tq-med{display:block;max-width:220px;margin-top:8px;font-style:normal}
-.tq-med-r{position:relative;display:block;height:2px;border-radius:2px;background:var(--borda);--tom:var(--feito)}
-.tq-med-p .tq-med-r{--tom:var(--prox)}
-.tq-med-v .tq-med-r{--tom:var(--venc)}
-.tq-med-r::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--m);border-radius:2px;background:var(--tom)}
-.tq-med-r::after{content:"";position:absolute;top:-4px;left:var(--m);width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:var(--p-branco);border:2px solid var(--tom);transform:translateX(-50%)}
-.tq-med-d{display:flex;justify-content:space-between;margin-top:4px;font-size:12px;line-height:1.2;color:var(--cinza-claro)}
+.tq-med{display:block;max-width:220px;font-style:normal}
+/* F1600 · a régua do prazo, com os elementos da linha do tempo do caso (.ltc): linha, pontos, alfinete em hoje e tracejado no que falta */
+.rgt{position:relative;display:block;height:24px;margin:4px 6px 0;font-style:normal;--tom:var(--feito)}
+.rgt-perto{--tom:var(--prox)}
+.rgt-venc{--tom:var(--venc)}
+.rgt > *{position:absolute;box-sizing:border-box}
+.rgt-l{left:0;right:0;top:16px;height:4px;border-radius:2px;background:linear-gradient(var(--tom),var(--tom)) 0 0/var(--m) 100% no-repeat,repeating-linear-gradient(90deg,var(--p-cinza-4) 0 4px,transparent 4px 6px)}
+.rgt-e{left:0;top:13px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--p-branco);border:2px solid var(--tom)}
+.rgt-f{left:var(--f)}
+.rgt:not(.rgt-venc) .rgt-f{border-color:var(--p-cinza-28)}
+.rgt-p{left:var(--m);top:0;width:0;height:18px}
+.rgt .ltc-pin{width:14px;height:18px;margin-left:-7px}
+.rgt-h{left:var(--m);top:0;margin-left:10px;font-size:12px;line-height:14px;font-weight:500;color:var(--p-vermelho-23)}
+.rgt-esq{margin-left:-10px;transform:translateX(-100%)}
+.rgt-cd{height:38px}
+.rgt-d{left:-6px;top:24px;font-size:12px;line-height:14px;color:var(--cinza-claro);font-variant-numeric:tabular-nums}
+.rgt-df{left:auto;right:-6px}
+.rgt-dv{left:clamp(54px,var(--f),100% - 12px);transform:translateX(-50%)}
 /* F1353 · Menu do botão direito (Context Menu da BoardUI): itens de 32 px, Mover para… em submenu ao lado */
 html[data-tema] #menu-mover{max-height:none;overflow:visible;min-width:220px;padding:4px;border-radius:10px}
 html[data-tema] #menu-mover .mm-it{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;font-size:13px;border-radius:6px;outline:0}
@@ -49436,18 +49431,24 @@ const natFiltroPz = x => ehRetornoPz(x) ? "retorno" : x._nat;
 const corPz = x => ehRetornoPz(x) ? "ret" : x._nat==="fatal" ? "fatal" : x._nat==="compromisso" ? "comp" : "lemb";
 const pillPz = x => ehRetornoPz(x) || x.rotulo==="Documento pedido" ? `<span class="pz-pill pz-pill-retorno"><i aria-hidden="true"></i>${esc(x.rotulo==="Documento pedido" ? "Documento" : x.rotulo)}</span>${pillTodo(x)}` : pillNat(x._nat) + pillTodo(x);   // E1.2 · o documento pedido é âmbar
 const MES_LONGO = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+// F1600 · A RÉGUA DO PRAZO, uma em todo o CRM (Paulo, 30.12.2026: "manter uma uniformidade"), com o desenho da linha do tempo do caso: linha cheia
+// até hoje e tracejada depois, um ponto no início, outro no vencimento e o alfinete em hoje. Vencido, a linha passa do vencimento e vai até hoje
+function reguaTempo(ini, fim, fatal, datas){   // datas = [início, vencimento] escritas sob os pontos
+  const hj = hoje(), venc = fim<hj, tot = diasEntreIso(ini, venc ? hj : fim), lim = v => Math.max(0, Math.min(100, Math.round(v)));
+  const m = tot>0 ? lim(100*diasEntreIso(ini, hj)/tot) : 100, f = venc ? Math.max(10, Math.min(90, tot>0 ? lim(100*diasEntreIso(ini, fim)/tot) : 10)) : 100;
+  return `<span class="rgt rgt-${anCor(fim, fatal)}${datas ? " rgt-cd" : ""}" style="--m:${m}%;--f:${f}%"><span class="rgt-l"></span><span class="rgt-e"></span><span class="rgt-e rgt-f"></span><span class="rgt-p">${LTC_PIN}</span><span class="rgt-h${m>60 ? " rgt-esq" : ""}">hoje</span>${datas ? datas.map((d,i)=>d ? `<span class="rgt-d${i ? venc ? " rgt-dv" : " rgt-df" : ""}">${fmtBarra(d).slice(0,5)}</span>` : "").join("") : ""}</span>`;
+}
 function barraPz(ini, x, cls, fimLab){
   const hj = hoje();
   if(!ini || !(x.data>ini.data)) return "";
   const pct = Math.max(0, Math.min(100, Math.round(100*diasEntreIso(ini.data, hj)/diasEntreIso(ini.data, x.data))));
-  return `<div class="${cls}-barra" role="progressbar" aria-label="tempo do prazo já passado" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i>${ini.data<=hj && hj<=x.data ? `<em style="left:${pct}%"><span>hoje</span></em>` : ""}</div>
+  return `<div class="${cls}-barra" role="progressbar" aria-label="tempo do prazo já passado" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">${reguaTempo(ini.data, x.data, x._nat==="fatal")}</div>
     <div class="${cls}-bl"><span>${esc(ini.lab || `${ini.rot} · ${diaCurtoPz(ini.data)}`)}</span><span>${esc(fimLab || `Vence · ${diaCurtoPz(x.data)}`)}</span></div>`;
 }
 // a faixa do próximo prazo fatal (Base44, proposta B): o número grande à esquerda, o que é no meio, a barra fina e o Abrir
 function pzHero(x){
   const f = x._f, k = x.casoId && D.casoPorId.get(x.casoId), qid = quemDaLinha(x, _pzCliId), i = _pzCli.indexOf(x);
   const venc = x.data<hoje(), ini = inicioDaLinha(x);
-  const pct = ini && x.data>ini.data ? Math.max(0, Math.min(100, Math.round(100*diasEntreIso(ini.data, hoje())/diasEntreIso(ini.data, x.data)))) : null;
   const meta = [k ? casoCurtoPz(k) : "Do cliente", ini && ini.rot!=="Anotado" ? `${ini.rot==="Intimação" ? "Intimação" : ini.rot==="Contado de" ? "Contado de" : "Ciência em"} ${fmtBarra(ini.data)}`.replace(/^(Intimação|Contado de) /, "$1 em ").replace("Contado de em", "Contado de") : "",
     `${venc ? "Venceu" : "Vence"} em ${fmtBarra(x.data)}, ${DIA_EXT[new Date(x.data+"T12:00:00").getDay()]}`];
   return `<section class="pzc-hero faixa-fatal pzc-u-${f.urg}" aria-label="${venc ? "Prazo fatal vencido" : "Próximo prazo fatal"}">
@@ -49455,7 +49456,7 @@ function pzHero(x){
     <div class="pzc-hero-txt"><span class="pzc-sobre">${venc ? "Prazo fatal vencido" : "Próximo prazo fatal"}</span>
       <h2>${esc(x._titulo)}</h2>
       <p>${meta.filter(Boolean).map(s=>`<span>${esc(s)}</span>`).join("")}${qid ? avPz(qid) : ""}</p>
-      ${pct!==null ? `<div class="pzc-trilho" title="${esc(`${diasEntreIso(ini.data, hoje())} de ${diasEntreIso(ini.data, x.data)} dias corridos`)}"><i style="width:${pct}%"></i></div>` : ""}</div>
+      ${ini && x.data>ini.data ? `<div class="pzc-trilho" title="${esc(`${diasEntreIso(ini.data, hoje())} de ${diasEntreIso(ini.data, x.data)} dias corridos`)}">${reguaTempo(ini.data, x.data, true)}</div>` : ""}</div>
     <button type="button" class="pzc-pri" onclick="abrirPainelPrazo(${i},'cli')" title="Abrir o prazo">Abrir</button>
   </section>`;
 }
@@ -54367,7 +54368,7 @@ function faixaPrazoNota(a, e){
     // a barra da intimação ao vencimento), a tarefa de quem faz e os botões Cumprido, Perdido e Abrir
     const tf = tarefasCartao(a), ct = RX_PZ_CONTAGEM.exec(String(a.texto||"").replace(RX_PZ_CARIMBO, "")), pa = pzDoAssistente(a.texto);
     const ini = ct ? isoDoCarimbo(ct[5]) : pa && pa.ini || dataSP(a.criado_em);
-    const barra = barraPz({data: ini, rot: ct || (pa && pa.ini) ? "Intimação" : "Anotação"}, {data: e.data}, "tl-pz");
+    const barra = barraPz({data: ini, rot: ct || (pa && pa.ini) ? "Intimação" : "Anotação"}, {data: e.data, _nat: "fatal"}, "tl-pz");
     return `<div class="tl-pz tl-pz-vivo tl-pz-grade tl-pz-a"><div class="tl-pz-col">${pill}<div class="tl-pz-o"><b class="tl-pz-t">${tit}</b><small class="tl-pz-m">${meta}</small>${barra}</div></div>
       ${tf?`<div class="tl-pz-col"><span class="tl-pz-k">Tarefa</span><div class="tl-pz-tf">${tf}</div></div>`:""}
       <div class="tl-pz-bts"><button type="button" class="tl-pz-cumpri" onclick="cumpriNaNota('${a.id}')" title="Registrar como o prazo foi cumprido">Cumprido</button>
@@ -71089,12 +71090,9 @@ function tqLinha(casoId, r, feita, pw){
   // o prazo fatal concluído não reabre pelo ✓: a baixa do prazo do caso só volta pelo Desfazer do aviso (concluirDeVez)
   const circ = feita ? (podeGravarCaso() && !todo && (!so || r.quem.includes(eu.id)) && !fat ? `<button type="button" class="tq-ok feito${r.quem.includes(eu.id) ? " tf-minha" : ""}" onclick="event.stopPropagation();tqConcluir('${casoId}','${r.id}',false)" title="Desfazer a conclusão" aria-label="Desfazer a conclusão">✓</button>` : `<span class="tq-ok feito" aria-hidden="true">✓</span>`)
     : "";   // F1355 · sem o círculo de concluir na linha aberta (Paulo, 17.12.2026): conclui-se pelo painel da tarefa
-  // F1351 · medidor (Meter da BoardUI): parte do tempo já consumida entre o pedido e a data; sem início conhecido, janela de 30 dias
+  // F1351 · o tempo do pedido até a data, na régua do prazo (reguaTempo, F1600); sem início conhecido, janela de 30 dias
   const ini = !feita && iso && (r.criado_em || (r.andamentos||{}).criado_em) ? dataSP(r.criado_em || r.andamentos.criado_em) : null;
-  const tot = ini ? Math.max(1, Math.round((new Date(iso+"T12:00:00") - new Date(ini+"T12:00:00")) / 864e5)) : 30;
-  // F1599 · régua com marcador (Paulo, 30.12.2026, variante C do protótipo): linha do pedido à data, marcador no dia de hoje; vencida fica no fim
-  const fr = n===null ? 0 : Math.round(Math.min(1, Math.max(0, 1 - n/tot)) * 100);
-  const med = feita || n===null ? "" : `<i class="tq-med ${{venc:"tq-med-v", perto:"tq-med-p"}[anCor(iso, fat)] || "tq-med-ok"}" style="--m:${fr}%" title="${ini ? `pedido em ${fmtBarra(ini).slice(0,5)} · ` : ""}prazo ${fmtBarra(iso).slice(0,5)} · ${n<0 ? `vencida há ${-n} dia${n<-1?"s":""}` : n===0 ? "vence hoje" : `faltam ${n} de ${tot} dias`}" aria-hidden="true"><span class="tq-med-r"></span><span class="tq-med-d"><span>${ini ? fmtBarra(ini).slice(0,5) : ""}</span><span>${fmtBarra(iso).slice(0,5)}</span></span></i>`;
+  const med = feita || n===null ? "" : `<i class="tq-med" title="${ini ? `pedido em ${fmtBarra(ini).slice(0,5)} · ` : ""}prazo ${fmtBarra(iso).slice(0,5)} · ${n<0 ? `vencida há ${-n} dia${n<-1?"s":""}` : n===0 ? "vence hoje" : `falta${n>1?"m":""} ${n} dia${n>1?"s":""}`}" aria-hidden="true">${reguaTempo(ini || somaDias(iso, -30), iso, fat, [ini, iso])}</i>`;
   const abre = feita ? "" : pw ? pw.abre : r.soTodo ? `window.open('${escJs(linkTodo(k))}','_blank','noopener')` : `tqAbrir('${casoId}','${r.id}',this)`;
   return `<div class="tq-it tq-l3${feita?" tq-feita":""}${fat?" pzc-c-fatal":""}${venc?" tq-vencida":""}${!feita && n===0?" tq-hoje":""}${!feita && n!==null && n>0 && n<=3?" tq-urg":""}" data-tq="${r.id}"${abre ? ` onclick="${abre}" title="${pw ? "Ver do que se trata e a atribuição" : r.soTodo ? "Abrir a tarefa no Microsoft To Do" : "Abrir a tarefa"}"` : ""}>
     ${circ}
