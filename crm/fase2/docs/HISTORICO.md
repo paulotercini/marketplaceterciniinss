@@ -3043,3 +3043,9 @@ na troca de dia e uma vez por dia nos 90 dias seguintes (até 150 vagas por cham
 
 Atendimento criado no Google sem cor, em dia em que o Paulo não atende, ia para a coluna do Paulo e não aparecia na agenda de quem atende.
 `disponibilidade_` devolve `semCor` (data e hora, sem nome) e soma ao alerta da agenda o pedido de escolher o advogado pelo Remarcar. Teste em `f1568.js`.
+
+## F1569 · O aviso à equipe pelo WhatsApp sai também no recesso (29.12.2026) · v17.60
+
+Paulo: "Liberar no recesso". O aviso de tarefa e de resposta (F1556) ficava retido enquanto o escritório estava fechado (24/12 a 03/01) e
+apenas o prazo fatal de hoje ou de amanhã saía. `equipe_no_expediente` substitui `push_no_expediente` em `equipe_avisos_vez`: dia útil,
+das 8h às 19h, sem sábado, domingo e feriado. As demais rotinas seguem fechadas no recesso. Teste em `zap_f1556_aviso_equipe.sql` (b4a a b4c).

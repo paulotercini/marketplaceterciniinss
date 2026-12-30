@@ -514,7 +514,7 @@ async function renderConfig(){
         estiver marcado nunca recebe conversa, e quem já cuida do cliente tem
         preferência sobre o setor.</p>
      <p class="meio-sub">No celular de cada pessoa, o WhatsApp do escritório avisa a tarefa atribuída a ela e a resposta à tarefa que
-        solicitou, em dia útil, das 8h às 19h. Sem celular, ninguém é avisado. O número é visto apenas aqui e pela própria pessoa.</p>
+        solicitou, em dia útil, das 8h às 19h, também no recesso. Sem celular, ninguém é avisado. O número é visto apenas aqui e pela própria pessoa.</p>
      <div class="cfg-cx">${equipeAtiva().map(c=>
        `<div class="cfg-linha">
           <span class="eq-ini ${c.atende_zap?"on":""}" style="--cor-eq:${c.cor}">${esc(c.inicial)}</span>
