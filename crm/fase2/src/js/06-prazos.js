@@ -893,7 +893,8 @@ function linhaDia(it){
   const resumo = it.resumo || (it.andId ? resumoAgenda(textoDoAndamento(it.andId), tc && D.colPorId.get(tc.colaborador_id)) : "") || (k?tituloCaso(k):"");
   const oque = cli ? it.motivo || resumo || it.selo || "" : "";
   const fe = k && k.fase==="outro" ? faseEfetiva(k) : k && k.fase, lst = k && k.fase==="outro" ? semEmoji(listaDe(k)).trim() : "";
-  const esp = k ? [fe!=="outro" ? NOME_FASE[fe] : lst && lst!=="—" ? lst : NOME_FASE[fe], k.especie, visao==="importante" && typeof tarefaImportante==="function" && tarefaImportante(k) ? "⭐ tarefa" : ""].filter(Boolean).join(" · ") : "";   // F1089 · a lista e depois a espécie; F1108 · no Importante, a estrela da tarefa aparece ao lado da do caso
+  // F1590 · o caso não previdenciário diz a lista e a matéria (antes, o processo fazia a linha dizer "Judicial")
+  const esp = k && !ehPrev(k) ? [lst && lst!=="—" ? lst : NOME_FASE[k.fase], AREAS[areaDe(k)]].filter(Boolean).join(" · ") : k ? [fe!=="outro" ? NOME_FASE[fe] : lst && lst!=="—" ? lst : NOME_FASE[fe], k.especie, visao==="importante" && typeof tarefaImportante==="function" && tarefaImportante(k) ? "⭐ tarefa" : ""].filter(Boolean).join(" · ") : "";   // F1089 · a lista e depois a espécie; F1108 · no Importante, a estrela da tarefa aparece ao lado da do caso
   const doc = t && /^📄/.test(t.titulo||"") && cli;   // o documento pedido: âmbar, e a ação é cobrar
   const pc = k && ehPreCaso(k);   // F1088 · o pré-caso e a checagem manual seguem ditos na linha única
   // F1542 · a tarefa solta do caso (tarefas) diz o que é: antes a linha mostrava apenas "INSS · B31" e o selo Lembrete
@@ -1411,7 +1412,7 @@ function blocoOntem(){
       <span class="ag-data">${d.prazo?`${d.prazo.slice(8,10)}/${d.prazo.slice(5,7)}`:""}</span>
       <div class="ag-txt"><b>${esc(c?c.nome:tituloCaso(k))}</b><span class="ag-res">, volta à fila${d.prazo?` em ${fmt(d.prazo)}`:""}${
         d.para && d.para!==eu.id ? ` com ${esc(((D.colPorId.get(d.para)||{}).nome||"").split(" ")[0])}` : ""}</span></div>
-      <span class="ag-selos"><span class="ag-tipo">${esc(k.especie||NOME_FASE[k.fase]||"")}</span></span><span class="acoes">${estrelaDaLinha(k, null, c)}</span></div>`; };
+      <span class="ag-selos"><span class="ag-tipo">${esc((!ehPrev(k) && AREAS[areaDe(k)]) || k.especie||NOME_FASE[k.fase]||"")}</span></span><span class="acoes">${estrelaDaLinha(k, null, c)}</span></div>`; };
   return `<details class="pl-grupo pl-dobra md-ontem" data-tom="ontem"><summary><h3 class="secao">${rot} <span class="pl-n">${partes}</span></h3></summary>`
     + (r.desp.length ? r.desp.map(linha).join("") : `<p class="meio-sub">Nenhum cliente ${nasTelas("adiado", "concluído por hoje")} nesse dia.</p>`) + `</details>`;
 }

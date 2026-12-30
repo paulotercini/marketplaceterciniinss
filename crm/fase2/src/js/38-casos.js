@@ -138,11 +138,12 @@ function quadroDesfecho(c){
     <div class="desf-saidas">
     <div class="desf-saida ds-caso"><h4>Criar caso</h4>
       <div class="cc-form">
-      <label>Início <select id="cc-inicio" onchange="document.getElementById('cc-num-rot').textContent=ROT_NUM_INICIO[this.value]||ROT_NUM_INICIO.inss">
-        ${[["","escolha…"],["inss","INSS"],["conselho","Conselho de Recursos"],["judicial","Judicial"]].map(([v,r])=>`<option value="${v}"${(pc.inicio||(pc.via==="jud"?"judicial":""))===v?" selected":""}>${r}</option>`).join("")}</select></label>
+      <label>Início <select id="cc-inicio" onchange="ccInicio(this)">
+        ${[["","escolha…"],["inss","INSS"],["conselho","Conselho de Recursos"],["judicial","Judicial"],["outra","Outra matéria (Dr. Marcos)"]].map(([v,r])=>`<option value="${v}"${(pc.inicio||(pc.via==="jud"?"judicial":""))===v?" selected":""}>${r}</option>`).join("")}</select></label>
+      <label id="cc-area-l"${pc.inicio==="outra"?"":" hidden"}>Matéria <select id="cc-area">${Object.entries(AREAS).filter(([a])=>a!=="previdenciaria").map(([a,r])=>`<option value="${a}"${pc.area===a?" selected":""}>${r}</option>`).join("")}</select></label>
       <label><span id="cc-num-rot">${ROT_NUM_INICIO[pc.inicio||(pc.via==="jud"?"judicial":"")] || ROT_NUM_INICIO.inss}</span>
         <input id="cc-num" value="${esc(pc.numero||"")}" placeholder="ex.: 123456789 ou 5001234-56.2026.4.03.6136" autocomplete="off"></label>
-      <button type="button" class="adr-bt${b.sug==="caso"?" adr-primario":""}" data-falta="Registre a espécie na análise" ${(!!pc.especie || !!(a && (a.detalhes||{}).servico) || b.linhas.some(l=>l.acao==="caso"))?"":"disabled"} onclick="criarCasoDoAtend('${c.id}')"
+      <button type="button" id="cc-criar" class="adr-bt${b.sug==="caso"?" adr-primario":""}" data-falta="Registre a espécie na análise" data-prev-ok="${(!!pc.especie || !!(a && (a.detalhes||{}).servico) || b.linhas.some(l=>l.acao==="caso"))?1:""}" ${(pc.inicio==="outra" || !!pc.especie || !!(a && (a.detalhes||{}).servico) || b.linhas.some(l=>l.acao==="caso"))?"":"disabled"} onclick="criarCasoDoAtend('${c.id}')"
         title="o pré-caso vira o caso, na lista do início escolhido; a procuração e o contrato saem em Documentos">Criar caso</button>
     </div>
     </div>
@@ -204,6 +205,7 @@ async function desfechoCaso(cliId, forcar, ciente, espOk){
       <div class="adr-modal-bts"><button type="button" class="adr-bt adr-primario" onclick="fecharCaixa();irSubCad('documentos');setTimeout(()=>{const q=document.getElementById('dq-assinar');if(q)q.scrollIntoView({block:'start'})},60)">Gerar os documentos</button>
       <button type="button" class="adr-bt" onclick="fecharCaixa();desfechoCaso('${cliId}',true,true)" title="Criar o caso assim mesmo">Criar<span class="sr-only"> o caso assim mesmo</span></button></div></div>`);
   }
+  if(pc.inicio==="outra" && AREAS[pc.area] && pc.area!=="previdenciaria") return gerarCasoDoPre(cliId, pc.id);   // F1590 · sem espécie, via nem análise do INSS
   const a = analisesDaVez(D.cliPorId.get(cliId)||{id:cliId})[0], sv = a && (a.detalhes||{}).servico;
   if(!pc.especie && sv) await mudarPreCasoCampos(cliId, pc.id, p=>{ p.especie = sv.nome; p.cod = sv.cod; p.sub = sv.sub && sv.sub!==sv.cod ? sv.sub : null; });
   // F235 · sem análise registrada, a espécie é a do benefício cuja linha do desfecho pede o caso
@@ -234,7 +236,7 @@ async function desfechoCaso(cliId, forcar, ciente, espOk){
 // F277 · o botão Criar caso: o início e o número descem ao pré-caso (o início decide a lista e a via) e o caso nasce
 const INICIO_FASE = {inss:"inss", conselho:"conselho", judicial:"judicial"};
 // teste 11.88, TRI-05: o Conselho pede o NUP do recurso; o número é opcional (TRI-04)
-const ROT_NUM_INICIO = {inss:"Número do protocolo (opcional)", conselho:"NUP do recurso (opcional)", judicial:"Número do processo (vazio: ação a ajuizar)"};
+const ROT_NUM_INICIO = {inss:"Número do protocolo (opcional)", conselho:"NUP do recurso (opcional)", judicial:"Número do processo (vazio: ação a ajuizar)", outra:"Número do processo (opcional)"};
 // F1530 · na janela Criar o caso, o número diz o início pelo formato (20 dígitos processo, 17 NUP, até 10 protocolo), e o rótulo
 // da data acompanha: requerimento (DER), recurso (Recurso Ordinário protocolado em) ou ajuizamento (Distribuído em)
 const ROT_DATA_INICIO = {inss:"Data do requerimento", conselho:"Data do recurso", judicial:"Data do ajuizamento"};
@@ -248,9 +250,23 @@ function pcmNumero(inp){
   const ini = inicioDoNumero(inp.value), sel = document.querySelector('[data-pcm="inicio"]');
   if(ini && sel && sel.value!==ini){ sel.value = ini; pcmInicio(sel); }
 }
+// F1590 · "Outra matéria (Dr. Marcos)": o caso não previdenciário nasce do atendimento sem espécie, na lista do Dr. Marcos
+function ccInicio(sel){
+  const v = sel.value, rot = document.getElementById("cc-num-rot"), al = document.getElementById("cc-area-l"), bt = document.getElementById("cc-criar");
+  if(rot) rot.textContent = ROT_NUM_INICIO[v]||ROT_NUM_INICIO.inss;
+  if(al) al.hidden = v!=="outra";
+  if(bt) bt.disabled = v!=="outra" && !bt.dataset.prevOk;
+}
 async function criarCasoDoAtend(cliId){
   const c = D.cliPorId.get(cliId), pc = c && preCasoAberto(c); if(!pc) return;
   const ini = (document.getElementById("cc-inicio")||{}).value||"", num = ((document.getElementById("cc-num")||{}).value||"").trim();
+  if(ini==="outra"){
+    const area = (document.getElementById("cc-area")||{}).value;
+    if(!AREAS[area] || area==="previdenciaria") return aviso("Escolha a matéria do caso");
+    if(!await mudarPreCasoCampos(cliId, pc.id, p=>{ p.inicio = "outra"; p.area = area; p.numero = num; p.via = null; })) return;
+    _pcNovo.delete(pc.id);
+    return desfechoCaso(cliId);
+  }
   if(!INICIO_FASE[ini]) return aviso("Escolha o início do caso: INSS, Conselho de Recursos ou Judicial");
   if(!await mudarPreCasoCampos(cliId, pc.id, p=>{ p.inicio = ini; p.numero = num; p.via = ini==="judicial" ? "jud" : "adm"; })) return;
   _pcNovo.delete(pc.id);

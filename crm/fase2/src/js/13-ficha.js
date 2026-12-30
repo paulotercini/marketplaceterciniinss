@@ -788,6 +788,7 @@ function pintarFicha(){
       <datalist id="lista-beneficios-nk">${D.docs.map(d=>`<option value="${esc(d.beneficio)}">`).join("")}</datalist>
       <select id="nk-fase">${["escritorio","inss","conselho","judicial","aposentadoria_futura","outro"]
         .map(f=>`<option value="${f}">${NOME_FASE[f]}</option>`).join("")}</select>
+      <select id="nk-area" aria-label="Matéria do caso" title="fora da previdenciária, o caso nasce na lista do Dr. Marcos">${Object.entries(AREAS).map(([a,r])=>`<option value="${a}">${r}</option>`).join("")}</select>
       <input type="date" id="nk-prazo" title="Concluir em (opcional)" aria-label="Concluir em (opcional)">
       <button onclick="novoCaso('${c.id}')" title="Criar caso">Criar<span class="sr-only"> caso</span></button>
     </div>

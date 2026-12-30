@@ -11195,6 +11195,7 @@ const movidoNoCrm = k => emTransicaoTodo() && !!k.mover_para && k.mover_para!==k
 const AREAS = {previdenciaria:"Previdenciária", civil:"Cível", trabalhista:"Trabalhista", familia:"Família", criminal:"Criminal", tributaria:"Tributária"};
 const areaDe = k => (k && AREAS[k.area] && k.area) || "previdenciaria";
 const ehPrev = k => areaDe(k)==="previdenciaria";
+const LISTA_MARCOS = "☕ Marcos";   // F1590 · a lista onde nasce o caso não previdenciário (dono: Dr. Marcos)
 const listaMarcos = k => !!k && semAcento(String(listaDe(k))).toLowerCase().replace(/[^a-z]/g, "")==="marcos";
 // o caso da lista Marcos sem espécie ainda não disse a matéria: o cartão pede a escolha, e o banco não chuta
 const areaAEscolher = k => ehPrev(k) && listaMarcos(k) && !k.especie && !k.beneficio;
@@ -14722,6 +14723,8 @@ function cartaoCliente(cli, casosMostrar){
       fila ? `<span class="ag-tipo" title="posição na ordem de julgamento do TRF3, na data da consulta">Fila ${fila.ordem}º${fila.consultado_em?` em ${esc(fmtBarra(fila.consultado_em).slice(0,5))}`:""}</span>` : "",
       exig, dcb,
       ks.length===1 && ehPreCaso(ks[0]) ? `<span class="ag-tipo pre-caso" title="pré-caso: ainda não virou caso">Pré-caso · ${esc(passoDoPreCaso(ks[0]))}</span>` : "",   // F867 · o pré-caso segue identificado
+      ks.length===1 && !ehPrev(ks[0]) ? `<span class="ag-tipo" title="matéria do caso (não previdenciária)">${esc(AREAS[areaDe(ks[0])])}</span>`   // F1590 · o selo da matéria
+        : ks.length===1 && areaAEscolher(ks[0]) ? `<span class="ag-tipo ag-velha" title="caso da lista do Dr. Marcos sem espécie: abra o caso e escolha a matéria">Matéria?</span>` : "",
       ks.some(k=>k.acompanhamento==="manual") ? `<span class="ag-tipo lc-manual" title="checagem manual: a equipe abre o portal e confere (lista 🔎 Checagem manual)">Manual</span>` : "",   // F873 · volta à linha enxuta (Paulo, 29.11.2026)
     ].join("");
     const quem = [...quemProx, ...resp.filter(c=>!quemProx.includes(c))].slice(0,2);
@@ -19464,7 +19467,8 @@ function linhaDia(it){
   const resumo = it.resumo || (it.andId ? resumoAgenda(textoDoAndamento(it.andId), tc && D.colPorId.get(tc.colaborador_id)) : "") || (k?tituloCaso(k):"");
   const oque = cli ? it.motivo || resumo || it.selo || "" : "";
   const fe = k && k.fase==="outro" ? faseEfetiva(k) : k && k.fase, lst = k && k.fase==="outro" ? semEmoji(listaDe(k)).trim() : "";
-  const esp = k ? [fe!=="outro" ? NOME_FASE[fe] : lst && lst!=="—" ? lst : NOME_FASE[fe], k.especie, visao==="importante" && typeof tarefaImportante==="function" && tarefaImportante(k) ? "⭐ tarefa" : ""].filter(Boolean).join(" · ") : "";   // F1089 · a lista e depois a espécie; F1108 · no Importante, a estrela da tarefa aparece ao lado da do caso
+  // F1590 · o caso não previdenciário diz a lista e a matéria (antes, o processo fazia a linha dizer "Judicial")
+  const esp = k && !ehPrev(k) ? [lst && lst!=="—" ? lst : NOME_FASE[k.fase], AREAS[areaDe(k)]].filter(Boolean).join(" · ") : k ? [fe!=="outro" ? NOME_FASE[fe] : lst && lst!=="—" ? lst : NOME_FASE[fe], k.especie, visao==="importante" && typeof tarefaImportante==="function" && tarefaImportante(k) ? "⭐ tarefa" : ""].filter(Boolean).join(" · ") : "";   // F1089 · a lista e depois a espécie; F1108 · no Importante, a estrela da tarefa aparece ao lado da do caso
   const doc = t && /^📄/.test(t.titulo||"") && cli;   // o documento pedido: âmbar, e a ação é cobrar
   const pc = k && ehPreCaso(k);   // F1088 · o pré-caso e a checagem manual seguem ditos na linha única
   // F1542 · a tarefa solta do caso (tarefas) diz o que é: antes a linha mostrava apenas "INSS · B31" e o selo Lembrete
@@ -19982,7 +19986,7 @@ function blocoOntem(){
       <span class="ag-data">${d.prazo?`${d.prazo.slice(8,10)}/${d.prazo.slice(5,7)}`:""}</span>
       <div class="ag-txt"><b>${esc(c?c.nome:tituloCaso(k))}</b><span class="ag-res">, volta à fila${d.prazo?` em ${fmt(d.prazo)}`:""}${
         d.para && d.para!==eu.id ? ` com ${esc(((D.colPorId.get(d.para)||{}).nome||"").split(" ")[0])}` : ""}</span></div>
-      <span class="ag-selos"><span class="ag-tipo">${esc(k.especie||NOME_FASE[k.fase]||"")}</span></span><span class="acoes">${estrelaDaLinha(k, null, c)}</span></div>`; };
+      <span class="ag-selos"><span class="ag-tipo">${esc((!ehPrev(k) && AREAS[areaDe(k)]) || k.especie||NOME_FASE[k.fase]||"")}</span></span><span class="acoes">${estrelaDaLinha(k, null, c)}</span></div>`; };
   return `<details class="pl-grupo pl-dobra md-ontem" data-tom="ontem"><summary><h3 class="secao">${rot} <span class="pl-n">${partes}</span></h3></summary>`
     + (r.desp.length ? r.desp.map(linha).join("") : `<p class="meio-sub">Nenhum cliente ${nasTelas("adiado", "concluído por hoje")} nesse dia.</p>`) + `</details>`;
 }
@@ -29696,6 +29700,7 @@ function pintarFicha(){
       <datalist id="lista-beneficios-nk">${D.docs.map(d=>`<option value="${esc(d.beneficio)}">`).join("")}</datalist>
       <select id="nk-fase">${["escritorio","inss","conselho","judicial","aposentadoria_futura","outro"]
         .map(f=>`<option value="${f}">${NOME_FASE[f]}</option>`).join("")}</select>
+      <select id="nk-area" aria-label="Matéria do caso" title="fora da previdenciária, o caso nasce na lista do Dr. Marcos">${Object.entries(AREAS).map(([a,r])=>`<option value="${a}">${r}</option>`).join("")}</select>
       <input type="date" id="nk-prazo" title="Concluir em (opcional)" aria-label="Concluir em (opcional)">
       <button onclick="novoCaso('${c.id}')" title="Criar caso">Criar<span class="sr-only"> caso</span></button>
     </div>
@@ -51154,6 +51159,12 @@ async function gravarArea(casoId, area){
   try{ await patchCaso(casoId, {area}); histCaso(k, {area}); }catch(e){ return aviso("Não gravou — tente de novo"); }
   k.area = area; fecharCaixa(); repintarSusp();
   avisoDesfazer(`Matéria: ${AREAS[area]}`, async ()=>{ k.area = antes; await patchCaso(casoId, {area:antes}).catch(()=>{}); aviso("Desfeito"); repintarSusp(); });
+  // F1590 · o caso não previdenciário costuma ser do Dr. Marcos: oferece levá-lo à lista dele, sem obrigar
+  if(area!=="previdenciaria" && !listaMarcos(k) && D.colaboradores.some(c=>/^marcos\b/i.test(c.nome||"") && c.ativo!==false))
+    caixa(`<div class="adr-modal" role="dialog" aria-labelledby="area-marcos"><h3 id="area-marcos">Levar o caso à lista do Dr. Marcos?</h3>
+      <p class="meio-sub" style="margin:0">O caso de matéria ${esc(AREAS[area].toLowerCase())} costuma ser dele. Na lista ${esc(LISTA_MARCOS)}, ele é o responsável.</p>
+      <div class="adr-modal-bts"><button type="button" class="adr-bt" onclick="fecharCaixa()">Manter<span class="sr-only"> na lista atual</span></button>
+      <button type="button" class="adr-bt adr-primario" onclick="fecharCaixa();moverCaso('${casoId}', LISTA_MARCOS)">Levar<span class="sr-only"> à lista do Dr. Marcos</span></button></div></div>`);
 }
 // F1099 · O CARTÃO DO CASO (pedido do Paulo, 05.12.2026): a espécie, os dados principais e a Gestão do caso em cima,
 // as etapas e o resumo, num cartão só que atravessa a tela.
@@ -59952,9 +59963,12 @@ async function novoCaso(cliId){
   const fase=document.getElementById("nk-fase").value;
   const prazo=document.getElementById("nk-prazo").value||null;
   const c=D.cliPorId.get(cliId);
+  // F1590 · fora da previdenciária o caso nasce na lista do Dr. Marcos, com a matéria
+  const area=AREAS[(document.getElementById("nk-area")||{}).value] ? document.getElementById("nk-area").value : "previdenciaria";
+  const lista = area!=="previdenciaria" ? LISTA_MARCOS : (LISTAS_MOVER.find(([,f])=>f===fase)||["🙋 Escritório"])[0];
   const [k]=await api(`/rest/v1/casos`,{method:"POST",headers:{Prefer:"return=representation"},
     body:JSON.stringify({cliente_id:cliId, titulo:c.nome,
-      beneficio:ben, fase, prazo, origem_lista:(LISTAS_MOVER.find(([,f])=>f===fase)||["🙋 Escritório"])[0]})});
+      beneficio:ben, fase:area!=="previdenciaria" ? "outro" : fase, prazo, origem_lista:lista, ...(area!=="previdenciaria"?{area}:{})})});
   D.casos.push(k); D.casoPorId.set(k.id,k);
   if(!D.casosDoCliente.has(cliId)) D.casosDoCliente.set(cliId,[]);
   D.casosDoCliente.get(cliId).push(k);
@@ -64826,11 +64840,12 @@ function quadroDesfecho(c){
     <div class="desf-saidas">
     <div class="desf-saida ds-caso"><h4>Criar caso</h4>
       <div class="cc-form">
-      <label>Início <select id="cc-inicio" onchange="document.getElementById('cc-num-rot').textContent=ROT_NUM_INICIO[this.value]||ROT_NUM_INICIO.inss">
-        ${[["","escolha…"],["inss","INSS"],["conselho","Conselho de Recursos"],["judicial","Judicial"]].map(([v,r])=>`<option value="${v}"${(pc.inicio||(pc.via==="jud"?"judicial":""))===v?" selected":""}>${r}</option>`).join("")}</select></label>
+      <label>Início <select id="cc-inicio" onchange="ccInicio(this)">
+        ${[["","escolha…"],["inss","INSS"],["conselho","Conselho de Recursos"],["judicial","Judicial"],["outra","Outra matéria (Dr. Marcos)"]].map(([v,r])=>`<option value="${v}"${(pc.inicio||(pc.via==="jud"?"judicial":""))===v?" selected":""}>${r}</option>`).join("")}</select></label>
+      <label id="cc-area-l"${pc.inicio==="outra"?"":" hidden"}>Matéria <select id="cc-area">${Object.entries(AREAS).filter(([a])=>a!=="previdenciaria").map(([a,r])=>`<option value="${a}"${pc.area===a?" selected":""}>${r}</option>`).join("")}</select></label>
       <label><span id="cc-num-rot">${ROT_NUM_INICIO[pc.inicio||(pc.via==="jud"?"judicial":"")] || ROT_NUM_INICIO.inss}</span>
         <input id="cc-num" value="${esc(pc.numero||"")}" placeholder="ex.: 123456789 ou 5001234-56.2026.4.03.6136" autocomplete="off"></label>
-      <button type="button" class="adr-bt${b.sug==="caso"?" adr-primario":""}" data-falta="Registre a espécie na análise" ${(!!pc.especie || !!(a && (a.detalhes||{}).servico) || b.linhas.some(l=>l.acao==="caso"))?"":"disabled"} onclick="criarCasoDoAtend('${c.id}')"
+      <button type="button" id="cc-criar" class="adr-bt${b.sug==="caso"?" adr-primario":""}" data-falta="Registre a espécie na análise" data-prev-ok="${(!!pc.especie || !!(a && (a.detalhes||{}).servico) || b.linhas.some(l=>l.acao==="caso"))?1:""}" ${(pc.inicio==="outra" || !!pc.especie || !!(a && (a.detalhes||{}).servico) || b.linhas.some(l=>l.acao==="caso"))?"":"disabled"} onclick="criarCasoDoAtend('${c.id}')"
         title="o pré-caso vira o caso, na lista do início escolhido; a procuração e o contrato saem em Documentos">Criar caso</button>
     </div>
     </div>
@@ -64892,6 +64907,7 @@ async function desfechoCaso(cliId, forcar, ciente, espOk){
       <div class="adr-modal-bts"><button type="button" class="adr-bt adr-primario" onclick="fecharCaixa();irSubCad('documentos');setTimeout(()=>{const q=document.getElementById('dq-assinar');if(q)q.scrollIntoView({block:'start'})},60)">Gerar os documentos</button>
       <button type="button" class="adr-bt" onclick="fecharCaixa();desfechoCaso('${cliId}',true,true)" title="Criar o caso assim mesmo">Criar<span class="sr-only"> o caso assim mesmo</span></button></div></div>`);
   }
+  if(pc.inicio==="outra" && AREAS[pc.area] && pc.area!=="previdenciaria") return gerarCasoDoPre(cliId, pc.id);   // F1590 · sem espécie, via nem análise do INSS
   const a = analisesDaVez(D.cliPorId.get(cliId)||{id:cliId})[0], sv = a && (a.detalhes||{}).servico;
   if(!pc.especie && sv) await mudarPreCasoCampos(cliId, pc.id, p=>{ p.especie = sv.nome; p.cod = sv.cod; p.sub = sv.sub && sv.sub!==sv.cod ? sv.sub : null; });
   // F235 · sem análise registrada, a espécie é a do benefício cuja linha do desfecho pede o caso
@@ -64922,7 +64938,7 @@ async function desfechoCaso(cliId, forcar, ciente, espOk){
 // F277 · o botão Criar caso: o início e o número descem ao pré-caso (o início decide a lista e a via) e o caso nasce
 const INICIO_FASE = {inss:"inss", conselho:"conselho", judicial:"judicial"};
 // teste 11.88, TRI-05: o Conselho pede o NUP do recurso; o número é opcional (TRI-04)
-const ROT_NUM_INICIO = {inss:"Número do protocolo (opcional)", conselho:"NUP do recurso (opcional)", judicial:"Número do processo (vazio: ação a ajuizar)"};
+const ROT_NUM_INICIO = {inss:"Número do protocolo (opcional)", conselho:"NUP do recurso (opcional)", judicial:"Número do processo (vazio: ação a ajuizar)", outra:"Número do processo (opcional)"};
 // F1530 · na janela Criar o caso, o número diz o início pelo formato (20 dígitos processo, 17 NUP, até 10 protocolo), e o rótulo
 // da data acompanha: requerimento (DER), recurso (Recurso Ordinário protocolado em) ou ajuizamento (Distribuído em)
 const ROT_DATA_INICIO = {inss:"Data do requerimento", conselho:"Data do recurso", judicial:"Data do ajuizamento"};
@@ -64936,9 +64952,23 @@ function pcmNumero(inp){
   const ini = inicioDoNumero(inp.value), sel = document.querySelector('[data-pcm="inicio"]');
   if(ini && sel && sel.value!==ini){ sel.value = ini; pcmInicio(sel); }
 }
+// F1590 · "Outra matéria (Dr. Marcos)": o caso não previdenciário nasce do atendimento sem espécie, na lista do Dr. Marcos
+function ccInicio(sel){
+  const v = sel.value, rot = document.getElementById("cc-num-rot"), al = document.getElementById("cc-area-l"), bt = document.getElementById("cc-criar");
+  if(rot) rot.textContent = ROT_NUM_INICIO[v]||ROT_NUM_INICIO.inss;
+  if(al) al.hidden = v!=="outra";
+  if(bt) bt.disabled = v!=="outra" && !bt.dataset.prevOk;
+}
 async function criarCasoDoAtend(cliId){
   const c = D.cliPorId.get(cliId), pc = c && preCasoAberto(c); if(!pc) return;
   const ini = (document.getElementById("cc-inicio")||{}).value||"", num = ((document.getElementById("cc-num")||{}).value||"").trim();
+  if(ini==="outra"){
+    const area = (document.getElementById("cc-area")||{}).value;
+    if(!AREAS[area] || area==="previdenciaria") return aviso("Escolha a matéria do caso");
+    if(!await mudarPreCasoCampos(cliId, pc.id, p=>{ p.inicio = "outra"; p.area = area; p.numero = num; p.via = null; })) return;
+    _pcNovo.delete(pc.id);
+    return desfechoCaso(cliId);
+  }
   if(!INICIO_FASE[ini]) return aviso("Escolha o início do caso: INSS, Conselho de Recursos ou Judicial");
   if(!await mudarPreCasoCampos(cliId, pc.id, p=>{ p.inicio = ini; p.numero = num; p.via = ini==="judicial" ? "jud" : "adm"; })) return;
   _pcNovo.delete(pc.id);
@@ -66484,16 +66514,18 @@ async function gerarCasoDoPre(cliId, pcId){
   const c = D.cliPorId.get(cliId); if(!c) return;
   const pcs = precasosDe(c);
   const pc = pcs.find(p=>p.id===pcId);
-  if(!pc || !pc.especie) return aviso("Defina a espécie deste pré-caso primeiro");
+  // F1590 · o caso de outra matéria (Dr. Marcos) nasce sem espécie, na lista dele, com a matéria e o processo
+  const outra = !!pc && pc.inicio==="outra" && !!AREAS[pc.area] && pc.area!=="previdenciaria";
+  if(!pc || (!pc.especie && !outra)) return aviso("Defina a espécie deste pré-caso primeiro");
   // F36 · a via é requisito da FUNÇÃO, não só do botão: incapacidade sem via
   // não gera, venha o clique da mesa ou da aba Lembretes
-  if(/incapacidade|auxilio doenca|invalidez/.test(dsa(pc.especie||"")) && !pc.via)
+  if(!outra && /incapacidade|auxilio doenca|invalidez/.test(dsa(pc.especie||"")) && !pc.via)
     return aviso("Benefício por incapacidade: escolha a via (administrativo ou judicial) na mesa do atendimento antes de gerar");
   // sem o select da mesa (gerando da aba Lembretes), a fase sai da via —
   // e nunca "escritorio", que desde a F34 não é lista de casos
   // F277 · o início escolhido no Criar caso manda na lista
   // teste 11.88, TRI-04: o Judicial sem número é a ação ainda por ajuizar, que nasce em Petições Iniciais "a redigir"
-  const fase = (pc.inicio==="judicial" && !soDig(pc.numero||"") ? "peticao_inicial" : INICIO_FASE[pc.inicio]) || (document.getElementById("pcf-"+pcId)||{}).value
+  const fase = outra ? "outro" : (pc.inicio==="judicial" && !soDig(pc.numero||"") ? "peticao_inicial" : INICIO_FASE[pc.inicio]) || (document.getElementById("pcf-"+pcId)||{}).value
     || (pc.via==="jud" ? "peticao_inicial" : "inss");
   // F235 · os prazos que o Desfecho mostrou, lidos antes de o pré-caso virar caso
   const tarefasDesf = tarefasDoDesfecho(c);
@@ -66509,10 +66541,10 @@ async function gerarCasoDoPre(cliId, pcId){
   // (a coluna subespecie vem do schema_linha_caso.sql; sem ela, vai sem)
   const base = {cliente_id:cliId, titulo:c.nome,
     beneficio:pc.especie, fase, especie:pc.cod||null,
-    origem_lista:(LISTAS_MOVER.find(([,f])=>f===fase)||["🙋 Escritório"])[0]};
+    origem_lista:outra ? LISTA_MARCOS : (LISTAS_MOVER.find(([,f])=>f===fase)||["🙋 Escritório"])[0], ...(outra ? {area:pc.area, beneficio:null, especie:null} : {})};
   // F277 · o número do Criar caso: o processo no judicial, o NUP no Conselho de Recursos, o protocolo no INSS
   const linha0 = pc.caso_id && D.casoPorId.get(pc.caso_id), num = String(pc.numero||"").trim();
-  if(num && pc.inicio==="judicial") Object.assign(base, {processo:fmtProc(num), processos:[{numero:fmtProc(num), nosso:true, acompanhar:true}]});
+  if(num && (pc.inicio==="judicial" || outra)) Object.assign(base, {processo:fmtProc(num), processos:[{numero:fmtProc(num), nosso:true, acompanhar:true}]});
   else if(num && pc.inicio==="conselho") base.crps_nups = [...new Set([...((linha0||{}).crps_nups||[]), num])];
   else if(num) base.protocolos = [...new Set([...((linha0||{}).protocolos||[]), num])];
   // F1526 · a data do requerimento vira a DER; o processo judicial de OUTRO caso do cliente, lido da tarefa do To Do, não passa ao caso administrativo
@@ -66554,12 +66586,12 @@ async function gerarCasoDoPre(cliId, pcId){
     if(!D.casosDoCliente.has(cliId)) D.casosDoCliente.set(cliId,[]);
     D.casosDoCliente.get(cliId).push(k);
   }
-  await encerrarPreCasosRepetidos(cliId, k, pc.especie);   // F1496
+  if(!outra) await encerrarPreCasosRepetidos(cliId, k, pc.especie);   // F1496 · F1590: sem espécie não há repetido a fechar
   const marcas = Object.entries(pc.marc||{}).filter(([,v])=>v).map(([m])=>m);
   await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({caso_id:k.id, autor_id:eu.id,
-      texto:`[DECISÃO] Caso gerado do pré-caso: ${pc.especie} · natureza ${nat}`
-        + (pc.inicio ? ` · início ${({inss:"INSS", conselho:"Conselho de Recursos", judicial:"Judicial"})[pc.inicio]}${pc.numero ? ` nº ${pc.numero}` : ""}` : "")
+      texto:(outra ? `[DECISÃO] Caso gerado do pré-caso: matéria ${AREAS[pc.area].toLowerCase()}, na lista do Dr. Marcos` : `[DECISÃO] Caso gerado do pré-caso: ${pc.especie} · natureza ${nat}`)
+        + (pc.inicio && !outra ? ` · início ${({inss:"INSS", conselho:"Conselho de Recursos", judicial:"Judicial"})[pc.inicio]}${pc.numero ? ` nº ${pc.numero}` : ""}` : "")
         + (pc.via?` · via ${pc.via==="adm"?"administrativa":"judicial"}`:"")
         + (marcas.length?` · envolve ${marcas.join(", ")}`:"")
         + ((pc.honorarios || pc.hon)?` · honorários combinados: ${pc.honorarios || resumoHon(pc.hon)}`:"")   // F236 · o estruturado também

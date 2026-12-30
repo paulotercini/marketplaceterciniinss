@@ -303,16 +303,18 @@ async function gerarCasoDoPre(cliId, pcId){
   const c = D.cliPorId.get(cliId); if(!c) return;
   const pcs = precasosDe(c);
   const pc = pcs.find(p=>p.id===pcId);
-  if(!pc || !pc.especie) return aviso("Defina a espécie deste pré-caso primeiro");
+  // F1590 · o caso de outra matéria (Dr. Marcos) nasce sem espécie, na lista dele, com a matéria e o processo
+  const outra = !!pc && pc.inicio==="outra" && !!AREAS[pc.area] && pc.area!=="previdenciaria";
+  if(!pc || (!pc.especie && !outra)) return aviso("Defina a espécie deste pré-caso primeiro");
   // F36 · a via é requisito da FUNÇÃO, não só do botão: incapacidade sem via
   // não gera, venha o clique da mesa ou da aba Lembretes
-  if(/incapacidade|auxilio doenca|invalidez/.test(dsa(pc.especie||"")) && !pc.via)
+  if(!outra && /incapacidade|auxilio doenca|invalidez/.test(dsa(pc.especie||"")) && !pc.via)
     return aviso("Benefício por incapacidade: escolha a via (administrativo ou judicial) na mesa do atendimento antes de gerar");
   // sem o select da mesa (gerando da aba Lembretes), a fase sai da via —
   // e nunca "escritorio", que desde a F34 não é lista de casos
   // F277 · o início escolhido no Criar caso manda na lista
   // teste 11.88, TRI-04: o Judicial sem número é a ação ainda por ajuizar, que nasce em Petições Iniciais "a redigir"
-  const fase = (pc.inicio==="judicial" && !soDig(pc.numero||"") ? "peticao_inicial" : INICIO_FASE[pc.inicio]) || (document.getElementById("pcf-"+pcId)||{}).value
+  const fase = outra ? "outro" : (pc.inicio==="judicial" && !soDig(pc.numero||"") ? "peticao_inicial" : INICIO_FASE[pc.inicio]) || (document.getElementById("pcf-"+pcId)||{}).value
     || (pc.via==="jud" ? "peticao_inicial" : "inss");
   // F235 · os prazos que o Desfecho mostrou, lidos antes de o pré-caso virar caso
   const tarefasDesf = tarefasDoDesfecho(c);
@@ -328,10 +330,10 @@ async function gerarCasoDoPre(cliId, pcId){
   // (a coluna subespecie vem do schema_linha_caso.sql; sem ela, vai sem)
   const base = {cliente_id:cliId, titulo:c.nome,
     beneficio:pc.especie, fase, especie:pc.cod||null,
-    origem_lista:(LISTAS_MOVER.find(([,f])=>f===fase)||["🙋 Escritório"])[0]};
+    origem_lista:outra ? LISTA_MARCOS : (LISTAS_MOVER.find(([,f])=>f===fase)||["🙋 Escritório"])[0], ...(outra ? {area:pc.area, beneficio:null, especie:null} : {})};
   // F277 · o número do Criar caso: o processo no judicial, o NUP no Conselho de Recursos, o protocolo no INSS
   const linha0 = pc.caso_id && D.casoPorId.get(pc.caso_id), num = String(pc.numero||"").trim();
-  if(num && pc.inicio==="judicial") Object.assign(base, {processo:fmtProc(num), processos:[{numero:fmtProc(num), nosso:true, acompanhar:true}]});
+  if(num && (pc.inicio==="judicial" || outra)) Object.assign(base, {processo:fmtProc(num), processos:[{numero:fmtProc(num), nosso:true, acompanhar:true}]});
   else if(num && pc.inicio==="conselho") base.crps_nups = [...new Set([...((linha0||{}).crps_nups||[]), num])];
   else if(num) base.protocolos = [...new Set([...((linha0||{}).protocolos||[]), num])];
   // F1526 · a data do requerimento vira a DER; o processo judicial de OUTRO caso do cliente, lido da tarefa do To Do, não passa ao caso administrativo
@@ -373,12 +375,12 @@ async function gerarCasoDoPre(cliId, pcId){
     if(!D.casosDoCliente.has(cliId)) D.casosDoCliente.set(cliId,[]);
     D.casosDoCliente.get(cliId).push(k);
   }
-  await encerrarPreCasosRepetidos(cliId, k, pc.especie);   // F1496
+  if(!outra) await encerrarPreCasosRepetidos(cliId, k, pc.especie);   // F1496 · F1590: sem espécie não há repetido a fechar
   const marcas = Object.entries(pc.marc||{}).filter(([,v])=>v).map(([m])=>m);
   await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({caso_id:k.id, autor_id:eu.id,
-      texto:`[DECISÃO] Caso gerado do pré-caso: ${pc.especie} · natureza ${nat}`
-        + (pc.inicio ? ` · início ${({inss:"INSS", conselho:"Conselho de Recursos", judicial:"Judicial"})[pc.inicio]}${pc.numero ? ` nº ${pc.numero}` : ""}` : "")
+      texto:(outra ? `[DECISÃO] Caso gerado do pré-caso: matéria ${AREAS[pc.area].toLowerCase()}, na lista do Dr. Marcos` : `[DECISÃO] Caso gerado do pré-caso: ${pc.especie} · natureza ${nat}`)
+        + (pc.inicio && !outra ? ` · início ${({inss:"INSS", conselho:"Conselho de Recursos", judicial:"Judicial"})[pc.inicio]}${pc.numero ? ` nº ${pc.numero}` : ""}` : "")
         + (pc.via?` · via ${pc.via==="adm"?"administrativa":"judicial"}`:"")
         + (marcas.length?` · envolve ${marcas.join(", ")}`:"")
         + ((pc.honorarios || pc.hon)?` · honorários combinados: ${pc.honorarios || resumoHon(pc.hon)}`:"")   // F236 · o estruturado também
