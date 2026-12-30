@@ -361,10 +361,10 @@ function ppaNoCaso(tr, casoId){
     if(!d) return {...f, corte:true};
     const sim = f.id ? PPA_INST.filter(([x])=>ppaValor(an, f.id, x).v==="ACEITA") : [], ob = f.id && ppaBarraTxt(an, [f]);
     const pos = !f.id ? (f.depois ? "após a retificação do PPP" : f.cand.length ? "linha a escolher em Aprofundar" : f.nota) : !sim.length ? "exige outra prova" : `aceita ${sim.length===PPA_INST.length ? "em todas as instâncias" : `por ${sim.map(([, n])=>n).join(", ")}`}${ob ? `, com obstáculo: ${ob}` : ""}`;
-    return {...f, id:"", cand:[], livre:false, fora:true, depois:false, ec:d, nota:`serve apenas à aposentadoria especial (${pos})`};
+    return {...f, id:"", cand:[], livre:false, fora:true, depois:false, ec:d, nota:`${d==="pcd" ? "o TRF3 diverge" : "serve apenas à aposentadoria especial"} (${pos})`};
   })};
 }
-const ppaForaRot = f => f.ec ? "Não converte" : "Não enquadra";
+const ppaForaRot = f => f.ec==="pcd" ? "INSS não converte" : f.ec ? "Não converte" : "Não enquadra";
 // o ruído com defeito de medição: o que muda com o PPP retificado
 function ppaDepois(tr, fr){
   const an = tr.analise||{}, sim = PPA_INST.filter(([x])=>ppaValor(an, "RU-05", x).v==="ACEITA");
@@ -373,8 +373,9 @@ function ppaDepois(tr, fr){
 function ppaMelhor(tr, fr){
   const ec = fr.filter(f=>f.ec), resto = fr.filter(f=>!f.ec), d = ppaDepois(tr, fr);
   return [!ec.length || resto.some(f=>!f.fora) ? ppaMelhorHoje(tr, resto) : "", d,
-    ec.length ? `O período após 13/11/2019 não converte em tempo comum (EC 103, art. 25, § 2º): serve apenas à aposentadoria especial.` : fr.some(f=>f.corte) ? "Após 13/11/2019, o período serve apenas à aposentadoria especial, sem conversão em tempo comum." : "",
-    ec.some(f=>f.ec==="pcd") ? "Na aposentadoria da pessoa com deficiência, o INSS também nega (IN 128, art. 310, § 1º); conferir a decisão da 9ª Turma do TRF3 que admite a conversão." : ""].filter(Boolean).join(" ");
+    // F1605 · na da pessoa com deficiência o INSS nega e o TRF3 diverge (acórdãos de 12/2026 e 06/2026, conferidos no site do tribunal)
+    ec.some(f=>f.ec==="pcd") ? "Após 13/11/2019, o INSS não converte o período na aposentadoria da pessoa com deficiência (IN 128, art. 310, § 1º). Em juízo, há divergência: a 9ª Turma do TRF3 converte (Decreto 3.048, art. 70-F, § 1º); a 10ª Turma e julgado de Turma Recursal limitam à EC 103. Na aposentadoria especial, o período conta por inteiro." :
+    ec.length ? `O período após 13/11/2019 não converte em tempo comum (EC 103, art. 25, § 2º): serve apenas à aposentadoria especial.` : fr.some(f=>f.corte) ? "Após 13/11/2019, o período serve apenas à aposentadoria especial, sem conversão em tempo comum." : ""].filter(Boolean).join(" ");
 }
 function ppaMelhorHoje(tr, fr){
   const an = tr.analise||{}, sim = (id, x) => ppaValor(an, id, x).v==="ACEITA", nomes = l => l.length===PPA_INST.length ? "em todas as instâncias" : `por ${l.map(([, n])=>n).join(", ")}`;
@@ -388,7 +389,7 @@ function ppaResumo(tr, casoId){
   if(!_ppaMz || !_ppaMz.linhas.length) return "";
   const {fr, avisos} = ppaNoCaso(tr, casoId); if(!fr.length) return "";
   return `<p class="ppa-frase">${ppaMelhor(tr, fr)}</p>${avisos.length ? `<p class="meio-sub">Conferir: ${avisos.length} ${avisos.length>1 ? "pontos" : "ponto"} no Quadro.</p>` : ""}${fr.length>4 ? `<p class="meio-sub">${fr.length} períodos: a posição de cada instância está no Quadro.</p>` : `<div class="ppa-rola" tabindex="0" role="region" aria-label="Posição de cada instância por período"><table class="ppa-q"><thead><tr><th>Instância</th>${fr.map(f=>`<th>${ppaBr(f.a)} a ${ppaBr(f.b)}</th>`).join("")}</tr></thead><tbody>${PPA_INST.map(([x, n])=>
-    `<tr><th scope="row">${n}</th>${fr.map(f=>{ const v = f.id ? ppaValor(tr.analise||{}, f.id, x).v : f.fora ? ppaForaRot(f) : ""; return `<td>${v ? `<span class="ppa-cel ppa-${f.id ? ppaPlano(v).replace(/\s+/g, "-") : "nega"}">${PPA_CEL[v]||esc(v)}</span>` : "-"}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`}`;
+    `<tr><th scope="row">${n}</th>${fr.map(f=>{ const v = f.id ? ppaValor(tr.analise||{}, f.id, x).v : f.ec==="pcd" ? (x==="trf3" ? "DIVERGE" : "Não converte") : f.fora ? ppaForaRot(f) : ""; return `<td>${v ? `<span class="ppa-cel ppa-${f.id || v==="DIVERGE" ? ppaPlano(v).replace(/\s+/g, "-") : "nega"}">${PPA_CEL[v]||esc(v)}</span>` : "-"}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`}`;
 }
 
 // ── etapa 3: conferência ──────────────────────────────────────────────────
@@ -855,7 +856,7 @@ async function pppTodos(cliId, casoId){
     return `<tbody class="ppa-um" data-tr="${tr.id}"><tr class="ppa-emp"><th scope="rowgroup" colspan="${n+2}"><div><span>${esc(ppaV(tr, "cadastro.empresa") || "Empresa não lida")}${conf && !pag ? "" : ` <span class="ppa-lin-s crit"${pag ? ` title="${esc(pag)}"` : ""}>${[!conf && "A conferir", pag && "Falta página"].filter(Boolean).join(" · ")}</span>`}</span>
       ${conf ? `<button type="button" class="btn-mini" onclick="pppQuadro('${tr.id}','${casoId}')" title="Fundamento, providências e correção de cada posição">Quadro</button>` : `<button type="button" class="btn-mini" onclick="pppConferirTr('${tr.id}','${casoId}')">Conferir</button>`}</div></th></tr>
       ${lins.map(lin).join("") || `<tr><td colspan="${n+2}"><span class="meio-sub">Sem período calculado</span></td></tr>`}
-      ${ret ? `<tr class="ppa-ret"><td colspan="${n+2}"><div><span title="${esc([...new Set(faltas.map(([, t])=>t))].join("\n"))}"><b>Retificar</b>: ${esc(ret)}${fr.some(f=>f.depois) ? `<br>${esc(ppaDepois(tr, fr))}` : fr.some(f=>f.ec) && fr.every(f=>f.fora) ? "<br>A retificação aproveita apenas à aposentadoria especial." : ""}</span>${conf ? `<button type="button" class="btn-mini" onclick="ppaRetificar('${tr.id}','${casoId}')" title="${pronta ? "Carta pronta: abrir ao lado do PPP" : esc(`Falta para a carta: ${falta.join(", ")}`)}">${pronta ? "Ver carta" : "Completar carta"}</button>` : ""}</div></td></tr>` : ""}</tbody>`; }).join("");
+      ${ret ? `<tr class="ppa-ret"><td colspan="${n+2}"><div><span title="${esc([...new Set(faltas.map(([, t])=>t))].join("\n"))}"><b>Retificar</b>: ${esc(ret)}${fr.some(f=>f.depois) ? `<br>${esc(ppaDepois(tr, fr))}` : fr.some(f=>f.ec) && fr.every(f=>f.fora) ? `<br>A retificação aproveita ${fr.some(f=>f.ec==="pcd") ? "à aposentadoria especial e, na 9ª Turma do TRF3, à da pessoa com deficiência" : "apenas à aposentadoria especial"}.` : ""}</span>${conf ? `<button type="button" class="btn-mini" onclick="ppaRetificar('${tr.id}','${casoId}')" title="${pronta ? "Carta pronta: abrir ao lado do PPP" : esc(`Falta para a carta: ${falta.join(", ")}`)}">${pronta ? "Ver carta" : "Completar carta"}</button>` : ""}</div></td></tr>` : ""}</tbody>`; }).join("");
   caixa(`<div class="exp-tela ppa-tela ppa-geral"><h3 style="margin:0 0 8px">Enquadramento dos PPPs</h3>
     ${ler.length || branco.length ? `<p class="ppa-ind">${ler.length ? `<span>${ler.length} a ler</span><button type="button" class="btn-mini" onclick="ppaLerFaltam('${cliId}','${casoId}')" title="Iniciar agora as leituras que faltam">Ler agora</button>` : ""}${branco.length ? `<span title="${esc(branco.map(a=>a.nome).join("\n"))}">${branco.length} em branco</span><button type="button" class="btn-mini" onclick="pppAbrir('${cliId}','${casoId}')" title="Solicitar o PPP preenchido à empresa">Pedir</button>` : ""}</p>` : ""}
     ${blocos ? `<div class="ppa-rola" tabindex="0" role="region" aria-label="Períodos de cada PPP e posição de cada instância"><table class="ppa-q"><thead><tr><th>Período</th><th>Agente</th>${PPA_INST.map(([, t])=>`<th title="${t}">${t.replace(/ \(.*/, "").replace("Turmas ", "").replace(", STJ e ", "/STJ/")}</th>`).join("")}</tr></thead>${blocos}</table></div>` : `<p class="meio-sub">Nenhum PPP lido.</p>`}
