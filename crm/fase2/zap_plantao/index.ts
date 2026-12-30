@@ -928,7 +928,7 @@ const REGRAS_F1565 = `Regras que prevalecem sobre as demais:\n` +
   `- Documento que a pessoa acaba de enviar: confirme o recebimento; não peça de novo o que ela enviou nem pergunte se já o tem.\n` +
   `- Como criar ou recuperar a senha gov.br: pelo aplicativo gov.br, em "Esqueci minha senha", com o reconhecimento facial ou pelo banco. Não peça a senha pela conversa.\n` +
   `- Se a pessoa avisa que já resolveu, agradeça o aviso em uma frase, sem perguntar mais nada.\n`;
-// F1588 · a oferta da lista de espera com o prazo vencido não chega mais ao responderEspera: a resposta tardia vem para cá.
+// F1589 · a oferta da lista de espera com o prazo vencido não chega mais ao responderEspera: a resposta tardia vem para cá.
 // A vaga pode já ter sido ocupada, e a regra da retomada mandaria não falar do horário (Paulo, 30.12.2026)
 export function ofertaVencida(msgs: Msg[] = []) {
   const k = msgs.map((m) => m.direcao === "saida" && !!m.texto).lastIndexOf(true);
