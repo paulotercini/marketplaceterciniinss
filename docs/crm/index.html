@@ -8961,7 +8961,7 @@ button.an-cnt{border:0;cursor:pointer;font-family:inherit}
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.59</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.60</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -25549,7 +25549,7 @@ async function horarioAvisos(){
       <label>às <input type="time" id="zh-ate" value="${hhmm(eu.push_ate)||"18:00"}"${tem?"":" disabled"}></label>
     </div>
     <h3 class="secao">Aviso de tarefa no WhatsApp</h3>
-    <p class="meio-sub">O WhatsApp do escritório avisa a tarefa atribuída a você e a resposta à tarefa que você solicitou, em dia útil, das 8h às 19h.</p>
+    <p class="meio-sub">O WhatsApp do escritório avisa a tarefa atribuída a você e a resposta à tarefa que você solicitou, em dia útil, das 8h às 19h, também no recesso.</p>
     <div class="form-linha"><label>Meu celular <input type="tel" id="zh-fone" value="${esc(meu?fmtTelBR(meu.fone):"")}" placeholder="com DDD"></label>
       <label><input type="checkbox" id="zh-avisa"${!meu||meu.ativo?" checked":""}> Avisar</label></div>
     <div class="form-linha" style="margin-top:10px"><button class="btn-sal" id="zh-ok" title="Salvar o horário dos avisos">Salvar</button></div>`);
@@ -26565,7 +26565,7 @@ async function renderConfig(){
         estiver marcado nunca recebe conversa, e quem já cuida do cliente tem
         preferência sobre o setor.</p>
      <p class="meio-sub">No celular de cada pessoa, o WhatsApp do escritório avisa a tarefa atribuída a ela e a resposta à tarefa que
-        solicitou, em dia útil, das 8h às 19h. Sem celular, ninguém é avisado. O número é visto apenas aqui e pela própria pessoa.</p>
+        solicitou, em dia útil, das 8h às 19h, também no recesso. Sem celular, ninguém é avisado. O número é visto apenas aqui e pela própria pessoa.</p>
      <div class="cfg-cx">${equipeAtiva().map(c=>
        `<div class="cfg-linha">
           <span class="eq-ini ${c.atende_zap?"on":""}" style="--cor-eq:${c.cor}">${esc(c.inicial)}</span>

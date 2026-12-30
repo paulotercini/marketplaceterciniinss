@@ -1203,7 +1203,7 @@ async function horarioAvisos(){
       <label>às <input type="time" id="zh-ate" value="${hhmm(eu.push_ate)||"18:00"}"${tem?"":" disabled"}></label>
     </div>
     <h3 class="secao">Aviso de tarefa no WhatsApp</h3>
-    <p class="meio-sub">O WhatsApp do escritório avisa a tarefa atribuída a você e a resposta à tarefa que você solicitou, em dia útil, das 8h às 19h.</p>
+    <p class="meio-sub">O WhatsApp do escritório avisa a tarefa atribuída a você e a resposta à tarefa que você solicitou, em dia útil, das 8h às 19h, também no recesso.</p>
     <div class="form-linha"><label>Meu celular <input type="tel" id="zh-fone" value="${esc(meu?fmtTelBR(meu.fone):"")}" placeholder="com DDD"></label>
       <label><input type="checkbox" id="zh-avisa"${!meu||meu.ativo?" checked":""}> Avisar</label></div>
     <div class="form-linha" style="margin-top:10px"><button class="btn-sal" id="zh-ok" title="Salvar o horário dos avisos">Salvar</button></div>`);
