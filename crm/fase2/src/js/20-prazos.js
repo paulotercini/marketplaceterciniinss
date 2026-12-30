@@ -435,6 +435,11 @@ function fontesDoDossie(cliId){
     if(/^CNPJs VINCULADOS AO CPF/.test(t)){ const x = lidoDoAnexo(a, lerCnpjsTexto, "cnpj");
       if(x){ f.redesim = {consulta:x.consulta, anexo:a}; x.cnpjs.forEach(e=>{ if(novo("cnpj|"+soDig(e.cnpj))) f.cnpjs.push({...e, anexo:a}); }); } }
   }
+  // F1580 · o PPP digitalizado lido pelo botão Ler PPP entra como o PPP com texto; o aviso "a conferir" ou "conferido" vai no próprio texto
+  for(const tr of (typeof pppTrDoCliente==="function" ? pppTrDoCliente(cliId) : [])){
+    const x = lidoDoAnexo({id:`${tr.anexo_id}:${tr.conferido_em||tr.criado_em}`, texto:tr.texto}, lerPppTexto, "ppp-tr");
+    if(x && x.riscos.length) f.ppps.push({...x, anexo:(D.anexos||[]).find(a=>a.id===tr.anexo_id) || {id:tr.anexo_id, nome:"PPP"}, transcrito:tr.estado});
+  }
   return f;
 }
 // Onda 1 · o vínculo que o CNIS deixou sem data de saída termina no ÚLTIMO

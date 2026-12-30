@@ -5830,5 +5830,31 @@ button.an-cnt{border:0;cursor:pointer;font-family:inherit}
 .lt-foco{outline:2px solid var(--azul);outline-offset:2px}
 @media (pointer:coarse){.lt-tf{min-height:44px}}
 @media (hover:hover) and (pointer:fine){.rsp-lin:hover,.lt-tf:hover{background:var(--placa)}}
+/* F1580 · análise do PPP por instância: conferência lado a lado e quadro */
+.modal-fundo:has(.ppa-tela) .modal-cx{width:min(1180px,100%)}
+.ppa-lado{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;height:min(64vh,720px)}
+.ppa-lado>*{min-height:0}
+.ppa-pdf{overflow:auto;border:1px solid var(--p-cinza-2);border-radius:6px;background:var(--p-cinza-2)}
+.ppa-pdf canvas{display:block;max-width:100%;height:auto}
+.ppa-campos{overflow-y:auto;padding-right:4px}
+.ppa-cp{display:flex;flex-direction:column;gap:2px;padding:4px 6px;margin:2px 0;border-radius:6px;font-size:13px}
+.ppa-cp input,.ppa-cp select{font:inherit}
+.ppa-ruim{background:var(--p-ambar-5);border:1px solid var(--p-ambar-7)}
+.ppa-corr{outline:2px solid var(--p-azul-18)}
+.ppa-est{font-weight:600;color:var(--vermelho)}
+.ppa-ind{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.ppa-okk{color:var(--verde);font-size:13px}
+.ppa-rodape{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}
+.ppa-frase{font-weight:600;margin:4px 0 8px}
+.ppa-prova{display:flex;flex-wrap:wrap;gap:4px 16px;border:1px solid var(--p-cinza-2);border-radius:6px;padding:6px 10px;margin:0 0 8px}
+.ppa-q{border-collapse:collapse;width:100%;font-size:13px;margin:4px 0 12px}
+.ppa-q th,.ppa-q td{border:1px solid var(--p-cinza-2);padding:4px 6px;text-align:left;vertical-align:top}
+.ppa-cel{background:none;border:0;padding:0;font:inherit;cursor:pointer;color:inherit}
+.ppa-cel.ppa-aceita{color:var(--verde);font-weight:600}
+.ppa-cel.ppa-nega{color:var(--vermelho)}
+.ppa-cel.ppa-diverge,.ppa-cel.ppa-condicional{color:var(--laranja)}
+.ppa-cel.ppa-corr{outline:0;text-decoration:underline}
+.ppa-rod{margin-top:8px}
+@media (max-width:820px){.ppa-lado{grid-template-columns:1fr;height:auto}}
 </style>
 </head>

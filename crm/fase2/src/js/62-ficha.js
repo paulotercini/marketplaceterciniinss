@@ -15,6 +15,9 @@ const PPP_VICIOS = [
   ["setor","13.3 e 14.2 Setor e atividades","Descrição genérica","Setor e tarefas efetivas, conforme o laudo"],
   ["responsavel","Responsável pelos registros ambientais","Ausente no período","Nome, conselho de classe e período do profissional legalmente habilitado"],
   ["cadastro","Dados cadastrais","Dado incorreto","Dado correto, conforme o documento"],
+  // F1580 · o PPP eletrônico entregue com os campos vazios e a cópia ilegível ou cortada
+  ["em_branco","Preenchimento do PPP","Formulário entregue sem período, agente nem responsável preenchidos","Preencher todos os campos, conforme o laudo"],
+  ["legivel","Legibilidade do PPP","Campo ilegível ou cortado na cópia entregue","Nova via legível e completa"],
 ];
 const PPP_RUIDO = ["ruido_nen","epi_desc","tecnica"];
 const PPP_CAMPOS = [["razao","Razão social da empresa"],["cnpj","CNPJ"],["endereco","Endereço completo da empresa"],["email","E-mail da empresa"],
@@ -242,7 +245,8 @@ const PPP_FIM = {corrigido:["PPP corrigido","Confira o PPP novo antes de usar. L
 let _pppSug = [];
 // o PPP do dossiê da mesma empresa (raiz do CNPJ): ruído sem NEN depois de 2004, responsável ausente e períodos sem PPP
 function pppConferir(c){
-  const p = pppDe(c), raiz = soDig(p.cnpj||"").slice(0,8), out = [];
+  const p = pppDe(c), raiz = soDig(p.cnpj||"").slice(0,8);
+  const out = typeof pppConfAnalise==="function" ? pppConfAnalise(c.id, raiz.length===8 ? raiz : "") : [];   // F1580 · em branco e conferência do PPP lido pela IA
   if(raiz.length!==8 || typeof fontesDoDossie!=="function") return out;
   const ppps = fontesDoDossie(c.id).ppps.filter(x=>soDig(x.cnpj||"").slice(0,8)===raiz); if(!ppps.length) return out;   // sem PPP no dossiê, nada a conferir
   const rs = ppps.flatMap(x=>x.riscos||[]), depois = (r, iso) => (isoBr(r.fim||"") || hoje()) > iso;

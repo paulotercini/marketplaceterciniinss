@@ -1192,7 +1192,7 @@ function caixaArquivos(k){
         <button class="arq-abrir" onclick="abrirAnexo('${a.id}')" title="abrir o arquivo">
           ${(a.tipo||"").startsWith("image/")?"🖼":"📄"} ${esc(a.nome)}</button>
         <span class="meio-sub">${co?esc(co.nome)+" · ":""}${fmtTS(a.criado_em)}${a.tamanho?" · "+tamArq(a.tamanho):""}</span>
-        ${botoesArq(a)}${a.autor_id===eu.id||podeExcluir()?`<button class="apaga-arq" title="apagar" onclick="apagarAnexo('${a.id}')">✕</button>`:""}
+        ${pppBotaoLer(a) /* F1580 */}${botoesArq(a)}${a.autor_id===eu.id||podeExcluir()?`<button class="apaga-arq" title="apagar" onclick="apagarAnexo('${a.id}')">✕</button>`:""}
       </div>`;}).join("")}
   </section>`;
 }

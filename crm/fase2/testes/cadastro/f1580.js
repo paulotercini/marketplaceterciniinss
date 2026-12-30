@@ -1,0 +1,145 @@
+// F1580 · análise do PPP por instância: Ler PPP (só pelo botão), PPP em branco sem IA, conferência lado a lado, frações e quadro.
+// PPP fictício gerado aqui como imagem (sem camada de texto), com o campo GFIP cortado e ruído de 85,40 dB. Uso: node f1580.js [fotos]
+// Precisa de internet para o pdf.js do cdnjs, como os demais testes que mostram PDF.
+const { chromium } = require("playwright");
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const { execFileSync } = require("child_process");
+const { FIX, SESSAO } = require("./fixturas");
+const { Banco, instalarBanco } = require("./banco-simulado");
+const SUPA = "https://ficticio.supabase.co";
+const OUT = process.argv[2] || "/tmp/f1580";
+fs.mkdirSync(OUT, { recursive: true });
+
+const MATRIZ = JSON.parse(execFileSync("python3", [path.join(__dirname, "../../matriz_agentes.py"), "--json"], { encoding: "utf-8" }));
+const dados = {};
+for (const t of ["tarefas", "eventos", "pagamentos", "meu_dia", "andamentos", "sugestoes", "mencoes", "leads", "checklist_modelo", "frases_prontas",
+  "lembrar_motivos", "rotinas", "rotinas_feitas", "aposentadorias", "lista_pref", "zap_conversas", "inss_calendario", "andamento_tarefas", "lembretes",
+  "vinculos", "conversas", "coletas", "modelos_mensagem", "andamentos_lidos", "credencial_vis", "analises_direito", "apagados", "credenciais",
+  "ppp_empresas", "ppp_canais", "ppp_pedidos", "ppp_transcricoes", "matriz_correcoes", "analises_ia"]) dados[t] = [];
+const EU = FIX.colaboradores[0].id;
+const B = "c0000000-0000-0000-0000-000000001580", KB = "b0000000-0000-0000-0000-000000001580";
+const A_DIG = "a0000000-0000-0000-0000-000000001580", A_BR = "a1000000-0000-0000-0000-000000001580";
+// o PPP eletrônico do Meu INSS com os campos vazios: o texto traz só os títulos
+const BRANCO = ["Perfil Profissiográfico Previdenciário - PPP", "DADOS ADMINISTRATIVOS", "1 - CNPJ do Domicílio Tributário/CEI/CAEPF/CNO 2 - Nome Empresarial 3 - CNAE",
+  "15 - EXPOSIÇÃO A FATORES DE RISCOS:", "15.1 - Período 15.2 - Tipo 15.3 - Fator de Risco 15.4 - Intensidade", "16 - RESPONSÁVEL PELOS REGISTROS AMBIENTAIS:"].join("\n");
+Object.assign(dados, { colaboradores: FIX.colaboradores, clientes: JSON.parse(JSON.stringify(FIX.clientes)), casos: JSON.parse(JSON.stringify(FIX.casos)),
+  atribuicoes: [...FIX.atribuicoes, { caso_id: KB, colaborador_id: EU }], documentos_beneficio: FIX.documentos_beneficio || [], modelos_documento: FIX.modelos_documento, config_app: FIX.config_app,
+  anexos: [
+    { id: A_DIG, cliente_id: B, caso_id: KB, origem: "ficha", nome: "PPP Empresa Teste.pdf", caminho: "fichas/ppp-1580.pdf", tipo: "application/pdf", texto: "", paginas: 1, criado_em: "2026-12-20T12:00:00Z" },
+    { id: A_BR, cliente_id: B, origem: "dossie", nome: "Meu INSS · PPP", texto: BRANCO, tipo: "application/pdf", criado_em: "2026-12-01T12:00:00Z" }],
+  matriz_agentes: MATRIZ, matriz_versao: [{ id: 1, versao: MATRIZ[0].versao, linhas: MATRIZ.length, carregada_em: "2026-12-30T06:00:00Z" }] });
+const banco = new Banco(dados);
+const T = banco.t;
+T.clientes.push({ id: B, nome: "Cliente Teste", cpf: "70010060022", dn: "01011960", telefone: "(16) 5500000015", estado_civil: "casado", criado_em: "2025-01-01T12:00:00Z", campos: {} });
+T.casos.push({ id: KB, cliente_id: B, titulo: "Cliente Teste", fase: "escritorio", beneficio: "Aposentadoria especial", origem_lista: "🙋 Escritório", criado_em: "2026-11-01T12:00:00Z",
+  protocolos: [], processos: [], crps_nups: [], crps: [], nbs: [], arquivados: {} });
+// o que a função ppp_transcricao devolveria para a imagem: a margem direita cortou o GFIP; nada deduzido nem arredondado
+const L = (valor, pagina = 1) => ({ valor, pagina, estado: "lido" });
+const LEITURA = {
+  cadastro: { empresa: L("Empresa Teste Ltda"), cnpj: L("11.222.333/0001-81"), admissao: L("01/02/2005"), emissao: L("10/10/2026"), representante: L("Representante Teste") },
+  periodos: [{ inicio: L("01/02/2005"), fim: L("31/12/2020"), setor: L("Produção"), cargo: L("Operador"), funcao: L("Operador de máquina"), cbo: L("7842-05"),
+    gfip: { valor: null, pagina: 1, estado: "cortado" }, atividades: L("Opera a prensa"), agente: L("Ruído"), intensidade: L("85,40 dB(A)"), tecnica: L("NHO-01"),
+    norma: L("NR-15"), epc_eficaz: L("N"), epi_eficaz: L("S"), ca: L("12345"), responsavel: L("Engenheiro Teste"), conselho: L("CREA 0000000000"), responsavel_periodo: L("01/02/2005 a 31/12/2020") }],
+  observacao: "Margem direita cortada na digitalização." };
+const chamadas = [];
+
+const ok = [];
+const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : "FALHOU  ") + nome); };
+
+(async () => {
+  const s = http.createServer((q, r) => {
+    const a = path.join(__dirname, q.url === "/" ? "app.html" : q.url.split("?")[0]);
+    if (!fs.existsSync(a)) { r.writeHead(404); return r.end("no"); }
+    r.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); r.end(fs.readFileSync(a));
+  }).listen(0, "127.0.0.1");
+  await new Promise(r => s.on("listening", r));
+  const nav = await chromium.launch();
+  // o PPP fictício como imagem: a página é fotografada e a foto vira o PDF, sem camada de texto
+  { const pg = await nav.newPage({ viewport: { width: 820, height: 1100 } });
+    await pg.setContent(`<body style="font:15px Arial;margin:30px;width:900px"><h2>PERFIL PROFISSIOGRÁFICO PREVIDENCIÁRIO - PPP</h2>
+      <p>1 - CNPJ 11.222.333/0001-81 &nbsp; 2 - Nome Empresarial: Empresa Teste Ltda</p><p>4 - Nome do trabalhador: Cliente Teste &nbsp; Admissão 01/02/2005</p>
+      <p>13 - Lotação: 01/02/2005 a 31/12/2020 &nbsp; Setor Produção &nbsp; Cargo Operador &nbsp; CBO 7842-05 &nbsp; 13.7 GFIP: <span style="margin-left:300px">04</span></p>
+      <p>15 - Exposição: F &nbsp; Ruído &nbsp; 85,40 dB(A) &nbsp; NHO-01 &nbsp; EPC N &nbsp; EPI S &nbsp; CA 12345</p>
+      <p>16 - Responsável: Engenheiro Teste, CREA 0000000000, 01/02/2005 a 31/12/2020</p><p>20 - Representante legal: Representante Teste &nbsp; Emissão 10/10/2026</p></body>`);
+    const foto = await pg.screenshot({ type: "png" });
+    await pg.setContent(`<body style="margin:0"><img style="width:100%" src="data:image/png;base64,${foto.toString("base64")}"></body>`);
+    banco.arquivos.set("anexos/fichas/ppp-1580.pdf", { tipo: "application/pdf", corpo: await pg.pdf({ format: "A4" }) });
+    await pg.close(); }
+  const erros = [];
+  const ctx = await nav.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+  await ctx.addInitScript(([u, ss]) => {
+    localStorage.setItem("crm_cfg", JSON.stringify({ url: u, key: "a".repeat(60) }));
+    localStorage.setItem("crm_sessao", JSON.stringify(ss));
+    localStorage.setItem("crm_passos_tudo", "1"); localStorage.setItem("crm_tema", "v10"); localStorage.setItem("crm_dash_caso", "1");
+  }, [SUPA, SESSAO]);
+  await instalarBanco(ctx, { SUPA, SESSAO, banco });
+  // a função ppp_transcricao simulada, registrada depois para prevalecer sobre a do banco
+  await ctx.route(SUPA + "/functions/v1/ppp_transcricao", rota => {
+    const c = JSON.parse(rota.request().postData() || "{}"); chamadas.push(c);
+    if (c.acao === "ler") {
+      T.ppp_transcricoes.splice(0); T.ppp_transcricoes.push({ id: "f0000000-0000-0000-0000-000000001580", anexo_id: c.anexo_id, cliente_id: B, caso_id: KB, dados: LEITURA,
+        texto: "Perfil Profissiográfico Previdenciário - PPP (transcrito pela IA, a conferir)", paginas: 1, estado: "a conferir", conferencia: {}, criado_por: EU, criado_em: new Date().toISOString() });
+      return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ id: T.ppp_transcricoes[0].id, paginas: 1 }) });
+    }
+    const tr = T.ppp_transcricoes.find(x => x.id === c.id);
+    Object.assign(tr, { estado: "conferido", conferido_por: EU, conferido_em: new Date().toISOString() });
+    return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+  });
+  const p = await ctx.newPage();
+  p.on("pageerror", e => erros.push(e.message));
+  const dialogos = []; p.on("dialog", d => { dialogos.push(d.message()); d.accept(); });
+  await p.goto(`http://127.0.0.1:${s.address().port}/app.html`);
+  await p.waitForSelector("#app.logado", { timeout: 15000 });
+  await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
+  await p.evaluate(([cid, kid]) => { abrirFicha(cid).then(() => { casoSel = kid; abaAtiva = 2; repintarFicha(); }); }, [B, KB]);
+  await p.waitForSelector(".ppa li"); await p.waitForTimeout(800);
+  const card = () => p.locator(".ppa").innerText();
+  { const t = await card();
+    conf("1 · o PPP eletrônico em branco aparece como vício no cartão, sem chamar a IA", /PPP em branco/.test(t) && /peça a retificação/.test(t) && chamadas.length === 0);
+    conf("2 · o PPP digitalizado sem texto mostra o botão Ler PPP, e a IA não é chamada sozinha", /Digitalizado, sem texto · 1 página/.test(t) && await p.locator(".ppa button", { hasText: "Ler PPP" }).count() === 1 && chamadas.length === 0); }
+  await p.locator(".ppa").scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(OUT, "1-cartao.png") });
+  await p.locator(".ppa button", { hasText: "Ler PPP" }).click(); await p.waitForTimeout(1500);
+  conf("3 · antes de enviar, o CRM pergunta mostrando o número de páginas", dialogos.some(d => /Enviar o PPP "PPP Empresa Teste.pdf" à IA.*1 página\./.test(d)));
+  conf("4 · Ler PPP chama a função uma vez, com o documento", chamadas.length === 1 && chamadas[0].acao === "ler" && chamadas[0].anexo_id === A_DIG);
+  await p.waitForSelector(".ppa button:has-text('Conferir')");
+  conf("5 · a leitura fica a conferir", /Lido pela IA em .*, a conferir/.test(await card()) && !(await card()).includes("Quadro"));
+  await p.locator(".ppa button", { hasText: "Conferir" }).click();
+  await p.waitForSelector(".ppa-tela"); await p.waitForFunction(() => (document.getElementById("ppa-cv") || {}).dataset?.pronta === "1", null, { timeout: 20000 }).catch(() => {});
+  conf("6 · a página do PDF aparece ao lado dos campos", await p.evaluate(() => (document.getElementById("ppa-cv") || {}).dataset?.pronta === "1"));
+  { const g = p.locator(".ppa-cp", { has: p.locator("[id='ppa-periodos.0.gfip']") });
+    conf("7 · o GFIP cortado vem em destaque, vazio, sem dedução", (await g.getAttribute("class")).includes("ppa-ruim") && /cortado/.test(await g.innerText()) && await p.inputValue("[id='ppa-periodos.0.gfip']") === "");
+    conf("8 · a intensidade vem como está, com os decimais", await p.inputValue("[id='ppa-periodos.0.intensidade']") === "85,40 dB(A)"); }
+  conf("9 · sem as confirmações, a conferência não conclui", await p.locator(".ppa-tela button", { hasText: "Concluir conferência" }).isDisabled());
+  await p.fill("[id='ppa-periodos.0.setor']", "Produção - Prensas"); await p.locator("[id='ppa-periodos.0.setor']").dispatchEvent("change"); await p.waitForTimeout(500);
+  { const c = T.ppp_transcricoes[0].conferencia["periodos.0.setor"] || {};
+    conf("10 · a correção guarda o valor da IA, o corrigido, quem e quando", c.ia === "Produção" && c.valor === "Produção - Prensas" && c.por === EU && !!c.em
+      && /IA: Produção · corrigido por/.test(await p.locator(".ppa-tela").innerText())); }
+  for (const r of ["Confirmar datas", "Confirmar intensidade", "Confirmar técnica"]) { await p.locator(".ppa-tela button", { hasText: r }).click(); await p.waitForTimeout(400); }
+  conf("11 · datas, intensidade e técnica se confirmam uma a uma; falta ainda a página", await p.locator(".ppa-tela button", { hasText: "Concluir conferência" }).isDisabled()
+    && (await p.locator(".ppa-tela .ppa-okk").count()) === 3);
+  await p.waitForTimeout(500); await p.screenshot({ path: path.join(OUT, "2-conferencia.png") });
+  await p.locator(".ppa-tela button", { hasText: "Confirmar os demais campos" }).click(); await p.waitForTimeout(400);
+  await p.locator(".ppa-tela button", { hasText: "Concluir conferência" }).click(); await p.waitForTimeout(1500);
+  conf("12 · Concluir grava conferido por e a data", chamadas[1] && chamadas[1].acao === "concluir" && T.ppp_transcricoes[0].estado === "conferido"
+    && /Conferido por .* em/.test(await card()));
+  await p.locator(".ppa button", { hasText: "Quadro" }).click(); await p.waitForSelector(".ppa-q"); await p.waitForTimeout(500);
+  const q = () => p.locator(".modal-cx, #caixa, .caixa").last().innerText();
+  { const t = await q();
+    conf("13 · o período se divide em 13/11/2019 e cada fração tem a linha que a cobre (ruído de 85,40 com NHO-01: RU-14, pois o PPP cita a NHO-01 e a NR-15)",
+      /01\/02\/2005 a 13\/11\/2019/.test(t) && /14\/11\/2019 a 31\/12\/2020/.test(t) && /RU-14/.test(t) && /85,40 dB\(A\) · NHO-01/.test(t) && !/85,4(?!0)|86 dB/.test(t));
+    conf("14 · o quadro tem as seis instâncias", ["INSS", "CRPS", "Catanduva", "Turmas Recursais", "TNU", "TRF3"].every(x => t.includes(x)));
+    conf("15 · o GFIP cortado vira vício de legibilidade para a retificação", /Legibilidade|ilegível ou cortado|cortado/i.test(t));
+    conf("16 · o rodapé traz a versão da matriz e a data de geração", t.includes(MATRIZ[0].versao) && /Gerado em|gerado em/.test(t));
+  }
+  await p.screenshot({ path: path.join(OUT, "3-quadro.png") });
+  await p.locator("button", { hasText: "Gravar análise" }).click(); await p.waitForTimeout(1200);
+  { const a = T.analises_ia[0] || {};
+    conf("17 · Gravar análise grava em analises_ia com o título da spec", a.cliente_id === B && a.titulo === "PPP de Empresa Teste Ltda: posição de cada instância por período" && !!a.hash); }
+  conf("18 · a IA foi chamada só pelo botão (duas chamadas: ler e concluir)", chamadas.length === 2);
+  conf("19 · sem erro de página", !erros.length);
+  if (erros.length) console.log(erros);
+  await nav.close(); s.close();
+  process.exit(ok.every(x => x[1]) ? 0 : 1);
+})();
