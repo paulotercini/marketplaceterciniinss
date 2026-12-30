@@ -8,7 +8,7 @@
 // matriz de agentes (regra do tabela_caso.py: a linha tem de cobrir a fração inteira). Etapa 5: o quadro "Tempo especial por
 // instância", com a correção de célula (motivo e fonte) e o Gravar análise. Interno: não vai ao portal do cliente.
 const PPA_INST = [["inss","INSS"],["crps","CRPS"],["catanduva","Catanduva (Vara e JEF)"],["recursais_sp","Turmas Recursais"],["tnu_stj_stf","TNU, STJ e STF"],["trf3","TRF3"]];
-const PPA_CEL = {"ACEITA":"Aceita", "NEGA":"Nega", "DIVERGE":"Diverge", "CONDICIONAL":"Condicional", "NÃO LOCALIZADO":"Não localizado"};
+const PPA_CEL = {"ACEITA":"Aceita", "NEGA":"Nega", "DIVERGE":"Diverge", "CONDICIONAL":"Exige prova", "NÃO LOCALIZADO":"Não localizado"};
 const PPA_CORTES = ["1997-03-05","2003-11-18","2003-12-31","2019-11-13","2022-12-31"];
 // marcos que apenas alguns agentes têm: a fração se divide neles e volta a se unir quando nada muda (categoria profissional; dispensa do
 // responsável, IN 128, art. 281, § 4º-A; EPI; cancerígeno, Decreto 10.410/2020)
@@ -345,19 +345,25 @@ const PPA_OBST = {"EP-02":"EPI eficaz no PPP", "BI-05":"EPI eficaz no PPP", "BI-
 // os obstáculos da fração que alguma instância opõe; a conversão após a EC 103 vale para todo período e o CA é matéria da retificação
 const ppaBarra = (an, f) => f.obst.filter(id=>!/^(TS-02|EP-03)$/.test(id) && ppaUnanime(an, id)!=="ACEITA");
 const ppaBarraTxt = (an, fs) => [...new Set(fs.flatMap(f=>ppaBarra(an, f)).map(id=>PPA_OBST[id] || ppaLinha(id).agente))].join("; ");
-function ppaMelhor(tr, fr){
+// o ruído com defeito de medição: o que muda com o PPP retificado
+function ppaDepois(tr, fr){
+  const an = tr.analise||{}, sim = PPA_INST.filter(([x])=>ppaValor(an, "RU-05", x).v==="ACEITA");
+  return sim.length && fr.some(f=>f.depois) ? `Com o PPP retificado, o ruído é aceito ${sim.length===PPA_INST.length ? "em todas as instâncias" : `por ${sim.map(([, n])=>n).join(", ")}`}, se o NEN superar 85 dB(A).` : "";
+}
+function ppaMelhor(tr, fr){ const d = ppaDepois(tr, fr); return ppaMelhorHoje(tr, fr) + (d ? ` ${d}` : ""); }
+function ppaMelhorHoje(tr, fr){
   const an = tr.analise||{}, sim = (id, x) => ppaValor(an, id, x).v==="ACEITA", nomes = l => l.length===PPA_INST.length ? "em todas as instâncias" : `por ${l.map(([, n])=>n).join(", ")}`;
   const pos = fr.filter(f=>f.id).map(f=>{ const ag = PPA_INST.filter(([x])=>sim(f.id, x)); return {f, ag, livre:ag.filter(([x])=>ppaBarra(an, f).every(o=>sim(o, x)))}; })
     .sort((x, y)=>y.livre.length - x.livre.length || y.ag.length - x.ag.length)[0];
   if(pos && pos.ag.length){ const {f, ag, livre} = pos, ini = `Melhor posição: ${ppaBr(f.a)} a ${ppaBr(f.b)} (${esc(f.agente)}), aceita `;
     return livre.length===ag.length ? `${ini}${nomes(ag)}.` : `${ini}pelo agente ${nomes(ag)}, com obstáculo: ${esc(ppaBarraTxt(an, [f]))}.${livre.length ? ` Sem obstáculo ${nomes(livre)}.` : ""}`; }
-  return !fr.length || fr.some(f=>!f.id && !f.fora) ? "Há período a pesquisar ou linha a escolher." : "Nenhuma fração é aceita pelo agente, sem condição, em instância alguma.";
+  return !fr.length || fr.some(f=>!f.id && !f.fora) ? "Há período a pesquisar ou linha a escolher." : fr.every(f=>f.fora) ? "Pelo PPP atual, nenhum período enquadra." : "Pelo PPP atual, nenhum período enquadra sem outra prova.";
 }
 function ppaResumo(tr){
   if(!_ppaMz || !_ppaMz.linhas.length) return "";
   const {fr, avisos} = ppaCruzar(tr); if(!fr.length) return "";
   return `<p class="ppa-frase">${ppaMelhor(tr, fr)}</p>${avisos.length ? `<p class="meio-sub">Conferir: ${avisos.length} ${avisos.length>1 ? "pontos" : "ponto"} no Quadro.</p>` : ""}${fr.length>4 ? `<p class="meio-sub">${fr.length} períodos: a posição de cada instância está no Quadro.</p>` : `<div class="ppa-rola" tabindex="0" role="region" aria-label="Posição de cada instância por período"><table class="ppa-q"><thead><tr><th>Instância</th>${fr.map(f=>`<th>${ppaBr(f.a)} a ${ppaBr(f.b)}</th>`).join("")}</tr></thead><tbody>${PPA_INST.map(([x, n])=>
-    `<tr><th scope="row">${n}</th>${fr.map(f=>{ const v = f.id ? ppaValor(tr.analise||{}, f.id, x).v : ""; return `<td>${v ? `<span class="ppa-cel ppa-${ppaPlano(v).replace(/\s+/g, "-")}">${PPA_CEL[v]||esc(v)}</span>` : "-"}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`}`;
+    `<tr><th scope="row">${n}</th>${fr.map(f=>{ const v = f.id ? ppaValor(tr.analise||{}, f.id, x).v : f.fora ? "Não enquadra" : ""; return `<td>${v ? `<span class="ppa-cel ppa-${f.id ? ppaPlano(v).replace(/\s+/g, "-") : "nega"}">${PPA_CEL[v]||esc(v)}</span>` : "-"}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`}`;
 }
 
 // ── etapa 3: conferência ──────────────────────────────────────────────────
@@ -534,12 +540,14 @@ function ppaNivel(t){
 // a jornada escrita no PPP, em horas: sem o NEN, a NHO-01 depende da jornada de 8 horas (IN 128, art. 292, § 1º)
 const ppaJornada = t => { const m = ppaPlano(t).match(/(\d{1,2})(?:[.,:]\d+)?\s*(?:h|hs|horas?)(?![a-z])/); return m ? +m[1] : /oito horas|480\s*min/.test(ppaPlano(t)) ? 8 : null; };
 // o ruído por fração, sem arredondar: "superior a 90" passa de 90; "90,00" não passa; níveis dos dois lados do limite ficam a conferir
-function ppaRuido(a, b, nv, tec){
+function ppaRuido(a, b, nv, tec, impacto){
   if(nv.n==null) return ["RU-10"];
   const t = ppaPlano(tec), passa = (n, lim) => n>lim || (nv.sup && n>=lim), gt = lim => passa(nv.n, lim), todos = lim => passa(nv.min, lim);
   if(b<="1997-03-05") return !gt(80) ? [] : todos(80) ? ["RU-01"] : ["misto"];
   if(b<="2003-11-18") return !gt(90) ? nv.n>=85 ? ["RU-03"] : [] : todos(90) ? ["RU-02"] : ["misto"];
-  if(/impacto|db\s*\(?c\)?|linear/.test(t)) return ["RU-15"];
+  if(impacto || /impacto|linear/.test(t)) return ["RU-15"];
+  // F1603 · o dB(C) é a unidade do impacto (NR-15, Anexo 2, limite de 120 dB(C)); na dosimetria, a norma exige o circuito "A" (Anexo 1): não enquadra até a retificação
+  if(/db\s*\(c\)|\bdbc\b|decibel\s*\(c\)/.test(t)) return gt(85) ? ["dbc"] : [];
   if(nv.varios) return gt(85) ? ["RU-11"] : [];
   if(nv.n===85 && !nv.sup) return ["RU-09"];
   if(!gt(85)) return [];
@@ -566,6 +574,9 @@ function ppaOutros(agente, medida, a, b){
   const s = ppaPlano(agente), m = `${agente} ${medida}`, bio = PPA_BIO.test(s), volts = ppaVolts(m), graus = ppaGraus(m);
   if(/eletric|tensao/.test(s) && volts!=null && volts<=250) return {ids:[], nota:"tensão até 250 V, abaixo do limite", fora:true};
   if(/calor/.test(s) && b<="1997-03-05" && graus!=null && graus<=28) return {ids:[], nota:"temperatura até 28 °C, abaixo do limite", fora:true};
+  // o PPP eletrônico escreve o limite ao lado da medida: "24.3 grau Celsius (ºC) (Limite de Tolerância aplicável: 26.7)"
+  const lt = /calor/.test(s) && b>"1997-03-05" && ppaPlano(medida).match(/^\D*(\d+(?:[.,]\d+)?)\D*limite de tolerancia\D*(\d+(?:[.,]\d+)?)/);
+  if(lt && +lt[1].replace(",", ".")<=+lt[2].replace(",", ".")) return {ids:[], nota:`${lt[1].replace(".", ",")} °C, sem superar o limite de ${lt[2].replace(".", ",")} °C escrito no PPP`, fora:true};
   const ps = s.split(/[^a-z0-9]+/).filter(p=>p.length>=4 && !PPA_VAZIAS.has(p)).map(ppaRadical);
   const ls = _ppaMz.linhas.filter(l=>!PPA_FORA.has(l.grupo) && ppaCobre(l, a, b)), tem = l => { const w = ppaPlano(l.agente).split(/[^a-z0-9]+/); return ps.some(p=>w.some(x=>x.startsWith(p))); };
   const naoIon = /nao[\s-]+ionizante/.test(s);
@@ -606,9 +617,9 @@ function ppaCruzar(tr){
     if(resp && !cobre.length && (respQ || ruim("responsavel_periodo"))) avisos.push(`Período ${i+1}: conferir se o responsável pelos registros cobre todo o tempo trabalhado (Tema 208/TNU).`);
     const extra = [...PPA_MARCOS, ...cobre.flatMap(([x, y])=>[ppaMenos1(x), ...(y<"9999" ? [y] : [])])], minhas = [];
     for(const [a, b] of ppaDividir(ini, fim, extra)){
-      const k = `${i}|${a}`, o = ruido ? null : ppaOutros(ag, P("intensidade"), a, b), bruto = ruido ? ppaRuido(a, b, nv, tec) : o.ids, misto = bruto[0]==="misto";
+      const k = `${i}|${a}`, o = ruido ? null : ppaOutros(ag, P("intensidade"), a, b), bruto = ruido ? ppaRuido(a, b, nv, tec, /impacto/.test(plano)) : o.ids, misto = bruto[0]==="misto";
       const cand = bruto.filter(id=>{ const l = ppaLinha(id); return l && ppaCobre(l, a, b); });
-      minhas.push({k, i, a, b, cand, misto, semLinha:bruto[0]==="sem linha", o});
+      minhas.push({k, i, a, b, cand, misto, semLinha:bruto[0]==="sem linha", dbc:bruto[0]==="dbc", o});
     }
     // fora do ruído, a linha é sempre escolha de quem confere; a escolha feita numa fração vale para as demais do mesmo agente que a linha cobre
     const esc1 = an.escolhas||{}, doPeriodo = Object.keys(esc1).filter(k=>k.startsWith(`${i}|`)).map(k=>esc1[k]);
@@ -628,6 +639,9 @@ function ppaCruzar(tr){
       else if(/^RU-(06|07|08|10|11|13|16)$/.test(id)){ const tecn = /^RU-(07|08|10)$/.test(id) && !/nho|nr/.test(ppaPlano(tec));
         pede(tecn ? "tecnica" : "ruido_nen", "Falta o NEN pela NHO-01, com a jornada e a norma de medição", tecn ? `Técnica ${cita("tecnica")}, sem a norma de medição` : `Intensidade ${cita("intensidade")}, sem o NEN`); }
       if(id==="RU-05" && !/\bnen\b/.test(ppaPlano(tec)) && ppaJornada(tec)!==8){ avisos.push(`Período ${i+1}: a NHO-01 sem o NEN vale no INSS apenas com a jornada de 8 horas na documentação.`); pede("ruido_nen", "Falta o NEN ou a jornada de 8 horas da medição pela NHO-01", `Intensidade ${cita("intensidade")}, sem o NEN nem a jornada da medição`, "NEN no campo 15.4 ou a indicação de que a medição se refere à jornada de 8 horas, conforme o laudo"); }
+      if(f.dbc) pede("ruido_nen", "Ruído em dB(C): falta a medição em dB(A), com o NEN pela NHO-01", `Intensidade ${cita("intensidade")}, em dB(C), unidade do ruído de impacto, com a técnica ${cita("tecnica")}`, "Nível em dB(A), com o NEN no campo 15.4 e a metodologia da NHO-01 da FUNDACENTRO, conforme o laudo");
+      // a medição corrigida passa à linha RU-05, a do NEN pela NHO-01
+      f.depois = ruido && a>"2003-12-31" && nv.n>85 && (f.dbc || /^RU-(06|07|08|10|11|13|14)$/.test(id));
       if(id==="RU-14") pede("tecnica", "Falta separar as normas: limite da NR-15, Anexo 1, e dosimetria pela NHO-01, com o NEN ou a jornada", `Técnica ${cita("tecnica")} e norma ${cita("norma")}, sem separar o limite da metodologia`,
         "Limite de tolerância da NR-15, Anexo 1, e dosimetria pela NHO-01 da FUNDACENTRO, com o NEN no campo 15.4, conforme o laudo");
       if(/^QU-(02|13)$/.test(id)) pede("agente", "Falta o nome e o CAS do agente químico", `Agente ${cita("agente")}, sem o nome e o CAS do agente químico`, "Nome e número CAS de cada agente químico, conforme o laudo");
@@ -639,7 +653,7 @@ function ppaCruzar(tr){
       if(semResp && exige) pede("responsavel", "Sem responsável pelos registros ambientais", "Sem responsável pelos registros ambientais");
       else if(resp && est("responsavel_periodo")==="em branco" && exige) pede("responsavel", "Responsável pelos registros sem o período de atuação", "Responsável pelos registros sem o período de atuação");
       f.fora = !cand.length && !f.misto && !f.semLinha && (ruido || !!f.o.fora);
-      f.nota = f.misto ? "níveis acima e abaixo do limite: conferir o histograma" : f.semLinha ? "trecho sem linha na matriz para a norma citada: pesquisar" : id ? "" : cand.length ? (esc1[k]==="-" ? "pesquisar antes de usar" : "linha da matriz a escolher") : ruido ? "nível abaixo do limite da época" : f.o.nota;
+      f.nota = f.misto ? "níveis acima e abaixo do limite: conferir o histograma" : f.semLinha ? "trecho sem linha na matriz para a norma citada: pesquisar" : id ? "" : cand.length ? (esc1[k]==="-" ? "pesquisar antes de usar" : "linha da matriz a escolher") : f.dbc ? "medido em dB(C), e a norma exige dB(A)" : ruido ? "nível abaixo do limite da época" : f.o.nota;
     }
     const pesa = f => f.obst.filter(o=>ppaUnanime(an, o)!=="ACEITA").join(), igual = (x, y) => !PPA_CORTES.includes(x.b) && x.id===y.id && x.nota===y.nota && x.cand.join()===y.cand.join() && pesa(x)===pesa(y);
     const juntas = []; for(const f of minhas){ const u = juntas[juntas.length-1];
@@ -707,7 +721,7 @@ function pppQuadro(trId, casoId){
         return `<td><button type="button" class="ppa-cel ppa-${ppaPlano(v).replace(/\s+/g, "-")}${c ? " ppa-corr" : ""}" onclick="ppaCorrigirCel('${tr.id}','${f.id}','${x}','${casoId}')"
           title="${c ? `Corrigida: ${esc(c.motivo)} (${esc(c.fonte)})` : "Corrigir esta célula"}">${PPA_CEL[v]||esc(v)}${c ? " *" : ""}</button></td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`; } return h; };
   const ids = [...new Set(fr.map(f=>f.id).filter(Boolean))], das = id => fr.filter(f=>f.id===id), rotId = id => `${esc([...new Set(das(id).map(f=>f.agente))].join(", "))}, ${ppaFaixas(das(id))}`;
-  const com = fr.filter(f=>f.id), diverso = com.filter(f=>!un(f.id)), igual = com.filter(f=>un(f.id)), sem = fr.filter(f=>!f.id), obst = [...new Set(fr.flatMap(f=>f.obst))].filter(id=>un(id)!=="ACEITA");
+  const com = fr.filter(f=>f.id), diverso = com.filter(f=>!un(f.id)), igual = com.filter(f=>un(f.id)), sem = fr.filter(f=>!f.id), obst = [...new Set(fr.filter(f=>!f.fora || f.depois).flatMap(f=>f.obst))].filter(id=>un(id)!=="ACEITA");
   // à vista, no atendimento: onde há diferença entre as instâncias e a providência, em uma linha; o fundamento fica no Aprofundar
   const situ = id => un(id) ? `${PPA_CEL[un(id)]||un(id)} em todas as instâncias.` : ["DIVERGE", "CONDICIONAL"].filter(v=>nomes(id, v)).map(v=>`${PPA_CEL[v]}: ${nomes(id, v)}.`).join(" ");
   const fazer = ids.filter(id=>un(id)!=="ACEITA").map(id=>`<li><b>${rotId(id)}</b>. ${situ(id)}${faz(id)}</li>`)
@@ -721,7 +735,7 @@ function pppQuadro(trId, casoId){
     <p class="ppa-frase">${ppaMelhor(tr, fr)}</p>
     ${aceitas ? `<p class="ppa-okk">Aceita em todas as instâncias: ${aceitas}.</p>` : ""}
     ${barradas ? `<p class="ppa-sem"><b>Aceita pelo agente, com obstáculo</b> (${esc(ppaBarraTxt(an, comBarra))}): ${barradas}.</p>` : ""}
-    ${ppaSemJuntos(sem).map(f=>`<p class="ppa-sem"><b>${esc(f.agente)}, ${ppaFaixas(f.fs)}</b>: ${f.livre ? escolha(f) : esc(f.nota)}${ppaMedidas(f)}</p>`).join("")}
+    ${ppaSemJuntos(sem).map(f=>`<p class="ppa-sem"><b>${esc(f.agente)}, ${ppaFaixas(f.fs)}</b>: ${f.livre ? escolha(f) : `${f.fora ? "não enquadra. " : ""}${esc(f.fora ? f.nota[0].toUpperCase() + f.nota.slice(1) : f.nota)}`}${ppaMedidas(f)}</p>`).join("")}
     ${avisos.map(t=>`<p class="ppa-sem">${esc(t)}</p>`).join("")}
     ${tabela(diverso) || (fr.length ? "" : `<p class="meio-sub">Sem fração calculada.</p>`)}
     ${fazer ? `<p class="gd-esp">O que fazer</p><ul class="ppp-canais ppa-fazer">${fazer}</ul>` : ""}
@@ -801,7 +815,7 @@ async function pppTodos(cliId, casoId){
     const falta = conf && faltas.length ? ppaFaltaCarta(ppaCliCarta(c, tr)) : [], pronta = conf && faltas.length && !falta.length; if(pronta) prontas++;
     // três respostas: a instância que aceita o agente e nega pelo obstáculo, a que diverge e a condicional dizem Depende; o motivo fica na dica e no Quadro
     const cel = (f, x) => { const {v} = ppaValor(an, f.id, x), ob = v!=="NEGA" && ppaBarra(an, f).some(id=>ppaValor(an, id, x).v==="NEGA");
-      return ob ? ["Depende", maiusc(ppaBarraTxt(an, [f]))] : v==="ACEITA" || v==="NEGA" ? [PPA_CEL[v], ""] : v==="NÃO LOCALIZADO" ? ["Pesquisar", PPA_CEL[v]] : ["Depende", PPA_CEL[v]||v]; };
+      return ob ? ["Depende", maiusc(ppaBarraTxt(an, [f]))] : v==="ACEITA" || v==="NEGA" ? [PPA_CEL[v], ""] : v==="NÃO LOCALIZADO" ? ["Pesquisar", PPA_CEL[v]] : [v==="CONDICIONAL" ? PPA_CEL[v] : "Depende", PPA_CEL[v]||v]; };
     const nome = t => { const l = t.replace(/^\d\d\.\d\d\.\d{3}\s*-\s*/, ""); return l.length>38 ? l.slice(0, 36).trim() + "…" : l; };
     const lins = [];   // frações seguidas do mesmo agente com as mesmas respostas são uma linha
     for(const f of [...fr].sort((x, y)=>x.a < y.a ? -1 : x.a > y.a ? 1 : 0)){
@@ -809,14 +823,14 @@ async function pppTodos(cliId, casoId){
       if(u) u.b = f.b; else lins.push({ch, f, cs, a:f.a, b:f.b});
     }
     const td = ([t, dica], k = 1) => `<td${k>1 ? ` colspan="${k}"` : ""}><span class="ppa-cel ppa-${{Aceita:"aceita", Nega:"nega"}[t]||"condicional"}"${dica ? ` title="${esc(dica)}"` : ""}>${t}${k>1 ? " em todas" : ""}</span></td>`;
-    const lin = ({f, cs, a, b}) => `<tr><th scope="row">${ppaBr(a)} a ${ppaBr(b)}</th><td title="${esc([f.agente, f.medida].filter(Boolean).join(" · "))}">${esc(nome(f.agente))}${/\d/.test(f.medida) ? ` <span class="meio-sub">${esc(f.medida.split(" · ")[0])}</span>` : ""}</td>${
-      !cs.length ? `<td colspan="${n}"><span class="meio-sub" title="${esc(maiusc(f.nota))}">${f.fora ? esc(maiusc(f.nota)) : "Pesquisar"}</span>${conf && f.livre ? ` <button type="button" class="btn-mini" onclick="pppQuadro('${tr.id}','${casoId}')" title="${esc(maiusc(f.nota))}">Escolher</button>` : ""}</td>`
+    const lin = ({f, cs, a, b}) => `<tr><th scope="row">${ppaBr(a)} a ${ppaBr(b)}</th><td title="${esc([f.agente, f.medida].filter(Boolean).join(" · "))}">${esc(nome(f.agente))}${/\d/.test(f.medida) ? ` <span class="meio-sub">${esc(f.medida.split(" · ")[0].replace(/ \(Limite de Toler[^)]*\)/i, ""))}</span>` : ""}</td>${
+      !cs.length ? `<td colspan="${n}">${f.fora ? `<span class="ppa-cel ppa-nega">Não enquadra</span> ` : ""}<span class="meio-sub" title="${esc(maiusc(f.nota))}">${f.fora ? esc(maiusc(f.nota)) : "Pesquisar"}</span>${conf && f.livre ? ` <button type="button" class="btn-mini" onclick="pppQuadro('${tr.id}','${casoId}')" title="${esc(maiusc(f.nota))}">Escolher</button>` : ""}</td>`
       : cs.every(x=>x[0]===cs[0][0]) ? td([cs[0][0], [...new Set(cs.map(x=>x[1]).filter(Boolean))].join("; ")], n) : cs.map(x=>td(x)).join("")}</tr>`;
     const ret = [...new Set(faltas.map(([k])=>PPA_CURTO[k]||k))].join(", ");
     return `<tbody class="ppa-um" data-tr="${tr.id}"><tr class="ppa-emp"><th scope="rowgroup" colspan="${n+2}"><div><span>${esc(ppaV(tr, "cadastro.empresa") || "Empresa não lida")}${conf && !pag ? "" : ` <span class="ppa-lin-s crit"${pag ? ` title="${esc(pag)}"` : ""}>${[!conf && "A conferir", pag && "Falta página"].filter(Boolean).join(" · ")}</span>`}</span>
       ${conf ? `<button type="button" class="btn-mini" onclick="pppQuadro('${tr.id}','${casoId}')" title="Fundamento, providências e correção de cada posição">Quadro</button>` : `<button type="button" class="btn-mini" onclick="pppConferirTr('${tr.id}','${casoId}')">Conferir</button>`}</div></th></tr>
       ${lins.map(lin).join("") || `<tr><td colspan="${n+2}"><span class="meio-sub">Sem período calculado</span></td></tr>`}
-      ${ret ? `<tr class="ppa-ret"><td colspan="${n+2}"><div><span title="${esc([...new Set(faltas.map(([, t])=>t))].join("\n"))}"><b>Retificar</b>: ${esc(ret)}</span>${conf ? `<button type="button" class="btn-mini" onclick="ppaRetificar('${tr.id}','${casoId}')" title="${pronta ? "Carta pronta: abrir ao lado do PPP" : esc(`Falta para a carta: ${falta.join(", ")}`)}">${pronta ? "Ver carta" : "Completar carta"}</button>` : ""}</div></td></tr>` : ""}</tbody>`; }).join("");
+      ${ret ? `<tr class="ppa-ret"><td colspan="${n+2}"><div><span title="${esc([...new Set(faltas.map(([, t])=>t))].join("\n"))}"><b>Retificar</b>: ${esc(ret)}${fr.some(f=>f.depois) ? `<br>${esc(ppaDepois(tr, fr))}` : ""}</span>${conf ? `<button type="button" class="btn-mini" onclick="ppaRetificar('${tr.id}','${casoId}')" title="${pronta ? "Carta pronta: abrir ao lado do PPP" : esc(`Falta para a carta: ${falta.join(", ")}`)}">${pronta ? "Ver carta" : "Completar carta"}</button>` : ""}</div></td></tr>` : ""}</tbody>`; }).join("");
   caixa(`<div class="exp-tela ppa-tela ppa-geral"><h3 style="margin:0 0 8px">Enquadramento dos PPPs</h3>
     ${ler.length || branco.length ? `<p class="ppa-ind">${ler.length ? `<span>${ler.length} a ler</span><button type="button" class="btn-mini" onclick="ppaLerFaltam('${cliId}','${casoId}')" title="Iniciar agora as leituras que faltam">Ler agora</button>` : ""}${branco.length ? `<span title="${esc(branco.map(a=>a.nome).join("\n"))}">${branco.length} em branco</span><button type="button" class="btn-mini" onclick="pppAbrir('${cliId}','${casoId}')" title="Solicitar o PPP preenchido à empresa">Pedir</button>` : ""}</p>` : ""}
     ${blocos ? `<div class="ppa-rola" tabindex="0" role="region" aria-label="Períodos de cada PPP e posição de cada instância"><table class="ppa-q"><thead><tr><th>Período</th><th>Agente</th>${PPA_INST.map(([, t])=>`<th title="${t}">${t.replace(/ \(.*/, "").replace("Turmas ", "").replace(", STJ e ", "/STJ/")}</th>`).join("")}</tr></thead>${blocos}</table></div>` : `<p class="meio-sub">Nenhum PPP lido.</p>`}
@@ -889,13 +903,14 @@ function ppaTexto(tr){
   for(const f of fr){
     ls.push(`Fração ${rot(f)}${f.medida ? `; ${f.medida}` : ""}.`);
     ls.push(f.id ? PPA_INST.map(([x, n])=>{ const {v, c} = ppaValor(an, f.id, x); return `${n}: ${PPA_CEL[v]||v}${c ? ` (célula corrigida: ${c.motivo}; fonte: ${c.fonte})` : ""}`; }).join("; ") + "."
-      : `Sem posição definida: ${f.nota}.`);
+      : `${f.fora ? "Não enquadra" : "Sem posição definida"}: ${f.nota}.`);
     const obst = f.obst.filter(id=>ppaUnanime(an, id)!=="ACEITA");
     if(obst.length) ls.push(`Obstáculo: ${obst.map(id=>`${id}, ${ppaLinha(id).agente}`).join("; ")}.`);
     ls.push("");
   }
   const fp = ppaFaltaPagina(null, tr); if(fp) ls.push(`Falta página do PPP: ${fp}. A análise considera apenas as páginas existentes.`, "");
   if(avisos.length) ls.push("A conferir:", ...avisos.map(t=>`- ${t}`), "");
+  const dep = ppaDepois(tr, fr); if(dep) ls.push(dep, "");
   if(faltas.length) ls.push("Vícios para a retificação do PPP:", ...new Set(faltas.map(([, t])=>`- ${t}`)));
   return ls.join("\n").trim();
 }

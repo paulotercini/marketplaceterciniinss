@@ -169,7 +169,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("12 · Concluir grava conferido por e a data", chamadas[0] && chamadas[0].acao === "concluir" && T.ppp_transcricoes[0].estado === "conferido"
     && /Conferido por .* em/.test(await card()));
   { const t = await card();
-    conf("12a · o cartão do caso mostra a melhor posição e uma linha por instância", /Melhor posição|Nenhuma fração/.test(t) && await p.locator(".ppa-rola tbody tr").count() === 6 && await p.locator(".ppa-rola thead th").count() === 3); }
+    conf("12a · o cartão do caso mostra a melhor posição e uma linha por instância", /Melhor posição|nenhum período enquadra/.test(t) && await p.locator(".ppa-rola tbody tr").count() === 6 && await p.locator(".ppa-rola thead th").count() === 3); }
   { const r = await p.evaluate(c => { const k = D.casoPorId.get(casoSel), f = fontesDoDossie(c).ppps, d = documentosDoCaso(k).find(x => /Empresa Teste/.test(x.nome));
       return { n: f.length, tr: (f[0] || {}).transcrito, db: ((f[0] || {}).riscos || [{}])[0].db, pac: /transcrito pela IA, conferido/.test(d.texto || "") }; }, B);
     conf("12b · o dossiê (contagem, análise e retificação) e o pacote do Claude recebem a leitura", r.n === 1 && r.tr === "conferido" && r.db === 85.4 && r.pac); }
@@ -182,7 +182,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.locator(".ppa button", { hasText: "Quadro" }).click(); await p.waitForSelector(".ppa-tela .ppa-q"); await p.waitForTimeout(500);
   const q = () => p.locator(".modal-cx, #caixa, .caixa").last().innerText();
   { const t = await q();
-    conf("13a · à vista, o quadro traz a diferença entre as instâncias e a providência, sem código de linha nem fundamento", /O que fazer/.test(t) && /Condicional: INSS\./.test(t) && /Pedir que o PPP escreva/.test(t) && !/RU-1[24]|Fundamento|versão/.test(t));
+    conf("13a · à vista, o quadro traz a diferença entre as instâncias e a providência, sem código de linha nem fundamento", /O que fazer/.test(t) && /Exige prova: INSS\./.test(t) && /Pedir que o PPP escreva/.test(t) && !/RU-1[24]|Fundamento|versão/.test(t));
     await p.screenshot({ path: path.join(OUT, "3a-quadro-curto.png") });
     conf("13c · o quadro avisa que considera apenas as páginas existentes", /O quadro considera apenas as páginas existentes/.test(await p.locator(".ppa-quadro").innerText()));
     await p.locator(".ppa-fundo > summary").click(); await p.waitForTimeout(300);
@@ -334,7 +334,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
       tr.dados = { cadastro: { ...tr.dados.cadastro }, periodos: [{ inicio: L("01/02/1990"), fim: L("31/12/2002"), cargo: L("Soldador"), agente: L("Chumbo"), intensidade: L("qualitativa"), tecnica: L("NR-15, Anexo 13"), epi_eficaz: L("S"), ca: L("12345"),
         epi_requisitos: L("troca N"), responsavel: L("Engenheiro Teste"), responsavel_periodo: L("01/01/1998 a 31/12/2002") }] }; tr.conferencia = {}; tr.analise = {}; pppQuadro(t, k); return g; }, [TR, KB]);
     await p.waitForSelector(".ppa-quadro"); const txt = () => p.locator(".ppa-quadro").innerText();
-    conf("40 · com a linha a escolher, o quadro não afirma recusa e avisa a categoria profissional e o requisito do EPI", /linha a escolher/.test(await txt()) && !/Nenhuma fração/.test(await txt()) && /categoria profissional pelo cargo \(Soldador\)/.test(await txt()) && /permite impugnar/.test(await txt()));
+    conf("40 · com a linha a escolher, o quadro não afirma recusa e avisa a categoria profissional e o requisito do EPI", /linha a escolher/.test(await txt()) && !/nenhum período enquadra/.test(await txt()) && /categoria profissional pelo cargo \(Soldador\)/.test(await txt()) && /permite impugnar/.test(await txt()));
     const sel = await p.evaluate(() => [...document.querySelectorAll(".ppa-quadro .ppa-sem select")].map(x => Math.round(x.getBoundingClientRect().right - x.closest(".ppa-sem").getBoundingClientRect().right)));
     conf(`40a · trechos com as mesmas linhas têm uma escolha só, e o campo cabe na janela (${sel})`, sel.length === 2 && sel.every(x => x <= 0));
     await p.screenshot({ path: path.join(OUT, "9-quadro-escolha.png") });
