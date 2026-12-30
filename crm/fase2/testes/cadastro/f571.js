@@ -61,7 +61,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const foto = n => process.env.FOTOS ? p.screenshot({ path: path.join(process.env.FOTOS, `${process.env.VP || "pc"}-${n}.png`) }) : null;
   const q = await p.evaluate(() => { const q = document.querySelector("section.an5"), a = document.querySelector(".caso-arq");
     return { qtd: document.querySelectorAll("section.an5").length, linhas: [...q.querySelectorAll(".an5-it > span")].map(b => b.textContent), botoes: [...q.querySelectorAll(".an5-it button")].map(b => b.innerText.trim()),
-      txt: q.innerText, aposArq: a.nextElementSibling === q, visto: q.getClientRects().length > 0 }; });
+      txt: q.innerText, aposArq: (a.nextElementSibling.matches(".ppa-slot:empty") ? a.nextElementSibling.nextElementSibling : a.nextElementSibling) === q /* F1586 · o lugar do Tempo especial, vazio e oculto */, visto: q.getClientRects().length > 0 }; });
   conf(`uma linha por análise, só com a data, sem a do outro caso (${q.linhas})`, q.qtd === 1 && q.linhas.join() === "05/11/2026,01/10/2026");
   conf("cada linha tem o Abrir", q.botoes.length === 2 && q.botoes.every(b => /^Abrir/.test(b)));
   conf("o texto da análise não aparece no cartão", !/ombro|Qualidade de segurado|Conclusão/.test(q.txt));

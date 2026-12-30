@@ -59,7 +59,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForSelector("#app.logado", { timeout: 15000 });
   await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
   await p.evaluate(([cid, kid]) => { abrirFicha(cid).then(() => { casoSel = kid; abaAtiva = 2; repintarFicha(); }); }, [B, KB]);
-  await p.waitForSelector(".pcf-ppp"); await p.waitForTimeout(1200);
+  await p.waitForSelector(".pcf-ppp"); await p.waitForTimeout(1200); await p.locator(".pcf-ppp > summary").click(); await p.waitForTimeout(200);
   const card = () => p.locator(".pcf-ppp").innerText();
   conf("1 · caso de tempo especial com PPP com vício e sem pedido: o cartão Retificação do PPP avisa antes da ação", /PPP com vício e sem pedido de retificação registrado/.test(await card()));
   await p.locator(".pcf-ppp button", { hasText: "Pedir" }).click(); await p.waitForSelector("#gd-if"); await p.waitForTimeout(900);

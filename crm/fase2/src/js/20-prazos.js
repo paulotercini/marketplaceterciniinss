@@ -435,7 +435,7 @@ function fontesDoDossie(cliId){
     if(/^CNPJs VINCULADOS AO CPF/.test(t)){ const x = lidoDoAnexo(a, lerCnpjsTexto, "cnpj");
       if(x){ f.redesim = {consulta:x.consulta, anexo:a}; x.cnpjs.forEach(e=>{ if(novo("cnpj|"+soDig(e.cnpj))) f.cnpjs.push({...e, anexo:a}); }); } }
   }
-  // F1580 · o PPP digitalizado lido pelo botão Ler PPP entra como o PPP com texto; o aviso "a conferir" ou "conferido" vai no próprio texto
+  // F1580 · o PPP digitalizado lido pela rotina do Claude entra como o PPP com texto; o aviso "a conferir" ou "conferido" vai no próprio texto
   for(const tr of (typeof pppTrDoCliente==="function" ? pppTrDoCliente(cliId) : [])){
     const x = lidoDoAnexo({id:`${tr.anexo_id}:${tr.conferido_em||tr.criado_em}`, texto:tr.texto}, lerPppTexto, "ppp-tr");
     if(x && x.riscos.length) f.ppps.push({...x, anexo:(D.anexos||[]).find(a=>a.id===tr.anexo_id) || {id:tr.anexo_id, nome:"PPP"}, transcrito:tr.estado});
@@ -945,9 +945,11 @@ function fatosDoMapa(c, ks, fam){
     const lac = lacs.find(l=>l.raiz && l.raiz===raizCnpj(pp.cnpj||""));
     const falta = lac ? `. O CNIS mostra exposição informada pelo empregador de ${fmtBarra(lac.de)} a ${fmtBarra(lac.ate)}: falta o PPP de ${ivsTxt(lac.falta)}, a pedir ao ${lac.onde}` : "";
     // a conclusão vem logo depois da empresa (o cartão da escolha corta em 110 letras); as frases de antes seguem no corpo
-    const pre = v => `PPP de ${emp}, ${lac ? `falta o PPP de ${ivsTxt(lac.falta)}` : v}: `;
+    const pre = v => `PPP de ${emp}${pp.transcrito==="a conferir" ? " (lido pela IA, a conferir)" : ""}, ${lac ? `falta o PPP de ${ivsTxt(lac.falta)}` : v}: `;
     const a0 = isoBr(r.ini||""), b0 = isoBr(r.fim||"") || hoje();
-    if(r.db==null){ const epiTira = r.epi==="SIM" && b0 >= "1998-12-03";
+    if(r.db==null){ if(/^[EM]$/.test(r.tipo||"")) continue;   // ergonômico e mecânico não são agentes do Anexo IV
+      if(/ru[íi]do|press[ãa]o sonora/i.test(r.fator||"")){ out.push({grupo:"ppp", est:"warn", fonte:"PPP", anexo:pp.anexo.id, texto:pre("ruído sem o nível") + `${r.fator} ${per}, sem o nível em dB(A) legível: confira no PPP` + falta}); continue; }
+      const epiTira = /^S(IM)?$/i.test(r.epi||"") && b0 >= "1998-12-03";
       out.push({grupo:"ppp", est: falta || epiTira ? "warn" : "ok", fonte:"PPP", anexo:pp.anexo.id,
         texto:pre(epiTira ? "com EPI eficaz, o INSS não conta como especial" : "conta como especial") + `${r.fator} ${per}`
           + (epiTira ? ", com EPI declarado eficaz: desde 03/12/1998 o INSS não conta como especial, salvo prova de que o EPI não protegia" : ` (agente de 25 anos)${a0 ? ganho([[a0, b0]]) : ""}`) + falta}); continue; }
@@ -959,7 +961,7 @@ function fatosDoMapa(c, ks, fam){
       texto:pre(!tr.length ? "período não lido" : !nao.length ? "conta como especial" : !sim.length ? "não conta como especial" : "só em parte especial")
         + `ruído de ${db} dB(A) ${per}, `
         + (!nao.length ? (lims.includes(" e ") ? `acima dos limites de ${lims.replace(/ e (?=.* e )/g, ", ")} dB(A) das épocas` : `acima do limite de ${lims} dB(A) da época`) : !sim.length ? `abaixo do limite de ${lims} dB(A) da época` : "acima do limite da época só em parte do período")
-        + (sim.length && r.epi==="SIM" ? "; o EPI declarado eficaz não afasta o ruído acima do limite (Tema 555 do STF)" : "")
+        + (sim.length && /^S(IM)?$/i.test(r.epi||"") ? "; o EPI declarado eficaz não afasta o ruído acima do limite (Tema 555 do STF)" : "")
         + (sim.length && nao.length ? `; não conta ${trTxt(nao)}; conta ${trTxt(sim)}` : "")
         + ganho(sim.map(x=>[x.de, x.ate])) + falta
         + (noPedido ? `; o INSS recebeu este PPP no pedido de ${noPedido.entrada||"concessão"}${naoEnq ? " e não enquadrou o período por causa do EPI" : ""}` : /trazid/i.test(pp.anexo.nome||"") ? "; trazido pelo cliente: o dossiê não mostra que o INSS o recebeu" : "")});
