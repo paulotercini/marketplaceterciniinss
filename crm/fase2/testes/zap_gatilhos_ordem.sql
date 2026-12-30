@@ -18,13 +18,14 @@ with esperado(n, gatilho, funcao) as (values
   (8,  'zap_toque_ins',          'zap_toque'),
   (9,  'zap_u_indicar_ins',      'zap_limpa_aguarda_indicar'),   -- F1258 · a resposta da equipe tira a pergunta pronta
   (10, 'zap_u_sugestao_ins',     'zap_sugestao_limpa'),
-  (11, 'zap_v_filtro_ins',       'zap_filtro'),
-  (12, 'zap_v_marcas_ins',       'zap_marcas_conversa'),
-  (13, 'zap_w_plantao_ins',      'zap_plantao_gatilho'),
-  (14, 'zap_x_push_ins',         'zap_push_gatilho'),
-  (15, 'zap_y_offline_ins',      'zap_offline_gatilho'),
-  (16, 'zap_z_equipe_ins',       'equipe_orienta'),              -- F1556 · orienta uma vez o colaborador que responde o aviso
-  (17, 'zap_zbot_ins',           'zap_bot')
+  (11, 'zap_v_contato_ins',      'contato_respondeu'),          -- F1606 · registra a resposta da lista de contatos antes do plantão
+  (12, 'zap_v_filtro_ins',       'zap_filtro'),
+  (13, 'zap_v_marcas_ins',       'zap_marcas_conversa'),
+  (14, 'zap_w_plantao_ins',      'zap_plantao_gatilho'),
+  (15, 'zap_x_push_ins',         'zap_push_gatilho'),
+  (16, 'zap_y_offline_ins',      'zap_offline_gatilho'),
+  (17, 'zap_z_equipe_ins',       'equipe_orienta'),              -- F1556 · orienta uma vez o colaborador que responde o aviso
+  (18, 'zap_zbot_ins',           'zap_bot')
 ), atual as (
   select row_number() over (order by t.tgname collate "C") as n, t.tgname::text as gatilho, p.proname::text as funcao
     from pg_trigger t join pg_proc p on p.oid = t.tgfoid

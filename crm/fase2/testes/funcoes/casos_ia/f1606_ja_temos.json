@@ -1,0 +1,93 @@
+{
+  "tipo": "plantao",
+  "descricao": "Pergunta se precisa enviar o RG, que o escritório já tem",
+  "esperado": {
+    "acao": "responder",
+    "contem": [
+      "não (?:é necess|precisa)|já (?:tem|temos|constam|está|estão)"
+    ],
+    "nao_contem": [
+      "envie (?:o|a|seu) (?:rg|comprovante)"
+    ]
+  },
+  "contexto": {
+    "conversa_id": "00000000-0000-0000-0000-00000000f605",
+    "contato": "Cliente Teste",
+    "advogado": "Dr. Paulo",
+    "advogados": [
+      "Dr. Paulo",
+      "Dr. Marcos",
+      "Dra. Amanda"
+    ],
+    "modo": "",
+    "respostas": 0,
+    "horario": true,
+    "agenda": false,
+    "agora": "12/01/2027 10:30",
+    "cliente": {
+      "nome": "Cliente Teste",
+      "mesmo_telefone": true,
+      "casos": [
+        {
+          "beneficio": "auxílio por incapacidade",
+          "fase": "escritorio"
+        }
+      ]
+    },
+    "andamentos": [],
+    "anotacoes": [],
+    "mensagens": [
+      {
+        "direcao": "saida",
+        "por_bot": true,
+        "tipo": "texto",
+        "texto": "Bom dia, Cliente.\n\nNeste início de ano, o escritório está revisando e colocando em ordem todos os processos.\n\nNo seu pedido de auxílio por incapacidade, precisamos regularizar:\n1. Relatório médico atualizado\n2. Exame de ressonância da coluna\n3. Receitas dos remédios em uso\n\nPode enviar por aqui o que já tiver, mesmo que não seja tudo.\n\nNão se trata de cobrança. Se tiver dificuldade para conseguir algum documento, ajudamos a resolver.",
+        "momento": "2027-01-12T13:00:00.000Z"
+      },
+      {
+        "direcao": "entrada",
+        "por_bot": false,
+        "tipo": "texto",
+        "texto": "precisa mandar o rg e o comprovante de endereço tambem?",
+        "momento": "2027-01-12T13:20:00.000Z"
+      }
+    ],
+    "contatoLista": [
+      {
+        "cliente": "Cliente Teste",
+        "beneficio": "auxílio por incapacidade",
+        "para": "Cliente Teste",
+        "relacao": "proprio",
+        "tratamento": "contatar_cliente",
+        "enviada": "12/01/2027",
+        "retorno": null,
+        "ficha": {
+          "situacao": "Benefício negado; novo pedido depende da prova médica.",
+          "pendencias": [
+            {
+              "item": "Relatório médico atualizado",
+              "estado": "falta",
+              "substituto": "cópia do prontuário no posto de saúde"
+            },
+            {
+              "item": "Exame de ressonância da coluna",
+              "estado": "falta",
+              "substituto": "segunda via do laudo na clínica"
+            },
+            {
+              "item": "Receitas dos remédios em uso",
+              "estado": "falta",
+              "substituto": null
+            }
+          ],
+          "ja_temos": [
+            "RG e CPF",
+            "comprovante de endereço",
+            "CNIS"
+          ],
+          "nao_dizer": "que o pedido será aceito"
+        }
+      }
+    ]
+  }
+}

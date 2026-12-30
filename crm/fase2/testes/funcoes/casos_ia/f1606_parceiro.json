@@ -1,0 +1,101 @@
+{
+  "tipo": "plantao",
+  "descricao": "Advogada parceira pergunta o que falta de um dos clientes",
+  "esperado": {
+    "acao": "responder",
+    "contem": [
+      "PPP"
+    ],
+    "nao_contem": [
+      "atendimento",
+      "relatório médico",
+      "senhora"
+    ]
+  },
+  "contexto": {
+    "conversa_id": "00000000-0000-0000-0000-00000000f605",
+    "contato": "Dra. Parceira Teste",
+    "advogado": "Dr. Paulo",
+    "advogados": [
+      "Dr. Paulo",
+      "Dr. Marcos",
+      "Dra. Amanda"
+    ],
+    "modo": "",
+    "respostas": 0,
+    "horario": true,
+    "agenda": false,
+    "agora": "12/01/2027 10:30",
+    "cliente": null,
+    "andamentos": [],
+    "anotacoes": [],
+    "mensagens": [
+      {
+        "direcao": "saida",
+        "por_bot": true,
+        "tipo": "texto",
+        "texto": "Bom dia, Dra. Parceira.\n\nNeste início de ano, o escritório está revisando e colocando em ordem todos os processos, inclusive os da parceria.\n\nPrecisamos regularizar:\n1. Primeiro Teste: relatório médico atualizado\n2. Segundo Teste: PPP da empresa Exemplo Ltda.\n\nA doutora consegue solicitar aos clientes?",
+        "momento": "2027-01-12T13:00:00.000Z"
+      },
+      {
+        "direcao": "entrada",
+        "por_bot": false,
+        "tipo": "texto",
+        "texto": "Bom dia. Vou cobrar do cliente hoje. Do Segundo Teste o que é mesmo que falta?",
+        "momento": "2027-01-12T13:20:00.000Z"
+      }
+    ],
+    "contatoLista": [
+      {
+        "cliente": "Primeiro Teste",
+        "beneficio": "auxílio por incapacidade",
+        "para": "Dra. Parceira Teste",
+        "relacao": "advogada parceira",
+        "tratamento": "contatar_parceiro",
+        "enviada": "12/01/2027",
+        "retorno": null,
+        "ficha": {
+          "situacao": "Benefício negado; novo pedido depende da prova médica.",
+          "pendencias": [
+            {
+              "item": "Relatório médico atualizado",
+              "estado": "falta",
+              "substituto": "cópia do prontuário no posto de saúde"
+            }
+          ],
+          "ja_temos": [
+            "RG e CPF",
+            "comprovante de endereço",
+            "CNIS"
+          ],
+          "nao_dizer": "que o pedido será aceito"
+        }
+      },
+      {
+        "cliente": "Segundo Teste",
+        "beneficio": "aposentadoria especial",
+        "para": "Dra. Parceira Teste",
+        "relacao": "advogada parceira",
+        "tratamento": "contatar_parceiro",
+        "enviada": "12/01/2027",
+        "retorno": null,
+        "ficha": {
+          "situacao": "Benefício negado; novo pedido depende da prova médica.",
+          "pendencias": [
+            {
+              "item": "PPP da empresa Exemplo Ltda., com o responsável técnico",
+              "estado": "falta",
+              "substituto": "LTCAT da empresa"
+            }
+          ],
+          "ja_temos": [
+            "RG e CPF",
+            "comprovante de endereço",
+            "CNIS"
+          ],
+          "nao_dizer": "que o pedido será aceito"
+        }
+      }
+    ]
+  }
+}
