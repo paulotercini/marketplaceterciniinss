@@ -5830,10 +5830,9 @@ button.an-cnt{border:0;cursor:pointer;font-family:inherit}
 .lt-foco{outline:2px solid var(--azul);outline-offset:2px}
 @media (pointer:coarse){.lt-tf{min-height:44px}}
 @media (hover:hover) and (pointer:fine){.rsp-lin:hover,.lt-tf:hover{background:var(--placa)}}
-</style>
-</head>
-
 /* F1570 · campo de data livre: largura do exemplo; contorno vermelho enquanto o texto não vira data */
 .pa-data-tx{width:16ch;flex:0 0 16ch}
 .mcal-tx{display:block;width:100%;box-sizing:border-box;margin:0 0 8px;font:inherit;padding:4px 8px;border:1px solid var(--borda);border-radius:var(--r-ctl,8px)}
 :is(.pa-data-tx,.mcal-tx).ruim{border-color:var(--p-vermelho-20)!important}
+</style>
+</head>
