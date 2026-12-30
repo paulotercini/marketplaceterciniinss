@@ -22,12 +22,14 @@ Object.assign(dados, { colaboradores: [...FIX.colaboradores, { id: MARCOS, auth_
 const banco = new Banco(dados);
 const T = banco.t;
 const A = "c0000000-0000-0000-0000-000000001590", B = "c0000000-0000-0000-0000-000000002590", C = "c0000000-0000-0000-0000-000000003590";
-const KC = "b0000000-0000-0000-0000-000000003590";
+const KC = "b0000000-0000-0000-0000-000000003590", E = "c0000000-0000-0000-0000-000000004590";
 const caso = o => ({ titulo: "", protocolos: [], processos: [], crps_nups: [], crps: [], nbs: [], arquivados: {}, marcadores: [], ronda: {}, prazos_tribunal: [], pje_links: {}, ...o });
 T.clientes.push({ id: A, nome: "Cliente Teste Atendimento", cpf: null, telefone: null, criado_em: "2026-10-01T12:00:00Z",
   campos: { precasos: [{ id: "pc_1590", especie: "", natureza: "", marc: {}, honorarios: "", quem: null, em: "2026-12-01" }] } });
 T.clientes.push({ id: B, nome: "Cliente Teste Novo Caso", cpf: null, telefone: null, campos: {}, criado_em: "2025-01-01T12:00:00Z" });
 T.clientes.push({ id: C, nome: "Cliente Teste Judicial", cpf: null, telefone: null, campos: {}, criado_em: "2025-01-01T12:00:00Z" });
+T.clientes.push({ id: E, nome: "Cliente Teste Inventario", cpf: null, telefone: null, criado_em: "2026-10-01T12:00:00Z",
+  campos: { precasos: [{ id: "pc_1591", especie: "Inventário Extrajudicial", natureza: "", marc: {}, honorarios: "", quem: null, em: "2026-12-01" }] } });
 T.casos.push(caso({ id: KC, cliente_id: C, titulo: "Cliente Teste Judicial", fase: "judicial", origem_lista: "👪 Judicial", processo: "10000000020268260002", criado_em: "2026-01-01T12:00:00Z" }));
 
 const ok = [];
@@ -64,6 +66,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("sem espécie, o botão começa desligado", await p.evaluate(() => document.getElementById("cc-criar").disabled));
   await p.selectOption("#cc-inicio", "outra");
   conf("Outra matéria mostra a matéria e liga o botão", await p.evaluate(() => !document.getElementById("cc-area-l").hidden && !document.getElementById("cc-criar").disabled));
+  conf("F1591 · Outra matéria pergunta Extrajudicial ou Judicial e esconde o número no extrajudicial", await p.evaluate(() => !document.getElementById("cc-via-l").hidden && document.getElementById("cc-num-l").hidden));
+  await p.selectOption("#cc-via", "judicial");
+  conf("F1591 · no Judicial o número do processo aparece", await p.evaluate(() => !document.getElementById("cc-num-l").hidden));
   await p.selectOption("#cc-area", "trabalhista"); await p.fill("#cc-num", "10000000020265150001");
   await p.screenshot({ path: path.join(OUT, "1-outra-materia.png") });
   await p.click("#cc-criar"); await p.waitForTimeout(700);
@@ -72,7 +77,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const kA = T.casos.find(k => k.cliente_id === A);
   conf(`o caso nasce trabalhista, na lista ☕ Marcos, fase outro, com o processo (${kA && [kA.area, kA.origem_lista, kA.fase, kA.processo].join(" | ")})`,
     kA && kA.area === "trabalhista" && kA.origem_lista === "☕ Marcos" && kA.fase === "outro" && !kA.pre_caso && /^1000000/.test(String(kA.processo || "").replace(/\D/g, "")) && !kA.especie);
-  conf("o andamento [DECISÃO] diz a matéria e a lista do Dr. Marcos", T.andamentos.some(a => a.caso_id === (kA || {}).id && /matéria trabalhista, na lista do Dr\. Marcos/.test(a.texto || "")));
+  conf("o andamento [DECISÃO] diz a matéria e a lista do Dr. Marcos", T.andamentos.some(a => a.caso_id === (kA || {}).id && /matéria trabalhista, judicial nº \S+, na lista do Dr\. Marcos/.test(a.texto || "")));
   conf("o responsável presumido é o Dr. Marcos", await p.evaluate(([k, m]) => donosDoCaso(D.casoPorId.get(k))[0] === m, [(kA || {}).id, MARCOS]));
 
   // 2 · Novo caso na ficha com a matéria
@@ -97,6 +102,23 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.click("button:has-text('Levar')"); await p.waitForTimeout(700);
   const kc = T.casos.find(k => k.id === KC);
   conf("Levar move o caso à lista ☕ Marcos", kc.area === "civil" && (kc.mover_para === "☕ Marcos" || kc.origem_lista === "☕ Marcos"));
+
+  // 5 · F1591 · o botão Criar caso do pré-caso de espécie não previdenciária pergunta Extrajudicial ou Judicial, sem INSS
+  await p.evaluate(e => gravarPrecasos(e, precasosDe(D.cliPorId.get(e))), E); await p.waitForTimeout(300);
+  const kE0 = T.casos.find(k => k.cliente_id === E);
+  await p.evaluate(e => abrirFicha(e), E); await p.waitForTimeout(300);
+  p.evaluate(([e, k]) => moverPreCaso(e, k, "caso"), [E, kE0.id]); await p.waitForTimeout(600);
+  const modal = await p.evaluate(() => { const m = document.querySelector("#modal .adr-modal"); return m ? { ops: [...m.querySelectorAll('[data-pcm="via"] option')].map(o => o.value), txt: m.textContent } : null; });
+  await p.screenshot({ path: path.join(OUT, "5-inventario.png") });
+  conf(`F1591 · a janela oferece Extrajudicial e Judicial, sem INSS nem data do requerimento (${modal && modal.ops.join(",")})`,
+    modal && modal.ops.join(",") === "extrajudicial,judicial" && !/INSS|requerimento/.test(modal.txt));
+  await p.click("#pcm-ok"); await p.waitForTimeout(700);
+  const assim2 = await p.$("button:has-text('Criar o caso assim mesmo')"); if (assim2) { await assim2.click(); }
+  await p.waitForTimeout(1500);
+  const kE = T.casos.find(k => k.cliente_id === E && !k.pre_caso && k.fase !== "encerrado");
+  conf(`F1591 · o caso nasce cível, extrajudicial, na ☕ Marcos, com o título da espécie e sem DER (${kE && [kE.area, kE.origem_lista, kE.beneficio, kE.der, kE.processo].join(" | ")})`,
+    kE && kE.area === "civil" && kE.origem_lista === "☕ Marcos" && kE.beneficio === "Inventário Extrajudicial" && !kE.der && !kE.processo);
+  conf("F1591 · o andamento diz extrajudicial", T.andamentos.some(a => a.caso_id === (kE || {}).id && /cível, extrajudicial, na lista do Dr\. Marcos/.test(a.texto || "")));
 
   conf("sem erro na página", erros.length === 0);
   if (erros.length) console.log(erros);

@@ -139,11 +139,12 @@ function quadroDesfecho(c){
     <div class="desf-saida ds-caso"><h4>Criar caso</h4>
       <div class="cc-form">
       <label>Início <select id="cc-inicio" onchange="ccInicio(this)">
-        ${[["","escolha…"],["inss","INSS"],["conselho","Conselho de Recursos"],["judicial","Judicial"],["outra","Outra matéria (Dr. Marcos)"]].map(([v,r])=>`<option value="${v}"${(pc.inicio||(pc.via==="jud"?"judicial":""))===v?" selected":""}>${r}</option>`).join("")}</select></label>
-      <label id="cc-area-l"${pc.inicio==="outra"?"":" hidden"}>Matéria <select id="cc-area">${Object.entries(AREAS).filter(([a])=>a!=="previdenciaria").map(([a,r])=>`<option value="${a}"${pc.area===a?" selected":""}>${r}</option>`).join("")}</select></label>
-      <label><span id="cc-num-rot">${ROT_NUM_INICIO[pc.inicio||(pc.via==="jud"?"judicial":"")] || ROT_NUM_INICIO.inss}</span>
+        ${[["","escolha…"],["inss","INSS"],["conselho","Conselho de Recursos"],["judicial","Judicial"],["outra","Outra matéria (Dr. Marcos)"]].map(([v,r])=>`<option value="${v}"${(pc.inicio||(especieNaoPrev(pc)?"outra":pc.via==="jud"?"judicial":""))===v?" selected":""}>${r}</option>`).join("")}</select></label>
+      <label id="cc-via-l"${(pc.inicio||(especieNaoPrev(pc)?"outra":""))==="outra"?"":" hidden"}>Via <select id="cc-via" onchange="ccInicio(document.getElementById('cc-inicio'))">${[["extrajudicial","Extrajudicial"],["judicial","Judicial"]].map(([v,r])=>`<option value="${v}"${pc.outra_via===v?" selected":""}>${r}</option>`).join("")}</select></label>
+      <label id="cc-area-l"${(pc.inicio||(especieNaoPrev(pc)?"outra":""))==="outra"?"":" hidden"}>Matéria <select id="cc-area">${Object.entries(AREAS).filter(([a])=>a!=="previdenciaria").map(([a,r])=>`<option value="${a}"${pc.area===a?" selected":""}>${r}</option>`).join("")}</select></label>
+      <label id="cc-num-l"${(pc.inicio||(especieNaoPrev(pc)?"outra":""))==="outra" && pc.outra_via!=="judicial"?" hidden":""}><span id="cc-num-rot">${ROT_NUM_INICIO[pc.inicio||(pc.via==="jud"?"judicial":"")] || ROT_NUM_INICIO.inss}</span>
         <input id="cc-num" value="${esc(pc.numero||"")}" placeholder="ex.: 123456789 ou 5001234-56.2026.4.03.6136" autocomplete="off"></label>
-      <button type="button" id="cc-criar" class="adr-bt${b.sug==="caso"?" adr-primario":""}" data-falta="Registre a espécie na análise" data-prev-ok="${(!!pc.especie || !!(a && (a.detalhes||{}).servico) || b.linhas.some(l=>l.acao==="caso"))?1:""}" ${(pc.inicio==="outra" || !!pc.especie || !!(a && (a.detalhes||{}).servico) || b.linhas.some(l=>l.acao==="caso"))?"":"disabled"} onclick="criarCasoDoAtend('${c.id}')"
+      <button type="button" id="cc-criar" class="adr-bt${b.sug==="caso"?" adr-primario":""}" data-falta="Registre a espécie na análise" data-prev-ok="${(!!pc.especie || !!(a && (a.detalhes||{}).servico) || b.linhas.some(l=>l.acao==="caso"))?1:""}" ${(pc.inicio==="outra" || especieNaoPrev(pc) || !!pc.especie || !!(a && (a.detalhes||{}).servico) || b.linhas.some(l=>l.acao==="caso"))?"":"disabled"} onclick="criarCasoDoAtend('${c.id}')"
         title="o pré-caso vira o caso, na lista do início escolhido; a procuração e o contrato saem em Documentos">Criar caso</button>
     </div>
     </div>
@@ -255,6 +256,9 @@ function ccInicio(sel){
   const v = sel.value, rot = document.getElementById("cc-num-rot"), al = document.getElementById("cc-area-l"), bt = document.getElementById("cc-criar");
   if(rot) rot.textContent = ROT_NUM_INICIO[v]||ROT_NUM_INICIO.inss;
   if(al) al.hidden = v!=="outra";
+  const vl = document.getElementById("cc-via-l"), nl = document.getElementById("cc-num-l"), via = (document.getElementById("cc-via")||{}).value;
+  if(vl) vl.hidden = v!=="outra";
+  if(nl) nl.hidden = v==="outra" && via!=="judicial";   // F1591 · extrajudicial não tem número de processo
   if(bt) bt.disabled = v!=="outra" && !bt.dataset.prevOk;
 }
 async function criarCasoDoAtend(cliId){
@@ -263,7 +267,8 @@ async function criarCasoDoAtend(cliId){
   if(ini==="outra"){
     const area = (document.getElementById("cc-area")||{}).value;
     if(!AREAS[area] || area==="previdenciaria") return aviso("Escolha a matéria do caso");
-    if(!await mudarPreCasoCampos(cliId, pc.id, p=>{ p.inicio = "outra"; p.area = area; p.numero = num; p.via = null; })) return;
+    const ov = (document.getElementById("cc-via")||{}).value==="judicial" ? "judicial" : "extrajudicial";
+    if(!await mudarPreCasoCampos(cliId, pc.id, p=>{ p.inicio = "outra"; p.area = area; p.outra_via = ov; p.numero = ov==="judicial" ? num : ""; p.via = null; })) return;
     _pcNovo.delete(pc.id);
     return desfechoCaso(cliId);
   }
@@ -1438,6 +1443,25 @@ async function moverPreCaso(cliId, casoId, estado, sug){
     // a tarefa do retorno é do CRM (não vai ao To Do): fica no Prazos e tarefas da Orientação
     msg = (temTf && !PC_MOVER_LIGADO ? "Orientação registrada: conclua a tarefa da lista 🙋 Escritório no Microsoft To Do" : "Orientação registrada: o cliente sai da lista Escritório")
       + (tf ? `; o retorno de ${fmtBarra(v.retomar)} fica como tarefa do CRM` : "");
+  } else if(estado==="caso" && especieNaoPrev({...p, especie:k.beneficio||p.especie})){
+    // F1591 · espécie não previdenciária (pedido do Paulo, 30.12.2026): início Extrajudicial ou Judicial, a matéria e, no
+    // judicial, o processo e o ajuizamento; sem protocolo nem data do requerimento do INSS. O caso nasce na lista do Dr. Marcos
+    const v = await pedirPc("Criar o caso", `<label>Início <select data-pcm="via" onchange="this.closest('.adr-modal').querySelectorAll('.pcm-jud').forEach(l=>l.hidden=this.value!=='judicial')">
+        <option value="extrajudicial"${p.outra_via!=="judicial"?" selected":""}>Extrajudicial</option><option value="judicial"${p.outra_via==="judicial"?" selected":""}>Judicial</option></select></label>
+      <label>Matéria <select data-pcm="area">${Object.entries(AREAS).filter(([a])=>a!=="previdenciaria").map(([a,r])=>`<option value="${a}"${(p.area||"civil")===a?" selected":""}>${r}</option>`).join("")}</select></label>
+      <label class="pcm-jud"${p.outra_via==="judicial"?"":" hidden"}>Número <input type="text" data-pcm="numero" placeholder="${esc(ROT_NUM_INICIO.outra)}"></label>
+      <label class="pcm-jud"${p.outra_via==="judicial"?"":" hidden"}>Data do ajuizamento <input type="date" data-pcm="der"></label>`, "Criar");
+    if(!v) return;
+    if(p.so_lembrete || p.arquivo || k.fase!=="escritorio"){
+      const ativo = {fase:"escritorio", pre_caso:true, encerrado_em:null, precaso:sem(p)};
+      await patchCaso(casoId, ativo); Object.assign(k, ativo);
+    }
+    const pcId = (k.precaso||{}).id || k.id, jud = v.via==="judicial";
+    await mudarPreCasoCampos(cliId, pcId, x=>{ x.inicio = "outra"; x.area = v.area; x.outra_via = jud ? "judicial" : "extrajudicial"; x.numero = jud ? v.numero : ""; x.via = null; x.der = jud && v.der || null; });
+    await gerarCasoDoPre(cliId, pcId);
+    if(k.pre_caso) return;
+    avisoDesfazer("Caso gerado do pré-caso, na lista do Dr. Marcos", voltar, 30000);
+    return;
   } else if(estado==="caso"){
     const v = await pedirPc("Criar o caso", `<label>Início <select data-pcm="inicio" onchange="pcmInicio(this)">${Object.keys(INICIO_FASE).map(x=>
         `<option value="${x}"${x===(sug||{}).inicio ? " selected" : ""}>${{inss:"INSS",conselho:"Conselho de Recursos",judicial:"Judicial"}[x]}</option>`).join("")}</select></label>
