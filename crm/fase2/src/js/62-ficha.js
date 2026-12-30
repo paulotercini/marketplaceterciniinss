@@ -113,8 +113,8 @@ function pppCampos(c, chave){
   const so = chave==="ppp_carta" ? PPP_CAMPOS : PPP_CAMPOS.slice(0,2);
   const pontos = chave!=="ppp_carta" ? "" : `<p class="gd-esp">Pontos do PPP a corrigir <span class="meio-sub">(o pedido é sempre conforme o laudo)</span></p>
     ${PPP_VICIOS.map(([k,campo,esta,deve])=>{ const x = vic[k]; return `<div class="ppp-v"><label class="ppp-chk"><input type="checkbox" data-gd="ppp_v_${k}"${x?" checked":""}> ${esc(campo)}</label>
-      ${x ? `<label class="gd-c${!(x.esta||"").trim()?" gd-falta":""}"><span>Como está</span><input data-gd="ppp_e_${k}" value="${esc(x.esta||"")}" placeholder="${esc(esta)}"></label>
-      <label class="gd-c"><span>Como deve constar</span><input data-gd="ppp_d_${k}" value="${esc(x.deve||deve)}"></label>` : ""}</div>`; }).join("")}
+      ${x ? `<label class="gd-c${!(x.esta||"").trim()?" gd-falta":""}"><span>Como está</span><textarea rows="2" class="ppp-tx" data-gd="ppp_e_${k}" placeholder="${esc(esta)}">${esc(x.esta||"")}</textarea></label>
+      <label class="gd-c"><span>Como deve constar</span><textarea rows="2" class="ppp-tx" data-gd="ppp_d_${k}">${esc(x.deve||deve)}</textarea></label>` : ""}</div>`; }).join("")}
     <p class="meio-sub">A lei não fixa prazo para a retificação: os 30 dias são o prazo que o escritório pede. Até 13/10/1996 não se exige o responsável pelos registros ambientais, salvo ruído; até 03/12/1998 não se exige a informação de EPI (IN 128/2022, art. 281, § 4º-A).</p>`;
   const vs = pppVinculos(c);
   const vinc = vs.length ? `<label class="gd-c gd-larga"><span>Vínculo do CNIS</span><select data-gd="ppp_vinc"><option value="">Escolha a empresa</option>
@@ -122,7 +122,8 @@ function pppCampos(c, chave){
     : `<p class="meio-sub">Sem CNIS carregado: preencha a empresa à mão.</p>`;
   const sv = vs.find(v=>String(v.seq)===String(p.vinculo_seq)), semFim = sv && !sv.fim && !(p.saida||"").trim()
     ? `<p class="meio-sub gd-faltam ruim">O CNIS não traz a saída nem remuneração recente: confira na CTPS.</p>` : "";
-  return `<p class="gd-esp">Empresa${chave==="ppp_carta" ? " e vínculo" : ""}</p>${vinc}${semFim}${so.map(([k,r])=>inp(k,r)).join("")}${pppEmpresaHtml(c)}${chave==="ppp_carta" ? pppConfHtml(c) + pontos + (_pppEmp && !_pppEmp.erro && !_pppEmp.carregando ? pppEnvioHtml(c) : "") : ""}`;
+  const antes = _gd.trId ? pontos : "", depois = _gd.trId ? "" : pontos;   // com o PPP ao lado, os erros vêm primeiro
+  return `${antes}<p class="gd-esp">Empresa${chave==="ppp_carta" ? " e vínculo" : ""}</p>${vinc}${semFim}${so.map(([k,r])=>inp(k,r)).join("")}${pppEmpresaHtml(c)}${chave==="ppp_carta" ? pppConfHtml(c) + depois + (_pppEmp && !_pppEmp.erro && !_pppEmp.carregando ? pppEnvioHtml(c) : "") : ""}`;
 }
 // F1505 · os vínculos de empregado do CNIS carregado; os com exposição informada pelo empregador (IEAN) vêm primeiro
 function pppVinculos(c){
@@ -270,7 +271,7 @@ function pppConfHtml(c){
 async function pppMarcar(i){
   const c = D.cliPorId.get(_gd.cliId), s = _pppSug[i]; if(!c || !s) return;
   const antes = JSON.parse(JSON.stringify(pppDe(c))), p = JSON.parse(JSON.stringify(antes)), base = PPP_VICIOS.find(x=>x[0]===s[0]);
-  (p.vicios = p.vicios||{})[s[0]] = {esta:s[1], deve:base[3]};
+  (p.vicios = p.vicios||{})[s[0]] = {esta:s[2]||s[1], deve:s[3]||base[3]};   // a carta leva o "como está" do PPP, sem o texto interno
   if(!await gravarCamposCli(c, {ppp:p})) return;
   gdDepois("Ponto marcado", ()=>gravarCamposCli(c, {ppp:antes}));
 }
@@ -280,10 +281,27 @@ function pppEmail(c){
   return {assunto:`Solicitação de retificação de PPP e cópia do LTCAT: ${nome}`,
     texto:`Prezados,\n\nRepresento ${nome}, que trabalhou nessa empresa de ${p.admissao||"[data]"} ${/^até/i.test(sai) ? sai : `a ${sai||"[data]"}`}, na função de ${p.funcao||"[função]"}.\n\nEncaminho a solicitação de retificação do Perfil Profissiográfico Previdenciário (PPP) e de entrega da cópia do Laudo Técnico das Condições Ambientais do Trabalho (LTCAT), com a procuração e os documentos do segurado.\n\nPeço a confirmação do recebimento desta mensagem e a resposta por escrito em 30 dias. Se outro setor for o responsável, peço a indicação do contato.\n\nAtenciosamente,\nPaulo Roberto Tercini Filho\nOAB/SP 331.110`};
 }
+// o destinatário do pedido: na massa falida, o administrador judicial; o endereço marcado como inválido não se usa
+function pppDestino(c){
+  const p = pppDe(c), e = pppEmpresa(p.cnpj, p.razao), cs = e ? _pppEmp.can.filter(x=>x.empresa_id===e.id && /@/.test(x.endereco||"")) : [];
+  const bom = t => (cs.find(x=>x.tipo===t && x.situacao!=="invalido")||{}).endereco, meu = (p.email||"").trim();
+  return (e && e.situacao==="falida" && bom("administrador")) || (!cs.some(x=>x.situacao==="invalido" && x.endereco===meu) && meu) || bom("email") || "";
+}
+// abre o programa de e-mail com destinatário, assunto e texto; o CRM não envia, e o link de e-mail não leva anexo
+async function pppEmailAbrir(){
+  const c = D.cliPorId.get(_gd.cliId); if(!c) return;
+  await pppCarregar();
+  const p = pppDe(c), falta = [["admissao","admissão"],["saida","saída"],["funcao","função"]].filter(([k])=>!(p[k]||"").trim()).map(x=>x[1]);
+  if(falta.length) return aviso(`Antes do e-mail, preencha: ${falta.join(", ")}`);
+  const para = pppDestino(c), m = pppEmail(c), e = pppEmpresa(p.cnpj, p.razao);
+  const a = Object.assign(document.createElement("a"), {href:`mailto:${encodeURIComponent(para).replace(/%40/g, "@")}?subject=${encodeURIComponent(m.assunto)}&body=${encodeURIComponent(m.texto.replace(/\n/g, "\r\n"))}`});
+  document.body.append(a); a.click(); a.remove();
+  aviso(!para ? "Sem e-mail da empresa no cadastro: preencha o destinatário. Anexe a carta e a procuração em PDF."
+    : `E-mail para ${para}. Anexe a carta e a procuração em PDF.${e && e.situacao==="falida" ? " Massa falida: confira se é o endereço do administrador judicial." : ""}`, !para);
+}
 function pppCopiar(qual){
   const c = D.cliPorId.get(_gd.cliId); if(!c) return;
-  const p = pppDe(c), e = pppEmpresa(p.cnpj, p.razao), m = pppEmail(c);
-  const t = qual==="para" ? ((p.email||"").trim() || (e && pppEmailDe(e)) || "") : m[qual];
+  const t = qual==="para" ? pppDestino(c) : pppEmail(c)[qual];
   if(!t) return aviso("Sem e-mail da empresa: cadastre um canal");
   navigator.clipboard.writeText(t).then(()=>aviso("Copiado", false), ()=>aviso("Não foi possível copiar", true));
 }
@@ -291,8 +309,8 @@ function pppCopiar(qual){
 function pppEnvioHtml(c){
   const p = pppDe(c), e = pppEmpresa(p.cnpj, p.razao); if(!e) return "";
   const forma = e.situacao==="falida" ? "administrador" : "email";
-  return `<p class="gd-esp">E-mail à empresa <span class="meio-sub">(o CRM não envia: copie e envie do seu e-mail, com a carta e a procuração em anexo)</span></p>
-    <div class="gd-par"><button type="button" class="btn-mini" onclick="pppCopiar('para')">Copiar destinatário</button>
+  return `<p class="gd-esp">E-mail à empresa <span class="meio-sub">(o botão E-mail abre a mensagem pronta; anexe a carta e a procuração em PDF; se nada abrir, copie os dados abaixo)</span></p>
+    <div class="ppa-ind"><button type="button" class="btn-mini" onclick="pppCopiar('para')">Copiar destinatário</button>
       <button type="button" class="btn-mini" onclick="pppCopiar('assunto')">Copiar assunto</button>
       <button type="button" class="btn-mini" onclick="pppCopiar('texto')">Copiar texto</button></div>
     <p class="gd-esp">Envio do pedido</p>
