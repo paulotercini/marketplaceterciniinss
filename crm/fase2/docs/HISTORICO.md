@@ -3155,8 +3155,12 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
-## F1588 · Resposta à oferta de horário depois do prazo (30.12.2026, v17.70)
+## F1588 · Resposta à oferta de horário depois do prazo (30.12.2026, v17.71)
 
 - Pedido do titular (30.12, 10h01): sem resposta à oferta da lista de espera, a vaga é liberada; se a pessoa retornar, a IA confere se a vaga continua livre e, se não estiver, oferece outra.
 - `ofertaVencida()` em zap_plantao/index.ts entra no contexto quando a última mensagem do escritório é a oferta ("Surgiu um horário") e a pessoa responde fora do prazo do `responderEspera`. Atendimento para outra pessoa é agendado em nome dela. A recusa recebe agradecimento, sem nova oferta.
 - Conferência pela assinatura: 38/38 (36 prompts idênticos aos da F1585, respostas reaproveitadas; 2 casos novos). A consulta da agenda real não é simulada. Restauração: main 6320d19.
+## F1587 · "Ver tudo" apenas em anotação muito grande (30.12.2026) · v17.70
+
+- Paulo (30.12, 9h51): "Esse botão ver tudo deve aparecer somente se o texto for muito grande".
+- O texto da anotação e da tarefa aparece inteiro até 20 linhas (eram 6), em todas as telas que usam o componente único; acima disso, corta e oferece "Ver tudo". Regra em tema-v10.css (`.an-txt.an-cl`), prova em f1386.js.
