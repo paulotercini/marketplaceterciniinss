@@ -128,12 +128,9 @@ function tqLinha(casoId, r, feita, pw){
   // o prazo fatal concluído não reabre pelo ✓: a baixa do prazo do caso só volta pelo Desfazer do aviso (concluirDeVez)
   const circ = feita ? (podeGravarCaso() && !todo && (!so || r.quem.includes(eu.id)) && !fat ? `<button type="button" class="tq-ok feito${r.quem.includes(eu.id) ? " tf-minha" : ""}" onclick="event.stopPropagation();tqConcluir('${casoId}','${r.id}',false)" title="Desfazer a conclusão" aria-label="Desfazer a conclusão">✓</button>` : `<span class="tq-ok feito" aria-hidden="true">✓</span>`)
     : "";   // F1355 · sem o círculo de concluir na linha aberta (Paulo, 17.12.2026): conclui-se pelo painel da tarefa
-  // F1351 · medidor (Meter da BoardUI): parte do tempo já consumida entre o pedido e a data; sem início conhecido, janela de 30 dias
+  // F1351 · o tempo do pedido até a data, na régua do prazo (reguaTempo, F1600); sem início conhecido, janela de 30 dias
   const ini = !feita && iso && (r.criado_em || (r.andamentos||{}).criado_em) ? dataSP(r.criado_em || r.andamentos.criado_em) : null;
-  const tot = ini ? Math.max(1, Math.round((new Date(iso+"T12:00:00") - new Date(ini+"T12:00:00")) / 864e5)) : 30;
-  // F1599 · régua com marcador (Paulo, 30.12.2026, variante C do protótipo): linha do pedido à data, marcador no dia de hoje; vencida fica no fim
-  const fr = n===null ? 0 : Math.round(Math.min(1, Math.max(0, 1 - n/tot)) * 100);
-  const med = feita || n===null ? "" : `<i class="tq-med ${{venc:"tq-med-v", perto:"tq-med-p"}[anCor(iso, fat)] || "tq-med-ok"}" style="--m:${fr}%" title="${ini ? `pedido em ${fmtBarra(ini).slice(0,5)} · ` : ""}prazo ${fmtBarra(iso).slice(0,5)} · ${n<0 ? `vencida há ${-n} dia${n<-1?"s":""}` : n===0 ? "vence hoje" : `faltam ${n} de ${tot} dias`}" aria-hidden="true"><span class="tq-med-r"></span><span class="tq-med-d"><span>${ini ? fmtBarra(ini).slice(0,5) : ""}</span><span>${fmtBarra(iso).slice(0,5)}</span></span></i>`;
+  const med = feita || n===null ? "" : `<i class="tq-med" title="${ini ? `pedido em ${fmtBarra(ini).slice(0,5)} · ` : ""}prazo ${fmtBarra(iso).slice(0,5)} · ${n<0 ? `vencida há ${-n} dia${n<-1?"s":""}` : n===0 ? "vence hoje" : `falta${n>1?"m":""} ${n} dia${n>1?"s":""}`}" aria-hidden="true">${reguaTempo(ini || somaDias(iso, -30), iso, fat, [ini, iso])}</i>`;
   const abre = feita ? "" : pw ? pw.abre : r.soTodo ? `window.open('${escJs(linkTodo(k))}','_blank','noopener')` : `tqAbrir('${casoId}','${r.id}',this)`;
   return `<div class="tq-it tq-l3${feita?" tq-feita":""}${fat?" pzc-c-fatal":""}${venc?" tq-vencida":""}${!feita && n===0?" tq-hoje":""}${!feita && n!==null && n>0 && n<=3?" tq-urg":""}" data-tq="${r.id}"${abre ? ` onclick="${abre}" title="${pw ? "Ver do que se trata e a atribuição" : r.soTodo ? "Abrir a tarefa no Microsoft To Do" : "Abrir a tarefa"}"` : ""}>
     ${circ}

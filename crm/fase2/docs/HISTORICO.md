@@ -3181,6 +3181,13 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
+## F1600 · Régua do prazo com o desenho da linha do tempo do caso, em todo o CRM (30.12.2026, v17.84)
+
+- Paulo (30.12, 14h30), com a imagem da linha do tempo do caso: "Para manter uma uniformidade no CRM podemos pensar em um estilo igual".
+- `reguaTempo` (27-prazos.js) passou a ser a única régua de prazo: linha cheia até hoje e tracejada depois, ponto no início, ponto no vencimento e o alfinete vermelho da linha do tempo em hoje. Vencido, o ponto do vencimento fica antes e a linha segue até hoje. Tons da F1386.
+- Usam a régua: cartão Prazos e tarefas (F1599), faixa do próximo prazo fatal e painel do prazo (aba Prazos), prazo do caso e prazo no andamento. As barras próprias dessas telas saíram do CSS. Barras de percentual (cadastro, Meu Dia, relatórios) não medem prazo e seguem iguais.
+- Prova em f1351.js.
+
 ## F1599 · Caso não previdenciário: lista escolhida, documentos e contrato próprios (30.12.2026, v17.82)
 
 - Pedidos do titular (30.12, 13h56 a 13h58): o Inventário não é do Dr. Marcos; usar o modelo de procuração e de declaração de pobreza do escritório, com a alteração apenas do necessário; o contrato também se ajusta, com os valores informados pelo advogado.

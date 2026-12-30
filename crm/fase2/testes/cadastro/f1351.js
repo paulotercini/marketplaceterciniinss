@@ -78,17 +78,19 @@ let falhas = 0;
   for (const larg of [1440, 390]) {
     const { p, ctx } = await pagina({ viewport: { width: larg, height: larg > 500 ? 1000 : 844 } });
     await abrirCaso(p); await p.waitForSelector(`.tq-it[data-tq="${tO.id}"] .tq-med`, { timeout: 5000 }).catch(() => {});
-    const m = await p.evaluate(ids => ids.map(i => { const e = document.querySelector(`.tq-it[data-tq="${i}"] .tq-med`);
-      const r = e && e.querySelector(".tq-med-r");
-      return e ? { cls: e.className, w: r.getBoundingClientRect().width, f: parseFloat(getComputedStyle(r, "::before").width), mk: getComputedStyle(r, "::after").left, cor: getComputedStyle(r, "::before").backgroundColor, datas: e.querySelector(".tq-med-d").textContent, dica: e.title } : null; }), [tV.id, tP.id, tO.id]);
-    conf(`${larg}: as três linhas abertas têm medidor`, m.every(Boolean));
+    const m = await p.evaluate(ids => ids.map(i => { const e = document.querySelector(`.tq-it[data-tq="${i}"] .tq-med`), r = e && e.querySelector(".rgt"); if (!r) return null;
+      const L = r.querySelector(".rgt-l").getBoundingClientRect(), x = q => { const b = r.querySelector(q).getBoundingClientRect(); return (b.left + b.width / 2 - L.left) / L.width; };
+      return { cls: r.className, pino: x(".rgt-p"), fim: x(".rgt-f"), cor: getComputedStyle(r.querySelector(".rgt-e")).borderTopColor, alf: getComputedStyle(r.querySelector(".ltc-pin path")).fill, datas: [...e.querySelectorAll(".rgt-d")].map(x => x.textContent).join(""), dica: e.title }; }), [tV.id, tP.id, tO.id]);
+    conf(`${larg}: as três linhas abertas têm a régua`, m.every(Boolean));
     if (m.every(Boolean)) {
-      conf(`${larg}: tons vermelho vencida, âmbar a 2 dias, verde a 20 (F1386)`, /tq-med-v/.test(m[0].cls) && /tq-med-p/.test(m[1].cls) && /tq-med-ok/.test(m[2].cls));
-      const pc = m.map(x => x.f / x.w);
-      conf(`${larg}: enchimento pelo tempo consumido (${pc.map(x => Math.round(x * 100) + "%").join(", ")})`, Math.abs(pc[0] - 1) < .05 && Math.abs(pc[1] - .6) < .05 && Math.abs(pc[2] - 1/3) < .05);
-      conf(`${larg}: cores distintas`, new Set(m.map(x => x.cor)).size === 3);
-      conf(`${larg}: F1599 marcador de hoje no ponto do enchimento e datas do pedido e do prazo (${m[1].datas})`, Math.abs(parseFloat(m[1].mk) - m[1].f) < 1.5 && /^\d\d\/\d\d\d\d\/\d\d$/.test(m[1].datas));
-      conf(`${larg}: F1599 dica com o pedido, o prazo e os dias (${m[1].dica})`, /^pedido em \d\d\/\d\d · prazo \d\d\/\d\d · faltam 2 de 5 dias$/.test(m[1].dica) && /vencida há 1 dia$/.test(m[0].dica));
+      const pc = v => Math.round(v * 100) + "%";
+      conf(`${larg}: tons vermelho vencida, âmbar a 2 dias, verde a 20 (F1386)`, /rgt-venc/.test(m[0].cls) && /rgt-perto/.test(m[1].cls) && /rgt-ok/.test(m[2].cls) && new Set(m.map(x => x.cor)).size === 3);
+      conf(`${larg}: F1600 alfinete em hoje (${m.map(x => pc(x.pino)).join(", ")})`, Math.abs(m[0].pino - 1) < .03 && Math.abs(m[1].pino - .6) < .03 && Math.abs(m[2].pino - 1/3) < .03);
+      conf(`${larg}: F1600 vencimento no fim da linha; vencida, antes de hoje (${m.map(x => pc(x.fim)).join(", ")})`, Math.abs(m[0].fim - 2/3) < .03 && m[1].fim > .97 && m[2].fim > .97);
+      conf(`${larg}: F1600 datas e dica (${m[1].datas}; ${m[1].dica})`, /^\d\d\/\d\d\d\d\/\d\d$/.test(m[1].datas) && /^pedido em \d\d\/\d\d · prazo \d\d\/\d\d · faltam 2 dias$/.test(m[1].dica) && /vencida há 1 dia$/.test(m[0].dica));
+      // a mesma régua nas outras telas de prazo: aba Prazos, painel do prazo, prazo do caso e andamento
+      conf(`${larg}: F1600 as barras de prazo usam a mesma régua`, await p.evaluate(() => { const i = { data: somaDias(hoje(), -5), rot: "Intimação" }, x = { data: somaDias(hoje(), 5), _nat: "fatal" };
+        return ["ppz", "fp3", "tl-pz"].every(c => { const d = document.createElement("div"); d.innerHTML = barraPz(i, x, c); return d.querySelector(`.${c}-barra[role=progressbar] .rgt.rgt-venc`).style.getPropertyValue("--m") === "50%"; }); }));
     }
     if (larg > 500) { const b = await p.locator(".tq-it").first().locator("xpath=..").boundingBox(); if (b) await p.screenshot({ path: OUT + "/cartao.png", clip: { x: b.x - 8, y: b.y - 8, width: b.width + 16, height: b.height + 16 } }); }
     await ctx.close();
