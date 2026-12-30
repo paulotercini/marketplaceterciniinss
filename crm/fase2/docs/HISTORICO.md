@@ -3056,3 +3056,10 @@ Paulo: "é algo viável de nós deixarmos funcionando, pelo menos na primeira se
 com o sistema". O último dia do To Do (`config_app.todo_transicao_ate`) passa de 03/01 para domingo, 10/01. Tudo o que dependia de 04/01
 vai para 11/01: conversão das datas em tarefas (F1560, 0h40), fim da sincronização, Atribuído a mim com Respostas novas e Adiar (F1558),
 Meu Dia e Planejado com todas as datas do CRM. Para prorrogar de novo: Configurações, Transição do Microsoft To Do, até 10/01.
+
+## F1573 · Campo das anotações conferido com o protótipo aprovado (29.12.2026) · v17.62
+
+Paulo (23h18): "O campo das anotações do crm está do jeito que planejamos?". Conferência da versão no ar com o protótipo, no computador e
+no celular. Três diferenças corrigidas: o atalho da próxima segunda-feira em Concluir em, no Anotar e no Responder (`tmDias`, 65-tarefas.js;
+some quando amanhã já é segunda); o Prazo fatal na mesma linha das datas; e o botão de ajuda do caso, que herdava o vermelho e o recuo dos
+botões do quadro e aparecia cortado (`:not(.ajuda-bt)` em base.css). Teste em `f1564.js`.
