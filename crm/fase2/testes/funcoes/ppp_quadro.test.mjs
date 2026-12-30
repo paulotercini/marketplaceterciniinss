@@ -38,7 +38,7 @@ test("aceita em todas as instâncias não esconde o EPI eficaz nem a falta do re
 test("linha a escolher ou período sem linha não vira recusa", () => {
   assert.match(caso({ agente: "Xileno" }).melhor, /a pesquisar ou linha a escolher/);
   assert.match(caso({ agente: "Hidrocarbonetos" }).melhor, /a pesquisar ou linha a escolher/);
-  assert.match(caso({ intensidade: "79 dB(A)", tecnica: "NHO-01" }).melhor, /Nenhuma fração é aceita pelo agente/);
+  assert.match(caso({ intensidade: "79 dB(A)", tecnica: "NHO-01" }).melhor, /nenhum período enquadra pelo agente\./);
   const m = caso({ inicio: "01/02/1985", fim: "31/12/1996", cargo: "Motorista de caminhão", intensidade: "78 dB(A)" });
   assert.match(m.avisos, /categoria profissional pelo cargo \(Motorista de caminhão\)/);
   assert.doesNotMatch(caso({ inicio: "01/02/1985", fim: "31/12/1996", intensidade: "85 dB(A)" }).avisos, /categoria/);

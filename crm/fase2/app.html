@@ -76226,7 +76226,7 @@ function ppaMelhorHoje(tr, fr){
     .sort((x, y)=>y.livre.length - x.livre.length || y.ag.length - x.ag.length)[0];
   if(pos && pos.ag.length){ const {f, ag, livre} = pos, ini = `Melhor posição: ${ppaBr(f.a)} a ${ppaBr(f.b)} (${esc(f.agente)}), aceita `;
     return livre.length===ag.length ? `${ini}${nomes(ag)}.` : `${ini}pelo agente ${nomes(ag)}, com obstáculo: ${esc(ppaBarraTxt(an, [f]))}.${livre.length ? ` Sem obstáculo ${nomes(livre)}.` : ""}`; }
-  return !fr.length || fr.some(f=>!f.id && !f.fora) ? "Há período a pesquisar ou linha a escolher." : fr.every(f=>f.fora) ? "Pelo PPP atual, nenhum período enquadra." : "Pelo PPP atual, nenhum período enquadra sem outra prova.";
+  return !fr.length || fr.some(f=>!f.id && !f.fora) ? "Há período a pesquisar ou linha a escolher." : fr.every(f=>f.fora) ? "Pelo PPP atual, nenhum período enquadra pelo agente." : "Pelo PPP atual, nenhum período enquadra pelo agente sem outra prova.";
 }
 function ppaResumo(tr){
   if(!_ppaMz || !_ppaMz.linhas.length) return "";

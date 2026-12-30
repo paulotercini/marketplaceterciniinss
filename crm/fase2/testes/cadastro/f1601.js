@@ -113,7 +113,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     const P = ["01/01/2023", "31/12/2024"], CAL = "Temperaturas anormais (calor)", LT = (m, l) => `${m} grau Celsius (ºC) (Limite de Tolerância aplicável: ${l})`;
     let r = await usa([[...P, "Ruído", "87.5 decibel (C) (dB(C))", "DOSIMETRIA"], [...P, CAL, LT("24.3", "26.7"), "AVALIACAO QUANTITATIVA"]]); await p.waitForTimeout(300);
     let q = await p.locator(".ppa-quadro").innerText();
-    conf("54 · ruído em dB(C) e calor até o limite têm resposta definida, sem condicional nem linha a escolher", r.length === 2 && r.every(f => f.fora && !f.id && !f.livre) && /nenhum período enquadra\./.test(q) && !/Condicional|Exige prova|Escolha a linha|EPI eficaz/.test(q));
+    conf("54 · ruído em dB(C) e calor até o limite têm resposta definida, sem condicional nem linha a escolher", r.length === 2 && r.every(f => f.fora && !f.id && !f.livre) && /nenhum período enquadra pelo agente\./.test(q) && !/Condicional|Exige prova|Escolha a linha|EPI eficaz/.test(q));
     conf("54a · o quadro diz o motivo, o efeito da retificação e a medição a corrigir", /dB\(C\), e a norma exige dB\(A\)/.test(q) && /sem superar o limite de 26,7 °C/.test(q) && /Com o PPP retificado, o ruído é aceito em todas as instâncias, se o NEN superar 85 dB\(A\)/.test(q) && /Ruído em dB\(C\)/.test(q));
     await p.screenshot({ path: path.join(OUT, "20-quadro-definido.png") });
     await p.evaluate(([c, k]) => pppTodos(c, k), [B, KB]); await p.waitForSelector(".ppa-geral"); await p.waitForTimeout(300);
