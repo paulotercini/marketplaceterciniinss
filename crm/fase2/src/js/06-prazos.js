@@ -637,7 +637,7 @@ function itensAgendaTodos(){
   const evPorCaso = new Map();
   for(const e of (D.eventos||[])) if(e.status==="agendada"){ if(!evPorCaso.has(e.caso_id)) evPorCaso.set(e.caso_id,[]); evPorCaso.get(e.caso_id).push(e); }
   for(const k of ativos()){
-    const cli=D.cliPorId.get(k.cliente_id), fora = foraDoFluxo(k) && !(PZ_SO_TODO && prazoDoTodo(k)); if(!cli) continue;   // F870 · a tarefa com data no To Do entra, venha da lista que vier
+    const cli=D.cliPorId.get(k.cliente_id), fora = foraDoFluxo(k) && !(!window.PZ_TODOS_TIPOS && prazoDoTodo(k)); if(!cli) continue;   // F870 · a tarefa com data no To Do entra, venha da lista que vier
     const iguais = new Set();
     for(const t of (D.tarefasPorCaso.get(k.id)||[])){
       if(!t.lembrar_em || (fora && (emTransicaoTodo() || t.caminho!=="virada_todo"))) continue;   // F1560 · da lista pessoal, depois da chave, a data que virou tarefa
@@ -655,18 +655,19 @@ function itensAgendaTodos(){
     // F236 · o "Concluir em" do To Do no dia de um prazo que o CRM já conhece (recorrer até, exigência, prazo do tribunal
     // ainda não respondido) é ESSE prazo: um item só, o do prazo conhecido, com o selo de prazo fatal, como no quadro
     // do caso ("também no To Do"); antes o recurso especial da Luzia aparecia duas vezes no dia 27
-    const rec = recorrerAte(k);
-    const igual = !k.prazo ? "" : rec===k.prazo ? "rec" : exigAberta(k) && k.exigencia_prazo===k.prazo ? "exig"
-      : (PZ_SO_TODO ? [] : k.prazos_tribunal||[]).some(p=>p.fim===k.prazo && dataDoPrazo(p) && !respostaAoPrazo(k, p)) ? "trib" : "";
+    const rec = recorrerAte(k), pessoal = telasNovas() && foraDoFluxo(k);   // F1574 · da lista pessoal entra apenas a data do To Do
+    const igual = !k.prazo || pessoal ? "" : rec===k.prazo ? "rec" : exigAberta(k) && k.exigencia_prazo===k.prazo ? "exig"
+      : (PZ_SO_TODO ? [] : k.prazos_tribunal||[]).some(p=>p.fim===k.prazo && !avisoNoTodo(k, p) && dataDoPrazo(p) && !respostaAoPrazo(k, p)) ? "trib" : "";
     const volta = k.prazo && ((k.ronda||{}).despacho||{}).prazo===k.prazo;   // F291 · a volta à fila não é prazo fatal
     // o prazo fatal anotado com tarefa já entra pela tarefa (acima): o casos.prazo do mesmo dia não repete o item a quem a tem
     const comTf = k.prazo && !volta ? (D.tarefasPorCaso.get(k.id)||[]).filter(t=>t.natureza==="fatal" && !t.concluida_em && t.lembrar_em===k.prazo).map(t=>t.colaborador_id) : [];
     const donosPz = comTf.length ? (donos||[]).filter(d=>!comTf.includes(d)) : donos;
-    // F1331 · com tarefa aberta do caso nessa data, ou de hoje em diante, a data do To Do é a dela: uma linha só (tqCobreTodo, como na F1230)
-    const cobre = (volta || prazoEhRetorno(k)) && (D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===k.prazo || (emTransicaoTodo() && !t.titulo && t.lembrar_em>=hj)));   // a regra da tqCobreTodo (44), escrita aqui: a const de lá ainda não existe na primeira carga
-    if(k.prazo && !igual && !cobre && (!comTf.length || donosPz.length)) por(volta ? {data:k.prazo, k, cli, selo:"Volta à fila", resumo:k.lembrar_motivo||tituloCaso(k)}
-      : prazoEhRetorno(k) ? {data:k.prazo, k, cli, selo:rotTodo(), resumo:k.lembrar_motivo||ultPz.get(k.id)||tituloCaso(k), todoSemMotivo:!k.lembrar_motivo}
-      : {data:k.prazo, k, cli, fatal:true, resumo:motivoDoPrazo(k)||tituloCaso(k), motivo:motivoDoPrazo(k)}, donosPz);
+    // F1331 · com tarefa aberta do caso nessa data, ou de hoje em diante, a data do To Do é a dela: uma linha só (cobreData, como na F1230)
+    const cobre = (volta || prazoEhRetorno(k)) && cobreData(k, D.tarefasPorCaso.get(k.id)||[], k.prazo).length>0;
+    if(k.prazo && !igual && !cobre && (!comTf.length || donosPz.length)) por(volta ? {doCaso:true, data:k.prazo, k, cli, selo:"Volta à fila", resumo:k.lembrar_motivo||tituloCaso(k)}
+      : prazoEhRetorno(k) ? {doCaso:true, data:k.prazo, k, cli, selo:rotTodo(), resumo:k.lembrar_motivo||ultPz.get(k.id)||tituloCaso(k), todoSemMotivo:!k.lembrar_motivo}
+      : {doCaso:true, data:k.prazo, k, cli, fatal:true, resumo:motivoDoPrazo(k)||tituloCaso(k), motivo:motivoDoPrazo(k)}, donosPz);
+    if(pessoal) continue;
     // a data de início do Planner: o prazo fatal entra na agenda também no dia de começar
     if(k.prazo && k.prazo_inicio && k.prazo_inicio<k.prazo) por({data:k.prazo_inicio<hj ? hj : k.prazo_inicio, k, cli, selo:"Começar",
       resumo:`começar: prazo fatal em ${fmt(k.prazo)} (${k.lembrar_motivo||tituloCaso(k)})`}, donos);
@@ -690,16 +691,16 @@ function itensAgendaTodos(){
       // F236 · o prazo respondido (a peça protocolada anotada depois da ciência) não cobra mais; o do mesmo dia do "Concluir
       // em" do To Do é o item do prazo fatal (acima, um item só)
       const d = dataDoPrazo(p); if(!d || respostaAoPrazo(k, p) || (p.fim && p.fim===k.prazo && igual!=="trib")) continue;
-      por({data:d, k, cli, selo:`Aviso ${ROT_PRAZO[p.sistema]||p.sistema||""}`.trim(),   // F531 · aviso, não prazo
+      por({doCaso:p.fim===k.prazo && igual==="trib", data:d, k, cli, selo:`Aviso ${ROT_PRAZO[p.sistema]||p.sistema||""}`.trim(),   // F531 · aviso, não prazo
         resumo: p.situacao==="findo" ? `venceu sem resposta: ${p.ato||"intimação"}` : `${p.ato||"intimação"}${p.dias?` (${p.dias} dias)`:""}${p.fim?"":", ciência tácita"}`}, donos);
     }
     // F832 · a RPV registrada e ainda não paga: o tribunal paga em até 60 dias da entrega da requisição (Lei 10.259/2001, art. 17)
     for(const r of reqsDoCaso(k)){ const pz = !r.pago_em && prazoRpv(r);
       if(pz) por({data:pz, k, cli, selo:"RPV", resumo:`${pz<hj ? "cobrar o pagamento" : "conferir o pagamento"} da RPV de ${moedaTxt(r.valor)}: 60 dias da ${r.entrega ? "entrega da requisição" : "expedição"} (Lei 10.259/2001, art. 17)`}, donos); }
-    if(rec) por({data:rec, k, cli, prazo:true, avisa:true, fatal: igual==="rec" || iguais.has("rec"), selo:"Prazo do recurso",
+    if(rec) por({doCaso:igual==="rec", data:rec, k, cli, prazo:true, avisa:true, fatal: igual==="rec" || iguais.has("rec"), selo:"Prazo do recurso",
       resumo:`recorrer da decisão de ${fmt(k.decisao_em)} (recurso ${k.fase==="conselho"?"especial":"ordinário"})`}, donos);
     // F236 · a descrição da exigência cortada na palavra, com reticências (cortava no meio: "Tecelagem Fictícia São Jos")
-    if(exigAberta(k)) por({data:k.exigencia_prazo, k, cli, prazo:true, avisa:true, fatal: igual==="exig" || iguais.has("exig"), selo:k.fase==="conselho"?"Diligência":"Exigência",
+    if(exigAberta(k)) por({doCaso:igual==="exig", data:k.exigencia_prazo, k, cli, prazo:true, avisa:true, fatal: igual==="exig" || iguais.has("exig"), selo:k.fase==="conselho"?"Diligência":"Exigência",
       resumo:`cumprir a ${k.fase==="conselho"?"diligência do CRPS":"exigência do INSS"}${k.exigencia_descricao?`: ${cortaFrase(String(k.exigencia_descricao).replace(/\s*·\s*prazo estimado:[\s\S]*$/i,"").replace(/\s+/g," ").trim(), 70)}`:""}`}, donos);
     // P1 · o mandado de segurança contra o indeferimento: avisa a 5, 2 e 1 dia útil
     const msd = msAte(k);
@@ -830,7 +831,7 @@ function itensAgendaTodos(){
   // o recurso e a exigência também (teste 11.88, JUR-03), mesmo sem o "Concluir em" do To Do na mesma data
   for(const it of out.filter(i=>(i.fatal || i.avisa) && i.data>hj)){
     const n = uteisAte(it.data);
-    if(n===5 || n===2 || n===1) out.push({...it, data:hj, fatal:false, prazo:true, antes:it.data, selo:`Vence em ${n} dia${n>1?"s":""} út${n>1?"eis":"il"}`,
+    if(n===5 || n===2 || n===1) out.push({...it, doCaso:false, data:hj, fatal:false, prazo:true, antes:it.data, selo:`Vence em ${n} dia${n>1?"s":""} út${n>1?"eis":"il"}`,
       resumo:`prazo fatal em ${fmt(it.data).slice(0,5)}: ${it.resumo||(it.k?tituloCaso(it.k):"")}`});
   }
   return out.sort((a,b)=>a.data<b.data?-1:a.data>b.data?1
@@ -958,7 +959,7 @@ function itemDaLista(c, k){
   const it = a ? {...a} : {k, cli:c, data: k && k.prazo && (!PZ_SO_TODO || prazoDoTodo(k)) ? k.prazo : "",
     quem: k ? (D.atrDoCaso.get(k.id)||[]).map(id=>D.colPorId.get(id)).filter(Boolean) : []};
   if(extra) it.extra = [it.extra, extra].filter(Boolean).join(" · ");
-  if(k && !emTransicaoTodo()) ltMais(it, k, av);   // F1558
+  if(k && telasNovas()) ltMais(it, k, av);   // F1558
   return it;
 }
 const listaUnica = gs => ulDia(gs.flatMap(([c,ks])=>(ks&&ks.length ? ks : [null]).map(k=>linhaDia(itemDaLista(c,k)))).join(""));
@@ -1054,13 +1055,13 @@ function renderAgendaV10(qual){
   const nItens = `<b class="${nV?"ag-venc":"ag-n"}" title="${esc(fraseTxt[0].toUpperCase()+fraseTxt.slice(1) + (nAt ? ` e ${nAt} ${nAt===1?"atendimento":"atendimentos"} da Agenda` : ""))}">${nTot} ${nTot===1?"item":"itens"}</b>`;
   // E3.1f · no celular o #sub-lista fica oculto: o dia e o total vão numa linha curta acima da faixa do prazo fatal
   // F1470 · no celular a data, com o ano, vai em letra menor ao lado do título, e o total aparece uma vez, no grupo "Hoje" (Paulo, 25.12)
-  const cabMob = !planej && celular() && !emTransicaoTodo() ? `<p class="meio-sub" id="lt-md">${ltMeuDia()}</p>` : "";   // F1558 · as vencidas e as respostas novas
+  const cabMob = !planej && celular() && telasNovas() ? `<p class="meio-sub" id="lt-md">${ltMeuDia()}</p>` : "";   // F1558 · as vencidas e as respostas novas
   { const h1 = document.getElementById("titulo-lista"); h1?.querySelector(".md-tit-data")?.remove();
     if(h1 && !planej && celular()) h1.insertAdjacentHTML("beforeend", `<small class="md-tit-data">${new Date(hj+"T12:00:00").toLocaleDateString(IDIOMA,{weekday:"long", day:"numeric", month:"long", year:"numeric"}).replace(/^([^,]+,) (.+)$/, "<span>$1</span> <span>$2</span>")}</small>`); }
   document.getElementById("sub-lista").innerHTML = `${dia[0].toUpperCase()+dia.slice(1)}. ${planej
     ? (frase.startsWith("<") ? frase : frase[0].toUpperCase()+frase.slice(1))
     : nItens}.${
-    podePlan ? !emTransicaoTodo() ? (celular() ? "" : `<span id="lt-md">${ltMeuDia()}</span>`) : ` <a href="#" class="ag-link" onclick="event.preventDefault();filtroPlanColab=filtroDia;irPara('planejado')">ver no Planejado</a>` : ""}`;
+    podePlan ? telasNovas() ? (celular() ? "" : `<span id="lt-md">${ltMeuDia()}</span>`) : ` <a href="#" class="ag-link" onclick="event.preventDefault();filtroPlanColab=filtroDia;irPara('planejado')">ver no Planejado</a>` : ""}`;
   const nomes = equipeAtiva();
   document.getElementById("topo-extra").innerHTML = segColab("agcol", col);
   // F437 · a ordem escolhida no ⋯ (Data é a ordem da agenda); a ⭐ do caso ou o nome do cliente
@@ -1227,10 +1228,10 @@ function pintarSel(){
   let b = document.getElementById("sel-barra");
   if(!_sel.size){ if(b) b.remove(); return; }
   if(!b){ b = document.createElement("div"); b.id = "sel-barra"; b.setAttribute("role","toolbar"); b.setAttribute("aria-label","Ações nas linhas selecionadas"); document.body.appendChild(b); }
-  const n = _sel.size, tar = !emTransicaoTodo() && [..._sel.values()].some(x=>x.it && x.it.tc), bt = (f, r, t) => `<button type="button" onclick="${f}()" title="${t}"><span aria-hidden="true">${r}</span><span class="sr-only">${t}</span></button>`;
+  const n = _sel.size, tar = telasNovas() && [..._sel.values()].some(x=>x.it && x.it.tc), bt = (f, r, t) => `<button type="button" onclick="${f}()" title="${t}"><span aria-hidden="true">${r}</span><span class="sr-only">${t}</span></button>`;
   b.innerHTML = `<span class="sel-n" aria-live="polite">${n} ${n===1?"selecionada":"selecionadas"}</span>`
     // F1558 · Adiar e Passar agem no caso; a linha que é tarefa muda pela data (Reagendar) ou pelo cartão dela
-    + (tar ? "" : bt("loteConcluir",noModelo("Adiar","Concluir"),noModelo("Adiar os casos selecionados: escolher quando voltam à fila","Concluir por hoje os casos selecionados")) + bt("lotePassar","Passar","Passar os casos selecionados a outra pessoa"))
+    + (tar ? "" : bt("loteConcluir",nasTelas("Adiar","Concluir"),nasTelas("Adiar os casos selecionados: escolher quando voltam à fila","Concluir por hoje os casos selecionados")) + bt("lotePassar","Passar","Passar os casos selecionados a outra pessoa"))
     + (visao==="quadro" ? bt("loteEtapa","Etapa","Declarar a etapa dos casos selecionados") : "")
     + bt("loteEstrela","Estrela","Marcar ou desmarcar a estrela dos casos selecionados") + bt("loteData","Reagendar","Mudar a data dos retornos e lembretes selecionados")
     + `<button type="button" class="sel-x" onclick="limparSel()" title="Limpar a seleção (Esc)" aria-label="Limpar a seleção">✕</button>`;
@@ -1404,7 +1405,7 @@ function blocoOntem(){
   if(!r.n && !r.desp.length) return "";
   const rot = dia===somaDias(hoje(), -1) ? "Ontem" : `${SIGLA_DIA[new Date(dia+"T12:00:00").getDay()]}, ${dia.slice(8,10)}/${dia.slice(5,7)}`;
   const partes = [r.n ? `${r.n} ${r.n===1?"anotação":"anotações"} em ${r.clis} ${r.clis===1?"cliente":"clientes"}` : "",
-    r.desp.length ? `${r.desp.length} ${noModelo(r.desp.length===1?"adiado":"adiados", `${r.desp.length===1?"concluído":"concluídos"} por hoje`)}` : ""].filter(Boolean).join(" · ");
+    r.desp.length ? `${r.desp.length} ${nasTelas(r.desp.length===1?"adiado":"adiados", `${r.desp.length===1?"concluído":"concluídos"} por hoje`)}` : ""].filter(Boolean).join(" · ");
   const linha = k => { const c = D.cliPorId.get(k.cliente_id), d = (k.ronda||{}).despacho||{};
     return `<div class="cartao ag-linha"${c?` data-cli="${c.id}"`:""}><span class="ag-slot"></span>
       <span class="ag-data">${d.prazo?`${d.prazo.slice(8,10)}/${d.prazo.slice(5,7)}`:""}</span>
@@ -1412,5 +1413,5 @@ function blocoOntem(){
         d.para && d.para!==eu.id ? ` com ${esc(((D.colPorId.get(d.para)||{}).nome||"").split(" ")[0])}` : ""}</span></div>
       <span class="ag-selos"><span class="ag-tipo">${esc(k.especie||NOME_FASE[k.fase]||"")}</span></span><span class="acoes">${estrelaDaLinha(k, null, c)}</span></div>`; };
   return `<details class="pl-grupo pl-dobra md-ontem" data-tom="ontem"><summary><h3 class="secao">${rot} <span class="pl-n">${partes}</span></h3></summary>`
-    + (r.desp.length ? r.desp.map(linha).join("") : `<p class="meio-sub">Nenhum cliente ${noModelo("adiado", "concluído por hoje")} nesse dia.</p>`) + `</details>`;
+    + (r.desp.length ? r.desp.map(linha).join("") : `<p class="meio-sub">Nenhum cliente ${nasTelas("adiado", "concluído por hoje")} nesse dia.</p>`) + `</details>`;
 }

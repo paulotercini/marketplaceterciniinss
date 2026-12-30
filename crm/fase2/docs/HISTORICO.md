@@ -3063,3 +3063,21 @@ Paulo (23h18): "O campo das anotações do crm está do jeito que planejamos?". 
 no celular. Três diferenças corrigidas: o atalho da próxima segunda-feira em Concluir em, no Anotar e no Responder (`tmDias`, 65-tarefas.js;
 some quando amanhã já é segunda); o Prazo fatal na mesma linha das datas; e o botão de ajuda do caso, que herdava o vermelho e o recuo dos
 botões do quadro e aparecia cortado (`:not(.ajuda-bt)` em base.css). Teste em `f1564.js`.
+
+## F1574 · As telas novas das listas começam em 04/01, com o To Do ainda em uso (29.12.2026) · v17.63
+
+Paulo (23h21): "Me preocupa o fato de em uma semana depois já mudar tudo". Cartão respondido em 29.12, 23h42: "Antecipar para 04/01". Em 11/01
+muda apenas o To Do, que deixa de sincronizar.
+
+- Chave `config_app.telas_novas_de` (2027-01-04), com campo em Configurações, Transição do Microsoft To Do. Sem a chave, ou inválida, as telas
+  começam com o fim da transição.
+- `telasNovas()` (00-inicio.js) passa a decidir: Atribuído a mim, Respostas novas, "+2", Adiar, Responder nos Lembretes, comprovante do prazo
+  fatal, Meu Dia e Planejado com todas as datas (`PZ_SO_TODO`), contadores do menu e ajuda. `emTransicaoTodo()` continua a decidir o que é do To Do.
+- A data que existe apenas no To Do entra em Atribuído a mim (`ltDoTodo`, 66-listas-tarefas.js), porque ainda não é tarefa do CRM.
+- Revisão antes de publicar: `doCaso` marca a única linha da data do caso em `itensAgendaTodos`, e a perícia, o aviso do PJe e a prorrogação do mesmo
+  dia não contam como tarefa; no dia do PJe a linha é a do To Do, que conclui por `concluirRetornoDoCaso` e chega à ponte; da lista pessoal entra apenas
+  a data do To Do; `cobreData` (26-prazos.js, no lugar de tqCobreTodo) diz que tarefa cobre a data do caso, e a de
+  colega em outro dia não a esconde; com a data coberta apenas por colega, o aviso do PJe fica para quem cuida do caso (`avisoNoTodo`);
+  cumprido esse aviso, o To Do passa à data da tarefa que resta (registrarCumprimento grava o despacho), e o aviso sai da lista na hora; `rotTodo()` passa a "Retorno ao caso" com as telas novas.
+- Voltar atrás: adiar a data em Configurações.
+- Teste f1574.js: as provas do f1558 com a transição em vigor e as partes "ant" e "dia".

@@ -113,10 +113,19 @@ function transicaoTodoAte(){
   return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : TRANSICAO_TODO_PADRAO;
 }
 const emTransicaoTodo = () => hoje() <= transicaoTodoAte();
+// F1574 · as listas novas (Atribuído a mim, Respostas novas, Adiar, Meu Dia e Planejado com todas as datas) podem começar antes do
+// fim do To Do: config_app.telas_novas_de é o primeiro dia delas. Sem a chave, começam com o fim da transição
+function telasNovasDe(){
+  let v = ""; try{ v = String(cfgApp("telas_novas_de")||"").replace(/"/g,"").trim(); }catch(e){}
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) && v<=transicaoTodoAte() ? v : somaDias(transicaoTodoAte(), 1);
+}
+const telasNovas = () => hoje() >= telasNovasDe();
+const nasTelas = (novo, antigo) => telasNovas() ? novo : antigo;   // o texto muda com as telas novas; noModelo, com o fim do To Do
 const noModelo = (novo, antigo) => emTransicaoTodo() ? antigo : novo;   // F1558 · o texto muda com o modelo de várias tarefas
-// as linhas espelhadas do To Do (com titulo ou todo_task_id) ficam fora das listas enquanto ele vale: a data dele está no caso
-const tfsDaLista = ts => emTransicaoTodo() ? ts.filter(t=>!t.titulo && !t.todo_task_id) : ts;
-const rotTodo = () => noModelo("Retorno ao caso", "Prazo do Microsoft To Do");   // F1560 · a data do caso (casos.prazo): depois da chave, é o dia de voltar a ele, dado no CRM
+// as linhas espelhadas do To Do (todo_task_id) ficam fora das listas enquanto ele vale: a data dele está no caso. Nas telas novas (F1574),
+// a tarefa com título que o próprio CRM cria (o pacote da perícia, F1310) aparece
+const tfsDaLista = ts => emTransicaoTodo() ? ts.filter(t=>!t.todo_task_id && (telasNovas() || !t.titulo)) : ts;
+const rotTodo = () => nasTelas("Retorno ao caso", "Prazo do Microsoft To Do");   // F1560 · a data do caso (casos.prazo). F1574 · nas telas novas o nome vale para a data do To Do e para a do CRM, e não muda em 11/01
 // F1320 · a faixa "repita a troca no To Do" acompanha a chave (também quando o administrador a muda na sessão)
 // achado 3 da revisão de 25.12.2026 · a faixa aparece só por 15 s depois de uma troca de atribuição gravada (não fica fixa em toda tela)
 let atribTrocouEm = 0, atribFaixaTimer;
@@ -124,7 +133,7 @@ const avisoAtribTodo = () => { const av = document.getElementById("aviso-atrib-t
 const atribTrocou = () => { atribTrocouEm = Date.now(); avisoAtribTodo(); clearTimeout(atribFaixaTimer); atribFaixaTimer = setTimeout(avisoAtribTodo, 15100); };
 document.addEventListener("visibilitychange", () => { if(!document.hidden) avisoAtribTodo(); });   // aba aberta na virada do dia
 // na transição, o Meu Dia e o Planejado são os do To Do (F858, F868, F872); as provas da aba ligam PZ_TODOS_TIPOS
-Object.defineProperty(window, "PZ_SO_TODO", {configurable:true, get:()=>!window.PZ_TODOS_TIPOS && emTransicaoTodo()});
+Object.defineProperty(window, "PZ_SO_TODO", {configurable:true, get:()=>!window.PZ_TODOS_TIPOS && !telasNovas()});
 // Formatadores de fuso montados UMA vez. `toLocaleDateString(loc, {timeZone})`
 // constrói um Intl.DateTimeFormat novo a cada chamada — 0,13 ms cada, e a
 // Agenda formata 1.248 eventos. Reaproveitar o formatador é a mesma conta sem
