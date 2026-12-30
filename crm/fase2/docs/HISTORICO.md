@@ -3181,6 +3181,14 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
+## F1596 · Botão principal maior e em lugar fixo (30.12.2026) · v17.79
+
+Plano aprovado pelo Paulo ("aplicar"), depois de recusar o aumento de todos os alvos de toque: apenas o principal cresce, e Ajuda, filtros e letras seguem pequenos.
+- Principal (vermelho cheio, 40 px no computador e 48 px no celular, 104 px ou mais de largura): Anotar em todo campo Escrever, + Agendar, Seguir e Concluir do Novo Cliente (`.principal`, `--ctl-p`). É a exceção à medida única do F1476.
+- Sem o vermelho: + Honorários, Senha e Portais (contorno) e Sugestões, que vira lápis de 32 px no computador e, no celular, fica dentro do ⋯ (Agenda, WhatsApp e ficha).
+- Lugar fixo no celular: Anotar do painel lateral no rodapé (`.pa-rod`), como no caso; + Agendar no rodapé da Agenda, acima da barra.
+- Teste f1596.js; f1476, f1386, f1390, f290, f298 e f558 ajustados à regra nova.
+
 ## F1595 · IA do WhatsApp: 👍 na pergunta dos documentos e atendimento no nome de quem será atendido (30.12.2026) · v17.78
 
 - Relato do titular (30.12, 12h33): a IA agendou, perguntou dos documentos e não respondeu ao 👍. A reação fica em `zap_reacoes` e não chegava à IA; a figurinha seguinte foi tratada como cortesia.

@@ -90,9 +90,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const topo = await box(".det-topo"), voltar = await box(".cel-voltar"), nome = await box(".cli-bloco");
   conf("o voltar e o nome na mesma linha", Math.abs(voltar.t - nome.t) < 30);
   conf("o cabeçalho da ficha ocupa menos de um terço da tela", topo.h < 844 / 3);
-  const esc = await box(".escrever"), fab = await box("#fab-sug");
-  conf("fechado, o campo de escrever tem uma linha", (await box("#and-texto")).h <= 44);
-  conf("o ✎ Sugestões fica acima do campo de escrever", fab.b <= esc.t);
+  const esc = await box(".escrever"), fab = await box("#fab-juntos");   // F1596: no celular, Sugestões fica dentro do ⋯
+  conf("fechado, o campo de escrever tem uma linha", (await box("#and-texto")).h <= 48);
+  conf("o ⋯ das Sugestões fica acima do campo de escrever", fab.b <= esc.t);
   // F299 · a trilha e a placa do caso fechadas até o toque
   const vis = sel => p.$$eval(sel, a => a.some(e => e.offsetParent));
   await p.evaluate(() => celIr("caso")); await p.waitForTimeout(400);   // F320 · as etapas e a placa moram na aba Caso
@@ -104,10 +104,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
       const b = (e.querySelector(".zag-pilula") || e).getBoundingClientRect(); return b.width ? { l: b.left, r: b.right, t: b.top, b: b.bottom, x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 } : null; };
     return { ag: r("#zap-ag"), sug: r("#fab-sug"), raio: r("#fab-rapida"), aj: r("#fab-ajuda") }; });
   const colunaOk = (f, comRaio) => { const col = [f.ag, f.sug, comRaio && f.raio].filter(Boolean);
-    const eixo = col.every(b => Math.abs(b.x - f.sug.x) <= 1.5);
+    const eixo = col.every(b => Math.abs(b.x - col[0].x) <= 1.5);
     const gaps = col.slice(1).map((b, i) => b.t - col[i].b), vao = gaps.every(g => g >= 7 && g <= 9);
-    const aj = !f.aj || Math.abs(f.aj.y - f.sug.y) <= 1.5 && f.sug.l - f.aj.r >= 7 && f.sug.l - f.aj.r <= 9;
-    return { eixo, vao, aj, ok: eixo && vao && aj && col.length === (comRaio ? 3 : 2), f }; };
+    const aj = !f.aj || !f.sug || Math.abs(f.aj.y - f.sug.y) <= 1.5 && f.sug.l - f.aj.r >= 7 && f.sug.l - f.aj.r <= 9;
+    return { eixo, vao, aj, ok: eixo && vao && aj && col.length === (comRaio && f.sug ? 3 : 2), f }; };
 
   await p.screenshot({ path: OUT + "/cel-fechada.png" });
   await p.tap(".linha-caso .lc-gestao-bt"); await p.waitForTimeout(400);
@@ -149,7 +149,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("o filtro por pessoa não passa da margem", al && al.segR <= al.cardR + 1);
   { const pq = await PEQ(); conf("no Meu Dia, nenhum alvo de toque abaixo de 24 px", !pq.length) || console.log(JSON.stringify(pq)); }
   const cm = colunaOk(await FABS(), true);
-  conf("no Meu Dia, agenda, ✎ e ⚡ no mesmo eixo, 8 px entre eles, e o \"?\" na altura do ✎ (F307)", cm.ok) || console.log(JSON.stringify(cm));
+  conf("no Meu Dia, agenda e ⚡ no mesmo eixo, 8 px entre eles, e o \"?\" na altura do ✎ (F307)", cm.ok) || console.log(JSON.stringify(cm));
   const cobre = await p.evaluate(async () => { window.scrollTo(0, 1e6); document.querySelectorAll("*").forEach(e => { if (e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)) e.scrollTop = 1e6; });
     await new Promise(r => setTimeout(r, 300));
     const ls = [...document.querySelectorAll("#conteudo-meio :is(.ag-linha,.md-lin)")].filter(e => e.offsetParent), u = ls[ls.length - 1]; if (!u) return "sem linha";   // F1437 · o Meu Dia tem só as linhas de hoje (.md-lin)
@@ -165,7 +165,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("sem erro de página", !erros.length) || console.log(erros.slice(0,3));
   // F307b · a mesma coluna em todas as listas do menu e nas abas da ficha
   { const ruins = [];
-    const olha = async rot => { const f = await FABS(); if (!f.sug) return; const c = colunaOk(f, !!f.raio); if (!c.ok) ruins.push([rot, c]); };
+    const olha = async rot => { const f = await FABS(); if (!f.sug && !(f.ag && f.raio)) return; const c = colunaOk(f, !!f.raio); if (!c.ok) ruins.push([rot, c]); };
     const vs = await p.evaluate(() => [...new Set([...document.querySelectorAll(".lista-item[data-v]")].map(x => x.dataset.v))]);
     for (const v of vs) { await p.evaluate(v => { try { fecharFicha && fecharFicha(); } catch (e) {} visao = v; buscaTxt = ""; render(); }, v).catch(() => {}); await p.waitForTimeout(500); await olha("lista " + v); }
     await p.evaluate(id => abrirFicha(id), cA.id); await p.waitForTimeout(900);
