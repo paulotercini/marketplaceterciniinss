@@ -87,8 +87,8 @@ let falhas = 0;
       const pc = m.map(x => x.f / x.w);
       conf(`${larg}: enchimento pelo tempo consumido (${pc.map(x => Math.round(x * 100) + "%").join(", ")})`, Math.abs(pc[0] - 1) < .05 && Math.abs(pc[1] - .6) < .05 && Math.abs(pc[2] - 1/3) < .05);
       conf(`${larg}: cores distintas`, new Set(m.map(x => x.cor)).size === 3);
-      conf(`${larg}: F1598 marcador de hoje no ponto do enchimento e datas do pedido e do prazo (${m[1].datas})`, Math.abs(parseFloat(m[1].mk) - m[1].f) < 1.5 && /^\d\d\/\d\d\d\d\/\d\d$/.test(m[1].datas));
-      conf(`${larg}: F1598 dica com o pedido, o prazo e os dias (${m[1].dica})`, /^pedido em \d\d\/\d\d · prazo \d\d\/\d\d · faltam 2 de 5 dias$/.test(m[1].dica) && /vencida há 1 dia$/.test(m[0].dica));
+      conf(`${larg}: F1599 marcador de hoje no ponto do enchimento e datas do pedido e do prazo (${m[1].datas})`, Math.abs(parseFloat(m[1].mk) - m[1].f) < 1.5 && /^\d\d\/\d\d\d\d\/\d\d$/.test(m[1].datas));
+      conf(`${larg}: F1599 dica com o pedido, o prazo e os dias (${m[1].dica})`, /^pedido em \d\d\/\d\d · prazo \d\d\/\d\d · faltam 2 de 5 dias$/.test(m[1].dica) && /vencida há 1 dia$/.test(m[0].dica));
     }
     if (larg > 500) { const b = await p.locator(".tq-it").first().locator("xpath=..").boundingBox(); if (b) await p.screenshot({ path: OUT + "/cartao.png", clip: { x: b.x - 8, y: b.y - 8, width: b.width + 16, height: b.height + 16 } }); }
     await ctx.close();
