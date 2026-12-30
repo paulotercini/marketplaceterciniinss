@@ -387,11 +387,15 @@ const movidoNoCrm = k => emTransicaoTodo() && !!k.mover_para && k.mover_para!==k
 const AREAS = {previdenciaria:"Previdenciária", civil:"Cível", trabalhista:"Trabalhista", familia:"Família", criminal:"Criminal", tributaria:"Tributária"};
 const areaDe = k => (k && AREAS[k.area] && k.area) || "previdenciaria";
 const ehPrev = k => areaDe(k)==="previdenciaria";
-const LISTA_MARCOS = "☕ Marcos";
+const LISTA_MARCOS = "☕ Marcos";   // F1590 · a lista onde nasce o caso não previdenciário (dono: Dr. Marcos)
 // F1592 · espécie fora do previdenciário (ex.: "Inventário Extrajudicial", escrita à mão, sem código do catálogo): o Criar caso
 // pergunta Extrajudicial ou Judicial em vez de INSS; o texto com termo previdenciário segue previdenciário
-const RE_PREV_ESP = /aposentad|auxilio|beneficio|pensao|bpc|loas|inss|incapacidade|invalidez|maternidade|reclusao|cnis|ctc|tempo de contribuicao|contribuic|previdenci|acidente|deficien|revis|restabelec|defeso|amparo|crps|recurso ordinario|justificacao/;
-const especieNaoPrev = pc => !!pc && ((AREAS[pc.area] && pc.area!=="previdenciaria") || (!pc.cod && !!String(pc.especie||"").trim() && !RE_PREV_ESP.test(dsa(pc.especie))));   // F1590 · a lista onde nasce o caso não previdenciário (dono: Dr. Marcos)
+// F1596 · as formas curtas do To Do ("Apos. por Idade", "Rural", "Espécie 94") e os nomes do catálogo são previdenciários; a
+// expressão civil que repete um termo do INSS (pensão alimentícia, revisão de contrato, acidente de trânsito) sai antes do teste
+const RE_PREV_ESP = /aposent|\bapos\b|auxilio|\baux\b|beneficio|pensao|\bbpc\b|\bloas\b|\binss\b|incapacidade|invalidez|maternidade|reclusao|\bcnis\b|\bctc\b|contribuic|previdenci|acidente|deficien|revis|restabelec|defeso|amparo|\bcrps\b|recurso ordinario|justificacao|^rural$|segurado especial|trabalhador rural|\bespecie \d{2}\b|\bb ?\d{2}\b/;
+const RE_CIVIL_ESP = /pensao (de )?aliment\S*|revis\S* (de |do |da )?(aliment|contrat|alugue|clausul)\S*|acidente de (transito|veiculo)|contribuicao (de melhoria|sindical)/g;
+const especiePrev = e => { const t = dsa(e).trim(); return [...ESPECIES, ...Object.values(SUBESPECIES).flat()].some(([c, n])=>dsa(c)===t || dsa(n)===t) || RE_PREV_ESP.test(t.replace(RE_CIVIL_ESP, "")); };
+const especieNaoPrev = pc => !!pc && ((AREAS[pc.area] && pc.area!=="previdenciaria") || (!pc.cod && !!String(pc.especie||"").trim() && !especiePrev(pc.especie)));
 const listaMarcos = k => !!k && semAcento(String(listaDe(k))).toLowerCase().replace(/[^a-z]/g, "")==="marcos";
 // o caso da lista Marcos sem espécie ainda não disse a matéria: o cartão pede a escolha, e o banco não chuta
 const areaAEscolher = k => ehPrev(k) && listaMarcos(k) && !k.especie && !k.beneficio;
