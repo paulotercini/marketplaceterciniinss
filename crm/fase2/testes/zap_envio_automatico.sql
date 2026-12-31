@@ -66,7 +66,9 @@ set role authenticated;
 do $$ declare n int; begin update config_app set valor = 'sim' where chave = 'zap_gerencia_envio'; get diagnostics n = row_count; insert into r values ('d2 colaborador comum não liga a chave', n = 0);
 exception when others then insert into r values ('d2 colaborador comum não liga a chave', true); end $$;
 reset role; set request.jwt.claim.sub = 'f1610000-0000-0000-0000-0000000000a3';
-insert into r select 'd3 nasce desligado', pg_temp.ger('e2') = 'desligado';
+insert into r select 'd0 F1611: ligado e sem limite por dia', (select valor from config_app where chave = 'zap_gerencia_envio') = 'sim' and (select valor from config_app where chave = 'zap_gerencia_max_dia') = '';
+update config_app set valor = 'nao' where chave = 'zap_gerencia_envio';
+insert into r select 'd3 desligado, não envia', pg_temp.ger('e2') = 'desligado';
 update config_app set valor = 'sim' where chave = 'zap_gerencia_envio';
 insert into r select 'd4 conversa com a equipe é recusada', pg_temp.ger('e1') = 'conversa com a equipe';
 insert into r select 'd5 texto com CPF ou campo aberto é recusado', pg_temp.ger('e2', 'CPF 000.000.000-00') = 'texto recusado' and pg_temp.ger('e2', 'Olá {nome}') = 'texto recusado';
@@ -77,10 +79,33 @@ insert into r select 'd7 envia', pg_temp.ger('e2') = 'enviada';
 insert into r select 'd7b fica na fila, como mensagem do robô', count(*) = 1 from zap_mensagens where bot_ia = 'gerencia' and status = 'fila' and por_bot;
 insert into r select 'd8 uma por fala do cliente', pg_temp.ger('e2') = 'já enviada para esta fala';
 update config_app set valor = '1' where chave = 'zap_gerencia_max_dia';
-insert into r select 'd9 limite do dia', pg_temp.ger('e3') = 'limite do dia';
-update config_app set valor = '10' where chave = 'zap_gerencia_max_dia';
+insert into r select 'd9 limite do dia, se houver', pg_temp.ger('e3') = 'limite do dia';
+update config_app set valor = '' where chave = 'zap_gerencia_max_dia';
+insert into r select 'd9b sem limite, a segunda conversa também recebe', pg_temp.ger('e3') = 'enviada';
+delete from zap_mensagens where conversa_id = 'f1610000-0000-0000-0000-0000000000e3' and bot_ia = 'gerencia';
 update zap_mensagens set criado_em = now() - interval '25 hours' where conversa_id = 'f1610000-0000-0000-0000-0000000000e3';
 insert into r select 'e1 fala antiga é recusada', pg_temp.ger('e3') like 'sem mensagem do cliente%';
+
+-- F1611 · a IA não se cala depois da primeira resposta
+insert into config_app (chave, valor) values ('zap_ia_plantao', 'sim'), ('zap_hora_inicio', '00:00'), ('zap_hora_fim', '00:00') on conflict (chave) do update set valor = excluded.valor;
+insert into zap_conversas (id, telefone, bot_ativo, plantao) values ('f1610000-0000-0000-0000-0000000000e4', '5500000000004', false, '{}');
+create function pg_temp.espera(p_atende uuid, p_respostas int default 1) returns text language plpgsql as $$
+declare v uuid;
+begin
+  delete from zap_mensagens where conversa_id = 'f1610000-0000-0000-0000-0000000000e4';
+  update zap_conversas set atendente_id = p_atende, plantao = '{}' where id = 'f1610000-0000-0000-0000-0000000000e4';
+  insert into zap_mensagens (conversa_id, direcao, por_bot, texto, bot_ia, status) select 'f1610000-0000-0000-0000-0000000000e4', 'saida', true, 'Resposta.', 'plantao:resposta', 'enviada' from generate_series(1, p_respostas);
+  insert into zap_mensagens (conversa_id, direcao, texto) values ('f1610000-0000-0000-0000-0000000000e4', 'entrada', 'qual o número do processo?') returning id into v;
+  update zap_mensagens set bot_ia = 'plantao:espera', criado_em = now() - interval '30 minutes' where id = v;
+  perform zap_plantao_vencidas();
+  return (select bot_ia from zap_mensagens where id = v);
+end $$;
+insert into r select 'f0 fora do expediente', not zap_no_horario();
+insert into r select 'f1 sem atendente: a segunda pergunta vai à IA', pg_temp.espera(null) = 'plantao:pedida';
+insert into r select 'f2 assumida sem a IA ligada: segue calada', pg_temp.espera('f1610000-0000-0000-0000-0000000000b2') = 'plantao:ja_avisado';
+update colaboradores set zap_ia_assumidas = true, zap_offline_desde = null where id = 'f1610000-0000-0000-0000-0000000000b1';
+insert into r select 'f3 assumida com a IA ligada (F1207): vai à IA', pg_temp.espera('f1610000-0000-0000-0000-0000000000b1') = 'plantao:pedida';
+insert into r select 'f4 oito respostas em uma hora: para', pg_temp.espera(null, 8) = 'plantao:ja_avisado';
 update config_app set valor = 'nao' where chave = 'zap_gerencia_envio';
 select k, case when v then 'ok' else 'FALHOU' end as resultado from r order by k;
-select 'FALHOU: faltam linhas' where (select count(*) from r) <> 24;
+select 'FALHOU: faltam linhas' where (select count(*) from r) <> 31;

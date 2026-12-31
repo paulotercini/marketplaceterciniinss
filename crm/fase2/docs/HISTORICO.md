@@ -3181,6 +3181,12 @@ Pedido do titular (spec prompt-crm-analise-ppp.md, 30.12): ler o PPP digitalizad
 - Cliente sem CPF que agendou: o documento enviado cria a pasta com o nome dado no agendamento (`zap_drive_sem_cpf`, ponte/transcrever.py); com o CPF, a mesma pasta passa a "Nome #CPF"; homônimo recebe os 4 últimos dígitos do telefone. Sem agendamento, não cria.
 - Conferência pela assinatura: 36/36 (16 casos novos). Restauração do zap_plantao: main 9691056.
 
+## F1611 · WhatsApp: supervisor envia sem limite diário e a IA não se cala após a primeira resposta (31.12.2026) · v17.92
+
+- Decisão do titular (30.12, 18h44, reiterada em 31.12): a chave F1207 permanece ligada nas conversas dele, e o comando `enviar_whatsapp` do supervisor fica ligado, uma conversa por vez, sem limite por dia (`zap_gerencia_envio` = 'sim'; `zap_gerencia_max_dia` vazio = sem limite). As demais travas não mudaram. Para desligar: `zap_gerencia_envio` = 'nao'.
+- Causa da falta de resposta: `zap_plantao_vencidas` marcava 'plantao:ja_avisado' quando a IA já havia respondido nas últimas 4 horas e, fora do expediente, desde a última fala da equipe. No recesso, a IA respondia uma vez e se calava. Agora a regra vale apenas na conversa assumida sem a IA ligada, e há um teto de 8 respostas por hora por conversa, contra robô do outro lado.
+- Testes: `zap_envio_automatico.sql` (d0, d9b, f0 a f4) e `zap_plantao.sql` (p13). zap_plantao/index.ts não mudou.
+
 ## F1610 · IA do WhatsApp: envio automático, temas em rascunho e comando da gerência (30.12.2026) · v17.91
 
 - Pedido do titular (30.12, 17h26). Conversa em que ninguém da equipe escreveu: a IA envia e mantém a conversa até o fim. Conversa assumida: rascunho, salvo a chave F1207 do advogado.
