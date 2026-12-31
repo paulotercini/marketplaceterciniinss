@@ -69,11 +69,13 @@ update zap_conversas set atendente_id = null where id = (select id from v);
 insert into r select 'p12 nota interna para a equipe',
   exists (select 1 from zap_mensagens where conversa_id = (select id from v) and direcao = 'interna' and texto like 'Assistente virtual: respondeu e avisou a equipe (responsável: Marcos)%');
 
--- o cliente insiste antes de a equipe responder: a IA não fala de novo
+-- o cliente insiste antes de a equipe responder: a IA é chamada de novo (F1611)
 create temp table m3 as select pg_temp.entra((select id from v), 'oi?') id;
 select pg_temp.velha((select id from m3)); select zap_plantao_vencidas();
-insert into r select 'p13 uma resposta só por espera', pg_temp.ia((select id from m3)) = 'plantao:ja_avisado'
+insert into r select 'p13 F1611: a insistência vai à IA', pg_temp.ia((select id from m3)) = 'plantao:pedida'
   and pg_temp.respostas((select id from v)) = 1;
+select zap_plantao_pegar((select id from m3));
+select zap_plantao_aplicar((select id from m3), 'nada', '', '', false, '', '', '');
 -- 4 horas depois da resposta da IA, ainda sem a equipe, a IA responde de novo
 update zap_mensagens set criado_em = now() - interval '5 hours' where conversa_id = (select id from v) and bot_ia = 'plantao:resposta';
 create temp table m3b as select pg_temp.entra((select id from v), 'ninguém me responde') id;
