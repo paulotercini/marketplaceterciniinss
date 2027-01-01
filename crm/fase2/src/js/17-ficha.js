@@ -453,7 +453,7 @@ async function marcarRevisado(ids){
 // no Meu Dia evita que os recursos fiquem dias sem atualizar sem ninguém notar.
 function avisoCRPS(){
   if((cfgApp("crps_estado")||"")!=="vencido") return "";
-  return `<div class="sem-acao" style="background:#FDECEA;border-color:#F5C6C0">
+  return `<div class="sem-acao" style="background:var(--p-vermelho-33);border-color:var(--p-vermelho-34)">
     <b>CRPS: crachá vencido.</b> O robô parou de atualizar os recursos.
     <button class="btn-mini" onclick="visao='config';render()" title="renovar o crachá"><span aria-hidden="true">Renovar</span><span class="sr-only">renovar o crachá</span></button></div>`;
 }
@@ -581,12 +581,12 @@ function blocoCadunico(){
   });
   if(!itens.length) return "";
   itens.sort((a,b)=>a.venc<b.venc?-1:1);
-  return `<h3 class="secao" style="color:#A5187F">CadÚnico a renovar (${itens.length})</h3>` +
+  return `<h3 class="secao" style="color:var(--p-rosa-5)">CadÚnico a renovar (${itens.length})</h3>` +
     itens.map(({c,k,venc,d})=>`<div class="cartao" data-cli="${c.id}">
-      <span class="check" style="border-color:#A5187F"></span>
+      <span class="check" style="border-color:var(--p-rosa-5)"></span>
       <div class="info"><div class="nome">${esc(c.nome)}</div>
-        <div class="meta"><span class="chip" style="background:#FBE9F5;color:#A5187F">LOAS idoso</span>
-          <span style="color:${d<0?"var(--vermelho)":"#A5187F"};font-weight:600">${
+        <div class="meta"><span class="chip" style="background:var(--p-rosa-6);color:var(--p-rosa-5)">LOAS idoso</span>
+          <span style="color:${d<0?"var(--vermelho)":"var(--p-rosa-5)"};font-weight:600">${
             d<0?`venceu em ${fmt(venc)}`:d===0?"vence hoje":`renovar até ${fmt(venc)}`}</span>
           ${k.fase==="encerrado"?`<span class="chip neutro">caso encerrado</span>`:""}
           ${c.telefone?`<a class="chip per" target="_blank" rel="noopener" onclick="event.stopPropagation()"
@@ -1169,7 +1169,7 @@ function blocoMovimentosTodo(){
     <p class="meio-sub" style="margin:8px 0 4px">O que o CRM moveu no Microsoft To Do, o mais recente primeiro. A falha não se repete sozinha: confira a tarefa no To Do.</p>
     ${xs.map(m=>{ const cli = D.cliPorId.get(m.cliente_id);
       return `<div class="semcpf-it movtodo${m.ok===false ? " falha" : ""}"><b class="semcpf-nome" style="cursor:pointer" onclick="abrirFicha('${m.cliente_id}')">${esc(cli ? cli.nome : "Cliente")}</b>
-        <span class="meio-sub"${m.ok===false ? ' style="color:#b42318;font-weight:600"' : ""}>${esc(m.de||"")} → ${esc(m.para==="concluir" ? "Arquivo (concluída)" : m.para||"")} · ${fmt(String(m.em||"").slice(0,10))}${m.ok===false ? ` · falhou (${esc(m.erro||"erro")})` : ""}</span></div>`; }).join("")}
+        <span class="meio-sub"${m.ok===false ? ' style="color:var(--p-vermelho-21);font-weight:600"' : ""}>${esc(m.de||"")} → ${esc(m.para==="concluir" ? "Arquivo (concluída)" : m.para||"")} · ${fmt(String(m.em||"").slice(0,10))}${m.ok===false ? ` · falhou (${esc(m.erro||"erro")})` : ""}</span></div>`; }).join("")}
   </details>`;
 }
 function blocoPrecasoPares(){

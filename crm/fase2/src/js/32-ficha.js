@@ -264,7 +264,7 @@ function docsDoAndamentoHtml(andId){
     const decide = /senten[cç]|decis[aã]|despach|ac[oó]rd[aã]|monocr|laudo|julgad[oa] |homologa|DESPADEC|\bSENT\d|\bACOR\d|\bLAUDO\d|ato ordinat|\bATOORD\d/i.test(x.nome||"")   // F236 · e o ato ordinatório
                    && !/^\s*certid/i.test(x.nome||"");
     const disp = decide ? dispositivoDe(doTribunal(x) ? miolDoAto(x.texto) : x.texto) : "";
-    return `<div style="margin:4px 0 6px;padding:6px 9px;border-left:3px solid #BFDCC2;background:#F5FAF6;border-radius:6px">
+    return `<div style="margin:4px 0 6px;padding:6px 9px;border-left:3px solid var(--p-verde-11);background:var(--p-verde-40);border-radius:6px">
       <button class="btn-mini" onclick="abrirAnexo('${x.id}')" title="abre o documento guardado (link que vence)">ver ${esc(x.nome||"documento")}</button>
       ${disp ? `<div class="meio-sub" style="margin-top:4px">${esc(disp)}</div>`
         : !x.texto && /pdf/.test(x.tipo||"") ? `<span class="meio-sub">digitalizado, sem texto: abra o PDF</span>` : ""}
@@ -672,7 +672,7 @@ function painelCNJ(k, ands){
       em <b>${u.data?fmt(u.data):"—"}</b>
     </div>
     ${u.claro?`<div class="meio-sub" style="margin-top:2px">${esc(u.claro)}</div>`:""}
-    ${inst.decisao?`<div style="margin-top:8px;padding:7px 10px;border-radius:8px;background:#EDF6EE;border:1px solid #BFDCC2;font-size:13px">
+    ${inst.decisao?`<div style="margin-top:8px;padding:7px 10px;border-radius:8px;background:var(--p-verde-41);border:1px solid var(--p-verde-11);font-size:13px">
       ⚖️ <b>Última decisão:</b> ${esc(inst.decisao.nome||"")} em <b>${fmt(inst.decisao.data)}</b>
       ${inst.decisao.claro?`<div class="meio-sub" style="margin-top:2px">${esc(inst.decisao.claro)}</div>`:""}
     </div>`:""}
@@ -710,7 +710,7 @@ function previsaoBox(k){
   const p=t.projecao;
   const total=t.total?` de <b>${Number(t.total).toLocaleString(IDIOMA)}</b>`:"";
   return `<div class="previsao-box">
-    <div class="rotulo-caso" style="color:#7A5A00">nossa estimativa: não é dado do tribunal</div>
+    <div class="rotulo-caso" style="color:var(--p-laranja-49)">nossa estimativa: não é dado do tribunal</div>
     ${p?`<div style="font-size:15px;margin-top:2px">📈 <b>Previsão de julgamento: ~${esc(mesAno(p.previsao))}</b></div>`:""}
     <div style="font-size:13px;margin-top:3px">Posição <b>${t.ordem}º</b>${total} na fila de ${esc(t.orgao||"")}${t.turma?` (${esc(t.turma)})`:""}${t.prioridade==="S"?` <span class="chip ben">prioridade</span>`:""}</div>
     ${p?`<div class="meio-sub" style="margin-top:2px">${p.metodo==="producao"
@@ -745,10 +745,10 @@ function marcoCaso(k){
   // requisitório/alvará/pagamento em processo que ainda não está na fase de
   // honorários: lembrete visual de que há o que cobrar
   const cobrar = m.chave!=="transito" && k.fase!=="pagamento" && k.fase!=="encerrado";
-  return `<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#EDF6EE;border:1px solid #BFDCC2;font-size:13px">
+  return `<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--p-verde-41);border:1px solid var(--p-verde-11);font-size:13px">
     ${m.ico} <b>${esc(m.rotulo)}</b> em <b>${fmt(m.data)}</b>
     <span class="meio-sub">(movimento oficial “${esc(m.nome||"")}”)</span>
-    ${cobrar?`<span class="chip urg" style="background:#FFF4D6;color:#8A6100;border-color:#E9B44C">honorários a cobrar</span>`:""}
+    ${cobrar?`<span class="chip urg" style="background:var(--p-laranja-3);color:var(--p-laranja-44);border-color:var(--p-laranja-24)">honorários a cobrar</span>`:""}
     <div style="margin-top:4px">
       <button class="${temaV10()?"tl-bt":"btn-mini"}" onclick="copiarMarco('${k.id}')" title="Copiar situação para o cliente">${temaV10()?"":"💬 "}<span aria-hidden="true">Situação</span><span class="sr-only">Copiar situação para o cliente</span></button>
       ${cobrar?`<button class="btn-mini" onclick="moverFase('${k.id}','pagamento')" title="mover para Pagamentos"><span aria-hidden="true">Pagamentos</span><span class="sr-only">mover para Pagamentos</span></button>`:""}
@@ -1256,7 +1256,7 @@ function dossieDoAtendimento(cliId, abrir=true){
   }
   const cr = credInssDe(c), g = (c.campos||{}).gov;
   caixa(`<h3 style="margin:0 0 6px">Dossiê de ${esc(c.nome||"")}</h3>
-    ${abrir && abertas<2 ? `<p class="meio-sub" style="color:#a3291c">O navegador bloqueou ${2-abertas} guia(s). Clique no ícone de pop-up bloqueado, escolha <b>Sempre permitir</b> e clique de novo em Dossiê.</p>` : ""}
+    ${abrir && abertas<2 ? `<p class="meio-sub" style="color:var(--p-vermelho-32)">O navegador bloqueou ${2-abertas} guia(s). Clique no ícone de pop-up bloqueado, escolha <b>Sempre permitir</b> e clique de novo em Dossiê.</p>` : ""}
     <p style="margin:0 0 4px"><b>1 · Senha do gov.br</b> ${g ? `<span class="meio-sub bal-gov">${esc(govTxt(g))}</span>` : ""}</p>
     <div class="form-linha" style="margin:0 0 4px">
       <button class="btn-rap" onclick="copiar('${c.cpf}','CPF copiado')" title="Copiar o CPF">CPF</button>

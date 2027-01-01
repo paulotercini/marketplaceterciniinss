@@ -779,7 +779,7 @@ function quadroPendencias(c){
   const notas=((c.campos||{}).atendimento||[]);
   const pend=notas.map((n,idx)=>({n,idx})).filter(x=>ehNotaPendente(x.n));
   if(!pend.length) return "";
-  return `<div class="caso" style="border-left:3px solid #E9B44C;margin-bottom:8px">
+  return `<div class="caso" style="border-left:3px solid var(--p-laranja-24);margin-bottom:8px">
     <div class="rotulo-caso">Pendências em aberto (${pend.length})</div>
     <p class="meio-sub" style="margin:2px 0 4px">Ficam aqui em cima até alguém resolver — a anotação
       antiga não se perde na pilha.</p>
@@ -1152,7 +1152,7 @@ function verRapidas(cliId){
       </div>`;
   caixa(`<h3 style="margin:0 0 8px">Anotações rápidas <small class="meio-sub">· ${esc(c.nome)}</small></h3>
     <div class="form-linha"><button style="margin-left:auto" onclick="anotacaoRapida(null,'${cliId}')" title="Escrever uma anotação rápida">+ Anotação<span class="sr-only"> rápida</span></button></div>
-    ${pend.length ? `<h4 style="margin:8px 0 4px;color:#d64570">Para distribuir · ${pend.length}</h4><div class="rp-pend">${anHtml("rpp-"+cliId, ()=>anDeLista(anDaFicha(c, rapidaPendente, distribuir)), {casos:[]})}</div>` : ""}
+    ${pend.length ? `<h4 style="margin:8px 0 4px;color:var(--p-rosa-4)">Para distribuir · ${pend.length}</h4><div class="rp-pend">${anHtml("rpp-"+cliId, ()=>anDeLista(anDaFicha(c, rapidaPendente, distribuir)), {casos:[]})}</div>` : ""}
     ${feitas.length ? `<h4 style="margin:10px 0 4px">Distribuídas</h4>${anHtml("rpd-"+cliId, ()=>anDeLista([...anDaFicha(c, n=>n.origem==="rapida" && !rapidaPendente(n), casoDe), ...((c.campos||{}).rapidas||[]).map(n=>({...n, mais:casoDe(n)}))]), {casos:[], dias:AN_DIAS})}` : ""}
     ${!pend.length && !feitas.length ? `<p class="meio-sub">Nenhuma anotação rápida.</p>` : ""}`);
 }

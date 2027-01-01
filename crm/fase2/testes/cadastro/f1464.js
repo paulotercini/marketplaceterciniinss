@@ -81,7 +81,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     const topo = pn.querySelector(".cx-topo"), et = topo.querySelector(".tr-faixa"), bt = cab.querySelector(".lc-gestao-bt");
     return { fundo: g(cab).backgroundImage, dentro: cab.contains(ia), barras: pn.querySelectorAll(".ia-barra").length, fio: !!pn.querySelector(".cx-fio"),
       anima: topo.getAnimations({ subtree: true }).filter(a => a.effect.getTiming().iterations === Infinity).length,
-      pares: [par(".lc-ben", "rgb(163,38,29)"), par(".lc-ben", "rgb(107,63,160)"), par(".lc5-esp"), par(".lc5-lugar"), par(".lc-gestao-bt"), par(".lc-menu > summary"), par(".ia-barra button[type=submit]"), par(".ia-barra input", "rgb(255,255,255)")].filter(Boolean),
+      pares: [par(".lc-ben", "rgb(163,38,29)"), par(".lc-ben", "rgb(107,63,160)"), par(".lc5-esp"), par(".lc5-lugar"), par(".lc-gestao-bt"), par(".lc-menu > summary"), par(".ia-barra button[type=submit]"), par(".ia-barra input", g(ia).backgroundColor)].filter(Boolean),
       vao: et ? r(et).top - r(topo.querySelector(".lc-placa").offsetHeight ? topo.querySelector(".lc-placa") : cab).bottom : 0,
       cabe: [...cab.children].every(e => r(e).left >= r(cab).left - 1 && r(e).right <= r(cab).right + 1), nome: r(cab.querySelector(".lc-ben")).width,
       ordem: ia ? r(ia).top >= r(bt).bottom : false, abaixo: ia ? r(ia).top >= r(topo).bottom : false, prazos: !!pn.querySelector(".caso-esq > .tq"), sobra: document.documentElement.scrollWidth - innerWidth };

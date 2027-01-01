@@ -701,7 +701,7 @@ function piZoomPara(z, guardar, foco){
   if(guardar) try{ localStorage.setItem("crm_pi_zoom", z); }catch(e){}
 }
 // F497 · a barra do pé da árvore: o processo sai do CRM para o Claude ou outra inteligência
-const COR_FASE_DB = {inss:"#4F78B0", crps:"#8A5A1E", cnj:"#6B3FA0"};
+const COR_FASE_DB = {inss:"var(--p-azul-46)", crps:"var(--p-laranja-59)", cnj:"var(--p-roxo-14)"};
 function barraArvore(){
   const b = (fn, rot, frase, cls="") => `<button class="db-bt ${cls}" onclick="${fn}" title="${frase}"><span aria-hidden="true">${rot}</span><span class="sr-only">${frase}</span>${cls.includes("pi-claude")?'<span class="pi-claude-n"></span>':""}</button>`;
   return `<div class="pi-arv-pe" role="group" aria-label="levar o processo">${b("piBaixar(false)","Baixar","Baixar o processo inteiro em .zip")}${b("piBaixar(true)","Marcadas","Baixar as peças marcadas em .zip")}${b("piMd(false)","MD","Baixar o processo em um arquivo .md, para o Claude ou outra inteligência")}${b("piImagens()","Imagens","Baixar as folhas em imagens JPG")}${b("piClaude()","Claude","Pedir ao Claude pelo conector, sobre as peças marcadas ou todas","pri pi-claude")}${b("piMd(true)","Projeto","Baixar o .md e abrir os projetos do Claude")}</div>`;

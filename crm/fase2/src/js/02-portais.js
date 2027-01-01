@@ -1,3 +1,12 @@
+// F1612 · tema escuro: escolha de cada aparelho; o claro é o padrão. O atributo nasce no <head> (base.css), antes da pintura
+const temaEscuro = () => document.documentElement.dataset.theme==="dark";
+function trocarModo(){
+  const escuro = !temaEscuro();
+  guardar("crm_modo", escuro?"escuro":"claro");
+  document.documentElement.dataset.theme = escuro?"dark":"light";
+  document.querySelector('meta[name="theme-color"]').content = escuro?"#131417":"#F8F8F6";
+  aplicarTema(); montarConta();
+}
 // F144 · o menu da conta: sincronizar e configurações em cima; o resto que
 // morava na faixa do usuário (som, ver como, recolher, visual, sair) embaixo
 function montarConta(){
@@ -19,6 +28,7 @@ function montarConta(){
       + op("config","Configurações") + `<hr>` : "")
     + op("push", "Aviso no celular", pushZapLigado()?"ligado neste aparelho":"desligado neste aparelho")   // F1293 (ACE-01)
     + op("saude", "Saúde das integrações", resumoSaude())
+    + op("modo", temaEscuro()?"Usar o tema claro":"Usar o tema escuro", "neste aparelho")   // F1612
     + op("som", somLigado()?"Desligar o som":"Ligar o som")
     + op("mdvence", "Meu Dia com o que vence hoje", mdMostraVence()?"ligado":"desligado: só o que eu pus no dia")
     + (navigator.setAppBadge ? op("badge", "Número no ícone", (BADGE_OPCOES.find(([v])=>v===(ler("crm_badge")||"meudia"))||[])[1]) : "")
@@ -35,6 +45,7 @@ function montarConta(){
        auditoria: ()=>{ audLista=null; audLinhas=null; irPara("auditoria"); },
        semtodo: ()=>irPara("semtodo"),
        contatar: ()=>{ ctLista=null; irPara("contatar"); },
+       modo: ()=>trocarModo(),
        som: ()=>document.getElementById("btn-som").click(),
        push: ()=>alternarPushZap().then(montarConta),
        saude: ()=>janelaSaude(),
