@@ -151,7 +151,7 @@ function pzConteudo(cliId){
   const linha = x => {
     const i = _pzCli.indexOf(x), f = x._f, k = x.casoId && D.casoPorId.get(x.casoId), qid = quemDaLinha(x, cliId), q = D.colPorId.get(qid), d = new Date(x.data+"T12:00:00");
     return `<li class="pzc-lin pzc-c-${corPz(x)} pzc-u-${f.urg}${pend(x) ? " pzc-venc" : ""}" data-nat="${x._nat}" data-data="${x.data}">
-      <span class="pzc-dia" title="${esc(diaLongoPz(x.data))}"><b>${String(d.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(d)}</small></span>
+      <span class="pzc-dia"${faixaPz(q ? [qid] : [])} title="${esc(diaLongoPz(x.data))}"><b>${String(d.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(d)}</small></span>
       <span class="pzc-o"><b class="pzc-t">${esc(x._titulo)}</b><span class="pzc-sub"><span class="pzc-caso" title="${esc(k ? `${tituloCaso(k)} · ${NOME_FASE[faseEfetiva(k)]||""}` : "Do cliente")}">${esc(casoCurtoPz(k))}</span><span class="pzc-falta">${esc(f.txt)}</span></span></span>
       <span class="pzc-nat">${pillPz(x)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(qid) : ""}</span>
       ${telasNovas() ? (pzAcaoConcluir(x) ? `<button type="button" class="pzc-ok" onclick="lbResponder(${i})" aria-label="Responder: ${esc(x._titulo)}">Responder</button>` : "") : (js => js ? `<button type="button" class="pzc-ok" onclick="${js}" aria-label="Concluir: ${esc(x._titulo)}">Concluir</button>` : "")(pzAcaoConcluir(x))}<button type="button" class="pzc-abrir" onclick="abrirPainelPrazo(${i},'cli')" aria-label="Abrir o prazo: ${esc(x._titulo)}">Abrir</button>
@@ -268,6 +268,10 @@ function prepPz(x, i, fonte){
 }
 const pillNat = nat => `<span class="pz-pill pz-pill-${nat}"><i aria-hidden="true"></i>${esc(NAT_ROT[nat]||"Lembrete")}</span>`;
 const pillTodo = x => x && x.todo ? `<span class="pz-pill pz-pill-todo" title="Data do “Concluir em” da tarefa no Microsoft To Do">Microsoft To Do</span>` : "";
+// F1614 · a faixa da caixa do dia leva a cor de quem está atribuído, da mesma lista do quadrado (Paulo, 01.01.2027):
+// dividida em partes iguais entre vários atribuídos, e nenhuma faixa sem ninguém; o fatal fica na própria caixa, em vermelho
+const faixaPz = ids => { const cs = [...new Set(ids)].map(id => (D.colPorId.get(id)||{}).cor).filter(Boolean);
+  return cs.length ? ` style="--faixa:linear-gradient(${cs.map((c, i) => `${c} ${i*100/cs.length}% ${(i+1)*100/cs.length}%`).join(",")})"` : ` style="--faixa:none"`; };
 const avPz = id => { const c = D.colPorId.get(id); return c ? `<span class="pz-av" style="background:${c.cor}" aria-hidden="true">${esc(c.inicial)}</span>` : ""; };
 // o caso numa etiqueta curta: a espécie (B31) e a fase; o nome inteiro fica no title
 function casoCurtoPz(k){
