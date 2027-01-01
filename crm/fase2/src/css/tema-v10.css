@@ -4547,7 +4547,7 @@ html[data-tema="v10"] .md-msg .pzc-lista{border:0;border-radius:0}
 html[data-tema="v10"] #conteudo-meio .md-lista>.cartao.pzc-lin{margin:0;padding:8px 14px;border:0;border-top:1px solid var(--placa);border-radius:0;box-shadow:none}
 html[data-tema="v10"] #conteudo-meio .md-lista>.cartao.pzc-lin:first-child{border-top:0}
 html[data-tema="v10"] #conteudo-meio .md-lista>.cartao.pzc-lin.pzc-venc{background:var(--p-vermelho-2)}
-.app:not(.celular) #conteudo-meio .md-lista>.md-lin{grid-template-columns:48px minmax(0,1fr) 190px 24px 56px;grid-auto-flow:row}
+.app:not(.celular) #conteudo-meio .md-lista>.md-lin{grid-template-columns:48px minmax(0,1fr) 190px minmax(24px,auto) 56px;grid-auto-flow:row}
 .app:not(.celular) .md-lin>.btn-mini{justify-self:start}
 .md-lin .md-oque{font-weight:400}
 .md-lin .pzc-sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -4598,7 +4598,7 @@ html[data-tema="v10"] :is(.md-lin>.md-acao,.per-lin>.per-acao,.adr-bt.hon-acao){
 @container (max-width:440px){
   .app #conteudo-meio .md-lista>.md-lin.md-lin{grid-template-columns:48px minmax(0,1fr) auto auto}
   #conteudo-meio .md-lin>:is(.pzc-nat,.pzc-quem,.md-mais,span:empty:not(.pzc-dia)){display:none}   /* F1376 · o dia vazio (sem data) guarda a coluna; sem ele o nome caía na coluna de 48 px */
-  .app.celular #conteudo-meio .md-lista>.md-lin.md-lin{grid-template-columns:48px minmax(0,1fr) 22px auto auto}
+  .app.celular #conteudo-meio .md-lista>.md-lin.md-lin{grid-template-columns:48px minmax(0,1fr) minmax(22px,auto) auto auto}
   .app.celular #conteudo-meio .md-lin>.pzc-quem{display:inline-flex}
   #conteudo-meio .md-lin .pzc-t{display:-webkit-box;white-space:normal;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 }
@@ -4673,7 +4673,7 @@ html[data-tema="v10"] .db-escrever .escrever{margin:0}
 .ia-fechar{position:absolute;top:6px;right:0}
 /* F1096 · com a ficha aberta a faixa tem 300px (Paulo, 05.12.2026, opção A): nome em uma linha, lista · espécie, inicial e estrela */
 @container (max-width:440px){
-  .app.detalhe-aberto:not(.celular) #conteudo-meio .md-lista>.md-lin.md-lin{grid-template-columns:40px minmax(0,1fr) 20px auto;column-gap:8px;padding-left:8px;padding-right:6px}
+  .app.detalhe-aberto:not(.celular) #conteudo-meio .md-lista>.md-lin.md-lin{grid-template-columns:40px minmax(0,1fr) minmax(20px,auto) auto;column-gap:8px;padding-left:8px;padding-right:6px}
   .app.detalhe-aberto:not(.celular) #conteudo-meio .md-lin>.pzc-quem{display:inline-flex}
   .app.detalhe-aberto:not(.celular) #conteudo-meio .md-lin .pzc-t{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .app.detalhe-aberto:not(.celular) #conteudo-meio .md-lin .pzc-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -6011,5 +6011,22 @@ html[data-theme="dark"] .per5{--bg:#131417;--surface:#1D1E22;--surface-2:#26282D
 /* campo sem fundo próprio: o navegador usa cinza claro no escuro; força zero, para a regra de cada tela vencer */
 :where([data-theme="dark"]) :where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=submit],[type=button]),select,textarea){background-color:var(--p-branco);color:var(--texto)}
 html[data-theme="dark"] .zap-vid{--p-cinza-44:#000000}
+/* F1614 · visual claro das listas (Paulo, 01.01.2027, protótipo aprovado): fundo liso, sem pontos; cada tarefa em cartão branco
+   solto, com sombra curta; sem o quadro e o filete do grupo. Nada sai da linha. Só variáveis, para valer também no tema escuro */
+html[data-tema="v10"][data-theme="light"]{--fd-lista:var(--p-cinza-46)}
+html[data-tema="v10"][data-theme] :is(body,.meio){background-color:var(--fd-lista,var(--fundo));background-image:none}
+html[data-tema="v10"][data-theme] .pl-grupo.pl-grupo{background:transparent;border:0;box-shadow:none;overflow:visible}
+html[data-tema="v10"][data-theme] .pl-grupo.pl-grupo::after{display:none}
+/* o cabeçalho é sticky: leva a cor do fundo, e não transparente, para não sobrepor os cartões na rolagem */
+html[data-tema="v10"][data-theme] .pl-grupo:is(*,[data-tom]):is(*,[data-tom]) h3.secao{background:var(--fd-lista,var(--fundo));border-bottom:0;box-shadow:none;padding-left:4px}
+html[data-tema="v10"][data-theme] #conteudo-meio .md-lista{display:flex;flex-direction:column;gap:4px;background:transparent;border:0;padding:0}
+html[data-tema="v10"][data-theme] #conteudo-meio .md-lista>.cartao.pzc-lin.pzc-lin{background:var(--p-branco);border:0;border-radius:12px;box-shadow:var(--fd-sombra)}
+html[data-tema="v10"][data-theme] #conteudo-meio .md-lista>.cartao.pzc-lin.pzc-lin.pzc-venc{background:var(--p-vermelho-2)}
+/* a faixa da caixa do dia é a cor de quem está atribuído (faixaPz); sem atribuído, nenhuma. O fatal fica na própria caixa */
+.pzc-lin .pzc-dia[style*="--faixa"]{border-left-color:transparent;background-image:var(--faixa);background-origin:border-box;background-size:3px 100%;background-repeat:no-repeat}
+.pzc-lin.pzc-c-fatal .pzc-dia[style*="--faixa"]{background-color:var(--p-vermelho-2)}
+.pzc-lin.pzc-c-fatal .pzc-dia[style*="--faixa"] :is(b,small,.md-hora,.md-hora.on){color:var(--venc)}
+.pzc-quem .pz-av+.pz-av{margin-left:2px}
+html[data-tema="v10"][data-theme] .app.celular #conteudo-meio .md-lista>.cartao.pzc-lin.pzc-lin{padding-top:6px;padding-bottom:6px}
 </style>
 </head>

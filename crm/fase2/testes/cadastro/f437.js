@@ -91,7 +91,7 @@ FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo
   await ab(); await clic("ordem", "prazo");
   await ab(); await clic("vis", "cartoes"); await p.waitForTimeout(200);
   conf("Visualizar Cartões põe cada linha num quadro", await p.evaluate(() => document.getElementById("conteudo-meio").classList.contains("vis-cartoes")
-    && getComputedStyle(document.querySelector("#conteudo-meio .md-lin")).borderTopLeftRadius === "10px"));
+    && parseFloat(getComputedStyle(document.querySelector("#conteudo-meio .md-lin")).borderTopLeftRadius) >= 10));   // F1614 · toda linha já é cartão
   await p.screenshot({ path: "f437-cartoes.png" });
   await ab(); await clic("vis", "compacta");
   await ab(); await clic("per", "nao");
