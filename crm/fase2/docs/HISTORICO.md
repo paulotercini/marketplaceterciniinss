@@ -3364,3 +3364,9 @@ Pedido do Paulo (30.12, 10h07): "eu só gostaria de trocar a data da conclusão 
 - Como funciona: `html[data-theme="dark"|"light"]`, gravado no script da cabeça antes da primeira pintura. `tema_escuro.py` gera o valor escuro de toda cor da paleta (`--p-*`) e das variáveis de tema, invertendo a luminosidade (OKLCH) e mantendo a matiz. Cor nova ou alterada: rode `python3 crm/fase2/tema_escuro.py` e depois `build_app.py`. O que foge da fórmula fica em `AJUSTE`, no próprio script, ou no bloco "Ajustes do tema escuro", no fim de `tema-v10.css`.
 - As regras do F1090 passaram de `:not([data-theme="dark"])` para `[data-theme]` e valem nos dois temas. Cores fixas de 17 módulos de js viraram variáveis da paleta, com o mesmo valor no claro. Ficaram fixas as folhas de impressão e de Word, as cores de pessoa gravadas no banco e os fundos prontos.
 - Conferência: no claro, 24.312 elementos de 38 telas comparados com a main, em 1440 e 390 px, e apenas duas notas de Configurações mudaram de cinza (#666 para `--cinza`). Prova `f1612.js`: letra apagada e superfície clara em 37 telas, ficha, caso e janela. `f1464.js` e `f1465.js` passaram a medir o escuro sobre o cartão escuro, e não sobre o branco.
+
+## F1613 · Pontos fracos do caso no ✦ Claude (01.01.2027) · v17.94
+
+- Pedido do titular (01.01.2027), a partir de um vídeo de sistema para advogados: pedido pronto "Pontos fracos do caso" na caixa ✦ Claude do caso. O Claude lê a ficha, o processo, o WhatsApp e a pasta do Drive e aponta até cinco pontos, do mais grave ao menos grave, com a prova que falta, onde obtê-la, a provável defesa do INSS e o reforço. É análise interna e nada é gravado no caso.
+- Do mesmo vídeo, o titular não quis a lista "Clientes sem notícia". Não repropor.
+- Prova: `claude161.js`.
