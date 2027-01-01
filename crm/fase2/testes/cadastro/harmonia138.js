@@ -65,13 +65,13 @@ FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo
     const cs = [...document.querySelectorAll("#conteudo-meio .cartao")];
     const seg = document.querySelector(".seg-colab");
     const l0 = cs[0];
-    return { n: cs.length, colados: cs.every(c => c.closest(".pl-grupo") && getComputedStyle(c).borderRadius === "0px"),
+    return { n: cs.length, colados: cs.every(c => c.closest(".pl-grupo") && getComputedStyle(c).borderRadius === "12px"),
       dataPrimeiro: !!(l0 && l0.querySelector(".pzc-dia") && l0.querySelector(".pzc-dia").getBoundingClientRect().left < l0.querySelector(".pzc-o").getBoundingClientRect().left && l0.querySelector(".md-est")),
       espMono: !!(document.querySelector(".md-lin .pzc-sub") && /^"?Inter/i.test(getComputedStyle(document.querySelector(".md-lin .pzc-sub")).fontFamily)),
       segLinha: !!(seg && new Set([...seg.children].map(b => Math.round(b.getBoundingClientRect().top))).size === 1),
       sub: document.getElementById("sub-lista").textContent };
   });
-  conf(`cada seção é um bloco, com as linhas separadas por um fio (${plan.n})`, plan.n >= 4 && plan.colados);
+  conf(`cada linha da seção é um cartão solto, de cantos redondos (F1614) (${plan.n})`, plan.n >= 4 && plan.colados);
   conf("F1088 · a data abre a linha, o nome vem depois e a ⭐ fecha a linha", plan.dataPrimeiro);
   conf("F144 · a espécie com a lista vai em selo (F304: na letra da interface, a mono é só do número que se copia)", plan.espMono);
   conf("F144 · o filtro por pessoa cabe numa linha só", plan.segLinha);
