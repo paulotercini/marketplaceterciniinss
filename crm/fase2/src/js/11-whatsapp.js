@@ -1392,7 +1392,7 @@ function renderCalendario(){
     for(let d=1; d<=ultimo.getDate(); d++){
       const iso=`${mes}-${String(d).padStart(2,"0")}`;
       const dd=ordena((porDia.get(iso)||[]).slice());
-      cels.push(`<div class="cal-dia ${iso===hoje()?"hoje":""}" data-dia="${iso}">
+      cels.push(`<div class="cal-dia ${iso===hoje()?"hoje":""}${ehDiaUtil(iso)?"":" nu"}${dd.some(i=>i.tipo==="prazo")?" vence":""}" data-dia="${iso}">
         <div class="cal-num">${d}</div>
         ${dd.slice(0,4).map(i=>itemCal(i)).join("")}
         ${dd.length>4?`<button type="button" class="cal-mais" aria-haspopup="dialog" onclick="verDiaCal('${iso}',this)">+${dd.length-4} neste dia</button>`:""}

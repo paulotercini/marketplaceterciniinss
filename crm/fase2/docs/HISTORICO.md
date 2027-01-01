@@ -3370,3 +3370,11 @@ Pedido do Paulo (30.12, 10h07): "eu só gostaria de trocar a data da conclusão 
 - Pedido do titular (01.01.2027), a partir de um vídeo de sistema para advogados: pedido pronto "Pontos fracos do caso" na caixa ✦ Claude do caso. O Claude lê a ficha, o processo, o WhatsApp e a pasta do Drive e aponta até cinco pontos, do mais grave ao menos grave, com a prova que falta, onde obtê-la, a provável defesa do INSS e o reforço. É análise interna e nada é gravado no caso.
 - Do mesmo vídeo, o titular não quis a lista "Clientes sem notícia". Não repropor.
 - Prova: `claude161.js`.
+
+## F1614 · calendário da contagem do prazo e marcação única nos calendários de mês (01.01.2027) · v17.95
+
+- Pedido do titular (01.01.2027), a partir do mesmo vídeo do F1613, e a pergunta dele: "isso do calendário não caberia para todos os calendários do crm?".
+- Contagem dia a dia (`calendarioContagem`, 34-prazos.js) ao criar o prazo pelo catálogo e no painel que abre ao clicar nele: intimação contornada, dia contado em rosa, recesso forense hachurado, dia sem expediente riscado e vencimento em vermelho cheio. Usa a mesma regra da conta (`contaDiaUtil`). Nasce recolhida acima de três meses e não aparece quando a data foi corrigida à mão.
+- Em todo calendário de mês (Lembretes, painel do cliente, Calendário, escolha de data e Minha agenda): dia sem expediente riscado; nos três primeiros, prazo fatal em vermelho cheio. Na agenda de atendimento, apenas feriado e fim de semana, porque o recesso não aparece nela (ordem de 24.12.2026).
+- Correção: no celular, o painel do prazo fatal passava da largura da tela e cortava o texto do vencimento.
+- Prova: `f1614.js`.

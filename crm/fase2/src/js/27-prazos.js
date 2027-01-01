@@ -107,7 +107,7 @@ function calendarioPz(){
   let h = ["D","S","T","Q","Q","S","S"].map(s=>`<span class="pzm-sem" aria-hidden="true">${s}</span>`).join("");
   for(let j=0; j<sem; j++){
     const d = new Date(y, mm-1, 1-off+j, 12), iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-    const its = por.get(iso) || [], cls = ["pzm-d", d.getMonth()!==mm-1 ? "pzm-fora" : "", iso===hj ? "pzm-hoje" : "", _pzDia===iso ? "pzm-sel" : "", ehDiaUtil(iso) ? "" : "pzm-nu"].filter(Boolean).join(" ");
+    const its = por.get(iso) || [], cls = ["pzm-d", d.getMonth()!==mm-1 ? "pzm-fora" : "", iso===hj ? "pzm-hoje" : "", _pzDia===iso ? "pzm-sel" : "", ehDiaUtil(iso) ? "" : "pzm-nu", its.some(x=>corPz(x)==="fatal") ? "pzm-vence" : ""].filter(Boolean).join(" ");
     h += `<button type="button" class="${cls}" onclick="pzDia('${iso}')" aria-pressed="${_pzDia===iso}" aria-label="${esc(`${diaLongoPz(iso)}${its.length ? `, ${its.length} ${its.length===1?"item":"itens"}` : ""}`)}"${its.length ? ` title="${esc(its.map(x=>x._titulo).join(" · "))}"` : ""}>${d.getDate()}<span class="pzm-pts">${its.slice(0,4).map(x=>`<i class="pzm-${corPz(x)}"></i>`).join("")}</span></button>`;
   }
   return `<aside class="pzm" aria-label="Mês"><div class="pzm-cab"><button type="button" class="pzm-nav" onclick="pzMes(-1)" aria-label="Mês anterior">‹</button><b>${MES_LONGO[mm-1][0].toUpperCase()+MES_LONGO[mm-1].slice(1)} de ${y}</b><button type="button" class="pzm-nav" onclick="pzMes(1)" aria-label="Mês seguinte">›</button></div>
@@ -526,7 +526,9 @@ function contagemPz(x){
   const m = a && RX_PZ_CONTAGEM.exec(String(a.texto||"").replace(RX_PZ_CARIMBO, ""));
   if(!m) return null;
   const n = +m[2], uteis = m[3]==="úteis", de = isoDoCarimbo(m[5]), item = PRAZOS_CATALOGO.find(c=>c.rot===m[1]);
-  return {rot: m[1], n, uteis, base: m[4], de, txt: textoContagemPz(n, uteis, de, x.data, item && item.dec)};
+  // F1614 · o calendário da contagem, se a conta ainda dá nesta data (prazo mudado à mão não tem conta a mostrar)
+  const k = D.casoPorId.get(x.casoId), cal = item && item.n===n && contarPrazo(de, item, k)===x.data ? calendarioContagem({...item, de, fatal: x.data, jf: uteis && ehJusticaFederal(k)}) : "";
+  return {rot: m[1], n, uteis, base: m[4], de, cal, txt: textoContagemPz(n, uteis, de, x.data, item && item.dec)};
 }
 function textoContagemPz(n, uteis, de, data, dec, jf){
   const cru = somaDias(de, n);
@@ -595,7 +597,7 @@ function abrirPainelPrazo(i, fonte){
       <div class="ppz-q-lin"><div class="ppz-q-n">${f.pre && f.pre!=="vence" ? `<small>${esc(f.pre)}</small>` : ""}<b>${esc(String(f.n))}</b><span>${esc(f.un)}</span></div>
         <div class="ppz-q-d"><b>${esc(`${SIGLA_DIA[new Date(x.data+"T12:00:00").getDay()]}., ${fmtBarra(x.data)}`)}</b><span>${ultimo}</span></div></div>
       ${barraPz(ini, x, "ppz", gq ? `Mantida até · ${fmtBarra(gq.mantidaAte)}` : "")}
-      ${cont ? `<p class="ppz-conta">${esc(cont.txt)}</p>` : ""}
+      ${cont ? `<p class="ppz-conta">${esc(cont.txt)}</p>${cont.cal}` : ""}
       ${!gq && k && nat==="fatal" && k.prazo===x.data ? `<p class="ppz-conta"><label for="ppz-ini-d" class="sr-only">Data de início</label><input type="date" id="ppz-ini-d" value="${esc(k.prazo_inicio||"")}" max="${esc(x.data)}"> <button type="button" class="ppz-link" onclick="gravarInicioPrazo('${k.id}',document.getElementById('ppz-ini-d').value)" title="Gravar quando começar este prazo">Começar</button></p>` : ""}
     </section>`;
   // DE ONDE VEM: a anotação que criou o prazo (com quem e quando), ou a explicação da linha; o documento, se houver

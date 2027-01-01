@@ -1084,7 +1084,7 @@ async function abrirMinhaAgenda(prof, mes, sel){
       <b>${MESES_AQ[pri.getMonth()]} de ${pri.getFullYear()}</b></div>
     <div class="aq-mesgrade" role="grid" aria-label="Dias de ${esc(nomeProf(prof))}">${["D","S","T","Q","Q","S","S"].map(x=>`<span class="aq-mescab" aria-hidden="true">${x}</span>`).join("")}
       ${cel.map(d=>{ if(!d) return `<span></span>`; const e = estadoDiaAgenda(aj, d), v = e.cls==="abre" ? vagasDe(d) : null;
-        return `<button class="aq-mesdia ${e.cls}${d===sel?" on":""}" data-madia="${d}" ${d<hj?"disabled":""} aria-label="${dataBR(d)} ${esc(e.txt||"sem atendimento")}"><b>${+d.slice(8)}</b><span>${esc(e.txt)}${v!=null?` · ${v} vaga${v===1?"":"s"}`:""}</span></button>`; }).join("")}</div>
+        return `<button class="aq-mesdia ${e.cls}${ehDiaUtil(d)?"":" nu"}${d===sel?" on":""}" data-madia="${d}" ${d<hj?"disabled":""} aria-label="${dataBR(d)} ${esc(e.txt||"sem atendimento")}"><b>${+d.slice(8)}</b><span>${esc(e.txt)}${v!=null?` · ${v} vaga${v===1?"":"s"}`:""}</span></button>`; }).join("")}</div>
     ${sel ? `<h4>${DIA_EXTENSO[new Date(sel+"T12:00:00").getDay()]}, ${dataBR(sel)}</h4>
       ${st.cls==="rec" ? `<p class="meio-sub">Dia dentro do recesso. Para reabrir, use Vagas > Abrir a partir de.</p>` : `<div class="aq-bts">
         ${st.cls==="abre" ? `<label class="aq-campo">Motivo<select id="ma-mot" class="aq-inp">${["Não atende","Férias","Audiência","Curso","Compromisso pessoal","Recesso do escritório"].map(m=>`<option>${m}</option>`).join("")}</select></label><button class="btn-rap forte" id="ma-fechar">Fechar agenda</button>` : ""}
