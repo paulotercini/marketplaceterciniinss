@@ -1098,7 +1098,7 @@ function consultaPendente(k){
   const porque = faltaCNJ && !judicial
     ? " Este caso ainda não está numa fase judicial, então pode não haver o que consultar."
     : "";
-  return `<div style="margin-top:8px;padding:7px 10px;border-radius:8px;background:#F4F5F7;border:1px dashed var(--borda);font-size:13px;color:var(--cinza)">
+  return `<div style="margin-top:8px;padding:7px 10px;border-radius:8px;background:var(--p-azul-45);border:1px dashed var(--borda);font-size:13px;color:var(--cinza)">
     ⏳ ${oque[0].toUpperCase()+oque.slice(1)} ainda não foi consultado para este caso.
     A consulta roda sozinha ${quando}.${porque}</div>`;
 }

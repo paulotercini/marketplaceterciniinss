@@ -79,7 +79,7 @@ FIX.todo_auditoria = LINHAS;
 
   // o rodapé: token do disparo recusado vira ⚠ âmbar para o administrador
   const rodape = await p.evaluate(() => { montarSidebar(); const st = document.getElementById("sync-todo");
-    return { html: st.innerHTML, cor: st.style.color }; });
+    return { html: st.innerHTML, cor: getComputedStyle(st).color }; });
   conf("token recusado no disparo automático: ⚠ no rodapé", /⚠/.test(rodape.html) && /recusou o token/.test(rodape.html));
   conf("e o carimbo fica âmbar", /232, 161, 61|#E8A13D/i.test(rodape.cor));
 

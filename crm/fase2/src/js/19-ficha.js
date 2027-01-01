@@ -529,7 +529,7 @@ function dashDireito(){
       ${tile((D.analises||[]).length,"análises registradas","var(--azul)")}
       ${tile(grupos.length,"clientes analisados","var(--roxo)")}
       ${tile(alc.length,"já podem aposentar","var(--verde)")}
-      ${tile(prox.length,"aposentam em até 12 meses","#E9B44C")}
+      ${tile(prox.length,"aposentam em até 12 meses","var(--p-laranja-24)")}
       ${tile(velhas,"análises com 2+ anos — rever","var(--vermelho)")}
     </div>
     ${alc.length?`<h3 class="secao">✓ Direito alcançado: comunicar (${alc.length})</h3>`+alc.map(x=>{

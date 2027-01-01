@@ -116,7 +116,7 @@ function painelLembretes(c, naJanela){
     const avisos=(l.lembrete_avisos||[]).slice().sort((a,b)=>a.em<b.em?1:-1);
     const ult=avisos[0], uco=ult&&D.colPorId.get(ult.colaborador_id);
     const d=l.detalhes||{};
-    return `<div class="caso" style="${venc?"border-left:3px solid #E9B44C":""}">
+    return `<div class="caso" style="${venc?"border-left:3px solid var(--p-laranja-24)":""}">
       <div class="cab">
         <span class="titulo-caso">${rotuloTipoLembrete(l.tipo).slice(0,2)} ${esc(l.titulo)}</span>
         <span class="chip neutro">${l.intervalo_meses?`🔁 ${l.intervalo_meses===1?"todo mês":`a cada ${l.intervalo_meses} meses`}`:"aviso único"}</span>

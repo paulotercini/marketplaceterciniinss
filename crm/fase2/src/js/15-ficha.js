@@ -761,7 +761,7 @@ function painelTriagemFicha(c, ks){
     </div>
     ${/* onda 0 · o dossiê aparece onde ele serve, no começo da triagem */""}
     ${(h=>h?`<div class="tri-dossie">${h}</div>`:"")(caixaDossie(c) + quadroDossie(c, ks))}
-    <div class="tri-balcao" style="border:1px solid var(--borda);border-left:3px solid #E9B44C;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13px">
+    <div class="tri-balcao" style="border:1px solid var(--borda);border-left:3px solid var(--p-laranja-24);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13px">
       <b>O que a recepção registrou</b>
       <div style="margin-top:4px">Espécie: ${especie ? `<span class="chip ben">${esc(especie)}</span>` : `<span class="meio-sub">não informada</span>`}
         ${fam?`<span class="tri-especie meio-sub">· ${fam.pontos.length} pontos próprios de <b>${esc(fam.rot)}</b> entram na triagem${

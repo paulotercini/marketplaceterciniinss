@@ -87,7 +87,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
       return { nome: e.innerText.replace(/\s+/g, " ").slice(0, 26), sistema: !!e.closest(".cx-ia"), pontas, textos: [...textos, rgb(g.color)], cor, sobra: e.scrollWidth - e.clientWidth };
     });
   });
-  const mistura = (cor, k) => cor.map(x => 255 + (x - 255) * k);
+  const mistura = (cor, k, base) => cor.map((x, i) => base[i] + (x - base[i]) * k);
   const perto = (a, b) => a.every((x, i) => Math.abs(x - b[i]) <= 2);
 
   for (const [nome, larg, tema] of [["computador claro", 1440], ["computador escuro", 1440, "dark"], ["celular claro", 390], ["celular escuro", 390, "dark"]]) {
@@ -101,9 +101,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     await p.screenshot({ path: path.join(OUT, nome.replace(/ /g, "-") + ".png"), fullPage: true });
     conf(`${nome}: os cinco cartões presentes${cel ? " e o da espécie" : ""} (${cabs.map(c => c.nome).join(" | ")})`,
       ["Prazos", "Anotações", "INSS", "CRPS", "Judicial"].every(n => cabs.some(c => c.nome.includes(n))) && cabs.length === (cel ? 6 : 5));
+    const base = tema ? [29, 30, 34] : [255, 255, 255];   // F1612 · no escuro, o degradê parte do cartão escuro (--p-branco do tema)
     for (const c of cabs) {
       const min = Math.min(...c.textos.flatMap(t => c.pontas.map(f => contraste(t, f)))), ini = c.nome.includes("B42") ? .28 : .22;
-      conf(`${nome}: ${c.nome} com degradê suave no próprio tom`, c.pontas.length === 2 && perto(c.pontas[0], mistura(c.cor, ini)) && perto(c.pontas[1], mistura(c.cor, .05)));
+      conf(`${nome}: ${c.nome} com degradê suave no próprio tom`, c.pontas.length === 2 && perto(c.pontas[0], mistura(c.cor, ini, base)) && perto(c.pontas[1], mistura(c.cor, .05, base)));
       conf(`${nome}: ${c.nome} com contraste de ${min.toFixed(1)}`, min >= 4.5 && c.sobra <= 0);
     }
     await ctx.close();

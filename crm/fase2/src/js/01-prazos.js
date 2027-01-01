@@ -255,14 +255,15 @@ function aplicarTema(){
   meio.style.backgroundImage = "";
   if(escolhido && /^(https?:|data:)/.test(escolhido)){       // imagem enviada
     meio.style.background = fundo;
-    meio.style.backgroundImage = `url("${escolhido.replace(/["\\]/g,"")}")`;
+    meio.style.backgroundImage = `${temaEscuro() ? "linear-gradient(rgb(19 20 23 / .7) 0 0)," : ""}url("${escolhido.replace(/["\\]/g,"")}")`;
     meio.style.backgroundSize = "cover";
     meio.style.backgroundPosition = "center";
     meio.style.backgroundAttachment = "local";
   } else {
     // padrão neutro (--fundo) para toda lista; só um fundo ESCOLHIDO pinta.
     // A cor por lista saiu do miolo — ela vive na pastilha do menu.
-    meio.style.background = escolhido || "";
+    // no tema escuro o fundo escolhido recebe um véu, e a letra clara continua legível
+    meio.style.background = escolhido ? (temaEscuro() ? "linear-gradient(rgb(19 20 23 / .86) 0 0)," : "") + escolhido : "";
   }
   // título sempre azul-escuro (espec. 6.1); a cor da lista fica RESTRITA à
   // pastilha do item ativo do menu, via --cor-lista
@@ -1917,7 +1918,7 @@ function montarSidebar(){
     // F47 · disparo manual ao lado do carimbo — some enquanto roda
     // F130 · o disparo e o 🩺 usam o gh_token, que só o admin lê
     const btnSync = !souAdmin() ? "" : (syncRodando
-      ? `<span class="txt" style="color:#9AA0B0">sincronizando…</span>`
+      ? `<span class="txt" style="color:var(--p-azul-21)">sincronizando…</span>`
       : `<button class="btn-mini" id="btn-sync-todo" onclick="sincronizarToDoAgora()"
           title="dispara agora a sincronização To Do → CRM (a mesma que roda sozinha a cada 10 minutos; leva ~2 min)">agora</button>`)
       + ` <button class="btn-mini" onclick="saudeSync()"
@@ -1929,7 +1930,7 @@ function montarSidebar(){
         : min<1440 ? `há ${Math.round(min/60)} h` : `em ${fmt(dataSP(t))}`;
       const disparo = problemaDisparo();
       st.innerHTML = `<span title="última sincronização completa To Do → CRM: ${esc(fmtTS(t))} às ${esc(horaSP(t))}" style="display:inline-flex;align-items:center;gap:6px">${svgIc("🔁",13)} To Do ${rel}</span>${disparo?` <span title="${esc(disparo)}">⚠</span>`:""} ${btnSync}`;
-      st.style.color = syncAtrasada(min) || disparo ? "#E8A13D" : "";
+      st.style.color = syncAtrasada(min) || disparo ? "var(--p-laranja-66)" : "";
     }
   }
   const at = document.querySelector(`.lista-item[data-v="${ehAbaPlan(visao) ? "planejado" : visao}"]`);   // F378 · as abas acendem o Planejado

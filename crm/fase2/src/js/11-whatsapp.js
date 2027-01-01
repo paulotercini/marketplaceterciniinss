@@ -49,7 +49,7 @@ function botaoZapCliente(cliId){
   const n = zs.reduce((s,z)=>s+(z.nao_lidas||0),0);
   // F1442 · um clique abre a conversa ao lado; dois cliques abrem a tela do WhatsApp do cliente (pedido do Paulo, 24.12.2026)
   return `<button class="btn-mini" onclick="zapCliClique(this,'${cliId}')"
-    style="background:#EDF8F1;border-color:#BFE3CC;color:#128C4B;font-weight:500"
+    style="background:var(--p-verde-42);border-color:var(--p-verde-9);color:var(--p-verde-23);font-weight:500"
     title="um clique: conversa ao lado · dois cliques: tela do WhatsApp">${iconeFonte("zap")}${n?` <b>${n}</b><span class="sr-only"> nova${n>1?"s":""}</span>`:""}</button>`;
 }
 // F845 · Agendar: o advogado pede e a assistente virtual escreve ao cliente, oferece as vagas e agenda (plano aprovado em 28.11.2026)
@@ -633,11 +633,11 @@ async function renderConfig(){
            <label class="cfg-ck" style="flex-basis:100%;flex-wrap:wrap">mensagem do Offline depois de
              <input type="number" id="cf-offline-min" min="0" max="1440" style="width:70px"
                value="${esc(cfgApp("zap_offline_min")||"15")}"> min sem a equipe
-             <small style="flex-basis:100%;font-size:12px;color:var(--muted,#666)">Com o atendente Offline, a mensagem automática de ausência só sai se ninguém da equipe escreveu na conversa nesse prazo. Zero envia sempre.</small></label>
+             <small style="flex-basis:100%;font-size:12px;color:var(--cinza)">Com o atendente Offline, a mensagem automática de ausência só sai se ninguém da equipe escreveu na conversa nesse prazo. Zero envia sempre.</small></label>
            <label class="cfg-ck" style="flex-basis:100%;flex-wrap:wrap">conversa volta ao robô e à IA depois de
              <input type="number" id="cf-volta-min" min="0" max="1440" style="width:70px"
                value="${esc(cfgApp("zap_volta_min")||"30")}"> min
-             <small style="flex-basis:100%;font-size:12px;color:var(--muted,#666)">Contados da última mensagem da equipe ou do encerramento. Antes disso, quem escreve continua com o atendente; depois, a conversa volta ao robô e à IA. Zero devolve na hora.</small></label>
+             <small style="flex-basis:100%;font-size:12px;color:var(--cinza)">Contados da última mensagem da equipe ou do encerramento. Antes disso, quem escreve continua com o atendente; depois, a conversa volta ao robô e à IA. Zero devolve na hora.</small></label>
            ${/* F92 · os feriados que o catálogo de prazos não conhece: os da
                 comarca e os forenses. Os nacionais (fixos e móveis) já estão
                 no programa. */""}
@@ -739,9 +739,9 @@ async function renderConfig(){
 // estado do robô do CRPS, lido do config (nunca o crачhá em si)
 function estadoCRPS(){
   const e = cfgApp("crps_estado")||"sem_cracha";
-  if(e==="ok")     return {cor:"#2e7d32", txt:"crachá ativo — o robô está consultando"};
-  if(e==="vencido")return {cor:"#c62828", txt:"crachá vencido — cole um novo para religar"};
-  return {cor:"#9e9e9e", txt:"sem crachá ainda; cole um para começar"};
+  if(e==="ok")     return {cor:"var(--p-verde-22)", txt:"crachá ativo — o robô está consultando"};
+  if(e==="vencido")return {cor:"var(--p-vermelho-35)", txt:"crachá vencido — cole um novo para religar"};
+  return {cor:"var(--p-cinza-45)", txt:"sem crachá ainda; cole um para começar"};
 }
 // o atalho que copia o crачhá do gov.br: lê o login e joga na área de transferência
 const BOOKMARKLET_CRPS = "javascript:(function(){var t=localStorage.getItem('ifs_auth');"
@@ -1232,21 +1232,21 @@ function renderAgenda(){
 // olho e saber o que é. O de aposentadoria é verde e é o único que não vem
 // de uma pendência: é oportunidade, não prazo.
 const TIPOS_CAL = {
-  apos:    {cor:"#1E6F50", fundo:"#E8F4EC", icone:"🎂", nome:"Aposentadoria"},
-  lembre:  {cor:"#2B5FC7", fundo:"#E7EEFB", icone:"🗓", nome:"Lembrete do processo"},
-  evento:  {cor:"#5C2E91", fundo:"#F0E9F8", icone:"🩺", nome:"Perícia / audiência"},
-  tarefa:  {cor:"#5B6069", fundo:"#ECEDEF", icone:"📋", nome:"Tarefa"},
-  exig:    {cor:"#B3261E", fundo:"#FBE9E9", icone:"⚠", nome:"Exigência do INSS"},
+  apos:    {cor:"var(--p-verde-30)", fundo:"var(--p-verde-43)", icone:"🎂", nome:"Aposentadoria"},
+  lembre:  {cor:"var(--p-azul-24)", fundo:"var(--p-azul-49)", icone:"🗓", nome:"Lembrete do processo"},
+  evento:  {cor:"var(--p-roxo-13)", fundo:"var(--p-roxo-17)", icone:"🩺", nome:"Perícia / audiência"},
+  tarefa:  {cor:"var(--p-cinza-28)", fundo:"var(--p-cinza-46)", icone:"📋", nome:"Tarefa"},
+  exig:    {cor:"var(--p-vermelho-19)", fundo:"var(--p-vermelho-36)", icone:"⚠", nome:"Exigência do INSS"},
   // o CadÚnico é o único que sobrevive ao encerramento do caso, e por isso
   // tem cor só dele: não se confunde com prazo nosso nenhum
-  cadunico:{cor:"#A5187F", fundo:"#FBE9F5", icone:"🧓", nome:"CadÚnico (LOAS idoso)"},
-  dcb:     {cor:"#C2410C", fundo:"#FDEBDD", icone:"⏳", nome:"DCB: cessação do benefício"},
-  prorrog: {cor:"#B4530A", fundo:"#FBEEE1", icone:"🔁", nome:"Pedir prorrogação"},
+  cadunico:{cor:"var(--p-rosa-5)", fundo:"var(--p-rosa-6)", icone:"🧓", nome:"CadÚnico (LOAS idoso)"},
+  dcb:     {cor:"var(--p-laranja-62)", fundo:"var(--p-laranja-63)", icone:"⏳", nome:"DCB: cessação do benefício"},
+  prorrog: {cor:"var(--p-laranja-64)", fundo:"var(--p-laranja-65)", icone:"🔁", nome:"Pedir prorrogação"},
   // F236 · PRAZO: o do tribunal (PJe, eproc, e-SAJ) e o de recorrer (30 dias da decisão), os que não
   // se podem perder, em vermelho e numa cor só
-  prazo:   {cor:"#8E1B16", fundo:"#FBE4E2", icone:"⏰", nome:"Prazo (fatal, tribunal e recurso)"},
+  prazo:   {cor:"var(--p-vermelho-37)", fundo:"var(--p-vermelho-38)", icone:"⏰", nome:"Prazo (fatal, tribunal e recurso)"},
   // F236 · o atendimento presencial da agenda de quarta
-  atend:   {cor:"#0E5C58", fundo:"#E6F0EF", icone:"🤝", nome:"Atendimento presencial"},
+  atend:   {cor:"var(--p-petroleo-12)", fundo:"var(--p-petroleo-2)", icone:"🤝", nome:"Atendimento presencial"},
 };
 // F1508 · o ícone do tipo sai em SVG e calado para o leitor de tela, que antes lia o nome do emoji antes de cada item
 const icCal = e => `<span class="cal-ic" aria-hidden="true">${svgIc(e, 13) || ""}</span>`;

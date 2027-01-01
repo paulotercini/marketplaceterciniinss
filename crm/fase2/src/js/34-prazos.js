@@ -685,7 +685,7 @@ function lbRender(casoId){
     <p class="meio-sub" style="margin:2px 0 6px">Clique num texto para alterá-lo, no ✕ para tirar da lista, ou crie um novo abaixo. Sem lista marcada = aparece em todas.</p>
     ${grupos.map(g=>`<div class="form-linha" style="align-items:center;gap:4px;margin:3px 0">
       <span class="meio-sub" style="min-width:86px;font-weight:600">${esc(g)}</span>
-      ${porGrupo.get(g).map(m=>`<span style="display:inline-flex;align-items:center;gap:2px"><button class="btn-mini" title="clique para alterar" onclick="lbCarregarForm('${m.id||""}')">${esc(m.texto)}</button><a style="cursor:pointer;color:#B3261E;font-weight:700;padding:0 3px" title="remover" onclick="lbDesativar('${casoId}','${m.id||""}')">✕</a></span>`).join("")}
+      ${porGrupo.get(g).map(m=>`<span style="display:inline-flex;align-items:center;gap:2px"><button class="btn-mini" title="clique para alterar" onclick="lbCarregarForm('${m.id||""}')">${esc(m.texto)}</button><a style="cursor:pointer;color:var(--p-vermelho-19);font-weight:700;padding:0 3px" title="remover" onclick="lbDesativar('${casoId}','${m.id||""}')">✕</a></span>`).join("")}
     </div>`).join("")}
     ${lbFormHtml(casoId)}`;
   b.style.display="block";
@@ -1025,7 +1025,7 @@ function remarcarEvento(id){
     </div>
     <div class="form-linha" style="margin-top:12px">
       <button class="btn-rap" onclick="fecharCaixa()">voltar</button>
-      <button style="margin-left:auto;padding:9px 18px;border:none;border-radius:8px;background:var(--azul);color:#fff;font-weight:600;cursor:pointer"
+      <button style="margin-left:auto;padding:9px 18px;border:none;border-radius:8px;background:var(--azul);color:var(--p-branco);font-weight:600;cursor:pointer"
         onclick="salvarRemarcacao('${e.id}')" title="Gravar a nova data">Gravar<span class="sr-only"> a nova data</span></button>
     </div>`);
 }
@@ -1068,7 +1068,7 @@ function janelaAvisado(evId){
     </div>
     <div class="form-linha" style="margin-top:12px">
       <button class="btn-rap" onclick="salvarAvisado('${evId}', false)">avisado, SEM atendimento</button>
-      <button style="margin-left:auto;padding:9px 18px;border:none;border-radius:8px;background:var(--azul);color:#fff;font-weight:600;cursor:pointer"
+      <button style="margin-left:auto;padding:9px 18px;border:none;border-radius:8px;background:var(--azul);color:var(--p-branco);font-weight:600;cursor:pointer"
         onclick="salvarAvisado('${evId}', true)">avisado, COM atendimento</button>
     </div>`);
 }

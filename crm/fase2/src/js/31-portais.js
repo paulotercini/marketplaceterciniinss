@@ -884,7 +884,7 @@ function blocoRecurso(t, casoId){
   // F236 · o número formatado e com copiar no alto; a situação na cor do resultado (verde provido, vermelho
   // negado) e, embaixo dela, o que o recurso pede agora (passosDoRecurso)
   const num = formatarNup(t.nup||"") || t.num_proc || "", st = t.status||"—";
-  const cor = /^✅/.test(st) ? ` style="color:var(--verde)"` : /^⛔/.test(st) ? ` style="color:#b42318"` : "";
+  const cor = /^✅/.test(st) ? ` style="color:var(--verde)"` : /^⛔/.test(st) ? ` style="color:var(--p-vermelho-21)"` : "";
   return `<div class="fatos" style="margin-bottom:12px">
     <div class="fatos-topo">
       <h3 style="font-size:14px">e-Recursos · ${esc(num)}</h3>
@@ -1040,7 +1040,7 @@ function painelCRPS(k){
       <p class="meio-sub">${nups.length
         ? "Número guardado. O robô do CRPS vai consultar na próxima rodada e o histórico aparece aqui."
         : "Sem recurso vinculado. Cole o número do processo de recurso (o da URL do e-Recursos) para o robô acompanhar."}</p>
-      ${estadoCRPS().cor==="#c62828"?`<p class="meio-sub" style="color:#c62828;margin-top:6px">O crachá do gov.br venceu: renove em ⚙️ Configurações para o robô voltar a consultar.</p>`:""}
+      ${estadoCRPS().cor==="var(--p-vermelho-35)"?`<p class="meio-sub" style="color:var(--p-vermelho-35);margin-top:6px">O crachá do gov.br venceu: renove em ⚙️ Configurações para o robô voltar a consultar.</p>`:""}
     </div>${gerNups}`;
   }
   // F103 · com mais de um recurso, a visão padrão é a de TODOS JUNTOS, em

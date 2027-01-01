@@ -3357,3 +3357,10 @@ Pedido do Paulo (30.12, 10h07): "eu só gostaria de trocar a data da conclusão 
 
 - Paulo (30.12, 9h51): "Esse botão ver tudo deve aparecer somente se o texto for muito grande".
 - O texto da anotação e da tarefa aparece inteiro até 20 linhas (eram 6), em todas as telas que usam o componente único; acima disso, corta e oferece "Ver tudo". Regra em tema-v10.css (`.an-txt.an-cl`), prova em f1386.js.
+
+## F1612 · tema escuro em todo o CRM, como opção de cada aparelho (01.01.2027) · v17.93
+
+- Pedido do titular (01.01.2027): tema escuro no CRM todo. O claro permanece como padrão, mesmo com o aparelho no modo escuro. A troca fica no menu da conta ("Usar o tema escuro" / "Usar o tema claro"), vale para o aparelho e é lembrada em `crm_modo` (localStorage). Nada foi retirado das telas, e as cores dos responsáveis permanecem.
+- Como funciona: `html[data-theme="dark"|"light"]`, gravado no script da cabeça antes da primeira pintura. `tema_escuro.py` gera o valor escuro de toda cor da paleta (`--p-*`) e das variáveis de tema, invertendo a luminosidade (OKLCH) e mantendo a matiz. Cor nova ou alterada: rode `python3 crm/fase2/tema_escuro.py` e depois `build_app.py`. O que foge da fórmula fica em `AJUSTE`, no próprio script, ou no bloco "Ajustes do tema escuro", no fim de `tema-v10.css`.
+- As regras do F1090 passaram de `:not([data-theme="dark"])` para `[data-theme]` e valem nos dois temas. Cores fixas de 17 módulos de js viraram variáveis da paleta, com o mesmo valor no claro. Ficaram fixas as folhas de impressão e de Word, as cores de pessoa gravadas no banco e os fundos prontos.
+- Conferência: no claro, 24.312 elementos de 38 telas comparados com a main, em 1440 e 390 px, e apenas duas notas de Configurações mudaram de cinza (#666 para `--cinza`). Prova `f1612.js`: letra apagada e superfície clara em 37 telas, ficha, caso e janela. `f1464.js` e `f1465.js` passaram a medir o escuro sobre o cartão escuro, e não sobre o branco.

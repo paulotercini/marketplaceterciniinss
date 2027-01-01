@@ -433,8 +433,8 @@ function listaDoOutro(k){
 }
 // F504 · O QUADRO DO CASO (protótipo do Lovable aprovado pelo Paulo, 10.11.2026): o cabeçalho na cor de onde o
 // caso está agora (a mesma tinta dos cartões do Dashboard, F486) e, no canto direito, o nome do lugar
-const LC_FASE = {escritorio:["#0E5C58","Escritório"], inss:["#4F78B0","INSS"], conselho:["#8A5A1E","CRPS"],
-  judicial:["#6B3FA0","Judicial"], pagamento:["#6B3FA0","Pagamento"], encerrado:["#6B7070","Encerrado"]};
+const LC_FASE = {escritorio:["var(--p-petroleo-12)","Escritório"], inss:["var(--p-azul-46)","INSS"], conselho:["var(--p-laranja-59)","CRPS"],
+  judicial:["var(--p-roxo-14)","Judicial"], pagamento:["var(--p-roxo-14)","Pagamento"], encerrado:["var(--p-cinza-20)","Encerrado"]};
 function lcLugar(k){
   if(k.fase==="encerrado") return LC_FASE.encerrado;
   if(ehPreCaso(k)) return [LC_FASE.escritorio[0], "Em formação", "caso em formação, antes de gerar a procuração e o contrato"];   // F1522
@@ -586,11 +586,11 @@ function linhaCaso(k, ia=""){
 // (F504). Nenhuma fase usa vermelho
 // nem âmbar, que no CRM querem dizer prazo fatal e prazo perto.
 const COR_FASE = {
-  escritorio:{n:"Escritório", c:"#0E5C58", f:"#E6F0EF", t:"#0B4744"},
-  inss:      {n:"INSS",       c:"#4F78B0", f:"#E9F0F8", t:"#2B4C7A"},
-  conselho:  {n:"CRPS",   c:"#8A5A1E", f:"#F5EEE4", t:"#6B4517"},
-  judicial:  {n:"Judicial",   c:"#6B3FA0", f:"#F0EAF7", t:"#4E2D78"}};
-const COR_EXEC = {c:"#6B3FA0", f:"#F0EAF7", t:"#4E2D78"};
+  escritorio:{n:"Escritório", c:"var(--p-petroleo-12)", f:"var(--p-petroleo-2)", t:"var(--p-petroleo-13)"},
+  inss:      {n:"INSS",       c:"var(--p-azul-46)", f:"var(--p-azul-47)", t:"var(--p-azul-48)"},
+  conselho:  {n:"CRPS",   c:"var(--p-laranja-59)", f:"var(--p-laranja-60)", t:"var(--p-laranja-61)"},
+  judicial:  {n:"Judicial",   c:"var(--p-roxo-14)", f:"var(--p-roxo-15)", t:"var(--p-roxo-16)"}};
+const COR_EXEC = {c:"var(--p-roxo-14)", f:"var(--p-roxo-15)", t:"var(--p-roxo-16)"};
 const DOCS_AGUARDO = ["relatório médico","PPP e LTCAT da empresa","prontuário médico","documento do RH ou empregador",
   "cópia do processo administrativo","CTPS e carnês","documentos pessoais","acesso gov.br"];
 const EXEC_TRILHA = ["#Execução|Trânsito em julgado","#Implantação do benefício","#Cálculos (contadoria ou INSS)",
@@ -1184,7 +1184,7 @@ function linhasOutrasAbas(k){
     .sort((a,b)=>a.data_hora<b.data_hora?1:-1)[0];
   const deOutroCaso = e => e.caso_id!==k.id ? ` · ${tituloCaso(D.casoPorId.get(e.caso_id)||{})}` : "";   // F236 · (deOutro é dos honorários)
   if(evc) linhas.push(["pericias","Perícias",`${tipoEv(evc.tipo)} de ${fmtBarra(dataSP(evc.data_hora)).slice(0,5)} · aconteceu? confirme${deOutroCaso(evc)}`,"var(--venc)"]);
-  if(ev) linhas.push(["pericias","Perícias",`${tipoEv(ev.tipo)} ${fmtBarra(dataSP(ev.data_hora)).slice(0,5)} às ${horaSP(ev.data_hora)}${ev.local?` · ${ev.local}`:""}${deOutroCaso(ev)}`,"#B7791F"]);
+  if(ev) linhas.push(["pericias","Perícias",`${tipoEv(ev.tipo)} ${fmtBarra(dataSP(ev.data_hora)).slice(0,5)} às ${horaSP(ev.data_hora)}${ev.local?` · ${ev.local}`:""}${deOutroCaso(ev)}`,"var(--p-laranja-32)"]);
   // F236 · a análise do caso (a que se ligou a ele no gerar) vale mais que a última do cliente, e a data do direito aparece
   const an = analiseDoCaso(k) || analisesDe(c.id).slice().sort((a,b)=>(a.data_analise||"")<(b.data_analise||"")?1:-1)[0];
   if(an){
@@ -1201,7 +1201,7 @@ function linhasOutrasAbas(k){
   // F236 · o pedido com data mostra a data (a mais próxima); a cor diz o estado: vencido ou sem data em vermelho
   const ateDoc = docs.map(d=>d.ate).filter(Boolean).sort()[0];
   if(docs.length) linhas.push(["documentos","Documentos",
-    `${docs.length} ${docs.length===1?"pendente":"pendentes"}${ate(docs)} · ${docs.slice(0,2).map(d=>d.nome).join(", ")}`, !ateDoc || ateDoc<hj ? "var(--venc)" : "#B7791F"]);
+    `${docs.length} ${docs.length===1?"pendente":"pendentes"}${ate(docs)} · ${docs.slice(0,2).map(d=>d.nome).join(", ")}`, !ateDoc || ateDoc<hj ? "var(--venc)" : "var(--p-laranja-32)"]);
   if(outrasK.length) linhas.push(["documentos","Tarefas do caso",
     `${outrasK.length} ${outrasK.length===1?"aberta":"abertas"}${ate(outrasK)} · ${outrasK.slice(0,2).map(d=>d.nome).join(", ")}`, "var(--prox)"]);
   // F236 · os honorários DESTE caso, pelo estado: o vencido em vermelho (o mais antigo e a próxima), o a vencer em âmbar;
@@ -1212,18 +1212,18 @@ function linhasOutrasAbas(k){
   const vencP = meus.filter(p=>p.vencimento && p.vencimento<hj && !pgSemValor(p) && natPgto(p)!=="exito").sort((a,b)=>a.vencimento<b.vencimento?-1:1);
   const futP = meus.filter(p=>p.vencimento && p.vencimento>=hj).sort((a,b)=>a.vencimento<b.vencimento?-1:1);
   if(vencP.length) linhas.push(["honorarios","Honorários", `${moedaBR(somaV(vencP))} vencido${vencP.length>1?"s":""} há ${-diasAte(vencP[0].vencimento)} d · ${origemPgto(vencP[0])}${futP[0]?` · próxima ${valTxt(futP[0])} em ${dCurta(futP[0].vencimento)}`:""}`, "var(--venc)"]);
-  else if(futP.length) linhas.push(["honorarios","Honorários", `próximo vencimento ${dCurta(futP[0].vencimento)} · ${valTxt(futP[0])}`, "#B7791F"]);
+  else if(futP.length) linhas.push(["honorarios","Honorários", `próximo vencimento ${dCurta(futP[0].vencimento)} · ${valTxt(futP[0])}`, "var(--p-laranja-32)"]);
   else if(meus.length) linhas.push(["honorarios","Honorários", `${meus.length} a receber sem data · ${meus.some(pgSemValor)?"a calcular":moedaBR(somaV(meus))}`, "var(--cinza)"]);
   const deOutro = abCli.filter(p=>{ const o = casoDoPgto(p); return o && o!==k.id && p.vencimento && p.vencimento<hj && !pgSemValor(p); });
   if(deOutro.length){ const ko = D.casoPorId.get(casoDoPgto(deOutro[0]));
     linhas.push(["honorarios","Honorários de outro caso", `${moedaBR(somaV(deOutro))} vencido · ${ko?`${tituloCaso(ko)}${ko.fase==="encerrado"?" (encerrado)":""}`:""}`, "var(--venc)"]); }
   const soltos = abCli.filter(p=>!casoDoPgto(p));
-  if(soltos.length) linhas.push(["honorarios","Honorários sem caso", `${soltos.length} parcela${soltos.length>1?"s":""} sem caso: diga de qual benefício é`, "#B7791F"]);
+  if(soltos.length) linhas.push(["honorarios","Honorários sem caso", `${soltos.length} parcela${soltos.length>1?"s":""} sem caso: diga de qual benefício é`, "var(--p-laranja-32)"]);
   const pr = propostaHonorarios(c, k), lanc = pr ? pr.itens.filter(x=>!x.condic) : [];
   // F236 · a data com o ano quando não é deste ano, e a sentença que ainda está em recurso é previsão, e não lançamento
   const sobRec = !!(pr && pr.motivo.em && /senten/.test(pr.motivo.rot||"") && (k.etapa==="em recurso"
     || fatosDaEtapa(k, andsDoCaso(k)).some(f=>f.fase==="judicial" && f.etapa==="em recurso" && f.data>pr.motivo.em)));
-  if(lanc.length) linhas.push(["honorarios","Honorários a lançar", `${lanc.length} pelo contrato${(t=>t?` · ${lanc.some(x=>x.valor && /^≈/.test(x.nota||""))?"≈ ":""}${moedaBR(t)}`:"")(somaV(lanc))} · ${pr.motivo.rot}${pr.motivo.em?` em ${dCurta(pr.motivo.em)}`:""}${sobRec?" · previsão: a sentença está em recurso":""}`, "#B7791F"]);
+  if(lanc.length) linhas.push(["honorarios","Honorários a lançar", `${lanc.length} pelo contrato${(t=>t?` · ${lanc.some(x=>x.valor && /^≈/.test(x.nota||""))?"≈ ":""}${moedaBR(t)}`:"")(somaV(lanc))} · ${pr.motivo.rot}${pr.motivo.em?` em ${dCurta(pr.motivo.em)}`:""}${sobRec?" · previsão: a sentença está em recurso":""}`, "var(--p-laranja-32)"]);
   if(linhaCad) linhas.push(linhaCad);   // F236 · por último: o que é do caso vem antes do cadastro
   return linhas;
 }

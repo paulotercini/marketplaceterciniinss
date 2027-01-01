@@ -879,7 +879,7 @@ function janelaDocsAnotacao(){
     </div>
     <div class="form-linha" style="margin-top:12px">
       <button class="btn-rap" onclick="fecharCaixa()">cancelar</button>
-      <button style="margin-left:auto;padding:9px 18px;border:none;border-radius:8px;background:var(--azul);color:#fff;font-weight:600;cursor:pointer"
+      <button style="margin-left:auto;padding:9px 18px;border:none;border-radius:8px;background:var(--azul);color:var(--p-branco);font-weight:600;cursor:pointer"
         onclick="solicitarDocsAnotacao('${k.id}')" title="Solicitar (anotação + checklist)">Solicitar<span class="sr-only"> (anotação + checklist)</span></button>
     </div>`);
 }

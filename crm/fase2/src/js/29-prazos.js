@@ -167,7 +167,7 @@ function composerCaso(k){
           ⏰ PRAZO FATAL</label>
         <input type="date" id="and-prazo-data" min="${hoje()}" style="display:none" title="a data fatal do prazo">
         <span id="and-prazo-mais" style="display:none">${catalogoPrazoHtml("and","and-prazo-data")}</span>`
-    : `<span class="chip" style="background:#FDF3E7;color:#9C4607">em 🗓 Tarefas com Prazo${k.prazo?` · fatal ${fmt(k.prazo)}`:""}</span>
+    : `<span class="chip" style="background:var(--p-laranja-56);color:var(--p-laranja-57)">em 🗓 Tarefas com Prazo${k.prazo?` · fatal ${fmt(k.prazo)}`:""}</span>
         ${/* F104 · prazo sem anotação de origem não vira quadro: o convite a
              explicá-lo mora aqui, ao lado da data fatal */""}
         ${(temaV10() && k.prazo && !origemDoPrazo(k))?`<button class="btn-mini" onclick="explicarPrazo('${k.id}')"
@@ -178,7 +178,7 @@ function composerCaso(k){
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.3 17.5h5.4M10 20.5h4M12 3.5a5.5 5.5 0 0 0-3.2 10c.5.4.8 1 .8 1.6h4.8c0-.6.3-1.2.8-1.6A5.5 5.5 0 0 0 12 3.5Z"/></svg> ${v10?"Sugestões":"Sugestões de anotações"}</button>`;
   const caixas = `<div id="sug-box" class="sugestoes" style="display:none"></div>
       <div id="preenche-box" style="display:none;border:1px solid var(--borda);border-radius:8px;background:var(--branco);margin-top:6px;padding:10px"></div>
-      <div id="exig-box" style="display:none;border:1px solid #f0c36d;border-radius:8px;background:#fffaf0;margin-top:6px;padding:10px">
+      <div id="exig-box" style="display:none;border:1px solid var(--p-laranja-21);border-radius:8px;background:var(--p-laranja-58);margin-top:6px;padding:10px">
         <strong style="font-size:13px">Registrar exigência do INSS</strong>
         <div class="form-linha" style="margin-top:6px">
           <input id="ex-desc" placeholder="o que o INSS exigiu?" style="flex:1;min-width:200px">
@@ -243,7 +243,7 @@ function composerCaso(k){
     </div>`;
   return `${caixaCadunico(k, D.cliPorId.get(k.cliente_id))}
   <div class="caso-acoes">
-    <div id="lembrar-box" style="display:none;border:1px solid #E9B44C;border-radius:8px;background:var(--branco);margin-top:8px;padding:10px"></div>
+    <div id="lembrar-box" style="display:none;border:1px solid var(--p-laranja-24);border-radius:8px;background:var(--branco);margin-top:8px;padding:10px"></div>
     ${encerrado ? `<p class="meio-sub" style="margin:2px 0 0">✔ Processo encerrado: comentários desativados. <button class="btn-mini" onclick="reabrirCaso('${k.id}')"
       title="reabre na lista de origem, com registro de quem reabriu">↺ Reabrir<span class="sr-only"> o caso</span></button> para voltar a comentar.</p>`
       : (k.fase==="encerrado" ? `<p class="meio-sub" style="margin:2px 0 4px">Caso encerrado com honorário em aberto: anote aqui a cobrança e a conversa sobre ela.</p>` : "") + escrever}
