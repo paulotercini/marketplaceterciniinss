@@ -102,7 +102,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const pe = await p.evaluate(() => [...document.querySelectorAll("#proc-inteiro .pi-arv-pe button")].map(b => b.querySelector("[aria-hidden]").textContent.trim()).join(","));
   conf(`a barra do pé da árvore tem os seis botões (${pe})`, pe === "Baixar,Marcadas,MD,Imagens,Claude,Projeto");
   conf("o Claude da barra mantém a contagem das marcadas", await p.locator("#proc-inteiro .pi-arv-pe .pi-claude .pi-claude-n").count() === 1);
-  conf("o processo inteiro leva a cor do Judicial", await p.evaluate(() => document.getElementById("proc-inteiro").style.getPropertyValue("--db-cor") === "#6B3FA0"));
+  conf("o processo inteiro leva a cor do Judicial", await p.evaluate(() => { const i = document.createElement("i"); i.style.color = "var(--db-cor)"; document.getElementById("proc-inteiro").append(i); const c = getComputedStyle(i).color; i.remove(); return c === "rgb(107, 63, 160)"; }));
   conf("cada peça tem o botão IA", await p.locator("#proc-inteiro .pi-peca h4 .pi-ler").count() === 2);
   await p.evaluate(() => { document.querySelectorAll("#proc-inteiro .pi-peca h4 .pi-ler")[0].click(); }); await p.waitForTimeout(300);
   const ops1 = await p.evaluate(() => [...document.querySelectorAll("#modal .esp-it")].map(b => b.textContent.trim()));
