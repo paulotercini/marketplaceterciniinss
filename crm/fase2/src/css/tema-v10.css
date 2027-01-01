@@ -5944,7 +5944,7 @@ html[data-so-leitura] #pcli .pa-rod{display:none}
 .ct-falta{color:var(--venc-tinta,var(--p-vermelho-19))}
 /* F1612 · tema escuro: opção de cada aparelho (menu da conta); o claro é o padrão. As cores saem de tema_escuro.py */
 html[data-theme="dark"]{color-scheme:dark}
-/* F1614 · o calendário da contagem do prazo (catálogo de prazos) */
+/* F1615 · o calendário da contagem do prazo (catálogo de prazos) */
 .pzk-cx{display:block;flex-basis:100%;min-width:0}
 .pzk-cx[hidden],.pzk-cx:empty{display:none}
 .pzk summary{width:max-content;padding:4px 0;font-size:12px;font-weight:500;color:var(--cinza);cursor:pointer}
@@ -5963,7 +5963,7 @@ html[data-theme="dark"]{color-scheme:dark}
 .pzk-leg span{display:inline-flex;align-items:center;gap:6px}
 .pzk-leg .pzk-d{width:14px;height:14px;border-radius:4px;border:0}
 .pzk-leg .pzk-nao{background:linear-gradient(var(--cinza),var(--cinza)) center/100% 1px no-repeat}
-/* F1614 · a mesma marcação em todo calendário de mês: dia sem expediente riscado, prazo fatal em vermelho cheio.
+/* F1615 · a mesma marcação em todo calendário de mês: dia sem expediente riscado, prazo fatal em vermelho cheio.
    Na agenda de atendimento, só feriado e fim de semana (o recesso não aparece nela, Paulo, 24.12.2026) */
 .pzm-d.pzm-nu,.ma-d.pzm-nu,.mcal-g button.nu,.aq-mesdia.nu b,.cal-dia.nu .cal-num{text-decoration:line-through}
 .pzm-d.pzm-vence:not(.pzm-sel){background:var(--p-vermelho-19);color:var(--p-branco);font-weight:600}

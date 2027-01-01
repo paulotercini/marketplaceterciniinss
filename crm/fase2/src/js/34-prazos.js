@@ -41,7 +41,7 @@ function ehJusticaFederal(k){
   return (dadosJudiciais(k)||{}).rito==="JEF";
 }
 const casoDaTelaPz = () => (typeof casoSel==="string" && casoSel!=="__auto__" && D.casoPorId && D.casoPorId.get(casoSel)) || null;
-// F1614 · o dia que conta no prazo em dias úteis: a mesma regra serve à conta e ao calendário da contagem
+// F1615 · o dia que conta no prazo em dias úteis: a mesma regra serve à conta e ao calendário da contagem
 const contaDiaUtil = (d, jf) => ehDiaUtil(d) && !emRecessoForense(d) && !(jf && ehFeriadoJF(d));
 // da data da intimação (excluída) à data fatal, pela regra do item; `k` (o caso) escolhe o calendário do tribunal
 function contarPrazo(de, item, k){
@@ -57,7 +57,7 @@ function contarPrazo(de, item, k){
   while(!(item.dec ? ehDiaUtil(d) : ehDiaUtilAdm(d))) d = somaDias(d, item.dec ? -1 : 1);
   return d;
 }
-// F1614 · O CALENDÁRIO DA CONTAGEM (Paulo, 01.01.2027): cada dia contado, o recesso e os dias sem expediente à vista,
+// F1615 · O CALENDÁRIO DA CONTAGEM (Paulo, 01.01.2027): cada dia contado, o recesso e os dias sem expediente à vista,
 // para conferir o vencimento com os olhos. `c` é o prazo calculado do catálogo (catPrazo): n, uteis, de, fatal, jf
 function diaDaContagem(d, c){
   if(d===c.fatal) return "vence";

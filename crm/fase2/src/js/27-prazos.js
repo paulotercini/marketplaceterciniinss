@@ -526,7 +526,7 @@ function contagemPz(x){
   const m = a && RX_PZ_CONTAGEM.exec(String(a.texto||"").replace(RX_PZ_CARIMBO, ""));
   if(!m) return null;
   const n = +m[2], uteis = m[3]==="úteis", de = isoDoCarimbo(m[5]), item = PRAZOS_CATALOGO.find(c=>c.rot===m[1]);
-  // F1614 · o calendário da contagem, se a conta ainda dá nesta data (prazo mudado à mão não tem conta a mostrar)
+  // F1615 · o calendário da contagem, se a conta ainda dá nesta data (prazo mudado à mão não tem conta a mostrar)
   const k = D.casoPorId.get(x.casoId), cal = item && item.n===n && contarPrazo(de, item, k)===x.data ? calendarioContagem({...item, de, fatal: x.data, jf: uteis && ehJusticaFederal(k)}) : "";
   return {rot: m[1], n, uteis, base: m[4], de, cal, txt: textoContagemPz(n, uteis, de, x.data, item && item.dec)};
 }

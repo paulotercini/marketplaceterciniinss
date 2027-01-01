@@ -1,4 +1,4 @@
-// F1614 · o calendário da contagem do prazo: os dias marcados são os da conta (contarPrazo), com recesso, feriado e
+// F1615 · o calendário da contagem do prazo: os dias marcados são os da conta (contarPrazo), com recesso, feriado e
 // data corrigida à mão. Dados fictícios. Molde: f384.js
 const { chromium } = require("playwright");
 const http = require("http");
@@ -85,8 +85,8 @@ const SUPA = "https://ficticio.supabase.co";
     const risco = s => { const e = mini.querySelector(s); return getComputedStyle(e).textDecorationLine; };
     const r = { natal: risco('[data-d="2026-12-25"]'), sabado: risco('[data-d="2026-12-19"]'), util: risco('[data-d="2026-12-22"]') }; mini.remove();
     const cartao = D.casoPorId.values().next().value, u10 = PRAZOS_CATALOGO.find(x => x.id === "u10"), de = "2026-10-05", data = contarPrazo(de, u10, cartao);
-    const antes = D._andsFicha; D._andsFicha = [{ id: "a-1614", texto: `⏰ [PRAZO ${fmtBarra(data).replace(/\//g, ".")}] ${u10.rot} — 10 dias úteis (${u10.base}), intimação de 05.10.2026. Manifestar.` }];
-    const x = { andId: "a-1614", casoId: cartao.id, data };
+    const antes = D._andsFicha; D._andsFicha = [{ id: "a-1615", texto: `⏰ [PRAZO ${fmtBarra(data).replace(/\//g, ".")}] ${u10.rot} — 10 dias úteis (${u10.base}), intimação de 05.10.2026. Manifestar.` }];
+    const x = { andId: "a-1615", casoId: cartao.id, data };
     r.cal = contagemPz(x).cal; r.mudado = contagemPz({ ...x, data: somaDias(data, 1) }).cal; D._andsFicha = antes; return r;
   });
   conf("calendário de escolher a data: feriado e fim de semana riscados, dia útil não", m.natal === "line-through" && m.sabado === "line-through" && m.util === "none");

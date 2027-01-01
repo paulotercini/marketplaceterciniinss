@@ -9047,7 +9047,7 @@ html[data-so-leitura] #pcli .pa-rod{display:none}
 .ct-falta{color:var(--venc-tinta,var(--p-vermelho-19))}
 /* F1612 · tema escuro: opção de cada aparelho (menu da conta); o claro é o padrão. As cores saem de tema_escuro.py */
 html[data-theme="dark"]{color-scheme:dark}
-/* F1614 · o calendário da contagem do prazo (catálogo de prazos) */
+/* F1615 · o calendário da contagem do prazo (catálogo de prazos) */
 .pzk-cx{display:block;flex-basis:100%;min-width:0}
 .pzk-cx[hidden],.pzk-cx:empty{display:none}
 .pzk summary{width:max-content;padding:4px 0;font-size:12px;font-weight:500;color:var(--cinza);cursor:pointer}
@@ -9066,7 +9066,7 @@ html[data-theme="dark"]{color-scheme:dark}
 .pzk-leg span{display:inline-flex;align-items:center;gap:6px}
 .pzk-leg .pzk-d{width:14px;height:14px;border-radius:4px;border:0}
 .pzk-leg .pzk-nao{background:linear-gradient(var(--cinza),var(--cinza)) center/100% 1px no-repeat}
-/* F1614 · a mesma marcação em todo calendário de mês: dia sem expediente riscado, prazo fatal em vermelho cheio.
+/* F1615 · a mesma marcação em todo calendário de mês: dia sem expediente riscado, prazo fatal em vermelho cheio.
    Na agenda de atendimento, só feriado e fim de semana (o recesso não aparece nela, Paulo, 24.12.2026) */
 .pzm-d.pzm-nu,.ma-d.pzm-nu,.mcal-g button.nu,.aq-mesdia.nu b,.cal-dia.nu .cal-num{text-decoration:line-through}
 .pzm-d.pzm-vence:not(.pzm-sel){background:var(--p-vermelho-19);color:var(--p-branco);font-weight:600}
@@ -49992,7 +49992,7 @@ function contagemPz(x){
   const m = a && RX_PZ_CONTAGEM.exec(String(a.texto||"").replace(RX_PZ_CARIMBO, ""));
   if(!m) return null;
   const n = +m[2], uteis = m[3]==="úteis", de = isoDoCarimbo(m[5]), item = PRAZOS_CATALOGO.find(c=>c.rot===m[1]);
-  // F1614 · o calendário da contagem, se a conta ainda dá nesta data (prazo mudado à mão não tem conta a mostrar)
+  // F1615 · o calendário da contagem, se a conta ainda dá nesta data (prazo mudado à mão não tem conta a mostrar)
   const k = D.casoPorId.get(x.casoId), cal = item && item.n===n && contarPrazo(de, item, k)===x.data ? calendarioContagem({...item, de, fatal: x.data, jf: uteis && ehJusticaFederal(k)}) : "";
   return {rot: m[1], n, uteis, base: m[4], de, cal, txt: textoContagemPz(n, uteis, de, x.data, item && item.dec)};
 }
@@ -59117,7 +59117,7 @@ function pzxPintar(){
     : `${diaLongoPz(d)}. ${c && c.fatal===d ? textoContagemPz(c.n, c.uteis, c.de, d, c.dec, c.jf) + ` Base: ${c.base}.` : "Data digitada à mão."}`;
   const f = d ? faltaPz({data: d, natureza: "fatal"}) : null;
   if(n) n.innerHTML = f ? `<b class="pzx-u-${f.urg}">${esc(String(f.n))}</b><small>${esc(f.urg==="venc" ? "dias úteis vencido" : f.un || f.txt)}</small>` : "";
-  // F1614 · data corrigida à mão não tem contagem a mostrar
+  // F1615 · data corrigida à mão não tem contagem a mostrar
   { const cal = document.getElementById("and-cal"); if(cal) cal.hidden = !(c && c.fatal===d); }
   document.getElementById("and-pz-res")?.classList.toggle("pzx-venc", !!f && f.urg==="venc");
   pintarFrase();
@@ -59291,7 +59291,7 @@ function ehJusticaFederal(k){
   return (dadosJudiciais(k)||{}).rito==="JEF";
 }
 const casoDaTelaPz = () => (typeof casoSel==="string" && casoSel!=="__auto__" && D.casoPorId && D.casoPorId.get(casoSel)) || null;
-// F1614 · o dia que conta no prazo em dias úteis: a mesma regra serve à conta e ao calendário da contagem
+// F1615 · o dia que conta no prazo em dias úteis: a mesma regra serve à conta e ao calendário da contagem
 const contaDiaUtil = (d, jf) => ehDiaUtil(d) && !emRecessoForense(d) && !(jf && ehFeriadoJF(d));
 // da data da intimação (excluída) à data fatal, pela regra do item; `k` (o caso) escolhe o calendário do tribunal
 function contarPrazo(de, item, k){
@@ -59307,7 +59307,7 @@ function contarPrazo(de, item, k){
   while(!(item.dec ? ehDiaUtil(d) : ehDiaUtilAdm(d))) d = somaDias(d, item.dec ? -1 : 1);
   return d;
 }
-// F1614 · O CALENDÁRIO DA CONTAGEM (Paulo, 01.01.2027): cada dia contado, o recesso e os dias sem expediente à vista,
+// F1615 · O CALENDÁRIO DA CONTAGEM (Paulo, 01.01.2027): cada dia contado, o recesso e os dias sem expediente à vista,
 // para conferir o vencimento com os olhos. `c` é o prazo calculado do catálogo (catPrazo): n, uteis, de, fatal, jf
 function diaDaContagem(d, c){
   if(d===c.fatal) return "vence";
