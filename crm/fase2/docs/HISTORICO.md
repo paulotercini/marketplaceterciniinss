@@ -3371,3 +3371,8 @@ Pedido do Paulo (30.12, 10h07): "eu só gostaria de trocar a data da conclusão 
 - Visual: fundo liso, sem pontos (`--fd-lista`, cinza da paleta no claro e `--fundo` no escuro); cada tarefa em cartão branco solto, raio de 12 px, sombra curta e 4 px entre cartões; sem o quadro e o filete do grupo; cabeçalho do grupo na cor do fundo (é sticky). No celular, 6 px de respiro vertical, para caberem 9 tarefas, como antes.
 - Faixa: `faixaPz(ids)` (27-prazos.js) grava `--faixa` na caixa do dia com as cores de quem está atribuído, da mesma lista dos quadrados; dois atribuídos dividem a faixa em partes iguais, e a linha comum do Meu Dia passou a mostrar todos os quadrados (antes, apenas o primeiro). Sem atribuído, nenhuma faixa. A borda pela natureza do prazo sai dessas linhas; o fatal fica na própria caixa, com fundo e número em vermelho. Vale no Meu Dia, no Planejado e nas listas de casos, em Prazos e tarefas do cliente, em Perícias e no atendimento do Corrigir hoje. Honorários, agenda e ficha mantêm a borda pelo tipo.
 - Provas: `f1614.js` (faixa e quadrados pela mesma fonte, divisão, sem faixa, fatal, fundo liso, nos dois tamanhos). `f437.js` e `harmonia138.js` passaram a esperar o cartão solto.
+## F1613 · Pontos fracos do caso no ✦ Claude (01.01.2027) · v17.94
+
+- Pedido do titular (01.01.2027), a partir de um vídeo de sistema para advogados: pedido pronto "Pontos fracos do caso" na caixa ✦ Claude do caso. O Claude lê a ficha, o processo, o WhatsApp e a pasta do Drive e aponta até cinco pontos, do mais grave ao menos grave, com a prova que falta, onde obtê-la, a provável defesa do INSS e o reforço. É análise interna e nada é gravado no caso.
+- Do mesmo vídeo, o titular não quis a lista "Clientes sem notícia". Não repropor.
+- Prova: `claude161.js`.

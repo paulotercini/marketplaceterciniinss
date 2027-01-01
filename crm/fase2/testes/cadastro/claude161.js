@@ -49,7 +49,7 @@ const SUPA = "https://ficticio.supabase.co";
   await p.waitForSelector("#modal .esp-lista .esp-it");
   const menu = await p.evaluate(() => ({ acoes: [...document.querySelectorAll("#modal .esp-it")].map(b => b.textContent.trim()),
     ajuda: document.querySelector("#modal .cl-ajuda").textContent, web: document.querySelector('input[name="cl-onde"][value="web"]').checked }));
-  conf("o menu traz as cinco ações", menu.acoes.length === 5 && menu.acoes[0] === "Situação do caso" && menu.acoes.includes("Registrar o atendimento de hoje"));
+  conf("o menu traz as seis ações", menu.acoes.length === 6 && menu.acoes.includes("Pontos fracos do caso") && menu.acoes[0] === "Situação do caso" && menu.acoes.includes("Registrar o atendimento de hoje"));
   conf("a ajuda mostra o endereço do conector", /ficticio\.supabase\.co\/functions\/v1\/mcp-crm/.test(menu.ajuda) && menu.web);
   await p.click("#modal .esp-it >> nth=0");
   const aberto = await p.evaluate(() => window.__abertos[0] || "");
@@ -82,6 +82,10 @@ const SUPA = "https://ficticio.supabase.co";
     && /documentos_drive/.test(pd.pedido) && /ler_conversa_whatsapp/.test(pd.pedido) && /agenda/.test(pd.pedido) && !(pd.pedido || "").includes(cli.nome));
   await p.click("#modal .esp-it >> text=Registrar o atendimento de hoje"); await p.waitForTimeout(200);
   conf("o atendimento sem relato não vai ao Claude", posts.length === 1);
+  await p.click("#modal .esp-it >> text=Pontos fracos do caso"); await p.waitForTimeout(300);
+  const pf = posts[1] || {};
+  conf("F1613 · Pontos fracos vai ao Claude do CRM com o caso, a pasta do Drive e a defesa do INSS, sem o nome do cliente", pf.caso_id === caso.id && pf.titulo === "Pontos fracos do caso"
+    && /documentos_drive/.test(pf.pedido) && /defesa do INSS/.test(pf.pedido) && !pf.pedido.includes(cli.nome));
   await p.evaluate(() => fecharCaixa());
   const via = await p.evaluate(() => comentario({ id: "x", caso_id: "c", autor_id: null, texto: "Anotação fictícia", origem: "app", origem_id: "mcp:1", criado_em: new Date().toISOString() }, "", []));
   const sem = await p.evaluate(() => comentario({ id: "y", caso_id: "c", autor_id: null, texto: "Anotação fictícia", origem: "app", origem_id: null, criado_em: new Date().toISOString() }, "", []));
