@@ -1283,6 +1283,7 @@ function painelPrazoEscrever(k){
         <small id="pzx-expl">Escolha do que é o prazo, ou digite a data.</small></div>
       <div class="pzx-res-n" id="pzx-n" aria-live="polite"></div>
     </div>
+    <div class="pzk-cx" id="and-cal"></div>
     <div class="pzx-quem"><span class="pzx-r">Atribuído a</span>${equipeAtiva().map(co=>`<button type="button" class="pzx-q${co.id===ex?" on":""}" data-pzq="${co.id}" aria-pressed="${co.id===ex}" onclick="pzxQuem(this)">${esc(co.nome.split(" ")[0])}</button>`).join("")}
       <span class="pzx-esp"></span><label class="pzx-rv" for="pz-rev">Revisa</label>${seletorRevisor("pz-rev", rev)}</div>
   </div>`;
@@ -1301,6 +1302,8 @@ function pzxPintar(){
     : `${diaLongoPz(d)}. ${c && c.fatal===d ? textoContagemPz(c.n, c.uteis, c.de, d, c.dec, c.jf) + ` Base: ${c.base}.` : "Data digitada à mão."}`;
   const f = d ? faltaPz({data: d, natureza: "fatal"}) : null;
   if(n) n.innerHTML = f ? `<b class="pzx-u-${f.urg}">${esc(String(f.n))}</b><small>${esc(f.urg==="venc" ? "dias úteis vencido" : f.un || f.txt)}</small>` : "";
+  // F1615 · data corrigida à mão não tem contagem a mostrar
+  { const cal = document.getElementById("and-cal"); if(cal) cal.hidden = !(c && c.fatal===d); }
   document.getElementById("and-pz-res")?.classList.toggle("pzx-venc", !!f && f.urg==="venc");
   pintarFrase();
 }

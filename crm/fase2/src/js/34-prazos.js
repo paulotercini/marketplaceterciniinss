@@ -41,6 +41,8 @@ function ehJusticaFederal(k){
   return (dadosJudiciais(k)||{}).rito==="JEF";
 }
 const casoDaTelaPz = () => (typeof casoSel==="string" && casoSel!=="__auto__" && D.casoPorId && D.casoPorId.get(casoSel)) || null;
+// F1615 · o dia que conta no prazo em dias úteis: a mesma regra serve à conta e ao calendário da contagem
+const contaDiaUtil = (d, jf) => ehDiaUtil(d) && !emRecessoForense(d) && !(jf && ehFeriadoJF(d));
 // da data da intimação (excluída) à data fatal, pela regra do item; `k` (o caso) escolhe o calendário do tribunal
 function contarPrazo(de, item, k){
   if(!de || !item) return "";
@@ -48,12 +50,36 @@ function contarPrazo(de, item, k){
   if(item.uteis){
     const jf = ehJusticaFederal(k);
     let c = 0;
-    while(c < item.n){ d = somaDias(d,1); if(ehDiaUtil(d) && !emRecessoForense(d) && !(jf && ehFeriadoJF(d))) c++; }
+    while(c < item.n){ d = somaDias(d,1); if(contaDiaUtil(d, jf)) c++; }
     return d;
   }
   d = somaDias(de, item.n);
   while(!(item.dec ? ehDiaUtil(d) : ehDiaUtilAdm(d))) d = somaDias(d, item.dec ? -1 : 1);
   return d;
+}
+// F1615 · O CALENDÁRIO DA CONTAGEM (Paulo, 01.01.2027): cada dia contado, o recesso e os dias sem expediente à vista,
+// para conferir o vencimento com os olhos. `c` é o prazo calculado do catálogo (catPrazo): n, uteis, de, fatal, jf
+function diaDaContagem(d, c){
+  if(d===c.fatal) return "vence";
+  if(d===c.de) return "inicio";
+  if(d<c.de || d>c.fatal) return "";
+  if(c.uteis) return contaDiaUtil(d, c.jf) ? "conta" : emRecessoForense(d) ? "recesso" : "nao";
+  return d<=somaDias(c.de, c.n) ? "conta" : "nao";
+}
+const CONTAGEM_ROT = {inicio:"Intimação ou ciência (não conta)", conta:"Dia contado", recesso:"Recesso forense", nao:"Sem expediente", vence:"Vencimento"};
+function calendarioContagem(c){
+  const meses = [], usados = new Set();
+  for(let m = c.de.slice(0,7); m<=c.fatal.slice(0,7); m = somaDias(m+"-28", 7).slice(0,7)){
+    const [y, mm] = m.split("-").map(Number), vazios = new Date(y, mm-1, 1, 12).getDay();
+    let h = ["D","S","T","Q","Q","S","S"].map(x=>`<i>${x}</i>`).join("") + "<i></i>".repeat(vazios);
+    for(let d = m+"-01"; d.slice(0,7)===m; d = somaDias(d, 1)){
+      const t = diaDaContagem(d, c); if(t) usados.add(t);
+      h += `<span class="pzk-d${t?` pzk-${t}`:""}"${t?` title="${fmtBarra(d)}: ${CONTAGEM_ROT[t].toLowerCase()}"`:""}>${+d.slice(8)}</span>`;
+    }
+    meses.push(`<div class="pzk-m"><b>${MES_LONGO[mm-1][0].toUpperCase()+MES_LONGO[mm-1].slice(1)} de ${y}</b><div class="pzk-g" aria-hidden="true">${h}</div></div>`);
+  }
+  return `<details class="pzk"${meses.length<=3?" open":""}><summary>Contagem dia a dia</summary><div class="pzk-ms">${meses.join("")}</div>
+    <div class="pzk-leg">${Object.entries(CONTAGEM_ROT).filter(([t])=>usados.has(t)).map(([t, rot])=>`<span><i class="pzk-d pzk-${t}" aria-hidden="true"></i>${rot}</span>`).join("")}</div></details>`;
 }
 // o widget: catálogo + "intimado em", ao lado de um campo de data fatal.
 // `alvo` é o id do campo que recebe a data (por padrão, `${p}-prazo`).
@@ -65,16 +91,18 @@ function catalogoPrazoHtml(p, alvo){
       ${PRAZOS_CATALOGO.map(x=>`<option value="${x.id}">${esc(x.rot)} · ${x.n} dias${x.uteis?" úteis":""}</option>`).join("")}
     </select>
     <label class="meio-sub">intimado em <input type="date" id="${p}-de" value="${hoje()}" onchange="aplicarCatalogoPrazo('${p}')"></label>
-    <span class="cat-base" id="${p}-cat-base"></span></span>`;
+    <span class="cat-base" id="${p}-cat-base"></span><span class="pzk-cx" id="${p}-cal"></span></span>`;
 }
 function aplicarCatalogoPrazo(p){
   const sel=document.getElementById(`${p}-cat`), base=document.getElementById(`${p}-cat-base`);
   const de=(document.getElementById(`${p}-de`)||{}).value||"";
   const item=PRAZOS_CATALOGO.find(x=>x.id===(sel||{}).value);
   const alvo=document.getElementById((sel&&sel.closest(".cat-prazo")||{dataset:{}}).dataset.alvo||`${p}-prazo`);
+  const cal=document.getElementById(`${p}-cal`); if(cal) cal.innerHTML="";
   if(!item || !de){ delete catPrazo[p]; if(base){ base.textContent=""; base.classList.remove("venceu"); } return; }
   const k=casoDaTelaPz(), fatal=contarPrazo(de, item, k);
   catPrazo[p]={...item, de, fatal, jf: item.uteis && ehJusticaFederal(k)};
+  if(cal) cal.innerHTML=calendarioContagem(catPrazo[p]);
   if(alvo){ alvo.value=fatal; alvo.dispatchEvent(new Event("change")); }
   if(base){
     base.textContent=`${item.n} dias ${item.uteis?"úteis":"corridos"} de ${fmt(de)} → fatal ${fmt(fatal)} (${item.base})`

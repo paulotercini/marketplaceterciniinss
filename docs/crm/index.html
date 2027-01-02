@@ -6479,7 +6479,7 @@ html[data-tema="v10"] .pzx .pzx-q.on{background:var(--azul,var(--p-petroleo-12))
 .pzx-rv{font-size:12px;color:var(--cinza,var(--p-cinza-34))}
 .pzx-quem .tf-rev{height:30px;padding:0 8px;border:1px solid var(--borda,var(--p-cinza-2));border-radius:8px;background:var(--p-branco)}
 @media (max-width:760px){
-  .pzx-grade{grid-template-columns:1fr;gap:6px}
+  .pzx-grade{grid-template-columns:minmax(0,1fr);gap:6px}
   .pzx-quem > .pzx-r{width:100%;margin:0}
   .pzx-esp{display:none}
 }
@@ -9047,6 +9047,31 @@ html[data-so-leitura] #pcli .pa-rod{display:none}
 .ct-falta{color:var(--venc-tinta,var(--p-vermelho-19))}
 /* F1612 · tema escuro: opção de cada aparelho (menu da conta); o claro é o padrão. As cores saem de tema_escuro.py */
 html[data-theme="dark"]{color-scheme:dark}
+/* F1615 · o calendário da contagem do prazo (catálogo de prazos) */
+.pzk-cx{display:block;flex-basis:100%;min-width:0}
+.pzk-cx[hidden],.pzk-cx:empty{display:none}
+.pzk summary{width:max-content;padding:4px 0;font-size:12px;font-weight:500;color:var(--cinza);cursor:pointer}
+.pzk-ms{display:flex;flex-wrap:wrap;gap:12px 24px;padding:4px 0 8px}
+.pzk-m{flex:0 1 224px;min-width:0}
+.pzk-m > b{display:block;margin-bottom:4px;font-size:12px;font-weight:500;color:var(--texto)}
+.pzk-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.pzk-g > i{font-size:12px;font-style:normal;text-align:center;color:var(--cinza)}
+.pzk-d{display:flex;align-items:center;justify-content:center;height:26px;border-radius:6px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--cinza)}
+.pzk-inicio{box-shadow:inset 0 0 0 1.5px var(--texto);color:var(--texto);font-weight:600}
+.pzk-conta{background:color-mix(in srgb,var(--p-vermelho-19) 14%,var(--branco));color:var(--texto);font-weight:600}
+.pzk-nao{text-decoration:line-through}
+.pzk-recesso{background:repeating-linear-gradient(135deg,var(--borda) 0 2px,transparent 2px 6px)}
+.pzk-vence{background:var(--p-vermelho-19);color:var(--p-branco);font-weight:600}
+.pzk-leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--cinza)}
+.pzk-leg span{display:inline-flex;align-items:center;gap:6px}
+.pzk-leg .pzk-d{width:14px;height:14px;border-radius:4px;border:0}
+.pzk-leg .pzk-nao{background:linear-gradient(var(--cinza),var(--cinza)) center/100% 1px no-repeat}
+/* F1615 · a mesma marcação em todo calendário de mês: dia sem expediente riscado, prazo fatal em vermelho cheio.
+   Na agenda de atendimento, só feriado e fim de semana (o recesso não aparece nela, Paulo, 24.12.2026) */
+.pzm-d.pzm-nu,.ma-d.pzm-nu,.mcal-g button.nu,.aq-mesdia.nu b,.cal-dia.nu .cal-num{text-decoration:line-through}
+.pzm-d.pzm-vence:not(.pzm-sel){background:var(--p-vermelho-19);color:var(--p-branco);font-weight:600}
+.pzm-vence .pzm-fatal{background:var(--p-branco)}
+.cal-dia.vence .cal-num{width:max-content;min-width:22px;padding:2px 4px;border-radius:6px;text-align:center;background:var(--p-vermelho-19);color:var(--p-branco)}
 /* TEMA-ESCURO:INICIO (gerado por tema_escuro.py; não edite à mão) */
 [data-theme="dark"]{--azul:#91B8FE;--azul-escuro:#AAC9FE;--fundo:#131417;--lateral:#131417;--texto:#ECEDEF;--cinza:#B4B9C2;--borda:#34373E;--branco:#1D1E22;--verde:#8FCEB0;--laranja:#F6A57A;--vermelho:#FD9C8E;--roxo:#D7C1FF;--placa:#26282D;--azul-claro:#3F558D;--azul-fundo:#21252A;--cinza-claro:#A3A9B4;--borda-suave:#2C2F35;--verde-f:#242F2A;--laranja-f:#33271A;--vermelho-f:#372827}
 html[data-theme="dark"][data-tema="v10"]{--fundo:#131417;--texto:#ECEDEF;--cinza:#B4B9C2;--cinza-claro:#A3A9B4;--borda:#34373E;--borda-suave:#2C2F35;--placa:#26282D;--lateral:#131417;--lateral-ativo:#26282D;--lateral-hover:#212328;--marco:#C7745A;--venc:#FD9C8E;--prox:#E5AD77;--prox-f:#2F2718;--feito:#91D29F}
@@ -9137,7 +9162,7 @@ html[data-tema="v10"][data-theme] .app.celular #conteudo-meio .md-lista>.cartao.
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.94</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.96</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -27717,7 +27742,7 @@ function renderCalendario(){
     for(let d=1; d<=ultimo.getDate(); d++){
       const iso=`${mes}-${String(d).padStart(2,"0")}`;
       const dd=ordena((porDia.get(iso)||[]).slice());
-      cels.push(`<div class="cal-dia ${iso===hoje()?"hoje":""}" data-dia="${iso}">
+      cels.push(`<div class="cal-dia ${iso===hoje()?"hoje":""}${ehDiaUtil(iso)?"":" nu"}${dd.some(i=>i.tipo==="prazo")?" vence":""}" data-dia="${iso}">
         <div class="cal-num">${d}</div>
         ${dd.slice(0,4).map(i=>itemCal(i)).join("")}
         ${dd.length>4?`<button type="button" class="cal-mais" aria-haspopup="dialog" onclick="verDiaCal('${iso}',this)">+${dd.length-4} neste dia</button>`:""}
@@ -49565,7 +49590,7 @@ function calendarioPz(){
   let h = ["D","S","T","Q","Q","S","S"].map(s=>`<span class="pzm-sem" aria-hidden="true">${s}</span>`).join("");
   for(let j=0; j<sem; j++){
     const d = new Date(y, mm-1, 1-off+j, 12), iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-    const its = por.get(iso) || [], cls = ["pzm-d", d.getMonth()!==mm-1 ? "pzm-fora" : "", iso===hj ? "pzm-hoje" : "", _pzDia===iso ? "pzm-sel" : "", ehDiaUtil(iso) ? "" : "pzm-nu"].filter(Boolean).join(" ");
+    const its = por.get(iso) || [], cls = ["pzm-d", d.getMonth()!==mm-1 ? "pzm-fora" : "", iso===hj ? "pzm-hoje" : "", _pzDia===iso ? "pzm-sel" : "", ehDiaUtil(iso) ? "" : "pzm-nu", its.some(x=>corPz(x)==="fatal") ? "pzm-vence" : ""].filter(Boolean).join(" ");
     h += `<button type="button" class="${cls}" onclick="pzDia('${iso}')" aria-pressed="${_pzDia===iso}" aria-label="${esc(`${diaLongoPz(iso)}${its.length ? `, ${its.length} ${its.length===1?"item":"itens"}` : ""}`)}"${its.length ? ` title="${esc(its.map(x=>x._titulo).join(" · "))}"` : ""}>${d.getDate()}<span class="pzm-pts">${its.slice(0,4).map(x=>`<i class="pzm-${corPz(x)}"></i>`).join("")}</span></button>`;
   }
   return `<aside class="pzm" aria-label="Mês"><div class="pzm-cab"><button type="button" class="pzm-nav" onclick="pzMes(-1)" aria-label="Mês anterior">‹</button><b>${MES_LONGO[mm-1][0].toUpperCase()+MES_LONGO[mm-1].slice(1)} de ${y}</b><button type="button" class="pzm-nav" onclick="pzMes(1)" aria-label="Mês seguinte">›</button></div>
@@ -49988,7 +50013,9 @@ function contagemPz(x){
   const m = a && RX_PZ_CONTAGEM.exec(String(a.texto||"").replace(RX_PZ_CARIMBO, ""));
   if(!m) return null;
   const n = +m[2], uteis = m[3]==="úteis", de = isoDoCarimbo(m[5]), item = PRAZOS_CATALOGO.find(c=>c.rot===m[1]);
-  return {rot: m[1], n, uteis, base: m[4], de, txt: textoContagemPz(n, uteis, de, x.data, item && item.dec)};
+  // F1615 · o calendário da contagem, se a conta ainda dá nesta data (prazo mudado à mão não tem conta a mostrar)
+  const k = D.casoPorId.get(x.casoId), cal = item && item.n===n && contarPrazo(de, item, k)===x.data ? calendarioContagem({...item, de, fatal: x.data, jf: uteis && ehJusticaFederal(k)}) : "";
+  return {rot: m[1], n, uteis, base: m[4], de, cal, txt: textoContagemPz(n, uteis, de, x.data, item && item.dec)};
 }
 function textoContagemPz(n, uteis, de, data, dec, jf){
   const cru = somaDias(de, n);
@@ -50057,7 +50084,7 @@ function abrirPainelPrazo(i, fonte){
       <div class="ppz-q-lin"><div class="ppz-q-n">${f.pre && f.pre!=="vence" ? `<small>${esc(f.pre)}</small>` : ""}<b>${esc(String(f.n))}</b><span>${esc(f.un)}</span></div>
         <div class="ppz-q-d"><b>${esc(`${SIGLA_DIA[new Date(x.data+"T12:00:00").getDay()]}., ${fmtBarra(x.data)}`)}</b><span>${ultimo}</span></div></div>
       ${barraPz(ini, x, "ppz", gq ? `Mantida até · ${fmtBarra(gq.mantidaAte)}` : "")}
-      ${cont ? `<p class="ppz-conta">${esc(cont.txt)}</p>` : ""}
+      ${cont ? `<p class="ppz-conta">${esc(cont.txt)}</p>${cont.cal}` : ""}
       ${!gq && k && nat==="fatal" && k.prazo===x.data ? `<p class="ppz-conta"><label for="ppz-ini-d" class="sr-only">Data de início</label><input type="date" id="ppz-ini-d" value="${esc(k.prazo_inicio||"")}" max="${esc(x.data)}"> <button type="button" class="ppz-link" onclick="gravarInicioPrazo('${k.id}',document.getElementById('ppz-ini-d').value)" title="Gravar quando começar este prazo">Começar</button></p>` : ""}
     </section>`;
   // DE ONDE VEM: a anotação que criou o prazo (com quem e quando), ou a explicação da linha; o documento, se houver
@@ -59092,6 +59119,7 @@ function painelPrazoEscrever(k){
         <small id="pzx-expl">Escolha do que é o prazo, ou digite a data.</small></div>
       <div class="pzx-res-n" id="pzx-n" aria-live="polite"></div>
     </div>
+    <div class="pzk-cx" id="and-cal"></div>
     <div class="pzx-quem"><span class="pzx-r">Atribuído a</span>${equipeAtiva().map(co=>`<button type="button" class="pzx-q${co.id===ex?" on":""}" data-pzq="${co.id}" aria-pressed="${co.id===ex}" onclick="pzxQuem(this)">${esc(co.nome.split(" ")[0])}</button>`).join("")}
       <span class="pzx-esp"></span><label class="pzx-rv" for="pz-rev">Revisa</label>${seletorRevisor("pz-rev", rev)}</div>
   </div>`;
@@ -59110,6 +59138,8 @@ function pzxPintar(){
     : `${diaLongoPz(d)}. ${c && c.fatal===d ? textoContagemPz(c.n, c.uteis, c.de, d, c.dec, c.jf) + ` Base: ${c.base}.` : "Data digitada à mão."}`;
   const f = d ? faltaPz({data: d, natureza: "fatal"}) : null;
   if(n) n.innerHTML = f ? `<b class="pzx-u-${f.urg}">${esc(String(f.n))}</b><small>${esc(f.urg==="venc" ? "dias úteis vencido" : f.un || f.txt)}</small>` : "";
+  // F1615 · data corrigida à mão não tem contagem a mostrar
+  { const cal = document.getElementById("and-cal"); if(cal) cal.hidden = !(c && c.fatal===d); }
   document.getElementById("and-pz-res")?.classList.toggle("pzx-venc", !!f && f.urg==="venc");
   pintarFrase();
 }
@@ -59282,6 +59312,8 @@ function ehJusticaFederal(k){
   return (dadosJudiciais(k)||{}).rito==="JEF";
 }
 const casoDaTelaPz = () => (typeof casoSel==="string" && casoSel!=="__auto__" && D.casoPorId && D.casoPorId.get(casoSel)) || null;
+// F1615 · o dia que conta no prazo em dias úteis: a mesma regra serve à conta e ao calendário da contagem
+const contaDiaUtil = (d, jf) => ehDiaUtil(d) && !emRecessoForense(d) && !(jf && ehFeriadoJF(d));
 // da data da intimação (excluída) à data fatal, pela regra do item; `k` (o caso) escolhe o calendário do tribunal
 function contarPrazo(de, item, k){
   if(!de || !item) return "";
@@ -59289,12 +59321,36 @@ function contarPrazo(de, item, k){
   if(item.uteis){
     const jf = ehJusticaFederal(k);
     let c = 0;
-    while(c < item.n){ d = somaDias(d,1); if(ehDiaUtil(d) && !emRecessoForense(d) && !(jf && ehFeriadoJF(d))) c++; }
+    while(c < item.n){ d = somaDias(d,1); if(contaDiaUtil(d, jf)) c++; }
     return d;
   }
   d = somaDias(de, item.n);
   while(!(item.dec ? ehDiaUtil(d) : ehDiaUtilAdm(d))) d = somaDias(d, item.dec ? -1 : 1);
   return d;
+}
+// F1615 · O CALENDÁRIO DA CONTAGEM (Paulo, 01.01.2027): cada dia contado, o recesso e os dias sem expediente à vista,
+// para conferir o vencimento com os olhos. `c` é o prazo calculado do catálogo (catPrazo): n, uteis, de, fatal, jf
+function diaDaContagem(d, c){
+  if(d===c.fatal) return "vence";
+  if(d===c.de) return "inicio";
+  if(d<c.de || d>c.fatal) return "";
+  if(c.uteis) return contaDiaUtil(d, c.jf) ? "conta" : emRecessoForense(d) ? "recesso" : "nao";
+  return d<=somaDias(c.de, c.n) ? "conta" : "nao";
+}
+const CONTAGEM_ROT = {inicio:"Intimação ou ciência (não conta)", conta:"Dia contado", recesso:"Recesso forense", nao:"Sem expediente", vence:"Vencimento"};
+function calendarioContagem(c){
+  const meses = [], usados = new Set();
+  for(let m = c.de.slice(0,7); m<=c.fatal.slice(0,7); m = somaDias(m+"-28", 7).slice(0,7)){
+    const [y, mm] = m.split("-").map(Number), vazios = new Date(y, mm-1, 1, 12).getDay();
+    let h = ["D","S","T","Q","Q","S","S"].map(x=>`<i>${x}</i>`).join("") + "<i></i>".repeat(vazios);
+    for(let d = m+"-01"; d.slice(0,7)===m; d = somaDias(d, 1)){
+      const t = diaDaContagem(d, c); if(t) usados.add(t);
+      h += `<span class="pzk-d${t?` pzk-${t}`:""}"${t?` title="${fmtBarra(d)}: ${CONTAGEM_ROT[t].toLowerCase()}"`:""}>${+d.slice(8)}</span>`;
+    }
+    meses.push(`<div class="pzk-m"><b>${MES_LONGO[mm-1][0].toUpperCase()+MES_LONGO[mm-1].slice(1)} de ${y}</b><div class="pzk-g" aria-hidden="true">${h}</div></div>`);
+  }
+  return `<details class="pzk"${meses.length<=3?" open":""}><summary>Contagem dia a dia</summary><div class="pzk-ms">${meses.join("")}</div>
+    <div class="pzk-leg">${Object.entries(CONTAGEM_ROT).filter(([t])=>usados.has(t)).map(([t, rot])=>`<span><i class="pzk-d pzk-${t}" aria-hidden="true"></i>${rot}</span>`).join("")}</div></details>`;
 }
 // o widget: catálogo + "intimado em", ao lado de um campo de data fatal.
 // `alvo` é o id do campo que recebe a data (por padrão, `${p}-prazo`).
@@ -59306,16 +59362,18 @@ function catalogoPrazoHtml(p, alvo){
       ${PRAZOS_CATALOGO.map(x=>`<option value="${x.id}">${esc(x.rot)} · ${x.n} dias${x.uteis?" úteis":""}</option>`).join("")}
     </select>
     <label class="meio-sub">intimado em <input type="date" id="${p}-de" value="${hoje()}" onchange="aplicarCatalogoPrazo('${p}')"></label>
-    <span class="cat-base" id="${p}-cat-base"></span></span>`;
+    <span class="cat-base" id="${p}-cat-base"></span><span class="pzk-cx" id="${p}-cal"></span></span>`;
 }
 function aplicarCatalogoPrazo(p){
   const sel=document.getElementById(`${p}-cat`), base=document.getElementById(`${p}-cat-base`);
   const de=(document.getElementById(`${p}-de`)||{}).value||"";
   const item=PRAZOS_CATALOGO.find(x=>x.id===(sel||{}).value);
   const alvo=document.getElementById((sel&&sel.closest(".cat-prazo")||{dataset:{}}).dataset.alvo||`${p}-prazo`);
+  const cal=document.getElementById(`${p}-cal`); if(cal) cal.innerHTML="";
   if(!item || !de){ delete catPrazo[p]; if(base){ base.textContent=""; base.classList.remove("venceu"); } return; }
   const k=casoDaTelaPz(), fatal=contarPrazo(de, item, k);
   catPrazo[p]={...item, de, fatal, jf: item.uteis && ehJusticaFederal(k)};
+  if(cal) cal.innerHTML=calendarioContagem(catPrazo[p]);
   if(alvo){ alvo.value=fatal; alvo.dispatchEvent(new Event("change")); }
   if(base){
     base.textContent=`${item.n} dias ${item.uteis?"úteis":"corridos"} de ${fmt(de)} → fatal ${fmt(fatal)} (${item.base})`
@@ -70026,7 +70084,7 @@ async function abrirMinhaAgenda(prof, mes, sel){
       <b>${MESES_AQ[pri.getMonth()]} de ${pri.getFullYear()}</b></div>
     <div class="aq-mesgrade" role="grid" aria-label="Dias de ${esc(nomeProf(prof))}">${["D","S","T","Q","Q","S","S"].map(x=>`<span class="aq-mescab" aria-hidden="true">${x}</span>`).join("")}
       ${cel.map(d=>{ if(!d) return `<span></span>`; const e = estadoDiaAgenda(aj, d), v = e.cls==="abre" ? vagasDe(d) : null;
-        return `<button class="aq-mesdia ${e.cls}${d===sel?" on":""}" data-madia="${d}" ${d<hj?"disabled":""} aria-label="${dataBR(d)} ${esc(e.txt||"sem atendimento")}"><b>${+d.slice(8)}</b><span>${esc(e.txt)}${v!=null?` · ${v} vaga${v===1?"":"s"}`:""}</span></button>`; }).join("")}</div>
+        return `<button class="aq-mesdia ${e.cls}${ehDiaUtil(d)?"":" nu"}${d===sel?" on":""}" data-madia="${d}" ${d<hj?"disabled":""} aria-label="${dataBR(d)} ${esc(e.txt||"sem atendimento")}"><b>${+d.slice(8)}</b><span>${esc(e.txt)}${v!=null?` · ${v} vaga${v===1?"":"s"}`:""}</span></button>`; }).join("")}</div>
     ${sel ? `<h4>${DIA_EXTENSO[new Date(sel+"T12:00:00").getDay()]}, ${dataBR(sel)}</h4>
       ${st.cls==="rec" ? `<p class="meio-sub">Dia dentro do recesso. Para reabrir, use Vagas > Abrir a partir de.</p>` : `<div class="aq-bts">
         ${st.cls==="abre" ? `<label class="aq-campo">Motivo<select id="ma-mot" class="aq-inp">${["Não atende","Férias","Audiência","Curso","Compromisso pessoal","Recesso do escritório"].map(m=>`<option>${m}</option>`).join("")}</select></label><button class="btn-rap forte" id="ma-fechar">Fechar agenda</button>` : ""}
