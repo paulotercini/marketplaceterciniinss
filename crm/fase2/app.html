@@ -3953,8 +3953,8 @@ html[data-tema="v10"] #conteudo-meio .ag-ext{grid-column:1/-1;background:var(--p
 .mcal button:focus-visible{outline:2px solid var(--verde,var(--p-verde-25));outline-offset:1px}
 .app.celular .mcal{max-width:100%}
 .app.celular .mcal-g button,.app.celular .mcal-nav{min-height:40px;min-width:40px}
-:is(.ag-ext,.db) .ae-fim{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:8px}
-:is(.ag-ext,.db) .ae-canc{background:none;border:0;color:var(--cinza);text-decoration:underline;cursor:pointer;min-height:24px}
+:is(.ag-ext,.db,.modal-cx) .ae-fim{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:8px}
+:is(.ag-ext,.db,.modal-cx) .ae-canc{background:none;border:0;color:var(--cinza);text-decoration:underline;cursor:pointer;min-height:24px}
 :is(.ag-ext,.db) .ae-aviso{margin:4px 0;color:var(--cinza)}
 :is(.ag-ext,.db) .ae-resp+.ae-todo::before{content:" · "}
 @media (max-width:760px){:is(.ag-ext,.db) .ae-acoes .btn-mini{flex:1 1 40%}:is(.ag-ext,.db) .ae-resp{display:none}:is(.ag-ext,.db) .ae-resp+.ae-todo::before{content:none}}
@@ -8258,7 +8258,7 @@ html[data-tema] .modal-cab>.btn-mini{flex:none;display:inline-flex;align-items:c
 html[data-tema] .modal-cab>.btn-mini:focus-visible{outline:2px solid var(--sist);outline-offset:0}
 html[data-tema] .modal-cx :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden]),select){min-height:40px;padding:0 12px;border:1px solid var(--borda);border-radius:8px;background-color:var(--p-branco);color:var(--texto);font:400 14px var(--f-ui,inherit);box-sizing:border-box}
 html[data-tema] .modal-cx textarea{padding:8px 12px;border:1px solid var(--borda);border-radius:8px;background-color:var(--p-branco);color:var(--texto);font:400 14px/1.5 var(--f-ui,inherit);box-sizing:border-box}
-html[data-tema] .modal-cx select{padding-right:32px}
+html[data-tema] .modal-cx select{padding-right:32px;max-width:100%}
 html[data-tema] .modal-cx :is(input,select,textarea)::placeholder{color:var(--cinza-claro);opacity:1}
 html[data-tema] .modal-cx :is(input:not([type=checkbox],[type=radio]),select,textarea):focus{outline:none;border-color:var(--sist);box-shadow:0 0 0 3px var(--sist-f)}
 html[data-tema] .modal-cx :is(input[type=checkbox],input[type=radio]){accent-color:var(--sist);width:16px;height:16px;margin:0 6px 0 0;vertical-align:-3px}
@@ -8285,6 +8285,8 @@ html[data-tema] .modal-cab>div>.form-linha:last-child:has(>button):not(:has(inpu
 html[data-tema] .modal-cx .form-linha:has(>:is(input,select))>button{min-height:40px;padding:0 16px;border-radius:8px;font-size:14px}
 /* botão secundário (Cancelar, Voltar) antes do principal: branco com filete, nunca a cor cheia do .form-linha button */
 html[data-tema] .modal-cx .form-linha>button:is(.adr-bt:not(.adr-primario),.btn-rap,.btn-sec):not(.forte,.perigo,:last-child){background:var(--p-branco);color:var(--texto);border:1px solid var(--borda);font-weight:500}
+/* F1620 · botões de escolha (pessoa e setor da transferência): nenhum é o principal, nem o último da linha */
+html[data-tema] .modal-cx .form-linha>button:is([data-zt],[data-zts]){background:var(--p-branco);color:var(--texto);border:1px solid var(--borda);font-weight:500}
 @media (hover:hover) and (pointer:fine){html[data-tema] .modal-cx .form-linha>button:is(.adr-bt:not(.adr-primario),.btn-rap,.btn-sec):not(.forte,.perigo,:last-child):hover{background:var(--lateral-hover,var(--p-cinza-2))}}
 @media (max-width:520px){html[data-tema] .modal-cx{padding:16px}}
 @media (prefers-reduced-motion:reduce){html[data-tema] .modal-cx label.adr-bt{transition:none}}
@@ -9171,7 +9173,7 @@ html[data-tema="v10"][data-theme] .app.celular #conteudo-meio .md-lista>.cartao.
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.101</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.102</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -23306,7 +23308,7 @@ const telaVaziaZap = () =>
   `<div class="zap-vazio"><h4>Escolha uma conversa</h4>
      <p>${zapGestor()?`À esquerda estão as conversas do escritório. Pendentes é a fila de quem
         ainda não foi atendido: é por ali que se começa o dia.`
-        :`À esquerda estão as suas conversas. Novas são as que têm mensagem que você ainda não leu, e Pendentes são as que ninguém atende: assuma pelo botão verde.`}</p></div>`;
+        :`À esquerda estão as suas conversas. Novas são as que têm mensagem que você ainda não leu, e Pendentes são as que ninguém atende: assuma pelo botão Assumir.`}</p></div>`;
 
 async function carregarReacoes(){
   const ids = zapMsgs.map(m=>m.id), lotes = [];
@@ -29271,7 +29273,7 @@ function caixa(html){
   const m = document.getElementById("modal");
   m.style.display = "";
   m.innerHTML = `<div class="modal-fundo"><div class="modal-cx">
-      <div class="modal-cab"><div style="flex:1">${html}</div>
+      <div class="modal-cab"><div style="flex:1;min-width:0">${html}</div>
         <button class="btn-mini" onclick="fecharCaixa()" title="fechar">✕</button></div>
     </div></div>`;
 }

@@ -184,7 +184,7 @@ const telaVaziaZap = () =>
   `<div class="zap-vazio"><h4>Escolha uma conversa</h4>
      <p>${zapGestor()?`À esquerda estão as conversas do escritório. Pendentes é a fila de quem
         ainda não foi atendido: é por ali que se começa o dia.`
-        :`À esquerda estão as suas conversas. Novas são as que têm mensagem que você ainda não leu, e Pendentes são as que ninguém atende: assuma pelo botão verde.`}</p></div>`;
+        :`À esquerda estão as suas conversas. Novas são as que têm mensagem que você ainda não leu, e Pendentes são as que ninguém atende: assuma pelo botão Assumir.`}</p></div>`;
 
 async function carregarReacoes(){
   const ids = zapMsgs.map(m=>m.id), lotes = [];

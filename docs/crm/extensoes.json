@@ -1,7 +1,7 @@
 [
-  {"nome":"Extensão do dossiê do cliente","tipo":"Extensão","versao":"0.16.0","data":"2026-12-03",
+  {"nome":"Extensão do dossiê do cliente","tipo":"Extensão","versao":"0.21.0","data":"2026-12-21",
    "descricao":"Coleta os documentos do cliente e grava na pasta do Drive","manual":"https://github.com/paulotercini/marketplaceterciniinss/blob/main/crm/fase2/dossie/COMO-INSTALAR.md"},
-  {"nome":"Extensão de coletas dos portais","tipo":"Extensão","versao":"1.42.1","data":"2026-12-03",
+  {"nome":"Extensão de coletas dos portais","tipo":"Extensão","versao":"1.43.1","data":"2026-12-14",
    "descricao":"Coleta andamentos do e-SAJ, eproc, CRPS e INSS","manual":"https://github.com/paulotercini/marketplaceterciniinss/blob/main/crm/fase2/extensao/COMO-INSTALAR.md"},
   {"nome":"Atalho do Explorer","tipo":"Instalador","data":"2026-12-03",
    "descricao":"Abre a pasta do cliente pelo CRM; instalar uma vez por computador","arquivo":"instalar-atalho.bat"},

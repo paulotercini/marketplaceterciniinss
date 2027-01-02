@@ -172,7 +172,7 @@ function caixa(html){
   const m = document.getElementById("modal");
   m.style.display = "";
   m.innerHTML = `<div class="modal-fundo"><div class="modal-cx">
-      <div class="modal-cab"><div style="flex:1">${html}</div>
+      <div class="modal-cab"><div style="flex:1;min-width:0">${html}</div>
         <button class="btn-mini" onclick="fecharCaixa()" title="fechar">✕</button></div>
     </div></div>`;
 }
