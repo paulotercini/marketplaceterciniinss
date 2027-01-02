@@ -521,20 +521,8 @@ async function novoAndamento(casoUnico){
     }
   }
   const sufixoDocs = docsNovos?` · 📄 ${docsNovos} doc(s) no checklist`:"";
-  const evs=await extrairEvento(texto, casoId);         // perícias citadas viram agendamentos
-  if(evs){
-    montarSidebar();
-    const nomes=evs.map(e=>`${e.tipo} ${fmt(e.data)}`).join(" e ");
-    // próximo passo: perícia em caso judicial pede atendimento presencial antes
-    const tituloProx="Agendar atendimento presencial antes da perícia (orientar o cliente)";
-    if(k && k.fase==="judicial" && evs.some(e=>/per[íi]cia/i.test(e.tipo)) &&
-       !D.tarefas.some(t=>t.caso_id===casoId && !t.concluida && t.titulo===tituloProx)){
-      const [tf]=await api(`/rest/v1/tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
-        body:JSON.stringify({caso_id:casoId, titulo:tituloProx})});
-      if(tf) D.tarefas.push(tf);
-      aviso(`🩺 Agendado: ${nomes} — 💡 criei no checklist: agendar atendimento presencial antes${sufixoDocs}`);
-    } else aviso(`🩺 Agendado automaticamente: ${nomes}!${sufixoDocs}`);
-  }
+  const evs=await extrairEvento(texto, casoId);         // F1621 · perícia citada aguarda a verificação do Claude
+  if(evs) aviso(`Anotado no caso · o Claude verifica ${evs.map(e=>`${e.tipo} de ${fmt(dataSP(e.data_hora))}`).join(" e ")} em até 5 minutos${sufixoDocs}`);
   else aviso((prot?"Anotado no caso · protocolo guardado na ficha":"Anotado no caso")+sufixoDocs+lembrou
     +(passoFeito?` · retorno anterior concluído (Desfazer em Prazos e tarefas, ver concluídas)`:""));
   abrirFicha(clienteAberto);
@@ -917,24 +905,30 @@ async function novoEvento(){
     body:JSON.stringify(linha)});
   D.eventos.push(nova); aviso("Agendado 🩺"); montarSidebar(); abrirFicha(clienteAberto);
 }
-// F67 · a caça às fantasmas JÁ gravadas: evento futuro criado pelo leitor de
-// texto (só ele grava obs) cuja frase de origem NÃO tem palavra de
-// agendamento é suspeito — o leitor antigo aceitava "perícia ... 24/07" de
-// qualquer contexto e empurrava data passada para o ano seguinte. O banner
-// do Calendário lista, e cada linha se resolve em um clique: ✕ cancelar
-// (fantasma) ou ✔ é real (a obs some e a desconfiança acaba).
-const RE_AGENDAR=/agendad|marcad|remarcad|reagendad|designad/i;
+// F1621 · dupla checagem: o evento lido de anotação nasce "a_confirmar" e só entra na agenda, nas tarefas e na IA depois
+// da verificação do Claude (evento_conferir, em até 5 minutos) ou do portal. O quadro mostra o que aguarda e a dúvida dele;
+// decidir ali é opcional. O que ele apurou que não está agendado não aparece, e volta à conferência com anotação nova
 function evSuspeitos(){
-  return (D.eventos||[]).filter(e=>e.status!=="cancelada" && e.obs &&
-    dataSP(e.data_hora)>=hoje() && !RE_AGENDAR.test(e.obs));
+  return (D.eventosConferir||[]).filter(e=>e.status==="a_confirmar" && (e.conferencia||{}).veredito!=="nao_agendada" && dataSP(e.data_hora)>=hoje() && !(D.eventos||[]).some(x=>x.caso_id===e.caso_id && tipoEv(x.tipo)===tipoEv(e.tipo) && x.status==="agendada" && dataSP(x.data_hora)===dataSP(e.data_hora)))
+    .sort((a,b)=>a.data_hora<b.data_hora?-1:1);
 }
-async function manterEvento(id){
-  const e=D.eventos.find(x=>x.id===id); if(!e) return;
-  await api(`/rest/v1/eventos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({obs:null})});
-  e.obs=null;
-  aviso(`✔ ${e.tipo} de ${fmt(dataSP(e.data_hora))} confirmada como real`, false);
-  render();
+function quadroConferir(susp = evSuspeitos()){
+  return !susp.length ? "" : `<div class="cal-susp"><strong>${susp.length} ${susp.length===1?"data lida":"datas lidas"} de anotação em verificação pelo Claude</strong>.
+    Antes disso, nada entra na agenda, nenhuma tarefa nasce e a IA do WhatsApp não informa a data.
+    ${susp.map(e=>{ const k=D.casoPorId.get(e.caso_id), c=k&&D.cliPorId.get(k.cliente_id);
+      return `<div class="cal-susp-linha"><b>${fmt(dataSP(e.data_hora))}${asHora(horaSP(e.data_hora))}</b> · ${esc(e.tipo||"Perícia")} ·
+        <a onclick="abrirFicha('${c?c.id:""}')">${c?esc(c.nome):"?"}</a>
+        <span class="meio-sub">“${esc((e.obs||"").slice(0,160))}”${(e.conferencia||{}).veredito?` · Claude: ${esc(e.conferencia.motivo||"dúvida")}`:""}</span>
+        <button type="button" class="btn-mini" onclick="conferirEvento('${e.id}',false)" title="não está agendada: sai da lista">Não existe</button>
+        <button type="button" class="btn-mini" onclick="conferirEvento('${e.id}',true)" title="está agendada: entra na agenda e gera as tarefas">É real</button></div>`; }).join("")}</div>`;
+}
+async function conferirEvento(id, real){
+  const e=D.eventosConferir.find(x=>x.id===id); if(!e) return;
+  const t=e.tipo||"Perícia", a=evFem(t)?"a":"o";
+  await edGravar("eventos", e, real ? {status:"agendada"} : {status:"cancelada", obs:(e.obs?e.obs+" · ":"")+`✕ não é ${t.toLowerCase()}`},
+    `${t} de ${fmt(dataSP(e.data_hora))} ${real?`confirmad${a}: está na agenda`:"não existe: saiu da lista"}`, ()=>{
+      D.eventos = D.eventos.filter(x=>x.id!==id); if(e.status!=="a_confirmar") D.eventos.push(e);
+      if(visao==="calendario" && !clienteAberto) render(); repintarEventos(); });
 }
 // cancelar não apaga: a linha fica na ficha como "cancelada" (histórico),
 // mas sai das listas, dos contadores e do cartão do Meu Dia. É a saída para

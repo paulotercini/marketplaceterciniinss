@@ -9173,7 +9173,7 @@ html[data-tema="v10"][data-theme] .app.celular #conteudo-meio .md-lista>.cartao.
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.102</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.103</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -11130,7 +11130,8 @@ function montarD(r){
   D.seguidores = r.seguidores||[];   // F441
   D.lembretes = lembs||[];
   D.qualidade = r.qualid===undefined ? [] : r.qualid;   // F282 · null: rodar o schema_qualidade.sql
-  D.eventos = semEventoRepetido(eventos||[]);   // F236 · "Perícia" e "Perícia médica" do mesmo dia são uma perícia só
+  D.eventosConferir = (eventos||[]).filter(e=>e.status==="a_confirmar");   // F1621 · fora de D.eventos: nenhuma tela o trata como agendado
+  D.eventos = semEventoRepetido((eventos||[]).filter(e=>e.status!=="a_confirmar"));   // F236 · "Perícia" e "Perícia médica" do mesmo dia são uma perícia só
   completarD(r);
   D.prefPorLista = new Map((listaPref||[]).map(x=>[x.chave,x]));
   D.config = new Map((cfgs||[]).map(x=>[x.chave,x.valor]));
@@ -14592,7 +14593,7 @@ async function aplicarPatDeVerdade(){
       // a outra entrega da mesma rodada (detalhes e anexos) pode já ter gravado este evento: não é falha
       await api(`/rest/v1/eventos`,{method:"POST",headers:{Prefer:"return=minimal"},
         body:JSON.stringify({caso_id:bloco.caso_id, tipo:ev.tipo, status:"agendada",
-          data_hora:`${ev.data}T${ev.hora||"09:00"}:00-03:00`, local:ev.local})}).catch(e=>{ if(!ehRepetido(e)) throw e; });
+          data_hora:`${ev.data}T${ev.hora||"00:00"}:00-03:00`, local:ev.local})}).catch(e=>{ if(!ehRepetido(e)) throw e; });
       // F40: agendamento também É novidade — sem esta linha, o evento entrava
       // na aba 🩺 e a caixa 📣 ficava calada sobre ele
       await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
@@ -14736,7 +14737,7 @@ async function ingerirDetalheNoCaso(casoId, proto){
   if(!det) return {coms:0, evs:0};
   const [jaAnds, jaEvs] = await Promise.all([
     api(`/rest/v1/andamentos?caso_id=eq.${casoId}&origem_id=not.is.null&select=origem_id`).catch(()=>[]),
-    api(`/rest/v1/eventos?caso_id=eq.${casoId}&select=tipo,data_hora`).catch(()=>[])]);
+    api(`/rest/v1/eventos?caso_id=eq.${casoId}&status=neq.a_confirmar&select=tipo,data_hora`).catch(()=>[])]);
   const coms = comentariosNovos(det, jaAnds||[]);
   const evs  = eventosNovos(det, evsComSinonimo(jaEvs), hoje());   // F236 · "Perícia" = "Perícia médica"
   const novas=[];
@@ -14750,7 +14751,7 @@ async function ingerirDetalheNoCaso(casoId, proto){
   for(const ev of evs){
     await api(`/rest/v1/eventos`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({caso_id:casoId, tipo:ev.tipo, status:"agendada",
-        data_hora:`${ev.data}T${ev.hora||"09:00"}:00-03:00`, local:ev.local})}).catch(()=>{});
+        data_hora:`${ev.data}T${ev.hora||"00:00"}:00-03:00`, local:ev.local})}).catch(()=>{});
     const [a]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"pat",
         origem_id:`evento:${p}:${dsa(ev.tipo)}:${ev.data}`, publico:false,
@@ -18399,6 +18400,8 @@ async function abrirTodasNovidades(){
 // 3 dias ÚTEIS antes para mandar mensagem ao cliente); ou virar tarefa de
 // alguém (anotação + quem + quando). Um modal só resolve os três — e quando
 // o texto traz perícia com data, ele abre já armado, pronto para confirmar.
+// F1621 · o horário só se escreve quando o portal o informou; antes, a falta dele virava "às 09:00"
+const asHora = h => h && h!=="00:00" ? ` às ${h}` : " (horário não informado)";
 function eventoNoTexto(texto){
   const t = dsa(texto||"");
   if(!/pericia|audienc|avaliacao social|comparecer|julgament/.test(t)) return null;
@@ -18418,7 +18421,7 @@ function eventoNoTexto(texto){
     const antes = dsa(tx.slice(Math.max(0, m.index-80), m.index));
     // F236 · "Pautado para julgamento em…", o rótulo do tradutor do e-Recursos, também marca a data
     const marcada = /agendad|comparec|marcad|designad|remarcad|pautad/.test(antes);
-    const cand = { data, hora: m[4] ? `${m[4].padStart(2,"0")}:${m[5]}` : "09:00", marcada };
+    const cand = { data, hora: m[4] ? `${m[4].padStart(2,"0")}:${m[5]}` : "00:00", marcada };
     if(!melhor || (cand.marcada && !melhor.marcada)) melhor = cand;
   }
   if(!melhor || !melhor.marcada) return null;
@@ -18689,12 +18692,12 @@ function abrirSeguimento(i){
     <p class="meio-sub" style="margin:0 0 8px;max-height:64px;overflow:hidden">“${esc(s.texto.slice(0,180))}${s.texto.length>180?"…":""}”</p>
     ${ev?`<label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-bottom:8px;${jaAg?"color:var(--cinza)":""}">
       <input type="checkbox" id="seg-evt" ${jaAg?"disabled":"checked"}>
-      🩺 agendar ${esc(ev.tipo)} de ${fmt(ev.data)} às ${ev.hora} na aba Perícias${jaAg?` — <b>já está agendad${evFem(ev.tipo)?"a":"o"}</b>`:""}
+      🩺 agendar ${esc(ev.tipo)} de ${fmt(ev.data)}${asHora(ev.hora)} na aba Perícias${jaAg?` — <b>já está agendad${evFem(ev.tipo)?"a":"o"}</b>`:""}
     </label>`:""}
     <textarea id="seg-txt" rows="2" style="width:100%;font:inherit;padding:8px;border:1px solid var(--borda);border-radius:8px"
       placeholder="anotação / o que precisa ser feito">${ev&&!jaAg?(ehJulg
-        ?`⚖️ Julgamento agendado para ${fmt(ev.data)} às ${ev.hora}. Verificar o resultado no dia seguinte.`
-        :`📞 Avisar ${esc(nome1)} que ${evFem(ev.tipo)?"a":"o"} ${esc(ev.tipo.toLowerCase())} foi agendad${evFem(ev.tipo)?"a":"o"} para ${fmt(ev.data)} às ${ev.hora} — oferecer atendimento de preparação antes.`):""}</textarea>
+        ?`⚖️ Julgamento agendado para ${fmt(ev.data)}${asHora(ev.hora)}. Verificar o resultado no dia seguinte.`
+        :`📞 Avisar ${esc(nome1)} que ${evFem(ev.tipo)?"a":"o"} ${esc(ev.tipo.toLowerCase())} foi agendad${evFem(ev.tipo)?"a":"o"} para ${fmt(ev.data)}${asHora(ev.hora)} — oferecer atendimento de preparação antes.`):""}</textarea>
     ${/* F1494 · a lista do caso à vista, com a atual marcada: escolher outra move o caso ao Registrar (a ponte leva ao To Do) */""}
     <div class="seg-lin" role="group" aria-label="Lista"><span class="cap-perg">Lista:</span><span class="pcl-dias">${LISTAS_SELETOR.map(l=>
       `<button type="button" class="esp-it seg-lista${l===segAberto.lista?" on":""}" data-l="${esc(l)}" aria-pressed="${l===segAberto.lista}"${l===segAberto.listaAtual?` title="lista atual"`:""}>${esc(l)}${l===segAberto.listaAtual?' <span class="seg-atual">atual</span>':""}</button>`).join("")}</span></div>
@@ -18786,7 +18789,7 @@ async function gravarRoteiroPericia(s){
   const nome1 = (c.nome||"o cliente").split(" ")[0];
   const a = evFem(s.ev.tipo)?"a":"o";
   const tipo = String(s.ev.tipo||"Perícia").toLowerCase();
-  const quandoEv = `${fmt(s.ev.data)} às ${s.ev.hora}`;
+  const quandoEv = `${fmt(s.ev.data)}${asHora(s.ev.hora)}`;
   const passo = async (texto, dia, quem) => {
     const [novo]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({caso_id:s.casoId, autor_id:eu.id, origem:"app", publico:false,
@@ -18947,7 +18950,7 @@ async function aplicarPericia(s){
     const conferir = proxDiaUtil(somaDias(ev.data, 1));
     const [novo]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({caso_id:s.casoId, autor_id:eu.id, origem:"app", publico:false,
-        texto:`⚖️ Julgamento agendado para ${fmt(ev.data)} às ${ev.hora}. Verificar o resultado no dia seguinte.`,
+        texto:`⚖️ Julgamento agendado para ${fmt(ev.data)}${asHora(ev.hora)}. Verificar o resultado no dia seguinte.`,
         ...(s.andId?{responde_a:s.andId}:{})})})||[];
     if(novo){
       const [tf]=await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
@@ -18958,7 +18961,7 @@ async function aplicarPericia(s){
     return `agendado + resultado ${fmt(conferir)} (${colAdmin().inicial})`;
   }
   const fEv = evFem(ev.tipo);
-  await criar(`📞 Avisar ${nome1} que ${fEv?"a":"o"} ${ev.tipo.toLowerCase()} foi agendad${fEv?"a":"o"} para ${fmt(ev.data)} às ${ev.hora} — oferecer atendimento de preparação antes. (Registre pelo 📞 na aba 🩺.)`, hoje());
+  await criar(`📞 Avisar ${nome1} que ${fEv?"a":"o"} ${ev.tipo.toLowerCase()} foi agendad${fEv?"a":"o"} para ${fmt(ev.data)}${asHora(ev.hora)} — oferecer atendimento de preparação antes. (Registre pelo 📞 na aba 🩺.)`, hoje());
   const vesp = diasUteisAntes(ev.data, 3);
   await criar(`🗓 Véspera d${fEv?"a":"o"} ${ev.tipo.toLowerCase()} de ${fmt(ev.data)}: mandar a mensagem de lembrete ao cliente (aba 🩺).`, vesp);
   return `agendada + avisar hoje + véspera ${fmt(vesp)}`;
@@ -19587,7 +19590,7 @@ function itensAgendaTodos(){
     const ev = eventoDaNovidade(a);
     if(ev){
       if(ev.data>=hj && !evJaAgendado(a.caso_id, ev.data)) por({data:chegou(), k, cli, novEv:a, prazo:true, selo:"Agendar",
-        resumo:`${String(ev.tipo||"perícia").toLowerCase()} em ${fmt(ev.data).slice(0,5)} às ${ev.hora}: agendar e avisar o cliente`}, donos);
+        resumo:`${String(ev.tipo||"perícia").toLowerCase()} em ${fmt(ev.data).slice(0,5)}${asHora(ev.hora)}: agendar e avisar o cliente`}, donos);
       continue;
     }
     if(RX_NOV_DECISAO.test(txt) && !/conclus[oa]s? para/i.test(txt) && naoLeram.length && !(ultHumano.get(k.id) > String(a.criado_em||"")))
@@ -22288,7 +22291,7 @@ async function renderPericiasAviso(){
   document.getElementById("sub-lista").innerHTML = `<span class="meio-sub">${vs.length===todas.length ? todas.length+" marcada"+(todas.length===1?"":"s") : vs.length+" de "+todas.length}</span>`;
   const chip = (attr, v, rot, on) => `<button type="button" class="chip-f" ${attr}="${v}" aria-pressed="${on}">${rot} <span class="num">${c[v==="todas"?"todas":v]}</span></button>`;
   const notifAberta = meio.querySelector("#notif") ? meio.querySelector("#notif").open : null;
-  meio.innerHTML = `<div class="per5">
+  meio.innerHTML = `<div class="per5">${quadroConferir()}
     <div class="agora">Avisos saem às <b>08:30</b> e às <b>16:00</b>. Próximo envio: <b class="num">${perEnvioTxt(perProximoEnvio())}</b></div>
     <div class="filtros">
       <div class="chips" role="group" aria-label="Filtrar por situação">${chip("data-f","todas","Todas",_perFiltro==="todas")}${chip("data-f","aguardando","Aguardando",_perFiltro==="aguardando")}${chip("data-f","ligadas","Ligadas",_perFiltro==="ligadas")}${chip("data-f","mudou","Data mudou",_perFiltro==="mudou")}</div>
@@ -24511,7 +24514,7 @@ async function agendarSugAnot(casoId, id){
   const s = ((_sugAnot.get(casoId)||{}).itens||[]).find(x=>x.id===id); const ev = s && s.evento; if(!ev || !ev.data) return;
   try{
     const [evn] = await api(`/rest/v1/eventos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:casoId, tipo:ev.tipo||"Perícia", status:"agendada", data_hora:`${ev.data}T${ev.hora||"09:00"}:00-03:00`, local:ev.local||null, obs:String(s.texto||"").slice(0,160)})})||[];
+      body:JSON.stringify({caso_id:casoId, tipo:ev.tipo||"Perícia", status:"agendada", data_hora:`${ev.data}T${ev.hora||"00:00"}:00-03:00`, local:ev.local||null, obs:String(s.texto||"").slice(0,160)})})||[];
     if(evn) D.eventos.push(evn);
     aviso(`${ev.tipo||"Evento"} agendado em ${fmt(ev.data)}`);
     montarSidebar();
@@ -27813,24 +27816,7 @@ function renderCalendario(){
       </div>`; }).join("")}</div>`;
   }
 
-  // F67 · o banner da desconfiança: agendamentos futuros que nasceram de
-  // texto SEM palavra de agendamento — provável fantasma do leitor antigo
-  const susp=evSuspeitos();
-  const banner=!susp.length?"":`<div class="cal-susp">
-    <strong>${susp.length} agendamento(s) para conferir</strong> — nasceram
-    de um comentário que não fala em "agendada/marcada"; podem ser fantasmas
-    do leitor antigo (ex.: data passada empurrada para o ano seguinte).
-    ${susp.sort((a,b)=>a.data_hora<b.data_hora?-1:1).map(e=>{
-      const k=D.casoPorId.get(e.caso_id), c=k&&D.cliPorId.get(k.cliente_id);
-      return `<div class="cal-susp-linha">
-        <b>${fmt(dataSP(e.data_hora))}</b> · ${esc(e.tipo||"Perícia")} ·
-        <a onclick="abrirFicha('${c?c.id:""}')">${c?esc(c.nome):"?"}</a>
-        <span class="meio-sub">“${esc((e.obs||"").slice(0,90))}”</span>
-        <button class="btn-mini" onclick="cancelarEvento('${e.id}')"
-          title="nunca existiu — cancela e some das listas">✕ fantasma</button>
-        <button class="btn-mini" onclick="manterEvento('${e.id}')"
-          title="existe mesmo — confirma e para de desconfiar"><span aria-hidden="true">✔ Real</span><span class="sr-only">✔ é real</span></button>
-      </div>`; }).join("")}</div>`;
+  const banner=quadroConferir();
   document.getElementById("conteudo-meio").innerHTML=`
     <div class="plan-abas" role="tablist" aria-label="Período da agenda">${abas}</div>
     <div class="cal-topo">${barra}
@@ -55982,7 +55968,7 @@ function sessaoVigente(ev, casoId){
   const doCrps = crpsBlocos(k).some(b=>(b.eventos||[]).some(e=>{ const ss = CRPS.sessaoDoStatus(e.bruto); return ss && (ss.data===ev.data || ss.de===ev.data); }));
   return sv && doCrps && sv.data>=hoje() ? {...ev, data:sv.data, hora:sv.hora||ev.hora} : ev;
 }
-const textoConferirJulgamento = (data, hora) => `⚖️ Julgamento agendado para ${fmt(data)} às ${hora}. Verificar o resultado no dia seguinte.`;
+const textoConferirJulgamento = (data, hora) => `⚖️ Julgamento agendado para ${fmt(data)}${asHora(hora)}. Verificar o resultado no dia seguinte.`;
 const textoSustentacao = data => `🎙 Sustentação oral no julgamento de ${fmt(data)}: se as razões do recurso não a pediram, pedir pela Fala.BR até ${fmt(uteisAntes(data, 3))} (3 dias úteis antes da sessão, Regimento do CRPS, art. 81, III), com a procuração no recurso até a mesma data (§ 3º); oral, memoriais ou vídeo de até 8 minutos (§ 1º).`;
 const sustentacaoCriada = (casoId, data) => (D._andsFicha||[]).some(a=>a.caso_id===casoId && !a.excluir
   && String(a.texto||"").startsWith(`🎙 Sustentação oral no julgamento de ${fmt(data)}`));
@@ -56008,7 +55994,7 @@ async function propostaSustentacao(casoId){
 async function agendarSessaoCrps(casoId){
   const k = D.casoPorId.get(casoId), s = k && sessaoCrps(k);
   if(!s || s.data < hoje()) return aviso("Não há sessão futura no e-Recursos para agendar");
-  const r = await aplicarPericia({casoId, texto:`Sessão de julgamento marcada para ${fmtBarra(s.data)} ${s.hora||"09:00"}`, andId:null,
+  const r = await aplicarPericia({casoId, texto:`Sessão de julgamento marcada para ${fmtBarra(s.data)} ${s.hora||""}`, andId:null,
       local: s.orgao ? `${s.orgao} — sessão de julgamento` : null})
     .catch(e=>{ aviso("Não foi possível agendar: "+String(e.message||e).slice(0,90)); return null; });
   if(r==="já agendada") aviso("⚖️ O julgamento já está na agenda", false);
@@ -59022,6 +59008,12 @@ function marcarBarraCel(){
 // sem ano já passada era empurrada para o ANO SEGUINTE (o 24/07/2027 do
 // caso real que nunca teve perícia; a "20.04.2027" antiga era o mesmo furo)
 const RE_EVENTO_JS=/(per[íi]cia|audi[êe]ncia|avalia[çc][ãa]o social)[^\n]{0,80}?(?:agendad|marcad|remarcad|reagendad|designad)[^\n]{0,60}?\b(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{4}))?(?:[^\n]{0,20}?\b(\d{1,2})[:hH](\d{2})?)?/gi;
+// F1621 · o mesmo critério do leitor do To Do (crm/sync_todo.py): o que falta agendar, a vaga e a negação não são evento agendado
+const RE_A_AGENDAR=/(?:^|[^\p{L}])(?:(?:(?:re)?agendar|(?:re)?marcar|designar)(?:-?l[ao])?|vagas?|n[ãa]o|(?:precisa ser|seja|for|ser[áa]) (?:re)?(?:agendad|marcad)\p{L}*)(?![\p{L}])/iu;
+function ehAAgendar(texto, m){
+  const meio=m[0].slice(m[1].length).split(new RegExp(`\\b${m[2]}[/.]${m[3]}`))[0].replace(/consegu\p{L}+ (?:re)?(?:agendar|marcar)/giu,"agendada");
+  return RE_A_AGENDAR.test(meio);
+}
 async function extrairEvento(texto, casoId){
   const criados=[];
   for(const m of texto.matchAll(RE_EVENTO_JS)){
@@ -59033,15 +59025,17 @@ async function extrairEvento(texto, casoId){
       data=`${hoje().slice(0,4)}-${mes}-${dia}`;             // sem ano = o próximo
       if(data<hoje()) data=`${+hoje().slice(0,4)+1}-${mes}-${dia}`;
     }
-    const hora=m[5]?`${m[5].padStart(2,"0")}:${m[6]||"00"}`:"09:00";
+    const hora=m[5]?`${m[5].padStart(2,"0")}:${m[6]||"00"}`:"00:00";   // F1621 · hora não escrita fica "não informada"
+    if(ehAAgendar(texto, m)) continue;
     if(isNaN(new Date(data+"T00:00:00").getTime())) continue;
-    if(D.eventos.some(e=>e.caso_id===casoId && tipoEv(e.tipo)===tipo && dataSP(e.data_hora)===data)) continue;   // F236 · "Perícia" = "Perícia médica"
+    if([...D.eventos, ...(D.eventosConferir||[])].some(e=>e.caso_id===casoId && tipoEv(e.tipo)===tipo && dataSP(e.data_hora)===data)) continue;   // F236 · "Perícia" = "Perícia médica"
     try{
       const [ev]=await api(`/rest/v1/eventos`,{method:"POST",headers:{Prefer:"return=representation"},
         body:JSON.stringify({caso_id:casoId, tipo, data_hora:`${data}T${hora}:00-03:00`,
-          obs:texto.slice(0,160), status:data>=hoje()?"agendada":"realizada"})});
-      D.eventos.push(ev);
-      criados.push({tipo, data});
+          obs:texto.slice(0,160), status:data>=hoje()?"a_confirmar":"realizada"})});
+      if(ev.status!=="a_confirmar"){ D.eventos.push(ev); continue; }
+      (D.eventosConferir = D.eventosConferir||[]).push(ev);
+      criados.push(ev);
     }catch(e){}   // já existia (dedupe do banco) — segue o jogo
   }
   return criados.length?criados:null;
@@ -59924,20 +59918,8 @@ async function novoAndamento(casoUnico){
     }
   }
   const sufixoDocs = docsNovos?` · 📄 ${docsNovos} doc(s) no checklist`:"";
-  const evs=await extrairEvento(texto, casoId);         // perícias citadas viram agendamentos
-  if(evs){
-    montarSidebar();
-    const nomes=evs.map(e=>`${e.tipo} ${fmt(e.data)}`).join(" e ");
-    // próximo passo: perícia em caso judicial pede atendimento presencial antes
-    const tituloProx="Agendar atendimento presencial antes da perícia (orientar o cliente)";
-    if(k && k.fase==="judicial" && evs.some(e=>/per[íi]cia/i.test(e.tipo)) &&
-       !D.tarefas.some(t=>t.caso_id===casoId && !t.concluida && t.titulo===tituloProx)){
-      const [tf]=await api(`/rest/v1/tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
-        body:JSON.stringify({caso_id:casoId, titulo:tituloProx})});
-      if(tf) D.tarefas.push(tf);
-      aviso(`🩺 Agendado: ${nomes} — 💡 criei no checklist: agendar atendimento presencial antes${sufixoDocs}`);
-    } else aviso(`🩺 Agendado automaticamente: ${nomes}!${sufixoDocs}`);
-  }
+  const evs=await extrairEvento(texto, casoId);         // F1621 · perícia citada aguarda a verificação do Claude
+  if(evs) aviso(`Anotado no caso · o Claude verifica ${evs.map(e=>`${e.tipo} de ${fmt(dataSP(e.data_hora))}`).join(" e ")} em até 5 minutos${sufixoDocs}`);
   else aviso((prot?"Anotado no caso · protocolo guardado na ficha":"Anotado no caso")+sufixoDocs+lembrou
     +(passoFeito?` · retorno anterior concluído (Desfazer em Prazos e tarefas, ver concluídas)`:""));
   abrirFicha(clienteAberto);
@@ -60320,24 +60302,30 @@ async function novoEvento(){
     body:JSON.stringify(linha)});
   D.eventos.push(nova); aviso("Agendado 🩺"); montarSidebar(); abrirFicha(clienteAberto);
 }
-// F67 · a caça às fantasmas JÁ gravadas: evento futuro criado pelo leitor de
-// texto (só ele grava obs) cuja frase de origem NÃO tem palavra de
-// agendamento é suspeito — o leitor antigo aceitava "perícia ... 24/07" de
-// qualquer contexto e empurrava data passada para o ano seguinte. O banner
-// do Calendário lista, e cada linha se resolve em um clique: ✕ cancelar
-// (fantasma) ou ✔ é real (a obs some e a desconfiança acaba).
-const RE_AGENDAR=/agendad|marcad|remarcad|reagendad|designad/i;
+// F1621 · dupla checagem: o evento lido de anotação nasce "a_confirmar" e só entra na agenda, nas tarefas e na IA depois
+// da verificação do Claude (evento_conferir, em até 5 minutos) ou do portal. O quadro mostra o que aguarda e a dúvida dele;
+// decidir ali é opcional. O que ele apurou que não está agendado não aparece, e volta à conferência com anotação nova
 function evSuspeitos(){
-  return (D.eventos||[]).filter(e=>e.status!=="cancelada" && e.obs &&
-    dataSP(e.data_hora)>=hoje() && !RE_AGENDAR.test(e.obs));
+  return (D.eventosConferir||[]).filter(e=>e.status==="a_confirmar" && (e.conferencia||{}).veredito!=="nao_agendada" && dataSP(e.data_hora)>=hoje() && !(D.eventos||[]).some(x=>x.caso_id===e.caso_id && tipoEv(x.tipo)===tipoEv(e.tipo) && x.status==="agendada" && dataSP(x.data_hora)===dataSP(e.data_hora)))
+    .sort((a,b)=>a.data_hora<b.data_hora?-1:1);
 }
-async function manterEvento(id){
-  const e=D.eventos.find(x=>x.id===id); if(!e) return;
-  await api(`/rest/v1/eventos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({obs:null})});
-  e.obs=null;
-  aviso(`✔ ${e.tipo} de ${fmt(dataSP(e.data_hora))} confirmada como real`, false);
-  render();
+function quadroConferir(susp = evSuspeitos()){
+  return !susp.length ? "" : `<div class="cal-susp"><strong>${susp.length} ${susp.length===1?"data lida":"datas lidas"} de anotação em verificação pelo Claude</strong>.
+    Antes disso, nada entra na agenda, nenhuma tarefa nasce e a IA do WhatsApp não informa a data.
+    ${susp.map(e=>{ const k=D.casoPorId.get(e.caso_id), c=k&&D.cliPorId.get(k.cliente_id);
+      return `<div class="cal-susp-linha"><b>${fmt(dataSP(e.data_hora))}${asHora(horaSP(e.data_hora))}</b> · ${esc(e.tipo||"Perícia")} ·
+        <a onclick="abrirFicha('${c?c.id:""}')">${c?esc(c.nome):"?"}</a>
+        <span class="meio-sub">“${esc((e.obs||"").slice(0,160))}”${(e.conferencia||{}).veredito?` · Claude: ${esc(e.conferencia.motivo||"dúvida")}`:""}</span>
+        <button type="button" class="btn-mini" onclick="conferirEvento('${e.id}',false)" title="não está agendada: sai da lista">Não existe</button>
+        <button type="button" class="btn-mini" onclick="conferirEvento('${e.id}',true)" title="está agendada: entra na agenda e gera as tarefas">É real</button></div>`; }).join("")}</div>`;
+}
+async function conferirEvento(id, real){
+  const e=D.eventosConferir.find(x=>x.id===id); if(!e) return;
+  const t=e.tipo||"Perícia", a=evFem(t)?"a":"o";
+  await edGravar("eventos", e, real ? {status:"agendada"} : {status:"cancelada", obs:(e.obs?e.obs+" · ":"")+`✕ não é ${t.toLowerCase()}`},
+    `${t} de ${fmt(dataSP(e.data_hora))} ${real?`confirmad${a}: está na agenda`:"não existe: saiu da lista"}`, ()=>{
+      D.eventos = D.eventos.filter(x=>x.id!==id); if(e.status!=="a_confirmar") D.eventos.push(e);
+      if(visao==="calendario" && !clienteAberto) render(); repintarEventos(); });
 }
 // cancelar não apaga: a linha fica na ficha como "cancelada" (histórico),
 // mas sai das listas, dos contadores e do cartão do Meu Dia. É a saída para

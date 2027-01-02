@@ -98,19 +98,33 @@ RE_EVENTO_NAO = re.compile(
     re.I)
 # [24.12.2026] "estudo pré-perícia" é a tarefa de estudar, não a perícia
 RE_PRE_EVENTO = re.compile(r"pr[ée]-\s*$", re.I)
+# F1621 · [02.01.2027] "ainda falta agendar a perícia. Consta vaga no dia 21 e preciso agendar para o dia 22/01" é o que
+# falta fazer, não perícia agendada: o infinitivo, a vaga e a negação afastam o evento; "consegui agendar" o confirma
+_AGENDAR = r"(?:(?:re)?agendar|(?:re)?marcar|designar)"
+RE_CONSEGUI = re.compile(r"\bconsegu\w+\s+" + _AGENDAR + r"\b", re.I)
+RE_A_AGENDAR = re.compile(r"\b" + _AGENDAR + r"(?:-?l[ao])?\b|\bvagas?\b|\bn[ãa]o\b|\b(?:ser[áa]|precisa\s+ser|seja)\s+(?:re)?(?:agendad|marcad)", re.I)
+# "falta agendar a [perícia] para 22/01 às 10h": o infinitivo rege a própria perícia
+RE_A_AGENDAR_ANTES = re.compile(
+    r"\b" + _AGENDAR + r"\s+(?:(?:a|as|o|uma?|nova|outra|segunda|data|dia|da|de|do|para|sua|essa|esta)\s+)*$", re.I)
 
 
 RE_MARCA_TAREFA = re.compile(r"CRM · caso [0-9a-f]{8} · tarefa [0-9a-f]{8}")
 RE_MARCA_CASO = re.compile(r"CRM · caso ([0-9a-f]{8})(?! · tarefa)")
 
 
-def _data_e_do_evento(meio):
-    """O trecho entre 'perícia' e a data aponta para o próprio evento?"""
-    if RE_EVENTO_NAO.search(meio):
+def _data_e_do_evento(meio, antes=""):
+    """O trecho entre 'perícia' e a data (e o que vem logo antes) aponta para o próprio evento?"""
+    meio, antes = RE_CONSEGUI.sub("agendada", meio), RE_CONSEGUI.sub("agendada", antes)
+    if RE_EVENTO_NAO.search(meio) or RE_A_AGENDAR.search(meio):
+        return False
+    rege = RE_A_AGENDAR_ANTES.search(antes)
+    # "remarcar a perícia de 03/02": a data é a da perícia que já existe
+    atual = rege and rege.group(0).lower().startswith("re") and re.match(r"\s*d[eo]\b", meio, re.I)
+    if rege and not atual and not re.search(r"\bficou\b|agendad|marcad|designad", meio, re.I):
         return False
     # frase nova no meio ("perícia. Em 12/10") só vale se ela própria agenda
     partes = re.split(r"[.;!?]\s", meio)
-    return len(partes) == 1 or bool(re.search(r"agend|marcad|design|remarc", partes[-1], re.I))
+    return len(partes) == 1 or bool(re.search(r"agendad|marcad|designad|remarc", partes[-1], re.I))
 RE_TELEFONE = re.compile(r"\(?\b\d{2}\)?\s?9?\d{4}[- ]?\d{4}\b")
 RE_PROCESSO = re.compile(r"\b\d{7}-?\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}\b")
 RE_NB = re.compile(r"\bNB[:\s]*(\d[\d.\-/ ]{7,})", re.I)
@@ -214,7 +228,7 @@ def eventos_de(texto, data_ref):
         # "2.1" com ponto e sem ano é numeração (item, seção), não data: o ponto exige o mês com dois dígitos
         if not m.group(4) and texto[m.end(2)] == "." and len(m.group(3)) < 2:
             continue
-        if not _data_e_do_evento(texto[m.end(1):m.start(2)]) or RE_PRE_EVENTO.search(texto[max(0, m.start(1) - 5):m.start(1)]):
+        if not _data_e_do_evento(texto[m.end(1):m.start(2)], texto[max(0, m.start(1) - 80):m.start(1)]) or RE_PRE_EVENTO.search(texto[max(0, m.start(1) - 5):m.start(1)]):
             continue
         try:
             if m.group(4):

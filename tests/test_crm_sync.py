@@ -214,7 +214,16 @@ def test_data_de_lembrete_manifestacao_ou_atendimento_nao_vira_pericia():
     "Pode marcar a perícia ou se preferir deixa agendado para eu ligar pra ela no dia 14/01",
     "Sem a perícia, o benefício encerra e o novo pedido só poderá ser feito em 17/01/2027",
     "Conforme a perícia do INSS de 2016 (seção 2.1 do laudo)",
-    "Preparar a avaliação social e enviar para o cliente até 07/12"]:
+    "Preparar a avaliação social e enviar para o cliente até 07/12",
+    # F1621 · o que falta agendar não está agendado
+    "Fiz o pedido de prorrogação, mas ainda falta agendar a perícia. Consta vaga no dia 21 e preciso agendar para o dia 22/10.",
+    "Falta agendar a perícia para 22/10 às 10h",
+    "Preciso marcar uma nova perícia para o dia 22/10/2026 às 10:00",
+    "Remarcar a avaliação social para 22/10 às 10h",
+    "Perícia: há vaga em 22/10 às 10h",
+    "A perícia ainda não foi agendada, tentar 22/10 às 10h",
+    "A perícia será agendada para 22/10",
+    "Perícia. Consultar a agenda de 22/10"]:
         assert sync_todo.eventos_de(txt, d) == [], txt
 
 
@@ -227,6 +236,11 @@ def test_pericia_agendada_de_verdade_continua_virando_evento():
                       ("Perícia em Matão agendada para o dia 22/10 às 07h40", "2026-10-22"),
                       ("perícia de prorrogação foi agendada para o dia 27/10 às 10:00", "2026-10-27"),
                       ("avaliação social para o dia 29/10/2026 às 13:00", "2026-10-29"),
+                      ("Remarcar a avaliação social de 22/10 às 10h para Jaboticabal", "2026-10-22"),
+                      ("Consegui agendar a perícia para 22/10 às 10h", "2026-10-22"),
+                      ("Perícia: consegui marcar para o dia 22/10 às 10h", "2026-10-22"),
+                      ("Liguei para marcar a perícia, que ficou agendada para 22/10 às 10h", "2026-10-22"),
+                      ("Agendar atendimento antes da perícia de 22/10 às 10h", "2026-10-22"),
                       ("AVALIAÇÃO SOCIAL DA APOSENTADORIA DA PESSOA COM DEFICIÊNCIA DIA 30/10/2026 às 07:00", "2026-10-30")]:
         evs = sync_todo.eventos_de(txt, d)
         assert evs and evs[0]["data"] == data, txt

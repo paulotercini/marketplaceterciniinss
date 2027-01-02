@@ -715,7 +715,7 @@ if (typeof Deno !== "undefined") {
           ler(`andamentos?select=caso_id,origem,criado_em,texto&caso_id=in.(${ids})&origem=in.(app,todo,whatsapp)&order=criado_em.desc&limit=12`),
           // F1116 · por caso: um caso de muita movimentação não tira do dossiê o último andamento do outro
           Promise.all(casos.map((k) => ler(`andamentos?select=caso_id,origem,criado_em,texto&caso_id=eq.${k.id}&excluir=is.false&origem=in.(pat,crps,pje)&order=criado_em.desc&limit=6`))).then((r) => r.flat()),
-          ler(`eventos?select=tipo,data_hora,local,status&caso_id=in.(${ids})&data_hora=gte.${new Date(Date.now() - 30 * 864e5).toISOString()}&order=data_hora.asc&limit=10`),
+          ler(`eventos?select=tipo,data_hora,local,status&status=neq.a_confirmar&caso_id=in.(${ids})&data_hora=gte.${new Date(Date.now() - 30 * 864e5).toISOString()}&order=data_hora.asc&limit=10`),
           ler(`anexos?select=nome,criado_em,texto&caso_id=in.(${ids})&texto=not.is.null&or=(nome.ilike.*laudo*,nome.ilike.*decis*,nome.ilike.*senten*,nome.ilike.*acord*,nome.ilike.*acórd*,nome.ilike.*concess*)&order=criado_em.desc&limit=3`).catch(() => []),
         ]) : [[], [], [], [], []];
         // F1356 · ZAP-03: o Drive só entra quando o colaborador marca a opção no Aprofundar (a automática e a rotina das 5h não leem)

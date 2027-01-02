@@ -905,6 +905,8 @@ async function abrirTodasNovidades(){
 // 3 dias ÚTEIS antes para mandar mensagem ao cliente); ou virar tarefa de
 // alguém (anotação + quem + quando). Um modal só resolve os três — e quando
 // o texto traz perícia com data, ele abre já armado, pronto para confirmar.
+// F1621 · o horário só se escreve quando o portal o informou; antes, a falta dele virava "às 09:00"
+const asHora = h => h && h!=="00:00" ? ` às ${h}` : " (horário não informado)";
 function eventoNoTexto(texto){
   const t = dsa(texto||"");
   if(!/pericia|audienc|avaliacao social|comparecer|julgament/.test(t)) return null;
@@ -924,7 +926,7 @@ function eventoNoTexto(texto){
     const antes = dsa(tx.slice(Math.max(0, m.index-80), m.index));
     // F236 · "Pautado para julgamento em…", o rótulo do tradutor do e-Recursos, também marca a data
     const marcada = /agendad|comparec|marcad|designad|remarcad|pautad/.test(antes);
-    const cand = { data, hora: m[4] ? `${m[4].padStart(2,"0")}:${m[5]}` : "09:00", marcada };
+    const cand = { data, hora: m[4] ? `${m[4].padStart(2,"0")}:${m[5]}` : "00:00", marcada };
     if(!melhor || (cand.marcada && !melhor.marcada)) melhor = cand;
   }
   if(!melhor || !melhor.marcada) return null;
@@ -1195,12 +1197,12 @@ function abrirSeguimento(i){
     <p class="meio-sub" style="margin:0 0 8px;max-height:64px;overflow:hidden">“${esc(s.texto.slice(0,180))}${s.texto.length>180?"…":""}”</p>
     ${ev?`<label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-bottom:8px;${jaAg?"color:var(--cinza)":""}">
       <input type="checkbox" id="seg-evt" ${jaAg?"disabled":"checked"}>
-      🩺 agendar ${esc(ev.tipo)} de ${fmt(ev.data)} às ${ev.hora} na aba Perícias${jaAg?` — <b>já está agendad${evFem(ev.tipo)?"a":"o"}</b>`:""}
+      🩺 agendar ${esc(ev.tipo)} de ${fmt(ev.data)}${asHora(ev.hora)} na aba Perícias${jaAg?` — <b>já está agendad${evFem(ev.tipo)?"a":"o"}</b>`:""}
     </label>`:""}
     <textarea id="seg-txt" rows="2" style="width:100%;font:inherit;padding:8px;border:1px solid var(--borda);border-radius:8px"
       placeholder="anotação / o que precisa ser feito">${ev&&!jaAg?(ehJulg
-        ?`⚖️ Julgamento agendado para ${fmt(ev.data)} às ${ev.hora}. Verificar o resultado no dia seguinte.`
-        :`📞 Avisar ${esc(nome1)} que ${evFem(ev.tipo)?"a":"o"} ${esc(ev.tipo.toLowerCase())} foi agendad${evFem(ev.tipo)?"a":"o"} para ${fmt(ev.data)} às ${ev.hora} — oferecer atendimento de preparação antes.`):""}</textarea>
+        ?`⚖️ Julgamento agendado para ${fmt(ev.data)}${asHora(ev.hora)}. Verificar o resultado no dia seguinte.`
+        :`📞 Avisar ${esc(nome1)} que ${evFem(ev.tipo)?"a":"o"} ${esc(ev.tipo.toLowerCase())} foi agendad${evFem(ev.tipo)?"a":"o"} para ${fmt(ev.data)}${asHora(ev.hora)} — oferecer atendimento de preparação antes.`):""}</textarea>
     ${/* F1494 · a lista do caso à vista, com a atual marcada: escolher outra move o caso ao Registrar (a ponte leva ao To Do) */""}
     <div class="seg-lin" role="group" aria-label="Lista"><span class="cap-perg">Lista:</span><span class="pcl-dias">${LISTAS_SELETOR.map(l=>
       `<button type="button" class="esp-it seg-lista${l===segAberto.lista?" on":""}" data-l="${esc(l)}" aria-pressed="${l===segAberto.lista}"${l===segAberto.listaAtual?` title="lista atual"`:""}>${esc(l)}${l===segAberto.listaAtual?' <span class="seg-atual">atual</span>':""}</button>`).join("")}</span></div>

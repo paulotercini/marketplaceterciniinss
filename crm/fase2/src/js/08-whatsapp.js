@@ -562,7 +562,7 @@ async function renderPericiasAviso(){
   document.getElementById("sub-lista").innerHTML = `<span class="meio-sub">${vs.length===todas.length ? todas.length+" marcada"+(todas.length===1?"":"s") : vs.length+" de "+todas.length}</span>`;
   const chip = (attr, v, rot, on) => `<button type="button" class="chip-f" ${attr}="${v}" aria-pressed="${on}">${rot} <span class="num">${c[v==="todas"?"todas":v]}</span></button>`;
   const notifAberta = meio.querySelector("#notif") ? meio.querySelector("#notif").open : null;
-  meio.innerHTML = `<div class="per5">
+  meio.innerHTML = `<div class="per5">${quadroConferir()}
     <div class="agora">Avisos saem às <b>08:30</b> e às <b>16:00</b>. Próximo envio: <b class="num">${perEnvioTxt(perProximoEnvio())}</b></div>
     <div class="filtros">
       <div class="chips" role="group" aria-label="Filtrar por situação">${chip("data-f","todas","Todas",_perFiltro==="todas")}${chip("data-f","aguardando","Aguardando",_perFiltro==="aguardando")}${chip("data-f","ligadas","Ligadas",_perFiltro==="ligadas")}${chip("data-f","mudou","Data mudou",_perFiltro==="mudou")}</div>
