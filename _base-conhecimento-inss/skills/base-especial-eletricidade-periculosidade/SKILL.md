@@ -28,6 +28,10 @@ O enquadramento por eletricidade apoia-se no código 1.1.8 do Decreto 53.831/64,
 
 O Tema 210 TNU fixou a tese: "Para aplicação do artigo 57, §3.º, da Lei n.º 8.213/91 à tensão elétrica superior a 250 V, exige-se a probabilidade da exposição ocupacional, avaliando-se, de acordo com a profissiografia, o seu caráter indissociável da produção do bem ou da prestação do serviço, independente de tempo mínimo de exposição durante a jornada." A peça deve demonstrar a tensão superior a 250 V e o vínculo da exposição com as tarefas descritas no PPP. A TNU não admite o enquadramento do eletricista por categoria profissional até 28/04/1995 e exige a prova da exposição a tensão superior a 250 V (PUIL 5000665-33.2024.4.03.6316, j. 19/05/2026). [Conferido no acervo TNU do MCP Iurisprudencia; NÃO CONFIRMADO na página oficial] (auditoria 12/12/2026). O PEDILEF 0000896-82.2018.4.01.3804/MG reforçou a premissa.
 
+## Tema 1475/STJ, suspensão nacional (auditoria 02/01/2027)
+
+O STJ reconheceu a relevância da questão federal no Tema 1475 (REsp 2.267.903, Primeira Seção, 15/10/2026). A questão é saber se a periculosidade da eletricidade, após a supressão do agente pelo Decreto 2.172/1997, fundamenta o tempo especial dos arts. 57 e 58 da Lei 8.213/91. Há suspensão nacional dos processos sobre a questão, inclusive nos Juizados Especiais Federais, com instrução regular e apreciação de tutela provisória, mas sem decisão sobre o ponto até a tese [NÃO CONFIRMADO na página oficial; lido no MCP `iurisprudencia` em 02/01/2027]. Período de eletricidade posterior a 05/03/1997 fica sobrestado. A peça separa esse período dos demais pedidos, para que o restante seja julgado, e o titular é informado do sobrestamento.
+
 ## Regras rígidas de redação
 
 Primeiro, dois-pontos só antes de citação literal ou de enumeração, nunca antes de miniconclusão (Onda 163).

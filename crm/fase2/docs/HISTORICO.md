@@ -3434,3 +3434,10 @@ Paulo, 02.01.2027: "Esse horário de receber mensagem no celular deve ficar livr
 - `equipe_no_horario(pessoa, hora)` substitui `equipe_no_expediente` em `equipe_avisos_vez`. O aviso fora do horário fica na fila e sai no início do período seguinte; prazo fatal de hoje ou de amanhã continua saindo na hora.
 - O descarte após 12 horas de WhatsApp fora do ar saiu: perderia o aviso guardado no fim de semana. A fila espera a volta.
 - Testes: `zap_f1556_aviso_equipe.sql` (k1 a ka) e `cadastro/f1556.js`.
+## F1621 · comentário do Claude com a autoria do Claude (02.01.2027) · v17.103
+
+- Solicitado pelo titular em 02.01.2027: "Essa inserção de comentário do Claude deveria ser com a atribuição do Claude e não minha. Precisamos identificar o Claude como um funcionário do escritório."
+- Causa: a rotina noturna grava pelo conector "CRM Tercini" aberto na conta do titular, e o conector punha a autoria de quem está conectado. A ponte do To Do não participou.
+- Conector (`mcp-crm` 0.15.0): o texto assinado pelo Claude ("@Fulano (Claude): ...", "Claude: ...", "Claude, 02/01/2027: ...") ou enviado com `do_claude` sai com a autoria do colaborador Claude, no caso e na ficha, e não vai ao To Do. A tarefa com texto assinado tem o Claude como quem atribuiu. O fato ditado continua de quem ditou.
+- Anotações, em todas as telas: o comentário do Claude aparece inteiro, com o avatar C, como o de qualquer colaborador. A conferência de rotina (✎, 🔎, 🧭, "Conferido ...", resumo automático) continua recolhida em linha cinza. A tarefa do To Do não se prende ao comentário dele.
+- Prova: `f1621.js` e `crm/fase2/mcp/teste.ts`.

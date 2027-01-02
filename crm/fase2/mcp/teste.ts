@@ -186,6 +186,30 @@ const nAnd = () => T.andamentos.length, nTf = () => T.andamento_tarefas.length;
 const r1 = await call("registrar_anotacao", { caso_id: CASO, texto: "Cliente trouxe as notas de produtor." });
 const nova = T.andamentos.at(-1);
 conf("registrar_anotacao grava com o autor logado e a marca mcp", r1.includes("Aurélia Ficta") && nova.autor_id === EU && nova.origem === "app" && /^mcp:/.test(nova.origem_id) && nova.texto === "Cliente trouxe as notas de produtor.");
+{ // F1621 · na conta do colaborador, o comentário do Claude é do Claude; o fato ditado é de quem ditou
+  const CL = "33333333-3333-3333-3333-333333333333", ult = () => T.andamentos.at(-1);
+  T.colaboradores.push({ id: CL, auth_id: null, nome: "Claude", inicial: "C", cargo: "assistente", ativo: true, papel: "assistente_ia" });
+  const tarefas = T.andamento_tarefas.length;
+  for (const t of ["@Paulo (Claude): requeira a prorrogação.", "Rotina matinal (Claude): perícia amanhã.", "Claude, 02/01/2027: estudo pronto.", "@Paulo Claude: embargos prontos."]) {
+    const r = await call("registrar_anotacao", { caso_id: CASO, texto: t });
+    conf(`F1621 · "${t.slice(0, 24)}" sai em nome do Claude e fora do To Do`, ult().autor_id === CL && ult().ao_todo === false && r.includes("em nome de Claude"));
+  }
+  await call("registrar_anotacao", { caso_id: CASO, texto: "O laudo omite a limitação do ombro.", do_claude: true });
+  conf("F1621 · do_claude atribui ao Claude o comentário sem assinatura", ult().autor_id === CL && ult().ao_todo === false);
+  for (const t of ["Conversei com o cliente (Claude preparou o estudo).", "Claude, esposa do cliente, telefonou."]) {
+    await call("registrar_anotacao", { caso_id: CASO, texto: t });
+    conf(`F1621 · "${t.slice(0, 24)}" continua de quem ditou`, ult().autor_id === EU && ult().ao_todo === true);
+  }
+  const d = new Date(Date.now() + 864e5).toLocaleDateString("sv", { timeZone: "America/Sao_Paulo" });
+  await call("criar_tarefa", { caso_id: CASO, o_que: "(Claude) Conferir o laudo", data: d });
+  conf("F1621 · a tarefa assinada pelo Claude é atribuída por ele", ult().autor_id === CL && T.andamento_tarefas.at(-1).atribuido_por === CL && T.andamento_tarefas.at(-1).colaborador_id === EU);
+  const camposAntes = T.clientes[1].campos;
+  await call("registrar_anotacao", { cliente_id: T.clientes[1].id, texto: "Falta o CNIS.", do_claude: true });
+  const nf = T.clientes[1].campos.atendimento.at(-1);
+  conf("F1621 · na ficha sem caso também", nf.autor_id === CL && nf.quem === "Claude");
+  T.clientes[1].campos = camposAntes; T.andamento_tarefas.length = tarefas; T.colaboradores.pop();
+  T.andamentos.splice(T.andamentos.findIndex((a: any) => a.texto.startsWith("@Paulo (Claude): requeira")));
+}
 const amanha = new Date(Date.now() + 864e5).toLocaleDateString("sv", { timeZone: "America/Sao_Paulo" });
 const a0 = nAnd(), t0 = nTf();
 const r2 = await call("criar_tarefa", { caso_id: CASO, o_que: "Protocolar o cumprimento da exigência", data: amanha.split("-").reverse().join("/"), para: ["A"], revisor: "Paulo" });
