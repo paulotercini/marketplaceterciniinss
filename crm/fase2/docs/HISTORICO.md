@@ -3400,3 +3400,7 @@ Pedido do titular (01.01.2027, "As duas"), a partir do vídeo das nove regras de
 - Em todo calendário de mês (Lembretes, painel do cliente, Calendário, escolha de data e Minha agenda): dia sem expediente riscado; nos três primeiros, prazo fatal em vermelho cheio. Na agenda de atendimento, apenas feriado e fim de semana, porque o recesso não aparece nela (ordem de 24.12.2026).
 - Correção: no celular, o painel do prazo fatal passava da largura da tela e cortava o texto do vencimento.
 - Prova: `f1615.js`.
+
+## F1618 · prazo do INSS e do CRPS em dias corridos também no que falta (02.01.2027) · v17.99
+
+Paulo: "também temos os prazos do INSS que contam corridos. É melhor ajustar?". O vencimento já saía certo (catálogo: CRPS, exigência, reanálise e mandado de segurança em dias corridos; judicial em dias úteis). O que falta é que aparecia sempre em dias úteis. `prazoCorrido(x)` (27-prazos.js) decide: a conta do carimbo; sem ela, a natureza da linha (exigência, diligência, DCB, prorrogação, reanálise, mandado de segurança, decadência); por fim, a fase do caso (INSS ou Conselho). Vale na aba Prazos, no painel, na ficha, no Escrever e no "cumprido antes do vencimento". A cor de urgência segue os dias úteis que restam. O título da contagem dia a dia informa se é em dias úteis ou corridos. Prova: `testes/cadastro/f1615.js`.

@@ -398,7 +398,7 @@ function faixaPrazoNota(a, e){
   if(_cumprindo===a.id && (e.est==="vivo" || e.est==="vencido"))
     return `<div class="tl-pz tl-pz-vivo">${pill}<div class="tl-pz-o"><b class="tl-pz-t">${tit} · vence ${esc(diaCurtoPz(e.data))}</b></div></div>${formCumprirNota(a)}`;
   if(e.est==="vivo"){
-    const f = faltaPz({data: e.data, natureza: "fatal"});
+    const f = faltaPz({data: e.data, natureza: "fatal", andId: a.id, casoId: a.caso_id});
     const meta = f.urg==="hoje" ? `hoje, ${esc(diaCurtoPz(e.data))} · <b>é o último dia</b>` : `vence ${esc(diaCurtoPz(e.data))} · <b>${esc(f.txt)}</b>`;
     // F407 · a proposta A (escolha do Paulo, 05.11.2026): a faixa no cartão com o prazo (o que é, quando vence, quanto falta e
     // a barra da intimação ao vencimento), a tarefa de quem faz e os botões Cumprido, Perdido e Abrir
@@ -420,7 +420,8 @@ function faixaPrazoNota(a, e){
       <button type="button" class="tl-pz-nao" onclick="registrarNaoCumprido('${a.caso_id}','${a.id}')" title="O prazo não foi cumprido">Perdido</button></div></div>`;
   }
   if(e.est==="cumprido"){
-    const u = e.data && e.em ? uteisEntre(e.em, e.data) : null, pl = n => `${n} ${n===1?"dia útil":"dias úteis"}`;
+    const cor = prazoCorrido({andId: a.id, casoId: a.caso_id}), u = e.data && e.em ? (cor ? diasEntreIso : uteisEntre)(e.em, e.data) : null,
+      pl = n => `${n} ${cor ? (n===1?"dia corrido":"dias corridos") : n===1?"dia útil":"dias úteis"}`;
     const rel = u===null || u<0 ? "" : u>0 ? ` · ${pl(u)} antes do vencimento, ${diaCurtoPz(e.data)}` : " · no último dia";
     // F454 · o cumprido depois do vencimento fica em vermelho, para não se ler como cumprido em dia
     const tarde = u!==null && u<0 ? ` · <b class="tl-pz-tarde">cumprido ${pl(-u)} depois do vencimento, ${esc(diaCurtoPz(e.data))}</b>` : "";

@@ -68,7 +68,7 @@ FIX.tarefas = [{ id: "t-f451", titulo: "Tarefa pessoal fictícia", concluida: fa
 
   // (a) cumprido depois do vencimento em vermelho
   const a = await p.evaluate(() => {
-    const k = D.casos.find(x => x.fase !== "encerrado");
+    const k = D.casos.find(x => x.fase === "judicial");
     const ant = { id: "pz-f451", caso_id: k.id, autor_id: eu.id, texto: "⏰ [PRAZO 03.11.2026] Réplica", criado_em: "2026-10-20T12:00:00Z" };
     const resp = id => ({ id: "r-" + id, caso_id: k.id, autor_id: eu.id, responde_a: "pz-f451", texto: `✔ [PRAZO CUMPRIDO] Réplica protocolada (cumprido em ${id})`, criado_em: "2026-11-06T12:00:00Z" });
     D._andsFicha = [ant, resp("05/11/2026")];

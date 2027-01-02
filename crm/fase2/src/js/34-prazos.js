@@ -78,7 +78,7 @@ function calendarioContagem(c){
     }
     meses.push(`<div class="pzk-m"><b>${MES_LONGO[mm-1][0].toUpperCase()+MES_LONGO[mm-1].slice(1)} de ${y}</b><div class="pzk-g" aria-hidden="true">${h}</div></div>`);
   }
-  return `<details class="pzk"${meses.length<=3?" open":""}><summary>Contagem dia a dia</summary><div class="pzk-ms">${meses.join("")}</div>
+  return `<details class="pzk"${meses.length<=3?" open":""}><summary>Contagem dia a dia, em dias ${c.uteis?"úteis":"corridos"}</summary><div class="pzk-ms">${meses.join("")}</div>
     <div class="pzk-leg">${Object.entries(CONTAGEM_ROT).filter(([t])=>usados.has(t)).map(([t, rot])=>`<span><i class="pzk-d pzk-${t}" aria-hidden="true"></i>${rot}</span>`).join("")}</div></details>`;
 }
 // o widget: catálogo + "intimado em", ao lado de um campo de data fatal.

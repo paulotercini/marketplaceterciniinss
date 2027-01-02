@@ -5945,7 +5945,7 @@ html[data-so-leitura] #pcli .pa-rod{display:none}
 /* F1612 · tema escuro: opção de cada aparelho (menu da conta); o claro é o padrão. As cores saem de tema_escuro.py */
 html[data-theme="dark"]{color-scheme:dark}
 /* F1615 · o calendário da contagem do prazo (catálogo de prazos) */
-.pzk-cx{display:block;flex-basis:100%;min-width:0}
+.pzk-cx{display:block;width:100%;min-width:0}
 .pzk-cx[hidden],.pzk-cx:empty{display:none}
 .pzk summary{width:max-content;padding:4px 0;font-size:12px;font-weight:500;color:var(--cinza);cursor:pointer}
 .pzk-ms{display:flex;flex-wrap:wrap;gap:12px 24px;padding:4px 0 8px}

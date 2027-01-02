@@ -1293,15 +1293,15 @@ function pzxQuem(bt){
   document.querySelectorAll("#esc-pnl-pz .pzx-q").forEach(b=>{ b.classList.toggle("on", on && b===bt); b.setAttribute("aria-pressed", on && b===bt); });
   pintarFrase();
 }
-// o resultado: o dia da semana, a conta do catálogo e quanto falta, em dias úteis
+// o resultado: o dia da semana, a conta do catálogo e quanto falta, na contagem do prazo (F1618)
 function pzxPintar(){
   const d = (document.getElementById("and-prazo-data")||{}).value, c = catPrazo.and, n = document.getElementById("pzx-n"), ex = document.getElementById("pzx-expl"),
         de = document.getElementById("pzx-de-txt");
   if(de) de.textContent = c ? (c.uteis ? "intimação (o dia da intimação não conta)" : "ciência da decisão") : "escolha do que é o prazo";
   if(ex) ex.textContent = !d ? "Escolha do que é o prazo, ou digite a data."
     : `${diaLongoPz(d)}. ${c && c.fatal===d ? textoContagemPz(c.n, c.uteis, c.de, d, c.dec, c.jf) + ` Base: ${c.base}.` : "Data digitada à mão."}`;
-  const f = d ? faltaPz({data: d, natureza: "fatal"}) : null;
-  if(n) n.innerHTML = f ? `<b class="pzx-u-${f.urg}">${esc(String(f.n))}</b><small>${esc(f.urg==="venc" ? "dias úteis vencido" : f.un || f.txt)}</small>` : "";
+  const f = d ? faltaPz({data: d, natureza: "fatal", casoId: (casoDaTelaPz()||{}).id, uteis: c && c.fatal===d ? c.uteis : undefined}) : null;
+  if(n) n.innerHTML = f ? `<b class="pzx-u-${f.urg}">${esc(String(f.n))}</b><small>${esc(f.urg==="venc" ? `${f.un} vencido` : f.un || f.txt)}</small>` : "";
   // F1615 · data corrigida à mão não tem contagem a mostrar
   { const cal = document.getElementById("and-cal"); if(cal) cal.hidden = !(c && c.fatal===d); }
   document.getElementById("and-pz-res")?.classList.toggle("pzx-venc", !!f && f.urg==="venc");
