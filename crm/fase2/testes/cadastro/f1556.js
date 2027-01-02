@@ -8,7 +8,7 @@ const SUPA = "https://ficticio.supabase.co", COL = "c1556000-0000-0000-0000-0000
 FIX.colaboradores.push({ ...FIX.colaboradores[0], id: COL, nome: "Colega Teste", inicial: "C", auth_id: null, papel: "colaborador", cargo: "recepcao" });
 const caso = FIX.casos.find(k => k.fase !== "encerrado"), and = (FIX.andamentos || []).find(a => a.caso_id === caso.id);
 for (const t of ["zap_avisos", "zap_bot_passos", "zap_setores", "colaborador_setores"]) FIX[t] = FIX[t] || [];
-FIX.equipe_fones = [{ colaborador_id: COL, fone: "00000000061", ativo: true }];
+FIX.equipe_fones = [{ colaborador_id: COL, fone: "00000000061", ativo: true, de: "10:00:00", ate: "16:00:00", todo_dia: true }];
 FIX.zap_conversas = [{ id: CV, telefone: "5500000000061", chave: "00000061", nome_perfil: "Colega Teste", status: "resolvida", nao_lidas: 0, automatica: true, equipe: true, sem_ia: true, ultima_em: new Date().toISOString(), ultimo_texto: "CRM: nova tarefa" }];
 FIX.zap_mensagens = [];
 FIX.tarefas = [...(FIX.tarefas || []), { id: TP, titulo: "Comprar café", prazo: null, concluida: false, particular_de: EU, anotacoes: [], anotacoes_todo: [] }];
@@ -18,7 +18,7 @@ FIX.tarefas = [...(FIX.tarefas || []), { id: TP, titulo: "Comprar café", prazo:
   await new Promise(r => s.on("listening", r));
   const nav = await chromium.launch(), ok = [], erros = [], conf = (n, v, x) => ok.push([n, !!v, x]);
   for (const cel of [false, true]) {
-    const pre = cel ? "cel · " : "pc · ", grav = [];
+    const pre = cel ? "cel · " : "pc · ", grav = []; let meuFone = [];
     const ctx = await nav.newContext({ viewport: cel ? { width: 390, height: 844 } : { width: 1440, height: 1000 }, isMobile: cel, hasTouch: cel });
     await ctx.addInitScript(([u, ss]) => { localStorage.setItem("crm_cfg", JSON.stringify({ url: u, key: "a".repeat(60) }));
       localStorage.setItem("crm_sessao", JSON.stringify(ss)); localStorage.setItem("crm_tema", "v10"); }, [SUPA, SESSAO]);
@@ -27,7 +27,7 @@ FIX.tarefas = [...(FIX.tarefas || []), { id: TP, titulo: "Comprar café", prazo:
       if (/\/auth\/v1\//.test(u)) return json(SESSAO);
       const t = (u.match(/\/rest\/v1\/(?:rpc\/)?([a-z_]+)/) || [])[1];
       if (q.method() !== "GET") { grav.push([q.method(), t, u, JSON.parse(q.postData() || "{}")]); return rota.fulfill({ status: 204, body: "" }); }
-      if (t === "equipe_fones" && u.includes("eq." + EU)) return json([]);
+      if (t === "equipe_fones" && u.includes("eq." + EU)) return json(meuFone);
       if (t === "andamento_tarefas" && u.includes("id=eq." + TC)) return json([{ caso_id: caso.id, andamento_id: and ? and.id : null }]);
       if (t === "andamento_tarefas" && /[?&]id=eq\./.test(u)) return json([]);
       return json(FIX[t] || []); });
@@ -52,6 +52,7 @@ FIX.tarefas = [...(FIX.tarefas || []), { id: TP, titulo: "Comprar café", prazo:
     await muda(`[data-efone="${EU}"]`, "+55 (00) 00000-0060"); await p.waitForTimeout(300);
     let g = grav.find(x => x[1] === "equipe_fones");
     conf(pre + "grava com DDD, ligado", g && g[0] === "POST" && g[3].colaborador_id === EU && g[3].fone === "00000000060" && g[3].ativo === true, JSON.stringify(g && g[3]));
+    conf(pre + "F1622 · trocar o número pelo administrador não altera o horário da pessoa", g && !("de" in g[3]) && !("todo_dia" in g[3]));
     grav.length = 0; await muda(`[data-eavisa="${COL}"]`, false); await p.waitForTimeout(300); g = grav.find(x => x[1] === "equipe_fones");
     conf(pre + "desliga sem perder o número", g && g[3].fone === "00000000061" && g[3].ativo === false);
     grav.length = 0; await muda(`[data-efone="${COL}"]`, ""); await p.waitForTimeout(300); g = grav.find(x => x[1] === "equipe_fones");
@@ -63,6 +64,23 @@ FIX.tarefas = [...(FIX.tarefas || []), { id: TP, titulo: "Comprar café", prazo:
     conf(pre + "o meu celular grava no Horário dos avisos", g && g[3].fone === "00000000060" && g[3].colaborador_id === EU);
     await p.evaluate(() => horarioAvisos()); await p.waitForSelector("#zh-fone"); grav.length = 0; await p.click("#zh-ok"); await p.waitForTimeout(300);
     conf(pre + "sem mudança, o celular não é gravado de novo", !grav.some(x => x[1] === "equipe_fones"));
+    // F1622 (Paulo, 02.01.2027): cada pessoa escolhe as horas e os dias do aviso de tarefa
+    const janela = async () => { await p.evaluate(() => horarioAvisos()); await p.waitForSelector("#zh-zde"); grav.length = 0; };
+    const salva = async () => { await p.click("#zh-ok"); await p.waitForTimeout(300); return grav.find(x => x[1] === "equipe_fones"); };
+    await janela();
+    conf(pre + "F1622 · sem escolha, dia útil das 8h às 19h", await p.evaluate(() => document.getElementById("zh-zde").value === "08:00" && document.getElementById("zh-zate").value === "19:00" && document.getElementById("zh-util").checked));
+    await p.fill("#zh-zde", "10:00"); g = await salva();
+    conf(pre + "F1622 · horário sem celular pede o celular", !g && await p.locator("#zh-zde").isVisible());
+    await p.fill("#zh-fone", "00 00000-0060"); await p.fill("#zh-zate", "09:00"); g = await salva();
+    conf(pre + "F1622 · fim antes do início não grava", !g && !grav.length);
+    await p.fill("#zh-zate", "16:00"); await p.uncheck("#zh-util"); g = await salva();
+    conf(pre + "F1622 · grava o horário e os dias", g && g[3].de === "10:00" && g[3].ate === "16:00" && g[3].todo_dia === true && g[3].fone === "00000000060", JSON.stringify(g && g[3]));
+    meuFone = [{ fone: "00000000060", ativo: true, de: "10:00:00", ate: "16:00:00", todo_dia: true }];
+    await janela();
+    conf(pre + "F1622 · volta com a escolha", await p.evaluate(() => document.getElementById("zh-zde").value === "10:00" && document.getElementById("zh-zate").value === "16:00" && !document.getElementById("zh-util").checked));
+    if (process.env.FOTOS) { await p.waitForTimeout(600); await p.screenshot({ path: `${process.env.FOTOS}/escolha-${cel ? "cel" : "pc"}.png` }); }
+    conf(pre + "F1622 · a janela cabe na tela", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById("zh-ok").getBoundingClientRect().right <= innerWidth));
+    g = await salva(); conf(pre + "F1622 · sem mudança, não grava de novo", !g);
     await p.evaluate(id => { irPara("whatsapp"); return abrirConversa(id); }, CV); await p.waitForTimeout(800);
     conf(pre + "a conversa da equipe se identifica, sem Humana", await p.evaluate(() => /Conversa da equipe/.test(document.body.innerText) && !/outra empresa/.test(document.body.innerText) && !document.querySelector('[onclick="naoEhAutomatica()"]')));
     await ctx.close();

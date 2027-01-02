@@ -3426,3 +3426,11 @@ Paulo: "também temos os prazos do INSS que contam corridos. É melhor ajustar?"
 - WhatsApp sem conversa aberta: o texto citava "botão verde"; agora cita o botão Assumir.
 - Manuais: `docs/crm/extensoes.json` passa a informar o dossiê 0.21.0 e as coletas 1.43.1 (constavam 0.16.0 e 1.42.1). Versão nova de extensão atualiza também esse arquivo.
 - Prova: `f1620.js`.
+
+## F1622 · horário do aviso de tarefa escolhido por cada pessoa (02.01.2027) · v17.104
+
+Paulo, 02.01.2027: "Esse horário de receber mensagem no celular deve ficar livre para o colaborador escolher. E se for somente em dia útil deve receber a mensagem no início do próximo dia útil se a anotação foi feita em dia não útil".
+- Horário dos avisos ganhou, no aviso de tarefa pelo WhatsApp, as horas e "Apenas em dia útil" (`equipe_fones.de`, `ate`, `todo_dia`). Sem escolha, dia útil das 8h às 19h, como antes, inclusive no recesso.
+- `equipe_no_horario(pessoa, hora)` substitui `equipe_no_expediente` em `equipe_avisos_vez`. O aviso fora do horário fica na fila e sai no início do período seguinte; prazo fatal de hoje ou de amanhã continua saindo na hora.
+- O descarte após 12 horas de WhatsApp fora do ar saiu: perderia o aviso guardado no fim de semana. A fila espera a volta.
+- Testes: `zap_f1556_aviso_equipe.sql` (k1 a ka) e `cadastro/f1556.js`.
