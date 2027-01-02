@@ -3416,3 +3416,12 @@ Pedido do titular (01.01.2027, "As duas"), a partir do vídeo das nove regras de
 ## F1619 · prazo do INSS e do CRPS em dias corridos também no que falta (02.01.2027) · v17.101
 
 Paulo: "também temos os prazos do INSS que contam corridos. É melhor ajustar?". O vencimento já saía certo (catálogo: CRPS, exigência, reanálise e mandado de segurança em dias corridos; judicial em dias úteis). O que falta é que aparecia sempre em dias úteis. `prazoCorrido(x)` (27-prazos.js) decide: a conta do carimbo; sem ela, a natureza da linha (exigência, diligência, DCB, prorrogação, reanálise, mandado de segurança, decadência); por fim, a fase do caso (INSS ou Conselho). Vale na aba Prazos, no painel, na ficha, no Escrever e no "cumprido antes do vencimento". A cor de urgência segue os dias úteis que restam. O título da contagem dia a dia informa se é em dias úteis ou corridos. Prova: `testes/cadastro/f1615.js`.
+
+## F1620 · botões e seletor das janelas (02.01.2027) · v17.102
+
+- Defeitos vistos na conferência da apresentação à equipe, solicitada pelo titular em 01.01.2027.
+- Transferir a conversa: a última pessoa e o último setor nasciam em vermelho cheio, como se já escolhidos, e o nome do setor ficava ilegível. Os botões de escolha (`data-zt`, `data-zts`) passam a ser todos brancos.
+- Sem novidade: o Cancelar tinha o estilo do navegador, colado no Confirmar. As classes `ae-canc` e `ae-fim` valem também em `.modal-cx`.
+- Anotação rápida: o seletor de caso com nome longo passava da borda da janela (`min-width:0` em `caixa`, `max-width` no seletor).
+- WhatsApp sem conversa aberta: o texto citava "botão verde"; agora cita o botão Assumir.
+- Prova: `f1620.js`.
