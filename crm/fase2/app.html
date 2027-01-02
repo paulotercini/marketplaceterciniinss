@@ -9142,6 +9142,12 @@ html[data-tema="v10"][data-theme] .app.celular #conteudo-meio .md-lista>.cartao.
 /* F1617 · linhas no lugar de "Carregando…" */
 .sk-txt{padding:4px 0;min-width:140px}
 .pi-folha .sk-txt{padding:24px;min-height:320px;width:100%;box-sizing:border-box}
+/* F1625 · as partes do caso */
+html[data-tema="v10"] .lc-parte-n{font-weight:600;overflow-wrap:anywhere}
+.pt-lado{border:0;padding:0;margin:0 0 12px;min-width:0;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.pt-lado legend{font-size:12px;font-weight:600;color:var(--cinza);padding:0;margin:0 0 4px}
+.pt-lin{display:flex;gap:8px;align-items:center;width:100%}
+.pt-lin input{flex:1;min-width:0;min-height:40px}
 </style>
 </head>
 <body>
@@ -9173,7 +9179,7 @@ html[data-tema="v10"][data-theme] .app.celular #conteudo-meio .md-lista>.cartao.
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.106</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.107</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -51398,20 +51404,65 @@ function lcLugar(k){
   return LC_FASE[fe] ? [...LC_FASE[fe], dica] : [LC_FASE.escritorio[0], dica || NOME_FASE[fe] || fe || "Escritório", ""];
 }
 // F615 · o cartão do caso não previdenciário: processo, vara, partes e valor da causa. Vara, valor e
-// polos vêm do cabeçalho do PJe (casos.ronda.detalhes, F509) e de orgao_judicial; as partes à mão em ronda.partes
+// polos vêm do cabeçalho do PJe (casos.ronda.detalhes, F509) e de orgao_judicial
 function detalhesPje(k){
   const dig = soDig(k.processo||""), ds = Object.entries((k.ronda||{}).detalhes||{});
   return ((ds.find(([c])=>c.split("|")[0]===dig) || ds[0] || [])[1]) || {};
 }
+// F1625 · AS PARTES DO CASO (pedido do Paulo, 02.01.2027): um ou mais autores e réus na Gestão do caso. O que foi escrito à mão
+// mora em casos.trilha.partes = {ativo:[nomes], passivo:[nomes]} e prevalece, lado a lado, sobre o que o PJe e o cadastro dizem.
+// O INSS como réu fica discreto; a parte contrária que não seja o INSS aparece também no cartão do caso.
+const ehParteInss = n => /\bINSS\b|instituto nacional d[oe] segur(o|idade) social|^\W*(chefe|gerente|superintendente)\b/i.test(n||"");
+const parteOculta = n => /segredo de justi/i.test(n||"") || /^([A-ZÀ-Ú]\.\s*){2,}$/i.test(n||"");
+function partesAutomaticas(k){
+  const cli = ((D.cliPorId.get(k.cliente_id)||{}).nome||"").trim(), dig = soDig(k.processo||"");
+  // o 1º grau primeiro: no 2º grau o PJe traz recorrente e recorrido, e não autor e réu
+  const ds = Object.entries((k.ronda||{}).detalhes||{}).filter(([c, d])=>d && (!dig || c.split("|")[0]===dig) && (d["Polo ativo"] || d["Polo passivo"]))
+    .sort(([a],[b])=>/\|1/.test(b) - /\|1/.test(a));
+  const [chave, d] = ds[0] || ["", {}];
+  let lados = [d["Polo ativo"], d["Polo passivo"]].map(v=>{ const n = String(v||"").trim(), mais = /\s+e outr[oa]s?\b.*$/i;
+    return {n: n.replace(mais, ""), mais: mais.test(n)}; });
+  if(chave && !/\|1/.test(chave) && ehParteInss(lados[0].n) && lados[1].n && !ehParteInss(lados[1].n)) lados = lados.reverse();   // recurso do INSS
+  const nome = (n, outro, i) => !n ? "" : (parteOculta(n) && (i===0 || ehParteInss(outro))) || dsa(n)===dsa(cli) ? cli || n
+    : /^\W*instituto nacional do seguro social/i.test(n) ? "INSS" : tituloOrgao(n);
+  const [a, p] = [nome(lados[0].n, lados[1].n, 0) || cli, nome(lados[1].n, lados[0].n, 1) || (ehPrev(k) ? "INSS" : "")];
+  return {ativo: a ? [a] : [], passivo: p ? [p] : [], // no mandado de segurança, os outros são o próprio INSS
+    mais: {ativo: lados[0].mais, passivo: lados[1].mais && (p==="INSS" || !ehParteInss(p))}};
+}
+function partesDoCaso(k){
+  const au = partesAutomaticas(k), mao = trilhaDe(k).partes || {}, tem = l => Array.isArray(mao[l]) && mao[l].length>0;
+  return {ativo: tem("ativo") ? mao.ativo : au.ativo, passivo: tem("passivo") ? mao.passivo : au.passivo,
+    mais: {ativo: au.mais.ativo && !tem("ativo"), passivo: au.mais.passivo && !tem("passivo")}};
+}
+// antes do processo judicial não há autor nem réu
+const rotParte = (k, lado, varios) => (k.processo ? {ativo:["Autor","Autores"], passivo:["Réu","Réus"]} : {ativo:["Requerente","Requerentes"], passivo:["Requerido","Requeridos"]})[lado][varios ? 1 : 0];
+const lapisPartes = k => `<button class="lapis" title="escrever as partes do caso" aria-label="escrever as partes do caso" onclick="editarPartes('${k.id}')">✎</button>`;
+function lcPartes(k){
+  const P = partesDoCaso(k), c = D.cliPorId.get(k.cliente_id), rep = representanteDe(c);
+  const linha = lado => { const ns = P[lado], rot = rotParte(k, lado, ns.length>1 || P.mais[lado]);
+    return `<div class="lc-linha lc-parte" data-lado="${lado}"><span class="lc-k">${rot}</span>${ns.map(n=>ehParteInss(n) ? `<span class="lc-vazio">${esc(n)}</span>`
+        : `<b class="lc-parte-n">${esc(n)}</b>${rep && c && dsa(n)===dsa(c.nome) ? `<span class="lc-vazio">${verboRepresentante(c)} por ${esc(rep.nome)}</span>` : ""}`).join("") || `<span class="lc-vazio">a informar</span>`}${
+      P.mais[lado] ? `<button type="button" class="btn-mini" onclick="editarPartes('${k.id}','${lado}')" title="o PJe indica mais de uma parte e não traz os nomes">e outros: informar</button>` : ""}
+      <button class="lc-add" onclick="editarPartes('${k.id}','${lado}')" title="acrescentar ${rotParte(k, lado).toLowerCase()}" aria-label="acrescentar ${rotParte(k, lado).toLowerCase()}">+</button></div>`; };
+  return `<div class="lc-numeros lc-partes-bl"><h4 class="lc-sec">Partes do caso ${lapisPartes(k)}</h4>${linha("ativo")}${linha("passivo")}</div>`;
+}
+// a parte contrária no cartão do caso previdenciário: apenas quando não é o INSS
+function lcContraria(k){
+  const P = partesDoCaso(k), cli = dsa((D.cliPorId.get(k.cliente_id)||{}).nome||""), e = l => P[l].some(n=>dsa(n)===cli);
+  const lado = cli && e("passivo") && !e("ativo") ? "ativo" : "passivo", ns = P[lado].filter(n=>!ehParteInss(n));
+  const falta = P.mais[lado];   // "INSS e outros" esconde outra parte, como o ex-cônjuge na pensão
+  if(!ns.length && !falta) return "";
+  return `<span class="lc-f lc-partes lc-contraria"><span class="lc-k">${ns.length ? rotParte(k, lado, ns.length>1) : "Outra parte"}</span>${ns.length ? `<b>${esc(ns.join(", "))}</b>` : ""}${
+    falta ? `<button type="button" class="lc-vazio lc-informar" onclick="editarPartes('${k.id}','${lado}')" title="o PJe indica outra parte além do INSS e não traz o nome">${ns.length ? "e outros" : "a informar"}</button>` : ""}${lapisPartes(k)}</span>`;
+}
 function lcGradeArea(k){
   const d = detalhesPje(k), dv = rx => d[Object.keys(d).find(c=>rx.test(c))] || "";
-  const vara = orgaoJudCurto(dv(/^[óo]rg[ãa]o julgador/i) || k.orgao_judicial || "");
-  const polos = [dv(/^polo ativo/i), dv(/^polo passivo/i)].filter(Boolean).join(" × ");
-  const partes = (k.ronda||{}).partes || polos, valor = dv(/^valor da causa/i);
+  const vara = orgaoJudCurto(dv(/^[óo]rg[ãa]o julgador/i) || k.orgao_judicial || ""), valor = dv(/^valor da causa/i);
+  const P = partesDoCaso(k), lado = l => P[l].length ? `<b>${esc(P[l].join(", "))}${P.mais[l] ? " e outros" : ""}</b>` : `<span class="lc-vazio">a informar</span>`;
   const f = (rot, v, cls="") => `<span class="lc-f${cls}"><span class="lc-k">${rot}</span>${v || `<span class="lc-vazio">a informar</span>`}</span>`;
   return [f("Processo", k.processo ? lcCop(fmtProc(k.processo), "Número do processo") : ""),
     f("Vara", vara ? esc(vara) : ""),
-    `<span class="lc-f lc-partes"><span class="lc-k">Partes</span>${partes ? `<b class="lc-manual">${esc(partes)}</b>` : `<span class="lc-vazio">a informar</span>`}<button class="lapis" title="escrever as partes" onclick="editarPartes('${k.id}')">✎</button></span>`,
+    `<span class="lc-f lc-partes"><span class="lc-k">Partes</span><span>${lado("ativo")} × ${lado("passivo")}</span>${lapisPartes(k)}</span>`,
     f("Valor da causa", valor ? esc(valor) : "")].join("");
 }
 async function gravarRonda(k, ronda, msg){
@@ -51420,18 +51471,30 @@ async function gravarRonda(k, ronda, msg){
   k.ronda = ronda; fecharCaixa(); repintarSusp();
   avisoDesfazer(msg, async ()=>{ k.ronda = antes; await patchCaso(k.id, {ronda:antes}).catch(()=>{}); aviso("Desfeito"); repintarSusp(); });
 }
-function editarPartes(casoId){
+const ptLinha = n => `<div class="pt-lin"><input maxlength="200" value="${esc(n)}" placeholder="Nome da parte" aria-label="Nome da parte"><button type="button" class="btn-mini" onclick="this.parentNode.remove()" title="Retirar esta parte">Retirar</button></div>`;
+function ptMais(bt){ bt.insertAdjacentHTML("beforebegin", ptLinha("")); bt.previousElementSibling.querySelector("input").focus(); }
+function editarPartes(casoId, lado){
   const k = D.casoPorId.get(casoId); if(!k) return;
-  caixa(`<h3 style="margin:0 0 8px">Partes do processo</h3>
-    <input id="lc-partes-in" maxlength="300" style="width:100%" placeholder="Autor × Réu" value="${esc((k.ronda||{}).partes||"")}">
-    <div class="form-linha" style="margin-top:10px"><button class="btn-rap" style="margin-left:auto" onclick="gravarPartes('${casoId}')" title="Gravar as partes">Gravar<span class="sr-only"> as partes</span></button></div>`);
-  setTimeout(()=>{ const i = document.getElementById("lc-partes-in"); if(i) i.focus(); }, 30);
+  const P = partesDoCaso(k), grupo = l => `<fieldset class="pt-lado" data-lado="${l}"><legend>${rotParte(k, l, true)}</legend>${(P[l].length ? P[l] : [""]).map(ptLinha).join("")}
+    <button type="button" class="btn-mini pt-mais" onclick="ptMais(this)">+ ${rotParte(k, l)}</button></fieldset>`;
+  caixa(`<div class="adr-modal" role="dialog" aria-labelledby="pt-tit"><h3 id="pt-tit">Partes do caso</h3>${grupo("ativo")}${grupo("passivo")}
+    <p class="meio-sub" style="margin:0">Lado sem nome volta ao que consta do PJe e do cadastro.</p>
+    <div class="adr-modal-bts"><button type="button" class="adr-bt" onclick="fecharCaixa()">Cancelar</button><button type="button" class="adr-bt adr-primario" onclick="gravarPartes('${casoId}')">Gravar</button></div></div>`);
+  const bt = lado && P[lado].length && document.querySelector(`.pt-lado[data-lado="${lado}"] .pt-mais`);
+  if(bt) ptMais(bt); else { const i = document.querySelector(`.pt-lado${lado ? `[data-lado="${lado}"]` : ""} input`); if(i) i.focus(); }
 }
-function gravarPartes(casoId){
+async function gravarPartes(casoId){
   const k = D.casoPorId.get(casoId); if(!k) return;
-  const v = ((document.getElementById("lc-partes-in")||{}).value||"").trim(), ronda = {...(k.ronda||{})};
-  if(v) ronda.partes = v; else delete ronda.partes;
-  return gravarRonda(k, ronda, "Partes gravadas");
+  const au = partesAutomaticas(k), partes = {};
+  for(const l of ["ativo","passivo"]){
+    const ns = [...document.querySelectorAll(`.pt-lado[data-lado="${l}"] input`)].map(i=>i.value.replace(/\s+/g," ").trim()).filter((n,i,a)=>n && a.findIndex(x=>dsa(x)===dsa(n))===i);
+    // igual ao automático não se grava, para acompanhar a correção do cadastro; com "e outros", gravar confirma os nomes
+    if(ns.length && (au.mais[l] || ns.join("|")!==au[l].join("|"))) partes[l] = ns;
+  }
+  const trilha = {...trilhaDe(k)};
+  if(Object.keys(partes).length) trilha.partes = partes; else delete trilha.partes;
+  if(JSON.stringify(trilha.partes)===JSON.stringify(trilhaDe(k).partes)) return fecharCaixa();
+  if(await casoGravar(k, {trilha}, "Partes gravadas")) fecharCaixa();
 }
 function escolherArea(casoId){
   const k = D.casoPorId.get(casoId); if(!k) return;
@@ -51513,13 +51576,14 @@ function linhaCaso(k, ia=""){
         ? `<span class="cop lc-num" data-cop="${fmtBarra(k.der)}" data-cop-msg="DER copiada" title="clique para copiar${esc(fonteQuadro(k,"der"))}">${fmtBarra(k.der)}</span>`
         : `<button type="button" class="lc-vazio lc-informar" onclick="editarFato('${k.id}','der','lc')" title="informar a DER">a informar</button>`}</span><button class="lapis" title="alterar a DER" onclick="editarFato('${k.id}','der','lc')">✎</button></span>`}
       ${/* F1104 · no alto, apenas as datas principais; NB, protocolo, fila, atrasados e etapa ficam na Gestão do caso (pedido do Paulo, 06.12.2026) */""}${k.ajuizado_em && !ehPreCaso(k) /* F1526 · pré-caso não foi ajuizado */ ? lcCampo(k,"?ajuizado_em").replace(">Distribuído em<",">Ajuizamento<") : ""}
+      ${lcContraria(k)}
       ${camposEssenciais(k).filter(c=>(FATOS[soCampo(c)]||{}).tipo==="data" && soCampo(c)!=="ajuizado_em").map(c=>lcCampo(k,c)).join("")}
       ${datasOutras(k).filter(d=>datasCartao(k).includes(d.id)).map(d=>lcCampoOutra(k,d)).join("")}
       ${n ? avisoQuadro(k) : (q=>q ? `<button type="button" class="chip lc-conferir" onclick="lcAbrir('${k.id}',2)" title="há dado do caso a conferir: abre a Gestão do caso com Aceitar, Apagar ou Manter">conferir</button>` : "")(avisoQuadro(k))}
       ${chipsAtrasados(k, "topo")}`}
       </div>
     </div>
-    ${n>=1?lcNumeros(k):""}
+    ${n>=1?lcPartes(k)+lcNumeros(k):""}
     ${n>=2?lcGestao(k):""}
     ${/* F1104 · a Linha da incapacidade mora na Gestão do caso (pedido do Paulo, 06.12.2026) */""}${n>=1?faixaIncapacidade(k):""}
   </section>`;

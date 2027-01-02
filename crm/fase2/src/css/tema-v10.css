@@ -6039,5 +6039,11 @@ html[data-tema="v10"][data-theme] .app.celular #conteudo-meio .md-lista>.cartao.
 /* F1617 · linhas no lugar de "Carregando…" */
 .sk-txt{padding:4px 0;min-width:140px}
 .pi-folha .sk-txt{padding:24px;min-height:320px;width:100%;box-sizing:border-box}
+/* F1625 · as partes do caso */
+html[data-tema="v10"] .lc-parte-n{font-weight:600;overflow-wrap:anywhere}
+.pt-lado{border:0;padding:0;margin:0 0 12px;min-width:0;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.pt-lado legend{font-size:12px;font-weight:600;color:var(--cinza);padding:0;margin:0 0 4px}
+.pt-lin{display:flex;gap:8px;align-items:center;width:100%}
+.pt-lin input{flex:1;min-width:0;min-height:40px}
 </style>
 </head>

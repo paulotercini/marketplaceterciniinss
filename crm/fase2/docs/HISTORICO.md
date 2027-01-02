@@ -3463,6 +3463,15 @@ Paulo, 02.01.2027: "Faça testes. No mínimo 30. A ideia é encontrar erros e co
 - A perícia lida de anotação e já agendada volta à verificação quando o caso recebe anotação, movimento ou EDIÇÃO sobre ela (`evento_conferir_base`): desmarcada, sai da agenda, das tarefas, do aviso e da IA, e aparece no quadro do Calendário. Retirar também exige citação literal. A dúvida não muda a agenda. O que a pessoa registrou, confirmou ou cuja hora alterou prevalece.
 - A hora do registro mais recente prevalece sobre a que foi lida.
 
+## F1625 · Partes do caso na Gestão do caso, com mais de um autor ou réu (02.01.2027) · v17.107
+
+Pedido do Paulo (02.01.2027): "Em cada caso deve ser apresentado quem são as partes. Também temos que pensar na opção de quando se tem dois ou mais autores ou réus. Isso deve ficar dentro da gestão do caso". E: "Quando o réu é o INSS não é tão relevante aparecer quem é o réu, mas quando o réu é outro é importante ter o nome da outra parte".
+- A Gestão do caso abre com Partes do caso (`lcPartes`, 28-casos.js): Autor e Réu, no plural com mais de um; antes do processo judicial, Requerente e Requerido. O representante legal aparece ao lado do cliente.
+- Sem nada escrito, as partes saem do PJe (1º grau primeiro; o recurso do INSS não o torna autor) e do cadastro; na matéria previdenciária, o réu é o INSS, em cinza.
+- A parte contrária que não seja o INSS aparece também no cartão do caso (`lcContraria`). "INSS e outros" no PJe, que não traz os nomes, mostra "Outra parte: a informar". A autoridade do mandado de segurança conta como INSS.
+- O que se escreve na janela (+ Autor, + Réu, Retirar) grava em `casos.trilha.partes = {ativo, passivo}`, com Desfazer e Histórico, e prevalece lado a lado. Lado vazio volta ao automático. Substitui o texto livre `ronda.partes` da F615, que nenhum caso usava.
+- Prova: `testes/cadastro/f1625.js`.
+
 ## Revisão semanal do CLAUDE.md (02.01.2027): texto integral movido
 
 ### Publicação
