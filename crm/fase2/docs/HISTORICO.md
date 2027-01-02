@@ -3377,6 +3377,9 @@ Pedido do Paulo (30.12, 10h07): "eu só gostaria de trocar a data da conclusão 
 - Do mesmo vídeo, o titular não quis a lista "Clientes sem notícia". Não repropor.
 - Prova: `claude161.js`.
 
+## F1618 · botão Registrar visível em Trouxe documentos (02.01.2027) · v17.99
+O botão Registrar da janela "O que o cliente trouxe?" aparecia branco sobre fundo branco no tema v10: `.pa-prim` lê `--pa-t`, definida apenas dentro das telas do atendimento. Agora a regra traz `var(--azul)` como valor de reserva e vale em qualquer tela. Teste: `testes/cadastro/f246.js`.
+
 ## F1617 · botão "Gravando…", CPF conferido ao digitar e desenho da tela na espera (02.01.2027) · v17.98
 
 Pedido do titular (01.01.2027, cartão "Os três ajustes"), continuação do F1616.
