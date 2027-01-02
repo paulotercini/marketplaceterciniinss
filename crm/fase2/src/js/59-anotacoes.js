@@ -80,6 +80,9 @@ function anTarefas(k){
 }
 const anSeta = a => /^↳ /.test(a.texto||"");
 const anRobo = (autor, texto) => (D.colPorId.get(autor)||{}).papel==="assistente_ia" || /^(✔ \[PRAZO CUMPRIDO\]|📅 |🗓 Véspera|INSS · |CNIS (do dossiê lido|inserido no CRM)|Declaração de Benefícios (do dossiê )?lida )/.test(texto);   // F1460 · a leitura do CNIS e da Declaração é registro automático
+// F1621 · o comentário do Claude aparece como o de qualquer colaborador; apenas a conferência de rotina dele recolhe em linha cinza
+const AN_ROTINA = /^(✎|🔎|🧭|⇄|↪|⏰|✔|Conferid[oa] |Nada novo |Resumo automático)/u;
+const anComenta = (autor, texto) => (D.colPorId.get(autor)||{}).papel==="assistente_ia" && !AN_ROTINA.test(texto) && !anRobo("", texto);
 const anSemPz = t => String(t||"").replace(/^↳\s*/, "").replace(RX_PZ_CARIMBO, "").trim();
 function anNotas(linhas, ks){
   const limpas = (linhas||[]).filter(a=>a && !a.excluir && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem));
@@ -125,7 +128,7 @@ function anNotas(linhas, ks){
   const menc = new Set((D.mencoes||[]).filter(m=>m.para_id===eu.id).map(m=>m.andamento_id).filter(Boolean));
   for(const n of notas.values()){
     n.menciona = menc.has(n.id);
-    n.auto = !n.row.mais && !n.filhos.length && !n.pai && !n.menciona && anRobo(n.autor, n.texto);
+    n.auto = !n.row.mais && !n.filhos.length && !n.pai && !n.menciona && anRobo(n.autor, n.texto) && !anComenta(n.autor, n.texto);
   }
   for(const a of R.values()) if(a.caso_id && !a.fixa) _anRows.set(a.id, a);
   return [...notas.values()].filter(n=>!n.naTarefa);
