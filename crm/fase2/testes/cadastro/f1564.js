@@ -20,6 +20,7 @@ const iso = n => new Date(Date.now() - 3 * 3600e3 + n * 864e5).toISOString().sli
   return new Date(m0 + (Date.now() - m0) * (hh * 60 + mm) / 1440).toISOString();
 };
 const pto = n => iso(n).split("-").reverse().join("."), br = n => iso(n).split("-").reverse().join("/"), dm = n => br(n).slice(0, iso(n).slice(0, 4) === iso(0).slice(0, 4) ? 5 : 10);
+const amanhaUtil = [1, 2, 3].map(iso).find(d => ![0, 6].includes(new Date(d + "T12:00:00Z").getUTCDay()));   // o atalho Amanhã pula o fim de semana
 const dados = {};
 for (const t of ["tarefas", "eventos", "pagamentos", "meu_dia", "andamentos", "sugestoes", "mencoes", "leads", "checklist_modelo", "frases_prontas",
   "lembrar_motivos", "rotinas", "rotinas_feitas", "aposentadorias", "lista_pref", "zap_conversas", "inss_calendario", "andamento_tarefas", "lembretes",
@@ -110,7 +111,7 @@ const FOTOS = process.env.FOTOS;
     conf("tarefa nova: a data do To Do continua, como tarefa do CRM", abertas(x1).split(",").length === 2 && abertas(x1).includes(iso(3)), abertas(x1));
     conf("os dois cartões aparecem", await p.locator(".anots .tm-tq:visible").count() === 2, await p.locator(".anots .tm-tq:visible").count());
     const cv = linhas().find(t => t.caso_id === x1.k.id && t.lembrar_em === iso(3)); await conclui(p, card(p, cv));
-    conf("concluir a que veio do To Do: a data do caso passa à outra", !!viva(cv).concluida_em && x1.k.prazo === iso(1) && abertas(x1) === iso(1), x1.k.prazo + " " + abertas(x1));
+    conf("concluir a que veio do To Do: a data do caso passa à outra", !!viva(cv).concluida_em && x1.k.prazo === amanhaUtil && abertas(x1) === amanhaUtil, x1.k.prazo + " " + abertas(x1));
     // nova pessoa na do To Do
     await ficha(p, x2.c, x2.k); await espera(p); await resp(p, "Passo para você."); await todo(p).locator(`[data-a=tm-quem][data-id="${AMANDA}"]`).click(); await todo(p).locator("[data-a=tm-enviar]").click(); await espera(p); await espera(p);
     const l2 = linhas().filter(t => t.caso_id === x2.k.id && !t.concluida_em); conf("nova pessoa: a do To Do passa a ela, com a mesma data", l2.length === 1 && l2[0].colaborador_id === AMANDA && l2[0].lembrar_em === iso(3), JSON.stringify(l2.map(t => [t.colaborador_id.slice(0, 2), t.lembrar_em])));

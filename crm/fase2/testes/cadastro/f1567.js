@@ -17,7 +17,7 @@ assert(u.ok && u.google.reabertas === 1, JSON.stringify(u));
 assert.deepStrictEqual(titulos(), ["001 - Livre (anote o telefone)", "002 - Livre (anote o telefone)"], "reaberto, volta a Livre");
 // o dia já fechado antes desta versão (13/01, ordem F1452) fecha no Google na primeira chamada do dia
 const g2 = criarAgenda({ "t-adm": { nome: "Paulo", papel: "admin" } }, { aberta: true });
-g2.evento(quartas(3)[2], "09:00", "09:45", "001 - Livre (anote o telefone)", { colorId: "9", transparency: "transparent" });
+g2.evento("2027-01-13", "09:00", "09:45", "001 - Livre (anote o telefone)", { colorId: "9", transparency: "transparent" });
 g2.chamar(JSON.stringify({ token: "t-adm", acao: "quemSouEu" }));
 assert(/^Fechado · /.test(g2.eventos.find(e => e.summary.indexOf("001") >= 0).summary), "13/01 fechado no Google");
 console.log("PASSOU  dia fechado no CRM fecha a vaga no Google e reabre (F1567)\n1/1 passaram");

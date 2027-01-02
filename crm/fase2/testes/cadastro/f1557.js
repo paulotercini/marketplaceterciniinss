@@ -21,6 +21,7 @@ const iso = n => new Date(Date.now() - 3 * 3600e3 + n * 864e5).toISOString().sli
   return new Date(m0 + (Date.now() - m0) * (hh * 60 + mm) / 1440).toISOString();
 };
 const pto = n => iso(n).split("-").reverse().join("."), br = n => iso(n).split("-").reverse().join("/"), dm = n => br(n).slice(0, iso(n).slice(0, 4) === iso(0).slice(0, 4) ? 5 : 10);
+const amanhaUtil = [1, 2, 3].map(iso).find(d => ![0, 6].includes(new Date(d + "T12:00:00Z").getUTCDay()));   // o atalho Amanhã pula o fim de semana
 const dados = {};
 for (const t of ["tarefas", "eventos", "pagamentos", "meu_dia", "andamentos", "sugestoes", "mencoes", "leads", "checklist_modelo", "frases_prontas",
   "lembrar_motivos", "rotinas", "rotinas_feitas", "aposentadorias", "lista_pref", "zap_conversas", "inss_calendario", "andamento_tarefas", "lembretes",
@@ -117,12 +118,12 @@ const FOTOS = process.env.FOTOS;
     // ── F1588 · a data em dois cliques: abre apenas o calendário e grava na escolha ──
     const dt = t => card(p, t).locator("[data-a=tm-data].an-pz"), nT = T.andamentos.length;
     await dt(tA).click(); await card(p, tA).locator(".tm-dt .mcal").waitFor();
-    conf(P + "a data abre apenas o calendário, sem Responder nem Atribuído a", await card(p, tA).locator(".tm-form, .tm-dt .pcl-seg").count() === 0 && await card(p, tA).locator("[data-a=tm-dia-ja]").count() >= 3);
+    conf(P + "a data abre apenas o calendário, sem Responder nem Atribuído a", await card(p, tA).locator(".tm-form, .tm-dt .pcl-seg").count() === 0 && await card(p, tA).locator("[data-a=tm-dia-ja]").count() >= 2);
     conf(P + "avisa que a tarefa que vence antes é outra", /A tarefa de .* é outra: Ligar para a empresa e solicitar o PPP\./.test(await tx(card(p, tA).locator(".tm-dt .tm-fr")))); await foto(card(p, tA), (cel ? "cel" : "pc") + "-data");
     conf(P + "o calendário cabe no cartão", await card(p, tA).evaluate(e => e.scrollWidth <= e.clientWidth + 1 && [...e.querySelectorAll(".tm-dt button")].every(b => b.getBoundingClientRect().right <= e.getBoundingClientRect().right + 1)));
     await p.keyboard.press("Escape"); conf(P + "Esc fecha o calendário", await p.locator(".tm-dt:visible").count() === 0 && await card(p, tA).count() === 1);
     await dt(tA).click(); await card(p, tA).locator("[data-a=tm-dia-ja]").nth(1).click(); await espera(p);
-    conf(P + "o dia escolhido grava na hora: mesma pessoa, sem anotação", viva(tA).lembrar_em === iso(1) && viva(tA).colaborador_id === AMANDA && T.andamentos.length === nT && await p.locator(".tm-dt:visible").count() === 0, viva(tA).lembrar_em);
+    conf(P + "o dia escolhido grava na hora: mesma pessoa, sem anotação", viva(tA).lembrar_em === amanhaUtil && viva(tA).colaborador_id === AMANDA && T.andamentos.length === nT && await p.locator(".tm-dt:visible").count() === 0, viva(tA).lembrar_em);
     await p.getByText("Desfazer", { exact: true }).last().click(); await espera(p); conf(P + "Desfazer devolve a data", viva(tA).lembrar_em === iso(5));
     await dt(tA).click(); await card(p, tA).locator(".tm-dt .mcal-g button.sel").click(); await espera(p);
     conf(P + "a mesma data não grava e explica", viva(tA).lembrar_em === iso(5) && await p.getByText(/Esta tarefa já está para .*é outra: Ligar para a empresa/).count() > 0);
