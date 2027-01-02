@@ -483,7 +483,7 @@ function lcPartes(k){
         : `<b class="lc-parte-n">${esc(n)}</b>${rep && c && dsa(n)===dsa(c.nome) ? `<span class="lc-vazio">${verboRepresentante(c)} por ${esc(rep.nome)}</span>` : ""}`).join("") || `<span class="lc-vazio">a informar</span>`}${
       P.mais[lado] ? `<button type="button" class="btn-mini" onclick="editarPartes('${k.id}','${lado}')" title="o PJe indica mais de uma parte e não traz os nomes">e outros: informar</button>` : ""}
       <button class="lc-add" onclick="editarPartes('${k.id}','${lado}')" title="acrescentar ${rotParte(k, lado).toLowerCase()}" aria-label="acrescentar ${rotParte(k, lado).toLowerCase()}">+</button></div>`; };
-  return `<div class="lc-numeros lc-partes-bl"><h4 class="lc-sec">Partes do caso ${lapisPartes(k)}</h4>${linha("ativo")}${linha("passivo")}</div>`;
+  return `<div class="lc-partes-bl"><h4 class="lc-sec">Partes do caso ${lapisPartes(k)}</h4>${linha("ativo")}${linha("passivo")}</div>`;
 }
 // a parte contrária no cartão do caso previdenciário: apenas quando não é o INSS
 function lcContraria(k){
