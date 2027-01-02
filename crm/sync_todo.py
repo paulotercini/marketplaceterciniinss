@@ -71,17 +71,25 @@ RE_MODELO = re.compile(r"\n\s*\[TAREFA\]:.*?HISTÓRICO:\s*\n\s*—+\s*$", re.S)
 # "às 7h" e "07:40" — o formato real dos andamentos da equipe
 # F1624 · também "às 10 horas", o ano com dois dígitos e o agendamento quebrado em linhas ("Perícia agendada:\\nDia 22/01")
 _TIPO = r"(per[íi]cia|audi[êe]ncia|avalia[çc][ãa]o social)"
-_DATA = r"\b(\d{1,2})[./](\d{1,2})(?:[./](\d{4}|\d{2}(?!\d|[./:]\d|[hH])))?"
+_DATA = r"(?<!\d\.)\b(\d{1,2})[./](\d{1,2})(?:[./](\d{4}|\d{2}(?!\d|[./:]\d|[hH])))?"
 _HORA = r"(?:(?:[^\n]{0,20}?|[ \t.,;]*\n[^\n\d]{0,20})\b(\d{1,2})(?:[:hH](\d{2})?|\s+horas\b))?"
 RE_EVENTO = re.compile(
-    _TIPO + r"(?:[^\n]{0,120}?|[^\n]{0,60}?(?:agendad|marcad|designad)[^\n\d]{0,20}\n[^\n\d]{0,20})" + _DATA + _HORA, re.I)
+    _TIPO + r"(?:[^\n]{0,120}?|[^\n]{0,60}?(?:agendad|marcad|designad)[^\n\d]{0,20}\n[^\n\d]{0,20}"
+    # F1626 · "Fiz as orientações da perícia.\nEstá agendada para o dia 19/08"
+    r"|[^\n]{0,60}\n\s*(?:(?:j[áa]\s+)?(?:est[áa]|foi|ficou)\s+)?(?:re)?(?:agendad|marcad|designad)[^\n\d]{0,20})" + _DATA + _HORA, re.I)
 # "remarcou a perícia de 20/01 para 03/02, às 11h": vale a segunda data
-RE_PARA = re.compile(r"(?:\s*,?\s*[àa]s\s+\d{1,2}[:hH]?\d{0,2}\w*)?\s*,?\s*(?:para|p/)\s+(?:o\s+)?(?:dia\s+)?" + _DATA + _HORA, re.I)
-RE_MUDOU = re.compile(r"remarc|reagend|redesign|transfer|adiad|adiou|antecip|alter|mud(?:ou|ad)", re.I)
+# e "perícia de 10/10 foi remarcada para 15/10", "consta como reagendada para o dia 16/07"
+_MUDOU = r"remarc|reagend|redesign|transfer|adiad|adiou|antecip|alter|mud(?:ou|ad)"
+RE_PARA = re.compile(r"(?:[^\n.;\d]{0,40}?(?:" + _MUDOU + r")\w*|(?:\s*,?\s*[àa]s\s+\d{1,2}[:hH]?\d{0,2}\w*)?\s*,?)\s*(?:para|p/)\s+(?:o\s+)?(?:dia\s+)?" + _DATA + _HORA, re.I)
+RE_MUDOU = re.compile(_MUDOU, re.I)
 # "Agendei para 22/01, às 14h, a perícia": a data vem antes da palavra
 RE_EVENTO_INV = re.compile(
     r"\b(?:re)?(?:agende?i|agendou|marquei|marcou|agendad[ao]|marcad[ao]|designad[ao])\s+(?:para|p/)\s+(?:o\s+)?(?:dia\s+)?"
     + _DATA + _HORA + r"[^\n.;\d]{0,12}?\b(?:a|sua|nova|uma)\s+" + _TIPO, re.I)
+# texto do INSS: "COMPARECER NO DIA 26/10/2026, AS 09:00, NO INSS DE JABOTICABAL, PARA REALIZAÇÃO DA AVALIAÇÃO SOCIAL"
+RE_EVENTO_COMP = re.compile(r"\bcomparec[^\n]{0,120}?\bdia\s+" + _DATA + _HORA + r"[^\n]{0,200}?\brealiza[çc][ãa]o\s+d[aeo]\s+" + _TIPO, re.I)
+# lista com a data na frente: "21/08 às 07h00 - Avaliação social em Jaboticabal"
+RE_EVENTO_LISTA = re.compile(r"(?<![^\s*•-])" + _DATA + r",?\s*[àa]s\s+(\d{1,2})[:hH](\d{2})?\w*\s*[-–:]\s*" + _TIPO, re.I)
 # "Agendar a perícia para 22/01. (A): Agendada para 22/01, às 11h": a resposta na mesma anotação agenda
 RE_EVENTO_RESP = re.compile(_TIPO + r"[^\n]{0,160}?\(\s*[A-Za-z]{1,2}\s*\)\s*[:;]\s*(?:ok\W+)?(?:j[áa]\s+)?(?:foi\s+|ficou\s+)?(?:agend|marc)(?:ad[ao]|ei|ou)\b[^\n\d]{0,30}" + _DATA + _HORA, re.I)
 # [24.09.2026] "perícia do dia 14." colado no cabeçalho do bloco seguinte
@@ -103,10 +111,10 @@ RE_EVENTO_NAO = re.compile(
     r"|\bat[eé]\b|tarefa|^\s*\)"
     # [24.12.2026] varredura: "agendada para depois de 10/01", "ligar pra ela no dia 14/01",
     # "o novo pedido só poderá ser feito em 17/01" e "perícia de 2016 (seção 2.1" não são a data do evento
-    r"|depois(?! de amanh)|foi (?:realizad|negad)|indefer|antes\b|ligar|novo pedido|poder[aá]|se[çc][ãa]o",
+    r"|depois(?! de amanh)|foi (?:realizad|negad)|indefer|cessa|dcb|antes\b|ligar|novo pedido|poder[aá]|se[çc][ãa]o",
     re.I)
 # [24.12.2026] "estudo pré-perícia" é a tarefa de estudar, não a perícia
-RE_PRE_EVENTO = re.compile(r"pr[ée]-\s*$", re.I)
+RE_PRE_EVENTO = re.compile(r"(?:pr[ée]-|\blaudo|\bn[ãa]o\s+(?:h[áa]|houve|existe|consta))\s*$", re.I)   # laudo pericial; "não há perícia em 14/01"
 # F1623 · [02.01.2027] "ainda falta agendar a perícia. Consta vaga no dia 21 e preciso agendar para o dia 22/01" é o que
 # falta fazer, não perícia agendada: o infinitivo, a vaga e a negação afastam o evento; "consegui agendar" o confirma
 _AGENDAR = r"(?:(?:re)?agendar|(?:re)?marcar|designar)"
@@ -133,7 +141,7 @@ def _data_e_do_evento(meio, antes=""):
         return False
     # frase nova no meio ("perícia. Em 12/10") só vale se ela própria agenda
     partes = re.split(r"[.;!?]\s", meio)
-    return len(partes) == 1 or bool(re.search(r"agenda(?:d|mento)|marcad|designad|remarc", partes[-1], re.I))
+    return len(partes) == 1 or bool(re.search(r"agenda(?:d|mento)|marcad|designad|remarc|previst|^\s*dia\b[\s:-]*$", partes[-1], re.I))
 RE_TELEFONE = re.compile(r"\(?\b\d{2}\)?\s?9?\d{4}[- ]?\d{4}\b")
 RE_PROCESSO = re.compile(r"\b\d{7}-?\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}\b")
 RE_NB = re.compile(r"\bNB[:\s]*(\d[\d.\-/ ]{7,})", re.I)
@@ -259,7 +267,11 @@ def eventos_de(texto, data_ref):
         if not m.group(4) and (RE_DATA_COLADA.match(texto[m.end(3):m.end(3) + 12]) or texto[m.end(2)] == "." and len(m.group(3)) < 2):
             continue
         meio, antes = texto[m.end(1):m.start(2)], texto[max(0, m.start(1) - 80):m.start(1)]
-        troca = RE_PARA.match(texto, m.end(4) if m.group(4) else m.end(3)) if RE_MUDOU.search(antes + meio) else None
+        troca = RE_PARA.match(texto, m.end(4) if m.group(4) else m.end(3)) # sem o verbo antes da data, ele precisa estar entre as duas
+        troca = troca if troca and RE_MUDOU.search(antes + meio + troca.group(0)) else None
+        # F1626 · "até 5 dias úteis antes da perícia, 05/02": a data pode ser a do prazo
+        if re.search(r"dias?(?:\s+úteis)?\s+antes\s+d[ae]\s*$", antes, re.I) and re.fullmatch(r"[\s,(]*", meio):
+            continue
         if not _data_e_do_evento(meio, antes) or RE_PRE_EVENTO.search(antes):
             continue
         fim = max(m.end(), troca.end() if troca else 0)
@@ -269,8 +281,9 @@ def eventos_de(texto, data_ref):
         _evento(out, data_ref, m.group(1), troca.groups() if troca else m.groups()[1:], texto[ini:fim], local)
     for m in RE_EVENTO_RESP.finditer(texto or ""):
         _evento(out, data_ref, m.group(1), m.groups()[1:], m.group(0), local_de(texto[m.end():]))
-    for m in RE_EVENTO_INV.finditer(texto or ""):
-        _evento(out, data_ref, m.group(6), m.groups()[:5], m.group(0), local_de(texto[m.end():]))
+    for r in (RE_EVENTO_INV, RE_EVENTO_COMP, RE_EVENTO_LISTA):
+        for m in r.finditer(texto or ""):
+            _evento(out, data_ref, m.group(6), m.groups()[:5], m.group(0), local_de(texto[m.end():]))
     return out
 
 
