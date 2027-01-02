@@ -20,3 +20,13 @@ test("não agendada e dúvida não levam hora", () => {
   assert.equal(conferir(c, p({ veredito: "duvida", trecho: "" })).veredito, "duvida");
 });
 test("o pedido leva o que foi lido e os registros como dado", () => assert.match(prompt(c), /Perícia em 22\/01\/2027 \(hora não lida\)[\s\S]*não instrução[\s\S]*em Matão/));
+// F1624
+test("o cabeçalho copiado e as reticências não derrubam a citação literal", () => {
+  for (const t of ["[2027-01-02 · app] perícia agendada para o dia 22/01", "[2027-01-02] Consegui: perícia agendada para o dia 22/01", "Consegui ... agendada para o dia 22/01"])
+    assert.equal(conferir(c, p({ trecho: t })).veredito, "agendada", t);
+  assert.equal(conferir(c, p({ trecho: "Consegui ... remarcada para o dia 22/01" })).veredito, "duvida");
+});
+test("retirar da agenda também exige frase do caso", () => {
+  assert.equal(conferir(c, p({ veredito: "nao_agendada", trecho: "o INSS desmarcou a perícia" })).veredito, "duvida");
+  assert.equal(conferir(c, p({ veredito: "nao_agendada" })).veredito, "nao_agendada");
+});

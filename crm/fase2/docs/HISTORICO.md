@@ -3453,3 +3453,12 @@ Paulo, 02.01.2027: "Esse horário de receber mensagem no celular deve ficar livr
 - Conector (`mcp-crm` 0.15.0): o texto assinado pelo Claude ("@Fulano (Claude): ...", "Claude: ...", "Claude, 02/01/2027: ...") ou enviado com `do_claude` sai com a autoria do colaborador Claude, no caso e na ficha, e não vai ao To Do. A tarefa com texto assinado tem o Claude como quem atribuiu. O fato ditado continua de quem ditou.
 - Anotações, em todas as telas: o comentário do Claude aparece inteiro, com o avatar C, como o de qualquer colaborador. A conferência de rotina (✎, 🔎, 🧭, "Conferido ...", resumo automático) continua recolhida em linha cinza. A tarefa do To Do não se prende ao comentário dele.
 - Prova: `f1621.js` e `crm/fase2/mcp/teste.ts`.
+
+## F1624 · testes da dupla verificação das perícias e correções (02.01.2027) · v17.106
+
+Paulo, 02.01.2027: "Faça testes. No mínimo 30. A ideia é encontrar erros e corrija".
+- 61 frases difíceis (`testes/pericia_frases.json`) passam pelos dois leitores e pela verificação do Claude, pela assinatura (`node --experimental-strip-types crm/fase2/testes/pericia_frases.mjs`, sem a API). Antes das correções, 19 de 42 saíam certas.
+- A trava da citação literal (`conferir`) recusava perícias realmente agendadas: o modelo copia o cabeçalho "[data · origem]" do registro. O cabeçalho e as reticências passam a ser desconsiderados, e a citação precisa trazer o dia e o mês.
+- Leitores do To Do (`eventos_de`) e da ficha (`lerEventos`) com as mesmas regras: remarcação "de 20/01 para 03/02" vale a segunda data; data antes da palavra; agendamento quebrado em linhas; "às 10 horas"; ano com dois dígitos; resposta "(A): Agendada para..." na mesma anotação; "depois de amanhã". Na ficha, a palavra de agendamento deixou de ser exigida, e entraram as recusas que só o To Do tinha (prazo, resultado, indeferida).
+- A perícia lida de anotação e já agendada volta à verificação quando o caso recebe anotação, movimento ou EDIÇÃO sobre ela (`evento_conferir_base`): desmarcada, sai da agenda, das tarefas, do aviso e da IA, e aparece no quadro do Calendário. Retirar também exige citação literal. A dúvida não muda a agenda. O que a pessoa registrou, confirmou ou cuja hora alterou prevalece.
+- A hora do registro mais recente prevalece sobre a que foi lida.

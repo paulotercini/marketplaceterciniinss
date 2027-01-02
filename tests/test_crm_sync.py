@@ -270,3 +270,15 @@ def test_local_da_pericia_vem_da_anotacao():
     assert loc("perícia para 12/04/2027 às 10h45 no Juizado, sito na Rua: Teste, n.º 455, Bairro Teste. Depois troca") == [
         ("2027-04-12", "Rua Teste, n.º 455, Bairro Teste")]
     assert loc("Perícia agendada para 07/06/2027 às 11h20. Em breve aviso a cliente.") == [("2027-06-07", None)]
+
+
+def test_f1624_frases_dificeis_da_pericia():
+    """As frases de crm/fase2/testes/pericia_frases.json: a data esperada sempre é lida; o excesso fica para o Claude."""
+    import datetime, json, pathlib
+    casos = json.loads((pathlib.Path(__file__).parents[1] / "crm/fase2/testes/pericia_frases.json").read_text())
+    assert len(casos) >= 60
+    for nome, notas, espera in casos:
+        lidas = {(e["tipo"], e["data"]) for t in notas for e in sync_todo.eventos_de(t, datetime.date(2027, 1, 2))}
+        for x in espera:
+            tipo, data, _ = x.rsplit(" ", 2)
+            assert (tipo, data) in lidas, (nome, x, lidas)

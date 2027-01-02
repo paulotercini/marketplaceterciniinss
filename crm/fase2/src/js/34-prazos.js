@@ -909,12 +909,12 @@ async function novoEvento(){
 // da verificação do Claude (evento_conferir, em até 5 minutos) ou do portal. O quadro mostra o que aguarda e a dúvida dele;
 // decidir ali é opcional. O que ele apurou que não está agendado não aparece, e volta à conferência com anotação nova
 function evSuspeitos(){
-  return (D.eventosConferir||[]).filter(e=>e.status==="a_confirmar" && (e.conferencia||{}).veredito!=="nao_agendada" && dataSP(e.data_hora)>=hoje() && !(D.eventos||[]).some(x=>x.caso_id===e.caso_id && tipoEv(x.tipo)===tipoEv(e.tipo) && x.status==="agendada" && dataSP(x.data_hora)===dataSP(e.data_hora)))
+  return (D.eventosConferir||[]).filter(e=>e.status==="a_confirmar" && ((e.conferencia||{}).veredito!=="nao_agendada" || e.conferencia.era_agendada) && dataSP(e.data_hora)>=hoje() && !(D.eventos||[]).some(x=>x.caso_id===e.caso_id && tipoEv(x.tipo)===tipoEv(e.tipo) && x.status==="agendada" && dataSP(x.data_hora)===dataSP(e.data_hora)))
     .sort((a,b)=>a.data_hora<b.data_hora?-1:1);
 }
 function quadroConferir(susp = evSuspeitos()){
   return !susp.length ? "" : `<div class="cal-susp"><strong>${susp.length} ${susp.length===1?"data lida":"datas lidas"} de anotação em verificação pelo Claude</strong>.
-    Antes disso, nada entra na agenda, nenhuma tarefa nasce e a IA do WhatsApp não informa a data.
+    Sem a confirmação, nada entra na agenda, nenhuma tarefa nasce e a IA do WhatsApp não informa a data.
     ${susp.map(e=>{ const k=D.casoPorId.get(e.caso_id), c=k&&D.cliPorId.get(k.cliente_id);
       return `<div class="cal-susp-linha"><b>${fmt(dataSP(e.data_hora))}${asHora(horaSP(e.data_hora))}</b> · ${esc(e.tipo||"Perícia")} ·
         <a onclick="abrirFicha('${c?c.id:""}')">${c?esc(c.nome):"?"}</a>

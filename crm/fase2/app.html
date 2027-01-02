@@ -9173,7 +9173,7 @@ html[data-tema="v10"][data-theme] .app.celular #conteudo-meio .md-lista>.cartao.
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.105</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.106</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -59019,27 +59019,52 @@ function marcarBarraCel(){
 // e "recorrer da perícia até 24/07" criavam agendamento fantasma — e a data
 // sem ano já passada era empurrada para o ANO SEGUINTE (o 24/07/2027 do
 // caso real que nunca teve perícia; a "20.04.2027" antiga era o mesmo furo)
-const RE_EVENTO_JS=/(per[íi]cia|audi[êe]ncia|avalia[çc][ãa]o social)[^\n]{0,80}?(?:agendad|marcad|remarcad|reagendad|designad)[^\n]{0,60}?\b(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{4}))?(?:[^\n]{0,20}?\b(\d{1,2})[:hH](\d{2})?)?/gi;
-// F1623 · o mesmo critério do leitor do To Do (crm/sync_todo.py): o que falta agendar, a vaga e a negação não são evento agendado
-const RE_A_AGENDAR=/(?:^|[^\p{L}])(?:(?:(?:re)?agendar|(?:re)?marcar|designar)(?:-?l[ao])?|vagas?|n[ãa]o|(?:precisa ser|seja|for|ser[áa]) (?:re)?(?:agendad|marcad)\p{L}*)(?![\p{L}])/iu;
-function ehAAgendar(texto, m){
-  const meio=m[0].slice(m[1].length).split(new RegExp(`\\b${m[2]}[/.]${m[3]}`))[0].replace(/consegu\p{L}+ (?:re)?(?:agendar|marcar)/giu,"agendada");
-  return RE_A_AGENDAR.test(meio);
+// F1624 · o MESMO leitor do To Do (crm/sync_todo.py, eventos_de): pericia_frases.mjs confere os dois com as mesmas frases.
+// A palavra de agendamento deixou de ser exigida ("Perícia dia 22/01 às 9h"), porque o Claude verifica o que foi lido
+const EV_TIPO="(per[íi]cia|audi[êe]ncia|avalia[çc][ãa]o social)", EV_DATA="(?<!\\d)(\\d{1,2})[./](\\d{1,2})(?:[./](\\d{4}|\\d{2}(?!\\d|[./:]\\d|h)))?(?!\\d)",
+  EV_HORA="(?:(?:[^\\n]{0,20}?|[ \\t.,;]*\\n[^\\n\\d]{0,20})(?<!\\d)(\\d{1,2})(?:[:h](\\d{2})?|\\s+horas(?!\\p{L})))?";
+const RE_EVENTO_JS=new RegExp(`${EV_TIPO}((?:[^\\n]{0,120}?|[^\\n]{0,60}?(?:agendad|marcad|designad)[^\\n\\d]{0,20}\\n[^\\n\\d]{0,20}))${EV_DATA}`,"giu"), RE_EV_HORA=new RegExp(EV_HORA,"iuy"),
+  RE_EV_PARA=new RegExp(`(?:\\s*,?\\s*[àa]s\\s+\\d{1,2}[:h]?\\d{0,2}\\p{L}*)?\\s*,?\\s*(?:para|p/)\\s+(?:o\\s+)?(?:dia\\s+)?${EV_DATA}${EV_HORA}`,"iuy"),
+  RE_EV_MUDOU=/remarc|reagend|redesign|transfer|adiad|adiou|antecip|alter|mud(?:ou|ad)/i,
+  RE_EV_INV=new RegExp(`(?<!\\p{L})(?:re)?(?:agende?i|agendou|marquei|marcou|agendad[ao]|marcad[ao]|designad[ao])\\s+(?:para|p/)\\s+(?:o\\s+)?(?:dia\\s+)?${EV_DATA}${EV_HORA}[^\\n.;\\d]{0,12}?(?<!\\p{L})(?:a|sua|nova|uma)\\s+${EV_TIPO}`,"giu");
+const RE_EV_RESP=new RegExp(`${EV_TIPO}[^\\n]{0,160}?\\(\\s*[a-z]{1,2}\\s*\\)\\s*[:;]\\s*(?:ok[^\\p{L}\\p{N}]+)?(?:j[áa]\\s+)?(?:foi\\s+|ficou\\s+)?(?:agend|marc)(?:ad[ao]|ei|ou)(?!\\p{L})[^\\n\\d]{0,30}${EV_DATA}${EV_HORA}`,"giu");
+const RE_EV_NAO=/verific|resultado|manifest|prazo|desfavor|favor[aá]vel|r\$|valor|ap[oó]s(?!\p{L})|for marcad|aguard|atendimento|precisa ser|seja agendad|laudo|proposta|decis[aã]o|(?<!\p{L})at[eé](?!\p{L})|tarefa|^\s*\)|depois(?! de amanh)|foi (?:realizad|negad)|indefer|antes(?!\p{L})|ligar|novo pedido|poder[aá]|se[çc][ãa]o/iu;
+const EV_AGENDAR="(?:(?:re)?agendar|(?:re)?marcar|designar)", RE_EV_CONSEGUI=new RegExp(`(?<!\\p{L})consegu\\p{L}+\\s+${EV_AGENDAR}(?!\\p{L})`,"giu"),
+  RE_A_AGENDAR=new RegExp(`(?<!\\p{L})(?:${EV_AGENDAR}(?:-?l[ao])?|vagas?|n[ãa]o|(?:ser[áa]|precisa\\s+ser|seja)\\s+(?:re)?(?:agendad|marcad)\\p{L}*)(?!\\p{L})`,"iu"),
+  RE_A_AGENDAR_ANTES=new RegExp(`(?<!\\p{L})${EV_AGENDAR}\\s+(?:(?:a|as|o|uma?|nova|outra|segunda|data|dia|da|de|do|para|sua|essa|esta)\\s+)*$`,"iu");
+function dataDoEvento(meio, antes){
+  meio=meio.replace(RE_EV_CONSEGUI,"agendada"); antes=antes.replace(RE_EV_CONSEGUI,"agendada");
+  if(RE_EV_NAO.test(meio) || RE_A_AGENDAR.test(meio)) return false;
+  const rege=antes.match(RE_A_AGENDAR_ANTES);
+  if(rege && !(/^re/i.test(rege[0]) && /^\s*d[eo](?!\p{L})/iu.test(meio)) && !/(?<!\p{L})ficou(?!\p{L})|agendad|marcad|designad/iu.test(meio)) return false;
+  const partes=meio.split(/[.;!?]\s/);
+  return partes.length===1 || /agenda(?:d|mento)|marcad|designad|remarc/i.test(partes.at(-1));
+}
+function lerEventos(texto){
+  const fora=[], por=(t, d, m, a, h, mn)=>{
+    const tipo=/^pe/i.test(t)?"Perícia":/^av/i.test(t)?"Avaliação social":"Audiência", dm=`-${m.padStart(2,"0")}-${d.padStart(2,"0")}`, ano=+hoje().slice(0,4);
+    let data=a?`${a.length===2?"20"+a:a}${dm}`:ano+dm;
+    const dt=new Date(data+"T12:00:00Z"); if(isNaN(dt) || dt.toISOString().slice(0,10)!==data) return;
+    // sem ano = o próximo, até 6 meses à frente; além disso, é a data que já passou
+    if(!a && data<hoje() && (new Date(ano+1+dm)-new Date(hoje()))/864e5<=180) data=ano+1+dm;
+    const hora=h && +h<=23 && +(mn||0)<=59 ? `${h.padStart(2,"0")}:${mn||"00"}` : "00:00";   // F1623 · hora não escrita fica "não informada"
+    if(!fora.some(e=>e.tipo===tipo && e.data===data)) fora.push({tipo, data, hora});
+  };
+  for(const m of texto.matchAll(RE_EVENTO_JS)){
+    const fim=m.index+m[0].length, antes=texto.slice(Math.max(0,m.index-80), m.index), resto=texto.slice(fim, fim+12);
+    if(/cep[^\n]{0,8}$/i.test(m[2]) || !m[5] && (/^[./]\d{1,2}[./]\d{4}/.test(resto) || m[0].at(-m[4].length-1)==="." && m[4].length<2)) continue;
+    if(!dataDoEvento(m[2], antes) || /pr[ée]-\s*$/i.test(antes)) continue;
+    RE_EV_PARA.lastIndex=RE_EV_HORA.lastIndex=fim;
+    const troca=RE_EV_MUDOU.test(antes+m[2]) && RE_EV_PARA.exec(texto), h=RE_EV_HORA.exec(texto)||[];
+    troca ? por(m[1], ...troca.slice(1,6)) : por(m[1], m[3], m[4], m[5], h[1], h[2]);
+  }
+  for(const m of texto.matchAll(RE_EV_RESP)) por(...m.slice(1,7));
+  for(const m of texto.matchAll(RE_EV_INV)) por(m[6], ...m.slice(1,6));
+  return fora;
 }
 async function extrairEvento(texto, casoId){
   const criados=[];
-  for(const m of texto.matchAll(RE_EVENTO_JS)){
-    const tipo=/aud/i.test(m[1])?"Audiência":/avalia/i.test(m[1])?"Avaliação social":"Perícia";
-    const dia=m[2].padStart(2,"0"), mes=m[3].padStart(2,"0");
-    let data;
-    if(m[4]) data=`${m[4]}-${mes}-${dia}`;
-    else{
-      data=`${hoje().slice(0,4)}-${mes}-${dia}`;             // sem ano = o próximo
-      if(data<hoje()) data=`${+hoje().slice(0,4)+1}-${mes}-${dia}`;
-    }
-    const hora=m[5]?`${m[5].padStart(2,"0")}:${m[6]||"00"}`:"00:00";   // F1623 · hora não escrita fica "não informada"
-    if(ehAAgendar(texto, m)) continue;
-    if(isNaN(new Date(data+"T00:00:00").getTime())) continue;
+  for(const {tipo, data, hora} of lerEventos(texto)){
     if([...D.eventos, ...(D.eventosConferir||[])].some(e=>e.caso_id===casoId && tipoEv(e.tipo)===tipo && dataSP(e.data_hora)===data)) continue;   // F236 · "Perícia" = "Perícia médica"
     try{
       const [ev]=await api(`/rest/v1/eventos`,{method:"POST",headers:{Prefer:"return=representation"},
@@ -60318,12 +60343,12 @@ async function novoEvento(){
 // da verificação do Claude (evento_conferir, em até 5 minutos) ou do portal. O quadro mostra o que aguarda e a dúvida dele;
 // decidir ali é opcional. O que ele apurou que não está agendado não aparece, e volta à conferência com anotação nova
 function evSuspeitos(){
-  return (D.eventosConferir||[]).filter(e=>e.status==="a_confirmar" && (e.conferencia||{}).veredito!=="nao_agendada" && dataSP(e.data_hora)>=hoje() && !(D.eventos||[]).some(x=>x.caso_id===e.caso_id && tipoEv(x.tipo)===tipoEv(e.tipo) && x.status==="agendada" && dataSP(x.data_hora)===dataSP(e.data_hora)))
+  return (D.eventosConferir||[]).filter(e=>e.status==="a_confirmar" && ((e.conferencia||{}).veredito!=="nao_agendada" || e.conferencia.era_agendada) && dataSP(e.data_hora)>=hoje() && !(D.eventos||[]).some(x=>x.caso_id===e.caso_id && tipoEv(x.tipo)===tipoEv(e.tipo) && x.status==="agendada" && dataSP(x.data_hora)===dataSP(e.data_hora)))
     .sort((a,b)=>a.data_hora<b.data_hora?-1:1);
 }
 function quadroConferir(susp = evSuspeitos()){
   return !susp.length ? "" : `<div class="cal-susp"><strong>${susp.length} ${susp.length===1?"data lida":"datas lidas"} de anotação em verificação pelo Claude</strong>.
-    Antes disso, nada entra na agenda, nenhuma tarefa nasce e a IA do WhatsApp não informa a data.
+    Sem a confirmação, nada entra na agenda, nenhuma tarefa nasce e a IA do WhatsApp não informa a data.
     ${susp.map(e=>{ const k=D.casoPorId.get(e.caso_id), c=k&&D.cliPorId.get(k.cliente_id);
       return `<div class="cal-susp-linha"><b>${fmt(dataSP(e.data_hora))}${asHora(horaSP(e.data_hora))}</b> · ${esc(e.tipo||"Perícia")} ·
         <a onclick="abrirFicha('${c?c.id:""}')">${c?esc(c.nome):"?"}</a>
