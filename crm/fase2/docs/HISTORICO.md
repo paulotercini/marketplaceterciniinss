@@ -3377,6 +3377,15 @@ Pedido do Paulo (30.12, 10h07): "eu só gostaria de trocar a data da conclusão 
 - Do mesmo vídeo, o titular não quis a lista "Clientes sem notícia". Não repropor.
 - Prova: `claude161.js`.
 
+## F1619 · gravar o atendimento seguinte enquanto o anterior é transcrito (02.01.2027) · v17.100
+
+Relato do titular (01.01.2027, 23h04): depois de um atendimento longo, o botão de gravar não aceitava o clique na ficha do cliente seguinte.
+- Causa: `atendEnviando` desativava o Gravar em todo o CRM durante a transcrição (até 4 min por tentativa, com repetição). A gravação pendente de outro cliente (F1010) também obrigava a transcrever antes.
+- A gravação terminada entra em uma fila (`atendFila` na memória e loja `fila` do IndexedDB, banco `crm_gravacao` v2) com cliente, caso e pré-caso próprios, e se transcreve em segundo plano, uma por vez e uma aba por vez (`navigator.locks`). O Gravar fica livre.
+- A trava do F1010 permanece: a gravação de um cliente nunca continua na de outro. Na ficha de outro cliente, a pendente vai à fila e a nova gravação começa separada.
+- Falha com outra gravação em curso: o áudio espera na fila e o Repetir aparece ao final. Texto recusado pelo banco com outro cliente na tela não vai ao campo desse cliente.
+- Corrigido junto: no atendimento, o Gravar herdava o cliente da última gravação feita pela ficha (`atendCli`); agora usa o cliente aberto (`gravarNoAtendimento`).
+- Teste `f1619.js`.
 ## F1618 · botão Registrar visível em Trouxe documentos (02.01.2027) · v17.99
 O botão Registrar da janela "O que o cliente trouxe?" aparecia branco sobre fundo branco no tema v10: `.pa-prim` lê `--pa-t`, definida apenas dentro das telas do atendimento. Agora a regra traz `var(--azul)` como valor de reserva e vale em qualquer tela. Teste: `testes/cadastro/f246.js`.
 

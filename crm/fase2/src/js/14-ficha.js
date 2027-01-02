@@ -109,8 +109,9 @@ function quadroProblemasPA(c, ks){
 let atendRec = null, atendGravado = null, atendEnviando = false, atendParou = false, atendTela = null;
 let atendVivo = null, atendConferindo = false;   // F1162 · a gravação em curso, para o Conferir agora
 const GRAV_BANCO = "crm_gravacao";
-function gravBanco(){ return new Promise((ok, erro)=>{ const r = indexedDB.open(GRAV_BANCO, 1);
-  r.onupgradeneeded = ()=>{ r.result.createObjectStore("partes", {autoIncrement:true}); r.result.createObjectStore("meta"); };
+function gravBanco(){ return new Promise((ok, erro)=>{ const r = indexedDB.open(GRAV_BANCO, 2);
+  r.onupgradeneeded = e=>{ if(e.oldVersion < 1){ r.result.createObjectStore("partes", {autoIncrement:true}); r.result.createObjectStore("meta"); }
+    r.result.createObjectStore("fila", {keyPath:"inicio"}); };   // F1619
   r.onsuccess = ()=>ok(r.result); r.onerror = ()=>erro(r.error); }); }
 async function gravOp(loja, modo, fn){
   try{ const db = await gravBanco(); return await new Promise((ok, erro)=>{ const tx = db.transaction(loja, modo), r = fn(tx.objectStore(loja));
@@ -118,13 +119,35 @@ async function gravOp(loja, modo, fn){
   catch(e){ return null; }   // sem IndexedDB (aba privada) a gravação segue só na memória, como antes
 }
 const gravLimpar = ()=>Promise.all([gravOp("partes", "readwrite", s=>s.clear()), gravOp("meta", "readwrite", s=>s.delete("atual"))]);
+// F1619 · a gravação terminada vai a uma fila própria e se transcreve em segundo plano, com o cliente, o caso e o pré-caso dela;
+// o Gravar fica livre para o cliente seguinte. A que falha espera na fila (falhou) até a tela estar sem gravação e então mostra Repetir
+let atendFila = [], gravEntrando = Promise.resolve();
+const nomeGravado = g=>{ const c = g.cli && D.cliPorId.get(g.cli); return c ? c.nome : "cliente não identificado"; };
+function mostrarFalha(){
+  if(atendRec || atendGravado) return;
+  const i = atendFila.findIndex(x=>x.falhou); if(i < 0) return;
+  atendGravado = {...atendFila.splice(i, 1)[0], falhou:false, interrompida:false};
+}
+// onde o resumo entra: nas anotações do atendimento aberto (e no pré-caso dele) ou na anotação rápida
+function destinoGravacao(cliId){
+  const c = cliId && clienteAberto === cliId && document.getElementById("atend-nota") && D.cliPorId.get(cliId);
+  return {noAtend: !!c, pcId: c ? (preCasoAberto(c)||{}).id || null : null};
+}
 async function verGravacaoGuardada(){
   if(atendRec || atendGravado || atendEnviando) return;
+  for(const g of await gravOp("fila", "readonly", s=>s.getAll()) || []) if(!atendFila.some(x=>x.inicio===g.inicio)) atendFila.push({...g, guardado:true, falhou:true});
+  await verGravacaoInterrompida();
+  if(atendGravado || atendRec || !atendFila.length) return;
+  mostrarFalha(); pintarGravarAtend();
+  aviso(`A gravação do atendimento de ${nomeGravado(atendGravado)} ainda não foi transcrita. Toque em Repetir, na ficha de quem foi gravado`);
+}
+async function verGravacaoInterrompida(){
   const m = await gravOp("meta", "readonly", s=>s.get("atual")); if(!m) return;
   const ps = await gravOp("partes", "readonly", s=>s.getAll()) || [], segs = [];
   for(const p of ps) (segs[p.seg] ||= {tipo: p.tipo, dados: []}).dados.push(p.data);
   const blobs = segs.filter(Boolean).map(s=>new Blob(s.dados, {type: s.tipo})).filter(b=>b.size >= 2000);
   if(!blobs.length){ gravLimpar(); return; }
+  if(atendRec || atendGravado) return;
   atendGravado = {segs: blobs, inicio: m.inicio, cli: m.cli, caso: m.caso, nseg: m.nseg || blobs.length, interrompida: true};
   pintarGravarAtend();
   aviso("Há uma gravação do atendimento interrompida. Toque em Continuar para seguir gravando, ou em Transcrever");
@@ -137,27 +160,35 @@ document.addEventListener("visibilitychange", ()=>{
   else telaAcesa();   // o celular solta a tela acesa ao sair do app
 });
 function botaoGravarAtend(){
-  const g = atendGravado, cont = g && g.interrompida;
-  const [rot, frase] = atendEnviando ? ["Transcrevendo", "transcrevendo a gravação"]
-    : atendRec ? ["Parar", "parar a gravação e transcrever"]
+  const g = gravDeOutro(clienteAberto) ? null : atendGravado, cont = g && g.interrompida;
+  const [rot, frase] = atendRec ? ["Parar", "parar a gravação e transcrever"]
     : cont ? ["Continuar", "continuar a gravação interrompida"]
     : g ? ["Repetir", "enviar de novo a última gravação"]
     : ["Gravar", "gravar a conversa do atendimento e transcrever"];
-  return `<button type="button" id="atend-gravar" class="adr-bt${atendRec?" gravando":""}" title="${frase}" ${atendEnviando?"disabled":""} onclick="if(!atendRec&&!atendGravado)atendCaso=null;gravarAtendimento()"><span aria-hidden="true">${rot}</span><span class="sr-only">${frase}</span></button>`
-    + (cont && !atendEnviando && !atendRec ? `<button type="button" id="atend-transcrever" class="adr-bt" title="transcrever o que já foi gravado" onclick="transcreverAtendimento()">Transcrever</button>` : "")
-    + (g && !atendEnviando && !atendRec ? `<button type="button" id="atend-descartar" class="adr-bt" title="descartar a gravação" onclick="descartarGravacao()">Descartar</button>` : "")
+  return `<button type="button" id="atend-gravar" class="adr-bt${atendRec?" gravando":""}" title="${frase}" onclick="gravarNoAtendimento()"><span aria-hidden="true">${rot}</span><span class="sr-only">${frase}</span></button>`
+    + (cont && !atendRec ? `<button type="button" id="atend-transcrever" class="adr-bt" title="transcrever o que já foi gravado" onclick="transcreverAtendimento()">Transcrever</button>` : "")
+    + (g && !atendRec ? `<button type="button" id="atend-descartar" class="adr-bt" title="descartar a gravação" onclick="descartarGravacao()">Descartar</button>` : "")
     + botaoConferirAtend()
-    + (atendRec ? `<span id="atend-selo" class="grav-selo" title="o cliente autorizou a gravação; o consentimento ficou registrado">Gravação autorizada</span>` : "");   // F1363
+    + (atendRec ? `<span id="atend-selo" class="grav-selo" title="o cliente autorizou a gravação; o consentimento ficou registrado">Gravação autorizada</span>` : "")   // F1363
+    + (atendEnviando ? `<span id="atend-enviando" class="grav-selo" title="a gravação anterior é transcrita em segundo plano; o botão Gravar está livre">Transcrevendo a anterior</span>` : "");   // F1619
 }
-function descartarGravacao(){ atendGravado = null; gravLimpar(); pintarGravarAtend(); }
+// F1619 · no atendimento, a gravação é sempre do cliente aberto (antes, herdava o cliente da última gravação feita pela ficha)
+function gravarNoAtendimento(){
+  gravPendenteDeOutro(clienteAberto);
+  if(!atendRec && !atendGravado){ atendCli = clienteAberto; atendCaso = null; }
+  return gravarAtendimento();
+}
+function descartarGravacao(){ const g = atendGravado; atendGravado = null;
+  if(g && g.interrompida) gravLimpar(); else if(g) gravOp("fila", "readwrite", s=>s.delete(g.inicio));
+  mostrarFalha(); pintarGravarAtend(); }
 // F1162 · o Conferir agora, ao lado do Parar enquanto grava: as pendências do que foi falado até aqui, sem parar a gravação
 function botaoConferirAtend(){
   if(!podeGravarCaso()) return "";
   // F1363 · sem gravação, o Conferir lê a anotação digitada e as respostas curtas do roteiro
-  if(!atendRec) return atendEnviando || atendGravado || !clienteAberto ? "" : `<button type="button" class="adr-bt conf-bt" title="conferir pendências pela anotação e pelo roteiro" ${atendConferindo?"disabled":""} onclick="conferirSemGravar('${clienteAberto}')">${atendConferindo?"Conferindo":"Conferir"}</button>`;
+  if(!atendRec) return atendGravado || !clienteAberto ? "" : `<button type="button" class="adr-bt conf-bt" title="conferir pendências pela anotação e pelo roteiro" ${atendConferindo?"disabled":""} onclick="conferirSemGravar('${clienteAberto}')">${atendConferindo?"Conferindo":"Conferir"}</button>`;
   return `<button type="button" class="adr-bt conf-bt" title="conferir pendências do que foi falado até aqui, sem parar a gravação; confere sozinho a cada 5 minutos" ${atendConferindo?"disabled":""} onclick="conferirAgora()">${atendConferindo?"Conferindo":"Conferir agora"}</button>`;
 }
-function pintarGravarAtend(){ ["atend-descartar", "atend-transcrever", "atend-selo"].forEach(i=>document.getElementById(i)?.remove());
+function pintarGravarAtend(){ ["atend-descartar", "atend-transcrever", "atend-selo", "atend-enviando"].forEach(i=>document.getElementById(i)?.remove());
   document.querySelectorAll(".conf-bt").forEach(e=>e.remove());
   const b = document.getElementById("atend-gravar"); if(b) b.outerHTML = botaoGravarAtend();
   const f = document.getElementById("ficha-gravar"); if(f) f.outerHTML = botaoGravarFicha(f.dataset.cli);
@@ -170,40 +201,35 @@ const IC_GRAV = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" str
 let atendCli = null, atendCaso;   // atendCaso: id do caso; null = sem caso; undefined = gravação antiga (F539)
 function botaoGravarFicha(cliId){
   if(!cliId || !podeGravarCaso()) return "";
-  const g = atendGravado;
-  const [rot, frase] = atendEnviando ? ["Transcrevendo", "transcrevendo a gravação"]
-    : atendRec ? ["Parar", "parar a gravação e transcrever"]
-    : gravDeOutro(cliId) ? ["Transcrever", "transcrever antes a gravação pendente de outro cliente"]
+  const g = gravDeOutro(cliId) ? null : atendGravado;
+  const [rot, frase] = atendRec ? ["Parar", "parar a gravação e transcrever"]
     : g && g.interrompida ? ["Continuar", "continuar a gravação interrompida"]
     : g ? ["Repetir", "enviar de novo a última gravação"]
     : ["Gravar", "gravar o atendimento e transcrever"];
-  return `<button type="button" id="ficha-gravar" data-cli="${cliId}" class="det-imp det-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" ${atendEnviando?"disabled":""} onclick="gravarDaFicha('${cliId}')">${IC_GRAV}</button>` + (atendRec ? botaoConferirAtend().replace('class="adr-bt conf-bt"', 'class="conf-bt conf-ficha"') : "");   // F1363 · sem gravação, o Conferir fica apenas no atendimento
+  return `<button type="button" id="ficha-gravar" data-cli="${cliId}" class="det-imp det-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" onclick="gravarDaFicha('${cliId}')">${IC_GRAV}</button>` + (atendRec ? botaoConferirAtend().replace('class="adr-bt conf-bt"', 'class="conf-bt conf-ficha"') : "");   // F1363 · sem gravação, o Conferir fica apenas no atendimento
 }
 // F543 · o microfone ao lado de Escrever no caso grava direto naquele caso (pedido do Paulo, 11.11.2026)
 function botaoGravarCaso(k){
   if(!k || !podeGravarCaso()) return "";
-  const g = atendGravado, [rot, frase] = atendEnviando ? ["Transcrevendo", "transcrevendo a gravação"]
-    : atendRec ? ["Parar", "parar a gravação e transcrever"]
-    : gravDeOutro(k.cliente_id) ? ["Transcrever", "transcrever antes a gravação pendente de outro cliente"]
+  const g = gravDeOutro(k.cliente_id) ? null : atendGravado, [rot, frase] = atendRec ? ["Parar", "parar a gravação e transcrever"]
     : g && g.interrompida ? ["Continuar", "continuar a gravação interrompida"]
     : g ? ["Repetir", "enviar de novo a última gravação"]
     : ["Gravar", "gravar o atendimento e salvar o resumo neste caso"];
-  return `<button type="button" id="caso-gravar" data-caso="${k.id}" class="esc-ic esc-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" ${atendEnviando?"disabled":""} onclick="if(gravPendenteDeOutro('${k.cliente_id}'))return;if(!atendRec&&!atendGravado){atendCli='${k.cliente_id}';atendCaso='${k.id}'}gravarAtendimento()">${IC_GRAV}</button>`;
+  return `<button type="button" id="caso-gravar" data-caso="${k.id}" class="esc-ic esc-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" onclick="gravPendenteDeOutro('${k.cliente_id}');if(!atendRec&&!atendGravado){atendCli='${k.cliente_id}';atendCaso='${k.id}'}gravarAtendimento()">${IC_GRAV}</button>`;
 }
 // F543 · no topo da ficha a gravação pergunta antes em qual caso salvar (pedido do Paulo, 11.11.2026)
 // F1010 · a gravação pendente (interrompida ou com falha) de um cliente não se emenda com o atendimento de outro:
-// na ficha de outro cliente o botão transcreve antes a pendente, na ficha de quem foi gravado (02.12: quatro atendimentos viraram um)
+// na ficha de outro cliente o botão manda a pendente à fila, para a ficha de quem foi gravado (02.12: quatro atendimentos viraram um),
+// e a gravação deste cliente começa em seguida, separada (F1619)
 function gravDeOutro(cliId){ const g = atendGravado; return !!(g && !atendRec && g.cli && cliId && g.cli !== cliId); }
 function gravPendenteDeOutro(cliId){
-  if(!gravDeOutro(cliId)) return false;
-  const c = D.cliPorId.get(atendGravado.cli);
-  aviso(`Há uma gravação pendente de ${c ? c.nome : "outro cliente"}. Transcrevo e salvo na ficha dela; depois toque em Gravar para este cliente`, false);
+  if(!gravDeOutro(cliId)) return;
+  aviso(`A gravação pendente de ${nomeGravado(atendGravado)} será transcrita e gravada na ficha de quem foi atendido`, false);
   transcreverAtendimento();
-  return true;
 }
 async function gravarDaFicha(cliId){
-  if(gravPendenteDeOutro(cliId)) return;
-  if(!atendRec && !atendEnviando && !atendGravado){
+  gravPendenteDeOutro(cliId);
+  if(!atendRec && !atendGravado){
     const r = await escolherCasoGravacao(cliId); if(r === undefined) return;
     atendCli = cliId; atendCaso = r;
   }
@@ -222,7 +248,6 @@ function escolherCasoGravacao(cliId){
   });
 }
 async function gravarAtendimento(){
-  if(atendEnviando) return;
   if(atendRec){ atendParou = true; return atendRec.stop(); }
   const ant = atendGravado && atendGravado.interrompida ? atendGravado : null;
   if(atendGravado && !ant) return transcreverAtendimento();
@@ -236,8 +261,10 @@ async function gravarAtendimento(){
   const inicio = ant ? ant.inicio : Date.now(), seg = ant ? ant.nseg : 0, antes = ant ? ant.segs : [], cli = ant ? (ant.cli || atendCli) : atendCli;
   const caso = ant ? ant.caso : atendCaso;
   const tipoBlob = (rec.mimeType || "audio/webm").split(";")[0];
+  await gravEntrando;   // F1619 · a anterior termina de entrar na fila antes de o aparelho liberar os trechos dela
   if(!ant){ await gravLimpar(); confZerar(); document.getElementById("conferir-painel")?.remove(); }
   gravOp("meta", "readwrite", s=>s.put({inicio, cli, caso, nseg: seg + 1}, "atual"));
+  if(atendGravado && !ant) atendFila.push({...atendGravado, falhou:true});   // F1619 · a anterior falhou enquanto o microfone abria
   atendGravado = null; atendCli = cli; atendCaso = caso;
   atendVivo = {rec, antes, partes, tipoBlob, cli, caso};
   rec.ondataavailable = e=>{ if(e.data.size){ partes.push(e.data); gravOp("partes", "readwrite", s=>s.add({seg, data: e.data, tipo: tipoBlob})); } };
@@ -249,9 +276,9 @@ async function gravarAtendimento(){
     atendRec = null; atendVivo = null; telaSoltar(); confAutoDesligar();
     const parou = atendParou; atendParou = false;
     const segs = antes.concat(new Blob(partes, {type: tipoBlob})).filter(b=>b.size >= 2000);
-    if(!segs.length){ gravLimpar(); pintarGravarAtend(); return aviso("Gravação curta demais"); }
-    atendGravado = {segs, inicio, cli, caso, nseg: seg + 1, interrompida: !parou};
-    if(parou) return transcreverAtendimento();
+    if(!segs.length){ gravLimpar(); mostrarFalha(); pintarGravarAtend(); return aviso("Gravação curta demais"); }
+    atendGravado = {...destinoGravacao(cli), segs, inicio, cli, caso, nseg: seg + 1, interrompida: !parou};
+    if(parou){ aviso(`Transcrevendo o atendimento de ${nomeGravado({cli: cli || clienteAberto})}. O botão Gravar já está livre para outro cliente`, false); return transcreverAtendimento(); }
     pintarGravarAtend();
     aviso("A gravação parou ao sair da tela. O gravado está guardado: toque em Continuar");
   };
@@ -382,13 +409,34 @@ function painelConferir(){
   const ch = p.querySelector(".conf-chat"); if(ch) ch.scrollTop = ch.scrollHeight;
 }
 async function transcreverAtendimento(){
-  const g = atendGravado; if(!g || atendEnviando) return;
+  const g = atendGravado; if(!g) return;
+  atendGravado = null;
+  const item = {...g, cli: g.cli || clienteAberto, interrompida:false, falhou:false};
+  atendFila.push(item);
+  const entrar = async ()=>{
+    item.guardado = await gravOp("fila", "readwrite", s=>s.put(item)) != null;
+    if(item.guardado && !g.guardado) await gravLimpar();
+  };
+  await (gravEntrando = gravEntrando.then(entrar));
+  return transcreverFila();
+}
+async function transcreverFila(){
+  if(atendEnviando) return;
   atendEnviando = true; pintarGravarAtend();
   try{
+    let g;
+    // uma aba por vez: a segunda espera e não repete a gravação que a primeira já transcreveu
+    while(g = atendFila.find(x=>!x.falhou)) await (navigator.locks ? navigator.locks.request("crm_transcrever", ()=>transcreverUma(g)) : transcreverUma(g));
+  }finally{ atendEnviando = false; mostrarFalha(); pintarGravarAtend(); }
+}
+async function transcreverUma(g){
+  const sair = ()=>{ atendFila = atendFila.filter(x=>x!==g); return gravOp("fila", "readwrite", s=>s.delete(g.inicio)); };
+  if(g.guardado && await gravOp("fila", "readonly", s=>s.get(g.inicio)) === undefined){ atendFila = atendFila.filter(x=>x!==g); return; }
+  try{
     const post = postAtend;
-    let d;
+    let d = g.pronto;   // o texto já transcrito que o banco recusou: não se transcreve de novo
     // F644: a transcrição e o resumo vão em chamadas separadas; juntos, o atendimento longo passava dos 150 s da função (504)
-    {   // F537: cada trecho da gravação interrompida se transcreve com o tempo contado do início, e o resumo sai do texto inteiro
+    if(!d){   // F537: cada trecho da gravação interrompida se transcreve com o tempo contado do início, e o resumo sai do texto inteiro
       const textos = []; let seg = 0, fal = 0;
       for(const b of g.segs){
         let x; try{ x = await post(`?resumo=nao&desde=${Math.round(seg)}`, b, b.type || "audio/webm"); }
@@ -400,35 +448,35 @@ async function transcreverAtendimento(){
       const texto = textos.join("\n"), r2 = await post("", JSON.stringify({texto}), "application/json").catch(()=>({}));
       d = {texto, minutos: Math.max(1, Math.round(seg / 60)), falantes: fal, resumo: r2.resumo, falha_resumo: r2.falha_resumo || (r2.resumo ? "" : r2.erro || "")};
     }
-    if(!d.texto) throw new Error(d.erro || "nenhuma fala reconhecida na gravação");
     const dia = new Date(g.inicio).toLocaleDateString("pt-BR");
     const cab = `(${dia}, ${d.minutos||1} min, ${d.falantes||1} falante${d.falantes>1?"s":""})`;
-    if(g.cli) atendCli = g.cli;
     // F529: o resumo no padrão das anotações vem primeiro, e a transcrição inteira fica abaixo dele
     const txt = d.resumo ? `${d.resumo}\n\nTranscrição completa ${cab}:\n${d.texto}` : `Transcrição do atendimento ${cab}:\n${d.texto}`;
-    atendGravado = null; gravLimpar();
     // F539/F543: o resumo grava sozinho como anotação (do caso escolhido ou do cliente) e a transcrição vai a um anexo; com falha, volta ao campo
-    const gravou = await gravarTranscricao(atendCli || clienteAberto, g.caso, d.resumo, d.texto, cab, dia);
+    const gravou = await gravarTranscricao(g.cli, g.caso, d.resumo, d.texto, cab, dia, g);
+    // F1619 · com outro cliente na tela ou outra gravação em curso, o texto recusado não vai ao campo: espera o Repetir
+    if(!gravou && (atendRec || clienteAberto !== g.cli)){ g.pronto = d; throw new Error("o banco não gravou o resumo"); }
+    await sair();
     // F1364 · os documentos do "Solicitei:" do resumo entram em Documentos a pedir
-    if(gravou && d.resumo){ const n = await docsDoResumoGravar(atendCli || clienteAberto, d.resumo).catch(()=>0);
+    if(gravou && d.resumo){ const n = await docsDoResumoGravar(g.cli, d.resumo).catch(()=>0);
       if(n) aviso(`${n} ${n===1?"documento pedido entrou":"documentos pedidos entraram"} em Documentos a pedir`, false); }
     // F1403 · sem resumo, diz o motivo; a transcrição ficou guardada e o Resumir dela refaz depois
     if(gravou && !d.resumo) aviso(`O resumo não saiu (${d.falha_resumo || "a IA não respondeu"}). A transcrição foi guardada: em Transcrições de Atendimentos, abra e toque em Resumir`);
     if(!gravou){
-      probParaNota(txt);
+      probParaNota(txt, g.cli);
       aviso(document.getElementById("atend-nota") ? "Não gravei sozinho. A transcrição está no campo: toque em Anotar" : "Não gravei sozinho. A transcrição está na anotação rápida: grave");
     }
   }catch(e){
     if(/nenhuma fala|curta demais/.test(String(e.message))){   // F540: silêncio não se repete; o botão volta a Gravar
-      atendGravado = null; gravLimpar();
-      aviso("Nenhuma fala foi captada na gravação. Confira o microfone e toque em Gravar de novo");
+      await sair();
+      aviso(`Nenhuma fala foi captada na gravação de ${nomeGravado(g)}. Confira o microfone e toque em Gravar de novo`);
     } else {
-      aviso("A transcrição falhou (" + String(e.message||e).slice(0,120) + "). Toque em Repetir");
-      if(atendGravado) atendGravado.interrompida = false;
+      g.falhou = true;
+      aviso(`A transcrição falhou (${String(e.message||e).slice(0,120)}). O áudio de ${nomeGravado(g)} está guardado: ${atendRec ? "ao terminar esta gravação, abra a ficha e toque em Repetir" : "toque em Repetir"}`);
     }
-  }finally{ atendEnviando = false; pintarGravarAtend(); }
+  }
 }
-async function gravarTranscricao(cliId, casoId, resumo, texto, cab, dia){
+async function gravarTranscricao(cliId, casoId, resumo, texto, cab, dia, g = {}){
   const c = cliId && D.cliPorId.get(cliId); if(!c || !texto) return false;
   let k = casoId && D.casoPorId.get(casoId);
   // F643: o pré-caso não mostra andamentos; a anotação vai às do atendimento, presa a ele
@@ -461,7 +509,8 @@ async function gravarTranscricao(cliId, casoId, resumo, texto, cab, dia){
     if(clienteAberto === cliId) repintarFicha();
     return true;
   }
-  const noAtend = !!pcK || !!document.getElementById("atend-nota"), pc = pcK ? {id:(pcK.precaso||{}).id||pcK.id} : noAtend ? preCasoAberto(c) : null;
+  const onde = g.noAtend === undefined ? destinoGravacao(cliId) : g;   // F1619 · o lugar é o de quando a gravação terminou, e não o da tela de agora
+  const noAtend = !!pcK || onde.noAtend, pc = pcK ? {id:(pcK.precaso||{}).id||pcK.id} : onde.pcId ? {id:onde.pcId} : null;
   const n = {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id, texto: an ? nota : integral, gravacao:true,
     ...(an ? {anexos:[{id:an.id, nome:an.nome}]} : {}),
     ...(noAtend ? (pc ? {precaso_id:pc.id} : {}) : {origem:"rapida"})};   // fora do atendimento fica "para distribuir" (F404)
@@ -521,11 +570,11 @@ function caixaTranscricoes(c){
         <button class="btn-mini" onclick="verTranscricao('${a.id}')">Abrir</button></li>`; }).join("")}</ul>`
       : `<p class="meio-sub">Nenhuma transcrição ainda. O microfone ao lado de Escrever no caso grava o atendimento.</p>`}</section>`;
 }
-function probParaNota(txt){
+function probParaNota(txt, cliGravado){
   if(!txt) return;
   const ta = document.getElementById("atend-nota");
   if(!ta){   // F532: fora do atendimento, a transcrição vai à ⚡ anotação rápida do cliente que gravou
-    const cli = atendCli || clienteAberto;
+    const cli = cliGravado || atendCli || clienteAberto;
     anotacaoRapida(null, cli);
     if(cli && D.cliPorId.get(cli)) arEscolher(cli);
     const t = document.getElementById("ar-texto"); if(t){ t.value = txt; t.rows = 12; t.focus(); }

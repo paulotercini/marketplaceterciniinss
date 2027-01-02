@@ -170,7 +170,11 @@ const PAINEL = { totais: {}, setores: [], atendentes: [] };
   conf("juntar vira andamento e documento do caso", escritas.some(e => /zap_virar_andamento/.test(e.u) && e.b.p_caso === CASO)
     && an && an.b.caso_id === CASO && an.b.caminho === "zap/x/laudo.jpg" && an.b.origem === "whatsapp" && an.b.andamento_id);
 
-  await p.evaluate(() => { D.config.set("zap_ia_equipe", "nao"); return abrirConversa(zapAberta); });
+  // a tela do WhatsApp relê a configuração a cada 6 s. Trocada apenas na tela, a leitura em curso religava a IA;
+  // por isso a troca é no banco simulado, e a conversa reabre depois de a tela a ler
+  T.config_app[0].valor = "nao";
+  await p.waitForFunction(() => D.config.get("zap_ia_equipe") === "nao", null, { timeout: 15000 });
+  await p.evaluate(() => abrirConversa(zapAberta));
   // abrirConversa repinta o topo só depois das leituras; a espera fixa de 300 ms perdia a repintura no CI carregado
   await p.waitForFunction(() => !(document.querySelector(".zap-topo")?.textContent || "").includes("Rascunho"), null, { timeout: 5000 }).catch(() => {});
   conf("com a IA desligada, os botões somem", !(await p.textContent(".zap-topo")).includes("Rascunho") && !(await p.$(`button[onclick*="identificarDocZap"]`)));
