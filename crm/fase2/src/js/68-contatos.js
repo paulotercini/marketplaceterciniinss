@@ -27,7 +27,7 @@ function ctLinha(p){
     ${p.retorno ? `<p><b>${p.estado==="preparada"?"Aviso":"Resposta"}:</b> ${esc(p.retorno).replace(/\n/g,"<br>")}</p>` : ""}
     ${f.duvida_paulo ? `<p><b>Decidir:</b> ${esc(f.duvida_paulo)}</p>` : ""}
     ${par ? `<p>Incluída na mensagem de ${esc(ctNome(par))}, enviada à mesma pessoa.</p>` : edita
-      ? `<label class="ct-cp">Telefone<input data-ct-fone="${p.id}" inputmode="tel" value="${esc(p.para_fone||"")}"></label>
+      ? `<label class="ct-cp">Telefone<input data-ct-fone="${p.id}" inputmode="tel" value="${esc(foneZap(p.para_fone))}"></label>
          <label class="ct-cp">Mensagem<textarea data-ct-msg="${p.id}" rows="9">${esc(p.mensagem||"")}</textarea></label>`
       : p.mensagem ? `<p class="ct-msg">${esc(p.mensagem).replace(/\n/g,"<br>")}</p>` : ""}
     ${f.situacao ? `<p><b>Situação:</b> ${esc(f.situacao)}</p>` : ""}

@@ -6028,5 +6028,11 @@ html[data-tema="v10"][data-theme] #conteudo-meio .md-lista>.cartao.pzc-lin.pzc-l
 .pzc-lin.pzc-c-fatal .pzc-dia[style*="--faixa"] :is(b,small,.md-hora,.md-hora.on){color:var(--venc)}
 .pzc-quem .pz-av+.pz-av{margin-left:2px}
 html[data-tema="v10"][data-theme] .app.celular #conteudo-meio .md-lista>.cartao.pzc-lin.pzc-lin{padding-top:6px;padding-bottom:6px}
+/* F1616 · previsão da espera da IA; a faixa fica acima do aviso comum até a resposta */
+.ia-prev{font-size:12px;font-weight:400}
+.ia-pensa{flex-wrap:wrap;row-gap:2px}
+.ia-espera{margin:48px 0;pointer-events:none}
+.ia-espera .ia-pensa{display:flex;color:inherit}
+.ia-espera .ia-pensa-rot{background:none;color:inherit;-webkit-text-fill-color:currentColor}
 </style>
 </head>

@@ -100,7 +100,7 @@ async function mudarListaCampos(cliId, chave, i, novo, msg){   // novo nulo excl
 }
 async function editarParente(cliId, i){
   const p = parentesDe(D.cliPorId.get(cliId)||{})[i]; if(!p) return;
-  const v = await pedirPc("Editar parente ou amigo", edCampo("Nome","nome",p.nome,"required") + edCampo("Relação","relacao",p.relacao) + edCampo("Telefone","telefone",p.telefone,'type="tel"'), "Gravar");
+  const v = await pedirPc("Editar parente ou amigo", edCampo("Nome","nome",p.nome,"required") + edCampo("Relação","relacao",p.relacao) + edCampo("Telefone","telefone",foneZap(p.telefone),'type="tel"'), "Gravar");
   if(v) await mudarListaCampos(cliId, "parentes", i, {...p, nome:v.nome, relacao:v.relacao||null, telefone:v.telefone||null}, "Parente alterado");
 }
 const tirarParente = (cliId, i) => mudarListaCampos(cliId, "parentes", i, null, "Parente excluído");

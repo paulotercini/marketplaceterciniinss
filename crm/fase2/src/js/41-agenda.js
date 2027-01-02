@@ -90,6 +90,20 @@ function msgAgendaWhats(nome, data, inicio, tipo, prof, mod){
 const fmtTelBR = t => { const d=String(t||"").replace(/\D/g,""); return d.length===11 ? `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}` : d.length===10 ? `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}` : d; };
 function mascararTel(inp){ const d=inp.value.replace(/\D/g,"").slice(0,11);
   inp.value = d.length>6 ? `(${d.slice(0,2)}) ${d.slice(2,d.length>10?7:6)}-${d.slice(d.length>10?7:6)}` : d.length>2 ? `(${d.slice(0,2)}) ${d.slice(2)}` : d; }
+// F1616 · o telefone se formata enquanto se digita ou cola, em todo campo de telefone do CRM (Paulo, 01.01.2027). Roda na captura,
+// antes do oninput do campo. Número de outro país e o que passa de 11 dígitos ficam como vieram: nada se corta em silêncio
+document.addEventListener("input", e=>{
+  const i = e.target; if(!i.matches || !i.matches('input[type="tel"],input[inputmode="tel"]')) return;
+  if(/^\s*\+(?!55)/.test(i.value)) return;
+  let d = i.value.replace(/\D/g,"");
+  if(d.length>11) d = d.replace(/^16(?=16|55|0)/,"").replace(/^0+/,"");   // o "(16) " que já vem no campo, repetido pelo número colado
+  if(d.length>11) d = d.replace(/^55/,"");
+  if(d.length<3 || d.length>11 || d[0]==="0") return;
+  const fim = i.selectionStart==null ? 0 : i.value.slice(i.selectionStart).replace(/\D/g,"").length;
+  i.value = d; mascararTel(i);
+  let p = i.value.length; for(let n = fim; n>0 && p>0; ) if(/\d/.test(i.value[--p])) n--;   // o cursor fica no mesmo dígito
+  if(document.activeElement===i) i.setSelectionRange(p, p);
+}, true);
 const cpfMascarado = c => { const d=String(c||"").replace(/\D/g,""); return d.length===11 ? `***.${d.slice(3,6)}.${d.slice(6,9)}-**` : "sem CPF"; };
 
 // F153 · passo a passo do Paulo para dar ou tirar o acesso de alguém à agenda.

@@ -98,8 +98,7 @@ async function pedirSugestaoZap(acao, auto){
       if(a && !a.carregando) corpo.agenda = [...(a.fut||[]).map(e=>"agendado: "+linhaAtendTxt(e)), ...(a.ant||[]).slice(0,3).map(e=>"já veio: "+linhaAtendTxt(e))]; }catch(e){}
     try{ corpo.prazos = prazosDoCliente(cli.id).lista.filter(x=>x.data>=hoje()).slice(0,8).map(x=>`${dataBR(x.data)}: ${tituloDaLinha(x)}`); }catch(e){}
   }
-  if(!auto) aviso(acao==="aprofundar" ? "Consultando o caso para a sugestão…" : "Pedindo outra sugestão…", false);
-  let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify(corpo)}); }
+  let r; try{ r = await comEspera(auto ? "" : acao==="aprofundar" ? "Consultando o caso" : "Redigindo outra sugestão", acao, ()=>api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify(corpo)})); }
   catch(e){ r = {erro: msgErro(e)}; }
   if(!r || !r.texto) return auto ? null : aviso("A IA não sugeriu: " + ((r&&r.erro) || "sem resposta"));
   // na espera, alguém pediu outra sugestão ou indicou à IA: a automática não a substitui
@@ -233,11 +232,9 @@ async function enviarIndicacaoZap(){
   if(and) and.classList.remove("conf-erro");
   if(ind.erro){ falha(`${ind.erro}. Nada foi enviado.`); document.getElementById(ind.campo)?.focus(); return; }   // F1526 · o impedimento fica escrito na caixa
   if(bt) bt.disabled = true;
-  const relogio = setInterval(()=>andamento(`A assistente está redigindo… ${Math.round((Date.now()-t0)/1000)} s`), 1000);
-  andamento("A assistente está redigindo…");
-  let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"indicar", conversa_id:conv, texto, campos:ind.campos, advogado:c.cliente_id ? profDoColab(advogadoDoCliente(c.cliente_id)[0]) : ""})}); }
+  if(and) and.innerHTML = iaPensando("A assistente está redigindo", t0, "indicar");
+  let r; try{ r = await comEspera("", "indicar", ()=>api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"indicar", conversa_id:conv, texto, campos:ind.campos, advogado:c.cliente_id ? profDoColab(advogadoDoCliente(c.cliente_id)[0]) : ""})})); }
   catch(e){ r = {erro: msgErro(e)}; }
-  clearInterval(relogio);
   if(!r || !r.texto) return falha("A IA não redigiu: " + ((r&&r.erro) || "sem resposta").replace(/\.$/,"") + ". O texto continua na caixa.");
   const avisos = Array.isArray(r.avisos) ? r.avisos : [];
   if(avisos.length) ver = true;   // F1258 · divergência com o caso: ninguém envia sem ler
@@ -1348,9 +1345,8 @@ function pedirTransferencia(){
 // F272 · a IA da equipe (Edge Function zap_assistente): só a equipe lê, nada vai ao cliente
 async function iaZap(acao){
   const conv = zapAberta; if(!conv) return;
-  aviso(acao==="resumo" ? "Resumindo a conversa…" : "Escrevendo o rascunho…", false);
   let r;
-  try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao, conversa_id:conv})}); }
+  try{ r = await comEspera(acao==="resumo" ? "Resumindo a conversa" : "Escrevendo o rascunho", acao, ()=>api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao, conversa_id:conv})})); }
   catch(e){ return aviso("A IA não respondeu: "+msgErro(e)); }
   if(!r || !r.texto) return aviso((r&&r.erro) || "A IA não respondeu");
   if(acao==="resumo") return caixa(`<h3>Resumo da conversa</h3><p class="meio-sub">Feito pela IA, para a equipe. Confira nas mensagens antes de agir.</p>
@@ -1377,9 +1373,8 @@ async function identificarDocZap(msgId){
   if(!m || !cli) return;
   const ks = processosDe(D.casosDoCliente.get(cli.id)||[]);
   if(!ks.length) return aviso("Este cliente ainda não tem processo");
-  aviso("A IA está lendo o documento…", false);
   let r;
-  try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"documento", mensagem_id:msgId})}); }
+  try{ r = await comEspera("Lendo o documento", "documento", ()=>api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"documento", mensagem_id:msgId})})); }
   catch(e){ return aviso("A IA não respondeu: "+msgErro(e)); }
   if(!r || r.erro) return aviso((r&&r.erro) || "A IA não respondeu");
   caixa(`<h3>Juntar ao caso</h3>
@@ -1617,7 +1612,7 @@ function cardAnotZap(c, ks, k){
   const a = zapAnot && zapAnot.conv===c.id && zapAnot.caso===k.id ? zapAnot : null;
   if(!a || !podeGravarCaso()) return "";
   if(a.fase!=="res") return `<div class="zp-anot"><h4>Resumo do WhatsApp</h4>
-    <p class="zp-sub">${a.fase==="ia"?iaPensando("Resumindo", a.ini):!a.sel.size?"Não há mensagem nova desde a última anotação. Marque na conversa o que resumir.":`${a.sel.size} mensage${a.sel.size===1?"m marcada":"ns marcadas"}. Marque ou desmarque na conversa.`}</p>
+    <p class="zp-sub">${a.fase==="ia"?iaPensando("Resumindo", a.ini, "anotar"):!a.sel.size?"Não há mensagem nova desde a última anotação. Marque na conversa o que resumir.":`${a.sel.size} mensage${a.sel.size===1?"m marcada":"ns marcadas"}. Marque ou desmarque na conversa.`}</p>
     <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button>
       <button class="btn-mini forte" style="margin-left:auto"${a.sel.size?"":` data-falta="Marque as mensagens"`} ${a.sel.size&&a.fase!=="ia"?"":"disabled"} onclick="resumirAnotZap()">Gerar</button></div></div>`;
   const r = a.r, atr = (D.atrDoCaso.get(r.caso_id)||[])[0] || eu.id;
@@ -1655,7 +1650,7 @@ function cancelarAnotZap(){ zapAnot = null; repintarAnotZap(); }
 async function resumirAnotZap(){
   const a = zapAnot; if(!a || !a.sel.size) return;
   a.fase = "ia"; a.ini = Date.now(); pintarPainelZap(zapConvs.find(x=>x.id===zapAberta));
-  let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"anotar", conversa_id:a.conv, mensagens:[...a.sel]})}); }
+  let r; try{ r = await comEspera("", "anotar", ()=>api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"anotar", conversa_id:a.conv, mensagens:[...a.sel]})})); }
   catch(e){ r = {erro: msgErro(e)}; }
   if(zapAnot!==a) return;
   if(!r || r.erro){ a.fase = "sel"; repintarAnotZap(); return aviso("O resumo não saiu: "+String((r&&r.erro)||"").slice(0,120)); }

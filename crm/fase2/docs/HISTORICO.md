@@ -3377,6 +3377,14 @@ Pedido do Paulo (30.12, 10h07): "eu só gostaria de trocar a data da conclusão 
 - Do mesmo vídeo, o titular não quis a lista "Clientes sem notícia". Não repropor.
 - Prova: `claude161.js`.
 
+## F1616 · telefone formatado ao digitar e espera da IA com previsão (02.01.2027) · v17.97
+
+Pedido do titular (01.01.2027, "As duas"), a partir do vídeo das nove regras de rapidez percebida.
+- Telefone: um ouvinte único em `41-agenda.js` formata todo `input[type=tel]` e `input[inputmode=tel]` na digitação e na colagem ("+55", zero inicial e o "(16) " que já vem no campo). Outro país, 0800 e número com mais de 11 dígitos ficam como vieram. Campo de telefone novo: basta `inputmode="tel"`, sem `oninput`.
+- Espera da IA: `iaPensando(rot, ini, tipo)` informa "costuma levar N s", pela mediana das últimas 7 respostas daquele tipo no aparelho (`crm_ia_tempos`). Sem medida, não há número; o valor inicial existe apenas em `aprofundar` (17 s, mediana de 54 chamadas registradas). Passada a previsão em 50% mais 3 s, o texto passa a "demora acima do habitual".
+- `comEspera(rot, tipo, fn)`: faixa que permanece até a resposta. Antes, o aviso saía em 2,6 s e a IA levava 17 s. Chamada nova à IA usa essa função.
+- Teste `f1616.js`.
+
 ## F1615 · calendário da contagem do prazo e marcação única nos calendários de mês (01.01.2027) · v17.96
 
 - Pedido do titular (01.01.2027), a partir do mesmo vídeo do F1613, e a pergunta dele: "isso do calendário não caberia para todos os calendários do crm?".
