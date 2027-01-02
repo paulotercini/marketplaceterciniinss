@@ -1055,14 +1055,16 @@ function marcarBarraCel(){
 // caso real que nunca teve perícia; a "20.04.2027" antiga era o mesmo furo)
 // F1624 · o MESMO leitor do To Do (crm/sync_todo.py, eventos_de): pericia_frases.mjs confere os dois com as mesmas frases.
 // A palavra de agendamento deixou de ser exigida ("Perícia dia 22/01 às 9h"), porque o Claude verifica o que foi lido
-const EV_TIPO="(per[íi]cia|audi[êe]ncia|avalia[çc][ãa]o social)", EV_DATA="(?<!\\d)(\\d{1,2})[./](\\d{1,2})(?:[./](\\d{4}|\\d{2}(?!\\d|[./:]\\d|h)))?(?!\\d)",
+const EV_TIPO="(per[íi]cia|audi[êe]ncia|avalia[çc][ãa]o social)", EV_DATA="(?<!\\d\\.?)(\\d{1,2})[./](\\d{1,2})(?:[./](\\d{4}|\\d{2}(?!\\d|[./:]\\d|h)))?(?!\\d)",
   EV_HORA="(?:(?:[^\\n]{0,20}?|[ \\t.,;]*\\n[^\\n\\d]{0,20})(?<!\\d)(\\d{1,2})(?:[:h](\\d{2})?|\\s+horas(?!\\p{L})))?";
-const RE_EVENTO_JS=new RegExp(`${EV_TIPO}((?:[^\\n]{0,120}?|[^\\n]{0,60}?(?:agendad|marcad|designad)[^\\n\\d]{0,20}\\n[^\\n\\d]{0,20}))${EV_DATA}`,"giu"), RE_EV_HORA=new RegExp(EV_HORA,"iuy"),
-  RE_EV_PARA=new RegExp(`(?:\\s*,?\\s*[àa]s\\s+\\d{1,2}[:h]?\\d{0,2}\\p{L}*)?\\s*,?\\s*(?:para|p/)\\s+(?:o\\s+)?(?:dia\\s+)?${EV_DATA}${EV_HORA}`,"iuy"),
-  RE_EV_MUDOU=/remarc|reagend|redesign|transfer|adiad|adiou|antecip|alter|mud(?:ou|ad)/i,
+const RE_EVENTO_JS=new RegExp(`${EV_TIPO}((?:[^\\n]{0,120}?|[^\\n]{0,60}?(?:agendad|marcad|designad)[^\\n\\d]{0,20}\\n[^\\n\\d]{0,20}|[^\\n]{0,60}\\n\\s*(?:(?:j[áa]\\s+)?(?:est[áa]|foi|ficou)\\s+)?(?:re)?(?:agendad|marcad|designad)[^\\n\\d]{0,20}))${EV_DATA}`,"giu"), RE_EV_HORA=new RegExp(EV_HORA,"iuy"),
+  EV_MUDOU="remarc|reagend|redesign|transfer|adiad|adiou|antecip|alter|mud(?:ou|ad)", RE_EV_MUDOU=new RegExp(EV_MUDOU,"i"),
+  RE_EV_PARA=new RegExp(`(?:[^\\n.;\\d]{0,40}?(?:${EV_MUDOU})\\p{L}*|(?:\\s*,?\\s*[àa]s\\s+\\d{1,2}[:h]?\\d{0,2}\\p{L}*)?\\s*,?)\\s*(?:para|p/)\\s+(?:o\\s+)?(?:dia\\s+)?${EV_DATA}${EV_HORA}`,"iuy"),
   RE_EV_INV=new RegExp(`(?<!\\p{L})(?:re)?(?:agende?i|agendou|marquei|marcou|agendad[ao]|marcad[ao]|designad[ao])\\s+(?:para|p/)\\s+(?:o\\s+)?(?:dia\\s+)?${EV_DATA}${EV_HORA}[^\\n.;\\d]{0,12}?(?<!\\p{L})(?:a|sua|nova|uma)\\s+${EV_TIPO}`,"giu");
+const RE_EV_COMP=new RegExp(`(?<!\\p{L})comparec[^\\n]{0,120}?(?<!\\p{L})dia\\s+${EV_DATA}${EV_HORA}[^\\n]{0,200}?(?<!\\p{L})realiza[çc][ãa]o\\s+d[aeo]\\s+${EV_TIPO}`,"giu"),
+  RE_EV_LISTA=new RegExp(`(?<![^\\s*•-])${EV_DATA},?\\s*[àa]s\\s+(\\d{1,2})[:h](\\d{2})?\\p{L}*\\s*[-–:]\\s*${EV_TIPO}`,"giu");
 const RE_EV_RESP=new RegExp(`${EV_TIPO}[^\\n]{0,160}?\\(\\s*[a-z]{1,2}\\s*\\)\\s*[:;]\\s*(?:ok[^\\p{L}\\p{N}]+)?(?:j[áa]\\s+)?(?:foi\\s+|ficou\\s+)?(?:agend|marc)(?:ad[ao]|ei|ou)(?!\\p{L})[^\\n\\d]{0,30}${EV_DATA}${EV_HORA}`,"giu");
-const RE_EV_NAO=/verific|resultado|manifest|prazo|desfavor|favor[aá]vel|r\$|valor|ap[oó]s(?!\p{L})|for marcad|aguard|atendimento|precisa ser|seja agendad|laudo|proposta|decis[aã]o|(?<!\p{L})at[eé](?!\p{L})|tarefa|^\s*\)|depois(?! de amanh)|foi (?:realizad|negad)|indefer|antes(?!\p{L})|ligar|novo pedido|poder[aá]|se[çc][ãa]o/iu;
+const RE_EV_NAO=/verific|resultado|manifest|prazo|desfavor|favor[aá]vel|r\$|valor|ap[oó]s(?!\p{L})|for marcad|aguard|atendimento|precisa ser|seja agendad|laudo|proposta|decis[aã]o|(?<!\p{L})at[eé](?!\p{L})|tarefa|^\s*\)|depois(?! de amanh)|foi (?:realizad|negad)|indefer|cessa|dcb|antes(?!\p{L})|ligar|novo pedido|poder[aá]|se[çc][ãa]o/iu;
 const EV_AGENDAR="(?:(?:re)?agendar|(?:re)?marcar|designar)", RE_EV_CONSEGUI=new RegExp(`(?<!\\p{L})consegu\\p{L}+\\s+${EV_AGENDAR}(?!\\p{L})`,"giu"),
   RE_A_AGENDAR=new RegExp(`(?<!\\p{L})(?:${EV_AGENDAR}(?:-?l[ao])?|vagas?|n[ãa]o|(?:ser[áa]|precisa\\s+ser|seja)\\s+(?:re)?(?:agendad|marcad)\\p{L}*)(?!\\p{L})`,"iu"),
   RE_A_AGENDAR_ANTES=new RegExp(`(?<!\\p{L})${EV_AGENDAR}\\s+(?:(?:a|as|o|uma?|nova|outra|segunda|data|dia|da|de|do|para|sua|essa|esta)\\s+)*$`,"iu");
@@ -1072,7 +1074,7 @@ function dataDoEvento(meio, antes){
   const rege=antes.match(RE_A_AGENDAR_ANTES);
   if(rege && !(/^re/i.test(rege[0]) && /^\s*d[eo](?!\p{L})/iu.test(meio)) && !/(?<!\p{L})ficou(?!\p{L})|agendad|marcad|designad/iu.test(meio)) return false;
   const partes=meio.split(/[.;!?]\s/);
-  return partes.length===1 || /agenda(?:d|mento)|marcad|designad|remarc/i.test(partes.at(-1));
+  return partes.length===1 || /agenda(?:d|mento)|marcad|designad|remarc|previst|^\s*dia[\s:-]*$/i.test(partes.at(-1));
 }
 function lerEventos(texto){
   const fora=[], por=(t, d, m, a, h, mn)=>{
@@ -1082,18 +1084,20 @@ function lerEventos(texto){
     // sem ano = o próximo, até 6 meses à frente; além disso, é a data que já passou
     if(!a && data<hoje() && (new Date(ano+1+dm)-new Date(hoje()))/864e5<=180) data=ano+1+dm;
     const hora=h && +h<=23 && +(mn||0)<=59 ? `${h.padStart(2,"0")}:${mn||"00"}` : "00:00";   // F1623 · hora não escrita fica "não informada"
-    if(!fora.some(e=>e.tipo===tipo && e.data===data)) fora.push({tipo, data, hora});
+    const igual=fora.find(e=>e.tipo===tipo && e.data===data);
+    if(!igual) fora.push({tipo, data, hora});
+    else if(igual.hora==="00:00") igual.hora=hora;   // F1626 · a segunda menção do mesmo dia traz a hora
   };
   for(const m of texto.matchAll(RE_EVENTO_JS)){
     const fim=m.index+m[0].length, antes=texto.slice(Math.max(0,m.index-80), m.index), resto=texto.slice(fim, fim+12);
     if(/cep[^\n]{0,8}$/i.test(m[2]) || !m[5] && (/^[./]\d{1,2}[./]\d{4}/.test(resto) || m[0].at(-m[4].length-1)==="." && m[4].length<2)) continue;
-    if(!dataDoEvento(m[2], antes) || /pr[ée]-\s*$/i.test(antes)) continue;
+    if(!dataDoEvento(m[2], antes) || /dias?(?:\s+úteis)?\s+antes\s+d[ae]\s*$/i.test(antes) && /^[\s,(]*$/.test(m[2]) || /(?:pr[ée]-|laudo|(?<!\p{L})n[ãa]o\s+(?:h[áa]|houve|existe|consta))\s*$/iu.test(antes)) continue;
     RE_EV_PARA.lastIndex=RE_EV_HORA.lastIndex=fim;
-    const troca=RE_EV_MUDOU.test(antes+m[2]) && RE_EV_PARA.exec(texto), h=RE_EV_HORA.exec(texto)||[];
+    const t=RE_EV_PARA.exec(texto), troca=t && RE_EV_MUDOU.test(antes+m[2]+t[0]) && t, h=RE_EV_HORA.exec(texto)||[];
     troca ? por(m[1], ...troca.slice(1,6)) : por(m[1], m[3], m[4], m[5], h[1], h[2]);
   }
   for(const m of texto.matchAll(RE_EV_RESP)) por(...m.slice(1,7));
-  for(const m of texto.matchAll(RE_EV_INV)) por(m[6], ...m.slice(1,6));
+  for(const r of [RE_EV_INV, RE_EV_COMP, RE_EV_LISTA]) for(const m of texto.matchAll(r)) por(m[6], ...m.slice(1,6));
   return fora;
 }
 async function extrairEvento(texto, casoId){

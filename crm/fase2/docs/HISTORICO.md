@@ -3472,6 +3472,14 @@ Pedido do Paulo (02.01.2027): "Em cada caso deve ser apresentado quem são as pa
 - O que se escreve na janela (+ Autor, + Réu, Retirar) grava em `casos.trilha.partes = {ativo, passivo}`, com Desfazer e Histórico, e prevalece lado a lado. Lado vazio volta ao automático. Substitui o texto livre `ronda.partes` da F615, que nenhum caso usava.
 - Prova: `testes/cadastro/f1625.js`.
 
+## F1626 · segunda rodada de testes das perícias, com anotações reais (02.01.2027) · v17.108
+
+Paulo, 02.01.2027: "Faça mais testes para que esteja funcionando perfeitamente".
+- Os dois leitores (`eventos_de` e `lerEventos`) passaram pelas 1.308 anotações reais desde 01/07/2026 que citam perícia, avaliação social ou audiência, apenas em leitura. As frases novas entraram anonimizadas em `testes/pericia_frases.json` (82 no total).
+- Passaram a ser lidos: o texto do INSS "COMPARECER NO DIA..., PARA REALIZAÇÃO DA..." (vários na mesma anotação); a lista com a data na frente ("21/08 às 07h00 - Avaliação social"); "foi remarcada para"/"consta como reagendada para", que antes ficava na data antiga; "Prevista para o dia"; "Está agendada" na linha de baixo; "Dia - 14.02.2027".
+- Deixaram de ser lidos: o número do processo como data, a data do laudo pericial, a DCB, "não há perícia em 14/01" e "até 5 dias úteis antes da perícia, 05/02" (a data pode ser a do prazo).
+- Na ficha, a segunda menção do mesmo dia completa a hora que faltava na primeira.
+
 ## Revisão semanal do CLAUDE.md (02.01.2027): texto integral movido
 
 ### Publicação
