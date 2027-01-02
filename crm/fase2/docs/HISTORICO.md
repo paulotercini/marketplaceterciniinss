@@ -3462,3 +3462,10 @@ Paulo, 02.01.2027: "Faça testes. No mínimo 30. A ideia é encontrar erros e co
 - Leitores do To Do (`eventos_de`) e da ficha (`lerEventos`) com as mesmas regras: remarcação "de 20/01 para 03/02" vale a segunda data; data antes da palavra; agendamento quebrado em linhas; "às 10 horas"; ano com dois dígitos; resposta "(A): Agendada para..." na mesma anotação; "depois de amanhã". Na ficha, a palavra de agendamento deixou de ser exigida, e entraram as recusas que só o To Do tinha (prazo, resultado, indeferida).
 - A perícia lida de anotação e já agendada volta à verificação quando o caso recebe anotação, movimento ou EDIÇÃO sobre ela (`evento_conferir_base`): desmarcada, sai da agenda, das tarefas, do aviso e da IA, e aparece no quadro do Calendário. Retirar também exige citação literal. A dúvida não muda a agenda. O que a pessoa registrou, confirmou ou cuja hora alterou prevalece.
 - A hora do registro mais recente prevalece sobre a que foi lida.
+
+## Revisão semanal do CLAUDE.md (02.01.2027): texto integral movido
+
+### Publicação
+
+- **Edite em `crm/fase2/src/` e rode `python3 crm/fase2/build_app.py`** (monta `app.html` e `docs/crm/index.html`; CI roda `--conferir`). Quem editou o `app.html` direto roda `--absorver` antes. Ordem dos módulos: `src/modulos.txt`; `html/` (cabeça, corpo, fim), `css/` (base, tema-v10), `js/NN-área.js` nomeados pelo conteúdo predominante (ficha, casos, prazos, portais, whatsapp, agenda, honorarios, ia, atendimento), cortados entre blocos de topo. Para achar código: `grep -rn` em `src/`.
+- **Merge do PR do CRM: `python3 crm/fase2/trazer_main.py --publicar <PR>`** com a verificação verde (F1438). Traz a main, remonta app.html e a cópia, junta o HISTORICO, põe a versão em main + 1 (também no cabeçalho da entrada) e faz o merge na hora, sem nova rodada, se a main não mexeu nos arquivos do PR; se mexeu, faz o push e pede nova rodada. Falha alheia ao PR (igual na main): `--forcar`. A suíte roda de novo na main, e a falha lá avisa o administrador. Só trazer a main, sem merge: sem argumento. Conflito em código para e lista os arquivos.
