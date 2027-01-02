@@ -153,7 +153,7 @@ function montarD(r){
   D.seguidores = r.seguidores||[];   // F441
   D.lembretes = lembs||[];
   D.qualidade = r.qualid===undefined ? [] : r.qualid;   // F282 · null: rodar o schema_qualidade.sql
-  D.eventosConferir = (eventos||[]).filter(e=>e.status==="a_confirmar");   // F1621 · fora de D.eventos: nenhuma tela o trata como agendado
+  D.eventosConferir = (eventos||[]).filter(e=>e.status==="a_confirmar");   // F1622 · fora de D.eventos: nenhuma tela o trata como agendado
   D.eventos = semEventoRepetido((eventos||[]).filter(e=>e.status!=="a_confirmar"));   // F236 · "Perícia" e "Perícia médica" do mesmo dia são uma perícia só
   completarD(r);
   D.prefPorLista = new Map((listaPref||[]).map(x=>[x.chave,x]));

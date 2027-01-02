@@ -93,7 +93,7 @@ create table if not exists eventos (
   tipo      text not null,               -- Perícia | Audiência | Avaliação social
   data_hora timestamptz not null,
   local     text,
-  status    text not null default 'agendada',   -- a_confirmar (F1621) | agendada | realizada | cancelada
+  status    text not null default 'agendada',   -- a_confirmar (F1622) | agendada | realizada | cancelada
   obs       text
 );
 create index if not exists eventos_data on eventos (data_hora);

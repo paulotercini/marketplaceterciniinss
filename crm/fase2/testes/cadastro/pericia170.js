@@ -53,7 +53,7 @@ const SUPA = "https://ficticio.supabase.co";
   const daqui = await p.evaluate(() => { const d = new Date(Date.now() + 20 * 864e5); return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`; });
   const criados = await p.evaluate(([id, dt]) => extrairEvento(`Perícia médica agendada para o dia ${dt} às 9h40 no INSS de Araraquara.`, id), [caso.id, daqui]);
   const antes = await abas();
-  conf("F1621 · até a confirmação, a aba Perícias não aparece", !antes.some(a => a.startsWith("Perícias")), antes);
+  conf("F1622 · até a confirmação, a aba Perícias não aparece", !antes.some(a => a.startsWith("Perícias")), antes);
   await p.evaluate(async id => { await conferirEvento(id, true); repintarFicha(); }, criados[0].id);
   const depois = await abas();
   conf("a anotação de perícia agendada no caso cria o agendamento", criados && criados.length === 1 && criados[0].tipo === "Perícia");

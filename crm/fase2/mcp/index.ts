@@ -346,7 +346,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     for (const e of evs) {
       const k = casos.get(e.caso_id);
       itens.push({ data: String(e.data_hora).slice(0, 10),
-        // F1621 · lido de anotação, sem a segunda checagem: a agenda diz que não está confirmado
+        // F1622 · lido de anotação, sem a segunda checagem: a agenda diz que não está confirmado
         tipo: (e.tipo || "agendamento") + (e.status === "a_confirmar" ? " (NÃO CONFIRMADA, lida de anotação)" : ""),
         hora: new Date(e.data_hora).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }),
         cliente: clientes.get(k?.cliente_id) || "", caso: k?.titulo || "", o_que: e.local || "", caso_id: e.caso_id });

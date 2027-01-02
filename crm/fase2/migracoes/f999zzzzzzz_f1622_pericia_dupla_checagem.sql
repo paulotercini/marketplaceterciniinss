@@ -1,4 +1,4 @@
--- F1621 · dupla checagem da perícia lida de anotação (pedidos do Paulo, 02.01.2027)
+-- F1622 · dupla checagem da perícia lida de anotação (pedidos do Paulo, 02.01.2027)
 -- O evento que o leitor tira de um texto nasce "a_confirmar": nenhuma rotina o trata como agendado (aviso, lembrete, IA,
 -- tarefas de estudo) até a segunda verificação, que é do Claude ("Não quero que dependa de um humano"), pela Edge Function
 -- evento_conferir, ou do portal com a mesma data e hora. Nada se apaga aqui.
@@ -55,14 +55,14 @@ begin
   d := pg_get_functiondef('public.zap_amparo_pegar(uuid)'::regprocedure);
   if position('a_confirmar' in d) = 0 then
     a := 'where k.cliente_id = c.cliente_id and e.data_hora > now()';
-    if position(a in d) = 0 then raise exception 'F1621: zap_amparo_pegar mudou'; end if;
+    if position(a in d) = 0 then raise exception 'F1622: zap_amparo_pegar mudou'; end if;
     execute replace(d, a, a || ' and e.status <> ''a_confirmar''');
   end if;
   -- 00:00 é "hora não informada", e a tarefa de estudo passa a dizer isso
   d := pg_get_functiondef('public.evento_pacote(uuid)'::regprocedure);
   if position('horário não informado' in d) = 0 then
     a := 'to_char(e.data_hora at time zone ''America/Sao_Paulo'', ''DD/MM/YYYY "às" HH24:MI'')';
-    if position(a in d) = 0 then raise exception 'F1621: evento_pacote mudou'; end if;
+    if position(a in d) = 0 then raise exception 'F1622: evento_pacote mudou'; end if;
     execute replace(d, a, 'replace(' || a || ', '' às 00:00'', '' (horário não informado)'')');
   end if;
 end $m$;

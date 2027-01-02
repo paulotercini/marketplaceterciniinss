@@ -1,5 +1,5 @@
-// F1621 · dupla checagem: a perícia lida de anotação só entra na agenda depois de confirmada. Dados fictícios.
-// Uso: node rodar.js f1621
+// F1622 · dupla checagem: a perícia lida de anotação só entra na agenda depois de confirmada. Dados fictícios.
+// Uso: node rodar.js f1622
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const { FIX, SESSAO } = require("./fixturas");

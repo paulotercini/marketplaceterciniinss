@@ -905,7 +905,7 @@ async function abrirTodasNovidades(){
 // 3 dias ÚTEIS antes para mandar mensagem ao cliente); ou virar tarefa de
 // alguém (anotação + quem + quando). Um modal só resolve os três — e quando
 // o texto traz perícia com data, ele abre já armado, pronto para confirmar.
-// F1621 · o horário só se escreve quando o portal o informou; antes, a falta dele virava "às 09:00"
+// F1622 · o horário só se escreve quando o portal o informou; antes, a falta dele virava "às 09:00"
 const asHora = h => h && h!=="00:00" ? ` às ${h}` : " (horário não informado)";
 function eventoNoTexto(texto){
   const t = dsa(texto||"");
