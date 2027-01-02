@@ -3424,4 +3424,5 @@ Paulo: "também temos os prazos do INSS que contam corridos. É melhor ajustar?"
 - Sem novidade: o Cancelar tinha o estilo do navegador, colado no Confirmar. As classes `ae-canc` e `ae-fim` valem também em `.modal-cx`.
 - Anotação rápida: o seletor de caso com nome longo passava da borda da janela (`min-width:0` em `caixa`, `max-width` no seletor).
 - WhatsApp sem conversa aberta: o texto citava "botão verde"; agora cita o botão Assumir.
+- Manuais: `docs/crm/extensoes.json` passa a informar o dossiê 0.21.0 e as coletas 1.43.1 (constavam 0.16.0 e 1.42.1). Versão nova de extensão atualiza também esse arquivo.
 - Prova: `f1620.js`.
