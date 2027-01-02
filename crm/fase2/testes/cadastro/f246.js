@@ -103,6 +103,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   // 3 · registrar
   const nMenc = T.mencoes.length;
+  const fundoReg = await p.$eval(".td-reg", b => getComputedStyle(b).backgroundColor);   // F1618 · fora da .pa a cor faltava e o botão ficava branco no branco
+  conf("Registrar tem fundo visível", !/^rgba\(0, 0, 0, 0\)$|^rgb\(255, 255, 255\)$/.test(fundoReg));
   await p.click(".td-reg");
   await p.waitForTimeout(1500);
   const jJ = andsDe(kJ).find(t => /^Juntada/.test(t)) || "", jI = andsDe(kI).find(t => /^Juntada/.test(t)) || "", jP = andsDe(kP).find(t => /^Juntada/.test(t)) || "";
