@@ -78,9 +78,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("cível: sem Meu INSS nem e-SISREC nos acessos", await p.evaluate(k => !acessosDoCaso(D.casoPorId.get(k)).outros.concat(acessosDoCaso(D.casoPorId.get(k)).atual).join("").match(/INSS|SISREC|PAT/), kA.id));
   await p.screenshot({ path: path.join(OUT, "a-civil.png") });
   // partes à mão
-  await p.click(".linha-caso.lc5 .lc-partes .lapis"); await p.fill("#lc-partes-in", "Autor Teste × Réu Teste");
+  await p.click(".linha-caso.lc5 .lc-partes .lapis"); await p.fill('.pt-lado[data-lado="ativo"] input', "Autor Teste"); await p.fill('.pt-lado[data-lado="passivo"] input', "Réu Teste");
   await p.click('button[onclick^="gravarPartes"]'); await p.waitForTimeout(400);
-  conf("partes escritas vão a ronda.partes sem perder o cabeçalho do PJe", T.casos.find(k => k.id === kA.id).ronda.partes === "Autor Teste × Réu Teste" && !!T.casos.find(k => k.id === kA.id).ronda.detalhes);
+  conf("partes escritas vão a trilha.partes (F1625) sem perder o cabeçalho do PJe", JSON.stringify(T.casos.find(k => k.id === kA.id).trilha.partes) === '{"ativo":["Autor Teste"],"passivo":["Réu Teste"]}' && !!T.casos.find(k => k.id === kA.id).ronda.detalhes);
 
   // B · previdenciário intacto
   await abrir(cB.id, kB.id); await p.waitForTimeout(600);
