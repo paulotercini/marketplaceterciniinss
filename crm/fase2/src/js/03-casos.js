@@ -382,7 +382,7 @@ async function aplicarPatDeVerdade(){
       // a outra entrega da mesma rodada (detalhes e anexos) pode já ter gravado este evento: não é falha
       await api(`/rest/v1/eventos`,{method:"POST",headers:{Prefer:"return=minimal"},
         body:JSON.stringify({caso_id:bloco.caso_id, tipo:ev.tipo, status:"agendada",
-          data_hora:`${ev.data}T${ev.hora||"09:00"}:00-03:00`, local:ev.local})}).catch(e=>{ if(!ehRepetido(e)) throw e; });
+          data_hora:`${ev.data}T${ev.hora||"00:00"}:00-03:00`, local:ev.local})}).catch(e=>{ if(!ehRepetido(e)) throw e; });
       // F40: agendamento também É novidade — sem esta linha, o evento entrava
       // na aba 🩺 e a caixa 📣 ficava calada sobre ele
       await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
@@ -526,7 +526,7 @@ async function ingerirDetalheNoCaso(casoId, proto){
   if(!det) return {coms:0, evs:0};
   const [jaAnds, jaEvs] = await Promise.all([
     api(`/rest/v1/andamentos?caso_id=eq.${casoId}&origem_id=not.is.null&select=origem_id`).catch(()=>[]),
-    api(`/rest/v1/eventos?caso_id=eq.${casoId}&select=tipo,data_hora`).catch(()=>[])]);
+    api(`/rest/v1/eventos?caso_id=eq.${casoId}&status=neq.a_confirmar&select=tipo,data_hora`).catch(()=>[])]);
   const coms = comentariosNovos(det, jaAnds||[]);
   const evs  = eventosNovos(det, evsComSinonimo(jaEvs), hoje());   // F236 · "Perícia" = "Perícia médica"
   const novas=[];
@@ -540,7 +540,7 @@ async function ingerirDetalheNoCaso(casoId, proto){
   for(const ev of evs){
     await api(`/rest/v1/eventos`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({caso_id:casoId, tipo:ev.tipo, status:"agendada",
-        data_hora:`${ev.data}T${ev.hora||"09:00"}:00-03:00`, local:ev.local})}).catch(()=>{});
+        data_hora:`${ev.data}T${ev.hora||"00:00"}:00-03:00`, local:ev.local})}).catch(()=>{});
     const [a]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"pat",
         origem_id:`evento:${p}:${dsa(ev.tipo)}:${ev.data}`, publico:false,

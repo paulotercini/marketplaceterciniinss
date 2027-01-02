@@ -512,7 +512,7 @@ function sessaoVigente(ev, casoId){
   const doCrps = crpsBlocos(k).some(b=>(b.eventos||[]).some(e=>{ const ss = CRPS.sessaoDoStatus(e.bruto); return ss && (ss.data===ev.data || ss.de===ev.data); }));
   return sv && doCrps && sv.data>=hoje() ? {...ev, data:sv.data, hora:sv.hora||ev.hora} : ev;
 }
-const textoConferirJulgamento = (data, hora) => `⚖️ Julgamento agendado para ${fmt(data)} às ${hora}. Verificar o resultado no dia seguinte.`;
+const textoConferirJulgamento = (data, hora) => `⚖️ Julgamento agendado para ${fmt(data)}${asHora(hora)}. Verificar o resultado no dia seguinte.`;
 const textoSustentacao = data => `🎙 Sustentação oral no julgamento de ${fmt(data)}: se as razões do recurso não a pediram, pedir pela Fala.BR até ${fmt(uteisAntes(data, 3))} (3 dias úteis antes da sessão, Regimento do CRPS, art. 81, III), com a procuração no recurso até a mesma data (§ 3º); oral, memoriais ou vídeo de até 8 minutos (§ 1º).`;
 const sustentacaoCriada = (casoId, data) => (D._andsFicha||[]).some(a=>a.caso_id===casoId && !a.excluir
   && String(a.texto||"").startsWith(`🎙 Sustentação oral no julgamento de ${fmt(data)}`));
@@ -538,7 +538,7 @@ async function propostaSustentacao(casoId){
 async function agendarSessaoCrps(casoId){
   const k = D.casoPorId.get(casoId), s = k && sessaoCrps(k);
   if(!s || s.data < hoje()) return aviso("Não há sessão futura no e-Recursos para agendar");
-  const r = await aplicarPericia({casoId, texto:`Sessão de julgamento marcada para ${fmtBarra(s.data)} ${s.hora||"09:00"}`, andId:null,
+  const r = await aplicarPericia({casoId, texto:`Sessão de julgamento marcada para ${fmtBarra(s.data)} ${s.hora||""}`, andId:null,
       local: s.orgao ? `${s.orgao} — sessão de julgamento` : null})
     .catch(e=>{ aviso("Não foi possível agendar: "+String(e.message||e).slice(0,90)); return null; });
   if(r==="já agendada") aviso("⚖️ O julgamento já está na agenda", false);

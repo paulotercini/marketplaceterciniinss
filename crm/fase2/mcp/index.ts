@@ -326,7 +326,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     }
     const tfs = await todas(`andamento_tarefas?select=id,caso_id,andamento_id,colaborador_id,lembrar_em,lembrar_hora,natureza,papel,oque&concluida_em=is.null&lembrar_em=gte.${de}&lembrar_em=lte.${ate}${col ? `&colaborador_id=eq.${col}` : ""}&order=lembrar_em,id`);
     const pzs = await planejado(de, ate, col);
-    const evs = await db(`eventos?select=caso_id,tipo,data_hora,local&status=eq.agendada&data_hora=gte.${hj}&data_hora=lte.${ate}T23:59:59&order=data_hora&limit=100`);
+    const evs = await db(`eventos?select=caso_id,tipo,data_hora,local,status&status=in.(agendada,a_confirmar)&data_hora=gte.${hj}&data_hora=lte.${ate}T23:59:59&order=data_hora&limit=100`);
     const oQue = await textosDe(tfs);
     const casos = await casosDe([...tfs, ...evs].map((x: any) => x.caso_id));
     const clientes = await clientesDe([...pzs.map((k: any) => k.cliente_id).filter(Boolean), ...[...casos.values()].map((k: any) => k.cliente_id)]);
@@ -347,7 +347,9 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
       caso: k.titulo || "", o_que: k.o_que || "", quem: k.quem || undefined, caso_id: k.caso_id || undefined });
     for (const e of evs) {
       const k = casos.get(e.caso_id);
-      itens.push({ data: String(e.data_hora).slice(0, 10), tipo: e.tipo || "agendamento",
+      itens.push({ data: String(e.data_hora).slice(0, 10),
+        // F1623 · lido de anotação, sem a segunda checagem: a agenda diz que não está confirmado
+        tipo: (e.tipo || "agendamento") + (e.status === "a_confirmar" ? " (NÃO CONFIRMADA, lida de anotação)" : ""),
         hora: new Date(e.data_hora).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }),
         cliente: clientes.get(k?.cliente_id) || "", caso: k?.titulo || "", o_que: e.local || "", caso_id: e.caso_id });
     }

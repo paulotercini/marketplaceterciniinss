@@ -20,7 +20,7 @@ async function gravarRoteiroPericia(s){
   const nome1 = (c.nome||"o cliente").split(" ")[0];
   const a = evFem(s.ev.tipo)?"a":"o";
   const tipo = String(s.ev.tipo||"Perícia").toLowerCase();
-  const quandoEv = `${fmt(s.ev.data)} às ${s.ev.hora}`;
+  const quandoEv = `${fmt(s.ev.data)}${asHora(s.ev.hora)}`;
   const passo = async (texto, dia, quem) => {
     const [novo]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({caso_id:s.casoId, autor_id:eu.id, origem:"app", publico:false,
@@ -181,7 +181,7 @@ async function aplicarPericia(s){
     const conferir = proxDiaUtil(somaDias(ev.data, 1));
     const [novo]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({caso_id:s.casoId, autor_id:eu.id, origem:"app", publico:false,
-        texto:`⚖️ Julgamento agendado para ${fmt(ev.data)} às ${ev.hora}. Verificar o resultado no dia seguinte.`,
+        texto:`⚖️ Julgamento agendado para ${fmt(ev.data)}${asHora(ev.hora)}. Verificar o resultado no dia seguinte.`,
         ...(s.andId?{responde_a:s.andId}:{})})})||[];
     if(novo){
       const [tf]=await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
@@ -192,7 +192,7 @@ async function aplicarPericia(s){
     return `agendado + resultado ${fmt(conferir)} (${colAdmin().inicial})`;
   }
   const fEv = evFem(ev.tipo);
-  await criar(`📞 Avisar ${nome1} que ${fEv?"a":"o"} ${ev.tipo.toLowerCase()} foi agendad${fEv?"a":"o"} para ${fmt(ev.data)} às ${ev.hora} — oferecer atendimento de preparação antes. (Registre pelo 📞 na aba 🩺.)`, hoje());
+  await criar(`📞 Avisar ${nome1} que ${fEv?"a":"o"} ${ev.tipo.toLowerCase()} foi agendad${fEv?"a":"o"} para ${fmt(ev.data)}${asHora(ev.hora)} — oferecer atendimento de preparação antes. (Registre pelo 📞 na aba 🩺.)`, hoje());
   const vesp = diasUteisAntes(ev.data, 3);
   await criar(`🗓 Véspera d${fEv?"a":"o"} ${ev.tipo.toLowerCase()} de ${fmt(ev.data)}: mandar a mensagem de lembrete ao cliente (aba 🩺).`, vesp);
   return `agendada + avisar hoje + véspera ${fmt(vesp)}`;
@@ -821,7 +821,7 @@ function itensAgendaTodos(){
     const ev = eventoDaNovidade(a);
     if(ev){
       if(ev.data>=hj && !evJaAgendado(a.caso_id, ev.data)) por({data:chegou(), k, cli, novEv:a, prazo:true, selo:"Agendar",
-        resumo:`${String(ev.tipo||"perícia").toLowerCase()} em ${fmt(ev.data).slice(0,5)} às ${ev.hora}: agendar e avisar o cliente`}, donos);
+        resumo:`${String(ev.tipo||"perícia").toLowerCase()} em ${fmt(ev.data).slice(0,5)}${asHora(ev.hora)}: agendar e avisar o cliente`}, donos);
       continue;
     }
     if(RX_NOV_DECISAO.test(txt) && !/conclus[oa]s? para/i.test(txt) && naoLeram.length && !(ultHumano.get(k.id) > String(a.criado_em||"")))

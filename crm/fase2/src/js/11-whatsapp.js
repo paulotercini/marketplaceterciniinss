@@ -1419,24 +1419,7 @@ function renderCalendario(){
       </div>`; }).join("")}</div>`;
   }
 
-  // F67 · o banner da desconfiança: agendamentos futuros que nasceram de
-  // texto SEM palavra de agendamento — provável fantasma do leitor antigo
-  const susp=evSuspeitos();
-  const banner=!susp.length?"":`<div class="cal-susp">
-    <strong>${susp.length} agendamento(s) para conferir</strong> — nasceram
-    de um comentário que não fala em "agendada/marcada"; podem ser fantasmas
-    do leitor antigo (ex.: data passada empurrada para o ano seguinte).
-    ${susp.sort((a,b)=>a.data_hora<b.data_hora?-1:1).map(e=>{
-      const k=D.casoPorId.get(e.caso_id), c=k&&D.cliPorId.get(k.cliente_id);
-      return `<div class="cal-susp-linha">
-        <b>${fmt(dataSP(e.data_hora))}</b> · ${esc(e.tipo||"Perícia")} ·
-        <a onclick="abrirFicha('${c?c.id:""}')">${c?esc(c.nome):"?"}</a>
-        <span class="meio-sub">“${esc((e.obs||"").slice(0,90))}”</span>
-        <button class="btn-mini" onclick="cancelarEvento('${e.id}')"
-          title="nunca existiu — cancela e some das listas">✕ fantasma</button>
-        <button class="btn-mini" onclick="manterEvento('${e.id}')"
-          title="existe mesmo — confirma e para de desconfiar"><span aria-hidden="true">✔ Real</span><span class="sr-only">✔ é real</span></button>
-      </div>`; }).join("")}</div>`;
+  const banner=quadroConferir();
   document.getElementById("conteudo-meio").innerHTML=`
     <div class="plan-abas" role="tablist" aria-label="Período da agenda">${abas}</div>
     <div class="cal-topo">${barra}

@@ -1054,6 +1054,12 @@ function marcarBarraCel(){
 // sem ano já passada era empurrada para o ANO SEGUINTE (o 24/07/2027 do
 // caso real que nunca teve perícia; a "20.04.2027" antiga era o mesmo furo)
 const RE_EVENTO_JS=/(per[íi]cia|audi[êe]ncia|avalia[çc][ãa]o social)[^\n]{0,80}?(?:agendad|marcad|remarcad|reagendad|designad)[^\n]{0,60}?\b(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{4}))?(?:[^\n]{0,20}?\b(\d{1,2})[:hH](\d{2})?)?/gi;
+// F1623 · o mesmo critério do leitor do To Do (crm/sync_todo.py): o que falta agendar, a vaga e a negação não são evento agendado
+const RE_A_AGENDAR=/(?:^|[^\p{L}])(?:(?:(?:re)?agendar|(?:re)?marcar|designar)(?:-?l[ao])?|vagas?|n[ãa]o|(?:precisa ser|seja|for|ser[áa]) (?:re)?(?:agendad|marcad)\p{L}*)(?![\p{L}])/iu;
+function ehAAgendar(texto, m){
+  const meio=m[0].slice(m[1].length).split(new RegExp(`\\b${m[2]}[/.]${m[3]}`))[0].replace(/consegu\p{L}+ (?:re)?(?:agendar|marcar)/giu,"agendada");
+  return RE_A_AGENDAR.test(meio);
+}
 async function extrairEvento(texto, casoId){
   const criados=[];
   for(const m of texto.matchAll(RE_EVENTO_JS)){
@@ -1065,15 +1071,17 @@ async function extrairEvento(texto, casoId){
       data=`${hoje().slice(0,4)}-${mes}-${dia}`;             // sem ano = o próximo
       if(data<hoje()) data=`${+hoje().slice(0,4)+1}-${mes}-${dia}`;
     }
-    const hora=m[5]?`${m[5].padStart(2,"0")}:${m[6]||"00"}`:"09:00";
+    const hora=m[5]?`${m[5].padStart(2,"0")}:${m[6]||"00"}`:"00:00";   // F1623 · hora não escrita fica "não informada"
+    if(ehAAgendar(texto, m)) continue;
     if(isNaN(new Date(data+"T00:00:00").getTime())) continue;
-    if(D.eventos.some(e=>e.caso_id===casoId && tipoEv(e.tipo)===tipo && dataSP(e.data_hora)===data)) continue;   // F236 · "Perícia" = "Perícia médica"
+    if([...D.eventos, ...(D.eventosConferir||[])].some(e=>e.caso_id===casoId && tipoEv(e.tipo)===tipo && dataSP(e.data_hora)===data)) continue;   // F236 · "Perícia" = "Perícia médica"
     try{
       const [ev]=await api(`/rest/v1/eventos`,{method:"POST",headers:{Prefer:"return=representation"},
         body:JSON.stringify({caso_id:casoId, tipo, data_hora:`${data}T${hora}:00-03:00`,
-          obs:texto.slice(0,160), status:data>=hoje()?"agendada":"realizada"})});
-      D.eventos.push(ev);
-      criados.push({tipo, data});
+          obs:texto.slice(0,160), status:data>=hoje()?"a_confirmar":"realizada"})});
+      if(ev.status!=="a_confirmar"){ D.eventos.push(ev); continue; }
+      (D.eventosConferir = D.eventosConferir||[]).push(ev);
+      criados.push(ev);
     }catch(e){}   // já existia (dedupe do banco) — segue o jogo
   }
   return criados.length?criados:null;

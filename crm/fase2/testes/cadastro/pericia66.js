@@ -21,7 +21,7 @@ FIX.eventos = [
     data_hora: `${FUT1}T09:00:00-03:00`, local: "INSS Fictolândia", obs: null },
   { id: EV_CANC, caso_id: CASO1, tipo: "Perícia", status: "cancelada",
     data_hora: `${FUT2}T08:50:00-03:00`, local: null, obs: null },
-  { id: EV_SUSP, caso_id: CASO1, tipo: "Perícia", status: "agendada",
+  { id: EV_SUSP, caso_id: CASO1, tipo: "Perícia", status: "a_confirmar",
     data_hora: `${FUT3}T09:00:00-03:00`, local: null,
     obs: "A perícia do processo fictício foi indeferida em 24/07" }];
 
@@ -103,34 +103,35 @@ FIX.eventos = [
     [CASO1, mais(45)]);
   conf("'Perícia remarcada para dd/mm/aaaa às 8:50' continua criando",
     criouBom && escritos.some(x => x.m === "POST" && x.t === "eventos" &&
-      x.corpo.status === "agendada"));
+      x.corpo.status === "a_confirmar"));
 
   // ── F67 · o banner da caça no Calendário ──
   await p.evaluate(() => { clienteAberto = null; visao = "calendario"; render(); });
   await p.waitForTimeout(400);
-  conf("o Calendário abre o banner com a suspeita (obs sem 'agendada')",
+  conf("o Calendário abre o banner com a suspeita (a_confirmar)",
     await p.evaluate(() => { const b = document.querySelector(".cal-susp");
-      return b && /para conferir/.test(b.textContent) &&
+      return b && /em verificação pelo Claude/.test(b.textContent) &&
         /indeferida em 24\/07/.test(b.textContent); }));
-  conf("a linha traz as duas saídas: ✕ fantasma e ✔ é real",
+  conf("a linha traz as duas saídas: Não existe e É real",
     await p.evaluate(() => { const l = document.querySelector(".cal-susp-linha");
-      return l && /fantasma/.test(l.textContent) && /é real/.test(l.textContent); }));
+      return l && /Não existe/.test(l.textContent) && /É real/.test(l.textContent); }));
 
   // ✔ é real: some do banner sem cancelar nada
+  await p.evaluate(id => { D.eventosConferir = D.eventosConferir.filter(e => e.id === id); render(); }, EV_SUSP);
   escritos.length = 0;
-  await p.evaluate(id => manterEvento(id), EV_SUSP);
+  await p.evaluate(id => conferirEvento(id, true), EV_SUSP);
   await p.waitForTimeout(400);
-  conf("✔ é real limpa a desconfiança (obs:null) e o banner esvazia",
-    escritos.some(x => x.m === "PATCH" && x.t === "eventos" && x.corpo.obs === null) &&
+  conf("É real agenda o evento e a linha sai do banner",
+    escritos.some(x => x.m === "PATCH" && x.t === "eventos" && x.corpo.status === "agendada") &&
     await p.evaluate(() => !document.querySelector(".cal-susp")));
 
   // e o ✕ fantasma cancela de verdade (recriando a suspeita antes)
-  await p.evaluate(([id]) => { const e = D.eventos.find(x => x.id === id);
-    e.obs = "texto suspeito de novo"; render(); }, [EV_SUSP]);
+  await p.evaluate(([id]) => { const e = D.eventosConferir.find(x => x.id === id);
+    e.status = "a_confirmar"; D.eventos = D.eventos.filter(x => x !== e); render(); }, [EV_SUSP]);
   await p.waitForTimeout(300);
   escritos.length = 0;
   await p.evaluate(() => { const l = document.querySelector(".cal-susp-linha");
-    [...l.querySelectorAll("button")].find(b => /fantasma/.test(b.textContent)).click(); });
+    [...l.querySelectorAll("button")].find(b => /Não existe/.test(b.textContent)).click(); });
   await p.waitForTimeout(400);
   conf("✕ fantasma cancela o evento e a linha sai do banner",
     escritos.some(x => x.m === "PATCH" && x.t === "eventos" && x.corpo.status === "cancelada") &&

@@ -1387,7 +1387,7 @@ async function agendarSugAnot(casoId, id){
   const s = ((_sugAnot.get(casoId)||{}).itens||[]).find(x=>x.id===id); const ev = s && s.evento; if(!ev || !ev.data) return;
   try{
     const [evn] = await api(`/rest/v1/eventos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:casoId, tipo:ev.tipo||"Perícia", status:"agendada", data_hora:`${ev.data}T${ev.hora||"09:00"}:00-03:00`, local:ev.local||null, obs:String(s.texto||"").slice(0,160)})})||[];
+      body:JSON.stringify({caso_id:casoId, tipo:ev.tipo||"Perícia", status:"agendada", data_hora:`${ev.data}T${ev.hora||"00:00"}:00-03:00`, local:ev.local||null, obs:String(s.texto||"").slice(0,160)})})||[];
     if(evn) D.eventos.push(evn);
     aviso(`${ev.tipo||"Evento"} agendado em ${fmt(ev.data)}`);
     montarSidebar();
