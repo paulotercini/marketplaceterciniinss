@@ -9131,6 +9131,12 @@ html[data-tema="v10"][data-theme] #conteudo-meio .md-lista>.cartao.pzc-lin.pzc-l
 .pzc-lin.pzc-c-fatal .pzc-dia[style*="--faixa"] :is(b,small,.md-hora,.md-hora.on){color:var(--venc)}
 .pzc-quem .pz-av+.pz-av{margin-left:2px}
 html[data-tema="v10"][data-theme] .app.celular #conteudo-meio .md-lista>.cartao.pzc-lin.pzc-lin{padding-top:6px;padding-bottom:6px}
+/* F1616 · previsão da espera da IA; a faixa fica acima do aviso comum até a resposta */
+.ia-prev{font-size:12px;font-weight:400}
+.ia-pensa{flex-wrap:wrap;row-gap:2px}
+.ia-espera{margin:48px 0;pointer-events:none}
+.ia-espera .ia-pensa{display:flex;color:inherit}
+.ia-espera .ia-pensa-rot{background:none;color:inherit;-webkit-text-fill-color:currentColor}
 </style>
 </head>
 <body>
@@ -9162,7 +9168,7 @@ html[data-tema="v10"][data-theme] .app.celular #conteudo-meio .md-lista>.cartao.
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.96</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.97</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -20868,7 +20874,7 @@ function renderNovoCliente(){
         <input id="ncl-senha" placeholder="Senha Meu INSS" autocomplete="off"
           title="fica guardada com registro de quem copia ou vê, como na ficha">
         <button type="button" class="btn-mini btn-sec" onclick="nclSenhaPadrao()" title="preenche a senha padrão do escritório, guardada neste computador">Senha<span class="sr-only"> padrão</span></button>
-        <input id="ncl-tel" placeholder="Telefone/WhatsApp" value="(16) " oninput="nclConferirTel()" title="o DDD 16 é o padrão do escritório; troque-o se o número for de outra região">
+        <input id="ncl-tel" inputmode="tel" placeholder="Telefone/WhatsApp" value="(16) " oninput="nclConferirTel()" title="o DDD 16 é o padrão do escritório; troque-o se o número for de outra região">
       </div>
       <p id="ncl-cpf-recado" class="meio-sub" style="margin:0 0 6px"></p>
       <p id="ncl-tel-recado" class="meio-sub" style="margin:0 0 6px;color:var(--vermelho,#c0392b)"></p>
@@ -22496,7 +22502,7 @@ function renderVendas(){
   document.getElementById("conteudo-meio").innerHTML =
     `<div class="nova">
       <input id="nl-nome" placeholder="Nome do prospecto" aria-label="Nome do prospecto" style="min-width:160px">
-      <input id="nl-tel" placeholder="telefone" style="max-width:130px">
+      <input id="nl-tel" inputmode="tel" placeholder="telefone" style="max-width:130px">
       <input id="nl-ben" placeholder="benefício de interesse" list="lista-beneficios" style="max-width:180px">
       <select id="nl-origem">${ORIGENS_CLIENTE.map(([v,r])=>`<option value="${esc(v)}">${esc(r)}</option>`).join("")}</select>
       <button onclick="novoLead()">Adicionar</button>
@@ -22538,7 +22544,7 @@ function renderVendas(){
 async function editarLead(id){
   const l = D.leads.find(x=>x.id===id); if(!l) return;
   const v = await pedirPc("Editar o prospecto", `<label>Nome <input type="text" data-pcm="nome" required value="${esc(l.nome||"")}"></label>
-    <label>Telefone <input type="tel" data-pcm="telefone" value="${esc(l.telefone||"")}"></label>
+    <label>Telefone <input type="tel" data-pcm="telefone" value="${esc(foneZap(l.telefone))}"></label>
     <label>Benefício de interesse <input type="text" data-pcm="beneficio_interesse" value="${esc(l.beneficio_interesse||"")}"></label>`
     + edEscolha("Origem","origem",ORIGENS_CLIENTE.some(o=>o[0]===(l.origem||"")) ? ORIGENS_CLIENTE : [[l.origem||"", l.origem||"não informada"], ...ORIGENS_CLIENTE],l.origem) + edEscolha("Etapa","etapa",ETAPAS.map(([e, r])=>[e, semEmoji(r)]),l.etapa), "Gravar");
   if(!v) return; if(!(v.nome||"").trim()) return aviso("O nome não pode ficar vazio");
@@ -24138,8 +24144,7 @@ async function corrigirZap(){
   const antes = t.value, texto = antes.trim();
   if(!texto) return aviso("Escreva ou dite a mensagem para a IA corrigir");
   const bt = document.getElementById("zap-corrigir"); bt && bt.classList.add("gravando");
-  aviso("Corrigindo o texto…", false);
-  let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"corrigir", conversa_id:conv, texto, nota:!!zapNota})}); }
+  let r; try{ r = await comEspera("Corrigindo o texto", "corrigir", ()=>api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"corrigir", conversa_id:conv, texto, nota:!!zapNota})})); }
   catch(e){ r = {erro: msgErro(e)}; }
   finally{ const b = document.getElementById("zap-corrigir"); b && b.classList.remove("gravando"); }
   if(!r || !r.texto) return aviso("A IA não corrigiu: " + ((r&&r.erro) || "sem resposta"));
@@ -24537,7 +24542,7 @@ async function renderSugestoesDia(){
 async function reenviarConfZap(id){
   const c = zapConvs.find(x=>x.id===zapAberta), cli = clienteDaConversa(c);
   const zap = (cli && (cli.telefones||[]).find(t=>t.zap)) || {};
-  const tel = ((await pedirPc("Reenviar a confirmação", `<label>Número <input type="tel" data-pcm="tel" required value="${esc(zap.numero || (cli&&cli.telefone) || "")}"></label>`, "Reenviar"))||{}).tel;
+  const tel = ((await pedirPc("Reenviar a confirmação", `<label>Número <input type="tel" data-pcm="tel" required value="${esc(foneZap(zap.numero || (cli&&cli.telefone)))}"></label>`, "Reenviar"))||{}).tel;
   if(!tel) return;
   try{
     const r = await api(`/rest/v1/rpc/zap_conf_reenviar`,{method:"POST", body:JSON.stringify({p_msg:id, p_telefone:tel})});
@@ -24743,8 +24748,7 @@ async function pedirSugestaoZap(acao, auto){
       if(a && !a.carregando) corpo.agenda = [...(a.fut||[]).map(e=>"agendado: "+linhaAtendTxt(e)), ...(a.ant||[]).slice(0,3).map(e=>"já veio: "+linhaAtendTxt(e))]; }catch(e){}
     try{ corpo.prazos = prazosDoCliente(cli.id).lista.filter(x=>x.data>=hoje()).slice(0,8).map(x=>`${dataBR(x.data)}: ${tituloDaLinha(x)}`); }catch(e){}
   }
-  if(!auto) aviso(acao==="aprofundar" ? "Consultando o caso para a sugestão…" : "Pedindo outra sugestão…", false);
-  let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify(corpo)}); }
+  let r; try{ r = await comEspera(auto ? "" : acao==="aprofundar" ? "Consultando o caso" : "Redigindo outra sugestão", acao, ()=>api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify(corpo)})); }
   catch(e){ r = {erro: msgErro(e)}; }
   if(!r || !r.texto) return auto ? null : aviso("A IA não sugeriu: " + ((r&&r.erro) || "sem resposta"));
   // na espera, alguém pediu outra sugestão ou indicou à IA: a automática não a substitui
@@ -24878,11 +24882,9 @@ async function enviarIndicacaoZap(){
   if(and) and.classList.remove("conf-erro");
   if(ind.erro){ falha(`${ind.erro}. Nada foi enviado.`); document.getElementById(ind.campo)?.focus(); return; }   // F1526 · o impedimento fica escrito na caixa
   if(bt) bt.disabled = true;
-  const relogio = setInterval(()=>andamento(`A assistente está redigindo… ${Math.round((Date.now()-t0)/1000)} s`), 1000);
-  andamento("A assistente está redigindo…");
-  let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"indicar", conversa_id:conv, texto, campos:ind.campos, advogado:c.cliente_id ? profDoColab(advogadoDoCliente(c.cliente_id)[0]) : ""})}); }
+  if(and) and.innerHTML = iaPensando("A assistente está redigindo", t0, "indicar");
+  let r; try{ r = await comEspera("", "indicar", ()=>api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"indicar", conversa_id:conv, texto, campos:ind.campos, advogado:c.cliente_id ? profDoColab(advogadoDoCliente(c.cliente_id)[0]) : ""})})); }
   catch(e){ r = {erro: msgErro(e)}; }
-  clearInterval(relogio);
   if(!r || !r.texto) return falha("A IA não redigiu: " + ((r&&r.erro) || "sem resposta").replace(/\.$/,"") + ". O texto continua na caixa.");
   const avisos = Array.isArray(r.avisos) ? r.avisos : [];
   if(avisos.length) ver = true;   // F1258 · divergência com o caso: ninguém envia sem ler
@@ -25993,9 +25995,8 @@ function pedirTransferencia(){
 // F272 · a IA da equipe (Edge Function zap_assistente): só a equipe lê, nada vai ao cliente
 async function iaZap(acao){
   const conv = zapAberta; if(!conv) return;
-  aviso(acao==="resumo" ? "Resumindo a conversa…" : "Escrevendo o rascunho…", false);
   let r;
-  try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao, conversa_id:conv})}); }
+  try{ r = await comEspera(acao==="resumo" ? "Resumindo a conversa" : "Escrevendo o rascunho", acao, ()=>api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao, conversa_id:conv})})); }
   catch(e){ return aviso("A IA não respondeu: "+msgErro(e)); }
   if(!r || !r.texto) return aviso((r&&r.erro) || "A IA não respondeu");
   if(acao==="resumo") return caixa(`<h3>Resumo da conversa</h3><p class="meio-sub">Feito pela IA, para a equipe. Confira nas mensagens antes de agir.</p>
@@ -26022,9 +26023,8 @@ async function identificarDocZap(msgId){
   if(!m || !cli) return;
   const ks = processosDe(D.casosDoCliente.get(cli.id)||[]);
   if(!ks.length) return aviso("Este cliente ainda não tem processo");
-  aviso("A IA está lendo o documento…", false);
   let r;
-  try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"documento", mensagem_id:msgId})}); }
+  try{ r = await comEspera("Lendo o documento", "documento", ()=>api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"documento", mensagem_id:msgId})})); }
   catch(e){ return aviso("A IA não respondeu: "+msgErro(e)); }
   if(!r || r.erro) return aviso((r&&r.erro) || "A IA não respondeu");
   caixa(`<h3>Juntar ao caso</h3>
@@ -26262,7 +26262,7 @@ function cardAnotZap(c, ks, k){
   const a = zapAnot && zapAnot.conv===c.id && zapAnot.caso===k.id ? zapAnot : null;
   if(!a || !podeGravarCaso()) return "";
   if(a.fase!=="res") return `<div class="zp-anot"><h4>Resumo do WhatsApp</h4>
-    <p class="zp-sub">${a.fase==="ia"?iaPensando("Resumindo", a.ini):!a.sel.size?"Não há mensagem nova desde a última anotação. Marque na conversa o que resumir.":`${a.sel.size} mensage${a.sel.size===1?"m marcada":"ns marcadas"}. Marque ou desmarque na conversa.`}</p>
+    <p class="zp-sub">${a.fase==="ia"?iaPensando("Resumindo", a.ini, "anotar"):!a.sel.size?"Não há mensagem nova desde a última anotação. Marque na conversa o que resumir.":`${a.sel.size} mensage${a.sel.size===1?"m marcada":"ns marcadas"}. Marque ou desmarque na conversa.`}</p>
     <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button>
       <button class="btn-mini forte" style="margin-left:auto"${a.sel.size?"":` data-falta="Marque as mensagens"`} ${a.sel.size&&a.fase!=="ia"?"":"disabled"} onclick="resumirAnotZap()">Gerar</button></div></div>`;
   const r = a.r, atr = (D.atrDoCaso.get(r.caso_id)||[])[0] || eu.id;
@@ -26300,7 +26300,7 @@ function cancelarAnotZap(){ zapAnot = null; repintarAnotZap(); }
 async function resumirAnotZap(){
   const a = zapAnot; if(!a || !a.sel.size) return;
   a.fase = "ia"; a.ini = Date.now(); pintarPainelZap(zapConvs.find(x=>x.id===zapAberta));
-  let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"anotar", conversa_id:a.conv, mensagens:[...a.sel]})}); }
+  let r; try{ r = await comEspera("", "anotar", ()=>api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"anotar", conversa_id:a.conv, mensagens:[...a.sel]})})); }
   catch(e){ r = {erro: msgErro(e)}; }
   if(zapAnot!==a) return;
   if(!r || r.erro){ a.fase = "sel"; repintarAnotZap(); return aviso("O resumo não saiu: "+String((r&&r.erro)||"").slice(0,120)); }
@@ -26447,8 +26447,8 @@ async function propostaFichaIA(cliId){
   const ficha = {campos:Object.fromEntries(CAMPOS.map(f=>[f, c[f]??null])),
     processos:ks.flatMap(k=>processosDoCaso(k).map(p=>({caso_id:k.id, numero:p.numero, nosso:p.nosso!==false})))};
   let r;
-  try{ r = await api("/functions/v1/caso_claude",{method:"POST",body:JSON.stringify({corrigir:true, cliente_id:cliId,
-    pedido:`Pedido: ${pedido}\n\nFicha atual:\n${JSON.stringify(ficha)}`})}); }
+  try{ r = await comEspera("Lendo a ficha", "ficha", ()=>api("/functions/v1/caso_claude",{method:"POST",body:JSON.stringify({corrigir:true, cliente_id:cliId,
+    pedido:`Pedido: ${pedido}\n\nFicha atual:\n${JSON.stringify(ficha)}`})})); }
   catch(e){ if(b){ b.disabled = false; b.textContent = "Propor"; } return aviso("A IA não respondeu. Tente de novo."); }
   const acoes = (r&&r.acoes)||[];
   if(!acoes.length) return caixa(`<h3>Corrigir a ficha</h3><p>${esc((r&&r.resumo)||"A IA não encontrou alteração a fazer.")}</p>`);
@@ -46765,15 +46765,36 @@ const rsEspecie = k => k.especie || k.beneficio || "";
 const rsLigado = k => !!k && !k.pre_caso && !ehPreCaso(k) && ehPrev(k);
 const _rsGerando = new Map(), _rsAberto = new Set();   // F1344 · Map guarda o início, para o tempo decorrido
 // F1344 · indicador de processamento da IA (grade de pontos em onda, rótulo com brilho e tempo decorrido), adaptado do Agent Thinking da BoardUI
-function iaPensando(rot, ini){ return `<span class="ia-pensa" role="status"><i aria-hidden="true">${"<b></b>".repeat(9)}</i><span class="ia-pensa-rot">${esc(rot)}</span><time data-ini="${ini||Date.now()}">0,0 s</time></span>`; }
-setInterval(()=>document.querySelectorAll(".ia-pensa time").forEach(t=>{ t.textContent = (Math.max(0, Date.now() - t.dataset.ini)/1000).toFixed(1).replace(".", ",") + " s"; }), 100);
+// F1616 · a espera traz a previsão (Paulo, 01.01.2027): a mediana das últimas 7 vezes, por tipo de pedido, neste aparelho. Sem medida, sem número
+const IA_MEDIDO = {aprofundar: 17};   // segundos; mediana de 54 chamadas de zap_assistente nos registros de 28 a 31.12.2026
+const iaTempos = tipo => { try{ return JSON.parse(ler("crm_ia_tempos")||"{}")[tipo] || []; }catch(e){ return []; } };
+function iaMediu(tipo, ini){
+  let t; try{ t = JSON.parse(ler("crm_ia_tempos")||"{}"); }catch(e){ t = {}; }
+  t[tipo] = [...(t[tipo]||[]), Math.round((Date.now() - ini)/1000)].slice(-7); guardar("crm_ia_tempos", JSON.stringify(t));
+}
+function iaPrevisao(tipo){
+  const t = iaTempos(tipo), s = t.length ? [...t].sort((a,b)=>a-b)[t.length>>1] : IA_MEDIDO[tipo]; if(!s) return "";
+  return `<span class="ia-prev" data-s="${s}">${t.length===1 ? "da última vez, levou" : "costuma levar"} ${s < 90 ? s + " s" : Math.round(s/60) + " min"}</span>`;
+}
+function iaPensando(rot, ini, tipo){ return `<span class="ia-pensa" role="status"><i aria-hidden="true">${"<b></b>".repeat(9)}</i><span class="ia-pensa-rot">${esc(rot)}</span><time aria-hidden="true" data-ini="${ini||Date.now()}">0,0 s</time>${iaPrevisao(tipo)}</span>`; }
+setInterval(()=>document.querySelectorAll(".ia-pensa time").forEach(t=>{
+  const s = Math.max(0, Date.now() - t.dataset.ini)/1000, p = t.nextElementSibling; t.textContent = s.toFixed(1).replace(".", ",") + " s";
+  if(p && p.dataset.s && s > p.dataset.s*1.5 + 3){ delete p.dataset.s; p.textContent = "demora acima do habitual"; }
+}), 100);
+// a faixa fica na tela até a resposta; o aviso comum some em 2,6 s e deixava o restante da espera em silêncio. rot vazio: mede sem faixa
+async function comEspera(rot, tipo, fn){
+  const ini = Date.now(), el = rot && Object.assign(document.createElement("div"), {className:"aviso on ia-espera", innerHTML:iaPensando(rot, ini, tipo)});
+  if(el) document.body.appendChild(el);
+  try{ const r = await fn(); if(r && !r.erro) iaMediu(tipo, ini); return r; }
+  finally{ if(el) el.remove(); }
+}
 function rsAbrir(id){ _rsAberto.has(id) ? _rsAberto.delete(id) : _rsAberto.add(id); repintarFicha(); }
 const rsLink = (txt, js, extra) => `<button type="button" class="rs5-lk" ${extra||""} onclick="${js}">${txt}</button>`;
 function quadroResumo(k){
   if(!rsLigado(k)) return "";
   const r = k.resumo || {}, id = k.id, cor = (LC_FASE[faseEfetiva(k)] || LC_FASE.judicial)[0], gerando = _rsGerando.has(id);
   const lk = gerando || !podeGravarCaso() ? "" : rsLink("Gerar", `gerarResumo('${id}')`, `title="Atualizar o resumo com o que há de novo no caso"`);
-  const corpo = gerando ? `<p class="rs5-falta">${iaPensando("Lendo o caso inteiro", _rsGerando.get(id))}</p>`
+  const corpo = gerando ? `<p class="rs5-falta">${iaPensando("Lendo o caso inteiro", _rsGerando.get(id), "resumo_caso")}</p>`
     : r.narrativa && r.texto ? `${(ps=>{ const longo = ps.length > 1 || ps.join(" ").length > 220, ab = _rsAberto.has(id);
       // F1104 · recolhido, mostra duas linhas e a terceira esmaecendo; a seta abre o restante (pedido do Paulo, 06.12.2026)
       return `<div class="rs5-texto${longo && !ab ? " rs5-dobra" : ""}" id="rs5-tx-${id}">${ps.map(p=>`<p>${esc(p)}</p>`).join("")}</div>${longo
@@ -46805,7 +46826,7 @@ ${prazos.join("\n") || "nenhum"}`;
 async function gerarResumo(casoId){
   const k = D.casoPorId.get(casoId); if(!k || !podeGravarCaso() || _rsGerando.has(casoId)) return;
   _rsGerando.set(casoId, Date.now()); repintarFicha();
-  let x; try{ x = await api("/functions/v1/caso_claude", {method:"POST", body:JSON.stringify({caso_id:k.id, pedido:pedidoDoResumo(k), resumo:true})}); }
+  let x; try{ x = await comEspera("", "resumo_caso", ()=>api("/functions/v1/caso_claude", {method:"POST", body:JSON.stringify({caso_id:k.id, pedido:pedidoDoResumo(k), resumo:true})})); }
   catch(e){ x = {erro: msgErro(e)}; }
   _rsGerando.delete(casoId);
   if(!x || x.erro || !x.texto){ repintarFicha(); return aviso("Não gerei o resumo: " + ((x && x.erro) || "sem resposta"), true); }
@@ -46950,6 +46971,7 @@ function menuClaudeDocs(casoId, chaves, modo){
 // processo pelo conector com o login de quem perguntou e responde em segundo plano; a conversa
 // fica gravada no caso. Encomenda ao Colaborador Claude retirada por decisão do Paulo (05.12).
 const mdLeve = t => esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^#{1,4} (.+)$/gm,"<b>$1</b>");
+const _claPend = new Set();   // F1616 · as respostas que esta tela viu pendentes, para medir a espera
 async function pintarConversaClaude(casoId){
   const el = document.getElementById("cl-conversa"); if(!el) return;
   let ms = [];
@@ -46957,10 +46979,11 @@ async function pintarConversaClaude(casoId){
   if(!document.getElementById("cl-conversa")) return;
   ms = ms.reverse();
   const pend = ms.some(m=>m.estado==="pendente");
+  ms.forEach(m=>{ if(m.estado==="pendente") _claPend.add(m.id); else if(_claPend.delete(m.id) && m.estado==="pronto") iaMediu("processo", Date.parse(m.criado_em)); });
   el.innerHTML = ms.length ? `<div class="meio-sub" style="font-weight:600;margin:12px 0 4px">Conversa do caso</div>
     <div class="cl-conversa" style="max-height:50vh;overflow:auto;display:flex;flex-direction:column;gap:8px">${ms.map(m=>{
       const quando = fmtTS(m.criado_em);
-      if(m.papel==="resposta") return `<div class="caso" style="white-space:pre-wrap;margin:0">${m.estado==="pendente"?iaPensando("O Claude está lendo o processo", Date.parse(m.criado_em))
+      if(m.papel==="resposta") return `<div class="caso" style="white-space:pre-wrap;margin:0">${m.estado==="pendente"?iaPensando("O Claude está lendo o processo", Date.parse(m.criado_em), "processo")
         : m.estado==="erro"?`<span style="color:var(--prox)">Falhou: ${esc(m.texto)}</span>` : mdLeve(m.texto)}
         ${m.estado==="pronto"?`<div class="form-linha" style="margin-top:6px"><button class="tl-bt" onclick="copiarClaude('${m.id}')">Copiar</button></div>`:""}</div>`;
       return `<div class="meio-sub"><b>Pergunta</b> · ${quando} · ${esc(m.titulo||"")}</div>`;
@@ -46997,7 +47020,7 @@ function conversaIA(itens){
   if(!itens.length) return "";
   // F1103 · na tela fica apenas a última resposta, sem a pergunta (Paulo, 06.12); o histórico fica no banco
   return itens.slice(-1).map(r=>`<div class="ia-par" title="${esc(r.q)}">
-    <span class="ia-a">${r.estado==="pendente" ? `<span class="meio-sub">…</span>`
+    <span class="ia-a">${r.estado==="pendente" ? iaPensando("Lendo os dados", r.ini, "pergunta")
       : r.estado==="erro" ? `<span style="color:var(--prox)">Falhou: ${esc(r.texto)}</span>` : esc(r.texto)}</span></div>`).join("")
     + `<button type="button" class="tl-bt ia-fechar" onclick="_iaConv.itens=[];document.querySelectorAll('.ia-resp').forEach(e=>e.innerHTML='')" aria-label="limpar a conversa">✕</button>`;
 }
@@ -47009,7 +47032,7 @@ async function perguntarIA(casoId, q, tema=""){
   if(_iaConv.casoId!==casoId) _iaConv = {casoId, itens:[]};
   const conv = _iaConv;
   document.querySelectorAll(".ia-barra input").forEach(i=>{ i.value = ""; });
-  const r = {q, texto:"", estado:"pendente"}; conv.itens.push(r);
+  const r = {q, texto:"", estado:"pendente", ini:Date.now()}; conv.itens.push(r);
   const pinta = ()=>{ if(_iaConv===conv) document.querySelectorAll(".ia-resp").forEach(el=>{ el.innerHTML = conversaIA(conv.itens); }); };
   pinta();
   // shortcut: a ficha do caso vai na mensagem para dispensar a leitura pelo conector; até 6 mil caracteres
@@ -47020,7 +47043,7 @@ async function perguntarIA(casoId, q, tema=""){
     : `Caso ${k.id} (cliente_id ${k.cliente_id}). Dados do caso no CRM: ${ficha}\nPeças do processo:\n${indiceDoProcesso(k, documentosDoCaso(k).map(chaveDoc))}\n\nPergunta: ${q}`;
   // F1100 · a resposta volta na própria chamada; F1103 · a função guarda a pergunta e a resposta em ia_perguntas
   let x;
-  try{ x = await api("/functions/v1/caso_claude", {method:"POST", body:JSON.stringify({...(k ? {caso_id:k.id} : {cliente_id:cliId}), pergunta:q, pedido, rapido:true})}); }
+  try{ x = await comEspera("", "pergunta", ()=>api("/functions/v1/caso_claude", {method:"POST", body:JSON.stringify({...(k ? {caso_id:k.id} : {cliente_id:cliId}), pergunta:q, pedido, rapido:true})})); }
   catch(e){ x = {erro: e.message||"Falha ao falar com a IA"}; }
   if(!x || x.erro || !x.texto){ r.estado = "erro"; r.texto = (x&&x.erro)||"sem resposta; tente de novo"; }
   else { r.estado = "pronto"; r.texto = x.texto; }
@@ -63198,7 +63221,7 @@ function fichaIdentificacao(c, creds, btAtend=""){
             <button class="cad-lap" title="remover" aria-label="remover ${esc(t.numero||"")}" onclick="removerTelefone('${c.id}',${i})">${CAD_IC.fechar}</button>
           </div>`).join("") || `<div class="cad-v">nenhum telefone anotado</div>`}
           <div class="cad-linha">
-            <input id="cad-tel-novo" placeholder="telefone" title="(16) 99999-0000" aria-label="telefone novo" style="flex:1 1 90px;min-width:0"
+            <input id="cad-tel-novo" inputmode="tel" placeholder="telefone" title="(16) 99999-0000" aria-label="telefone novo" style="flex:1 1 90px;min-width:0"
               onkeydown="if(event.key==='Enter'){event.preventDefault();novoTelefone('${c.id}');}">
             <input id="cad-tel-obs" placeholder="de quem é" title="de quem é o telefone: recado, filha…" aria-label="de quem é o telefone" style="flex:1 1 90px;min-width:0"
               onkeydown="if(event.key==='Enter'){event.preventDefault();novoTelefone('${c.id}');}">
@@ -63261,7 +63284,7 @@ function blocoParentes(c, vincs, pref){
         onkeydown="if(event.key==='Enter'){event.preventDefault();novoParente('${c.id}','${pref}');}">
       <input id="${pref}-par-rel" placeholder="relação" title="esposa, filho, indicou…" aria-label="relação com o cliente" style="flex:1 1 84px;min-width:0"
         onkeydown="if(event.key==='Enter'){event.preventDefault();novoParente('${c.id}','${pref}');}">
-      <input id="${pref}-par-tel" placeholder="telefone" title="telefone (opcional)" aria-label="telefone (opcional)" style="flex:1.4 1 96px;min-width:0"
+      <input id="${pref}-par-tel" inputmode="tel" placeholder="telefone" title="telefone (opcional)" aria-label="telefone (opcional)" style="flex:1.4 1 96px;min-width:0"
         onkeydown="if(event.key==='Enter'){event.preventDefault();novoParente('${c.id}','${pref}');}">
       <button class="cad-mini" onclick="novoParente('${c.id}','${pref}')">${CAD_IC.mais}acrescentar</button>
     </div>
@@ -67710,8 +67733,8 @@ async function arOrganizar(){
   const cli = arCliSel && D.cliPorId.get(arCliSel);
   const casos = cli ? (D.casosDoCliente.get(cli.id)||[]).filter(k=>k.fase!=="encerrado")
     .map(k=>({id:k.id, rot:[k.especie||k.beneficio||"", NOME_FASE[faseEfetiva(k)]||NOME_FASE[k.fase]||""].filter(Boolean).join(" · ")})) : [];
-  box.innerHTML = `<p class="meio-sub">Organizando…</p>`;
-  let r; try{ r = await api("/functions/v1/anotacao_ia", {method:"POST", body:JSON.stringify({texto, hoje:hoje(), cliente:cli ? cli.nome : "", casos})}); }
+  box.innerHTML = `<p class="meio-sub">${iaPensando("Organizando", Date.now(), "organizar")}</p>`;
+  let r; try{ r = await comEspera("", "organizar", ()=>api("/functions/v1/anotacao_ia", {method:"POST", body:JSON.stringify({texto, hoje:hoje(), cliente:cli ? cli.nome : "", casos})})); }
   catch(e){ r = {erro: msgErro(e)}; }
   if(!document.getElementById("ar-ia")) return;
   if(!r || r.erro){ box.innerHTML = `<p class="meio-sub">Não organizou: ${esc((r && r.erro) || "sem resposta")}. Grave como está ou tente de novo.</p>`; return; }
@@ -69090,6 +69113,20 @@ function msgAgendaWhats(nome, data, inicio, tipo, prof, mod){
 const fmtTelBR = t => { const d=String(t||"").replace(/\D/g,""); return d.length===11 ? `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}` : d.length===10 ? `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}` : d; };
 function mascararTel(inp){ const d=inp.value.replace(/\D/g,"").slice(0,11);
   inp.value = d.length>6 ? `(${d.slice(0,2)}) ${d.slice(2,d.length>10?7:6)}-${d.slice(d.length>10?7:6)}` : d.length>2 ? `(${d.slice(0,2)}) ${d.slice(2)}` : d; }
+// F1616 · o telefone se formata enquanto se digita ou cola, em todo campo de telefone do CRM (Paulo, 01.01.2027). Roda na captura,
+// antes do oninput do campo. Número de outro país e o que passa de 11 dígitos ficam como vieram: nada se corta em silêncio
+document.addEventListener("input", e=>{
+  const i = e.target; if(!i.matches || !i.matches('input[type="tel"],input[inputmode="tel"]')) return;
+  if(/^\s*\+(?!55)/.test(i.value)) return;
+  let d = i.value.replace(/\D/g,"");
+  if(d.length>11) d = d.replace(/^16(?=16|55|0)/,"").replace(/^0+/,"");   // o "(16) " que já vem no campo, repetido pelo número colado
+  if(d.length>11) d = d.replace(/^55/,"");
+  if(d.length<3 || d.length>11 || d[0]==="0") return;
+  const fim = i.selectionStart==null ? 0 : i.value.slice(i.selectionStart).replace(/\D/g,"").length;
+  i.value = d; mascararTel(i);
+  let p = i.value.length; for(let n = fim; n>0 && p>0; ) if(/\d/.test(i.value[--p])) n--;   // o cursor fica no mesmo dígito
+  if(document.activeElement===i) i.setSelectionRange(p, p);
+}, true);
 const cpfMascarado = c => { const d=String(c||"").replace(/\D/g,""); return d.length===11 ? `***.${d.slice(3,6)}.${d.slice(6,9)}-**` : "sem CPF"; };
 
 // F153 · passo a passo do Paulo para dar ou tirar o acesso de alguém à agenda.
@@ -75110,7 +75147,7 @@ async function mudarListaCampos(cliId, chave, i, novo, msg){   // novo nulo excl
 }
 async function editarParente(cliId, i){
   const p = parentesDe(D.cliPorId.get(cliId)||{})[i]; if(!p) return;
-  const v = await pedirPc("Editar parente ou amigo", edCampo("Nome","nome",p.nome,"required") + edCampo("Relação","relacao",p.relacao) + edCampo("Telefone","telefone",p.telefone,'type="tel"'), "Gravar");
+  const v = await pedirPc("Editar parente ou amigo", edCampo("Nome","nome",p.nome,"required") + edCampo("Relação","relacao",p.relacao) + edCampo("Telefone","telefone",foneZap(p.telefone),'type="tel"'), "Gravar");
   if(v) await mudarListaCampos(cliId, "parentes", i, {...p, nome:v.nome, relacao:v.relacao||null, telefone:v.telefone||null}, "Parente alterado");
 }
 const tirarParente = (cliId, i) => mudarListaCampos(cliId, "parentes", i, null, "Parente excluído");
@@ -76999,7 +77036,7 @@ function ctLinha(p){
     ${p.retorno ? `<p><b>${p.estado==="preparada"?"Aviso":"Resposta"}:</b> ${esc(p.retorno).replace(/\n/g,"<br>")}</p>` : ""}
     ${f.duvida_paulo ? `<p><b>Decidir:</b> ${esc(f.duvida_paulo)}</p>` : ""}
     ${par ? `<p>Incluída na mensagem de ${esc(ctNome(par))}, enviada à mesma pessoa.</p>` : edita
-      ? `<label class="ct-cp">Telefone<input data-ct-fone="${p.id}" inputmode="tel" value="${esc(p.para_fone||"")}"></label>
+      ? `<label class="ct-cp">Telefone<input data-ct-fone="${p.id}" inputmode="tel" value="${esc(foneZap(p.para_fone))}"></label>
          <label class="ct-cp">Mensagem<textarea data-ct-msg="${p.id}" rows="9">${esc(p.mensagem||"")}</textarea></label>`
       : p.mensagem ? `<p class="ct-msg">${esc(p.mensagem).replace(/\n/g,"<br>")}</p>` : ""}
     ${f.situacao ? `<p><b>Situação:</b> ${esc(f.situacao)}</p>` : ""}

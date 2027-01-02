@@ -255,15 +255,36 @@ const rsEspecie = k => k.especie || k.beneficio || "";
 const rsLigado = k => !!k && !k.pre_caso && !ehPreCaso(k) && ehPrev(k);
 const _rsGerando = new Map(), _rsAberto = new Set();   // F1344 · Map guarda o início, para o tempo decorrido
 // F1344 · indicador de processamento da IA (grade de pontos em onda, rótulo com brilho e tempo decorrido), adaptado do Agent Thinking da BoardUI
-function iaPensando(rot, ini){ return `<span class="ia-pensa" role="status"><i aria-hidden="true">${"<b></b>".repeat(9)}</i><span class="ia-pensa-rot">${esc(rot)}</span><time data-ini="${ini||Date.now()}">0,0 s</time></span>`; }
-setInterval(()=>document.querySelectorAll(".ia-pensa time").forEach(t=>{ t.textContent = (Math.max(0, Date.now() - t.dataset.ini)/1000).toFixed(1).replace(".", ",") + " s"; }), 100);
+// F1616 · a espera traz a previsão (Paulo, 01.01.2027): a mediana das últimas 7 vezes, por tipo de pedido, neste aparelho. Sem medida, sem número
+const IA_MEDIDO = {aprofundar: 17};   // segundos; mediana de 54 chamadas de zap_assistente nos registros de 28 a 31.12.2026
+const iaTempos = tipo => { try{ return JSON.parse(ler("crm_ia_tempos")||"{}")[tipo] || []; }catch(e){ return []; } };
+function iaMediu(tipo, ini){
+  let t; try{ t = JSON.parse(ler("crm_ia_tempos")||"{}"); }catch(e){ t = {}; }
+  t[tipo] = [...(t[tipo]||[]), Math.round((Date.now() - ini)/1000)].slice(-7); guardar("crm_ia_tempos", JSON.stringify(t));
+}
+function iaPrevisao(tipo){
+  const t = iaTempos(tipo), s = t.length ? [...t].sort((a,b)=>a-b)[t.length>>1] : IA_MEDIDO[tipo]; if(!s) return "";
+  return `<span class="ia-prev" data-s="${s}">${t.length===1 ? "da última vez, levou" : "costuma levar"} ${s < 90 ? s + " s" : Math.round(s/60) + " min"}</span>`;
+}
+function iaPensando(rot, ini, tipo){ return `<span class="ia-pensa" role="status"><i aria-hidden="true">${"<b></b>".repeat(9)}</i><span class="ia-pensa-rot">${esc(rot)}</span><time aria-hidden="true" data-ini="${ini||Date.now()}">0,0 s</time>${iaPrevisao(tipo)}</span>`; }
+setInterval(()=>document.querySelectorAll(".ia-pensa time").forEach(t=>{
+  const s = Math.max(0, Date.now() - t.dataset.ini)/1000, p = t.nextElementSibling; t.textContent = s.toFixed(1).replace(".", ",") + " s";
+  if(p && p.dataset.s && s > p.dataset.s*1.5 + 3){ delete p.dataset.s; p.textContent = "demora acima do habitual"; }
+}), 100);
+// a faixa fica na tela até a resposta; o aviso comum some em 2,6 s e deixava o restante da espera em silêncio. rot vazio: mede sem faixa
+async function comEspera(rot, tipo, fn){
+  const ini = Date.now(), el = rot && Object.assign(document.createElement("div"), {className:"aviso on ia-espera", innerHTML:iaPensando(rot, ini, tipo)});
+  if(el) document.body.appendChild(el);
+  try{ const r = await fn(); if(r && !r.erro) iaMediu(tipo, ini); return r; }
+  finally{ if(el) el.remove(); }
+}
 function rsAbrir(id){ _rsAberto.has(id) ? _rsAberto.delete(id) : _rsAberto.add(id); repintarFicha(); }
 const rsLink = (txt, js, extra) => `<button type="button" class="rs5-lk" ${extra||""} onclick="${js}">${txt}</button>`;
 function quadroResumo(k){
   if(!rsLigado(k)) return "";
   const r = k.resumo || {}, id = k.id, cor = (LC_FASE[faseEfetiva(k)] || LC_FASE.judicial)[0], gerando = _rsGerando.has(id);
   const lk = gerando || !podeGravarCaso() ? "" : rsLink("Gerar", `gerarResumo('${id}')`, `title="Atualizar o resumo com o que há de novo no caso"`);
-  const corpo = gerando ? `<p class="rs5-falta">${iaPensando("Lendo o caso inteiro", _rsGerando.get(id))}</p>`
+  const corpo = gerando ? `<p class="rs5-falta">${iaPensando("Lendo o caso inteiro", _rsGerando.get(id), "resumo_caso")}</p>`
     : r.narrativa && r.texto ? `${(ps=>{ const longo = ps.length > 1 || ps.join(" ").length > 220, ab = _rsAberto.has(id);
       // F1104 · recolhido, mostra duas linhas e a terceira esmaecendo; a seta abre o restante (pedido do Paulo, 06.12.2026)
       return `<div class="rs5-texto${longo && !ab ? " rs5-dobra" : ""}" id="rs5-tx-${id}">${ps.map(p=>`<p>${esc(p)}</p>`).join("")}</div>${longo
@@ -295,7 +316,7 @@ ${prazos.join("\n") || "nenhum"}`;
 async function gerarResumo(casoId){
   const k = D.casoPorId.get(casoId); if(!k || !podeGravarCaso() || _rsGerando.has(casoId)) return;
   _rsGerando.set(casoId, Date.now()); repintarFicha();
-  let x; try{ x = await api("/functions/v1/caso_claude", {method:"POST", body:JSON.stringify({caso_id:k.id, pedido:pedidoDoResumo(k), resumo:true})}); }
+  let x; try{ x = await comEspera("", "resumo_caso", ()=>api("/functions/v1/caso_claude", {method:"POST", body:JSON.stringify({caso_id:k.id, pedido:pedidoDoResumo(k), resumo:true})})); }
   catch(e){ x = {erro: msgErro(e)}; }
   _rsGerando.delete(casoId);
   if(!x || x.erro || !x.texto){ repintarFicha(); return aviso("Não gerei o resumo: " + ((x && x.erro) || "sem resposta"), true); }
@@ -440,6 +461,7 @@ function menuClaudeDocs(casoId, chaves, modo){
 // processo pelo conector com o login de quem perguntou e responde em segundo plano; a conversa
 // fica gravada no caso. Encomenda ao Colaborador Claude retirada por decisão do Paulo (05.12).
 const mdLeve = t => esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^#{1,4} (.+)$/gm,"<b>$1</b>");
+const _claPend = new Set();   // F1616 · as respostas que esta tela viu pendentes, para medir a espera
 async function pintarConversaClaude(casoId){
   const el = document.getElementById("cl-conversa"); if(!el) return;
   let ms = [];
@@ -447,10 +469,11 @@ async function pintarConversaClaude(casoId){
   if(!document.getElementById("cl-conversa")) return;
   ms = ms.reverse();
   const pend = ms.some(m=>m.estado==="pendente");
+  ms.forEach(m=>{ if(m.estado==="pendente") _claPend.add(m.id); else if(_claPend.delete(m.id) && m.estado==="pronto") iaMediu("processo", Date.parse(m.criado_em)); });
   el.innerHTML = ms.length ? `<div class="meio-sub" style="font-weight:600;margin:12px 0 4px">Conversa do caso</div>
     <div class="cl-conversa" style="max-height:50vh;overflow:auto;display:flex;flex-direction:column;gap:8px">${ms.map(m=>{
       const quando = fmtTS(m.criado_em);
-      if(m.papel==="resposta") return `<div class="caso" style="white-space:pre-wrap;margin:0">${m.estado==="pendente"?iaPensando("O Claude está lendo o processo", Date.parse(m.criado_em))
+      if(m.papel==="resposta") return `<div class="caso" style="white-space:pre-wrap;margin:0">${m.estado==="pendente"?iaPensando("O Claude está lendo o processo", Date.parse(m.criado_em), "processo")
         : m.estado==="erro"?`<span style="color:var(--prox)">Falhou: ${esc(m.texto)}</span>` : mdLeve(m.texto)}
         ${m.estado==="pronto"?`<div class="form-linha" style="margin-top:6px"><button class="tl-bt" onclick="copiarClaude('${m.id}')">Copiar</button></div>`:""}</div>`;
       return `<div class="meio-sub"><b>Pergunta</b> · ${quando} · ${esc(m.titulo||"")}</div>`;
@@ -487,7 +510,7 @@ function conversaIA(itens){
   if(!itens.length) return "";
   // F1103 · na tela fica apenas a última resposta, sem a pergunta (Paulo, 06.12); o histórico fica no banco
   return itens.slice(-1).map(r=>`<div class="ia-par" title="${esc(r.q)}">
-    <span class="ia-a">${r.estado==="pendente" ? `<span class="meio-sub">…</span>`
+    <span class="ia-a">${r.estado==="pendente" ? iaPensando("Lendo os dados", r.ini, "pergunta")
       : r.estado==="erro" ? `<span style="color:var(--prox)">Falhou: ${esc(r.texto)}</span>` : esc(r.texto)}</span></div>`).join("")
     + `<button type="button" class="tl-bt ia-fechar" onclick="_iaConv.itens=[];document.querySelectorAll('.ia-resp').forEach(e=>e.innerHTML='')" aria-label="limpar a conversa">✕</button>`;
 }
@@ -499,7 +522,7 @@ async function perguntarIA(casoId, q, tema=""){
   if(_iaConv.casoId!==casoId) _iaConv = {casoId, itens:[]};
   const conv = _iaConv;
   document.querySelectorAll(".ia-barra input").forEach(i=>{ i.value = ""; });
-  const r = {q, texto:"", estado:"pendente"}; conv.itens.push(r);
+  const r = {q, texto:"", estado:"pendente", ini:Date.now()}; conv.itens.push(r);
   const pinta = ()=>{ if(_iaConv===conv) document.querySelectorAll(".ia-resp").forEach(el=>{ el.innerHTML = conversaIA(conv.itens); }); };
   pinta();
   // shortcut: a ficha do caso vai na mensagem para dispensar a leitura pelo conector; até 6 mil caracteres
@@ -510,7 +533,7 @@ async function perguntarIA(casoId, q, tema=""){
     : `Caso ${k.id} (cliente_id ${k.cliente_id}). Dados do caso no CRM: ${ficha}\nPeças do processo:\n${indiceDoProcesso(k, documentosDoCaso(k).map(chaveDoc))}\n\nPergunta: ${q}`;
   // F1100 · a resposta volta na própria chamada; F1103 · a função guarda a pergunta e a resposta em ia_perguntas
   let x;
-  try{ x = await api("/functions/v1/caso_claude", {method:"POST", body:JSON.stringify({...(k ? {caso_id:k.id} : {cliente_id:cliId}), pergunta:q, pedido, rapido:true})}); }
+  try{ x = await comEspera("", "pergunta", ()=>api("/functions/v1/caso_claude", {method:"POST", body:JSON.stringify({...(k ? {caso_id:k.id} : {cliente_id:cliId}), pergunta:q, pedido, rapido:true})})); }
   catch(e){ x = {erro: e.message||"Falha ao falar com a IA"}; }
   if(!x || x.erro || !x.texto){ r.estado = "erro"; r.texto = (x&&x.erro)||"sem resposta; tente de novo"; }
   else { r.estado = "pronto"; r.texto = x.texto; }

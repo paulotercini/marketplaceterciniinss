@@ -1238,8 +1238,8 @@ async function arOrganizar(){
   const cli = arCliSel && D.cliPorId.get(arCliSel);
   const casos = cli ? (D.casosDoCliente.get(cli.id)||[]).filter(k=>k.fase!=="encerrado")
     .map(k=>({id:k.id, rot:[k.especie||k.beneficio||"", NOME_FASE[faseEfetiva(k)]||NOME_FASE[k.fase]||""].filter(Boolean).join(" · ")})) : [];
-  box.innerHTML = `<p class="meio-sub">Organizando…</p>`;
-  let r; try{ r = await api("/functions/v1/anotacao_ia", {method:"POST", body:JSON.stringify({texto, hoje:hoje(), cliente:cli ? cli.nome : "", casos})}); }
+  box.innerHTML = `<p class="meio-sub">${iaPensando("Organizando", Date.now(), "organizar")}</p>`;
+  let r; try{ r = await comEspera("", "organizar", ()=>api("/functions/v1/anotacao_ia", {method:"POST", body:JSON.stringify({texto, hoje:hoje(), cliente:cli ? cli.nome : "", casos})})); }
   catch(e){ r = {erro: msgErro(e)}; }
   if(!document.getElementById("ar-ia")) return;
   if(!r || r.erro){ box.innerHTML = `<p class="meio-sub">Não organizou: ${esc((r && r.erro) || "sem resposta")}. Grave como está ou tente de novo.</p>`; return; }

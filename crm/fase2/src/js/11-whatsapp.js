@@ -97,8 +97,8 @@ async function propostaFichaIA(cliId){
   const ficha = {campos:Object.fromEntries(CAMPOS.map(f=>[f, c[f]??null])),
     processos:ks.flatMap(k=>processosDoCaso(k).map(p=>({caso_id:k.id, numero:p.numero, nosso:p.nosso!==false})))};
   let r;
-  try{ r = await api("/functions/v1/caso_claude",{method:"POST",body:JSON.stringify({corrigir:true, cliente_id:cliId,
-    pedido:`Pedido: ${pedido}\n\nFicha atual:\n${JSON.stringify(ficha)}`})}); }
+  try{ r = await comEspera("Lendo a ficha", "ficha", ()=>api("/functions/v1/caso_claude",{method:"POST",body:JSON.stringify({corrigir:true, cliente_id:cliId,
+    pedido:`Pedido: ${pedido}\n\nFicha atual:\n${JSON.stringify(ficha)}`})})); }
   catch(e){ if(b){ b.disabled = false; b.textContent = "Propor"; } return aviso("A IA não respondeu. Tente de novo."); }
   const acoes = (r&&r.acoes)||[];
   if(!acoes.length) return caixa(`<h3>Corrigir a ficha</h3><p>${esc((r&&r.resumo)||"A IA não encontrou alteração a fazer.")}</p>`);

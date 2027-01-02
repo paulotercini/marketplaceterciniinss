@@ -820,7 +820,7 @@ function renderVendas(){
   document.getElementById("conteudo-meio").innerHTML =
     `<div class="nova">
       <input id="nl-nome" placeholder="Nome do prospecto" aria-label="Nome do prospecto" style="min-width:160px">
-      <input id="nl-tel" placeholder="telefone" style="max-width:130px">
+      <input id="nl-tel" inputmode="tel" placeholder="telefone" style="max-width:130px">
       <input id="nl-ben" placeholder="benefício de interesse" list="lista-beneficios" style="max-width:180px">
       <select id="nl-origem">${ORIGENS_CLIENTE.map(([v,r])=>`<option value="${esc(v)}">${esc(r)}</option>`).join("")}</select>
       <button onclick="novoLead()">Adicionar</button>
@@ -862,7 +862,7 @@ function renderVendas(){
 async function editarLead(id){
   const l = D.leads.find(x=>x.id===id); if(!l) return;
   const v = await pedirPc("Editar o prospecto", `<label>Nome <input type="text" data-pcm="nome" required value="${esc(l.nome||"")}"></label>
-    <label>Telefone <input type="tel" data-pcm="telefone" value="${esc(l.telefone||"")}"></label>
+    <label>Telefone <input type="tel" data-pcm="telefone" value="${esc(foneZap(l.telefone))}"></label>
     <label>Benefício de interesse <input type="text" data-pcm="beneficio_interesse" value="${esc(l.beneficio_interesse||"")}"></label>`
     + edEscolha("Origem","origem",ORIGENS_CLIENTE.some(o=>o[0]===(l.origem||"")) ? ORIGENS_CLIENTE : [[l.origem||"", l.origem||"não informada"], ...ORIGENS_CLIENTE],l.origem) + edEscolha("Etapa","etapa",ETAPAS.map(([e, r])=>[e, semEmoji(r)]),l.etapa), "Gravar");
   if(!v) return; if(!(v.nome||"").trim()) return aviso("O nome não pode ficar vazio");

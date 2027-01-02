@@ -1064,8 +1064,7 @@ async function corrigirZap(){
   const antes = t.value, texto = antes.trim();
   if(!texto) return aviso("Escreva ou dite a mensagem para a IA corrigir");
   const bt = document.getElementById("zap-corrigir"); bt && bt.classList.add("gravando");
-  aviso("Corrigindo o texto…", false);
-  let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"corrigir", conversa_id:conv, texto, nota:!!zapNota})}); }
+  let r; try{ r = await comEspera("Corrigindo o texto", "corrigir", ()=>api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"corrigir", conversa_id:conv, texto, nota:!!zapNota})})); }
   catch(e){ r = {erro: msgErro(e)}; }
   finally{ const b = document.getElementById("zap-corrigir"); b && b.classList.remove("gravando"); }
   if(!r || !r.texto) return aviso("A IA não corrigiu: " + ((r&&r.erro) || "sem resposta"));
@@ -1463,7 +1462,7 @@ async function renderSugestoesDia(){
 async function reenviarConfZap(id){
   const c = zapConvs.find(x=>x.id===zapAberta), cli = clienteDaConversa(c);
   const zap = (cli && (cli.telefones||[]).find(t=>t.zap)) || {};
-  const tel = ((await pedirPc("Reenviar a confirmação", `<label>Número <input type="tel" data-pcm="tel" required value="${esc(zap.numero || (cli&&cli.telefone) || "")}"></label>`, "Reenviar"))||{}).tel;
+  const tel = ((await pedirPc("Reenviar a confirmação", `<label>Número <input type="tel" data-pcm="tel" required value="${esc(foneZap(zap.numero || (cli&&cli.telefone)))}"></label>`, "Reenviar"))||{}).tel;
   if(!tel) return;
   try{
     const r = await api(`/rest/v1/rpc/zap_conf_reenviar`,{method:"POST", body:JSON.stringify({p_msg:id, p_telefone:tel})});
