@@ -14,10 +14,10 @@ Peça segue o manual único `_base-conhecimento-inss/skills/peticao-previdenciar
 
 ## Publicação
 
-- **Edite em `crm/fase2/src/` e rode `python3 crm/fase2/build_app.py`** (monta `app.html` e `docs/crm/index.html`; CI roda `--conferir`). Quem editou o `app.html` direto roda `--absorver` antes. Ordem dos módulos: `src/modulos.txt`; `html/` (cabeça, corpo, fim), `css/` (base, tema-v10), `js/NN-área.js` nomeados pelo conteúdo predominante (ficha, casos, prazos, portais, whatsapp, agenda, honorarios, ia, atendimento), cortados entre blocos de topo. Para achar código: `grep -rn` em `src/`.
+- **Edite em `crm/fase2/src/` e rode `python3 crm/fase2/build_app.py`** (monta `app.html` e `docs/crm/index.html`; CI roda `--conferir`). Quem editou o `app.html` direto roda `--absorver` antes. Ordem dos módulos: `src/modulos.txt`. Para achar código: `grep -rn` em `src/`.
 
 - Antes do merge, `git fetch origin main` e confira na main o próximo número F/versão livre (várias threads publicam em paralelo).
-- **Merge do PR do CRM: `python3 crm/fase2/trazer_main.py --publicar <PR>`** com a verificação verde (F1438). Traz a main, remonta app.html e a cópia, junta o HISTORICO, põe a versão em main + 1 (também no cabeçalho da entrada) e faz o merge na hora, sem nova rodada, se a main não mexeu nos arquivos do PR; se mexeu, faz o push e pede nova rodada. Falha alheia ao PR (igual na main): `--forcar`. A suíte roda de novo na main, e a falha lá avisa o administrador. Só trazer a main, sem merge: sem argumento. Conflito em código para e lista os arquivos.
+- **Merge do PR do CRM: `python3 crm/fase2/trazer_main.py --publicar <PR>`** com a verificação verde (F1438): traz a main, remonta, numera a versão e faz o merge; se a main mexeu nos arquivos do PR, faz o push e pede nova rodada. Falha alheia ao PR (igual na main): `--forcar`. Só trazer a main: sem argumento. Conflito em código para e lista os arquivos. Detalhes no HISTORICO.md (revisão 02.01.2027).
 - `crm/fase2/migracoes/`: SQL aplicado pelo `supabase-migracoes.yml` ao entrar na main. Edge Functions em `crm/fase2/<função>/index.ts`; ponte do WhatsApp em `crm/fase2/ponte/`; extensões em `crm/fase2/extensao/` e `crm/fase2/dossie/`.
 - Cor nova ou alterada na paleta: `python3 crm/fase2/tema_escuro.py` antes do build (gera o valor do tema escuro, F1612); `f1612.js` confere.
 - Pílula (botão/selo): regra das pontas no HISTORICO.md (revisão 19.12.2026); `f839.js` confere.
