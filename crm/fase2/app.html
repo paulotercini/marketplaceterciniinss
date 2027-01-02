@@ -9793,14 +9793,14 @@ let _btClique = null, _gravRede = 0;
 function marcarClique(b){ _btClique = btGrava(b) ? {b, html:b.innerHTML, em:Date.now()} : null; }
 window.addEventListener("click", e=>{
   const b = e.target.closest && e.target.closest("button"); if(!b) return;
-  if(b._gravando){ e.preventDefault(); e.stopImmediatePropagation(); return; }
+  if(b._gravando){ if(_gravRede){ e.preventDefault(); e.stopImmediatePropagation(); return; } b._solta(); }   // o banco já respondeu: o clique vale
   marcarClique(b);
 }, true);
 // o Enter grava sem clicar: o botão é o de gravar mais próximo do campo
 window.addEventListener("keydown", e=>{
   if(e.key!=="Enter" || !e.target.matches || !e.target.matches("input,textarea")) return;
   for(let x = e.target.parentElement, n = 0; x && n<4; x = x.parentElement, n++){
-    const bs = [...x.querySelectorAll("button")]; if(bs.some(b=>b._gravando)){ e.preventDefault(); e.stopImmediatePropagation(); return; }
+    const bs = [...x.querySelectorAll("button")]; const g = bs.find(b=>b._gravando); if(g && !_gravRede) g._solta(); else if(g){ e.preventDefault(); e.stopImmediatePropagation(); return; }
     const b = bs.find(btGrava); if(b) return marcarClique(b);
   }
 }, true);
@@ -9811,16 +9811,16 @@ function gravandoIni(){
   const b = c.b; b._gravando = true;
   setTimeout(()=>{ if(b._gravando && b.isConnected && b.innerHTML===c.html && b.getAttribute("aria-busy")!=="true"){
     b._rotulo = c.html; b.textContent = "Gravando…"; b.setAttribute("aria-busy","true"); b.classList.add("bt-prog"); } }, 250);
-  const solta = ()=>{ if(_gravRede) return setTimeout(solta, 100);
-    b._gravando = false; if(_btClique===c) _btClique = null;
+  const espera = ()=>{ if(b._solta===solta) _gravRede ? setTimeout(espera, 100) : solta(); };   // a pausa entre duas gravações do mesmo ato não pisca o rótulo
+  const solta = b._solta = ()=>{ b._gravando = false; b._solta = null; if(_btClique===c) _btClique = null;
     if(b._rotulo===undefined) return;
     if(b.textContent==="Gravando…") b.innerHTML = b._rotulo;
     delete b._rotulo; b.removeAttribute("aria-busy"); b.classList.remove("bt-prog"); };
-  setTimeout(solta, 100);
+  setTimeout(espera, 100);
 }
 const gravandoFim = () => { _gravRede--; };
 // a mensagem do WhatsApp aparece na conversa antes do banco, e a função de IA tem espera própria
-const ehGravacao = (caminho, o) => !!o.method && o.method!=="GET" && /^\/rest\/v1\/(?!rpc\/zap_|historico_|zap_)/.test(caminho);
+const ehGravacao = (caminho, o) => !!o.method && o.method!=="GET" && /^\/rest\/v1\/(?!rpc\/zap_|historico_|zap_|erros_tela)/.test(caminho);
 function aviso(msg, som=true, naColeta=false){
   _ultimoAviso = Date.now();
   if(coletaSilenciosa && !naColeta) return;   // F482 · a importação em segundo plano mostra só o "Importando N de M"
