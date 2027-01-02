@@ -30424,7 +30424,7 @@ let atendVivo = null, atendConferindo = false;   // F1162 · a gravação em cur
 const GRAV_BANCO = "crm_gravacao";
 function gravBanco(){ return new Promise((ok, erro)=>{ const r = indexedDB.open(GRAV_BANCO, 2);
   r.onupgradeneeded = e=>{ if(e.oldVersion < 1){ r.result.createObjectStore("partes", {autoIncrement:true}); r.result.createObjectStore("meta"); }
-    r.result.createObjectStore("fila", {keyPath:"inicio"}); };   // F1618
+    r.result.createObjectStore("fila", {keyPath:"inicio"}); };   // F1619
   r.onsuccess = ()=>ok(r.result); r.onerror = ()=>erro(r.error); }); }
 async function gravOp(loja, modo, fn){
   try{ const db = await gravBanco(); return await new Promise((ok, erro)=>{ const tx = db.transaction(loja, modo), r = fn(tx.objectStore(loja));
@@ -30432,7 +30432,7 @@ async function gravOp(loja, modo, fn){
   catch(e){ return null; }   // sem IndexedDB (aba privada) a gravação segue só na memória, como antes
 }
 const gravLimpar = ()=>Promise.all([gravOp("partes", "readwrite", s=>s.clear()), gravOp("meta", "readwrite", s=>s.delete("atual"))]);
-// F1618 · a gravação terminada vai a uma fila própria e se transcreve em segundo plano, com o cliente, o caso e o pré-caso dela;
+// F1619 · a gravação terminada vai a uma fila própria e se transcreve em segundo plano, com o cliente, o caso e o pré-caso dela;
 // o Gravar fica livre para o cliente seguinte. A que falha espera na fila (falhou) até a tela estar sem gravação e então mostra Repetir
 let atendFila = [], gravEntrando = Promise.resolve();
 const nomeGravado = g=>{ const c = g.cli && D.cliPorId.get(g.cli); return c ? c.nome : "cliente não identificado"; };
@@ -30483,9 +30483,9 @@ function botaoGravarAtend(){
     + (g && !atendRec ? `<button type="button" id="atend-descartar" class="adr-bt" title="descartar a gravação" onclick="descartarGravacao()">Descartar</button>` : "")
     + botaoConferirAtend()
     + (atendRec ? `<span id="atend-selo" class="grav-selo" title="o cliente autorizou a gravação; o consentimento ficou registrado">Gravação autorizada</span>` : "")   // F1363
-    + (atendEnviando ? `<span id="atend-enviando" class="grav-selo" title="a gravação anterior é transcrita em segundo plano; o botão Gravar está livre">Transcrevendo a anterior</span>` : "");   // F1618
+    + (atendEnviando ? `<span id="atend-enviando" class="grav-selo" title="a gravação anterior é transcrita em segundo plano; o botão Gravar está livre">Transcrevendo a anterior</span>` : "");   // F1619
 }
-// F1618 · no atendimento, a gravação é sempre do cliente aberto (antes, herdava o cliente da última gravação feita pela ficha)
+// F1619 · no atendimento, a gravação é sempre do cliente aberto (antes, herdava o cliente da última gravação feita pela ficha)
 function gravarNoAtendimento(){
   gravPendenteDeOutro(clienteAberto);
   if(!atendRec && !atendGravado){ atendCli = clienteAberto; atendCaso = null; }
@@ -30533,7 +30533,7 @@ function botaoGravarCaso(k){
 // F543 · no topo da ficha a gravação pergunta antes em qual caso salvar (pedido do Paulo, 11.11.2026)
 // F1010 · a gravação pendente (interrompida ou com falha) de um cliente não se emenda com o atendimento de outro:
 // na ficha de outro cliente o botão manda a pendente à fila, para a ficha de quem foi gravado (02.12: quatro atendimentos viraram um),
-// e a gravação deste cliente começa em seguida, separada (F1618)
+// e a gravação deste cliente começa em seguida, separada (F1619)
 function gravDeOutro(cliId){ const g = atendGravado; return !!(g && !atendRec && g.cli && cliId && g.cli !== cliId); }
 function gravPendenteDeOutro(cliId){
   if(!gravDeOutro(cliId)) return;
@@ -30574,10 +30574,10 @@ async function gravarAtendimento(){
   const inicio = ant ? ant.inicio : Date.now(), seg = ant ? ant.nseg : 0, antes = ant ? ant.segs : [], cli = ant ? (ant.cli || atendCli) : atendCli;
   const caso = ant ? ant.caso : atendCaso;
   const tipoBlob = (rec.mimeType || "audio/webm").split(";")[0];
-  await gravEntrando;   // F1618 · a anterior termina de entrar na fila antes de o aparelho liberar os trechos dela
+  await gravEntrando;   // F1619 · a anterior termina de entrar na fila antes de o aparelho liberar os trechos dela
   if(!ant){ await gravLimpar(); confZerar(); document.getElementById("conferir-painel")?.remove(); }
   gravOp("meta", "readwrite", s=>s.put({inicio, cli, caso, nseg: seg + 1}, "atual"));
-  if(atendGravado && !ant) atendFila.push({...atendGravado, falhou:true});   // F1618 · a anterior falhou enquanto o microfone abria
+  if(atendGravado && !ant) atendFila.push({...atendGravado, falhou:true});   // F1619 · a anterior falhou enquanto o microfone abria
   atendGravado = null; atendCli = cli; atendCaso = caso;
   atendVivo = {rec, antes, partes, tipoBlob, cli, caso};
   rec.ondataavailable = e=>{ if(e.data.size){ partes.push(e.data); gravOp("partes", "readwrite", s=>s.add({seg, data: e.data, tipo: tipoBlob})); } };
@@ -30767,7 +30767,7 @@ async function transcreverUma(g){
     const txt = d.resumo ? `${d.resumo}\n\nTranscrição completa ${cab}:\n${d.texto}` : `Transcrição do atendimento ${cab}:\n${d.texto}`;
     // F539/F543: o resumo grava sozinho como anotação (do caso escolhido ou do cliente) e a transcrição vai a um anexo; com falha, volta ao campo
     const gravou = await gravarTranscricao(g.cli, g.caso, d.resumo, d.texto, cab, dia, g);
-    // F1618 · com outro cliente na tela ou outra gravação em curso, o texto recusado não vai ao campo: espera o Repetir
+    // F1619 · com outro cliente na tela ou outra gravação em curso, o texto recusado não vai ao campo: espera o Repetir
     if(!gravou && (atendRec || clienteAberto !== g.cli)){ g.pronto = d; throw new Error("o banco não gravou o resumo"); }
     await sair();
     // F1364 · os documentos do "Solicitei:" do resumo entram em Documentos a pedir
@@ -30822,7 +30822,7 @@ async function gravarTranscricao(cliId, casoId, resumo, texto, cab, dia, g = {})
     if(clienteAberto === cliId) repintarFicha();
     return true;
   }
-  const onde = g.noAtend === undefined ? destinoGravacao(cliId) : g;   // F1618 · o lugar é o de quando a gravação terminou, e não o da tela de agora
+  const onde = g.noAtend === undefined ? destinoGravacao(cliId) : g;   // F1619 · o lugar é o de quando a gravação terminou, e não o da tela de agora
   const noAtend = !!pcK || onde.noAtend, pc = pcK ? {id:(pcK.precaso||{}).id||pcK.id} : onde.pcId ? {id:onde.pcId} : null;
   const n = {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id, texto: an ? nota : integral, gravacao:true,
     ...(an ? {anexos:[{id:an.id, nome:an.nome}]} : {}),

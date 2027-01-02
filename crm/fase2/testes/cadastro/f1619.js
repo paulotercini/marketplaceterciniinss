@@ -1,5 +1,5 @@
-// F1618 · o Gravar fica livre enquanto a gravação anterior é transcrita, e cada resumo vai à ficha de quem foi gravado.
-// Microfone e banco simulados. Uso: node f1618.js (CEL=1 para o celular)
+// F1619 · o Gravar fica livre enquanto a gravação anterior é transcrita, e cada resumo vai à ficha de quem foi gravado.
+// Microfone e banco simulados. Uso: node f1619.js (CEL=1 para o celular)
 const { chromium } = require("playwright");
 const http = require("http");
 const fs = require("fs");
@@ -7,7 +7,7 @@ const path = require("path");
 const { FIX, SESSAO } = require("./fixturas");
 const { Banco, instalarBanco } = require("./banco-simulado");
 const SUPA = "https://ficticio.supabase.co";
-const OUT = process.argv[2] || "/tmp/f1618";
+const OUT = process.argv[2] || "/tmp/f1619";
 fs.mkdirSync(OUT, { recursive: true });
 
 const A = "c0000000-0000-0000-0000-000000000a34";
@@ -148,6 +148,6 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("19 · sem erro de página", !erros.length);
   await p.screenshot({ path: OUT + "/fim.png" });
   await nav.close(); s.close();
-  const n = ok.filter(x => x[1]).length; console.log(`\nF1618: ${n}/${ok.length}`, erros.join("|"));
+  const n = ok.filter(x => x[1]).length; console.log(`\nF1619: ${n}/${ok.length}`, erros.join("|"));
   process.exit(n === ok.length ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(1); });

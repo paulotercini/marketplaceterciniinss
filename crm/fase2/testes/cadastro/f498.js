@@ -150,7 +150,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.reload(); await p.waitForSelector("#app.logado", { timeout: 15000 }); await p.waitForTimeout(2500);
   conf("depois de recarregar, a gravação volta do aparelho", await p.evaluate(() => !!(atendGravado && atendGravado.interrompida && atendGravado.segs.length === 1)));
   await p.evaluate(a => abrirFicha(a), A); await p.waitForTimeout(600);
-  conf("F1010 · na ficha de outro cliente a gravação pendente não continua: o botão é Gravar, e a pendente vai à fila (F1618)", await p.evaluate(() => {
+  conf("F1010 · na ficha de outro cliente a gravação pendente não continua: o botão é Gravar, e a pendente vai à fila (F1619)", await p.evaluate(() => {
     const dono = atendGravado.cli, outro = "00000000-0000-4000-8000-0000000000ff";
     return !!dono && gravDeOutro(outro) && !gravDeOutro(dono) && /title="Gravar:/.test(botaoGravarFicha(outro)) && /Continuar/.test(botaoGravarFicha(dono)); }));
   await p.click("#ficha-gravar"); await p.waitForTimeout(300);
