@@ -213,15 +213,28 @@ function uteisEntre(de, ate){
   for(let i=0; d!==ate && i<4000; i++){ d = somaDias(d, passo); if(ehDiaUtil(d)) n++; }
   return passo*n;
 }
-// quanto falta: o prazo fatal em dias úteis, o resto em dias corridos; urg dá a cor (venc, hoje, crit, perto, medio, normal)
+// F1619 · o prazo do INSS e do CRPS corre em dias corridos, e o judicial, em dias úteis: vale a conta do carimbo; sem ela, a
+// natureza da linha (exigência, DCB, prorrogação, mandado de segurança, decadência) e a fase administrativa do caso
+function prazoCorrido(x){
+  if(typeof x.uteis==="boolean") return !x.uteis;
+  const cont = contagemPz(x), k = x.casoId && D.casoPorId.get(x.casoId);
+  if(cont) return !cont.uteis;
+  return !!(x.prorrogDe || x.dcbDe) || /^(Exigência do INSS|Diligência do CRPS|Reanálise|Mandado de segurança até|Revisão até|Qualidade de segurado)/.test(x.rotulo||"")
+    || ["inss","conselho"].includes(faseEfetiva(k));
+}
+// quanto falta: o prazo fatal na contagem dele (úteis ou corridos), o resto em dias; urg dá a cor (venc, hoje, crit, perto, medio, normal)
 function faltaPz(x){
-  // a janela da prorrogação (até a véspera da DCB) conta como o prazo fatal que ela é, em dias úteis
+  // a janela da prorrogação (até a véspera da DCB) conta como o prazo fatal que ela é
   const hj = hoje(), d = diasAte(x.data), fatal = natDaLinha(x)==="fatal" || !!x.prorrogDe;
   const pl = (n, um, mais) => `${n} ${n===1?um:mais}`;
   if(x.aConfirmar) return {txt:"a confirmar", urg:"perto", pre:"", n:"?", un:"a confirmar"};
   if(d===0) return {txt:"vence hoje", urg:"hoje", pre:"vence", n:"hoje", un:fatal ? "é o último dia" : ""};
   if(fatal){
     const u = Math.abs(uteisEntre(hj, x.data));
+    // a cor segue os dias úteis também no prazo corrido: é o tempo de trabalho que resta
+    if(prazoCorrido(x)){ const n = Math.abs(d), un = n===1 ? "dia corrido" : "dias corridos";
+      return d<0 ? {txt:`venceu há ${n} ${un}`, urg:"venc", pre:"venceu há", n, un}
+        : {txt:`${n===1?"falta":"faltam"} ${n} ${un}`, urg:u<=3?"crit":d<=7?"perto":d<=30?"medio":"normal", pre:"", n, un}; }
     if(d<0){ const v = Math.max(1, u); return {txt:`venceu há ${pl(v,"dia útil","dias úteis")}`, urg:"venc", pre:"venceu há", n:v, un:v===1?"dia útil":"dias úteis"}; }
     if(!u) return {txt:`faltam ${pl(d,"dia corrido","dias corridos")}`, urg:"crit", pre:"", n:d, un:d===1?"dia corrido":"dias corridos"};
     return {txt:`${u===1?"falta":"faltam"} ${pl(u,"dia útil","dias úteis")}`, urg:u<=3?"crit":d<=7?"perto":d<=30?"medio":"normal", pre:"", n:u, un:u===1?"dia útil":"dias úteis"};

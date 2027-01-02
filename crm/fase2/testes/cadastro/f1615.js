@@ -92,6 +92,26 @@ const SUPA = "https://ficticio.supabase.co";
   conf("calendário de escolher a data: feriado e fim de semana riscados, dia útil não", m.natal === "line-through" && m.sabado === "line-through" && m.util === "none");
   conf("painel do prazo: a contagem aparece, e some quando a data foi mudada à mão", /pzk-vence/.test(m.cal) && m.mudado === "");
 
+  // F1619 · quanto falta: dias corridos no INSS e no CRPS, dias úteis no judicial
+  const q = await p.evaluate(() => {
+    const k = D.casoPorId.values().next().value, fase = k.fase, data = proxDiaUtil(somaDias(hoje(), 20)), n = diasAte(data), x = { data, natureza: "fatal", casoId: k.id };
+    const un = (f, e) => { k.fase = f; const v = faltaPz({ ...x, ...e }); return `${v.n} ${v.un}`; };
+    const carimbo = (f, conta) => { const antes = D._andsFicha; D._andsFicha = [{ id: "a-1619", texto: `⏰ [PRAZO ${fmtBarra(data).replace(/\//g, ".")}] Prazo — ${conta} (base), intimação de 05.10.2026. Manifestar.` }];
+      const v = un(f, { andId: "a-1619" }); D._andsFicha = antes; return v; };
+    const r = { c: `${n} dias corridos`, u: `${uteisEntre(hoje(), data)} dias úteis`, inss: un("inss"), crps: un("conselho"), jud: un("judicial"), exig: un("judicial", { rotulo: "Exigência do INSS" }),
+      dcb: un("judicial", { dcbDe: k.id }), uteisNoInss: carimbo("inss", "10 dias úteis"), corridosNoJud: carimbo("judicial", "30 dias corridos") };
+    k.fase = "inss"; r.venc = faltaPz({ ...x, data: somaDias(hoje(), -9) }).txt; k.fase = fase; return r;
+  });
+  conf("caso no INSS ou no CRPS: o que falta vem em dias corridos", q.inss === q.c && q.crps === q.c && q.venc === "venceu há 9 dias corridos");
+  conf("caso judicial: dias úteis, salvo exigência do INSS e DCB", q.jud === q.u && q.exig === q.c && q.dcb === q.c);
+  conf("a conta do carimbo vale mais que a fase do caso", q.uteisNoInss === q.u && q.corridosNoJud === q.c);
+  await p.evaluate(cli => abrirFicha(cli), CLI_CHEIO); await p.waitForSelector("#and-cat", { state: "attached" }); await abrir();
+  const t2 = await p.evaluate(() => { const de = document.getElementById("and-de"); document.getElementById("and-cat").value = "crps"; de.value = hoje(); aplicarCatalogoPrazo("and"); pzxPintar();
+    document.getElementById("and-cal").scrollIntoView({ block: "center" });
+    return [document.getElementById("pzx-n").textContent, document.querySelector("#and-cal summary").textContent, [...document.querySelectorAll("#and-cal .pzk-g .pzk-conta")].length].join("|"); });
+  conf("no painel, o recurso ao CRPS conta os 30 dias corridos, com fim de semana " + t2, /^3\d/.test(t2) && /dias corridos\|Contagem dia a dia, em dias corridos\|(29|30)$/.test(t2));
+  if (process.env.FOTO) await p.screenshot({ path: process.env.FOTO + "-crps.png" });
+
   let pts = 0; ok.forEach(([n, v]) => { console.log((v ? "✔ " : "✘ ") + n); if (v) pts++; });
   console.log(`\n${pts}/${ok.length}`); if (erros.length) console.log(erros.join("\n"));
   await nav.close(); s.close(); process.exit(pts === ok.length ? 0 : 1);

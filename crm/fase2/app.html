@@ -9048,7 +9048,7 @@ html[data-so-leitura] #pcli .pa-rod{display:none}
 /* F1612 · tema escuro: opção de cada aparelho (menu da conta); o claro é o padrão. As cores saem de tema_escuro.py */
 html[data-theme="dark"]{color-scheme:dark}
 /* F1615 · o calendário da contagem do prazo (catálogo de prazos) */
-.pzk-cx{display:block;flex-basis:100%;min-width:0}
+.pzk-cx{display:block;width:100%;min-width:0}
 .pzk-cx[hidden],.pzk-cx:empty{display:none}
 .pzk summary{width:max-content;padding:4px 0;font-size:12px;font-weight:500;color:var(--cinza);cursor:pointer}
 .pzk-ms{display:flex;flex-wrap:wrap;gap:12px 24px;padding:4px 0 8px}
@@ -9171,7 +9171,7 @@ html[data-tema="v10"][data-theme] .app.celular #conteudo-meio .md-lista>.cartao.
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.100</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.101</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -49812,15 +49812,28 @@ function uteisEntre(de, ate){
   for(let i=0; d!==ate && i<4000; i++){ d = somaDias(d, passo); if(ehDiaUtil(d)) n++; }
   return passo*n;
 }
-// quanto falta: o prazo fatal em dias úteis, o resto em dias corridos; urg dá a cor (venc, hoje, crit, perto, medio, normal)
+// F1619 · o prazo do INSS e do CRPS corre em dias corridos, e o judicial, em dias úteis: vale a conta do carimbo; sem ela, a
+// natureza da linha (exigência, DCB, prorrogação, mandado de segurança, decadência) e a fase administrativa do caso
+function prazoCorrido(x){
+  if(typeof x.uteis==="boolean") return !x.uteis;
+  const cont = contagemPz(x), k = x.casoId && D.casoPorId.get(x.casoId);
+  if(cont) return !cont.uteis;
+  return !!(x.prorrogDe || x.dcbDe) || /^(Exigência do INSS|Diligência do CRPS|Reanálise|Mandado de segurança até|Revisão até|Qualidade de segurado)/.test(x.rotulo||"")
+    || ["inss","conselho"].includes(faseEfetiva(k));
+}
+// quanto falta: o prazo fatal na contagem dele (úteis ou corridos), o resto em dias; urg dá a cor (venc, hoje, crit, perto, medio, normal)
 function faltaPz(x){
-  // a janela da prorrogação (até a véspera da DCB) conta como o prazo fatal que ela é, em dias úteis
+  // a janela da prorrogação (até a véspera da DCB) conta como o prazo fatal que ela é
   const hj = hoje(), d = diasAte(x.data), fatal = natDaLinha(x)==="fatal" || !!x.prorrogDe;
   const pl = (n, um, mais) => `${n} ${n===1?um:mais}`;
   if(x.aConfirmar) return {txt:"a confirmar", urg:"perto", pre:"", n:"?", un:"a confirmar"};
   if(d===0) return {txt:"vence hoje", urg:"hoje", pre:"vence", n:"hoje", un:fatal ? "é o último dia" : ""};
   if(fatal){
     const u = Math.abs(uteisEntre(hj, x.data));
+    // a cor segue os dias úteis também no prazo corrido: é o tempo de trabalho que resta
+    if(prazoCorrido(x)){ const n = Math.abs(d), un = n===1 ? "dia corrido" : "dias corridos";
+      return d<0 ? {txt:`venceu há ${n} ${un}`, urg:"venc", pre:"venceu há", n, un}
+        : {txt:`${n===1?"falta":"faltam"} ${n} ${un}`, urg:u<=3?"crit":d<=7?"perto":d<=30?"medio":"normal", pre:"", n, un}; }
     if(d<0){ const v = Math.max(1, u); return {txt:`venceu há ${pl(v,"dia útil","dias úteis")}`, urg:"venc", pre:"venceu há", n:v, un:v===1?"dia útil":"dias úteis"}; }
     if(!u) return {txt:`faltam ${pl(d,"dia corrido","dias corridos")}`, urg:"crit", pre:"", n:d, un:d===1?"dia corrido":"dias corridos"};
     return {txt:`${u===1?"falta":"faltam"} ${pl(u,"dia útil","dias úteis")}`, urg:u<=3?"crit":d<=7?"perto":d<=30?"medio":"normal", pre:"", n:u, un:u===1?"dia útil":"dias úteis"};
@@ -54596,7 +54609,7 @@ function faixaPrazoNota(a, e){
   if(_cumprindo===a.id && (e.est==="vivo" || e.est==="vencido"))
     return `<div class="tl-pz tl-pz-vivo">${pill}<div class="tl-pz-o"><b class="tl-pz-t">${tit} · vence ${esc(diaCurtoPz(e.data))}</b></div></div>${formCumprirNota(a)}`;
   if(e.est==="vivo"){
-    const f = faltaPz({data: e.data, natureza: "fatal"});
+    const f = faltaPz({data: e.data, natureza: "fatal", andId: a.id, casoId: a.caso_id});
     const meta = f.urg==="hoje" ? `hoje, ${esc(diaCurtoPz(e.data))} · <b>é o último dia</b>` : `vence ${esc(diaCurtoPz(e.data))} · <b>${esc(f.txt)}</b>`;
     // F407 · a proposta A (escolha do Paulo, 05.11.2026): a faixa no cartão com o prazo (o que é, quando vence, quanto falta e
     // a barra da intimação ao vencimento), a tarefa de quem faz e os botões Cumprido, Perdido e Abrir
@@ -54618,7 +54631,8 @@ function faixaPrazoNota(a, e){
       <button type="button" class="tl-pz-nao" onclick="registrarNaoCumprido('${a.caso_id}','${a.id}')" title="O prazo não foi cumprido">Perdido</button></div></div>`;
   }
   if(e.est==="cumprido"){
-    const u = e.data && e.em ? uteisEntre(e.em, e.data) : null, pl = n => `${n} ${n===1?"dia útil":"dias úteis"}`;
+    const cor = prazoCorrido({andId: a.id, casoId: a.caso_id}), u = e.data && e.em ? (cor ? diasEntreIso : uteisEntre)(e.em, e.data) : null,
+      pl = n => `${n} ${cor ? (n===1?"dia corrido":"dias corridos") : n===1?"dia útil":"dias úteis"}`;
     const rel = u===null || u<0 ? "" : u>0 ? ` · ${pl(u)} antes do vencimento, ${diaCurtoPz(e.data)}` : " · no último dia";
     // F454 · o cumprido depois do vencimento fica em vermelho, para não se ler como cumprido em dia
     const tarde = u!==null && u<0 ? ` · <b class="tl-pz-tarde">cumprido ${pl(-u)} depois do vencimento, ${esc(diaCurtoPz(e.data))}</b>` : "";
@@ -59245,15 +59259,15 @@ function pzxQuem(bt){
   document.querySelectorAll("#esc-pnl-pz .pzx-q").forEach(b=>{ b.classList.toggle("on", on && b===bt); b.setAttribute("aria-pressed", on && b===bt); });
   pintarFrase();
 }
-// o resultado: o dia da semana, a conta do catálogo e quanto falta, em dias úteis
+// o resultado: o dia da semana, a conta do catálogo e quanto falta, na contagem do prazo (F1619)
 function pzxPintar(){
   const d = (document.getElementById("and-prazo-data")||{}).value, c = catPrazo.and, n = document.getElementById("pzx-n"), ex = document.getElementById("pzx-expl"),
         de = document.getElementById("pzx-de-txt");
   if(de) de.textContent = c ? (c.uteis ? "intimação (o dia da intimação não conta)" : "ciência da decisão") : "escolha do que é o prazo";
   if(ex) ex.textContent = !d ? "Escolha do que é o prazo, ou digite a data."
     : `${diaLongoPz(d)}. ${c && c.fatal===d ? textoContagemPz(c.n, c.uteis, c.de, d, c.dec, c.jf) + ` Base: ${c.base}.` : "Data digitada à mão."}`;
-  const f = d ? faltaPz({data: d, natureza: "fatal"}) : null;
-  if(n) n.innerHTML = f ? `<b class="pzx-u-${f.urg}">${esc(String(f.n))}</b><small>${esc(f.urg==="venc" ? "dias úteis vencido" : f.un || f.txt)}</small>` : "";
+  const f = d ? faltaPz({data: d, natureza: "fatal", casoId: (casoDaTelaPz()||{}).id, uteis: c && c.fatal===d ? c.uteis : undefined}) : null;
+  if(n) n.innerHTML = f ? `<b class="pzx-u-${f.urg}">${esc(String(f.n))}</b><small>${esc(f.urg==="venc" ? `${f.un} vencido` : f.un || f.txt)}</small>` : "";
   // F1615 · data corrigida à mão não tem contagem a mostrar
   { const cal = document.getElementById("and-cal"); if(cal) cal.hidden = !(c && c.fatal===d); }
   document.getElementById("and-pz-res")?.classList.toggle("pzx-venc", !!f && f.urg==="venc");
@@ -59465,7 +59479,7 @@ function calendarioContagem(c){
     }
     meses.push(`<div class="pzk-m"><b>${MES_LONGO[mm-1][0].toUpperCase()+MES_LONGO[mm-1].slice(1)} de ${y}</b><div class="pzk-g" aria-hidden="true">${h}</div></div>`);
   }
-  return `<details class="pzk"${meses.length<=3?" open":""}><summary>Contagem dia a dia</summary><div class="pzk-ms">${meses.join("")}</div>
+  return `<details class="pzk"${meses.length<=3?" open":""}><summary>Contagem dia a dia, em dias ${c.uteis?"úteis":"corridos"}</summary><div class="pzk-ms">${meses.join("")}</div>
     <div class="pzk-leg">${Object.entries(CONTAGEM_ROT).filter(([t])=>usados.has(t)).map(([t, rot])=>`<span><i class="pzk-d pzk-${t}" aria-hidden="true"></i>${rot}</span>`).join("")}</div></details>`;
 }
 // o widget: catálogo + "intimado em", ao lado de um campo de data fatal.
