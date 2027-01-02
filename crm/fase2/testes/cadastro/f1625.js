@@ -100,8 +100,19 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("a Gestão diz Autores e Réus; o cartão traz a outra parte, sem o INSS", /^Autores/.test(await txt(LA)) && /^Réus/.test(await txt(LP)) && /^Réu ?Ex-Cônjuge <Teste>/.test(await txt(CARTAO)));
   conf("a janela fecha depois de gravar", !(await p.$(".pt-lado")));
   await p.screenshot({ path: path.join(OUT, "c-dois.png") });
+  // F1626 · a pesquisa acha o cliente pelo coautor e pela outra parte, e a linha diz de quem é o nome
+  const acha = q => p.evaluate(async q => { const i = document.getElementById("busca"); i.value = q; i.dispatchEvent(new Event("input", { bubbles: true })); await new Promise(r => setTimeout(r, 500));
+    return [...document.querySelectorAll("#conteudo-meio .cartao .ag-txt")].map(e => e.textContent.replace(/\s+/g, " ").trim()); }, q);
+  const l1 = await acha("coautora teste"); await p.screenshot({ path: path.join(OUT, "e-pesquisa.png") });
+  conf("pesquisa pelo coautor", l1.length === 1 && /^Cliente Teste Um.* · Autor: Coautora Teste/.test(l1[0]));
+  const l2 = await acha("ex-conjuge"); conf("pesquisa pelo réu, sem acento", l2.length === 1 && /Cliente Teste Um.* · Réu: Ex-Cônjuge <Teste>/.test(l2[0]));
+  conf("pesquisa pelo réu do PJe", /^Cliente Teste Seis.* · Réu: Uniao Federal/.test((await acha("uniao federal"))[0] || ""));
+  conf("o nome do cliente não repete a parte, e INSS não traz todos", !/Autor|Réu/.test((await acha("teste um")).join()) && !(await acha("seguro social")).length);
+  conf("onde se escolhe a pessoa, a parte não entra", await p.evaluate(() => pesquisar("coautora").length === 0));
+  await p.evaluate(() => { limparBusca(); render(); });
   const desf = await p.$("#aviso button, .aviso button"); if (desf) await desf.click(); await p.waitForTimeout(400);
   conf("o Desfazer retira as partes", !((no(kInss).trilha || {}).partes));
+  conf("desfeito, a pesquisa não acha mais o coautor", await p.evaluate(() => pesquisar("coautora teste", true).length === 0));
   // gravar sem mudar não grava; confirmar "e outros" grava; esvaziar volta ao automático
   await p.evaluate(i => editarPartes(i), kInss.id); await p.click('button[onclick^="gravarPartes"]'); await p.waitForTimeout(300);
   conf("gravar sem mudança não escreve nada", !((no(kInss).trilha || {}).partes));

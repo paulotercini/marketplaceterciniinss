@@ -213,11 +213,13 @@ function distLetras(a, b){   // Levenshtein com troca de letras vizinhas
   }
   return d[a.length][b.length];
 }
-function pesquisar(txt){
+// F1626 · comPartes: acha também pelo nome do coautor ou da outra parte. Só na Pesquisa e na paleta, que dizem de quem é o nome;
+// onde se escolhe a pessoa (ligar conversa, mover caso), o réu traria o cliente errado
+function pesquisar(txt, comPartes){
   const termos = termosBusca(txt);
   if(!termos.length) return [];
   // F222 · o cliente gravado agora (etapa 1 do Novo Cliente, CPF achado no banco) entra sem índice e derrubava a pesquisa
-  let achados = D.clientes.filter(c=>{ if(fichaJuntada(c)) return false; if(c._ix==null) reindexarCliente(c); return termos.every(t=>c._ix.includes(t)); });
+  let achados = D.clientes.filter(c=>{ if(fichaJuntada(c)) return false; if(c._ix==null) reindexarCliente(c); const ix = comPartes ? c._ix+" "+c._partes_ix : c._ix; return termos.every(t=>ix.includes(t)); });
   // F447 · o telefone copiado do WhatsApp (+55) ou sem o nono dígito: vale pelos 8 últimos dígitos
   if(!achados.length && termos.length===1 && /^\d{8,13}$/.test(termos[0])) achados = clientesDoTelefone(termos[0]).filter(c=>!fichaJuntada(c));
   // F982 · uma letra trocada, faltando ou sobrando no nome ainda acha o cliente, apenas quando a busca exata não traz ninguém

@@ -601,6 +601,7 @@ async function juntarAoCaso(protocolo){
 // sem estar. Quem garante isso é o `ks`: o grupoClientes entrega só os casos
 // da lista aberta, e nada aqui dentro olha para fora dele.
 function cartaoCliente(cli, casosMostrar){
+  const parte = buscaTxt ? parteAchada(cli, buscaTxt) : "";   // F1626
   const ks = casosMostrar || (D.casosDoCliente.get(cli.id)||[]).filter(k=>k.fase!=="encerrado");
   const resp = [...new Set(ks.flatMap(k=>D.atrDoCaso.get(k.id)||[]))].map(id=>D.colPorId.get(id)).filter(Boolean);
   const prazoMin = ks.filter(k=>!PZ_SO_TODO || prazoDoTodo(k)).map(k=>k.prazo).filter(Boolean).sort()[0];   // F857 · na transição só o "Concluir em" do To Do
@@ -712,7 +713,7 @@ function cartaoCliente(cli, casosMostrar){
     const dTxt = !dataProx ? "" : dataProx===hj ? "hoje" : `${dataProx.slice(8,10)}/${dataProx.slice(5,7)}${dataProx.slice(0,4)!==hj.slice(0,4)?"/"+dataProx.slice(2,4):""}`;
     return `<div class="cartao ag-linha ag-enxuta${ks.some(k=>k.urgente)?" urg":""}" data-cli="${cli.id}" data-casos="${ks.map(k=>k.id).join(",")}"${ks.length===1 && ehPreCaso(ks[0]) ? ` data-pc="${esc((ks[0].precaso||{}).id||ks[0].id)}"` : ""}>
     <span class="ag-data${!dataProx?"":dataProx<hj?" venc":dataProx===hj?" hoje":""}"${dica?` title="${esc(dica)}"`:""}>${dTxt}</span>
-    <div class="ag-txt"><b>${esc(cli.nome)}</b>${seloContato(cli)}${/* teste 11.88, TRI-03: na coluna estreita os selos somem e dois pré-casos
+    <div class="ag-txt"><b>${esc(cli.nome)}</b>${seloContato(cli)}${parte ? `<span class="ag-pc-esp"> · ${esc(parte)}</span>` : ""}${/* teste 11.88, TRI-03: na coluna estreita os selos somem e dois pré-casos
       do mesmo cliente ficavam iguais; a espécie do pré-caso vai junto do nome */ ks.length===1 && ehPreCaso(ks[0])
       ? `<span class="ag-pc-esp"> · ${esc(ks[0].beneficio || (ks[0].precaso||{}).especie || "benefício a definir")}</span>` : ""}${kP&&kP.especie?`<span class="ag-ben">${esc(kP.especie)}</span>`:""}</div>
     <span class="ag-selos">${selos}</span>
@@ -738,7 +739,7 @@ function cartaoCliente(cli, casosMostrar){
       ${/* o 🔥 aparecia duas vezes na mesma linha: ao lado do nome e no botão
              de ação, que já fica aceso quando o caso é urgente */""}
       ${/* F147 · o #CPF saiu das listas (pedido do Paulo): a busca continua achando por ele */""}
-      <div class="nome">${esc(cli.nome)}${seloContato(cli)}</div>
+      <div class="nome">${esc(cli.nome)}${seloContato(cli)}${parte ? ` · ${esc(parte)}` : ""}</div>
       ${meta.length?`<div class="meta">${meta.join('<span class="pt">·</span>')}</div>`:""}
     </div>
     ${quemProx.filter(c=>!resp.includes(c)).map(c=>`<span class="avatar mini quem-prazo" style="background:${c.cor}"

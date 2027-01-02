@@ -1713,7 +1713,7 @@ function itensPaleta(q){
   const casa = i => !qq || n(i.rot).includes(qq);
   const clientes = qq.length < 2 && dq.length < 3 ? [] : (D.clientes||[]).filter(c=>ehClienteDaLista(c) && (n(c.nome).includes(qq) || (dq.length>=3 && soDig(c.cpf).includes(dq))))
     .slice(0, 8).map(c=>({tipo:"Cliente", rot:c.nome, ir:()=>{ celInicio = temaV10() && celular(); abrirFicha(c.id); }}));
-  if(!clientes.length && qq.length >= 4) clientes.push(...pesquisar(q).filter(ehClienteDaLista).slice(0, 8).map(c=>({tipo:"Cliente", rot:c.nome, ir:()=>{ celInicio = temaV10() && celular(); abrirFicha(c.id); }})));   // F982 · letra trocada
+  if(!clientes.length && qq.length >= 4) clientes.push(...pesquisar(q, true).filter(ehClienteDaLista).slice(0, 8).map(c=>({tipo:"Cliente", rot:[c.nome, parteAchada(c, q)].filter(Boolean).join(" · "), ir:()=>{ celInicio = temaV10() && celular(); abrirFicha(c.id); }})));   // F982 · letra trocada
   return [...acoes.filter(casa), ...listas.filter(casa), ...clientes].slice(0, 14);
 }
 let _palIt = [], _palI = 0;

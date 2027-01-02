@@ -494,6 +494,17 @@ function lcContraria(k){
   return `<span class="lc-f lc-partes lc-contraria"><span class="lc-k">${ns.length ? rotParte(k, lado, ns.length>1) : "Outra parte"}</span>${ns.length ? `<b>${esc(ns.join(", "))}</b>` : ""}${
     falta ? `<button type="button" class="lc-vazio lc-informar" onclick="editarPartes('${k.id}','${lado}')" title="o PJe indica outra parte além do INSS e não traz o nome">${ns.length ? "e outros" : "a informar"}</button>` : ""}${lapisPartes(k)}</span>`;
 }
+// F1626 · as partes que não são o cliente nem o INSS, para a pesquisa
+function outrasPartes(k){
+  const P = partesDoCaso(k), cli = dsa((D.cliPorId.get(k.cliente_id)||{}).nome||"");
+  return ["ativo","passivo"].flatMap(l=>P[l].filter(n=>!ehParteInss(n) && dsa(n)!==cli).map(n=>({lado:l, nome:n})));
+}
+// "Réu: Fulano", quando a pesquisa achou o cliente pela parte, e não pelo nome dele
+function parteAchada(c, txt){
+  const ts = termosBusca(txt), casa = s => ts.every(t=>dsa(s).includes(t)); if(!ts.length || casa(c.nome)) return "";
+  for(const k of D.casosDoCliente.get(c.id)||[]) for(const x of outrasPartes(k)) if(casa(x.nome)) return `${rotParte(k, x.lado)}: ${x.nome}`;
+  return "";
+}
 function lcGradeArea(k){
   const d = detalhesPje(k), dv = rx => d[Object.keys(d).find(c=>rx.test(c))] || "";
   const vara = orgaoJudCurto(dv(/^[óo]rg[ãa]o julgador/i) || k.orgao_judicial || ""), valor = dv(/^valor da causa/i);

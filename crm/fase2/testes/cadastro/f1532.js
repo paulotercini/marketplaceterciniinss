@@ -22,13 +22,18 @@ FIX.insumos_mov = [{ id: "m1", insumo_id: "i1", tipo: "falta", por: eu.id, em: h
     await ctx.addInitScript(([u, ss]) => { localStorage.setItem("crm_cfg", JSON.stringify({ url: u, key: "a".repeat(60) }));
       localStorage.setItem("crm_sessao", JSON.stringify(ss)); localStorage.setItem("crm_tema", "v10"); }, [SUPA, SESSAO]);
     let n = 0;
+    const itens = JSON.parse(JSON.stringify(FIX.insumos));   // o banco guarda o que a tela grava: a releitura depois do Comprado devolvia os itens do começo
     await ctx.route(SUPA + "/**", rota => { const q = rota.request(), u = decodeURIComponent(q.url());
       if (/\/auth\/v1\//.test(u)) return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(SESSAO) });
       const t = (u.match(/\/rest\/v1\/([a-z_]+)/) || [])[1];
       if (q.method() !== "GET") { const c = JSON.parse(q.postData() || "{}"); grav.push([q.method(), t, (u.match(/id=eq\.([\w-]+)/) || [])[1], c]);
-        if (q.method() === "POST" && ["tarefas", "insumos"].includes(t)) return rota.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify([{ id: t + "-novo" + (++n), excluido_em: null, situacao: "ok", concluida: false, anotacoes: [], ...c }]) });
+        const alvo = (u.match(/id=eq\.([\w-]+)/) || [])[1];
+        if (q.method() === "PATCH" && t === "insumos") Object.assign(itens.find(i => i.id === alvo) || {}, c);
+        if (q.method() === "PATCH" && t === "tarefas" && c.concluida) Object.assign(itens.find(i => i.tarefa_id === alvo) || {}, { situacao: "ok", tarefa_id: null });   // gatilho insumo_da_tarefa
+        if (q.method() === "POST" && ["tarefas", "insumos"].includes(t)) { const novo = { id: t + "-novo" + (++n), excluido_em: null, situacao: "ok", concluida: false, anotacoes: [], ...c };
+          if (t === "insumos") itens.push(novo); return rota.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify([novo]) }); }
         return rota.fulfill({ status: 204, body: "" }); }
-      return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(FIX[t] || []) }); });
+      return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(t === "insumos" ? itens : FIX[t] || []) }); });
     await ctx.route(/fonts\./, r => r.abort());
     const p = await ctx.newPage(); p.on("pageerror", e => erros.push(e.message));
     await p.goto("http://127.0.0.1:" + s.address().port + "/"); await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0); await p.waitForTimeout(800);

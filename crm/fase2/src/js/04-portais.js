@@ -497,7 +497,7 @@ function renderBase(){
         meio=document.getElementById("conteudo-meio");
   if(buscaTxt){
     tituloLista("🔍 Pesquisa");
-    const achados = pesquisar(buscaTxt).slice(0,200), novo = saidaNovoCliente(buscaTxt, achados);
+    const achados = pesquisar(buscaTxt, true).slice(0,200), novo = saidaNovoCliente(buscaTxt, achados);
     sub.textContent=`${achados.length} cliente(s) encontrados`;
     meio.innerHTML = (achados.map(c=>cartaoCliente(c)).join("") || (novo ? "" : "<p class='meio-sub'>Nada encontrado.</p>")) + novo;
     return ligarCartoes();
