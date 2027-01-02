@@ -881,7 +881,7 @@ function montarExt(el, it){
     <span class="ae-cop">${cli && cli.cpf ? `<span class="cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="Copiar o CPF">CPF ${esc(fmtCpf(cli.cpf))}</span>` : ""}
       <button type="button" class="ae-mini" data-ae="senha" title="Copiar a senha do Meu INSS"><span class="ae-rot">Meu </span>INSS <span class="ae-senha">…</span></button>
       <button type="button" class="ae-mini ae-zap" data-ae="zap" title="Abrir a conversa do WhatsApp ao lado">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button></span></div>
-    <div class="ae-txt">Carregando a última anotação…</div>
+    <div class="ae-txt">${esqueletoLinhas(2)}</div>
     <div class="ae-acoes">${[["abrir","Abrir","Abrir a ficha do cliente"],["anotar","Anotar","Escrever no caso, com Atribuído a e Concluir em"],["reagendar","Reagendar","Mudar a data"],it.ev ? ["ciente","Ciente","Ciente: sai do seu Meu Dia de hoje; a perícia continua agendada"] : ["concluir","Concluir","Concluir a tarefa e tirar o prazo"]]
       .map(([a,r,t])=>`<button type="button" class="btn-mini" data-ae="${a}" title="${t}">${r}</button>`).join("")}</div>
     <div class="ae-painel" hidden></div>`;

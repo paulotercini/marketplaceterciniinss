@@ -1165,7 +1165,7 @@ function leitorMiolo(k, aba, i, x, d){
       <button class="btn-mini" ${j>0?`onclick="${ir(l[j-1])}"`:"disabled"} title="documento anterior (mais recente)" aria-label="documento anterior">↑</button>
       <button class="btn-mini" ${prox?`onclick="${ir(prox)}"`:"disabled"} title="próximo documento (mais antigo)" aria-label="próximo documento">↓</button>
       <button class="btn-mini" onclick="${d.id?`abrirAnexo('${escJs(d.id)}')`:`abrirDecisao('${escJs(d.caminho)}')`}" title="abrir este documento em outra guia">Abrir</button></span></div>
-    <div class="pl-corpo" style="--pi-zoom:${z0}"><section class="pi-peca" data-cam="${esc(d.caminho)}"><div class="pi-folha"><p class="meio-sub">Carregando…</p></div></section>
+    <div class="pl-corpo" style="--pi-zoom:${z0}"><section class="pi-peca" data-cam="${esc(d.caminho)}"><div class="pi-folha">${esqueletoLinhas(12)}</div></section>
       ${prox?`<button class="pl-prox" onclick="${ir(prox)}" title="ler o documento seguinte">${esc(prox.rot)}${prox.ori?` · ${esc(prox.ori)}`:""}${prox.data?` · ${dataPat(prox.data)}`:""}</button>`:""}</div>`;
 }
 // o documento do leitor: o desenhado fica guardado e volta na repintura, sem buscar de novo

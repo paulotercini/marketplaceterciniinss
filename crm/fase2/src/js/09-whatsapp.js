@@ -909,7 +909,7 @@ async function carregarTurnosZap(){
   const el = document.getElementById("zg-turnos"); if(el) el.innerHTML = turnosZapHtml();
 }
 function turnosZapHtml(){
-  if(!zapTurnos || zapTurnos.carregando) return `<h3 class="zg-tit">Turnos da semana</h3><p class="meio-sub">Carregando…</p>`;
+  if(!zapTurnos || zapTurnos.carregando) return `<h3 class="zg-tit">Turnos da semana</h3>${esqueletoLinhas(5)}`;
   if(zapTurnos.erro) return `<h3 class="zg-tit">Turnos da semana</h3><p class="meio-sub" role="alert">${esc(zapTurnos.erro)}</p>`;
   const pc = (n, d) => d ? Math.round(1000 * n / d) / 10 : null;
   const fmt = v => v == null ? "—" : `${String(v).replace(".", ",")}%`;

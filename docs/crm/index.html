@@ -9137,6 +9137,9 @@ html[data-tema="v10"][data-theme] .app.celular #conteudo-meio .md-lista>.cartao.
 .ia-espera{margin:48px 0;pointer-events:none}
 .ia-espera .ia-pensa{display:flex;color:inherit}
 .ia-espera .ia-pensa-rot{background:none;color:inherit;-webkit-text-fill-color:currentColor}
+/* F1617 · linhas no lugar de "Carregando…" */
+.sk-txt{padding:4px 0;min-width:140px}
+.pi-folha .sk-txt{padding:24px;min-height:320px;width:100%;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -9168,7 +9171,7 @@ html[data-tema="v10"][data-theme] .app.celular #conteudo-meio .md-lista>.cartao.
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.97</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.98</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -9782,6 +9785,42 @@ async function comProgresso(bt, texto, fn){
   try{ return await fn(); }
   finally{ if(bt.isConnected){ bt.disabled = false; bt.removeAttribute("aria-busy"); bt.classList.remove("bt-prog"); bt.innerHTML = antes; } }
 }
+// F1617 · todo botão de gravar responde ao clique: a gravação que passa de 250 ms troca o rótulo por "Gravando…" até o banco responder,
+// e o clique repetido não grava duas vezes. Um ponto só (api e subirArquivo), sem nada a fazer no botão novo
+const RX_BT_GRAVA = /^(Acrescentar|Adicionar|Agendar|Anexar|Anotar|Cadastrar|Começar|Concluir|Criar|Definir|Enviar|Gravar|Guardar|Passar|Reagendar|Registrar|Salvar|Separar|Vincular)(?![\p{L}])/iu;
+const btGrava = b => !!b && !b.disabled && RX_BT_GRAVA.test(b.textContent.trim());
+let _btClique = null, _gravRede = 0;
+function marcarClique(b){ _btClique = btGrava(b) ? {b, html:b.innerHTML, em:Date.now()} : null; }
+window.addEventListener("click", e=>{
+  const b = e.target.closest && e.target.closest("button"); if(!b) return;
+  if(b._gravando){ e.preventDefault(); e.stopImmediatePropagation(); return; }
+  marcarClique(b);
+}, true);
+// o Enter grava sem clicar: o botão é o de gravar mais próximo do campo
+window.addEventListener("keydown", e=>{
+  if(e.key!=="Enter" || !e.target.matches || !e.target.matches("input,textarea")) return;
+  for(let x = e.target.parentElement, n = 0; x && n<4; x = x.parentElement, n++){
+    const bs = [...x.querySelectorAll("button")]; if(bs.some(b=>b._gravando)){ e.preventDefault(); e.stopImmediatePropagation(); return; }
+    const b = bs.find(btGrava); if(b) return marcarClique(b);
+  }
+}, true);
+window.addEventListener("input", ()=>{ _btClique = null; }, true);   // voltou a escrever: a gravação seguinte não é a daquele clique
+function gravandoIni(){
+  _gravRede++;
+  const c = _btClique; if(!c || c.b._gravando || Date.now()-c.em>10000) return;
+  const b = c.b; b._gravando = true;
+  setTimeout(()=>{ if(b._gravando && b.isConnected && b.innerHTML===c.html && b.getAttribute("aria-busy")!=="true"){
+    b._rotulo = c.html; b.textContent = "Gravando…"; b.setAttribute("aria-busy","true"); b.classList.add("bt-prog"); } }, 250);
+  const solta = ()=>{ if(_gravRede) return setTimeout(solta, 100);
+    b._gravando = false; if(_btClique===c) _btClique = null;
+    if(b._rotulo===undefined) return;
+    if(b.textContent==="Gravando…") b.innerHTML = b._rotulo;
+    delete b._rotulo; b.removeAttribute("aria-busy"); b.classList.remove("bt-prog"); };
+  setTimeout(solta, 100);
+}
+const gravandoFim = () => { _gravRede--; };
+// a mensagem do WhatsApp aparece na conversa antes do banco, e a função de IA tem espera própria
+const ehGravacao = (caminho, o) => !!o.method && o.method!=="GET" && /^\/rest\/v1\/(?!rpc\/zap_|historico_|zap_)/.test(caminho);
 function aviso(msg, som=true, naColeta=false){
   _ultimoAviso = Date.now();
   if(coletaSilenciosa && !naColeta) return;   // F482 · a importação em segundo plano mostra só o "Importando N de M"
@@ -9886,6 +9925,7 @@ async function api(caminho, opcoes={}, tentativa=0){
   if(opcoes.method && opcoes.method!=="GET" && typeof versaoBloqueada!=="undefined" && versaoBloqueada)
     throw new Error("Esta versão do CRM está desatualizada e não grava. Recarregue a página; o que foi escrito continua na tela.");
   if(opcoes.method && opcoes.method!=="GET" && tentativa===0) escritas++;
+  const grava = ehGravacao(caminho, opcoes); if(grava) gravandoIni();
   const r = await fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"") + caminho, {
     ...opcoes,
     headers: {
@@ -9894,7 +9934,7 @@ async function api(caminho, opcoes={}, tentativa=0){
       "Content-Type": "application/json",
       ...(opcoes.headers||{}),
     },
-  }).catch(()=>{ falhaGravacao(caminho, opcoes, "sem internet"); throw new Error("Sem internet. O que foi escrito continua na tela; tente de novo."); });
+  }).catch(()=>{ falhaGravacao(caminho, opcoes, "sem internet"); throw new Error("Sem internet. O que foi escrito continua na tela; tente de novo."); }).finally(()=>{ if(grava) gravandoFim(); });
   if(r.status === 401 && sessao && tentativa === 0){
     const ok = await renovar();
     if(ok) return api(caminho, opcoes, 1);
@@ -9958,7 +9998,8 @@ async function subirArquivo(caminho, arquivo, bucket=BUCKET, upsert=false){
               Authorization: "Bearer " + (sessao ? sessao.access_token : CONFIG.ANON_KEY),
               "Content-Type": arquivo.type || "application/octet-stream", ...(upsert ? {"x-upsert":"true"} : {}) },
     body: arquivo });
-  let r = await enviar(), corpo = r.ok ? "" : await r.text();
+  gravandoIni();
+  let r = await enviar().finally(gravandoFim), corpo = r.ok ? "" : await r.text();
   // o Storage responde ao token vencido com 400/401/403 e "jwt expired"/"InvalidJWT", não só com 401 como o api()
   if([400,401,403].includes(r.status) && sessao && /jwt|token|unauthori/i.test(corpo) && await renovar()){
     r = await enviar(); corpo = r.ok ? "" : await r.text(); }
@@ -15048,7 +15089,7 @@ function montarExt(el, it){
     <span class="ae-cop">${cli && cli.cpf ? `<span class="cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="Copiar o CPF">CPF ${esc(fmtCpf(cli.cpf))}</span>` : ""}
       <button type="button" class="ae-mini" data-ae="senha" title="Copiar a senha do Meu INSS"><span class="ae-rot">Meu </span>INSS <span class="ae-senha">…</span></button>
       <button type="button" class="ae-mini ae-zap" data-ae="zap" title="Abrir a conversa do WhatsApp ao lado">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button></span></div>
-    <div class="ae-txt">Carregando a última anotação…</div>
+    <div class="ae-txt">${esqueletoLinhas(2)}</div>
     <div class="ae-acoes">${[["abrir","Abrir","Abrir a ficha do cliente"],["anotar","Anotar","Escrever no caso, com Atribuído a e Concluir em"],["reagendar","Reagendar","Mudar a data"],it.ev ? ["ciente","Ciente","Ciente: sai do seu Meu Dia de hoje; a perícia continua agendada"] : ["concluir","Concluir","Concluir a tarefa e tirar o prazo"]]
       .map(([a,r,t])=>`<button type="button" class="btn-mini" data-ae="${a}" title="${t}">${r}</button>`).join("")}</div>
     <div class="ae-painel" hidden></div>`;
@@ -20870,7 +20911,7 @@ function renderNovoCliente(){
     <div class="caso ncl-larga">${passos}
       ${_ncl.nomeBusca ? `<p class="ncl-da-busca">Nome trazido da pesquisa: <b>${esc(_ncl.nomeBusca)}</b>. Na etapa 2, o nome do CNIS tem preferência.</p>` : ""}
       <div class="form-linha">
-        <input id="ncl-cpf" placeholder="CPF (só números) *" maxlength="14" oninput="conferirCpfNovo()">
+        <input id="ncl-cpf" data-cpf="" inputmode="numeric" placeholder="CPF *" maxlength="14" oninput="conferirCpfNovo()">
         <input id="ncl-senha" placeholder="Senha Meu INSS" autocomplete="off"
           title="fica guardada com registro de quem copia ou vê, como na ficha">
         <button type="button" class="btn-mini btn-sec" onclick="nclSenhaPadrao()" title="preenche a senha padrão do escritório, guardada neste computador">Senha<span class="sr-only"> padrão</span></button>
@@ -20887,7 +20928,7 @@ function renderNovoCliente(){
       <div id="ncl-rep" class="ncl-dossie" hidden>
         <b>Representante legal</b> <span id="ncl-rep-tipo" class="meio-sub"></span>
         <div class="form-linha" style="margin-top:8px">
-          <input id="ncl-rep-cpf" placeholder="CPF do representante" inputmode="numeric" maxlength="14" oninput="nclRepCpf()" style="width:170px">
+          <input id="ncl-rep-cpf" data-cpf="" placeholder="CPF do representante" inputmode="numeric" maxlength="14" oninput="nclRepCpf()" style="width:170px">
           <input id="ncl-rep-nome" placeholder="nome completo de quem assina" style="flex:1;min-width:220px">
           <input id="ncl-rep-qual" list="lista-qualidades-ncl" placeholder="mãe, pai, tutor, curador…" style="width:180px">
           <datalist id="lista-qualidades-ncl">${QUALIDADES_REP.map(q=>`<option value="${q}">`).join("")}</datalist>
@@ -21232,6 +21273,7 @@ function nclRepTipo(){
 function nclRepCpf(){
   const cpf=soDig(document.getElementById("ncl-rep-cpf").value), r=document.getElementById("ncl-rep-recado");
   r.textContent=""; if(cpf.length!==11) return;
+  if(!cpfValido(cpf)){ r.textContent="CPF inválido: confira os números."; return; }
   const repDe=(D.clientes||[]).filter(c=>soDig(((c.campos||{}).representante||{}).cpf)===cpf);
   const ele=(D.clientes||[]).find(c=>digitosCpf(c.cpf)===cpf), r0=repDe.length ? representanteDe(repDe[0]) : null;
   const pre=(id,v)=>{ const e=document.getElementById(id); if(e && v && !e.value.trim()) e.value=v; };
@@ -23989,7 +24031,7 @@ async function carregarTurnosZap(){
   const el = document.getElementById("zg-turnos"); if(el) el.innerHTML = turnosZapHtml();
 }
 function turnosZapHtml(){
-  if(!zapTurnos || zapTurnos.carregando) return `<h3 class="zg-tit">Turnos da semana</h3><p class="meio-sub">Carregando…</p>`;
+  if(!zapTurnos || zapTurnos.carregando) return `<h3 class="zg-tit">Turnos da semana</h3>${esqueletoLinhas(5)}`;
   if(zapTurnos.erro) return `<h3 class="zg-tit">Turnos da semana</h3><p class="meio-sub" role="alert">${esc(zapTurnos.erro)}</p>`;
   const pc = (n, d) => d ? Math.round(1000 * n / d) / 10 : null;
   const fmt = v => v == null ? "—" : `${String(v).replace(".", ",")}%`;
@@ -28253,6 +28295,8 @@ function esqueletoLista(n){
   return `<div class="sk-caixa sk-lista"><div class="pl-grupo">${`<div class="sk-ag-cab">${skl("90px",11)}</div>`}${
     Array.from({length:n},(_,i)=>linha(i)).join("")}</div></div>`;
 }
+// F1617 · o desenho das linhas no lugar de "Carregando…", para trecho de cartão, janela ou página
+const esqueletoLinhas = (n, fala="Carregando") => `<div class="sk-caixa sk-txt" role="status" aria-busy="true" aria-label="${fala}">${Array.from({length:n},(_,i)=>skl((92-(i*19)%45)+"%")).join("")}</div>`;
 function esqueletoLateral(n){
   return `<div class="sk-caixa sk-lat">${Array.from({length:n},(_,i)=>`<div class="sk-lat-item">${skl("16px",16)}${skl((45+(i*23)%35)+"%")}</div>`).join("")}</div>`;
 }
@@ -29038,7 +29082,7 @@ async function renderExtensoes(){
   tituloLista("📖 Manuais");
   document.getElementById("sub-lista").textContent = "Manuais de uso do CRM e, dentro deles, as extensões e as atualizações para baixar.";
   const meio = document.getElementById("conteudo-meio");
-  meio.innerHTML = "<p class='meio-sub'>Carregando…</p>";
+  meio.innerHTML = esqueletoLista(6);
   let itens;
   try { itens = await (await fetch("extensoes.json", {cache:"no-store"})).json(); }
   catch(e){ meio.innerHTML = "<p class='meio-sub'>Não foi possível ler a lista.</p>"; return; }
@@ -46599,7 +46643,7 @@ function editarCampo(campo, cliId){
   if(campo==="dn") valor = dnIso(c.dn) || "";           // input date quer AAAA-MM-DD
   if(campo==="cpf") valor = digitosCpf(valor);
   cx.innerHTML=`<div class="form-linha" style="margin:0;gap:6px">
-    <input id="ed-campo" type="${cfg.tipo}" value="${esc(valor)}" ${cfg.dica?`placeholder="${cfg.dica}"`:""}
+    <input id="ed-campo" type="${cfg.tipo}" ${campo==="cpf"?`data-cpf="" inputmode="numeric" maxlength="14"`:""} value="${esc(campo==="cpf"?fmtCpf(valor):valor)}" ${cfg.dica?`placeholder="${cfg.dica}"`:""}
       style="flex:1;min-width:120px;font-size:14px">
     <button class="btn-mini" onclick="salvarCampo('${campo}','${cliId}')">Guardar</button>
     <button class="btn-mini" onclick="abrirFicha('${cliId}')">cancelar</button></div>`;
@@ -47320,7 +47364,7 @@ function abrirProcessoInteiro(casoId, lista, caminho, titulo, aba){
         ${esc(rot(d))}<small>${d.data?fmt(String(d.data).slice(0,10)):""}${fls[i]?` · fls. ${fls[i]}`:""}${d.evento&&d.nome?` · ${esc(d.nome)}`:""}</small></button></div>`).join("")}${barraArvore()}</nav>
       <div class="pi-autos">${pecas.map((d,i)=>`<section class="pi-peca" id="pi-${i}" data-i="${i}">
         <h4>${botaoIaDoc(k.id, chaveDoc(d), d.nome, "db-bt pi-ler")}${esc(rot(d))}${d.data?` · ${fmt(String(d.data).slice(0,10))}`:""}${fls[i]?` · fls. ${fls[i]}`:""}</h4>
-        <div class="pi-folha"><p class="meio-sub">Carregando…</p></div></section>`).join("")}</div>
+        <div class="pi-folha">${esqueletoLinhas(12)}</div></section>`).join("")}</div>
     </div><div class="pi-fls" aria-hidden="true"></div>`;
   el._pecas = pecas;
   document.body.appendChild(el);
@@ -55270,7 +55314,7 @@ function leitorMiolo(k, aba, i, x, d){
       <button class="btn-mini" ${j>0?`onclick="${ir(l[j-1])}"`:"disabled"} title="documento anterior (mais recente)" aria-label="documento anterior">↑</button>
       <button class="btn-mini" ${prox?`onclick="${ir(prox)}"`:"disabled"} title="próximo documento (mais antigo)" aria-label="próximo documento">↓</button>
       <button class="btn-mini" onclick="${d.id?`abrirAnexo('${escJs(d.id)}')`:`abrirDecisao('${escJs(d.caminho)}')`}" title="abrir este documento em outra guia">Abrir</button></span></div>
-    <div class="pl-corpo" style="--pi-zoom:${z0}"><section class="pi-peca" data-cam="${esc(d.caminho)}"><div class="pi-folha"><p class="meio-sub">Carregando…</p></div></section>
+    <div class="pl-corpo" style="--pi-zoom:${z0}"><section class="pi-peca" data-cam="${esc(d.caminho)}"><div class="pi-folha">${esqueletoLinhas(12)}</div></section>
       ${prox?`<button class="pl-prox" onclick="${ir(prox)}" title="ler o documento seguinte">${esc(prox.rot)}${prox.ori?` · ${esc(prox.ori)}`:""}${prox.data?` · ${dataPat(prox.data)}`:""}</button>`:""}</div>`;
 }
 // o documento do leitor: o desenhado fica guardado e volta na repintura, sem buscar de novo
@@ -57825,7 +57869,7 @@ function dossieDoAtendimento(cliId, abrir=true){
   const c = D.cliPorId.get(cliId); if(!c) return; if(semCadastro()) return;
   if(!c.cpf) return caixa(`<h3 style="margin:0 0 6px">Chegada de ${esc(c.nome||"")}</h3>
     <p class="meio-sub" style="margin:0 0 8px">1 · O dossiê se prende à ficha pelo CPF. Peça o CPF ao cliente ou um documento com ele.</p>
-    <div class="form-linha"><input id="bal-cpf" placeholder="CPF (só números)" maxlength="14" inputmode="numeric" style="width:170px"
+    <div class="form-linha"><input id="bal-cpf" data-cpf="bal-msg" aria-label="CPF" placeholder="CPF" maxlength="14" inputmode="numeric" style="width:170px"
       onkeydown="if(event.key==='Enter')balcaoCpf('${c.id}')">
       <button class="btn-rap forte" onclick="balcaoCpf('${c.id}')" title="Guardar o CPF">Guardar<span class="sr-only"> o CPF</span></button>
       <button class="btn-rap" onclick="balcaoSemCpf('${c.id}')" title="O cliente não sabe o CPF">Sem<span class="sr-only"> CPF: o cliente não sabe</span></button></div>
@@ -57983,7 +58027,7 @@ function chegouAtendimento(cliId, msg=""){
     <div id="bal-msg" class="meio-sub" style="margin-top:8px">${msg}</div>`);
   caixa(`<h3 style="margin:0 0 6px">Chegou: ${esc(c.nome||"")}</h3>
     <p class="meio-sub" style="margin:0 0 8px">Preencha o que falta para testar o Meu INSS.</p>
-    <div class="form-linha">${c.cpf ? `<span class="mono">${fmtCpf(digitosCpf(c.cpf))}</span>` : `<input id="bal-cpf" placeholder="CPF" maxlength="14" inputmode="numeric" style="width:160px">`}
+    <div class="form-linha">${c.cpf ? `<span class="mono">${fmtCpf(digitosCpf(c.cpf))}</span>` : `<input id="bal-cpf" data-cpf="bal-msg" aria-label="CPF" placeholder="CPF" maxlength="14" inputmode="numeric" style="width:160px">`}
       ${cr ? "" : `<input id="bal-senha" placeholder="senha do Meu INSS" autocomplete="off" style="width:190px">`}
       <button class="btn-rap forte" onclick="chegouSalvar('${c.id}')" title="Guardar o CPF e a senha">Salvar</button></div>
     <div id="bal-msg" class="meio-sub" style="margin-top:8px">${msg}</div>`);
@@ -58029,7 +58073,7 @@ function chegouNovo(ev){
   caixa(`<h3 style="margin:0 0 6px">Chegou: cliente novo</h3>
     <p class="meio-sub" style="margin:0 0 8px">Preencha CPF e senha do Meu INSS para criar o cliente.</p>
     <div class="form-linha" style="flex-wrap:wrap"><input id="bal-nome" placeholder="nome completo" value="${esc(nomeDoEvento(ev))}" style="width:240px">
-      <input id="bal-cpf" placeholder="CPF" maxlength="14" inputmode="numeric" style="width:160px">
+      <input id="bal-cpf" data-cpf="bal-msg" aria-label="CPF" placeholder="CPF" maxlength="14" inputmode="numeric" style="width:160px">
       <input id="bal-senha" placeholder="senha do Meu INSS" autocomplete="off" style="width:190px">
       <button class="btn-rap forte" id="bal-criar" title="Criar o cliente">Criar</button></div>
     <div id="bal-msg" class="meio-sub" style="margin-top:8px"></div>`);
@@ -62878,12 +62922,13 @@ function editarRepresentante(cliId, foco){
       <input id="rep-nome" value="${esc(r.nome||"")}" placeholder="nome completo de quem assina" style="flex:1;min-width:200px">
     </div>
     <div class="cad-linha">
-      <input id="rep-cpf" value="${esc(r.cpf?fmtCpf(r.cpf):"")}" placeholder="CPF" inputmode="numeric" style="width:140px">
+      <input id="rep-cpf" data-cpf="rep-recado" maxlength="14" value="${esc(r.cpf?fmtCpf(r.cpf):"")}" placeholder="CPF" inputmode="numeric" style="width:140px">
       <input id="rep-qual" list="lista-qualidades" value="${esc(r.qualidade||"")}" placeholder="curadora, mãe, tutor…" style="width:170px">
       <datalist id="lista-qualidades">${QUALIDADES_REP.map(q=>`<option value="${q}">`).join("")}</datalist>
       <input id="rep-prova" list="lista-provas" value="${esc(r.prova||"")}" placeholder="prova: certidão, termo…" aria-label="documento que prova a representação" style="width:210px">
       <datalist id="lista-provas">${PROVAS_REP.map(q=>`<option value="${q}">`).join("")}</datalist>
     </div>
+    <p id="rep-recado" class="meio-sub" role="status" style="margin:0"></p>
     <div class="cad-linha">
       <button class="cad-mini" onclick="guardarRepresentante('${cliId}')">Guardar</button>
       ${r.nome?`<button class="cad-mini" onclick="guardarRepresentante('${cliId}', true)" title="o cliente volta a assinar por si">tirar</button>`:""}
@@ -62902,7 +62947,7 @@ async function guardarRepresentante(cliId, tirar){
   const val = id => ((document.getElementById(id)||{}).value||"").trim();
   const nome = tirar ? "" : val("rep-nome"), cpf = soDig(val("rep-cpf")), qualidade = val("rep-qual"), prova = val("rep-prova");
   if(!tirar && !nome) return aviso("Escreva o nome de quem assina pelo cliente");
-  if(!tirar && cpf && cpf.length!==11) return aviso("O CPF tem 11 dígitos");
+  if(!tirar && cpf && !cpfValido(cpf)) return aviso("CPF inválido: confira os números");
   const campos = {...(c.campos||{})};
   if(nome) campos.representante = {nome, cpf, qualidade, ...(prova && {prova})}; else delete campos.representante;
   await edGravar("clientes", c, {campos}, nome ? "Representante legal guardado" : "Representante retirado", ()=>abrirFicha(cliId));
@@ -67563,7 +67608,7 @@ function abrirSugestao(){
       <input type="file" id="sug-arq" accept="image/*,video/*" multiple></label>
     <p class="meio-sub" style="margin:4px 0">Tela: ${esc(telaAtual())}</p>
     <div class="form-linha"><button style="margin-left:auto" onclick="salvarSugestao()" title="Enviar ao Paulo">Enviar<span class="sr-only"> ao Paulo</span></button></div>
-    ${souTitular()?`<div id="sug-lista" style="margin-top:10px"><p class="meio-sub">Carregando as recebidas…</p></div>`:""}`);
+    ${souTitular()?`<div id="sug-lista" style="margin-top:10px">${esqueletoLinhas(4)}</div>`:""}`);
   document.getElementById("sug-texto").focus();
   if(souTitular()) carregarSugestoes();
 }
@@ -69127,6 +69172,19 @@ document.addEventListener("input", e=>{
   let p = i.value.length; for(let n = fim; n>0 && p>0; ) if(/\d/.test(i.value[--p])) n--;   // o cursor fica no mesmo dígito
   if(document.activeElement===i) i.setSelectionRange(p, p);
 }, true);
+// F1617 · o CPF se formata e se confere no 11º dígito em todo campo com data-cpf; o valor é o id do recado (vazio: o campo tem recado próprio)
+const mascararCpf = d => d.slice(0,9).replace(/(\d{3})(?=\d)/g,"$1.") + (d.length>9 ? "-"+d.slice(9) : "");
+document.addEventListener("input", e=>{
+  const i = e.target; if(!i.matches || !i.matches("input[data-cpf]")) return;
+  const d = i.value.replace(/\D/g,""); if(d.length>11) return;
+  const fim = i.selectionStart==null ? 0 : i.value.slice(i.selectionStart).replace(/\D/g,"").length;
+  i.value = mascararCpf(d);
+  let p = i.value.length; for(let n = fim; n>0 && p>0; ) if(/\d/.test(i.value[--p])) n--;
+  if(document.activeElement===i) i.setSelectionRange(p, p);
+  const r = i.dataset.cpf && document.getElementById(i.dataset.cpf); if(!r) return;
+  const dono = d.length===11 && i.dataset.cpf==="bal-msg" && D.clientes.find(x=>digitosCpf(x.cpf)===d);
+  r.textContent = d.length<11 ? "" : !cpfValido(d) ? "CPF inválido: confira os números." : dono ? `Este CPF já é de ${dono.nome}.` : "CPF válido.";
+}, true);
 const cpfMascarado = c => { const d=String(c||"").replace(/\D/g,""); return d.length===11 ? `***.${d.slice(3,6)}.${d.slice(6,9)}-**` : "sem CPF"; };
 
 // F153 · passo a passo do Paulo para dar ou tirar o acesso de alguém à agenda.
@@ -69261,7 +69319,7 @@ function pesquisarAgenda(){
   document.querySelector(".aq-pq-ant-bt").onclick = async () => {
     const q = inp.value.trim();
     if(q.replace(/\s/g,"").length<2){ ant.innerHTML = `<p class="aq-vazio">Digite ao menos 2 letras.</p>`; inp.focus(); return; }
-    ant.innerHTML = `<p class="meio-sub">Procurando nos atendimentos anteriores…</p>`;
+    ant.innerHTML = `${esqueletoLinhas(3)}`;
     try{
       const r = (await agendaApi("historico", {q})).atendimentos || [];
       if(inp.value.trim()!==q) return;
@@ -69376,7 +69434,7 @@ function htmlAtend(m, modo){
       ${fut ? `<button class="btn-mini" onclick='verAtendAgenda(${esc(JSON.stringify({id:e.id, data:e.data, profissional:e.profissional||"paulo"}))})' title="Abrir o dia na Agenda"><span aria-hidden="true">Agenda</span><span class="sr-only">Abrir o dia na Agenda</span></button>` : "<span></span>"}
       <small>${diaExt(e.data)}${e.tipo?` · ${e.tipo==="001"?"primeiro atendimento":"cliente"} (${e.tipo})`:""}${fut ? ` · ${e.confirmado?"confirmado":"não confirmado"}` : ""}</small></li>`;
   return `<section class="idf-card idf-atend" aria-labelledby="idf-atend" data-atend="${k}" data-modo="idf"><h3 class="adr-h" id="idf-atend">Atendimentos presenciais${!m.carregando?` (${fut.length+ant.length})`:""}</h3>
-    ${m.carregando ? `<p class="meio-sub">Consultando a agenda…</p>` : `
+    ${m.carregando ? `${esqueletoLinhas(3)}` : `
     <h4>Próximos</h4>${fut.length ? `<ul class="ac-lista">${fut.map(e=>li(e, true)).join("")}</ul>` : `<p class="meio-sub">Nenhum atendimento presencial agendado.</p>`}
     <h4>Anteriores</h4>${ant.length ? `<ul class="ac-lista">${ant.slice(0,12).map(e=>li(e, false)).join("")}</ul>${ant.length>12?`<p class="meio-sub">e mais ${ant.length-12}.</p>`:""}`
       : `<p class="meio-sub">${m.erro==="antiga" ? "A agenda do Google ainda está na versão antiga: falta publicar a versão nova do Apps Script." : m.erro ? "Não foi possível ler os atendimentos anteriores." : "Nenhum atendimento presencial anterior nos últimos 5 anos."}</p>`}`}
@@ -69564,7 +69622,7 @@ function faixaLiberada(){
     <button class="btn-rap" onclick="agq.liberada=null;pintarAgenda()" title="deixar o horário livre na agenda">Livre<span class="sr-only"> na agenda</span></button></div>`;
 }
 function quadroEspera(dia){
-  if(!agq.espera) return `<section class="aq-esp"><p class="aq-esp-vazio">carregando a lista de espera…</p></section>`;
+  if(!agq.espera) return `<section class="aq-esp">${esqueletoLinhas(3)}</section>`;
   const l = ordemEspera(agq.espera), ofert = emOferta();
   const vs = dia ? vagasDoDia(dia).filter(s=>!ofert.has(s.eventoId) && ofertavel(dia.data, s)) : [];
   const linha = (e, i) => {
@@ -69756,7 +69814,7 @@ function pintarAgendaZap(){
   else if(zag.desde && zag.longeErro) corpo = `<p class="zag-vazio">${esc(zag.longeErro)}</p>`;
   else if(zag.desde && !todos) corpo = `<p class="zag-vazio">procurando as vagas a partir de ${dataBR(zag.desde)}…</p>`;
   else if(agq.erro && !todos) corpo = `<p class="zag-vazio">${esc(agq.erro.message)} <button class="btn-mini" onclick="zagCarregar(true)" title="tentar de novo"><span aria-hidden="true">Repetir</span><span class="sr-only">tentar de novo</span></button></p>`;
-  else if(!todos) corpo = `<p class="zag-vazio">carregando as vagas…</p>`;
+  else if(!todos) corpo = `${esqueletoLinhas(5)}`;
   else if(!dias.length) corpo = `<p class="zag-vazio">Nenhuma vaga livre ${zag.desde?`a partir de ${dataBR(zag.desde)}`:"nos próximos dias"}${zag.prof==="todos"?"":` de ${esc(nomeProf(zag.prof))}`}.</p>${zagMais()}`;
   else {
     if(zag.dia===null || (zag.dia && !dias.some(x=>x.d.data===zag.dia))) zag.dia = dias[0].d.data;
@@ -70442,7 +70500,7 @@ function pintarFluxo(){
     const grupo = (tit, l) => l.length ? `<h4>${tit}</h4><div class="aq-horarios">${l.map(s=>`<button class="${s.inicio===f.inicio&&(!s.vaga||s.eventoId===f.eventoId)?"on":""}${f.sugerir&&s.inicio===f.sugerir.depoisDe?" sugerido":""}" data-aqhora="${s.inicio}"${s.vaga?` data-aqvev="${esc(s.eventoId)}"${s.tipoFixo===false?"":` data-aqtipo="${s.tipo}"`}`:""}>${s.inicio}${s.vaga?` <small>${rotVaga(s)}</small>`:""}</button>`).join("")}</div>` : "";
     corpo = `<h3>${f.remarcar?"Novo horário para "+esc(f.nome):"Escolha o horário"} <span class="aq-tipo">${f.tipo} · ${f.tipo==="001"?45:30} minutos</span></h3>
       <div class="aq-profsel" role="group" aria-label="Com quem">${lista.map(x=>`<button class="${f.prof===x.id?"on":""}" data-aqfprof="${x.id}" ${f.remarcar?"disabled":""}><i class="aq-bola p-${x.id}"></i>${esc(x.nome)}</button>`).join("")}</div>
-      ${!dispP?`<p class="meio-sub">carregando a agenda de ${esc(nomeProf(f.prof))}…</p>`:""}
+      ${!dispP?esqueletoLinhas(3):""}
       <div class="aq-diasel">${dias.map(d=>`<button class="${d.data===f.data?"on":""}" data-aqdata="${d.data}" ${livresAqui(d).length?"":"disabled"}>${siglaData(d.data)}<small>${(n=>`${n} livre${n===1?"":"s"}`)(livresAqui(d).length)}</small></button>`).join("")}</div>
       ${soVagas ? grupo("Vagas livres no Google Agenda", livres) : grupo("Horários recomendados", livres.filter(s=>s.encaixado && !s.reserva))}
       ${soVagas ? "" : grupo("Outros horários", livres.filter(s=>!s.encaixado && !s.reserva))}
@@ -70905,7 +70963,7 @@ const _CAMPOS_ATR = [["der","DER"],["dib","DIB"],["dip","DIP"],["ajuizado_em","A
 const _CAMPOS_REV = [["primeiro_pagamento_em","1º pagamento"],["ciencia_indeferimento_em","Ciência do indeferimento"]];
 async function abrirAtrasados(casoId){
   const k = D.casoPorId.get(casoId); if(!k) return;
-  caixa(`<div id="atr-cx"><p class="meio-sub">Carregando os índices…</p></div>`);
+  caixa(`<div id="atr-cx">${esqueletoLinhas(6)}</div>`);
   const idx = await indicesAtrasados();
   const cx = document.getElementById("atr-cx"); if(cx) cx.innerHTML = htmlAtrasados(k, idx);
 }
@@ -76229,7 +76287,7 @@ const pppBotaoReunir = (k, pa) => podeGravarCaso() && (pa || ppaMao(k)===true ||
   ? `<button type="button" onclick="pppReunir('${k.id}'${pa ? `,'${k.cliente_id}'` : ""})" title="Escolher o PPP no computador, no Drive, no WhatsApp ou nos arquivos do cliente e iniciar a leitura">Anexar PPP</button>` : "";
 async function pppReunir(casoId, paCli){
   const k = ppaCasoPa(paCli, casoId); if(!k.cliente_id || !podeGravarCaso()) return;
-  const r = _ppaR = {casoId:k.id||null, cliId:k.cliente_id, q:"", itens:[], sel:[], ate:PPA_R_LOTE, estado:"Carregando as fotos do WhatsApp…"};
+  const r = _ppaR = {casoId:k.id||null, cliId:k.cliente_id, q:"", itens:[], sel:[], ate:PPA_R_LOTE, estado:"", lendo:true};
   caixa(`<div class="exp-tela ppa-tela ppa-reunir"><h3 style="margin:0 0 8px">Anexar PPP</h3>
     <p class="meio-sub" style="margin:0 0 8px">Escolha o arquivo do PPP. Se o PPP estiver em vários, clique na ordem das páginas: eles formam um só PDF.</p>
     <div class="ppa-barra"><input type="file" id="ppa-r-arq" accept="image/*,application/pdf" multiple hidden onchange="ppaRArquivos(this)">
@@ -76247,8 +76305,8 @@ async function pppReunir(casoId, paCli){
     if(cs.length) zap = (await todas("zap_mensagens", `select=id,tipo,texto,midia_url,midia_nome,midia_mime,momento,apagada_em&conversa_id=in.(${cs.map(c=>c.id).join(",")})&direcao=eq.entrada&tipo=in.(imagem,documento)&midia_url=not.is.null&order=momento.desc`))
       .filter(m=>!m.apagada_em && (m.tipo==="imagem" || /^image\/|pdf/.test(m.midia_mime||"")))
       .map(m=>({id:m.id, nome:m.tipo==="imagem" ? m.texto||"Foto" : m.midia_nome||"Documento", em:m.momento, caminho:m.midia_url, mime:m.midia_mime||"image/jpeg"}));
-    r.estado = "";
   }catch(e){ r.estado = "Não foi possível carregar as fotos do WhatsApp. Feche e abra de novo, ou use o botão Computador ou Drive."; }
+  r.lendo = false;
   const vistos = new Set();
   const dia = x => fmtTS(x.em).slice(0, 10), todos = [...zap, ...docs].filter(x=>!vistos.has(x.caminho) && vistos.add(x.caminho)).sort((a, b)=>a.em<b.em ? 1 : -1);
   // o dia mais recente primeiro e, no mesmo dia, na ordem do envio: é a ordem em que o cliente fotografou
@@ -76266,7 +76324,7 @@ function ppaRPintar(){
       <span class="ppa-ind"><button type="button" class="btn-mini" onclick="ppaRVer('${esc(x.id)}')" title="Abrir em tamanho real">Ver</button><button type="button" class="btn-mini" onclick="ppaRGirar('${esc(x.id)}')" title="Girar 90 graus">Girar</button></span>
       ${ppaRPdf(x) ? `<label class="ppa-cp">Páginas<input value="${esc(x.pgs||"")}" placeholder="todas" title="Apenas algumas páginas do PDF, por exemplo 1-4, 7" oninput="_ppaR.itens.find(i=>i.id==='${esc(x.id)}').pgs=this.value"></label>` : ""}</div>`).join("")
     + (ach.length>vis.length ? `<button type="button" class="btn-mini" onclick="_ppaR.ate+=PPA_R_LOTE;ppaRPintar()">Mostrar mais ${Math.min(PPA_R_LOTE, ach.length - vis.length)}</button>` : "")
-    + (r.estado || !ach.length ? `<p class="meio-sub" role="status">${esc(r.estado || (q ? "Nenhum arquivo com esse nome." : "Nenhuma foto nem PDF deste cliente no CRM. Use o botão Computador ou Drive."))}</p>` : "");
+    + (r.lendo ? esqueletoLinhas(4, "Carregando as fotos do WhatsApp") : r.estado || !ach.length ? `<p class="meio-sub" role="status">${esc(r.estado || (q ? "Nenhum arquivo com esse nome." : "Nenhuma foto nem PDF deste cliente no CRM. Use o botão Computador ou Drive."))}</p>` : "");
   ppaRSel(); carregarMinis(cx);
 }
 function ppaRSel(){
@@ -76372,7 +76430,7 @@ function ppaCartao(k, pa){
   const docs = ppaDocs(k), ret = pa ? "" : pppCartaoCaso(k); if(!pa && !docs.length && !ret && !ppaMao(k)) return "";
   const st = ppaCarregar(k.cliente_id); if(st.erro) return "";
   const cab = `<div class="db-cab"><h3>Tempo especial</h3>${pppBotaoReunir(k, pa).replace("<button ", `<button class="btn-mini" `)}${docs.some(a=>st.itens.some(t=>t.anexo_id===a.id)) ? `<button type="button" class="btn-mini" onclick="pppTodos('${k.cliente_id}','${k.id}')" title="Todos os PPPs lidos: cada período, a posição de cada instância e as retificações">Enquadramento</button>` : ""}</div>`;
-  if(st.carregando && !st.lida) return `<section class="db pcf ppa" aria-label="Tempo especial">${cab}<p class="meio-sub">Carregando…</p></section>`;
+  if(st.carregando && !st.lida) return `<section class="db pcf ppa" aria-label="Tempo especial">${cab}${esqueletoLinhas(3)}</section>`;
   return `<section class="db pcf ppa" aria-label="Tempo especial">${cab}${docs.map(a=>ppaLinhaDoc(k, a, st)).join("") || `<p class="meio-sub" title="Use o botão Anexar PPP">Nenhum PPP nos arquivos do cliente.</p>`}${ret}</section>`;
 }
 function ppaLinhaDoc(k, a, st){
@@ -77049,7 +77107,7 @@ function ctLinha(p){
 function renderContatar(){
   tituloLista("Lista de contato");
   const el = document.getElementById("conteudo-meio"), sub = document.getElementById("sub-lista");
-  if(!ctLista){ sub.textContent = "Carregando…"; el.innerHTML = ""; ctCarregar(); return; }
+  if(!ctLista){ sub.textContent = ""; el.innerHTML = esqueletoLista(8); ctCarregar(); return; }
   const abertas = new Set([...el.querySelectorAll(".ct-lin[open]")].map(x=>x.dataset.ct));
   const ligado = cfgApp("contato_lista_ligada")==="sim", prontas = ctLista.filter(ctAprovavel), novos = ctSemFicha();
   sub.textContent = ctErro || `${ctLista.length} ficha(s) · envio ${ligado?"ligado":"desligado"}`;

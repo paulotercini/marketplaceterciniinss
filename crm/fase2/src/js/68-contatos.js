@@ -40,7 +40,7 @@ function ctLinha(p){
 function renderContatar(){
   tituloLista("Lista de contato");
   const el = document.getElementById("conteudo-meio"), sub = document.getElementById("sub-lista");
-  if(!ctLista){ sub.textContent = "Carregando…"; el.innerHTML = ""; ctCarregar(); return; }
+  if(!ctLista){ sub.textContent = ""; el.innerHTML = esqueletoLista(8); ctCarregar(); return; }
   const abertas = new Set([...el.querySelectorAll(".ct-lin[open]")].map(x=>x.dataset.ct));
   const ligado = cfgApp("contato_lista_ligada")==="sim", prontas = ctLista.filter(ctAprovavel), novos = ctSemFicha();
   sub.textContent = ctErro || `${ctLista.length} ficha(s) · envio ${ligado?"ligado":"desligado"}`;

@@ -792,12 +792,13 @@ function editarRepresentante(cliId, foco){
       <input id="rep-nome" value="${esc(r.nome||"")}" placeholder="nome completo de quem assina" style="flex:1;min-width:200px">
     </div>
     <div class="cad-linha">
-      <input id="rep-cpf" value="${esc(r.cpf?fmtCpf(r.cpf):"")}" placeholder="CPF" inputmode="numeric" style="width:140px">
+      <input id="rep-cpf" data-cpf="rep-recado" maxlength="14" value="${esc(r.cpf?fmtCpf(r.cpf):"")}" placeholder="CPF" inputmode="numeric" style="width:140px">
       <input id="rep-qual" list="lista-qualidades" value="${esc(r.qualidade||"")}" placeholder="curadora, mãe, tutor…" style="width:170px">
       <datalist id="lista-qualidades">${QUALIDADES_REP.map(q=>`<option value="${q}">`).join("")}</datalist>
       <input id="rep-prova" list="lista-provas" value="${esc(r.prova||"")}" placeholder="prova: certidão, termo…" aria-label="documento que prova a representação" style="width:210px">
       <datalist id="lista-provas">${PROVAS_REP.map(q=>`<option value="${q}">`).join("")}</datalist>
     </div>
+    <p id="rep-recado" class="meio-sub" role="status" style="margin:0"></p>
     <div class="cad-linha">
       <button class="cad-mini" onclick="guardarRepresentante('${cliId}')">Guardar</button>
       ${r.nome?`<button class="cad-mini" onclick="guardarRepresentante('${cliId}', true)" title="o cliente volta a assinar por si">tirar</button>`:""}
@@ -816,7 +817,7 @@ async function guardarRepresentante(cliId, tirar){
   const val = id => ((document.getElementById(id)||{}).value||"").trim();
   const nome = tirar ? "" : val("rep-nome"), cpf = soDig(val("rep-cpf")), qualidade = val("rep-qual"), prova = val("rep-prova");
   if(!tirar && !nome) return aviso("Escreva o nome de quem assina pelo cliente");
-  if(!tirar && cpf && cpf.length!==11) return aviso("O CPF tem 11 dígitos");
+  if(!tirar && cpf && !cpfValido(cpf)) return aviso("CPF inválido: confira os números");
   const campos = {...(c.campos||{})};
   if(nome) campos.representante = {nome, cpf, qualidade, ...(prova && {prova})}; else delete campos.representante;
   await edGravar("clientes", c, {campos}, nome ? "Representante legal guardado" : "Representante retirado", ()=>abrirFicha(cliId));

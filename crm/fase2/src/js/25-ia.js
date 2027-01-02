@@ -89,7 +89,7 @@ function editarCampo(campo, cliId){
   if(campo==="dn") valor = dnIso(c.dn) || "";           // input date quer AAAA-MM-DD
   if(campo==="cpf") valor = digitosCpf(valor);
   cx.innerHTML=`<div class="form-linha" style="margin:0;gap:6px">
-    <input id="ed-campo" type="${cfg.tipo}" value="${esc(valor)}" ${cfg.dica?`placeholder="${cfg.dica}"`:""}
+    <input id="ed-campo" type="${cfg.tipo}" ${campo==="cpf"?`data-cpf="" inputmode="numeric" maxlength="14"`:""} value="${esc(campo==="cpf"?fmtCpf(valor):valor)}" ${cfg.dica?`placeholder="${cfg.dica}"`:""}
       style="flex:1;min-width:120px;font-size:14px">
     <button class="btn-mini" onclick="salvarCampo('${campo}','${cliId}')">Guardar</button>
     <button class="btn-mini" onclick="abrirFicha('${cliId}')">cancelar</button></div>`;
@@ -810,7 +810,7 @@ function abrirProcessoInteiro(casoId, lista, caminho, titulo, aba){
         ${esc(rot(d))}<small>${d.data?fmt(String(d.data).slice(0,10)):""}${fls[i]?` · fls. ${fls[i]}`:""}${d.evento&&d.nome?` · ${esc(d.nome)}`:""}</small></button></div>`).join("")}${barraArvore()}</nav>
       <div class="pi-autos">${pecas.map((d,i)=>`<section class="pi-peca" id="pi-${i}" data-i="${i}">
         <h4>${botaoIaDoc(k.id, chaveDoc(d), d.nome, "db-bt pi-ler")}${esc(rot(d))}${d.data?` · ${fmt(String(d.data).slice(0,10))}`:""}${fls[i]?` · fls. ${fls[i]}`:""}</h4>
-        <div class="pi-folha"><p class="meio-sub">Carregando…</p></div></section>`).join("")}</div>
+        <div class="pi-folha">${esqueletoLinhas(12)}</div></section>`).join("")}</div>
     </div><div class="pi-fls" aria-hidden="true"></div>`;
   el._pecas = pecas;
   document.body.appendChild(el);

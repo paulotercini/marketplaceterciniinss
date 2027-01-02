@@ -1245,7 +1245,7 @@ function dossieDoAtendimento(cliId, abrir=true){
   const c = D.cliPorId.get(cliId); if(!c) return; if(semCadastro()) return;
   if(!c.cpf) return caixa(`<h3 style="margin:0 0 6px">Chegada de ${esc(c.nome||"")}</h3>
     <p class="meio-sub" style="margin:0 0 8px">1 · O dossiê se prende à ficha pelo CPF. Peça o CPF ao cliente ou um documento com ele.</p>
-    <div class="form-linha"><input id="bal-cpf" placeholder="CPF (só números)" maxlength="14" inputmode="numeric" style="width:170px"
+    <div class="form-linha"><input id="bal-cpf" data-cpf="bal-msg" aria-label="CPF" placeholder="CPF" maxlength="14" inputmode="numeric" style="width:170px"
       onkeydown="if(event.key==='Enter')balcaoCpf('${c.id}')">
       <button class="btn-rap forte" onclick="balcaoCpf('${c.id}')" title="Guardar o CPF">Guardar<span class="sr-only"> o CPF</span></button>
       <button class="btn-rap" onclick="balcaoSemCpf('${c.id}')" title="O cliente não sabe o CPF">Sem<span class="sr-only"> CPF: o cliente não sabe</span></button></div>

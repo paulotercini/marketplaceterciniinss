@@ -3377,6 +3377,14 @@ Pedido do Paulo (30.12, 10h07): "eu só gostaria de trocar a data da conclusão 
 - Do mesmo vídeo, o titular não quis a lista "Clientes sem notícia". Não repropor.
 - Prova: `claude161.js`.
 
+## F1617 · botão "Gravando…", CPF conferido ao digitar e desenho da tela na espera (02.01.2027) · v17.98
+
+Pedido do titular (01.01.2027, cartão "Os três ajustes"), continuação do F1616.
+- Botão: um ponto só, em `00-inicio.js` (`gravandoIni`/`gravandoFim`, chamados por `api` e `subirArquivo`). O botão clicado, ou o mais próximo do campo em que se teclou Enter, passa a "Gravando…" quando a gravação dura mais de 250 ms e recusa o segundo clique até a resposta. Vale para o rótulo que começa pelos verbos de `RX_BT_GRAVA`; verbo novo entra lá. Mensagem do WhatsApp e função de IA ficam fora.
+- CPF: `input[data-cpf="id do recado"]` formata e confere no 11º dígito (Recepção, Novo Cliente e representante legal; no CPF da ficha, apenas formata). O representante na ficha passou a recusar CPF com dígito verificador errado; antes, conferia apenas o tamanho.
+- Espera: `esqueletoLinhas(n)` e `esqueletoLista(n)` no lugar de "Carregando…" em telas, cartões e janelas. Em botão, o texto permanece.
+- Teste `f1617.js`.
+
 ## F1616 · telefone formatado ao digitar e espera da IA com previsão (02.01.2027) · v17.97
 
 Pedido do titular (01.01.2027, "As duas"), a partir do vídeo das nove regras de rapidez percebida.

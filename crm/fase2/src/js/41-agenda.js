@@ -104,6 +104,19 @@ document.addEventListener("input", e=>{
   let p = i.value.length; for(let n = fim; n>0 && p>0; ) if(/\d/.test(i.value[--p])) n--;   // o cursor fica no mesmo dígito
   if(document.activeElement===i) i.setSelectionRange(p, p);
 }, true);
+// F1617 · o CPF se formata e se confere no 11º dígito em todo campo com data-cpf; o valor é o id do recado (vazio: o campo tem recado próprio)
+const mascararCpf = d => d.slice(0,9).replace(/(\d{3})(?=\d)/g,"$1.") + (d.length>9 ? "-"+d.slice(9) : "");
+document.addEventListener("input", e=>{
+  const i = e.target; if(!i.matches || !i.matches("input[data-cpf]")) return;
+  const d = i.value.replace(/\D/g,""); if(d.length>11) return;
+  const fim = i.selectionStart==null ? 0 : i.value.slice(i.selectionStart).replace(/\D/g,"").length;
+  i.value = mascararCpf(d);
+  let p = i.value.length; for(let n = fim; n>0 && p>0; ) if(/\d/.test(i.value[--p])) n--;
+  if(document.activeElement===i) i.setSelectionRange(p, p);
+  const r = i.dataset.cpf && document.getElementById(i.dataset.cpf); if(!r) return;
+  const dono = d.length===11 && i.dataset.cpf==="bal-msg" && D.clientes.find(x=>digitosCpf(x.cpf)===d);
+  r.textContent = d.length<11 ? "" : !cpfValido(d) ? "CPF inválido: confira os números." : dono ? `Este CPF já é de ${dono.nome}.` : "CPF válido.";
+}, true);
 const cpfMascarado = c => { const d=String(c||"").replace(/\D/g,""); return d.length===11 ? `***.${d.slice(3,6)}.${d.slice(6,9)}-**` : "sem CPF"; };
 
 // F153 · passo a passo do Paulo para dar ou tirar o acesso de alguém à agenda.
@@ -238,7 +251,7 @@ function pesquisarAgenda(){
   document.querySelector(".aq-pq-ant-bt").onclick = async () => {
     const q = inp.value.trim();
     if(q.replace(/\s/g,"").length<2){ ant.innerHTML = `<p class="aq-vazio">Digite ao menos 2 letras.</p>`; inp.focus(); return; }
-    ant.innerHTML = `<p class="meio-sub">Procurando nos atendimentos anteriores…</p>`;
+    ant.innerHTML = `${esqueletoLinhas(3)}`;
     try{
       const r = (await agendaApi("historico", {q})).atendimentos || [];
       if(inp.value.trim()!==q) return;
@@ -353,7 +366,7 @@ function htmlAtend(m, modo){
       ${fut ? `<button class="btn-mini" onclick='verAtendAgenda(${esc(JSON.stringify({id:e.id, data:e.data, profissional:e.profissional||"paulo"}))})' title="Abrir o dia na Agenda"><span aria-hidden="true">Agenda</span><span class="sr-only">Abrir o dia na Agenda</span></button>` : "<span></span>"}
       <small>${diaExt(e.data)}${e.tipo?` · ${e.tipo==="001"?"primeiro atendimento":"cliente"} (${e.tipo})`:""}${fut ? ` · ${e.confirmado?"confirmado":"não confirmado"}` : ""}</small></li>`;
   return `<section class="idf-card idf-atend" aria-labelledby="idf-atend" data-atend="${k}" data-modo="idf"><h3 class="adr-h" id="idf-atend">Atendimentos presenciais${!m.carregando?` (${fut.length+ant.length})`:""}</h3>
-    ${m.carregando ? `<p class="meio-sub">Consultando a agenda…</p>` : `
+    ${m.carregando ? `${esqueletoLinhas(3)}` : `
     <h4>Próximos</h4>${fut.length ? `<ul class="ac-lista">${fut.map(e=>li(e, true)).join("")}</ul>` : `<p class="meio-sub">Nenhum atendimento presencial agendado.</p>`}
     <h4>Anteriores</h4>${ant.length ? `<ul class="ac-lista">${ant.slice(0,12).map(e=>li(e, false)).join("")}</ul>${ant.length>12?`<p class="meio-sub">e mais ${ant.length-12}.</p>`:""}`
       : `<p class="meio-sub">${m.erro==="antiga" ? "A agenda do Google ainda está na versão antiga: falta publicar a versão nova do Apps Script." : m.erro ? "Não foi possível ler os atendimentos anteriores." : "Nenhum atendimento presencial anterior nos últimos 5 anos."}</p>`}`}
@@ -541,7 +554,7 @@ function faixaLiberada(){
     <button class="btn-rap" onclick="agq.liberada=null;pintarAgenda()" title="deixar o horário livre na agenda">Livre<span class="sr-only"> na agenda</span></button></div>`;
 }
 function quadroEspera(dia){
-  if(!agq.espera) return `<section class="aq-esp"><p class="aq-esp-vazio">carregando a lista de espera…</p></section>`;
+  if(!agq.espera) return `<section class="aq-esp">${esqueletoLinhas(3)}</section>`;
   const l = ordemEspera(agq.espera), ofert = emOferta();
   const vs = dia ? vagasDoDia(dia).filter(s=>!ofert.has(s.eventoId) && ofertavel(dia.data, s)) : [];
   const linha = (e, i) => {
@@ -733,7 +746,7 @@ function pintarAgendaZap(){
   else if(zag.desde && zag.longeErro) corpo = `<p class="zag-vazio">${esc(zag.longeErro)}</p>`;
   else if(zag.desde && !todos) corpo = `<p class="zag-vazio">procurando as vagas a partir de ${dataBR(zag.desde)}…</p>`;
   else if(agq.erro && !todos) corpo = `<p class="zag-vazio">${esc(agq.erro.message)} <button class="btn-mini" onclick="zagCarregar(true)" title="tentar de novo"><span aria-hidden="true">Repetir</span><span class="sr-only">tentar de novo</span></button></p>`;
-  else if(!todos) corpo = `<p class="zag-vazio">carregando as vagas…</p>`;
+  else if(!todos) corpo = `${esqueletoLinhas(5)}`;
   else if(!dias.length) corpo = `<p class="zag-vazio">Nenhuma vaga livre ${zag.desde?`a partir de ${dataBR(zag.desde)}`:"nos próximos dias"}${zag.prof==="todos"?"":` de ${esc(nomeProf(zag.prof))}`}.</p>${zagMais()}`;
   else {
     if(zag.dia===null || (zag.dia && !dias.some(x=>x.d.data===zag.dia))) zag.dia = dias[0].d.data;
@@ -1419,7 +1432,7 @@ function pintarFluxo(){
     const grupo = (tit, l) => l.length ? `<h4>${tit}</h4><div class="aq-horarios">${l.map(s=>`<button class="${s.inicio===f.inicio&&(!s.vaga||s.eventoId===f.eventoId)?"on":""}${f.sugerir&&s.inicio===f.sugerir.depoisDe?" sugerido":""}" data-aqhora="${s.inicio}"${s.vaga?` data-aqvev="${esc(s.eventoId)}"${s.tipoFixo===false?"":` data-aqtipo="${s.tipo}"`}`:""}>${s.inicio}${s.vaga?` <small>${rotVaga(s)}</small>`:""}</button>`).join("")}</div>` : "";
     corpo = `<h3>${f.remarcar?"Novo horário para "+esc(f.nome):"Escolha o horário"} <span class="aq-tipo">${f.tipo} · ${f.tipo==="001"?45:30} minutos</span></h3>
       <div class="aq-profsel" role="group" aria-label="Com quem">${lista.map(x=>`<button class="${f.prof===x.id?"on":""}" data-aqfprof="${x.id}" ${f.remarcar?"disabled":""}><i class="aq-bola p-${x.id}"></i>${esc(x.nome)}</button>`).join("")}</div>
-      ${!dispP?`<p class="meio-sub">carregando a agenda de ${esc(nomeProf(f.prof))}…</p>`:""}
+      ${!dispP?esqueletoLinhas(3):""}
       <div class="aq-diasel">${dias.map(d=>`<button class="${d.data===f.data?"on":""}" data-aqdata="${d.data}" ${livresAqui(d).length?"":"disabled"}>${siglaData(d.data)}<small>${(n=>`${n} livre${n===1?"":"s"}`)(livresAqui(d).length)}</small></button>`).join("")}</div>
       ${soVagas ? grupo("Vagas livres no Google Agenda", livres) : grupo("Horários recomendados", livres.filter(s=>s.encaixado && !s.reserva))}
       ${soVagas ? "" : grupo("Outros horários", livres.filter(s=>!s.encaixado && !s.reserva))}
