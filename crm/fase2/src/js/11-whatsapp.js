@@ -468,7 +468,7 @@ let cfgAvisos = [], cfgPassos = [], cfgSetores = [], cfgColabSet = [], cfgFones 
 // F1556 · o celular que recebe o aviso de tarefa pelo WhatsApp do escritório; o banco só entrega o próprio, e todos ao administrador
 const foneDigitos = t => { const d = String(t||"").replace(/\D/g,""); return d.length>11 && d.startsWith("55") ? d.slice(2) : d; };
 const gravarFoneEquipe = id => v => v ? api(`/rest/v1/equipe_fones?on_conflict=colaborador_id`,{method:"POST",
-    headers:{Prefer:"resolution=merge-duplicates,return=minimal"}, body:JSON.stringify({colaborador_id:id, fone:v.fone, ativo:v.ativo})})
+    headers:{Prefer:"resolution=merge-duplicates,return=minimal"}, body:JSON.stringify({...v, colaborador_id:id})})
   : api(`/rest/v1/equipe_fones?colaborador_id=eq.${id}`,{method:"DELETE", headers:{Prefer:"return=minimal"}});
 
 // F436 · a tabela do tempo estimado da conta do Meu Dia, em minutos, para o escritório inteiro
@@ -493,7 +493,7 @@ async function renderConfig(){
     todas("zap_bot_passos","select=*&order=ordem").catch(()=>[]),
     todas("zap_setores","select=*&order=ordem,nome").catch(()=>[]),
     todas("colaborador_setores","select=colaborador_id,setor_id").catch(()=>[]),
-    todas("equipe_fones","select=colaborador_id,fone,ativo&order=colaborador_id").catch(()=>[]),
+    todas("equipe_fones","select=colaborador_id,fone,ativo,de,ate,todo_dia&order=colaborador_id").catch(()=>[]),
   ]);
   const setAtivos = cfgSetores.filter(x=>x.ativo);
   const ehMembro = (c, st) => cfgColabSet.some(x=>x.colaborador_id===c && x.setor_id===st);
@@ -514,7 +514,7 @@ async function renderConfig(){
         estiver marcado nunca recebe conversa, e quem já cuida do cliente tem
         preferência sobre o setor.</p>
      <p class="meio-sub">No celular de cada pessoa, o WhatsApp do escritório avisa a tarefa atribuída a ela e a resposta à tarefa que
-        solicitou, em dia útil, das 8h às 19h, também no recesso. Sem celular, ninguém é avisado. O número é visto apenas aqui e pela própria pessoa.</p>
+        solicitou, no horário que ela escolhe em Horário dos avisos (sem escolha, em dia útil, das 8h às 19h). Sem celular, ninguém é avisado. O número é visto apenas aqui e pela própria pessoa.</p>
      <div class="cfg-cx">${equipeAtiva().map(c=>
        `<div class="cfg-linha">
           <span class="eq-ini ${c.atende_zap?"on":""}" style="--cor-eq:${c.cor}">${esc(c.inicial)}</span>
@@ -783,7 +783,7 @@ function ligarConfig(){
   });
   // F1556 · o celular dos avisos de tarefa e o liga/desliga
   const foneCfg = async (id, novo, msg) => { const f = cfgFones.find(x=>x.colaborador_id===id);
-    await cfgGrava(gravarFoneEquipe(id), novo, f ? {fone:f.fone, ativo:f.ativo} : null, msg); renderConfig(); };
+    await cfgGrava(gravarFoneEquipe(id), novo, f || null, msg); renderConfig(); };
   guarda("[data-efone]", el => el.onchange = ()=>{ const id = el.dataset.efone, d = foneDigitos(el.value), f = cfgFones.find(x=>x.colaborador_id===id);
     if(d && d.length!==10 && d.length!==11){ el.focus(); return aviso("Escreva o celular com DDD"); }
     if(!d && !f) return;
