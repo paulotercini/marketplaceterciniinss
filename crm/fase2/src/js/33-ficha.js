@@ -124,7 +124,7 @@ function chegouAtendimento(cliId, msg=""){
     <div id="bal-msg" class="meio-sub" style="margin-top:8px">${msg}</div>`);
   caixa(`<h3 style="margin:0 0 6px">Chegou: ${esc(c.nome||"")}</h3>
     <p class="meio-sub" style="margin:0 0 8px">Preencha o que falta para testar o Meu INSS.</p>
-    <div class="form-linha">${c.cpf ? `<span class="mono">${fmtCpf(digitosCpf(c.cpf))}</span>` : `<input id="bal-cpf" placeholder="CPF" maxlength="14" inputmode="numeric" style="width:160px">`}
+    <div class="form-linha">${c.cpf ? `<span class="mono">${fmtCpf(digitosCpf(c.cpf))}</span>` : `<input id="bal-cpf" data-cpf="bal-msg" aria-label="CPF" placeholder="CPF" maxlength="14" inputmode="numeric" style="width:160px">`}
       ${cr ? "" : `<input id="bal-senha" placeholder="senha do Meu INSS" autocomplete="off" style="width:190px">`}
       <button class="btn-rap forte" onclick="chegouSalvar('${c.id}')" title="Guardar o CPF e a senha">Salvar</button></div>
     <div id="bal-msg" class="meio-sub" style="margin-top:8px">${msg}</div>`);
@@ -170,7 +170,7 @@ function chegouNovo(ev){
   caixa(`<h3 style="margin:0 0 6px">Chegou: cliente novo</h3>
     <p class="meio-sub" style="margin:0 0 8px">Preencha CPF e senha do Meu INSS para criar o cliente.</p>
     <div class="form-linha" style="flex-wrap:wrap"><input id="bal-nome" placeholder="nome completo" value="${esc(nomeDoEvento(ev))}" style="width:240px">
-      <input id="bal-cpf" placeholder="CPF" maxlength="14" inputmode="numeric" style="width:160px">
+      <input id="bal-cpf" data-cpf="bal-msg" aria-label="CPF" placeholder="CPF" maxlength="14" inputmode="numeric" style="width:160px">
       <input id="bal-senha" placeholder="senha do Meu INSS" autocomplete="off" style="width:190px">
       <button class="btn-rap forte" id="bal-criar" title="Criar o cliente">Criar</button></div>
     <div id="bal-msg" class="meio-sub" style="margin-top:8px"></div>`);

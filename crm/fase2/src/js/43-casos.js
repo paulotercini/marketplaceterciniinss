@@ -160,7 +160,7 @@ const _CAMPOS_ATR = [["der","DER"],["dib","DIB"],["dip","DIP"],["ajuizado_em","A
 const _CAMPOS_REV = [["primeiro_pagamento_em","1º pagamento"],["ciencia_indeferimento_em","Ciência do indeferimento"]];
 async function abrirAtrasados(casoId){
   const k = D.casoPorId.get(casoId); if(!k) return;
-  caixa(`<div id="atr-cx"><p class="meio-sub">Carregando os índices…</p></div>`);
+  caixa(`<div id="atr-cx">${esqueletoLinhas(6)}</div>`);
   const idx = await indicesAtrasados();
   const cx = document.getElementById("atr-cx"); if(cx) cx.innerHTML = htmlAtrasados(k, idx);
 }

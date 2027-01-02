@@ -174,7 +174,7 @@ const pppBotaoReunir = (k, pa) => podeGravarCaso() && (pa || ppaMao(k)===true ||
   ? `<button type="button" onclick="pppReunir('${k.id}'${pa ? `,'${k.cliente_id}'` : ""})" title="Escolher o PPP no computador, no Drive, no WhatsApp ou nos arquivos do cliente e iniciar a leitura">Anexar PPP</button>` : "";
 async function pppReunir(casoId, paCli){
   const k = ppaCasoPa(paCli, casoId); if(!k.cliente_id || !podeGravarCaso()) return;
-  const r = _ppaR = {casoId:k.id||null, cliId:k.cliente_id, q:"", itens:[], sel:[], ate:PPA_R_LOTE, estado:"Carregando as fotos do WhatsApp…"};
+  const r = _ppaR = {casoId:k.id||null, cliId:k.cliente_id, q:"", itens:[], sel:[], ate:PPA_R_LOTE, estado:"", lendo:true};
   caixa(`<div class="exp-tela ppa-tela ppa-reunir"><h3 style="margin:0 0 8px">Anexar PPP</h3>
     <p class="meio-sub" style="margin:0 0 8px">Escolha o arquivo do PPP. Se o PPP estiver em vários, clique na ordem das páginas: eles formam um só PDF.</p>
     <div class="ppa-barra"><input type="file" id="ppa-r-arq" accept="image/*,application/pdf" multiple hidden onchange="ppaRArquivos(this)">
@@ -192,8 +192,8 @@ async function pppReunir(casoId, paCli){
     if(cs.length) zap = (await todas("zap_mensagens", `select=id,tipo,texto,midia_url,midia_nome,midia_mime,momento,apagada_em&conversa_id=in.(${cs.map(c=>c.id).join(",")})&direcao=eq.entrada&tipo=in.(imagem,documento)&midia_url=not.is.null&order=momento.desc`))
       .filter(m=>!m.apagada_em && (m.tipo==="imagem" || /^image\/|pdf/.test(m.midia_mime||"")))
       .map(m=>({id:m.id, nome:m.tipo==="imagem" ? m.texto||"Foto" : m.midia_nome||"Documento", em:m.momento, caminho:m.midia_url, mime:m.midia_mime||"image/jpeg"}));
-    r.estado = "";
   }catch(e){ r.estado = "Não foi possível carregar as fotos do WhatsApp. Feche e abra de novo, ou use o botão Computador ou Drive."; }
+  r.lendo = false;
   const vistos = new Set();
   const dia = x => fmtTS(x.em).slice(0, 10), todos = [...zap, ...docs].filter(x=>!vistos.has(x.caminho) && vistos.add(x.caminho)).sort((a, b)=>a.em<b.em ? 1 : -1);
   // o dia mais recente primeiro e, no mesmo dia, na ordem do envio: é a ordem em que o cliente fotografou
@@ -211,7 +211,7 @@ function ppaRPintar(){
       <span class="ppa-ind"><button type="button" class="btn-mini" onclick="ppaRVer('${esc(x.id)}')" title="Abrir em tamanho real">Ver</button><button type="button" class="btn-mini" onclick="ppaRGirar('${esc(x.id)}')" title="Girar 90 graus">Girar</button></span>
       ${ppaRPdf(x) ? `<label class="ppa-cp">Páginas<input value="${esc(x.pgs||"")}" placeholder="todas" title="Apenas algumas páginas do PDF, por exemplo 1-4, 7" oninput="_ppaR.itens.find(i=>i.id==='${esc(x.id)}').pgs=this.value"></label>` : ""}</div>`).join("")
     + (ach.length>vis.length ? `<button type="button" class="btn-mini" onclick="_ppaR.ate+=PPA_R_LOTE;ppaRPintar()">Mostrar mais ${Math.min(PPA_R_LOTE, ach.length - vis.length)}</button>` : "")
-    + (r.estado || !ach.length ? `<p class="meio-sub" role="status">${esc(r.estado || (q ? "Nenhum arquivo com esse nome." : "Nenhuma foto nem PDF deste cliente no CRM. Use o botão Computador ou Drive."))}</p>` : "");
+    + (r.lendo ? esqueletoLinhas(4, "Carregando as fotos do WhatsApp") : r.estado || !ach.length ? `<p class="meio-sub" role="status">${esc(r.estado || (q ? "Nenhum arquivo com esse nome." : "Nenhuma foto nem PDF deste cliente no CRM. Use o botão Computador ou Drive."))}</p>` : "");
   ppaRSel(); carregarMinis(cx);
 }
 function ppaRSel(){
@@ -317,7 +317,7 @@ function ppaCartao(k, pa){
   const docs = ppaDocs(k), ret = pa ? "" : pppCartaoCaso(k); if(!pa && !docs.length && !ret && !ppaMao(k)) return "";
   const st = ppaCarregar(k.cliente_id); if(st.erro) return "";
   const cab = `<div class="db-cab"><h3>Tempo especial</h3>${pppBotaoReunir(k, pa).replace("<button ", `<button class="btn-mini" `)}${docs.some(a=>st.itens.some(t=>t.anexo_id===a.id)) ? `<button type="button" class="btn-mini" onclick="pppTodos('${k.cliente_id}','${k.id}')" title="Todos os PPPs lidos: cada período, a posição de cada instância e as retificações">Enquadramento</button>` : ""}</div>`;
-  if(st.carregando && !st.lida) return `<section class="db pcf ppa" aria-label="Tempo especial">${cab}<p class="meio-sub">Carregando…</p></section>`;
+  if(st.carregando && !st.lida) return `<section class="db pcf ppa" aria-label="Tempo especial">${cab}${esqueletoLinhas(3)}</section>`;
   return `<section class="db pcf ppa" aria-label="Tempo especial">${cab}${docs.map(a=>ppaLinhaDoc(k, a, st)).join("") || `<p class="meio-sub" title="Use o botão Anexar PPP">Nenhum PPP nos arquivos do cliente.</p>`}${ret}</section>`;
 }
 function ppaLinhaDoc(k, a, st){

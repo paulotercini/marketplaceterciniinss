@@ -503,6 +503,42 @@ async function comProgresso(bt, texto, fn){
   try{ return await fn(); }
   finally{ if(bt.isConnected){ bt.disabled = false; bt.removeAttribute("aria-busy"); bt.classList.remove("bt-prog"); bt.innerHTML = antes; } }
 }
+// F1617 · todo botão de gravar responde ao clique: a gravação que passa de 250 ms troca o rótulo por "Gravando…" até o banco responder,
+// e o clique repetido não grava duas vezes. Um ponto só (api e subirArquivo), sem nada a fazer no botão novo
+const RX_BT_GRAVA = /^(Acrescentar|Adicionar|Agendar|Anexar|Anotar|Cadastrar|Começar|Concluir|Criar|Definir|Enviar|Gravar|Guardar|Passar|Reagendar|Registrar|Salvar|Separar|Vincular)(?![\p{L}])/iu;
+const btGrava = b => !!b && !b.disabled && RX_BT_GRAVA.test(b.textContent.trim());
+let _btClique = null, _gravRede = 0;
+function marcarClique(b){ _btClique = btGrava(b) ? {b, html:b.innerHTML, em:Date.now()} : null; }
+window.addEventListener("click", e=>{
+  const b = e.target.closest && e.target.closest("button"); if(!b) return;
+  if(b._gravando){ if(_gravRede){ e.preventDefault(); e.stopImmediatePropagation(); return; } b._solta(); }   // o banco já respondeu: o clique vale
+  marcarClique(b);
+}, true);
+// o Enter grava sem clicar: o botão é o de gravar mais próximo do campo
+window.addEventListener("keydown", e=>{
+  if(e.key!=="Enter" || !e.target.matches || !e.target.matches("input,textarea")) return;
+  for(let x = e.target.parentElement, n = 0; x && n<4; x = x.parentElement, n++){
+    const bs = [...x.querySelectorAll("button")]; const g = bs.find(b=>b._gravando); if(g && !_gravRede) g._solta(); else if(g){ e.preventDefault(); e.stopImmediatePropagation(); return; }
+    const b = bs.find(btGrava); if(b) return marcarClique(b);
+  }
+}, true);
+window.addEventListener("input", ()=>{ _btClique = null; }, true);   // voltou a escrever: a gravação seguinte não é a daquele clique
+function gravandoIni(){
+  _gravRede++;
+  const c = _btClique; if(!c || c.b._gravando || Date.now()-c.em>10000) return;
+  const b = c.b; b._gravando = true;
+  setTimeout(()=>{ if(b._gravando && b.isConnected && b.innerHTML===c.html && b.getAttribute("aria-busy")!=="true"){
+    b._rotulo = c.html; b.textContent = "Gravando…"; b.setAttribute("aria-busy","true"); b.classList.add("bt-prog"); } }, 250);
+  const espera = ()=>{ if(b._solta===solta) _gravRede ? setTimeout(espera, 100) : solta(); };   // a pausa entre duas gravações do mesmo ato não pisca o rótulo
+  const solta = b._solta = ()=>{ b._gravando = false; b._solta = null; if(_btClique===c) _btClique = null;
+    if(b._rotulo===undefined) return;
+    if(b.textContent==="Gravando…") b.innerHTML = b._rotulo;
+    delete b._rotulo; b.removeAttribute("aria-busy"); b.classList.remove("bt-prog"); };
+  setTimeout(espera, 100);
+}
+const gravandoFim = () => { _gravRede--; };
+// a mensagem do WhatsApp aparece na conversa antes do banco, e a função de IA tem espera própria
+const ehGravacao = (caminho, o) => !!o.method && o.method!=="GET" && /^\/rest\/v1\/(?!rpc\/zap_|historico_|zap_|erros_tela)/.test(caminho);
 function aviso(msg, som=true, naColeta=false){
   _ultimoAviso = Date.now();
   if(coletaSilenciosa && !naColeta) return;   // F482 · a importação em segundo plano mostra só o "Importando N de M"
@@ -607,6 +643,7 @@ async function api(caminho, opcoes={}, tentativa=0){
   if(opcoes.method && opcoes.method!=="GET" && typeof versaoBloqueada!=="undefined" && versaoBloqueada)
     throw new Error("Esta versão do CRM está desatualizada e não grava. Recarregue a página; o que foi escrito continua na tela.");
   if(opcoes.method && opcoes.method!=="GET" && tentativa===0) escritas++;
+  const grava = ehGravacao(caminho, opcoes); if(grava) gravandoIni();
   const r = await fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"") + caminho, {
     ...opcoes,
     headers: {
@@ -615,7 +652,7 @@ async function api(caminho, opcoes={}, tentativa=0){
       "Content-Type": "application/json",
       ...(opcoes.headers||{}),
     },
-  }).catch(()=>{ falhaGravacao(caminho, opcoes, "sem internet"); throw new Error("Sem internet. O que foi escrito continua na tela; tente de novo."); });
+  }).catch(()=>{ falhaGravacao(caminho, opcoes, "sem internet"); throw new Error("Sem internet. O que foi escrito continua na tela; tente de novo."); }).finally(()=>{ if(grava) gravandoFim(); });
   if(r.status === 401 && sessao && tentativa === 0){
     const ok = await renovar();
     if(ok) return api(caminho, opcoes, 1);
@@ -679,7 +716,8 @@ async function subirArquivo(caminho, arquivo, bucket=BUCKET, upsert=false){
               Authorization: "Bearer " + (sessao ? sessao.access_token : CONFIG.ANON_KEY),
               "Content-Type": arquivo.type || "application/octet-stream", ...(upsert ? {"x-upsert":"true"} : {}) },
     body: arquivo });
-  let r = await enviar(), corpo = r.ok ? "" : await r.text();
+  gravandoIni();
+  let r = await enviar().finally(gravandoFim), corpo = r.ok ? "" : await r.text();
   // o Storage responde ao token vencido com 400/401/403 e "jwt expired"/"InvalidJWT", não só com 401 como o api()
   if([400,401,403].includes(r.status) && sessao && /jwt|token|unauthori/i.test(corpo) && await renovar()){
     r = await enviar(); corpo = r.ok ? "" : await r.text(); }

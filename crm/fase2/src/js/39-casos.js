@@ -1068,7 +1068,7 @@ function abrirSugestao(){
       <input type="file" id="sug-arq" accept="image/*,video/*" multiple></label>
     <p class="meio-sub" style="margin:4px 0">Tela: ${esc(telaAtual())}</p>
     <div class="form-linha"><button style="margin-left:auto" onclick="salvarSugestao()" title="Enviar ao Paulo">Enviar<span class="sr-only"> ao Paulo</span></button></div>
-    ${souTitular()?`<div id="sug-lista" style="margin-top:10px"><p class="meio-sub">Carregando as recebidas…</p></div>`:""}`);
+    ${souTitular()?`<div id="sug-lista" style="margin-top:10px">${esqueletoLinhas(4)}</div>`:""}`);
   document.getElementById("sug-texto").focus();
   if(souTitular()) carregarSugestoes();
 }

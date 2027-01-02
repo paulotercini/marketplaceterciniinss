@@ -450,6 +450,8 @@ function esqueletoLista(n){
   return `<div class="sk-caixa sk-lista"><div class="pl-grupo">${`<div class="sk-ag-cab">${skl("90px",11)}</div>`}${
     Array.from({length:n},(_,i)=>linha(i)).join("")}</div></div>`;
 }
+// F1617 · o desenho das linhas no lugar de "Carregando…", para trecho de cartão, janela ou página
+const esqueletoLinhas = (n, fala="Carregando") => `<div class="sk-caixa sk-txt" role="status" aria-busy="true" aria-label="${fala}">${Array.from({length:n},(_,i)=>skl((92-(i*19)%45)+"%")).join("")}</div>`;
 function esqueletoLateral(n){
   return `<div class="sk-caixa sk-lat">${Array.from({length:n},(_,i)=>`<div class="sk-lat-item">${skl("16px",16)}${skl((45+(i*23)%35)+"%")}</div>`).join("")}</div>`;
 }
@@ -1235,7 +1237,7 @@ async function renderExtensoes(){
   tituloLista("📖 Manuais");
   document.getElementById("sub-lista").textContent = "Manuais de uso do CRM e, dentro deles, as extensões e as atualizações para baixar.";
   const meio = document.getElementById("conteudo-meio");
-  meio.innerHTML = "<p class='meio-sub'>Carregando…</p>";
+  meio.innerHTML = esqueletoLista(6);
   let itens;
   try { itens = await (await fetch("extensoes.json", {cache:"no-store"})).json(); }
   catch(e){ meio.innerHTML = "<p class='meio-sub'>Não foi possível ler a lista.</p>"; return; }

@@ -729,7 +729,7 @@ function renderNovoCliente(){
     <div class="caso ncl-larga">${passos}
       ${_ncl.nomeBusca ? `<p class="ncl-da-busca">Nome trazido da pesquisa: <b>${esc(_ncl.nomeBusca)}</b>. Na etapa 2, o nome do CNIS tem preferência.</p>` : ""}
       <div class="form-linha">
-        <input id="ncl-cpf" placeholder="CPF (só números) *" maxlength="14" oninput="conferirCpfNovo()">
+        <input id="ncl-cpf" data-cpf="" inputmode="numeric" placeholder="CPF *" maxlength="14" oninput="conferirCpfNovo()">
         <input id="ncl-senha" placeholder="Senha Meu INSS" autocomplete="off"
           title="fica guardada com registro de quem copia ou vê, como na ficha">
         <button type="button" class="btn-mini btn-sec" onclick="nclSenhaPadrao()" title="preenche a senha padrão do escritório, guardada neste computador">Senha<span class="sr-only"> padrão</span></button>
@@ -746,7 +746,7 @@ function renderNovoCliente(){
       <div id="ncl-rep" class="ncl-dossie" hidden>
         <b>Representante legal</b> <span id="ncl-rep-tipo" class="meio-sub"></span>
         <div class="form-linha" style="margin-top:8px">
-          <input id="ncl-rep-cpf" placeholder="CPF do representante" inputmode="numeric" maxlength="14" oninput="nclRepCpf()" style="width:170px">
+          <input id="ncl-rep-cpf" data-cpf="" placeholder="CPF do representante" inputmode="numeric" maxlength="14" oninput="nclRepCpf()" style="width:170px">
           <input id="ncl-rep-nome" placeholder="nome completo de quem assina" style="flex:1;min-width:220px">
           <input id="ncl-rep-qual" list="lista-qualidades-ncl" placeholder="mãe, pai, tutor, curador…" style="width:180px">
           <datalist id="lista-qualidades-ncl">${QUALIDADES_REP.map(q=>`<option value="${q}">`).join("")}</datalist>
@@ -1091,6 +1091,7 @@ function nclRepTipo(){
 function nclRepCpf(){
   const cpf=soDig(document.getElementById("ncl-rep-cpf").value), r=document.getElementById("ncl-rep-recado");
   r.textContent=""; if(cpf.length!==11) return;
+  if(!cpfValido(cpf)){ r.textContent="CPF inválido: confira os números."; return; }
   const repDe=(D.clientes||[]).filter(c=>soDig(((c.campos||{}).representante||{}).cpf)===cpf);
   const ele=(D.clientes||[]).find(c=>digitosCpf(c.cpf)===cpf), r0=repDe.length ? representanteDe(repDe[0]) : null;
   const pre=(id,v)=>{ const e=document.getElementById(id); if(e && v && !e.value.trim()) e.value=v; };
