@@ -3427,7 +3427,7 @@ Paulo: "também temos os prazos do INSS que contam corridos. É melhor ajustar?"
 - Manuais: `docs/crm/extensoes.json` passa a informar o dossiê 0.21.0 e as coletas 1.43.1 (constavam 0.16.0 e 1.42.1). Versão nova de extensão atualiza também esse arquivo.
 - Prova: `f1620.js`.
 
-## F1622 · dupla checagem da perícia lida de anotação (02.01.2027) · v17.104
+## F1623 · dupla checagem da perícia lida de anotação (02.01.2027) · v17.104
 
 Paulo: "Não foi agendada a perícia e o crm entendeu como se tivesse sido agendada" e "A regra de agendar as perícias no crm está apresentando bastante erros [...] talvez com dupla checagem". A anotação dizia que faltava agendar, que havia vaga no dia 21 e que era preciso agendar para o dia 22/01; o leitor aceitava "agendar" como "agendada". Dos eventos futuros lidos de anotação, a maior parte já estava cancelada como falsa.
 
@@ -3438,7 +3438,7 @@ Paulo: "Não foi agendada a perícia e o crm entendeu como se tivesse sido agend
 - Leitor (`sync_todo.py` e `extrairEvento`): infinitivo ("agendar", "marcar"), vaga, negação e "será agendada" afastam o evento. "Consegui agendar para 22/10" e "remarcar a perícia de 03/02" (a data que existe) continuam valendo.
 - O pacote da F1310 acompanha o evento (`evento_pacote_acertar`): cancelado ou em outra data, as tarefas se encerram e a anotação recebe "✕ Sem efeito"; o Desfazer reabre o que a função encerrou.
 - O horário que o texto não traz deixa de ser gravado como 09:00; a tarefa diz "horário não informado".
-- Prova: `tests/test_crm_sync.py`, `colab_f1622_dupla_checagem.sql`, `evento_conferir.test.mjs`, `f1622.js`, `pericia66.js`.
+- Prova: `tests/test_crm_sync.py`, `colab_f1623_dupla_checagem.sql`, `evento_conferir.test.mjs`, `f1623.js`, `pericia66.js`.
 ## F1621 · comentário do Claude com a autoria do Claude (02.01.2027) · v17.103
 
 - Solicitado pelo titular em 02.01.2027: "Essa inserção de comentário do Claude deveria ser com a atribuição do Claude e não minha. Precisamos identificar o Claude como um funcionário do escritório."

@@ -1,4 +1,4 @@
-// F1622 · node --experimental-strip-types --test crm/fase2/testes/funcoes/evento_conferir.test.mjs
+// F1623 · node --experimental-strip-types --test crm/fase2/testes/funcoes/evento_conferir.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 const { conferir, prompt } = await import("../../evento_conferir/index.ts");

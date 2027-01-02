@@ -1,4 +1,4 @@
-// F1622 · SEGUNDA VERIFICAÇÃO DA PERÍCIA LIDA DE ANOTAÇÃO · Edge Function `evento_conferir` (Paulo, 02.01.2027)
+// F1623 · SEGUNDA VERIFICAÇÃO DA PERÍCIA LIDA DE ANOTAÇÃO · Edge Function `evento_conferir` (Paulo, 02.01.2027)
 //
 // O leitor tira da anotação uma perícia, avaliação social ou audiência, e ela nasce "a_confirmar", sem efeito. O banco
 // (evento_conferir_vez, a cada 5 minutos) chama esta função, e o Claude lê o caso e responde se está mesmo agendada.

@@ -98,7 +98,7 @@ RE_EVENTO_NAO = re.compile(
     re.I)
 # [24.12.2026] "estudo pré-perícia" é a tarefa de estudar, não a perícia
 RE_PRE_EVENTO = re.compile(r"pr[ée]-\s*$", re.I)
-# F1622 · [02.01.2027] "ainda falta agendar a perícia. Consta vaga no dia 21 e preciso agendar para o dia 22/01" é o que
+# F1623 · [02.01.2027] "ainda falta agendar a perícia. Consta vaga no dia 21 e preciso agendar para o dia 22/01" é o que
 # falta fazer, não perícia agendada: o infinitivo, a vaga e a negação afastam o evento; "consegui agendar" o confirma
 _AGENDAR = r"(?:(?:re)?agendar|(?:re)?marcar|designar)"
 RE_CONSEGUI = re.compile(r"\bconsegu\w+\s+" + _AGENDAR + r"\b", re.I)

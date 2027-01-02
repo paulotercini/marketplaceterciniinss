@@ -215,7 +215,7 @@ def test_data_de_lembrete_manifestacao_ou_atendimento_nao_vira_pericia():
     "Sem a perícia, o benefício encerra e o novo pedido só poderá ser feito em 17/01/2027",
     "Conforme a perícia do INSS de 2016 (seção 2.1 do laudo)",
     "Preparar a avaliação social e enviar para o cliente até 07/12",
-    # F1622 · o que falta agendar não está agendado
+    # F1623 · o que falta agendar não está agendado
     "Fiz o pedido de prorrogação, mas ainda falta agendar a perícia. Consta vaga no dia 21 e preciso agendar para o dia 22/10.",
     "Falta agendar a perícia para 22/10 às 10h",
     "Preciso marcar uma nova perícia para o dia 22/10/2026 às 10:00",

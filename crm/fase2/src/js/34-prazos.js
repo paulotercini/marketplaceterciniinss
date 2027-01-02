@@ -521,7 +521,7 @@ async function novoAndamento(casoUnico){
     }
   }
   const sufixoDocs = docsNovos?` · 📄 ${docsNovos} doc(s) no checklist`:"";
-  const evs=await extrairEvento(texto, casoId);         // F1622 · perícia citada aguarda a verificação do Claude
+  const evs=await extrairEvento(texto, casoId);         // F1623 · perícia citada aguarda a verificação do Claude
   if(evs) aviso(`Anotado no caso · o Claude verifica ${evs.map(e=>`${e.tipo} de ${fmt(dataSP(e.data_hora))}`).join(" e ")} em até 5 minutos${sufixoDocs}`);
   else aviso((prot?"Anotado no caso · protocolo guardado na ficha":"Anotado no caso")+sufixoDocs+lembrou
     +(passoFeito?` · retorno anterior concluído (Desfazer em Prazos e tarefas, ver concluídas)`:""));
@@ -905,7 +905,7 @@ async function novoEvento(){
     body:JSON.stringify(linha)});
   D.eventos.push(nova); aviso("Agendado 🩺"); montarSidebar(); abrirFicha(clienteAberto);
 }
-// F1622 · dupla checagem: o evento lido de anotação nasce "a_confirmar" e só entra na agenda, nas tarefas e na IA depois
+// F1623 · dupla checagem: o evento lido de anotação nasce "a_confirmar" e só entra na agenda, nas tarefas e na IA depois
 // da verificação do Claude (evento_conferir, em até 5 minutos) ou do portal. O quadro mostra o que aguarda e a dúvida dele;
 // decidir ali é opcional. O que ele apurou que não está agendado não aparece, e volta à conferência com anotação nova
 function evSuspeitos(){
