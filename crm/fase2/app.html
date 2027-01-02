@@ -9173,7 +9173,7 @@ html[data-tema="v10"][data-theme] .app.celular #conteudo-meio .md-lista>.cartao.
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.104</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.105</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -25887,9 +25887,13 @@ function estadoZap(){
 const hhmm = t => (t||"").slice(0,5);
 function horaAvisosTxt(){ return eu && eu.push_de && eu.push_ate ? `${hhmm(eu.push_de)} às ${hhmm(eu.push_ate)}` : "a qualquer hora"; }
 async function horarioAvisos(){
-  const meu = ((await api(`/rest/v1/equipe_fones?colaborador_id=eq.${eu.id}&select=fone,ativo`).catch(()=>null))||[])[0] || null;   // F1556
+  // F1556 e F1622 · o celular e o horário do aviso de tarefa; sem escolha, dia útil das 8h às 19h (a regra está em equipe_no_horario)
+  const lido = ((await api(`/rest/v1/equipe_fones?colaborador_id=eq.${eu.id}&select=fone,ativo,de,ate,todo_dia`).catch(()=>null))||[])[0];
+  const quando = f => ({de:hhmm(f&&f.de)||"08:00", ate:hhmm(f&&f.ate)||"19:00", todo_dia:!!(f&&f.todo_dia)}), zap = quando(lido);
+  const meu = lido ? {fone:lido.fone, ativo:lido.ativo, ...zap} : null;
   const tem = !!(eu.push_de && eu.push_ate);
   caixa(`<h3>Horário dos avisos</h3>
+    <h3 class="secao">Aviso no aparelho</h3>
     <p class="meio-sub">Fora do horário, mensagem e menção não avisam no aparelho; quando ele abre, chega o resumo do que veio. Com horário, só de segunda a sexta, sem feriado. A perícia, a audiência e a tarefa com hora avisam na véspera às 8h, 2 horas antes e 30 minutos antes, também só dentro do horário.</p>
     <label><input type="checkbox" id="zh-livre"${tem?"":" checked"}> A qualquer hora</label>
     <div class="form-linha" style="margin-top:8px">
@@ -25897,23 +25901,31 @@ async function horarioAvisos(){
       <label>às <input type="time" id="zh-ate" value="${hhmm(eu.push_ate)||"18:00"}"${tem?"":" disabled"}></label>
     </div>
     <h3 class="secao">Aviso de tarefa no WhatsApp</h3>
-    <p class="meio-sub">O WhatsApp do escritório avisa a tarefa atribuída a você e a resposta à tarefa que você solicitou, em dia útil, das 8h às 19h, também no recesso.</p>
+    <p class="meio-sub">O WhatsApp do escritório avisa a tarefa atribuída a você e a resposta à tarefa que você solicitou, no horário escolhido aqui. Fora dele, o aviso fica guardado e chega no início do próximo dia escolhido. Prazo fatal de hoje ou de amanhã avisa na hora.</p>
     <div class="form-linha"><label>Meu celular <input type="tel" id="zh-fone" value="${esc(meu?fmtTelBR(meu.fone):"")}" placeholder="com DDD"></label>
       <label><input type="checkbox" id="zh-avisa"${!meu||meu.ativo?" checked":""}> Avisar</label></div>
+    <div class="form-linha" style="margin-top:8px">
+      <label>Das <input type="time" id="zh-zde" value="${zap.de}"></label>
+      <label>às <input type="time" id="zh-zate" value="${zap.ate}"></label>
+      <label><input type="checkbox" id="zh-util"${zap.todo_dia?"":" checked"}> Apenas em dia útil</label>
+    </div>
     <div class="form-linha" style="margin-top:10px"><button class="btn-sal" id="zh-ok" title="Salvar o horário dos avisos">Salvar</button></div>`);
   const b = id => document.getElementById(id);
   b("zh-livre").onchange = () => { b("zh-de").disabled = b("zh-ate").disabled = b("zh-livre").checked; };
   b("zh-ok").onclick = async () => {
     const livre = b("zh-livre").checked, de = b("zh-de").value, ate = b("zh-ate").value;
     if(!livre && !(de && ate && de < ate)) return aviso("O início precisa vir antes do fim", true);
-    const d = foneDigitos(b("zh-fone").value), novo = d ? {fone:d, ativo:b("zh-avisa").checked} : null;
+    const d = foneDigitos(b("zh-fone").value), z = {de:b("zh-zde").value, ate:b("zh-zate").value, todo_dia:!b("zh-util").checked},
+          novo = d ? {fone:d, ativo:b("zh-avisa").checked, ...z} : null;
+    if(!(z.de && z.ate && z.de < z.ate)) return aviso("No aviso de tarefa, o início precisa vir antes do fim", true);
+    if(!d && !meu && JSON.stringify(z)!==JSON.stringify(zap)) return aviso("Escreva o celular para receber o aviso de tarefa", true);
     if(d && d.length!==10 && d.length!==11) return aviso("Escreva o celular com DDD", true);
     try{ await api(`/rest/v1/rpc/push_meu_horario`,{method:"POST", body:JSON.stringify({p_de: livre?null:de, p_ate: livre?null:ate})});
       if(JSON.stringify(novo)!==JSON.stringify(meu)) await gravarFoneEquipe(eu.id)(novo); }
     catch(e){ return aviso("Não gravou: tente de novo"); }
     eu.push_de = livre ? null : de; eu.push_ate = livre ? null : ate;
     fecharCaixa(); pintarListaZap();
-    aviso(`Avisos ${horaAvisosTxt()}`);
+    aviso("Horário dos avisos salvo");
   };
 }
 // F409 · silenciar a conversa por um tempo, só para mim (zap_silencio; o zap_push e o aviso do navegador respeitam)
@@ -26865,7 +26877,7 @@ let cfgAvisos = [], cfgPassos = [], cfgSetores = [], cfgColabSet = [], cfgFones 
 // F1556 · o celular que recebe o aviso de tarefa pelo WhatsApp do escritório; o banco só entrega o próprio, e todos ao administrador
 const foneDigitos = t => { const d = String(t||"").replace(/\D/g,""); return d.length>11 && d.startsWith("55") ? d.slice(2) : d; };
 const gravarFoneEquipe = id => v => v ? api(`/rest/v1/equipe_fones?on_conflict=colaborador_id`,{method:"POST",
-    headers:{Prefer:"resolution=merge-duplicates,return=minimal"}, body:JSON.stringify({colaborador_id:id, fone:v.fone, ativo:v.ativo})})
+    headers:{Prefer:"resolution=merge-duplicates,return=minimal"}, body:JSON.stringify({...v, colaborador_id:id})})
   : api(`/rest/v1/equipe_fones?colaborador_id=eq.${id}`,{method:"DELETE", headers:{Prefer:"return=minimal"}});
 
 // F436 · a tabela do tempo estimado da conta do Meu Dia, em minutos, para o escritório inteiro
@@ -26890,7 +26902,7 @@ async function renderConfig(){
     todas("zap_bot_passos","select=*&order=ordem").catch(()=>[]),
     todas("zap_setores","select=*&order=ordem,nome").catch(()=>[]),
     todas("colaborador_setores","select=colaborador_id,setor_id").catch(()=>[]),
-    todas("equipe_fones","select=colaborador_id,fone,ativo&order=colaborador_id").catch(()=>[]),
+    todas("equipe_fones","select=colaborador_id,fone,ativo,de,ate,todo_dia&order=colaborador_id").catch(()=>[]),
   ]);
   const setAtivos = cfgSetores.filter(x=>x.ativo);
   const ehMembro = (c, st) => cfgColabSet.some(x=>x.colaborador_id===c && x.setor_id===st);
@@ -26911,7 +26923,7 @@ async function renderConfig(){
         estiver marcado nunca recebe conversa, e quem já cuida do cliente tem
         preferência sobre o setor.</p>
      <p class="meio-sub">No celular de cada pessoa, o WhatsApp do escritório avisa a tarefa atribuída a ela e a resposta à tarefa que
-        solicitou, em dia útil, das 8h às 19h, também no recesso. Sem celular, ninguém é avisado. O número é visto apenas aqui e pela própria pessoa.</p>
+        solicitou, no horário que ela escolhe em Horário dos avisos (sem escolha, em dia útil, das 8h às 19h). Sem celular, ninguém é avisado. O número é visto apenas aqui e pela própria pessoa.</p>
      <div class="cfg-cx">${equipeAtiva().map(c=>
        `<div class="cfg-linha">
           <span class="eq-ini ${c.atende_zap?"on":""}" style="--cor-eq:${c.cor}">${esc(c.inicial)}</span>
@@ -27180,7 +27192,7 @@ function ligarConfig(){
   });
   // F1556 · o celular dos avisos de tarefa e o liga/desliga
   const foneCfg = async (id, novo, msg) => { const f = cfgFones.find(x=>x.colaborador_id===id);
-    await cfgGrava(gravarFoneEquipe(id), novo, f ? {fone:f.fone, ativo:f.ativo} : null, msg); renderConfig(); };
+    await cfgGrava(gravarFoneEquipe(id), novo, f || null, msg); renderConfig(); };
   guarda("[data-efone]", el => el.onchange = ()=>{ const id = el.dataset.efone, d = foneDigitos(el.value), f = cfgFones.find(x=>x.colaborador_id===id);
     if(d && d.length!==10 && d.length!==11){ el.focus(); return aviso("Escreva o celular com DDD"); }
     if(!d && !f) return;

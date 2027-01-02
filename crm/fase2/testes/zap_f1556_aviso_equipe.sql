@@ -110,9 +110,40 @@ insert into zap_saude (componente, ok, desde) values ('ponte', false, '2027-01-1
 insert into t values ('p', pg_temp.tarefa(10, 'faz', 'pede', 'lembrete', '2027-01-20'));
 update equipe_avisos set criado_em = '2027-01-14 14:00:00+00' where enviado_em is null and descarte is null;
 insert into r select 'h1 ponte fora: aguarda', equipe_avisos_vez('2027-01-14 14:05:00+00') = 0 and exists (select 1 from equipe_avisos where enviado_em is null and descarte is null);
-select equipe_avisos_vez('2027-01-15 13:05:00+00') \g /dev/null
-insert into r select 'h2 mais de 12 horas: descarta', not exists (select 1 from equipe_avisos where enviado_em is null and descarte is null);
+insert into r select 'h2 mais de 12 horas fora: continua na fila', equipe_avisos_vez('2027-01-15 13:05:00+00') = 0
+  and exists (select 1 from equipe_avisos where enviado_em is null and descarte is null);
 update zap_saude set ok = true where componente = 'ponte';
+insert into r select 'h3 na volta, sai', equipe_avisos_vez('2027-01-15 13:10:00+00') = 1;
+insert into r select 'h4 a fila fica vazia', not exists (select 1 from equipe_avisos where enviado_em is null and descarte is null);
+
+-- F1622 · o horário de cada pessoa. Sábado 16/01/2027, 10h; domingo 17; segunda 18
+create function pg_temp.sabado(x int, para text, por text, nat text default 'lembrete') returns void language plpgsql as $$ begin
+  perform pg_temp.tarefa(x, para, por, nat, '2027-01-28');
+  update equipe_avisos set criado_em = '2027-01-16 13:00:00+00' where enviado_em is null and descarte is null; end $$;
+select pg_temp.sabado(20, 'faz', 'pede') \g /dev/null
+insert into r select 'k1 sem escolha: sábado e domingo aguardam', equipe_avisos_vez('2027-01-16 13:05:00+00') = 0 and equipe_avisos_vez('2027-01-17 15:00:00+00') = 0;
+insert into r select 'k2 sem escolha: segunda, 7h59 aguarda e 8h sai', equipe_avisos_vez('2027-01-18 10:59:00+00') = 0 and equipe_avisos_vez('2027-01-18 11:00:00+00') = 1;
+update equipe_fones set de = '10:00', ate = '16:00' where colaborador_id = pg_temp.i('faz');
+select pg_temp.sabado(21, 'faz', 'pede'), pg_temp.sabado(22, 'pede', 'faz') \g /dev/null
+insert into r select 'k3 segunda, 8h: sai apenas a quem começa às 8h', equipe_avisos_vez('2027-01-18 11:00:00+00') = 1;
+insert into r select 'k3b quem escolheu 10h continua na fila', (select count(*) = 1 and bool_and(para_id = pg_temp.i('faz')) from equipe_avisos where enviado_em is null and descarte is null);
+insert into r select 'k4 no horário escolhido: 9h59 aguarda e 10h sai', equipe_avisos_vez('2027-01-18 12:59:00+00') = 0 and equipe_avisos_vez('2027-01-18 13:00:00+00') = 1;
+select pg_temp.sabado(23, 'faz', 'pede') \g /dev/null
+insert into r select 'k5 depois do fim, aguarda o dia seguinte', equipe_avisos_vez('2027-01-18 19:00:00+00') = 0 and equipe_avisos_vez('2027-01-19 13:00:00+00') = 1;
+update equipe_fones set todo_dia = true where colaborador_id = pg_temp.i('faz');
+select pg_temp.sabado(24, 'faz', 'pede') \g /dev/null
+insert into r select 'k6 todos os dias: sai no sábado, dentro do horário', equipe_avisos_vez('2027-01-16 12:30:00+00') = 0 and equipe_avisos_vez('2027-01-16 13:05:00+00') = 1;
+insert into r select 'k7 feriado: só quem escolheu todos os dias', equipe_no_horario(pg_temp.i('faz'), '2027-01-01 14:00:00+00') and not equipe_no_horario(pg_temp.i('pede'), '2027-01-01 14:00:00+00');
+update equipe_fones set de = null, ate = null where colaborador_id = pg_temp.i('faz');
+insert into r select 'k8 todos os dias sem horas: das 8h às 19h', equipe_no_horario(pg_temp.i('faz'), '2027-01-17 11:00:00+00') and not equipe_no_horario(pg_temp.i('faz'), '2027-01-17 22:00:00+00');
+update equipe_fones set de = '10:00', ate = '16:00', todo_dia = false where colaborador_id = pg_temp.i('faz');
+insert into t values ('fx', pg_temp.tarefa(25, 'faz', 'pede', 'fatal', '2027-01-17'));
+update equipe_avisos set criado_em = '2027-01-16 23:00:00+00' where enviado_em is null and descarte is null;
+insert into r select 'k9 prazo fatal de amanhã não espera o horário', equipe_avisos_vez('2027-01-16 23:05:00+00') = 1;
+do $$ begin
+  update equipe_fones set de = '18:00', ate = '08:00' where colaborador_id = pg_temp.i('faz');
+  insert into r values ('ka horário invertido é recusado', false);
+exception when check_violation then insert into r values ('ka horário invertido é recusado', true); end $$;
 
 -- quem vê o quê: o colega não vê o celular, a conversa nem o aviso do outro
 grant all on r to authenticated;
@@ -121,10 +152,11 @@ insert into r select 'i1 vê apenas o próprio celular', (select count(*) = 1 an
 insert into r select 'i2 não vê conversa da equipe', not exists (select 1 from zap_conversas where equipe);
 insert into r select 'i3 vê apenas os próprios avisos', not exists (select 1 from equipe_avisos where para_id <> '00000000-0000-0000-0000-000000155602');
 update equipe_fones set fone = '5500000000099' where colaborador_id = '00000000-0000-0000-0000-000000155601';
-update equipe_fones set ativo = false where colaborador_id = '00000000-0000-0000-0000-000000155602';
+update equipe_fones set de = '05:00', ate = '06:00' where colaborador_id = '00000000-0000-0000-0000-000000155601';
+update equipe_fones set ativo = false, de = '09:00', ate = '12:00' where colaborador_id = '00000000-0000-0000-0000-000000155602';
 reset role; reset request.jwt.claim.sub;
-insert into r select 'i4 não altera o do colega', (select fone = '5500000000060' from equipe_fones where colaborador_id = pg_temp.i('pede'));
-insert into r select 'i5 desliga o próprio', (select not ativo from equipe_fones where colaborador_id = pg_temp.i('faz'));
+insert into r select 'i4 não altera o do colega', (select fone = '5500000000060' and de is null from equipe_fones where colaborador_id = pg_temp.i('pede'));
+insert into r select 'i5 desliga o próprio e escolhe o horário', (select not ativo and de = '09:00' from equipe_fones where colaborador_id = pg_temp.i('faz'));
 insert into t values ('off', pg_temp.tarefa(11, 'faz', 'pede', 'lembrete', '2027-01-20'));
 insert into r select 'i6 desligado não entra na fila', not exists (select 1 from equipe_avisos where tarefa_id = (select id from t where n = 'off'));
 delete from equipe_fones where colaborador_id = pg_temp.i('faz');
