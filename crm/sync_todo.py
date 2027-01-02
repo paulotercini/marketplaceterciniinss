@@ -69,12 +69,21 @@ RE_MODELO = re.compile(r"\n\s*\[TAREFA\]:.*?HISTÓRICO:\s*\n\s*—+\s*$", re.S)
 
 # aceita "12/08/2026", "12/08" (ano deduzido da data do bloco), "às 07h40",
 # "às 7h" e "07:40" — o formato real dos andamentos da equipe
+# F1624 · também "às 10 horas", o ano com dois dígitos e o agendamento quebrado em linhas ("Perícia agendada:\\nDia 22/01")
+_TIPO = r"(per[íi]cia|audi[êe]ncia|avalia[çc][ãa]o social)"
+_DATA = r"\b(\d{1,2})[./](\d{1,2})(?:[./](\d{4}|\d{2}(?!\d|[./:]\d|[hH])))?"
+_HORA = r"(?:(?:[^\n]{0,20}?|[ \t.,;]*\n[^\n\d]{0,20})\b(\d{1,2})(?:[:hH](\d{2})?|\s+horas\b))?"
 RE_EVENTO = re.compile(
-    r"(per[íi]cia|audi[êe]ncia|avalia[çc][ãa]o social)"
-    r"[^\n]{0,120}?\b(\d{1,2})[./](\d{1,2})(?:[./](\d{4}))?"
-    r"(?:[^\n]{0,20}?\b(\d{1,2})[:hH](\d{2})?)?",
-    re.I,
-)
+    _TIPO + r"(?:[^\n]{0,120}?|[^\n]{0,60}?(?:agendad|marcad|designad)[^\n\d]{0,20}\n[^\n\d]{0,20})" + _DATA + _HORA, re.I)
+# "remarcou a perícia de 20/01 para 03/02, às 11h": vale a segunda data
+RE_PARA = re.compile(r"(?:\s*,?\s*[àa]s\s+\d{1,2}[:hH]?\d{0,2}\w*)?\s*,?\s*(?:para|p/)\s+(?:o\s+)?(?:dia\s+)?" + _DATA + _HORA, re.I)
+RE_MUDOU = re.compile(r"remarc|reagend|redesign|transfer|adiad|adiou|antecip|alter|mud(?:ou|ad)", re.I)
+# "Agendei para 22/01, às 14h, a perícia": a data vem antes da palavra
+RE_EVENTO_INV = re.compile(
+    r"\b(?:re)?(?:agende?i|agendou|marquei|marcou|agendad[ao]|marcad[ao]|designad[ao])\s+(?:para|p/)\s+(?:o\s+)?(?:dia\s+)?"
+    + _DATA + _HORA + r"[^\n.;\d]{0,12}?\b(?:a|sua|nova|uma)\s+" + _TIPO, re.I)
+# "Agendar a perícia para 22/01. (A): Agendada para 22/01, às 11h": a resposta na mesma anotação agenda
+RE_EVENTO_RESP = re.compile(_TIPO + r"[^\n]{0,160}?\(\s*[A-Za-z]{1,2}\s*\)\s*[:;]\s*(?:ok\W+)?(?:j[áa]\s+)?(?:foi\s+|ficou\s+)?(?:agend|marc)(?:ad[ao]|ei|ou)\b[^\n\d]{0,30}" + _DATA + _HORA, re.I)
 # [24.09.2026] "perícia do dia 14." colado no cabeçalho do bloco seguinte
 # ("10.07.2026 (A):") virava "14.10.07.2026" e nascia perícia em 14/10 do
 # ano seguinte. Data seguida de outra data é o cabeçalho de bloco, não a data
@@ -94,7 +103,7 @@ RE_EVENTO_NAO = re.compile(
     r"|\bat[eé]\b|tarefa|^\s*\)"
     # [24.12.2026] varredura: "agendada para depois de 10/01", "ligar pra ela no dia 14/01",
     # "o novo pedido só poderá ser feito em 17/01" e "perícia de 2016 (seção 2.1" não são a data do evento
-    r"|depois|antes\b|ligar|novo pedido|poder[aá]|se[çc][ãa]o",
+    r"|depois(?! de amanh)|foi (?:realizad|negad)|indefer|antes\b|ligar|novo pedido|poder[aá]|se[çc][ãa]o",
     re.I)
 # [24.12.2026] "estudo pré-perícia" é a tarefa de estudar, não a perícia
 RE_PRE_EVENTO = re.compile(r"pr[ée]-\s*$", re.I)
@@ -124,7 +133,7 @@ def _data_e_do_evento(meio, antes=""):
         return False
     # frase nova no meio ("perícia. Em 12/10") só vale se ela própria agenda
     partes = re.split(r"[.;!?]\s", meio)
-    return len(partes) == 1 or bool(re.search(r"agendad|marcad|designad|remarc", partes[-1], re.I))
+    return len(partes) == 1 or bool(re.search(r"agenda(?:d|mento)|marcad|designad|remarc", partes[-1], re.I))
 RE_TELEFONE = re.compile(r"\(?\b\d{2}\)?\s?9?\d{4}[- ]?\d{4}\b")
 RE_PROCESSO = re.compile(r"\b\d{7}-?\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}\b")
 RE_NB = re.compile(r"\bNB[:\s]*(\d[\d.\-/ ]{7,})", re.I)
@@ -215,55 +224,53 @@ def local_de(depois):
     return None
 
 
+def _evento(out, data_ref, tipo, grupos, trecho, local):
+    dia, mes, ano, h, mn = grupos
+    try:
+        if ano:
+            data = datetime.date(int(ano) + (2000 if len(ano) == 2 else 0), int(mes), int(dia))
+        else:
+            # "12/08" sem ano: é o 12/08 seguinte à data do bloco. Perícia não se marca com quase um ano de
+            # antecedência: o salto de ano só vale até 6 meses; além disso, fica a data passada ('realizada')
+            base = data_ref or datetime.date.today()
+            data = datetime.date(base.year, int(mes), int(dia))
+            if data < base and (data.replace(year=base.year + 1) - base).days <= 180:
+                data = data.replace(year=base.year + 1)
+    except ValueError:
+        return
+    # "45" perto da data não é hora (protocolo, NB, sala…): evento sem hora crível segue sem hora
+    hora = f"{int(h):02d}:{mn or '00'}" if h and int(h) <= 23 and int(mn or 0) <= 59 else None
+    tipo = {"pe": "Perícia", "av": "Avaliação social"}.get(tipo[:2].lower(), "Audiência")
+    if any((e["tipo"], e["data"]) == (tipo, data.isoformat()) and (e["hora"] == hora or not hora) for e in out):
+        return
+    out.append({
+        "tipo": tipo, "data": data.isoformat(), "hora": hora, "trecho": re.sub(r"\s+", " ", trecho).strip()[:160],
+        "local": local, "anotado_em": data_ref.isoformat() if data_ref else None,
+    })
+
+
 def eventos_de(texto, data_ref):
     """Extrai perícias/audiências com data do texto de um andamento."""
     out = []
     # "CEP 14.096-580" não é a data "14.09" de um evento
     todos = [m for m in RE_EVENTO.finditer(texto or "") if "cep" not in texto[max(0, m.start(2) - 8):m.start(2)].lower()]
     for i, m in enumerate(todos):
-        tipo = _sem_acento(m.group(1)).lower()
-        tipo = {"pericia": "Perícia", "audiencia": "Audiência"}.get(tipo, "Avaliação social")
-        if not m.group(4) and RE_DATA_COLADA.match(texto[m.end(3):m.end(3) + 12]):
-            continue
         # "2.1" com ponto e sem ano é numeração (item, seção), não data: o ponto exige o mês com dois dígitos
-        if not m.group(4) and texto[m.end(2)] == "." and len(m.group(3)) < 2:
+        if not m.group(4) and (RE_DATA_COLADA.match(texto[m.end(3):m.end(3) + 12]) or texto[m.end(2)] == "." and len(m.group(3)) < 2):
             continue
-        if not _data_e_do_evento(texto[m.end(1):m.start(2)], texto[max(0, m.start(1) - 80):m.start(1)]) or RE_PRE_EVENTO.search(texto[max(0, m.start(1) - 5):m.start(1)]):
+        meio, antes = texto[m.end(1):m.start(2)], texto[max(0, m.start(1) - 80):m.start(1)]
+        troca = RE_PARA.match(texto, m.end(4) if m.group(4) else m.end(3)) if RE_MUDOU.search(antes + meio) else None
+        if not _data_e_do_evento(meio, antes) or RE_PRE_EVENTO.search(antes):
             continue
-        try:
-            if m.group(4):
-                data = datetime.date(int(m.group(4)), int(m.group(3)), int(m.group(2)))
-            else:
-                # "12/08" sem ano: é o 12/08 seguinte à data do bloco —
-                # anotado em 31.07.2026, entende-se 12.08.2026
-                base = data_ref or datetime.date.today()
-                data = datetime.date(base.year, int(m.group(3)), int(m.group(2)))
-                if data < base:
-                    # ...mas perícia não se marca com quase um ano de
-                    # antecedência: "perícia 20/04" anotada em maio é a que
-                    # JÁ HOUVE em abril, não a de abril do ano seguinte. O
-                    # salto de ano só vale até 6 meses à frente; além disso,
-                    # fica a data passada (vira evento 'realizada', que a
-                    # tela não anuncia) — era assim que nascia a perícia
-                    # fantasma de 2027 no cartão do Meu Dia.
-                    prox = data.replace(year=base.year + 1)
-                    if (prox - base).days <= 180:
-                        data = prox
-        except ValueError:
-            continue
-        # "45" perto da data não é hora (protocolo, NB, sala…): evento sem
-        # hora crível segue sem hora, e o migrar aplica o horário padrão
-        h, mn = m.group(5), m.group(6) or "00"
-        hora = f"{int(h):02d}:{mn}" if h and int(h) <= 23 and int(mn) <= 59 else None
-        trecho = re.sub(r"\s+", " ", m.group(0)).strip()
-        out.append({
-            "tipo": tipo,
-            "data": data.isoformat(),
-            "hora": hora,
-            "trecho": trecho[:160],
-            "local": local_de(texto[m.end():todos[i + 1].start() if i + 1 < len(todos) else None]),
-            "anotado_em": data_ref.isoformat() if data_ref else None,
-        })
+        fim = max(m.end(), troca.end() if troca else 0)
+        local = local_de(texto[fim:todos[i + 1].start() if i + 1 < len(todos) else None])
+        # o trecho guarda o "remarcou", que cancela a data anterior quando a nova se confirma
+        ini = m.start() - len(antes) + min((v.start() for v in RE_MUDOU.finditer(antes)), default=len(antes)) if troca else m.start()
+        _evento(out, data_ref, m.group(1), troca.groups() if troca else m.groups()[1:], texto[ini:fim], local)
+    for m in RE_EVENTO_RESP.finditer(texto or ""):
+        _evento(out, data_ref, m.group(1), m.groups()[1:], m.group(0), local_de(texto[m.end():]))
+    for m in RE_EVENTO_INV.finditer(texto or ""):
+        _evento(out, data_ref, m.group(6), m.groups()[:5], m.group(0), local_de(texto[m.end():]))
     return out
 
 

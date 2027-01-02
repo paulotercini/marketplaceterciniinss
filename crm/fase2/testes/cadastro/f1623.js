@@ -30,6 +30,8 @@ const conf = (nome, ok, d = "") => { if (!ok) falhas++; console.log((ok ? "PASSO
   conf("o quadro aparece nos Avisos de perícia", await naTela("periciasaviso") === 1);
   await p.evaluate(() => { D.eventosConferir[0].conferencia = { veredito: "nao_agendada" }; render(); });
   conf("o que o Claude apurou que não está agendado sai do quadro", await naTela("calendario") === 0);
+  await p.evaluate(() => { D.eventosConferir[0].conferencia.era_agendada = true; });
+  conf("a que estava na agenda e foi desmarcada aparece para a equipe", await naTela("calendario") === 1);
   await p.evaluate(() => { D.eventosConferir[0].conferencia = { veredito: "duvida", motivo: "a anotação não diz se foi marcada" }; });
   await naTela("periciasaviso"); conf("a dúvida dele aparece com o motivo", await p.evaluate(() => /não diz se foi marcada/.test(document.querySelector(".cal-susp").textContent)));
   await p.click(".cal-susp-linha button:last-child"); await p.waitForTimeout(300);
