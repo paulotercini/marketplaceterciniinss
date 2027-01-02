@@ -90,6 +90,8 @@ const somaDias = (iso: string, n: number) => {
 };
 const br = (iso?: string | null) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "");
 const soDig = (s: unknown) => String(s ?? "").replace(/\D/g, "");
+// F1621 · o comentário assinado pelo Claude ("@Paulo (Claude): ...", "Claude: ...", "Claude, 02/01/2027: ...")
+const ASSINA_CLAUDE = /^[✔↳\s]*(?:@\p{L}+\s+)?(?:[^\n():,]{0,30}\(Claude\)|Claude\s*(?::|,\s*\d))/iu;
 const lista = (ids: string[]) => `(${[...new Set(ids)].filter(Boolean).join(",")})`;
 const enc = encodeURIComponent;
 // o formato de uuid sem exigir a versão: os ids do CRM nascem de uuid5 e de uuid4
@@ -135,7 +137,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
   // reagenda e não troca o que a equipe escreveu.
   // Essas decisões ficam com quem é gente.
   const robo = eu.papel === "assistente_ia";
-  const server = new McpServer({ name: "crm-tercini", version: "0.14.0" });
+  const server = new McpServer({ name: "crm-tercini", version: "0.15.0" });
   const leitura = { readOnlyHint: true, openWorldHint: false };
   const escrita = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
   let cols: Map<string, any> | null = null;
@@ -452,8 +454,13 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     if (!k) return null;
     return { ...k, cliente: (await clientesDe([k.cliente_id])).get(k.cliente_id) || "" };
   };
+  // F1621 · o que o Claude escreve é do Claude, ainda que o conector esteja aberto na conta de um colaborador
+  // (Paulo, 02/01/2027); o fato ditado continua de quem ditou
+  const autorDe = async (txt: string, doClaude = false): Promise<{ id: string; nome: string }> =>
+    robo || !(doClaude || ASSINA_CLAUDE.test(txt)) ? eu
+      : [...(await colaboradores()).values()].find((c: any) => c.papel === "assistente_ia" && c.ativo !== false) || eu;
   const anotar = async (caso_id: string, txt: string, extra: Record<string, unknown> = {}) => {
-    const [a] = await db("andamentos", { caso_id, autor_id: eu.id, texto: txt.trim(), origem: "app",
+    const [a] = await db("andamentos", { caso_id, autor_id: (await autorDe(txt)).id, texto: txt.trim(), origem: "app",
       origem_id: `mcp:${crypto.randomUUID()}`, ...extra });
     return a;
   };
@@ -463,30 +470,33 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
   const anotarNaFicha = async (cliente_id: string, nota: Record<string, unknown>) => {
     const [c] = await db(`clientes?select=id,nome,campos&id=eq.${cliente_id}`);
     if (!c) return null;
+    const autor = await autorDe(String(nota.texto));
     const campos = { ...(c.campos || {}), atendimento: [...((c.campos || {}).atendimento || []),
-      { em: new Date().toISOString(), quem: eu.nome.split(" ")[0], autor_id: eu.id, origem: "rapida", ...nota }] };
+      { em: new Date().toISOString(), quem: autor.nome.split(" ")[0], autor_id: autor.id, origem: "rapida", ...nota }] };
     await db(`clientes?id=eq.${cliente_id}`, { campos }, "PATCH");
     return c;
   };
 
   server.registerTool("registrar_anotacao", {
     title: "Registrar anotação no caso ou na ficha",
-    description: "Grava uma anotação na linha do tempo de um caso (caso_id) ou, para cliente sem caso (só pré-cadastro), nas anotações da ficha (cliente_id), em nome de quem está conectado. A anotação da ficha vai ao topo da tarefa do cliente no To Do. Não cria tarefa; para isso use criar_tarefa.",
+    description: "Grava uma anotação na linha do tempo de um caso (caso_id) ou, para cliente sem caso (só pré-cadastro), nas anotações da ficha (cliente_id), em nome de quem está conectado; o comentário do próprio Claude sai em nome do Claude (do_claude). A anotação da ficha vai ao topo da tarefa do cliente no To Do. Não cria tarefa; para isso use criar_tarefa.",
     inputSchema: z.object({
       caso_id: ID.optional(),
       cliente_id: ID.optional(),
       texto: z.string().min(3).max(4000),
       importante: z.boolean().default(false),
       urgente: z.boolean().default(false),
+      do_claude: z.boolean().default(false).describe("true quando o texto é comentário, análise ou orientação sua (do Claude), e não fato ditado pelo colaborador: a anotação sai com a autoria do Claude e não vai ao To Do"),
       ao_todo: z.boolean().default(true).describe("false para registro de rotina (avaliação do dia, vigia): fica no CRM e não vai ao topo da tarefa do To Do"),
     }),
     annotations: escrita,
-  }, async ({ caso_id, cliente_id, texto: txt, importante, urgente, ao_todo }) => {
+  }, async ({ caso_id, cliente_id, texto: txt, importante, urgente, ao_todo, do_claude }) => {
+    const autor = await autorDe(txt, do_claude), seu = { autor_id: autor.id };
     if (!caso_id) {
       if (!cliente_id) return texto("Informe caso_id ou cliente_id; nada foi gravado.");
-      const c = await anotarNaFicha(cliente_id, { texto: txt.trim(), ...(importante ? { importante } : {}), ...(urgente ? { urgente } : {}) });
+      const c = await anotarNaFicha(cliente_id, { texto: txt.trim(), ...seu, quem: autor.nome.split(" ")[0], ...(importante ? { importante } : {}), ...(urgente ? { urgente } : {}) });
       if (!c) return texto("Cliente não encontrado; nada foi gravado.");
-      return texto(`Anotação gravada na ficha de ${c.nome} (sem caso), em nome de ${eu.nome}.`);
+      return texto(`Anotação gravada na ficha de ${c.nome} (sem caso), em nome de ${autor.nome}.`);
     }
     const k = await casoComCliente(caso_id);
     if (!k) return texto("Caso não encontrado; nada foi gravado.");
@@ -494,8 +504,8 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     // F1205 · nota ditada pelo colaborador ao conector vai ao To Do como a do Escrever (F1032); registros automáticos não
     // F1541 · a conta do assistente (rotinas agendadas) não escreve no To Do: as notas dela viravam o texto da tarefa do
     // cliente ("Paulo (Claude): ...") e confundiam as listas (Paulo, 28.12: "mais está criando confusão do que ajudando")
-    await anotar(caso_id, txt, { importante, urgente, ao_todo: robo ? false : ao_todo });   // F1372 · registro de rotina não vai ao To Do
-    return texto(`Anotação gravada no caso "${k.titulo}" de ${k.cliente}, em nome de ${eu.nome}.`);
+    await anotar(caso_id, txt, { importante, urgente, ...seu, ao_todo: robo || autor.id !== eu.id ? false : ao_todo });   // F1372 · registro de rotina não vai ao To Do
+    return texto(`Anotação gravada no caso "${k.titulo}" de ${k.cliente}, em nome de ${autor.nome}.`);
   });
 
   // ── F571: análises da IA feitas nos Projetos do claude.ai ────────────────
@@ -598,7 +608,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
       const ids = [...execs.map((c) => c.id), ...(rev && !execs.some((x) => x.id === rev.id) ? [rev.id] : [])];
       const c = await anotarNaFicha(cliente_id, { texto: o_que.trim(), pendente: true, lembrar_em: dia, atribuidos: ids });
       if (!c) return texto("Cliente não encontrado; nada foi gravado.");
-      return texto(`Tarefa gravada na ficha de ${c.nome} (sem caso) para ${br(dia)}: ${execs.map((c) => c.nome).join(", ")}. Atribuída por ${eu.nome}.`);
+      return texto(`Tarefa gravada na ficha de ${c.nome} (sem caso) para ${br(dia)}: ${execs.map((c) => c.nome).join(", ")}. Atribuída por ${(await autorDe(o_que)).nome}.`);
     }
     const k = await casoComCliente(caso_id);
     if (!k) return texto("Caso não encontrado; nada foi gravado.");
@@ -612,10 +622,11 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     const mae = anotacao_id ? (await db(`andamentos?select=id,caso_id&id=eq.${anotacao_id}&excluir=is.false`))[0] : null;
     if (anotacao_id && mae?.caso_id !== caso_id) return texto("A anotação não é deste caso (confira o anotacao_id em anotacoes_caso). Nada foi gravado.");
     const a = mae ? await anotar(caso_id, `↳ ${o_que.trim()}`, { responde_a: mae.id, todo_sync: true }) : await anotar(caso_id, o_que, { ao_todo: true });
-    const linhas: Record<string, unknown>[] = execs.map((c) => ({ andamento_id: a.id, caso_id, colaborador_id: c.id, atribuido_por: eu.id,
+    const autor = await autorDe(o_que);   // F1621 · quem assina a tarefa é quem a atribui
+    const linhas: Record<string, unknown>[] = execs.map((c) => ({ andamento_id: a.id, caso_id, colaborador_id: c.id, atribuido_por: autor.id,
       lembrar_em: dia, natureza, papel: "executa", caminho: "conector", ...(importante ? { importante } : {}) }));
     if (rev && !execs.some((x) => x.id === rev.id))
-      linhas.push({ andamento_id: a.id, caso_id, colaborador_id: rev.id, atribuido_por: eu.id, lembrar_em: dia, natureza, papel: "revisa", caminho: "conector", ...(importante ? { importante } : {}) });   // as linhas do lote têm as mesmas chaves (PostgREST)
+      linhas.push({ andamento_id: a.id, caso_id, colaborador_id: rev.id, atribuido_por: autor.id, lembrar_em: dia, natureza, papel: "revisa", caminho: "conector", ...(importante ? { importante } : {}) });   // as linhas do lote têm as mesmas chaves (PostgREST)
     // F1342 · o caminho conta o uso das tarefas; banco ainda sem a coluna (a migração sobe junto), grava sem ele
     try { await db("andamento_tarefas", linhas).catch((e: Error) => {
       if (!/PGRST204|42703|does not exist|schema cache/i.test(String(e?.message ?? e))) throw e;
@@ -637,7 +648,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     const outras = [...new Map(abertas.filter((t: any) => t.andamento_id !== velha?.andamento_id).map((t: any) => [t.andamento_id, t.lembrar_em])).values()];
     if (outras.length) fim += ` O caso segue com ${outras.length} outra(s) tarefa(s) aberta(s) (${outras.map((d) => br(String(d))).join(", ")}); se esta substitui alguma delas, dê baixa na antiga.`;
     return texto(`Tarefa criada no caso "${k.titulo}" de ${k.cliente} para ${br(dia)}${mae ? ", em resposta à anotação" : ""}: ${execs.map((c) => c.nome).join(", ")}`
-      + (rev && !execs.some((x) => x.id === rev.id) ? `, com revisão de ${rev.nome}` : "") + `. Atribuída por ${eu.nome}.` + fim);
+      + (rev && !execs.some((x) => x.id === rev.id) ? `, com revisão de ${rev.nome}` : "") + `. Atribuída por ${autor.nome}.` + fim);
   });
 
   // F1165 · encerrar é lógico e reversível (Reabrir no CRM): o pré-caso sai do Escritório como no botão

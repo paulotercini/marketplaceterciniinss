@@ -92,7 +92,7 @@ A reference `ATUALIZACAO-STATUS-2026-06.md` consolida a verificação feita via 
 ### Temas STJ que CONTINUAM suspensos/afetados (conferido em 11/07/2026 e revisto em 12/12/2026)
 
 - Tema 1321/STJ. Afetado na Corte Especial, sem tese. Prescrição e decadência contra pessoa com deficiência mental ou intelectual após a Lei 13.146/2015 (auditoria 12/12/2026).
-- Tema 1341/STJ. Em julgamento. Filho maior inválido com benefício próprio recebendo pensão por morte.
+- Tema 1341/STJ. Mérito julgado em 09/12/2026, acórdão não publicado. Filho maior inválido com benefício próprio recebendo pensão por morte (auditoria 02/01/2027).
 
 ### Temas STF que SAÍRAM do status AGUARDANDO
 
