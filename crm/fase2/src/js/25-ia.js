@@ -147,6 +147,7 @@ function reindexarCliente(c){
   // guarda também só os dígitos: acha o processo tanto por "0000001-14" quanto por "000000114"
   c._ix = texto + " " + texto.replace(/\D/g, "");
   c._nome_ix = dsa(c.nome);
+  c._partes_ix = dsa(ks.flatMap(outrasPartes).map(x=>x.nome).join(" "));
 }
 // guarda a senha e apaga a antiga. Sem credId é cadastro novo — é por aqui
 // que o campo em branco da grade convida a preencher (F9.2)

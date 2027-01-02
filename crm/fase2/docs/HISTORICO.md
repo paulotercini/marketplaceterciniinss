@@ -3472,6 +3472,13 @@ Pedido do Paulo (02.01.2027): "Em cada caso deve ser apresentado quem são as pa
 - O que se escreve na janela (+ Autor, + Réu, Retirar) grava em `casos.trilha.partes = {ativo, passivo}`, com Desfazer e Histórico, e prevalece lado a lado. Lado vazio volta ao automático. Substitui o texto livre `ronda.partes` da F615, que nenhum caso usava.
 - Prova: `testes/cadastro/f1625.js`.
 
+## F1626 · Pesquisa pelo nome do coautor ou da outra parte (02.01.2027) · v17.108
+
+Pedido do Paulo (02.01.2027), primeira das melhorias oferecidas depois da F1625.
+- A Pesquisa e a paleta (Ctrl+K) acham o cliente pelo nome do coautor ou do réu, do PJe ou escrito na Gestão, também em caso encerrado. A linha diz de quem é o nome: "· Réu: Fulano" (`parteAchada`, 28-casos.js). O INSS não entra.
+- Onde se escolhe a pessoa (ligar conversa do WhatsApp, mover caso, atendimento) a parte não entra, para não ligar ao cliente a conversa do réu: `pesquisar(txt, comPartes)`.
+- Prova: `testes/cadastro/f1625.js`.
+
 ## Revisão semanal do CLAUDE.md (02.01.2027): texto integral movido
 
 ### Publicação

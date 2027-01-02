@@ -9179,7 +9179,7 @@ html[data-tema="v10"] .lc-parte-n{font-weight:600;overflow-wrap:anywhere}
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 17.107</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 17.108</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -9224,7 +9224,7 @@ html[data-tema="v10"] .lc-parte-n{font-weight:600;overflow-wrap:anywhere}
       autocomplete="off" onfocus="anotacaoRapida(this.value); this.value='';"
       title="ligação ou balcão: clique e anote agora — o registro nasce urgente"></div>
     <button class="novo-cli" id="btn-novo-cli" title="Novo Cliente"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="txt">Novo Cliente</span></button>
-    <div class="busca"><input id="busca" placeholder="Pesquisar" aria-label="Pesquisar nome, CPF, processo ou protocolo" style="padding-right:26px">
+    <div class="busca"><input id="busca" placeholder="Pesquisar" aria-label="Pesquisar nome, parte do processo, CPF, processo ou protocolo" style="padding-right:26px">
       <button id="busca-x" title="limpar pesquisa"
         style="display:none;position:absolute;right:6px;top:6px;border:none;background:none;font-size:14px;cursor:pointer;color:#CFD3DA">✕</button>
       <kbd class="busca-kbd" aria-hidden="true">/</kbd></div>
@@ -9503,11 +9503,13 @@ function distLetras(a, b){   // Levenshtein com troca de letras vizinhas
   }
   return d[a.length][b.length];
 }
-function pesquisar(txt){
+// F1626 · comPartes: acha também pelo nome do coautor ou da outra parte. Só na Pesquisa e na paleta, que dizem de quem é o nome;
+// onde se escolhe a pessoa (ligar conversa, mover caso), o réu traria o cliente errado
+function pesquisar(txt, comPartes){
   const termos = termosBusca(txt);
   if(!termos.length) return [];
   // F222 · o cliente gravado agora (etapa 1 do Novo Cliente, CPF achado no banco) entra sem índice e derrubava a pesquisa
-  let achados = D.clientes.filter(c=>{ if(fichaJuntada(c)) return false; if(c._ix==null) reindexarCliente(c); return termos.every(t=>c._ix.includes(t)); });
+  let achados = D.clientes.filter(c=>{ if(fichaJuntada(c)) return false; if(c._ix==null) reindexarCliente(c); const ix = comPartes ? c._ix+" "+c._partes_ix : c._ix; return termos.every(t=>ix.includes(t)); });
   // F447 · o telefone copiado do WhatsApp (+55) ou sem o nono dígito: vale pelos 8 últimos dígitos
   if(!achados.length && termos.length===1 && /^\d{8,13}$/.test(termos[0])) achados = clientesDoTelefone(termos[0]).filter(c=>!fichaJuntada(c));
   // F982 · uma letra trocada, faltando ou sobrando no nome ainda acha o cliente, apenas quando a busca exata não traz ninguém
@@ -14818,6 +14820,7 @@ async function juntarAoCaso(protocolo){
 // sem estar. Quem garante isso é o `ks`: o grupoClientes entrega só os casos
 // da lista aberta, e nada aqui dentro olha para fora dele.
 function cartaoCliente(cli, casosMostrar){
+  const parte = buscaTxt ? parteAchada(cli, buscaTxt) : "";   // F1626
   const ks = casosMostrar || (D.casosDoCliente.get(cli.id)||[]).filter(k=>k.fase!=="encerrado");
   const resp = [...new Set(ks.flatMap(k=>D.atrDoCaso.get(k.id)||[]))].map(id=>D.colPorId.get(id)).filter(Boolean);
   const prazoMin = ks.filter(k=>!PZ_SO_TODO || prazoDoTodo(k)).map(k=>k.prazo).filter(Boolean).sort()[0];   // F857 · na transição só o "Concluir em" do To Do
@@ -14929,7 +14932,7 @@ function cartaoCliente(cli, casosMostrar){
     const dTxt = !dataProx ? "" : dataProx===hj ? "hoje" : `${dataProx.slice(8,10)}/${dataProx.slice(5,7)}${dataProx.slice(0,4)!==hj.slice(0,4)?"/"+dataProx.slice(2,4):""}`;
     return `<div class="cartao ag-linha ag-enxuta${ks.some(k=>k.urgente)?" urg":""}" data-cli="${cli.id}" data-casos="${ks.map(k=>k.id).join(",")}"${ks.length===1 && ehPreCaso(ks[0]) ? ` data-pc="${esc((ks[0].precaso||{}).id||ks[0].id)}"` : ""}>
     <span class="ag-data${!dataProx?"":dataProx<hj?" venc":dataProx===hj?" hoje":""}"${dica?` title="${esc(dica)}"`:""}>${dTxt}</span>
-    <div class="ag-txt"><b>${esc(cli.nome)}</b>${seloContato(cli)}${/* teste 11.88, TRI-03: na coluna estreita os selos somem e dois pré-casos
+    <div class="ag-txt"><b>${esc(cli.nome)}</b>${seloContato(cli)}${parte ? `<span class="ag-pc-esp"> · ${esc(parte)}</span>` : ""}${/* teste 11.88, TRI-03: na coluna estreita os selos somem e dois pré-casos
       do mesmo cliente ficavam iguais; a espécie do pré-caso vai junto do nome */ ks.length===1 && ehPreCaso(ks[0])
       ? `<span class="ag-pc-esp"> · ${esc(ks[0].beneficio || (ks[0].precaso||{}).especie || "benefício a definir")}</span>` : ""}${kP&&kP.especie?`<span class="ag-ben">${esc(kP.especie)}</span>`:""}</div>
     <span class="ag-selos">${selos}</span>
@@ -14955,7 +14958,7 @@ function cartaoCliente(cli, casosMostrar){
       ${/* o 🔥 aparecia duas vezes na mesma linha: ao lado do nome e no botão
              de ação, que já fica aceso quando o caso é urgente */""}
       ${/* F147 · o #CPF saiu das listas (pedido do Paulo): a busca continua achando por ele */""}
-      <div class="nome">${esc(cli.nome)}${seloContato(cli)}</div>
+      <div class="nome">${esc(cli.nome)}${seloContato(cli)}${parte ? ` · ${esc(parte)}` : ""}</div>
       ${meta.length?`<div class="meta">${meta.join('<span class="pt">·</span>')}</div>`:""}
     </div>
     ${quemProx.filter(c=>!resp.includes(c)).map(c=>`<span class="avatar mini quem-prazo" style="background:${c.cor}"
@@ -16479,7 +16482,7 @@ function renderBase(){
         meio=document.getElementById("conteudo-meio");
   if(buscaTxt){
     tituloLista("🔍 Pesquisa");
-    const achados = pesquisar(buscaTxt).slice(0,200), novo = saidaNovoCliente(buscaTxt, achados);
+    const achados = pesquisar(buscaTxt, true).slice(0,200), novo = saidaNovoCliente(buscaTxt, achados);
     sub.textContent=`${achados.length} cliente(s) encontrados`;
     meio.innerHTML = (achados.map(c=>cartaoCliente(c)).join("") || (novo ? "" : "<p class='meio-sub'>Nada encontrado.</p>")) + novo;
     return ligarCartoes();
@@ -46756,6 +46759,7 @@ function reindexarCliente(c){
   // guarda também só os dígitos: acha o processo tanto por "0000001-14" quanto por "000000114"
   c._ix = texto + " " + texto.replace(/\D/g, "");
   c._nome_ix = dsa(c.nome);
+  c._partes_ix = dsa(ks.flatMap(outrasPartes).map(x=>x.nome).join(" "));
 }
 // guarda a senha e apaga a antiga. Sem credId é cadastro novo — é por aqui
 // que o campo em branco da grade convida a preencher (F9.2)
@@ -51454,6 +51458,17 @@ function lcContraria(k){
   if(!ns.length && !falta) return "";
   return `<span class="lc-f lc-partes lc-contraria"><span class="lc-k">${ns.length ? rotParte(k, lado, ns.length>1) : "Outra parte"}</span>${ns.length ? `<b>${esc(ns.join(", "))}</b>` : ""}${
     falta ? `<button type="button" class="lc-vazio lc-informar" onclick="editarPartes('${k.id}','${lado}')" title="o PJe indica outra parte além do INSS e não traz o nome">${ns.length ? "e outros" : "a informar"}</button>` : ""}${lapisPartes(k)}</span>`;
+}
+// F1626 · as partes que não são o cliente nem o INSS, para a pesquisa
+function outrasPartes(k){
+  const P = partesDoCaso(k), cli = dsa((D.cliPorId.get(k.cliente_id)||{}).nome||"");
+  return ["ativo","passivo"].flatMap(l=>P[l].filter(n=>!ehParteInss(n) && dsa(n)!==cli).map(n=>({lado:l, nome:n})));
+}
+// "Réu: Fulano", quando a pesquisa achou o cliente pela parte, e não pelo nome dele
+function parteAchada(c, txt){
+  const ts = termosBusca(txt), casa = s => ts.every(t=>dsa(s).includes(t)); if(!ts.length || casa(c.nome)) return "";
+  for(const k of D.casosDoCliente.get(c.id)||[]) for(const x of outrasPartes(k)) if(casa(x.nome)) return `${rotParte(k, x.lado)}: ${x.nome}`;
+  return "";
 }
 function lcGradeArea(k){
   const d = detalhesPje(k), dv = rx => d[Object.keys(d).find(c=>rx.test(c))] || "";
@@ -70935,7 +70950,7 @@ function itensPaleta(q){
   const casa = i => !qq || n(i.rot).includes(qq);
   const clientes = qq.length < 2 && dq.length < 3 ? [] : (D.clientes||[]).filter(c=>ehClienteDaLista(c) && (n(c.nome).includes(qq) || (dq.length>=3 && soDig(c.cpf).includes(dq))))
     .slice(0, 8).map(c=>({tipo:"Cliente", rot:c.nome, ir:()=>{ celInicio = temaV10() && celular(); abrirFicha(c.id); }}));
-  if(!clientes.length && qq.length >= 4) clientes.push(...pesquisar(q).filter(ehClienteDaLista).slice(0, 8).map(c=>({tipo:"Cliente", rot:c.nome, ir:()=>{ celInicio = temaV10() && celular(); abrirFicha(c.id); }})));   // F982 · letra trocada
+  if(!clientes.length && qq.length >= 4) clientes.push(...pesquisar(q, true).filter(ehClienteDaLista).slice(0, 8).map(c=>({tipo:"Cliente", rot:[c.nome, parteAchada(c, q)].filter(Boolean).join(" · "), ir:()=>{ celInicio = temaV10() && celular(); abrirFicha(c.id); }})));   // F982 · letra trocada
   return [...acoes.filter(casa), ...listas.filter(casa), ...clientes].slice(0, 14);
 }
 let _palIt = [], _palI = 0;
@@ -75279,7 +75294,7 @@ async function edGravar(tab, l, novo, msg, depois){
 // o mesmo no caso: patchCaso confere se outra pessoa mexeu, o Histórico registra a ida e a volta
 async function casoGravar(k, muda, msg){
   const antes = Object.fromEntries(Object.keys(muda).map(c=>[c, k[c] ?? null]));
-  const grava = async v => { await patchCaso(k.id, v); histCaso(k, v); Object.assign(k, v); montarSidebar(); if(clienteAberto) repintarFicha(); else render(); };
+  const grava = async v => { await patchCaso(k.id, v); histCaso(k, v); Object.assign(k, v); reindexarSusp(k); montarSidebar(); if(clienteAberto) repintarFicha(); else render(); };
   try{ await grava(muda); }catch(e){ aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); return false; }
   avisoDesfazer(msg, ()=>grava(antes));
   return true;

@@ -17,7 +17,7 @@ async function edGravar(tab, l, novo, msg, depois){
 // o mesmo no caso: patchCaso confere se outra pessoa mexeu, o Histórico registra a ida e a volta
 async function casoGravar(k, muda, msg){
   const antes = Object.fromEntries(Object.keys(muda).map(c=>[c, k[c] ?? null]));
-  const grava = async v => { await patchCaso(k.id, v); histCaso(k, v); Object.assign(k, v); montarSidebar(); if(clienteAberto) repintarFicha(); else render(); };
+  const grava = async v => { await patchCaso(k.id, v); histCaso(k, v); Object.assign(k, v); reindexarSusp(k); montarSidebar(); if(clienteAberto) repintarFicha(); else render(); };
   try{ await grava(muda); }catch(e){ aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); return false; }
   avisoDesfazer(msg, ()=>grava(antes));
   return true;
