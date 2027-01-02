@@ -119,7 +119,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
       conta: (el.querySelector(".ppz-conta") || {}).textContent || "", pri: (el.querySelector(".pp-pri") || {}).textContent || "",
       tarefa: !!el.querySelector(".ppz-tarefa .ppz-est"), etapas: el.querySelectorAll(".ppz-ets .pp-et").length, hist: el.querySelectorAll(".ppz-hist li").length }; });
   conf("a janela abre por cima da aba, com o véu, em 480 px", jan.sobre && jan.veu && jan.larg === 480);
-  conf("o título é o do catálogo e o quanto falta vem em dias corridos (F1618: recurso ao CRPS)", /Recurso ao CRPS/.test(jan.h2) && jan.corridos);
+  conf("o título é o do catálogo e o quanto falta vem em dias corridos (F1619: recurso ao CRPS)", /Recurso ao CRPS/.test(jan.h2) && jan.corridos);
   conf("a conta do catálogo explica a data", /30 dias corridos/.test(jan.conta));
   conf("o principal é Cumpri o prazo", /Concluir/.test(jan.pri));
   conf("a tarefa de quem faz traz o estado e as etapas", jan.tarefa && jan.etapas === 2);

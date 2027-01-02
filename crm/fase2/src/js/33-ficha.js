@@ -1293,7 +1293,7 @@ function pzxQuem(bt){
   document.querySelectorAll("#esc-pnl-pz .pzx-q").forEach(b=>{ b.classList.toggle("on", on && b===bt); b.setAttribute("aria-pressed", on && b===bt); });
   pintarFrase();
 }
-// o resultado: o dia da semana, a conta do catálogo e quanto falta, na contagem do prazo (F1618)
+// o resultado: o dia da semana, a conta do catálogo e quanto falta, na contagem do prazo (F1619)
 function pzxPintar(){
   const d = (document.getElementById("and-prazo-data")||{}).value, c = catPrazo.and, n = document.getElementById("pzx-n"), ex = document.getElementById("pzx-expl"),
         de = document.getElementById("pzx-de-txt");

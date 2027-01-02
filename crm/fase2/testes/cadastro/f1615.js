@@ -92,12 +92,12 @@ const SUPA = "https://ficticio.supabase.co";
   conf("calendário de escolher a data: feriado e fim de semana riscados, dia útil não", m.natal === "line-through" && m.sabado === "line-through" && m.util === "none");
   conf("painel do prazo: a contagem aparece, e some quando a data foi mudada à mão", /pzk-vence/.test(m.cal) && m.mudado === "");
 
-  // F1618 · quanto falta: dias corridos no INSS e no CRPS, dias úteis no judicial
+  // F1619 · quanto falta: dias corridos no INSS e no CRPS, dias úteis no judicial
   const q = await p.evaluate(() => {
     const k = D.casoPorId.values().next().value, fase = k.fase, data = proxDiaUtil(somaDias(hoje(), 20)), n = diasAte(data), x = { data, natureza: "fatal", casoId: k.id };
     const un = (f, e) => { k.fase = f; const v = faltaPz({ ...x, ...e }); return `${v.n} ${v.un}`; };
-    const carimbo = (f, conta) => { const antes = D._andsFicha; D._andsFicha = [{ id: "a-1618", texto: `⏰ [PRAZO ${fmtBarra(data).replace(/\//g, ".")}] Prazo — ${conta} (base), intimação de 05.10.2026. Manifestar.` }];
-      const v = un(f, { andId: "a-1618" }); D._andsFicha = antes; return v; };
+    const carimbo = (f, conta) => { const antes = D._andsFicha; D._andsFicha = [{ id: "a-1619", texto: `⏰ [PRAZO ${fmtBarra(data).replace(/\//g, ".")}] Prazo — ${conta} (base), intimação de 05.10.2026. Manifestar.` }];
+      const v = un(f, { andId: "a-1619" }); D._andsFicha = antes; return v; };
     const r = { c: `${n} dias corridos`, u: `${uteisEntre(hoje(), data)} dias úteis`, inss: un("inss"), crps: un("conselho"), jud: un("judicial"), exig: un("judicial", { rotulo: "Exigência do INSS" }),
       dcb: un("judicial", { dcbDe: k.id }), uteisNoInss: carimbo("inss", "10 dias úteis"), corridosNoJud: carimbo("judicial", "30 dias corridos") };
     k.fase = "inss"; r.venc = faltaPz({ ...x, data: somaDias(hoje(), -9) }).txt; k.fase = fase; return r;

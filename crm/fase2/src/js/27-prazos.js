@@ -213,7 +213,7 @@ function uteisEntre(de, ate){
   for(let i=0; d!==ate && i<4000; i++){ d = somaDias(d, passo); if(ehDiaUtil(d)) n++; }
   return passo*n;
 }
-// F1618 · o prazo do INSS e do CRPS corre em dias corridos, e o judicial, em dias úteis: vale a conta do carimbo; sem ela, a
+// F1619 · o prazo do INSS e do CRPS corre em dias corridos, e o judicial, em dias úteis: vale a conta do carimbo; sem ela, a
 // natureza da linha (exigência, DCB, prorrogação, mandado de segurança, decadência) e a fase administrativa do caso
 function prazoCorrido(x){
   if(typeof x.uteis==="boolean") return !x.uteis;

@@ -49763,7 +49763,7 @@ function uteisEntre(de, ate){
   for(let i=0; d!==ate && i<4000; i++){ d = somaDias(d, passo); if(ehDiaUtil(d)) n++; }
   return passo*n;
 }
-// F1618 · o prazo do INSS e do CRPS corre em dias corridos, e o judicial, em dias úteis: vale a conta do carimbo; sem ela, a
+// F1619 · o prazo do INSS e do CRPS corre em dias corridos, e o judicial, em dias úteis: vale a conta do carimbo; sem ela, a
 // natureza da linha (exigência, DCB, prorrogação, mandado de segurança, decadência) e a fase administrativa do caso
 function prazoCorrido(x){
   if(typeof x.uteis==="boolean") return !x.uteis;
@@ -59210,7 +59210,7 @@ function pzxQuem(bt){
   document.querySelectorAll("#esc-pnl-pz .pzx-q").forEach(b=>{ b.classList.toggle("on", on && b===bt); b.setAttribute("aria-pressed", on && b===bt); });
   pintarFrase();
 }
-// o resultado: o dia da semana, a conta do catálogo e quanto falta, na contagem do prazo (F1618)
+// o resultado: o dia da semana, a conta do catálogo e quanto falta, na contagem do prazo (F1619)
 function pzxPintar(){
   const d = (document.getElementById("and-prazo-data")||{}).value, c = catPrazo.and, n = document.getElementById("pzx-n"), ex = document.getElementById("pzx-expl"),
         de = document.getElementById("pzx-de-txt");
